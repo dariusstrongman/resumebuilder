@@ -607,6 +607,19 @@ function renderGraderResult(d) {
           + '</div>';
     }
 
+    // What to do next (12-10: replaces the separate career direction page).
+    // Uses only the score already returned; no extra AI call.
+    var nextSteps = score < 60
+        ? [['Pull the keywords from the posting you want', '/keyword-extractor.html', 'Keyword extractor'],
+           ['Rewrite your weakest bullets with numbers', '/resume-bullet-analyzer.html', 'Bullet analyzer'],
+           ['Check the posting is a real opening before you apply', '/ghost-job-detector.html', 'Ghost job check']]
+        : [['Check the posting is a real opening before you apply', '/ghost-job-detector.html', 'Ghost job check'],
+           ['Send a follow-up a week after you apply', '/follow-up-emails.html', 'Follow-up templates'],
+           ['Prepare your salary answer before the first call', '/salary-playbook.html', 'Salary playbook']];
+    html += '<div class="grader-next"><h4>What to do next</h4><ol>'
+      + nextSteps.map(function(n) { return '<li>' + n[0] + ' <a href="' + n[1] + '">' + n[2] + ' &rarr;</a></li>'; }).join('')
+      + '</ol></div>';
+
     // Email capture: the exit ramp for people not fixing it today,
     // not the headline next step.
     html += '<div class="grader-email-capture" id="graderEmailCapture">'
