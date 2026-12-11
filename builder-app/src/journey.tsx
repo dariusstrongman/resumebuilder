@@ -24,74 +24,16 @@ import { resumePdf } from "./pdf";
 import { splitImportDates } from "./import/map";
 import { RepeatableEntry } from "./repeatable-entry";
 
-export function AccountLink({
-  store,
-  menuItem = false,
-  hasResume = true,
-}: {
-  store: ResumeStore;
-  menuItem?: boolean;
-  hasResume?: boolean;
-}) {
+/** Signed-out nudge shown in page content (the shared menu bar carries Sign in / Account). */
+export function SignInNudge({ store }: { store: ResumeStore }) {
   const [, refresh] = useState(0);
   useEffect(() => store.subscribe?.(() => refresh((n) => n + 1)), [store]);
-  return store.signedIn?.() ? (
-    <a
-      href="/account.html"
-      role={menuItem ? "menuitem" : undefined}
-      tabIndex={menuItem ? -1 : undefined}
-    >
-      Your account
-    </a>
-  ) : (
-    <a
-      href="/login.html?next=/builder/"
-      role={menuItem ? "menuitem" : undefined}
-      tabIndex={menuItem ? -1 : undefined}
-    >
-      {hasResume ? "Sign in to keep this resume" : "Sign in"}
-    </a>
-  );
-}
-export function BrandHeader({
-  store,
-  editor = false,
-  hasResume = true,
-  onNewResume,
-}: {
-  store: ResumeStore;
-  editor?: boolean;
-  hasResume?: boolean;
-  onNewResume?: () => void;
-}) {
-  const account = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
-    const update = () => {
-      if (account.current) account.current.open = !media.matches;
-    };
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
+  if (store.signedIn?.()) return null;
   return (
-    <header className={`brand-bar ${editor ? "editor-bar" : ""}`}>
-      <a href="/" aria-label="ATSHack home">
-        <img
-          src="/assets/brand/logo-dark.svg"
-          alt="ATSHack"
-          width="152"
-          height="30"
-        />
-      </a>
-      <details className="account-menu" ref={account}>
-        <summary>Menu</summary>
-        <nav aria-label="Account">
-          <a href="/account.html">My resumes</a>
-          <AccountLink store={store} hasResume={hasResume} />
-        </nav>
-      </details>
-    </header>
+    <p className="signin-nudge">
+      <a href="/login.html?next=/builder/">Sign in to keep this resume</a>{" "}
+      on any device.
+    </p>
   );
 }
 const headings = [
@@ -112,6 +54,27 @@ const initialJourney: JourneyState = {
   educationIndex: 0,
   bulletIndex: 0,
 };
+/** Step 9 order: missing required items, then optional ones not set, then complete. */
+function rank(item: { complete: boolean; optional?: boolean }) {
+  return item.complete ? 2 : item.optional ? 1 : 0;
+}
+function StatusIcon({ state }: { state: "done" | "todo" | "optional" }) {
+  return (
+    <svg className={`status-icon status-${state}`} viewBox="0 0 20 20" aria-hidden="true">
+      {state === "done" ? (
+        <>
+          <circle cx="10" cy="10" r="10" />
+          <path d="m5.8 10.3 2.8 2.8 5.6-6" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <>
+          <circle cx="10" cy="10" r="8.75" fill="none" strokeWidth="2.5" />
+          {state === "todo" && <circle cx="10" cy="10" r="3.5" />}
+        </>
+      )}
+    </svg>
+  );
+}
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="field">
@@ -354,6 +317,7 @@ export function Journey({
     text: string;
     step: number;
     complete: boolean;
+    optional?: boolean;
     job?: string;
   }[] = [
     {
@@ -371,10 +335,11 @@ export function Journey({
     },
     {
       text: data.basics.headline.trim()
-        ? `Job title: ${data.basics.headline}`
-        : "Add the job title you want",
+        ? `Job title you want: ${data.basics.headline}`
+        : "Job title you want (optional): not set",
       step: 2,
       complete: !!data.basics.headline.trim(),
+      optional: true,
     },
     ...jobs
       .filter(
@@ -431,13 +396,27 @@ export function Journey({
       step: 6,
       complete: !!reviewSkills.length,
     },
-  ].sort((a, b) => Number(a.complete) - Number(b.complete));
+    {
+      text: education.filter((e) => !e.hidden && (e.school || e.degree)).length
+        ? `Education: ${education.filter((e) => !e.hidden && (e.school || e.degree)).length} added`
+        : "Education (optional): none added",
+      step: 5,
+      complete: education.some((e) => !e.hidden && (e.school || e.degree)),
+      optional: true,
+    },
+  ].sort((a, b) => rank(a) - rank(b));
+
+  async function openBuilder() {
+    const completed = { ...journey, complete: true };
+    setJourney(completed);
+    latest.current = { data, journey: completed };
+    if (await save()) onFinish();
+  }
 
   return (
     <div
       className={`journey-shell ${journey.step === 8 ? "journey-review" : ""}`}
     >
-      <BrandHeader store={store} />
       {downloadOpen && (
         <DownloadDialog
           name={data.basics.name || "My resume"}
@@ -771,7 +750,7 @@ export function Journey({
                   ) : (
                     <p>Add a job, or continue without work history.</p>
                   )}
-                  <button type="button" onClick={addJob}>
+                  <button type="button" className="add-entry" onClick={addJob}>
                     Add another job
                   </button>
                 </>
@@ -936,7 +915,11 @@ export function Journey({
                       )}
                     </RepeatableEntry>
                   )}
-                  <button type="button" onClick={addEducation}>
+                  <button
+                    type="button"
+                    className="add-entry"
+                    onClick={addEducation}
+                  >
                     Add education
                   </button>
                 </>
@@ -1089,16 +1072,30 @@ export function Journey({
                   <h2>Before you download</h2>
                   <ul className="review-checklist">
                     {reviewItems.map((item, i) => (
-                      <li key={i} data-complete={item.complete}>
-                        <span
-                          className="checklist-icon"
-                          aria-label={
-                            item.complete ? "Complete" : "Needs attention"
+                      <li
+                        key={i}
+                        data-complete={item.complete}
+                        data-optional={item.optional ? "true" : undefined}
+                      >
+                        <StatusIcon
+                          state={
+                            item.complete
+                              ? "done"
+                              : item.optional
+                                ? "optional"
+                                : "todo"
                           }
-                        >
-                          {item.complete ? "✓" : "●"}
+                        />
+                        <span>
+                          <span className="sr-only">
+                            {item.complete
+                              ? "Complete: "
+                              : item.optional
+                                ? "Optional: "
+                                : "Needs attention: "}
+                          </span>
+                          {item.text}
                         </span>
-                        <span>{item.text}</span>
                         <button
                           type="button"
                           aria-label={`Edit: ${item.text}`}
@@ -1118,11 +1115,25 @@ export function Journey({
                       </li>
                     ))}
                   </ul>
+                  {!readyToDownload && (
+                    <p className="readiness-hint">
+                      Add your name and one contact first
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="quiet open-builder-inline"
+                    onClick={() => void openBuilder()}
+                  >
+                    Open full builder
+                  </button>
+                  <SignInNudge store={store} />
                 </div>
               )}
               <div className="journey-navigation">
                 <button
                   type="button"
+                  className="nav-back"
                   onClick={() =>
                     journey.step > 0
                       ? void move(journey.step - 1)
@@ -1147,32 +1158,22 @@ export function Journey({
                   <div className="review-actions">
                     <button
                       type="button"
-                      className="open-builder"
-                      onClick={async () => {
-                        const completed = { ...journey, complete: true };
-                        setJourney(completed);
-                        latest.current = { data, journey: completed };
-                        if (await save()) onFinish();
-                      }}
-                    >
-                      Open full builder
-                    </button>
-                    <button
-                      type="button"
                       className={
                         readyToDownload
                           ? "primary review-download"
-                          : "download-secondary review-download"
+                          : "review-download"
                       }
                       onClick={() => setDownloadOpen(true)}
                     >
                       Download
                     </button>
-                    {!readyToDownload && (
-                      <p className="readiness-hint">
-                        Add your name and one contact first
-                      </p>
-                    )}
+                    <button
+                      type="button"
+                      className="open-builder"
+                      onClick={() => void openBuilder()}
+                    >
+                      Open full builder
+                    </button>
                   </div>
                 ) : (
                   <button

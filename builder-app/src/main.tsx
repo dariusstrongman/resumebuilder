@@ -4,6 +4,7 @@ import { App } from "./app";
 import { SupabaseResumeStore } from "./supabase-store";
 import "./ui/system.css";
 import "./style.css";
+import "./looks.css";
 
 class Boundary extends Component<{ children: ReactNode }, { error: string }> {
   state = { error: "" };

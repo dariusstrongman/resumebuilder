@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { BrandHeader } from "./journey";
 import { id } from "./model";
 import type { ResumeStore } from "./store";
 import { IMPORT_LIMIT, LIMIT_MESSAGE, validateSource } from "./import/config";
@@ -131,7 +130,6 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
   );
   return (
     <div className="journey-shell">
-      <BrandHeader store={store} hasResume={false} />
       <main className="import-main">
         <a href="#">Back to start</a>
         <section className="journey-card import-card">

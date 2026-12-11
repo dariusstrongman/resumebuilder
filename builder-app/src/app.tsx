@@ -13,7 +13,7 @@ import {
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import { builderTemplates } from "@reactive-resume/schema/templates";
 import type { ResumeStore, SavedResume } from "./store";
-import { Journey, BrandHeader } from "./journey";
+import { Journey, SignInNudge } from "./journey";
 import { DownloadDialog } from "./download-dialog";
 import { MoreMenu } from "./more-menu";
 import { SamplePage } from "./look-picker";
@@ -193,9 +193,24 @@ export function App({ store }: { store: ResumeStore }) {
         resumes={list.filter((r) => !r.editorUrl)}
       />
     );
+  // Every listed resume gets a distinct name: unnamed ones are "Untitled resume N", repeated names get " (2)", " (3)".
+  const continueNames = new Map<string, string>();
+  {
+    const seen = new Map<string, number>();
+    let untitled = 0;
+    for (const r of list) {
+      const named = r.name && !/^(My resume|Untitled resume)$/i.test(r.name);
+      let label = named ? r.name : `Untitled resume ${++untitled}`;
+      if (named) {
+        const n = (seen.get(label) || 0) + 1;
+        seen.set(label, n);
+        if (n > 1) label = `${label} (${n})`;
+      }
+      continueNames.set(r.id, label);
+    }
+  }
   return (
     <div className="landing">
-      <BrandHeader store={store} hasResume={list.length > 0} />
       <main className="landing-main">
         <div className="landing-hero">
           <div className="hero-copy">
@@ -205,10 +220,10 @@ export function App({ store }: { store: ResumeStore }) {
               Choose a look, write your story, and see your resume take shape.
             </p>
             <div className="landing-actions">
-              <a className="btn btn--main" href="#/start">
+              <a className="bx-link-btn primary" href="#/start">
                 Build my resume
               </a>
-              <a className="btn import-start" href="#/import">
+              <a className="bx-link-btn import-start" href="#/import">
                 Upload my resume
               </a>
             </div>
@@ -257,35 +272,41 @@ export function App({ store }: { store: ResumeStore }) {
         {list.length > 0 && (
           <section className="continue-card" id="continue-resumes">
             <h2>Continue where you left off</h2>
+            <SignInNudge store={store} />
             {!list.length && <p>Your saved resumes will appear here.</p>}
-            <ul>
-              {(showAll ? list : list.slice(0, 3)).map((r, index) => (
-                <li key={r.id}>
-                  <a
-                    aria-label={`${r.name && !/^(My resume|Untitled resume)$/i.test(r.name) ? r.name : `Untitled resume ${index + 1}`}${r.editorUrl ? " — Open in the editor" : ""}`}
-                    href={
-                      r.editorUrl ||
-                      (r.journey && !r.journey.complete
-                        ? `#/start/${r.id}`
-                        : `#/r/${r.id}`)
-                    }
-                  >
-                    {r.name && !/^(My resume|Untitled resume)$/i.test(r.name)
-                      ? r.name
-                      : `Untitled resume ${index + 1}`}
-                    <span>
-                      {looks[r.id] || "Saved resume"} · edited{" "}
-                      {new Date(r.updatedAt).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </span>
-                    {r.editorUrl ? " — Open in the editor" : ""}
-                  </a>
-                </li>
-              ))}
+            <ul className="continue-list">
+              {(showAll ? list : list.slice(0, 3)).map((r) => {
+                const label = continueNames.get(r.id)!;
+                return (
+                  <li key={r.id}>
+                    <a
+                      className="continue-row"
+                      aria-label={`${label}${r.editorUrl ? ", open in the editor" : ""}`}
+                      href={
+                        r.editorUrl ||
+                        (r.journey && !r.journey.complete
+                          ? `#/start/${r.id}`
+                          : `#/r/${r.id}`)
+                      }
+                    >
+                      <span className="continue-thumb" aria-hidden="true" />
+                      <span className="continue-text">
+                        <strong>{label}</strong>
+                        <span>
+                          {looks[r.id] || "Saved resume"} · edited{" "}
+                          {new Date(r.updatedAt).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </span>
+                      </span>
+                      <span className="continue-open">Open</span>
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
+            <div className="continue-actions">
             {list.length > 3 && !showAll && (
               <button type="button" onClick={() => setShowAll(true)}>
                 See all
@@ -313,16 +334,17 @@ export function App({ store }: { store: ResumeStore }) {
                 Start a new one
               </button>
             )}
+            </div>
           </section>
         )}
         <section className="landing-closing">
           <h2>Put your experience on the page.</h2>
           <p>Start fresh or bring the resume you already have.</p>
           <div className="landing-actions">
-            <a className="btn btn--main" href="#/start">
+            <a className="bx-link-btn primary" href="#/start">
               Build my resume
             </a>
-            <a className="btn" href="#/import">
+            <a className="bx-link-btn on-dark" href="#/import">
               Upload my resume
             </a>
           </div>
@@ -564,7 +586,6 @@ function Workspace({
   }
   return (
     <div className={`workspace mobile-${view}`}>
-      <BrandHeader store={store} editor onNewResume={() => void newResume()} />
       <div className="document-actions">
         <div className="document-title">
           <label htmlFor="resume-name">Resume name</label>

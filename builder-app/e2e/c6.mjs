@@ -131,7 +131,7 @@ try {
     assert(
       await btn("Download")
         .getAttribute("class")
-        .then((c) => c.includes("download-secondary")),
+        .then((c) => !c.includes("primary")),
     );
     await shot("review-sparse", true);
     await seed(sampleResume(), 8);
@@ -194,28 +194,30 @@ try {
     await seed(sampleResume());
     await page.locator(".pdf-page").first().waitFor();
     if (width === 390) {
-      assert((await page.locator(".editor-layout").boundingBox()).y <= 190);
-      assert.equal(
-        (await page.getByLabel("Resume name", { exact: true }).boundingBox())
-          .height,
-        40,
+      // S1 system: shared menu bar (78) + a two-row toolbar (name field; undo, redo, More, Download) <= 210 px
+      assert((await page.locator(".editor-layout").boundingBox()).y <= 210);
+      const title = await page.locator(".document-title").boundingBox();
+      assert(title.height >= 48 && title.height <= 56);
+      assert(
+        await page.getByText("Resume name", { exact: true }).isVisible(),
       );
-      const logo = await page.locator(".editor-bar img").boundingBox(),
-        bar = await page.locator(".editor-bar").boundingBox();
-      assert(logo.y >= bar.y && logo.y + logo.height <= bar.y + bar.height);
       const download = await btn("Download").boundingBox(),
-        more = await btn("More").boundingBox();
-      assert.equal(download.height, 48);
-      assert(download.y >= more.y + more.height);
+        more = await btn("More").boundingBox(),
+        undo = await btn("Undo").boundingBox();
+      assert.equal(download.height, 44);
+      assert.equal(more.height, 44);
+      assert.equal(download.y, more.y);
+      assert.equal(undo.y, more.y);
+      assert(more.y >= title.y + title.height + 8);
       await shot("builder-header");
-      await page.locator(".account-menu summary").click();
+      await page.locator(".nav2__menu > summary").click();
       assert(
         await page
-          .getByRole("link", { name: "My resumes", exact: true })
+          .locator(".nav2 .pm__signin")
           .isVisible(),
       );
       await shot("menu");
-      await page.locator(".account-menu summary").click();
+      await page.locator(".nav2__menu > summary").click();
       await page.getByRole("tab", { name: "Write", exact: true }).click();
       await shot("builder-write");
       await page.getByRole("tab", { name: "Design", exact: true }).click();

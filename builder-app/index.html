@@ -9,11 +9,14 @@
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://n8n.stromation.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"
     />
     <link rel="stylesheet" href="/assets/ats-tokens.css" />
+    <link rel="stylesheet" href="/assets/menubar.css" />
     <title>ATSHack Resume Builder</title>
   </head>
   <body>
+    <div id="atsMenubarMount"></div>
     <div id="root"></div>
     <script src="/auth-config.js"></script>
+    <script src="/assets/menubar.js" defer></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
