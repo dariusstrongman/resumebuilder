@@ -1,3 +1,12 @@
+async function selectDownloadFormat(page, format) {
+  const desktop = page.getByLabel("Download format", { exact: true });
+  if (await desktop.isVisible()) return desktop.selectOption(format);
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page
+    .getByLabel("Mobile download format", { exact: true })
+    .selectOption(format);
+  await page.keyboard.press("Escape");
+}
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -82,17 +91,19 @@ const clickSection = async (page, name) =>
     .locator(".section-link")
     .filter({ hasText: new RegExp("^" + name) })
     .click();
-const mode = async (page, name) =>
-  page.getByRole("button", { name, exact: true }).click();
+const mode = async (page, name) => {
+  const tab = page.getByRole("tab", { name, exact: true });
+  return (
+    (await tab.isVisible())
+      ? tab
+      : page.getByRole("button", { name, exact: true })
+  ).click();
+};
 async function download(page, button, file) {
   const event = page.waitForEvent("download", { timeout: 60000 });
   if (button === "Download PDF" || button === "Download DOCX") {
-    await page
-      .getByLabel("Download format", { exact: true })
-      .selectOption(button.endsWith("PDF") ? "PDF" : "DOCX");
-    await page
-      .getByRole("button", { name: "Download - $1", exact: true })
-      .click();
+    await selectDownloadFormat(page, button.endsWith("PDF") ? "PDF" : "DOCX");
+    await page.getByRole("button", { name: "Download", exact: true }).click();
     await page.getByRole("heading", { name: "Download your resume" }).waitFor();
     assert.equal(
       await page.locator("dialog").getAttribute("data-paywall"),

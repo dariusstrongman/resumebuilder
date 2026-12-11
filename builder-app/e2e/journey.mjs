@@ -276,7 +276,7 @@ export async function journeyChecks({
         async () => {
           // Cancel leaves the export closed and the document unchanged.
           await page
-            .getByRole("button", { name: "Download - $1", exact: true })
+            .getByRole("button", { name: "Download", exact: true })
             .click();
           await page
             .getByRole("button", { name: "Cancel", exact: true })

@@ -18,6 +18,7 @@
     "setup:checks": "python -m pip install --no-deps --target local-builds/python -r e2e/requirements.txt",
     "smoke:c3": "node e2e/c3.mjs",
     "smoke:c4": "node e2e/c4.mjs",
+    "smoke:c5": "node e2e/c5.mjs",
     "samples:refresh": "node scripts/refresh-samples.mjs"
   },
   "dependencies": {

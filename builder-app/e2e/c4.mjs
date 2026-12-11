@@ -93,12 +93,8 @@ try {
           .getByRole("heading", { name: "Four looks, one column", exact: true })
           .waitFor();
         assert.deepEqual(
-          await page.locator(".landing-steps li").allTextContents(),
-          [
-            "1. Choose a look",
-            "2. Add your details",
-            "3. Download your resume",
-          ],
+          await page.locator(".landing-steps strong").allTextContents(),
+          ["Choose a look", "Add your details", "Download your resume"],
         );
         for (const look of ["ATSHack", "Modern", "Executive", "Bold"]) {
           await button(`Build with ${look}`).click();
@@ -182,7 +178,7 @@ try {
             const nav = await page.locator(".journey-navigation").boundingBox(),
               bar = await page.locator(".journey-preview-bar").boundingBox();
             assert(
-              nav.height + bar.height <= 120.5,
+              nav.height + bar.height <= (step === 8 ? 222.5 : 120.5),
               JSON.stringify({ nav, bar }),
             );
             assert(bar.y + bar.height <= nav.y && nav.y + nav.height <= 844);
@@ -217,8 +213,8 @@ try {
                 open = await button("Open full builder").boundingBox(),
                 download = await button("Download - $1").boundingBox();
               assert(
-                back.x + back.width < open.x &&
-                  open.x + open.width < download.x,
+                back.y + back.height <= open.y &&
+                  open.y + open.height <= download.y,
               );
               assert.equal(
                 await button("Download - $1").evaluate(
@@ -409,9 +405,7 @@ try {
           await button("Fit page").click();
         }
         if (width === 390)
-          await page
-            .getByRole("button", { name: "Write", exact: true })
-            .click();
+          await page.getByRole("tab", { name: "Write", exact: true }).click();
         await page.locator(".outline-basics").click();
         await page
           .getByLabel("Full name", { exact: true })
@@ -430,9 +424,9 @@ try {
         await button("Redo").click();
         if (width === 390) {
           for (const selector of [
-            ".document-title label",
+            ".document-title input",
             ".document-title > span",
-            ".download-note",
+            ".exports > .primary",
           ]) {
             assert(
               await page

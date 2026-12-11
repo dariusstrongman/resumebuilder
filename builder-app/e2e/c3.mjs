@@ -1,3 +1,12 @@
+async function selectDownloadFormat(page, format) {
+  const desktop = page.getByLabel("Download format", { exact: true });
+  if (await desktop.isVisible()) return desktop.selectOption(format);
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page
+    .getByLabel("Mobile download format", { exact: true })
+    .selectOption(format);
+  await page.keyboard.press("Escape");
+}
 import { unzipSync, strFromU8 } from "fflate";
 import "./source-loader.mjs";
 import assert from "node:assert/strict";
@@ -39,12 +48,8 @@ const waitSave = () =>
     Object.keys(localStorage).some((k) => k.startsWith("atshack.builder.")),
   );
 async function docxText() {
-  await page
-    .getByLabel("Download format", { exact: true })
-    .selectOption("DOCX");
-  await page
-    .getByRole("button", { name: "Download - $1", exact: true })
-    .click();
+  await selectDownloadFormat(page, "DOCX");
+  await page.getByRole("button", { name: "Download", exact: true }).click();
   const pending = page.waitForEvent("download");
   await page
     .getByRole("button", { name: "Download free while testing", exact: true })
@@ -56,10 +61,8 @@ async function docxText() {
     .replace(/\s+/g, " ");
 }
 async function pdfText() {
-  await page.getByLabel("Download format", { exact: true }).selectOption("PDF");
-  await page
-    .getByRole("button", { name: "Download - $1", exact: true })
-    .click();
+  await selectDownloadFormat(page, "PDF");
+  await page.getByRole("button", { name: "Download", exact: true }).click();
   const pending = page.waitForEvent("download");
   await page
     .getByRole("button", { name: "Download free while testing", exact: true })
@@ -285,10 +288,9 @@ try {
           assert(metrics.font >= 11);
           assert(metrics.width <= 366.5 && metrics.width >= 360);
           await sheet
-            .getByText(
-              "Your resume. Grey text is a sample until you fill it in.",
-              { exact: true },
-            )
+            .getByText("Grey text is a sample until you fill it in.", {
+              exact: true,
+            })
             .waitFor();
           await sheet.evaluate((e) => e.scrollTo(0, e.scrollHeight));
           const close = await box(
@@ -455,9 +457,10 @@ try {
         }
         if (look !== "atshack") {
           assert(
-            /Bachelor of Arts, Business Administration\s+2016 – 2020\s+Great Lakes College/.test(
-              text,
-            ),
+            (look === "bold"
+              ? /Bachelor of Arts, Business Administration\s+Great Lakes College\s+·\s+Chicago, IL\s+·\s+2016 – 2020/
+              : /Bachelor of Arts, Business Administration\s+2016 – 2020\s+Great Lakes College/
+            ).test(text),
           );
           assert(/Jan 2023 – Present/i.test(text));
         } else

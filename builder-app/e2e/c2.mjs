@@ -188,7 +188,7 @@ try {
           });
           await page
             .getByRole("alert")
-            .filter({ hasText: "save your .doc file" })
+            .filter({ hasText: "We could not read this file." })
             .waitFor();
           await capture("error");
           await page.getByLabel("Choose resume file").setInputFiles({
@@ -201,7 +201,7 @@ try {
             .click();
           await page
             .getByRole("alert")
-            .filter({ hasText: "no readable text layer" })
+            .filter({ hasText: "We could not read this file." })
             .waitFor();
           assert.equal(
             requests.length,

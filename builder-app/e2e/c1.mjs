@@ -1,3 +1,12 @@
+async function selectDownloadFormat(page, format) {
+  const desktop = page.getByLabel("Download format", { exact: true });
+  if (await desktop.isVisible()) return desktop.selectOption(format);
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page
+    .getByLabel("Mobile download format", { exact: true })
+    .selectOption(format);
+  await page.keyboard.press("Escape");
+}
 import "./source-loader.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
@@ -86,9 +95,9 @@ function expected(data) {
       "Education",
       ...data.sections.education.items.flatMap((e) => [
         [e.degree, e.area].filter(Boolean).join(", "),
-        e.period,
-        e.school,
-        e.location,
+        ...(data.metadata.template === "bold"
+          ? [e.school, e.location, e.period]
+          : [e.period, e.school, e.location]),
         e.grade,
         plain(e.description),
       ]),
@@ -251,12 +260,8 @@ async function importResume(data) {
   );
 }
 async function download(format, filename) {
-  await page
-    .getByLabel("Download format", { exact: true })
-    .selectOption(format);
-  await page
-    .getByRole("button", { name: "Download - $1", exact: true })
-    .click();
+  await selectDownloadFormat(page, format);
+  await page.getByRole("button", { name: "Download", exact: true }).click();
   const event = page.waitForEvent("download", { timeout: 60000 });
   await page
     .getByRole("button", { name: "Download free while testing" })

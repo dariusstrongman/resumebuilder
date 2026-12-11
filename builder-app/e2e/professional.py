@@ -90,9 +90,9 @@ for n,page in enumerate(doc):
                     assert span['flags'] & 2, 'Engine organization/date row must be italic'
                     assert ' | ' in span['text'], 'Engine date must be inline with organization'
                     continue
-                if '-bold-' in file.name and not re.fullmatch(r'2016 . 2020',span['text'].strip()):
+                if '-bold-' in file.name:
                     assert span['color'] == 0x0B1F3A and abs(span['size']-9.5) < .05, 'Bold dates must use the accent and small capitals'
-                    assert any('Lakeview' in l['text'] or 'Prairie' in l['text'] for l in lines if abs(l['spans'][0]['origin'][1]-span['origin'][1])<1), 'Bold date must share the company row'
+                    assert any(any(label in l['text'] for label in ('Lakeview', 'Prairie', 'Great Lakes')) for l in lines if abs(l['spans'][0]['origin'][1]-span['origin'][1])<1), 'Bold date must share the company/school row'
                     continue
                 assert abs(span['bbox'][2]-(page.rect.width-(54 if house else 50.4)))<=1, f'Date right edge is not aligned: {span}'
                 other=[l for l in lines if l is not line and abs(l['spans'][0]['origin'][1]-span['origin'][1])<1 and l['rect'].x0<span['bbox'][0]]
