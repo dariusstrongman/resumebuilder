@@ -156,7 +156,7 @@
                 <div class="today-grid" id="todayGrid">
                     <button type="button" class="today-cell" data-target="applicationsSection" id="todayFollowups" hidden>
                         <span class="today-cell__num" id="todayFollowupsNum">0</span>
-                        <span class="today-cell__label">follow-ups due</span>
+                        <span class="today-cell__label" id="todayFollowupsLabel">follow-ups due</span>
                         <span class="today-cell__hint">Move on these today.</span>
                     </button>
                     <button type="button" class="today-cell" data-target="applicationsSection" id="todayWaiting" hidden>
@@ -1208,6 +1208,10 @@
             if (!el || !numEl) return;
             if (c.n > 0) {
                 numEl.textContent = c.n;
+                if (c.id === 'todayFollowups') {
+                    var fl = document.getElementById('todayFollowupsLabel');
+                    if (fl) fl.textContent = c.n === 1 ? 'follow-up due' : 'follow-ups due';
+                }
                 el.hidden = false;
                 if (c.alert) el.classList.add('today-cell--alert');
                 else el.classList.remove('today-cell--alert');
