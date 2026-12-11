@@ -502,3 +502,32 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
   .apps-row__edit{margin-left:auto}
 }
 .name-edit-btn{left:calc(100% + .8em)}
+
+/* ===== round 3: items still open on the same frozen plan ===== */
+/* 17 */
+@media (max-width:640px){.success-buttons{align-self:stretch}}
+/* 10 header Sign in: ghost on app pages (amber stays for the page action) */
+.dash-nav__links .dash-nav__cta{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}
+.dash-nav__links .dash-nav__cta:hover{background:rgba(255,255,255,.08);box-shadow:none}
+/* 4 resume rows: Edit outline navy, Rename/Delete quiet text */
+.dash .resume-row__btn--main{background:#fff;color:var(--field);border:1.5px solid var(--field)}
+.dash .resume-row__btn--main:hover{background:var(--field);color:#fff}
+.resume-row__btn:not(.resume-row__btn--main){border-color:transparent;background:transparent;color:var(--ink-2);padding:0 8px;font-size:13px}
+.resume-row__btn:not(.resume-row__btn--main):hover{color:var(--ink);border-color:transparent;text-decoration:underline}
+.resume-row__btn--danger{color:var(--ink-3)!important}.resume-row__btn--danger:hover{color:var(--bad)!important}
+/* 5 pencil */
+.name-edit-btn{opacity:.7;padding:2px}.name-edit-btn svg{width:18px;height:18px}
+/* 18 plan row */
+.account-grid{align-items:start}
+.account-card--tip{justify-content:center}
+.account-card__value--tip{font-size:22px}
+/* 6 free state: locked applications without a box in a box */
+#applicationsSection:has(#appsPaywall:not([hidden])){background:transparent;border:0;box-shadow:none;padding:6px 0 0}
+#applicationsSection:has(#appsPaywall:not([hidden])) .apps-paywall__card{background:#fff;border:1px solid var(--line)}
+/* phone stats strip: same overlap in every state */
+@media (max-width:640px){.account-main{background:var(--paper)}.hero-ribbon{position:relative;padding-bottom:52px}
+  .hero-ribbon::before{content:"";position:absolute;left:-18px;right:-18px;top:-22px;bottom:0;background:var(--field);z-index:-1}
+  .account-dashboard{isolation:isolate}.stats-strip{margin-top:-60px;position:relative}
+  .account-main{position:relative}.account-dashboard{gap:28px}}
+.name-edit-btn{left:calc(100% + 24px)}
+@media (max-width:760px){.name-edit-btn{left:calc(100% + 14px)}}
