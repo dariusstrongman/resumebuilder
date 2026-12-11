@@ -4,7 +4,7 @@
 html{-webkit-text-size-adjust:100%}
 body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
 .dash [hidden]{display:none!important}
-.dash a{color:var(--kick)}
+.dash a:not(.nav2 a){color:var(--kick)}
 .dash h1,.dash h2,.dash h3{color:var(--ink)}
 .dash-wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
 @media (max-width:640px){.dash-wrap{padding:0 18px}}
