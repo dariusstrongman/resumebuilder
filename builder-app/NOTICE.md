@@ -3,7 +3,7 @@ Portions derived from Reactive Resume, Copyright (c) 2026 Amruth Pillai, MIT
 Upstream source: https://github.com/reactive-resume/reactive-resume (v6.1.2).
 Original license preserved in LICENSE-reactive-resume.
 
-The browser PDF worker, Forme adapter, four templates, resume schema, DOCX exporter, entry factory and sortable interactions are adapted from upstream. The local persistence, hash routing and trimmed English editor shell are this port.
+The browser PDF worker, Forme adapter, resume primitives, resume schema, DOCX exporter, entry factory and sortable interactions are adapted from upstream. The local persistence, hash routing and trimmed English editor shell are this port.
 
 ## Bundled fonts
 

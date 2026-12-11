@@ -75,18 +75,28 @@ export async function journeyChecks({
           await step(2);
           await page.waitForFunction(
             () =>
-              document.querySelectorAll(".thumbnail canvas").length === 4 &&
-              [
-                ...document.querySelectorAll(
-                  ".thumbnail [data-testid=preview-text]",
-                ),
-              ].every((e) => e.textContent.includes("Your Name")),
+              document.querySelectorAll(".thumbnail img").length === 4 &&
+              [...document.querySelectorAll(".thumbnail img")].every((e) =>
+                e.alt.includes("Alex Morgan"),
+              ),
             {},
             { timeout: 60000 },
           );
           assert.equal(await page.locator(".template-card").count(), 4);
+          assert.doesNotMatch(
+            await page.evaluate(() =>
+              [
+                document.body.innerText,
+                document.title,
+                ...[...document.querySelectorAll("a")].map((a) =>
+                  a.getAttribute("href"),
+                ),
+              ].join(" "),
+            ),
+            /licen[cs]e|credit|reactive|open.?source/i,
+          );
           await page
-            .getByRole("button", { name: "Modern", exact: false })
+            .getByRole("button", { name: "Use Modern look", exact: true })
             .click();
           await page.screenshot({
             path: path.join(out, `B-${width}-templates.png`),
@@ -246,7 +256,7 @@ export async function journeyChecks({
             ),
           );
           assert(saved.journey.complete);
-          assert.equal(saved.data.metadata.template, "kakuna");
+          assert.equal(saved.data.metadata.template, "modern");
           assert.equal(saved.data.metadata.page.format, "letter");
           assert(
             saved.data.metadata.layout.pages[0].main.indexOf("experience") <

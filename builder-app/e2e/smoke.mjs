@@ -464,13 +464,21 @@ try {
           assert.equal(bytes.subarray(0, 5).toString(), "%PDF-");
           assert(bytes.length > 10_000, `PDF only ${bytes.length} bytes`);
           const pdf = await extract(bytes);
-          inOrder(pdf.text, [
-            "Taylor Example",
-            "Research Lead",
-            "Operations Analyst",
-            "Reduced processing time",
-            "Delivered weekly reports",
-          ]);
+          inOrder(
+            pdf.text
+              .replace(/SUMMARY/g, "Summary")
+              .replace(/EXPERIENCE/g, "Experience")
+              .replace(/EDUCATION/g, "Education")
+              .replace(/SKILLS/g, "Skills")
+              .replace(/COMMUNITY WORK/g, "Community work"),
+            [
+              "Taylor Example",
+              "Research Lead",
+              "Operations Analyst",
+              "Reduced processing time",
+              "Delivered weekly reports",
+            ],
+          );
           const size = mobile ? [612, 792] : [595.28, 841.89];
           pdf.pages.forEach((p) =>
             p.size.forEach((n, i) => assert(Math.abs(n - size[i]) < 1)),
@@ -767,10 +775,10 @@ try {
   ]);
   await mode(page, "Design");
   for (const [name, templateId] of [
-    ["Classic", "onyx"],
-    ["Modern", "kakuna"],
-    ["Compact", "bronzor"],
-    ["Clean", "rhyhorn"],
+    ["Classic", "classic"],
+    ["Modern", "modern"],
+    ["Executive", "executive"],
+    ["Bold", "bold"],
   ]) {
     await check(
       "Templates",
@@ -799,27 +807,35 @@ try {
           `template-${templateId}.pdf`,
         );
         const pdf = await extract(bytes);
-        inOrder(pdf.text, [
-          "Taylor Example",
-          "Plain summary",
-          "Research Lead",
-          "Operations Analyst",
-          "Reduced processing time",
-          "Delivered weekly reports",
-          "Education",
-          "Bachelor of Science",
-          "Skills",
-          "Analysis",
-          "SQL",
-          "Community work",
-          "Neighborhood archive",
-        ]);
+        inOrder(
+          pdf.text
+            .replace(/SUMMARY/g, "Summary")
+            .replace(/EXPERIENCE/g, "Experience")
+            .replace(/EDUCATION/g, "Education")
+            .replace(/SKILLS/g, "Skills")
+            .replace(/COMMUNITY WORK/g, "Community work"),
+          [
+            "Taylor Example",
+            "Plain summary",
+            "Research Lead",
+            "Operations Analyst",
+            "Reduced processing time",
+            "Delivered weekly reports",
+            "Education",
+            "Bachelor of Science",
+            "Skills",
+            "Analysis",
+            "SQL",
+            "Community work",
+            "Neighborhood archive",
+          ],
+        );
         await writeFile(
           path.join(out, `template-${templateId}-text.json`),
           JSON.stringify(pdf, null, 2),
         );
         for (const p of pdf.pages) {
-          for (const color of p.colors)
+          for (const color of templateId === "classic" ? p.colors : [])
             assert(
               (color.length === 1 && /^#?0{6}$/i.test(color[0])) ||
                 (color.length === 3 && color.every((v) => v === 0)),
@@ -827,7 +843,7 @@ try {
             );
           for (const item of p.items.filter((i) => i.str.trim())) {
             const title =
-              /^(Taylor Example|Summary|Experience|Education|Skills|Community work|Research Lead|Operations Analyst|Bachelor of Science|(?:Jan\.? )?20\d{2}.*)$/.test(
+              /^(Taylor Example|Summary|Experience|Education|Skills|Community work|Research Lead|Operations Analyst|Bachelor of Science|(?:Jan\.? )?20\d{2}.*)$/i.test(
                 item.str.trim(),
               );
             const font = p.fonts[item.fontName];
@@ -869,17 +885,25 @@ try {
         await download(page, "Download PDF", "multipage.pdf"),
       );
       assert(pdf.pages.length >= 2);
-      inOrder(pdf.text, [
-        "Research Lead",
-        "Operations Analyst",
-        ...Array.from(
-          { length: 60 },
-          (_, i) =>
-            `Detailed project milestone ${String(i + 1).padStart(2, "0")}`,
-        ),
-        "Education",
-        "Bachelor of Science",
-      ]);
+      inOrder(
+        pdf.text
+          .replace(/SUMMARY/g, "Summary")
+          .replace(/EXPERIENCE/g, "Experience")
+          .replace(/EDUCATION/g, "Education")
+          .replace(/SKILLS/g, "Skills")
+          .replace(/COMMUNITY WORK/g, "Community work"),
+        [
+          "Research Lead",
+          "Operations Analyst",
+          ...Array.from(
+            { length: 60 },
+            (_, i) =>
+              `Detailed project milestone ${String(i + 1).padStart(2, "0")}`,
+          ),
+          "Education",
+          "Bachelor of Science",
+        ],
+      );
       return `${pdf.pages.length} pages, 60 ordered bullets`;
     },
   );
@@ -908,7 +932,7 @@ try {
   );
   await check(
     "Templates",
-    "DOCX enforces black text and title-only bold with an imported accent",
+    "DOCX keeps near-black body, approved accent and title-only bold",
     async () => {
       const zip = unzipSync(
         await download(page, "Download DOCX", "template-policy.docx"),
@@ -918,10 +942,9 @@ try {
         const content = match[1];
         if (!content.includes("<w:t")) continue;
         for (const color of content.matchAll(/<w:color w:val="([^"]+)"/g))
-          assert.equal(
-            color[1].toLowerCase(),
-            "000000",
-            `Nonblack DOCX run: ${content}`,
+          assert(
+            ["000000", "111111", "0b1f3a"].includes(color[1].toLowerCase()),
+            `Unexpected DOCX run color: ${content}`,
           );
         const text = [...content.matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g)]
           .map((m) => m[1])
@@ -979,7 +1002,15 @@ try {
       const pdf = await extract(
         await download(page, "Download PDF", "standard-sections.pdf"),
       );
-      inOrder(pdf.text, ["Section Fixture", ...cases.map((c) => c[2])]);
+      inOrder(
+        pdf.text
+          .replace(/SUMMARY/g, "Summary")
+          .replace(/EXPERIENCE/g, "Experience")
+          .replace(/EDUCATION/g, "Education")
+          .replace(/SKILLS/g, "Skills")
+          .replace(/COMMUNITY WORK/g, "Community work"),
+        ["Section Fixture", ...cases.map((c) => c[2])],
+      );
       const saved = await stored(page);
       assert(
         cases.every(
