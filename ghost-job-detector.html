@@ -108,7 +108,6 @@
         <nav class="nav-links" id="navLinks">
             <a href="/#grader">Grader <span class="nav-chip">Free</span></a>
             <a href="/ghost-job-detector.html">Ghost Check <span class="nav-chip">Free</span></a>
-            <a href="/career-direction.html">Career Report <span class="nav-chip">Free</span></a>
             <a href="/ats.html">What is ATS?</a>
             <a href="/pricing.html">Pricing</a>
             <a href="/blog/">Blog</a>
@@ -232,7 +231,7 @@
             <li><strong>Salary disclosure.</strong> Missing salary on a posting in CA, NY, WA, CO, or IL is illegal as of 2025. If a posting violates this, the employer is either careless or not actually hiring.</li>
             <li><strong>Vagueness.</strong> Real jobs name a team, a manager, a specific product, or specific responsibilities. Generic JDs with no specifics are ghost-leaning.</li>
         </ul>
-        <p>The final score combines two passes: a pattern-matching score (the rules above) and an AI vibe check that reads the posting in context and adds its own reasoning. Both contribute 50/50 to the final score, and the AI's reasons appear in the flag list tagged with an "AI" badge. We use gpt-4o for the AI pass.</p>
+        <p>The score adds up the rules above, capped at 100. Every flag that fired is listed with its points and the reason, so you can see exactly why a posting scored the way it did.</p>
     </section>
 </div>
 </main>
@@ -255,7 +254,6 @@
             <div class="footer-col">
                 <h4>Free tools</h4>
                 <a href="/keyword-extractor.html">Keyword extractor</a>
-                <a href="/career-direction.html">Career direction</a>
                 <a href="/behavioral-questions.html">Behavioral questions</a>
                 <a href="/follow-up-emails.html">Follow-up emails</a>
                 <a href="/salary-playbook.html">Salary playbook</a>
@@ -321,7 +319,6 @@
     var errEl = document.getElementById('ghostError');
     var resultEl = document.getElementById('ghostResult');
 
-    var WEBHOOK = 'https://n8n.stromation.com/webhook/resume-tailor';
 
     async function score() {
         var jd = (jdEl.value || '').trim();
@@ -414,46 +411,11 @@
         // Cap at 100
         if (total > 100) total = 100;
 
-        // Render heuristic-only result first so user sees something immediately.
+        // Rules-only score (the AI pass was retired 12-2026).
         renderResult(total, flags, null);
 
-        // Then call the AI vibe check and merge.
-        try {
-            var aiResp = await fetch(WEBHOOK, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mode: 'ghost_job_check',
-                    jd_text: jd,
-                    posted_days_ago: age,
-                    applicant_count: apps,
-                    state: st || '',
-                    salary_shown: salaryShown
-                })
-            });
-            var aiData = await aiResp.json();
-            if (aiData && typeof aiData.vibe_score === 'number' && isFinite(aiData.vibe_score)) {
-                var vibe = aiData.vibe_score;
-                var combined = Math.round((total * 0.5) + (vibe * 0.5));
-                var aiFlags = (Array.isArray(aiData.reasons) ? aiData.reasons : []).map(function (r) {
-                    if (typeof r === 'string') r = { label: r };
-                    if (!r || typeof r !== 'object') return null;
-                    var lbl = r.label || r.title || r.name || r.issue || '';
-                    var why = r.why || r.description || r.message || r.reason || '';
-                    if (!lbl && !why) return null;
-                    var pts = Number(r.pts);
-                    return { label: 'AI: ' + (lbl || why), pts: isFinite(pts) ? pts : 0, why: lbl ? why : '', isAi: true };
-                }).filter(Boolean);
-                var allFlags = flags.concat(aiFlags);
-                renderResult(combined, allFlags, { vibe: vibe, confidence: aiData.confidence, heuristic: total });
-            }
-        } catch(eA) {
-            // AI failed — keep the heuristic-only result. Nothing to do.
-            console.warn('[GhostCheck] AI vibe check failed:', eA);
-        } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = origLabel;
-        }
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
     }
 
     function renderResult(total, flags, aiInfo) {

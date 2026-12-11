@@ -8,73 +8,20 @@
       gtag('js', new Date());
       gtag('config', 'G-RW4Z3ETF5P');gtag('config', 'AW-18121492223');
     </script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Account | ATSHack</title>
-    <meta name="theme-color" content="#07080a">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0B1F3A">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        /* Today stripe — Pro habit hook above the fold */
-        .today-section{margin-top:.4rem}
-        .today-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem;margin-top:.4rem}
-        .today-cell{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:.25rem;padding:1.05rem 1.15rem;border-radius:14px;border:1px solid rgba(255,255,255,.10);background:rgba(20,22,32,.55);color:inherit;cursor:pointer;font:inherit;transition:border-color .15s ease,transform .15s ease,background .15s ease}
-        .today-cell[hidden]{display:none}
-        .today-cell:hover{border-color:rgba(250,204,21,.55);transform:translateY(-1px);background:rgba(20,22,32,.78)}
-        .today-cell--alert{border-color:rgba(239,68,68,.55);background:rgba(58,18,18,.45)}
-        .today-cell--alert:hover{border-color:rgba(239,68,68,.85);background:rgba(58,18,18,.62)}
-        .today-cell__num{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;line-height:1;color:#facc15;letter-spacing:.02em}
-        .today-cell--alert .today-cell__num{color:#fca5a5}
-        .today-cell__label{font-weight:600;font-size:.95rem;color:#f2f4f7}
-        .today-cell__hint{font-size:.78rem;color:#9ca3af;line-height:1.35}
-        .today-empty{margin:.6rem 0 0;color:#9ca3af;font-size:.92rem}
-
-        /* About you (unified profile) */
-        .profile-card{border:1px solid rgba(255,255,255,.10);background:rgba(20,22,32,.55);border-radius:14px;padding:1rem 1.15rem}
-        .profile-empty p{margin:0 0 .75rem;color:#9ca3af;font-size:.92rem;line-height:1.45}
-        .profile-empty[hidden]{display:none}
-        .profile-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-        .profile-summary[hidden]{display:none}
-        .profile-chips{display:flex;gap:.4rem;flex-wrap:wrap}
-        .profile-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.32rem .7rem;border-radius:999px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.35);color:#facc15;font-size:.82rem;font-weight:500;letter-spacing:.01em}
-        .profile-edit-btn{background:transparent;border:1px solid rgba(255,255,255,.18);color:#e2e8f0;padding:.4rem .9rem;border-radius:8px;font-size:.85rem;cursor:pointer;font:inherit}
-        .profile-edit-btn:hover{border-color:rgba(250,204,21,.55);color:#facc15}
-        .profile-modal__hint{margin:0 0 1rem;color:#9ca3af;font-size:.88rem;line-height:1.4}
-        .profile-remote-field{margin-top:.4rem}
-        .profile-remote-label{display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;color:#e2e8f0;font-size:.92rem}
-        .profile-remote-label input{width:1.05rem;height:1.05rem;accent-color:#facc15}
-
-        /* Resume outcome stats (per-resume "this version got 2 interviews") */
-        .resume-row__perf{display:inline-flex;margin-left:.6rem;padding:.15rem .55rem;border-radius:999px;background:rgba(148,163,184,.15);border:1px solid rgba(148,163,184,.25);color:#cbd5e1;font-size:.75rem;font-weight:500;letter-spacing:.01em;white-space:nowrap}
-        .resume-row__perf[hidden]{display:none}
-        .resume-row__perf--winner{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.40);color:#86efac}
-    </style>
+    <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/ats-tokens.css">
+    <link rel="stylesheet" href="/assets/dash.css">
 </head>
-<body>
-
-<div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow" aria-hidden="true"></div>
-<div class="bg-noise" aria-hidden="true"></div>
-
-<header class="nav">
-    <div class="nav-inner">
-        <a href="/" class="nav-brand">
-            <span class="brand-tile">ATS</span>
-            <span class="brand-name">ATSHack</span>
-        </a>
-        <nav class="nav-links">
-            <a href="/#generate">Tailor a resume</a>
-            <a href="/ats.html">What is ATS?</a>
-            <a href="#" id="logoutBtnNav">Sign out</a>
-        </nav>
-    </div>
-</header>
-
+<body class="dash dash--account">
+<header class="dash-nav"><div class="dash-wrap dash-nav__in"><a class="dash-logo" href="/" aria-label="ATSHack home"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="163" height="32"></a><nav class="dash-nav__links" aria-label="Main"><a href="/#generate">Tailor a resume</a><a href="/help.html">Help</a><a href="#" id="logoutBtnNav" class="dash-nav__quiet">Sign out</a></nav></div></header>
 <main class="account-main">
     <div class="account-shell">
         <div id="loadingState" class="account-loading">
@@ -209,7 +156,7 @@
                 <div class="today-grid" id="todayGrid">
                     <button type="button" class="today-cell" data-target="applicationsSection" id="todayFollowups" hidden>
                         <span class="today-cell__num" id="todayFollowupsNum">0</span>
-                        <span class="today-cell__label">follow-ups due</span>
+                        <span class="today-cell__label" id="todayFollowupsLabel">follow-ups due</span>
                         <span class="today-cell__hint">Move on these today.</span>
                     </button>
                     <button type="button" class="today-cell" data-target="applicationsSection" id="todayWaiting" hidden>
@@ -281,37 +228,7 @@
                     <span class="account-pill account-pill--quiet">Free for members</span>
                 </header>
                 <p class="account-soon">Resources to take you from "applied" to "offer accepted." Built for the rest of the job hunt, not just the resume.</p>
-                <div id="toolkitProBand" class="toolkit-pro-band" hidden>
-                    <div class="toolkit-pro-band__copy">
-                        <strong>Get all 4 Pro tools</strong>
-                        <span>STAR coach, AI follow-up emails, Career Roadmap, and application tracker. $15/mo, cancel anytime.</span>
-                    </div>
-                    <a href="/account.html?intent=pro_monthly" class="submit-btn submit-btn--inline">
-                        <span class="submit-btn__label">Go Pro &middot; $15/mo</span>
-                    </a>
-                </div>
                 <div class="toolkit-grid">
-                    <a href="/star.html" class="toolkit-card" id="toolkitStar">
-                        <span class="toolkit-card__pill" id="toolkitStarPill">Pro</span>
-                        <h3>STAR interview coach</h3>
-                        <p>Five behavioral questions tailored to a target role. AI feedback per answer, scored on STAR structure.</p>
-                        <span class="toolkit-card__lock-hint">Pro only · $15/mo</span>
-                        <span class="toolkit-card__more">Open coach &rarr;</span>
-                    </a>
-                    <a href="/followup.html" class="toolkit-card" id="toolkitFollowup">
-                        <span class="toolkit-card__pill" id="toolkitFollowupPill">Pro</span>
-                        <h3>AI follow-up email</h3>
-                        <p>Generate a recruiter-tested follow-up email tailored to your scenario: post-interview, ghosted, after a rejection. Edit and send.</p>
-                        <span class="toolkit-card__lock-hint">Pro only · $15/mo</span>
-                        <span class="toolkit-card__more">Open generator &rarr;</span>
-                    </a>
-                    <a href="/career-outlook.html" class="toolkit-card" id="toolkitOutlook">
-                        <span class="toolkit-card__pill" id="toolkitOutlookPill">Pro</span>
-                        <h3>Career roadmap + 90-day plan</h3>
-                        <p>Four sourced scenarios (stay, advance, specialize, pivot) with BLS pay projections and real cert costs. 90-day action plan with monthly accountability check-ins.</p>
-                        <span class="toolkit-card__lock-hint">Pro only · $15/mo</span>
-                        <span class="toolkit-card__more">Build your roadmap &rarr;</span>
-                    </a>
                     <a href="/behavioral-questions.html" class="toolkit-card">
                         <span class="toolkit-card__pill toolkit-card__pill--free">Free</span>
                         <h3>Behavioral question bank</h3>
@@ -344,25 +261,6 @@
                     <div class="resume-empty">No resumes yet. <a href="/#generate">Tailor your first one.</a></div>
                 </div>
                 <button type="button" class="resume-list__more" id="viewAllResumesBtn" hidden></button>
-            </section>
-
-            <!-- CAREER OUTLOOK (Pro) -->
-            <section class="account-section" id="outlookSection" hidden>
-                <header class="account-section-head">
-                    <h2>Career Roadmap</h2>
-                    <span class="account-pill" id="outlookDayPill" hidden></span>
-                </header>
-                <div id="outlookActive" hidden></div>
-                <div id="outlookEmpty" hidden>
-                    <div class="account-card">
-                        <p class="account-card__label">Pro feature</p>
-                        <h3 class="account-card__value">Should you stay or pivot?</h3>
-                        <p class="account-card__detail">Compare four paths with real numbers: stay, advance, specialize, or pivot. Each with BLS pay projections and real cert costs. Plus a 90-day plan you can check off here.</p>
-                        <a href="/career-outlook.html" class="submit-btn submit-btn--inline" style="margin-top:0.7rem;display:inline-flex;">
-                            <span class="submit-btn__label">Decide my next move &rarr;</span>
-                        </a>
-                    </div>
-                </div>
             </section>
 
             <!-- LATEST FROM PLAYBOOK -->
@@ -423,7 +321,6 @@
         </div>
     </div>
 </main>
-
 <!-- Avatar picker modal -->
 <div class="modal" id="avatarModal" hidden>
     <div class="modal__backdrop" data-avatar-close="1"></div>
@@ -649,110 +546,8 @@
 </div>
 
 <!-- FOLLOW-UP DRAFT MODAL -->
-<div class="modal apps-modal" id="followupDraftModal" hidden>
-    <div class="modal__backdrop" data-close="1"></div>
-    <div class="modal__panel apps-modal__panel" role="dialog" aria-modal="true" aria-labelledby="followupDraftTitle">
-        <header class="modal__head">
-            <div class="modal__head-info">
-                <h2 class="modal__title" id="followupDraftTitle">Follow-up draft</h2>
-                <p class="modal__sub" id="followupDraftSub"></p>
-            </div>
-            <div class="modal__nav">
-                <button type="button" class="modal__close" data-close="1" aria-label="Close">&times;</button>
-            </div>
-        </header>
-        <div class="modal__body apps-modal__body">
-            <div id="followupDraftLoading" class="account-loading" style="padding:1.5rem 0;text-align:center;">
-                <div class="spinner-large"></div>
-                <p>Drafting the email&hellip;</p>
-            </div>
-            <div id="followupDraftContent" hidden>
-                <div class="field">
-                    <label class="field-label" for="followupDraftSubject"><span class="field-name">Subject</span></label>
-                    <input type="text" id="followupDraftSubject" class="email-input" maxlength="200">
-                </div>
-                <div class="field">
-                    <label class="field-label" for="followupDraftBody"><span class="field-name">Body <span class="field-hint">edit before sending</span></span></label>
-                    <textarea id="followupDraftBody" rows="10" style="font-family:inherit;width:100%;"></textarea>
-                </div>
-                <div class="apps-form__actions" style="flex-wrap:wrap;gap:0.5rem;">
-                    <div class="apps-form__primary" style="flex-wrap:wrap;gap:0.5rem;">
-                        <button type="button" class="apps-form__cancel" id="followupCopyBtn">Copy to clipboard</button>
-                        <a href="#" class="submit-btn submit-btn--inline" id="followupGmailBtn" target="_blank" rel="noopener">
-                            <span class="submit-btn__label">Open in Gmail</span>
-                        </a>
-                        <button type="button" class="submit-btn submit-btn--inline" id="followupMarkSentBtn">
-                            <span class="submit-btn__label">Mark sent &amp; reschedule</span>
-                        </button>
-                    </div>
-                </div>
-                <p id="followupDraftStatus" class="apps-row__sub" style="margin-top:0.5rem;"></p>
-            </div>
-            <div id="followupDraftError" hidden class="apps-row__sub" style="color:#ff8a8a;padding:1rem 0;"></div>
-        </div>
-    </div>
-</div>
-
-<footer class="footer">
-    <div class="footer-inner">
-        <div class="footer-brand">
-            <span class="brand-tile">ATS</span>
-            <span>ATSHack</span>
-        </div>
-        <nav class="footer-cols" aria-label="Footer">
-            <div class="footer-col">
-                <h4>Product</h4>
-                <a href="/">Tailor a resume</a>
-                <a href="/#grader">Free resume grader</a>
-                <a href="/pricing.html">Pricing</a>
-                <a href="/about.html">About</a>
-                <a href="/help.html">Help</a>
-            </div>
-            <div class="footer-col">
-                <h4>Free tools</h4>
-                <a href="/keyword-extractor.html">Keyword extractor</a>
-                <a href="/career-direction.html">Career direction</a>
-                <a href="/behavioral-questions.html">Behavioral questions</a>
-                <a href="/follow-up-emails.html">Follow-up emails</a>
-                <a href="/salary-playbook.html">Salary playbook</a>
-            </div>
-            <div class="footer-col">
-                <h4>ATS guides</h4>
-                <a href="/ats.html">What is ATS?</a>
-                <a href="/workday-ats.html">Workday</a>
-                <a href="/greenhouse-ats.html">Greenhouse</a>
-                <a href="/lever-ats.html">Lever</a>
-                <a href="/icims-ats.html">iCIMS</a>
-                <a href="/taleo-ats.html">Oracle Taleo</a>
-                <a href="/glossary.html">Glossary</a>
-            </div>
-            <div class="footer-col">
-                <h4>Specialty resumes</h4>
-                <a href="/federal-resume.html">Federal / USAJOBS</a>
-                <a href="/nursing-resume.html">Nursing</a>
-                <a href="/trades-resume.html">Trades</a>
-                <a href="/career-outlook.html">Career Roadmap (Pro)</a>
-            </div>
-            <div class="footer-col">
-                <h4>Compare</h4>
-                <a href="/vs-jobscan.html">vs Jobscan</a>
-                <a href="/vs-teal.html">vs Teal</a>
-                <a href="/vs-resume-worded.html">vs Resume Worded</a>
-                <a href="/blog/">Blog</a>
-            </div>
-        </nav>
-        <div class="footer-meta">
-            <a href="/privacy.html">Privacy</a>
-            &nbsp;&middot;&nbsp;
-            <a href="/terms.html">Terms</a>
-            &nbsp;&middot;&nbsp;
-            <a href="mailto:contact@atshack.com">contact@atshack.com</a>
-            &nbsp;&middot;&nbsp;
-            <span>&copy; 2026 ATSHack</span>
-        </div>
-    </div>
-</footer>
-
+<footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
+<script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
 <script>
@@ -1368,12 +1163,6 @@
     var planCta = document.getElementById('planCta');
     var statPlan = document.getElementById('statPlan');
     var statPlanSub = document.getElementById('statPlanSub');
-    var toolkitStarPill = document.getElementById('toolkitStarPill');
-    var toolkitStar = document.getElementById('toolkitStar');
-    var toolkitFollowup = document.getElementById('toolkitFollowup');
-    var toolkitFollowupPill = document.getElementById('toolkitFollowupPill');
-    var toolkitOutlook = document.getElementById('toolkitOutlook');
-    var toolkitOutlookPill = document.getElementById('toolkitOutlookPill');
     var isPro = !!(sub && (sub.plan === 'pro_monthly' || sub.plan === 'pro_yearly') && sub.status === 'active');
 
     // ── TODAY STRIPE (Pro habit hook) ──────────────────────────────────────
@@ -1390,13 +1179,13 @@
 
         var followupsDue = (window.__todayApps || []).filter(function(a) {
             if (!a || !a.follow_up_at) return false;
-            var d = new Date(a.follow_up_at); d.setHours(23, 59, 59, 999);
+            var d = ATSDate.parse(a.follow_up_at); d.setHours(23, 59, 59, 999);
             return d.getTime() <= now;
         }).length;
 
         var waiting14 = (window.__todayApps || []).filter(function(a) {
             if (!a || a.status !== 'applied' || !a.applied_at) return false;
-            var d = new Date(a.applied_at);
+            var d = ATSDate.parse(a.applied_at);
             var days = Math.floor((now - d.getTime()) / 86400000);
             return days >= 14;
         }).length;
@@ -1420,6 +1209,10 @@
             if (!el || !numEl) return;
             if (c.n > 0) {
                 numEl.textContent = c.n;
+                if (c.id === 'todayFollowups') {
+                    var fl = document.getElementById('todayFollowupsLabel');
+                    if (fl) fl.textContent = c.n === 1 ? 'follow-up due' : 'follow-ups due';
+                }
                 el.hidden = false;
                 if (c.alert) el.classList.add('today-cell--alert');
                 else el.classList.remove('today-cell--alert');
@@ -1454,19 +1247,9 @@
             ? 'Renews ' + new Date(sub.current_period_end).toLocaleDateString()
             : 'Active';
         planDetail.textContent = detail;
-        statPlanSub.textContent = 'Coach + history';
+        statPlanSub.textContent = 'Tracker + history';
         planCta.textContent = 'Manage subscription';
         planCta.dataset.action = 'manage';
-        toolkitStarPill.textContent = 'Active';
-        toolkitStarPill.classList.add('toolkit-card__pill--free');
-        if (toolkitFollowupPill) {
-            toolkitFollowupPill.textContent = 'Active';
-            toolkitFollowupPill.classList.add('toolkit-card__pill--free');
-        }
-        if (toolkitOutlookPill) {
-            toolkitOutlookPill.textContent = 'Active';
-            toolkitOutlookPill.classList.add('toolkit-card__pill--free');
-        }
 
         // Pro cap is over the BILLING period, not calendar month. Count
         // pro-tagged sessions since the window start. Direct Supabase read,
@@ -1502,15 +1285,9 @@
             : "You've used your 50 this period · resets " + (sub.current_period_end ? new Date(sub.current_period_end).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'soon');
     } else {
         planCta.dataset.action = 'upgrade';
-        toolkitStar.dataset.locked = '1';
-        if (toolkitFollowup) toolkitFollowup.dataset.locked = '1';
-        if (toolkitOutlook) toolkitOutlook.dataset.locked = '1';
-        var toolkitProBand = document.getElementById('toolkitProBand');
-        if (toolkitProBand) toolkitProBand.hidden = false;
     }
 
     var WEBHOOK = 'https://n8n.stromation.com/webhook/resume-tailor';
-    var OUTLOOK_WEBHOOK = 'https://n8n.stromation.com/webhook/career-outlook';
 
     // Refetch stat-strip counts on tab return so a tailoring done in another
     // tab (or after navigating back from /success) shows up without a
@@ -1630,29 +1407,6 @@
         startPlanCheckout(intent, planCta);
     })();
 
-    toolkitStar.addEventListener('click', function(e) {
-        if (toolkitStar.dataset.locked) {
-            e.preventDefault();
-            planCta.click();
-        }
-    });
-    if (toolkitFollowup) {
-        toolkitFollowup.addEventListener('click', function(e) {
-            if (toolkitFollowup.dataset.locked) {
-                e.preventDefault();
-                planCta.click();
-            }
-        });
-    }
-    if (toolkitOutlook) {
-        toolkitOutlook.addEventListener('click', function(e) {
-            if (toolkitOutlook.dataset.locked) {
-                e.preventDefault();
-                planCta.click();
-            }
-        });
-    }
-
     // ── PACKS ─────────────────────────────────────────────────────────────
     // packsR comes from the pack_status webhook: { packs: [...], total_credits: N }
     var packs = (packsR && packsR.packs) || [];
@@ -1733,6 +1487,7 @@
             +   '<span class="resume-row__perf" data-perf-for="' + r.id + '" hidden></span>'
             + '</button>'
             + '<div class="resume-row__actions">'
+            +   '<a class="resume-row__btn resume-row__btn--main" data-action="edit" href="/dashboard/edit/?id=' + encodeURIComponent(r.id) + '">Edit</a>'
             +   '<button type="button" class="resume-row__btn" data-action="rename" aria-label="Rename">Rename</button>'
             +   '<button type="button" class="resume-row__btn resume-row__btn--danger" data-action="delete" aria-label="Delete">Delete</button>'
             + '</div>'
@@ -2057,6 +1812,7 @@
         var actionBtn = e.target.closest('[data-action]');
         var action = actionBtn ? actionBtn.dataset.action : 'open';
         var rid = row.dataset.resumeId;
+        if (action === 'edit') return; // plain link to the editor
         e.preventDefault();
         if (action === 'rename') {
             startRowRename(row, rid);
@@ -2429,7 +2185,7 @@
         }
         function dueText(iso) {
             if (!iso) return '';
-            var d = new Date(iso); d.setHours(0,0,0,0);
+            var d = ATSDate.parse(iso); d.setHours(0,0,0,0);
             var t = new Date(); t.setHours(0,0,0,0);
             var days = Math.round((d.getTime() - t.getTime()) / 86400000);
             if (days < 0) return Math.abs(days) + 'd overdue';
@@ -2438,33 +2194,30 @@
             return 'in ' + days + 'd';
         }
         function isoDate(iso) {
-            if (!iso) return '';
-            var d = new Date(iso);
-            var pad = function(n) { return n < 10 ? '0' + n : '' + n; };
-            return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+            return ATSDate.format(iso);
         }
         function relativeApplied(iso) {
             if (!iso) return '';
-            var d = new Date(iso); d.setHours(0,0,0,0);
+            var d = ATSDate.parse(iso); d.setHours(0,0,0,0);
             var t = new Date(); t.setHours(0,0,0,0);
             var days = Math.round((t.getTime() - d.getTime()) / 86400000);
             if (days <= 0) return 'applied today';
             if (days === 1) return 'applied 1 day ago';
             if (days < 14) return 'applied ' + days + ' days ago';
             if (days < 30) return 'applied ' + Math.round(days / 7) + ' weeks ago';
-            return 'applied ' + new Date(iso).toLocaleDateString();
+            return 'applied ' + ATSDate.parse(iso).toLocaleDateString();
         }
         function followupKind(a) {
             // returns null | 'first' | 'overdue' | 'ghosted'
             if (a.status !== 'applied') return null;
-            var appliedAt = a.applied_at ? new Date(a.applied_at) : null;
+            var appliedAt = a.applied_at ? ATSDate.parse(a.applied_at) : null;
             if (!appliedAt) return null;
             var t = new Date(); t.setHours(0,0,0,0);
             appliedAt.setHours(0,0,0,0);
             var days = Math.round((t.getTime() - appliedAt.getTime()) / 86400000);
             // honor explicit follow_up_at if set and past/today
             if (a.follow_up_at) {
-                var f = new Date(a.follow_up_at); f.setHours(23,59,59,999);
+                var f = ATSDate.parse(a.follow_up_at); f.setHours(23,59,59,999);
                 if (f.getTime() <= Date.now()) return days >= 14 ? 'ghosted' : 'overdue';
                 return null;
             }
@@ -2478,8 +2231,8 @@
             var rel = relativeApplied(a.applied_at);
             var kind = followupKind(a);
             var fuBtn = '';
-            if (kind === 'first') fuBtn = '<button type="button" class="apps-row__followup" data-followup="' + esc(a.id) + '" data-followup-type="post_application">Draft follow-up</button>';
-            else if (kind === 'overdue') fuBtn = '<button type="button" class="apps-row__followup apps-row__followup--alert" data-followup="' + esc(a.id) + '" data-followup-type="post_application">Draft follow-up</button>';
+            if (kind === 'first') fuBtn = '<button type="button" class="apps-row__followup" data-followup="' + esc(a.id) + '" data-followup-type="post_application">Follow-up templates</button>';
+            else if (kind === 'overdue') fuBtn = '<button type="button" class="apps-row__followup apps-row__followup--alert" data-followup="' + esc(a.id) + '" data-followup-type="post_application">Follow-up templates</button>';
             else if (kind === 'ghosted') fuBtn = '<button type="button" class="apps-row__followup apps-row__followup--alert" data-followup="' + esc(a.id) + '" data-followup-type="ghosted_check_in">Check in</button>';
             return '<div class="apps-row" data-app-id="' + a.id + '">'
                 + '<div class="apps-row__main">'
@@ -2505,7 +2258,7 @@
             }
             var dueCount = apps.filter(function(a) {
                 if (!a.follow_up_at) return false;
-                var d = new Date(a.follow_up_at); d.setHours(23,59,59,999);
+                var d = ATSDate.parse(a.follow_up_at); d.setHours(23,59,59,999);
                 return d.getTime() <= Date.now();
             }).length;
             if (dueCount > 0) {
@@ -2536,7 +2289,7 @@
             document.getElementById('appCompany').value = (app && app.company) || '';
             document.getElementById('appRole').value = (app && app.role) || '';
             document.getElementById('appStatus').value = (app && app.status) || 'applied';
-            document.getElementById('appAppliedAt').value = app && app.applied_at ? isoDate(app.applied_at) : isoDate(new Date().toISOString());
+            document.getElementById('appAppliedAt').value = app && app.applied_at ? isoDate(app.applied_at) : ATSDate.today();
             document.getElementById('appFollowUpAt').value = app && app.follow_up_at ? isoDate(app.follow_up_at) : '';
             document.getElementById('appResume').value = (app && app.resume_id) || '';
             document.getElementById('appSourceUrl').value = (app && app.source_url) || '';
@@ -2566,16 +2319,16 @@
 
         function buildAppInsight(app) {
             var status = app.status || 'applied';
-            var appliedAt = app.applied_at ? new Date(app.applied_at) : null;
+            var appliedAt = app.applied_at ? ATSDate.parse(app.applied_at) : null;
             var now = new Date();
             var daysSince = appliedAt ? Math.floor((now.setHours(0,0,0,0) - new Date(appliedAt).setHours(0,0,0,0)) / 86400000) : null;
             now = new Date();
-            var followUpAt = app.follow_up_at ? new Date(app.follow_up_at) : null;
+            var followUpAt = app.follow_up_at ? ATSDate.parse(app.follow_up_at) : null;
             var followUpDays = followUpAt ? Math.floor((new Date(followUpAt).setHours(0,0,0,0) - now.setHours(0,0,0,0)) / 86400000) : null;
 
             var POST_APP = '/follow-up-emails.html';
             var SALARY = '/salary-playbook.html';
-            var FOLLOWUP_AI = '/followup.html';
+            var FOLLOWUP_AI = '/follow-up-emails.html';
 
             var rec;
             if (status === 'applied') {
@@ -2593,7 +2346,7 @@
                 } else if (daysSince <= 20) {
                     rec = { action: 'One sharper nudge with a one-line pitch, then move on.',
                             why: 'After two weeks of silence, the application is likely cold. A final, specific nudge sometimes works.',
-                            cta: { label: 'Generate a custom follow-up', href: FOLLOWUP_AI } };
+                            cta: { label: 'Open the follow-up templates', href: FOLLOWUP_AI } };
                 } else {
                     rec = { action: 'Mark as ghosted and prioritize fresh applications.',
                             why: 'Past 3 weeks, the role has almost certainly moved on. Spend that energy on new openings.' };
@@ -2614,7 +2367,7 @@
                 } else {
                     rec = { action: 'One last polite nudge, then assume the answer is no.',
                             why: 'Long silence after an interview usually means you didn\'t make the cut. Recruiters often ghost rather than reject formally.',
-                            cta: { label: 'Generate a custom follow-up', href: FOLLOWUP_AI } };
+                            cta: { label: 'Open the follow-up templates', href: FOLLOWUP_AI } };
                 }
             } else if (status === 'offer') {
                 rec = { action: "Don't sign yet. Counter at +10 to 15% base.",
@@ -2681,117 +2434,6 @@
             if (e.key === 'Escape' && !appsViewModal.hidden) closeInsightsModal();
         });
 
-        // ===== FOLLOW-UP DRAFT MODAL =====
-        var followupDraftModal = document.getElementById('followupDraftModal');
-        var followupDraftLoading = document.getElementById('followupDraftLoading');
-        var followupDraftContent = document.getElementById('followupDraftContent');
-        var followupDraftError = document.getElementById('followupDraftError');
-        var followupDraftSubject = document.getElementById('followupDraftSubject');
-        var followupDraftBody = document.getElementById('followupDraftBody');
-        var followupDraftSub = document.getElementById('followupDraftSub');
-        var followupDraftStatus = document.getElementById('followupDraftStatus');
-        var followupCopyBtn = document.getElementById('followupCopyBtn');
-        var followupGmailBtn = document.getElementById('followupGmailBtn');
-        var followupMarkSentBtn = document.getElementById('followupMarkSentBtn');
-        var followupCurrentApp = null;
-
-        function closeFollowupDraft() {
-            followupDraftModal.hidden = true;
-            document.body.style.overflow = '';
-            followupCurrentApp = null;
-        }
-        followupDraftModal.addEventListener('click', function(e) {
-            if (e.target.dataset && e.target.dataset.close) closeFollowupDraft();
-        });
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && !followupDraftModal.hidden) closeFollowupDraft();
-        });
-
-        async function openFollowupDraft(app, type) {
-            followupCurrentApp = app;
-            followupDraftLoading.hidden = false;
-            followupDraftContent.hidden = true;
-            followupDraftError.hidden = true;
-            followupDraftStatus.textContent = '';
-            followupDraftSub.textContent = (app.company || '') + ' · ' + (app.role || '');
-            followupDraftModal.hidden = false;
-            document.body.style.overflow = 'hidden';
-
-            try {
-                var resp = await fetch(WEBHOOK, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        mode: 'followup_email',
-                        user_id: user.id,
-                        company: app.company || '',
-                        role: app.role || '',
-                        type: type || 'post_application',
-                        notes: app.notes || ''
-                    })
-                });
-                var data = await resp.json();
-                if (data.error) throw new Error(data.error);
-                var subject = data.subject || ((type === 'ghosted_check_in' ? 'Following up on ' : 'Re: ') + (app.role || 'application'));
-                var body = data.body || '';
-                followupDraftSubject.value = subject;
-                followupDraftBody.value = body;
-                followupDraftLoading.hidden = true;
-                followupDraftContent.hidden = false;
-                updateGmailLink();
-            } catch (err) {
-                followupDraftLoading.hidden = true;
-                followupDraftError.textContent = 'Could not draft email: ' + (err.message || 'unknown error');
-                followupDraftError.hidden = false;
-            }
-        }
-
-        function updateGmailLink() {
-            var subj = encodeURIComponent(followupDraftSubject.value);
-            var body = encodeURIComponent(followupDraftBody.value);
-            followupGmailBtn.href = 'https://mail.google.com/mail/?view=cm&fs=1&su=' + subj + '&body=' + body;
-        }
-        followupDraftSubject.addEventListener('input', updateGmailLink);
-        followupDraftBody.addEventListener('input', updateGmailLink);
-
-        followupCopyBtn.addEventListener('click', function() {
-            var text = 'Subject: ' + followupDraftSubject.value + '\n\n' + followupDraftBody.value;
-            (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
-                .then(function() { followupDraftStatus.textContent = 'Copied subject + body to clipboard.'; })
-                .catch(function() {
-                    followupDraftBody.select();
-                    document.execCommand('copy');
-                    followupDraftStatus.textContent = 'Copied (body only). Subject is above.';
-                });
-        });
-
-        followupMarkSentBtn.addEventListener('click', async function() {
-            if (!followupCurrentApp) return;
-            followupMarkSentBtn.disabled = true;
-            // Reschedule the follow-up reminder 14 days out, leave status as 'applied'
-            var next = new Date(); next.setDate(next.getDate() + 14);
-            var nextIso = isoDate(next.toISOString());
-            try {
-                await window.__sb.from('resumego_applications').update({
-                    follow_up_at: nextIso,
-                    notes: ((followupCurrentApp.notes || '') + '\n[' + new Date().toLocaleDateString() + '] Follow-up sent.').trim()
-                }).eq('id', followupCurrentApp.id).eq('user_id', user.id);
-                // Refresh local state
-                var idx = apps.findIndex(function(x) { return x.id === followupCurrentApp.id; });
-                if (idx >= 0) {
-                    apps[idx].follow_up_at = nextIso;
-                    apps[idx].notes = ((apps[idx].notes || '') + '\n[' + new Date().toLocaleDateString() + '] Follow-up sent.').trim();
-                }
-                renderApps();
-                followupDraftStatus.textContent = 'Marked sent. Next reminder in 14 days.';
-                setTimeout(closeFollowupDraft, 1200);
-            } catch (err) {
-                followupDraftStatus.textContent = 'Could not save: ' + (err.message || 'unknown error');
-            } finally {
-                followupMarkSentBtn.disabled = false;
-            }
-        });
-
         appsListEl.addEventListener('click', async function(e) {
             // Delete button: confirm + remove
             var delBtn = e.target.closest('[data-delete]');
@@ -2809,14 +2451,11 @@
                 if (a) openAppsModal(a);
                 return;
             }
-            // Draft follow-up button: open follow-up draft modal
+            // Follow-up button: open the free follow-up templates
             var fuBtn = e.target.closest('[data-followup]');
             if (fuBtn) {
                 e.stopPropagation();
-                var fuId = fuBtn.dataset.followup;
-                var fuType = fuBtn.dataset.followupType || 'post_application';
-                var fuApp = apps.find(function(x) { return x.id === fuId; });
-                if (fuApp) openFollowupDraft(fuApp, fuType);
+                window.location.href = '/follow-up-emails.html';
                 return;
             }
             // Row default: open insights
@@ -2839,7 +2478,7 @@
                 company: company,
                 role: role,
                 status: document.getElementById('appStatus').value,
-                applied_at: document.getElementById('appAppliedAt').value || new Date().toISOString().slice(0,10),
+                applied_at: document.getElementById('appAppliedAt').value || ATSDate.today(),
                 follow_up_at: document.getElementById('appFollowUpAt').value || null,
                 resume_id: document.getElementById('appResume').value || null,
                 source_url: document.getElementById('appSourceUrl').value.trim() || null,
@@ -2911,138 +2550,7 @@
         })();
     }
 
-    // ── CAREER OUTLOOK (Pro feature) ──────────────────────────────────────
-    var outlookSection = document.getElementById('outlookSection');
-    var outlookActive = document.getElementById('outlookActive');
-    var outlookEmpty = document.getElementById('outlookEmpty');
-    var outlookDayPill = document.getElementById('outlookDayPill');
-
-    function escOut(s) {
-        return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    }
-
-    function pickCurrentMonthKey(createdIso) {
-        if (!createdIso) return 'month_1';
-        var days = Math.floor((Date.now() - new Date(createdIso).getTime()) / 86400000);
-        if (days < 30) return 'month_1';
-        if (days < 60) return 'month_2';
-        return 'month_3';
-    }
-
-    function renderOutlookActive(d) {
-        outlookActive.hidden = false;
-        outlookEmpty.hidden = true;
-        var cur = d.current || {};
-        var plan = d.plan_90day || {};
-        var ps = d.plan_status || {};
-        var token = d.status_token;
-        var startedAt = d.created_at ? new Date(d.created_at) : null;
-        var daysIn = startedAt ? Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 86400000)) : 0;
-        var pctDone = Math.min(100, Math.round((daysIn / 90) * 100));
-        var nextCheck = d.next_checkin_at ? new Date(d.next_checkin_at) : null;
-        var nextCheckStr = nextCheck ? nextCheck.toLocaleDateString(undefined, { month:'short', day:'numeric' }) : '--';
-        var verdict = (d.verdict || '').toLowerCase();
-        var verdictLabels = { stay: 'STAY', advance: 'ADVANCE', specialize: 'SPECIALIZE', pivot: 'PIVOT' };
-        var verdictTags = {
-            stay: 'Keep your job. The pattern says you are in a good spot.',
-            advance: 'Push for promotion or a market-rate raise where you are.',
-            specialize: 'Go deep on a high-premium niche in your role.',
-            pivot: 'Time to jump. Your current path is capped.'
-        };
-
-        outlookDayPill.hidden = false;
-        outlookDayPill.textContent = 'Day ' + daysIn + ' of 90';
-
-        var currentKey = pickCurrentMonthKey(d.created_at);
-        var month = plan[currentKey] || plan.month_1 || { tasks: [] };
-
-        function taskState(id) { var v = ps[id]; return (v && v.status) || 'open'; }
-
-        var tasksHtml = '';
-        (month.tasks || []).forEach(function(t) {
-            var st = taskState(t.id);
-            var icon = st==='did' ? '&#10003;' : (st==='skipped' ? '&times;' : (st==='wip' ? '&hellip;' : ''));
-            tasksHtml += '<div class="outlook-task" data-task="' + escOut(t.id) + '">'
-                + '<div class="outlook-check outlook-check--' + escOut(st) + '">' + icon + '</div>'
-                + '<div class="outlook-task-body">'
-                +   '<p class="outlook-task-title">' + escOut(t.title) + '</p>'
-                +   '<p class="outlook-task-meta">' + escOut(t.meta || '') + (t.metric ? ' &middot; <em>Metric: ' + escOut(t.metric) + '</em>' : '') + '</p>'
-                +   '<div class="outlook-task-actions">'
-                +     '<button type="button" class="outlook-task-btn" data-status="did">Did it</button>'
-                +     '<button type="button" class="outlook-task-btn" data-status="wip">In progress</button>'
-                +     '<button type="button" class="outlook-task-btn" data-status="skipped">Skip</button>'
-                +   '</div>'
-                + '</div></div>';
-        });
-        if (!tasksHtml) tasksHtml = '<p class="account-card__detail">No tasks for this month.</p>';
-
-        var verdictBlock = verdict
-            ? '<div class="outlook-verdict outlook-verdict--' + escOut(verdict) + '">'
-            +   '<span class="outlook-verdict__eyebrow">Our pick</span>'
-            +   '<span class="outlook-verdict__title">' + escOut(verdictLabels[verdict] || verdict) + '</span>'
-            +   '<span class="outlook-verdict__tag">' + escOut(verdictTags[verdict] || '') + '</span>'
-            + '</div>'
-            : '';
-
-        outlookActive.innerHTML = ''
-            + '<div class="account-card outlook-card">'
-            +   '<div class="outlook-head">'
-            +     '<div>'
-            +       '<p class="account-card__label">' + escOut(cur.title || 'Career Roadmap') + (cur.level ? ' &middot; ' + escOut(cur.level) : '') + '</p>'
-            +       '<h3 class="account-card__value">' + escOut(month.title || 'This month') + '</h3>'
-            +       '<p class="account-card__detail">Next check-in ' + escOut(nextCheckStr) + ' &middot; <a href="/career-outlook.html" class="account-section-link">Full report &rarr;</a></p>'
-            +     '</div>'
-            +   '</div>'
-            +   verdictBlock
-            +   '<div class="outlook-progress"><div class="outlook-progress-fill" style="width:' + pctDone + '%;"></div></div>'
-            +   '<div class="outlook-tasks">' + tasksHtml + '</div>'
-            + '</div>';
-
-        // Wire task buttons
-        outlookActive.querySelectorAll('.outlook-task').forEach(function(row) {
-            var taskId = row.dataset.task;
-            row.querySelectorAll('.outlook-task-btn').forEach(function(btn) {
-                btn.addEventListener('click', function() {
-                    var st = btn.dataset.status;
-                    fetch(OUTLOOK_WEBHOOK, {
-                        method: 'POST',
-                        headers: { 'Content-Type':'application/json' },
-                        body: JSON.stringify({ mode:'outlook_status', token:token, task_id:taskId, status:st })
-                    }).then(function() {
-                        var check = row.querySelector('.outlook-check');
-                        check.className = 'outlook-check outlook-check--' + st;
-                        check.innerHTML = st==='did'?'&#10003;':(st==='skipped'?'&times;':(st==='wip'?'&hellip;':''));
-                    });
-                });
-            });
-        });
-    }
-
-    function renderOutlookEmpty() {
-        outlookActive.hidden = true;
-        outlookEmpty.hidden = false;
-        outlookDayPill.hidden = true;
-    }
-
-    if (isPro) {
-        outlookSection.hidden = false;
-        (async function() {
-            try {
-                var r = await fetch(OUTLOOK_WEBHOOK, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ mode: 'outlook_get', user_id: user.id })
-                });
-                var d = await r.json().catch(function(){return{};});
-                if (d && d.active) renderOutlookActive(d);
-                else renderOutlookEmpty();
-            } catch (err) {
-                renderOutlookEmpty();
-            }
-        })();
-    }
 })();
 </script>
-
 </body>
 </html>

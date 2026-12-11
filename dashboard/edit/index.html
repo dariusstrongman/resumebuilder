@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Edit resume | ATSHack</title>
+    <meta name="theme-color" content="#0B1F3A">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/ats-tokens.css">
+    <link rel="stylesheet" href="/assets/editor/editor.css">
+</head>
+<body class="ed-body">
+<header class="ed-top" id="edTop">
+    <a href="/" class="ed-brand" aria-label="ATSHack home"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="163" height="32"></a>
+    <a class="ed-back" href="/account.html" id="edBack">&larr;<span>&nbsp;Dashboard</span></a>
+    <div class="ed-title" id="edTitle"><span class="ed-title__label">Editing</span><span class="ed-title__name" id="edName">Resume</span><span class="ed-chip" id="edDemo" hidden>Sample</span></div>
+    <div class="ed-top__spacer"></div>
+    <div class="ed-seg" role="group" aria-label="Page length">
+        <button type="button" class="ed-seg__btn" id="pg1" data-pref="1" aria-pressed="true">1 page</button>
+        <button type="button" class="ed-seg__btn" id="pg2" data-pref="2" aria-pressed="false">2 pages</button>
+    </div>
+    <span class="ed-state" id="edState" role="status">Saved</span>
+    <button type="button" class="btn btn-outline btn-sm" id="btnSave">Save</button>
+    <button type="button" class="btn btn-outline btn-sm" id="btnWord">Word</button>
+    <button type="button" class="btn btn-sm" id="btnPdf">PDF</button>
+</header>
+
+<div class="ed-bar" id="edBar" aria-live="polite">
+    <div class="ed-bar__hint" id="barHint">Click any line on the resume to edit it.</div>
+    <div class="ed-bar__sel" id="barSel" hidden>
+        <span class="ed-bar__label" id="barLabel"></span>
+        <span class="ed-bar__btns" id="barBtns"></span>
+    </div>
+    <div class="ed-bar__undo">
+        <button type="button" class="ed-act" id="btnZoom" hidden>Zoom in</button>
+        <button type="button" class="ed-ico" id="btnUndo" title="Undo" aria-label="Undo" disabled>&#8630;</button>
+        <button type="button" class="ed-ico" id="btnRedo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
+    </div>
+</div>
+
+<main class="ed-main">
+    <section class="ed-stage" id="edStage" aria-label="Resume preview">
+        <div class="ed-chips" id="edChips"><span class="ed-hint" id="edHint">Tap any line to edit</span><a href="#cardScore" id="chipScore">ATS: not checked</a><a href="#cardFit" id="chipFit">&ndash;</a></div>
+        <div class="ed-gate" id="edGate" hidden></div>
+        <div class="ed-paper" id="edPaper"><iframe id="edFrame" title="Resume preview" tabindex="-1"></iframe></div>
+    </section>
+
+    <aside class="ed-side" aria-label="Checks">
+        <section class="ed-card" id="cardScore">
+            <div class="ed-card__head"><h2>ATS score</h2><button type="button" class="ed-link" id="btnGrade">Check now</button></div>
+            <div class="ed-score" id="scoreBox">
+                <div class="ed-score__num ed-score__num--none" id="scoreNum"></div>
+                <div class="ed-score__meta"><div id="scoreLine">Not checked yet</div><div class="ed-muted" id="scoreSub">Checks again a few seconds after you stop typing.</div></div>
+            </div>
+            <ul class="ed-issues" id="scoreIssues"></ul>
+            <div class="ed-divider"></div>
+            <div id="cardFit"><div class="ed-card__head"><h2>Page fit</h2></div>
+            <div class="ed-fit" id="fitLine">&ndash;</div>
+            <div class="ed-bar2" aria-hidden="true"><i id="fitFill"></i></div>
+            <div class="ed-muted" id="fitSub"></div></div>
+        <div class="ed-fixes-wrap" id="cardFixes" hidden><div class="ed-divider"></div>
+            <div class="ed-fixes-title">Cleaned for you</div>
+            <ul class="ed-fixes" id="fixList"></ul>
+        </div>
+        </section>
+        <details class="ed-how"><summary>How this works</summary><p class="ed-muted">The preview, the PDF and the Word file come from one template, so they match. Dashes and semicolons are swapped for commas, and bold stays on titles only. The page estimate here is checked against the real page when you download.</p></details>
+    </aside>
+</main>
+
+<div class="ed-sheet" id="edSheet" hidden role="dialog" aria-label="Edit line">
+    <div class="ed-sheet__head"><span id="sheetLabel"></span><button type="button" class="btn btn-sm" id="sheetDone">Done</button></div>
+    <textarea id="sheetText" rows="3" aria-label="Line text"></textarea>
+    <div class="ed-bar__btns" id="sheetBtns"></div>
+</div>
+<div class="ed-toast" id="edToast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/auth-config.js"></script>
+<script src="/assets/editor/resume-core.js"></script>
+<script src="/assets/editor/editor.js"></script>
+</body>
+</html>

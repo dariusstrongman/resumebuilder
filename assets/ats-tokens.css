@@ -1,0 +1,44 @@
+/* ats-tokens.css (12-10): the ATSHack design tokens, taken from the new homepage (builder v3, assets/ats-site.css).
+   One file for every app page (dashboard, login, resume editor). Use the variables, never hard-coded values.
+   Fonts: Newsreader (display/headings), Figtree (text/UI). */
+@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{
+  /* type */
+  --f-text:"Figtree",system-ui,sans-serif;
+  --f-disp:"Newsreader",Georgia,serif;
+  --fs-body:17px; --fs-small:14px; --fs-label:12.5px;
+  --fs-h1:clamp(34px,4vw,52px); --fs-h2:clamp(24px,2.4vw,32px); --fs-h3:19px;
+  /* colour */
+  --paper:#F6F7FB;   /* page background */
+  --card:#fff;       /* cards, panels */
+  --tint:#EEF1F8;    /* soft fills, hovers */
+  --line:#E3E7F0;    /* borders */
+  --line-2:#D5DCE7;  /* stronger borders, inputs */
+  --ink:#141A2C;     /* main text */
+  --ink-2:#4A546B;   /* secondary text */
+  --ink-3:#6B7489;   /* muted text, labels */
+  --field:#0B1F3A;   /* deep navy: dark bands, navy buttons */
+  --field2:#132B4F;
+  --kick:#2B4C86;    /* eyebrows, links */
+  --act:#FFB547;     /* the one action colour (amber) */
+  --act-ink:#0B1F3A; /* text on amber */
+  --hi:#FFE3A8;      /* highlight */
+  --ok:#1F7A4A; --ok-soft:#DDF2E5;
+  --bad:#9A3B2E; --bad-soft:#F7E3DF;
+  --focus:#FFB547;
+  /* space + shape */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
+  --shadow-card:0 1px 2px rgba(11,31,58,.04),0 12px 32px -18px rgba(11,31,58,.22);
+  --wrap:1180px;
+}
+/* buttons (same as the homepage) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:var(--r-md);border:0;cursor:pointer;font:700 16px/1 var(--f-text);text-decoration:none;transition:transform .15s ease,box-shadow .2s ease,background-color .2s ease}
+.btn--main{background:var(--act);color:var(--act-ink);box-shadow:0 10px 24px -10px rgba(255,181,71,.7)}
+.btn--main:hover{box-shadow:0 16px 30px -12px rgba(255,181,71,.85)}
+.btn--navy{background:var(--field);color:#fff}
+.btn--navy:hover{background:var(--field2);box-shadow:0 14px 28px -14px rgba(11,31,58,.7)}
+.btn--out{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn--out:hover{border-color:var(--field)}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}

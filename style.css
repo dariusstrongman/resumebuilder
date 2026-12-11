@@ -7336,3 +7336,9 @@ body.has-maintenance-banner { padding-top: 3rem; }
 .sources-list cite { font-style: normal; color: var(--ink-1); font-weight: 500; }
 .sources-list a { color: var(--accent); text-decoration: none; }
 .sources-list a:hover { text-decoration: underline; }
+
+/* What to do next (grader result, 12-10: replaces the career direction page) */
+.grader-next { margin-top: 1.5rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line-2, rgba(255,255,255,0.14)); border-radius: 14px; }
+.grader-next h4 { margin: 0 0 0.7rem; font-family: var(--f-display); font-size: 1.1rem; font-weight: 400; color: var(--ink-0); }
+.grader-next ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; color: var(--ink-1); font-size: 0.92rem; line-height: 1.45; }
+.grader-next a { color: var(--lime, #c5ff4a); font-weight: 600; text-decoration: none; white-space: nowrap; }
