@@ -76,7 +76,7 @@ export function MoreMenu({
               onBackup();
             }}
           >
-            Back up
+            Save a copy to a file
           </button>
           <button
             type="button"
@@ -86,7 +86,7 @@ export function MoreMenu({
               onRestore();
             }}
           >
-            Restore
+            Load from a file
           </button>
           {children}
         </div>

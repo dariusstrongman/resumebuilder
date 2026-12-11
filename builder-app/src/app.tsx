@@ -1,3 +1,4 @@
+import { SiteFooter } from "./site-footer";
 import {
   useCallback,
   useEffect,
@@ -31,6 +32,8 @@ export function App({ store }: { store: ResumeStore }) {
     [],
   );
   const [error, setError] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const [looks, setLooks] = useState<Record<string, string>>({});
   const [route, setRoute] = useState(location.hash);
   const [loading, setLoading] = useState(true);
   const [loadedRoute, setLoadedRoute] = useState<string>();
@@ -69,6 +72,16 @@ export function App({ store }: { store: ResumeStore }) {
       const resumes = await store.list();
       if (stopped) return;
       setList(resumes);
+      const savedLooks: Record<string, string> = {};
+      for (const item of resumes.filter((r) => !r.editorUrl)) {
+        const saved = await store.load(item.id);
+        if (saved)
+          savedLooks[item.id] =
+            builderTemplates.find(
+              (look) => look.id === saved.data.metadata.template,
+            )?.name || "ATSHack";
+      }
+      if (!stopped) setLooks(savedLooks);
       const match = route.match(/^#\/r\/([a-zA-Z0-9-]{1,80})$/);
       const start = route.match(/^#\/start(?:\/([a-zA-Z0-9-]{1,80}))?$/);
       if (start) {
@@ -182,7 +195,7 @@ export function App({ store }: { store: ResumeStore }) {
     );
   return (
     <div className="landing">
-      <BrandHeader store={store} />
+      <BrandHeader store={store} hasResume={list.length > 0} />
       <main className="landing-main">
         <div className="landing-hero">
           <div className="hero-copy">
@@ -213,17 +226,17 @@ export function App({ store }: { store: ResumeStore }) {
           <li>
             <span className="step-number">1</span>
             <strong>Choose a look</strong>
-            <p>Four layouts.</p>
+            <p>Choose from four single-column resume layouts.</p>
           </li>
           <li>
             <span className="step-number">2</span>
             <strong>Add your details</strong>
-            <p>Your own words.</p>
+            <p>Add your contact details, experience, education, and skills.</p>
           </li>
           <li>
             <span className="step-number">3</span>
             <strong>Download your resume</strong>
-            <p>PDF for $1.</p>
+            <p>Review your resume and download a text-based PDF.</p>
           </li>
         </ol>
         <h2 className="landing-looks-heading">Four looks, one column</h2>
@@ -246,9 +259,10 @@ export function App({ store }: { store: ResumeStore }) {
             <h2>Continue where you left off</h2>
             {!list.length && <p>Your saved resumes will appear here.</p>}
             <ul>
-              {list.map((r) => (
+              {(showAll ? list : list.slice(0, 3)).map((r, index) => (
                 <li key={r.id}>
                   <a
+                    aria-label={`${r.name && !/^(My resume|Untitled resume)$/i.test(r.name) ? r.name : `Untitled resume ${index + 1}`}${r.editorUrl ? " — Open in the editor" : ""}`}
                     href={
                       r.editorUrl ||
                       (r.journey && !r.journey.complete
@@ -256,12 +270,27 @@ export function App({ store }: { store: ResumeStore }) {
                         : `#/r/${r.id}`)
                     }
                   >
-                    {r.name || "My resume"}
+                    {r.name && !/^(My resume|Untitled resume)$/i.test(r.name)
+                      ? r.name
+                      : `Untitled resume ${index + 1}`}
+                    <span>
+                      {looks[r.id] || "Saved resume"} · edited{" "}
+                      {new Date(r.updatedAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </span>
                     {r.editorUrl ? " — Open in the editor" : ""}
                   </a>
                 </li>
               ))}
             </ul>
+            {list.length > 3 && !showAll && (
+              <button type="button" onClick={() => setShowAll(true)}>
+                See all
+              </button>
+            )}
             {list.length > 0 && (
               <button
                 type="button"
@@ -286,7 +315,20 @@ export function App({ store }: { store: ResumeStore }) {
             )}
           </section>
         )}
+        <section className="landing-closing">
+          <h2>Put your experience on the page.</h2>
+          <p>Start fresh or bring the resume you already have.</p>
+          <div className="landing-actions">
+            <a className="btn btn--main" href="#/start">
+              Build my resume
+            </a>
+            <a className="btn" href="#/import">
+              Upload my resume
+            </a>
+          </div>
+        </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }
@@ -522,7 +564,7 @@ function Workspace({
   }
   return (
     <div className={`workspace mobile-${view}`}>
-      <BrandHeader store={store} editor />
+      <BrandHeader store={store} editor onNewResume={() => void newResume()} />
       <div className="document-actions">
         <div className="document-title">
           <label htmlFor="resume-name">Resume name</label>
@@ -627,6 +669,39 @@ function Workspace({
             onBackup={() => void exportFile("JSON")}
             onRestore={() => file.current?.click()}
           >
+            <div className="phone-resume-links">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => void newResume()}
+              >
+                New resume
+              </button>
+              <label>
+                Switch resume
+                <select
+                  aria-label="Switch resume"
+                  value={initial.id}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    void persist()
+                      .then(() => {
+                        location.hash = `/r/${nextId}`;
+                      })
+                      .catch(() => undefined);
+                  }}
+                >
+                  {[
+                    ...resumes.filter((r) => r.id !== initial.id),
+                    { id: initial.id, name },
+                  ].map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name || "Untitled resume"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <label className="menu-format">
               Download format
               <select

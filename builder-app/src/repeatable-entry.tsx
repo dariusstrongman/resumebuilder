@@ -40,13 +40,13 @@ export function RepeatableEntry({
               {noun} {index + 1}
               {current.title ? `: ${current.title}` : ""}
             </h2>
-            {!(entries.length === 1 && current.empty) && (
-              <button type="button" className="remove-entry" onClick={onRemove}>
-                Remove this {noun.toLowerCase()}
-              </button>
-            )}
           </div>
           {children}
+          {!(entries.length === 1 && current.empty) && (
+            <button type="button" className="remove-entry" onClick={onRemove}>
+              Remove this {noun.toLowerCase()}
+            </button>
+          )}
         </>
       )}
     </>

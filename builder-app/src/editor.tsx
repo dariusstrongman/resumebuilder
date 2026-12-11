@@ -1,3 +1,4 @@
+import { normalizeTypedDates } from "./edit-dates";
 import { AccentPicker } from "./accent-picker";
 import {
   Children,
@@ -224,7 +225,7 @@ function Basics({ data, update }: { data: ResumeData; update: Update }) {
         {(
           [
             ["name", "Full name"],
-            ["headline", "Headline"],
+            ["headline", "Job title you want"],
             ["email", "Email"],
             ["phone", "Phone"],
             ["location", "Location"],
@@ -608,10 +609,16 @@ function EntryFields({
       {(textFields[type] ?? []).map(([field, label]) => (
         <Field key={field} label={label}>
           <input
+            onBlur={(event) => {
+              if (field === "period" || field === "date")
+                set(field, normalizeTypedDates(event.target.value));
+            }}
             value={String(e[field] ?? "")}
             placeholder={
               field === "period"
-                ? "Jan 2022 - Present"
+                ? type === "education"
+                  ? "2016 - 2020"
+                  : "Jan 2022 - Present"
                 : field === "date"
                   ? "Jan 2022"
                   : undefined
@@ -721,6 +728,9 @@ function Roles({
           </Field>
           <Field label={`Role ${i + 1} dates`}>
             <input
+              onBlur={(event) =>
+                put(i, "period", normalizeTypedDates(event.target.value))
+              }
               value={role.period}
               placeholder="Jan 2022 - Present"
               onChange={(event) => put(i, "period", event.target.value)}

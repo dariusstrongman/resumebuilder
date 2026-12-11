@@ -1,3 +1,5 @@
+import { normalizeTypedDates } from "./edit-dates";
+import { bulletStarters, hasBlanks, suggestedSkills } from "./writing-help";
 import {
   useEffect,
   useRef,
@@ -25,9 +27,11 @@ import { RepeatableEntry } from "./repeatable-entry";
 export function AccountLink({
   store,
   menuItem = false,
+  hasResume = true,
 }: {
   store: ResumeStore;
   menuItem?: boolean;
+  hasResume?: boolean;
 }) {
   const [, refresh] = useState(0);
   useEffect(() => store.subscribe?.(() => refresh((n) => n + 1)), [store]);
@@ -45,16 +49,20 @@ export function AccountLink({
       role={menuItem ? "menuitem" : undefined}
       tabIndex={menuItem ? -1 : undefined}
     >
-      Sign in to keep this resume
+      {hasResume ? "Sign in to keep this resume" : "Sign in"}
     </a>
   );
 }
 export function BrandHeader({
   store,
   editor = false,
+  hasResume = true,
+  onNewResume,
 }: {
   store: ResumeStore;
   editor?: boolean;
+  hasResume?: boolean;
+  onNewResume?: () => void;
 }) {
   const account = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -80,7 +88,7 @@ export function BrandHeader({
         <summary>Menu</summary>
         <nav aria-label="Account">
           <a href="/account.html">My resumes</a>
-          <AccountLink store={store} />
+          <AccountLink store={store} hasResume={hasResume} />
         </nav>
       </details>
     </header>
@@ -288,8 +296,8 @@ export function Journey({
     .filter((item) => !item.hidden)
     .flatMap((item) => item.keywords)
     .filter((value) => value.trim());
-  function addSkills() {
-    const values = skill
+  function addSkills(value = skill) {
+    const values = value
       .split(/[,\n]/)
       .map((s) => s.trim())
       .filter(Boolean);
@@ -338,6 +346,93 @@ export function Journey({
   }, [journey.step]);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const required = journey.step === 0 && !journey.experience;
+  const readyToDownload = Boolean(
+    data.basics.name.trim() &&
+    (data.basics.email.trim() || data.basics.phone.trim()),
+  );
+  const reviewItems: {
+    text: string;
+    step: number;
+    complete: boolean;
+    job?: string;
+  }[] = [
+    {
+      text: data.basics.name.trim() ? "Name: complete" : "Add your name",
+      step: 2,
+      complete: !!data.basics.name.trim(),
+    },
+    {
+      text:
+        data.basics.email.trim() || data.basics.phone.trim()
+          ? "Contact details: complete"
+          : "Add an email or phone number",
+      step: 2,
+      complete: !!(data.basics.email.trim() || data.basics.phone.trim()),
+    },
+    {
+      text: data.basics.headline.trim()
+        ? `Job title: ${data.basics.headline}`
+        : "Add the job title you want",
+      step: 2,
+      complete: !!data.basics.headline.trim(),
+    },
+    ...jobs
+      .filter(
+        (j) =>
+          !j.hidden &&
+          [j.position, j.company, htmlToText(j.description)].some((v) =>
+            v.trim(),
+          ),
+      )
+      .flatMap((j) => {
+        const text = htmlToText(j.description);
+        const count = text
+          .split("\n")
+          .filter(
+            (line) =>
+              /^[-*] /.test(line.trim()) &&
+              line.trim().length > 2 &&
+              !hasBlanks(line),
+          ).length;
+        const title = j.position || j.company || "your job";
+        return [
+          ...(hasBlanks(text)
+            ? [
+                {
+                  text: `Fill the blanks in ${title}`,
+                  step: 4,
+                  job: j.id,
+                  complete: false,
+                },
+              ]
+            : []),
+          {
+            text:
+              count < 3
+                ? `Add ${3 - count} more ${3 - count === 1 ? "bullet" : "bullets"} to ${title}`
+                : `${title}: ${count} bullets complete`,
+            step: 4,
+            job: j.id,
+            complete: count >= 3,
+          },
+        ];
+      }),
+    {
+      text: htmlToText(data.summary.content).trim()
+        ? "Summary: complete"
+        : "Add a summary",
+      step: 7,
+      complete: !!htmlToText(data.summary.content).trim(),
+    },
+    {
+      text: reviewSkills.length
+        ? `Skills: ${reviewSkills.length} added`
+        : "Add your skills",
+      step: 6,
+      complete: !!reviewSkills.length,
+    },
+  ].sort((a, b) => Number(a.complete) - Number(b.complete));
+
   return (
     <div
       className={`journey-shell ${journey.step === 8 ? "journey-review" : ""}`}
@@ -617,6 +712,12 @@ export function Journey({
                         ))}
                         <Field label="Start date">
                           <input
+                            onBlur={() =>
+                              jobField(
+                                "period",
+                                normalizeTypedDates(job.period),
+                              )
+                            }
                             placeholder="Jan 2022"
                             value={periodParts(job.period)[0] || ""}
                             onChange={(e) =>
@@ -627,14 +728,20 @@ export function Journey({
                             }
                           />
                         </Field>
-                        {!currentPeriod(job.period) && (
+                        <div className="end-date-field">
                           <Field label="End date">
                             <input
-                              placeholder="Jan 2022 or Present"
+                              onBlur={() =>
+                                jobField(
+                                  "period",
+                                  normalizeTypedDates(job.period),
+                                )
+                              }
+                              placeholder="Present"
                               disabled={currentPeriod(job.period)}
                               value={
                                 currentPeriod(job.period)
-                                  ? ""
+                                  ? "Present"
                                   : periodParts(job.period)[1] || ""
                               }
                               onChange={(e) =>
@@ -645,20 +752,20 @@ export function Journey({
                               }
                             />
                           </Field>
-                        )}
-                        <label className="check">
-                          <input
-                            type="checkbox"
-                            checked={currentPeriod(job.period)}
-                            onChange={(e) =>
-                              jobField(
-                                "period",
-                                `${periodParts(job.period)[0] || ""} - ${e.target.checked ? "Present" : ""}`,
-                              )
-                            }
-                          />
-                          I work here now
-                        </label>
+                          <label className="check">
+                            <input
+                              type="checkbox"
+                              checked={currentPeriod(job.period)}
+                              onChange={(e) =>
+                                jobField(
+                                  "period",
+                                  `${periodParts(job.period)[0] || ""} - ${e.target.checked ? "Present" : ""}`,
+                                )
+                              }
+                            />
+                            I work here now
+                          </label>
+                        </div>
                       </div>
                     </RepeatableEntry>
                   ) : (
@@ -677,9 +784,30 @@ export function Journey({
                       {bulletJob.company ? ` at ${bulletJob.company}` : ""}
                     </h2>
                     <aside className="tip">
-                      Start with a verb, add a number if you have one. Example
-                      shape: “Cut [process] time by [N]% by [what you did]”.
+                      Fill every ___ with your details. Unfilled starters stay
+                      out of downloads.
                     </aside>
+                    <div
+                      className="bullet-starters"
+                      aria-label="Bullet starters"
+                    >
+                      {bulletStarters.map((starter) => (
+                        <button
+                          type="button"
+                          key={starter}
+                          onClick={() => {
+                            const next = [
+                              ...bulletLines.filter((line) => line.trim()),
+                              starter,
+                            ];
+                            setBulletLines(next);
+                            putBullets(next);
+                          }}
+                        >
+                          {starter}
+                        </button>
+                      ))}
+                    </div>
                     {bulletLines.map((line, i) => (
                       <div className="bullet-row" key={i}>
                         <Field label={`Bullet ${i + 1}`}>
@@ -777,10 +905,15 @@ export function Journey({
                           <Field label={label} key={field}>
                             <input
                               placeholder={
-                                field === "period"
-                                  ? "Jan 2022 - Present"
-                                  : undefined
+                                field === "period" ? "2016 - 2020" : undefined
                               }
+                              onBlur={() => {
+                                if (field === "period")
+                                  eduField(
+                                    field,
+                                    normalizeTypedDates(school[field]),
+                                  );
+                              }}
                               value={school[field]}
                               onChange={(e) => eduField(field, e.target.value)}
                             />
@@ -810,20 +943,45 @@ export function Journey({
               )}
               {journey.step === 6 && (
                 <>
-                  <Field label="Add a skill">
-                    <input
-                      value={skill}
-                      placeholder="Type a skill, then press Enter"
-                      onChange={(e) => setSkill(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === ",") {
-                          e.preventDefault();
-                          addSkills();
-                        }
-                      }}
-                      onBlur={addSkills}
-                    />
-                  </Field>
+                  <div className="skill-input-row">
+                    <Field label="Add a skill">
+                      <input
+                        value={skill}
+                        placeholder="Type a skill"
+                        onChange={(e) => setSkill(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === ",") {
+                            e.preventDefault();
+                            addSkills();
+                          }
+                        }}
+                        onBlur={() => addSkills()}
+                      />
+                    </Field>
+                    <button type="button" onClick={() => addSkills()}>
+                      Add
+                    </button>
+                  </div>
+                  <p className="hint">
+                    Choose skills you have, or add your own.
+                  </p>
+                  <div
+                    className="skill-suggestions"
+                    aria-label="Suggested skills"
+                  >
+                    {suggestedSkills(
+                      data.basics.headline || jobs[0]?.position || "",
+                    ).map((value) => (
+                      <button
+                        type="button"
+                        key={value}
+                        disabled={skills.includes(value)}
+                        onClick={() => addSkills(value)}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
                   <div className="skill-chips">
                     {skills.map((s, i) => (
                       <button
@@ -930,64 +1088,22 @@ export function Journey({
                 <div className="finish-card">
                   <h2>Before you download</h2>
                   <ul className="review-checklist">
-                    {[
-                      {
-                        text: data.basics.headline.trim()
-                          ? `Review your headline: ${data.basics.headline}`
-                          : "No headline yet",
-                        step: 2,
-                      },
-                      {
-                        text:
-                          !data.basics.email.trim() && !data.basics.phone.trim()
-                            ? "Add an email or phone number"
-                            : "Review your contact details",
-                        step: 2,
-                      },
-                      ...jobs
-                        .filter(
-                          (j) =>
-                            !j.hidden &&
-                            [
-                              j.position,
-                              j.company,
-                              htmlToText(j.description),
-                            ].some((v) => v.trim()),
-                        )
-                        .flatMap((j) => {
-                          const count = htmlToText(j.description)
-                            .split("\n")
-                            .filter(
-                              (line) =>
-                                /^[-*] /.test(line.trim()) &&
-                                line.trim().length > 2,
-                            ).length;
-                          return [
-                            {
-                              text: `${count} ${count === 1 ? "bullet" : "bullets"} on ${j.position || j.company || "your job"}: ${count < 3 ? `add ${3 - count} more` : "review your writing"}`,
-                              step: 4,
-                              job: j.id,
-                            },
-                          ];
-                        }),
-                      {
-                        text: htmlToText(data.summary.content).trim()
-                          ? "Review your summary"
-                          : "No summary yet",
-                        step: 7,
-                      },
-                      {
-                        text: reviewSkills.length
-                          ? `Review ${reviewSkills.length} ${reviewSkills.length === 1 ? "skill" : "skills"}`
-                          : "No skills yet",
-                        step: 6,
-                      },
-                    ].map((item, i) => (
-                      <li key={i}>
+                    {reviewItems.map((item, i) => (
+                      <li key={i} data-complete={item.complete}>
+                        <span
+                          className="checklist-icon"
+                          aria-label={
+                            item.complete ? "Complete" : "Needs attention"
+                          }
+                        >
+                          {item.complete ? "✓" : "●"}
+                        </span>
+                        <span>{item.text}</span>
                         <button
                           type="button"
+                          aria-label={`Edit: ${item.text}`}
                           onClick={() => {
-                            if ("job" in item)
+                            if (item.job)
                               setJourney((j) => ({
                                 ...j,
                                 bulletIndex: jobs.findIndex(
@@ -997,7 +1113,7 @@ export function Journey({
                             void move(item.step);
                           }}
                         >
-                          {item.text}
+                          Edit
                         </button>
                       </li>
                     ))}
@@ -1031,7 +1147,7 @@ export function Journey({
                   <div className="review-actions">
                     <button
                       type="button"
-                      className="primary"
+                      className="open-builder"
                       onClick={async () => {
                         const completed = { ...journey, complete: true };
                         setJourney(completed);
@@ -1043,11 +1159,20 @@ export function Journey({
                     </button>
                     <button
                       type="button"
-                      className="download-secondary"
+                      className={
+                        readyToDownload
+                          ? "primary review-download"
+                          : "download-secondary review-download"
+                      }
                       onClick={() => setDownloadOpen(true)}
                     >
-                      Download - $1
+                      Download
                     </button>
+                    {!readyToDownload && (
+                      <p className="readiness-hint">
+                        Add your name and one contact first
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <button

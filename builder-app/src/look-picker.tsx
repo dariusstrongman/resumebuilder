@@ -196,14 +196,28 @@ export function LookPicker({
                 />
               )}
             </div>
-            <button
-              type="button"
-              className="see-bigger"
-              aria-label={`See ${look.name} bigger`}
-              onClick={() => setBigger(look.id)}
-            >
-              See it bigger
-            </button>
+            <div className="look-card-actions">
+              {!compact && (
+                <button
+                  type="button"
+                  className="use-look"
+                  aria-pressed={data.metadata.template === look.id}
+                  onClick={() => onChange(look.id, colorFor(look.id))}
+                >
+                  {data.metadata.template === look.id
+                    ? "Selected"
+                    : "Use this look"}
+                </button>
+              )}
+              <button
+                type="button"
+                className="see-bigger"
+                aria-label={`See ${look.name} bigger`}
+                onClick={() => setBigger(look.id)}
+              >
+                See it bigger
+              </button>
+            </div>
           </article>
         ))}
       </div>

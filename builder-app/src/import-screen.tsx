@@ -36,6 +36,12 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
     setFile(undefined);
     if (!selected) return;
     setFile(selected);
+    if (!selected.size) {
+      setError(
+        "This file is empty. Choose another file, or paste your resume text.",
+      );
+      return;
+    }
     if (/\.doc$/i.test(selected.name)) {
       setError(
         "Please save your .doc file as .docx or PDF, or paste your text.",
@@ -103,7 +109,9 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
     <div role="alert" className="import-error">
       {tab === "file" ? (
         <>
-          We could not read this file. Choose another file, or{" "}
+          {file?.size === 0
+            ? "This file is empty. Choose another file, or"
+            : "We could not read this file. Choose another file, or"}{" "}
           <button
             type="button"
             className="paste-recovery"
@@ -123,11 +131,11 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
   );
   return (
     <div className="journey-shell">
-      <BrandHeader store={store} />
+      <BrandHeader store={store} hasResume={false} />
       <main className="import-main">
         <a href="#">Back to start</a>
         <section className="journey-card import-card">
-          <p className="eyebrow">Start with your own words</p>
+          <p className="eyebrow">Start from your current resume</p>
           <h1>Upload my resume</h1>
           <p>
             Bring your current resume. Then check each section and choose your
@@ -224,7 +232,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
                         disabled={!!busy}
                         onClick={() => chooseFile()}
                       >
-                        Remove
+                        <span aria-hidden="true">×</span>
                       </button>
                     </div>
                   ) : (
