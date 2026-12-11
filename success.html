@@ -20,9 +20,10 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css">
+    <link rel="stylesheet" href="/assets/menubar.css">
 </head>
 <body class="dash dash--success">
-<header class="dash-nav"><div class="dash-wrap dash-nav__in"><a class="dash-logo" href="/" aria-label="ATSHack home"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="163" height="32"></a><nav class="dash-nav__links" aria-label="Main"><a href="/#generate">Tailor a resume</a><a href="/pricing.html">Pricing</a><a href="/login.html" id="navAuthLink" class="dash-nav__cta">Sign in</a><script>(function(){try{var r=localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token");if(r){var p=JSON.parse(r);if(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))){var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");}}}}catch(e){}})();</script></nav></div></header>
+<div id="atsMenubarMount"></div>
 <main class="success-main">
     <div class="success-shell">
 
@@ -514,5 +515,6 @@
     }
 })();
 </script>
+<script src="/assets/menubar.js" defer></script>
 </body>
 </html>
