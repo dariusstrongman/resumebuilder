@@ -284,6 +284,10 @@ export function Journey({
   const currentPeriod = (period: string) =>
     /^(Present|Current|Now)$/i.test(periodParts(period)[1] || "");
   const skills = data.sections.skills.items[0]?.keywords ?? [];
+  const reviewSkills = data.sections.skills.items
+    .filter((item) => !item.hidden)
+    .flatMap((item) => item.keywords)
+    .filter((value) => value.trim());
   function addSkills() {
     const values = skill
       .split(/[,\n]/)
@@ -927,12 +931,19 @@ export function Journey({
                   <h2>Before you download</h2>
                   <ul className="review-checklist">
                     {[
-                      ...(!data.basics.headline.trim()
-                        ? [{ text: "No headline yet", step: 2 }]
-                        : []),
-                      ...(!data.basics.email.trim() && !data.basics.phone.trim()
-                        ? [{ text: "Add an email or phone number", step: 2 }]
-                        : []),
+                      {
+                        text: data.basics.headline.trim()
+                          ? `Review your headline: ${data.basics.headline}`
+                          : "No headline yet",
+                        step: 2,
+                      },
+                      {
+                        text:
+                          !data.basics.email.trim() && !data.basics.phone.trim()
+                            ? "Add an email or phone number"
+                            : "Review your contact details",
+                        step: 2,
+                      },
                       ...jobs
                         .filter(
                           (j) =>
@@ -951,22 +962,26 @@ export function Journey({
                                 /^[-*] /.test(line.trim()) &&
                                 line.trim().length > 2,
                             ).length;
-                          return count < 3
-                            ? [
-                                {
-                                  text: `${count} ${count === 1 ? "bullet" : "bullets"} on ${j.position || j.company || "your job"}: add ${3 - count} more`,
-                                  step: 4,
-                                  job: j.id,
-                                },
-                              ]
-                            : [];
+                          return [
+                            {
+                              text: `${count} ${count === 1 ? "bullet" : "bullets"} on ${j.position || j.company || "your job"}: ${count < 3 ? `add ${3 - count} more` : "review your writing"}`,
+                              step: 4,
+                              job: j.id,
+                            },
+                          ];
                         }),
-                      ...(!htmlToText(data.summary.content).trim()
-                        ? [{ text: "No summary yet", step: 7 }]
-                        : []),
-                      ...(!skills.length
-                        ? [{ text: "No skills yet", step: 6 }]
-                        : []),
+                      {
+                        text: htmlToText(data.summary.content).trim()
+                          ? "Review your summary"
+                          : "No summary yet",
+                        step: 7,
+                      },
+                      {
+                        text: reviewSkills.length
+                          ? `Review ${reviewSkills.length} ${reviewSkills.length === 1 ? "skill" : "skills"}`
+                          : "No skills yet",
+                        step: 6,
+                      },
                     ].map((item, i) => (
                       <li key={i}>
                         <button
@@ -987,13 +1002,6 @@ export function Journey({
                       </li>
                     ))}
                   </ul>
-                  <button
-                    type="button"
-                    className="review-details"
-                    onClick={() => void move(2)}
-                  >
-                    Review your contact details
-                  </button>
                 </div>
               )}
               <div className="journey-navigation">
