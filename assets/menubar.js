@@ -29,6 +29,41 @@
     }
     if (localIn()) swap(true);
     document.addEventListener('resumego:auth-ready', function (e) { swap(!!(e.detail && e.detail.user)); });
+    // 12-11 Tailor button by plan, on every page with this bar: Pro = "Tailor a resume" (no price, while Pro
+    // tailorings are left), pack holder = credits left, everyone else = $1. The dashboard sends its exact numbers
+    // (atshack:plan); other signed-in pages read the same two rows (subscriptions, resumego_packs) themselves.
+    var ctas = [h.querySelector('.nav2__cta'), h.querySelector('.pm .btn--main')].filter(Boolean);
+    function setCta(p) {
+      if (!p) return;
+      var long = 'Tailor my resume \u00b7 $1', short = 'Tailor \u00b7 $1', kind = 'pay';
+      if (p.pro && p.proLeft !== 0) { long = 'Tailor a resume'; short = 'Tailor'; kind = 'pro'; }
+      else if (p.packCredits > 0) { long = 'Tailor \u00b7 ' + p.packCredits + ' credit' + (p.packCredits === 1 ? '' : 's') + ' left'; short = 'Tailor \u00b7 ' + p.packCredits + ' left'; kind = 'pack'; }
+      ctas.forEach(function (b) {
+        b.setAttribute('data-plan', kind);
+        var l = b.querySelector('.long'), s = b.querySelector('.short');
+        if (l) { l.textContent = long; if (s) s.textContent = short; }
+        else b.textContent = long;
+      });
+    }
+    document.addEventListener('atshack:plan', function (e) { setCta(e.detail); });
+    if (window.__atsPlan) setCta(window.__atsPlan);
+    else if (localIn() && window.SUPABASE_URL && window.SUPABASE_PUBLISHABLE_KEY) {
+      try {
+        var tok = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token'));
+        var at = tok.access_token || (tok.currentSession && tok.currentSession.access_token);
+        var u = tok.user || (tok.currentSession && tok.currentSession.user) || {};
+        var hd = { apikey: window.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + at };
+        var base = window.SUPABASE_URL + '/rest/v1/';
+        Promise.all([
+          fetch(base + 'subscriptions?select=plan&status=eq.active&user_id=eq.' + encodeURIComponent(u.id), { headers: hd }).then(function (r) { return r.ok ? r.json() : []; }),
+          fetch(base + 'resumego_packs?select=uses_remaining&uses_remaining=gt.0&user_email=eq.' + encodeURIComponent((u.email || '').toLowerCase()), { headers: hd }).then(function (r) { return r.ok ? r.json() : []; })
+        ]).then(function (x) {
+          if (window.__atsPlan) return;  // the dashboard's own numbers win
+          var pro = x[0].some(function (r) { return r.plan === 'pro_monthly' || r.plan === 'pro_yearly'; });
+          setCta({ pro: pro, proLeft: null, packCredits: x[1].reduce(function (n, r) { return n + (r.uses_remaining || 0); }, 0) });
+        }).catch(function () {});
+      } catch (e) {}
+    }
     // scroll state
     h.setAttribute('data-live', '');
     function s() { h.toggleAttribute('data-scrolled', window.scrollY > 8); }

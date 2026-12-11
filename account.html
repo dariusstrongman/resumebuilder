@@ -107,9 +107,9 @@
                     <button type="button" class="account-card__cta" id="planCta">Upgrade to Pro</button>
                 </div>
                 <div class="account-card stat-card">
-                    <p class="account-card__label">All time</p>
+                    <p class="account-card__label">Tailorings</p>
                     <p class="stat-card__value" id="statTotal">0</p>
-                    <p class="account-card__detail">resumes tailored</p>
+                    <p class="account-card__detail">all time, since you joined</p>
                 </div>
             </section>
             <div class="plan-picker" id="planPicker" hidden>
@@ -130,7 +130,7 @@
             <section class="account-section resumes-section" aria-labelledby="resumesTitle">
                 <header class="account-section-head">
                     <h2 id="resumesTitle">Recent resumes</h2>
-                    <span class="account-pill account-pill--quiet" id="resumeCountPill">0 total</span>
+                    <span class="account-pill account-pill--quiet" id="resumeCountPill">0 saved</span>
                 </header>
                 <p class="resume-list__retention">Resume and cover letter files are kept for 30 days after they're saved. Open a resume to download the PDF or DOCX, and keep a copy on your computer.</p>
                 <div id="resumeList" class="resume-list">
@@ -1004,8 +1004,12 @@
         packBtn.addEventListener('click', openPacks);
     }
 
+    // Tell the shared menu bar the plan, so its Tailor button says the same thing as this page (12-11).
+    window.__atsPlan = { pro: isPro, proLeft: isPro ? proLeft : null, packCredits: totalCredits };
+    document.dispatchEvent(new CustomEvent('atshack:plan', { detail: window.__atsPlan }));
+
     // ── RECENT RESUMES ────────────────────────────────────────────────────
-    document.getElementById('resumeCountPill').textContent = totalCount + ' total';
+    document.getElementById('resumeCountPill').textContent = totalCount + ' saved';
     var listEl = document.getElementById('resumeList');
     function rowHtml(r) {
         var title = r.title || [r.target_role, r.target_company].filter(Boolean).join(' at ') || 'Untitled resume';
@@ -1359,7 +1363,7 @@
     function refreshTotalsAfterDelete() {
         var pill = document.getElementById('resumeCountPill');
         var newTotal = Math.max(0, totalCount - 1);
-        if (pill) pill.textContent = newTotal + ' total';
+        if (pill) pill.textContent = newTotal + ' saved';
         // statTotal is the lifetime tailoring count (from resumego_sessions),
         // not the saved-resume count, so deleting a saved resume must not
         // decrement it. Only the resume-list pill / Browse-all button reflect
@@ -1651,7 +1655,7 @@
                 var pill = document.getElementById('resumeCountPill');
                 if (pill) {
                     var newTotal = Math.max(0, totalCount - 1);
-                    pill.textContent = newTotal + ' total';
+                    pill.textContent = newTotal + ' saved';
                     // Don't touch statTotal: it tracks lifetime tailorings
                     // (from resumego_sessions), not saved resumes.
                     totalCount = newTotal;
