@@ -318,55 +318,71 @@ function cleanData(d0) {
 const KNOWN_HEADS = { 'PROFESSIONAL SUMMARY': 'summary', 'SUMMARY': 'summary', 'PROFILE': 'summary', 'OBJECTIVE': 'summary', 'PROFESSIONAL EXPERIENCE': 'experience', 'EXPERIENCE': 'experience', 'WORK EXPERIENCE': 'experience', 'WORK HISTORY': 'experience', 'EMPLOYMENT HISTORY': 'experience', 'EDUCATION': 'education', 'SKILLS': 'skills', 'CORE COMPETENCIES': 'skills', 'COMPETENCIES': 'skills', 'TECHNICAL SKILLS': 'skills', 'KEY SKILLS': 'skills', 'CERTIFICATIONS': 'certs', 'LICENSES': 'certs', 'LICENSES & CERTIFICATIONS': 'certs', 'LICENSES AND CERTIFICATIONS': 'certs', 'CERTIFICATIONS & LICENSES': 'certs', 'CERTIFICATIONS AND LICENSES': 'certs' };
 const titleCase = s => s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
 const dateish = s => /\d{4}|present|current|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(s || '');
+// A line is a section heading when it is ALL CAPS, or a KNOWN heading name in any dress: **EXPERIENCE**, ## Experience, Experience:, Work Experience.
+// Returns the heading text (upper-cased) or ''. Unknown bold lines stay job/degree titles; unknown ALL CAPS lines stay headings (as before).
+function headOf(l) {
+  const h = l.replace(/^#{1,6}\s+/, '').replace(/^\*\*(.+?)\*\*:?$/, '$1').replace(/^__(.+?)__:?$/, '$1').replace(/:$/, '').trim();
+  if (!h || h.length > 40 || /[|@]/.test(h)) return '';
+  const up = h.toUpperCase().replace(/\s+&\s+/g, ' & ');
+  if (KNOWN_HEADS[up]) return up;
+  if (h === l && /^[A-Z][A-Z0-9 &\/,'\-]{2,}$/.test(l) && l.length > 3) return l;
+  return '';
+}
 function textToResume(text) {
   const lines = String(text || '').replace(/\r/g, '').split('\n').map(s => s.trim());
   const d = { name: '', headline: '', contact: [], summary: '', certifications: [], competencies: [], experience: [], education: [], additional: [], layout: { order: [], skills_heading: 'Skills', cert_heading: 'Certifications' } };
   let i = 0; while (i < lines.length && !lines[i]) i++;
   d.name = (lines[i++] || '').replace(/\*+/g, '').trim();
-  const isCaps = l => /^[A-Z][A-Z0-9 &\/,'\-]{2,}$/.test(l) && l.length > 3;
-  // header: until the first known section heading (or an all-caps line that is not the headline)
-  let sawHead = false;
+  // header: until the first section heading
   for (; i < lines.length; i++) {
     const l = lines[i]; if (!l) continue;
-    if (KNOWN_HEADS[l]) break;
-    if (isCaps(l) && d.headline) break;
+    const h0 = headOf(l); if (h0 && (KNOWN_HEADS[h0] || d.headline)) break;
     if (/^[A-Z][A-Z0-9 &\/,'\-|]+$/.test(l) && !d.headline && !/@|\d{3}[-.\s)]+\d{3}/.test(l) && !d.contact.length && l.length > 3) { d.headline = l; continue; }
     if (/^\*\*|^[*\-•] /.test(l)) break;
     d.contact.push(...l.split('|').map(x => x.trim()).filter(Boolean));
   }
+  // NEVER DROP A LINE: text before the first heading (or under no heading) goes into a plain "Additional" section, shown as plain lines.
   const sections = []; let cur = null;
   for (; i < lines.length; i++) {
-    const l = lines[i];
-    if (l && (KNOWN_HEADS[l] || (isCaps(l) && !/^\*\*/.test(l)))) { cur = { name: l, kind: KNOWN_HEADS[l] || 'additional', lines: [] }; sections.push(cur); continue; }
-    if (cur) cur.lines.push(l);
+    const l = lines[i], h = l && headOf(l);
+    if (h) { cur = { name: h, kind: KNOWN_HEADS[h] || 'additional', lines: [] }; sections.push(cur); continue; }
+    if (!l) { if (cur) cur.lines.push(l); continue; }
+    if (!cur) { cur = { name: 'Additional', kind: 'additional', lines: [] }; sections.push(cur); }
+    cur.lines.push(l);
   }
   const bul = l => /^[*\-•] /.test(l) ? l.replace(/^[*\-•]\s+/, '').replace(/\*\*/g, '').trim() : null;
+  const plain = l => (bul(l) !== null ? bul(l) : l).replace(/\*\*/g, '').trim();
   const orgParts = (s, withLoc) => { const p = s.split('|').map(x => x.trim()).filter(Boolean); let dates = ''; if (p.length > 1 && dateish(p[p.length - 1])) dates = p.pop(); else if (p.length === 1 && dateish(p[0]) && !withLoc) { dates = p.pop(); } return { first: p[0] || '', rest: p.slice(1).join(', '), dates }; };
+  const ord = k => { if (!d.layout.order.includes(k)) d.layout.order.push(k); };   // a heading repeated in the text merges into the same section
+  const orphans = [];   // lines a section could not place: kept as plain lines, never dropped
   for (const s of sections) {
     const L = s.lines;
-    if (s.kind === 'summary') { d.summary = L.filter(Boolean).join(' ').replace(/\*\*/g, ''); d.layout.order.push('summary'); }
-    else if (s.kind === 'skills') { d.layout.skills_heading = titleCase(s.name); const t = L.filter(Boolean).map(x => bul(x) || x).join(' | '); d.competencies = (t.includes('|') ? t.split('|') : t.split(',')).map(x => x.replace(/^[A-Za-z &]+:\s*/, m => m.length < 24 ? '' : m).trim()).filter(Boolean); d.layout.order.push('skills'); }
-    else if (s.kind === 'certs') { d.layout.cert_heading = titleCase(s.name); for (const x of L) { const t = bul(x) || x.replace(/\*\*/g, ''); if (!t) continue; const p = t.split('|').map(y => y.trim()).filter(Boolean); const c = { name: p[0] || '', issuer: '', date: '' }; if (p.length === 3) { c.issuer = p[1]; c.date = p[2]; } else if (p.length === 2) { if (dateish(p[1]) && /^\W*\d|present/i.test(p[1])) c.date = p[1]; else c.issuer = p[1]; } d.certifications.push(c); } d.layout.order.push('certs'); }
+    if (s.kind === 'summary') { d.summary = (d.summary ? d.summary + ' ' : '') + L.filter(Boolean).map(x => bul(x) !== null ? bul(x) : x.replace(/\*\*/g, '')).join(' '); ord('summary'); }
+    else if (s.kind === 'skills') { if (!d.competencies.length) d.layout.skills_heading = titleCase(s.name); const t = L.filter(Boolean).map(x => bul(x) || x).join(' | '); d.competencies = d.competencies.concat((t.includes('|') ? t.split('|') : t.split(',')).map(x => x.replace(/^[A-Za-z &]+:\s*/, m => m.length < 24 ? '' : m).trim()).filter(Boolean)); ord('skills'); }
+    else if (s.kind === 'certs') { if (!d.certifications.length) d.layout.cert_heading = titleCase(s.name); for (const x of L) { const t = bul(x) || x.replace(/\*\*/g, ''); if (!t) continue; const p = t.split('|').map(y => y.trim()).filter(Boolean); const c = { name: p[0] || '', issuer: '', date: '' }; if (p.length === 3) { c.issuer = p[1]; c.date = p[2]; } else if (p.length === 2) { if (dateish(p[1]) && /^\W*\d|present/i.test(p[1])) c.date = p[1]; else c.issuer = p[1]; } d.certifications.push(c); } ord('certs'); }
     else if (s.kind === 'experience') {
       let job = null;
       for (let k = 0; k < L.length; k++) {
         const l = L[k]; if (!l) continue;
         const b = bul(l);
-        if (b !== null) { if (job) job.bullets.push(b); continue; }
+        if (b !== null) { if (job) job.bullets.push(b); else if (b) orphans.push(b); continue; }
         const m = l.match(/^\*\*(.+?)\*\*\s*(.*)$/);
         if (m) { job = { title: m[1].trim(), company: '', location: '', dates: '', bullets: [] }; d.experience.push(job); const rest = (m[2] || '').replace(/^\|\s*/, ''); if (rest) { const mm = rest.match(/^(.*?)\s*(?:\.{2,}|\s{4,})\s*(.+)$/); const o = orgParts(mm ? mm[1] : rest, true); job.company = o.first; job.location = o.rest; job.dates = mm ? mm[2].trim() : o.dates; } continue; }
-        if (job && !job.company && !job.bullets.length) { const o = orgParts(l, true); job.company = o.first; job.location = o.rest; job.dates = o.dates; continue; }
-        if (job) job.bullets.push(l.replace(/\*\*/g, ''));
+        if (!job) { job = { title: l.replace(/\*\*/g, '').trim(), company: '', location: '', dates: '', bullets: [] }; d.experience.push(job); continue; }   // a plain (unbolded) first line is the job title
+        if (!job.company && !job.bullets.length) { const o = orgParts(l, true); job.company = o.first; job.location = o.rest; job.dates = o.dates; continue; }
+        job.bullets.push(l.replace(/\*\*/g, ''));
       }
-      d.layout.order.push('experience');
+      ord('experience');
     } else if (s.kind === 'education') {
       let e = null;
-      for (const l of L) { if (!l) continue; const m = l.match(/^\*\*(.+?)\*\*\s*(.*)$/); if (m) { e = { degree: m[1].trim(), school: '', dates: '', details: '' }; d.education.push(e); const rest = (m[2] || '').replace(/^\|\s*/, ''); if (rest) { const mm = rest.match(/^(.*?)\s*(?:\.{2,}|\s{4,})\s*(.+)$/); e.school = (mm ? mm[1] : rest).trim(); e.dates = mm ? mm[2].trim() : ''; } continue; }
-        if (!e) { e = { degree: l.replace(/\*\*/g, ''), school: '', dates: '', details: '' }; d.education.push(e); continue; }
-        if (!e.school) { const o = orgParts(l, false); e.school = o.first + (o.rest ? ', ' + o.rest : ''); e.dates = o.dates; } else e.details = (e.details ? e.details + ' ' : '') + l.replace(/\*\*/g, ''); }
-      d.layout.order.push('education');
-    } else { const sec = { heading: titleCase(s.name), bullets: [] }; for (const l of L) { if (!l) continue; sec.bullets.push((bul(l) !== null ? bul(l) : l).replace(/\*\*/g, '')); } d.additional.push(sec); if (!d.layout.order.includes('additional')) d.layout.order.push('additional'); }
+      for (const l0 of L) { if (!l0) continue; const m = l0.match(/^\*\*(.+?)\*\*\s*(.*)$/); if (m) { e = { degree: m[1].trim(), school: '', dates: '', details: '' }; d.education.push(e); const rest = (m[2] || '').replace(/^\|\s*/, ''); if (rest) { const mm = rest.match(/^(.*?)\s*(?:\.{2,}|\s{4,})\s*(.+)$/); e.school = (mm ? mm[1] : rest).trim(); e.dates = mm ? mm[2].trim() : ''; } continue; }
+        const l = plain(l0); if (!l) continue;
+        if (!e) { e = { degree: l, school: '', dates: '', details: '' }; d.education.push(e); continue; }
+        if (!e.school) { const o = orgParts(l, false); e.school = o.first + (o.rest ? ', ' + o.rest : ''); e.dates = o.dates; } else e.details = (e.details ? e.details + ' ' : '') + l; }
+      ord('education');
+    } else { const sec = { heading: titleCase(s.name), bullets: [] }; for (const l of L) { if (!l) continue; const t = plain(l); if (t) sec.bullets.push(t); } if (sec.bullets.length) { d.additional.push(sec); ord('additional'); } }
   }
+  if (orphans.length) { d.additional.push({ heading: 'Additional', bullets: orphans }); ord('additional'); }
   d.name = d.name || 'Your Name';
   return d;
 }
