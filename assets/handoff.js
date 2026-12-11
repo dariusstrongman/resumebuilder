@@ -17,6 +17,7 @@ window.ATSHandoff={put:put,take:take};
 
 /* reader: only on the tailor form */
 function fill(){var form=document.getElementById('resumeForm');if(!form)return;take().then(function(v){if(!v)return;
+ if(v.promo){var pi=document.getElementById('promoCode'),pw=document.getElementById('promoInputWrap'),pt=document.getElementById('promoToggle');if(pi){if(pw)pw.removeAttribute('hidden');if(pt)pt.setAttribute('aria-expanded','true');pi.value=v.promo;pi.dispatchEvent(new Event('input',{bubbles:true}))}}
  var jt=document.getElementById('jobText');if(jt&&v.job){jt.value=v.job;jt.dispatchEvent(new Event('input',{bubbles:true}))}
  if(v.file&&typeof window.switchResumeTab==='function'){window.uploadedFile=v.file;
   var n=document.getElementById('fileName'),d=document.getElementById('uploadDefault'),k=document.getElementById('uploadDone'),z=document.getElementById('uploadZone');
