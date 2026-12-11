@@ -547,6 +547,7 @@
 
 <!-- FOLLOW-UP DRAFT MODAL -->
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
+<script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
 <script>
@@ -1178,13 +1179,13 @@
 
         var followupsDue = (window.__todayApps || []).filter(function(a) {
             if (!a || !a.follow_up_at) return false;
-            var d = new Date(a.follow_up_at); d.setHours(23, 59, 59, 999);
+            var d = ATSDate.parse(a.follow_up_at); d.setHours(23, 59, 59, 999);
             return d.getTime() <= now;
         }).length;
 
         var waiting14 = (window.__todayApps || []).filter(function(a) {
             if (!a || a.status !== 'applied' || !a.applied_at) return false;
-            var d = new Date(a.applied_at);
+            var d = ATSDate.parse(a.applied_at);
             var days = Math.floor((now - d.getTime()) / 86400000);
             return days >= 14;
         }).length;
@@ -2184,7 +2185,7 @@
         }
         function dueText(iso) {
             if (!iso) return '';
-            var d = new Date(iso); d.setHours(0,0,0,0);
+            var d = ATSDate.parse(iso); d.setHours(0,0,0,0);
             var t = new Date(); t.setHours(0,0,0,0);
             var days = Math.round((d.getTime() - t.getTime()) / 86400000);
             if (days < 0) return Math.abs(days) + 'd overdue';
@@ -2193,33 +2194,30 @@
             return 'in ' + days + 'd';
         }
         function isoDate(iso) {
-            if (!iso) return '';
-            var d = new Date(iso);
-            var pad = function(n) { return n < 10 ? '0' + n : '' + n; };
-            return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+            return ATSDate.format(iso);
         }
         function relativeApplied(iso) {
             if (!iso) return '';
-            var d = new Date(iso); d.setHours(0,0,0,0);
+            var d = ATSDate.parse(iso); d.setHours(0,0,0,0);
             var t = new Date(); t.setHours(0,0,0,0);
             var days = Math.round((t.getTime() - d.getTime()) / 86400000);
             if (days <= 0) return 'applied today';
             if (days === 1) return 'applied 1 day ago';
             if (days < 14) return 'applied ' + days + ' days ago';
             if (days < 30) return 'applied ' + Math.round(days / 7) + ' weeks ago';
-            return 'applied ' + new Date(iso).toLocaleDateString();
+            return 'applied ' + ATSDate.parse(iso).toLocaleDateString();
         }
         function followupKind(a) {
             // returns null | 'first' | 'overdue' | 'ghosted'
             if (a.status !== 'applied') return null;
-            var appliedAt = a.applied_at ? new Date(a.applied_at) : null;
+            var appliedAt = a.applied_at ? ATSDate.parse(a.applied_at) : null;
             if (!appliedAt) return null;
             var t = new Date(); t.setHours(0,0,0,0);
             appliedAt.setHours(0,0,0,0);
             var days = Math.round((t.getTime() - appliedAt.getTime()) / 86400000);
             // honor explicit follow_up_at if set and past/today
             if (a.follow_up_at) {
-                var f = new Date(a.follow_up_at); f.setHours(23,59,59,999);
+                var f = ATSDate.parse(a.follow_up_at); f.setHours(23,59,59,999);
                 if (f.getTime() <= Date.now()) return days >= 14 ? 'ghosted' : 'overdue';
                 return null;
             }
@@ -2260,7 +2258,7 @@
             }
             var dueCount = apps.filter(function(a) {
                 if (!a.follow_up_at) return false;
-                var d = new Date(a.follow_up_at); d.setHours(23,59,59,999);
+                var d = ATSDate.parse(a.follow_up_at); d.setHours(23,59,59,999);
                 return d.getTime() <= Date.now();
             }).length;
             if (dueCount > 0) {
@@ -2291,7 +2289,7 @@
             document.getElementById('appCompany').value = (app && app.company) || '';
             document.getElementById('appRole').value = (app && app.role) || '';
             document.getElementById('appStatus').value = (app && app.status) || 'applied';
-            document.getElementById('appAppliedAt').value = app && app.applied_at ? isoDate(app.applied_at) : isoDate(new Date().toISOString());
+            document.getElementById('appAppliedAt').value = app && app.applied_at ? isoDate(app.applied_at) : ATSDate.today();
             document.getElementById('appFollowUpAt').value = app && app.follow_up_at ? isoDate(app.follow_up_at) : '';
             document.getElementById('appResume').value = (app && app.resume_id) || '';
             document.getElementById('appSourceUrl').value = (app && app.source_url) || '';
@@ -2321,11 +2319,11 @@
 
         function buildAppInsight(app) {
             var status = app.status || 'applied';
-            var appliedAt = app.applied_at ? new Date(app.applied_at) : null;
+            var appliedAt = app.applied_at ? ATSDate.parse(app.applied_at) : null;
             var now = new Date();
             var daysSince = appliedAt ? Math.floor((now.setHours(0,0,0,0) - new Date(appliedAt).setHours(0,0,0,0)) / 86400000) : null;
             now = new Date();
-            var followUpAt = app.follow_up_at ? new Date(app.follow_up_at) : null;
+            var followUpAt = app.follow_up_at ? ATSDate.parse(app.follow_up_at) : null;
             var followUpDays = followUpAt ? Math.floor((new Date(followUpAt).setHours(0,0,0,0) - now.setHours(0,0,0,0)) / 86400000) : null;
 
             var POST_APP = '/follow-up-emails.html';
@@ -2480,7 +2478,7 @@
                 company: company,
                 role: role,
                 status: document.getElementById('appStatus').value,
-                applied_at: document.getElementById('appAppliedAt').value || new Date().toISOString().slice(0,10),
+                applied_at: document.getElementById('appAppliedAt').value || ATSDate.today(),
                 follow_up_at: document.getElementById('appFollowUpAt').value || null,
                 resume_id: document.getElementById('appResume').value || null,
                 source_url: document.getElementById('appSourceUrl').value.trim() || null,
