@@ -1,0 +1,278 @@
+[
+  {
+    "name": "@bramus/specificity",
+    "version": "2.4.5",
+    "license": "MIT",
+    "text": "-bramus-specificity-2.4.5.txt"
+  },
+  {
+    "name": "@dnd-kit/accessibility",
+    "version": "3.1.1",
+    "license": "MIT",
+    "text": "-dnd-kit-accessibility-3.1.1.txt"
+  },
+  {
+    "name": "@dnd-kit/core",
+    "version": "6.3.1",
+    "license": "MIT",
+    "text": "-dnd-kit-core-6.3.1.txt"
+  },
+  {
+    "name": "@dnd-kit/sortable",
+    "version": "10.0.0",
+    "license": "MIT",
+    "text": "-dnd-kit-sortable-10.0.0.txt"
+  },
+  {
+    "name": "@dnd-kit/utilities",
+    "version": "3.2.2",
+    "license": "MIT",
+    "text": "-dnd-kit-utilities-3.2.2.txt"
+  },
+  {
+    "name": "@formepdf/core",
+    "version": "0.34.1",
+    "license": "MIT",
+    "text": "-formepdf-core-0.34.1.txt"
+  },
+  {
+    "name": "@formepdf/react",
+    "version": "0.34.1",
+    "license": "MIT",
+    "text": "-formepdf-react-0.34.1.txt"
+  },
+  {
+    "name": "@formepdf/shared",
+    "version": "0.34.1",
+    "license": "MIT",
+    "text": "-formepdf-shared-0.34.1.txt"
+  },
+  {
+    "name": "@pdf-lib/standard-fonts",
+    "version": "1.0.0",
+    "license": "MIT",
+    "text": "-pdf-lib-standard-fonts-1.0.0.txt"
+  },
+  {
+    "name": "@pdf-lib/upng",
+    "version": "1.0.1",
+    "license": "MIT",
+    "text": "-pdf-lib-upng-1.0.1.txt"
+  },
+  {
+    "name": "@react-pdf/stylesheet (vendored type definitions)",
+    "version": "6.3.2",
+    "license": "MIT",
+    "text": "react-pdf-stylesheet-6.3.2.txt"
+  },
+  {
+    "name": "@types/node",
+    "version": "26.6.12",
+    "license": "MIT",
+    "text": "-types-node-26.6.12.txt"
+  },
+  {
+    "name": "boolbase",
+    "version": "1.0.0",
+    "license": "ISC",
+    "text": "boolbase-1.0.0.txt"
+  },
+  {
+    "name": "css-select",
+    "version": "5.2.2",
+    "license": "BSD-2-Clause",
+    "text": "css-select-5.2.2.txt"
+  },
+  {
+    "name": "css-tree",
+    "version": "3.2.1",
+    "license": "MIT",
+    "text": "css-tree-3.2.1.txt"
+  },
+  {
+    "name": "css-what",
+    "version": "6.2.2",
+    "license": "BSD-2-Clause",
+    "text": "css-what-6.2.2.txt"
+  },
+  {
+    "name": "docx",
+    "version": "9.16.2",
+    "license": "MIT",
+    "text": "docx-9.16.2.txt"
+  },
+  {
+    "name": "dom-serializer",
+    "version": "2.0.0",
+    "license": "MIT",
+    "text": "dom-serializer-2.0.0.txt"
+  },
+  {
+    "name": "domelementtype",
+    "version": "2.3.0",
+    "license": "BSD-2-Clause",
+    "text": "domelementtype-2.3.0.txt"
+  },
+  {
+    "name": "domhandler",
+    "version": "5.0.3",
+    "license": "BSD-2-Clause",
+    "text": "domhandler-5.0.3.txt"
+  },
+  {
+    "name": "domutils",
+    "version": "3.2.2",
+    "license": "BSD-2-Clause",
+    "text": "domutils-3.2.2.txt"
+  },
+  {
+    "name": "entities",
+    "version": "4.5.0",
+    "license": "BSD-2-Clause",
+    "text": "entities-4.5.0.txt"
+  },
+  {
+    "name": "entities",
+    "version": "8.1.0",
+    "license": "BSD-2-Clause",
+    "text": "entities-8.1.0.txt"
+  },
+  {
+    "name": "entities",
+    "version": "6.0.1",
+    "license": "BSD-2-Clause",
+    "text": "entities-6.0.1.txt"
+  },
+  {
+    "name": "fast-png",
+    "version": "8.0.0",
+    "license": "MIT",
+    "text": "fast-png-8.0.0.txt"
+  },
+  {
+    "name": "fflate",
+    "version": "0.8.3",
+    "license": "MIT",
+    "text": "fflate-0.8.3.txt"
+  },
+  {
+    "name": "harfbuzzjs",
+    "version": "1.6.4",
+    "license": "MIT",
+    "text": "harfbuzzjs-1.6.4.txt"
+  },
+  {
+    "name": "iobuffer",
+    "version": "6.0.2",
+    "license": "MIT",
+    "text": "iobuffer-6.0.2.txt"
+  },
+  {
+    "name": "mdn-data",
+    "version": "2.27.1",
+    "license": "CC0-1.0",
+    "text": "mdn-data-2.27.1.txt"
+  },
+  {
+    "name": "nanoid",
+    "version": "6.0.2",
+    "license": "MIT",
+    "text": "nanoid-6.0.2.txt"
+  },
+  {
+    "name": "node-html-parser",
+    "version": "9.0.7",
+    "license": "MIT",
+    "text": "node-html-parser-9.0.7.txt"
+  },
+  {
+    "name": "nth-check",
+    "version": "2.1.1",
+    "license": "BSD-2-Clause",
+    "text": "nth-check-2.1.1.txt"
+  },
+  {
+    "name": "pako",
+    "version": "1.0.11",
+    "license": "(MIT AND Zlib)",
+    "text": "pako-1.0.11.txt"
+  },
+  {
+    "name": "parse5",
+    "version": "7.3.0",
+    "license": "MIT",
+    "text": "parse5-7.3.0.txt"
+  },
+  {
+    "name": "pdf-lib",
+    "version": "1.17.1",
+    "license": "MIT",
+    "text": "pdf-lib-1.17.1.txt"
+  },
+  {
+    "name": "pdfjs-dist",
+    "version": "6.5.438",
+    "license": "Apache-2.0",
+    "text": "pdfjs-dist-6.5.438.txt"
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "license": "MIT",
+    "text": "react-19.3.1.txt"
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.1",
+    "license": "MIT",
+    "text": "react-dom-19.3.1.txt"
+  },
+  {
+    "name": "react-reconciler",
+    "version": "0.34.0",
+    "license": "MIT",
+    "text": "react-reconciler-0.34.0.txt"
+  },
+  {
+    "name": "scheduler",
+    "version": "0.28.0",
+    "license": "MIT",
+    "text": "scheduler-0.28.0.txt"
+  },
+  {
+    "name": "source-map-js",
+    "version": "1.3.0",
+    "license": "BSD-3-Clause",
+    "text": "source-map-js-1.3.0.txt"
+  },
+  {
+    "name": "tslib",
+    "version": "1.14.1",
+    "license": "0BSD",
+    "text": "tslib-1.14.1.txt"
+  },
+  {
+    "name": "tslib",
+    "version": "2.9.1",
+    "license": "0BSD",
+    "text": "tslib-2.9.1.txt"
+  },
+  {
+    "name": "undici-types",
+    "version": "8.9.0",
+    "license": "MIT",
+    "text": "undici-types-8.9.0.txt"
+  },
+  {
+    "name": "uuid",
+    "version": "13.0.0",
+    "license": "MIT",
+    "text": "uuid-13.0.0.txt"
+  },
+  {
+    "name": "zod",
+    "version": "4.6.7",
+    "license": "MIT",
+    "text": "zod-4.6.7.txt"
+  }
+]
