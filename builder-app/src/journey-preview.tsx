@@ -7,11 +7,16 @@ import { PreviewDialog } from "./preview-dialog";
 export function JourneyPreview({
   data,
   lookStep,
+  imported = false,
 }: {
   data: ResumeData;
   lookStep: boolean;
+  imported?: boolean;
 }) {
-  const preview = useMemo(() => journeyPreview(data), [data]);
+  const preview = useMemo(
+    () => (imported ? { data, sampleSections: [] } : journeyPreview(data)),
+    [data, imported],
+  );
   const options = useMemo(
     () => ({ previewSampleSections: preview.sampleSections }),
     [preview],

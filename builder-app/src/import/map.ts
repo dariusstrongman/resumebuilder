@@ -16,7 +16,10 @@ export function splitImportDates(dates: string): [string, string] {
       "i",
     ),
   );
-  return match ? [match[1], match[2]] : [dates, ""];
+  if (match) return [match[1], match[2]];
+  // A clearly spaced separator also supports custom dates and in-progress edits.
+  const custom = dates.split(/\s+(?:to|[-–—])\s*/i);
+  return custom.length === 2 ? [custom[0], custom[1]] : [dates, ""];
 }
 export function mapImportedResume(parsed: ParsedResume) {
   const data = blankResume();

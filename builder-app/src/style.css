@@ -1017,6 +1017,9 @@ dialog button {
   padding: 16px;
   margin-top: 16px;
 }
+.import-other-card .field + .field {
+  margin-top: 16px;
+}
 @media (max-width: 600px) {
   .landing-actions {
     flex-direction: column;

@@ -904,7 +904,11 @@ export function Journey({
               {status}
             </p>
           </section>
-          <JourneyPreview data={data} lookStep={journey.step === 1} />
+          <JourneyPreview
+            data={data}
+            lookStep={journey.step === 1}
+            imported={journey.source === "import"}
+          />
         </div>
       </main>
     </div>
