@@ -1,4 +1,5 @@
 import houseMetrics from "../../../house-metrics.json";
+import { Fragment } from "react";
 import type { TemplatePageProps } from "../document";
 import type { TemplateStyleSlots } from "./shared/types";
 import { Page, Text, View, Svg } from "#react-pdf-renderer";
@@ -60,19 +61,21 @@ export function DesignedPage({
             paddingBottom: house ? 2 : 3,
             marginBottom: 0,
           }
-        : executive ? {borderBottomWidth: 0.5, borderBottomColor: accent, paddingBottom: 4} : {borderLeftWidth: 4, borderLeftColor: accent, paddingLeft: 8, paddingVertical: 2},
+        : executive ? {borderBottomWidth: 0.5, borderBottomColor: accent, paddingBottom: 4} : {borderLeftWidth: 4, borderLeftColor: accent, borderBottomWidth: 0.5, borderBottomColor: accent, paddingLeft: 8, paddingVertical: 2},
     sectionItems: { rowGap: house ? a.job : executive ? 18 : 14 },
     item: { rowGap: house ? 0 : 4 },
     small: { fontSize: metadata.typography.body.fontSize },
     ...(house ? {
       text: { ...base.text, fontSize: a.body, lineHeight: a.lh },
       richParagraph: { ...base.richParagraph, fontSize: a.body, lineHeight: a.lh },
-      richListItemContent: { ...base.richListItemContent, fontSize: a.body, lineHeight: a.lh },
+      // Carlito's advances differ slightly from the engine's Calibri. Match its
+      // ragged-right bullet breaks without changing the measured content gutter.
+      richListItemContent: { ...base.richListItemContent, fontSize: a.body, lineHeight: a.lh, letterSpacing: -0.03 },
       richListItemMarker: { ...base.richListItemMarker, fontSize: a.body, lineHeight: a.lh, width: 10 },
       richListItemRow: { ...base.richListItemRow, columnGap: 4 },
     } : {}),
     ...(!house ? {
-      richListItemMarker: { ...base.richListItemMarker, width: 8, fontSize: 10.5, lineHeight: 1.35 },
+      richListItemMarker: { ...base.richListItemMarker, fontFamily: modern ? "Carlito" : metadata.typography.body.fontFamily, width: 8, fontSize: metadata.typography.body.fontSize, lineHeight: 1.35, color: ink },
       richListItemRow: { ...base.richListItemRow, columnGap: 4.96 },
     } : {}),
     // Titles precede dates, organizations, descriptions, then the next entry.
@@ -102,7 +105,7 @@ export function DesignedPage({
         color: ink,
         paddingHorizontal: metrics.page.paddingHorizontal,
         paddingVertical: metrics.page.paddingVertical,
-        rowGap: house ? a.h2b : (executive ? metrics.sectionGap + 14 : metrics.sectionGap + 2) + (metadata.page.format === "a4" ? 8 : 0),
+        rowGap: house ? a.h2b : (executive ? metrics.sectionGap + 14 : bold ? metrics.sectionGap + 8 : metrics.sectionGap + 2) + (metadata.page.format === "a4" ? 8 : 0),
       }}
     >
       <TemplateProvider
@@ -165,7 +168,7 @@ export function DesignedPage({
                   marginBottom: house ? 4 : 0,
                   textTransform: house ? "uppercase" : "none",
                   fontWeight: 400,
-                  color: modern ? "#ffffff" : ink,
+                  color: house ? "#444444" : modern ? "#ffffff" : ink,
                 }}
               >
                 {basics.headline}
@@ -175,11 +178,17 @@ export function DesignedPage({
               style={{
                 flexDirection: "row",
                 flexWrap: "wrap",
-                columnGap: 13,
+                columnGap: 0,
                 rowGap: 5,
               }}
             >
               {contact.map(({ value, icon }, index) => (
+                <Fragment key={index}>
+                {index > 0 && <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View style={{ width: 8 }} />
+                  <Text style={{ fontSize: 10, color: modern ? "#ffffff" : ink }}>·</Text>
+                  <View style={{ width: 8 }} />
+                </View>}
                 <View
                   key={index}
                   style={{
@@ -203,9 +212,10 @@ export function DesignedPage({
                       color: modern ? "#ffffff" : ink,
                     }}
                   >
-                    {value}{!bold && index < contact.length - 1 ? " |" : ""}
+                    {value}
                   </Text>
                 </View>
+                </Fragment>
               ))}
             </View>
             }

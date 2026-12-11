@@ -841,7 +841,7 @@ try {
           for (const item of p.items.filter((i) => i.str.trim())) {
             const title =
               /^(TaylorExample|(?:Professional)?Summary|(?:Professional)?Experience|Education|Skills|Communitywork|ResearchLead|OperationsAnalyst|BachelorofScience(?:,Statistics)?|(?:Jan\.?)?20\d{2}.*)$/i.test(
-                item.str.replace(/\s/g, ""),
+                item.str.replace(/^[·\s]+/, "").replace(/\s/g, ""),
               );
             const font = p.fonts[item.fontName];
             const bold = font.bold || /bold|700/i.test(font.name);

@@ -1148,6 +1148,13 @@ const ExperienceSection = ({ sectionId = "experience", sectionData }: ItemSectio
                           <ItemTitle field="position">{item.position}</ItemTitle>
                           <View style={composeStyles(splitRowStyle)}><Text>{[item.company, item.location].filter(Boolean).join(" | ")}</Text><Text semanticField="period">{item.period}</Text></View>
                         </>;
+                        if (data.metadata.template === "bold") return <>
+                          <ItemTitle field="position">{item.position}</ItemTitle>
+                          <Text>
+                            {[item.company, item.location].filter(Boolean).join(" · ")}
+                            {item.period && <Text semanticField="period" style={{ color: data.metadata.design.colors.primary, fontSize: 9.5 }}>{(item.company || item.location) ? " · " : ""}{item.period.toUpperCase()}</Text>}
+                          </Text>
+                        </>;
 
 						const [firstTrailing, secondTrailing] = roleFirst
 							? (["period", "location"] as const)

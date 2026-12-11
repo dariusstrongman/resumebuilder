@@ -44,6 +44,7 @@ const getHtmlStyle = (): HtmlStyleConfig => ({
 	size: config.bodySizeHalfPt,
 	color: config.textColorHex,
 	linkColor: "000000",
+    bulletReference: config.template === "bold" ? "bold-bullets" : undefined,
 });
 
 /** Base TextRun properties (font, size, color) shared across all section renderers. */
@@ -176,8 +177,16 @@ const renderExperience = (section: Sections["experience"], colorHex: string) =>
 		const roles = item.roles.filter((role) => role.position.trim());
 		if (roles.length === 0)
 			return [
+                ...(config.template === "bold" ? [
+                  titleAndSubtitle(item.position, "", "", true),
+                  new Paragraph({ children: [
+                    new TextRun({ text: [item.company, item.location].filter(Boolean).join(" · "), ...baseRun }),
+                    new TextRun({ text: item.period ? `${item.company || item.location ? " · " : ""}${item.period}` : "", ...baseRun, smallCaps: true, color: config.primaryColorHex, size: 19 }),
+                  ] }),
+                ] : [
 				titleAndSubtitle(...byLead(item.company, item.position), item.period, Boolean(item.position.trim())),
 				...locationLine(item.location),
+                ]),
 				...itemTrailer(item),
 			];
 

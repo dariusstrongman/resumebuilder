@@ -410,13 +410,15 @@ function measuredHeight(result: RenderWithLayoutResult, pageIndex: number, margi
 }
 
 /** The font faces a resume's PDF embeds: its typography, italics if it uses any, and a fallback per writing system. */
-export const resumeFontRequests = (data: ResumeData) =>
-	resolvePdfFonts(
+export const resumeFontRequests = (data: ResumeData) => [
+ ...resolvePdfFonts(
 		data.metadata.typography,
 		data.metadata.page.locale as Locale,
 		resumeContentScripts(data),
 		["atshack", "executive"].includes(data.metadata.template) || resumeUsesItalic(data),
-	).fonts;
+ ).fonts,
+ ...(data.metadata.template === "modern" ? [{ family: "Carlito", weight: 400, italic: false, src: "/builder/fonts/carlito-400.ttf" }] : []),
+];
 
 /**
  * Renders a resume or letter to PDF bytes with its page map. Every PDF in the app goes through here: the live

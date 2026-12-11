@@ -76,7 +76,7 @@ function expected(data) {
       "Experience",
       ...data.sections.experience.items.flatMap((j) => [
         j.position,
-        ...(data.metadata.template === "executive"
+        ...(["executive", "bold"].includes(data.metadata.template)
           ? [j.company, j.location, j.period]
           : [j.period, j.company, j.location]),
         plain(j.description),
@@ -174,7 +174,10 @@ async function pdfCheck(bytes, data, long, savePng) {
       text,
     );
     assert.equal(
-      (text.match(/\u2022/g) || []).length,
+      (
+        text.match(data.metadata.template === "bold" ? /\u25aa/g : /\u2022/g) ||
+        []
+      ).length,
       long ? 18 : 6,
       "One real bullet glyph per authored bullet",
     );
@@ -184,7 +187,9 @@ async function pdfCheck(bytes, data, long, savePng) {
       "Exact complete text sequence, ignoring punctuation and whitespace",
     );
     assert(
-      !/[\uE000-\uF8FF\uFFFD\p{Extended_Pictographic}]/u.test(text),
+      !/[\uE000-\uF8FF\uFFFD\p{Extended_Pictographic}]/u.test(
+        data.metadata.template === "bold" ? text.replace(/\u25aa/g, "") : text,
+      ),
       "No icon characters",
     );
     if (!long)

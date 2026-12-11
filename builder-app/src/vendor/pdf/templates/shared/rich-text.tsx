@@ -252,7 +252,7 @@ export const RichText = ({ children, semanticField }: RichTextProps) => {
 					const contentResolved = resolveNode(contentNodeKey);
 					const isOrderedList = isRichTextElementInsideOrderedList(element);
 					const number = element.indexOfType + 1;
-					const marker = isOrderedList ? `${number}.` : "•";
+					const marker = isOrderedList ? `${number}.` : metadata.template === "bold" ? "▪" : "•";
 					// Reserve the same gutter throughout a list, then let Yoga measure wider
 					// glyphs. An explicit authored width keeps its ordinary CSS geometry.
 					let orderedMarkerStyle: Style | undefined;

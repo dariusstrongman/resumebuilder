@@ -6,6 +6,7 @@ import { isDarkColor, parseColorString } from "@reactive-resume/utils/color";
 import { toSafeLink } from "@reactive-resume/utils/link";
 
 export interface HtmlStyleConfig {
+    bulletReference?: string;
 	font?: string;
 	size?: number;
 	color?: string;
@@ -37,6 +38,8 @@ const preservesWhitespace = (node: Node) => {
 
 /** Module-level link color, set per htmlToParagraphs invocation. */
 let currentLinkColor = "0563C1";
+let currentBulletReference: string | undefined;
+const bulletOptions = (level: number) => currentBulletReference ? { numbering: { reference: currentBulletReference, level } } : { bullet: { level } };
 
 const HEADING_MAP: Record<string, (typeof HeadingLevel)[keyof typeof HeadingLevel]> = {
 	H1: HeadingLevel.HEADING_1,
@@ -183,7 +186,7 @@ function processBlockElement(
 			paragraphs.push(
 				new Paragraph({
 					children: inlineChildren,
-					...(bulletLevel != null ? { bullet: { level: bulletLevel } } : {}),
+					...(bulletLevel != null ? bulletOptions(bulletLevel) : {}),
 					...(tag === "P" && indent ? { indent } : quoteIndent ? { indent: { start: quoteIndent } } : {}),
 				}),
 			);
@@ -211,7 +214,7 @@ function processBlockElement(
 							paragraphs.push(
 								new Paragraph({
 									children: [new TextRun({ text, ...mergedStyle })],
-									bullet: { level },
+									...bulletOptions(level),
 									...(listIndent ? { indent: listIndent } : {}),
 								}),
 							);
@@ -226,7 +229,7 @@ function processBlockElement(
 					paragraphs.push(
 						new Paragraph({
 							children: inlineChildren,
-							bullet: { level },
+							...bulletOptions(level),
 							...(listIndent ? { indent: listIndent } : {}),
 						}),
 					);
@@ -287,7 +290,7 @@ function processBlockElement(
 			paragraphs.push(
 				new Paragraph({
 					children: inlineChildren,
-					bullet: { level: listLevel ?? 0 },
+					...bulletOptions(listLevel ?? 0),
 				}),
 			);
 		}
@@ -313,6 +316,7 @@ export function htmlToParagraphs(html: string, styleConfig?: HtmlStyleConfig): P
 	if (!html?.trim()) return [];
 
 	currentLinkColor = styleConfig?.linkColor ?? "0563C1";
+    currentBulletReference = styleConfig?.bulletReference;
 
 	const baseStyle: InlineStyle = {};
 	if (styleConfig?.font) baseStyle.font = styleConfig.font;

@@ -2,6 +2,7 @@ import type { LayoutPage, ResumeData, SectionType } from "@reactive-resume/schem
 import type { Template } from "@reactive-resume/schema/templates";
 import {
 	BorderStyle,
+    LevelFormat,
 	convertMillimetersToTwip,
 	Document,
 	ExternalHyperlink,
@@ -390,6 +391,7 @@ export function buildDocument(
 	}
 
 	return new Document({
+        ...(data.metadata.template === "bold" ? { numbering: { config: [{ reference: "bold-bullets", levels: Array.from({length: 9}, (_, level) => ({ level, format: LevelFormat.BULLET, text: "▪", style: { paragraph: { indent: { left: 259 + level * 259, hanging: 259 } }, run: { font: bodyFont, size: bodySize, color: textColorHex } } })) }] } } : {}),
 		styles: {
 			default: {
 				document: {

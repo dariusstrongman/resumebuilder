@@ -5,6 +5,7 @@ Dates, organizations and bullet geometry follow the unmodified engine.
 import json
 import re
 import sys
+import html
 from pathlib import Path
 import pymupdf as fitz
 
@@ -134,11 +135,35 @@ report['spacingMatch'] = all(abs(report['engineMetrics'][key] - report['builderM
 report['builderDateGeometry'], report['engineDateGeometry'] = dates(builder), dates(engine)
 report['datesInlineMatch'] = all(abs(x['leftPt']-y['leftPt']) <= 1 and abs(x['rightEdgeDeltaPt']-y['rightEdgeDeltaPt']) <= 1 for x,y in zip(report['builderDateGeometry'],report['engineDateGeometry']))
 report['datesOnOrganizationRow'] = all(abs(x['organizationBaselineDeltaPt']) <= 1 and x['titleBaselineDeltaPt'] > 1 for x in report['builderDateGeometry'])
-report['exactMatch'] = all(report[key] for key in ['fontMatch', 'weightMatch', 'sizeMatch', 'geometryMatch', 'spacingMatch', 'datesInlineMatch', 'datesOnOrganizationRow']) and len(engine) == len(builder)
+
+def bullet_wraps(doc):
+    clean = lambda value: re.sub(r'\s+', ' ', value.replace('\ufffd', '').replace('•', '')).strip()
+    lines = [clean(''.join(s['text'] for s in line['spans']))
+             for p in doc for b in p.get_text('dict')['blocks'] for line in b.get('lines', [])]
+    authored = [clean(html.unescape(re.sub('<[^>]+>', '', item)))
+                for item in re.findall(r'<li[^>]*>(.*?)</li>', (out / 'C1b-engine.html').read_text(encoding='utf-8'), re.S)]
+    result = []
+    for bullet in authored:
+        start = next(i for i, line in enumerate(lines) if line.startswith(bullet[:25]))
+        wrapped, words = [], 0
+        while words < len(bullet.split()):
+            line = lines[start + len(wrapped)]
+            wrapped.append(line)
+            words += len(line.split())
+        assert ' '.join(wrapped) == bullet, f'Bullet text changed: {wrapped}'
+        result.append(wrapped)
+    assert len(result) == 6 and any(len(lines) > 1 for lines in result), 'Wrapped sample bullets must be exercised'
+    return result
+
+report['engineBulletLines'], report['builderBulletLines'] = bullet_wraps(engine), bullet_wraps(builder)
+report['bulletWrapMatch'] = report['engineBulletLines'] == report['builderBulletLines']
+headline = lambda doc: next(s for s in spans(doc) if s['text'] == 'OPERATIONS COORDINATOR')['color']
+report['headlineColorMatch'] = headline(engine) == headline(builder) == 0x444444
+report['exactMatch'] = all(report[key] for key in ['fontMatch', 'weightMatch', 'sizeMatch', 'geometryMatch', 'spacingMatch', 'datesInlineMatch', 'datesOnOrganizationRow', 'bulletWrapMatch', 'headlineColorMatch']) and len(engine) == len(builder)
 report['exceptions'] = [
     'OVERRIDE 1: Calibri=Carlito and Georgia=Gelasio are approved equivalent families. Name geometry uses the actual rendered glyph bounds and baseline; different font ascender/descender boxes are retained as diagnostics.',
 ]
-report['unresolved'] = [key for key in ['fontMatch', 'weightMatch', 'sizeMatch', 'geometryMatch', 'spacingMatch', 'datesInlineMatch', 'datesOnOrganizationRow'] if not report[key]]
+report['unresolved'] = [key for key in ['fontMatch', 'weightMatch', 'sizeMatch', 'geometryMatch', 'spacingMatch', 'datesInlineMatch', 'datesOnOrganizationRow', 'bulletWrapMatch', 'headlineColorMatch'] if not report[key]]
 if len(engine) != len(builder):
     report['unresolved'].append('pageCount')
 (out / 'C1b-engine-vs-builder.json').write_text(json.dumps(report, indent=2) + '\n')
