@@ -17,7 +17,38 @@
     "family": "Carlito",
     "sources": {
       "400": "https://fonts.gstatic.com/s/carlito/v4/3Jn9SDPw3m-pk039DDeBSQ.ttf",
-      "700": "https://fonts.gstatic.com/s/carlito/v4/3Jn4SDPw3m-pk039BIykWXolVg.ttf"
+      "700": "https://fonts.gstatic.com/s/carlito/v4/3Jn4SDPw3m-pk039BIykWXolVg.ttf",
+      "400italic": "https://raw.githubusercontent.com/google/fonts/main/ofl/carlito/Carlito-Italic.ttf"
     }
+  },
+  {
+    "family": "Figtree",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/figtree/Figtree%5Bwght%5D.ttf",
+    "sha256": "26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714",
+    "instances": {
+      "400": {
+        "wght": 400
+      },
+      "700": {
+        "wght": 700
+      }
+    },
+    "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/figtree/OFL.txt"
+  },
+  {
+    "family": "Newsreader",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/Newsreader%5Bopsz%2Cwght%5D.ttf",
+    "sha256": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1",
+    "instances": {
+      "400": {
+        "opsz": 14,
+        "wght": 400
+      },
+      "700": {
+        "opsz": 14,
+        "wght": 700
+      }
+    },
+    "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/OFL.txt"
   }
 ]

@@ -38,7 +38,36 @@
     "preview": "/builder/fonts/carlito-400.ttf",
     "files": {
       "400": "/builder/fonts/carlito-400.ttf",
-      "700": "/builder/fonts/carlito-700.ttf"
+      "700": "/builder/fonts/carlito-700.ttf",
+      "400italic": "/builder/fonts/carlito-400italic.ttf"
+    }
+  },
+  {
+    "type": "web",
+    "category": "sans-serif",
+    "family": "Figtree",
+    "weights": [
+      "400",
+      "700"
+    ],
+    "preview": "/builder/fonts/figtree-400.ttf",
+    "files": {
+      "400": "/builder/fonts/figtree-400.ttf",
+      "700": "/builder/fonts/figtree-700.ttf"
+    }
+  },
+  {
+    "type": "web",
+    "category": "serif",
+    "family": "Newsreader",
+    "weights": [
+      "400",
+      "700"
+    ],
+    "preview": "/builder/fonts/newsreader-400.ttf",
+    "files": {
+      "400": "/builder/fonts/newsreader-400.ttf",
+      "700": "/builder/fonts/newsreader-700.ttf"
     }
   }
 ]
