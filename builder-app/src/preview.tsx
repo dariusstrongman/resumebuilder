@@ -39,7 +39,13 @@ export function Preview({
     const element = host.current;
     if (!element) return;
     const observer = new ResizeObserver((entries) =>
-      setWidth(Math.max(200, entries[0].contentRect.width - 32)),
+      setWidth(
+        Math.max(
+          1,
+          entries[0].contentRect.width -
+            (element.closest(".page-peek, .preview-sheet") ? 0 : 16),
+        ),
+      ),
     );
     observer.observe(element);
     return () => observer.disconnect();
@@ -51,29 +57,32 @@ export function Preview({
     let published = false;
     setLoading(true);
     setError("");
-    const timer = setTimeout(async () => {
-      try {
-        const blob = await resumePdf(data, options);
-        if (cancelled) return;
-        task = getDocument({
-          data: new Uint8Array(await blob.arrayBuffer()),
-          disableFontFace: true,
-        });
-        loaded = await task.promise;
-        if (cancelled) {
-          await task.destroy();
-          return;
-        }
-        published = true;
-        setRendered({ doc: loaded, task });
-        setLoading(false);
-      } catch (e) {
-        if (!cancelled) {
-          setError(e instanceof Error ? e.message : String(e));
+    const timer = setTimeout(
+      async () => {
+        try {
+          const blob = await resumePdf(data, options);
+          if (cancelled) return;
+          task = getDocument({
+            data: new Uint8Array(await blob.arrayBuffer()),
+            disableFontFace: true,
+          });
+          loaded = await task.promise;
+          if (cancelled) {
+            await task.destroy();
+            return;
+          }
+          published = true;
+          setRendered({ doc: loaded, task });
           setLoading(false);
+        } catch (e) {
+          if (!cancelled) {
+            setError(e instanceof Error ? e.message : String(e));
+            setLoading(false);
+          }
         }
-      }
-    }, 250);
+      },
+      rendered ? 150 : 0,
+    );
     return () => {
       cancelled = true;
       clearTimeout(timer);
@@ -103,7 +112,9 @@ export function Preview({
             onClick={() => setZoom(100)}
             aria-label="Fit page"
           >
-            {zoom}%
+            {zoom === 100
+              ? "Fit"
+              : `${Math.round((width / (data.metadata.page.format === "letter" ? 816 : 794)) * zoom)}%`}
           </button>
           <button
             type="button"
@@ -128,16 +139,25 @@ export function Preview({
         aria-busy={loading}
         data-testid="artboards"
       >
-        {!doc && !error && (
-          <p className="preview-loading">Preparing your resume...</p>
-        )}
+        {!doc &&
+          !error &&
+          (options?.previewSampleSections?.length === 5 ? (
+            <img
+              className="initial-sample"
+              style={{ width }}
+              src={`${import.meta.env.BASE_URL}samples/${data.metadata.template}.png`}
+              alt="Sample resume: Alex Morgan"
+            />
+          ) : (
+            <p className="preview-loading">Rendering your resume...</p>
+          ))}
         {doc &&
           Array.from({ length: doc.numPages }, (_, i) => (
             <PdfPage
               key={`${doc.fingerprints[0]}-${i}`}
               doc={doc}
               pageNumber={i + 1}
-              width={(Math.min(width, 800) * zoom) / 100}
+              width={(width * zoom) / 100}
             />
           ))}
       </div>

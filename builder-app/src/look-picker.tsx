@@ -80,6 +80,12 @@ export function SamplePage({
           alt={`Sample ${look} resume: ${result.text}`}
           data-sample-look={look}
         />
+      ) : !error ? (
+        <img
+          src={`${import.meta.env.BASE_URL}samples/${look}.png`}
+          alt={`Sample ${look} resume: Alex Morgan`}
+          data-sample-look={look}
+        />
       ) : (
         <span role="status">
           {error
@@ -103,6 +109,7 @@ export function LookPicker({
   const accent = data.metadata.design.colors.primary;
   const [colors, setColors] = useState<Record<string, string>>({});
   const [bigger, setBigger] = useState<Template>();
+  const [position, setPosition] = useState(0);
   const names = useMemo(
     () => Object.fromEntries(builderTemplates.map((t) => [t.id, t.name])),
     [],
@@ -110,7 +117,40 @@ export function LookPicker({
   const colorFor = (look: Template) => colors[look] || accent;
   return (
     <>
-      <div className="journey-templates" role="group" aria-label="Resume looks">
+      {!compact && (
+        <div className="look-position" aria-live="polite">
+          {position + 1} of 4{" "}
+          <span aria-hidden="true">
+            {builderTemplates.map((t, i) => (
+              <i key={t.id} data-active={i === position} />
+            ))}
+          </span>
+        </div>
+      )}
+      <div
+        className="journey-templates"
+        role="group"
+        aria-label="Resume looks"
+        onScroll={(e) => {
+          const host = e.currentTarget;
+          const cards = [...host.children] as HTMLElement[];
+          let nearest = 0;
+          cards.forEach((card, i) => {
+            if (
+              Math.abs(
+                card.offsetLeft - cards[0].offsetLeft - host.scrollLeft,
+              ) <
+              Math.abs(
+                cards[nearest].offsetLeft -
+                  cards[0].offsetLeft -
+                  host.scrollLeft,
+              )
+            )
+              nearest = i;
+          });
+          setPosition(nearest);
+        }}
+      >
         {builderTemplates.map((look) => (
           <article
             key={look.id}
@@ -119,6 +159,11 @@ export function LookPicker({
           >
             <div className="look-card-top">
               <h2>{look.name}</h2>
+              {data.metadata.template === look.id && (
+                <span className="selected-tick" aria-label="Selected">
+                  ✓
+                </span>
+              )}
               {look.id === "atshack" && (
                 <strong className="default-look">Default</strong>
               )}
@@ -139,16 +184,18 @@ export function LookPicker({
                 <SamplePage look={look.id} accent={colorFor(look.id)} />
               </div>
             </button>
-            {!compact && look.id !== "atshack" && (
-              <AccentPicker
-                label={`${look.name} accent`}
-                value={colorFor(look.id)}
-                onChange={(hex) => {
-                  setColors((c) => ({ ...c, [look.id]: hex }));
-                  onChange(look.id, hex);
-                }}
-              />
-            )}
+            <div className="swatch-space">
+              {!compact && look.id !== "atshack" && (
+                <AccentPicker
+                  label={`${look.name} accent`}
+                  value={colorFor(look.id)}
+                  onChange={(hex) => {
+                    setColors((c) => ({ ...c, [look.id]: hex }));
+                    onChange(look.id, hex);
+                  }}
+                />
+              )}
+            </div>
             <button
               type="button"
               className="see-bigger"

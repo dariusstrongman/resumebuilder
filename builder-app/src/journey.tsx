@@ -17,18 +17,48 @@ import { LookPicker } from "./look-picker";
 import { JourneyPreview } from "./journey-preview";
 import { blankResume, createEntry, htmlToText, textToHtml } from "./model";
 import type { JourneyState, ResumeStore, SavedResume } from "./store";
+import { DownloadDialog } from "./download-dialog";
+import { resumePdf } from "./pdf";
 import { splitImportDates } from "./import/map";
 
-export function AccountLink({ store }: { store: ResumeStore }) {
+export function AccountLink({
+  store,
+  menuItem = false,
+}: {
+  store: ResumeStore;
+  menuItem?: boolean;
+}) {
   const [, refresh] = useState(0);
   useEffect(() => store.subscribe?.(() => refresh((n) => n + 1)), [store]);
   return store.signedIn?.() ? (
-    <a href="/account.html">Your account</a>
+    <a
+      href="/account.html"
+      role={menuItem ? "menuitem" : undefined}
+      tabIndex={menuItem ? -1 : undefined}
+    >
+      Your account
+    </a>
   ) : (
-    <a href="/login.html?next=/builder/">Sign in to keep this resume</a>
+    <a
+      href="/login.html?next=/builder/"
+      role={menuItem ? "menuitem" : undefined}
+      tabIndex={menuItem ? -1 : undefined}
+    >
+      Sign in to keep this resume
+    </a>
   );
 }
 export function BrandHeader({ store }: { store: ResumeStore }) {
+  const account = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 479px)");
+    const update = () => {
+      if (account.current) account.current.open = !media.matches;
+    };
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   return (
     <header className="brand-bar">
       <a href="/" aria-label="ATSHack home">
@@ -39,10 +69,13 @@ export function BrandHeader({ store }: { store: ResumeStore }) {
           height="30"
         />
       </a>
-      <nav aria-label="Account">
-        <a href="/account.html">My resumes</a>
-        <AccountLink store={store} />
-      </nav>
+      <details className="account-menu" ref={account}>
+        <summary>Menu</summary>
+        <nav aria-label="Account">
+          <a href="/account.html">My resumes</a>
+          <AccountLink store={store} />
+        </nav>
+      </details>
     </header>
   );
 }
@@ -150,6 +183,7 @@ export function Journey({
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+    document.querySelector(".journey-main")?.scrollTo(0, 0);
   }, [
     journey.step,
     journey.jobIndex,
@@ -186,6 +220,20 @@ export function Journey({
     setJourney((j) => ({ ...j, jobIndex: jobs.length }));
   };
   const addEducation = () => {
+    const unused = education.findIndex(
+      (item) =>
+        ![
+          item.degree,
+          item.school,
+          item.area,
+          item.period,
+          htmlToText(item.description),
+        ].some((value) => value.trim()),
+    );
+    if (unused >= 0) {
+      setJourney((j) => ({ ...j, educationIndex: unused }));
+      return;
+    }
     change((d) => {
       d.sections.education.items.push(
         createEntry("education") as EducationItem,
@@ -253,10 +301,34 @@ export function Journey({
       : [];
     setBulletLines(lines.length ? lines : [""]);
   }, [journey.bulletIndex, journey.step]);
+  useEffect(() => {
+    if (
+      journey.step === 5 &&
+      !latest.current.data.sections.education.items.length
+    )
+      addEducation();
+  }, [journey.step]);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const required = journey.step === 0 && !journey.experience;
   return (
     <div className="journey-shell">
       <BrandHeader store={store} />
+      {downloadOpen && (
+        <DownloadDialog
+          name={data.basics.name || "My resume"}
+          format="PDF"
+          onClose={() => setDownloadOpen(false)}
+          onDownload={async () => {
+            const blob = await resumePdf(data);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${data.basics.name || "My resume"}.pdf`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}
+        />
+      )}
       <main
         className={`journey-main ${journey.step === 1 ? "journey-look-layout" : ""}`}
       >
@@ -375,6 +447,16 @@ export function Journey({
                       }
                     />
                   </Field>
+                  <Field label="Job title you want (optional)">
+                    <input
+                      value={data.basics.headline}
+                      onChange={(e) =>
+                        change((d) => {
+                          d.basics.headline = e.target.value;
+                        })
+                      }
+                    />
+                  </Field>
                   <Field label="Email">
                     <input
                       inputMode="email"
@@ -423,16 +505,6 @@ export function Journey({
                   </Field>
                   {journey.source === "import" && (
                     <>
-                      <Field label="Headline">
-                        <input
-                          value={data.basics.headline}
-                          onChange={(e) =>
-                            change((d) => {
-                              d.basics.headline = e.target.value;
-                            })
-                          }
-                        />
-                      </Field>
                       {data.basics.customFields.map((link, index) => (
                         <Field
                           key={link.id}
@@ -458,22 +530,26 @@ export function Journey({
               {journey.step === 3 && (
                 <>
                   <div className="item-tabs">
-                    {jobs.map((j, i) => (
-                      <button
-                        type="button"
-                        aria-pressed={i === journey.jobIndex}
-                        key={j.id}
-                        onClick={() =>
-                          setJourney((s) => ({ ...s, jobIndex: i }))
-                        }
-                      >
-                        {j.position || `Job ${i + 1}`}
-                      </button>
-                    ))}
+                    {jobs.length > 1 &&
+                      jobs.map((j, i) => (
+                        <button
+                          type="button"
+                          aria-pressed={i === journey.jobIndex}
+                          key={j.id}
+                          onClick={() =>
+                            setJourney((s) => ({ ...s, jobIndex: i }))
+                          }
+                        >
+                          {j.position || `Job ${i + 1}`}
+                        </button>
+                      ))}
                   </div>
                   {job ? (
                     <>
-                      <h2>Job {journey.jobIndex + 1}</h2>
+                      <h2>
+                        Job {journey.jobIndex + 1}
+                        {job.position ? `: ${job.position}` : ""}
+                      </h2>
                       <div className="fields">
                         {(
                           [
@@ -501,23 +577,25 @@ export function Journey({
                             }
                           />
                         </Field>
-                        <Field label="End date">
-                          <input
-                            placeholder="Dec 2025"
-                            disabled={currentPeriod(job.period)}
-                            value={
-                              currentPeriod(job.period)
-                                ? ""
-                                : periodParts(job.period)[1] || ""
-                            }
-                            onChange={(e) =>
-                              jobField(
-                                "period",
-                                `${periodParts(job.period)[0] || ""} - ${e.target.value}`,
-                              )
-                            }
-                          />
-                        </Field>
+                        {!currentPeriod(job.period) && (
+                          <Field label="End date">
+                            <input
+                              placeholder="Dec 2025"
+                              disabled={currentPeriod(job.period)}
+                              value={
+                                currentPeriod(job.period)
+                                  ? ""
+                                  : periodParts(job.period)[1] || ""
+                              }
+                              onChange={(e) =>
+                                jobField(
+                                  "period",
+                                  `${periodParts(job.period)[0] || ""} - ${e.target.value}`,
+                                )
+                              }
+                            />
+                          </Field>
+                        )}
                         <label className="check">
                           <input
                             type="checkbox"
@@ -534,7 +612,7 @@ export function Journey({
                       </div>
                       <button
                         type="button"
-                        className="text-danger"
+                        className="remove-job"
                         onClick={() => {
                           change((d) => {
                             d.sections.experience.items.splice(
@@ -828,11 +906,14 @@ export function Journey({
                   onClick={() =>
                     journey.step > 0
                       ? void move(journey.step - 1)
-                      : location.assign("/builder/")
+                      : (location.hash = "")
                   }
                 >
-                  Back
+                  {journey.step === 0 ? "Back to start" : "Back"}
                 </button>
+                {required && (
+                  <p className="hint navigation-hint">Choose one to continue</p>
+                )}
                 {journey.step > 0 && journey.step < 8 && (
                   <button
                     type="button"
@@ -843,18 +924,23 @@ export function Journey({
                   </button>
                 )}
                 {journey.step === 8 ? (
-                  <button
-                    type="button"
-                    className="primary"
-                    onClick={async () => {
-                      const completed = { ...journey, complete: true };
-                      setJourney(completed);
-                      latest.current = { data, journey: completed };
-                      if (await save()) onFinish();
-                    }}
-                  >
-                    Open full builder
-                  </button>
+                  <>
+                    <button type="button" onClick={() => setDownloadOpen(true)}>
+                      Download - $1
+                    </button>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={async () => {
+                        const completed = { ...journey, complete: true };
+                        setJourney(completed);
+                        latest.current = { data, journey: completed };
+                        if (await save()) onFinish();
+                      }}
+                    >
+                      Open full builder
+                    </button>
+                  </>
                 ) : (
                   <button
                     type={

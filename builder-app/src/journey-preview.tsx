@@ -1,3 +1,4 @@
+import { ReadingPage } from "./reading-page";
 import { useMemo, useState } from "react";
 import type { ResumeData } from "./vendor/schema/resume/data";
 import { journeyPreview } from "./sample-resume";
@@ -23,8 +24,8 @@ export function JourneyPreview({
   );
   const [open, setOpen] = useState(false);
   const caption = preview.sampleSections.length
-    ? "Sample - your details replace this"
-    : "Your resume · updates as you type";
+    ? "Your resume. Grey text is a sample until you fill it in."
+    : "Your resume";
   return (
     <>
       <aside
@@ -43,12 +44,14 @@ export function JourneyPreview({
         )}
       </aside>
       <div className="journey-preview-bar">
-        <div className="page-peek" aria-hidden="true">
+        <div
+          className="page-peek"
+          aria-hidden="true"
+          onClick={() => setOpen(true)}
+        >
           <Preview data={preview.data} options={options} />
         </div>
-        <span>
-          {preview.sampleSections.length ? "Sample preview" : "Your resume"}
-        </span>
+        <span>{caption}</span>
         <button type="button" onClick={() => setOpen(true)}>
           Preview
         </button>
@@ -60,7 +63,13 @@ export function JourneyPreview({
           onClose={() => setOpen(false)}
         >
           <p className="sheet-caption">{caption}</p>
-          <Preview data={preview.data} options={options} />
+          <p className="reading-label">
+            Reading view · text wraps to your screen
+          </p>
+          <ReadingPage data={preview.data} samples={preview.sampleSections} />
+          <div className="sheet-pdf">
+            <Preview data={preview.data} options={options} />
+          </div>
         </PreviewDialog>
       )}
     </>

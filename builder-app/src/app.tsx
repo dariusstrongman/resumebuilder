@@ -13,7 +13,9 @@ import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import { builderTemplates } from "@reactive-resume/schema/templates";
 import type { ResumeStore, SavedResume } from "./store";
 import { Journey, BrandHeader, AccountLink } from "./journey";
-import { PAYWALL } from "./paywall";
+import { DownloadDialog } from "./download-dialog";
+import { MoreMenu } from "./more-menu";
+import { SamplePage } from "./look-picker";
 import { blankResume, id, titleOf } from "./model";
 import { DesignPanel, WritePanel, type Update } from "./editor";
 import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
@@ -159,63 +161,89 @@ export function App({ store }: { store: ResumeStore }) {
     <div className="landing">
       <BrandHeader store={store} />
       <main className="landing-main">
-        <p className="eyebrow">ATSHack resume builder</p>
-        <h1>A clear resume, built around your experience.</h1>
-        <p>Choose a look, write your story, and see your resume take shape.</p>
-        <div className="landing-actions">
-          <a className="btn btn--main" href="#/start">
-            Build my resume
-          </a>
-          <a className="btn import-start" href="#/import">
-            Upload my resume
-          </a>
+        <div className="landing-hero">
+          <div className="hero-copy">
+            <p className="eyebrow">ATSHack resume builder</p>
+            <h1>A clear resume, built around your experience.</h1>
+            <p>
+              Choose a look, write your story, and see your resume take shape.
+            </p>
+            <div className="landing-actions">
+              <a className="btn btn--main" href="#/start">
+                Build my resume
+              </a>
+              <a className="btn import-start" href="#/import">
+                Upload my resume
+              </a>
+            </div>
+            <p className="price-note">
+              Single-column, text-based PDF. Free to build. $1 to download. No
+              subscription.
+            </p>
+            {list.length > 0 && (
+              <a className="continue-start" href="#continue-resumes">
+                Continue where you left off
+              </a>
+            )}
+          </div>
+          <figure className="hero-resume">
+            <figcaption>Sample</figcaption>
+            <SamplePage look="atshack" accent="#0B1F3A" />
+          </figure>
         </div>
-        <p className="price-note">
-          Free to build. $1 to download. No subscription.
-        </p>
-        <section className="continue-card">
-          <h2>Continue where you left off</h2>
-          {!list.length && <p>Your saved resumes will appear here.</p>}
-          <ul>
-            {list.map((r) => (
-              <li key={r.id}>
-                <a
-                  href={
-                    r.editorUrl ||
-                    (r.journey && !r.journey.complete
-                      ? `#/start/${r.id}`
-                      : `#/r/${r.id}`)
-                  }
-                >
-                  {r.name || "My resume"}
-                  {r.editorUrl ? " — Open in the editor" : ""}
-                </a>
-              </li>
-            ))}
-          </ul>
-          {list.length > 0 && (
-            <button
-              type="button"
-              onClick={async () => {
-                const newId = id();
-                await store.save(newId, {
-                  name: "My resume",
-                  data: blankResume(),
-                  journey: {
-                    step: 0,
-                    experience: "",
-                    jobIndex: 0,
-                    educationIndex: 0,
-                    bulletIndex: 0,
-                  },
-                });
-                location.hash = `/start/${newId}`;
-              }}
-            >
-              Start a new one
-            </button>
-          )}
-        </section>
+        <div className="landing-looks" aria-label="Four resume looks">
+          {builderTemplates.map((look) => (
+            <figure key={look.id}>
+              <SamplePage look={look.id} accent="#0B1F3A" />
+              <figcaption>{look.name}</figcaption>
+            </figure>
+          ))}
+        </div>
+        {list.length > 0 && (
+          <section className="continue-card" id="continue-resumes">
+            <h2>Continue where you left off</h2>
+            {!list.length && <p>Your saved resumes will appear here.</p>}
+            <ul>
+              {list.map((r) => (
+                <li key={r.id}>
+                  <a
+                    href={
+                      r.editorUrl ||
+                      (r.journey && !r.journey.complete
+                        ? `#/start/${r.id}`
+                        : `#/r/${r.id}`)
+                    }
+                  >
+                    {r.name || "My resume"}
+                    {r.editorUrl ? " — Open in the editor" : ""}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {list.length > 0 && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const newId = id();
+                  await store.save(newId, {
+                    name: "My resume",
+                    data: blankResume(),
+                    journey: {
+                      step: 0,
+                      experience: "",
+                      jobIndex: 0,
+                      educationIndex: 0,
+                      bulletIndex: 0,
+                    },
+                  });
+                  location.hash = `/start/${newId}`;
+                }}
+              >
+                Start a new one
+              </button>
+            )}
+          </section>
+        )}
       </main>
     </div>
   );
@@ -238,7 +266,7 @@ function Workspace({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
   const [exportKind, setExportKind] = useState<"PDF" | "DOCX">("PDF");
-  const paywall = useRef<HTMLDialogElement>(null);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const [view, setView] = useState<EditorView>("page");
   const [mode, setMode] = useState<"write" | "design">("write");
   const file = useRef<HTMLInputElement>(null);
@@ -439,9 +467,12 @@ function Workspace({
             height="26"
           />
         </a>
-        <a href="/account.html">My resumes</a>
         <div className="document-title">
+          <label htmlFor="resume-name">
+            Resume name <span aria-hidden="true">✎</span>
+          </label>
           <input
+            id="resume-name"
             aria-label="Resume name"
             value={name}
             maxLength={100}
@@ -451,7 +482,6 @@ function Workspace({
             {save}
           </span>
         </div>
-        <AccountLink store={store} />
         <div className="history">
           <button
             type="button"
@@ -459,7 +489,7 @@ function Workspace({
             disabled={!past.current.length}
             onClick={undo}
           >
-            Undo
+            <span aria-hidden="true">↶ </span>Undo
           </button>
           <button
             type="button"
@@ -467,7 +497,7 @@ function Workspace({
             disabled={!future.current.length}
             onClick={redo}
           >
-            Redo
+            <span aria-hidden="true">↷ </span>Redo
           </button>
         </div>
       </header>
@@ -515,21 +545,20 @@ function Workspace({
             className="primary"
             disabled={Boolean(busy)}
             onClick={() => {
-              if (PAYWALL.mode === "stub") paywall.current?.showModal();
+              setDownloadOpen(true);
             }}
           >
             Download - $1
           </button>
-          <button
-            type="button"
-            disabled={Boolean(busy)}
-            onClick={() => exportFile("JSON")}
+          <MoreMenu
+            onBackup={() => void exportFile("JSON")}
+            onRestore={() => file.current?.click()}
           >
-            Export JSON
-          </button>
-          <button type="button" onClick={() => file.current?.click()}>
-            Import JSON
-          </button>
+            <a role="menuitem" href="/account.html">
+              My resumes
+            </a>
+            <AccountLink store={store} menuItem />
+          </MoreMenu>
           <input
             hidden
             ref={file}
@@ -551,31 +580,14 @@ function Workspace({
           </button>
         )}
       </div>
-      <dialog
-        ref={paywall}
-        data-paywall="stub"
-        aria-labelledby="paywall-heading"
-        onClick={(e) => {
-          if (e.target === paywall.current) paywall.current.close();
-        }}
-      >
-        <h2 id="paywall-heading">Payment is not connected yet</h2>
-        <p>During testing, you can download your {exportKind} for free.</p>
-        <button
-          type="button"
-          className="primary"
-          data-paywall="stub"
-          onClick={() => {
-            paywall.current?.close();
-            void exportFile(exportKind);
-          }}
-        >
-          Download for free while testing
-        </button>
-        <button type="button" onClick={() => paywall.current?.close()}>
-          Cancel
-        </button>
-      </dialog>
+      {downloadOpen && (
+        <DownloadDialog
+          name={name}
+          format={exportKind}
+          onClose={() => setDownloadOpen(false)}
+          onDownload={() => exportFile(exportKind)}
+        />
+      )}
       {saveError && (
         <div className="error" role="alert">
           {saveError}{" "}

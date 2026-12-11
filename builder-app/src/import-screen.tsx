@@ -173,7 +173,25 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
                     if (!busy) chooseFile(e.dataTransfer.files[0]);
                   }}
                 >
-                  <p>{file ? file.name : "Drop your PDF or Word file here"}</p>
+                  {file ? (
+                    <div className="file-chip">
+                      <span aria-hidden="true">▤</span>
+                      <span>
+                        <span>{file.name}</span>
+                        <small>{(file.size / 1024).toFixed(1)} KB</small>
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Remove file"
+                        disabled={!!busy}
+                        onClick={() => chooseFile()}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <p>Drop your PDF or Word file here</p>
+                  )}
                   <button
                     type="button"
                     disabled={!!busy}
@@ -193,9 +211,10 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
                     }}
                   />
                   <p className="import-hint">
-                    PDF or .docx, up to 15,000 characters of text.
+                    PDF or .docx, up to about 5 pages.
                   </p>
                 </div>
+                <p className="import-hint">Text limit: 15,000 characters.</p>
                 <p className="import-privacy">
                   We read your file in your browser. The text (not the file) is
                   sent to our server once to sort it into sections. We do not
@@ -243,9 +262,10 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
           {error && (
             <div role="alert" className="import-error">
               <p>{error}</p>
-              <button type="button" onClick={() => void read()}>
-                Try again
-              </button>
+              <p>
+                Edit your text or choose another file, then try again. You can
+                paste the text from your resume to recover.
+              </p>
             </div>
           )}
           <div className="import-actions">
@@ -253,21 +273,16 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
               type="button"
               className="primary"
               disabled={
-                !!busy || (tab === "text" && text.length > IMPORT_LIMIT)
+                !!busy ||
+                !!error ||
+                (tab === "file"
+                  ? !file || !file.size
+                  : !text.trim() || text.length > IMPORT_LIMIT)
               }
               onClick={() => void read()}
             >
               Read my resume
             </button>
-            {tab === "file" && (
-              <button
-                type="button"
-                className="quiet"
-                onClick={() => switchTab("text")}
-              >
-                Paste text instead
-              </button>
-            )}
           </div>
         </section>
       </main>

@@ -63,6 +63,28 @@ function Field({
     </label>
   );
 }
+function outlineCount(data: ResumeData, sectionId: string) {
+  const items = entriesOf(data, sectionId);
+  const kind = sectionType(data, sectionId);
+  const count =
+    kind === "skills"
+      ? items.reduce(
+          (n, item) =>
+            n +
+            ((item as unknown as { keywords: string[] }).keywords.length || 1),
+          0,
+        )
+      : items.length;
+  const noun =
+    kind === "experience"
+      ? "job"
+      : kind === "education"
+        ? "school"
+        : kind === "skills"
+          ? "skill"
+          : "item";
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
 export function WritePanel({
   data,
   update,
@@ -114,7 +136,7 @@ export function WritePanel({
                 <span>
                   {sectionId === "summary"
                     ? "Profile and goals"
-                    : `${entriesOf(data, sectionId).length} items`}
+                    : outlineCount(data, sectionId)}
                 </span>
               </button>
             </SortRow>
