@@ -403,7 +403,7 @@ function Workspace({
         incoming.metadata &&
         !builderTemplates.some((t) => t.id === incoming.metadata.template)
       )
-        incoming.metadata.template = "onyx";
+        incoming.metadata.template = "classic";
       const imported = enforceResumeStyle(parseResumeData(incoming));
       // Import into a new local resume so the current document stays available.
       await persist();
@@ -610,11 +610,6 @@ function Workspace({
             ) : (
               <DesignPanel data={data} update={update} />
             )}
-            <footer>
-              <a href="/builder/licenses/" target="_blank" rel="noreferrer">
-                Credits and licenses
-              </a>
-            </footer>
           </div>
         </aside>
         <Preview data={data} />

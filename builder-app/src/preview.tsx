@@ -8,9 +8,16 @@ import {
 import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { resumePdf } from "./pdf";
+import type { ResumeRenderOptions } from "./vendor/pdf/context";
 GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 
-export function Preview({ data }: { data: ResumeData }) {
+export function Preview({
+  data,
+  options,
+}: {
+  data: ResumeData;
+  options?: ResumeRenderOptions;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const [rendered, setRendered] = useState<{
     doc: PDFDocumentProxy;
@@ -46,9 +53,12 @@ export function Preview({ data }: { data: ResumeData }) {
     setError("");
     const timer = setTimeout(async () => {
       try {
-        const blob = await resumePdf(data);
+        const blob = await resumePdf(data, options);
         if (cancelled) return;
-        task = getDocument({ data: new Uint8Array(await blob.arrayBuffer()) });
+        task = getDocument({
+          data: new Uint8Array(await blob.arrayBuffer()),
+          disableFontFace: true,
+        });
         loaded = await task.promise;
         if (cancelled) {
           await task.destroy();
@@ -63,13 +73,13 @@ export function Preview({ data }: { data: ResumeData }) {
           setLoading(false);
         }
       }
-    }, 350);
+    }, 250);
     return () => {
       cancelled = true;
       clearTimeout(timer);
       if (task && !published) void task.destroy();
     };
-  }, [data, retry]);
+  }, [data, options, retry]);
   return (
     <section className="preview-panel" aria-label="Resume preview">
       <div className="preview-toolbar">

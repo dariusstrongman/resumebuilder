@@ -1,0 +1,63 @@
+import { useMemo, useState } from "react";
+import type { ResumeData } from "./vendor/schema/resume/data";
+import { journeyPreview } from "./sample-resume";
+import { Preview } from "./preview";
+import { PreviewDialog } from "./preview-dialog";
+
+export function JourneyPreview({
+  data,
+  lookStep,
+}: {
+  data: ResumeData;
+  lookStep: boolean;
+}) {
+  const preview = useMemo(() => journeyPreview(data), [data]);
+  const options = useMemo(
+    () => ({ previewSampleSections: preview.sampleSections }),
+    [preview],
+  );
+  const [open, setOpen] = useState(false);
+  const caption = preview.sampleSections.length
+    ? "Sample - your details replace this"
+    : "Your resume · updates as you type";
+  return (
+    <>
+      <aside
+        className={`journey-live ${lookStep ? "look-step-preview" : ""}`}
+        aria-label="Live resume preview"
+      >
+        <div className="live-preview-heading">
+          <h2>Your resume</h2>
+          <p>{caption}</p>
+        </div>
+        <Preview data={preview.data} options={options} />
+        {preview.sampleSections.length > 0 && (
+          <p className="preview-note">
+            Grey sections are Sample content. They stay out of your downloads.
+          </p>
+        )}
+      </aside>
+      <div className="journey-preview-bar">
+        <div className="page-peek" aria-hidden="true">
+          <Preview data={preview.data} options={options} />
+        </div>
+        <span>
+          {preview.sampleSections.length ? "Sample preview" : "Your resume"}
+        </span>
+        <button type="button" onClick={() => setOpen(true)}>
+          Preview
+        </button>
+      </div>
+      {open && (
+        <PreviewDialog
+          title="Resume preview"
+          sheet
+          onClose={() => setOpen(false)}
+        >
+          <p className="sheet-caption">{caption}</p>
+          <Preview data={preview.data} options={options} />
+        </PreviewDialog>
+      )}
+    </>
+  );
+}

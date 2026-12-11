@@ -1,3 +1,4 @@
+import { AccentPicker } from "./accent-picker";
 import {
   Children,
   cloneElement,
@@ -17,7 +18,7 @@ import {
   builderFonts,
   sectionTitles,
 } from "@reactive-resume/schema/resume/policy";
-import { builderTemplates } from "@reactive-resume/schema/templates";
+import { LookPicker } from "./look-picker";
 import {
   addSection,
   createEntry,
@@ -751,33 +752,28 @@ export function DesignPanel({
     <>
       <h1>Design</h1>
       <h2>Template</h2>
-      <div className="template-grid" role="group" aria-label="Template">
-        {builderTemplates.map((template) => (
-          <button
-            key={template.id}
-            type="button"
-            className={`template ${data.metadata.template === template.id ? "selected" : ""}`}
-            aria-pressed={data.metadata.template === template.id}
-            onClick={() =>
-              update((draft) => {
-                draft.metadata.template = template.id;
-              }, true)
-            }
-          >
-            <span
-              className={`template-paper ${template.id}`}
-              aria-hidden="true"
-            >
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
-            {template.name}
-          </button>
-        ))}
+      <div className="design-look-picker">
+        <LookPicker
+          compact
+          data={data}
+          onChange={(look, accent) =>
+            update((draft) => {
+              draft.metadata.template = look;
+              draft.metadata.design.colors.primary = accent;
+            }, true)
+          }
+        />
       </div>
+      {data.metadata.template !== "classic" && (
+        <AccentPicker
+          value={data.metadata.design.colors.primary}
+          onChange={(hex) =>
+            update((d) => {
+              d.metadata.design.colors.primary = hex;
+            }, true)
+          }
+        />
+      )}
       <div className="fields">
         <Field label="Page size" wide>
           <select
@@ -882,8 +878,8 @@ export function DesignPanel({
         ))}
       </div>
       <p className="muted">
-        All templates use black text, a single column and plain contact details.
-        Name, section headings, job titles, degree and dates are bold.
+        Every look uses selectable text and a single column. Name, section
+        headings, job titles, degree and dates are bold.
       </p>
     </>
   );
