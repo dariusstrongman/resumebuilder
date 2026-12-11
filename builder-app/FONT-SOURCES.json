@@ -50,5 +50,19 @@
       }
     },
     "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/OFL.txt"
+  },
+  {
+    "family": "Gelasio",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/gelasio/Gelasio%5Bwght%5D.ttf",
+    "sha256": "4daecea457258c9ebeb8bc99ed3fd24353618bfad3ea4b93fa0b5d0468fc04e4",
+    "instances": {
+      "400": {
+        "wght": 400
+      },
+      "700": {
+        "wght": 700
+      }
+    },
+    "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/gelasio/OFL.txt"
   }
 ]

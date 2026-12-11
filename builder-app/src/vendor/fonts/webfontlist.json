@@ -69,5 +69,19 @@
       "400": "/builder/fonts/newsreader-400.ttf",
       "700": "/builder/fonts/newsreader-700.ttf"
     }
+  },
+  {
+    "type": "web",
+    "category": "serif",
+    "family": "Gelasio",
+    "weights": [
+      "400",
+      "700"
+    ],
+    "preview": "/builder/fonts/gelasio-400.ttf",
+    "files": {
+      "400": "/builder/fonts/gelasio-400.ttf",
+      "700": "/builder/fonts/gelasio-700.ttf"
+    }
   }
 ]
