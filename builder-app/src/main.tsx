@@ -2,7 +2,6 @@ import { StrictMode, Component, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app";
 import { SupabaseResumeStore } from "./supabase-store";
-import "./ui/system.css";
 import "./style.css";
 import "./looks.css";
 
