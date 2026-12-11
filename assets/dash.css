@@ -4,28 +4,12 @@
 html{-webkit-text-size-adjust:100%}
 body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
 .dash [hidden]{display:none!important}
-.dash a{color:var(--kick)}
+.dash a:not(.nav2 a){color:var(--kick)}
 .dash h1,.dash h2,.dash h3{color:var(--ink)}
 .dash-wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
 @media (max-width:640px){.dash-wrap{padding:0 18px}}
 
-/* header */
-.dash-nav{background:var(--field);color:#fff;position:relative;z-index:5}
-.dash-nav__in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
-.dash-logo{display:inline-flex;align-items:center;border-radius:8px}
-.dash-logo img{display:block;height:30px;width:auto}
-.dash-nav__links{display:flex;align-items:center;gap:6px}
-.dash-nav__links a{color:#fff;text-decoration:none;font:600 15px/1 var(--f-text);padding:10px 12px;border-radius:10px}
-.dash-nav__links a:hover{background:rgba(255,255,255,.08)}
-.dash-nav__links .dash-nav__quiet{color:rgba(255,255,255,.72)}
-.dash-nav__links .dash-nav__cta{background:var(--act);color:var(--act-ink);padding:11px 16px;margin-left:6px}
-.dash-nav__links .dash-nav__cta:hover{background:var(--act);box-shadow:0 10px 22px -10px rgba(255,181,71,.8)}
-.dash-nav__links a:focus-visible,.dash-logo:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-@media (max-width:640px){
-  .dash-nav__in{height:60px}.dash-logo img{height:24px}
-  .dash-nav__links{gap:0}.dash-nav__links a{font-size:14px;padding:9px 8px}
-  .dash-nav__links a[href="/pricing.html"],.dash-nav__links a[href="/help.html"]{display:none}
-}
+/* header: see /assets/menubar.css (shared menu bar) */
 
 /* footer */
 .dash-foot{border-top:1px solid var(--line);background:#fff;margin-top:var(--s8)}
@@ -456,7 +440,6 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
 /* 10 auth band + trust line */
 .auth-main,.success-main{background:linear-gradient(var(--field) 0,var(--field) 380px,var(--paper) 380px)}
 @media (max-width:640px){.auth-main,.success-main{background:linear-gradient(var(--field) 0,var(--field) 240px,var(--paper) 240px)}}
-.dash--login .dash-nav__cta{display:none}
 .dash--login .auth-card::after{content:"Paid via Stripe \00B7  PDF + Word by email \00B7  Cancel Pro anytime";display:block;margin:22px -32px -30px;padding:14px 20px;border-top:1px solid var(--line);background:var(--paper);border-radius:0 0 var(--r-lg) var(--r-lg);text-align:center;font-size:13px;color:var(--ink-3)}
 @media (max-width:640px){.dash--login .auth-card::after{margin:20px -20px -24px}}
 /* 11 success chips */
@@ -467,7 +450,6 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
 .success-upsell__eyebrow{line-height:1.4;margin-bottom:8px}
 @media (max-width:640px){.success-upsell__eyebrow{font-size:11px}}
 /* 13 sign out */
-.dash-nav__links .dash-nav__quiet{color:rgba(255,255,255,.85)}
 /* 14 phone footer */
 @media (max-width:640px){.dash-foot nav{gap:14px 18px}.dash-foot nav a[href^="mailto"]{flex-basis:100%}}
 /* 15 toolkit */
@@ -507,8 +489,6 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
 /* 17 */
 @media (max-width:640px){.success-buttons{align-self:stretch}}
 /* 10 header Sign in: ghost on app pages (amber stays for the page action) */
-.dash-nav__links .dash-nav__cta{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}
-.dash-nav__links .dash-nav__cta:hover{background:rgba(255,255,255,.08);box-shadow:none}
 /* 4 resume rows: Edit outline navy, Rename/Delete quiet text */
 .dash .resume-row__btn--main{background:#fff;color:var(--field);border:1.5px solid var(--field)}
 .dash .resume-row__btn--main:hover{background:var(--field);color:#fff}
