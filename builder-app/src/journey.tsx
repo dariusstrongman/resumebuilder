@@ -17,6 +17,7 @@ import { LookPicker } from "./look-picker";
 import { JourneyPreview } from "./journey-preview";
 import { blankResume, createEntry, htmlToText, textToHtml } from "./model";
 import type { JourneyState, ResumeStore, SavedResume } from "./store";
+import { splitImportDates } from "./import/map";
 
 export function AccountLink({ store }: { store: ResumeStore }) {
   const [, refresh] = useState(0);
@@ -204,7 +205,12 @@ export function Journey({
       (item as unknown as Record<string, unknown>)[field] = value;
       if (field === "period") item.dates = undefined;
     });
-  const periodParts = (period = "") => period.split(/\s[-–—]\s/);
+  const periodParts = (period = "") =>
+    journey.source === "import"
+      ? splitImportDates(period)
+      : period.split(/\s[-–—]\s/);
+  const currentPeriod = (period: string) =>
+    /^(Present|Current|Now)$/i.test(periodParts(period)[1] || "");
   const skills = data.sections.skills.items[0]?.keywords ?? [];
   function addSkills() {
     const values = skill
@@ -292,6 +298,17 @@ export function Journey({
                 ][journey.step]
               }
             </p>
+            {journey.source === "import" &&
+              journey.step >= 2 &&
+              journey.step <= 7 && (
+                <p className="import-review">
+                  Check this against your resume. We only moved your own words,
+                  nothing is added.
+                </p>
+              )}
+            {journey.source === "import" && journey.sortedOnDevice && (
+              <p className="import-hint">Sorted on this device</p>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -404,6 +421,38 @@ export function Journey({
                       }
                     />
                   </Field>
+                  {journey.source === "import" && (
+                    <>
+                      <Field label="Headline">
+                        <input
+                          value={data.basics.headline}
+                          onChange={(e) =>
+                            change((d) => {
+                              d.basics.headline = e.target.value;
+                            })
+                          }
+                        />
+                      </Field>
+                      {data.basics.customFields.map((link, index) => (
+                        <Field
+                          key={link.id}
+                          label={`Additional link ${index + 1}`}
+                        >
+                          <input
+                            value={link.text}
+                            onChange={(e) =>
+                              change((d) => {
+                                d.basics.customFields[index].text =
+                                  e.target.value;
+                                d.basics.customFields[index].link =
+                                  e.target.value;
+                              })
+                            }
+                          />
+                        </Field>
+                      ))}
+                    </>
+                  )}
                 </div>
               )}
               {journey.step === 3 && (
@@ -455,9 +504,9 @@ export function Journey({
                         <Field label="End date">
                           <input
                             placeholder="Dec 2025"
-                            disabled={periodParts(job.period)[1] === "Present"}
+                            disabled={currentPeriod(job.period)}
                             value={
-                              periodParts(job.period)[1] === "Present"
+                              currentPeriod(job.period)
                                 ? ""
                                 : periodParts(job.period)[1] || ""
                             }
@@ -472,7 +521,7 @@ export function Journey({
                         <label className="check">
                           <input
                             type="checkbox"
-                            checked={periodParts(job.period)[1] === "Present"}
+                            checked={currentPeriod(job.period)}
                             onChange={(e) =>
                               jobField(
                                 "period",
@@ -625,6 +674,20 @@ export function Journey({
                       >
                         Remove this education
                       </button>
+                      {journey.source === "import" && (
+                        <Field label="Education details">
+                          <textarea
+                            rows={4}
+                            value={htmlToText(school.description)}
+                            onChange={(e) =>
+                              eduField(
+                                "description",
+                                textToHtml(e.target.value),
+                              )
+                            }
+                          />
+                        </Field>
+                      )}
                     </>
                   )}
                   <button type="button" onClick={addEducation}>
@@ -684,6 +747,70 @@ export function Journey({
                       }
                     />
                   </Field>
+                  {journey.source === "import" &&
+                    data.customSections.length > 0 && (
+                      <section className="import-other">
+                        <h2>Anything else we found</h2>
+                        <p>
+                          Check these sections, edit them, or remove anything
+                          you do not want to include.
+                        </p>
+                        {data.customSections.map((section) => (
+                          <div className="import-other-card" key={section.id}>
+                            <Field label="Section heading">
+                              <input
+                                value={section.title}
+                                onChange={(e) =>
+                                  change((d) => {
+                                    d.customSections.find(
+                                      (s) => s.id === section.id,
+                                    )!.title = e.target.value;
+                                  })
+                                }
+                              />
+                            </Field>
+                            {section.type === "summary" && (
+                              <Field label={`${section.title || "Other"} text`}>
+                                <textarea
+                                  rows={5}
+                                  value={section.items
+                                    .map((item) => htmlToText(item.content))
+                                    .join("\n")}
+                                  onChange={(e) =>
+                                    change((d) => {
+                                      const target = d.customSections.find(
+                                        (s) => s.id === section.id,
+                                      )!;
+                                      if (target.type === "summary")
+                                        target.items[0].content = textToHtml(
+                                          e.target.value,
+                                        );
+                                    })
+                                  }
+                                />
+                              </Field>
+                            )}
+                            <button
+                              type="button"
+                              className="text-danger"
+                              onClick={() =>
+                                change((d) => {
+                                  d.customSections = d.customSections.filter(
+                                    (s) => s.id !== section.id,
+                                  );
+                                  d.metadata.layout.pages[0].main =
+                                    d.metadata.layout.pages[0].main.filter(
+                                      (s) => s !== section.id,
+                                    );
+                                })
+                              }
+                            >
+                              Remove {section.title || "Other"} section
+                            </button>
+                          </div>
+                        ))}
+                      </section>
+                    )}
                 </>
               )}
               {journey.step === 8 && (

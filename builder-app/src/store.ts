@@ -11,6 +11,8 @@ export type JourneyState = {
   educationIndex: number;
   bulletIndex: number;
   complete?: boolean;
+  source?: "import";
+  sortedOnDevice?: boolean;
 };
 export type ResumePatch = {
   name?: string;

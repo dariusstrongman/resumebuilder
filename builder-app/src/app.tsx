@@ -19,6 +19,7 @@ import { DesignPanel, WritePanel, type Update } from "./editor";
 import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
 import { Preview } from "./preview";
 import { resumePdf } from "./pdf";
+import { ImportScreen } from "./import-screen";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export function App({ store }: { store: ResumeStore }) {
@@ -133,6 +134,7 @@ export function App({ store }: { store: ResumeStore }) {
         Opening resume...
       </main>
     );
+  if (route === "#/import") return <ImportScreen store={store} />;
   if (/^#\/start(?:\/|$)/.test(route) && record)
     return (
       <Journey
@@ -160,32 +162,38 @@ export function App({ store }: { store: ResumeStore }) {
         <p className="eyebrow">ATSHack resume builder</p>
         <h1>A clear resume, built around your experience.</h1>
         <p>Choose a look, write your story, and see your resume take shape.</p>
-        <a className="btn btn--main" href="#/start">
-          Build my resume
-        </a>
+        <div className="landing-actions">
+          <a className="btn btn--main" href="#/start">
+            Build my resume
+          </a>
+          <a className="btn import-start" href="#/import">
+            Upload my resume
+          </a>
+        </div>
         <p className="price-note">
           Free to build. $1 to download. No subscription.
         </p>
-        {list.length > 0 && (
-          <section className="continue-card">
-            <h2>Continue where you left off</h2>
-            <ul>
-              {list.map((r) => (
-                <li key={r.id}>
-                  <a
-                    href={
-                      r.editorUrl ||
-                      (r.journey && !r.journey.complete
-                        ? `#/start/${r.id}`
-                        : `#/r/${r.id}`)
-                    }
-                  >
-                    {r.name || "My resume"}
-                    {r.editorUrl ? " — Open in the editor" : ""}
-                  </a>
-                </li>
-              ))}
-            </ul>
+        <section className="continue-card">
+          <h2>Continue where you left off</h2>
+          {!list.length && <p>Your saved resumes will appear here.</p>}
+          <ul>
+            {list.map((r) => (
+              <li key={r.id}>
+                <a
+                  href={
+                    r.editorUrl ||
+                    (r.journey && !r.journey.complete
+                      ? `#/start/${r.id}`
+                      : `#/r/${r.id}`)
+                  }
+                >
+                  {r.name || "My resume"}
+                  {r.editorUrl ? " — Open in the editor" : ""}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {list.length > 0 && (
             <button
               type="button"
               onClick={async () => {
@@ -206,8 +214,8 @@ export function App({ store }: { store: ResumeStore }) {
             >
               Start a new one
             </button>
-          </section>
-        )}
+          )}
+        </section>
       </main>
     </div>
   );
@@ -403,7 +411,7 @@ function Workspace({
         incoming.metadata &&
         !builderTemplates.some((t) => t.id === incoming.metadata.template)
       )
-        incoming.metadata.template = "classic";
+        incoming.metadata.template = "atshack";
       const imported = enforceResumeStyle(parseResumeData(incoming));
       // Import into a new local resume so the current document stays available.
       await persist();
