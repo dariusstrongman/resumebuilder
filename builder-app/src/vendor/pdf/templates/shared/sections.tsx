@@ -1148,6 +1148,10 @@ const ExperienceSection = ({ sectionId = "experience", sectionData }: ItemSectio
                           <ItemTitle field="position">{item.position}</ItemTitle>
                           <View style={composeStyles(splitRowStyle)}><Text>{[item.company, item.location].filter(Boolean).join(" | ")}</Text><Text semanticField="period">{item.period}</Text></View>
                         </>;
+                        if (data.metadata.template === "modern") return <>
+                          <View style={composeStyles(splitRowStyle)}><ItemTitle field="position">{item.position}</ItemTitle><Text semanticField="period">{item.period}</Text></View>
+                          <Text>{[item.company, item.location].filter(Boolean).join(" | ")}</Text>
+                        </>;
                         if (data.metadata.template === "bold") return <>
                           <ItemTitle field="position">{item.position}</ItemTitle>
                           <Text>
@@ -1358,7 +1362,13 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
                           <Text semanticField="school" style={{ fontStyle: "italic" }}>{[item.school, item.period].filter(Boolean).join(" | ")}</Text>
                           <Text>{[item.degree ? item.area : "", item.location, item.grade].filter(Boolean).join(" | ")}</Text>
                         </>;
-                        // Keep the education date by itself at the content edge, beside the degree.
+                        if (data.metadata.template === "bold") return <>
+                          <ItemTitle field="degree">{[item.degree, item.area].filter(Boolean).join(", ")}</ItemTitle>
+                          <Text>{[item.school, item.location].filter(Boolean).join(" · ")}
+                            {item.period && <Text semanticField="period" style={{ color: data.metadata.design.colors.primary, fontSize: 9.5 }}>{item.school || item.location ? " · " : ""}{item.period.toUpperCase()}</Text>}
+                          </Text>
+                          {item.grade && <Text>{item.grade}</Text>}
+                        </>;
                         return <>
                           <View style={composeStyles(splitRowStyle)}>
                             <ItemTitle field="degree">{[item.degree, item.area].filter(Boolean).join(", ")}</ItemTitle>
@@ -1523,7 +1533,7 @@ const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<S
 	if (items.length === 0) return null;
 
   if (["atshack", "modern", "executive", "bold"].includes(data.metadata.template)) return <SectionShell sectionId={sectionId} title={skills.title}>
-    {data.metadata.template === "atshack" ? <Text>{items.flatMap(item => item.keywords.map(keyword => keyword.replace(/ /g, "\u00a0"))).filter(v => v.trim() && !/^skills$/i.test(v.trim())).join(" | ")}</Text> : items.map(item => <Text key={item.id}>{[items.length > 1 && item.name.trim() ? `${item.name}:` : "", item.keywords.filter(Boolean).join(", ")].filter(Boolean).join(" ")}</Text>)}
+    {data.metadata.template === "atshack" ? <Text>{items.flatMap(item => item.keywords.map(keyword => keyword.replace(/ /g, "\u00a0"))).filter(v => v.trim() && !/^skills$/i.test(v.trim())).join(" | ")}</Text> : items.map(item => <Text key={item.id}>{[items.length > 1 && item.name.trim() ? `${item.name}:` : "", item.keywords.filter(Boolean).map(skill => skill.replace(/\s/g, "\u00a0")).join(", ")].filter(Boolean).join(" ")}</Text>)}
   </SectionShell>;
 
     const isInlineSkillsItem = "layout" in skills && skills.layout === "inline";

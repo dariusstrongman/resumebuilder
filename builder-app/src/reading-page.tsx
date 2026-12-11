@@ -11,6 +11,20 @@ export function ReadingPage({
 }) {
   const house = data.metadata.template === "atshack";
   const date = (value: string) => (house ? value : normalizedDate(value));
+  const contact = [
+    data.basics.email,
+    data.basics.phone,
+    data.basics.location,
+    data.basics.website.label || data.basics.website.url,
+    ...data.basics.customFields.map((f) => f.text),
+  ].filter(Boolean);
+  const entryMeta = (organization: string, city: string, period: string) => (
+    <div className="reading-entry-meta">
+      {organization && <span>{organization}</span>}
+      {city && <span>{city}</span>}
+      {period && <span className="reading-dates">{date(period)}</span>}
+    </div>
+  );
   const prose = (html: string) =>
     htmlToText(html)
       .split("\n")
@@ -41,27 +55,16 @@ export function ReadingPage({
           <p className="reading-headline">{data.basics.headline}</p>
         )}
         <p className="reading-contact">
-          {[
-            data.basics.email,
-            data.basics.phone,
-            data.basics.location,
-            data.basics.website.label || data.basics.website.url,
-            ...data.basics.customFields.map((f) => f.text),
-          ]
-            .filter(Boolean)
-            .map((value, i) => (
-              <span key={i}>
-                {i > 0 && (
-                  <span
-                    className="reading-contact-separator"
-                    aria-hidden="true"
-                  >
-                    {house ? "|" : "·"}
-                  </span>
-                )}
-                {value}
-              </span>
-            ))}
+          {contact.map((value, i) => (
+            <span key={i}>
+              {value}
+              {i < contact.length - 1 && (
+                <span className="reading-contact-separator" aria-hidden="true">
+                  {house || data.metadata.template === "modern" ? "|" : "·"}
+                </span>
+              )}
+            </span>
+          ))}
         </p>
       </header>
       {data.metadata.layout.pages[0].main.map((key) => {
@@ -100,26 +103,12 @@ export function ReadingPage({
                                   .join(" | ")}
                               </em>
                             </p>
-                          ) : data.metadata.template === "bold" ? (
-                            <p>
-                              {[e.company, e.location]
-                                .filter(Boolean)
-                                .join(" · ")}
-                              {e.period && (
-                                <span className="reading-dates">
-                                  {e.company || e.location ? " · " : ""}
-                                  {date(String(e.period))}
-                                </span>
-                              )}
-                            </p>
                           ) : (
-                            <>
-                              <div className="reading-row">
-                                <span>{e.company}</span>
-                                <span>{date(String(e.period))}</span>
-                              </div>
-                              <p>{e.location}</p>
-                            </>
+                            entryMeta(
+                              String(e.company),
+                              String(e.location),
+                              String(e.period),
+                            )
                           )}
                           {prose(String(e.description))}
                         </div>
@@ -145,19 +134,15 @@ export function ReadingPage({
                             </>
                           ) : (
                             <>
-                              <div className="reading-row">
-                                <strong>
-                                  {[e.degree, e.area]
-                                    .filter(Boolean)
-                                    .join(", ")}
-                                </strong>
-                                <span>{date(String(e.period))}</span>
-                              </div>
-                              <p>
-                                {[e.school, e.location, e.grade]
-                                  .filter(Boolean)
-                                  .join(" | ")}
-                              </p>
+                              <strong>
+                                {[e.degree, e.area].filter(Boolean).join(", ")}
+                              </strong>
+                              {entryMeta(
+                                String(e.school),
+                                String(e.location),
+                                String(e.period),
+                              )}
+                              {e.grade && <p>{e.grade}</p>}
                             </>
                           )}
                           {prose(String(e.description))}
@@ -179,7 +164,15 @@ export function ReadingPage({
                           skills.length
                             ? `${e.name}: `
                             : ""}
-                          {skills.join(house ? " | " : ", ")}
+                          {house
+                            ? skills.join(" | ")
+                            : skills.map((skill, i) => (
+                                <span className="reading-skill" key={i}>
+                                  {skill}
+                                  {i < skills.length - 1 ? "," : ""}
+                                  {i < skills.length - 1 && " "}
+                                </span>
+                              ))}
                         </p>
                       );
                     }

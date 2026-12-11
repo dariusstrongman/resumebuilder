@@ -1,5 +1,4 @@
 import houseMetrics from "../../../house-metrics.json";
-import { Fragment } from "react";
 import type { TemplatePageProps } from "../document";
 import type { TemplateStyleSlots } from "./shared/types";
 import { Page, Text, View, Svg } from "#react-pdf-renderer";
@@ -183,22 +182,18 @@ export function DesignedPage({
               }}
             >
               {contact.map(({ value, icon }, index) => (
-                <Fragment key={index}>
-                {index > 0 && <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <View style={{ width: 8 }} />
-                  <Text style={{ fontSize: 10, color: modern ? "#ffffff" : ink }}>·</Text>
-                  <View style={{ width: 8 }} />
-                </View>}
                 <View
                   key={index}
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
-                    columnGap: 5,
+                    columnGap: 0,
                   }}
                 >
+                  <View style={{ flexDirection: "row", alignItems: "center", columnGap: 5 }}>
                   {bold && (
                     <Svg
+                      aria-hidden="true"
                       width={10}
                       height={10}
                       viewBox="0 0 20 20"
@@ -214,8 +209,13 @@ export function DesignedPage({
                   >
                     {value}
                   </Text>
+                  </View>
+                  {index < contact.length - 1 && <>
+                    <View style={{ width: 8 }} />
+                    <Text style={{ fontSize: 10, color: modern ? "#ffffff" : ink }}>{"\u00b7"}</Text>
+                    <View style={{ width: 8 }} />
+                  </>}
                 </View>
-                </Fragment>
               ))}
             </View>
             }

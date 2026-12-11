@@ -183,6 +183,9 @@ const renderExperience = (section: Sections["experience"], colorHex: string) =>
                     new TextRun({ text: [item.company, item.location].filter(Boolean).join(" · "), ...baseRun }),
                     new TextRun({ text: item.period ? `${item.company || item.location ? " · " : ""}${item.period}` : "", ...baseRun, smallCaps: true, color: config.primaryColorHex, size: 19 }),
                   ] }),
+                ] : config.template === "modern" ? [
+                  titleAndSubtitle(item.position, "", item.period, true),
+                  ...locationLine([item.company, item.location].filter(Boolean).join(" | ")),
                 ] : [
 				titleAndSubtitle(...byLead(item.company, item.position), item.period, Boolean(item.position.trim())),
 				...locationLine(item.location),
@@ -219,7 +222,16 @@ const renderEducation = (section: Sections["education"], colorHex: string) =>
                 })] }),
                 ...locationLine([item.degree ? item.area : "", item.location].filter(Boolean).join(" | ")),
             ]
-            : [
+            : config.template === "bold" ? [
+                titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", "", true),
+                new Paragraph({ children: [
+                    new TextRun({ text: [item.school, item.location].filter(Boolean).join(" · "), ...baseRun }),
+                    new TextRun({ text: item.period ? `${item.school || item.location ? " · " : ""}${item.period}` : "", ...baseRun, smallCaps: true, color: config.primaryColorHex, size: 19 }),
+                ] }),
+            ] : config.template === "modern" ? [
+                titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", item.period, true),
+                ...locationLine([item.school, item.location].filter(Boolean).join(" | ")),
+            ] : [
                 titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", item.period, true),
                 ...locationLine([item.school, item.location].filter(Boolean).join(" | ")),
             ]),
