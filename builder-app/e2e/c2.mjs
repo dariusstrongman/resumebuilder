@@ -129,9 +129,7 @@ try {
         await page
           .getByRole("link", { name: "Upload my resume", exact: true })
           .waitFor();
-        await page
-          .getByRole("heading", { name: "Continue where you left off" })
-          .waitFor();
+        assert.equal(await page.locator(".continue-card").count(), 0);
         if (filename === "import-a.pdf") await capture("landing");
         await page
           .getByRole("link", { name: "Upload my resume", exact: true })

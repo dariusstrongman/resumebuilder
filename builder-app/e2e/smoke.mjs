@@ -93,16 +93,17 @@ async function download(page, button, file) {
     await page
       .getByRole("button", { name: "Download - $1", exact: true })
       .click();
-    await page
-      .getByRole("heading", { name: "Payment is not connected yet" })
-      .waitFor();
+    await page.getByRole("heading", { name: "Download your resume" }).waitFor();
     assert.equal(
       await page.locator("dialog").getAttribute("data-paywall"),
       "stub",
     );
     await page
-      .getByRole("button", { name: "Download for free while testing" })
+      .getByRole("button", { name: "Download free while testing" })
       .click();
+  } else if (button === "Export JSON") {
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Back up", exact: true }).click();
   } else await page.getByRole("button", { name: button, exact: true }).click();
   const item = await event;
   await item.saveAs(path.join(out, file));
@@ -827,7 +828,6 @@ try {
             "Education",
             "Bachelor of Science",
             "Skills",
-            "Analysis",
             "SQL",
             "Community work",
             "Neighborhood archive",
@@ -840,7 +840,7 @@ try {
         for (const p of pdf.pages) {
           for (const item of p.items.filter((i) => i.str.trim())) {
             const title =
-              /^(TaylorExample|(?:Professional)?Summary|(?:Professional)?Experience|Education|Skills|Communitywork|ResearchLead|OperationsAnalyst|BachelorofScience|(?:Jan\.?)?20\d{2}.*)$/i.test(
+              /^(TaylorExample|(?:Professional)?Summary|(?:Professional)?Experience|Education|Skills|Communitywork|ResearchLead|OperationsAnalyst|BachelorofScience(?:,Statistics)?|(?:Jan\.?)?20\d{2}.*)$/i.test(
                 item.str.replace(/\s/g, ""),
               );
             const font = p.fonts[item.fontName];
@@ -849,7 +849,7 @@ try {
               Boolean(bold),
               title &&
                 !(
-                  templateId === "atshack" &&
+                  ["atshack", "executive"].includes(templateId) &&
                   /^(?:Jan\.?\s*)?20\d{2}/i.test(item.str.trim())
                 ),
               `Unexpected weight on "${item.str}" (${font.name})`,
@@ -916,7 +916,7 @@ try {
       for (const [look, families] of [
         ["ATSHack", ["Carlito", "Gelasio"]],
         ["Modern", ["Figtree"]],
-        ["Executive", ["Figtree", "Newsreader"]],
+        ["Executive", ["Carlito", "Newsreader"]],
         ["Bold", ["Figtree"]],
       ]) {
         await page.getByRole("button", { name: look, exact: true }).click();
@@ -960,7 +960,7 @@ try {
           .map((m) => m[1])
           .join("");
         const expected =
-          /^(Taylor Example|(?:Professional )?Summary|(?:Professional )?Experience|Education|Skills|Community work|Research Lead|Operations Analyst|Bachelor of Science|\s*20\d{2}.*)$/.test(
+          /^(Taylor Example|(?:Professional )?Summary|(?:Professional )?Experience|Education|Skills|Community work|Research Lead|Operations Analyst|Bachelor of Science(?:, Statistics)?|\s*20\d{2}.*)$/.test(
             text.trim(),
           );
         const bold = /<w:b(?:\s+w:val="true")?\s*\/>/.test(content);

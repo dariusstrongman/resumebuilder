@@ -14,8 +14,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "bundle:site": "node scripts/sync-house.mjs && tsc --noEmit && vite build && node scripts/site.mjs",
-    "check:professional": "node e2e/c1.mjs --professional && node e2e/c1b-compare.mjs --strict",
-    "setup:checks": "python -m pip install --no-deps --target local-builds/python -r e2e/requirements.txt"
+    "check:professional": "node e2e/c1.mjs --professional && node e2e/c1b-compare.mjs --strict && npm run samples:refresh",
+    "setup:checks": "python -m pip install --no-deps --target local-builds/python -r e2e/requirements.txt",
+    "smoke:c3": "node e2e/c3.mjs",
+    "samples:refresh": "node scripts/refresh-samples.mjs"
   },
   "dependencies": {
     "@bramus/specificity": "2.4.5",

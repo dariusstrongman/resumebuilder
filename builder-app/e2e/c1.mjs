@@ -57,11 +57,7 @@ function expected(data) {
       ],
       skills: [
         "Skills",
-        ...data.sections.skills.items.flatMap((s) => [
-          s.name,
-          s.proficiency,
-          ...s.keywords,
-        ]),
+        ...data.sections.skills.items.flatMap((s) => [...s.keywords]),
       ],
     };
     return [
@@ -80,18 +76,17 @@ function expected(data) {
       "Experience",
       ...data.sections.experience.items.flatMap((j) => [
         j.position,
-        j.period,
-        j.company,
-        j.location,
+        ...(data.metadata.template === "executive"
+          ? [j.company, j.location, j.period]
+          : [j.period, j.company, j.location]),
         plain(j.description),
       ]),
     ],
     education: [
       "Education",
       ...data.sections.education.items.flatMap((e) => [
-        e.degree || e.area,
+        [e.degree, e.area].filter(Boolean).join(", "),
         e.period,
-        e.degree ? e.area : "",
         e.school,
         e.location,
         e.grade,
@@ -100,11 +95,7 @@ function expected(data) {
     ],
     skills: [
       "Skills",
-      ...data.sections.skills.items.flatMap((s) => [
-        s.name,
-        s.proficiency,
-        ...s.keywords,
-      ]),
+      ...data.sections.skills.items.flatMap((s) => [...s.keywords]),
     ],
   };
   return [
@@ -263,7 +254,7 @@ async function download(format, filename) {
     .click();
   const event = page.waitForEvent("download", { timeout: 60000 });
   await page
-    .getByRole("button", { name: "Download for free while testing" })
+    .getByRole("button", { name: "Download free while testing" })
     .click();
   const file = await event;
   await file.saveAs(path.join(out, filename));
@@ -330,7 +321,10 @@ try {
       `${width}: four complete Sample cards and responsive gallery`,
       async () => {
         await page.waitForFunction(
-          () => document.querySelectorAll(".thumbnail img").length === 4,
+          () =>
+            document.querySelectorAll(
+              ".thumbnail .sample-page:not(.skeleton) img",
+            ).length === 4,
           null,
           { timeout: 60000 },
         );
@@ -366,7 +360,7 @@ try {
             await page
               .locator(".journey-preview-bar")
               .evaluate((e) => getComputedStyle(e).position),
-            "static",
+            "fixed",
           );
         }
         const names = await page.locator(".look-card-top h2").allTextContents();

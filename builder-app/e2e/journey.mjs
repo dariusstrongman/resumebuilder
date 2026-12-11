@@ -118,6 +118,7 @@ export async function journeyChecks({
           );
           const fields = [
             ["Full name", "Jordan Avery"],
+            ["Job title you want (optional)", "Operations Analyst"],
             ["Email", "jordan@example.test"],
             ["Phone", "312-555-0100"],
             ["City, state", "Chicago, IL"],
@@ -280,10 +281,7 @@ export async function journeyChecks({
           await page
             .getByRole("button", { name: "Cancel", exact: true })
             .click();
-          assert.equal(
-            await page.locator("dialog").evaluate((d) => d.open),
-            false,
-          );
+          assert.equal(await page.locator("dialog[open]").count(), 0);
           const pdf = await download(page, "Download PDF", `B-${width}.pdf`);
           assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
           const extracted = await extract(pdf);
