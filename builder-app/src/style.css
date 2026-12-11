@@ -2842,14 +2842,18 @@ button.primary:not(:disabled),
   white-space: nowrap;
   color: var(--ink-2);
 }
-.menu-format {
+.more-menu [role="menu"] > .menu-format {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   padding: 10px 14px;
   font-size: 12px;
+  white-space: normal;
 }
 .menu-format select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 .mobile-tab-bar button[aria-selected="false"] {
   background: white;
@@ -2981,7 +2985,7 @@ button.primary:not(:disabled),
   font-size: 16px;
 }
 @media (min-width: 768px) {
-  .more-menu .menu-format {
+  .more-menu [role="menu"] > .menu-format {
     display: none;
   }
 }

@@ -201,6 +201,12 @@ try {
                 content:
                   ".journey-shell{height:auto!important;overflow:visible!important}.journey-main{height:auto!important;overflow:visible!important}.journey-navigation,.journey-preview-bar{display:none!important}",
               });
+            } else {
+              // The viewport capture proves the fixed footer. Hide it only in
+              // the extended gallery proof so it cannot obscure a look card.
+              await page.addStyleTag({
+                content: ".journey-navigation{visibility:hidden!important}",
+              });
             }
             await shot("look-cards-full", true);
             if (width === 390) {
@@ -458,6 +464,17 @@ try {
         );
         assert.equal(await toolbar.locator('[aria-pressed="true"]').count(), 1);
         await button("More").click();
+        if (width === 390) {
+          const menu = await page.getByRole("menu").boundingBox();
+          const format = await page
+            .getByLabel("Mobile download format", { exact: true })
+            .boundingBox();
+          assert(
+            format.x >= menu.x &&
+              format.x + format.width <= menu.x + menu.width &&
+              format.x + format.width <= width,
+          );
+        }
         assert.equal(await page.getByRole("menu").getByRole("link").count(), 0);
         await shot("more-menu-open");
         await page.keyboard.press("Escape");
