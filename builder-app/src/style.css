@@ -3199,6 +3199,9 @@ button.primary:not(:disabled),
 .phone-resume-links {
   display: none;
 }
+.more-menu [role="menu"] > .phone-resume-links {
+  display: none;
+}
 .review-checklist li {
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr) auto;
@@ -3490,6 +3493,9 @@ button.primary:not(:disabled),
   .phone-resume-links {
     display: grid;
     gap: 8px;
+  }
+  .more-menu [role="menu"] > .phone-resume-links {
+    display: grid;
   }
   .phone-resume-links label {
     display: grid;

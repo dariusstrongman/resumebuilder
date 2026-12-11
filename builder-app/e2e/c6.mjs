@@ -234,6 +234,13 @@ try {
       await page.setViewportSize({ width: 1440, height: 900 });
     }
     await btn("More").click();
+    assert.equal(
+      await page
+        .getByRole("menu")
+        .getByRole("menuitem", { name: "New resume", exact: true })
+        .count(),
+      width === 390 ? 1 : 0,
+    );
     await shot("more");
     await page.keyboard.press("Escape");
     await btn("Download").click();
