@@ -168,7 +168,7 @@
   function markOver(lim) {
     var old = doc.getElementById('pgmark'); if (old) old.remove(); doc.querySelectorAll('.over').forEach(function (e) { e.classList.remove('over'); });
     if (!lim) return; var edge = (lim - 1) * PITCH + BOTTOM, win = doc.defaultView;
-    var mk = doc.createElement('div'); mk.id = 'pgmark'; mk.style.top = edge + 'px'; mk.innerHTML = '<b>Page ' + lim + ' ends here</b>'; doc.body.appendChild(mk);
+    var mk = doc.createElement('div'); mk.id = 'pgmark'; mk.style.top = (edge + 6) + 'px'; mk.innerHTML = '<b>Page ' + lim + ' ends here</b>'; doc.body.appendChild(mk);
     doc.querySelectorAll('.headline,.contact,h2,p,.cert,.role,.org,.sub,li').forEach(function (e) { if (e.getBoundingClientRect().top + win.pageYOffset >= edge) e.classList.add('over'); });
   }
   function sizeFrame(h) {
