@@ -182,7 +182,7 @@ try {
         .waitFor();
       assert.equal(
         await page
-          .locator(".remove-job")
+          .getByRole("button", { name: "Remove this job", exact: true })
           .evaluate((e) => getComputedStyle(e).borderStyle),
         "solid",
       );
@@ -236,7 +236,7 @@ try {
           );
           const immediate = await box(next);
           const fixedBar = await box(page.locator(".journey-preview-bar"));
-          assert(immediate.y + immediate.height < fixedBar.y);
+          assert(immediate.y >= fixedBar.y + fixedBar.height);
           await page
             .locator(".journey-main")
             .evaluate(
@@ -248,7 +248,7 @@ try {
           const n = await box(next),
             bar = await box(page.locator(".journey-preview-bar"));
           assert(
-            n.y + n.height <= bar.y - 1,
+            n.y >= bar.y + bar.height && n.y + n.height <= 844,
             `step ${step}, ${edge}: ${JSON.stringify({ n, bar })}`,
           );
           assert(n.y >= 0);
@@ -263,15 +263,19 @@ try {
     );
     if (step === 3)
       await check(
-        "P2/P5: full-width 120px peek, readable sheet and reachable close",
+        "P2/P5 updated by C4: compact thumbnail, page-first sheet and readable toggle",
         async () => {
           const peek = await box(page.locator(".page-peek"));
-          assert(peek.height >= 120);
-          assert(peek.width >= 350);
+          assert.equal(peek.height, 40);
+          assert(peek.width >= 30 && peek.width <= 32);
           await page
             .getByRole("button", { name: "Preview", exact: true })
             .click();
           const sheet = page.getByRole("dialog");
+          assert(await sheet.locator(".sheet-pdf").isVisible());
+          await sheet
+            .getByRole("button", { name: "Reading", exact: true })
+            .click();
           const reading = sheet.locator(".reading-page");
           assert(await reading.isVisible());
           const metrics = await reading.evaluate((e) => ({
@@ -374,9 +378,7 @@ try {
       assert(await read.isEnabled());
       await page.getByLabel("Your resume text").fill("a".repeat(15001));
       assert(await read.isDisabled());
-      await page
-        .getByRole("tab", { name: "Upload PDF or Word", exact: true })
-        .click();
+      await page.getByRole("tab", { name: "Upload file", exact: true }).click();
       await page.getByLabel("Choose resume file").setInputFiles({
         name: "invalid.pdf",
         mimeType: "application/pdf",
@@ -457,7 +459,7 @@ try {
               text,
             ),
           );
-          assert(text.includes("Jan 2023 – Present"));
+          assert(/Jan 2023 – Present/i.test(text));
         } else
           assert(
             text.includes(
@@ -555,7 +557,7 @@ try {
   await seed(sampleResume());
   await page.goto(server.base + "/builder/");
   await page
-    .getByRole("link", { name: "Continue where you left off", exact: true })
+    .getByRole("heading", { name: "Continue where you left off", exact: true })
     .waitFor();
   await page.screenshot({
     path: out + "1440-landing-three-options.png",

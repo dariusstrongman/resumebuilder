@@ -134,12 +134,12 @@ try {
         await page
           .getByRole("link", { name: "Upload my resume", exact: true })
           .click();
-        await page.getByRole("tab", { name: "Upload PDF or Word" }).waitFor();
+        await page.getByRole("tab", { name: "Upload file" }).waitFor();
         if (filename === "import-a.pdf") {
           await capture("import-upload");
           // Keyboard-only tab navigation, paste editor and real file-picker activation.
           await page.keyboard.press("Tab"); // starts from clicked landing link, browser may place focus on body
-          await page.getByRole("tab", { name: "Upload PDF or Word" }).focus();
+          await page.getByRole("tab", { name: "Upload file" }).focus();
           await page.keyboard.press("ArrowRight");
           assert.equal(
             await page

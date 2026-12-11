@@ -41,7 +41,7 @@ export function RepeatableEntry({
               {current.title ? `: ${current.title}` : ""}
             </h2>
             <button type="button" className="remove-entry" onClick={onRemove}>
-              Remove this {noun === "Job" ? "job" : "education"}
+              Remove this {noun.toLowerCase()}
             </button>
           </div>
           {children}

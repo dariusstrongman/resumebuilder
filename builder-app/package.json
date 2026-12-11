@@ -17,6 +17,7 @@
     "check:professional": "node e2e/c1.mjs --professional && node e2e/c1b-compare.mjs --strict && npm run samples:refresh",
     "setup:checks": "python -m pip install --no-deps --target local-builds/python -r e2e/requirements.txt",
     "smoke:c3": "node e2e/c3.mjs",
+    "smoke:c4": "node e2e/c4.mjs",
     "samples:refresh": "node scripts/refresh-samples.mjs"
   },
   "dependencies": {

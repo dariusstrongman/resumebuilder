@@ -915,9 +915,9 @@ try {
       await mode(page, "Design");
       for (const [look, families] of [
         ["ATSHack", ["Carlito", "Gelasio"]],
-        ["Modern", ["Figtree"]],
+        ["Modern", ["Figtree", "Carlito"]],
         ["Executive", ["Carlito", "Newsreader"]],
-        ["Bold", ["Figtree"]],
+        ["Bold", ["Arimo"]],
       ]) {
         await page.getByRole("button", { name: look, exact: true }).click();
         await waitPreview(page, [

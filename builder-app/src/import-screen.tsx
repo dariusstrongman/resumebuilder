@@ -253,7 +253,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
               <rect x="5" y="10" width="14" height="11" rx="2" />
               <path d="M8 10V7a4 4 0 0 1 8 0v3" />
             </svg>
-            Only text is sent once to sort your sections, then discarded.
+            Only text is sent once, then discarded.
           </p>
           <p className="import-hint">
             We only move your words into fields. Anything else stays in an Other

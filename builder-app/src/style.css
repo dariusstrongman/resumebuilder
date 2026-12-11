@@ -2204,6 +2204,7 @@ button.primary:not(:disabled),
 }
 .reading-page h2 {
   font-family: inherit;
+  font-weight: 700;
   font-size: 13px;
   margin: 18px 0 8px;
   border-bottom: 1px solid var(--reading-accent);
@@ -2437,6 +2438,9 @@ button.primary:not(:disabled),
   justify-content: space-between;
   border-width: 2px;
 }
+.career-choices button:not([aria-pressed="true"]) {
+  background: white;
+}
 .choice-tick {
   color: var(--field);
   font-size: 20px;
@@ -2593,7 +2597,9 @@ button.primary:not(:disabled),
 .reading-modern {
   font-family: Figtree, sans-serif;
 }
-.reading-modern h2 { color: var(--reading-accent); }
+.reading-modern h2 {
+  color: var(--reading-accent);
+}
 .reading-modern .reading-bullet > span:first-child {
   font-family: Carlito, sans-serif;
 }
