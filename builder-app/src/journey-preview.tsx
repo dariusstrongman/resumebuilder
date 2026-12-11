@@ -10,11 +10,14 @@ export function JourneyPreview({
   lookStep,
   imported = false,
   onPageFill,
+  barNote,
 }: {
   data: ResumeData;
   lookStep: boolean;
   imported?: boolean;
   onPageFill?: (fill: number) => void;
+  /** Phone strip: a line that replaces the caption (step 9 blocked-download reason, next to the sticky Download). */
+  barNote?: string;
 }) {
   const preview = useMemo(
     () => (imported ? { data, sampleSections: [] } : journeyPreview(data)),
@@ -58,7 +61,9 @@ export function JourneyPreview({
         <div className="page-peek" aria-hidden="true" onClick={show}>
           <Preview data={preview.data} options={options} />
         </div>
-        <span>{caption}</span>
+        <span className={barNote ? "bar-note" : undefined}>
+          {barNote || caption}
+        </span>
         <button type="button" onClick={show}>
           Preview
         </button>

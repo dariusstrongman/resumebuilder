@@ -60,16 +60,32 @@ function rank(item: { complete: boolean; optional?: boolean }) {
 }
 function StatusIcon({ state }: { state: "done" | "todo" | "optional" }) {
   return (
-    <svg className={`status-icon status-${state}`} viewBox="0 0 20 20" aria-hidden="true">
+    <svg
+      className={`status-icon status-${state}`}
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+    >
       {state === "done" ? (
         <>
           <circle cx="10" cy="10" r="10" />
-          <path d="m5.8 10.3 2.8 2.8 5.6-6" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="m5.8 10.3 2.8 2.8 5.6-6"
+            fill="none"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      ) : state === "todo" ? (
+        <>
+          <circle cx="10" cy="10" r="10" />
+          <path d="M10 5v6.2" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="10" cy="14.6" r="1.3" className="status-dot" />
         </>
       ) : (
         <>
-          <circle cx="10" cy="10" r="8.75" fill="none" strokeWidth="2.5" />
-          {state === "todo" && <circle cx="10" cy="10" r="3.5" />}
+          <circle cx="10" cy="10" r="8.9" fill="none" strokeWidth="2.2" />
+          <path d="M6.5 10h7" fill="none" strokeWidth="2.2" strokeLinecap="round" />
         </>
       )}
     </svg>
@@ -344,7 +360,7 @@ export function Journey({
     {
       text: data.basics.headline.trim()
         ? `Job title you want: ${data.basics.headline}`
-        : "Job title you want (optional): not set",
+        : "Job title you want: not set",
       step: 2,
       complete: !!data.basics.headline.trim(),
       optional: true,
@@ -407,7 +423,7 @@ export function Journey({
     {
       text: education.filter((e) => !e.hidden && (e.school || e.degree)).length
         ? `Education: ${education.filter((e) => !e.hidden && (e.school || e.degree)).length} added`
-        : "Education (optional): none added",
+        : "Education: none added",
       step: 5,
       complete: education.some((e) => !e.hidden && (e.school || e.degree)),
       optional: true,
@@ -1088,7 +1104,17 @@ export function Journey({
                 <div className="finish-card">
                   <h2>Before you download</h2>
                   <ul className="review-checklist">
-                    {reviewItems.map((item, i) => (
+                    {reviewItems.map((item, i) => [
+                      item.optional &&
+                      !item.complete &&
+                      !(
+                        reviewItems[i - 1]?.optional &&
+                        !reviewItems[i - 1]?.complete
+                      ) ? (
+                        <li key={`optional-${i}`} className="review-subhead">
+                          Optional
+                        </li>
+                      ) : null,
                       <li
                         key={i}
                         data-complete={item.complete}
@@ -1129,8 +1155,8 @@ export function Journey({
                         >
                           Edit
                         </button>
-                      </li>
-                    ))}
+                      </li>,
+                    ])}
                   </ul>
                   {!readyToDownload && (
                     <p className="readiness-hint">
@@ -1248,6 +1274,11 @@ export function Journey({
             lookStep={journey.step === 1}
             imported={journey.source === "import" || journey.step === 8}
             onPageFill={journey.step === 8 ? setPageFill : undefined}
+            barNote={
+              journey.step === 8 && !readyToDownload
+                ? "Add your name and one contact to download"
+                : undefined
+            }
           />
         </div>
       </main>
