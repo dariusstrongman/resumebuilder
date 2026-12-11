@@ -1,0 +1,44 @@
+[
+  {
+    "type": "web",
+    "category": "sans-serif",
+    "family": "Arimo",
+    "weights": [
+      "400",
+      "700"
+    ],
+    "preview": "/builder/fonts/arimo-400.ttf",
+    "files": {
+      "400": "/builder/fonts/arimo-400.ttf",
+      "700": "/builder/fonts/arimo-700.ttf"
+    }
+  },
+  {
+    "type": "web",
+    "category": "serif",
+    "family": "Tinos",
+    "weights": [
+      "400",
+      "700"
+    ],
+    "preview": "/builder/fonts/tinos-400.ttf",
+    "files": {
+      "400": "/builder/fonts/tinos-400.ttf",
+      "700": "/builder/fonts/tinos-700.ttf"
+    }
+  },
+  {
+    "type": "web",
+    "category": "sans-serif",
+    "family": "Carlito",
+    "weights": [
+      "400",
+      "700"
+    ],
+    "preview": "/builder/fonts/carlito-400.ttf",
+    "files": {
+      "400": "/builder/fonts/carlito-400.ttf",
+      "700": "/builder/fonts/carlito-700.ttf"
+    }
+  }
+]

@@ -1,0 +1,116 @@
+import { useState, type ReactNode } from "react";
+import type { CustomSectionItem, CustomSectionType, ExperienceItem, ResumeData } from "@reactive-resume/schema/resume/data";
+import { sectionDefaults } from "@reactive-resume/schema/resume/default";
+import { builderFonts, sectionTitles } from "@reactive-resume/schema/resume/policy";
+import { builderTemplates } from "@reactive-resume/schema/templates";
+import { addSection, createEntry, customTypes, entriesOf, entryTitle, getSection, htmlToText, id, removeSection, sectionOrder, sectionType, standardSections, textToHtml, titleOf, type Entry, type EntryRecord } from "./model";
+import { SortList, SortRow } from "./dnd";
+
+export type Update = (change: (draft: ResumeData) => void, boundary?: boolean) => void;
+function Field({ label, children, wide = false }: { label: string; children: ReactNode; wide?: boolean }) { return <label className={`field${wide ? " wide" : ""}`}><span>{label}</span>{children}</label>; }
+export function WritePanel({ data, update }: { data: ResumeData; update: Update }) {
+  const [selected,setSelected] = useState("basics");
+  const [adding,setAdding] = useState(false);
+  const [newType,setNewType] = useState("custom");
+  const [customTitle,setCustomTitle] = useState("");
+  const order = sectionOrder(data);
+  const selection = selected === "basics" || order.includes(selected) ? selected : "basics";
+  const move = (list: unknown[], from: number, to: number) => { if (from >= 0 && to >= 0) list.splice(to,0,list.splice(from,1)[0]); };
+  return <>
+    <h1>Write your resume</h1><p className="muted">Your changes save on this device.</p>
+    <div className="outline"><button type="button" className={`outline-basics ${selection === "basics" ? "selected" : ""}`} onClick={() => setSelected("basics")}>Basics <span>Name and contact details</span></button>
+      <SortList items={order} label="Resume sections" onMove={(from,to) => update(draft => move(sectionOrder(draft),from,to),true)}>
+        {order.map(sectionId => <SortRow key={sectionId} id={sectionId} label={`${titleOf(data,sectionId)} section`}><button type="button" className={`section-link ${selection === sectionId ? "selected" : ""}`} onClick={() => setSelected(sectionId)}>{titleOf(data,sectionId)}<span>{sectionId === "summary" ? "Profile and goals" : `${entriesOf(data,sectionId).length} items`}</span></button></SortRow>)}
+      </SortList>
+      <button className="add-button" type="button" onClick={() => setAdding(a => !a)}>+ Add section</button>
+    </div>
+    {adding && <form className="add-section" onSubmit={e => { e.preventDefault(); let added=""; update(draft => { added=addSection(draft,newType,customTitle); },true); setSelected(added); setAdding(false); setCustomTitle(""); }}>
+      <Field label="Section type"><select value={newType} onChange={e => setNewType(e.target.value)}><option value="custom">Custom section</option>{standardSections.filter(s => !order.includes(s)).map(type => <option key={type} value={type}>{sectionTitles[type]}</option>)}</select></Field>
+      {newType === "custom" && <Field label="Custom section title"><input value={customTitle} onChange={e => setCustomTitle(e.target.value)} autoFocus required/></Field>}
+      <div className="actions"><button type="submit">Create section</button><button type="button" onClick={() => setAdding(false)}>Cancel</button></div>
+    </form>}
+    <div className="section-editor" data-testid="section-editor">
+      {selection === "basics" ? <Basics data={data} update={update}/> : <SectionEditor key={selection} sectionId={selection} data={data} update={update} onRemove={() => { update(draft => removeSection(draft,selection),true); setSelected("basics"); }}/>} 
+    </div>
+  </>;
+}
+function Basics({data,update}: {data:ResumeData;update:Update}) {
+  return <><h2>Basics</h2><div className="fields">
+    {([['name','Full name'],['headline','Headline'],['email','Email'],['phone','Phone'],['location','Location']] as const).map(([field,label]) => <Field key={field} label={label} wide={field === "name" || field === "headline"}><input autoComplete={field === "name" ? "name" : "off"} value={data.basics[field]} onChange={e => update(draft => { draft.basics[field]=e.target.value; })}/></Field>)}
+    <Field label="Website URL"><input value={data.basics.website.url} onChange={e => update(draft => {draft.basics.website.url=e.target.value;})}/></Field>
+    <Field label="Website label"><input value={data.basics.website.label} onChange={e => update(draft => {draft.basics.website.label=e.target.value;})}/></Field>
+  </div><h3>Additional contact details</h3>{data.basics.customFields.map((field,i) => <div className="contact-extra" key={field.id}><Field label={`Contact detail ${i+1}`}><input value={field.text} onChange={e => update(draft => { draft.basics.customFields[i].text=e.target.value; })}/></Field><Field label={`Contact link ${i+1}`}><input value={field.link} onChange={e => update(draft => { draft.basics.customFields[i].link=e.target.value; })}/></Field><button type="button" aria-label={`Remove contact detail ${i+1}`} onClick={() => update(draft => {draft.basics.customFields.splice(i,1);},true)}>Remove</button></div>)}<button type="button" onClick={() => update(draft => {draft.basics.customFields.push({id:id(),icon:"",text:"",link:""});},true)}>+ Add contact detail</button></>;
+}
+function RichField({label,html,onChange}: {label:string;html:string;onChange:(value:string)=>void}) {
+  // Keep an editing buffer so line breaks and an unfinished bullet survive normalization as the user types.
+  const [value,setValue] = useState(() => htmlToText(html));
+  const [last,setLast] = useState(html);
+  if (last !== html) { setLast(html); if (textToHtml(value) !== html) setValue(htmlToText(html)); }
+  return <Field label={label} wide><textarea rows={6} value={value} placeholder="Write paragraphs. Start a line with - for a bullet." onChange={e => {setValue(e.target.value); const next=textToHtml(e.target.value); setLast(next); onChange(next);}}/><span className="hint">Start each bullet with a hyphen and a space.</span></Field>;
+}
+function SectionEditor({sectionId,data,update,onRemove}: {sectionId:string;data:ResumeData;update:Update;onRemove:()=>void}) {
+  const [open,setOpen] = useState<string | null>(null);
+  const section=getSection(data,sectionId);
+  const type=sectionType(data,sectionId);
+  const title=titleOf(data,sectionId);
+  const entries=entriesOf(data,sectionId);
+  const selected=entries.find(e => e.id===open);
+  const writeEntry=(field:string,value:unknown) => update(draft => {const item=entriesOf(draft,sectionId).find(e => e.id===open); if(item) (item as EntryRecord)[field]=value;});
+  return <><div className="section-title"><h2>{title}</h2><button type="button" className="text-danger" aria-label={`Remove ${title} section`} onClick={onRemove}>Remove section</button></div>
+    <div className="fields"><Field label="Section heading" wide><input value={section.title} placeholder={sectionTitles[type]} onChange={e => update(draft => {getSection(draft,sectionId).title=e.target.value;})}/></Field>
+      {"type" in section && <Field label="Custom section format" wide><select value={type} onChange={e => { const next=e.target.value as CustomSectionType; if(entries.length) return; update(draft => {const s=getSection(draft,sectionId); if("type" in s) {s.type=next;s.items=[];}},true); }} disabled={entries.length>0}>{customTypes.map(t => <option key={t} value={t}>{sectionTitles[t]}</option>)}</select><span className="hint">Choose the format before adding items.</span></Field>}
+      <label className="check"><input type="checkbox" checked={section.hidden} onChange={e => update(draft => {getSection(draft,sectionId).hidden=e.target.checked;},true)}/>Hide from resume</label>
+      <label className="check"><input type="checkbox" checked={section.showHeading ?? true} onChange={e => update(draft => {getSection(draft,sectionId).showHeading=e.target.checked;},true)}/>Show heading</label>
+    </div>
+    {sectionId === "summary" ? <RichField label="Summary" html={data.summary.content} onChange={value => update(draft => {draft.summary.content=value;})}/> : <>
+      <SortList items={entries.map(e => e.id)} label={`${title} items`} onMove={(from,to) => update(draft => {const items=entriesOf(draft,sectionId); items.splice(to,0,items.splice(from,1)[0]);},true)}>
+        {entries.map((entry,i) => <SortRow key={entry.id} id={entry.id} label={`${entryTitle(entry)} item ${i+1}`}><button className={`entry-link ${entry.id===open ? "selected" : ""}`} type="button" onClick={() => setOpen(entry.id)}>{entryTitle(entry)}{entry.hidden && <span>Hidden</span>}</button><button type="button" className="delete-item" aria-label={`Remove item ${i+1}`} onClick={() => update(draft => {const s=getSection(draft,sectionId); if("items" in s) s.items=s.items.filter(e => e.id!==entry.id) as typeof s.items;},true)}>Remove</button></SortRow>)}
+      </SortList>
+      <button type="button" className="add-button" onClick={() => {const entry=createEntry(type); update(draft => {entriesOf(draft,sectionId).push(entry);},true); setOpen(entry.id);}}>+ Add item</button>
+      {selected && <div className="entry-fields" key={selected.id}><h3>Edit item</h3><EntryFields type={type} entry={selected} set={writeEntry}/></div>}
+      {!entries.length && <p className="muted">Add an item to start this section.</p>}
+    </>}
+  </>;
+}
+const textFields: Record<string, Array<[string,string]>> = {
+  experience: [["company","Company"],["position","Job title"],["location","Location"],["period","Dates"]],
+  education: [["school","School"],["degree","Degree"],["area","Area of study"],["grade","Grade"],["location","Location"],["period","Dates"]],
+  projects: [["name","Project name"],["period","Dates"]], skills: [["name","Skill"],["proficiency","Proficiency"]],
+  languages: [["language","Language"],["fluency","Fluency"]], interests: [["name","Interest"]],
+  awards: [["title","Award"],["awarder","Awarder"],["date","Date"]], certifications: [["title","Certification"],["issuer","Issuer"],["date","Date"]],
+  publications: [["title","Title"],["publisher","Publisher"],["date","Date"]], volunteer: [["organization","Organization"],["location","Location"],["period","Dates"]],
+  references: [["name","Name"],["position","Job title"],["phone","Phone"]], profiles: [["network","Network"],["username","Username"]], summary: [],
+};
+function EntryFields({type,entry,set}: {type:CustomSectionType;entry:Entry;set:(field:string,value:unknown)=>void}) {
+  const e=entry as EntryRecord;
+  return <div className="fields">
+    {(textFields[type] ?? []).map(([field,label]) => <Field key={field} label={label}><input value={String(e[field] ?? "")} onChange={event => {
+      set(field,event.target.value);
+      // Legacy date text remains editable; parser upgrades it into upstream's structured dates at render/save.
+      if ((field === "period" || field === "date") && "dates" in e) set("dates", undefined);
+    }}/></Field>)}
+    {"keywords" in e && <Field label="Keywords" wide><input value={(e.keywords as string[]).join(", ")} onChange={event => set("keywords",event.target.value.split(",").map(s => s.trim()))}/><span className="hint">Separate keywords with commas.</span></Field>}
+    {"website" in e && <><Field label="Link URL"><input value={(e.website as {url:string}).url} onChange={event => set("website",{...(e.website as object),url:event.target.value})}/></Field><Field label="Link label"><input value={(e.website as {label:string}).label} onChange={event => set("website",{...(e.website as object),label:event.target.value})}/></Field></>}
+    {"description" in e && <RichField label="Description and bullets" html={String(e.description ?? "")} onChange={value => set("description",value)}/>}
+    {"content" in e && <RichField label="Content" html={String(e.content ?? "")} onChange={value => set("content",value)}/>}
+    {type === "experience" && "roles" in entry && <Roles entry={entry as ExperienceItem} set={set}/>}
+    <label className="check wide"><input type="checkbox" checked={entry.hidden} onChange={event => set("hidden",event.target.checked)}/>Hide item from resume</label>
+  </div>;
+}
+function Roles({entry,set}: {entry:Extract<CustomSectionItem,{company:string}>;set:(field:string,value:unknown)=>void}) {
+  const roles=entry.roles;
+  const put=(index:number,field:string,value:string) => {const next=structuredClone(roles); (next[index] as unknown as EntryRecord)[field]=value; if(field === "period") (next[index] as unknown as EntryRecord).dates=undefined; set("roles",next);};
+  return <div className="wide roles"><h3>Roles at this company</h3>{roles.map((role,i) => <div className="role" key={role.id}><Field label={`Role ${i+1} title`}><input value={role.position} onChange={event => put(i,"position",event.target.value)}/></Field><Field label={`Role ${i+1} dates`}><input value={role.period} onChange={event => put(i,"period",event.target.value)}/></Field><RichField label={`Role ${i+1} bullets`} html={role.description} onChange={value => put(i,"description",value)}/><button type="button" onClick={() => set("roles",roles.filter((_,index) => index!==i))}>Remove role {i+1}</button></div>)}<button type="button" onClick={() => { const next=[...roles,{id:id(),hidden:false,position:"",period:"",description:"",dates:undefined}]; set("roles",next);}}>+ Add role</button></div>;
+}
+export function DesignPanel({data,update}: {data:ResumeData;update:Update}) {
+  const page=data.metadata.page;
+  const body=data.metadata.typography.body;
+  return <><h1>Design</h1><h2>Template</h2><div className="template-grid" role="group" aria-label="Template">{builderTemplates.map(template => <button key={template.id} type="button" className={`template ${data.metadata.template===template.id ? "selected" : ""}`} aria-pressed={data.metadata.template===template.id} onClick={() => update(draft => {draft.metadata.template=template.id;},true)}><span className={`template-paper ${template.id}`} aria-hidden="true"><i/><i/><i/><i/><i/></span>{template.name}</button>)}</div><div className="fields">
+    <Field label="Page size" wide><select value={page.format} onChange={e => update(draft => {draft.metadata.page.format=e.target.value as "a4"|"letter";},true)}><option value="a4">A4</option><option value="letter">Letter</option></select></Field>
+    <Field label="Font" wide><select value={body.fontFamily} onChange={e => update(draft => {draft.metadata.typography.body.fontFamily=e.target.value;draft.metadata.typography.heading.fontFamily=e.target.value;},true)}>{builderFonts.map(font => <option key={font}>{font}</option>)}</select></Field>
+    <Field label="Body size (pt)"><input type="number" min="8" max="16" step="0.5" value={body.fontSize} onChange={e => {const n=Number(e.target.value); if(n>=8&&n<=16) update(draft => {draft.metadata.typography.body.fontSize=n;});}}/></Field>
+    <Field label="Heading size (pt)"><input type="number" min="10" max="22" step="0.5" value={data.metadata.typography.heading.fontSize} onChange={e => {const n=Number(e.target.value); if(n>=10&&n<=22) update(draft => {draft.metadata.typography.heading.fontSize=n;});}}/></Field>
+    <Field label="Line spacing"><input type="number" min="1" max="2" step="0.05" value={body.lineHeight} onChange={e => {const n=Number(e.target.value); if(n>=1&&n<=2) update(draft => {draft.metadata.typography.body.lineHeight=n;});}}/></Field>
+    {([['marginX','Side margins (mm)',5,30],['marginY','Top/bottom margins (mm)',5,30],['gapY','Section spacing (mm)',2,16],['gapX','Item spacing (mm)',2,12]] as const).map(([field,label,min,max]) => <Field key={field} label={label}><input type="number" min={min} max={max} step="1" value={page[field]} onChange={e => {const n=Number(e.target.value); if(n>=min&&n<=max) update(draft => {draft.metadata.page[field]=n;});}}/></Field>)}
+  </div><p className="muted">All templates use black text, a single column and plain contact details. Name, section headings, job titles, degree and dates are bold.</p></>;
+}
