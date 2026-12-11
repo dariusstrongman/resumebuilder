@@ -54,7 +54,7 @@ html { scroll-padding-top: 8.5rem; }
 .ed-stage.ed-read { align-items: flex-start; overflow-x: auto; }
 .ed-paper { position: relative; background: #dfe4ee; border-radius: 2px; box-shadow: 0 0 0 1px var(--line-2), 0 2px 4px rgba(11,31,58,.08), 0 18px 48px -12px rgba(11,31,58,.28); overflow: hidden; transform-origin: top left; }
 .ed-paper iframe { border: 0; display: block; background: transparent; transform-origin: top left; width: 816px; }
-.ed-gate { width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.8rem; box-shadow: var(--shadow-card); }
+.ed-gate { box-sizing: border-box; width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.8rem; box-shadow: var(--shadow-card); }
 .ed-gate h1 { font-family: var(--f-disp); font-size: 1.9rem; line-height: 1.15; color: var(--ink); margin: 0 0 .5rem; font-weight: 600; }
 .ed-gate p { color: var(--ink-2); margin: 0 0 1.1rem; line-height: 1.5; }
 .ed-pick { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
@@ -103,7 +103,7 @@ body.ed-sheet-open::after { content: ""; position: fixed; inset: 0; background: 
 
 /* gate screens (sign in / pick / not found): no editing chrome */
 .ed-gated .ed-side, .ed-gated .ed-seg, .ed-gated .ed-state, .ed-gated #btnSave, .ed-gated #btnWord, .ed-gated #btnPdf, .ed-gated .ed-title, .ed-gated .ed-top__spacer, .ed-gated .ed-chips, .ed-gated .ed-bar { display: none !important; }
-.ed-gated .ed-main { grid-template-columns: 1fr; min-height: 70vh; align-items: flex-start; padding-top: 5rem; } .ed-gated .ed-stage { align-items: center; }
+.ed-gated .ed-main { grid-template-columns: minmax(0, 1fr); min-height: 70vh; align-items: flex-start; padding-top: 5rem; } .ed-gated .ed-stage { align-items: center; }
 .ed-gated .ed-back { margin-left: auto; }
 /* sample mode: nothing to save */
 .ed-sample #btnSave, .ed-sample .ed-state { display: none !important; }
