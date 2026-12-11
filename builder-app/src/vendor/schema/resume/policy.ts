@@ -31,7 +31,7 @@ export function enforceResumeStyle(input: ResumeData): ResumeData {
   data.metadata.design.entry = { layout: "stacked", lead: "role", accent: "none" };
   data.metadata.page.marginX = house ? 54 : 50.4;
   data.metadata.page.marginY = house ? 54 : 50.4;
-  const family = data.metadata.template === "bold" ? "Arimo" : house || data.metadata.template === "executive" ? "Carlito" : "Figtree";
+  const family = house || data.metadata.template === "executive" ? "Carlito" : "Figtree";
   data.metadata.typography.body = { ...data.metadata.typography.body, fontFamily: family, fontWeights: ["400", "700"], fontSize: house ? Math.max(9.5, data.metadata.typography.body.fontSize) : 10.5, lineHeight: house ? data.metadata.typography.body.lineHeight : 1.35 };
   data.metadata.typography.heading = { ...data.metadata.typography.heading, fontFamily: house ? "Gelasio" : data.metadata.template === "executive" ? "Newsreader" : family, fontWeights: ["400", "700"] };
   for (const section of [data.summary, ...Object.values(data.sections), ...data.customSections]) {

@@ -185,7 +185,7 @@ function buildHeader(data: ResumeData, colorHex: string, textColorHex: string): 
 		});
 	const add = (part: TextRun | ExternalHyperlink) => {
 		if (contactParts.length > 0) {
-			contactParts.push(new TextRun({ text: "  |  ", color: "000000", size: bodySize, font: bodyFont }));
+			contactParts.push(new TextRun({ text: data.metadata.template === "atshack" ? "  |  " : " · ", color: "000000", size: bodySize, font: bodyFont }));
 		}
 		contactParts.push(part);
 	};

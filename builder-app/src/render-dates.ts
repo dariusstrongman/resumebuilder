@@ -1,3 +1,4 @@
+import { omitUnfilledStarters } from "./writing-help";
 import {
   formatResumeDates,
   type ResumeDates,
@@ -29,7 +30,7 @@ export function normalizedDate(text: string): string {
   return single ? format(single.endpoint) : text.replace(/\s+[-–—]\s+/g, " – ");
 }
 export function normalizeRenderDates(input: ResumeData): ResumeData {
-  const data = structuredClone(input);
+  const data = omitUnfilledStarters(input);
   if (data.metadata.template === "atshack") return data;
   for (const section of [
     ...Object.values(data.sections),

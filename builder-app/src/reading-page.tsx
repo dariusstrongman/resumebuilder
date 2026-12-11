@@ -1,3 +1,4 @@
+import { omitUnfilledStarters } from "./writing-help";
 import type { ResumeData } from "./vendor/schema/resume/data";
 import { htmlToText, titleOf } from "./model";
 import { normalizedDate } from "./render-dates";
@@ -9,6 +10,7 @@ export function ReadingPage({
   data: ResumeData;
   samples: string[];
 }) {
+  data = omitUnfilledStarters(data);
   const house = data.metadata.template === "atshack";
   const date = (value: string) => (house ? value : normalizedDate(value));
   const contact = [
@@ -56,14 +58,7 @@ export function ReadingPage({
         )}
         <p className="reading-contact">
           {contact.map((value, i) => (
-            <span key={i}>
-              {value}
-              {i < contact.length - 1 && (
-                <span className="reading-contact-separator" aria-hidden="true">
-                  {house || data.metadata.template === "modern" ? "|" : "·"}
-                </span>
-              )}
-            </span>
+            <span key={i}>{value}</span>
           ))}
         </p>
       </header>
@@ -94,7 +89,14 @@ export function ReadingPage({
                     if (key === "experience")
                       return (
                         <div className="reading-entry" key={item.id}>
-                          <strong>{e.position}</strong>
+                          <div className="reading-title-row">
+                            <strong>{e.position}</strong>
+                            {!house && (
+                              <span className="reading-dates">
+                                {date(String(e.period))}
+                              </span>
+                            )}
+                          </div>
                           {house ? (
                             <p>
                               <em>
@@ -104,11 +106,7 @@ export function ReadingPage({
                               </em>
                             </p>
                           ) : (
-                            entryMeta(
-                              String(e.company),
-                              String(e.location),
-                              String(e.period),
-                            )
+                            entryMeta(String(e.company), String(e.location), "")
                           )}
                           {prose(String(e.description))}
                         </div>
@@ -134,13 +132,20 @@ export function ReadingPage({
                             </>
                           ) : (
                             <>
-                              <strong>
-                                {[e.degree, e.area].filter(Boolean).join(", ")}
-                              </strong>
+                              <div className="reading-title-row">
+                                <strong>
+                                  {[e.degree, e.area]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </strong>
+                                <span className="reading-dates">
+                                  {date(String(e.period))}
+                                </span>
+                              </div>
                               {entryMeta(
                                 String(e.school),
                                 String(e.location),
-                                String(e.period),
+                                "",
                               )}
                               {e.grade && <p>{e.grade}</p>}
                             </>

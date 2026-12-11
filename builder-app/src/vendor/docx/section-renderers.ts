@@ -100,7 +100,7 @@ function titleAndSubtitle(primary: string, secondary: string, rightText?: string
 	}
 
 	if (rightText) {
-		children.push(new TextRun({ text: `\t${rightText}`, bold: true, ...baseRun }));
+		children.push(new TextRun({ text: `\t${rightText}`, ...baseRun, bold: config.template === "atshack", color: config.template === "atshack" ? config.textColorHex : config.primaryColorHex }));
 	}
 
 	return new Paragraph({
@@ -177,18 +177,12 @@ const renderExperience = (section: Sections["experience"], colorHex: string) =>
 		const roles = item.roles.filter((role) => role.position.trim());
 		if (roles.length === 0)
 			return [
-                ...(config.template === "bold" ? [
-                  titleAndSubtitle(item.position, "", "", true),
-                  new Paragraph({ children: [
-                    new TextRun({ text: [item.company, item.location].filter(Boolean).join(" · "), ...baseRun }),
-                    new TextRun({ text: item.period ? `${item.company || item.location ? " · " : ""}${item.period}` : "", ...baseRun, smallCaps: true, color: config.primaryColorHex, size: 19 }),
-                  ] }),
-                ] : config.template === "modern" ? [
+                ...(["modern", "executive", "bold"].includes(config.template || "") ? [
                   titleAndSubtitle(item.position, "", item.period, true),
-                  ...locationLine([item.company, item.location].filter(Boolean).join(" | ")),
+                  ...locationLine([item.company, item.location].filter(Boolean).join(" · ")),
                 ] : [
-				titleAndSubtitle(...byLead(item.company, item.position), item.period, Boolean(item.position.trim())),
-				...locationLine(item.location),
+                  titleAndSubtitle(...byLead(item.company, item.position), item.period, Boolean(item.position.trim())),
+                  ...locationLine(item.location),
                 ]),
 				...itemTrailer(item),
 			];
@@ -222,18 +216,9 @@ const renderEducation = (section: Sections["education"], colorHex: string) =>
                 })] }),
                 ...locationLine([item.degree ? item.area : "", item.location].filter(Boolean).join(" | ")),
             ]
-            : config.template === "bold" ? [
-                titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", "", true),
-                new Paragraph({ children: [
-                    new TextRun({ text: [item.school, item.location].filter(Boolean).join(" · "), ...baseRun }),
-                    new TextRun({ text: item.period ? `${item.school || item.location ? " · " : ""}${item.period}` : "", ...baseRun, smallCaps: true, color: config.primaryColorHex, size: 19 }),
-                ] }),
-            ] : config.template === "modern" ? [
+            : [
                 titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", item.period, true),
-                ...locationLine([item.school, item.location].filter(Boolean).join(" | ")),
-            ] : [
-                titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", item.period, true),
-                ...locationLine([item.school, item.location].filter(Boolean).join(" | ")),
+                ...locationLine([item.school, item.location].filter(Boolean).join(" · ")),
             ]),
         ...(item.grade
             ? [new Paragraph({ children: [new TextRun({ text: `Grade: ${item.grade}`, ...baseRun })] })]

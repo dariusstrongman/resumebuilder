@@ -74,7 +74,7 @@ export function DesignedPage({
       richListItemRow: { ...base.richListItemRow, columnGap: 4 },
     } : {}),
     ...(!house ? {
-      richListItemMarker: { ...base.richListItemMarker, fontFamily: modern ? "Carlito" : metadata.typography.body.fontFamily, width: 8, fontSize: metadata.typography.body.fontSize, lineHeight: 1.35, color: ink },
+      richListItemMarker: { ...base.richListItemMarker, fontFamily: bold ? "Arimo" : modern ? "Carlito" : metadata.typography.body.fontFamily, width: 8, fontSize: metadata.typography.body.fontSize, lineHeight: 1.35, color: ink },
       richListItemRow: { ...base.richListItemRow, columnGap: 4.96 },
     } : {}),
     // Titles precede dates, organizations, descriptions, then the next entry.

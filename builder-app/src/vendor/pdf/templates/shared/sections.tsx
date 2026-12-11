@@ -1146,18 +1146,15 @@ const ExperienceSection = ({ sectionId = "experience", sectionData }: ItemSectio
                         </>;
                         if (data.metadata.template === "executive") return <>
                           <ItemTitle field="position">{item.position}</ItemTitle>
-                          <View style={composeStyles(splitRowStyle)}><Text>{[item.company, item.location].filter(Boolean).join(" | ")}</Text><Text semanticField="period">{item.period}</Text></View>
+                          <View style={composeStyles(splitRowStyle)}><Text>{[item.company, item.location].filter(Boolean).join(" · ")}</Text><Text semanticField="period" style={{ color: data.metadata.design.colors.primary, fontWeight: 400 }}>{item.period}</Text></View>
                         </>;
                         if (data.metadata.template === "modern") return <>
-                          <View style={composeStyles(splitRowStyle)}><ItemTitle field="position">{item.position}</ItemTitle><Text semanticField="period">{item.period}</Text></View>
-                          <Text>{[item.company, item.location].filter(Boolean).join(" | ")}</Text>
+                          <View style={composeStyles(splitRowStyle)}><ItemTitle field="position">{item.position}</ItemTitle><Text semanticField="period" style={{ color: data.metadata.design.colors.primary, fontWeight: 400 }}>{item.period}</Text></View>
+                          <Text>{[item.company, item.location].filter(Boolean).join(" · ")}</Text>
                         </>;
                         if (data.metadata.template === "bold") return <>
-                          <ItemTitle field="position">{item.position}</ItemTitle>
-                          <Text>
-                            {[item.company, item.location].filter(Boolean).join(" · ")}
-                            {item.period && <Text semanticField="period" style={{ color: data.metadata.design.colors.primary, fontSize: 9.5 }}>{(item.company || item.location) ? " · " : ""}{item.period.toUpperCase()}</Text>}
-                          </Text>
+                          <View style={composeStyles(splitRowStyle)}><ItemTitle field="position">{item.position}</ItemTitle><Text semanticField="period" style={{color: data.metadata.design.colors.primary, fontWeight: 400}}>{item.period}</Text></View>
+                          <Text>{[item.company, item.location].filter(Boolean).join(" · ")}</Text>
                         </>;
 
 						const [firstTrailing, secondTrailing] = roleFirst
@@ -1362,19 +1359,12 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
                           <Text semanticField="school" style={{ fontStyle: "italic" }}>{[item.school, item.period].filter(Boolean).join(" | ")}</Text>
                           <Text>{[item.degree ? item.area : "", item.location, item.grade].filter(Boolean).join(" | ")}</Text>
                         </>;
-                        if (data.metadata.template === "bold") return <>
-                          <ItemTitle field="degree">{[item.degree, item.area].filter(Boolean).join(", ")}</ItemTitle>
-                          <Text>{[item.school, item.location].filter(Boolean).join(" · ")}
-                            {item.period && <Text semanticField="period" style={{ color: data.metadata.design.colors.primary, fontSize: 9.5 }}>{item.school || item.location ? " · " : ""}{item.period.toUpperCase()}</Text>}
-                          </Text>
-                          {item.grade && <Text>{item.grade}</Text>}
-                        </>;
                         return <>
                           <View style={composeStyles(splitRowStyle)}>
                             <ItemTitle field="degree">{[item.degree, item.area].filter(Boolean).join(", ")}</ItemTitle>
-                            <Text semanticField="period" style={composeStyles(alignEndStyle)}>{item.period}</Text>
+                            <Text semanticField="period" style={composeStyles(alignEndStyle, {color: data.metadata.design.colors.primary, fontWeight: 400})}>{item.period}</Text>
                           </View>
-                          <Text semanticField="school">{[item.school, item.location, item.grade].filter(Boolean).join(" | ")}</Text>
+                          <Text semanticField="school">{[item.school, item.location, item.grade].filter(Boolean).join(" · ")}</Text>
                         </>;
 
 					};
