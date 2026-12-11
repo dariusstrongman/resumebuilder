@@ -29,7 +29,7 @@
     doc = frame.contentDocument; bindDoc();
     if (window.supabase && window.SUPABASE_URL) { S.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY); try { var r = await S.sb.auth.getSession(); S.session = r && r.data && r.data.session; } catch (e) {} }
     var draft = null; try { draft = JSON.parse(localStorage.getItem('atshack_edit_draft_' + (S.id || 'new')) || 'null'); } catch (e) {}
-    if (S.demo) { S.d = clean(clone(DEMO)); S.title = 'Sample resume'; $('edDemo').hidden = false; }
+    if (S.demo) { S.d = clean(clone(DEMO)); S.title = 'Sample resume'; $('edDemo').hidden = false; $('btnSave').disabled = true; $('btnSave').title = 'Sample mode: nothing is saved'; }
     else if (!S.session) { var next = encodeURIComponent(location.pathname + location.search); return setGate('<h1>Sign in to edit</h1><p>Your saved resumes live in your account. Sign in and we bring you straight back here.</p><a class="btn" href="/login.html?next=' + next + '">Sign in</a>'); }
     else if (!S.id && qs.get('src') === 'latest') { // "just tailored": the pipeline saves each new resume to the account, so the newest row is the one just made
       try { var lq = await S.sb.from('resumes').select('id').order('created_at', { ascending: false }).limit(1); S.id = lq && lq.data && lq.data[0] ? lq.data[0].id : ''; } catch (e) {}
@@ -44,7 +44,7 @@
     S.pref = RC.pageWant(null, RC.yearsOf(S.d)); if (qs.get('pages') === '2' || qs.get('pages') === '1') S.pref = +qs.get('pages');
     S.lastSnap = JSON.stringify(S.d);
     render(); updatePrefUi(); setState(S.dirty ? 'dirty' : 'saved', S.dirty ? 'Unsaved' : 'Saved');
-    if (S.demo) $('scoreSub').textContent = 'Demo mode. The score check uses a made-up resume.';
+    if (S.demo) $('scoreSub').textContent = 'Sample mode: made-up resume, nothing is saved.';
   }
   async function openRow(draft) {
     var row = null;
@@ -68,7 +68,7 @@
   function baseDoc() {
     var extra = 'html{background:repeating-linear-gradient(to bottom,#fff 0,#fff 1056px,#14171d 1056px,#14171d ' + PITCH + 'px)}body{width:816px;padding:72px 72px 0;margin:0;background:transparent!important}'
       + 'body,.headline,.contact,h2,p,li,.role,.org,.sub,.cert,.sk{font-family:Arial,"Liberation Sans",Helvetica,sans-serif!important}h1{font-family:Georgia,"Times New Roman",serif!important}'
-      + '[data-ref]{cursor:text;border-radius:2px}}@media (hover:hover){[data-ref]:hover{background:rgba(0,0,0,.055)}}[data-ref]{[data-ref]:focus,[data-ref].sel{outline:1.5px solid #4c7a00;outline-offset:2px;background:transparent}body{text-rendering:geometricPrecision!important}.over{opacity:.38}#pgmark{position:absolute;left:0;right:0;border-top:2px dashed #d64545;height:0;z-index:5;pointer-events:none}#pgmark b{position:absolute;right:72px;top:-1.35em;font:600 10px Arial,sans-serif;color:#d64545;background:#fff;padding:0 4px;text-transform:uppercase;letter-spacing:.06em}';
+      + '[data-ref]{cursor:text;border-radius:2px}@media (hover:hover){[data-ref]:hover{background:rgba(0,0,0,.055)}}[data-ref]:focus,[data-ref].sel{outline:1.5px solid #4c7a00;outline-offset:2px;background:transparent}body{text-rendering:geometricPrecision!important}.over{opacity:.38}#pgmark{position:absolute;left:0;right:0;border-top:2px dashed #d64545;height:0;z-index:5;pointer-events:none}#pgmark b{position:absolute;right:72px;top:-1.35em;font:600 10px Arial,sans-serif;color:#d64545;background:#fff;padding:0 4px;text-transform:uppercase;letter-spacing:.06em}';
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><style id="core">' + RC.CSS + '</style><style id="lay"></style><style id="ed">' + extra + '</style></head><body class="layout"></body></html>';
   }
   function renderDoc() {
@@ -151,7 +151,7 @@
     }
     S.pages = m.pages; S.fill = m.fill; S.fitState = state; S.fitNotes = notes;
     var line, tone, sub, lim = S.pref === 2 ? 2 : 1, pct = Math.min(100, Math.round(m.fill * 100));
-    if (state === 'bad') { var lines = Math.max(1, Math.round(((m.pages - lim - 1) + m.fill) * CONTENT_H / 16)); line = 'Over ' + lim + (lim === 1 ? ' page' : ' pages') + ' by about ' + lines + ' line' + (lines === 1 ? '' : 's'); tone = 'bad'; sub = 'Cut a bullet or a line' + (S.pref === 1 ? ', or choose 2 pages' : '') + '. We never trim your words for you.'; pct = 100; }
+    if (state === 'bad') { setLayout(4); m = paginate(); var LH = RC.LAYOUTS[4].body * RC.LAYOUTS[4].lh * 1.3333, lines = Math.max(1, Math.round(((m.pages - lim - 1) + m.fill) * CONTENT_H / LH)); line = 'Over ' + lim + (lim === 1 ? ' page' : ' pages') + ' by about ' + lines + ' line' + (lines === 1 ? '' : 's'); tone = 'bad'; sub = 'Cut a bullet or a line' + (S.pref === 1 ? ', or choose 2 pages' : '') + '. We never trim your words for you.'; pct = 100; }
     else if (state === 'thin') { line = '1 page, ' + pct + '% full'; tone = 'warn'; sub = 'Room for more real detail: tools, certifications, duties.'; }
     else { line = m.pages + (m.pages === 1 ? ' page' : ' pages') + ', ' + (m.pages === 2 ? 'page 2 is ' : '') + pct + '% full'; tone = 'ok'; sub = notes.join(' ') || (m.pages === 2 ? 'Balanced across both pages.' : 'Fits on one page.'); if (m.pages === 2) pct = Math.round(m.fill * 100); }
     $('fitLine').textContent = line; $('fitLine').dataset.tone = tone; $('fitSub').textContent = sub; $('fitFill').style.width = pct + '%'; $('cardFit').title = 'Preview estimate. The file is checked on the real page when you download.';
