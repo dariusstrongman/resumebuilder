@@ -780,11 +780,15 @@ export function Journey({
                   disabled={required}
                   onClick={
                     journey.step === 4 && journey.bulletIndex < jobs.length - 1
-                      ? () =>
+                      ? (event) => {
+                          // React flips this button to type="submit" on the last job during this same click;
+                          // without preventDefault the browser then submits the form and skips the last job's bullets.
+                          event.preventDefault();
                           setJourney((j) => ({
                             ...j,
                             bulletIndex: j.bulletIndex + 1,
-                          }))
+                          }));
+                        }
                       : undefined
                   }
                 >
