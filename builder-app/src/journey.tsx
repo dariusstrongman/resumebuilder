@@ -49,10 +49,16 @@ export function AccountLink({
     </a>
   );
 }
-export function BrandHeader({ store }: { store: ResumeStore }) {
+export function BrandHeader({
+  store,
+  editor = false,
+}: {
+  store: ResumeStore;
+  editor?: boolean;
+}) {
   const account = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 479px)");
+    const media = window.matchMedia("(max-width: 767px)");
     const update = () => {
       if (account.current) account.current.open = !media.matches;
     };
@@ -61,7 +67,7 @@ export function BrandHeader({ store }: { store: ResumeStore }) {
     return () => media.removeEventListener("change", update);
   }, []);
   return (
-    <header className="brand-bar">
+    <header className={`brand-bar ${editor ? "editor-bar" : ""}`}>
       <a href="/" aria-label="ATSHack home">
         <img
           src="/assets/brand/logo-dark.svg"
@@ -125,20 +131,35 @@ export function Journey({
   const [journey, setJourney] = useState(initial.journey ?? initialJourney);
   const [skill, setSkill] = useState("");
   const [error, setError] = useState("");
-  const [status, setStatus] = useState(
-    store.status?.() || "Saved on this device",
+  const hasInitialChoice = Boolean(
+    initial.hasSavedChanges ||
+    initial.journey?.experience ||
+    initial.journey?.source,
   );
+  const savedChange = useRef(hasInitialChoice);
+  const [status, setStatus] = useState(
+    hasInitialChoice ? store.status?.() || "Saved on this device" : "",
+  );
+  const [pageFill, setPageFill] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const latest = useRef({ data, journey });
   latest.current = { data, journey };
   const save = async () => {
     const current = latest.current;
+    if (
+      !savedChange.current &&
+      current.data === initial.data &&
+      current.journey === initial.journey
+    )
+      return true;
     try {
       await store.save(initial.id, {
+        hasSavedChanges: true,
         name: current.data.basics.name || "My resume",
         ...current,
       });
       setError("");
+      savedChange.current = true;
       setStatus(store.status?.() || "Saved on this device");
       return true;
     } catch {
@@ -176,8 +197,10 @@ export function Journey({
   }, [store]);
   useEffect(
     () =>
-      store.subscribe?.(() =>
-        setStatus(store.status?.() || "Saved on this device"),
+      store.subscribe?.(
+        () =>
+          savedChange.current &&
+          setStatus(store.status?.() || "Saved on this device"),
       ),
     [store],
   );
@@ -312,7 +335,9 @@ export function Journey({
   const [downloadOpen, setDownloadOpen] = useState(false);
   const required = journey.step === 0 && !journey.experience;
   return (
-    <div className="journey-shell">
+    <div
+      className={`journey-shell ${journey.step === 8 ? "journey-review" : ""}`}
+    >
       <BrandHeader store={store} />
       {downloadOpen && (
         <DownloadDialog
@@ -354,7 +379,9 @@ export function Journey({
             className={`journey-card ${journey.step === 1 ? "look-step" : ""}`}
           >
             <h1 ref={heading} tabIndex={-1}>
-              {headings[journey.step]}
+              {journey.step === 8 && pageFill < 0.6
+                ? "Review your resume"
+                : headings[journey.step]}
             </h1>
             <p className="journey-intro">
               {
@@ -367,7 +394,7 @@ export function Journey({
                   "Include a degree, course, or training you want employers to see.",
                   "Add tools, methods, and skills you want to highlight.",
                   "Give employers a short introduction in your own words.",
-                  "Check your details in the full editor, adjust your layout, and download when you are ready.",
+                  "Check the items below, then open the builder or download.",
                 ][journey.step]
               }
             </p>
@@ -541,6 +568,16 @@ export function Journey({
                       entries={jobs.map((j) => ({
                         id: j.id,
                         title: j.position,
+                        empty: ![
+                          j.position,
+                          j.company,
+                          j.location,
+                          j.period,
+                          htmlToText(j.description),
+                          ...j.roles.map(
+                            (r) => r.position || htmlToText(r.description),
+                          ),
+                        ].some((v) => v.trim()),
                       }))}
                       index={journey.jobIndex}
                       onSelect={(jobIndex) =>
@@ -697,6 +734,15 @@ export function Journey({
                       entries={education.map((e) => ({
                         id: e.id,
                         title: e.school,
+                        empty: ![
+                          e.school,
+                          e.degree,
+                          e.area,
+                          e.location,
+                          e.period,
+                          e.grade,
+                          htmlToText(e.description),
+                        ].some((v) => v.trim()),
                       }))}
                       index={journey.educationIndex}
                       onSelect={(educationIndex) =>
@@ -878,11 +924,76 @@ export function Journey({
               )}
               {journey.step === 8 && (
                 <div className="finish-card">
-                  <p>
-                    Your writing and template are saved. You can edit every
-                    section in the builder.
-                  </p>
-                  <p>Free to build. $1 to download. No subscription.</p>
+                  <h2>Before you download</h2>
+                  <ul className="review-checklist">
+                    {[
+                      ...(!data.basics.headline.trim()
+                        ? [{ text: "No headline yet", step: 2 }]
+                        : []),
+                      ...(!data.basics.email.trim() && !data.basics.phone.trim()
+                        ? [{ text: "Add an email or phone number", step: 2 }]
+                        : []),
+                      ...jobs
+                        .filter(
+                          (j) =>
+                            !j.hidden &&
+                            [
+                              j.position,
+                              j.company,
+                              htmlToText(j.description),
+                            ].some((v) => v.trim()),
+                        )
+                        .flatMap((j) => {
+                          const count = htmlToText(j.description)
+                            .split("\n")
+                            .filter(
+                              (line) =>
+                                /^[-*] /.test(line.trim()) &&
+                                line.trim().length > 2,
+                            ).length;
+                          return count < 3
+                            ? [
+                                {
+                                  text: `${count} ${count === 1 ? "bullet" : "bullets"} on ${j.position || j.company || "your job"}: add ${3 - count} more`,
+                                  step: 4,
+                                  job: j.id,
+                                },
+                              ]
+                            : [];
+                        }),
+                      ...(!htmlToText(data.summary.content).trim()
+                        ? [{ text: "No summary yet", step: 7 }]
+                        : []),
+                      ...(!skills.length
+                        ? [{ text: "No skills yet", step: 6 }]
+                        : []),
+                    ].map((item, i) => (
+                      <li key={i}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if ("job" in item)
+                              setJourney((j) => ({
+                                ...j,
+                                bulletIndex: jobs.findIndex(
+                                  (job) => job.id === item.job,
+                                ),
+                              }));
+                            void move(item.step);
+                          }}
+                        >
+                          {item.text}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    className="review-details"
+                    onClick={() => void move(2)}
+                  >
+                    Review your contact details
+                  </button>
                 </div>
               )}
               <div className="journey-navigation">
@@ -982,7 +1093,8 @@ export function Journey({
           <JourneyPreview
             data={data}
             lookStep={journey.step === 1}
-            imported={journey.source === "import"}
+            imported={journey.source === "import" || journey.step === 8}
+            onPageFill={journey.step === 8 ? setPageFill : undefined}
           />
         </div>
       </main>

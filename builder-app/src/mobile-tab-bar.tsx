@@ -8,7 +8,7 @@ export function MobileTabBar({
   onModeChange: (view: EditorView) => void;
 }) {
   return (
-    <nav aria-label="Editor views" className="mobile-tab-bar">
+    <nav aria-label="Editor views" className="mobile-tab-bar" role="tablist">
       {(
         [
           { view: "write", label: "Write" },
@@ -19,7 +19,8 @@ export function MobileTabBar({
         <button
           key={tab.view}
           type="button"
-          aria-current={view === tab.view ? "page" : undefined}
+          role="tab"
+          aria-selected={view === tab.view}
           onClick={() => onModeChange(tab.view)}
         >
           {tab.label}

@@ -35,6 +35,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
     setError("");
     setFile(undefined);
     if (!selected) return;
+    setFile(selected);
     if (/\.doc$/i.test(selected.name)) {
       setError(
         "Please save your .doc file as .docx or PDF, or paste your text.",
@@ -73,6 +74,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
       if (at !== generation.current) return;
       const newId = id();
       await store.save(newId, {
+        hasSavedChanges: true,
         name: result.resume.name || "My resume",
         data: mapImportedResume(result.resume),
         journey: {
@@ -97,6 +99,28 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
       if (at === generation.current) setBusy("");
     }
   };
+  const errorMessage = error && (
+    <div role="alert" className="import-error">
+      {tab === "file" ? (
+        <>
+          We could not read this file. Choose another file, or{" "}
+          <button
+            type="button"
+            className="paste-recovery"
+            onClick={() => {
+              switchTab("text");
+              document.getElementById("tab-text")?.focus();
+            }}
+          >
+            paste your resume text
+          </button>
+          .
+        </>
+      ) : (
+        error
+      )}
+    </div>
+  );
   return (
     <div className="journey-shell">
       <BrandHeader store={store} />
@@ -161,7 +185,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
             {tab === "file" ? (
               <>
                 <div
-                  className={`import-drop ${dragging ? "dragging" : ""}`}
+                  className={`import-drop ${file ? "has-file" : ""} ${dragging ? "dragging" : ""}`}
                   onDragOver={(e) => {
                     e.preventDefault();
                     setDragging(true);
@@ -174,11 +198,25 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
                   }}
                 >
                   {file ? (
-                    <div className="file-chip">
-                      <span aria-hidden="true">▤</span>
+                    <div className={`file-chip ${error ? "file-error" : ""}`}>
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                      >
+                        <path d="M14 2H5v20h14V7Z M14 2v6h5 M8 12h8 M8 16h6" />
+                      </svg>
                       <span>
                         <span>{file.name}</span>
-                        <small>{(file.size / 1024).toFixed(1)} KB</small>
+                        <small>
+                          {file.size
+                            ? `${(file.size / 1024).toFixed(1)} KB`
+                            : "Empty file"}
+                        </small>
                       </span>
                       <button
                         type="button"
@@ -192,12 +230,14 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
                   ) : (
                     <p>Drop your PDF or Word file here</p>
                   )}
+                  {error && errorMessage}
                   <button
                     type="button"
+                    className={file ? "replace-file" : undefined}
                     disabled={!!busy}
                     onClick={() => fileInput.current?.click()}
                   >
-                    Choose file
+                    {file ? "Choose a different file" : "Choose file"}
                   </button>
                   <input
                     ref={fileInput}
@@ -210,9 +250,11 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
                       e.target.value = "";
                     }}
                   />
-                  <p className="import-hint">
-                    PDF or .docx, up to about 5 pages.
-                  </p>
+                  {!file && (
+                    <p className="import-hint">
+                      PDF or .docx, up to about 5 pages.
+                    </p>
+                  )}
                 </div>
               </>
             ) : (
@@ -253,26 +295,15 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
               <rect x="5" y="10" width="14" height="11" rx="2" />
               <path d="M8 10V7a4 4 0 0 1 8 0v3" />
             </svg>
-            Only text is sent once, then discarded.
-          </p>
-          <p className="import-hint">
-            We only move your words into fields. Anything else stays in an Other
-            section for you to check.
+            Only your text is sent, once, then discarded. Anything we cannot
+            place goes in an Other section.
           </p>
           {busy && (
             <p role="status" className="import-progress">
               {busy}
             </p>
           )}
-          {error && (
-            <div role="alert" className="import-error">
-              <p>{error}</p>
-              <p>
-                Edit your text or choose another file, then try again. You can
-                paste the text from your resume to recover.
-              </p>
-            </div>
-          )}
+          {tab === "text" && errorMessage}
           <div className="import-actions">
             <button
               type="button"

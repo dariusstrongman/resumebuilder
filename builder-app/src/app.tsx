@@ -12,7 +12,7 @@ import {
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import { builderTemplates } from "@reactive-resume/schema/templates";
 import type { ResumeStore, SavedResume } from "./store";
-import { Journey, BrandHeader, AccountLink } from "./journey";
+import { Journey, BrandHeader } from "./journey";
 import { DownloadDialog } from "./download-dialog";
 import { MoreMenu } from "./more-menu";
 import { SamplePage } from "./look-picker";
@@ -40,6 +40,7 @@ export function App({ store }: { store: ResumeStore }) {
     data.metadata.template = look;
     try {
       await store.save(newId, {
+        hasSavedChanges: true,
         name: "My resume",
         data,
         journey: {
@@ -209,9 +210,21 @@ export function App({ store }: { store: ResumeStore }) {
           </figure>
         </div>
         <ol className="landing-steps">
-          <li>1. Choose a look</li>
-          <li>2. Add your details</li>
-          <li>3. Download your resume</li>
+          <li>
+            <span className="step-number">1</span>
+            <strong>Choose a look</strong>
+            <p>Four layouts.</p>
+          </li>
+          <li>
+            <span className="step-number">2</span>
+            <strong>Add your details</strong>
+            <p>Your own words.</p>
+          </li>
+          <li>
+            <span className="step-number">3</span>
+            <strong>Download your resume</strong>
+            <p>PDF for $1.</p>
+          </li>
         </ol>
         <h2 className="landing-looks-heading">Four looks, one column</h2>
         <div className="landing-looks" aria-label="Four resume looks">
@@ -290,7 +303,18 @@ function Workspace({
   const [data, setData] = useState(initial.data);
   const current = useRef(data);
   const [name, setName] = useState(initial.name);
-  const [save, setSave] = useState("Saved on this device");
+  const savedChange = useRef(
+    Boolean(
+      initial.hasSavedChanges ||
+      initial.journey?.experience ||
+      initial.journey?.source ||
+      initial.data.basics.name ||
+      initial.data.summary.content,
+    ),
+  );
+  const [save, setSave] = useState(
+    savedChange.current ? "Saved on this device" : "",
+  );
   const [saveError, setSaveError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
@@ -351,24 +375,33 @@ function Workspace({
     return () => removeEventListener("keydown", keys);
   }, [undo, redo]);
   const persist = useCallback(() => {
+    if (
+      !savedChange.current &&
+      current.current === initial.data &&
+      name === initial.name
+    )
+      return Promise.resolve();
     const at = ++version.current;
     setSave("Saving...");
     setSaveError("");
-    return store.save(initial.id, { name, data: current.current }).then(
-      () => {
-        if (at === version.current)
-          setSave(store.status?.() || "Saved on this device");
-      },
-      (e) => {
-        if (at === version.current) {
-          setSave("Changes not saved");
-          setSaveError(
-            `Could not save on this device: ${errorText(e)}. Download JSON to keep a backup.`,
-          );
-        }
-        throw e;
-      },
-    );
+    return store
+      .save(initial.id, { name, data: current.current, hasSavedChanges: true })
+      .then(
+        () => {
+          savedChange.current = true;
+          if (at === version.current)
+            setSave(store.status?.() || "Saved on this device");
+        },
+        (e) => {
+          if (at === version.current) {
+            setSave("Changes not saved");
+            setSaveError(
+              `Could not save on this device: ${errorText(e)}. Download JSON to keep a backup.`,
+            );
+          }
+          throw e;
+        },
+      );
   }, [initial.id, name, store]);
   useEffect(() => {
     void persist().catch(() => undefined);
@@ -391,8 +424,10 @@ function Workspace({
   }, [persist]);
   useEffect(
     () =>
-      store.subscribe?.(() =>
-        setSave(store.status?.() || "Saved on this device"),
+      store.subscribe?.(
+        () =>
+          savedChange.current &&
+          setSave(store.status?.() || "Saved on this device"),
       ),
     [store],
   );
@@ -487,20 +522,7 @@ function Workspace({
   }
   return (
     <div className={`workspace mobile-${view}`}>
-      <header className="editor-bar">
-        <a className="site-link" href="/" aria-label="ATSHack home">
-          <img
-            src="/assets/brand/logo-dark.svg"
-            alt="ATSHack"
-            width="132"
-            height="26"
-          />
-        </a>
-        <nav aria-label="Account">
-          <a href="/account.html">My resumes</a>
-          <AccountLink store={store} />
-        </nav>
-      </header>
+      <BrandHeader store={store} editor />
       <div className="document-actions">
         <div className="document-title">
           <label htmlFor="resume-name">Resume name</label>
@@ -555,7 +577,9 @@ function Workspace({
           <button type="button" onClick={newResume}>
             New resume
           </button>
+          <label htmlFor="resume-switcher">Switch resume</label>
           <select
+            id="resume-switcher"
             aria-label="Open saved resume"
             value={initial.id}
             onChange={(e) => {
@@ -597,16 +621,25 @@ function Workspace({
               setDownloadOpen(true);
             }}
           >
-            Download - $1
+            Download
           </button>
           <MoreMenu
             onBackup={() => void exportFile("JSON")}
             onRestore={() => file.current?.click()}
           >
-            <a role="menuitem" href="/account.html">
-              My resumes
-            </a>
-            <AccountLink store={store} menuItem />
+            <label className="menu-format">
+              Download format
+              <select
+                aria-label="Mobile download format"
+                value={exportKind}
+                onChange={(e) =>
+                  setExportKind(e.target.value as "PDF" | "DOCX")
+                }
+              >
+                <option>PDF</option>
+                <option>DOCX</option>
+              </select>
+            </label>
           </MoreMenu>
           <input
             hidden
@@ -618,17 +651,16 @@ function Workspace({
           />
         </div>
       </div>
-      <div className="download-note">
-        Free to build. $1 to download. No subscription.
-        {save.includes("failed") && (
+      {save.includes("failed") && (
+        <div className="download-note">
           <button
             type="button"
             onClick={() => void store.flush?.().catch(() => undefined)}
           >
             Retry account save
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {downloadOpen && (
         <DownloadDialog
           name={name}

@@ -10,7 +10,7 @@ export function RepeatableEntry({
   children,
 }: {
   noun: string;
-  entries: { id: string; title: string }[];
+  entries: { id: string; title: string; empty?: boolean }[];
   index: number;
   onSelect: (index: number) => void;
   onRemove: () => void;
@@ -40,9 +40,11 @@ export function RepeatableEntry({
               {noun} {index + 1}
               {current.title ? `: ${current.title}` : ""}
             </h2>
-            <button type="button" className="remove-entry" onClick={onRemove}>
-              Remove this {noun.toLowerCase()}
-            </button>
+            {!(entries.length === 1 && current.empty) && (
+              <button type="button" className="remove-entry" onClick={onRemove}>
+                Remove this {noun.toLowerCase()}
+              </button>
+            )}
           </div>
           {children}
         </>

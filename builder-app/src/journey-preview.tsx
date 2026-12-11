@@ -9,10 +9,12 @@ export function JourneyPreview({
   data,
   lookStep,
   imported = false,
+  onPageFill,
 }: {
   data: ResumeData;
   lookStep: boolean;
   imported?: boolean;
+  onPageFill?: (fill: number) => void;
 }) {
   const preview = useMemo(
     () => (imported ? { data, sampleSections: [] } : journeyPreview(data)),
@@ -25,7 +27,7 @@ export function JourneyPreview({
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"page" | "reading">("page");
   const caption = preview.sampleSections.length
-    ? "Your resume. Grey text is a sample until you fill it in."
+    ? "Grey text is a sample until you fill it in."
     : "Looks like this when downloaded";
   const show = () => {
     setView("page");
@@ -41,7 +43,11 @@ export function JourneyPreview({
           <h2>Your resume</h2>
           <p>{caption}</p>
         </div>
-        <Preview data={preview.data} options={options} />
+        <Preview
+          data={preview.data}
+          options={options}
+          onPageFill={onPageFill}
+        />
         {preview.sampleSections.length > 0 && (
           <p className="preview-note">
             Grey sections are Sample content. They stay out of your downloads.

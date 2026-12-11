@@ -14,9 +14,11 @@ GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 export function Preview({
   data,
   options,
+  onPageFill,
 }: {
   data: ResumeData;
   options?: ResumeRenderOptions;
+  onPageFill?: (fill: number) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [rendered, setRendered] = useState<{
@@ -124,9 +126,13 @@ export function Preview({
             type="button"
             onClick={() => setZoom("fit")}
             aria-label="Fit page"
+            aria-pressed={zoom === "fit"}
           >
-            {zoom === "fit" ? "Fit" : `${Math.round(scale * 100)}%`}
+            Fit
           </button>
+          <span className="zoom-percent" aria-label="Current zoom">
+            {Math.round(scale * 100)}%
+          </span>
           <button
             type="button"
             aria-label="Whole page"
@@ -213,6 +219,7 @@ export function Preview({
               doc={doc}
               pageNumber={i + 1}
               width={pageWidth * scale}
+              onPageFill={i === 0 ? onPageFill : undefined}
             />
           ))}
       </div>
@@ -224,10 +231,12 @@ function PdfPage({
   doc,
   pageNumber,
   width,
+  onPageFill,
 }: {
   doc: PDFDocumentProxy;
   pageNumber: number;
   width: number;
+  onPageFill?: (fill: number) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -259,6 +268,20 @@ function PdfPage({
       if (cancelled) return;
       const content = await page.getTextContent();
       if (cancelled) return;
+      const textItems = content.items.filter(
+        (item) => "str" in item && item.str.trim(),
+      );
+      const bottom = Math.min(
+        page.view[3],
+        ...textItems.map((item) =>
+          "transform" in item ? item.transform[5] : page.view[3],
+        ),
+      );
+      onPageFill?.(
+        textItems.length
+          ? (page.view[3] - bottom) / (page.view[3] - page.view[1])
+          : 0,
+      );
       setText(
         content.items.map((item) => ("str" in item ? item.str : "")).join(" "),
       );
@@ -287,7 +310,7 @@ function PdfPage({
       task?.cancel();
       textLayer?.cancel();
     };
-  }, [doc, pageNumber, width]);
+  }, [doc, pageNumber, width, onPageFill]);
   return (
     <figure
       className="pdf-page"

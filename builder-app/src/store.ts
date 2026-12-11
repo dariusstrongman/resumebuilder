@@ -15,6 +15,7 @@ export type JourneyState = {
   sortedOnDevice?: boolean;
 };
 export type ResumePatch = {
+  hasSavedChanges?: boolean;
   name?: string;
   data: ResumeData;
   journey?: JourneyState;
@@ -31,6 +32,7 @@ export type ResumeListing = {
   journey?: JourneyState;
 };
 export type SavedResume = {
+  hasSavedChanges?: boolean;
   syncPending?: boolean;
   remoteUserId?: string;
   journey?: JourneyState;
