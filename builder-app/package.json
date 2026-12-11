@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "smoke": "node e2e/smoke.mjs && node e2e/c1.mjs",
     "smoke:c1": "node e2e/c1.mjs",
+    "test:import": "node test/import.test.mjs",
+    "smoke:c2": "node test/import.test.mjs && node e2e/c2.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "bundle:site": "node scripts/sync-house.mjs && tsc --noEmit && vite build && node scripts/site.mjs",
