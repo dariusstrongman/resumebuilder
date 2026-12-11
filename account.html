@@ -8,73 +8,20 @@
       gtag('js', new Date());
       gtag('config', 'G-RW4Z3ETF5P');gtag('config', 'AW-18121492223');
     </script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Account | ATSHack</title>
-    <meta name="theme-color" content="#07080a">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0B1F3A">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        /* Today stripe — Pro habit hook above the fold */
-        .today-section{margin-top:.4rem}
-        .today-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem;margin-top:.4rem}
-        .today-cell{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:.25rem;padding:1.05rem 1.15rem;border-radius:14px;border:1px solid rgba(255,255,255,.10);background:rgba(20,22,32,.55);color:inherit;cursor:pointer;font:inherit;transition:border-color .15s ease,transform .15s ease,background .15s ease}
-        .today-cell[hidden]{display:none}
-        .today-cell:hover{border-color:rgba(250,204,21,.55);transform:translateY(-1px);background:rgba(20,22,32,.78)}
-        .today-cell--alert{border-color:rgba(239,68,68,.55);background:rgba(58,18,18,.45)}
-        .today-cell--alert:hover{border-color:rgba(239,68,68,.85);background:rgba(58,18,18,.62)}
-        .today-cell__num{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;line-height:1;color:#facc15;letter-spacing:.02em}
-        .today-cell--alert .today-cell__num{color:#fca5a5}
-        .today-cell__label{font-weight:600;font-size:.95rem;color:#f2f4f7}
-        .today-cell__hint{font-size:.78rem;color:#9ca3af;line-height:1.35}
-        .today-empty{margin:.6rem 0 0;color:#9ca3af;font-size:.92rem}
-
-        /* About you (unified profile) */
-        .profile-card{border:1px solid rgba(255,255,255,.10);background:rgba(20,22,32,.55);border-radius:14px;padding:1rem 1.15rem}
-        .profile-empty p{margin:0 0 .75rem;color:#9ca3af;font-size:.92rem;line-height:1.45}
-        .profile-empty[hidden]{display:none}
-        .profile-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-        .profile-summary[hidden]{display:none}
-        .profile-chips{display:flex;gap:.4rem;flex-wrap:wrap}
-        .profile-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.32rem .7rem;border-radius:999px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.35);color:#facc15;font-size:.82rem;font-weight:500;letter-spacing:.01em}
-        .profile-edit-btn{background:transparent;border:1px solid rgba(255,255,255,.18);color:#e2e8f0;padding:.4rem .9rem;border-radius:8px;font-size:.85rem;cursor:pointer;font:inherit}
-        .profile-edit-btn:hover{border-color:rgba(250,204,21,.55);color:#facc15}
-        .profile-modal__hint{margin:0 0 1rem;color:#9ca3af;font-size:.88rem;line-height:1.4}
-        .profile-remote-field{margin-top:.4rem}
-        .profile-remote-label{display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;color:#e2e8f0;font-size:.92rem}
-        .profile-remote-label input{width:1.05rem;height:1.05rem;accent-color:#facc15}
-
-        /* Resume outcome stats (per-resume "this version got 2 interviews") */
-        .resume-row__perf{display:inline-flex;margin-left:.6rem;padding:.15rem .55rem;border-radius:999px;background:rgba(148,163,184,.15);border:1px solid rgba(148,163,184,.25);color:#cbd5e1;font-size:.75rem;font-weight:500;letter-spacing:.01em;white-space:nowrap}
-        .resume-row__perf[hidden]{display:none}
-        .resume-row__perf--winner{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.40);color:#86efac}
-    </style>
+    <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/ats-tokens.css">
+    <link rel="stylesheet" href="/assets/dash.css">
 </head>
-<body>
-
-<div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow" aria-hidden="true"></div>
-<div class="bg-noise" aria-hidden="true"></div>
-
-<header class="nav">
-    <div class="nav-inner">
-        <a href="/" class="nav-brand">
-            <span class="brand-tile">ATS</span>
-            <span class="brand-name">ATSHack</span>
-        </a>
-        <nav class="nav-links">
-            <a href="/#generate">Tailor a resume</a>
-            <a href="/ats.html">What is ATS?</a>
-            <a href="#" id="logoutBtnNav">Sign out</a>
-        </nav>
-    </div>
-</header>
-
+<body class="dash dash--account">
+<header class="dash-nav"><div class="dash-wrap dash-nav__in"><a class="dash-logo" href="/" aria-label="ATSHack home"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="163" height="32"></a><nav class="dash-nav__links" aria-label="Main"><a href="/#generate">Tailor a resume</a><a href="/help.html">Help</a><a href="#" id="logoutBtnNav" class="dash-nav__quiet">Sign out</a></nav></div></header>
 <main class="account-main">
     <div class="account-shell">
         <div id="loadingState" class="account-loading">
@@ -209,7 +156,7 @@
                 <div class="today-grid" id="todayGrid">
                     <button type="button" class="today-cell" data-target="applicationsSection" id="todayFollowups" hidden>
                         <span class="today-cell__num" id="todayFollowupsNum">0</span>
-                        <span class="today-cell__label">follow-ups due</span>
+                        <span class="today-cell__label" id="todayFollowupsLabel">follow-ups due</span>
                         <span class="today-cell__hint">Move on these today.</span>
                     </button>
                     <button type="button" class="today-cell" data-target="applicationsSection" id="todayWaiting" hidden>
@@ -374,7 +321,6 @@
         </div>
     </div>
 </main>
-
 <!-- Avatar picker modal -->
 <div class="modal" id="avatarModal" hidden>
     <div class="modal__backdrop" data-avatar-close="1"></div>
@@ -600,64 +546,7 @@
 </div>
 
 <!-- FOLLOW-UP DRAFT MODAL -->
-<footer class="footer">
-    <div class="footer-inner">
-        <div class="footer-brand">
-            <span class="brand-tile">ATS</span>
-            <span>ATSHack</span>
-        </div>
-        <nav class="footer-cols" aria-label="Footer">
-            <div class="footer-col">
-                <h4>Product</h4>
-                <a href="/">Tailor a resume</a>
-                <a href="/#grader">Free resume grader</a>
-                <a href="/pricing.html">Pricing</a>
-                <a href="/about.html">About</a>
-                <a href="/help.html">Help</a>
-            </div>
-            <div class="footer-col">
-                <h4>Free tools</h4>
-                <a href="/keyword-extractor.html">Keyword extractor</a>
-                <a href="/behavioral-questions.html">Behavioral questions</a>
-                <a href="/follow-up-emails.html">Follow-up emails</a>
-                <a href="/salary-playbook.html">Salary playbook</a>
-            </div>
-            <div class="footer-col">
-                <h4>ATS guides</h4>
-                <a href="/ats.html">What is ATS?</a>
-                <a href="/workday-ats.html">Workday</a>
-                <a href="/greenhouse-ats.html">Greenhouse</a>
-                <a href="/lever-ats.html">Lever</a>
-                <a href="/icims-ats.html">iCIMS</a>
-                <a href="/taleo-ats.html">Oracle Taleo</a>
-                <a href="/glossary.html">Glossary</a>
-            </div>
-            <div class="footer-col">
-                <h4>Specialty resumes</h4>
-                <a href="/federal-resume.html">Federal / USAJOBS</a>
-                <a href="/nursing-resume.html">Nursing</a>
-                <a href="/trades-resume.html">Trades</a>
-            </div>
-            <div class="footer-col">
-                <h4>Compare</h4>
-                <a href="/vs-jobscan.html">vs Jobscan</a>
-                <a href="/vs-teal.html">vs Teal</a>
-                <a href="/vs-resume-worded.html">vs Resume Worded</a>
-                <a href="/blog/">Blog</a>
-            </div>
-        </nav>
-        <div class="footer-meta">
-            <a href="/privacy.html">Privacy</a>
-            &nbsp;&middot;&nbsp;
-            <a href="/terms.html">Terms</a>
-            &nbsp;&middot;&nbsp;
-            <a href="mailto:contact@atshack.com">contact@atshack.com</a>
-            &nbsp;&middot;&nbsp;
-            <span>&copy; 2026 ATSHack</span>
-        </div>
-    </div>
-</footer>
-
+<footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
 <script>
@@ -1319,6 +1208,10 @@
             if (!el || !numEl) return;
             if (c.n > 0) {
                 numEl.textContent = c.n;
+                if (c.id === 'todayFollowups') {
+                    var fl = document.getElementById('todayFollowupsLabel');
+                    if (fl) fl.textContent = c.n === 1 ? 'follow-up due' : 'follow-ups due';
+                }
                 el.hidden = false;
                 if (c.alert) el.classList.add('today-cell--alert');
                 else el.classList.remove('today-cell--alert');
@@ -2661,6 +2554,5 @@
 
 })();
 </script>
-
 </body>
 </html>
