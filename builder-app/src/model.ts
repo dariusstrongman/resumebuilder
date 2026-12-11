@@ -37,7 +37,7 @@ export function blankResume(): ResumeData {
   data.metadata.typography.body = {
     fontFamily: "Arimo",
     fontWeights: ["400", "700"],
-    fontSize: 10,
+    fontSize: 10.5,
     lineHeight: 1.35,
   };
   data.metadata.typography.heading = {
@@ -46,7 +46,10 @@ export function blankResume(): ResumeData {
     fontSize: 13,
     lineHeight: 1.25,
   };
-  data.metadata.design.colors.primary = "rgba(0, 0, 0, 1)";
+  data.metadata.design.colors.primary = "#0B1F3A";
+  data.metadata.page.marginX = 42;
+  data.metadata.page.marginY = 40;
+  data.metadata.page.gapY = 16;
   return enforceResumeStyle(parseResumeData(data));
 }
 export const sectionOrder = (data: ResumeData) =>

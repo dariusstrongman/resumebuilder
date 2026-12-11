@@ -138,6 +138,8 @@ export const Text = ({
 	...props
 }: SemanticTextProps) => {
 	const textStyle = useTemplateStyle("text");
+	const { metadata } = useRender();
+	const field = semanticField ?? nodeKey?.split("/field-").pop() ?? "";
 	const resolvedNodeKey = usePrimitiveNodeKey({
 		nodeKey,
 		semanticField,
@@ -152,7 +154,7 @@ export const Text = ({
 		<PdfText
 			{...props}
 			{...resolvedPdfTextProps(resolved)}
-			style={composeStyles(textStyle, asStyleInput(style), resolved.style, safeTextStyle, { fontWeight: ["position", "degree", "period", "date"].includes(semanticField ?? resolvedNodeKey?.split("/field-").pop() ?? "") ? 700 : 400 })}
+			style={composeStyles(textStyle, asStyleInput(style), resolved.style, safeTextStyle, { color: metadata.template === "bold" && ["position", "period", "date"].includes(field) ? metadata.design.colors.primary : metadata.design.colors.text, fontWeight: ["position", "degree", "period", "date"].includes(field) ? 700 : 400 })}
 		/>
 	);
 };

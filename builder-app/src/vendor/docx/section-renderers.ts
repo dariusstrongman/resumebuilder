@@ -63,8 +63,8 @@ function sectionHeading(title: string, colorHex: string): Paragraph {
 			new TextRun({
 				text: title,
 				bold: true,
-				color: "000000",
-				size: Math.round(config.headingSizeHalfPt * 0.75),
+				color,
+				size: Math.round(config.headingSizeHalfPt * 0.85),
 				font: config.headingFont,
 			}),
 		],

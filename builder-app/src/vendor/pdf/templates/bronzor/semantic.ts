@@ -2,7 +2,7 @@ import type { TemplateSemanticManifest } from "../../semantic/template-manifest"
 import { itemHeaderRowPart } from "../../semantic/shared-parts";
 
 export const bronzorSemanticManifest = {
-	template: "bronzor",
+	template: "executive",
 	regions: [
 		{ name: "header", placement: "main", origins: [] },
 		{ name: "main", placement: "main", origins: ["sidebar", "main"], flow: "interleaved" },

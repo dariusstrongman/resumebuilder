@@ -1,11 +1,33 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 const source = (path: string) =>
   fileURLToPath(new URL(`./src/${path}`, import.meta.url));
+const notice =
+  "/*!\n" +
+  readFileSync(new URL("./LICENSE-reactive-resume", import.meta.url), "utf8") +
+  "\n*/\n";
 export default defineConfig({
   base: "/builder/",
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "preserve-bundle-notice",
+      enforce: "post",
+      generateBundle(_options, bundle) {
+        // Vite's minifier may discard output.banner. Restore it after minification.
+        for (const chunk of Object.values(bundle)) {
+          if (
+            chunk.type === "chunk" &&
+            chunk.isEntry &&
+            chunk.fileName.startsWith("assets/app-")
+          )
+            chunk.code = notice + chunk.code;
+        }
+      },
+    },
+  ],
   resolve: {
     alias: [
       {
@@ -38,6 +60,13 @@ export default defineConfig({
     chunkSizeWarningLimit: 2500,
     rollupOptions: {
       output: {
+        banner:
+          "/*!\n" +
+          readFileSync(
+            new URL("./LICENSE-reactive-resume", import.meta.url),
+            "utf8",
+          ) +
+          "\n*/",
         entryFileNames: "assets/app-[hash].js",
         chunkFileNames: "assets/chunk-[hash].js",
         assetFileNames: "assets/[name]-[hash][extname]",

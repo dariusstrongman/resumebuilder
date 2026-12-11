@@ -126,10 +126,10 @@ export type TemplateSemanticManifest = {
 };
 
 const TEMPLATE_SEMANTIC_MANIFESTS = {
-	bronzor: bronzorSemanticManifest,
-	kakuna: kakunaSemanticManifest,
-	onyx: onyxSemanticManifest,
-	rhyhorn: rhyhornSemanticManifest,
+ classic: { ...onyxSemanticManifest, template: "classic" },
+ modern: { ...onyxSemanticManifest, template: "modern" },
+ executive: { ...onyxSemanticManifest, template: "executive" },
+ bold: { ...onyxSemanticManifest, template: "bold" },
 } as const satisfies Readonly<Record<Template, TemplateSemanticManifest>>;
 
 // Every template's entries can be drawn on one line, so the parts of that header belong to all of them.

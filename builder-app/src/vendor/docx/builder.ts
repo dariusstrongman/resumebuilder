@@ -284,7 +284,7 @@ export function buildDocument(
 	options: DocxRenderOptions = {},
 ): Document {
 	assertResumeRenderBudget(data);
-	const colorHex = getColorHex(data.metadata.design.colors.primary, "DC2626");
+	const colorHex = data.metadata.template === "classic" ? "000000" : getColorHex(data.metadata.design.colors.primary, "0B1F3A");
 	const textColorHex = getColorHex(data.metadata.design.colors.text, "000000");
 	const bgColorHex = getColorHex(data.metadata.design.colors.background, "FFFFFF");
 
@@ -322,7 +322,7 @@ export function buildDocument(
 		bodyFont,
 		bodySizeHalfPt: bodySize,
 		textColorHex,
-		primaryColorHex: "000000",
+		primaryColorHex: colorHex,
 		// Only the row order carries over: header layouts and accents don't apply to DOCX (plain, ATS-first).
 		lead: entryHeaderOf(data.metadata.design).lead,
 	};

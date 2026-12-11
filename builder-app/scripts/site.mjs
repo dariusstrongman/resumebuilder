@@ -91,12 +91,19 @@ const thirdParty = libraries
   .join("\n");
 await writeFile(
   path.join(app, "NOTICE.md"),
-  `Portions derived from Reactive Resume, Copyright (c) 2026 Amruth Pillai, MIT\n\nUpstream source: https://github.com/reactive-resume/reactive-resume (v6.1.2).\nOriginal license preserved in LICENSE-reactive-resume.\n\nThe browser PDF worker, Forme adapter, four templates, resume schema, DOCX exporter, entry factory and sortable interactions are adapted from upstream. The local persistence, hash routing and trimmed English editor shell are this port.\n\n## Bundled fonts\n\n- Arimo Regular/Bold: SIL Open Font License 1.1; Copyright 2020 The Arimo Project Authors.\n- Tinos Regular/Bold: Apache License 2.0; Digitized data copyright (c) 2010-2012 Google Corporation.\n- Carlito Regular/Bold: SIL Open Font License 1.1; Copyright 2013 The Carlito Project Authors.\n\nFont files came from the versioned source URLs recorded in FONT-SOURCES.json. License texts are in public/fonts/. These font names have not been changed. UI uses same-origin Figtree and Newsreader from the site assets. No third-party icon artwork is bundled; the editor grip is a simple inline SVG.\n\n## Production libraries (including transitive dependencies)\n\n${thirdParty}\n\nFull license and NOTICE texts are copied from installed packages into ../builder/licenses/ by scripts/site.mjs. Dev tools are recorded in package-lock.json but are not included in this production list.\n`,
+  `Portions derived from Reactive Resume, Copyright (c) 2026 Amruth Pillai, MIT\n\nUpstream source: https://github.com/reactive-resume/reactive-resume (v6.1.2).\nOriginal license preserved in LICENSE-reactive-resume.\n\nThe browser PDF worker, Forme adapter, resume primitives, resume schema, DOCX exporter, entry factory and sortable interactions are adapted from upstream. The local persistence, hash routing and trimmed English editor shell are this port.\n\n## Bundled fonts\n\n- Arimo Regular/Bold: SIL Open Font License 1.1; Copyright 2020 The Arimo Project Authors.\n- Tinos Regular/Bold: Apache License 2.0; Digitized data copyright (c) 2010-2012 Google Corporation.\n- Carlito Regular/Bold: SIL Open Font License 1.1; Copyright 2013 The Carlito Project Authors.\n\nFont files came from the versioned source URLs recorded in FONT-SOURCES.json. License texts are in public/fonts/. These font names have not been changed. UI uses same-origin Figtree and Newsreader from the site assets. No third-party icon artwork is bundled; the editor grip is a simple inline SVG.\n\n## Production libraries (including transitive dependencies)\n\n${thirdParty}\n\nFull license and NOTICE texts are copied from installed packages into ../builder/licenses/ by scripts/site.mjs. Dev tools are recorded in package-lock.json but are not included in this production list.\n`,
 );
-await writeFile(
-  path.join(licenses, "index.html"),
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resume builder credits and licenses</title><style>body{max-width:850px;margin:40px auto;padding:0 20px;font:16px/1.6 system-ui;color:#000}a{color:#000}li{margin:8px 0}code{font-size:14px}</style></head><body><h1>Credits and licenses</h1><p>Resume builder based on Reactive Resume by Amruth Pillai, MIT license</p><p><a href="../LICENSE-reactive-resume.txt">Reactive Resume MIT license text</a></p><h2>Fonts</h2><ul>${fontLines.map(([name, license, file]) => `<li>${name} Regular and Bold: ${license}. <a href="../fonts/${file}">License text</a></li>`).join("")}</ul><p>UI fonts: same-origin Figtree and Newsreader. No third-party icon artwork is bundled.</p><h2>Libraries</h2><ul>${libraries.map((p) => `<li><code>${escaped(p.name)} ${escaped(p.version)}</code>: ${escaped(p.license)}. <a href="${escaped(p.text)}">License and notices</a></li>`).join("")}</ul><p><a href="../">Return to the builder</a></p></body></html>`,
-);
+// Vite can prepend its preload helper after generateBundle. Keep the full notice first.
+const mit = await readFile(path.join(app, "LICENSE-reactive-resume"), "utf8");
+for (const file of await readdir(path.join(site, "assets"))) {
+  if (!/^app-.*\.js$/.test(file)) continue;
+  const target = path.join(site, "assets", file);
+  const js = (await readFile(target, "utf8")).replace(
+    /\/\*!\s*MIT License[\s\S]*?\*\//g,
+    "",
+  );
+  await writeFile(target, `/*!\n${mit.trimEnd()}\n*/\n${js}`);
+}
 async function checkNames(folder) {
   for (const item of await readdir(folder, { withFileTypes: true })) {
     if (item.name.startsWith("_"))

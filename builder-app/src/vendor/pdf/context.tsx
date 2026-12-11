@@ -7,6 +7,7 @@ import { isRTL } from "@reactive-resume/utils/locale";
 
 export type ResumeRenderOptions = {
 	includeCoverLetterHeader?: boolean;
+ previewSampleSections?: string[];
 };
 
 type RenderContextValue = ResumeData & {

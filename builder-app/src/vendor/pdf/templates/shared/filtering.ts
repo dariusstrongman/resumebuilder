@@ -55,6 +55,9 @@ const getPrimaryTitleField = (sectionType?: string): string | undefined => {
 };
 
 const hasValidPrimaryTitle = (item: HiddenItem, sectionType?: string): boolean => {
+	if (sectionType === "experience") return hasText(item.company) || hasText(item.position) || hasText(item.description);
+	if (sectionType === "education") return hasText(item.school) || hasText(item.degree) || hasText(item.area);
+	if (sectionType === "skills") return hasText(item.name) || (Array.isArray(item.keywords) && item.keywords.some(hasText));
 	const titleField = getPrimaryTitleField(sectionType);
 
 	if (!titleField) return true;

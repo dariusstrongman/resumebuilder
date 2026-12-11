@@ -4,7 +4,8 @@ import { createResumePdfBlob } from "@reactive-resume/pdf/browser";
 
 export type RenderInput = {
   data: ResumeData;
-  renderOptions?: { includeCoverLetterHeader?: boolean } | undefined;
+  renderOptions?:
+    import("../vendor/pdf/context").ResumeRenderOptions | undefined;
   fontMirrorUrl?: string | undefined;
 };
 export type Rendered = {

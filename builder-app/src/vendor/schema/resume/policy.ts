@@ -1,4 +1,5 @@
 import type { ResumeData } from "./data";
+import { accents } from "../../../accents";
 
 export const builderFonts = ["Arimo", "Tinos", "Carlito"] as const;
 export const sectionTitles: Record<string, string> = {
@@ -22,13 +23,15 @@ export function enforceResumeStyle(input: ResumeData): ResumeData {
   data.metadata.page.hideLinkUnderline = true;
   data.metadata.page.format = data.metadata.page.format === "letter" ? "letter" : "a4";
   data.metadata.layout.pages = [{ fullWidth: true, main: [...new Set(data.metadata.layout.pages.flatMap(p => [...p.main, ...p.sidebar]))].filter(id => id !== "cover-letter"), sidebar: [] }];
-  data.metadata.design.colors.text = "rgba(0, 0, 0, 1)";
+  data.metadata.design.colors.text = data.metadata.template === "classic" ? "#000000" : "#111111";
+  if (!accents.some(a => a.hex === data.metadata.design.colors.primary)) data.metadata.design.colors.primary = accents[0].hex;
+  if (data.metadata.template === "executive") data.metadata.typography.heading.fontFamily = "Tinos";
   data.metadata.design.colors.background = "rgba(255, 255, 255, 1)";
   data.metadata.design.level.type = "hidden" as typeof data.metadata.design.level.type;
   data.metadata.design.entry = { layout: "stacked", lead: "role", accent: "none" };
   const family = (builderFonts as readonly string[]).includes(data.metadata.typography.body.fontFamily) ? data.metadata.typography.body.fontFamily : "Arimo";
   data.metadata.typography.body = { ...data.metadata.typography.body, fontFamily: family, fontWeights: ["400", "700"] };
-  data.metadata.typography.heading = { ...data.metadata.typography.heading, fontFamily: family, fontWeights: ["700"] };
+  data.metadata.typography.heading = { ...data.metadata.typography.heading, fontFamily: data.metadata.template === "executive" ? "Tinos" : family, fontWeights: ["400", "700"] };
   for (const section of [data.summary, ...Object.values(data.sections), ...data.customSections]) {
     section.columns = 1;
     section.icon = "";

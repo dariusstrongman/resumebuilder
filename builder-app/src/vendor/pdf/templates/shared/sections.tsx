@@ -387,7 +387,7 @@ const SectionShell = ({ sectionId, title, showHeading = true, children }: Sectio
 			<SemanticNodeKeyProvider nodeKey={sectionNodeKey}>
 				<View style={resolvedSectionStyle} {...flowProps} data-resume-node={sectionNodeKey}>
 					{showHeading && sectionHeadingEnabled && (
-						<Heading style={composeStyles(sectionHeadingStyle)}>{sectionTitle}</Heading>
+						<View style={composeStyles(sectionHeadingContainerStyle)}><Heading style={composeStyles(sectionHeadingStyle)}>{sectionTitle}</Heading></View>
 					)}
 					{children}
 				</View>

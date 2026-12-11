@@ -1,7 +1,6 @@
 import type { Style } from "../../forme/style-types";
 
 export const safeTextStyle = {
-	color: "#000000",
 	fontWeight: 400,
 	fontStyle: "normal",
 	minWidth: 0,
