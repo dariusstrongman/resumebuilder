@@ -53,8 +53,13 @@
     });
     if (m) m.addEventListener('toggle', function () { document.documentElement.classList.toggle('pm-open', m.open); });
   }
-  fetch('/assets/menubar.html', { credentials: 'same-origin' })
-    .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
-    .then(function (h) { mount.outerHTML = h; wire(); })
-    .catch(function () {});
+  // One slow or dropped request must not leave the page with no menu bar: retry up to 3 times.
+  var injected = false;
+  function load(n) {
+    fetch('/assets/menubar.html', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+      .then(function (h) { mount.outerHTML = h; injected = true; wire(); })
+      .catch(function () { if (!injected && n < 3) setTimeout(function () { load(n + 1); }, 400 * n); });
+  }
+  load(1);
 })();
