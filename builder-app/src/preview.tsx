@@ -26,8 +26,20 @@ export function Preview({
   const doc = rendered?.doc;
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [zoom, setZoom] = useState(100);
+  const [zoom, setZoom] = useState<number | "fit" | "whole">("fit");
   const [width, setWidth] = useState(600);
+  const [height, setHeight] = useState(600);
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
+  const pageWidth = data.metadata.page.format === "letter" ? 816 : 794;
+  const pageHeight = data.metadata.page.format === "letter" ? 1056 : 1123;
+  const scale =
+    typeof zoom === "number"
+      ? zoom / 100
+      : Math.min(
+          1,
+          width / pageWidth,
+          zoom === "whole" ? height / pageHeight : 1,
+        );
   const [retry, setRetry] = useState(0);
   useEffect(
     () => () => {
@@ -38,15 +50,16 @@ export function Preview({
   useEffect(() => {
     const element = host.current;
     if (!element) return;
-    const observer = new ResizeObserver((entries) =>
+    const observer = new ResizeObserver((entries) => {
       setWidth(
         Math.max(
           1,
           entries[0].contentRect.width -
             (element.closest(".page-peek, .preview-sheet") ? 0 : 16),
         ),
-      ),
-    );
+      );
+      setHeight(Math.max(1, entries[0].contentRect.height - 24));
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -102,23 +115,29 @@ export function Preview({
         <div className="zoom">
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.max(50, z - 10))}
+            onClick={() => setZoom(Math.max(20, scale * 100 - 10))}
             aria-label="Zoom out"
           >
             −
           </button>
           <button
             type="button"
-            onClick={() => setZoom(100)}
+            onClick={() => setZoom("fit")}
             aria-label="Fit page"
           >
-            {zoom === 100
-              ? "Fit"
-              : `${Math.round((width / (data.metadata.page.format === "letter" ? 816 : 794)) * zoom)}%`}
+            {zoom === "fit" ? "Fit" : `${Math.round(scale * 100)}%`}
           </button>
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(200, z + 10))}
+            aria-label="Whole page"
+            aria-pressed={zoom === "whole"}
+            onClick={() => setZoom("whole")}
+          >
+            Whole page
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom(Math.min(200, scale * 100 + 10))}
             aria-label="Zoom in"
           >
             +
@@ -138,13 +157,49 @@ export function Preview({
         className="artboards"
         aria-busy={loading}
         data-testid="artboards"
+        data-scale={scale}
+        onTouchStart={(event) => {
+          if (event.touches.length === 2) {
+            const a = event.touches[0],
+              b = event.touches[1];
+            pinch.current = {
+              distance: Math.hypot(
+                a.clientX - b.clientX,
+                a.clientY - b.clientY,
+              ),
+              zoom: scale * 100,
+            };
+          }
+        }}
+        onTouchMove={(event) => {
+          if (event.touches.length === 2 && pinch.current) {
+            const a = event.touches[0],
+              b = event.touches[1];
+            const distance = Math.hypot(
+              a.clientX - b.clientX,
+              a.clientY - b.clientY,
+            );
+            setZoom(
+              Math.min(
+                200,
+                Math.max(
+                  20,
+                  (pinch.current.zoom * distance) / pinch.current.distance,
+                ),
+              ),
+            );
+          }
+        }}
+        onTouchEnd={() => {
+          pinch.current = null;
+        }}
       >
         {!doc &&
           !error &&
           (options?.previewSampleSections?.length === 5 ? (
             <img
               className="initial-sample"
-              style={{ width }}
+              style={{ width: pageWidth * scale }}
               src={`${import.meta.env.BASE_URL}samples/${data.metadata.template}.png`}
               alt="Sample resume: Alex Morgan"
             />
@@ -157,7 +212,7 @@ export function Preview({
               key={`${doc.fingerprints[0]}-${i}`}
               doc={doc}
               pageNumber={i + 1}
-              width={(width * zoom) / 100}
+              width={pageWidth * scale}
             />
           ))}
       </div>

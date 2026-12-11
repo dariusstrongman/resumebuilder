@@ -609,6 +609,13 @@ function EntryFields({
         <Field key={field} label={label}>
           <input
             value={String(e[field] ?? "")}
+            placeholder={
+              field === "period"
+                ? "Jan 2022 - Present"
+                : field === "date"
+                  ? "Jan 2022"
+                  : undefined
+            }
             onChange={(event) => {
               set(field, event.target.value);
               // Legacy date text remains editable; parser upgrades it into upstream's structured dates at render/save.
@@ -715,6 +722,7 @@ function Roles({
           <Field label={`Role ${i + 1} dates`}>
             <input
               value={role.period}
+              placeholder="Jan 2022 - Present"
               onChange={(event) => put(i, "period", event.target.value)}
             />
           </Field>

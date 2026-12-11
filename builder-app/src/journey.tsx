@@ -20,6 +20,7 @@ import type { JourneyState, ResumeStore, SavedResume } from "./store";
 import { DownloadDialog } from "./download-dialog";
 import { resumePdf } from "./pdf";
 import { splitImportDates } from "./import/map";
+import { RepeatableEntry } from "./repeatable-entry";
 
 export function AccountLink({
   store,
@@ -419,6 +420,11 @@ export function Journey({
                       }}
                     >
                       {choice}
+                      {journey.experience === choice && (
+                        <span className="choice-tick" aria-hidden="true">
+                          ✓
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -529,27 +535,30 @@ export function Journey({
               )}
               {journey.step === 3 && (
                 <>
-                  <div className="item-tabs">
-                    {jobs.length > 1 &&
-                      jobs.map((j, i) => (
-                        <button
-                          type="button"
-                          aria-pressed={i === journey.jobIndex}
-                          key={j.id}
-                          onClick={() =>
-                            setJourney((s) => ({ ...s, jobIndex: i }))
-                          }
-                        >
-                          {j.position || `Job ${i + 1}`}
-                        </button>
-                      ))}
-                  </div>
                   {job ? (
-                    <>
-                      <h2>
-                        Job {journey.jobIndex + 1}
-                        {job.position ? `: ${job.position}` : ""}
-                      </h2>
+                    <RepeatableEntry
+                      noun="Job"
+                      entries={jobs.map((j) => ({
+                        id: j.id,
+                        title: j.position,
+                      }))}
+                      index={journey.jobIndex}
+                      onSelect={(jobIndex) =>
+                        setJourney((j) => ({ ...j, jobIndex }))
+                      }
+                      onRemove={() => {
+                        change((d) => {
+                          d.sections.experience.items.splice(
+                            journey.jobIndex,
+                            1,
+                          );
+                        });
+                        setJourney((j) => ({
+                          ...j,
+                          jobIndex: Math.max(0, j.jobIndex - 1),
+                        }));
+                      }}
+                    >
                       <div className="fields">
                         {(
                           [
@@ -567,7 +576,7 @@ export function Journey({
                         ))}
                         <Field label="Start date">
                           <input
-                            placeholder="Jan 2024"
+                            placeholder="Jan 2022"
                             value={periodParts(job.period)[0] || ""}
                             onChange={(e) =>
                               jobField(
@@ -580,7 +589,7 @@ export function Journey({
                         {!currentPeriod(job.period) && (
                           <Field label="End date">
                             <input
-                              placeholder="Dec 2025"
+                              placeholder="Jan 2022 or Present"
                               disabled={currentPeriod(job.period)}
                               value={
                                 currentPeriod(job.period)
@@ -610,25 +619,7 @@ export function Journey({
                           I work here now
                         </label>
                       </div>
-                      <button
-                        type="button"
-                        className="remove-job"
-                        onClick={() => {
-                          change((d) => {
-                            d.sections.experience.items.splice(
-                              journey.jobIndex,
-                              1,
-                            );
-                          });
-                          setJourney((j) => ({
-                            ...j,
-                            jobIndex: Math.max(0, j.jobIndex - 1),
-                          }));
-                        }}
-                      >
-                        Remove this job
-                      </button>
-                    </>
+                    </RepeatableEntry>
                   ) : (
                     <p>Add a job, or continue without work history.</p>
                   )}
@@ -700,23 +691,30 @@ export function Journey({
                 ))}
               {journey.step === 5 && (
                 <>
-                  <div className="item-tabs">
-                    {education.map((e, i) => (
-                      <button
-                        type="button"
-                        key={e.id}
-                        aria-pressed={journey.educationIndex === i}
-                        onClick={() =>
-                          setJourney((j) => ({ ...j, educationIndex: i }))
-                        }
-                      >
-                        {e.school || `Education ${i + 1}`}
-                      </button>
-                    ))}
-                  </div>
                   {school && (
-                    <>
-                      <h2>Education {journey.educationIndex + 1}</h2>
+                    <RepeatableEntry
+                      noun="Education"
+                      entries={education.map((e) => ({
+                        id: e.id,
+                        title: e.school,
+                      }))}
+                      index={journey.educationIndex}
+                      onSelect={(educationIndex) =>
+                        setJourney((j) => ({ ...j, educationIndex }))
+                      }
+                      onRemove={() => {
+                        change((d) => {
+                          d.sections.education.items.splice(
+                            journey.educationIndex,
+                            1,
+                          );
+                        });
+                        setJourney((j) => ({
+                          ...j,
+                          educationIndex: Math.max(0, j.educationIndex - 1),
+                        }));
+                      }}
+                    >
                       <div className="fields">
                         {(
                           [
@@ -728,30 +726,17 @@ export function Journey({
                         ).map(([field, label]) => (
                           <Field label={label} key={field}>
                             <input
+                              placeholder={
+                                field === "period"
+                                  ? "Jan 2022 - Present"
+                                  : undefined
+                              }
                               value={school[field]}
                               onChange={(e) => eduField(field, e.target.value)}
                             />
                           </Field>
                         ))}
                       </div>
-                      <button
-                        type="button"
-                        className="text-danger"
-                        onClick={() => {
-                          change((d) => {
-                            d.sections.education.items.splice(
-                              journey.educationIndex,
-                              1,
-                            );
-                          });
-                          setJourney((j) => ({
-                            ...j,
-                            educationIndex: Math.max(0, j.educationIndex - 1),
-                          }));
-                        }}
-                      >
-                        Remove this education
-                      </button>
                       {journey.source === "import" && (
                         <Field label="Education details">
                           <textarea
@@ -766,7 +751,7 @@ export function Journey({
                           />
                         </Field>
                       )}
-                    </>
+                    </RepeatableEntry>
                   )}
                   <button type="button" onClick={addEducation}>
                     Add education
@@ -924,10 +909,7 @@ export function Journey({
                   </button>
                 )}
                 {journey.step === 8 ? (
-                  <>
-                    <button type="button" onClick={() => setDownloadOpen(true)}>
-                      Download - $1
-                    </button>
+                  <div className="review-actions">
                     <button
                       type="button"
                       className="primary"
@@ -940,7 +922,14 @@ export function Journey({
                     >
                       Open full builder
                     </button>
-                  </>
+                    <button
+                      type="button"
+                      className="download-secondary"
+                      onClick={() => setDownloadOpen(true)}
+                    >
+                      Download - $1
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type={

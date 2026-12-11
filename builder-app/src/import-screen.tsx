@@ -116,7 +116,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
           >
             {(
               [
-                ["file", "Upload PDF or Word"],
+                ["file", "Upload file"],
                 ["text", "Paste text"],
               ] as const
             ).map(([value, label]) => (
@@ -214,12 +214,6 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
                     PDF or .docx, up to about 5 pages.
                   </p>
                 </div>
-                <p className="import-hint">Text limit: 15,000 characters.</p>
-                <p className="import-privacy">
-                  We read your file in your browser. The text (not the file) is
-                  sent to our server once to sort it into sections. We do not
-                  keep it.
-                </p>
               </>
             ) : (
               <>
@@ -243,13 +237,24 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
                 {text.length > IMPORT_LIMIT && (
                   <p role="alert">{LIMIT_MESSAGE}</p>
                 )}
-                <p id="import-text-privacy" className="import-privacy">
-                  The text is sent to our server once to sort it into sections.
-                  We do not keep it.
-                </p>
               </>
             )}
           </div>
+          <p id="import-text-privacy" className="import-privacy">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
+            Only text is sent once to sort your sections, then discarded.
+          </p>
           <p className="import-hint">
             We only move your words into fields. Anything else stays in an Other
             section for you to check.

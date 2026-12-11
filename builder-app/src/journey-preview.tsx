@@ -23,9 +23,14 @@ export function JourneyPreview({
     [preview],
   );
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"page" | "reading">("page");
   const caption = preview.sampleSections.length
     ? "Your resume. Grey text is a sample until you fill it in."
-    : "Your resume";
+    : "Looks like this when downloaded";
+  const show = () => {
+    setView("page");
+    setOpen(true);
+  };
   return (
     <>
       <aside
@@ -44,15 +49,11 @@ export function JourneyPreview({
         )}
       </aside>
       <div className="journey-preview-bar">
-        <div
-          className="page-peek"
-          aria-hidden="true"
-          onClick={() => setOpen(true)}
-        >
+        <div className="page-peek" aria-hidden="true" onClick={show}>
           <Preview data={preview.data} options={options} />
         </div>
         <span>{caption}</span>
-        <button type="button" onClick={() => setOpen(true)}>
+        <button type="button" onClick={show}>
           Preview
         </button>
       </div>
@@ -63,13 +64,41 @@ export function JourneyPreview({
           onClose={() => setOpen(false)}
         >
           <p className="sheet-caption">{caption}</p>
-          <p className="reading-label">
-            Reading view · text wraps to your screen
-          </p>
-          <ReadingPage data={preview.data} samples={preview.sampleSections} />
-          <div className="sheet-pdf">
-            <Preview data={preview.data} options={options} />
+          <div
+            className="sheet-view-tabs"
+            role="group"
+            aria-label="Preview view"
+          >
+            <button
+              type="button"
+              aria-pressed={view === "page"}
+              onClick={() => setView("page")}
+            >
+              Page
+            </button>
+            <button
+              type="button"
+              aria-pressed={view === "reading"}
+              onClick={() => setView("reading")}
+            >
+              Reading
+            </button>
           </div>
+          {view === "reading" ? (
+            <>
+              <p className="reading-label">
+                Reading view · text wraps to your screen
+              </p>
+              <ReadingPage
+                data={preview.data}
+                samples={preview.sampleSections}
+              />
+            </>
+          ) : (
+            <div className="sheet-pdf">
+              <Preview data={preview.data} options={options} />
+            </div>
+          )}
         </PreviewDialog>
       )}
     </>

@@ -159,16 +159,13 @@ export function LookPicker({
           >
             <div className="look-card-top">
               <h2>{look.name}</h2>
+              {look.id === "atshack" && (
+                <strong className="default-look">Default</strong>
+              )}
               {data.metadata.template === look.id && (
                 <span className="selected-tick" aria-label="Selected">
                   ✓
                 </span>
-              )}
-              {look.id === "atshack" && (
-                <strong className="default-look">Default</strong>
-              )}
-              {data.metadata.template === look.id && look.id !== "atshack" && (
-                <strong>Selected</strong>
               )}
             </div>
             <p>{look.description}</p>
@@ -185,6 +182,9 @@ export function LookPicker({
               </div>
             </button>
             <div className="swatch-space">
+              {!compact && look.id === "atshack" && (
+                <p className="monochrome-note">Black and white only.</p>
+              )}
               {!compact && look.id !== "atshack" && (
                 <AccentPicker
                   label={`${look.name} accent`}

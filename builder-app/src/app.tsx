@@ -22,6 +22,7 @@ import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
 import { Preview } from "./preview";
 import { resumePdf } from "./pdf";
 import { ImportScreen } from "./import-screen";
+import type { Template } from "./vendor/schema/templates";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export function App({ store }: { store: ResumeStore }) {
@@ -33,6 +34,27 @@ export function App({ store }: { store: ResumeStore }) {
   const [route, setRoute] = useState(location.hash);
   const [loading, setLoading] = useState(true);
   const [loadedRoute, setLoadedRoute] = useState<string>();
+  const startLook = async (look: Template) => {
+    const newId = id();
+    const data = blankResume();
+    data.metadata.template = look;
+    try {
+      await store.save(newId, {
+        name: "My resume",
+        data,
+        journey: {
+          step: 0,
+          experience: "",
+          jobIndex: 0,
+          educationIndex: 0,
+          bulletIndex: 0,
+        },
+      });
+      location.hash = `/start/${newId}`;
+    } catch (error) {
+      setError(errorText(error));
+    }
+  };
   useEffect(() => {
     const listener = () => setRoute(location.hash);
     addEventListener("hashchange", listener);
@@ -180,21 +202,28 @@ export function App({ store }: { store: ResumeStore }) {
               Single-column, text-based PDF. Free to build. $1 to download. No
               subscription.
             </p>
-            {list.length > 0 && (
-              <a className="continue-start" href="#continue-resumes">
-                Continue where you left off
-              </a>
-            )}
           </div>
           <figure className="hero-resume">
             <figcaption>Sample</figcaption>
             <SamplePage look="atshack" accent="#0B1F3A" />
           </figure>
         </div>
+        <ol className="landing-steps">
+          <li>1. Choose a look</li>
+          <li>2. Add your details</li>
+          <li>3. Download your resume</li>
+        </ol>
+        <h2 className="landing-looks-heading">Four looks, one column</h2>
         <div className="landing-looks" aria-label="Four resume looks">
           {builderTemplates.map((look) => (
             <figure key={look.id}>
-              <SamplePage look={look.id} accent="#0B1F3A" />
+              <button
+                type="button"
+                aria-label={`Build with ${look.name}`}
+                onClick={() => void startLook(look.id)}
+              >
+                <SamplePage look={look.id} accent="#0B1F3A" />
+              </button>
               <figcaption>{look.name}</figcaption>
             </figure>
           ))}
@@ -467,10 +496,14 @@ function Workspace({
             height="26"
           />
         </a>
+        <nav aria-label="Account">
+          <a href="/account.html">My resumes</a>
+          <AccountLink store={store} />
+        </nav>
+      </header>
+      <div className="document-actions">
         <div className="document-title">
-          <label htmlFor="resume-name">
-            Resume name <span aria-hidden="true">✎</span>
-          </label>
+          <label htmlFor="resume-name">Resume name</label>
           <input
             id="resume-name"
             aria-label="Resume name"
@@ -489,7 +522,16 @@ function Workspace({
             disabled={!past.current.length}
             onClick={undo}
           >
-            <span aria-hidden="true">↶ </span>Undo
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path
+                d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </button>
           <button
             type="button"
@@ -497,12 +539,19 @@ function Workspace({
             disabled={!future.current.length}
             onClick={redo}
           >
-            <span aria-hidden="true">↷ </span>Redo
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path
+                d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </button>
         </div>
-      </header>
-      <div className="document-actions">
-        <div>
+        <div className="resume-switcher">
           <button type="button" onClick={newResume}>
             New resume
           </button>

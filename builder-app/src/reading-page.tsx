@@ -18,7 +18,7 @@ export function ReadingPage({
       .map((line, i) =>
         /^[-*] /.test(line) ? (
           <div className="reading-bullet" key={i}>
-            <span>•</span>
+            <span>{data.metadata.template === "bold" ? "▪" : "•"}</span>
             <span>{line.slice(2)}</span>
           </div>
         ) : (
@@ -37,8 +37,10 @@ export function ReadingPage({
     >
       <header data-sample={samples.includes("basics")}>
         <h1>{data.basics.name}</h1>
-        {data.basics.headline && <p>{data.basics.headline}</p>}
-        <p>
+        {data.basics.headline && (
+          <p className="reading-headline">{data.basics.headline}</p>
+        )}
+        <p className="reading-contact">
           {[
             data.basics.email,
             data.basics.phone,
@@ -47,7 +49,19 @@ export function ReadingPage({
             ...data.basics.customFields.map((f) => f.text),
           ]
             .filter(Boolean)
-            .join(" | ")}
+            .map((value, i) => (
+              <span key={i}>
+                {i > 0 && (
+                  <span
+                    className="reading-contact-separator"
+                    aria-hidden="true"
+                  >
+                    {house ? "|" : "·"}
+                  </span>
+                )}
+                {value}
+              </span>
+            ))}
         </p>
       </header>
       {data.metadata.layout.pages[0].main.map((key) => {
@@ -85,6 +99,18 @@ export function ReadingPage({
                                   .filter(Boolean)
                                   .join(" | ")}
                               </em>
+                            </p>
+                          ) : data.metadata.template === "bold" ? (
+                            <p>
+                              {[e.company, e.location]
+                                .filter(Boolean)
+                                .join(" · ")}
+                              {e.period && (
+                                <span className="reading-dates">
+                                  {e.company || e.location ? " · " : ""}
+                                  {date(String(e.period))}
+                                </span>
+                              )}
                             </p>
                           ) : (
                             <>
