@@ -352,6 +352,11 @@ try {
     if (width === 390) {
       // Capture the whole horizontally swiped card by scrolling the owning panel,
       // while retaining the real fixed controls in the separate viewport proof.
+      await page.waitForFunction(() =>
+        document
+          .querySelector('.page-peek [data-testid="preview-text"]')
+          ?.textContent.includes("Alex Morgan"),
+      );
       await page
         .locator(".journey-main")
         .evaluate((e) => e.scrollTo(0, e.scrollHeight));
