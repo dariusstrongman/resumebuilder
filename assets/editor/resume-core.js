@@ -358,7 +358,7 @@ function textToResume(text) {
   for (const s of sections) {
     const L = s.lines;
     if (s.kind === 'summary') { d.summary = (d.summary ? d.summary + ' ' : '') + L.filter(Boolean).map(x => bul(x) !== null ? bul(x) : x.replace(/\*\*/g, '')).join(' '); ord('summary'); }
-    else if (s.kind === 'skills') { if (!d.competencies.length) d.layout.skills_heading = titleCase(s.name); const t = L.filter(Boolean).map(x => bul(x) || x).join(' | '); d.competencies = d.competencies.concat((t.includes('|') ? t.split('|') : t.split(',')).map(x => x.replace(/^[A-Za-z &]+:\s*/, m => m.length < 24 ? '' : m).trim()).filter(Boolean)); ord('skills'); }
+    else if (s.kind === 'skills') { if (!d.competencies.length) d.layout.skills_heading = titleCase(s.name); const t = L.filter(Boolean).map(x => (bul(x) || x).replace(/\*\*/g, '')).join(' | '); d.competencies = d.competencies.concat((t.includes('|') ? t.split('|') : t.split(',')).map(x => x.replace(/^[A-Za-z &]+:\s*/, m => m.length < 24 ? '' : m).trim()).filter(Boolean)); ord('skills'); }
     else if (s.kind === 'certs') { if (!d.certifications.length) d.layout.cert_heading = titleCase(s.name); for (const x of L) { const t = bul(x) || x.replace(/\*\*/g, ''); if (!t) continue; const p = t.split('|').map(y => y.trim()).filter(Boolean); const c = { name: p[0] || '', issuer: '', date: '' }; if (p.length === 3) { c.issuer = p[1]; c.date = p[2]; } else if (p.length === 2) { if (dateish(p[1]) && /^\W*\d|present/i.test(p[1])) c.date = p[1]; else c.issuer = p[1]; } d.certifications.push(c); } ord('certs'); }
     else if (s.kind === 'experience') {
       let job = null;
@@ -375,7 +375,7 @@ function textToResume(text) {
       ord('experience');
     } else if (s.kind === 'education') {
       let e = null;
-      for (const l0 of L) { if (!l0) continue; const m = l0.match(/^\*\*(.+?)\*\*\s*(.*)$/); if (m) { e = { degree: m[1].trim(), school: '', dates: '', details: '' }; d.education.push(e); const rest = (m[2] || '').replace(/^\|\s*/, ''); if (rest) { const mm = rest.match(/^(.*?)\s*(?:\.{2,}|\s{4,})\s*(.+)$/); e.school = (mm ? mm[1] : rest).trim(); e.dates = mm ? mm[2].trim() : ''; } continue; }
+      for (const l0 of L) { if (!l0) continue; const m = l0.match(/^\*\*(.+?)\*\*\s*(.*)$/); if (m) { e = { degree: m[1].trim(), school: '', dates: '', details: '' }; d.education.push(e); const rest = (m[2] || '').replace(/^\|\s*/, ''); if (rest) { const mm = rest.match(/^(.*?)\s*(?:\.{2,}|\s{4,})\s*(.+)$/); const o = orgParts(mm ? mm[1] : rest, false); e.school = o.first + (o.rest ? ', ' + o.rest : ''); e.dates = mm ? mm[2].trim() : o.dates; } continue; }
         const l = plain(l0); if (!l) continue;
         if (!e) { e = { degree: l, school: '', dates: '', details: '' }; d.education.push(e); continue; }
         if (!e.school) { const o = orgParts(l, false); e.school = o.first + (o.rest ? ', ' + o.rest : ''); e.dates = o.dates; } else e.details = (e.details ? e.details + ' ' : '') + l; }

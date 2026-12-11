@@ -1,0 +1,279 @@
+/* Resume-look rendering only (the phone Reading view and the pdf.js page layer).
+   These sizes belong to the resume looks, not to the builder UI, so they are exempt from check:tokens.
+   Do not restyle the looks here without the look checks (c1 --professional, c1b-compare --strict). */
+@font-face {
+  font-family: Figtree;
+  src: url("/fonts/figtree-400.ttf");
+  font-weight: 400;
+}
+@font-face {
+  font-family: Figtree;
+  src: url("/fonts/figtree-700.ttf");
+  font-weight: 700;
+}
+@font-face {
+  font-family: Carlito;
+  src: url("/fonts/carlito-400.ttf");
+  font-weight: 400;
+}
+@font-face {
+  font-family: Carlito;
+  src: url("/fonts/carlito-700.ttf");
+  font-weight: 700;
+}
+@font-face {
+  font-family: Gelasio;
+  src: url("/fonts/gelasio-700.ttf");
+  font-weight: 700;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url("/fonts/newsreader-700.ttf");
+  font-weight: 700;
+}
+
+/* pdf.js page and its selectable text layer */
+.pdf-page {
+  flex-shrink: 0;
+  position: relative;
+  background: #fff;
+  margin: 0;
+  box-shadow: 0 2px 12px #0002;
+  overflow: hidden;
+}
+.pdf-page canvas {
+  display: block;
+}
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  text-align: initial;
+  line-height: 1;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 2;
+}
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--total-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x))
+    scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent {
+  display: contents;
+}
+.textLayer ::selection {
+  background: #aaa6;
+}
+
+/* Reading view: the person's resume as wrapping text, in the chosen look */
+.reading-page {
+  background: white;
+  color: #111;
+  width: 100%;
+  padding: 24px 20px;
+  font: 11px/1.35 Carlito, sans-serif;
+}
+.reading-page header {
+  margin-bottom: 18px;
+}
+.reading-page h1,
+.reading-page h2 {
+  color: inherit;
+  letter-spacing: -0.02em;
+}
+.reading-page h1 {
+  font: bold 24px/1.1 Arial, sans-serif;
+  font-family: inherit;
+  margin: 0 0 6px;
+}
+.reading-page h2 {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: normal;
+  margin: 18px 0 8px;
+  border-bottom: 1px solid var(--reading-accent);
+  padding-bottom: 4px;
+}
+.reading-page p {
+  margin: 5px 0;
+}
+.reading-page [data-sample="true"] {
+  opacity: 0.45;
+}
+.reading-entry {
+  margin: 0 0 14px;
+}
+.reading-bullet {
+  display: flex;
+  gap: 6px;
+  padding-left: 3px;
+  margin: 5px 0;
+}
+.reading-bullet > span:first-child {
+  flex: none;
+}
+.reading-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.reading-row > :last-child {
+  flex: none;
+}
+.reading-title-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+.reading-dates {
+  color: var(--reading-accent);
+  font-weight: 400;
+  font-variant-caps: normal;
+  white-space: nowrap;
+}
+.reading-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.reading-contact-separator {
+  margin-inline: 8pt;
+}
+.reading-contact > span,
+.reading-skill {
+  white-space: nowrap;
+}
+.reading-contact > span + span:before {
+  content: "·";
+  margin-inline: 8pt;
+}
+.reading-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin: 4px 0;
+}
+.reading-entry-meta > span {
+  white-space: nowrap;
+}
+.reading-entry-meta > span:nth-child(2) {
+  margin-right: auto;
+}
+.reading-entry-meta > .reading-dates:before {
+  display: none;
+}
+/* ATSHack house look */
+.reading-atshack header {
+  text-align: center;
+}
+.reading-atshack h1 {
+  font-family: Gelasio, serif;
+}
+.reading-atshack h2 {
+  text-transform: uppercase;
+}
+.reading-atshack .reading-headline {
+  color: #444;
+}
+.reading-atshack .reading-contact > span + span:before {
+  content: "|";
+}
+/* Modern */
+.reading-modern {
+  font-family: Figtree, sans-serif;
+}
+.reading-modern header {
+  background: var(--reading-accent);
+  color: white;
+  margin: -24px -20px 18px;
+  padding: 24px 20px 14px;
+}
+.reading-modern h2 {
+  color: var(--reading-accent);
+}
+.reading-modern .reading-bullet > span:first-child {
+  font-family: Carlito, sans-serif;
+}
+/* Executive */
+.reading-executive h1,
+.reading-executive h2 {
+  font-family: Newsreader, serif;
+}
+.reading-executive h2 {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.reading-modern .reading-entry-meta > span + span:before,
+.reading-executive .reading-entry-meta > span + span:before {
+  content: "·";
+  margin-right: 8px;
+}
+/* Bold */
+.reading-bold {
+  font-family: Figtree, sans-serif;
+}
+.reading-bold header {
+  border-left: 7px solid var(--reading-accent);
+  padding-left: 17px;
+}
+.reading-bold h2 {
+  border-bottom: 0;
+  border-left: 4px solid var(--reading-accent);
+  padding: 3px 0 3px 8px;
+  font-size: 15px;
+  color: var(--reading-accent);
+}
+.reading-bold .reading-row {
+  display: block;
+}
+.reading-bold .reading-dates {
+  color: var(--reading-accent);
+  font-variant-caps: small-caps;
+}
+.reading-bold .reading-entry-meta {
+  justify-content: start;
+}
+.reading-bold .reading-entry-meta > span + span:before {
+  content: "\00b7";
+  margin-right: 8px;
+}
+@media (max-width: 767px) {
+  .reading-entry-meta {
+    flex-direction: column;
+    align-items: start;
+    gap: 2px;
+  }
+  .reading-entry-meta > span + span:before {
+    display: none;
+  }
+  .reading-title-row {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 420px) {
+  .reading-contact {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .reading-contact > span + span:before {
+    display: none;
+  }
+}

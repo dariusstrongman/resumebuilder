@@ -1,0 +1,1 @@
+Synthetic import fixtures only. All names and organizations are fictional, emails use example.test, and phones use 555. Regenerate the committed PDF and DOCX with node test/generate-import-fixtures.mjs after building. PDF: Modern look; DOCX: Executive look. The text fixture includes mixed bullets, tab-aligned dates, and unmatched sections.

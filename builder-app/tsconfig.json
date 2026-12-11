@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "noEmit": true,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "#react-pdf-renderer": ["./src/vendor/pdf/forme/primitives.tsx"],
+      "@reactive-resume/pdf/browser": ["./src/vendor/pdf/browser.tsx"],
+      "@reactive-resume/pdf/page-map": ["./src/vendor/pdf/page-map.ts"],
+      "@reactive-resume/schema/*": ["./src/vendor/schema/*"],
+      "@reactive-resume/resume/stylesheet/types": [
+        "./src/vendor/resume/stylesheet/semantic-types.ts"
+      ],
+      "@reactive-resume/resume/*": ["./src/vendor/resume/*"],
+      "@reactive-resume/fonts": ["./src/vendor/fonts/index.ts"],
+      "@reactive-resume/fonts/*": ["./src/vendor/fonts/*"],
+      "@reactive-resume/utils/*": ["./src/vendor/utils/*"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

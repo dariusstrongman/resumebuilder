@@ -1,0 +1,331 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  getDocument,
+  GlobalWorkerOptions,
+  TextLayer,
+  type PDFDocumentProxy,
+} from "pdfjs-dist";
+import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
+import type { ResumeData } from "@reactive-resume/schema/resume/data";
+import { resumePdf } from "./pdf";
+import type { ResumeRenderOptions } from "./vendor/pdf/context";
+GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
+
+export function Preview({
+  data,
+  options,
+  onPageFill,
+}: {
+  data: ResumeData;
+  options?: ResumeRenderOptions;
+  onPageFill?: (fill: number) => void;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const [rendered, setRendered] = useState<{
+    doc: PDFDocumentProxy;
+    task: ReturnType<typeof getDocument>;
+  }>();
+  const doc = rendered?.doc;
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [zoom, setZoom] = useState<number | "fit" | "whole">("fit");
+  const [width, setWidth] = useState(600);
+  const [height, setHeight] = useState(600);
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
+  const pageWidth = data.metadata.page.format === "letter" ? 816 : 794;
+  const pageHeight = data.metadata.page.format === "letter" ? 1056 : 1123;
+  const scale =
+    typeof zoom === "number"
+      ? zoom / 100
+      : Math.min(
+          1,
+          width / pageWidth,
+          zoom === "whole" ? height / pageHeight : 1,
+        );
+  const [retry, setRetry] = useState(0);
+  useEffect(
+    () => () => {
+      if (rendered) void rendered.task.destroy();
+    },
+    [rendered],
+  );
+  useEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    const observer = new ResizeObserver((entries) => {
+      setWidth(
+        Math.max(
+          1,
+          entries[0].contentRect.width -
+            (element.closest(".page-peek, .preview-sheet") ? 0 : 16),
+        ),
+      );
+      setHeight(Math.max(1, entries[0].contentRect.height - 24));
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    let loaded: PDFDocumentProxy | undefined;
+    let task: ReturnType<typeof getDocument> | undefined;
+    let published = false;
+    setLoading(true);
+    setError("");
+    const timer = setTimeout(
+      async () => {
+        try {
+          const blob = await resumePdf(data, options);
+          if (cancelled) return;
+          task = getDocument({
+            data: new Uint8Array(await blob.arrayBuffer()),
+            disableFontFace: true,
+          });
+          loaded = await task.promise;
+          if (cancelled) {
+            await task.destroy();
+            return;
+          }
+          published = true;
+          setRendered({ doc: loaded, task });
+          setLoading(false);
+        } catch (e) {
+          if (!cancelled) {
+            setError(e instanceof Error ? e.message : String(e));
+            setLoading(false);
+          }
+        }
+      },
+      rendered ? 150 : 0,
+    );
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (task && !published) void task.destroy();
+    };
+  }, [data, options, retry]);
+  return (
+    <section className="preview-panel" aria-label="Resume preview">
+      <div className="preview-toolbar">
+        <span role="status" aria-live="polite" data-testid="preview-status">
+          {error
+            ? "Preview failed"
+            : loading
+              ? "Updating preview..."
+              : `${doc?.numPages ?? 1} page${doc?.numPages === 1 ? "" : "s"} · ${data.metadata.page.format === "letter" ? "Letter" : "A4"}`}
+        </span>
+        <div className="zoom">
+          <button
+            type="button"
+            onClick={() => setZoom(Math.max(20, scale * 100 - 10))}
+            aria-label="Zoom out"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom("fit")}
+            aria-label="Fit page"
+            aria-pressed={zoom === "fit"}
+          >
+            Fit
+          </button>
+          <span className="zoom-percent" aria-label="Current zoom">
+            {Math.round(scale * 100)}%
+          </span>
+          <button
+            type="button"
+            aria-label="Whole page"
+            aria-pressed={zoom === "whole"}
+            onClick={() => setZoom("whole")}
+          >
+            Whole page
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom(Math.min(200, scale * 100 + 10))}
+            aria-label="Zoom in"
+          >
+            +
+          </button>
+        </div>
+      </div>
+      {error && (
+        <div role="alert" className="error">
+          {error}{" "}
+          <button type="button" onClick={() => setRetry((n) => n + 1)}>
+            Retry preview
+          </button>
+        </div>
+      )}
+      <div
+        ref={host}
+        className="artboards"
+        aria-busy={loading}
+        data-testid="artboards"
+        data-scale={scale}
+        onTouchStart={(event) => {
+          if (event.touches.length === 2) {
+            const a = event.touches[0],
+              b = event.touches[1];
+            pinch.current = {
+              distance: Math.hypot(
+                a.clientX - b.clientX,
+                a.clientY - b.clientY,
+              ),
+              zoom: scale * 100,
+            };
+          }
+        }}
+        onTouchMove={(event) => {
+          if (event.touches.length === 2 && pinch.current) {
+            const a = event.touches[0],
+              b = event.touches[1];
+            const distance = Math.hypot(
+              a.clientX - b.clientX,
+              a.clientY - b.clientY,
+            );
+            setZoom(
+              Math.min(
+                200,
+                Math.max(
+                  20,
+                  (pinch.current.zoom * distance) / pinch.current.distance,
+                ),
+              ),
+            );
+          }
+        }}
+        onTouchEnd={() => {
+          pinch.current = null;
+        }}
+      >
+        {!doc &&
+          !error &&
+          (options?.previewSampleSections?.length === 5 ? (
+            <img
+              className="initial-sample"
+              style={{ width: pageWidth * scale }}
+              src={`${import.meta.env.BASE_URL}samples/${data.metadata.template}.png`}
+              alt="Sample resume: Alex Morgan"
+            />
+          ) : (
+            <p className="preview-loading">Rendering your resume...</p>
+          ))}
+        {doc &&
+          Array.from({ length: doc.numPages }, (_, i) => (
+            <PdfPage
+              key={`${doc.fingerprints[0]}-${i}`}
+              doc={doc}
+              pageNumber={i + 1}
+              width={pageWidth * scale}
+              onPageFill={i === 0 ? onPageFill : undefined}
+            />
+          ))}
+      </div>
+    </section>
+  );
+}
+
+function PdfPage({
+  doc,
+  pageNumber,
+  width,
+  onPageFill,
+}: {
+  doc: PDFDocumentProxy;
+  pageNumber: number;
+  width: number;
+  onPageFill?: (fill: number) => void;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width, height: width * 1.414 });
+  const [text, setText] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    let task:
+      | ReturnType<Awaited<ReturnType<PDFDocumentProxy["getPage"]>>["render"]>
+      | undefined;
+    let textLayer: TextLayer | undefined;
+    async function draw() {
+      const page = await doc.getPage(pageNumber);
+      if (cancelled || !canvas.current || !layer.current) return;
+      const viewport = page.getViewport({
+        scale: width / page.getViewport({ scale: 1 }).width,
+      });
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const element = canvas.current;
+      element.width = Math.round(viewport.width * ratio);
+      element.height = Math.round(viewport.height * ratio);
+      setSize({ width: viewport.width, height: viewport.height });
+      task = page.render({
+        canvas: element,
+        viewport,
+        transform: [ratio, 0, 0, ratio, 0, 0],
+      });
+      await task.promise;
+      if (cancelled) return;
+      const content = await page.getTextContent();
+      if (cancelled) return;
+      const textItems = content.items.filter(
+        (item) => "str" in item && item.str.trim(),
+      );
+      const bottom = Math.min(
+        page.view[3],
+        ...textItems.map((item) =>
+          "transform" in item ? item.transform[5] : page.view[3],
+        ),
+      );
+      onPageFill?.(
+        textItems.length
+          ? (page.view[3] - bottom) / (page.view[3] - page.view[1])
+          : 0,
+      );
+      setText(
+        content.items.map((item) => ("str" in item ? item.str : "")).join(" "),
+      );
+      layer.current.replaceChildren();
+      layer.current.style.setProperty("--scale-factor", String(viewport.scale));
+      layer.current.style.setProperty(
+        "--total-scale-factor",
+        String(viewport.scale),
+      );
+      textLayer = new TextLayer({
+        container: layer.current,
+        textContentSource: content,
+        viewport,
+      });
+      await textLayer.render();
+    }
+    draw().catch((e) => {
+      if (!cancelled)
+        console.error(
+          "PDF page failed",
+          e instanceof Error ? e.message : String(e),
+        );
+    });
+    return () => {
+      cancelled = true;
+      task?.cancel();
+      textLayer?.cancel();
+    };
+  }, [doc, pageNumber, width, onPageFill]);
+  return (
+    <figure
+      className="pdf-page"
+      style={size}
+      aria-label={`Resume page ${pageNumber}`}
+    >
+      <canvas
+        ref={canvas}
+        style={size}
+        aria-label={`Resume page ${pageNumber} canvas`}
+      />
+      <div ref={layer} className="textLayer" />
+      <figcaption className="sr-only" data-testid="preview-text">
+        {text}
+      </figcaption>
+    </figure>
+  );
+}

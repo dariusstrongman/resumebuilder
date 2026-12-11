@@ -27,3 +27,8 @@ v2_init.sql
 _build/
 __pycache__/
 extension-build/
+
+# Browser resume builder local dependencies and validation artifacts
+builder-app/node_modules/
+builder-app/e2e/out/
+builder-app/local-builds/
