@@ -58,10 +58,18 @@ export function JourneyPreview({
         )}
       </aside>
       <div className="journey-preview-bar">
-        <div className="page-peek" aria-hidden="true" onClick={show}>
-          <Preview data={preview.data} options={options} />
-        </div>
-        <span className={barNote ? "bar-note" : undefined}>
+        {barNote ? (
+          <svg className="bar-note-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="10" />
+            <path d="M10 5v6.2" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="10" cy="14.6" r="1.3" className="bar-note-dot" />
+          </svg>
+        ) : (
+          <div className="page-peek" aria-hidden="true" onClick={show}>
+            <Preview data={preview.data} options={options} />
+          </div>
+        )}
+        <span className={barNote ? "bar-note" : undefined} role={barNote ? "status" : undefined}>
           {barNote || caption}
         </span>
         <button type="button" onClick={show}>

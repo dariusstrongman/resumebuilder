@@ -2420,9 +2420,22 @@ body {
   color: var(--ink-2);
 }
 /* item 4: on phones the blocked reason lives once, in the strip right above the sticky Download */
-.bar-note {
+.journey-preview-bar > .bar-note {
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
   color: var(--bad);
-  font-weight: 600;
+  font-weight: 700;
+}
+.bar-note-icon {
+  justify-self: center;
+  width: var(--bx-icon);
+  height: var(--bx-icon);
+  fill: var(--act);
+  stroke: var(--field);
+}
+.bar-note-icon .bar-note-dot {
+  fill: var(--field);
+  stroke: none;
 }
 /* item 5: hover and press only tint; the navy edge and tick mean chosen; the focus ring shows only for the keyboard */
 .career-choices button:not([aria-pressed="true"]),
