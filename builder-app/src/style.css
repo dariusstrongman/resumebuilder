@@ -63,7 +63,10 @@
   --bx-hero-sample: 440px;
   --bx-progress: 8px;
   --bx-sheet-chrome: 160px;
-  --bx-live-chrome: 220px;
+  --bx-live-chrome: 178px;
+  --bx-look-thumb: 170px;
+  --bx-row-y: 10px;
+  --bx-check-r: 6px;
   --bx-live-min: 420px;
   --bx-measure: 34em;
   --bx-cta-max: 18em;
@@ -1249,12 +1252,6 @@ body {
 .finish-card h2 {
   margin-bottom: var(--bx-3);
 }
-.readiness-hint {
-  margin: var(--bx-4) 0 0;
-  font-size: var(--bx-t-sm);
-  line-height: var(--bx-l-sm);
-  color: var(--bad);
-}
 .open-builder-inline {
   display: none;
 }
@@ -2314,9 +2311,6 @@ body {
   color: var(--bad);
 }
 @media (min-width: 1024px) {
-  .finish-card .readiness-hint {
-    display: none;
-  }
   /* step 2 keeps its actions in view: an in-card footer that sticks to the bottom of the window */
   .journey-look-layout .journey-navigation {
     position: sticky;
@@ -2375,4 +2369,130 @@ body {
 }
 .journey-review .nav-back {
   margin-bottom: var(--bx-hair);
+}
+
+/* ---------- final pass (frozen list, 8 items) ---------- */
+/* item 1: step 2 at 1440 - the footer sits in the card like steps 3-8; the sample is capped so card buttons clear 900 px */
+@media (min-width: 1024px) {
+  .journey-look-layout .journey-navigation {
+    position: static;
+    margin: var(--bx-5) 0 0;
+    padding: var(--bx-5) 0 0;
+    background: transparent;
+    border-radius: 0;
+  }
+  .journey-look-layout {
+    padding-bottom: var(--bx-6);
+  }
+  .journey-look-layout .select-look .thumbnail {
+    height: var(--bx-look-thumb);
+    overflow: hidden;
+  }
+  .journey-look-layout .swatch-space {
+    min-height: 0;
+    margin: var(--bx-3) 0;
+  }
+}
+/* item 2: step 9 rows are 44 px (10 + 24 + 10) so Download stays above the fold */
+.review-checklist li {
+  padding: var(--bx-row-y) 0;
+}
+/* item 3: filled amber "!" for to-dos, grey dash ring for optional, optional rows under their own subhead */
+.status-todo {
+  fill: var(--act);
+  stroke: var(--field);
+}
+.status-todo .status-dot {
+  fill: var(--field);
+  stroke: none;
+}
+.status-optional {
+  stroke: var(--ink-3);
+}
+.review-checklist .review-subhead {
+  display: block;
+  padding: var(--bx-4) 0 var(--bx-1);
+  font-size: var(--bx-t-cap);
+  line-height: var(--bx-l-cap);
+  font-weight: 700;
+  letter-spacing: var(--bx-track-caps);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+/* item 4: on phones the blocked reason lives once, in the strip right above the sticky Download */
+.bar-note {
+  color: var(--bad);
+  font-weight: 600;
+}
+/* item 5: hover and press only tint; the navy edge and tick mean chosen; the focus ring shows only for the keyboard */
+.career-choices button:not([aria-pressed="true"]),
+.career-choices button:not([aria-pressed="true"]):focus:not(:focus-visible) {
+  border-color: var(--line);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .career-choices button:not([aria-pressed="true"]):hover {
+    background: var(--tint);
+    border-color: var(--line);
+  }
+}
+/* item 6: bullet Remove lines up with Remove this job; no dead band before the landing footer; fine print keeps its last phrase whole */
+.bullet-row > button {
+  margin-left: 0;
+  padding-inline: 0;
+}
+.landing .footer {
+  margin-top: 0;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.price-note,
+.journey-intro,
+.landing-closing p {
+  text-wrap: pretty;
+}
+/* item 7: one system - custom 20 px checkbox, one tab style, primary action on the right */
+:where(#root) input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  border: var(--bx-hair) solid var(--line-2);
+  border-radius: var(--bx-check-r);
+  background: var(--card);
+  cursor: pointer;
+}
+:where(#root) input[type="checkbox"]:checked {
+  border-color: var(--field);
+  background: var(--field)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5.8 10.3 2.8 2.8 5.6-6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat center / 100% 100%;
+}
+.item-tabs button[aria-pressed="true"] {
+  background: var(--field);
+  border-color: var(--field);
+  box-shadow: none;
+  color: white;
+}
+.import-actions {
+  justify-content: flex-end;
+}
+/* item 8: the live preview fills the window below the progress bar, with a soft fade instead of a hard cut */
+.journey-live .preview-panel {
+  position: relative;
+}
+.journey-live .preview-panel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bx-5);
+  background: linear-gradient(to bottom, transparent, var(--paper));
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .workspace .zoom-percent {
+    display: none;
+  }
 }

@@ -228,8 +228,9 @@ export function App({ store }: { store: ResumeStore }) {
               </a>
             </div>
             <p className="price-note">
-              Single-column, text-based PDF. Free to build. $1 to download. No
-              subscription.
+              Single-column, text-based PDF. Free to build.{" "}
+              <span className="nowrap">$1 to download.</span>{" "}
+              <span className="nowrap">No subscription.</span>
             </p>
           </div>
           <figure className="hero-resume">
