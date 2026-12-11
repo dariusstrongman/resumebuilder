@@ -135,7 +135,7 @@ export function getLocaleAlternates(pageUrl: string) {
 // content-detected only (never locale-derived) and resolves to Noto Emoji so
 // pictographs and regional indicators render instead of mojibake (#3321).
 // "symbols" is content-detected too and resolves to Noto Sans Symbols 2 for
-// text symbols such as ★ that neither Latin fonts nor Noto Emoji cover (#3581).
+// text symbols such as U+2605 that neither Latin fonts nor Noto Emoji cover (#3581).
 export type Script =
 	| "hangul"
 	| "kana"

@@ -11,7 +11,15 @@ export function resumePdf(data: ResumeData) {
   lastKey = key;
   const result = serial.then(() => createResumePdfBlob(data));
   last = result;
-  serial = result.then(() => undefined, () => undefined);
-  result.catch(() => { if (last === result) { last = undefined; lastKey = ""; } });
+  serial = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  result.catch(() => {
+    if (last === result) {
+      last = undefined;
+      lastKey = "";
+    }
+  });
   return result;
 }

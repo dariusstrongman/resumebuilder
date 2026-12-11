@@ -7,7 +7,9 @@
     "dev": "vite --host 127.0.0.1",
     "build:site": "tsc --noEmit && vite build && node scripts/site.mjs",
     "typecheck": "tsc --noEmit",
-    "smoke": "node e2e/smoke.mjs"
+    "smoke": "node e2e/smoke.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@bramus/specificity": "2.4.5",
@@ -37,6 +39,7 @@
     "@types/react-reconciler": "0.34.1",
     "@vitejs/plugin-react": "6.3.0",
     "playwright": "1.65.1",
+    "prettier": "3.10.1",
     "typescript": "7.0.2",
     "vite": "8.4.2"
   }

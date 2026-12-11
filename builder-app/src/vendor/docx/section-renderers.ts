@@ -63,7 +63,7 @@ function sectionHeading(title: string, colorHex: string): Paragraph {
 			new TextRun({
 				text: title,
 				bold: true,
-				color,
+				color: "000000",
 				size: Math.round(config.headingSizeHalfPt * 0.75),
 				font: config.headingFont,
 			}),
@@ -175,7 +175,7 @@ const renderExperience = (section: Sections["experience"], colorHex: string) =>
 		const roles = item.roles.filter((role) => role.position.trim());
 		if (roles.length === 0)
 			return [
-				titleAndSubtitle(...byLead(item.company, item.position), item.period, true),
+				titleAndSubtitle(...byLead(item.company, item.position), item.period, Boolean(item.position.trim())),
 				...locationLine(item.location),
 				...itemTrailer(item),
 			];
@@ -199,7 +199,7 @@ const renderExperience = (section: Sections["experience"], colorHex: string) =>
 
 const renderEducation = (section: Sections["education"], colorHex: string) =>
 	renderEntries(section, colorHex, (item, baseRun) => [
-		titleAndSubtitle(...byLead(item.school, item.degree), item.period, true),
+		titleAndSubtitle(...byLead(item.school, item.degree), item.period, Boolean(item.degree.trim())),
         ...(item.area ? [new Paragraph({children: [new TextRun({text: item.area, ...baseRun})]})] : []),
 		...(item.grade
 			? [new Paragraph({ children: [new TextRun({ text: `Grade: ${item.grade}`, italics: false, ...baseRun })] })]

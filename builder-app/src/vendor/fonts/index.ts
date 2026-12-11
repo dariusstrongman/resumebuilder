@@ -90,7 +90,7 @@ const scriptFonts: Record<Script, { serif: string; sansSerif: string }> = {
 	emoji: { serif: "Noto Emoji", sansSerif: "Noto Emoji" },
 	// Basic arrows such as → live in Symbols, not Symbols 2 (#3608).
 	arrows: { serif: "Noto Sans Symbols", sansSerif: "Noto Sans Symbols" },
-	// Text symbols (★, ☆, ●, ■, ◆, ✦, ✓) that aren't emoji (#3581).
+	// Text symbols (U+2605, ☆, ●, ■, ◆, ✦, ✓) that aren't emoji (#3581).
 	symbols: { serif: "Noto Sans Symbols 2", sansSerif: "Noto Sans Symbols 2" },
 };
 

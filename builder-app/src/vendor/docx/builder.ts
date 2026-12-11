@@ -165,7 +165,7 @@ function buildHeader(data: ResumeData, colorHex: string, textColorHex: string): 
 				children: [
 					new TextRun({
 						text: basics.headline,
-						italics: true,
+						italics: false,
 						size: bodySize,
 						font: bodyFont,
 						color: textColorHex,

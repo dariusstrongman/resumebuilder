@@ -25,6 +25,7 @@ Font files came from the versioned source URLs recorded in FONT-SOURCES.json. Li
 - @formepdf/shared 0.34.1: MIT
 - @pdf-lib/standard-fonts 1.0.0: MIT
 - @pdf-lib/upng 1.0.1: MIT
+- @react-pdf/stylesheet (vendored type definitions) 6.3.2: MIT
 - @types/node 26.6.12: MIT
 - boolbase 1.0.0: ISC
 - css-select 5.2.2: BSD-2-Clause
