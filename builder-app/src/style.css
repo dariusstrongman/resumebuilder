@@ -129,7 +129,7 @@ body {
 :where(#root) p {
   margin: 0 0 var(--bx-4);
 }
-:where(#root) p:last-child {
+:where(#root) p:where(:last-child) {
   margin-bottom: 0;
 }
 :where(#root) a {
@@ -366,31 +366,34 @@ body {
   padding: 0;
   border-top: var(--bx-hair) solid var(--line);
 }
+/* row = 16 + one 24 px text line + 16 = 56; icon centred on the first line; Edit keeps a 40 px hit area */
 .review-checklist li {
   display: grid;
   grid-template-columns: var(--bx-icon) minmax(0, 1fr) auto;
   align-items: start;
   gap: var(--bx-3);
-  min-height: var(--bx-8);
-  padding: var(--bx-3) 0;
+  padding: var(--bx-4) 0;
   border-bottom: var(--bx-hair) solid var(--line);
 }
-.review-checklist li > span {
-  padding-top: var(--bx-2);
-}
 .review-checklist button {
-  min-height: var(--bx-ctl-md);
+  position: relative;
+  min-height: var(--bx-l-md);
   border-color: transparent;
   background: transparent;
-  padding: 0 var(--bx-3);
+  padding: 0 var(--bx-2);
   font-size: var(--bx-t-sm);
   text-decoration: underline;
   text-underline-offset: var(--bx-underline);
 }
+.review-checklist button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--bx-2)) 0;
+}
 .status-icon {
   width: var(--bx-icon);
   height: var(--bx-icon);
-  margin-top: var(--bx-3);
+  margin-top: calc((var(--bx-l-md) - var(--bx-icon)) / 2);
 }
 .status-done {
   fill: var(--ok);
@@ -403,7 +406,7 @@ body {
 .status-optional {
   stroke: var(--ink-3);
 }
-[data-optional="true"] > span {
+[data-optional="true"][data-complete="false"] > span {
   color: var(--ink-2);
 }
 
@@ -757,7 +760,7 @@ body {
   color: var(--ink-2);
   max-width: var(--bx-measure);
 }
-.hero-copy .price-note {
+.hero-copy > p.price-note {
   font-size: var(--bx-t-sm);
   line-height: var(--bx-l-sm);
 }
@@ -1211,6 +1214,21 @@ body {
 }
 .bullet-row .field {
   flex: 1;
+}
+.bullet-row > button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--bad);
+  font-size: var(--bx-t-sm);
+  text-decoration: underline;
+  text-underline-offset: var(--bx-underline);
+}
+@media (hover: hover) {
+  .bullet-row > button:hover {
+    border-color: transparent;
+    background: var(--bad-soft);
+    color: var(--bad);
+  }
 }
 .skill-input-row {
   display: flex;
@@ -2207,6 +2225,12 @@ body {
   }
   .preview-toolbar {
     padding: 0 var(--bx-gutter);
+    white-space: nowrap;
+  }
+  /* phone editor preview: pinch to zoom; Fit, the percent and Whole page stay */
+  .workspace .zoom button[aria-label="Zoom in"],
+  .workspace .zoom button[aria-label="Zoom out"] {
+    display: none;
   }
   .message,
   .error,
@@ -2246,5 +2270,27 @@ body {
 @media (hover: hover) {
   .review-checklist button:hover {
     border-color: transparent;
+  }
+}
+.finish-card .signin-nudge {
+  margin: var(--bx-4) 0 0;
+}
+/* phone editor: the More menu spans the toolbar width instead of hanging off the More button */
+@media (max-width: 767px) {
+  .document-actions {
+    position: relative;
+  }
+  .document-actions .more-menu {
+    position: static;
+  }
+  .document-actions .more-menu [role="menu"] {
+    left: var(--bx-gutter);
+    right: var(--bx-gutter);
+    top: calc(100% - var(--bx-2));
+  }
+}
+@media (min-width: 1024px) {
+  .journey-navigation .nav-back {
+    margin-left: calc(-1 * var(--bx-2));
   }
 }

@@ -1094,7 +1094,7 @@ export function Journey({
                                 ? "Optional: "
                                 : "Needs attention: "}
                           </span>
-                          {item.text}
+                          <span>{item.text}</span>
                         </span>
                         <button
                           type="button"
