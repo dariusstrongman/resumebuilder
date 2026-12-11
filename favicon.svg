@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="4" fill="#CAFF00"/>
-  <text x="16" y="22" font-family="Impact, 'Arial Black', 'Bebas Neue', sans-serif" font-size="14" font-weight="900" fill="#0A0A0F" text-anchor="middle" letter-spacing="0.5">ATS</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32.00 32.00" width="32" height="32" role="img" aria-label="ATSHack"><title>ATSHack</title><rect width="32" height="32" rx="7.00" fill="#0B1F3A"/><g transform="translate(4.17,5.23) scale(0.2112)"><defs><mask id="mfavi" maskUnits="userSpaceOnUse" x="-10" y="-10" width="130" height="130"><rect x="-10" y="-10" width="130" height="130" fill="#fff"/><path d="M30,64 L46,79 L99,23" fill="none" stroke="#000" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter"/></mask></defs><path d="M6,94 L41,8 L59,8 L94,94 L74,94 L50,33 L26,94 Z" fill="#FFFFFF" mask="url(#mfavi)"/><path d="M30,64 L46,79 L99,23" fill="none" stroke="#FFB547" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter"/></g></svg>
