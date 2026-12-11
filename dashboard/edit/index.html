@@ -5,18 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Edit resume | ATSHack</title>
-    <meta name="theme-color" content="#07080a">
+    <meta name="theme-color" content="#0B1F3A">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/editor/editor.css">
 </head>
 <body class="ed-body">
 <header class="ed-top" id="edTop">
-    <a href="/" class="nav-brand ed-brand"><span class="brand-tile">ATS</span><span class="brand-name">ATSHack</span></a>
-    <a class="ed-back" href="/account.html" id="edBack">&larr; Dashboard</a>
+    <a href="/" class="ed-brand" aria-label="ATSHack home"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="163" height="32"></a>
+    <a class="ed-back" href="/account.html" id="edBack">&larr;<span>&nbsp;Dashboard</span></a>
     <div class="ed-title" id="edTitle"><span class="ed-title__label">Editing</span><span class="ed-title__name" id="edName">Resume</span><span class="ed-chip" id="edDemo" hidden>Sample</span></div>
     <div class="ed-top__spacer"></div>
     <div class="ed-seg" role="group" aria-label="Page length">
@@ -44,7 +43,7 @@
 
 <main class="ed-main">
     <section class="ed-stage" id="edStage" aria-label="Resume preview">
-        <div class="ed-chips" id="edChips"><a href="#cardScore" class="ed-chipbtn" id="chipScore">ATS score: not checked</a><a href="#cardFit" class="ed-chipbtn" id="chipFit">&ndash;</a></div>
+        <div class="ed-chips" id="edChips"><span class="ed-hint" id="edHint">Tap any line to edit</span><a href="#cardScore" id="chipScore">ATS: not checked</a><a href="#cardFit" id="chipFit">&ndash;</a></div>
         <div class="ed-gate" id="edGate" hidden></div>
         <div class="ed-paper" id="edPaper"><iframe id="edFrame" title="Resume preview" tabindex="-1"></iframe></div>
     </section>
@@ -62,10 +61,10 @@
             <div class="ed-fit" id="fitLine">&ndash;</div>
             <div class="ed-bar2" aria-hidden="true"><i id="fitFill"></i></div>
             <div class="ed-muted" id="fitSub"></div></div>
-        </section>
-        <section class="ed-fixes-wrap" id="cardFixes" hidden>
+        <div class="ed-fixes-wrap" id="cardFixes" hidden><div class="ed-divider"></div>
             <div class="ed-fixes-title">Cleaned for you</div>
             <ul class="ed-fixes" id="fixList"></ul>
+        </div>
         </section>
         <details class="ed-how"><summary>How this works</summary><p class="ed-muted">The preview, the PDF and the Word file come from one template, so they match. Dashes and semicolons are swapped for commas, and bold stays on titles only. The page estimate here is checked against the real page when you download.</p></details>
     </aside>

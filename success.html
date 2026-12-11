@@ -272,6 +272,7 @@
         if (data.cover_docx_base64) {
             html += '<a href="data:application/msword;base64,' + data.cover_docx_base64 + '" download="cover_letter.doc" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_docx\')"><span class="submit-btn__label">Cover Letter Word</span></a>';
         }
+        html += '<a href="/dashboard/edit/?src=latest" class="submit-btn submit-btn--inline submit-btn--light"><span class="submit-btn__label">Edit this resume</span></a>';
         html += '<button onclick="copyToClipboard()" class="grader-reset" id="copyBtn">Copy resume text</button>';
         btns.innerHTML = html;
 
