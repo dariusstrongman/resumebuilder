@@ -1142,7 +1142,10 @@ const ExperienceSection = ({ sectionId = "experience", sectionData }: ItemSectio
 					const renderSplitHeader = () => {
                         if (data.metadata.template === "atshack") return <>
                           <ItemTitle field="position">{item.position}</ItemTitle>
-                          <Text semanticField="company" style={{ fontStyle: "italic" }}>{[item.company, item.location, item.period].filter(Boolean).join(" | ")}</Text>
+                          <View style={composeStyles(splitRowStyle)}>
+                            <Text semanticField="company">{[item.company, item.location].filter(Boolean).join(" | ")}</Text>
+                            <Text semanticField="period" style={composeStyles(alignEndStyle)}>{item.period}</Text>
+                          </View>
                         </>;
 
 						const [firstTrailing, secondTrailing] = roleFirst
@@ -1344,7 +1347,10 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
 					const renderSplitHeader = () => {
                         if (data.metadata.template === "atshack") return <>
                           <ItemTitle field="degree">{item.degree || item.area}</ItemTitle>
-                          <Text semanticField="school" style={{ fontStyle: "italic" }}>{[item.school, item.period].filter(Boolean).join(" | ")}</Text>
+                          <View style={composeStyles(splitRowStyle)}>
+                            <Text semanticField="school">{item.school}</Text>
+                            <Text semanticField="period" style={composeStyles(alignEndStyle)}>{item.period}</Text>
+                          </View>
                           <Text>{[item.degree ? item.area : "", item.location, item.grade].filter(Boolean).join(" | ")}</Text>
                         </>;
                         // Keep the education date by itself at the content edge, beside the degree.

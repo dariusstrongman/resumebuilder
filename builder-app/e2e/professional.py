@@ -31,7 +31,7 @@ for n,page in enumerate(doc):
     bounds=fitz.Rect(min(r.x0 for r in ink),min(r.y0 for r in ink),max(r.x1 for r in ink),max(r.y1 for r in ink))
     assert bounds.x0>=43.2-1 and bounds.y0>=43.2-1 and bounds.x1<=page.rect.width-43.2+1 and bounds.y1<=page.rect.height-43.2+1, f'Ink enters margin: {bounds}, page {page.rect}'
     assert bounds.x0<=54+1, f'Left content anchor exceeds 0.75 in: {bounds.x0}'
-    if n==0: assert bounds.y0<=(60 if house else 55), f'Top content anchor exceeds 0.75 in: {bounds.y0}'
+    if n==0: assert bounds.y0<=55, f'Top content anchor exceeds 0.75 in: {bounds.y0}'
     assert page.rect.width-bounds.x1<=54+1, f'Right content anchor exceeds 0.75 in: {bounds.x1}'
     for line in lines:
         for span in line['spans']:
@@ -73,10 +73,10 @@ for n,page in enumerate(doc):
     # Only period strings are dates; PDF line spans preserve location/period distinction.
     for line in lines:
         for span in line['spans']:
-            if not house and re.fullmatch(r'(?:Jan 2023 . Present|Jun 2020 . Dec 2022|2016 . 2020)',span['text'].strip()):
+            if re.fullmatch(r'(?:Jan 2023 . Present|Jun 2020 . Dec 2022|2016 . 2020)',span['text'].strip()):
                 date_count+=1
                 assert abs(span['bbox'][2]-(page.rect.width-(54 if house else 48)))<=1, f'Date right edge is not aligned: {span}'
-                other=[l for l in lines if l is not line and abs(l['rect'].y0-line['rect'].y0)<1 and l['rect'].x0<span['bbox'][0] and any('Bold' in s['font'] for s in l['spans'])]
+                other=[l for l in lines if l is not line and abs(l['rect'].y0-line['rect'].y0)<1 and l['rect'].x0<span['bbox'][0] and any(('Italic' if house else 'Bold') in s['font'] for s in l['spans'])]
                 # Some PDF extractors combine title/date into a single line.
                 title_on_line=any(s['text'].strip() not in ('',span['text'].strip()) for s in line['spans']) or bool(other)
                 assert title_on_line, f'Date is alone: {span["text"]}'
@@ -84,9 +84,9 @@ for n,page in enumerate(doc):
 assert heading_count==4, f'Expected four section headings, measured {heading_count}'
 assert bullet_count==(18 if long else 6), f'Expected {18 if long else 6} list markers, measured {bullet_count}'
 assert wrap_count>0, 'Fixture must include hanging wraps'
-if not house: assert date_count==3, f'Expected every job/education date, measured {date_count}'
+assert date_count==3, f'Expected every job/education date, measured {date_count}'
 if house:
-    report['exceptions'].append('Engine dates remain inline on the italic organization row. This conflicts with the title-row date requirement; engine parity takes precedence pending clarification.')
+    report['exceptions'].append('OVERRIDE 2: ATSHack dates share the italic organization row, rather than the title row. Every date is checked against the content right edge within 1 pt.')
 report['fonts']=sorted(all_fonts)
 file.with_suffix('.professional.json').write_text(json.dumps(report,indent=2)+'\n')
 print(f'PASS geometry {file.name}: {len(doc)} page(s); fonts {", ".join(report["fonts"])}')

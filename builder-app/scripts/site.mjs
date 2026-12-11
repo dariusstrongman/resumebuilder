@@ -81,7 +81,14 @@ await writeFile(
   path.join(licenses, "libraries.json"),
   JSON.stringify(libraries, null, 2) + "\n",
 );
-for (const family of ["Arimo", "Tinos", "Carlito", "Figtree", "Newsreader"]) {
+for (const family of [
+  "Arimo",
+  "Tinos",
+  "Carlito",
+  "Figtree",
+  "Newsreader",
+  "Gelasio",
+]) {
   await copyFile(
     path.join(app, "public/fonts", `${family}-LICENSE.txt`),
     path.join(licenses, `${family}-LICENSE.txt`),
@@ -92,7 +99,7 @@ const thirdParty = libraries
   .join("\n");
 await writeFile(
   path.join(app, "NOTICE.md"),
-  `Portions derived from Reactive Resume, Copyright (c) 2026 Amruth Pillai, MIT\n\nUpstream source: https://github.com/reactive-resume/reactive-resume (v6.1.2).\nOriginal license preserved in LICENSE-reactive-resume.\n\nThe browser PDF worker, Forme adapter, resume primitives, resume schema, DOCX exporter, entry factory and sortable interactions are adapted from upstream. The local persistence, hash routing and trimmed English editor shell are this port.\n\n## Bundled fonts\n\n- Arimo Regular/Bold: SIL Open Font License 1.1; Copyright 2020 The Arimo Project Authors.\n- Tinos Regular/Bold: Apache License 2.0; Digitized data copyright (c) 2010-2012 Google Corporation.\n- Carlito Regular/Bold/Italic: SIL Open Font License 1.1; Copyright 2013 The Carlito Project Authors.\n- Figtree Regular/Bold: SIL Open Font License 1.1.\n- Newsreader Regular/Bold: SIL Open Font License 1.1.\n\nFont files came from the versioned source URLs recorded in FONT-SOURCES.json. License texts are in public/fonts/. These font names have not been changed. UI uses same-origin Figtree and Newsreader from the site assets; PDFs embed static instances of the same families. Font source hashes and instance axes are recorded in FONT-SOURCES.json. No third-party icon artwork is bundled; the editor grip is a simple inline SVG.\n\n## Production libraries (including transitive dependencies)\n\n${thirdParty}\n\nFull license and NOTICE texts are copied from installed packages into ../builder/licenses/ by scripts/site.mjs. Dev tools are recorded in package-lock.json but are not included in this production list.\n`,
+  `Portions derived from Reactive Resume, Copyright (c) 2026 Amruth Pillai, MIT\n\nUpstream source: https://github.com/reactive-resume/reactive-resume (v6.1.2).\nOriginal license preserved in LICENSE-reactive-resume.\n\nThe browser PDF worker, Forme adapter, resume primitives, resume schema, DOCX exporter, entry factory and sortable interactions are adapted from upstream. The local persistence, hash routing and trimmed English editor shell are this port.\n\n## Bundled fonts\n\n- Arimo Regular/Bold: SIL Open Font License 1.1; Copyright 2020 The Arimo Project Authors.\n- Tinos Regular/Bold: Apache License 2.0; Digitized data copyright (c) 2010-2012 Google Corporation.\n- Carlito Regular/Bold/Italic: SIL Open Font License 1.1; Copyright 2013 The Carlito Project Authors.\n- Figtree Regular/Bold: SIL Open Font License 1.1.\n- Newsreader Regular/Bold: SIL Open Font License 1.1.\n- Gelasio Regular/Bold: SIL Open Font License 1.1.\n\nFont files came from the versioned source URLs recorded in FONT-SOURCES.json. License texts are in public/fonts/. These font names have not been changed. UI uses same-origin Figtree and Newsreader from the site assets; PDFs embed static instances of the same families. Font source hashes and instance axes are recorded in FONT-SOURCES.json. No third-party icon artwork is bundled; the editor grip is a simple inline SVG.\n\n## Production libraries (including transitive dependencies)\n\n${thirdParty}\n\nFull license and NOTICE texts are copied from installed packages into ../builder/licenses/ by scripts/site.mjs. Dev tools are recorded in package-lock.json but are not included in this production list.\n`,
 );
 // Vite can prepend its preload helper after generateBundle. Keep the full notice first.
 const mit = await readFile(path.join(app, "LICENSE-reactive-resume"), "utf8");

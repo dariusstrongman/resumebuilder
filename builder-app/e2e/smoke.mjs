@@ -847,7 +847,11 @@ try {
             const bold = font.bold || /bold|700/i.test(font.name);
             assert.equal(
               Boolean(bold),
-              title,
+              title &&
+                !(
+                  templateId === "atshack" &&
+                  /^(?:Jan\.?\s*)?20\d{2}/i.test(item.str.trim())
+                ),
               `Unexpected weight on "${item.str}" (${font.name})`,
             );
           }
@@ -910,7 +914,7 @@ try {
     async () => {
       await mode(page, "Design");
       for (const [look, families] of [
-        ["ATSHack", ["Carlito", "Newsreader"]],
+        ["ATSHack", ["Carlito", "Gelasio"]],
         ["Modern", ["Figtree"]],
         ["Executive", ["Figtree", "Newsreader"]],
         ["Bold", ["Figtree"]],

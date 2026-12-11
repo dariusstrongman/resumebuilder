@@ -33,7 +33,7 @@ export function enforceResumeStyle(input: ResumeData): ResumeData {
   data.metadata.page.marginY = house ? 54 : 48;
   const family = house ? "Carlito" : "Figtree";
   data.metadata.typography.body = { ...data.metadata.typography.body, fontFamily: family, fontWeights: ["400", "700"], fontSize: Math.max(9.5, data.metadata.typography.body.fontSize) };
-  data.metadata.typography.heading = { ...data.metadata.typography.heading, fontFamily: house || data.metadata.template === "executive" ? "Newsreader" : family, fontWeights: ["400", "700"] };
+  data.metadata.typography.heading = { ...data.metadata.typography.heading, fontFamily: house ? "Gelasio" : data.metadata.template === "executive" ? "Newsreader" : family, fontWeights: ["400", "700"] };
   for (const section of [data.summary, ...Object.values(data.sections), ...data.customSections]) {
     section.columns = 1;
     section.icon = "";

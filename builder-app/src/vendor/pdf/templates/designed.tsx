@@ -138,14 +138,14 @@ export function DesignedPage({
           >
             <Text
               style={{
-                fontFamily: executive || house
-                  ? "Newsreader"
-                  : metadata.typography.body.fontFamily,
+                fontFamily: house ? "Gelasio" : executive ? "Newsreader" : metadata.typography.body.fontFamily,
                 fontWeight: 700,
                 fontSize: house ? a.h1 : executive ? 34 : bold ? 30 : 28,
                 lineHeight: house ? 1.1 : 1.12,
-                marginBottom: house ? 4 : 0,
-                letterSpacing: house ? 0.3 : 0,
+                // Gelasio/Georgia share advances; compensate their different ascender metrics.
+                marginTop: house ? a.h1 * 0.05 : 0,
+                marginBottom: house ? 4 - a.h1 * 0.05 : 0,
+                letterSpacing: 0,
                 color: modern ? "#ffffff" : ink,
               }}
             >

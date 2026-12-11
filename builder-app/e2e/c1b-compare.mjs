@@ -98,6 +98,7 @@ try {
             sizePt: parseFloat(c.fontSize) * 0.75,
             lineHeightPt: parseFloat(c.lineHeight) * 0.75,
             weight: c.fontWeight,
+            listStyle: c.listStyleType,
             style: c.fontStyle,
             text: e.textContent,
             indentPt:
@@ -156,9 +157,13 @@ try {
     const comparison = JSON.parse(
       await readFile(path.join(out, "C1b-engine-vs-builder.json"), "utf8"),
     );
-    if (!comparison.exactMatch || !comparison.datesOnTitleRow) {
+    if (
+      !comparison.exactMatch ||
+      !comparison.datesRightAligned ||
+      !comparison.datesOnOrganizationRow
+    ) {
       console.error(
-        "C1b strict gate FAILED: exact house font/geometry parity and title-row dates remain unresolved. See e2e/out/C1b-engine-vs-builder.json.",
+        "C1b strict gate FAILED: approved house font/geometry parity or organization-row date alignment failed. See e2e/out/C1b-engine-vs-builder.json.",
       );
       process.exitCode = 1;
     }
