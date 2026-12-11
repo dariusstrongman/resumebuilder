@@ -52,7 +52,7 @@ export async function serveBuilder() {
       res.end("Not found");
     }
   });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve) => server.listen(Number(process.env.CAPTURE_PORT || 0), "127.0.0.1", resolve));
   return {
     base: `http://127.0.0.1:${server.address().port}`,
     close: () => new Promise((resolve) => server.close(resolve)),

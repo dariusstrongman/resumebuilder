@@ -31,7 +31,7 @@ try {
       .getByLabel("Download format", { exact: true })
       .selectOption(format);
     await page
-      .getByRole("button", { name: "Download - $1", exact: true })
+      .getByRole("button", { name: "Download", exact: true })
       .click();
     const downloading = page.waitForEvent("download", { timeout: 60000 });
     await page

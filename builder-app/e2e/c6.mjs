@@ -1,0 +1,255 @@
+import "./source-loader.mjs";
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { launchBrowser } from "./browser.mjs";
+import { serveBuilder } from "./server.mjs";
+const { sampleResume } = await import("../src/sample-resume.ts");
+const { blankResume, createEntry } = await import("../src/model.ts");
+const { normalizeTypedDates } = await import("../src/edit-dates.ts");
+const { omitUnfilledStarters } = await import("../src/writing-help.ts");
+assert.equal(
+  normalizeTypedDates("jan 2022 - december 2024"),
+  "Jan 2022 - Dec 2024",
+);
+assert.equal(normalizeTypedDates("2022"), "2022");
+const unfinished = sampleResume();
+unfinished.sections.experience.items[0].description =
+  "<ul><li>Handled ___ for ___</li><li>Kept actual records.</li></ul>";
+assert.equal(
+  omitUnfilledStarters(unfinished).sections.experience.items[0].description,
+  "<ul><li>Kept actual records.</li></ul>",
+);
+process.env.CAPTURE_PORT = "8123";
+const server = await serveBuilder();
+const browser = await launchBrowser();
+const out = new URL("./out/C6-shots/", import.meta.url);
+await mkdir(out, { recursive: true });
+try {
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      viewport: { width, height: width === 390 ? 844 : 900 },
+      deviceScaleFactor: 1,
+    });
+    await context.route("**/*", (route) =>
+      new URL(route.request().url()).hostname === "127.0.0.1"
+        ? route.continue()
+        : route.abort(),
+    );
+    const page = await context.newPage();
+    const btn = (name) => page.getByRole("button", { name, exact: true });
+    const shot = async (name, fullPage = false) => {
+      await page.waitForTimeout(800);
+      await page.screenshot({
+        path: new URL(`${width}-${name}.png`, out).pathname.slice(1),
+        fullPage,
+      });
+    };
+    const seed = async (data, step) => {
+      const id = crypto.randomUUID();
+      await page.evaluate(
+        ({ data, step, id }) =>
+          localStorage.setItem(
+            "atshack.builder." + id,
+            JSON.stringify({
+              id,
+              name: data.basics.name || "My resume",
+              data,
+              hasSavedChanges: true,
+              updatedAt: new Date().toISOString(),
+              ...(step === undefined
+                ? {}
+                : {
+                    journey: {
+                      step,
+                      experience: "Experienced professional",
+                      jobIndex: 0,
+                      educationIndex: 0,
+                      bulletIndex: 0,
+                    },
+                  }),
+            }),
+          ),
+        { data, step, id },
+      );
+      await page.goto(
+        server.base +
+          "/builder/#/" +
+          (step === undefined ? "r/" : "start/") +
+          id,
+      );
+      await page
+        .locator(step === undefined ? ".document-title" : ".journey-card")
+        .waitFor();
+    };
+    await page.goto(server.base + "/builder/");
+    await page.locator(".landing-looks").waitFor();
+    await shot("landing-fresh", true);
+    for (const state of ["before", "chip", "empty", "error", "paste"]) {
+      await page.goto(server.base + "/builder/#/import");
+      await page.locator(".import-drop").waitFor();
+      if (state === "chip")
+        await page.getByLabel("Choose resume file").setInputFiles({
+          name: "resume.pdf",
+          mimeType: "application/pdf",
+          buffer: Buffer.alloc(12345, 65),
+        });
+      if (state === "empty") {
+        await page.getByLabel("Choose resume file").setInputFiles({
+          name: "empty.pdf",
+          mimeType: "application/pdf",
+          buffer: Buffer.alloc(0),
+        });
+        assert(await page.getByText("Empty file", { exact: true }).isVisible());
+        assert(await page.getByRole("alert").isVisible());
+      }
+      if (state === "error")
+        await page.getByLabel("Choose resume file").setInputFiles({
+          name: "old.doc",
+          mimeType: "application/msword",
+          buffer: Buffer.alloc(2048, 65),
+        });
+      if (state === "paste") {
+        await page.getByRole("tab", { name: "Paste text" }).click();
+        await page
+          .getByLabel("Your resume text")
+          .fill("Jordan Avery\nDispatcher\njordan@example.test");
+      }
+      await shot("upload-" + state);
+    }
+    const sparse = blankResume();
+    const job = createEntry("experience");
+    job.position = "Dispatcher";
+    job.description = "<ul><li>Handled ___ for ___</li></ul>";
+    sparse.sections.experience.items = [job];
+    await seed(sparse, 8);
+    assert(await page.getByText("Add your name", { exact: true }).isVisible());
+    assert(
+      await page
+        .getByText("Fill the blanks in Dispatcher", { exact: true })
+        .isVisible(),
+    );
+    assert(
+      await btn("Download")
+        .getAttribute("class")
+        .then((c) => c.includes("download-secondary")),
+    );
+    await shot("review-sparse", true);
+    await seed(sampleResume(), 8);
+    assert(
+      await btn("Download")
+        .getAttribute("class")
+        .then((c) => c.includes("primary")),
+    );
+    await shot("review-full", true);
+    await seed(sparse, 4);
+    await btn("Coordinated ___ with ___").click();
+    assert(
+      await page
+        .getByLabel("Bullet 2", { exact: true })
+        .inputValue()
+        .then((v) => v.includes("___")),
+    );
+    await shot("bullet-starters");
+    await seed(sparse, 6);
+    assert.equal(await page.locator(".skill-suggestions button").count(), 8);
+    await page.locator(".skill-suggestions button").first().click();
+    await shot("skill-suggestions");
+    await seed(sampleResume(), 3);
+    await page.getByLabel("Start date", { exact: true }).fill("jan 2022");
+    await page.getByLabel("Company", { exact: true }).focus();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[aria-label="Start date"]').value ===
+        "Jan 2022",
+    );
+    await shot("job-dates");
+    if (width === 390) {
+      await page
+        .locator(".end-date-field")
+        .evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await shot("job-end-date-remove");
+    }
+    await seed(sampleResume(), 5);
+    await shot("education");
+    await seed(sampleResume(), 1);
+    await shot("look-cards", true);
+    if (width === 390) {
+      await btn("Preview").click();
+      await page.getByRole("dialog").waitFor();
+      await shot("preview-page");
+      await btn("Reading").click();
+      await shot("preview-reading");
+      await page.keyboard.press("Escape");
+    }
+    if (width === 390)
+      for (let i = 0; i < 4; i++) {
+        await page.locator(".template-card").nth(i).scrollIntoViewIfNeeded();
+        await shot("look-card-" + i);
+        await page
+          .locator(".look-card-actions")
+          .nth(i)
+          .scrollIntoViewIfNeeded();
+        await shot("look-card-actions-" + i);
+      }
+    await seed(sampleResume());
+    await page.locator(".pdf-page").first().waitFor();
+    if (width === 390) {
+      assert((await page.locator(".editor-layout").boundingBox()).y <= 190);
+      assert.equal(
+        (await page.getByLabel("Resume name", { exact: true }).boundingBox())
+          .height,
+        40,
+      );
+      const logo = await page.locator(".editor-bar img").boundingBox(),
+        bar = await page.locator(".editor-bar").boundingBox();
+      assert(logo.y >= bar.y && logo.y + logo.height <= bar.y + bar.height);
+      const download = await btn("Download").boundingBox(),
+        more = await btn("More").boundingBox();
+      assert.equal(download.height, 48);
+      assert(download.y >= more.y + more.height);
+      await shot("builder-header");
+      await page.locator(".account-menu summary").click();
+      assert(
+        await page
+          .getByRole("link", { name: "My resumes", exact: true })
+          .isVisible(),
+      );
+      await shot("menu");
+      await page.locator(".account-menu summary").click();
+      await page.getByRole("tab", { name: "Write", exact: true }).click();
+      await shot("builder-write");
+      await page.getByRole("tab", { name: "Design", exact: true }).click();
+      await shot("builder-design");
+    } else {
+      await btn("Whole page").click();
+      assert.equal(
+        await btn("Whole page").getAttribute("aria-pressed"),
+        "true",
+      );
+      await shot("whole-page-pressed");
+      await page.setViewportSize({ width: 1440, height: 1400 });
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator(".zoom-percent").textContent(), "100%");
+      await shot("whole-page-100-percent");
+      await page.setViewportSize({ width: 1440, height: 900 });
+    }
+    await btn("More").click();
+    await shot("more");
+    await page.keyboard.press("Escape");
+    await btn("Download").click();
+    await shot("payment-stub");
+    await btn("Cancel").click();
+    await page.goto(server.base + "/builder/");
+    await page.locator(".continue-card").waitFor();
+    await shot("landing-saved", true);
+    await context.close();
+    console.log(
+      "PASS C6 " +
+        width +
+        " layout, readiness, starters, dates, actions, captures",
+    );
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}

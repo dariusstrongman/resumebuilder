@@ -47,7 +47,7 @@ export async function journeyChecks({
         async () => {
           await page.goto(base + "/builder/");
           await page
-            .getByRole("link", { name: "Build my resume", exact: true })
+            .getByRole("link", { name: "Build my resume", exact: true }).first()
             .waitFor();
           assert.match(
             await page.locator("body").innerText(),
@@ -57,7 +57,7 @@ export async function journeyChecks({
             path: path.join(out, `B-${width}-landing.png`),
           });
           await page
-            .getByRole("link", { name: "Build my resume", exact: true })
+            .getByRole("link", { name: "Build my resume", exact: true }).first()
             .click();
           await step(1);
           assert(

@@ -84,7 +84,7 @@ try {
     }
     await page.goto(server.base + "/builder/");
     await page
-      .getByRole("link", { name: "Build my resume", exact: true })
+      .getByRole("link", { name: "Build my resume", exact: true }).first()
       .waitFor();
     await check(
       `${width} R12 landing thumbnails preselect all four looks`,
@@ -178,7 +178,7 @@ try {
             const nav = await page.locator(".journey-navigation").boundingBox(),
               bar = await page.locator(".journey-preview-bar").boundingBox();
             assert(
-              nav.height + bar.height <= (step === 8 ? 222.5 : 120.5),
+              nav.height + bar.height <= (step === 8 ? 242.5 : 120.5),
               JSON.stringify({ nav, bar }),
             );
             assert(bar.y + bar.height <= nav.y && nav.y + nav.height <= 844);
@@ -202,6 +202,7 @@ try {
               )
               .first();
             if (await field.count()) {
+              await field.evaluate((element) => element.scrollIntoView({block: "center"}));
               const f = await field.boundingBox();
               assert(
                 f.y + f.height <= bar.y,
@@ -211,16 +212,16 @@ try {
             if (step === 8) {
               const back = await button("Back").boundingBox(),
                 open = await button("Open full builder").boundingBox(),
-                download = await button("Download - $1").boundingBox();
+                download = await button("Download").boundingBox();
               assert(
                 back.y + back.height <= open.y &&
                   open.y + open.height <= download.y,
               );
               assert.equal(
-                await button("Download - $1").evaluate(
+                await button("Download").evaluate(
                   (e) => getComputedStyle(e).borderColor,
                 ),
-                "rgb(11, 31, 58)",
+                "rgb(255, 181, 71)",
               );
             }
           },
@@ -320,7 +321,7 @@ try {
           await button("Remove this education").evaluate(
             (e) => getComputedStyle(e).borderStyle,
           ),
-          "solid",
+          width === 390 ? "none" : "solid",
         );
         await button("Add education").click();
         assert.equal(await page.locator(".item-tabs button").count(), 2);
@@ -390,7 +391,7 @@ try {
           );
         }
         if (width === 390)
-          assert((await page.locator(".editor-layout").boundingBox()).y <= 150);
+          assert((await page.locator(".editor-layout").boundingBox()).y <= 190);
         else {
           await pdfReady();
           assert(

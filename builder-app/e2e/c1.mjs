@@ -85,7 +85,7 @@ function expected(data) {
       "Experience",
       ...data.sections.experience.items.flatMap((j) => [
         j.position,
-        ...(["executive", "bold"].includes(data.metadata.template)
+        ...(data.metadata.template === "executive"
           ? [j.company, j.location, j.period]
           : [j.period, j.company, j.location]),
         plain(j.description),
@@ -95,9 +95,7 @@ function expected(data) {
       "Education",
       ...data.sections.education.items.flatMap((e) => [
         [e.degree, e.area].filter(Boolean).join(", "),
-        ...(data.metadata.template === "bold"
-          ? [e.school, e.location, e.period]
-          : [e.period, e.school, e.location]),
+        ...[e.period, e.school, e.location],
         e.grade,
         plain(e.description),
       ]),

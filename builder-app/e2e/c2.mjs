@@ -124,15 +124,15 @@ try {
       try {
         await page.goto(server.base + "/builder/");
         await page
-          .getByRole("link", { name: "Build my resume", exact: true })
+          .getByRole("link", { name: "Build my resume", exact: true }).first()
           .waitFor();
         await page
-          .getByRole("link", { name: "Upload my resume", exact: true })
+          .getByRole("link", { name: "Upload my resume", exact: true }).first()
           .waitFor();
         assert.equal(await page.locator(".continue-card").count(), 0);
         if (filename === "import-a.pdf") await capture("landing");
         await page
-          .getByRole("link", { name: "Upload my resume", exact: true })
+          .getByRole("link", { name: "Upload my resume", exact: true }).first()
           .click();
         await page.getByRole("tab", { name: "Upload file" }).waitFor();
         if (filename === "import-a.pdf") {
@@ -259,7 +259,7 @@ try {
         await step(1);
         assert.equal(requests.length, 1);
         assert.deepEqual(Object.keys(requests[0]), ["text"]);
-        assert.equal(requests[0].text, sources[filename]);
+        assert.equal(requests[0].text.replace(/\r\n/g, "\n"), sources[filename].replace(/\r\n/g, "\n"));
         await page.waitForFunction(
           (name) =>
             [...document.querySelectorAll('[data-testid="preview-text"]')].some(

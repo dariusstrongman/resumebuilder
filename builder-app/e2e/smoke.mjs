@@ -114,7 +114,7 @@ async function download(page, button, file) {
       .click();
   } else if (button === "Export JSON") {
     await page.getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Back up", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Save a copy to a file", exact: true }).click();
   } else await page.getByRole("button", { name: button, exact: true }).click();
   const item = await event;
   await item.saveAs(path.join(out, file));
@@ -851,7 +851,7 @@ try {
         for (const p of pdf.pages) {
           for (const item of p.items.filter((i) => i.str.trim())) {
             const title =
-              /^(TaylorExample|(?:Professional)?Summary|(?:Professional)?Experience|Education|Skills|Communitywork|ResearchLead|OperationsAnalyst|BachelorofScience(?:,Statistics)?|(?:Jan\.?)?20\d{2}.*)$/i.test(
+              /^(TaylorExample|(?:Professional)?Summary|(?:Professional)?Experience|Education|Skills|Communitywork|ResearchLead|OperationsAnalyst|BachelorofScience(?:,Statistics)?)$/i.test(
                 item.str.replace(/^[·\s]+/, "").replace(/\s/g, ""),
               );
             const font = p.fonts[item.fontName];
@@ -928,7 +928,7 @@ try {
         ["ATSHack", ["Carlito", "Gelasio"]],
         ["Modern", ["Figtree", "Carlito"]],
         ["Executive", ["Carlito", "Newsreader"]],
-        ["Bold", ["Arimo"]],
+        ["Bold", ["Figtree", "Arimo"]],
       ]) {
         await page.getByRole("button", { name: look, exact: true }).click();
         await waitPreview(page, [
@@ -971,7 +971,7 @@ try {
           .map((m) => m[1])
           .join("");
         const expected =
-          /^(Taylor Example|(?:Professional )?Summary|(?:Professional )?Experience|Education|Skills|Community work|Research Lead|Operations Analyst|Bachelor of Science(?:, Statistics)?|\s*20\d{2}.*)$/.test(
+          /^(Taylor Example|(?:Professional )?Summary|(?:Professional )?Experience|Education|Skills|Community work|Research Lead|Operations Analyst|Bachelor of Science(?:, Statistics)?)$/.test(
             text.trim(),
           );
         const bold = /<w:b(?:\s+w:val="true")?\s*\/>/.test(content);

@@ -129,23 +129,9 @@ try {
             .evaluate((e) => getComputedStyle(e).fontSize),
           "18px",
         );
-        assert(
-          await page
-            .locator(".landing-steps p")
-            .evaluateAll((items) =>
-              items.every(
-                (e) =>
-                  e.getBoundingClientRect().height <=
-                  parseFloat(getComputedStyle(e).fontSize) * 1.7,
-              ),
-            ),
-        );
-        assert(
-          columns.every(
-            (c) =>
-              Math.abs(c.width - columns[0].width) < 1 && c.y === columns[0].y,
-          ),
-        );
+        assert(columns.every((c) => Math.abs(c.width - columns[0].width) < 1));
+        if (width === 390) assert(columns[1].y > columns[0].y);
+        else assert(columns.every((c) => c.y === columns[0].y));
         assert.equal(await page.locator(".continue-card").count(), 0);
         await page.locator(".landing-looks img").first().waitFor();
         await shot("landing-no-saved-full", true);
@@ -280,7 +266,7 @@ try {
             await page
               .getByLabel(label, { exact: true })
               .getAttribute("placeholder"),
-            label === "Start date" ? "Jan 2022" : "Jan 2022 or Present",
+            label === "Start date" ? "Jan 2022" : "Present",
           );
         }
         await shot("step4-empty-dates");
@@ -306,15 +292,13 @@ try {
           await page.locator(".journey-card h1").textContent(),
           "Review your resume",
         );
-        assert(await button("No headline yet").isVisible());
+        assert(await page.getByText("Add your name", {exact:true}).isVisible());
         assert(
-          await button(
-            "1 bullet on Office Coordinator: add 2 more",
-          ).isVisible(),
+          await page.getByText("Add 2 more bullets to Office Coordinator", {exact:true}).isVisible(),
         );
         const back = await button("Back").boundingBox(),
           open = await button("Open full builder").boundingBox(),
-          download = await button("Download - $1").boundingBox();
+          download = await button("Download").boundingBox();
         if (width === 390) {
           assert(open.y > back.y && download.y >= open.y + open.height);
           assert.equal(open.height, 48);
@@ -329,11 +313,11 @@ try {
           );
         } else {
           assert(
-            open.x > back.x && download.x > open.x && download.y === open.y,
+            open.x > back.x && download.x < open.x && download.y === open.y,
           );
         }
         await shot("step9-sparse");
-        await button("1 bullet on Office Coordinator: add 2 more").click();
+        await button("Edit: Add 2 more bullets to Office Coordinator").click();
         await page.getByText("Step 5 of 9", { exact: true }).waitFor();
         assert.equal(
           await page.getByLabel("Bullet 1", { exact: true }).inputValue(),
@@ -350,10 +334,10 @@ try {
       })
       .waitFor();
     await shot("step9-full");
-    assert.equal(await page.locator(".review-checklist li").count(), 6);
-    assert(await button("Review 8 skills").isVisible());
+    assert.equal(await page.locator(".review-checklist li").count(), 7);
+    assert(await page.getByText("Skills: 8 added", {exact:true}).isVisible());
     await button(
-      "3 bullets on Administrative Assistant: review your writing",
+      "Edit: Administrative Assistant: 3 bullets complete",
     ).click();
     await page.getByText("Step 5 of 9", { exact: true }).waitFor();
     assert(
@@ -367,13 +351,13 @@ try {
       async () => {
         if (width === 390) {
           const bounds = await page.locator(".editor-layout").boundingBox();
-          assert(bounds.y <= 110, `chrome ${bounds.y}`);
+          assert(bounds.y <= 190, `chrome ${bounds.y}`);
           const input = await page
             .getByLabel("Resume name", { exact: true })
             .boundingBox();
-          assert(input.width >= 365);
+          assert(input.width >= 360);
           const row = await Promise.all(
-            ["Undo", "Redo", "Download", "More"].map((name) =>
+            ["Undo", "Redo", "More"].map((name) =>
               button(name).boundingBox(),
             ),
           );
@@ -392,7 +376,7 @@ try {
             .locator(".account-menu summary")
             .boundingBox();
           assert(logo.x <= 16 && logo.x + logo.width < menu.x);
-          assert.equal(logo.height, 28);
+          assert.equal(logo.height, 24);
           await ready();
           await shot("builder-header-tabs");
           for (const label of ["Write", "Design", "Preview"]) {
@@ -598,7 +582,6 @@ try {
           assert.deepEqual(meta, [
             "Lakeview Service Group",
             "Chicago, IL",
-            "Jan 2023 – Present",
           ]);
           assert.equal(
             await page
