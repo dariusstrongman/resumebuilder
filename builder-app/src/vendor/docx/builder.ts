@@ -317,6 +317,7 @@ export function buildDocument(
 
 	// ponytail: hoisted once; sidebar call spreads only the two differing color keys
 	const mainConfig = {
+        template: data.metadata.template,
 		headingFont,
 		headingSizeHalfPt: headingSize,
 		bodyFont,

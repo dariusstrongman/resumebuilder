@@ -42,7 +42,7 @@ const data = {
     details: [e.area, e.location, e.grade].filter(Boolean).join(" | "),
   })),
   competencies: sample.sections.skills.items.flatMap((s) =>
-    [s.name, s.proficiency, ...s.keywords].filter(Boolean),
+    s.keywords.length ? s.keywords : [s.name],
   ),
   layout: { order: ["summary", "experience", "education", "skills"] },
 };
@@ -150,7 +150,7 @@ try {
     `<html><style>body{margin:0;padding:12px;display:flex;gap:16px;background:#e9e9e9;font:14px Arial}figure{margin:0}figcaption{height:30px;font-weight:bold}img{display:block;width:612px;height:792px}</style><figure><figcaption>Tailor/editor engine (existing fonts)</figcaption><img src="data:image/png;base64,${engine}"></figure><figure><figcaption>Builder ATSHack</figcaption><img src="data:image/png;base64,${builder}"></figure></html>`,
   );
   await page.screenshot({
-    path: path.join(out, "C1b-atshack-vs-engine.png"),
+    path: path.join(out, "C3-atshack-vs-engine.png"),
     fullPage: true,
   });
   if (process.argv.includes("--strict")) {
@@ -159,7 +159,7 @@ try {
     );
     if (
       !comparison.exactMatch ||
-      !comparison.datesRightAligned ||
+      !comparison.datesInlineMatch ||
       !comparison.datesOnOrganizationRow
     ) {
       console.error(

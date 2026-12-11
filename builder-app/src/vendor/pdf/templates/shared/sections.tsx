@@ -1142,10 +1142,11 @@ const ExperienceSection = ({ sectionId = "experience", sectionData }: ItemSectio
 					const renderSplitHeader = () => {
                         if (data.metadata.template === "atshack") return <>
                           <ItemTitle field="position">{item.position}</ItemTitle>
-                          <View style={composeStyles(splitRowStyle)}>
-                            <Text semanticField="company">{[item.company, item.location].filter(Boolean).join(" | ")}</Text>
-                            <Text semanticField="period" style={composeStyles(alignEndStyle)}>{item.period}</Text>
-                          </View>
+                          <Text semanticField="company" style={{ fontStyle: "italic" }}>{[item.company, item.location, item.period].filter(Boolean).join(" | ")}</Text>
+                        </>;
+                        if (data.metadata.template === "executive") return <>
+                          <ItemTitle field="position">{item.position}</ItemTitle>
+                          <View style={composeStyles(splitRowStyle)}><Text>{[item.company, item.location].filter(Boolean).join(" | ")}</Text><Text semanticField="period">{item.period}</Text></View>
                         </>;
 
 						const [firstTrailing, secondTrailing] = roleFirst
@@ -1347,19 +1348,15 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
 					const renderSplitHeader = () => {
                         if (data.metadata.template === "atshack") return <>
                           <ItemTitle field="degree">{item.degree || item.area}</ItemTitle>
-                          <View style={composeStyles(splitRowStyle)}>
-                            <Text semanticField="school">{item.school}</Text>
-                            <Text semanticField="period" style={composeStyles(alignEndStyle)}>{item.period}</Text>
-                          </View>
+                          <Text semanticField="school" style={{ fontStyle: "italic" }}>{[item.school, item.period].filter(Boolean).join(" | ")}</Text>
                           <Text>{[item.degree ? item.area : "", item.location, item.grade].filter(Boolean).join(" | ")}</Text>
                         </>;
                         // Keep the education date by itself at the content edge, beside the degree.
                         return <>
                           <View style={composeStyles(splitRowStyle)}>
-                            <ItemTitle field="degree">{item.degree || item.area}</ItemTitle>
+                            <ItemTitle field="degree">{[item.degree, item.area].filter(Boolean).join(", ")}</ItemTitle>
                             <Text semanticField="period" style={composeStyles(alignEndStyle)}>{item.period}</Text>
                           </View>
-                          {item.degree && item.area && <Text semanticField="area">{item.area}</Text>}
                           <Text semanticField="school">{[item.school, item.location, item.grade].filter(Boolean).join(" | ")}</Text>
                         </>;
 
@@ -1510,7 +1507,7 @@ const getSkillsItemStyle = (isInline: boolean, item: SkillItem, metrics: ReturnT
 const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<SkillItem> = {}) => {
 	const data = useRender();
 	const skills = sectionData ?? data.sections.skills;
-	const items = getVisibleItems(skills, "skills");
+	const items = getVisibleItems(skills, "skills").filter(item => item.keywords.some(value => value.trim()));
 	const inlineStyle = useTemplateStyle("inline");
 	const metrics = getTemplateMetrics(data.metadata.page);
 	const skillLevelAfterName = useTemplateFeature("skillLevelAfterName");
@@ -1518,9 +1515,9 @@ const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<S
 
 	if (items.length === 0) return null;
 
-	if (data.metadata.template === "atshack") return <SectionShell sectionId={sectionId} title={skills.title}>
-      <Text>{items.flatMap(item => [item.name, item.proficiency, ...item.keywords]).filter(Boolean).join(" | ")}</Text>
-    </SectionShell>;
+  if (["atshack", "modern", "executive", "bold"].includes(data.metadata.template)) return <SectionShell sectionId={sectionId} title={skills.title}>
+    {data.metadata.template === "atshack" ? <Text>{items.flatMap(item => item.keywords.map(keyword => keyword.replace(/ /g, "\u00a0"))).filter(v => v.trim() && !/^skills$/i.test(v.trim())).join(" | ")}</Text> : items.map(item => <Text key={item.id}>{[items.length > 1 && item.name.trim() ? `${item.name}:` : "", item.keywords.filter(Boolean).join(", ")].filter(Boolean).join(" ")}</Text>)}
+  </SectionShell>;
 
     const isInlineSkillsItem = "layout" in skills && skills.layout === "inline";
 	const nameColumnStyle = isInlineSkillsItem ? inlineSkillsNameColumnStyle[placement] : undefined;

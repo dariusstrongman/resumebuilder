@@ -415,7 +415,7 @@ export const resumeFontRequests = (data: ResumeData) =>
 		data.metadata.typography,
 		data.metadata.page.locale as Locale,
 		resumeContentScripts(data),
-		data.metadata.template === "atshack" || resumeUsesItalic(data),
+		["atshack", "executive"].includes(data.metadata.template) || resumeUsesItalic(data),
 	).fonts;
 
 /**

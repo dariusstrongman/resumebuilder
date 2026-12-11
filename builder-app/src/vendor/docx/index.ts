@@ -1,3 +1,4 @@
+import { normalizeRenderDates } from "../../render-dates";
 import type { DocxRenderOptions, SectionTitleResolver } from "./builder";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
@@ -15,6 +16,6 @@ export async function buildDocx(
 	resolveTitle?: SectionTitleResolver,
 	options?: DocxRenderOptions,
 ): Promise<Blob> {
-	const doc = buildDocument(enforceResumeStyle(parseResumeData(data)), resolveTitle, options);
+	const doc = buildDocument(normalizeRenderDates(enforceResumeStyle(parseResumeData(data))), resolveTitle, options);
 	return Packer.toBlob(doc);
 }

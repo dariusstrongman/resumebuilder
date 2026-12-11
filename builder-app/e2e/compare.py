@@ -1,6 +1,6 @@
 """Compare the original ResumeCore HTML PDF with the builder's house PDF.
 The lead-approved Calibri/Carlito and Georgia/Gelasio aliases are equivalent.
-The original engine is left untouched: only dates move horizontally under OVERRIDE 2.
+Dates, organizations and bullet geometry follow the unmodified engine.
 """
 import json
 import re
@@ -76,6 +76,7 @@ def dates(doc):
             'title': title, 'period': period,
             'titleBaselineDeltaPt': round(date['origin'][1] - lead['origin'][1], 3),
             'organizationBaselineDeltaPt': round(date['origin'][1] - org['origin'][1], 3),
+            'leftPt': round(date['bbox'][0], 3),
             'rightEdgeDeltaPt': round(doc[0].rect.width - 54 - date['bbox'][2], 3),
         })
     return result
@@ -131,14 +132,13 @@ report['geometryMatch'] = all(abs(x['baselineDeltaPt']) <= 1 and
 metric_keys = ['bodyLeadingPt', 'headingRulePt', 'contentLeftPt', 'contentRightPt', 'bulletContentIndentPt']
 report['spacingMatch'] = all(abs(report['engineMetrics'][key] - report['builderMetrics'][key]) <= 1 for key in metric_keys)
 report['builderDateGeometry'], report['engineDateGeometry'] = dates(builder), dates(engine)
-report['datesRightAligned'] = all(abs(x['rightEdgeDeltaPt']) <= 1 for x in report['builderDateGeometry'])
+report['datesInlineMatch'] = all(abs(x['leftPt']-y['leftPt']) <= 1 and abs(x['rightEdgeDeltaPt']-y['rightEdgeDeltaPt']) <= 1 for x,y in zip(report['builderDateGeometry'],report['engineDateGeometry']))
 report['datesOnOrganizationRow'] = all(abs(x['organizationBaselineDeltaPt']) <= 1 and x['titleBaselineDeltaPt'] > 1 for x in report['builderDateGeometry'])
-report['exactMatch'] = all(report[key] for key in ['fontMatch', 'weightMatch', 'sizeMatch', 'geometryMatch', 'spacingMatch']) and len(engine) == len(builder)
+report['exactMatch'] = all(report[key] for key in ['fontMatch', 'weightMatch', 'sizeMatch', 'geometryMatch', 'spacingMatch', 'datesInlineMatch', 'datesOnOrganizationRow']) and len(engine) == len(builder)
 report['exceptions'] = [
     'OVERRIDE 1: Calibri=Carlito and Georgia=Gelasio are approved equivalent families. Name geometry uses the actual rendered glyph bounds and baseline; different font ascender/descender boxes are retained as diagnostics.',
-    'OVERRIDE 2: house dates remain on the organization row and align to the content right edge. The unmodified engine leaves them inline; date x positions are therefore intentionally excluded from engine parity.',
 ]
-report['unresolved'] = [key for key in ['fontMatch', 'weightMatch', 'sizeMatch', 'geometryMatch', 'spacingMatch', 'datesRightAligned', 'datesOnOrganizationRow'] if not report[key]]
+report['unresolved'] = [key for key in ['fontMatch', 'weightMatch', 'sizeMatch', 'geometryMatch', 'spacingMatch', 'datesInlineMatch', 'datesOnOrganizationRow'] if not report[key]]
 if len(engine) != len(builder):
     report['unresolved'].append('pageCount')
 (out / 'C1b-engine-vs-builder.json').write_text(json.dumps(report, indent=2) + '\n')

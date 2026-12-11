@@ -877,7 +877,7 @@ export const parseResumeData = (data: unknown): ResumeData => {
 	for (const section of Object.values(parsed.sections)) section.showHeading ??= true;
 	for (const section of parsed.customSections) section.showHeading ??= true;
 	upgradeResumeDates(parsed);
-	syncResumeDates(parsed);
+	// Date text stays verbatim in storage; designed looks normalize on a detached render copy.
 	return parsed;
 };
 

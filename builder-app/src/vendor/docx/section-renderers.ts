@@ -13,6 +13,7 @@ import { htmlToParagraphs } from "./html-to-docx";
 type Sections = ResumeData["sections"];
 
 type RenderConfig = {
+    template?: string;
 	headingFont: string;
 	headingSizeHalfPt: number;
 	bodyFont: string;
@@ -199,33 +200,44 @@ const renderExperience = (section: Sections["experience"], colorHex: string) =>
 
 const renderEducation = (section: Sections["education"], colorHex: string) =>
 	renderEntries(section, colorHex, (item, baseRun) => [
-		titleAndSubtitle(...byLead(item.school, item.degree), item.period, Boolean(item.degree.trim())),
-        ...(item.area ? [new Paragraph({children: [new TextRun({text: item.area, ...baseRun})]})] : []),
-		...(item.grade
-			? [new Paragraph({ children: [new TextRun({ text: `Grade: ${item.grade}`, italics: false, ...baseRun })] })]
-			: []),
-		...locationLine(item.location),
-		...itemTrailer(item),
-	]);
+        ...(config.template === "atshack"
+            ? [
+                titleAndSubtitle(item.degree || item.area, "", "", true),
+                new Paragraph({ children: [new TextRun({
+                    text: [item.school, item.period].filter(Boolean).join(" | "),
+                    italics: true,
+                    ...baseRun,
+                })] }),
+                ...locationLine([item.degree ? item.area : "", item.location].filter(Boolean).join(" | ")),
+            ]
+            : [
+                titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", item.period, true),
+                ...locationLine([item.school, item.location].filter(Boolean).join(" | ")),
+            ]),
+        ...(item.grade
+            ? [new Paragraph({ children: [new TextRun({ text: `Grade: ${item.grade}`, ...baseRun })] })]
+            : []),
+        ...itemTrailer(item),
+    ]);
 
 const renderProjects = (section: Sections["projects"], colorHex: string) =>
 	renderEntries(section, colorHex, (item) => [titleAndSubtitle(item.name, "", item.period), ...itemTrailer(item)]);
 
-const renderSkills = (section: Sections["skills"], colorHex: string) =>
-	renderEntries(section, colorHex, (item, baseRun) => {
-		const asList = section.keywordLayout === "list";
-		const children: TextRun[] = [new TextRun({ text: item.name, bold: false, ...baseRun })];
-		if (item.proficiency) children.push(new TextRun({ text: ` — ${item.proficiency}`, ...baseRun }));
-		if (!asList && item.keywords.length > 0)
-			children.push(new TextRun({ text: `: ${item.keywords.join(", ")}`, ...baseRun }));
-
-		return [
-			new Paragraph({ spacing: { before: 60 }, children }),
-			...(asList ? item.keywords : []).map(
-				(keyword) => new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: keyword, ...baseRun })] }),
-			),
-		];
-	});
+const renderSkills = (section: Sections["skills"], colorHex: string) => {
+    const items = section.items.filter(item => !item.hidden && item.keywords.some(value => value.trim()));
+    if (section.hidden || !items.length) return [];
+    const baseRun = getBaseRun();
+    const lines = config.template === "atshack"
+        ? [items.flatMap(item => item.keywords).filter(Boolean).join(" | ")]
+        : items.map(item => [
+            items.length > 1 && item.name.trim() ? `${item.name}:` : "",
+            item.keywords.filter(Boolean).join(", "),
+        ].filter(Boolean).join(" "));
+    return [
+        ...headingOf(section, colorHex),
+        ...lines.map(text => new Paragraph({ spacing: { before: 60 }, children: [new TextRun({ text, ...baseRun })] })),
+    ];
+};
 
 /** A bold name with an optional suffix, the shape of languages, interests and profiles. */
 const nameLine = (name: string, suffix: string, baseRun: BaseRun) =>

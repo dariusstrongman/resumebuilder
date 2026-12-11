@@ -41,14 +41,14 @@ export function DesignedPage({
     ...base,
     heading: {
       ...base.heading,
-      fontFamily: metadata.typography.body.fontFamily,
+      fontFamily: executive ? "Newsreader" : metadata.typography.body.fontFamily,
       fontSize: house ? a.body : 11.5,
       lineHeight: house ? a.lh : 1.25,
       color: executive || house ? ink : accent,
     },
     section: { rowGap: house ? a.h2a : 7 },
     sectionHeading: {
-      fontSize: house ? a.body : executive ? 10 : 11.5,
+      fontSize: house ? a.body : executive ? 11.5 : bold ? 14 : 11.5,
       letterSpacing: executive ? 1.1 : house ? 0 : 0.4,
       textTransform: house || executive ? "uppercase" : "none",
     },
@@ -60,7 +60,7 @@ export function DesignedPage({
             paddingBottom: house ? 2 : 3,
             marginBottom: 0,
           }
-        : {},
+        : executive ? {borderBottomWidth: 0.5, borderBottomColor: accent, paddingBottom: 4} : {borderLeftWidth: 4, borderLeftColor: accent, paddingLeft: 8, paddingVertical: 2},
     sectionItems: { rowGap: house ? a.job : executive ? 18 : 14 },
     item: { rowGap: house ? 0 : 4 },
     small: { fontSize: metadata.typography.body.fontSize },
@@ -70,6 +70,10 @@ export function DesignedPage({
       richListItemContent: { ...base.richListItemContent, fontSize: a.body, lineHeight: a.lh },
       richListItemMarker: { ...base.richListItemMarker, fontSize: a.body, lineHeight: a.lh, width: 10 },
       richListItemRow: { ...base.richListItemRow, columnGap: 4 },
+    } : {}),
+    ...(!house ? {
+      richListItemMarker: { ...base.richListItemMarker, width: 8, fontSize: 10.5, lineHeight: 1.35 },
+      richListItemRow: { ...base.richListItemRow, columnGap: 4.96 },
     } : {}),
     // Titles precede dates, organizations, descriptions, then the next entry.
     splitRow: {
@@ -98,7 +102,7 @@ export function DesignedPage({
         color: ink,
         paddingHorizontal: metrics.page.paddingHorizontal,
         paddingVertical: metrics.page.paddingVertical,
-        rowGap: house ? a.h2b : executive ? metrics.sectionGap + 7 : metrics.sectionGap + 2,
+        rowGap: house ? a.h2b : (executive ? metrics.sectionGap + 14 : metrics.sectionGap + 2) + (metadata.page.format === "a4" ? 8 : 0),
       }}
     >
       <TemplateProvider
@@ -118,10 +122,12 @@ export function DesignedPage({
               ...(modern
                 ? {
                     backgroundColor: accent,
-                    padding: 16,
-                    marginLeft: 0,
-                    marginRight: 0,
-                    marginTop: 0,
+                    paddingHorizontal: metrics.page.paddingHorizontal,
+                    paddingTop: metrics.page.paddingVertical,
+                    paddingBottom: 18,
+                    marginLeft: -metrics.page.paddingHorizontal,
+                    marginRight: -metrics.page.paddingHorizontal,
+                    marginTop: -metrics.page.paddingVertical,
                   }
                 : {}),
               ...(bold
@@ -197,7 +203,7 @@ export function DesignedPage({
                       color: modern ? "#ffffff" : ink,
                     }}
                   >
-                    {value}
+                    {value}{!bold && index < contact.length - 1 ? " |" : ""}
                   </Text>
                 </View>
               ))}

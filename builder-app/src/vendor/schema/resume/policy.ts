@@ -29,10 +29,10 @@ export function enforceResumeStyle(input: ResumeData): ResumeData {
   data.metadata.design.colors.background = "rgba(255, 255, 255, 1)";
   data.metadata.design.level.type = "hidden" as typeof data.metadata.design.level.type;
   data.metadata.design.entry = { layout: "stacked", lead: "role", accent: "none" };
-  data.metadata.page.marginX = house ? 54 : 48;
-  data.metadata.page.marginY = house ? 54 : 48;
-  const family = house ? "Carlito" : "Figtree";
-  data.metadata.typography.body = { ...data.metadata.typography.body, fontFamily: family, fontWeights: ["400", "700"], fontSize: Math.max(9.5, data.metadata.typography.body.fontSize) };
+  data.metadata.page.marginX = house ? 54 : 50.4;
+  data.metadata.page.marginY = house ? 54 : 50.4;
+  const family = house || data.metadata.template === "executive" ? "Carlito" : "Figtree";
+  data.metadata.typography.body = { ...data.metadata.typography.body, fontFamily: family, fontWeights: ["400", "700"], fontSize: house ? Math.max(9.5, data.metadata.typography.body.fontSize) : 10.5, lineHeight: house ? data.metadata.typography.body.lineHeight : 1.35 };
   data.metadata.typography.heading = { ...data.metadata.typography.heading, fontFamily: house ? "Gelasio" : data.metadata.template === "executive" ? "Newsreader" : family, fontWeights: ["400", "700"] };
   for (const section of [data.summary, ...Object.values(data.sections), ...data.customSections]) {
     section.columns = 1;

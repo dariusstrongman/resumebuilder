@@ -1,3 +1,4 @@
+import { normalizeRenderDates } from "../../render-dates";
 import houseMetrics from "../../house-metrics.json";
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import type { ResumeRenderOptions } from "./context";
@@ -60,7 +61,7 @@ export const createResumePdfBlob = async ({
 	onLostCharacters,
 	...input
 }: CreateResumePdfBlobOptions): Promise<Blob> => {
-	const data = enforceResumeStyle(parseResumeData(input.data));
+	const data = normalizeRenderDates(enforceResumeStyle(parseResumeData(input.data)));
 	const ready = Promise.all([loadEngine(), loadFontPreparer()]);
 	// A failed engine download surfaces from the render; this only keeps it from being reported unhandled.
 	ready.catch(() => undefined);

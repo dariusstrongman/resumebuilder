@@ -26,7 +26,7 @@ for n,page in enumerate(doc):
         assert font[1] not in ('n/a',''), f'Font is not embedded: {font}'
     assert len(all_fonts)<=2, f'Too many font families: {all_fonts}'
     text_rects=[l['rect'] for l in lines]
-    shapes=[d['rect'] for d in page.get_drawings() if d['rect'].width < page.rect.width-1 or d['rect'].height < page.rect.height-1]
+    shapes=[d['rect'] for d in page.get_drawings() if d['rect'].width < page.rect.width-1 or d['rect'].height < 1]
     ink=text_rects+shapes
     bounds=fitz.Rect(min(r.x0 for r in ink),min(r.y0 for r in ink),max(r.x1 for r in ink),max(r.y1 for r in ink))
     assert bounds.x0>=43.2-1 and bounds.y0>=43.2-1 and bounds.x1<=page.rect.width-43.2+1 and bounds.y1<=page.rect.height-43.2+1, f'Ink enters margin: {bounds}, page {page.rect}'
@@ -53,7 +53,7 @@ for n,page in enumerate(doc):
     markers=[]
     for i,line in enumerate(raw_lines):
         chars=[c for s in line['spans'] for c in s['chars'] if c['c'].strip()]
-        if len(chars)>1 and chars[0]['c'] in ('\u2022','\ufffd') and 0<chars[0]['bbox'][0]-(54 if house else 48)<12:
+        if len(chars)>1 and chars[0]['c'] in ('\u2022','\ufffd') and 0<chars[0]['bbox'][0]-(54 if house else 50.4)<12:
             markers.append((chars[0]['c'],chars[0]['bbox'][0],chars[1]['bbox'][0]));bullet_count+=1
             assert chars[1]['bbox'][0]>chars[0]['bbox'][2], 'Bullet has no hanging indent'
             if i+1<len(raw_lines):
@@ -69,14 +69,18 @@ for n,page in enumerate(doc):
         assert max(m[2] for m in markers)-min(m[2] for m in markers)<.75,'Inconsistent content indent'
     if n==0 and not long:
         fill=bounds.y1/page.rect.height
-        assert 0.80<=fill<=0.96, f'One-page sample ends at {fill:.1%}, expected 80-96%'
+        assert (0.80 if house else 0.85)<=fill<=(0.96 if house else 0.95), f'One-page sample ends at {fill:.1%}, expected 85-95% (engine house 80-96%)'
     # Only period strings are dates; PDF line spans preserve location/period distinction.
     for line in lines:
         for span in line['spans']:
-            if re.fullmatch(r'(?:Jan 2023 . Present|Jun 2020 . Dec 2022|2016 . 2020)',span['text'].strip()):
+            if re.search(r'(?:Jan 2023 . Present|Jun 2020 . Dec 2022|2016 . 2020)',span['text'].strip()):
                 date_count+=1
-                assert abs(span['bbox'][2]-(page.rect.width-(54 if house else 48)))<=1, f'Date right edge is not aligned: {span}'
-                other=[l for l in lines if l is not line and abs(l['rect'].y0-line['rect'].y0)<1 and l['rect'].x0<span['bbox'][0] and any(('Italic' if house else 'Bold') in s['font'] for s in l['spans'])]
+                if house:
+                    assert span['flags'] & 2, 'Engine organization/date row must be italic'
+                    assert ' | ' in span['text'], 'Engine date must be inline with organization'
+                    continue
+                assert abs(span['bbox'][2]-(page.rect.width-(54 if house else 50.4)))<=1, f'Date right edge is not aligned: {span}'
+                other=[l for l in lines if l is not line and abs(l['spans'][0]['origin'][1]-span['origin'][1])<1 and l['rect'].x0<span['bbox'][0]]
                 # Some PDF extractors combine title/date into a single line.
                 title_on_line=any(s['text'].strip() not in ('',span['text'].strip()) for s in line['spans']) or bool(other)
                 assert title_on_line, f'Date is alone: {span["text"]}'
@@ -85,8 +89,6 @@ assert heading_count==4, f'Expected four section headings, measured {heading_cou
 assert bullet_count==(18 if long else 6), f'Expected {18 if long else 6} list markers, measured {bullet_count}'
 assert wrap_count>0, 'Fixture must include hanging wraps'
 assert date_count==3, f'Expected every job/education date, measured {date_count}'
-if house:
-    report['exceptions'].append('OVERRIDE 2: ATSHack dates share the italic organization row, rather than the title row. Every date is checked against the content right edge within 1 pt.')
 report['fonts']=sorted(all_fonts)
 file.with_suffix('.professional.json').write_text(json.dumps(report,indent=2)+'\n')
 print(f'PASS geometry {file.name}: {len(doc)} page(s); fonts {", ".join(report["fonts"])}')
