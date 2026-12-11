@@ -6,6 +6,8 @@ import { unzipSync, strFromU8 } from "fflate";
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { serveBuilder } from "./server.mjs";
 import { launchBrowser } from "./browser.mjs";
+import { journeyChecks } from "./journey.mjs";
+import { accountChecks } from "./account.mjs";
 
 const out = fileURLToPath(new URL("./out/", import.meta.url));
 await mkdir(out, { recursive: true });
@@ -84,7 +86,24 @@ const mode = async (page, name) =>
   page.getByRole("button", { name, exact: true }).click();
 async function download(page, button, file) {
   const event = page.waitForEvent("download", { timeout: 60000 });
-  await page.getByRole("button", { name: button, exact: true }).click();
+  if (button === "Download PDF" || button === "Download DOCX") {
+    await page
+      .getByLabel("Download format", { exact: true })
+      .selectOption(button.endsWith("PDF") ? "PDF" : "DOCX");
+    await page
+      .getByRole("button", { name: "Download - $1", exact: true })
+      .click();
+    await page
+      .getByRole("heading", { name: "Payment is not connected yet" })
+      .waitFor();
+    assert.equal(
+      await page.locator("dialog").getAttribute("data-paywall"),
+      "stub",
+    );
+    await page
+      .getByRole("button", { name: "Download for free while testing" })
+      .click();
+  } else await page.getByRole("button", { name: button, exact: true }).click();
   const item = await event;
   await item.saveAs(path.join(out, file));
   assert.equal(await item.failure(), null);
@@ -162,6 +181,27 @@ let baseFixture = process.argv.includes("--templates")
   : undefined;
 let failed = false;
 try {
+  if (!baseFixture)
+    await journeyChecks({
+      browser,
+      base: server.base,
+      out,
+      check,
+      monitorContext,
+      waitPreview,
+      download,
+      extract,
+      inOrder,
+    });
+  if (!baseFixture)
+    await accountChecks({
+      browser,
+      base: server.base,
+      out,
+      check,
+      monitorContext,
+      waitPreview,
+    });
   for (const viewport of baseFixture
     ? []
     : [
@@ -207,7 +247,7 @@ try {
     page.setDefaultTimeout(20000);
     try {
       await check(label, "Blank resume and visible PDF canvas", async () => {
-        await page.goto(server.base + "/builder/");
+        await page.goto(server.base + "/builder/#/r/" + crypto.randomUUID());
         await page.waitForSelector("canvas", { timeout: 60000 });
         await waitPreview(page, []);
         await visible(page.locator("canvas").first());
@@ -622,7 +662,7 @@ try {
             await page.getByLabel("Open saved resume").selectOption(prior);
             await wait(page, (id) => location.hash.endsWith(id), prior);
             await waitPreview(page, ["Taylor Example"]);
-            await page.goto(server.base + "/builder/");
+            await page.goto(server.base + "/builder/#/");
             await wait(page, (id) => location.hash.endsWith(id), prior);
             await waitPreview(page, ["Taylor Example"]);
           },
@@ -666,7 +706,7 @@ try {
   });
   await monitorContext(context);
   const page = await context.newPage();
-  await page.goto(server.base + "/builder/");
+  await page.goto(server.base + "/builder/#/r/" + crypto.randomUUID());
   await page.waitForSelector("canvas", { timeout: 60000 });
   const fixture = structuredClone(baseFixture);
   fixture.name = "Template acceptance fixture";

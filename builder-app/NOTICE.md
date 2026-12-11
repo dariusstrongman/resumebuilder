@@ -11,7 +11,7 @@ The browser PDF worker, Forme adapter, four templates, resume schema, DOCX expor
 - Tinos Regular/Bold: Apache License 2.0; Digitized data copyright (c) 2010-2012 Google Corporation.
 - Carlito Regular/Bold: SIL Open Font License 1.1; Copyright 2013 The Carlito Project Authors.
 
-Font files came from the versioned source URLs recorded in FONT-SOURCES.json. License texts are in public/fonts/. These font names have not been changed. UI uses local Arimo. No third-party icon artwork is bundled; the editor grip is a simple inline SVG.
+Font files came from the versioned source URLs recorded in FONT-SOURCES.json. License texts are in public/fonts/. These font names have not been changed. UI uses same-origin Figtree and Newsreader from the site assets. No third-party icon artwork is bundled; the editor grip is a simple inline SVG.
 
 ## Production libraries (including transitive dependencies)
 
@@ -26,6 +26,13 @@ Font files came from the versioned source URLs recorded in FONT-SOURCES.json. Li
 - @pdf-lib/standard-fonts 1.0.0: MIT
 - @pdf-lib/upng 1.0.1: MIT
 - @react-pdf/stylesheet (vendored type definitions) 6.3.2: MIT
+- @supabase/auth-js 2.120.0: MIT
+- @supabase/functions-js 2.120.0: MIT
+- @supabase/phoenix 0.4.5: MIT
+- @supabase/postgrest-js 2.120.0: MIT
+- @supabase/realtime-js 2.120.0: MIT
+- @supabase/storage-js 2.120.0: MIT
+- @supabase/supabase-js 2.120.0: MIT
 - @types/node 26.6.12: MIT
 - boolbase 1.0.0: ISC
 - css-select 5.2.2: BSD-2-Clause
@@ -42,6 +49,7 @@ Font files came from the versioned source URLs recorded in FONT-SOURCES.json. Li
 - fast-png 8.0.0: MIT
 - fflate 0.8.3: MIT
 - harfbuzzjs 1.6.4: MIT
+- iceberg-js 0.8.1: MIT
 - iobuffer 6.0.2: MIT
 - mdn-data 2.27.1: CC0-1.0
 - nanoid 6.0.2: MIT
@@ -56,6 +64,11 @@ Font files came from the versioned source URLs recorded in FONT-SOURCES.json. Li
 - react-reconciler 0.34.0: MIT
 - scheduler 0.28.0: MIT
 - source-map-js 1.3.0: BSD-3-Clause
+- tslib 2.8.1: 0BSD
+- tslib 2.8.1: 0BSD
+- tslib 2.8.1: 0BSD
+- tslib 2.8.1: 0BSD
+- tslib 2.8.1: 0BSD
 - tslib 1.14.1: 0BSD
 - tslib 2.9.1: 0BSD
 - undici-types 8.9.0: MIT

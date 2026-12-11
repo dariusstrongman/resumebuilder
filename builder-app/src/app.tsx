@@ -12,6 +12,8 @@ import {
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import { builderTemplates } from "@reactive-resume/schema/templates";
 import type { ResumeStore, SavedResume } from "./store";
+import { Journey, BrandHeader, AccountLink } from "./journey";
+import { PAYWALL } from "./paywall";
 import { blankResume, id, titleOf } from "./model";
 import { DesignPanel, WritePanel, type Update } from "./editor";
 import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
@@ -26,6 +28,8 @@ export function App({ store }: { store: ResumeStore }) {
   );
   const [error, setError] = useState("");
   const [route, setRoute] = useState(location.hash);
+  const [loading, setLoading] = useState(true);
+  const [loadedRoute, setLoadedRoute] = useState<string>();
   useEffect(() => {
     const listener = () => setRoute(location.hash);
     addEventListener("hashchange", listener);
@@ -34,33 +38,75 @@ export function App({ store }: { store: ResumeStore }) {
   useEffect(() => {
     let stopped = false;
     async function load() {
+      setLoading(true);
       setError("");
       const resumes = await store.list();
       if (stopped) return;
       setList(resumes);
       const match = route.match(/^#\/r\/([a-zA-Z0-9-]{1,80})$/);
-      if (match) {
-        const saved = await store.load(match[1]);
-        if (stopped) return;
-        if (saved) {
-          setRecord(saved);
+      const start = route.match(/^#\/start(?:\/([a-zA-Z0-9-]{1,80}))?$/);
+      if (start) {
+        let saved: SavedResume | null = null;
+        for (const r of resumes.filter(
+          (r) => !r.editorUrl && (!start[1] || r.id === start[1]),
+        )) {
+          const candidate = await store.load(r.id);
+          if (candidate?.journey && !candidate.journey.complete) {
+            saved = candidate;
+            break;
+          }
+        }
+        if (!saved) {
+          const newId = id();
+          await store.save(newId, {
+            name: "My resume",
+            data: blankResume(),
+            journey: {
+              step: 0,
+              experience: "",
+              jobIndex: 0,
+              educationIndex: 0,
+              bulletIndex: 0,
+            },
+          });
+          saved = await store.load(newId);
+        }
+        if (!stopped) setRecord(saved!);
+      } else if (match || route === "#/") {
+        const resumeId = match?.[1] || resumes.find((r) => !r.editorUrl)?.id;
+        if (route === "#/" && resumeId) {
+          location.replace(`#/r/${resumeId}`);
           return;
         }
-        const data = blankResume();
-        await store.save(match[1], { name: "Untitled resume", data });
-        if (!stopped)
-          setRecord({
-            id: match[1],
-            name: "Untitled resume",
-            data,
-            updatedAt: new Date().toISOString(),
-          });
-      } else {
-        location.replace(`#/r/${resumes[0]?.id ?? id()}`);
+        if (!resumeId) {
+          location.hash = "/start";
+          return;
+        }
+        const legacy = resumes.find((r) => r.id === resumeId && r.editorUrl);
+        if (legacy) {
+          setRecord(undefined);
+        } else {
+          let saved = await store.load(resumeId);
+          if (!saved) {
+            await store.save(resumeId, {
+              name: "My resume",
+              data: blankResume(),
+            });
+            saved = await store.load(resumeId);
+          }
+          if (!stopped) setRecord(saved!);
+        }
+      } else setRecord(undefined);
+      if (!stopped) {
+        setLoadedRoute(route);
+        setLoading(false);
       }
     }
     load().catch((e) => {
-      if (!stopped) setError(errorText(e));
+      if (!stopped) {
+        setError(errorText(e));
+        setLoading(false);
+      }
     });
     return () => {
       stopped = true;
@@ -74,23 +120,99 @@ export function App({ store }: { store: ResumeStore }) {
         <button
           type="button"
           onClick={() => {
-            location.hash = `/r/${id()}`;
+            location.hash = "/start";
           }}
         >
           Create a new resume
         </button>
       </main>
     );
-  if (!record)
+  if (loading || loadedRoute !== route)
     return (
       <main className="startup" role="status">
         Opening resume...
       </main>
     );
+  if (/^#\/start(?:\/|$)/.test(route) && record)
+    return (
+      <Journey
+        key={record.id}
+        initial={record}
+        store={store}
+        onFinish={() => {
+          location.hash = `/r/${record.id}`;
+        }}
+      />
+    );
+  if (record)
+    return (
+      <Workspace
+        key={record.id}
+        initial={record}
+        store={store}
+        resumes={list.filter((r) => !r.editorUrl)}
+      />
+    );
   return (
-    <Workspace key={record.id} initial={record} store={store} resumes={list} />
+    <div className="landing">
+      <BrandHeader store={store} />
+      <main className="landing-main">
+        <p className="eyebrow">ATSHack resume builder</p>
+        <h1>A clear resume, built around your experience.</h1>
+        <p>Choose a look, write your story, and see your resume take shape.</p>
+        <a className="btn btn--main" href="#/start">
+          Build my resume
+        </a>
+        <p className="price-note">
+          Free to build. $1 to download. No subscription.
+        </p>
+        {list.length > 0 && (
+          <section className="continue-card">
+            <h2>Continue where you left off</h2>
+            <ul>
+              {list.map((r) => (
+                <li key={r.id}>
+                  <a
+                    href={
+                      r.editorUrl ||
+                      (r.journey && !r.journey.complete
+                        ? `#/start/${r.id}`
+                        : `#/r/${r.id}`)
+                    }
+                  >
+                    {r.name || "My resume"}
+                    {r.editorUrl ? " — Open in the editor" : ""}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={async () => {
+                const newId = id();
+                await store.save(newId, {
+                  name: "My resume",
+                  data: blankResume(),
+                  journey: {
+                    step: 0,
+                    experience: "",
+                    jobIndex: 0,
+                    educationIndex: 0,
+                    bulletIndex: 0,
+                  },
+                });
+                location.hash = `/start/${newId}`;
+              }}
+            >
+              Start a new one
+            </button>
+          </section>
+        )}
+      </main>
+    </div>
   );
 }
+
 function Workspace({
   initial,
   store,
@@ -107,6 +229,8 @@ function Workspace({
   const [saveError, setSaveError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
+  const [exportKind, setExportKind] = useState<"PDF" | "DOCX">("PDF");
+  const paywall = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState<EditorView>("page");
   const [mode, setMode] = useState<"write" | "design">("write");
   const file = useRef<HTMLInputElement>(null);
@@ -167,7 +291,8 @@ function Workspace({
     setSaveError("");
     return store.save(initial.id, { name, data: current.current }).then(
       () => {
-        if (at === version.current) setSave("Saved on this device");
+        if (at === version.current)
+          setSave(store.status?.() || "Saved on this device");
       },
       (e) => {
         if (at === version.current) {
@@ -185,11 +310,27 @@ function Workspace({
   }, [data, persist]);
   useEffect(() => {
     const flush = () => {
-      void persist().catch(() => undefined);
+      void persist()
+        .then(() => store.flush?.())
+        .catch(() => undefined);
     };
     addEventListener("pagehide", flush);
-    return () => removeEventListener("pagehide", flush);
+    const visibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    addEventListener("visibilitychange", visibility);
+    return () => {
+      removeEventListener("pagehide", flush);
+      removeEventListener("visibilitychange", visibility);
+    };
   }, [persist]);
+  useEffect(
+    () =>
+      store.subscribe?.(() =>
+        setSave(store.status?.() || "Saved on this device"),
+      ),
+    [store],
+  );
   const choose = (next: EditorView) => {
     setView(next);
     if (next !== "page") setMode(next);
@@ -207,11 +348,12 @@ function Workspace({
       (data.basics.name || name || "Resume")
         .replace(/[^\p{L}\p{N} ._-]/gu, "")
         .trim()
+        .replace(/\s+/g, "-")
         .slice(0, 100) || "Resume";
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `${filename}.${extension}`;
+    anchor.download = `${filename}-resume.${extension}`;
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
@@ -281,9 +423,15 @@ function Workspace({
   return (
     <div className={`workspace mobile-${view}`}>
       <header className="editor-bar">
-        <a className="site-link" href="/">
-          atshack.com
+        <a className="site-link" href="/" aria-label="ATSHack home">
+          <img
+            src="/assets/brand/logo-dark.svg"
+            alt="ATSHack"
+            width="132"
+            height="26"
+          />
         </a>
+        <a href="/account.html">My resumes</a>
         <div className="document-title">
           <input
             aria-label="Resume name"
@@ -295,6 +443,7 @@ function Workspace({
             {save}
           </span>
         </div>
+        <AccountLink store={store} />
         <div className="history">
           <button
             type="button"
@@ -342,19 +491,26 @@ function Workspace({
           </select>
         </div>
         <div className="exports">
+          <label className="download-format">
+            <span className="sr-only">Download format</span>
+            <select
+              aria-label="Download format"
+              value={exportKind}
+              onChange={(e) => setExportKind(e.target.value as "PDF" | "DOCX")}
+            >
+              <option>PDF</option>
+              <option>DOCX</option>
+            </select>
+          </label>
           <button
             type="button"
+            className="primary"
             disabled={Boolean(busy)}
-            onClick={() => exportFile("PDF")}
+            onClick={() => {
+              if (PAYWALL.mode === "stub") paywall.current?.showModal();
+            }}
           >
-            Download PDF
-          </button>
-          <button
-            type="button"
-            disabled={Boolean(busy)}
-            onClick={() => exportFile("DOCX")}
-          >
-            Download DOCX
+            Download - $1
           </button>
           <button
             type="button"
@@ -376,6 +532,42 @@ function Workspace({
           />
         </div>
       </div>
+      <div className="download-note">
+        Free to build. $1 to download. No subscription.
+        {save.includes("failed") && (
+          <button
+            type="button"
+            onClick={() => void store.flush?.().catch(() => undefined)}
+          >
+            Retry account save
+          </button>
+        )}
+      </div>
+      <dialog
+        ref={paywall}
+        data-paywall="stub"
+        aria-labelledby="paywall-heading"
+        onClick={(e) => {
+          if (e.target === paywall.current) paywall.current.close();
+        }}
+      >
+        <h2 id="paywall-heading">Payment is not connected yet</h2>
+        <p>During testing, you can download your {exportKind} for free.</p>
+        <button
+          type="button"
+          className="primary"
+          data-paywall="stub"
+          onClick={() => {
+            paywall.current?.close();
+            void exportFile(exportKind);
+          }}
+        >
+          Download for free while testing
+        </button>
+        <button type="button" onClick={() => paywall.current?.close()}>
+          Cancel
+        </button>
+      </dialog>
       {saveError && (
         <div className="error" role="alert">
           {saveError}{" "}

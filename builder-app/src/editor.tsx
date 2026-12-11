@@ -85,7 +85,7 @@ export function WritePanel({
   return (
     <>
       <h1>Write your resume</h1>
-      <p className="muted">Your changes save on this device.</p>
+      <p className="muted">Your changes save as you write.</p>
       <div className="outline">
         <button
           type="button"

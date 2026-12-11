@@ -26,6 +26,7 @@ export const id = () => crypto.randomUUID();
 
 export function blankResume(): ResumeData {
   const data = structuredClone(defaultResumeData);
+  data.metadata.page.format = "letter";
   data.metadata.layout.pages = [
     {
       fullWidth: true,

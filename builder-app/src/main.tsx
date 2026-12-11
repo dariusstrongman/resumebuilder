@@ -1,7 +1,7 @@
 import { StrictMode, Component, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app";
-import { LocalResumeStore } from "./store";
+import { SupabaseResumeStore } from "./supabase-store";
 import "./style.css";
 
 class Boundary extends Component<{ children: ReactNode }, { error: string }> {
@@ -27,7 +27,7 @@ class Boundary extends Component<{ children: ReactNode }, { error: string }> {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Boundary>
-      <App store={new LocalResumeStore()} />
+      <App store={new SupabaseResumeStore()} />
     </Boundary>
   </StrictMode>,
 );

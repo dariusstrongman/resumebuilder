@@ -3,9 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 export async function serveBuilder() {
-  const root = path.resolve(
-    fileURLToPath(new URL("../../builder/", import.meta.url)),
-  );
+  const root = path.resolve(fileURLToPath(new URL("../../", import.meta.url)));
   const mime = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript",
@@ -15,6 +13,8 @@ export async function serveBuilder() {
     ".wasm": "application/wasm",
     ".ttf": "font/ttf",
     ".woff": "font/woff",
+    ".woff2": "font/woff2",
+    ".svg": "image/svg+xml",
     ".txt": "text/plain; charset=utf-8",
   };
   const server = createServer(async (req, res) => {
@@ -27,12 +27,7 @@ export async function serveBuilder() {
         res.end();
         return;
       }
-      if (!pathname.startsWith("/builder/")) {
-        res.writeHead(404);
-        res.end();
-        return;
-      }
-      let file = path.resolve(root, "." + pathname.slice("/builder".length));
+      let file = path.resolve(root, "." + pathname);
       if (file !== root && !file.startsWith(root + path.sep)) {
         res.writeHead(403);
         res.end();

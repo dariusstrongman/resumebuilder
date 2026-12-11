@@ -4,7 +4,36 @@ import {
 } from "@reactive-resume/schema/resume/data";
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 
+export type JourneyState = {
+  step: number;
+  experience: string;
+  jobIndex: number;
+  educationIndex: number;
+  bulletIndex: number;
+  complete?: boolean;
+};
+export type ResumePatch = {
+  name?: string;
+  data: ResumeData;
+  journey?: JourneyState;
+  remoteId?: string;
+  pendingRemoteId?: string;
+  syncPending?: boolean;
+  remoteUserId?: string;
+};
+export type ResumeListing = {
+  id: string;
+  name: string;
+  updatedAt: string;
+  editorUrl?: string;
+  journey?: JourneyState;
+};
 export type SavedResume = {
+  syncPending?: boolean;
+  remoteUserId?: string;
+  journey?: JourneyState;
+  remoteId?: string;
+  pendingRemoteId?: string;
   id: string;
   name: string;
   data: ResumeData;
@@ -12,8 +41,12 @@ export type SavedResume = {
 };
 export interface ResumeStore {
   load(id: string): Promise<SavedResume | null>;
-  save(id: string, patch: { name?: string; data: ResumeData }): Promise<void>;
-  list(): Promise<Array<{ id: string; name: string; updatedAt: string }>>;
+  save(id: string, patch: ResumePatch): Promise<void>;
+  list(): Promise<ResumeListing[]>;
+  status?: () => string;
+  signedIn?: () => boolean;
+  subscribe?: (listener: () => void) => () => void;
+  flush?: () => Promise<void>;
 }
 
 const prefix = "atshack.builder.";
@@ -40,10 +73,7 @@ export class LocalResumeStore implements ResumeStore {
       data: enforceResumeStyle(parseResumeData(record.data)),
     };
   }
-  async save(
-    id: string,
-    patch: { name?: string; data: ResumeData },
-  ): Promise<void> {
+  async save(id: string, patch: ResumePatch): Promise<void> {
     if (!validId(id)) throw new Error("This resume link is invalid.");
     const previous = this.storage.getItem(prefix + id);
     const name =
@@ -52,6 +82,8 @@ export class LocalResumeStore implements ResumeStore {
         ? (JSON.parse(previous) as SavedResume).name
         : "Untitled resume");
     const record: SavedResume = {
+      ...(previous ? JSON.parse(previous) : {}),
+      ...patch,
       id,
       name,
       data: enforceResumeStyle(parseResumeData(patch.data)),
@@ -59,10 +91,8 @@ export class LocalResumeStore implements ResumeStore {
     };
     this.storage.setItem(prefix + id, JSON.stringify(record));
   }
-  async list(): Promise<
-    Array<{ id: string; name: string; updatedAt: string }>
-  > {
-    const result: Array<{ id: string; name: string; updatedAt: string }> = [];
+  async list(): Promise<ResumeListing[]> {
+    const result: ResumeListing[] = [];
     for (let i = 0; i < this.storage.length; i++) {
       const key = this.storage.key(i);
       if (!key?.startsWith(prefix)) continue;
@@ -73,6 +103,7 @@ export class LocalResumeStore implements ResumeStore {
           result.push({
             id: record.id,
             name: record.name,
+            journey: record.journey,
             updatedAt: record.updatedAt,
           });
       } catch {
