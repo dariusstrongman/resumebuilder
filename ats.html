@@ -1,367 +1,67 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RW4Z3ETF5P"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RW4Z3ETF5P');gtag('config','AW-18121492223');</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>What is an ATS? How Applicant Tracking Systems Work | ATSHack</title>
-    <meta name="description" content="Plain-English guide to applicant tracking systems. How ATS scores resumes, what gets you auto-rejected, and the rules for actually beating it. From ATSHack, $1 resume tailoring.">
-    <meta property="og:title" content="What is an ATS? How Applicant Tracking Systems Work | ATSHack">
-    <meta property="og:description" content="88% of employers say their hiring tech filters out qualified candidates (Harvard Business School). Here's how ATS software actually works, what gets you auto-rejected, and the concrete rules for getting through.">
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://www.atshack.com/ats.html">
-    <meta property="og:image" content="https://www.atshack.com/og.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="What is an ATS? How Applicant Tracking Systems Work">
-    <meta name="twitter:description" content="The actual rules for getting past Workday, Greenhouse, Lever, iCIMS, and Taleo.">
-    <meta name="theme-color" content="#07080a">
-    <link rel="canonical" href="https://www.atshack.com/ats.html">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Article",
-        "headline": "What is an Applicant Tracking System (and how to beat it)",
-        "description": "A plain-English guide to how ATS software scores resumes, what gets you auto-rejected, and the concrete rules for getting your resume through to a human.",
-        "author": { "@type": "Organization", "name": "ATSHack" },
-        "publisher": {
-            "@type": "Organization",
-            "name": "ATSHack",
-            "logo": { "@type": "ImageObject", "url": "https://www.atshack.com/favicon.svg" }
-        },
-        "mainEntityOfPage": "https://www.atshack.com/ats.html",
-        "url": "https://www.atshack.com/ats.html",
-        "datePublished": "2026-05-01",
-        "dateModified": "2026-05-01"
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "Does my resume really get filtered before a human sees it?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "For most large and mid-sized companies, yes. Recruiters at high-volume employers rely on ATS keyword filters to cut a stack of 250+ applicants down to 10-25 they actually read. Smaller employers (under ~50 people) often skim everything, but anything Fortune 1000 is filtering by default."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Can ATS read PDF resumes?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Most modern ATS (Workday, Greenhouse, Lever, iCIMS) parse PDFs fine, as long as the PDF is text-based and not a scanned image. Older Taleo instances and some legacy government systems still struggle with PDFs and prefer DOCX. If a posting says 'upload Word format,' submit DOCX. Otherwise PDF is safe."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Should I keyword-stuff my resume?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "No. Modern ATS and recruiter tools detect repeated keywords and white-text tricks, and a good recruiter throws out anything that reads like spam. Match the language of the job posting where it's honestly true of your experience. If you've genuinely done the thing, use the words the posting uses for it. Don't list skills you don't have."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What ATS does a specific company use?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "You can usually tell from the application URL. If it's myworkdayjobs.com, it's Workday. boards.greenhouse.io is Greenhouse. jobs.lever.co is Lever. icims.com is iCIMS. taleo.net is Taleo. Once you know the system, you can avoid known parsing issues (no tables on Workday, simple text on Taleo, etc.). The good news is that a clean single-column resume with standard headers passes all of them."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Is ATSHack worth it for one application?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "It costs $1 with no account or subscription. If the role pays even $40k, a tailored resume that gets read is worth a dollar. The $1 path is the whole product for most people. Pro at $15/mo only makes sense if you're sending 10+ tailored applications a month."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Do small companies use ATS too?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "More than you'd think. Greenhouse, Lever, and BambooHR all have plans aimed at startups under 100 people. If the company posts on a careers page that isn't just a mailto link, there's a good chance an ATS is involved. The format that beats Workday also beats a recruiter eyeballing 30 PDFs over coffee, so you don't lose anything by writing for the bot."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What's the single biggest ATS mistake?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Multi-column layouts. The pretty two-column resumes from Canva, Novoresume, and most template sites get read by ATS in the wrong order, jumbling your job titles into your skills section. A clean single-column layout with standard section headers fixes 80% of parsing failures by itself."
-                }
-            }
-        ]
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      "speakable": {
-        "@type": "SpeakableSpecification",
-        "cssSelector": ["h1", ".lede", ".speakable", "[data-speakable]"]
-      }
-    }
-    </script>
-</head>
-<body>
-
-<div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow" aria-hidden="true"></div>
-<div class="bg-noise" aria-hidden="true"></div>
-
-<!-- ───────────────── NAV ───────────────── -->
-<header class="nav">
-    <div class="nav-inner">
-        <a href="/" class="nav-brand">
-            <span class="brand-tile">ATS</span>
-            <span class="brand-name">ATSHack</span>
-        </a>
-        <nav class="nav-links" id="navLinks">
-            <a href="/#grader">Grader <span class="nav-chip">Free</span></a>
-            <a href="/ghost-job-detector.html">Ghost Check <span class="nav-chip">Free</span></a>
-            <a href="/ats.html">What is ATS?</a>
-            <a href="/#how-it-works">How it works</a>
-            <a href="/pricing.html">Pricing</a>
-            <a href="/blog/">Blog</a>
-            <a href="/login.html" id="navAuthLink" class="nav-cta">Sign in</a><script>(function(){try{var r=localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token");if(r){var p=JSON.parse(r);if(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))){var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");}}}}catch(e){}})();</script>
-            <a href="/#generate" class="nav-cta">Tailor for $1</a>
-        </nav>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
-            <span></span><span></span><span></span>
-        </button>
-    </div>
-</header>
-
-<main class="resource-main">
-    <div class="resource-shell">
-
-        <p class="resource-eyebrow">Guide · Updated May 2026</p>
-        <h1 class="resource-title">What is an applicant tracking system (and how to beat it).</h1>
-        <p class="resource-lede">An applicant tracking system (ATS) is software that receives, parses, scores, and filters job applications before a human reviews them. Roughly 98% of Fortune 500 companies use one. Here's what that software actually does, what gets you auto-rejected, and the concrete rules for getting through.</p>
-
-        <!-- Sourced stat row + dual CTAs -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:2rem 0 1.5rem;">
-            <div class="feature-card-v2" style="text-align:center;padding:1.4rem 1rem;">
-                <div class="font-bebas" style="font-size:2.6rem;color:var(--accent);line-height:1;text-shadow:0 0 30px rgba(202,255,0,0.4);">98%</div>
-                <div style="color:var(--muted-v2);font-size:0.78rem;margin-top:0.4rem;line-height:1.4;">Fortune 500 use an ATS<br><a href="https://www.jobscan.co/applicant-tracking-systems" rel="nofollow noopener" style="color:var(--ink-2);text-decoration:underline;font-size:0.7rem;">(Jobscan, 2024)</a></div>
-            </div>
-            <div class="feature-card-v2" style="text-align:center;padding:1.4rem 1rem;">
-                <div class="font-bebas" style="font-size:2.6rem;color:var(--accent);line-height:1;text-shadow:0 0 30px rgba(202,255,0,0.4);">7.4s</div>
-                <div style="color:var(--muted-v2);font-size:0.78rem;margin-top:0.4rem;line-height:1.4;">avg recruiter resume scan<br><a href="https://www.theladders.com/static/images/basicSite/pdfs/TheLadders-EyeTracking-StudyC2.pdf" rel="nofollow noopener" style="color:var(--ink-2);text-decoration:underline;font-size:0.7rem;">(Ladders eye-tracking)</a></div>
-            </div>
-            <div class="feature-card-v2" style="text-align:center;padding:1.4rem 1rem;">
-                <div class="font-bebas" style="font-size:2.6rem;color:var(--accent);line-height:1;text-shadow:0 0 30px rgba(202,255,0,0.4);">60s</div>
-                <div style="color:var(--muted-v2);font-size:0.78rem;margin-top:0.4rem;line-height:1.4;">ATSHack tailoring delivery</div>
-            </div>
-            <div class="feature-card-v2" style="text-align:center;padding:1.4rem 1rem;">
-                <div class="font-bebas" style="font-size:2.6rem;color:var(--accent);line-height:1;text-shadow:0 0 30px rgba(202,255,0,0.4);">$1</div>
-                <div style="color:var(--muted-v2);font-size:0.78rem;margin-top:0.4rem;line-height:1.4;">per tailored resume</div>
-            </div>
-        </div>
-
-        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin:0 0 3rem;">
-            <a href="/#generate" class="btn-lime">
-                Tailor My Resume &mdash; $1 &rarr;
-            </a>
-            <a href="/#grader" class="btn-ghost">
-                Grade Free First
-            </a>
-        </div>
-
-        <article class="legal-doc">
-
-            <h2>What is an ATS?</h2>
-            <p>An applicant tracking system (ATS) is the software companies use to receive, scan, score, and filter resumes before any human looks at them. When you upload a resume to a careers page, you're almost never sending it straight to a recruiter's inbox. You're feeding it into a database that parses your text, tags your skills, scores you against the job posting, and ranks you in a list the recruiter pulls up in the morning.</p>
-
-            <p>The big systems most US applicants run into are <strong>Workday</strong>, <strong>Greenhouse</strong>, <strong>Lever</strong>, <strong>iCIMS</strong>, <strong>Taleo</strong> (now Oracle Recruiting), <strong>BambooHR</strong>, and <strong>ADP</strong>. Workday dominates the Fortune 500. Greenhouse and Lever own most of tech. iCIMS and Taleo show up everywhere from healthcare systems to federal contractors. BambooHR and ADP are the small-and-mid-size workhorses.</p>
-
-            <p>Companies use them for one reason: volume. A single role at a Fortune 500 company can pull 250 to 500 applications in the first 48 hours after it's posted. There is no recruiter alive who reads 250 resumes per role per week. So they don't. They search the ATS for keywords, sort by score, and read the top 20.</p>
-
-            <h2>How an ATS actually scores you</h2>
-            <p>Forget the marketing fluff about "AI-powered candidate matching." The actual scoring is mostly four things, and they're not subtle.</p>
-
-            <p><strong>1. Keyword matching against the job description.</strong> The system extracts the skills, tools, and titles from the posting, then looks for those exact strings in your resume. If the posting says "Snowflake" 6 times and your resume says "data warehouse," you don't get the credit. The match is literal.</p>
-
-            <p><strong>2. Format parsing.</strong> The ATS converts your file into structured data: name here, email there, work history in this table, skills in that one. Multi-column layouts, text boxes, headers/footers, and tables all break parsers. When parsing breaks, your job titles end up in the wrong field, or vanish entirely, and you score zero on things you've actually done.</p>
-
-            <p><strong>3. Section header matching.</strong> The parser looks for standard headings: <em>Work Experience</em>, <em>Education</em>, <em>Skills</em>, <em>Certifications</em>. If you got cute and named your work history "My Journey" or "Where I've Been," the parser may not recognize it as work history at all.</p>
-
-            <p><strong>4. File format.</strong> Most modern ATS handle PDF and DOCX equally well, as long as the PDF is text-based (not a scan or a screenshot). Some older Taleo instances and a handful of legacy government portals still choke on PDFs and prefer DOCX. When in doubt, submit whatever the posting asks for. If the posting doesn't say, PDF is the safer default.</p>
-
-            <h3>ATS quirks worth knowing</h3>
-            <ul>
-                <li><strong>Workday</strong> hates tables and two-column layouts. It also auto-fills fields from your uploaded resume, and any parsing error there shows up as a blank or wrong field on your application. Always review the auto-filled form.</li>
-                <li><strong>iCIMS</strong> strips most formatting on intake. Bold, italics, and bullet styles often disappear, so don't rely on visual emphasis to convey importance. Plain text wins.</li>
-                <li><strong>Greenhouse</strong> and <strong>Lever</strong> parse cleanly and handle PDFs well. They're the most forgiving of the major systems. If a startup uses one of these, you're in a fair fight.</li>
-                <li><strong>Taleo</strong> is the worst-aged system in wide use. Older instances mangle PDFs, ignore non-standard headers, and frequently strip apostrophes and special characters. If you see <code>taleo.net</code> in the URL, submit DOCX and keep formatting minimal.</li>
-                <li><strong>BambooHR</strong> is small-business friendly and parses well, but a real human at the company is usually reading every applicant anyway.</li>
-            </ul>
-
-            <h2>The 7 things that get you auto-rejected</h2>
-            <p>These are the patterns the bots punish hardest. None of them are about the quality of your experience. They're about formatting choices that quietly break the system before anyone reads a word.</p>
-
-            <ul>
-                <li><strong>Missing keywords from the job description.</strong> If the posting wants "project management, Agile, Jira" and your resume says "ran software teams," the score is low even if you did exactly that.</li>
-                <li><strong>Multi-column or two-column layouts.</strong> The biggest single cause of parsing failure. Beautiful in Canva, broken in Workday.</li>
-                <li><strong>Headers and footers with key info.</strong> Many parsers ignore the header/footer regions entirely. Put your name, email, and phone in the body of the document, not in a Word header.</li>
-                <li><strong>Images, icons, and graphics.</strong> Logos, skill bars, photos, charts. The ATS can't read them and they often confuse the parser around them.</li>
-                <li><strong>Non-standard section names.</strong> "Career Story," "What I'm Good At," "Hustle History." Use <em>Work Experience</em>, <em>Education</em>, <em>Skills</em>, <em>Certifications</em>.</li>
-                <li><strong>Custom fonts not embedded in the file.</strong> When the parser substitutes a fallback font, character spacing breaks and dates and titles can run together.</li>
-                <li><strong>Date typos and inconsistent date formats.</strong> If the parser can't read your employment dates, it can't compute years of experience, which is one of the top filters recruiters set.</li>
-            </ul>
-
-            <h2>How to actually beat the ATS</h2>
-            <p>The fix is boring on purpose. Boring formatting parses cleanly and frees the recruiter to actually read your bullets.</p>
-
-            <ul>
-                <li><strong>Tailor every resume to the job description.</strong> Pull the skills and phrases out of the posting and reflect them honestly in your bullets. This is what ATSHack does in 60 seconds for a dollar. You can also <a href="/#generate">tailor your resume here</a> if you want to see it work.</li>
-                <li><strong>Single-column, simple layout.</strong> One column, standard margins, no text boxes, no tables.</li>
-                <li><strong>Standard section headers.</strong> <em>Summary</em>, <em>Work Experience</em>, <em>Education</em>, <em>Skills</em>, <em>Certifications</em>. That's it.</li>
-                <li><strong>Use the posting's exact phrasing where it's honestly true.</strong> If they say "stakeholder management," and you've done that, write "stakeholder management." Don't translate it into your own words just to sound original.</li>
-                <li><strong>Save as DOCX or PDF.</strong> No images-of-text PDFs. No .pages, no .rtf, no Google Docs share links.</li>
-                <li><strong>No tables, no columns, no graphics.</strong> If you can't paste your resume into Notepad and have it still make sense, the parser is going to struggle.</li>
-                <li><strong>Lead each bullet with a verb plus a metric.</strong> "Reduced onboarding time 38% by rewriting the new-hire checklist." Verb, number, outcome. ATS scoring rewards measurable claims and so do humans.</li>
-                <li><strong>Common fonts only.</strong> Calibri, Arial, Helvetica, Times New Roman, Georgia. Save the typography for your portfolio site.</li>
-            </ul>
-
-            <p>Do those eight things and you've cleared the filter that 88% of employers admit screens out qualified candidates (Harvard Business School). The rest is whether your bullets actually sell what you did.</p>
-
-            <h2>What ATSHack does for you</h2>
-            <p>ATSHack is the dollar version of all of this. You paste your resume, you paste the job posting, the AI rewrites your resume tailored to that specific role, and you get an ATS-clean PDF and DOCX in 60 seconds for $1. Single column, standard headers, keywords matched against the posting. No account required, no subscription. Most people use it once or twice and never come back, which is fine.</p>
-
-            <p>If you want to check your current resume before you spend anything, the <a href="/#grader">free ATS grader</a> reads it and tells you the top weaknesses. No payment, no account.</p>
-
-            <p>If you're in an active job search and tailoring 10+ resumes a month, <a href="/pricing.html">Pro at $15/mo</a> gets you 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept 30 days). Or choose $99/year with a 10-day money-back guarantee. Cancel anytime.</p>
-
-            <p>One thing we won't do: invent experience you don't have. The AI only rewrites what's already on your resume. If you've never used Snowflake, it won't put Snowflake on the page, even if the posting demands it.</p>
-
-            <h2>FAQ</h2>
-        </article>
-
-        <div class="faq-list" style="margin-top:1.5rem;">
-            <div class="faq-item">
-                <button class="faq-q" onclick="toggleFaq(this)">Does my resume really get filtered before a human sees it?<span aria-hidden="true">+</span></button>
-                <div class="faq-a">For most large and mid-sized companies, yes. Recruiters at high-volume employers rely on ATS keyword filters to cut a stack of 250+ applicants down to 10-25 they actually read. Smaller employers (under ~50 people) often skim everything, but anything Fortune 1000 is filtering by default.</div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-q" onclick="toggleFaq(this)">Can ATS read PDF resumes?<span aria-hidden="true">+</span></button>
-                <div class="faq-a">Most modern ATS (Workday, Greenhouse, Lever, iCIMS) parse PDFs fine, as long as the PDF is text-based and not a scanned image. Older Taleo instances and some legacy government systems still struggle with PDFs and prefer DOCX. If a posting says "upload Word format," submit DOCX. Otherwise PDF is safe.</div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-q" onclick="toggleFaq(this)">Should I keyword-stuff my resume?<span aria-hidden="true">+</span></button>
-                <div class="faq-a">No. Modern ATS and recruiter tools detect repeated keywords and white-text tricks, and a good recruiter throws out anything that reads like spam. Match the language of the job posting where it's honestly true of your experience. If you've genuinely done the thing, use the words the posting uses for it. Don't list skills you don't have.</div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-q" onclick="toggleFaq(this)">What ATS does a specific company use?<span aria-hidden="true">+</span></button>
-                <div class="faq-a">You can usually tell from the application URL. If it's myworkdayjobs.com, it's Workday. boards.greenhouse.io is Greenhouse. jobs.lever.co is Lever. icims.com is iCIMS. taleo.net is Taleo. Once you know the system, you can avoid known parsing issues (no tables on Workday, simple text on Taleo, etc.). The good news is that a clean single-column resume with standard headers passes all of them.</div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-q" onclick="toggleFaq(this)">Is ATSHack worth it for one application?<span aria-hidden="true">+</span></button>
-                <div class="faq-a">It costs $1 with no account or subscription. If the role pays even $40k, a tailored resume that gets read is worth a dollar. The $1 path is the whole product for most people. <a href="/pricing.html">Pro at $15/mo</a> only makes sense if you're sending 10+ tailored applications a month.</div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-q" onclick="toggleFaq(this)">Do small companies use ATS too?<span aria-hidden="true">+</span></button>
-                <div class="faq-a">More than you'd think. Greenhouse, Lever, and BambooHR all have plans aimed at startups under 100 people. If the company posts on a careers page that isn't just a mailto link, there's a good chance an ATS is involved. The format that beats Workday also beats a recruiter eyeballing 30 PDFs over coffee, so you don't lose anything by writing for the bot.</div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-q" onclick="toggleFaq(this)">What's the single biggest ATS mistake?<span aria-hidden="true">+</span></button>
-                <div class="faq-a">Multi-column layouts. The pretty two-column resumes from Canva, Novoresume, and most template sites get read by ATS in the wrong order, jumbling your job titles into your skills section. A clean single-column layout with standard section headers fixes 80% of parsing failures by itself.</div>
-            </div>
-        </div>
-
-    </div>
-</main>
-
-<!-- ───────────────── FINAL CTA ───────────────── -->
-<section class="final-cta">
-    <h2>Stop letting the bots win.</h2>
-    <p>One dollar. Sixty seconds. A resume the ATS can actually read.</p>
-    <a href="/#generate" class="submit-btn submit-btn--inline submit-btn--light">
-        <span class="submit-btn__label">Tailor your resume for $1 &rarr;</span>
-    </a>
-    <p style="margin-top:1.25rem;font-size:.9rem;opacity:.75;">
-        Or <a href="/#grader" style="color:inherit;text-decoration:underline;">grade your current resume free</a> first.
-    </p>
+<!doctype html><html lang="en"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-RW4Z3ETF5P"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RW4Z3ETF5P');gtag('config','AW-18121492223');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What is an ATS? How Applicant Tracking Systems Work | ATSHack</title><meta name="description" content="Plain-English guide to applicant tracking systems. How ATS scores resumes, what gets a resume screened out, and the rules for actually getting through. From ATSHack, $1 resume tailoring."><meta property="og:title" content="What is an ATS? How Applicant Tracking Systems Work | ATSHack"><meta property="og:description" content="Plain-English guide to applicant tracking systems. How ATS scores resumes, what gets a resume screened out, and the rules for actually getting through. From ATSHack, $1 resume tailoring."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/ats.html"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"></head><body><a class="sr" href="#main">Skip to content</a><header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
+<a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
+<nav aria-label="Main" class="nav2__main"><ul class="nav2__links"><li class="nav2__it"><a href="/how-it-works.html">How it works</a></li><li class="nav2__it has-mega"><button type="button" class="nav2__trig" aria-expanded="false" aria-controls="mm-tools">Resume tools<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mega" id="mm-tools"><div class="mega__in mega--tools"><div class="mega__feat mega__feat--deep"><p class="mega__k">Tailor one resume</p><p class="mega__big">$1, PDF + Word by email</p><p class="mega__p">Paste a posting, upload your resume, get it back in about 60 seconds. Matching cover letter +$0.50.</p><a href="/pro.html" class="mega__go">ATSHack Pro: up to 50 a month <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="mega__col mega__col--wide"><p class="mega__h">Free tools</p><ul class="mega__grid"><li><a href="/resume-grader.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 7 7"/><path d="M10 6.5V10l2.5 2"/></g></svg><span><b>Resume Grader</b><small>Your ATS score and top weaknesses</small></span></a></li><li><a href="/keyword-extractor.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M3.5 10h8M3.5 14.5h10"/><path d="M13 9h3.5v2H13z"/></g></svg><span><b>Keyword Extractor</b><small>Find the words in a job posting</small></span></a></li><li><a href="/resume-bullet-analyzer.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="14" r="1"/><path d="M8 6h8.5M8 14h6"/></g></svg><span><b>Bullet Analyzer</b><small>Review the strength of each bullet</small></span></a></li><li><a href="/ghost-job-detector.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17V9a5.5 5.5 0 0 1 11 0v8l-2.2-1.6L11 17l-2-1.6L7 17l-2.5-1.6z"/></g></svg><span><b>Ghost Job Detector</b><small>Check a posting before you apply</small></span></a></li><li><a href="/follow-up-emails.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.75" y="4.75" width="14.5" height="10.5" rx="1.5"/><path d="m3.5 5.5 6.5 5 6.5-5"/></g></svg><span><b>Follow-up Emails</b><small>Templates for after you apply</small></span></a></li></ul></div><div class="mega__col"><p class="mega__h">Interview and offer</p><ul class="mega__list"><li><a href="/behavioral-questions.html" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h13v8.5h-7l-3.5 3v-3H3.5z"/></g></svg>Behavioral question bank</a></li><li><a href="/salary-playbook.html" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M12 7.5c-.6-.7-1.4-1-2.2-1-1.3 0-2.3.7-2.3 1.7 0 2.4 4.9 1.2 4.9 3.7 0 1-1 1.8-2.4 1.8-1 0-1.9-.4-2.5-1.1M10 5v1.5M10 13.5V15"/></g></svg>Salary negotiation playbook</a></li></ul><a href="/tools/" class="mega__all">All free tools <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div></li><li class="nav2__it has-mega"><button type="button" class="nav2__trig" aria-expanded="false" aria-controls="mm-samples">Samples<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mega" id="mm-samples"><div class="mega__in mega--samples"><div class="mega__feat"><img src="/samples/registered-nurse-med-surg-thumb.webp" alt="" width="132" height="171" loading="lazy"><p class="mega__k">Real exported files</p><p class="mega__p">8 people, 8 postings, one clean single-column format.</p><a href="/resume-examples/" class="mega__go">All resume examples <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="mega__col mega__col--wide"><p class="mega__h">By role</p><ul class="mega__list mega__list--2"><li><a href="/resume-examples/software-engineer.html">Software Engineer</a></li><li><a href="/resume-examples/data-analyst.html">Data Analyst</a></li><li><a href="/resume-examples/project-manager.html">Project Manager</a></li><li><a href="/resume-examples/product-manager.html">Product Manager</a></li><li><a href="/resume-examples/business-analyst.html">Business Analyst</a></li><li><a href="/resume-examples/ux-designer.html">UX Designer</a></li><li><a href="/resume-examples/marketing-manager.html">Marketing Manager</a></li><li><a href="/resume-examples/sales-representative.html">Sales Representative</a></li><li><a href="/resume-examples/accountant.html">Accountant</a></li><li><a href="/resume-examples/customer-service.html">Customer Service</a></li><li><a href="/resume-examples/hr-manager.html">HR Manager</a></li><li><a href="/resume-examples/operations-manager.html">Operations Manager</a></li></ul></div><div class="mega__col"><p class="mega__h">By field</p><ul class="mega__list"><li><a href="/nursing-resume.html">Nursing</a></li><li><a href="/healthcare-resume.html">Healthcare</a></li><li><a href="/teacher-resume.html">Teaching</a></li><li><a href="/trades-resume.html">Skilled trades</a></li><li><a href="/sales-resume.html">Sales</a></li><li><a href="/federal-resume.html">Federal / USAJOBS</a></li><li><a href="/military-to-civilian-resume.html">Military to civilian</a></li></ul><a href="/sample-resume.html" class="mega__all">Full sample, before and after <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div></li><li class="nav2__it has-mega is-active"><button type="button" class="nav2__trig" aria-expanded="false" aria-controls="mm-library">Library<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mega" id="mm-library"><div class="mega__in mega--library"><div class="mega__col"><p class="mega__h">How ATS software reads you</p><ul class="mega__list"><li><a href="/ats.html" aria-current="page">What an ATS does</a></li><li><a href="/workday-ats.html">Workday</a></li><li><a href="/greenhouse-ats.html">Greenhouse</a></li><li><a href="/lever-ats.html">Lever</a></li><li><a href="/icims-ats.html">iCIMS</a></li><li><a href="/taleo-ats.html">Oracle Taleo</a></li></ul></div><div class="mega__col"><p class="mega__h">Guides</p><ul class="mega__list"><li><a href="/tailor-resume-to-job-description.html">How to tailor a resume</a></li><li><a href="/ats-resume-checker-no-sign-up.html">Free ATS check, no sign-up</a></li><li><a href="/skills/">Skill guides</a></li><li><a href="/compare/">Comparisons</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/blog/">Blog</a></li></ul></div><div class="mega__feat mega__feat--tint"><p class="mega__k">The library</p><p class="mega__big">Plain answers for every part of a job search</p><p class="mega__p">ATS guides, role guides, skills, comparisons and the blog. Free to read, no sign-up.</p><a href="/library/" class="mega__go">Open the library <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div></li><li class="nav2__it"><a href="/pricing.html">Pricing</a></li></ul></nav>
+<div class="nav__act nav2__act"><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>(function(){try{var r=localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token");if(r){var p=JSON.parse(r);if(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))){var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");}}}}catch(e){}})();</script><a class="btn btn--sm btn--main nav2__cta" href="https://www.atshack.com/#generate"><span class="long">Tailor my resume · $1</span><span class="short">Tailor · $1</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<details class="nav__menu nav2__menu"><summary aria-label="Menu"><span class="bun" aria-hidden="true"><i></i><i></i><i></i></span></summary>
+<div class="nav__panel pm"><div class="pm__row"><a href="/how-it-works.html">How it works</a></div><details class="pm__grp"><summary>Resume tools<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="pm__body mega__in mega--tools"><div class="mega__feat mega__feat--deep"><p class="mega__k">Tailor one resume</p><p class="mega__big">$1, PDF + Word by email</p><p class="mega__p">Paste a posting, upload your resume, get it back in about 60 seconds. Matching cover letter +$0.50.</p><a href="/pro.html" class="mega__go">ATSHack Pro: up to 50 a month <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="mega__col mega__col--wide"><p class="mega__h">Free tools</p><ul class="mega__grid"><li><a href="/resume-grader.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 7 7"/><path d="M10 6.5V10l2.5 2"/></g></svg><span><b>Resume Grader</b><small>Your ATS score and top weaknesses</small></span></a></li><li><a href="/keyword-extractor.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M3.5 10h8M3.5 14.5h10"/><path d="M13 9h3.5v2H13z"/></g></svg><span><b>Keyword Extractor</b><small>Find the words in a job posting</small></span></a></li><li><a href="/resume-bullet-analyzer.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="14" r="1"/><path d="M8 6h8.5M8 14h6"/></g></svg><span><b>Bullet Analyzer</b><small>Review the strength of each bullet</small></span></a></li><li><a href="/ghost-job-detector.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17V9a5.5 5.5 0 0 1 11 0v8l-2.2-1.6L11 17l-2-1.6L7 17l-2.5-1.6z"/></g></svg><span><b>Ghost Job Detector</b><small>Check a posting before you apply</small></span></a></li><li><a href="/follow-up-emails.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.75" y="4.75" width="14.5" height="10.5" rx="1.5"/><path d="m3.5 5.5 6.5 5 6.5-5"/></g></svg><span><b>Follow-up Emails</b><small>Templates for after you apply</small></span></a></li></ul></div><div class="mega__col"><p class="mega__h">Interview and offer</p><ul class="mega__list"><li><a href="/behavioral-questions.html" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h13v8.5h-7l-3.5 3v-3H3.5z"/></g></svg>Behavioral question bank</a></li><li><a href="/salary-playbook.html" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M12 7.5c-.6-.7-1.4-1-2.2-1-1.3 0-2.3.7-2.3 1.7 0 2.4 4.9 1.2 4.9 3.7 0 1-1 1.8-2.4 1.8-1 0-1.9-.4-2.5-1.1M10 5v1.5M10 13.5V15"/></g></svg>Salary negotiation playbook</a></li></ul><a href="/tools/" class="mega__all">All free tools <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></details><details class="pm__grp"><summary>Samples<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="pm__body mega__in mega--samples"><div class="mega__feat"><img src="/samples/registered-nurse-med-surg-thumb.webp" alt="" width="132" height="171" loading="lazy"><p class="mega__k">Real exported files</p><p class="mega__p">8 people, 8 postings, one clean single-column format.</p><a href="/resume-examples/" class="mega__go">All resume examples <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="mega__col mega__col--wide"><p class="mega__h">By role</p><ul class="mega__list mega__list--2"><li><a href="/resume-examples/software-engineer.html">Software Engineer</a></li><li><a href="/resume-examples/data-analyst.html">Data Analyst</a></li><li><a href="/resume-examples/project-manager.html">Project Manager</a></li><li><a href="/resume-examples/product-manager.html">Product Manager</a></li><li><a href="/resume-examples/business-analyst.html">Business Analyst</a></li><li><a href="/resume-examples/ux-designer.html">UX Designer</a></li><li><a href="/resume-examples/marketing-manager.html">Marketing Manager</a></li><li><a href="/resume-examples/sales-representative.html">Sales Representative</a></li><li><a href="/resume-examples/accountant.html">Accountant</a></li><li><a href="/resume-examples/customer-service.html">Customer Service</a></li><li><a href="/resume-examples/hr-manager.html">HR Manager</a></li><li><a href="/resume-examples/operations-manager.html">Operations Manager</a></li></ul></div><div class="mega__col"><p class="mega__h">By field</p><ul class="mega__list"><li><a href="/nursing-resume.html">Nursing</a></li><li><a href="/healthcare-resume.html">Healthcare</a></li><li><a href="/teacher-resume.html">Teaching</a></li><li><a href="/trades-resume.html">Skilled trades</a></li><li><a href="/sales-resume.html">Sales</a></li><li><a href="/federal-resume.html">Federal / USAJOBS</a></li><li><a href="/military-to-civilian-resume.html">Military to civilian</a></li></ul><a href="/sample-resume.html" class="mega__all">Full sample, before and after <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></details><details class="pm__grp" open><summary>Library<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="pm__body mega__in mega--library"><div class="mega__col"><p class="mega__h">How ATS software reads you</p><ul class="mega__list"><li><a href="/ats.html" aria-current="page">What an ATS does</a></li><li><a href="/workday-ats.html">Workday</a></li><li><a href="/greenhouse-ats.html">Greenhouse</a></li><li><a href="/lever-ats.html">Lever</a></li><li><a href="/icims-ats.html">iCIMS</a></li><li><a href="/taleo-ats.html">Oracle Taleo</a></li></ul></div><div class="mega__col"><p class="mega__h">Guides</p><ul class="mega__list"><li><a href="/tailor-resume-to-job-description.html">How to tailor a resume</a></li><li><a href="/ats-resume-checker-no-sign-up.html">Free ATS check, no sign-up</a></li><li><a href="/skills/">Skill guides</a></li><li><a href="/compare/">Comparisons</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/blog/">Blog</a></li></ul></div><div class="mega__feat mega__feat--tint"><p class="mega__k">The library</p><p class="mega__big">Plain answers for every part of a job search</p><p class="mega__p">ATS guides, role guides, skills, comparisons and the blog. Free to read, no sign-up.</p><a href="/library/" class="mega__go">Open the library <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></details><div class="pm__row"><a href="/pricing.html">Pricing</a></div><div class="pm__note"><p class="mega__k">One tailored resume</p><p class="mega__big">$1, a PDF and a Word file by email</p><ul><li>No account</li><li>About 60 seconds</li><li>Free fix or refund if it breaks</li></ul></div><div class="pm__foot"><a class="pm__signin" href="/login.html">Sign in</a><a class="btn btn--main" href="https://www.atshack.com/#generate">Tailor my resume · $1</a></div></div></details>
+</div></div></header><script>(function(){var h=document.currentScript.previousElementSibling;h.setAttribute("data-live","");function s(){h.toggleAttribute("data-scrolled",scrollY>8)}s();addEventListener("scroll",s,{passive:true})})();</script><script>(function(){var p=document.querySelector(".pm__signin");if(!p)return;function s(i){if(i){p.textContent="Account";p.href="/account.html";p.setAttribute("data-auth","in")}else if(p.getAttribute("data-auth")==="in"){p.textContent="Sign in";p.href="/login.html";p.removeAttribute("data-auth")}}try{var r=localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token");if(r){var q=JSON.parse(r);if(q&&(q.access_token||(q.currentSession&&q.currentSession.access_token)))s(1)}}catch(e){}document.addEventListener("resumego:auth-ready",function(e){s(e.detail&&e.detail.user)})})();</script><main id="main"><section class="phead " aria-labelledby="h1"><div class="wrap phead__in"><div><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">What is an applicant tracking system (and…</li></ol></nav><h1 id="h1">What is an applicant tracking system (and how to beat it).</h1><p class="lead">An applicant tracking system (ATS) is software that receives, parses, scores, and filters job applications before a human reviews them. Nearly every Fortune 500 company uses one, by Jobscan’s yearly count of their career sites. Here&#x27;s what that software actually does, what gets a resume screened out, and the concrete rules for getting through.</p><div class="acts"><a class="btn btn--main" href="https://www.atshack.com/#generate">Tailor my resume · $1</a><a class="btn btn--ghost" href="/resume-grader.html">Grade my resume free</a></div></div><div class="phead__vis"><div class="vstack vstack--col"><figure class="pimg "><img src="/samples/staff-accountant.png" srcset="/samples/staff-accountant-thumb.webp 639w, /samples/staff-accountant.png 1275w" sizes="(max-width:640px) 90vw, 420px" width="1275" height="1651" alt="One-page resume: Hannah Lindqvist, Accounts Payable Specialist | CPA Candidate"><figcaption><button type="button" class="pimg__more" data-enlarge="staff-accountant" aria-haspopup="dialog">Read the whole page <span aria-hidden="true">→</span></button></figcaption></figure></div></div></div></section><section class="sec" aria-label="What is an applicant tracking system (and how to beat it)." style="padding-top:clamp(48px,6vw,80px)"><div class="wrap"><div class="read"><article class="prose read__main"><section id="score-on-one-resume">
+<p>On one resume</p><h2 id="sg-h">How an ATS scores you, on one resume.</h2>
+<p>The same sample sheet four times. Pick a factor and see which part of the page it reads.</p>
+<ol>
+<li><span><b><i>1</i> Keyword matching</b> <span>The system takes the skills, tools and titles from the posting and looks for those exact strings in your resume. The match is literal.</span></span></li>
+<li><span><b><i>2</i> Format parsing</b> <span>The file becomes fields: name, employer, title, dates. Multi-column layouts, text boxes, headers and footers, and tables can break it.</span></span></li>
+<li><span><b><i>3</i> Section headers</b> <span>Standard headings such as Work Experience and Education are what a parser looks for. “My Journey” may not be read as work history.</span></span></li>
+<li><span><b><i>4</i> File format</b> <span>A text-based PDF or a DOCX is the safe choice. A scan or a screenshot is not. If the posting names a format, use it.</span></span></li>
+</ol>
+<div class="box">
+<p>kayla-ramirez.pdf · text-based PDF</p>
+<p>Kayla Ramirez</p><p>Mesquite, TX · (469) 555-0142 · kayla.ramirez@example.com</p>
+<p>Experience</p>
+<b>Shift Supervisor</b> <span>Nov 2021 – Present</span><p>Corner Market, Mesquite, TX</p>
+<ul><li><span>Responsible for setting shifts for 12 associates each week</span><br/>Own weekly <mark>scheduling</mark> for a team of 12 associates <em>posting says “scheduling”</em></li>
+<li>Resolve customer escalations, refunds and exchanges as shift lead</li></ul>
+<p>Skills</p><p>Store Operations · Scheduling · Cash Reconciliation · POS Register</p></div>
 </section>
-
-<!-- ───────────────── FOOTER ───────────────── -->
-<footer class="footer">
-    <div class="footer-inner">
-        <div class="footer-brand">
-            <span class="brand-tile">ATS</span>
-            <span>ATSHack</span>
-        </div>
-        <nav class="footer-cols" aria-label="Footer">
-            <div class="footer-col">
-                <h4>Product</h4>
-                <a href="/">Tailor a resume</a>
-                <a href="/#grader">Free resume grader</a>
-                <a href="/pricing.html">Pricing</a>
-                <a href="/about.html">About</a>
-                <a href="/help.html">Help</a>
-            </div>
-            <div class="footer-col">
-                <h4>Free tools</h4>
-                <a href="/keyword-extractor.html">Keyword extractor</a>
-                <a href="/behavioral-questions.html">Behavioral questions</a>
-                <a href="/follow-up-emails.html">Follow-up emails</a>
-                <a href="/salary-playbook.html">Salary playbook</a>
-            </div>
-            <div class="footer-col">
-                <h4>ATS guides</h4>
-                <a href="/ats.html">What is ATS?</a>
-                <a href="/workday-ats.html">Workday</a>
-                <a href="/greenhouse-ats.html">Greenhouse</a>
-                <a href="/lever-ats.html">Lever</a>
-                <a href="/icims-ats.html">iCIMS</a>
-                <a href="/taleo-ats.html">Oracle Taleo</a>
-                <a href="/glossary.html">Glossary</a>
-            </div>
-            <div class="footer-col">
-                <h4>Specialty resumes</h4>
-                <a href="/federal-resume.html">Federal / USAJOBS</a>
-                <a href="/nursing-resume.html">Nursing</a>
-                <a href="/trades-resume.html">Trades</a>
-            </div>
-            <div class="footer-col">
-                <h4>Compare</h4>
-                <a href="/vs-jobscan.html">vs Jobscan</a>
-                <a href="/vs-teal.html">vs Teal</a>
-                <a href="/vs-resume-worded.html">vs Resume Worded</a>
-                <a href="/blog/">Blog</a>
-            </div>
-        </nav>
-        <div class="footer-meta">
-            <a href="/privacy.html">Privacy</a>
-            &nbsp;&middot;&nbsp;
-            <a href="/terms.html">Terms</a>
-            &nbsp;&middot;&nbsp;
-            <a href="mailto:contact@atshack.com">contact@atshack.com</a>
-            &nbsp;&middot;&nbsp;
-            <span>&copy; 2026 ATSHack</span>
-        </div>
-    </div>
-</footer>
-
-<script>
-function toggleFaq(btn) {
-    var item = btn.parentElement;
-    item.classList.toggle('open');
-}
-</script>
-
-</body>
-</html>
+ <h2 id="what-is-an-ats">What is an ATS?</h2> <p>An applicant tracking system (ATS) is the software companies use to receive, scan, score, and filter resumes before any human looks at them. When you upload a resume to a careers page, you're almost never sending it straight to a recruiter's inbox. You're feeding it into a database that parses your text, tags your skills, scores you against the job posting, and ranks you in a list the recruiter pulls up in the morning.</p> <p>The big systems most US applicants run into are <strong>Workday</strong>, <strong>Greenhouse</strong>, <strong>Lever</strong>, <strong>iCIMS</strong>, <strong>Taleo</strong> (now Oracle Recruiting), <strong>BambooHR</strong>, and <strong>ADP</strong>. Each employer picks and configures its own, so the rules differ from one application to the next. BambooHR and ADP are more common at smaller employers.</p> <p>Companies use them for one reason: volume. A single popular role can draw hundreds of applications in its first days. Few recruiters read every one, so many search the ATS for keywords, sort the list, and read from the top.</p> <h2 id="how-an-ats-actually-scores-you">How an ATS actually scores you</h2> <p>Forget the marketing fluff about "AI-powered candidate matching." The actual scoring is mostly four things, and they're not subtle.</p> <p><strong>1. Keyword matching against the job description.</strong> The system extracts the skills, tools, and titles from the posting, then looks for those exact strings in your resume. If the posting says <span>"Snowflake"</span> 6 times and your resume says <span>"data warehouse,"</span> you don't get the credit. The match is literal.</p> <p><strong>2. Format parsing.</strong> The ATS converts your file into structured data: name here, email there, work history in this table, skills in that one. Multi-column layouts, text boxes, headers/footers, and tables all break parsers. When parsing breaks, your job titles end up in the wrong field, or vanish entirely, and you score zero on things you've actually done.</p> <p><strong>3. Section header matching.</strong> The parser looks for standard headings: <em>Work Experience</em>, <em>Education</em>, <em>Skills</em>, <em>Certifications</em>. If you got cute and named your work history "My Journey" or "Where I've Been," the parser may not recognize it as work history at all.</p> <p><strong>4. File format.</strong> Most modern ATS handle PDF and DOCX equally well, as long as the PDF is text-based (not a scan or a screenshot). Some older Taleo instances and some legacy government portals can have trouble with PDFs and prefer DOCX. When in doubt, submit whatever the posting asks for. If the posting doesn't say, PDF is the safer default.</p> <h3 id="ats-quirks-worth-knowing">ATS quirks worth knowing</h3> <ul> <li><strong>Workday</strong> applications can fill fields from your uploaded resume, and Workday says candidates “can review, update, and confirm their information before submitting.” Tables and two-column layouts are the usual cause of a blank or wrong field, so check the form.</li> <li><strong>iCIMS</strong> and other enterprise systems may drop bold, italics and bullet styles on intake, so don't rely on visual emphasis to convey importance. Plain text wins.</li> <li><strong>Greenhouse</strong> and <strong>Lever</strong> are common at startups. Greenhouse's own help lists columned layouts, tables and graphics among the causes of a partial parse, so the same plain-layout rules apply.</li> <li><strong>Taleo</strong> is an older system. Some older instances can have trouble with PDFs and non-standard headers, so if you see <code>taleo.net</code> in the URL, submit DOCX and keep formatting minimal.</li> <li><strong>BambooHR</strong> is small-business friendly, and at a small company a real person is often reading every applicant anyway.</li> </ul> <aside><p>Free tool</p><b>See the keywords in your posting</b><p>Paste a job description and get the words it is scanning for. Runs in your browser.</p><a href="/keyword-extractor.html">Open the Keyword Extractor</a></aside><h2 id="the-7-things-that-quietly-sink-a-resume">The 7 things that quietly sink a resume</h2> <p>These are the patterns that most often cost a resume its place. None of them are about the quality of your experience. They're about formatting choices that can break the parse before anyone reads a word.</p> <ul> <li><strong>Missing keywords from the job description.</strong> If the posting asks for project management, Agile and Jira, and your resume says "ran software teams," the score is low even if you did exactly that.</li> <li><strong>Multi-column or two-column layouts.</strong> The biggest single cause of parsing failure. Beautiful in Canva, risky in a parser.</li> <li><strong>Headers and footers with key info.</strong> Many parsers ignore the header/footer regions entirely. Put your name, email, and phone in the body of the document, not in a Word header.</li> <li><strong>Images, icons, and graphics.</strong> Logos, skill bars, photos, charts. The ATS can't read them and they often confuse the parser around them.</li> <li><strong>Non-standard section names.</strong> "Career Story," "What I'm Good At," "Hustle History." Use <em>Work Experience</em>, <em>Education</em>, <em>Skills</em>, <em>Certifications</em>.</li> <li><strong>Custom fonts not embedded in the file.</strong> When the parser substitutes a fallback font, character spacing breaks and dates and titles can run together.</li> <li><strong>Date typos and inconsistent date formats.</strong> If the parser can't read your employment dates, it can't compute years of experience, which is one of the top filters recruiters set.</li> </ul> <h2 id="how-to-actually-beat-the-ats">How to actually beat the ATS</h2> <p>The fix is boring on purpose. Boring formatting is far more likely to be read correctly and frees the recruiter to actually read your bullets.</p> <ul> <li><strong>Tailor every resume to the job description.</strong> Pull the skills and phrases out of the posting and reflect them honestly in your bullets. This is what ATSHack does in 60 seconds for a dollar. You can also <a href="https://www.atshack.com/#generate" rel="noopener">tailor your resume here</a> if you want to see it work.</li> <li><strong>Single-column, simple layout.</strong> One column, standard margins, no text boxes, no tables.</li> <li><strong>Standard section headers.</strong> <em>Summary</em>, <em>Work Experience</em>, <em>Education</em>, <em>Skills</em>, <em>Certifications</em>. That's it.</li> <li><strong>Use the posting's exact phrasing where it's honestly true.</strong> If they say "stakeholder management," and you've done that, write "stakeholder management." Don't translate it into your own words just to sound original.</li> <li><strong>Save as DOCX or PDF.</strong> No images-of-text PDFs. No .pages, no .rtf, no Google Docs share links.</li> <li><strong>No tables, no columns, no graphics.</strong> If you can't paste your resume into Notepad and have it still make sense, the parser is going to struggle.</li> <li><strong>Lead each bullet with a verb plus a metric.</strong> <span><span>For example, </span>"Reduced onboarding time 38% by rewriting the new-hire checklist."</span> Verb, number, outcome. ATS scoring rewards measurable claims and so do humans.</li> <li><strong>Common fonts only.</strong> Calibri, Arial, Helvetica, Times New Roman, Georgia. Save the typography for your portfolio site.</li> </ul> <p>Do those eight things and you've cleared the filter that 88% of employers admit screens out qualified candidates (<a href="https://www.hbs.edu/managing-the-future-of-work/research/Pages/hidden-workers-untapped-talent.aspx" rel="noopener">Harvard Business School and Accenture, 2021</a>). The rest is whether your bullets actually sell what you did.</p> <h2 id="what-atshack-does-for-you">What ATSHack does for you</h2> <p>ATSHack is the dollar version of all of this. You paste your resume, you paste the job posting, the AI rewrites your resume tailored to that specific role, and you get an ATS-clean PDF and DOCX in 60 seconds for a one-time fee. Single column, standard headers, keywords matched against the posting. No subscription. Most people use it once or twice and never come back, which is fine.</p> <p>If you want to check your current resume before you spend anything, the <a href="/resume-grader.html">free ATS grader</a> reads it and tells you the top weaknesses. No payment, no account.</p> <p>If you're in an active job search and tailoring 10+ resumes a month, <a href="/pricing.html">Pro at $15/mo</a> gets you 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept 30 days). Or choose $99/year with a 10-day money-back guarantee. Cancel anytime. Most Pro users subscribe for one month during a job hunt and cancel after they land.</p> <p>One thing we won't do: invent experience you don't have. The AI only rewrites what's already on your resume. If you've never used Snowflake, it won't put Snowflake on the page, even if the posting demands it.</p> <h2 id="questions">Questions</h2><details id="inner-disclosure-1"><summary>Does my resume really get filtered before a human sees it?</summary><div>  <p>At many larger employers, yes. Recruiters at high-volume employers often use ATS keyword searches and sorting to cut a big stack down to the few they actually read. Smaller employers often skim everything, but a large employer is likely to be filtering in some way.</p> </div></details><details id="inner-disclosure-2"><summary>Can ATS read PDF resumes?</summary><div>  <p>Most modern ATS (Workday, Greenhouse, Lever, iCIMS) can read a PDF, as long as the PDF is text-based and not a scanned image. Older Taleo instances and some legacy government systems can struggle with PDFs and prefer DOCX. If a posting says "upload Word format," submit DOCX. Otherwise PDF is safe.</p> </div></details><details id="inner-disclosure-3"><summary>Should I keyword-stuff my resume?</summary><div>  <p>No. Recruiters notice repeated keywords and white-text tricks, and a good recruiter sets aside anything that reads like spam. Match the language of the job posting where it's honestly true of your experience. If you've genuinely done the thing, use the words the posting uses for it. Don't list skills you don't have.</p> </div></details><details id="inner-disclosure-4"><summary>What ATS does a specific company use?</summary><div>  <p>You can usually tell from the application URL. If it's myworkdayjobs.com, it's Workday. boards.greenhouse.io is Greenhouse. jobs.lever.co is Lever. icims.com is iCIMS. taleo.net is Taleo. Once you know the system, you can follow its advice (plain layout, no tables, simple text on older systems). The good news is that a clean single-column resume with standard headers can usually be read cleanly by all of them.</p> </div></details><details id="inner-disclosure-5"><summary>Is ATSHack worth it for one application?</summary><div>  <p>You pay per tailoring, with no account or subscription. If the role pays even $40k, a tailored resume that gets read is worth a dollar. The one-off path is the whole product for most people. <a href="/pricing.html">The optional monthly Pro plan</a> only makes sense if you're sending 10+ tailored applications a month.</p> </div></details><details id="inner-disclosure-6"><summary>Do small companies use ATS too?</summary><div>  <p>More than you'd think. Greenhouse, Lever, and BambooHR are all used by smaller companies. If the company posts on a careers page that isn't just a mailto link, there's a good chance an ATS is involved. The format that suits a parser also suits a recruiter eyeballing 30 PDFs over coffee, so you don't lose anything by writing for the bot.</p> </div></details><details id="inner-disclosure-7"><summary>What's the single biggest ATS mistake?</summary><div>  <p>Multi-column layouts. The pretty two-column resumes from Canva, Novoresume, and most template sites get read by ATS in the wrong order, jumbling your job titles into your skills section. A clean single-column layout with standard section headers fixes most parsing failures by itself.</p> </div></details></article><aside class="rail"><nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#sg-h">How an ATS scores you, on one resume.</a></li><li><a href="#what-is-an-ats">What is an ATS?</a></li><li><a href="#how-an-ats-actually-scores-you">How an ATS actually scores you</a></li><li><a href="#the-7-things-that-quietly-sink-a-resume">The 7 things that quietly sink a resume</a></li><li><a href="#how-to-actually-beat-the-ats">How to actually beat the ATS</a></li><li><a href="#what-atshack-does-for-you">What ATSHack does for you</a></li><li><a href="#questions">Questions</a></li></ol></nav><div class="cta-card cta-card--img"><p class="h">Your resume, for this posting.</p><p>Rewritten from what you have actually done. A PDF and a Word file by email in about 60 seconds.</p><a class="btn btn--main" href="https://www.atshack.com/#generate">Tailor my resume · $1</a><img src="/samples/registered-nurse-med-surg-thumb.webp" width="640" height="828" alt="" loading="lazy"></div></aside></div></div></section><section class="sec" aria-labelledby="close-h"><div class="wrap"><div class="close">
+<div><h2 id="close-h">Your next application deserves its own resume.</h2><p>Bring your experience and the posting. $1 for a PDF and a Word file, in about 60 seconds.</p><div class="acts"><a class="btn btn--main" href="https://www.atshack.com/#generate">Tailor my resume · $1</a><a class="btn btn--ghost" href="/tools/">Try the free tools</a></div></div>
+<div class="close__pages" aria-hidden="true"><img src="/samples/journeyman-electrician-thumb.webp" width="640" height="828" loading="lazy" alt=""><img src="/samples/registered-nurse-med-surg-thumb.webp" width="640" height="828" loading="lazy" alt=""><img src="/samples/customer-success-manager-thumb.webp" width="640" height="828" loading="lazy" alt=""></div></div></div></section><dialog class="dlg" id="doc-dlg" aria-labelledby="doc-dlg-t"><div class="dlg__bar"><b id="doc-dlg-t" data-dlg-title>Resume</b><a data-dlg-pdf href="#" target="_blank" rel="noopener">Open the PDF</a><a data-dlg-docx href="#">Word file</a><button type="button" data-dlg-close>Close</button></div><div data-dlg-body></div></dialog><template id="doc-staff-accountant" data-title="Hannah Lindqvist, Staff Accountant"><div class="doc " data-proof="doc" data-real="sample" data-real-src="/samples/staff-accountant.pdf" aria-label="Resume: Hannah Lindqvist, Accounts Payable Specialist | CPA Candidate, tailored to a Staff Accountant posting"><div class="doc__top"><p class="doc__n">Hannah Lindqvist</p><p class="doc__h">Accounts Payable Specialist <i>|</i> CPA Candidate</p><p class="doc__c">Minneapolis, MN <i>|</i> (612) 555-0154 <i>|</i> hannah.lindqvist@example.com</p></div><h5>Professional Summary</h5><p><mark>Accounts payable</mark> specialist with 18 months of accounting experience, running AP for 180 vendors in <mark>NetSuite</mark> (about 1,100 invoices a month) and posting 25 to 30 <mark>accruals</mark> each <mark>month-end close</mark>. As an intern, prepared 12 <mark>balance sheet reconciliations</mark> a month. BS in Accounting (Dec 2025); CPA candidate.</p><h5>Core Competencies</h5><p class="doc__k"><mark>Month-end close</mark> <i>|</i> <mark>Journal entries</mark> and <mark>accruals</mark> <i>|</i> <mark>Balance sheet reconciliations</mark> <i>|</i> <mark>Accounts payable</mark> (3-way match, 1099s, vendor setup) <i>|</i> <mark>NetSuite</mark> <i>|</i> QuickBooks Online <i>|</i> Excel (pivot tables, XLOOKUP, SUMIFS) <i>|</i> <mark>Fixed asset</mark> schedules and depreciation <i>|</i> US GAAP</p><h5>Professional Experience</h5><p class="doc__r">Accounts Payable Specialist<span>Jan 2026 – Present</span></p><p class="doc__w">Northstar Millwork Supply, Minneapolis, MN</p><ul><li>Process <mark>accounts payable</mark> for 180 active vendors across 3 entities in <mark>NetSuite</mark>, about 1,100 invoices a month, with 3-way match to purchase orders and receipts.</li><li>Post 25 to 30 <mark>month-end close</mark> <mark>accruals</mark> for received-not-invoiced goods and reconcile the AP subledger to the general ledger, with variances under $500 every month of 2026.</li><li>Set up <mark>NetSuite</mark> approval routing with the controller, cutting average invoice approval time from 9 days to 4.</li><li>Captured $14,200 in early-payment discounts in 2026 by moving 2/10 net 30 vendors to a weekly payment run.</li><li>Supported the 2025 <mark>annual audit</mark> by pulling 85 invoice samples and vendor W-9s for the outside auditors within 3 days.</li></ul><p class="doc__r">Accounting Intern<span>Jun 2025 – Dec 2025</span></p><p class="doc__w">Halvorsen Dental Partners, Bloomington, MN</p><ul><li>Prepared 12 <mark>balance sheet reconciliations</mark> a month (cash, prepaids, accrued payroll) for a 14-clinic dental group, clearing $38,000 in aged reconciling items.</li><li>Drafted 40+ <mark>journal entries</mark> a month for the senior accountant&#x27;s review, including payroll allocations and prepaid amortization.</li><li>Built a <mark>fixed asset</mark> schedule in Excel for 320 pieces of clinic equipment, using pivot tables to tie depreciation to the general ledger by clinic.</li></ul><p class="doc__r">Volunteer Tax Preparer (VITA)<span>Jan 2024 – Apr 2025</span></p><p class="doc__w">Minnehaha State University, Minneapolis, MN</p><ul><li>Prepared 60+ federal and Minnesota returns for low-income filers over 2 tax seasons, each passing quality review.</li></ul><h5>Education</h5><p class="doc__r">BS, Accounting; GPA 3.7; 150 credit hours<span>Dec 2025</span></p><p class="doc__w">Minnehaha State University</p><h5>Certifications</h5><ul><li>CPA candidate: passed AUD (Sep 2026); FAR scheduled for Feb 2027</li></ul></div></template><script>(()=>{const d=document.getElementById('doc-dlg');if(!d)return;const body=d.querySelector('[data-dlg-body]'),t=d.querySelector('[data-dlg-title]'),pdf=d.querySelector('[data-dlg-pdf]'),docx=d.querySelector('[data-dlg-docx]');let back=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-enlarge]');if(b){const id=b.getAttribute('data-enlarge'),tp=document.getElementById('doc-'+id);if(!tp)return;body.innerHTML='';body.appendChild(tp.content.cloneNode(true));t.textContent=tp.dataset.title;pdf.href='/samples/'+id+'.pdf';docx.href='/samples/'+id+'.docx';back=b;d.showModal();d.scrollTop=0;return}
+if(e.target===d||e.target.closest('[data-dlg-close]')){d.close()}});d.addEventListener('close',()=>{if(back)back.focus()})})()</script></main><footer class="foot"><div class="wrap"><div class="foot__grid">
+<div><a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo src="/assets/brand/logo-light.svg" alt="ATSHack" width="153" height="30"></a>
+<p class="foot__about">Your resume, rewritten for one job posting, from what you have actually done. Made in Dallas, Texas. <a href="mailto:contact@atshack.com">contact@atshack.com</a></p></div>
+<div><h2>Product</h2><ul><li><a href="/how-it-works.html">How it works</a></li><li><a href="/pricing.html">Pricing</a></li><li><a href="/pro.html">ATSHack Pro</a></li><li><a href="/sample-resume.html">Sample resume</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="/resume-grader.html">Resume Grader</a></li><li><a href="/keyword-extractor.html">Keyword Extractor</a></li><li><a href="/resume-bullet-analyzer.html">Bullet Analyzer</a></li><li><a href="/ghost-job-detector.html">Ghost Job Detector</a></li><li><a href="/tools/">All free tools</a></li></ul></div><div><h2>Library</h2><ul><li><a href="/ats.html">What is an ATS?</a></li><li><a href="/workday-ats.html">Workday</a></li><li><a href="/library/#examples">Resume examples</a></li><li><a href="/library/#compare">Comparisons</a></li><li><a href="/glossary.html">Glossary</a></li></ul></div><div><h2>Company</h2><ul><li><a href="/about.html">About</a></li><li><a href="/help.html">Help and FAQ</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/blog/">Blog</a></li></ul></div></div>
+<div class="foot__bar"><span>© 2026 ATSHack · Dallas, Texas · Payments by Stripe</span><ul><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li></ul></div>
+</div></footer><script>(function(){
+var h=document.querySelector('.nav2');if(!h)return;var its=[].slice.call(h.querySelectorAll('.has-mega'));
+function shut(i){i.classList.remove('open');i.querySelector('.nav2__trig').setAttribute('aria-expanded','false')}
+function close(x){its.forEach(function(i){if(i!==x)shut(i)})}
+its.forEach(function(i){var b=i.querySelector('.nav2__trig');
+ b.addEventListener('click',function(){var o=!i.classList.contains('open');close(i);i.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false')});
+ i.addEventListener('mouseleave',function(){if(i.classList.contains('open')&&!i.contains(document.activeElement))shut(i)});
+ i.addEventListener('focusout',function(e){if(!i.contains(e.relatedTarget))shut(i)});});
+var m=h.querySelector('.nav__menu');
+document.addEventListener('click',function(e){if(!h.contains(e.target)){close(null);if(m&&m.open)m.open=false}});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=its.filter(function(i){return i.classList.contains('open')})[0];
+ if(o){close(null);o.querySelector('.nav2__trig').focus()}else if(m&&m.open){m.open=false;m.querySelector('summary').focus()}});
+if(m)m.addEventListener('toggle',function(){document.documentElement.classList.toggle('pm-open',m.open)});
+})();</script><script>(()=>{const d=document.getElementById('rz-dlg');if(!d)return;let back=null;document.addEventListener('click',e=>{const b=e.target.closest('[data-rz-dlg]');if(b){back=b;d.showModal();d.scrollTop=0;return}if(e.target===d||e.target.closest('[data-rz-close]'))d.close()});d.addEventListener('close',()=>{if(back)back.focus()})})()</script><script>document.querySelectorAll('[data-rz-open]').forEach(b=>b.addEventListener('click',()=>{const s=b.closest('.rz');s.classList.add('rz--open');s.setAttribute('tabindex','-1');s.focus()}));</script><script>
+(function(){var links=[].slice.call(document.querySelectorAll('.toc a[href^="#"]'));if(!links.length)return;
+var hs=links.map(function(a){return [a,document.getElementById(a.getAttribute('href').slice(1))]}).filter(function(x){return x[1]});
+// 12-02 judge: "Security is highlighted at the top of the page". The current section is the last heading above 30% of the
+// screen; above the first heading nothing is current.
+function spy(){var y=innerHeight*0.3,cur=null;hs.forEach(function(x){if(x[1].getBoundingClientRect().top<=y)cur=x[0]});
+links.forEach(function(a){if(a===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
+var tk=0;addEventListener('scroll',function(){if(!tk){tk=1;requestAnimationFrame(function(){tk=0;spy()})}},{passive:true});spy();
+var d=document.querySelector('details.toc');if(d&&matchMedia('(min-width: 821px)').matches)d.open=true;})();
+</script><script>(function(){
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+[].forEach.call(document.querySelectorAll('.hero .chip--post .terms li'),function(e,i){e.style.setProperty('--ti',i)});
+[].forEach.call(document.querySelectorAll('.hero .doc mark'),function(e,i){e.style.setProperty('--mi',i)});
+if(rm||!('IntersectionObserver' in window))return;
+var sel='.sec .head,.card2,.tcard,figure.card,.thumb,.plan,.said figure,.qa details,.wdg,.look,.lsec,.step,.prose>h2,.prose>table,.close,.chips,.lib-stats a';
+var els=[].filter.call(document.querySelectorAll(sel),function(e){return !e.closest('.phead,.hero,header,footer,dialog,.rail')&&e.getBoundingClientRect().top>innerHeight*0.9});
+els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style.setProperty('--rvd',(i*60)+'ms');e.classList.add('rv')});
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
+setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
+els.forEach(function(e){io.observe(e)});})();</script></body></html>

@@ -20,9 +20,10 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css">
+    <link rel="stylesheet" href="/assets/menubar.css">
 </head>
 <body class="dash dash--success">
-<header class="dash-nav"><div class="dash-wrap dash-nav__in"><a class="dash-logo" href="/" aria-label="ATSHack home"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="163" height="32"></a><nav class="dash-nav__links" aria-label="Main"><a href="/#generate">Tailor a resume</a><a href="/pricing.html">Pricing</a><a href="/login.html" id="navAuthLink" class="dash-nav__cta">Sign in</a><script>(function(){try{var r=localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token");if(r){var p=JSON.parse(r);if(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))){var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");}}}}catch(e){}})();</script></nav></div></header>
+<div id="atsMenubarMount"></div>
 <main class="success-main">
     <div class="success-shell">
 
@@ -107,7 +108,7 @@
             <div class="success-upsell">
                 <p class="success-upsell__eyebrow">Heavy job hunt?</p>
                 <h2 class="success-upsell__title">Pro Annual is $0.16 per resume.</h2>
-                <p class="success-upsell__sub">$99 a year for 50 tailored resumes every month, each with a cover letter and ATS gap report, plus the application tracker and saved resume history. Works out to two months free vs. monthly, and 10-day money-back guarantee on the annual plan.</p>
+                <p class="success-upsell__sub">$99 a year for 50 tailored resumes every month, each with a cover letter and ATS gap report, plus the application tracker and saved resume history. That is $81 less than paying monthly (45% off), with a 10-day money-back guarantee on the annual plan.</p>
                 <div class="success-upsell__cta">
                     <a href="/pricing.html" class="submit-btn submit-btn--inline">
                         <span class="submit-btn__label">Compare Pro plans</span>
@@ -514,5 +515,6 @@
     }
 })();
 </script>
+<script src="/assets/menubar.js" defer></script>
 </body>
 </html>
