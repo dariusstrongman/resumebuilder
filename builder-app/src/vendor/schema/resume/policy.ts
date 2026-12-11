@@ -1,7 +1,7 @@
 import type { ResumeData } from "./data";
 import { accents } from "../../../accents";
 
-export const builderFonts = ["Arimo", "Tinos", "Carlito"] as const;
+export const builderFonts = ["Figtree", "Carlito"] as const;
 export const sectionTitles: Record<string, string> = {
   summary: "Summary", experience: "Experience", education: "Education", projects: "Projects",
   skills: "Skills", languages: "Languages", interests: "Interests", awards: "Awards",
@@ -23,15 +23,17 @@ export function enforceResumeStyle(input: ResumeData): ResumeData {
   data.metadata.page.hideLinkUnderline = true;
   data.metadata.page.format = data.metadata.page.format === "letter" ? "letter" : "a4";
   data.metadata.layout.pages = [{ fullWidth: true, main: [...new Set(data.metadata.layout.pages.flatMap(p => [...p.main, ...p.sidebar]))].filter(id => id !== "cover-letter"), sidebar: [] }];
-  data.metadata.design.colors.text = data.metadata.template === "classic" ? "#000000" : "#111111";
+  data.metadata.design.colors.text = data.metadata.template === "atshack" ? "#000000" : "#111111";
   if (!accents.some(a => a.hex === data.metadata.design.colors.primary)) data.metadata.design.colors.primary = accents[0].hex;
-  if (data.metadata.template === "executive") data.metadata.typography.heading.fontFamily = "Tinos";
+  const house = data.metadata.template === "atshack";
   data.metadata.design.colors.background = "rgba(255, 255, 255, 1)";
   data.metadata.design.level.type = "hidden" as typeof data.metadata.design.level.type;
   data.metadata.design.entry = { layout: "stacked", lead: "role", accent: "none" };
-  const family = (builderFonts as readonly string[]).includes(data.metadata.typography.body.fontFamily) ? data.metadata.typography.body.fontFamily : "Arimo";
-  data.metadata.typography.body = { ...data.metadata.typography.body, fontFamily: family, fontWeights: ["400", "700"] };
-  data.metadata.typography.heading = { ...data.metadata.typography.heading, fontFamily: data.metadata.template === "executive" ? "Tinos" : family, fontWeights: ["400", "700"] };
+  data.metadata.page.marginX = house ? 54 : 48;
+  data.metadata.page.marginY = house ? 54 : 48;
+  const family = house ? "Carlito" : "Figtree";
+  data.metadata.typography.body = { ...data.metadata.typography.body, fontFamily: family, fontWeights: ["400", "700"], fontSize: Math.max(9.5, data.metadata.typography.body.fontSize) };
+  data.metadata.typography.heading = { ...data.metadata.typography.heading, fontFamily: house || data.metadata.template === "executive" ? "Newsreader" : family, fontWeights: ["400", "700"] };
   for (const section of [data.summary, ...Object.values(data.sections), ...data.customSections]) {
     section.columns = 1;
     section.icon = "";

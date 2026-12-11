@@ -11,7 +11,7 @@ import "./preview"; // Configure the bundled PDF.js worker.
 type Thumbnail = { src: string; text: string };
 const thumbnails = new Map<string, Promise<Thumbnail>>();
 function sampleThumbnail(look: Template, accent: string) {
-  const key = `${look}:${look === "classic" ? "black" : accent}`;
+  const key = `${look}:${look === "atshack" ? "black" : accent}`;
   const existing = thumbnails.get(key);
   if (existing) return existing;
   const render = (async () => {
@@ -119,7 +119,12 @@ export function LookPicker({
           >
             <div className="look-card-top">
               <h2>{look.name}</h2>
-              {data.metadata.template === look.id && <strong>Selected</strong>}
+              {look.id === "atshack" && (
+                <strong className="default-look">Default</strong>
+              )}
+              {data.metadata.template === look.id && look.id !== "atshack" && (
+                <strong>Selected</strong>
+              )}
             </div>
             <p>{look.description}</p>
             <span className="sample-label">Sample</span>
@@ -134,7 +139,7 @@ export function LookPicker({
                 <SamplePage look={look.id} accent={colorFor(look.id)} />
               </div>
             </button>
-            {!compact && look.id !== "classic" && (
+            {!compact && look.id !== "atshack" && (
               <AccentPicker
                 label={`${look.name} accent`}
                 value={colorFor(look.id)}

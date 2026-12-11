@@ -272,6 +272,26 @@ function entryPaginationRepairs(layout: RenderWithLayoutResult["layout"], splitI
 const isFixed = (element: ElementInfo): boolean =>
 	element.sourceLocation?.file === FIXED_SOURCE || element.children.some(isFixed);
 
+/** A section heading must share its page with the first entry or paragraph. */
+function orphanSections(layout: RenderWithLayoutResult["layout"]) {
+  const heads = new Map<string, number>();
+  const bodies = new Map<string, number>();
+  layout.pages.forEach((page, pageIndex) => {
+    const visit = (e: ElementInfo, inherited = "") => {
+      const source = e.sourceLocation?.file;
+      const key = source?.startsWith(NODE_SOURCE_PREFIX) || source?.startsWith(NODE_CONTENT_PREFIX) ? source.slice(source.indexOf(":") + 1) : inherited;
+      const section = key.match(/^(.*?\/section-[^/]+)/)?.[1];
+      if (section && e.kind === "Text" && !offPage(e.y)) {
+        const store = key.includes("/section-heading") ? heads : bodies;
+        if (!store.has(section)) store.set(section, pageIndex);
+      }
+      for (const c of e.children) visit(c, key);
+    };
+    for (const e of page.elements) visit(e);
+  });
+  return [...heads].filter(([key, page]) => (bodies.get(key) ?? page) > page).map(([key]) => key);
+}
+
 /** Flow constraints for large items, and marker/row repairs for items that still split (see `LIST_ROLE`). */
 function listPaginationRepairs(layout: RenderWithLayoutResult["layout"]) {
 	const markerPage = new Map<number, number>();
@@ -395,7 +415,7 @@ export const resumeFontRequests = (data: ResumeData) =>
 		data.metadata.typography,
 		data.metadata.page.locale as Locale,
 		resumeContentScripts(data),
-		resumeUsesItalic(data),
+		data.metadata.template === "atshack" || resumeUsesItalic(data),
 	).fonts;
 
 /**
@@ -576,6 +596,13 @@ export async function renderResumeElement(
 		keepNestedRowsWhole ||= first !== undefined || misplacesABox(result);
 		({ result, warnings } = await layOut(keepNestedRowsWhole));
 	}
+    for (;;) {
+      const orphan = orphanSections(result.layout).find(key => !breakBeforeNodes.has(key));
+      if (!orphan) break;
+      breakBeforeNodes.add(orphan);
+      ({ result, warnings } = await layOut(keepNestedRowsWhole));
+    }
+
 	if (entryPaginationRepairs(result.layout, splitListItems).orphans.length > 0)
 		warnings.push("render defect: the engine couldn't keep an entry header with its content");
 	if (misplacesABox(result))

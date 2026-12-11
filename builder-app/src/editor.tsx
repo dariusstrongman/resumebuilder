@@ -14,10 +14,7 @@ import type {
   ResumeData,
 } from "@reactive-resume/schema/resume/data";
 import { sectionDefaults } from "@reactive-resume/schema/resume/default";
-import {
-  builderFonts,
-  sectionTitles,
-} from "@reactive-resume/schema/resume/policy";
+import { sectionTitles } from "@reactive-resume/schema/resume/policy";
 import { LookPicker } from "./look-picker";
 import {
   addSection,
@@ -764,7 +761,7 @@ export function DesignPanel({
           }
         />
       </div>
-      {data.metadata.template !== "classic" && (
+      {data.metadata.template !== "atshack" && (
         <AccentPicker
           value={data.metadata.design.colors.primary}
           onChange={(hex) =>
@@ -788,98 +785,69 @@ export function DesignPanel({
             <option value="letter">Letter</option>
           </select>
         </Field>
-        <Field label="Font" wide>
-          <select
-            value={body.fontFamily}
-            onChange={(e) =>
-              update((draft) => {
-                draft.metadata.typography.body.fontFamily = e.target.value;
-                draft.metadata.typography.heading.fontFamily = e.target.value;
-              }, true)
-            }
-          >
-            {builderFonts.map((font) => (
-              <option key={font}>{font}</option>
+        {data.metadata.template !== "atshack" && (
+          <>
+            <Field label="Body size (pt)">
+              <input
+                type="number"
+                min="9.5"
+                max="16"
+                step="0.5"
+                value={body.fontSize}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  if (n >= 9.5 && n <= 16)
+                    update((draft) => {
+                      draft.metadata.typography.body.fontSize = n;
+                    });
+                }}
+              />
+            </Field>
+            <Field label="Line spacing">
+              <input
+                type="number"
+                min="1"
+                max="2"
+                step="0.05"
+                value={body.lineHeight}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  if (n >= 1 && n <= 2)
+                    update((draft) => {
+                      draft.metadata.typography.body.lineHeight = n;
+                    });
+                }}
+              />
+            </Field>
+            {(
+              [
+                ["gapY", "Section spacing (pt)", 2, 40],
+                ["gapX", "Detail spacing (pt)", 2, 12],
+              ] as const
+            ).map(([field, label, min, max]) => (
+              <Field key={field} label={label}>
+                <input
+                  type="number"
+                  min={min}
+                  max={max}
+                  step="1"
+                  value={page[field]}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    if (n >= min && n <= max)
+                      update((draft) => {
+                        draft.metadata.page[field] = n;
+                      });
+                  }}
+                />
+              </Field>
             ))}
-          </select>
-        </Field>
-        <Field label="Body size (pt)">
-          <input
-            type="number"
-            min="8"
-            max="16"
-            step="0.5"
-            value={body.fontSize}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              if (n >= 8 && n <= 16)
-                update((draft) => {
-                  draft.metadata.typography.body.fontSize = n;
-                });
-            }}
-          />
-        </Field>
-        <Field label="Heading size (pt)">
-          <input
-            type="number"
-            min="10"
-            max="22"
-            step="0.5"
-            value={data.metadata.typography.heading.fontSize}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              if (n >= 10 && n <= 22)
-                update((draft) => {
-                  draft.metadata.typography.heading.fontSize = n;
-                });
-            }}
-          />
-        </Field>
-        <Field label="Line spacing">
-          <input
-            type="number"
-            min="1"
-            max="2"
-            step="0.05"
-            value={body.lineHeight}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              if (n >= 1 && n <= 2)
-                update((draft) => {
-                  draft.metadata.typography.body.lineHeight = n;
-                });
-            }}
-          />
-        </Field>
-        {(
-          [
-            ["marginX", "Side margins (pt)", 5, 100],
-            ["marginY", "Top/bottom margins (pt)", 5, 100],
-            ["gapY", "Section spacing (pt)", 2, 40],
-            ["gapX", "Detail spacing (pt)", 2, 12],
-          ] as const
-        ).map(([field, label, min, max]) => (
-          <Field key={field} label={label}>
-            <input
-              type="number"
-              min={min}
-              max={max}
-              step="1"
-              value={page[field]}
-              onChange={(e) => {
-                const n = Number(e.target.value);
-                if (n >= min && n <= max)
-                  update((draft) => {
-                    draft.metadata.page[field] = n;
-                  });
-              }}
-            />
-          </Field>
-        ))}
+          </>
+        )}
       </div>
       <p className="muted">
-        Every look uses selectable text and a single column. Name, section
-        headings, job titles, degree and dates are bold.
+        Every look uses selectable text and a single column. Clear titles and
+        headings keep the page easy to scan.
       </p>
     </>
   );

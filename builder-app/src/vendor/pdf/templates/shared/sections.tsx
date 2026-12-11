@@ -387,7 +387,7 @@ const SectionShell = ({ sectionId, title, showHeading = true, children }: Sectio
 			<SemanticNodeKeyProvider nodeKey={sectionNodeKey}>
 				<View style={resolvedSectionStyle} {...flowProps} data-resume-node={sectionNodeKey}>
 					{showHeading && sectionHeadingEnabled && (
-						<View style={composeStyles(sectionHeadingContainerStyle)}><Heading style={composeStyles(sectionHeadingStyle)}>{sectionTitle}</Heading></View>
+						<View data-resume-node={sectionHeadingNodeKey} style={composeStyles(sectionHeadingContainerStyle)}><Heading style={composeStyles(sectionHeadingStyle)}>{sectionTitle}</Heading></View>
 					)}
 					{children}
 				</View>
@@ -1140,6 +1140,11 @@ const ExperienceSection = ({ sectionId = "experience", sectionData }: ItemSectio
 
 					// Each row's trailing text moves up a row when the first row has none; role-first swaps the rows.
 					const renderSplitHeader = () => {
+                        if (data.metadata.template === "atshack") return <>
+                          <ItemTitle field="position">{item.position}</ItemTitle>
+                          <Text semanticField="company" style={{ fontStyle: "italic" }}>{[item.company, item.location, item.period].filter(Boolean).join(" | ")}</Text>
+                        </>;
+
 						const [firstTrailing, secondTrailing] = roleFirst
 							? (["period", "location"] as const)
 							: (["location", "period"] as const);
@@ -1337,55 +1342,21 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
 
 					// The first row's pair moves up a row when it's empty; role-first swaps the rows.
 					const renderSplitHeader = () => {
-						const pairs = {
-							"education-degree-grade": [
-								{ field: "degree", value: item.degree },
-								{ field: "grade", value: item.grade },
-							],
-							"education-location-period": [
-								{ field: "location", value: item.location },
-								{ field: "period", value: item.period },
-							],
-						} as const;
-						const [firstHost, secondHost] = roleFirst
-							? (["education-location-period", "education-degree-grade"] as const)
-							: (["education-degree-grade", "education-location-period"] as const);
-						const hasPair = (host: keyof typeof pairs) => pairs[host].some(({ value }) => hasSplitRowText(value));
-						const hasFirst = hasPair(firstHost);
-						const hasSecondPair = hasPair(secondHost);
-						const hasSecond = Boolean((roleFirst ? item.school : item.area).trim());
-						const pairRuns = (host: keyof typeof pairs) => (
-							<SemanticTextRuns host={host} separator=" • " runs={pairs[host]} style={composeStyles(alignEndStyle)} />
-						);
+                        if (data.metadata.template === "atshack") return <>
+                          <ItemTitle field="degree">{item.degree || item.area}</ItemTitle>
+                          <Text semanticField="school" style={{ fontStyle: "italic" }}>{[item.school, item.period].filter(Boolean).join(" | ")}</Text>
+                          <Text>{[item.degree ? item.area : "", item.location, item.grade].filter(Boolean).join(" | ")}</Text>
+                        </>;
+                        // Keep the education date by itself at the content edge, beside the degree.
+                        return <>
+                          <View style={composeStyles(splitRowStyle)}>
+                            <ItemTitle field="degree">{item.degree || item.area}</ItemTitle>
+                            <Text semanticField="period" style={composeStyles(alignEndStyle)}>{item.period}</Text>
+                          </View>
+                          {item.degree && item.area && <Text semanticField="area">{item.area}</Text>}
+                          <Text semanticField="school">{[item.school, item.location, item.grade].filter(Boolean).join(" | ")}</Text>
+                        </>;
 
-						return (
-							<>
-								<View style={composeStyles(splitRowStyle)}>
-									{roleFirst ? (
-										<ItemTitle field="area">{item.area}</ItemTitle>
-									) : (
-										<ItemTitle field="school" website={item.website}>
-											{item.school}
-										</ItemTitle>
-									)}
-									{(hasFirst || hasSecondPair) && pairRuns(hasFirst ? firstHost : secondHost)}
-								</View>
-
-								{(hasSecond || (hasFirst && hasSecondPair)) && (
-									<View style={hasSecond ? splitRowStyle : getTrailingOnlySplitRowStyle(splitRowStyle)}>
-										{hasSecond &&
-											(roleFirst ? (
-												<ItemTitle field="school" website={item.website} bold={false}>
-													{item.school}
-												</ItemTitle>
-											) : (
-												<Text semanticField="area">{item.area}</Text>
-											))}
-										{hasFirst && hasSecondPair && pairRuns(secondHost)}
-									</View>
-								)}
-							</>
-						);
 					};
 
 					const renderHeader = () => {
@@ -1541,7 +1512,11 @@ const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<S
 
 	if (items.length === 0) return null;
 
-	const isInlineSkillsItem = "layout" in skills && skills.layout === "inline";
+	if (data.metadata.template === "atshack") return <SectionShell sectionId={sectionId} title={skills.title}>
+      <Text>{items.flatMap(item => [item.name, item.proficiency, ...item.keywords]).filter(Boolean).join(" | ")}</Text>
+    </SectionShell>;
+
+    const isInlineSkillsItem = "layout" in skills && skills.layout === "inline";
 	const nameColumnStyle = isInlineSkillsItem ? inlineSkillsNameColumnStyle[placement] : undefined;
 
 	return (

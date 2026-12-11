@@ -8,7 +8,7 @@ export async function loadFonts(requests: readonly PdfFontRequest[], _webFontBas
    if (url.origin !== globalThis.location.origin || !url.pathname.startsWith("/builder/fonts/")) throw new Error("Only bundled resume fonts are supported.");
    let bytes = cache.get(url.href);
    if (!bytes) { bytes = fetch(url, { redirect: "error" }).then(async response => { if (!response.ok) throw new Error(`Font failed: ${response.status}`); return prepareFontBytes(new Uint8Array(await response.arrayBuffer())); }); cache.set(url.href, bytes); bytes.catch(() => cache.delete(url.href)); }
-   return { family: request.family, weight: request.weight, italic: false, src: await bytes };
+   return { family: request.family, weight: request.weight, italic: request.italic, src: await bytes };
  }));
  return { fonts, warnings: [], missing: [] };
 }

@@ -1,3 +1,4 @@
+import houseMetrics from "../../house-metrics.json";
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import type { ResumeRenderOptions } from "./context";
 import type { PageMap } from "./page-map";
@@ -63,7 +64,7 @@ export const createResumePdfBlob = async ({
 	const ready = Promise.all([loadEngine(), loadFontPreparer()]);
 	// A failed engine download surfaces from the render; this only keeps it from being reported unhandled.
 	ready.catch(() => undefined);
-	const result = await renderResume(
+	let result = await renderResume(
 		{
 			renderSerializedDocWithLayout: async (document) => {
 				await ready;
@@ -73,6 +74,33 @@ export const createResumePdfBlob = async ({
 		},
 		{ ...input, data },
 	);
+    if (data.metadata.template === "atshack") {
+      // The same nine house presets as resume-core. Fitting never cuts the user's writing.
+      const extent = (r: typeof result) => {
+        const pages = r.layout.pages;
+        const p = pages[pages.length - 1];
+        let bottom = 0;
+        const visit = (e: (typeof p.elements)[number]) => {
+          if (e.kind === "Text") bottom = Math.max(bottom, e.y + e.height);
+          for (const c of e.children) visit(c);
+        };
+        for (const e of p.elements) visit(e);
+        return { pages: pages.length, fill: (bottom - 54) / (p.height - 108) };
+      };
+      const wanted = extent(result).pages > 1 ? 2 : 1;
+      for (const index of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+        const preset = houseMetrics.layouts[index];
+        data.metadata.typography.body.fontSize = preset.body;
+        data.metadata.typography.body.lineHeight = preset.lh;
+        const candidate = await renderResume({
+          renderSerializedDocWithLayout: async document => { await ready; return forme.renderSerializedDocWithLayout(document); },
+          prepareFont: async (bytes, text) => (await ready)[1](bytes, text),
+        }, { ...input, data, renderOptions: { ...input.renderOptions, houseLayout: index } });
+        if (extent(candidate).pages <= wanted) { result = candidate; break; }
+        if (index === 8) result = candidate;
+      }
+    }
+
 	assertPdfFonts(result, input.fontMirrorUrl);
 	const { pdf, pageMap, warnings } = result;
 	onPageMap?.(pageMap);

@@ -53,7 +53,7 @@ export const defaultResumeData: ResumeData = {
 	},
 	customSections: [],
 	metadata: {
-		template: "classic",
+		template: "atshack",
 		layout: {
 			sidebarWidth: 35,
 			pages: [

@@ -1,3 +1,4 @@
+import houseMetrics from "../../../../house-metrics.json";
 import type { Style } from "../../forme/style-types";
 import type { ReactElement, ReactNode } from "react";
 import { cloneElement, isValidElement } from "react";
@@ -79,7 +80,7 @@ const applyRtlDirectionRecursively = (
 };
 
 export const RichText = ({ children, semanticField }: RichTextProps) => {
-	const { metadata, rtl } = useRender();
+	const { metadata, rtl, renderOptions } = useRender();
 	const parentNodeKey = useSemanticNodeKey();
 	const fieldNodeKey =
 		parentNodeKey && semanticField ? semanticNodeKeys.field(parentNodeKey, semanticField) : undefined;
@@ -99,7 +100,8 @@ export const RichText = ({ children, semanticField }: RichTextProps) => {
 	const richListItemMarkerStyle = useTemplateStyle("richListItemMarker");
 	const richListItemContentStyle = useTemplateStyle("richListItemContent");
 	const bodyLineHeight = resolveRichTextBodyLineHeight(richParagraphStyle, richListItemContentStyle);
-	const proseSpacing = createRichTextProseSpacing(bodyLineHeight);
+	const house = houseMetrics.layouts[renderOptions.houseLayout ?? 2];
+    const proseSpacing = metadata.template === "atshack" ? { paragraph: { marginTop: 0, marginBottom: house.head }, listItem: { marginTop: 0, marginBottom: house.li } } : createRichTextProseSpacing(bodyLineHeight);
 
 	const normalizedHtml = normalizeRichTextHtml(children, {
 		direction: rtl ? "rtl" : "ltr",
@@ -373,6 +375,7 @@ export const RichText = ({ children, semanticField }: RichTextProps) => {
 			stylesheet={createRichTextStylesheet({
 				boldStyle,
 				hideLinkUnderline: metadata.page.hideLinkUnderline,
+                richListRuleStyle: metadata.template === "atshack" ? { marginTop: house.head } : undefined,
 				linkStyle,
 				richParagraphStyle,
 				proseSpacing,

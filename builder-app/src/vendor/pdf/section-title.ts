@@ -33,6 +33,10 @@ export const getResumeSectionTitle = (data: ResumeData, sectionId: string, legac
 	const section = findSection(data, sectionId);
 	if (!section) return legacyFallback ?? sectionId;
 	if (section.title.trim()) return section.title;
+    if (data.metadata.template === "atshack") {
+      if (sectionId === "summary") return "Professional Summary";
+      if (sectionId === "experience") return "Professional Experience";
+    }
 
 	const type = "type" in section ? section.type : sectionId;
 	const english = defaultEnglishTitles[type] ?? type;

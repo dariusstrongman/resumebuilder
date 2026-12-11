@@ -126,7 +126,7 @@ export type TemplateSemanticManifest = {
 };
 
 const TEMPLATE_SEMANTIC_MANIFESTS = {
- classic: { ...onyxSemanticManifest, template: "classic" },
+ atshack: { ...onyxSemanticManifest, template: "atshack" },
  modern: { ...onyxSemanticManifest, template: "modern" },
  executive: { ...onyxSemanticManifest, template: "executive" },
  bold: { ...onyxSemanticManifest, template: "bold" },

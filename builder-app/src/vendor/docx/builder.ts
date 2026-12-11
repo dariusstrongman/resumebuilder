@@ -284,7 +284,7 @@ export function buildDocument(
 	options: DocxRenderOptions = {},
 ): Document {
 	assertResumeRenderBudget(data);
-	const colorHex = data.metadata.template === "classic" ? "000000" : getColorHex(data.metadata.design.colors.primary, "0B1F3A");
+	const colorHex = data.metadata.template === "atshack" ? "000000" : getColorHex(data.metadata.design.colors.primary, "0B1F3A");
 	const textColorHex = getColorHex(data.metadata.design.colors.text, "000000");
 	const bgColorHex = getColorHex(data.metadata.design.colors.background, "FFFFFF");
 

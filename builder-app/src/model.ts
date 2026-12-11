@@ -47,8 +47,8 @@ export function blankResume(): ResumeData {
     lineHeight: 1.25,
   };
   data.metadata.design.colors.primary = "#0B1F3A";
-  data.metadata.page.marginX = 42;
-  data.metadata.page.marginY = 40;
+  data.metadata.page.marginX = 48;
+  data.metadata.page.marginY = 48;
   data.metadata.page.gapY = 16;
   return enforceResumeStyle(parseResumeData(data));
 }

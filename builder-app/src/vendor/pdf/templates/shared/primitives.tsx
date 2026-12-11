@@ -154,7 +154,7 @@ export const Text = ({
 		<PdfText
 			{...props}
 			{...resolvedPdfTextProps(resolved)}
-			style={composeStyles(textStyle, asStyleInput(style), resolved.style, safeTextStyle, { color: metadata.template === "bold" && ["position", "period", "date"].includes(field) ? metadata.design.colors.primary : metadata.design.colors.text, fontWeight: ["position", "degree", "period", "date"].includes(field) ? 700 : 400 })}
+			style={composeStyles(textStyle, asStyleInput(style), resolved.style, safeTextStyle, { fontStyle: metadata.template === "atshack" && ["company", "school"].includes(field) ? "italic" : "normal", color: metadata.template === "bold" && ["position", "period", "date"].includes(field) ? metadata.design.colors.primary : metadata.design.colors.text, fontWeight: ["position", "degree", "period", "date"].includes(field) ? 700 : 400 })}
 		/>
 	);
 };

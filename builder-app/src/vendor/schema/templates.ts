@@ -1,8 +1,8 @@
 import z from "zod";
-export const templateSchema = z.enum(["classic", "modern", "executive", "bold"]);
+export const templateSchema = z.enum(["atshack", "modern", "executive", "bold"]);
 export type Template = z.infer<typeof templateSchema>;
 export const builderTemplates = [
-  { id: "classic", name: "Classic", description: "Refined black and white. Quietly confident." },
+  { id: "atshack", name: "ATSHack", description: "The ATSHack format, with clear black headings." },
   { id: "modern", name: "Modern", description: "A crisp color band and clear section headings." },
   { id: "executive", name: "Executive", description: "An elegant serif name with room to breathe." },
   { id: "bold", name: "Bold", description: "A strong accent bar and thoughtful details." },

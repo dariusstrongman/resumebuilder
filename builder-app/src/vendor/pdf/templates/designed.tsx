@@ -1,3 +1,4 @@
+import houseMetrics from "../../../house-metrics.json";
 import type { TemplatePageProps } from "../document";
 import type { TemplateStyleSlots } from "./shared/types";
 import { Page, Text, View, Svg } from "#react-pdf-renderer";
@@ -27,12 +28,13 @@ export function DesignedPage({
   const { metadata, basics, renderOptions } = data;
   const { base, metrics } = useTemplateBase();
   const look = metadata.template;
-  const classic = look === "classic";
+  const house = look === "atshack";
   const modern = look === "modern";
   const executive = look === "executive";
   const bold = look === "bold";
-  const accent = classic ? "#000000" : metadata.design.colors.primary;
-  const ink = classic ? "#000000" : "#111111";
+  const a = houseMetrics.layouts[renderOptions.houseLayout ?? 2];
+  const accent = house ? "#000000" : metadata.design.colors.primary;
+  const ink = house ? "#000000" : "#111111";
   const faded = (section: string) =>
     renderOptions.previewSampleSections?.includes(section) ? 0.38 : 1;
   const styles: TemplateStyleSlots = {
@@ -40,37 +42,44 @@ export function DesignedPage({
     heading: {
       ...base.heading,
       fontFamily: metadata.typography.body.fontFamily,
-      fontSize: 11.5,
-      lineHeight: 1.25,
-      color: executive || classic ? ink : accent,
+      fontSize: house ? a.body : 11.5,
+      lineHeight: house ? a.lh : 1.25,
+      color: executive || house ? ink : accent,
     },
-    section: { rowGap: 7 },
+    section: { rowGap: house ? a.h2a : 7 },
     sectionHeading: {
-      fontSize: executive ? 10.5 : 11.5,
-      letterSpacing: executive ? 0.8 : classic ? 0.8 : 0.4,
-      textTransform: executive ? "uppercase" : "none",
+      fontSize: house ? a.body : executive ? 10 : 11.5,
+      letterSpacing: executive ? 1.1 : house ? 0 : 0.4,
+      textTransform: house || executive ? "uppercase" : "none",
     },
     sectionHeadingContainer:
-      modern || classic
+      modern || house
         ? {
-            borderBottomWidth: classic ? 0.5 : 0.7,
-            borderBottomColor: accent,
-            paddingBottom: 5,
-            marginBottom: 2,
+            borderBottomWidth: house ? 0.6 : 0.7,
+            borderBottomColor: house ? "#9a9a9a" : accent,
+            paddingBottom: house ? 2 : 3,
+            marginBottom: 0,
           }
         : {},
-    sectionItems: { rowGap: executive ? 18 : 14 },
-    item: { rowGap: 5 },
+    sectionItems: { rowGap: house ? a.job : executive ? 18 : 14 },
+    item: { rowGap: house ? 0 : 4 },
     small: { fontSize: metadata.typography.body.fontSize },
+    ...(house ? {
+      text: { ...base.text, fontSize: a.body, lineHeight: a.lh },
+      richParagraph: { ...base.richParagraph, fontSize: a.body, lineHeight: a.lh },
+      richListItemContent: { ...base.richListItemContent, fontSize: a.body, lineHeight: a.lh },
+      richListItemMarker: { ...base.richListItemMarker, fontSize: a.body, lineHeight: a.lh, width: 10 },
+      richListItemRow: { ...base.richListItemRow, columnGap: 4 },
+    } : {}),
     // Titles precede dates, organizations, descriptions, then the next entry.
     splitRow: {
       flexDirection: "row",
       justifyContent: "space-between",
-      flexWrap: "wrap",
+      flexWrap: "nowrap",
       alignItems: "baseline",
       columnGap: 12,
     },
-    div: { rowGap: 4 },
+    div: { rowGap: house ? 0 : 2 },
   };
   const contact = [
     basics.email,
@@ -89,7 +98,7 @@ export function DesignedPage({
         color: ink,
         paddingHorizontal: metrics.page.paddingHorizontal,
         paddingVertical: metrics.page.paddingVertical,
-        rowGap: executive ? metrics.sectionGap + 7 : metrics.sectionGap + 2,
+        rowGap: house ? a.h2b : executive ? metrics.sectionGap + 7 : metrics.sectionGap + 2,
       }}
     >
       <TemplateProvider
@@ -105,11 +114,11 @@ export function DesignedPage({
             )}
             style={{
               opacity: faded("basics"),
-              ...(executive ? { paddingTop: 22 } : {}),
+              
               ...(modern
                 ? {
                     backgroundColor: accent,
-                    padding: 22,
+                    padding: 16,
                     marginLeft: 0,
                     marginRight: 0,
                     marginTop: 0,
@@ -123,25 +132,20 @@ export function DesignedPage({
                     paddingVertical: 5,
                   }
                 : {}),
-              ...(classic
-                ? {
-                    borderBottomColor: "#000000",
-                    borderBottomWidth: 1,
-                    paddingBottom: 15,
-                  }
-                : {}),
-              rowGap: 8,
+              ...(house ? { alignItems: "center", paddingBottom: a.top, marginBottom: 0, textAlign: "center" } : {}),
+              rowGap: house ? 0 : 6,
             }}
           >
             <Text
               style={{
-                fontFamily: executive
-                  ? "Tinos"
+                fontFamily: executive || house
+                  ? "Newsreader"
                   : metadata.typography.body.fontFamily,
                 fontWeight: 700,
-                fontSize: executive ? 34 : bold ? 30 : 28,
-                lineHeight: 1.12,
-                letterSpacing: classic ? 0.3 : 0,
+                fontSize: house ? a.h1 : executive ? 34 : bold ? 30 : 28,
+                lineHeight: house ? 1.1 : 1.12,
+                marginBottom: house ? 4 : 0,
+                letterSpacing: house ? 0.3 : 0,
                 color: modern ? "#ffffff" : ink,
               }}
             >
@@ -150,7 +154,10 @@ export function DesignedPage({
             {basics.headline && (
               <Text
                 style={{
-                  fontSize: 11,
+                  fontSize: house ? a.body : 11,
+                  lineHeight: house ? a.lh : 1.35,
+                  marginBottom: house ? 4 : 0,
+                  textTransform: house ? "uppercase" : "none",
                   fontWeight: 400,
                   color: modern ? "#ffffff" : ink,
                 }}
@@ -158,7 +165,7 @@ export function DesignedPage({
                 {basics.headline}
               </Text>
             )}
-            <View
+            {house ? <Text style={{ textAlign: "center", fontSize: a.body, lineHeight: a.lh, marginBottom: 1 }}>{contact.map(c => c.value).join(" | ")}</Text> : <View
               style={{
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -195,6 +202,8 @@ export function DesignedPage({
                 </View>
               ))}
             </View>
+            }
+            {modern && <Svg width={32} height={2} viewBox="0 0 32 2" content={'<rect width="32" height="2" fill="#FFB547"/>'} style={{ marginTop: 2 }} />}
             {executive && (
               <View
                 style={{

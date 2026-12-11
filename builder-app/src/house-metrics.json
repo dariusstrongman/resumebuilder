@@ -1,0 +1,121 @@
+{
+  "source": "assets/editor/resume-core.js",
+  "sha256": "e5d6cfb9f502e10674d643bbc1fed16fb97781e9ac39a6c3920f4c7c60447af8",
+  "page": {
+    "w": 612,
+    "h": 792,
+    "margin": 54
+  },
+  "layouts": [
+    {
+      "name": "airy",
+      "body": 11.5,
+      "lh": 1.48,
+      "h1": 27,
+      "top": 12,
+      "h2b": 19,
+      "h2a": 7,
+      "job": 15,
+      "li": 5,
+      "head": 5
+    },
+    {
+      "name": "airy+",
+      "body": 11.5,
+      "lh": 1.43,
+      "h1": 26.5,
+      "top": 11,
+      "h2b": 17,
+      "h2a": 6.5,
+      "job": 13,
+      "li": 4.25,
+      "head": 4.5
+    },
+    {
+      "name": "roomy",
+      "body": 11.5,
+      "lh": 1.38,
+      "h1": 26,
+      "top": 10,
+      "h2b": 15,
+      "h2a": 6,
+      "job": 11,
+      "li": 3.5,
+      "head": 4
+    },
+    {
+      "name": "roomy+",
+      "body": 11.25,
+      "lh": 1.33,
+      "h1": 25,
+      "top": 8,
+      "h2b": 13.5,
+      "h2a": 5.5,
+      "job": 10,
+      "li": 3.25,
+      "head": 4
+    },
+    {
+      "name": "normal",
+      "body": 11,
+      "lh": 1.28,
+      "h1": 24,
+      "top": 6,
+      "h2b": 12,
+      "h2a": 5,
+      "job": 9,
+      "li": 3,
+      "head": 4
+    },
+    {
+      "name": "normal+",
+      "body": 10.75,
+      "lh": 1.24,
+      "h1": 23.5,
+      "top": 5,
+      "h2b": 11,
+      "h2a": 4.5,
+      "job": 8,
+      "li": 2.5,
+      "head": 3.5
+    },
+    {
+      "name": "snug",
+      "body": 10.5,
+      "lh": 1.2,
+      "h1": 23,
+      "top": 4,
+      "h2b": 10,
+      "h2a": 4,
+      "job": 7,
+      "li": 2,
+      "head": 3
+    },
+    {
+      "name": "snug+",
+      "body": 10.25,
+      "lh": 1.17,
+      "h1": 22.5,
+      "top": 3.5,
+      "h2b": 9,
+      "h2a": 3.5,
+      "job": 6,
+      "li": 1.75,
+      "head": 2.5
+    },
+    {
+      "name": "tight",
+      "body": 10,
+      "lh": 1.14,
+      "h1": 22,
+      "top": 3,
+      "h2b": 8,
+      "h2a": 3,
+      "job": 5,
+      "li": 1.5,
+      "head": 2
+    }
+  ],
+  "minBody": 10,
+  "fillMin": 0.85
+}
