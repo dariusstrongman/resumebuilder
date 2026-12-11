@@ -54,7 +54,7 @@ export default defineConfig({
   },
   worker: { format: "es" },
   build: {
-    outDir: "../builder",
+    outDir: process.env.BUILDER_OUT_DIR || "../builder",
     emptyOutDir: true,
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 2500,

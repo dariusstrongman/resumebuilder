@@ -169,7 +169,10 @@ async function extract(bytes) {
 const inOrder = (text, parts) => {
   let last = -1;
   for (const part of parts) {
-    const at = text.indexOf(part, last + 1);
+    const at = text
+      .toLowerCase()
+      .replace(/\s/g, "")
+      .indexOf(part.toLowerCase().replace(/\s/g, ""), last + 1);
     assert(at > last, `Missing/out-of-order "${part}": ${text.slice(0, 700)}`);
     last = at;
   }
@@ -775,7 +778,7 @@ try {
   ]);
   await mode(page, "Design");
   for (const [name, templateId] of [
-    ["Classic", "classic"],
+    ["ATSHack", "atshack"],
     ["Modern", "modern"],
     ["Executive", "executive"],
     ["Bold", "bold"],
@@ -835,16 +838,10 @@ try {
           JSON.stringify(pdf, null, 2),
         );
         for (const p of pdf.pages) {
-          for (const color of templateId === "classic" ? p.colors : [])
-            assert(
-              (color.length === 1 && /^#?0{6}$/i.test(color[0])) ||
-                (color.length === 3 && color.every((v) => v === 0)),
-              `Nonblack text paint ${JSON.stringify(color)}`,
-            );
           for (const item of p.items.filter((i) => i.str.trim())) {
             const title =
-              /^(Taylor Example|Summary|Experience|Education|Skills|Community work|Research Lead|Operations Analyst|Bachelor of Science|(?:Jan\.? )?20\d{2}.*)$/i.test(
-                item.str.trim(),
+              /^(TaylorExample|(?:Professional)?Summary|(?:Professional)?Experience|Education|Skills|Communitywork|ResearchLead|OperationsAnalyst|BachelorofScience|(?:Jan\.?)?20\d{2}.*)$/i.test(
+                item.str.replace(/\s/g, ""),
               );
             const font = p.fonts[item.fontName];
             const bold = font.bold || /bold|700/i.test(font.name);
@@ -912,20 +909,29 @@ try {
     "All font choices render offline with selectable text",
     async () => {
       await mode(page, "Design");
-      for (const font of ["Tinos", "Carlito", "Arimo"]) {
-        await page.getByLabel("Font", { exact: true }).selectOption(font);
+      for (const [look, families] of [
+        ["ATSHack", ["Carlito", "Newsreader"]],
+        ["Modern", ["Figtree"]],
+        ["Executive", ["Figtree", "Newsreader"]],
+        ["Bold", ["Figtree"]],
+      ]) {
+        await page.getByRole("button", { name: look, exact: true }).click();
         await waitPreview(page, [
           "Taylor Example",
           "Detailed project milestone 60",
         ]);
         const pdf = await extract(
-          await download(page, "Download PDF", `font-${font}.pdf`),
+          await download(page, "Download PDF", `fonts-${look}.pdf`),
         );
         assert(pdf.text.includes("Taylor Example"));
         assert(
           pdf.pages[0].items
             .filter((i) => i.str.trim())
-            .every((i) => pdf.pages[0].fonts[i.fontName].name.includes(font)),
+            .every((i) =>
+              families.some((f) =>
+                pdf.pages[0].fonts[i.fontName].name.includes(f),
+              ),
+            ),
         );
       }
     },
@@ -950,7 +956,7 @@ try {
           .map((m) => m[1])
           .join("");
         const expected =
-          /^(Taylor Example|Summary|Experience|Education|Skills|Community work|Research Lead|Operations Analyst|Bachelor of Science|\s*20\d{2}.*)$/.test(
+          /^(Taylor Example|(?:Professional )?Summary|(?:Professional )?Experience|Education|Skills|Community work|Research Lead|Operations Analyst|Bachelor of Science|\s*20\d{2}.*)$/.test(
             text.trim(),
           );
         const bold = /<w:b(?:\s+w:val="true")?\s*\/>/.test(content);

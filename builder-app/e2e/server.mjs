@@ -28,6 +28,12 @@ export async function serveBuilder() {
         return;
       }
       let file = path.resolve(root, "." + pathname);
+      const build =
+        process.env.BUILDER_OUT_DIR &&
+        path.resolve(root, "builder-app", process.env.BUILDER_OUT_DIR);
+      const isolated = build && pathname.startsWith("/builder/");
+      if (isolated)
+        file = path.resolve(build, "." + pathname.slice("/builder".length));
       if (file !== root && !file.startsWith(root + path.sep)) {
         res.writeHead(403);
         res.end();

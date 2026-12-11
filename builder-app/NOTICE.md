@@ -9,9 +9,11 @@ The browser PDF worker, Forme adapter, resume primitives, resume schema, DOCX ex
 
 - Arimo Regular/Bold: SIL Open Font License 1.1; Copyright 2020 The Arimo Project Authors.
 - Tinos Regular/Bold: Apache License 2.0; Digitized data copyright (c) 2010-2012 Google Corporation.
-- Carlito Regular/Bold: SIL Open Font License 1.1; Copyright 2013 The Carlito Project Authors.
+- Carlito Regular/Bold/Italic: SIL Open Font License 1.1; Copyright 2013 The Carlito Project Authors.
+- Figtree Regular/Bold: SIL Open Font License 1.1.
+- Newsreader Regular/Bold: SIL Open Font License 1.1.
 
-Font files came from the versioned source URLs recorded in FONT-SOURCES.json. License texts are in public/fonts/. These font names have not been changed. UI uses same-origin Figtree and Newsreader from the site assets. No third-party icon artwork is bundled; the editor grip is a simple inline SVG.
+Font files came from the versioned source URLs recorded in FONT-SOURCES.json. License texts are in public/fonts/. These font names have not been changed. UI uses same-origin Figtree and Newsreader from the site assets; PDFs embed static instances of the same families. Font source hashes and instance axes are recorded in FONT-SOURCES.json. No third-party icon artwork is bundled; the editor grip is a simple inline SVG.
 
 ## Production libraries (including transitive dependencies)
 

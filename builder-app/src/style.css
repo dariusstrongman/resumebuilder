@@ -1712,3 +1712,12 @@ dialog button {
   font-size: 12px;
   min-height: 34px;
 }
+
+@media (max-width: 900px) {
+  .journey-look-layout .journey-preview-bar {
+    position: static;
+    margin-top: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+}

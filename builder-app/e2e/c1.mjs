@@ -2,6 +2,7 @@ import "./source-loader.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { unzipSync, strFromU8 } from "fflate";
@@ -12,6 +13,7 @@ const { sampleResume, journeyPreview } =
 const { blankResume } = await import("../src/model.ts");
 const { accents, contrastOnWhite } = await import("../src/accents.ts");
 const { parseResumeData } = await import("../src/vendor/schema/resume/data.ts");
+const professionalOnly = process.argv.includes("--professional");
 const out = fileURLToPath(new URL("./out/", import.meta.url));
 await mkdir(out, { recursive: true });
 const results = [];
@@ -28,6 +30,50 @@ const normalize = (s) =>
 const plain = (html) => html.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&");
 function expected(data) {
   const b = data.basics;
+  if (data.metadata.template === "atshack") {
+    const sections = {
+      summary: ["Professional Summary", plain(data.summary.content)],
+      experience: [
+        "Professional Experience",
+        ...data.sections.experience.items.flatMap((j) => [
+          j.position,
+          j.company,
+          j.location,
+          j.period,
+          plain(j.description),
+        ]),
+      ],
+      education: [
+        "Education",
+        ...data.sections.education.items.flatMap((e) => [
+          e.degree || e.area,
+          e.school,
+          e.period,
+          e.degree ? e.area : "",
+          e.location,
+          e.grade,
+          plain(e.description),
+        ]),
+      ],
+      skills: [
+        "Skills",
+        ...data.sections.skills.items.flatMap((s) => [
+          s.name,
+          s.proficiency,
+          ...s.keywords,
+        ]),
+      ],
+    };
+    return [
+      b.name,
+      b.headline,
+      b.email,
+      b.phone,
+      b.location,
+      b.website.label || b.website.url,
+      ...data.metadata.layout.pages[0].main.flatMap((k) => sections[k] || []),
+    ].join(" ");
+  }
   const sections = {
     summary: ["Summary", plain(data.summary.content)],
     experience: [
@@ -43,11 +89,11 @@ function expected(data) {
     education: [
       "Education",
       ...data.sections.education.items.flatMap((e) => [
-        e.area,
-        e.location,
+        e.degree || e.area,
         e.period,
+        e.degree ? e.area : "",
         e.school,
-        e.degree,
+        e.location,
         e.grade,
         plain(e.description),
       ]),
@@ -120,7 +166,10 @@ async function pdfCheck(bytes, data, long, savePng) {
           viewport,
         }).promise;
         await writeFile(
-          path.join(out, `C1-${data.metadata.template}.png`),
+          path.join(
+            out,
+            `C1b-${data.metadata.template}-${data.metadata.page.format}.png`,
+          ),
           target.canvas.toBuffer("image/png"),
         );
         doc.canvasFactory.destroy(target);
@@ -132,6 +181,11 @@ async function pdfCheck(bytes, data, long, savePng) {
         `C1-${data.metadata.template}${long ? "-long" : ""}-text.txt`,
       ),
       text,
+    );
+    assert.equal(
+      (text.match(/\u2022/g) || []).length,
+      long ? 18 : 6,
+      "One real bullet glyph per authored bullet",
     );
     assert.equal(
       normalize(text),
@@ -169,6 +223,9 @@ context.on("request", (req) => {
     external.push(req.url());
 });
 context.on("page", (page) => {
+  page.on("response", (r) => {
+    if (r.status() >= 400) console.log("HTTP", r.status(), r.url());
+  });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
@@ -249,10 +306,14 @@ try {
         ),
       );
       sample.metadata.template = "onyx";
-      assert.equal(parseResumeData(sample).metadata.template, "classic");
+      assert.equal(parseResumeData(sample).metadata.template, "atshack");
+      sample.metadata.template = "classic";
+      assert.equal(parseResumeData(sample).metadata.template, "atshack");
     },
   );
-  for (const width of process.argv.includes("--pdfs") ? [] : [1440, 390]) {
+  for (const width of process.argv.includes("--pdfs") || professionalOnly
+    ? []
+    : [1440, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto(server.base + "/builder/");
     await noCredits();
@@ -301,16 +362,50 @@ try {
             "x mandatory",
           );
           assert(cards[0].w < 330);
+          assert.equal(
+            await page
+              .locator(".journey-preview-bar")
+              .evaluate((e) => getComputedStyle(e).position),
+            "static",
+          );
         }
+        const names = await page.locator(".look-card-top h2").allTextContents();
+        assert.deepEqual(names, ["ATSHack", "Modern", "Executive", "Bold"]);
+        assert.equal(
+          await page
+            .locator(".template-card")
+            .first()
+            .getByText("Default", { exact: true })
+            .count(),
+          1,
+        );
+        assert.equal(
+          await page.getByRole("button", { name: /ATSHack accent/ }).count(),
+          0,
+        );
+        for (const [index, id] of [
+          "atshack",
+          "modern",
+          "executive",
+          "bold",
+        ].entries()) {
+          await page
+            .locator(".template-card")
+            .nth(index)
+            .screenshot({
+              path: path.join(out, `C1b-card-${id}-${width}.png`),
+            });
+        }
+        await page.locator(".template-card").first().scrollIntoViewIfNeeded();
         await noCredits();
         await page.screenshot({
-          path: path.join(out, `C1-step2-${width}.png`),
+          path: path.join(out, `C1b-cards-${width}.png`),
           fullPage: true,
         });
       },
     );
     if (width === 1440)
-      for (const name of ["Classic", "Modern", "Executive", "Bold"])
+      for (const name of ["ATSHack", "Modern", "Executive", "Bold"])
         await check(
           `${name}: accessible large Sample dialog, Escape and focus return`,
           async () => {
@@ -511,51 +606,79 @@ try {
       await noCredits();
     },
   );
-  for (const look of ["classic", "modern", "executive", "bold"]) {
-    for (const a of look === "classic" ? [accents[0]] : accents) {
+  for (const look of ["atshack", "modern", "executive", "bold"]) {
+    for (const a of look === "atshack" || professionalOnly
+      ? [accents[0]]
+      : accents) {
       await check(
         `${look}/${a.name}: sample and two-page PDF exact ATS sequence, sizes, vectors; DOCX accent`,
         async () => {
           for (const long of [false, true]) {
-            const data = sampleResume();
-            data.metadata.template = look;
-            data.metadata.design.colors.primary = a.hex;
-            data.metadata.page.format = long ? "a4" : "letter";
-            if (long)
-              for (const [
-                jobIndex,
-                job,
-              ] of data.sections.experience.items.entries())
-                job.description =
-                  "<ul>" +
-                  Array.from(
-                    { length: 9 },
-                    (_, i) =>
-                      `<li><p>Milestone ${jobIndex + 1}.${i + 1}: Coordinated customer requests with the operations team, checked supporting records for accuracy, and documented clear next steps for colleagues before the weekly planning meeting.</p></li>`,
-                  ).join("") +
-                  "</ul>";
-            const parsed = parseResumeData(data);
-            await importResume(parsed);
-            const file = `C1-${look}${a.name === "Navy" ? "" : "-" + a.name.toLowerCase()}${long ? "-long" : ""}.pdf`;
-            const bytes = await download("PDF", file);
-            await pdfCheck(bytes, parsed, long, !long && a.name === "Navy");
-            if (!long) {
-              const docx = await download(
-                "DOCX",
-                file.replace(".pdf", ".docx"),
-              );
-              const xml = strFromU8(unzipSync(docx)["word/document.xml"]);
-              assert(!xml.includes("<w:tbl>"));
-              assert(
-                xml.includes(
-                  `w:color w:val="${look === "classic" ? "000000" : a.hex.slice(1).toLowerCase()}"`,
-                ) ||
-                  xml
-                    .toLowerCase()
-                    .includes(
-                      `w:color w:val="${a.hex.slice(1).toLowerCase()}"`,
+            for (const format of a.name === "Navy"
+              ? ["letter", "a4"]
+              : [long ? "a4" : "letter"]) {
+              const data = sampleResume();
+              data.metadata.template = look;
+              data.metadata.design.colors.primary = a.hex;
+              data.metadata.page.format = format;
+              if (long)
+                for (const [
+                  jobIndex,
+                  job,
+                ] of data.sections.experience.items.entries())
+                  job.description =
+                    "<ul>" +
+                    Array.from(
+                      { length: 9 },
+                      (_, i) =>
+                        `<li><p>Milestone ${jobIndex + 1}.${i + 1}: Coordinated customer requests with the operations team, checked supporting records for accuracy, and documented clear next steps for colleagues before the weekly planning meeting.</p></li>`,
+                    ).join("") +
+                    "</ul>";
+              const parsed = parseResumeData(data);
+              await importResume(parsed);
+              const file = `C1b-${look}-${format}${a.name === "Navy" ? "" : "-" + a.name.toLowerCase()}${long ? "-long" : ""}.pdf`;
+              const bytes = await download("PDF", file);
+              await pdfCheck(bytes, parsed, long, !long && a.name === "Navy");
+              if (a.name === "Navy") {
+                const result = spawnSync(
+                  "python",
+                  [
+                    fileURLToPath(
+                      new URL("./professional.py", import.meta.url),
                     ),
-              );
+                    path.join(out, file),
+                  ],
+                  {
+                    encoding: "utf8",
+                    env: {
+                      ...process.env,
+                      PYTHONPATH: fileURLToPath(
+                        new URL("../local-builds/python/", import.meta.url),
+                      ),
+                    },
+                  },
+                );
+                console.log(result.stdout);
+                assert.equal(result.status, 0, result.stderr || result.stdout);
+              }
+              if (!long && format === "letter" && !professionalOnly) {
+                const docx = await download(
+                  "DOCX",
+                  file.replace(".pdf", ".docx"),
+                );
+                const xml = strFromU8(unzipSync(docx)["word/document.xml"]);
+                assert(!xml.includes("<w:tbl>"));
+                assert(
+                  xml.includes(
+                    `w:color w:val="${look === "atshack" ? "000000" : a.hex.slice(1).toLowerCase()}"`,
+                  ) ||
+                    xml
+                      .toLowerCase()
+                      .includes(
+                        `w:color w:val="${a.hex.slice(1).toLowerCase()}"`,
+                      ),
+                );
+              }
             }
           }
         },
@@ -567,7 +690,12 @@ try {
     async () => {
       assert.deepEqual(external, []);
       assert.deepEqual(errors, []);
-      const build = fileURLToPath(new URL("../../builder/", import.meta.url));
+      const build = process.env.BUILDER_OUT_DIR
+        ? path.resolve(
+            fileURLToPath(new URL("../", import.meta.url)),
+            process.env.BUILDER_OUT_DIR,
+          )
+        : fileURLToPath(new URL("../../builder/", import.meta.url));
       const main = (await readdir(path.join(build, "assets"))).find((f) =>
         /^app-.*\.js$/.test(f),
       );
