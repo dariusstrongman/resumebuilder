@@ -241,7 +241,7 @@ try {
         .getByRole("menu")
         .getByRole("menuitem", { name: "New resume", exact: true })
         .count(),
-      width === 390 ? 1 : 0,
+      1,
     );
     await shot("more");
     await page.keyboard.press("Escape");

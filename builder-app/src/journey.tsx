@@ -54,9 +54,9 @@ const initialJourney: JourneyState = {
   educationIndex: 0,
   bulletIndex: 0,
 };
-/** Step 9 order: missing required items, then optional ones not set, then complete. */
+/** Step 9 order: missing required items, then complete ones, then optional ones not set. */
 function rank(item: { complete: boolean; optional?: boolean }) {
-  return item.complete ? 2 : item.optional ? 1 : 0;
+  return item.complete ? 1 : item.optional ? 2 : 0;
 }
 function StatusIcon({ state }: { state: "done" | "todo" | "optional" }) {
   return (
@@ -75,9 +75,17 @@ function StatusIcon({ state }: { state: "done" | "todo" | "optional" }) {
     </svg>
   );
 }
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({
+  label,
+  wide = false,
+  children,
+}: {
+  label: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <label className="field">
+    <label className={wide ? "field wide" : "field"}>
       <span>{label}</span>
       {Children.map(children, (child) =>
         isValidElement(child)
@@ -439,7 +447,12 @@ export function Journey({
         <div className="journey-progress">
           <div className="progress-meta">
             <span>Build my resume</span>
-            <span>Step {journey.step + 1} of 9</span>
+            <span className="progress-right">
+              <span className="journey-save" role="status">
+                {status}
+              </span>
+              <span>Step {journey.step + 1} of 9</span>
+            </span>
           </div>
           <div
             role="progressbar"
@@ -682,7 +695,11 @@ export function Journey({
                             ["location", "Job location"],
                           ] as const
                         ).map(([field, label]) => (
-                          <Field label={label} key={field}>
+                          <Field
+                            label={label}
+                            key={field}
+                            wide={field === "location"}
+                          >
                             <input
                               value={job[field]}
                               onChange={(e) => jobField(field, e.target.value)}
@@ -1156,6 +1173,11 @@ export function Journey({
                 )}
                 {journey.step === 8 ? (
                   <div className="review-actions">
+                    {!readyToDownload && (
+                      <p className="readiness-inline">
+                        Add your name and one contact first
+                      </p>
+                    )}
                     <button
                       type="button"
                       className={
@@ -1220,9 +1242,6 @@ export function Journey({
                 </button>
               </p>
             )}
-            <p className="journey-save" role="status">
-              {status}
-            </p>
           </section>
           <JourneyPreview
             data={data}

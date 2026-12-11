@@ -27,7 +27,7 @@ export function JourneyPreview({
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"page" | "reading">("page");
   const caption = preview.sampleSections.length
-    ? "Grey text is a sample until you fill it in."
+    ? "Grey text is a sample to replace."
     : "Looks like this when downloaded";
   const show = () => {
     setView("page");

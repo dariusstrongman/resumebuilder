@@ -464,18 +464,13 @@ body {
   margin-top: var(--bx-2);
   padding-top: var(--bx-2);
 }
-.phone-resume-links {
+/* resume switching and the download format live in More at every width (the toolbar keeps name, undo, redo, More, Download) */
+.more-menu [role="menu"] > .phone-resume-links {
+  display: grid;
+}
+.resume-switcher,
+.download-format {
   display: none;
-}
-@media (min-width: 768px) {
-  .more-menu [role="menu"] > .menu-format {
-    display: none;
-  }
-}
-@media (max-width: 767px) {
-  .more-menu [role="menu"] > .phone-resume-links {
-    display: grid;
-  }
 }
 
 /* ---------- dialogs ---------- */
@@ -1561,23 +1556,6 @@ body {
   order: 2;
   padding: 0 var(--bx-3) var(--bx-3);
 }
-@media (min-width: 1024px) {
-  .journey-look-layout {
-    padding-bottom: calc(var(--bx-dock) + var(--bx-7));
-  }
-  .journey-look-layout .journey-navigation {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 20;
-    margin: 0;
-    padding: var(--bx-2) max(var(--bx-gutter), calc((100vw - var(--bx-wrap)) / 2));
-    background: white;
-    box-shadow: var(--bx-shadow-dock);
-    border: 0;
-  }
-}
 @media (max-width: 1199px) {
   .journey-templates {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2293,4 +2271,108 @@ body {
   .journey-navigation .nav-back {
     margin-left: calc(-1 * var(--bx-2));
   }
+}
+
+/* ---------- round 7 (judges r6): one select style, calmer states ---------- */
+:where(#root) select {
+  appearance: none;
+  padding-right: var(--bx-7);
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%230B1F3A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right var(--bx-3) center / var(--bx-3) var(--bx-3);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .career-choices button:not([aria-pressed="true"]):hover {
+    background: var(--card);
+    border-color: var(--field);
+  }
+}
+/* Download before name and contact exist: muted, with the reason right beside it */
+.review-download:not(.primary) {
+  background: var(--line);
+  border-color: var(--line-2);
+  color: var(--ink-2);
+}
+@media (hover: hover) {
+  .review-download:not(.primary):hover {
+    background: var(--line);
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+}
+.review-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.readiness-inline {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: right;
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+  color: var(--bad);
+}
+@media (min-width: 1024px) {
+  .finish-card .readiness-hint {
+    display: none;
+  }
+  /* step 2 keeps its actions in view: an in-card footer that sticks to the bottom of the window */
+  .journey-look-layout .journey-navigation {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: var(--bx-5) calc(-1 * var(--bx-6)) calc(-1 * var(--bx-6));
+    padding: var(--bx-4) var(--bx-6);
+    background: white;
+    border-top: var(--bx-hair) solid var(--line);
+    border-radius: 0 0 var(--bx-r-card) var(--bx-r-card);
+  }
+  .journey-look-layout {
+    padding-bottom: var(--bx-8);
+  }
+}
+@media (max-width: 1023px) {
+  .readiness-inline {
+    display: none;
+  }
+  .navigation-hint {
+    position: absolute;
+    width: var(--bx-hair);
+    height: var(--bx-hair);
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .journey-preview-bar > button {
+    min-height: var(--bx-ctl-md);
+  }
+}
+/* bullets: full-width text, Remove as a quiet link under it (same as Remove this job) */
+.bullet-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--bx-1);
+}
+.bullet-row > button {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--bx-2));
+}
+/* save status sits beside the step count */
+.progress-right {
+  display: flex;
+  gap: var(--bx-4);
+}
+.progress-meta .journey-save {
+  margin: 0;
+}
+.document-actions .resume-switcher,
+.document-actions .download-format {
+  display: none;
+}
+.journey-review .journey-navigation {
+  align-items: flex-end;
+}
+.journey-review .nav-back {
+  margin-bottom: var(--bx-hair);
 }
