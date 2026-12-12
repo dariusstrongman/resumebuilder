@@ -46,3 +46,6 @@ function fill(){var form=document.getElementById('resumeForm');if(!form)return;t
  var em=document.getElementById('userEmail');if(em)em.focus({preventScroll:false})})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
 })();
+
+/* ?promo=1 (or ?promo=CODE) opens the promo box on the tailor page and, for a code, prefills it so app.js wirePromo() validates it: one mechanism. */
+(function(){try{var q=new URLSearchParams(location.search).get('promo');if(!q)return;function go(){var pi=document.getElementById('promoCode'),pw=document.getElementById('promoInputWrap'),pt=document.getElementById('promoToggle');if(!pi||!pw)return;pw.removeAttribute('hidden');if(pt)pt.setAttribute('aria-expanded','true');if(q!=='1'){pi.value=q;pi.dispatchEvent(new Event('input',{bubbles:true}))}pi.focus({preventScroll:false})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()}catch(e){}})();

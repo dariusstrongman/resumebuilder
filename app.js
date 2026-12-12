@@ -69,7 +69,7 @@ function switchGraderTab(tab) {
 var mobileToggle = document.getElementById('mobileToggle');
 if (mobileToggle) {
     mobileToggle.addEventListener('click', function() {
-        document.getElementById('navLinks').classList.toggle('open');
+        var nl = document.getElementById('navLinks'); if (nl) nl.classList.toggle('open');
     });
 }
 
@@ -1460,7 +1460,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a) {
         if (target) {
             e.preventDefault();
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            document.getElementById('navLinks').classList.remove('open');
+            var nl = document.getElementById('navLinks'); if (nl) nl.classList.remove('open');
         }
     });
 });
