@@ -278,12 +278,27 @@ function Workspace({
   useEffect(() => {
     // Back from Stripe: ask the server (never trust the URL) whether this resume's session is paid.
     const back = takePayReturn();
-    if (!back) return;
+    if (!back || (!back.cancelled && !back.session)) {
+      // No return from Stripe (tab closed, redirect blocked, app switched): still ask the server whether this resume id is already
+      // paid, so a buyer who paid is unlocked on reopen and never sees a second checkout.
+      void (async () => {
+        try {
+          const token = await store.accessToken?.();
+          const access = await verifyAccess(initial.id, token);
+          if (access.unlocked && access.via === "paid" && mounted.current)
+            setPayNote(
+              "Payment found. PDF and Word are unlocked for this resume.",
+            );
+        } catch {
+          /* offline or busy: the Download dialog asks again */
+        }
+      })();
+      return;
+    }
     if (back.cancelled) {
       setMessage("Checkout cancelled. Your resume is unchanged.");
       return;
     }
-    if (!back.session) return;
     setPayNote("Checking your payment...");
     void (async () => {
       try {
