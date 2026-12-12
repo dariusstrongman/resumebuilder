@@ -130,12 +130,14 @@
             <div class="success-x">
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
             </div>
-            <h1 class="success-h">Something went wrong.</h1>
+            <h1 class="success-h" id="errorTitle">We couldn't confirm a payment.</h1>
             <p id="errorMsg" class="success-sub"></p>
-            <p class="success-sub" style="font-size:0.88rem;">If you already paid: you were charged once, your order is safe on our side, and retrying will not charge you again.</p>
             <div class="success-buttons">
-                <button type="button" onclick="location.reload()" class="submit-btn submit-btn--inline">
-                    <span class="submit-btn__label">Retry</span>
+                <a href="/account.html" id="errorHomeBtn" class="submit-btn submit-btn--inline">
+                    <span class="submit-btn__label">Go to dashboard</span>
+                </a>
+                <button type="button" id="errorCheckBtn" onclick="location.reload()" class="submit-btn submit-btn--inline submit-btn--light" hidden>
+                    <span class="submit-btn__label">Check payment status</span>
                 </button>
                 <a href="mailto:contact@atshack.com" id="errorSupportLink" class="submit-btn submit-btn--inline submit-btn--light">
                     <span class="submit-btn__label">Email support</span>
@@ -145,7 +147,7 @@
 
     </div>
 </main>
-<script>/* pre-paint (12-11): a page opened without a payment session shows its error in the first frame, not a loading screen that swaps a moment later (atshack_load_check.py). Same messages as showError() below. */(function(){try{var q=new URLSearchParams(location.search),sid=q.get('session_id'),m=null;if(q.get('pack')==='1'&&!sid)m='Missing payment session. If you were charged, email contact@atshack.com with your receipt.';else if(q.get('pack')!=='1'&&q.get('promo')!=='1'&&!sid)m='No payment session found. Please go back and try again.';if(!m)return;document.getElementById('loading').style.display='none';document.getElementById('error').style.display='flex';document.getElementById('errorMsg').textContent=m;}catch(e){}})();</script>
+<script>/* pre-paint (12-11): a page opened without a payment session shows its error in the first frame, not a loading screen that swaps a moment later (atshack_load_check.py). Same messages as showError() below. */(function(){try{var q=new URLSearchParams(location.search),sid=q.get('session_id'),m=null;if(q.get('pack')==='1'&&!sid)m='This page was opened without a payment, so there is nothing to confirm.';else if(q.get('pack')!=='1'&&q.get('promo')!=='1'&&!sid)m='No payment session found. Please go back and try again.';if(!m)return;document.getElementById('loading').style.display='none';document.getElementById('error').style.display='flex';document.getElementById('errorMsg').textContent=m;}catch(e){}})();</script>
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth-config.js"></script>
@@ -169,7 +171,7 @@
     if (isPack) {
         if (!sessionId) {
             clearInterval(stepTimer);
-            showError('Missing payment session. If you were charged, email contact@atshack.com with your receipt.');
+            showError('This page was opened without a payment, so there is nothing to confirm.');
             return;
         }
         fetchBody = { mode: 'fulfill_pack', session_id: sessionId };
@@ -200,7 +202,7 @@
         fetchBody = { mode: 'fulfill', session_id: sessionId };
     } else {
         clearInterval(stepTimer);
-        showError('No payment session found. Please go back and try again.');
+        showError('This page was opened without a payment, so there is nothing to confirm.');
         return;
     }
 
@@ -453,6 +455,8 @@
         // support can find the charge without back-and-forth.
         try {
             var sid = new URLSearchParams(window.location.search).get('session_id');
+            var chk = document.getElementById('errorCheckBtn');
+            if (chk) chk.hidden = !sid;
             var link = document.getElementById('errorSupportLink');
             if (sid && link) {
                 link.href = 'mailto:contact@atshack.com?subject=' + encodeURIComponent('Order issue, session ' + sid);
@@ -525,5 +529,6 @@
 })();
 </script>
 <script src="/assets/menubar.js" defer></script>
+<script src="/assets/account-menu.js" defer></script>
 </body>
 </html>

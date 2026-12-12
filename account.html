@@ -36,6 +36,90 @@
         <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
         <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
 
+            <!-- WELCOME BAND -->
+            <section class="welcome" aria-labelledby="welcomeTitle">
+                <div class="welcome__who">
+                    <button type="button" class="profile-avatar" id="profileAvatar" aria-label="Change profile picture" title="Change profile picture">?</button>
+                    <div class="welcome__text">
+                        <h1 class="account-title" id="welcomeTitle">Welcome back, <span class="name-display" id="nameDisplay"><span id="userName">there</span><button type="button" id="editNameBtn" class="name-edit-btn" aria-label="Edit name" title="Edit name"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button></span>.<span class="pro-badge" id="proBadge" hidden>Pro</span></h1>
+                    <form id="editNameForm" class="name-edit-form pop" hidden>
+                        <label class="pop__label" for="editNameInput">Display name</label>
+                        <input type="text" id="editNameInput" class="email-input name-edit-input" maxlength="40" placeholder="Your name" autocomplete="given-name">
+                        <div class="pop__actions">
+                            <button type="button" id="editNameCancel" class="pop__btn">Cancel</button>
+                            <button type="submit" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Save</span></button>
+                        </div>
+                        <span class="name-edit-msg" id="editNameMsg" aria-live="polite"></span>
+                    </form>
+                    <div class="target-role" id="targetRoleWrap">
+                        <button type="button" class="target-role__pill" id="targetRoleDisplay" aria-label="Set target role">
+                            <span class="target-role__icon" aria-hidden="true">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+                            </span>
+                            <span class="target-role__label">Looking for:</span>
+                            <span class="target-role__value" id="targetRoleValue">Add a target role</span>
+                        </button>
+                        <form id="targetRoleForm" class="target-role__form pop" hidden>
+                            <label class="pop__label" for="targetRoleInput">Target role</label>
+                            <input type="text" id="targetRoleInput" class="email-input target-role__input" maxlength="80" placeholder="e.g. Senior Backend Engineer" autocomplete="off">
+                            <div class="pop__actions">
+                                <button type="button" id="targetRoleClear" class="pop__btn target-role__clear">Clear</button>
+                                <button type="button" id="targetRoleCancel" class="pop__btn">Cancel</button>
+                                <button type="submit" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Save</span></button>
+                            </div>
+                            <span class="name-edit-msg" id="targetRoleMsg" aria-live="polite"></span>
+                        </form>
+                    </div>
+                    <a href="#settings" class="settings-btn" id="settingsBtn" aria-controls="settingsView"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a>
+                                    </div>
+                </div>
+                <div class="welcome__actions">
+                    <a href="/#generate" class="btn btn--main" id="heroCta"><span class="submit-btn__label">Tailor a resume</span></a>
+                    <a href="/resume-grader.html" class="btn btn--ghost" id="gradeCta">Grade a resume &middot; free</a>
+                    <p class="welcome__hint" id="heroCtaHint" hidden></p>
+                </div>
+            </section>
+
+            <!-- USAGE / PLAN / ALL TIME (12-11 frozen review: one usage card, plan card, small lifetime stat) -->
+            <section class="stat-row" aria-label="Your account at a glance">
+                <div class="account-card stat-card usage-card" id="packCreditsCard">
+                    <p class="account-card__label" id="usageLabel">Credits</p>
+                    <div class="credit-line" id="proCreditsRow" hidden>
+                        <span class="credit-line__value"><span id="statMonth">50</span> of 50</span>
+                        <span class="credit-line__sub" id="statMonthLabel">remaining</span>
+                    </div>
+                    <div class="usage-bar" id="proBar" hidden><span id="proBarFill"></span></div>
+                    <p class="account-card__detail" id="statMonthSub" hidden></p>
+                    <p class="usage-none" id="noCredits" hidden>No credits remaining</p>
+                    <div class="credit-line" id="packLine">
+                        <span class="credit-line__value"><span id="packCredits">0</span><span id="packOf" hidden> of <span id="packTotal">10</span></span></span>
+                        <span class="credit-line__sub" id="packSub">credits remaining</span>
+                    </div>
+                    <div class="usage-bar" id="packBar" hidden><span id="packBarFill"></span></div>
+                    <p class="account-card__detail" id="packDetail">Pay as you go: $1 per tailoring</p>
+                    <div class="account-card__ctas">
+                        <button type="button" class="account-card__cta" id="buyPackBtn">Buy 10 credits &middot; $5</button>
+                        <button type="button" class="account-card__cta account-card__cta--quiet" id="packCreditsView" hidden>View codes</button>
+                    </div>
+                </div>
+                <div class="account-card stat-card" id="planCard">
+                    <p class="account-card__label">Plan</p>
+                    <p class="stat-card__value" id="planValue">Free</p>
+                    <p class="account-card__detail" id="planDetail">Pay as you go</p>
+                    <div class="account-card__ctas">
+                        <button type="button" class="account-card__cta" id="planCta">Upgrade to Pro</button>
+                    </div>
+                </div>
+                <div class="account-card stat-card stat-card--small">
+                    <p class="account-card__label">Tailorings</p>
+                    <p class="stat-card__value" id="statTotal">0</p>
+                    <p class="account-card__detail">all time, since you joined</p>
+                </div>
+            </section>
+
+            <!-- payment banners sit under the numbers, inside the page column (12-11) -->
+            <div id="upgradeOkBanner" class="upgrade-ok" role="status" hidden><strong>You're on Pro!</strong> <span id="upgradeOkText">You have 50 tailorings available.</span></div>
+
             <!-- UPGRADE FULFILL FAILURE BANNER (if any) -->
             <div id="upgradeFailBanner" class="upgrade-banner" hidden>
                 <div class="upgrade-banner__head">
@@ -50,86 +134,6 @@
                 </div>
             </div>
 
-            <!-- WELCOME BAND -->
-            <section class="welcome" aria-labelledby="welcomeTitle">
-                <div class="welcome__who">
-                    <button type="button" class="profile-avatar" id="profileAvatar" aria-label="Change profile picture" title="Change profile picture">?</button>
-                    <div class="welcome__text">
-                        <h1 class="account-title" id="welcomeTitle">Welcome back, <span class="name-display" id="nameDisplay"><span id="userName">there</span><button type="button" id="editNameBtn" class="name-edit-btn" aria-label="Edit name" title="Edit name"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button></span>.</h1>
-                    <form id="editNameForm" class="name-edit-form" hidden>
-                        <input type="text" id="editNameInput" class="email-input name-edit-input" maxlength="40" placeholder="Your name" autocomplete="given-name">
-                        <button type="submit" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Save</span></button>
-                        <button type="button" id="editNameCancel" class="nav-cta nav-cta--ghost">Cancel</button>
-                        <span class="name-edit-msg" id="editNameMsg" aria-live="polite"></span>
-                    </form>
-                    <div class="target-role" id="targetRoleWrap">
-                        <button type="button" class="target-role__pill" id="targetRoleDisplay" aria-label="Set target role">
-                            <span class="target-role__icon" aria-hidden="true">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
-                            </span>
-                            <span class="target-role__label">Looking for:</span>
-                            <span class="target-role__value" id="targetRoleValue">Add a target role</span>
-                        </button>
-                        <form id="targetRoleForm" class="target-role__form" hidden>
-                            <input type="text" id="targetRoleInput" class="email-input target-role__input" maxlength="80" placeholder="e.g. Senior Backend Engineer" autocomplete="off">
-                            <button type="submit" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Save</span></button>
-                            <button type="button" id="targetRoleCancel" class="nav-cta nav-cta--ghost">Cancel</button>
-                            <button type="button" id="targetRoleClear" class="nav-cta nav-cta--ghost target-role__clear">Clear</button>
-                            <span class="name-edit-msg" id="targetRoleMsg" aria-live="polite"></span>
-                        </form>
-                    </div>
-                    <a href="#settings" class="settings-btn" id="settingsBtn" aria-controls="settingsView"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a>
-                                    </div>
-                </div>
-                <div class="welcome__actions">
-                    <a href="/#generate" class="btn btn--main" id="heroCta"><span class="submit-btn__label">Tailor a resume</span></a>
-                    <a href="/resume-grader.html" class="btn btn--ghost" id="gradeCta">Grade a resume &middot; free</a>
-                    <p class="welcome__hint" id="heroCtaHint" hidden></p>
-                </div>
-            </section>
-
-            <!-- CREDITS / PLAN / ALL TIME -->
-            <section class="stat-row" aria-label="Your account at a glance">
-                <div class="account-card stat-card" id="packCreditsCard">
-                    <p class="account-card__label">Credits left</p>
-                    <div class="credit-line" id="proCreditsRow" hidden>
-                        <span class="credit-line__value" id="statMonth">50 left</span>
-                        <span class="credit-line__sub"><span id="statMonthLabel">Pro tailorings</span> <span id="statMonthSub">of 50 this period</span></span>
-                    </div>
-                    <div class="credit-line">
-                        <span class="credit-line__value" id="packCredits">0</span>
-                        <span class="credit-line__sub">pack credits</span>
-                    </div>
-                    <p class="account-card__detail" id="packDetail">No active pack</p>
-                    <button type="button" class="account-card__cta account-card__cta--quiet" id="packCreditsView" hidden>View codes</button>
-                </div>
-                <div class="account-card stat-card">
-                    <p class="account-card__label">Plan</p>
-                    <p class="stat-card__value" id="planValue">Free</p>
-                    <p class="account-card__detail" id="planDetail">Pay-as-you-go</p>
-                    <button type="button" class="account-card__cta" id="planCta">Upgrade to Pro</button>
-                </div>
-                <div class="account-card stat-card">
-                    <p class="account-card__label">Tailorings</p>
-                    <p class="stat-card__value" id="statTotal">0</p>
-                    <p class="account-card__detail">all time, since you joined</p>
-                </div>
-            </section>
-            <div class="plan-picker" id="planPicker" hidden>
-                        <button type="button" class="plan-picker__opt" data-plan="pro_monthly">
-                            <span class="plan-picker__label">Monthly</span>
-                            <span class="plan-picker__price">$15<span>/mo</span></span>
-                            <span class="plan-picker__sub">Cancel anytime; past months are not refunded</span>
-                        </button>
-                        <button type="button" class="plan-picker__opt plan-picker__opt--featured" data-plan="pro_yearly">
-                            <span class="plan-picker__badge">Save 45%</span>
-                            <span class="plan-picker__label">Annual</span>
-                            <span class="plan-picker__price">$99<span>/yr</span></span>
-                            <span class="plan-picker__sub">$8.25 effective monthly &middot; 10-day money-back guarantee</span>
-                        </button>
-                        <p class="plan-picker__guarantee"><a href="/terms.html#refunds">Refund terms</a></p>
-                    </div>
-
             <!-- RECENT RESUMES -->
             <section class="account-section resumes-section" aria-labelledby="resumesTitle">
                 <header class="account-section-head">
@@ -139,11 +143,17 @@
                         <a class="btn btn--build" id="buildCta" href="/builder/#/start">Build my resume</a>
                     </div>
                 </header>
-                <p class="resume-list__retention">Resume and cover letter files are kept for 30 days after they're saved. Open a resume to download the PDF or DOCX, and keep a copy on your computer.</p>
+                <p class="resume-list__retention" id="retentionNote" hidden>Resume and cover letter files are kept for 30 days after they're saved. Open a resume to download the PDF or DOCX, and keep a copy on your computer.</p>
                 <div id="resumeList" class="resume-list">
-                    <div class="resume-empty">No resumes yet. <a href="/#generate">Tailor your first one.</a></div>
+                    <div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will be saved here for 30 days.</span><a class="resume-empty__go" href="/#generate">Tailor your first resume</a></div>
                 </div>
                 <button type="button" class="resume-list__more" id="viewAllResumesBtn" hidden></button>
+                <nav class="toolkit-row" aria-label="Free job-hunt guides">
+                    <span class="toolkit-row__label">Free guides</span>
+                    <a href="/behavioral-questions.html">Behavioral question bank</a>
+                    <a href="/follow-up-emails.html">Follow-up email templates</a>
+                    <a href="/salary-playbook.html">Salary negotiation playbook</a>
+                </nav>
             </section>
 
             <!-- APPLICATIONS (Pro tracker) -->
@@ -176,75 +186,163 @@
                 <div class="apps-error" id="appsError" hidden></div>
             </section>
 
-            <!-- TOOLKIT (one row) -->
-            <nav class="toolkit-row" aria-label="Free job-hunt guides">
-                <span class="toolkit-row__label">Free guides</span>
-                <a href="/behavioral-questions.html">Behavioral question bank</a>
-                <a href="/follow-up-emails.html">Follow-up email templates</a>
-                <a href="/salary-playbook.html">Salary negotiation playbook</a>
-            </nav>
-
             <!-- SETTINGS VIEW (12-11, Darius: "should be a settings button"): opened by #settingsBtn / #settings -->
-            <section class="account-section settings-view" id="settingsView" aria-labelledby="settingsTitle" hidden>
+            <section class="settings-view" id="settingsView" aria-labelledby="settingsTitle" hidden>
                 <a href="#dashboard" class="settings-back" id="settingsBack">&larr; Back to dashboard</a>
-                <header class="account-section-head">
-                    <h1 id="settingsTitle" tabindex="-1">Settings</h1>
-                </header>
-                <div class="account-settings">
-                    <div class="account-row">
-                        <div>
-                            <p class="account-row__label">Email</p>
-                            <p class="account-row__value" id="userEmail">--</p>
+                <h1 class="settings-title" id="settingsTitle" tabindex="-1">Settings <span class="pro-badge" id="proBadgeSettings" hidden>Pro</span></h1>
+
+                <div class="account-section settings-card" aria-labelledby="setProfileH">
+                    <h2 class="settings-card__h" id="setProfileH">Profile</h2>
+                    <div class="account-settings">
+                        <div class="account-row">
+                            <div class="account-row__who">
+                                <span class="profile-avatar profile-avatar--sm" id="settingsAvatar" aria-hidden="true">?</span>
+                                <div>
+                                    <p class="account-row__label">Profile picture</p>
+                                    <p class="account-row__value">Shown on your dashboard</p>
+                                </div>
+                            </div>
+                            <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="settingsAvatarBtn"><span class="submit-btn__label">Change</span></button>
+                        </div>
+                        <form class="account-row account-row--form" id="settingsNameForm">
+                            <label class="account-row__field"><span class="account-row__label">Display name</span>
+                                <input type="text" id="settingsNameInput" class="email-input" maxlength="40" autocomplete="given-name" placeholder="Your name"></label>
+                            <button type="submit" class="submit-btn submit-btn--inline submit-btn--light"><span class="submit-btn__label">Save</span></button>
+                        </form>
+                        <form class="account-row account-row--form" id="settingsRoleForm">
+                            <label class="account-row__field"><span class="account-row__label">Target role</span>
+                                <input type="text" id="settingsRoleInput" class="email-input" maxlength="80" autocomplete="off" placeholder="e.g. Senior Backend Engineer"></label>
+                            <button type="submit" class="submit-btn submit-btn--inline submit-btn--light"><span class="submit-btn__label">Save</span></button>
+                        </form>
+                        <p class="name-edit-msg settings-msg" id="settingsProfileMsg" aria-live="polite"></p>
+                    </div>
+                </div>
+
+                <div class="account-section settings-card" aria-labelledby="setPlanH">
+                    <h2 class="settings-card__h" id="setPlanH">Plan &amp; billing</h2>
+                    <div class="account-settings">
+                        <div class="account-row">
+                            <div>
+                                <p class="account-row__label">Plan</p>
+                                <p class="account-row__value" id="settingsPlan">Free &middot; pay as you go, $1 per tailoring</p>
+                            </div>
+                            <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="settingsPlanBtn"><span class="submit-btn__label">Upgrade to Pro</span></button>
+                        </div>
+                        <div class="account-row" id="settingsCreditsRow">
+                            <div>
+                                <p class="account-row__label">Credits</p>
+                                <p class="account-row__value" id="settingsCredits">No credits remaining</p>
+                            </div>
+                            <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="settingsBuyPackBtn"><span class="submit-btn__label">Buy 10 credits &middot; $5</span></button>
+                        </div>
+                        <div class="account-row" id="settingsBillingRow" hidden>
+                            <div>
+                                <p class="account-row__label">Receipts</p>
+                                <p class="account-row__value">Invoices and payment history, in the Stripe billing portal</p>
+                            </div>
+                            <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="billingHistoryBtn"><span class="submit-btn__label">View billing history</span></button>
                         </div>
                     </div>
-                    <div class="account-row">
-                        <div>
-                            <p class="account-row__label">Password</p>
-                            <p class="account-row__value">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</p>
+                </div>
+
+                <div class="account-section settings-card" aria-labelledby="setSecH">
+                    <h2 class="settings-card__h" id="setSecH">Sign-in &amp; security</h2>
+                    <div class="account-settings">
+                        <div class="account-row">
+                            <div>
+                                <p class="account-row__label">Email</p>
+                                <p class="account-row__value" id="userEmail">--</p>
+                            </div>
                         </div>
-                        <button type="button" id="changePasswordBtn" class="submit-btn submit-btn--inline submit-btn--light">
-                            <span class="submit-btn__label">Change password</span>
-                        </button>
-                    </div>
-                    <div class="account-row">
-                        <div>
-                            <p class="account-row__label">Session</p>
-                            <p class="account-row__value">Signed in</p>
+                        <div class="account-row">
+                            <div>
+                                <p class="account-row__label">Password</p>
+                                <p class="account-row__value">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</p>
+                            </div>
+                            <button type="button" id="changePasswordBtn" class="submit-btn submit-btn--inline submit-btn--light">
+                                <span class="submit-btn__label">Change password</span>
+                            </button>
                         </div>
-                        <button type="button" id="logoutBtn" class="account-signout">Sign out</button>
                     </div>
+                    <div class="settings-signout"><button type="button" id="logoutBtn" class="account-signout">Sign out</button></div>
                 </div>
             </section>
         </div>
     </div>
 </main>
 <!-- Avatar picker modal -->
+<!-- Upgrade to Pro (12-11 frozen review section 6): centered modal, radio cards, separate Continue -->
+<div class="modal plan-modal" id="planPicker" hidden>
+    <div class="modal__backdrop" data-plan-close="1"></div>
+    <div class="modal__panel plan-modal__panel" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+        <header class="modal__head">
+            <div class="modal__head-info">
+                <p class="modal__eyebrow">ATSHack Pro</p>
+                <h2 class="modal__title" id="planModalTitle">Upgrade to Pro</h2>
+            </div>
+            <button type="button" class="modal__close" data-plan-close="1" aria-label="Close">&times;</button>
+        </header>
+        <div class="plan-modal__body">
+            <p class="plan-modal__lead"><strong>50 resume tailorings every month.</strong> Your count resets at the start of each billing period.</p>
+            <fieldset class="plan-opts">
+                <legend class="visually-hidden">Billing period</legend>
+                <label class="plan-opt">
+                    <input type="radio" name="planChoice" value="pro_monthly" checked>
+                    <span class="plan-opt__radio" aria-hidden="true"></span>
+                    <span class="plan-opt__body">
+                        <span class="plan-opt__top"><span class="plan-opt__label">Monthly</span></span>
+                        <span class="plan-opt__price">$15<small>/month</small></span>
+                        <span class="plan-opt__sub">Cancel anytime; past months are not refunded</span>
+                    </span>
+                </label>
+                <label class="plan-opt">
+                    <input type="radio" name="planChoice" value="pro_yearly">
+                    <span class="plan-opt__radio" aria-hidden="true"></span>
+                    <span class="plan-opt__body">
+                        <span class="plan-opt__top"><span class="plan-opt__label">Annual</span><span class="plan-picker__badge">Save 45%</span></span>
+                        <span class="plan-opt__price">$99<small> billed annually</small></span>
+                        <span class="plan-opt__sub">$8.25/month &middot; 10-day money-back guarantee</span>
+                    </span>
+                </label>
+            </fieldset>
+            <p class="plan-modal__terms"><a href="/terms.html#refunds">Refund terms</a></p>
+            <div class="plan-modal__actions">
+                <button type="button" class="pop__btn" data-plan-close="1">Cancel</button>
+                <button type="button" class="submit-btn submit-btn--inline" id="planContinue"><span class="submit-btn__label">Continue to checkout</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="modal" id="avatarModal" hidden>
     <div class="modal__backdrop" data-avatar-close="1"></div>
     <div class="modal__panel modal__panel--narrow" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
         <header class="modal__head">
             <div class="modal__head-info">
-                <p class="modal__eyebrow">Profile picture</p>
-                <h2 class="modal__title" id="avatarModalTitle">Pick a look.</h2>
+                                <h2 class="modal__title" id="avatarModalTitle">Profile picture</h2>
             </div>
             <button type="button" class="modal__close" data-avatar-close="1" aria-label="Close">&times;</button>
         </header>
 
         <div class="avatar-modal-body">
-            <p class="avatar-section-label">Presets</p>
-            <div class="avatar-preset-grid" id="avatarPresetGrid"></div>
+            <div class="avatar-preview-row">
+                <span class="profile-avatar avatar-preview" id="avatarPreview" aria-hidden="true">?</span>
+                <p class="avatar-preview-note">This is how you appear on your dashboard.</p>
+            </div>
+            <p class="avatar-section-label">Colors</p>
+            <div class="avatar-preset-grid" id="avatarPresetGrid" role="group" aria-label="Avatar colors"></div>
 
-            <p class="avatar-section-label">Upload your own</p>
+            <p class="avatar-section-label">Your own photo</p>
             <div class="avatar-upload">
                 <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-                <button type="button" id="avatarUploadBtn" class="submit-btn submit-btn--inline">
-                    <span class="submit-btn__label">Choose image</span>
+                <button type="button" id="avatarUploadBtn" class="submit-btn submit-btn--inline submit-btn--light">
+                    <span class="submit-btn__label">Upload a photo</span>
                 </button>
-                <p class="avatar-upload-hint">PNG, JPG, WebP, or GIF. 2 MB max.</p>
+                <p class="avatar-upload-hint">PNG, JPG, WebP or GIF, up to 2 MB.</p>
             </div>
 
             <div class="avatar-current" id="avatarCurrent" hidden>
-                <button type="button" class="nav-cta nav-cta--ghost" id="avatarRemoveBtn">Remove picture &amp; use initial</button>
+                <button type="button" class="pop__btn" id="avatarRemoveBtn">Use my initials</button>
             </div>
 
             <div class="avatar-msg" id="avatarMsg" aria-live="polite"></div>
@@ -418,6 +516,13 @@
         route();
     })();
 
+    // One date format everywhere on the dashboard (12-11 frozen review 3.6): "Jan 10, 2027".
+    function fmtDate(d) {
+        var x = d instanceof Date ? d : new Date(d);
+        if (isNaN(x)) return '';
+        return x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
     // Handle post-checkout callback before loading dashboard data.
     // Stripe charged the card BEFORE redirecting, so even if our fulfill call
     // fails (network blip, n8n cold start), the user paid, so we must persist
@@ -459,10 +564,12 @@
     }
 
     var upgradeFailed = false;
+    var upgradeJustDone = false;
     var upgradeFailureSessionId = null;
     if (pendingUpgradeSession) {
         var fr = await tryFulfill(pendingUpgradeSession);
         if (fr.ok) {
+            upgradeJustDone = true;
             try { localStorage.removeItem('resumegoPendingUpgrade'); } catch(e) {}
             if (window.gtag) {
                 gtag('event', 'purchase', {
@@ -533,17 +640,21 @@
 
     // Avatar: presets, uploaded image, or generated initial.
     // profile.avatar value: null | "preset:<key>" | image URL string.
+    // 12-11 frozen review section 8: restrained colors with the person's initial (stored keys unchanged).
     var AVATAR_PRESETS = [
-        { key: 'spark',     bg: 'linear-gradient(135deg, #fef3c7, #f59e0b)', glyph: '⚡' },
-        { key: 'rocket',    bg: 'linear-gradient(135deg, #ddd6fe, #7c3aed)', glyph: '🚀' },
-        { key: 'target',    bg: 'linear-gradient(135deg, #fecaca, #dc2626)', glyph: '🎯' },
-        { key: 'peak',      bg: 'linear-gradient(135deg, #d1fae5, #059669)', glyph: '⛰️' },
-        { key: 'fire',      bg: 'linear-gradient(135deg, #fed7aa, #ea580c)', glyph: '🔥' },
-        { key: 'wave',      bg: 'linear-gradient(135deg, #cffafe, #0891b2)', glyph: '🌊' },
-        { key: 'briefcase', bg: 'linear-gradient(135deg, #c7d2fe, #4f46e5)', glyph: '💼' },
-        { key: 'sparkles',  bg: 'linear-gradient(135deg, #fbcfe8, #be185d)', glyph: '✨' }
+        { key: 'spark',     bg: '#0B1F3A' },
+        { key: 'rocket',    bg: '#334155' },
+        { key: 'target',    bg: '#1E3A8A' },
+        { key: 'peak',      bg: '#14532D' },
+        { key: 'fire',      bg: '#7C2D12' },
+        { key: 'wave',      bg: '#155E75' },
+        { key: 'briefcase', bg: '#4C1D95' },
+        { key: 'sparkles',  bg: '#831843' }
     ];
-
+    function avatarInitial() {
+        var src = (profile.display_name || user.email || '').trim();
+        return src ? src.charAt(0).toUpperCase() : '?';
+    }
     function clearAvatarStyles(el) {
         el.style.background = '';
         el.style.backgroundImage = '';
@@ -551,22 +662,12 @@
         el.style.backgroundPosition = '';
         el.classList.remove('profile-avatar--image', 'profile-avatar--preset');
     }
-
-    function renderAvatar(av) {
-        var el = document.getElementById('profileAvatar');
-        if (!el) return;
+    function paintAvatar(el, av) {
         clearAvatarStyles(el);
-
         if (av && typeof av === 'string' && av.indexOf('preset:') === 0) {
-            var key = av.slice(7);
-            var p = null;
+            var key = av.slice(7), p = null;
             for (var i = 0; i < AVATAR_PRESETS.length; i++) if (AVATAR_PRESETS[i].key === key) { p = AVATAR_PRESETS[i]; break; }
-            if (p) {
-                el.style.background = p.bg;
-                el.textContent = p.glyph;
-                el.classList.add('profile-avatar--preset');
-                return;
-            }
+            if (p) { el.style.background = p.bg; el.textContent = avatarInitial(); el.classList.add('profile-avatar--preset'); return; }
         }
         if (av && typeof av === 'string' && /^https?:\/\//i.test(av)) {
             el.textContent = '';
@@ -576,14 +677,21 @@
             el.classList.add('profile-avatar--image');
             return;
         }
-        // Initial fallback
-        var src = (profile.display_name || user.email || '').trim();
-        var initial = src ? src.charAt(0).toUpperCase() : '?';
-        el.textContent = initial;
-        var palette = ['#7c3aed', '#db2777', '#0891b2', '#16a34a', '#ea580c', '#2563eb', '#c026d3'];
+        el.textContent = avatarInitial();
         var seed = 0;
         for (var j = 0; j < user.id.length; j++) seed = (seed * 31 + user.id.charCodeAt(j)) >>> 0;
-        el.style.background = palette[seed % palette.length];
+        el.style.background = AVATAR_PRESETS[seed % AVATAR_PRESETS.length].bg;
+    }
+    function renderAvatar(av) {
+        ['profileAvatar', 'settingsAvatar', 'avatarPreview'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) paintAvatar(el, av);
+        });
+        var g = document.getElementById('avatarPresetGrid');
+        if (g) g.querySelectorAll('.avatar-preset').forEach(function(b) {
+            b.textContent = avatarInitial();
+            b.setAttribute('aria-pressed', av === 'preset:' + b.dataset.key ? 'true' : 'false');
+        });
     }
     renderAvatar(profile.avatar);
 
@@ -606,15 +714,16 @@
             b.type = 'button';
             b.className = 'avatar-preset';
             b.style.background = p.bg;
-            b.textContent = p.glyph;
             b.dataset.key = p.key;
-            b.setAttribute('aria-label', 'Pick ' + p.key);
+            b.setAttribute('aria-label', 'Use this color');
             grid.appendChild(b);
         });
+        renderAvatar(profile.avatar);
 
         function setMsg(t, isErr) { msg.textContent = t; msg.className = 'avatar-msg' + (isErr ? ' avatar-msg--err' : ''); }
         function open() {
             currentWrap.hidden = !profile.avatar;
+            removeBtn.textContent = /^https?:/i.test(profile.avatar || '') ? 'Remove photo' : 'Use my initials';
             setMsg('', false);
             modal.hidden = false;
             document.body.style.overflow = 'hidden';
@@ -625,6 +734,8 @@
         }
 
         avBtn.addEventListener('click', open);
+        var settingsAvatarBtn = document.getElementById('settingsAvatarBtn');
+        if (settingsAvatarBtn) settingsAvatarBtn.addEventListener('click', open);
         modal.addEventListener('click', function(e) {
             if (e.target.dataset.avatarClose) close();
         });
@@ -661,13 +772,13 @@
             var up = await sb.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type });
             if (up.error) {
                 setMsg('Upload failed. ' + (up.error.message || ''), true);
-                uploadBtn.disabled = false; uploadLabel.textContent = 'Choose image';
+                uploadBtn.disabled = false; uploadLabel.textContent = 'Upload a photo';
                 fileInput.value = '';
                 return;
             }
             var pub = sb.storage.from('avatars').getPublicUrl(path);
             var publicUrl = pub.data && pub.data.publicUrl;
-            uploadBtn.disabled = false; uploadLabel.textContent = 'Choose image';
+            uploadBtn.disabled = false; uploadLabel.textContent = 'Upload a photo';
             fileInput.value = '';
             if (!publicUrl) { setMsg('Could not resolve image URL.', true); return; }
             // bust cache so the avatar updates instantly
@@ -706,7 +817,7 @@
         function openEdit() {
             input.value = profile.target_role || '';
             form.hidden = false;
-            displayBtn.hidden = true;
+            displayBtn.setAttribute('aria-expanded', 'true');
             msg.textContent = '';
             input.focus();
             input.select();
@@ -714,8 +825,11 @@
         }
         function closeEdit() {
             form.hidden = true;
-            displayBtn.hidden = false;
+            displayBtn.setAttribute('aria-expanded', 'false');
         }
+        document.addEventListener('click', function(e) {
+            if (!form.hidden && !form.contains(e.target) && !displayBtn.contains(e.target)) closeEdit();
+        });
         async function save(newRole) {
             var btn = form.querySelector('button[type="submit"]');
             var label = btn.querySelector('.submit-btn__label');
@@ -758,15 +872,18 @@
         function openEdit() {
             editInput.value = nameSpan.textContent === 'there' ? '' : nameSpan.textContent;
             editForm.hidden = false;
-            nameDisplay.hidden = true;
+            editBtn.setAttribute('aria-expanded', 'true');
             editMsg.textContent = '';
             editInput.focus();
             editInput.select();
         }
         function closeEdit() {
             editForm.hidden = true;
-            nameDisplay.hidden = false;
+            editBtn.setAttribute('aria-expanded', 'false');
         }
+        document.addEventListener('click', function(e) {
+            if (!editForm.hidden && !editForm.contains(e.target) && !editBtn.contains(e.target)) closeEdit();
+        });
 
         editBtn.addEventListener('click', openEdit);
         editCancel.addEventListener('click', closeEdit);
@@ -802,6 +919,46 @@
         });
     })();
 
+    // Settings > Profile (12-11 frozen review 4.2/4.3): name, target role and picture in one place.
+    (function() {
+        var nameF = document.getElementById('settingsNameForm'), nameI = document.getElementById('settingsNameInput');
+        var roleF = document.getElementById('settingsRoleForm'), roleI = document.getElementById('settingsRoleInput');
+        var msg = document.getElementById('settingsProfileMsg');
+        if (!nameF || !roleF) return;
+        function fill() { nameI.value = profile.display_name || ''; roleI.value = profile.target_role || ''; msg.textContent = ''; }
+        fill();
+        window.addEventListener('hashchange', function() { if (location.hash === '#settings') fill(); });
+        async function save(form, patch, done) {
+            var btn = form.querySelector('button[type="submit"]'), lab = btn.querySelector('.submit-btn__label');
+            btn.disabled = true; lab.textContent = 'Saving...'; msg.textContent = ''; msg.classList.remove('is-err');
+            var res = await sb.from('profiles').upsert(Object.assign({ id: user.id, email: user.email }, patch)).select().single();
+            btn.disabled = false; lab.textContent = 'Save';
+            if (res.error) { msg.textContent = 'Could not save. ' + (res.error.message || ''); msg.classList.add('is-err'); return; }
+            done();
+            msg.textContent = 'Saved.';
+        }
+        nameF.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var v = (nameI.value || '').trim().slice(0, 40);
+            if (!v) { msg.textContent = "Name can't be empty."; msg.classList.add('is-err'); return; }
+            save(nameF, { display_name: v }, function() {
+                profile.display_name = v;
+                document.getElementById('userName').textContent = v;
+                renderAvatar(profile.avatar);
+            });
+        });
+        roleF.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var v = (roleI.value || '').trim().slice(0, 80);
+            save(roleF, { target_role: v || null }, function() {
+                profile.target_role = v;
+                var el = document.getElementById('targetRoleValue');
+                el.textContent = v || 'Add a target role';
+                el.classList.toggle('target-role__value--empty', !v);
+            });
+        });
+    })();
+
     // ── HERO SUB-LINE (adaptive) ───────────────────────────────────────────
     var resumes = resumesR.data || [];
     var totalCount = resumesR.count != null ? resumesR.count : resumes.length;
@@ -811,7 +968,6 @@
     // recent-resumes list pill / "browse all" / delete-update logic.
     var monthCount = (usageR && typeof usageR.month_count === 'number') ? usageR.month_count : 0;
     var lifetimeCount = (usageR && typeof usageR.total_count === 'number') ? usageR.total_count : 0;
-    document.getElementById('statMonth').textContent = monthCount;
     document.getElementById('statTotal').textContent = lifetimeCount;
 
     // ── PLAN / SUBSCRIPTION ───────────────────────────────────────────────
@@ -824,16 +980,8 @@
     // Today stripe removed 12-11 (Darius); the tracker still calls this hook.
     function renderTodayStripe() {}
 
+    var proLeft = null;
     if (isPro) {
-        var label = sub.plan === 'pro_yearly' ? 'Pro (yearly)' : 'Pro';
-        planValue.textContent = label;
-        var detail = sub.current_period_end
-            ? 'Renews ' + new Date(sub.current_period_end).toLocaleDateString()
-            : 'Active';
-        planDetail.textContent = detail;
-        planCta.textContent = 'Manage subscription';
-        planCta.dataset.action = 'manage';
-
         // Pro cap is over the BILLING period, not calendar month. Count
         // pro-tagged sessions since the window start. Direct Supabase read,
         // gated by the user's own SELECT policy.
@@ -849,27 +997,9 @@
                 proPeriodCount = proCountR.count || 0;
             } catch (ePc) {}
         }
-        var proLeft = Math.max(0, 50 - proPeriodCount);
-        document.getElementById('proCreditsRow').hidden = false;
-        document.getElementById('statMonthLabel').textContent = 'Pro tailorings';
-        document.getElementById('statMonth').textContent = proLeft + ' left';
-        if (sub.current_period_end) {
-            var resetLabel = new Date(sub.current_period_end).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-            document.getElementById('statMonthSub').textContent = 'of 50 · resets ' + resetLabel;
-        } else {
-            document.getElementById('statMonthSub').textContent = 'of 50 this period';
-        }
-        // Hero CTA: signal that the next tailoring is free for Pro users.
-        var heroCta = document.getElementById('heroCta');
-        var heroCtaHint = document.getElementById('heroCtaHint');
-        heroCta.querySelector('.submit-btn__label').textContent = proLeft > 0 ? 'Tailor a resume · free' : 'Tailor a resume · $1';
-        heroCtaHint.hidden = false;
-        heroCtaHint.textContent = proLeft > 0
-            ? 'Included with Pro · ' + proLeft + ' of 50 left this period'
-            : "You've used your 50 this period · resets " + (sub.current_period_end ? new Date(sub.current_period_end).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'soon');
-    } else {
-        planCta.dataset.action = 'upgrade';
+        proLeft = Math.max(0, 50 - proPeriodCount);
     }
+    planCta.dataset.action = isPro ? 'manage' : 'upgrade';
 
     var WEBHOOK = 'https://n8n.stromation.com/webhook/resume-tailor';
 
@@ -889,24 +1019,9 @@
                     var proR = await sb.from('resumego_sessions').select('id', { count: 'exact', head: true })
                         .eq('user_id', user.id).like('stripe_session_id', 'PRO:%').gte('created_at', capWS);
                     if (typeof proR.count === 'number') {
-                        var left = Math.max(0, 50 - proR.count);
-                        document.getElementById('statMonth').textContent = left + ' left';
-                        var heroCtaEl = document.getElementById('heroCta');
-                        var heroCtaHintEl = document.getElementById('heroCtaHint');
-                        if (heroCtaEl && heroCtaEl.querySelector('.submit-btn__label')) {
-                            heroCtaEl.querySelector('.submit-btn__label').textContent = left > 0 ? 'Tailor a resume · free' : 'Tailor a resume · $1';
-                        }
-                        if (heroCtaHintEl) {
-                            heroCtaHintEl.textContent = left > 0
-                                ? 'Included with Pro · ' + left + ' of 50 left this period'
-                                : "You've used your 50 this period · resets " + (sub && sub.current_period_end ? new Date(sub.current_period_end).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'soon');
-                        }
+                        proLeft = Math.max(0, 50 - proR.count);
+                        paintPlan();
                     }
-                }
-            } else {
-                var monthR = await sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('status', 'complete').gte('created_at', calMonthStart.toISOString());
-                if (typeof monthR.count === 'number') {
-                    document.getElementById('statMonth').textContent = monthR.count;
                 }
             }
         } catch (e) { /* keep last known values on failure */ }
@@ -927,7 +1042,7 @@
 
     async function startPlanCheckout(plan, srcBtn) {
         var origHTML = srcBtn ? srcBtn.innerHTML : '';
-        if (srcBtn) { srcBtn.disabled = true; srcBtn.innerHTML = '<span class="plan-picker__label">Redirecting…</span>'; }
+        if (srcBtn) { srcBtn.disabled = true; srcBtn.innerHTML = '<span class="submit-btn__label">Redirecting…</span>'; }
         try {
             var r = await fetch(WEBHOOK, {
                 method: 'POST',
@@ -943,40 +1058,65 @@
         if (srcBtn) { srcBtn.disabled = false; srcBtn.innerHTML = origHTML; }
     }
 
-    planCta.addEventListener('click', async function() {
-        var action = planCta.dataset.action;
-        if (action === 'upgrade') {
-            // Toggle the inline plan picker rather than going straight to Stripe.
-            var open = !planPicker.hidden;
-            planPicker.hidden = open;
-            planCta.textContent = open ? 'Upgrade to Pro' : 'Choose below';
-            return;
-        }
-        if (action === 'manage') {
-            planCta.disabled = true;
-            var origText = planCta.textContent;
-            planCta.textContent = 'Loading…';
-            try {
-                var r2 = await fetch(WEBHOOK, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ mode: 'customer_portal', user_id: user.id, site_url: window.location.origin })
-                });
-                var d2 = await r2.json();
-                if (d2.portal_url) window.location.href = d2.portal_url;
-                else { alert(d2.error || 'Could not open billing portal.'); planCta.disabled = false; planCta.textContent = origText; }
-            } catch (e) {
-                planCta.disabled = false;
-                planCta.textContent = origText;
-            }
-        }
+    var planLastFocus = null;
+    function openPlan(src) {
+        planLastFocus = src || document.activeElement;
+        planPicker.hidden = false;
+        document.body.style.overflow = 'hidden';
+        var c = planPicker.querySelector('input[name="planChoice"]:checked');
+        if (c) c.focus();
+    }
+    function closePlan() {
+        planPicker.hidden = true;
+        document.body.style.overflow = '';
+        if (planLastFocus && planLastFocus.focus) planLastFocus.focus();
+    }
+    planPicker.addEventListener('click', function(e) { if (e.target.closest('[data-plan-close]')) closePlan(); });
+    document.addEventListener('keydown', function(e) { if (!planPicker.hidden && e.key === 'Escape') closePlan(); });
+    document.getElementById('planContinue').addEventListener('click', function() {
+        var c = planPicker.querySelector('input[name="planChoice"]:checked');
+        startPlanCheckout(c ? c.value : 'pro_monthly', this);
     });
 
-    planPicker.addEventListener('click', function(e) {
-        var b = e.target.closest('[data-plan]');
-        if (!b) return;
-        startPlanCheckout(b.dataset.plan, b);
+    async function openPortal(btn) {
+        var lab = btn.querySelector('.submit-btn__label') || btn, orig = lab.textContent;
+        btn.disabled = true; lab.textContent = 'Loading…';
+        try {
+            var r2 = await fetch(WEBHOOK, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: 'customer_portal', user_id: user.id, site_url: window.location.origin })
+            });
+            var d2 = await r2.json();
+            if (d2.portal_url) { window.location.href = d2.portal_url; return; }
+            alert(d2.error || 'Could not open billing portal.');
+        } catch (e) {
+            alert('Could not open the billing portal. Try again in a moment.');
+        }
+        btn.disabled = false; lab.textContent = orig;
+    }
+    // Same $5 pack checkout as the pricing page (mode buy_pack).
+    async function buyPack(btn) {
+        var lab = btn.querySelector('.submit-btn__label') || btn, orig = lab.textContent;
+        btn.disabled = true; lab.textContent = 'Redirecting…';
+        try {
+            var r3 = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'buy_pack' }) });
+            var d3 = await r3.json();
+            if (d3.payment_url) { window.location.href = d3.payment_url; return; }
+            alert(d3.error || 'Could not start checkout.');
+        } catch (e) {
+            alert('Could not start checkout. Please try again.');
+        }
+        btn.disabled = false; lab.textContent = orig;
+    }
+
+    planCta.addEventListener('click', function() {
+        if (planCta.dataset.action === 'manage') openPortal(planCta); else openPlan(planCta);
     });
+    document.getElementById('settingsPlanBtn').addEventListener('click', function() { if (isPro) openPortal(this); else openPlan(this); });
+    document.getElementById('billingHistoryBtn').addEventListener('click', function() { openPortal(this); });
+    document.getElementById('buyPackBtn').addEventListener('click', function() { buyPack(this); });
+    document.getElementById('settingsBuyPackBtn').addEventListener('click', function() { buyPack(this); });
 
     // Auto-fire checkout when arriving from /success.html or /login.html with ?intent=
     (function() {
@@ -995,45 +1135,95 @@
     // packsR comes from the pack_status webhook: { packs: [...], total_credits: N }
     var packs = (packsR && packsR.packs) || [];
     var totalCredits = (packsR && typeof packsR.total_credits === 'number') ? packsR.total_credits : 0;
-    document.getElementById('packCredits').textContent = totalCredits;
-    if (totalCredits > 0) {
-        document.getElementById('packDetail').textContent = packs.length + ' active pack' + (packs.length === 1 ? '' : 's');
-        var packCard = document.getElementById('packCreditsCard');
-        var packBtn = document.getElementById('packCreditsView');
-        packCard.classList.add('account-card--clickable');
-        packBtn.hidden = false;
-        function openPacks() {
-            modalTitle.textContent = 'Your pack codes';
-            modalDate.textContent = packs.length + ' active pack' + (packs.length === 1 ? '' : 's');
-            currentResumeId = null;
-            var rows = packs.map(function(p) {
-                return '<div class="pack-list__row">'
-                    + '<div class="pack-list__main">'
-                    +   '<code class="pack-list__code">' + esc(p.code) + '</code>'
-                    +   '<span class="pack-list__uses">' + p.uses_remaining + ' / 10 uses</span>'
-                    + '</div>'
-                    + '<button type="button" class="pack-list__copy" data-code="' + esc(p.code) + '">Copy</button>'
-                    + '</div>';
-            }).join('');
-            modalBody.innerHTML = '<p class="modal__hint">Drop any of these codes into the promo field on the homepage form to redeem one credit at a time. Codes never expire.</p>'
-                + '<div class="pack-list">' + rows + '</div>';
-            modalBody.querySelectorAll('.pack-list__copy').forEach(function(b) {
-                b.addEventListener('click', function() {
-                    navigator.clipboard.writeText(b.dataset.code).then(function() {
-                        b.textContent = 'Copied';
-                        b.classList.add('copied');
-                        setTimeout(function() { b.textContent = 'Copy'; b.classList.remove('copied'); }, 1500);
-                    });
+    var packTotalUses = packs.reduce(function(s, p) { return s + (p.uses_total || 10); }, 0) || 10;
+    function openPacks() {
+        modalTitle.textContent = 'Your credits';
+        modalDate.textContent = 'Pack credits';
+        currentResumeId = null;
+        ['modalPrev', 'modalNext', 'modalCounter'].forEach(function(id) { document.getElementById(id).style.visibility = 'hidden'; });
+        modal.querySelector('.modal__panel').classList.add('modal__panel--pack');
+        var rows = packs.map(function(p) {
+            return '<div class="pack-list__row">'
+                + '<div class="pack-list__main">'
+                +   '<code class="pack-list__code">' + esc(p.code) + '</code>'
+                +   '<span class="pack-list__uses">' + p.uses_remaining + ' of ' + (p.uses_total || 10) + ' credits remaining · Never expires</span>'
+                + '</div>'
+                + '<button type="button" class="pack-list__copy" data-code="' + esc(p.code) + '">Copy code</button>'
+                + '</div>';
+        }).join('');
+        modalBody.innerHTML = '<p class="pack-sum"><strong>' + totalCredits + ' of ' + packTotalUses + ' credits remaining</strong><span class="pack-sum__tag">Never expire</span></p>'
+            + '<p class="modal__hint">To use a credit, paste a code into the promo field on the tailoring form. Each tailoring uses one credit.</p>'
+            + '<div class="pack-list">' + rows + '</div>';
+        modalBody.querySelectorAll('.pack-list__copy').forEach(function(b) {
+            b.addEventListener('click', function() {
+                navigator.clipboard.writeText(b.dataset.code).then(function() {
+                    b.textContent = 'Copied';
+                    b.classList.add('copied');
+                    setTimeout(function() { b.textContent = 'Copy code'; b.classList.remove('copied'); }, 1500);
                 });
             });
-            openModal();
-        }
-        packCard.addEventListener('click', function(e) {
-            // Don't double-fire when the inner button is clicked.
-            if (e.target === packBtn) return;
-            openPacks();
         });
-        packBtn.addEventListener('click', openPacks);
+        openModal();
+    }
+    document.getElementById('packCreditsView').addEventListener('click', openPacks);
+
+    // Everything that shows the plan, drawn from one place so every screen says the same thing (12-11 frozen review 1-5).
+    function paintPlan() {
+        var hasPack = totalCredits > 0;
+        var renew = sub && sub.current_period_end ? fmtDate(sub.current_period_end) : '';
+        var price = sub && sub.plan === 'pro_yearly' ? '$99/year' : '$15/month';
+        var packName = packs.length > 1 ? packs.length + ' × 10-pack' : '10-pack';
+        // usage card
+        document.getElementById('packCreditsCard').classList.toggle('usage-card--pro', isPro);
+        document.getElementById('usageLabel').textContent = isPro ? 'Pro tailorings' : 'Credits';
+        document.getElementById('proCreditsRow').hidden = !isPro; document.getElementById('proBar').hidden = !isPro; document.getElementById('statMonthSub').hidden = !isPro;
+        if (isPro) {
+            document.getElementById('statMonth').textContent = proLeft;
+            document.getElementById('proBarFill').style.width = Math.round(proLeft / 50 * 100) + '%';
+            document.getElementById('statMonthSub').textContent = renew ? 'Resets ' + renew : 'Resets each billing period';
+        }
+        document.getElementById('noCredits').hidden = isPro || hasPack;
+        document.getElementById('packLine').hidden = !hasPack;
+        document.getElementById('packCredits').textContent = totalCredits;
+        document.getElementById('packOf').hidden = !hasPack;
+        document.getElementById('packTotal').textContent = packTotalUses;
+        document.getElementById('packSub').textContent = isPro ? 'pack credits remaining' : 'credits remaining';
+        document.getElementById('packBar').hidden = !hasPack || isPro;
+        document.getElementById('packBarFill').style.width = Math.round(totalCredits / packTotalUses * 100) + '%';
+        document.getElementById('packDetail').hidden = isPro && !hasPack;
+        document.getElementById('packDetail').textContent = hasPack ? 'Never expire · 1 credit per tailoring' : 'Packs of 10 never expire.';
+        document.getElementById('buyPackBtn').hidden = isPro;
+        document.getElementById('buyPackBtn').textContent = hasPack ? 'Buy another 10-pack · $5' : 'Buy 10 credits · $5';
+        document.getElementById('packCreditsView').hidden = !hasPack;
+        // plan card
+        document.getElementById('planValue').textContent = isPro ? 'Pro' : (hasPack ? packName : 'Free');
+        document.getElementById('planDetail').textContent = isPro ? price + (renew ? ' · Renews ' + renew : '')
+            : (hasPack ? 'Pay as you go with credits' : 'Pay as you go · $1 per tailoring');
+        planCta.textContent = isPro ? 'Manage subscription' : 'Upgrade to Pro';
+        planCta.classList.toggle('account-card__cta--quiet', isPro || hasPack);
+        document.getElementById('proBadge').hidden = !isPro; document.getElementById('proBadgeSettings').hidden = !isPro;
+        // hero button: what one tailoring costs this person right now
+        var label = 'Tailor a resume · $1', hint = '';
+        if (isPro && proLeft > 0) { label = 'Tailor a resume'; hint = 'Included in your Pro plan'; }
+        else if (hasPack) label = 'Tailor a resume · 1 credit';
+        if (isPro && proLeft === 0) hint = "You've used this period's 50 · resets " + (renew || 'soon');
+        document.getElementById('heroCta').querySelector('.submit-btn__label').textContent = label;
+        document.getElementById('heroCtaHint').hidden = !hint;
+        document.getElementById('heroCtaHint').textContent = hint;
+        // settings > plan & billing
+        document.getElementById('settingsPlan').textContent = isPro ? 'Pro · ' + price + (renew ? ' · Next payment ' + renew : '')
+            : (hasPack ? packName + ' · pay as you go with credits' : 'Free · pay as you go, $1 per tailoring');
+        document.getElementById('settingsPlanBtn').querySelector('.submit-btn__label').textContent = isPro ? 'Manage subscription' : 'Upgrade to Pro';
+        document.getElementById('settingsCreditsRow').hidden = isPro && !hasPack;
+        document.getElementById('settingsCredits').textContent = hasPack ? totalCredits + ' of ' + packTotalUses + ' credits remaining · never expire' : 'No credits remaining';
+        document.getElementById('settingsBuyPackBtn').hidden = isPro;
+        document.getElementById('settingsBuyPackBtn').querySelector('.submit-btn__label').textContent = hasPack ? 'Buy another 10-pack · $5' : 'Buy 10 credits · $5';
+        document.getElementById('settingsBillingRow').hidden = !isPro;
+    }
+    paintPlan();
+    if (upgradeJustDone && isPro) {
+        document.getElementById('upgradeOkText').textContent = 'You have ' + proLeft + ' tailorings available this billing period.';
+        document.getElementById('upgradeOkBanner').hidden = false;
     }
 
     // Tell the shared menu bar the plan, so its Tailor button says the same thing as this page (12-11).
@@ -1045,20 +1235,38 @@
     var listEl = document.getElementById('resumeList');
     function rowHtml(r) {
         var title = r.title || [r.target_role, r.target_company].filter(Boolean).join(' at ') || 'Untitled resume';
-        var date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
+        var date = r.created_at ? fmtDate(r.created_at) : '';
         return '<div class="resume-row" data-resume-id="' + r.id + '">'
             + '<button type="button" class="resume-row__open" data-action="open">'
+            +   '<span class="resume-row__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>'
             +   '<span class="resume-row__title">' + esc(title) + '</span>'
             +   '<span class="resume-row__date">' + date + '</span>'
             +   '<span class="resume-row__perf" data-perf-for="' + r.id + '" hidden></span>'
             + '</button>'
             + '<div class="resume-row__actions">'
+            +   '<button type="button" class="resume-row__btn resume-row__btn--dl" data-action="download"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Download</button>'
             +   '<a class="resume-row__btn resume-row__btn--main" data-action="edit" href="/dashboard/edit/?id=' + encodeURIComponent(r.id) + '">Edit</a>'
-            +   '<button type="button" class="resume-row__btn" data-action="rename" aria-label="Rename">Rename</button>'
-            +   '<button type="button" class="resume-row__btn resume-row__btn--danger" data-action="delete" aria-label="Delete">Delete</button>'
+            +   '<span class="row-menu">'
+            +     '<button type="button" class="resume-row__btn resume-row__btn--more" data-action="more" aria-haspopup="true" aria-expanded="false" aria-label="More actions">'
+            +       '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>'
+            +     '<span class="row-menu__list" role="menu" hidden>'
+            +       '<button type="button" role="menuitem" class="row-menu__item" data-action="rename">Rename</button>'
+            +       '<button type="button" role="menuitem" class="row-menu__item row-menu__item--danger" data-action="delete">Delete</button>'
+            +     '</span>'
+            +   '</span>'
             + '</div>'
             + '</div>';
     }
+    function closeRowMenus(except) {
+        document.querySelectorAll('.row-menu__list:not([hidden])').forEach(function(m) {
+            if (m === except) return;
+            m.hidden = true;
+            var b = m.parentNode.querySelector('[data-action="more"]');
+            if (b) b.setAttribute('aria-expanded', 'false');
+        });
+    }
+    document.addEventListener('click', function(e) { if (!e.target.closest('.row-menu')) closeRowMenus(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeRowMenus(); });
     // Outcome stats panel: groups tracked applications by resume_id and shows
     // counts per saved resume. Re-rendered any time renderApps() runs.
     window.__renderResumePerf = function(appsArr) {
@@ -1091,6 +1299,7 @@
     if (resumes.length > 0) {
         listEl.innerHTML = resumes.map(rowHtml).join('');
     }
+    document.getElementById('retentionNote').hidden = resumes.length === 0;
     var viewAllBtn = document.getElementById('viewAllResumesBtn');
     if (totalCount > resumes.length) {
         viewAllBtn.textContent = 'Browse all ' + totalCount + ' resumes';
@@ -1230,7 +1439,7 @@
     var allResumesLoaded = (allResumes.length >= totalCount);
 
     function openModal() { modal.hidden = false; document.body.style.overflow = 'hidden'; }
-    function closeModal() { modal.hidden = true; document.body.style.overflow = ''; currentIndex = -1; modalRenameBtn.hidden = true; modalTitle.dataset.editing = ''; }
+    function closeModal() { modal.querySelector('.modal__panel').classList.remove('modal__panel--pack'); modal.hidden = true; document.body.style.overflow = ''; currentIndex = -1; modalRenameBtn.hidden = true; modalTitle.dataset.editing = ''; }
 
     modal.addEventListener('click', function(e) {
         if (e.target.dataset && e.target.dataset.close) closeModal();
@@ -1285,7 +1494,7 @@
         modalTitle.dataset.editing = '';
         modalRenameBtn.hidden = false;
         modalRenameBtn.textContent = 'Rename';
-        modalDate.textContent = meta.created_at ? new Date(meta.created_at).toLocaleDateString() : '';
+        modalDate.textContent = meta.created_at ? fmtDate(meta.created_at) : '';
         modalBody.innerHTML = '<div class="account-loading" style="padding:2rem 0;"><div class="spinner-large"></div><p>Loading&hellip;</p></div>';
         if (modal.hidden) openModal();
         updateNav();
@@ -1380,6 +1589,16 @@
         var actionBtn = e.target.closest('[data-action]');
         var action = actionBtn ? actionBtn.dataset.action : 'open';
         var rid = row.dataset.resumeId;
+        if (action === 'more') {
+            e.preventDefault();
+            var menu = actionBtn.parentNode.querySelector('.row-menu__list');
+            closeRowMenus(menu);
+            menu.hidden = !menu.hidden;
+            actionBtn.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+            if (!menu.hidden) menu.querySelector('button').focus();
+            return;
+        }
+        closeRowMenus();
         if (action === 'edit') return; // plain link to the editor
         e.preventDefault();
         if (action === 'rename') {
@@ -1406,7 +1625,8 @@
         if (newTotal <= 5 && !viewAllBtn.hidden) viewAllBtn.hidden = true;
         else if (!viewAllBtn.hidden) viewAllBtn.textContent = 'Browse all ' + newTotal + ' resumes';
         if (!listEl.querySelector('[data-resume-id]')) {
-            listEl.innerHTML = '<div class="resume-empty">No resumes yet. <a href="/#generate">Tailor your first one.</a></div>';
+            document.getElementById('retentionNote').hidden = true;
+            listEl.innerHTML = '<div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will be saved here for 30 days.</span><a class="resume-empty__go" href="/#generate">Tailor your first resume</a></div>';
         }
     }
 
@@ -1680,7 +1900,7 @@
                 var row = listEl.querySelector('[data-resume-id="' + currentResumeId + '"]');
                 if (row) row.remove();
                 if (!listEl.querySelector('[data-resume-id]')) {
-                    listEl.innerHTML = '<div class="resume-empty">No resumes yet. <a href="/#generate">Tailor your first one.</a></div>';
+                    listEl.innerHTML = '<div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will be saved here for 30 days.</span><a class="resume-empty__go" href="/#generate">Tailor your first resume</a></div>';
                 }
                 // Splice from carousel + cache
                 var deletedIdx = allResumes.findIndex(function(r) { return r.id === currentResumeId; });
@@ -1773,7 +1993,7 @@
             if (days === 1) return 'applied 1 day ago';
             if (days < 14) return 'applied ' + days + ' days ago';
             if (days < 30) return 'applied ' + Math.round(days / 7) + ' weeks ago';
-            return 'applied ' + ATSDate.parse(iso).toLocaleDateString();
+            return 'applied ' + fmtDate(ATSDate.parse(iso));
         }
         function followupKind(a) {
             // returns null | 'first' | 'overdue' | 'ghosted'
@@ -2121,5 +2341,6 @@
 })();
 </script>
 <script src="/assets/menubar.js" defer></script>
+<script src="/assets/account-menu.js" defer></script>
 </body>
 </html>
