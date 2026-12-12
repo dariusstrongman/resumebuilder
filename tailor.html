@@ -110,7 +110,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offs
 @media (max-width:900px){.nav__links{display:none}.nav__signin{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :root{--tint:#EEF1F8;--deep:#0B1F3A;--card:#fff;--kick:#2B4C86;--act-on-deep:#FFB547;--act-ink:#0B1F3A;
---ink-2:#4A546B;--ink-3:#6B7489;--ok-soft:#DDF2E5;--bad:#9A3B2E;--h2-weight:600;--h2-track:-.015em;--h3-weight:600;--q-weight:500}
+--ink-2:#4A546B;--ink-3:#636C82;--ok-soft:#DDF2E5;--bad:#9A3B2E;--h2-weight:600;--h2-track:-.015em;--h3-weight:600;--q-weight:500}
 .sec{padding:clamp(72px,9vw,120px) 0}
 .sec--tint{background:var(--tint)}
 .sec--deep{background:var(--deep);color:#fff}
@@ -714,7 +714,7 @@ main .go__alt:hover{color:#fff;text-decoration-color:#fff}
 .lens__body{display:grid}
 .lens__v{grid-area:1/1;transition:opacity .2s ease,visibility .2s}
 .lens__who{display:block;margin:0 0 4px;font:700 12.5px/1.2 var(--f-text);color:#1D6B45}
-.lens__v--before .lens__who{color:#6B7489}
+.lens__v--before .lens__who{color:#636C82}
 .lens__v p{margin:0;font:500 14.5px/1.45 var(--f-text);color:var(--ink)}
 .lens__v--before p{color:#3F4A61}
 .lens mark{background:var(--hi);color:inherit;border-radius:3px;padding:0 2px}
@@ -981,8 +981,8 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <label class="mode-option"><input type="radio" name="page_pref" value="2"><span class="mode-card"><span class="mode-title">2 pages (long career, many accomplishments)</span></span></label>
 </div></div>
 <p class="pro-hint" id="proHint" hidden></p>
-<button type="submit" class="submit-btn" id="submitBtn"><span class="submit-btn__label">Tailor my resume</span><span class="submit-btn__price" id="btnPrice">$1.00</span></button>
-<p class="pay-trust"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g></svg><span>Paid via Stripe · PDF + Word by email in about 60 seconds</span></p>
+<button data-pay type="submit" class="submit-btn" id="submitBtn"><span class="submit-btn__label">Tailor my resume</span><span class="submit-btn__price" id="btnPrice">$1.00</span></button>
+<p class="pay-trust"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g></svg><span>PDF + Word by email in about 60 seconds</span></p>
 <p class="tl__local" id="localNote" role="status" hidden></p><div id="resultArea" class="result-area" style="display:none;"><div id="resultContent"></div></div>
 <p class="form-fine form-fine--guarantee">Broken or unusable output? We regenerate it or refund your dollar. No questions: <a href="mailto:contact@atshack.com">contact@atshack.com</a></p>
 <p class="form-fine">Paid once via Stripe. Delivered to your inbox. On the $1 path your resume is processed in memory and discarded after delivery. (Pro accounts save to your dashboard.)</p>
@@ -1013,4 +1013,4 @@ document.addEventListener('click',function(e){if(!h.contains(e.target)){close(nu
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=its.filter(function(i){return i.classList.contains('open')})[0];
  if(o){close(null);o.querySelector('.nav2__trig').focus()}else if(m&&m.open){m.open=false;m.querySelector('summary').focus()}});
 if(m)m.addEventListener('toggle',function(){document.documentElement.classList.toggle('pm-open',m.open)});
-})();</script></body></html>
+})();</script><script>(function(){var m=new URLSearchParams(location.search).get("mode");if(m==="cleanup"){var r=document.querySelector('input[name="resumeMode"][value="cleanup"]');if(r){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}));}}})();</script><script src="/assets/trust-line.js" defer></script></body></html>

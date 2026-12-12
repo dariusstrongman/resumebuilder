@@ -122,11 +122,11 @@
                     <p class="account-card__detail" id="planDetail">Pay-as-you-go</p>
                     <button type="button" class="account-card__cta" id="planCta">Upgrade to Pro</button>
                     <div class="plan-picker" id="planPicker" hidden>
-                        <button type="button" class="plan-picker__opt" data-plan="pro_monthly">
+                        <button data-pay="inside" type="button" class="plan-picker__opt" data-plan="pro_monthly">
                             <span class="plan-picker__label">Monthly</span>
                             <span class="plan-picker__price">$15<span>/mo</span></span>
                         </button>
-                        <button type="button" class="plan-picker__opt plan-picker__opt--featured" data-plan="pro_yearly">
+                        <button data-pay="inside" type="button" class="plan-picker__opt plan-picker__opt--featured" data-plan="pro_yearly">
                             <span class="plan-picker__badge">Save 45%</span>
                             <span class="plan-picker__label">Annual</span>
                             <span class="plan-picker__price">$99<span>/yr</span></span>
@@ -2555,5 +2555,5 @@
 })();
 </script>
 <script src="/assets/menubar.js" defer></script>
-</body>
+<script src="/assets/trust-line.js" defer></script></body>
 </html>
