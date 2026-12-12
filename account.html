@@ -102,7 +102,7 @@
                     <div class="usage-bar" id="packBar" hidden><span id="packBarFill"></span></div>
                     <p class="account-card__detail" id="packDetail">Pay as you go: $1 per tailoring</p>
                     <div class="account-card__ctas">
-                        <button type="button" class="account-card__cta" id="buyPackBtn">Buy 10 credits &middot; $5</button>
+                        <button data-pay type="button" class="account-card__cta" id="buyPackBtn">Buy 10 credits &middot; $5</button>
                         <button type="button" class="account-card__cta account-card__cta--quiet" id="packCreditsView" hidden>View codes</button>
                     </div>
                 </div>
@@ -312,7 +312,7 @@
             <p class="plan-modal__terms"><a href="/terms.html#refunds">Refund terms</a></p>
             <div class="plan-modal__actions">
                 <button type="button" class="pop__btn" data-plan-close="1">Cancel</button>
-                <button type="button" class="submit-btn submit-btn--inline" id="planContinue"><span class="submit-btn__label">Continue to checkout</span></button>
+                <button data-pay type="button" class="submit-btn submit-btn--inline" id="planContinue"><span class="submit-btn__label">Continue to checkout</span></button>
             </div>
         </div>
     </div>
@@ -2367,5 +2367,5 @@
 </script>
 <script src="/assets/menubar.js" defer></script>
 <script src="/assets/account-menu.js" defer></script>
-trust-line.js" defer></script></body>
+<script src="/assets/trust-line.js" defer></script></body>
 </html>
