@@ -99,7 +99,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offs
 @media (max-width:900px){.nav__links{display:none}.nav__signin{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :root{--tint:#EEF1F8;--deep:#0B1F3A;--card:#fff;--kick:#2B4C86;--act-on-deep:#FFB547;--act-ink:#0B1F3A;
---ink-2:#4A546B;--ink-3:#6B7489;--ok-soft:#DDF2E5;--bad:#9A3B2E;--h2-weight:600;--h2-track:-.015em;--h3-weight:600;--q-weight:500}
+--ink-2:#4A546B;--ink-3:#636C82;--ok-soft:#DDF2E5;--bad:#9A3B2E;--h2-weight:600;--h2-track:-.015em;--h3-weight:600;--q-weight:500}
 .sec{padding:clamp(72px,9vw,120px) 0}
 .sec--tint{background:var(--tint)}
 .sec--deep{background:var(--deep);color:#fff}
@@ -635,7 +635,7 @@ dialog.dlg::backdrop{background:rgba(8,18,36,.72)}
 .lk-check{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px}
 .lk-check i{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid #9AA5BA;margin-top:1px}
 .lk-check .pill{margin-left:auto;font:700 11.5px/1 var(--f-text);background:#FFF1D6;color:#5A3D00;border-radius:6px;padding:4px 6px}
-.lk-in{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;color:#7A8499;font-size:13px}
+.lk-in{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink-3);font-size:13px}
 .lk-go{display:flex;align-items:center;justify-content:space-between;background:transparent;color:var(--ink);border:1.5px dashed #B9C2D3;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px}
 .lk-go span{background:var(--field);color:#fff;border-radius:6px;padding:4px 7px;font-size:12.5px}
 .lk-note{font-size:12px;color:#56607A;margin:0}
