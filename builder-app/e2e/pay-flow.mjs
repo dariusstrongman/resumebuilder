@@ -79,6 +79,8 @@ try {
       deviceScaleFactor: 1,
       acceptDownloads: true,
     });
+    // 12-12: the live checkout stays on; test runs use the TEST copy of the pay workflow
+    await context.route("**/webhook/builder-pay-v2", (route) => route.continue({ url: "https://n8n.stromation.com/webhook/builder-pay-v2-test" }));
     const page = await context.newPage();
     current = page;
     const calls = [];

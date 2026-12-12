@@ -2601,3 +2601,13 @@ html[data-route="editor"] [data-pre="landing"],
 html:not([data-route="editor"]) [data-pre="editor"] {
   display: none;
 }
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: var(--bx-ctl-md);
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

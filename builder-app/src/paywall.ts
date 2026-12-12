@@ -43,7 +43,7 @@ export async function verifyAccess(
   sessionId?: string,
 ): Promise<Access> {
   const session = sessionId ?? paidSession(resumeId);
-  if (!token && !session) return { unlocked: false, via: null };
+  // Always asks the server: with no session id it looks for a paid, unrefunded payment bound to this resume id.
   const json = await call({
     action: "verify_session",
     resume_id: resumeId,
@@ -58,13 +58,18 @@ export async function verifyAccess(
   return { unlocked: json.unlocked === true, via };
 }
 
-/** Creates the $1 Stripe Checkout and returns its URL. */
-export async function createCheckout(resumeId: string): Promise<string> {
+/** Creates the $1 Stripe Checkout and returns its URL, or null when this resume is already paid (no second checkout). */
+export async function createCheckout(
+  resumeId: string,
+  token?: string,
+): Promise<string | null> {
   const json = await call({
     action: "create_session",
     resume_id: resumeId,
     return_origin: location.origin,
+    ...(token ? { access_token: token } : {}),
   });
+  if (json.already_paid === true) return null;
   if (typeof json.url !== "string" || !json.url.startsWith("https://"))
     throw new Error("Checkout did not start. Try again.");
   return json.url;

@@ -39,26 +39,36 @@ export function DownloadDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const returnTo = useRef(document.activeElement as HTMLElement | null);
   const [state, setState] = useState<State>({ kind: "checking" });
+  const [restoreNote, setRestoreNote] = useState("");
   const check = useCallback(async (): Promise<Access> => {
     const token = await store.accessToken?.();
     return verifyAccess(resumeId, token);
   }, [resumeId, store]);
-  const run = useCallback(() => {
-    setState({ kind: "checking" });
-    check().then(
-      (a) =>
-        setState(
-          a.unlocked && a.via
-            ? { kind: "unlocked", via: a.via }
-            : { kind: "locked" },
-        ),
-      (e: unknown) =>
-        setState({
-          kind: "error",
-          message: e instanceof Error ? e.message : String(e),
-        }),
-    );
-  }, [check]);
+  const run = useCallback(
+    (restoring = false) => {
+      setState({ kind: "checking" });
+      setRestoreNote("");
+      check().then(
+        (a) => {
+          setState(
+            a.unlocked && a.via
+              ? { kind: "unlocked", via: a.via }
+              : { kind: "locked" },
+          );
+          if (restoring && !a.unlocked)
+            setRestoreNote(
+              "No payment found for this resume yet. If you just paid, wait a minute and try again.",
+            );
+        },
+        (e: unknown) =>
+          setState({
+            kind: "error",
+            message: e instanceof Error ? e.message : String(e),
+          }),
+      );
+    },
+    [check],
+  );
   useEffect(() => {
     dialog.current?.showModal();
     run();
@@ -75,7 +85,9 @@ export function DownloadDialog({
     setState({ kind: "redirecting" });
     try {
       await onBeforePay();
-      location.assign(await createCheckout(resumeId));
+      const url = await createCheckout(resumeId, await store.accessToken?.());
+      if (url) location.assign(url);
+      else run(); // already paid for this resume: straight to download, no second checkout
     } catch (e) {
       fail(e);
     }
@@ -134,6 +146,9 @@ export function DownloadDialog({
             : ". PDF and Word are unlocked for this resume."}
         </p>
       )}
+      {restoreNote && state.kind === "locked" && (
+        <p role="status">{restoreNote}</p>
+      )}
       {state.kind === "error" && <p role="alert">{state.message}</p>}
       <div className="payment-actions">
         {state.kind === "locked" && (
@@ -164,8 +179,18 @@ export function DownloadDialog({
           </button>
         )}
         {state.kind === "error" && (
-          <button type="button" className="primary" onClick={run}>
+          <button type="button" className="primary" onClick={() => run()}>
             Try again
+          </button>
+        )}
+        {state.kind === "locked" && (
+          <button
+            type="button"
+            className="link-button"
+            data-paywall="restore"
+            onClick={() => run(true)}
+          >
+            Already paid? Restore my download
           </button>
         )}
         {state.kind === "locked" && (
