@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { serveBuilder } from "./server.mjs";
 import { launchBrowser } from "./browser.mjs";
+import { mockPay } from "./pay-mock.mjs";
 const { sampleResume } = await import("../src/sample-resume.ts");
 const { blankResume, createEntry } = await import("../src/model.ts");
 const { parseResumeData } = await import("../src/vendor/schema/resume/data.ts");
@@ -34,7 +35,7 @@ await context.route("**/*", (r) =>
     ? r.abort()
     : r.continue(),
 );
-const page = await context.newPage();
+const page = await (await mockPay(context)).newPage();
 page.setDefaultTimeout(30000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
@@ -52,7 +53,7 @@ async function docxText() {
   await page.getByRole("button", { name: "Download", exact: true }).click();
   const pending = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: "Download free while testing", exact: true })
+    .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
     .click();
   const download = await pending;
   const bytes = await readFile(await download.path());
@@ -65,7 +66,7 @@ async function pdfText() {
   await page.getByRole("button", { name: "Download", exact: true }).click();
   const pending = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: "Download free while testing", exact: true })
+    .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
     .click();
   const download = await pending;
   const path = await download.path();
@@ -309,7 +310,7 @@ try {
         .getByRole("button", { name: "Download", exact: true })
         .click();
       const dialog = page.getByRole("dialog");
-      assert.equal(await dialog.getAttribute("data-paywall"), "stub");
+      assert.equal(await dialog.getAttribute("data-paywall"), "pay");
       await dialog
         .getByRole("heading", { name: "Download your resume", exact: true })
         .waitFor();

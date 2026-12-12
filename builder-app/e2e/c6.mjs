@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { launchBrowser } from "./browser.mjs";
 import { serveBuilder } from "./server.mjs";
+import { mockPay } from "./pay-mock.mjs";
 const { sampleResume } = await import("../src/sample-resume.ts");
 const { blankResume, createEntry } = await import("../src/model.ts");
 const { normalizeTypedDates } = await import("../src/edit-dates.ts");
@@ -35,7 +36,7 @@ try {
         ? route.continue()
         : route.abort(),
     );
-    const page = await context.newPage();
+    const page = await (await mockPay(context)).newPage();
     const btn = (name) => page.getByRole("button", { name, exact: true });
     const shot = async (name, fullPage = false) => {
       await page.waitForTimeout(800);
@@ -246,7 +247,7 @@ try {
     await shot("more");
     await page.keyboard.press("Escape");
     await btn("Download").click();
-    await shot("payment-stub");
+    await shot("payment");
     await btn("Cancel").click();
     await page.goto(server.base + "/builder/");
     await page.locator(".continue-card").waitFor();

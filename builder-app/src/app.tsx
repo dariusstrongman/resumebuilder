@@ -15,24 +15,55 @@ import { builderTemplates } from "@reactive-resume/schema/templates";
 import type { ResumeStore, SavedResume } from "./store";
 import { Journey, SignInNudge } from "./journey";
 import { DownloadDialog } from "./download-dialog";
+import { ConfirmDialog, UndoToast } from "./confirm-dialog";
+import { paidSession, takePayReturn, verifyAccess } from "./paywall";
 import { MoreMenu } from "./more-menu";
+import { Landing } from "./landing";
+import { EditorShell } from "./editor-shell";
 import { SamplePage } from "./look-picker";
 import { blankResume, id, titleOf } from "./model";
 import { DesignPanel, WritePanel, type Update } from "./editor";
 import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
 import { Preview } from "./preview";
-import { resumePdf } from "./pdf";
 import { ImportScreen } from "./import-screen";
 import type { Template } from "./vendor/schema/templates";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+type Notify = (message: string, undo: () => Promise<void>) => void;
+const UNDO_MS = 8000;
 export function App({ store }: { store: ResumeStore }) {
+  const [toast, setToast] = useState<{
+    message: string;
+    undo: () => Promise<void>;
+  } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const notify = useCallback<Notify>((message, undo) => {
+    clearTimeout(timer.current);
+    setToast({ message, undo });
+    timer.current = setTimeout(() => setToast(null), UNDO_MS);
+  }, []);
+  return (
+    <>
+      <AppBody store={store} notify={notify} />
+      {toast && (
+        <UndoToast
+          message={toast.message}
+          onUndo={() => {
+            clearTimeout(timer.current);
+            setToast(null);
+            void toast.undo().catch(() => undefined);
+          }}
+        />
+      )}
+    </>
+  );
+}
+function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
   const [record, setRecord] = useState<SavedResume>();
   const [list, setList] = useState<Awaited<ReturnType<ResumeStore["list"]>>>(
     [],
   );
   const [error, setError] = useState("");
-  const [showAll, setShowAll] = useState(false);
   const [looks, setLooks] = useState<Record<string, string>>({});
   const [route, setRoute] = useState(location.hash);
   const [loading, setLoading] = useState(true);
@@ -166,11 +197,12 @@ export function App({ store }: { store: ResumeStore }) {
         </button>
       </main>
     );
+  // First paint is the final layout: the landing page itself (empty list) or the editor grid, never a centered loader box.
   if (loading || loadedRoute !== route)
-    return (
-      <main className="startup" role="status">
-        Opening resume...
-      </main>
+    return /^#\/(r\/|start|import)/.test(route) ? (
+      <EditorShell />
+    ) : (
+      <Landing list={[]} looks={{}} store={store} startLook={startLook} />
     );
   if (route === "#/import") return <ImportScreen store={store} />;
   if (/^#\/start(?:\/|$)/.test(route) && record)
@@ -190,179 +222,24 @@ export function App({ store }: { store: ResumeStore }) {
         key={record.id}
         initial={record}
         store={store}
+        notify={notify}
         resumes={list.filter((r) => !r.editorUrl)}
       />
     );
-  // Every listed resume gets a distinct name: unnamed ones are "Untitled resume N", repeated names get " (2)", " (3)".
-  const continueNames = new Map<string, string>();
-  {
-    const seen = new Map<string, number>();
-    let untitled = 0;
-    for (const r of list) {
-      const named = r.name && !/^(My resume|Untitled resume)$/i.test(r.name);
-      let label = named ? r.name : `Untitled resume ${++untitled}`;
-      if (named) {
-        const n = (seen.get(label) || 0) + 1;
-        seen.set(label, n);
-        if (n > 1) label = `${label} (${n})`;
-      }
-      continueNames.set(r.id, label);
-    }
-  }
   return (
-    <div className="landing">
-      <main className="landing-main">
-        <div className="landing-hero">
-          <div className="hero-copy">
-            <p className="eyebrow">ATSHack resume builder</p>
-            <h1>A clear resume, built around your experience.</h1>
-            <p>
-              Choose a look, write your story, and see your resume take shape.
-            </p>
-            <div className="landing-actions">
-              <a className="bx-link-btn primary" href="#/start">
-                Build my resume
-              </a>
-              <a className="bx-link-btn import-start" href="#/import">
-                Upload my resume
-              </a>
-            </div>
-            <p className="price-note">
-              Single-column, text-based PDF. Free to build.{" "}
-              <span className="nowrap">$1 to download.</span>{" "}
-              <span className="nowrap">No subscription.</span>
-            </p>
-          </div>
-          <figure className="hero-resume">
-            <figcaption>Sample</figcaption>
-            <SamplePage look="atshack" accent="#0B1F3A" />
-          </figure>
-        </div>
-        <ol className="landing-steps">
-          <li>
-            <span className="step-number">1</span>
-            <strong>Choose a look</strong>
-            <p>Choose from four single-column resume layouts.</p>
-          </li>
-          <li>
-            <span className="step-number">2</span>
-            <strong>Add your details</strong>
-            <p>Add your contact details, experience, education, and skills.</p>
-          </li>
-          <li>
-            <span className="step-number">3</span>
-            <strong>Download your resume</strong>
-            <p>Review your resume and download a text-based PDF.</p>
-          </li>
-        </ol>
-        <h2 className="landing-looks-heading">Four looks, one column</h2>
-        <div className="landing-looks" aria-label="Four resume looks">
-          {builderTemplates.map((look) => (
-            <figure key={look.id}>
-              <button
-                type="button"
-                aria-label={`Build with ${look.name}`}
-                onClick={() => void startLook(look.id)}
-              >
-                <SamplePage look={look.id} accent="#0B1F3A" />
-              </button>
-              <figcaption>{look.name}</figcaption>
-            </figure>
-          ))}
-        </div>
-        {list.length > 0 && (
-          <section className="continue-card" id="continue-resumes">
-            <h2>Continue where you left off</h2>
-            <SignInNudge store={store} />
-            {!list.length && <p>Your saved resumes will appear here.</p>}
-            <ul className="continue-list">
-              {(showAll ? list : list.slice(0, 3)).map((r) => {
-                const label = continueNames.get(r.id)!;
-                return (
-                  <li key={r.id}>
-                    <a
-                      className="continue-row"
-                      aria-label={`${label}${r.editorUrl ? ", open in the editor" : ""}`}
-                      href={
-                        r.editorUrl ||
-                        (r.journey && !r.journey.complete
-                          ? `#/start/${r.id}`
-                          : `#/r/${r.id}`)
-                      }
-                    >
-                      <span className="continue-thumb" aria-hidden="true" />
-                      <span className="continue-text">
-                        <strong>{label}</strong>
-                        <span>
-                          {looks[r.id] || "Saved resume"} · edited{" "}
-                          {new Date(r.updatedAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                          })}
-                        </span>
-                      </span>
-                      <span className="continue-open">Open</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="continue-actions">
-            {list.length > 3 && !showAll && (
-              <button type="button" onClick={() => setShowAll(true)}>
-                See all
-              </button>
-            )}
-            {list.length > 0 && (
-              <button
-                type="button"
-                onClick={async () => {
-                  const newId = id();
-                  await store.save(newId, {
-                    name: "My resume",
-                    data: blankResume(),
-                    journey: {
-                      step: 0,
-                      experience: "",
-                      jobIndex: 0,
-                      educationIndex: 0,
-                      bulletIndex: 0,
-                    },
-                  });
-                  location.hash = `/start/${newId}`;
-                }}
-              >
-                Start a new one
-              </button>
-            )}
-            </div>
-          </section>
-        )}
-        <section className="landing-closing">
-          <h2>Put your experience on the page.</h2>
-          <p>Start fresh or bring the resume you already have.</p>
-          <div className="landing-actions">
-            <a className="bx-link-btn primary" href="#/start">
-              Build my resume
-            </a>
-            <a className="bx-link-btn on-dark" href="#/import">
-              Upload my resume
-            </a>
-          </div>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
+    <Landing list={list} looks={looks} store={store} startLook={startLook} />
   );
 }
 
 function Workspace({
   initial,
   store,
+  notify,
   resumes,
 }: {
   initial: SavedResume;
   store: ResumeStore;
+  notify: Notify;
   resumes: Awaited<ReturnType<ResumeStore["list"]>>;
 }) {
   const [data, setData] = useState(initial.data);
@@ -385,6 +262,48 @@ function Workspace({
   const [busy, setBusy] = useState("");
   const [exportKind, setExportKind] = useState<"PDF" | "DOCX">("PDF");
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [payNote, setPayNote] = useState("");
+  const [confirm, setConfirm] = useState<"start" | "delete" | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [confirmError, setConfirmError] = useState("");
+  const deleted = useRef(false);
+  const persisted = useRef({ data: initial.data, name: initial.name });
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    // Back from Stripe: ask the server (never trust the URL) whether this resume's session is paid.
+    const back = takePayReturn();
+    if (!back) return;
+    if (back.cancelled) {
+      setMessage("Checkout cancelled. Your resume is unchanged.");
+      return;
+    }
+    if (!back.session) return;
+    setPayNote("Checking your payment...");
+    void (async () => {
+      try {
+        const token = await store.accessToken?.();
+        const access = await verifyAccess(initial.id, token, back.session);
+        if (access.unlocked) {
+          setPayNote("Payment confirmed. Your resume is ready to download.");
+          setDownloadOpen(true);
+        } else {
+          setPayNote("");
+          setMessage(
+            "We could not confirm that payment for this resume. Your resume is saved. If you were charged, keep your Stripe receipt and contact support.",
+          );
+        }
+      } catch (e) {
+        setPayNote("");
+        setMessage(errorText(e));
+      }
+    })();
+  }, [initial.id, store]);
   const [view, setView] = useState<EditorView>("page");
   const [mode, setMode] = useState<"write" | "design">("write");
   const file = useRef<HTMLInputElement>(null);
@@ -440,6 +359,7 @@ function Workspace({
     return () => removeEventListener("keydown", keys);
   }, [undo, redo]);
   const persist = useCallback(() => {
+    if (deleted.current) return Promise.resolve();
     if (
       !savedChange.current &&
       current.current === initial.data &&
@@ -447,6 +367,7 @@ function Workspace({
     )
       return Promise.resolve();
     const at = ++version.current;
+    persisted.current = { data: current.current, name };
     setSave("Saving...");
     setSaveError("");
     return store
@@ -526,8 +447,11 @@ function Workspace({
     setBusy(kind);
     setMessage("");
     try {
-      if (kind === "PDF") download(await resumePdf(data), "pdf");
-      else if (kind === "DOCX") {
+      if (kind === "PDF") {
+        // Loaded only now, after the pay dialog got its "unlocked" answer from the server.
+        const { resumePdf } = await import("./pdf");
+        download(await resumePdf(data), "pdf");
+      } else if (kind === "DOCX") {
         const { buildDocx } = await import("./vendor/docx");
         download(
           await buildDocx(data, (sectionId) => titleOf(data, sectionId)),
@@ -552,6 +476,79 @@ function Workspace({
       setMessage(`Download failed: ${errorText(e)}`);
     } finally {
       setBusy("");
+    }
+  }
+  function startOver() {
+    const before = structuredClone(current.current);
+    update((d) => {
+      const look = d.metadata;
+      Object.assign(d, blankResume());
+      d.metadata = look;
+    }, true);
+    setConfirm(null);
+    notify(
+      `Started over. "${name || "Untitled resume"}" is cleared.`,
+      async () => {
+        if (mounted.current)
+          update((d) => {
+            Object.assign(d, structuredClone(before));
+          }, true);
+        else {
+          await store.save(initial.id, { data: before });
+          location.hash = `/r/${initial.id}`;
+        }
+      },
+    );
+  }
+  async function deleteResume() {
+    if (!store.remove || !store.restore) {
+      setConfirmError("Deleting is not available here.");
+      return;
+    }
+    setConfirmBusy(true);
+    setConfirmError("");
+    try {
+      // The undo copy must hold the latest text. Saving again with nothing new would only change the timestamp.
+      if (
+        current.current !== persisted.current.data ||
+        name !== persisted.current.name
+      )
+        await persist().catch(() => undefined);
+      const snapshot = await store.remove(initial.id);
+      deleted.current = true;
+      const others = resumes.filter((r) => r.id !== initial.id);
+      let fresh: string | undefined;
+      if (!others.length) {
+        fresh = id();
+        await store.save(fresh, {
+          name: "My resume",
+          data: blankResume(),
+          journey: {
+            step: 0,
+            experience: "",
+            jobIndex: 0,
+            educationIndex: 0,
+            bulletIndex: 0,
+          },
+        });
+      }
+      const label = name || "Untitled resume";
+      notify(`"${label}" deleted.`, async () => {
+        await store.restore!(snapshot);
+        if (fresh) {
+          // The empty resume opened only because this was the last one; drop it if it is still untouched.
+          const f = await store.load(fresh);
+          if (f && !f.hasSavedChanges && !f.data.basics.name)
+            await store.remove!(fresh);
+        }
+        location.hash = `/r/${initial.id}`;
+      });
+      setConfirm(null);
+      location.hash = fresh ? `/start/${fresh}` : `/r/${others[0].id}`;
+    } catch (e) {
+      setConfirmError(errorText(e));
+    } finally {
+      setConfirmBusy(false);
     }
   }
   async function importFile(event: ChangeEvent<HTMLInputElement>) {
@@ -690,6 +687,14 @@ function Workspace({
           <MoreMenu
             onBackup={() => void exportFile("JSON")}
             onRestore={() => file.current?.click()}
+            onStartOver={() => {
+              setConfirmError("");
+              setConfirm("start");
+            }}
+            onDelete={() => {
+              setConfirmError("");
+              setConfirm("delete");
+            }}
           >
             <div className="phone-resume-links">
               <button
@@ -762,9 +767,54 @@ function Workspace({
         <DownloadDialog
           name={name}
           format={exportKind}
+          resumeId={initial.id}
+          store={store}
+          note={payNote}
+          onBeforePay={async () => {
+            await persist();
+            await store.flush?.();
+          }}
           onClose={() => setDownloadOpen(false)}
           onDownload={() => exportFile(exportKind)}
         />
+      )}
+      {confirm === "start" && (
+        <ConfirmDialog
+          title="Start over?"
+          confirm="Start over"
+          onConfirm={startOver}
+          onCancel={() => setConfirm(null)}
+        >
+          <p>
+            This clears everything you wrote in &ldquo;
+            {name || "Untitled resume"}&rdquo;: contact details, experience,
+            education, skills and summary. The resume keeps its name and look,
+            and any download you already paid for stays unlocked. You can undo
+            for 8 seconds.
+          </p>
+        </ConfirmDialog>
+      )}
+      {confirm === "delete" && (
+        <ConfirmDialog
+          title="Delete this resume?"
+          confirm="Delete resume"
+          busy={confirmBusy}
+          error={confirmError}
+          onConfirm={() => void deleteResume()}
+          onCancel={() => setConfirm(null)}
+        >
+          <p>
+            This deletes &ldquo;{name || "Untitled resume"}&rdquo; from this
+            device
+            {store.signedIn?.() ? " and from your account" : ""}, including its
+            saved text
+            {paidSession(initial.id)
+              ? " and the download you paid for (the $1 is not refunded)"
+              : ""}
+            . You can undo for 8 seconds. After that it cannot be recovered. To
+            keep a copy, choose More, then Save a copy to a file, first.
+          </p>
+        </ConfirmDialog>
       )}
       {saveError && (
         <div className="error" role="alert">

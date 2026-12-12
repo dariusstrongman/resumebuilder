@@ -4,12 +4,13 @@ import { writeFile } from "node:fs/promises";
 import { serveBuilder } from "../e2e/server.mjs";
 import { launchBrowser } from "../e2e/browser.mjs";
 import { importA, importB } from "./fixtures/import-records.mjs";
+import { mockPay } from "../e2e/pay-mock.mjs";
 const { mapImportedResume } = await import("../src/import/map.ts");
 const root = new URL("./fixtures/", import.meta.url);
 const server = await serveBuilder();
 const browser = await launchBrowser();
 try {
-  const page = await browser.newPage({ acceptDownloads: true });
+  const page = await (await mockPay(await browser.newContext({ acceptDownloads: true }))).newPage();
   await page.goto(server.base + "/builder/#/r/fixture-export");
   for (const [person, format, file] of [
     [importA, "PDF", "import-a.pdf"],
@@ -35,7 +36,7 @@ try {
       .click();
     const downloading = page.waitForEvent("download", { timeout: 60000 });
     await page
-      .getByRole("button", { name: "Download for free while testing" })
+      .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
       .click();
     const download = await downloading;
     assert.equal(await download.failure(), null);

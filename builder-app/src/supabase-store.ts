@@ -5,6 +5,7 @@ import {
   type ResumePatch,
   type SavedResume,
   type ResumeListing,
+  type ResumeSnapshot,
 } from "./store";
 import { resumeToEditorText } from "./editor-text.mjs";
 
@@ -181,6 +182,72 @@ export class SupabaseResumeStore implements ResumeStore {
       this.running = undefined;
     }
   }
+  private payload(record: SavedResume) {
+    return {
+      title:
+        record.data.basics.name.trim() || record.name.trim() || "My resume",
+      target_role: (() => {
+        const job = record.data.sections.experience.items.find(
+          (j) => !j.hidden,
+        );
+        return job?.roles?.[0]?.position || job?.position || null;
+      })(),
+      tailored_resume_text: resumeToEditorText(record.data),
+      builder_json: { data: record.data, journey: record.journey },
+    };
+  }
+  async accessToken() {
+    await this.ready;
+    if (!this.client || !this.userId) return undefined;
+    const { data } = await this.client.auth.getSession();
+    return data.session?.access_token;
+  }
+  async remove(id: string): Promise<ResumeSnapshot> {
+    await this.ready;
+    await this.flush().catch(() => undefined);
+    const snapshot = await this.local.snapshot(id);
+    const record = await this.local.load(id).catch(() => null);
+    const user = this.userId;
+    // The account copy goes first: if it cannot be deleted, nothing is deleted, so the list never brings the resume back.
+    if (
+      this.client &&
+      user &&
+      record?.remoteId &&
+      (!record.remoteUserId || record.remoteUserId === user)
+    ) {
+      const { error } = await this.client
+        .from("resumes")
+        .delete()
+        .eq("id", record.remoteId)
+        .eq("user_id", user);
+      if (error)
+        throw new Error(
+          "Could not delete the copy saved to your account. Nothing was deleted.",
+        );
+      snapshot.remote = { userId: user, remoteId: record.remoteId };
+    }
+    this.pending.delete(id);
+    await this.local.remove(id);
+    return snapshot;
+  }
+  async restore(snapshot: ResumeSnapshot): Promise<void> {
+    await this.local.restore(snapshot);
+    await this.ready;
+    const remote = snapshot.remote;
+    if (!remote || !this.client || this.userId !== remote.userId) return;
+    const record = await this.local.load(snapshot.id).catch(() => null);
+    if (!record) return;
+    const { error } = await this.client.from("resumes").upsert({
+      id: remote.remoteId,
+      user_id: remote.userId,
+      ...this.payload(record),
+    });
+    if (error) {
+      // The local copy is back exactly; the normal save path retries the account copy.
+      await this.local.save(snapshot.id, { ...record, syncPending: true });
+      this.queue(snapshot.id);
+    }
+  }
   private async writePending() {
     const user = this.userId!,
       client = this.client!;
@@ -206,18 +273,7 @@ export class SupabaseResumeStore implements ResumeStore {
             remoteUserId: user,
             pendingRemoteId: remoteId,
           });
-        const payload = {
-          title:
-            record.data.basics.name.trim() || record.name.trim() || "My resume",
-          target_role: (() => {
-            const job = record.data.sections.experience.items.find(
-              (j) => !j.hidden,
-            );
-            return job?.roles?.[0]?.position || job?.position || null;
-          })(),
-          tailored_resume_text: resumeToEditorText(record.data),
-          builder_json: { data: record.data, journey: record.journey },
-        };
+        const payload = this.payload(record);
         let result;
         if (boundId)
           result = await client

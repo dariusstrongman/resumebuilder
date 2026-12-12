@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { launchBrowser } from "./browser.mjs";
 import { serveBuilder } from "./server.mjs";
+import { mockPay } from "./pay-mock.mjs";
 const { sampleResume } = await import("../src/sample-resume.ts");
 const { blankResume, createEntry } = await import("../src/model.ts");
 const out = fileURLToPath(new URL("./out/C5-shots/", import.meta.url));
@@ -32,7 +33,7 @@ try {
         ? route.abort()
         : route.continue(),
     );
-    const page = await context.newPage();
+    const page = await (await mockPay(context)).newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const button = (name) => page.getByRole("button", { name, exact: true });
@@ -614,7 +615,7 @@ try {
         await ready();
         await button("Download").click();
         const pending = page.waitForEvent("download");
-        await button("Download free while testing").click();
+        await button(/^Download (PDF|DOCX)$/).click();
         const download = await pending;
         const bytes = await readFile(await download.path());
         const task = getDocument({ data: new Uint8Array(bytes) });

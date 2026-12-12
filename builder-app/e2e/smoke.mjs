@@ -17,6 +17,7 @@ import { serveBuilder } from "./server.mjs";
 import { launchBrowser } from "./browser.mjs";
 import { journeyChecks } from "./journey.mjs";
 import { accountChecks } from "./account.mjs";
+import { mockPay } from "./pay-mock.mjs";
 
 const out = fileURLToPath(new URL("./out/", import.meta.url));
 await mkdir(out, { recursive: true });
@@ -107,10 +108,10 @@ async function download(page, button, file) {
     await page.getByRole("heading", { name: "Download your resume" }).waitFor();
     assert.equal(
       await page.locator("dialog").getAttribute("data-paywall"),
-      "stub",
+      "pay",
     );
     await page
-      .getByRole("button", { name: "Download free while testing" })
+      .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
       .click();
   } else if (button === "Export JSON") {
     await page.getByRole("button", { name: "More", exact: true }).click();
@@ -250,7 +251,7 @@ try {
         ? route.abort()
         : route.continue();
     });
-    const page = await context.newPage();
+    const page = await (await mockPay(context)).newPage();
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -728,7 +729,7 @@ try {
     acceptDownloads: true,
   });
   await monitorContext(context);
-  const page = await context.newPage();
+  const page = await (await mockPay(context)).newPage();
   await page.goto(server.base + "/builder/#/r/" + crypto.randomUUID());
   await page.waitForSelector("canvas", { timeout: 60000 });
   const fixture = structuredClone(baseFixture);

@@ -17,6 +17,7 @@ import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { unzipSync, strFromU8 } from "fflate";
 import { serveBuilder } from "./server.mjs";
 import { launchBrowser } from "./browser.mjs";
+import { mockPay } from "./pay-mock.mjs";
 const { sampleResume, journeyPreview } =
   await import("../src/sample-resume.ts");
 const { blankResume } = await import("../src/model.ts");
@@ -241,7 +242,7 @@ await context.route("**/*", (route) => {
     ? route.abort()
     : route.continue();
 });
-const page = await context.newPage();
+const page = await (await mockPay(context)).newPage();
 page.setDefaultTimeout(30000);
 async function importResume(data) {
   await page.getByLabel("Import resume JSON", { exact: true }).setInputFiles({
@@ -262,7 +263,7 @@ async function download(format, filename) {
   await page.getByRole("button", { name: "Download", exact: true }).click();
   const event = page.waitForEvent("download", { timeout: 60000 });
   await page
-    .getByRole("button", { name: "Download free while testing" })
+    .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
     .click();
   const file = await event;
   await file.saveAs(path.join(out, filename));

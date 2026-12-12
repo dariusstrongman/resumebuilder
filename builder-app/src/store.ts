@@ -51,10 +51,37 @@ export interface ResumeStore {
   signedIn?: () => boolean;
   subscribe?: (listener: () => void) => () => void;
   flush?: () => Promise<void>;
+  /** Supabase access token of the signed-in member, for the server-side Pro check. Guests have none. */
+  accessToken?: () => Promise<string | undefined>;
+  /** Deletes a resume everywhere this store keeps it and returns what is needed to put it back exactly. */
+  remove?: (id: string) => Promise<ResumeSnapshot>;
+  restore?: (snapshot: ResumeSnapshot) => Promise<void>;
 }
+export type ResumeSnapshot = {
+  id: string;
+  /** Every browser-storage key of this resume with its exact stored text. */
+  entries: [string, string][];
+  /** Set when an account copy was deleted too. */
+  remote?: { userId: string; remoteId: string };
+};
 
 const prefix = "atshack.builder.";
 const validId = (id: string) => /^[a-zA-Z0-9-]{1,80}$/.test(id);
+
+/** Every storage key that belongs to one resume: the record, its paid-download unlock, and any autosave or backup copy.
+ * Only keys whose last parts are exactly atshack.<area>.<id> (or <id>.backup / .autosave / .draft) match, so another
+ * resume's keys are never touched, even when an id equals an area name. */
+export function resumeKeys(storage: Storage, id: string): string[] {
+  const own = new RegExp(
+    `^atshack\\.[a-z]+\\.${id}(\\.(backup|autosave|draft|bak)[A-Za-z0-9._-]*)?$`,
+  );
+  const keys: string[] = [];
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (key && own.test(key)) keys.push(key);
+  }
+  return keys;
+}
 
 /** The only module that touches browser storage. Replace this adapter to add another persistence backend. */
 export class LocalResumeStore implements ResumeStore {
@@ -94,6 +121,25 @@ export class LocalResumeStore implements ResumeStore {
       updatedAt: new Date().toISOString(),
     };
     this.storage.setItem(prefix + id, JSON.stringify(record));
+  }
+  async snapshot(id: string): Promise<ResumeSnapshot> {
+    if (!validId(id)) throw new Error("This resume link is invalid.");
+    return {
+      id,
+      entries: resumeKeys(this.storage, id).map((key) => [
+        key,
+        this.storage.getItem(key) ?? "",
+      ]),
+    };
+  }
+  async remove(id: string): Promise<ResumeSnapshot> {
+    const snapshot = await this.snapshot(id);
+    for (const [key] of snapshot.entries) this.storage.removeItem(key);
+    return snapshot;
+  }
+  async restore(snapshot: ResumeSnapshot): Promise<void> {
+    for (const [key, value] of snapshot.entries)
+      this.storage.setItem(key, value);
   }
   async list(): Promise<ResumeListing[]> {
     const result: ResumeListing[] = [];
