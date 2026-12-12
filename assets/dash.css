@@ -685,3 +685,5 @@ body.dash > main{flex:1 0 auto}
   .stat-card--small .account-card__label{color:var(--ink-3)}
 }
 @media (max-width:640px){.hero-main{width:100%}.hero-main .btn{width:100%}}
+/* 12-12: the footer waits for the dashboard data (it jumped down when resume rows painted on live) */
+body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
