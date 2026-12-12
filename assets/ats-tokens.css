@@ -1,8 +1,8 @@
 /* ats-tokens.css (12-10): the ATSHack design tokens, taken from the new homepage (builder v3, assets/ats-site.css).
    One file for every app page (dashboard, login, resume editor). Use the variables, never hard-coded values.
    Fonts: Newsreader (display/headings), Figtree (text/UI). */
-@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:swap}
-@font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
+@font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
 :root{
   /* type */
   --f-text:"Figtree",system-ui,sans-serif;
