@@ -15,6 +15,8 @@ import { builderTemplates } from "@reactive-resume/schema/templates";
 import type { ResumeStore, SavedResume } from "./store";
 import { Journey, SignInNudge } from "./journey";
 import { DownloadDialog } from "./download-dialog";
+import { ConfirmDialog, UndoToast } from "./confirm-dialog";
+import { paidSession, takePayReturn, verifyAccess } from "./paywall";
 import { MoreMenu } from "./more-menu";
 import { SamplePage } from "./look-picker";
 import { blankResume, id, titleOf } from "./model";
@@ -26,7 +28,36 @@ import { ImportScreen } from "./import-screen";
 import type { Template } from "./vendor/schema/templates";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+type Notify = (message: string, undo: () => Promise<void>) => void;
+const UNDO_MS = 8000;
 export function App({ store }: { store: ResumeStore }) {
+  const [toast, setToast] = useState<{
+    message: string;
+    undo: () => Promise<void>;
+  } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const notify = useCallback<Notify>((message, undo) => {
+    clearTimeout(timer.current);
+    setToast({ message, undo });
+    timer.current = setTimeout(() => setToast(null), UNDO_MS);
+  }, []);
+  return (
+    <>
+      <AppBody store={store} notify={notify} />
+      {toast && (
+        <UndoToast
+          message={toast.message}
+          onUndo={() => {
+            clearTimeout(timer.current);
+            setToast(null);
+            void toast.undo().catch(() => undefined);
+          }}
+        />
+      )}
+    </>
+  );
+}
+function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
   const [record, setRecord] = useState<SavedResume>();
   const [list, setList] = useState<Awaited<ReturnType<ResumeStore["list"]>>>(
     [],
@@ -190,6 +221,7 @@ export function App({ store }: { store: ResumeStore }) {
         key={record.id}
         initial={record}
         store={store}
+        notify={notify}
         resumes={list.filter((r) => !r.editorUrl)}
       />
     );
@@ -308,33 +340,33 @@ export function App({ store }: { store: ResumeStore }) {
               })}
             </ul>
             <div className="continue-actions">
-            {list.length > 3 && !showAll && (
-              <button type="button" onClick={() => setShowAll(true)}>
-                See all
-              </button>
-            )}
-            {list.length > 0 && (
-              <button
-                type="button"
-                onClick={async () => {
-                  const newId = id();
-                  await store.save(newId, {
-                    name: "My resume",
-                    data: blankResume(),
-                    journey: {
-                      step: 0,
-                      experience: "",
-                      jobIndex: 0,
-                      educationIndex: 0,
-                      bulletIndex: 0,
-                    },
-                  });
-                  location.hash = `/start/${newId}`;
-                }}
-              >
-                Start a new one
-              </button>
-            )}
+              {list.length > 3 && !showAll && (
+                <button type="button" onClick={() => setShowAll(true)}>
+                  See all
+                </button>
+              )}
+              {list.length > 0 && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const newId = id();
+                    await store.save(newId, {
+                      name: "My resume",
+                      data: blankResume(),
+                      journey: {
+                        step: 0,
+                        experience: "",
+                        jobIndex: 0,
+                        educationIndex: 0,
+                        bulletIndex: 0,
+                      },
+                    });
+                    location.hash = `/start/${newId}`;
+                  }}
+                >
+                  Start a new one
+                </button>
+              )}
             </div>
           </section>
         )}
@@ -359,10 +391,12 @@ export function App({ store }: { store: ResumeStore }) {
 function Workspace({
   initial,
   store,
+  notify,
   resumes,
 }: {
   initial: SavedResume;
   store: ResumeStore;
+  notify: Notify;
   resumes: Awaited<ReturnType<ResumeStore["list"]>>;
 }) {
   const [data, setData] = useState(initial.data);
@@ -385,6 +419,48 @@ function Workspace({
   const [busy, setBusy] = useState("");
   const [exportKind, setExportKind] = useState<"PDF" | "DOCX">("PDF");
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [payNote, setPayNote] = useState("");
+  const [confirm, setConfirm] = useState<"start" | "delete" | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [confirmError, setConfirmError] = useState("");
+  const deleted = useRef(false);
+  const persisted = useRef({ data: initial.data, name: initial.name });
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    // Back from Stripe: ask the server (never trust the URL) whether this resume's session is paid.
+    const back = takePayReturn();
+    if (!back) return;
+    if (back.cancelled) {
+      setMessage("Checkout cancelled. Your resume is unchanged.");
+      return;
+    }
+    if (!back.session) return;
+    setPayNote("Checking your payment...");
+    void (async () => {
+      try {
+        const token = await store.accessToken?.();
+        const access = await verifyAccess(initial.id, token, back.session);
+        if (access.unlocked) {
+          setPayNote("Payment confirmed. Your resume is ready to download.");
+          setDownloadOpen(true);
+        } else {
+          setPayNote("");
+          setMessage(
+            "We could not confirm that payment for this resume. Your resume is saved. If you were charged, keep your Stripe receipt and contact support.",
+          );
+        }
+      } catch (e) {
+        setPayNote("");
+        setMessage(errorText(e));
+      }
+    })();
+  }, [initial.id, store]);
   const [view, setView] = useState<EditorView>("page");
   const [mode, setMode] = useState<"write" | "design">("write");
   const file = useRef<HTMLInputElement>(null);
@@ -440,6 +516,7 @@ function Workspace({
     return () => removeEventListener("keydown", keys);
   }, [undo, redo]);
   const persist = useCallback(() => {
+    if (deleted.current) return Promise.resolve();
     if (
       !savedChange.current &&
       current.current === initial.data &&
@@ -447,6 +524,7 @@ function Workspace({
     )
       return Promise.resolve();
     const at = ++version.current;
+    persisted.current = { data: current.current, name };
     setSave("Saving...");
     setSaveError("");
     return store
@@ -552,6 +630,79 @@ function Workspace({
       setMessage(`Download failed: ${errorText(e)}`);
     } finally {
       setBusy("");
+    }
+  }
+  function startOver() {
+    const before = structuredClone(current.current);
+    update((d) => {
+      const look = d.metadata;
+      Object.assign(d, blankResume());
+      d.metadata = look;
+    }, true);
+    setConfirm(null);
+    notify(
+      `Started over. "${name || "Untitled resume"}" is cleared.`,
+      async () => {
+        if (mounted.current)
+          update((d) => {
+            Object.assign(d, structuredClone(before));
+          }, true);
+        else {
+          await store.save(initial.id, { data: before });
+          location.hash = `/r/${initial.id}`;
+        }
+      },
+    );
+  }
+  async function deleteResume() {
+    if (!store.remove || !store.restore) {
+      setConfirmError("Deleting is not available here.");
+      return;
+    }
+    setConfirmBusy(true);
+    setConfirmError("");
+    try {
+      // The undo copy must hold the latest text. Saving again with nothing new would only change the timestamp.
+      if (
+        current.current !== persisted.current.data ||
+        name !== persisted.current.name
+      )
+        await persist().catch(() => undefined);
+      const snapshot = await store.remove(initial.id);
+      deleted.current = true;
+      const others = resumes.filter((r) => r.id !== initial.id);
+      let fresh: string | undefined;
+      if (!others.length) {
+        fresh = id();
+        await store.save(fresh, {
+          name: "My resume",
+          data: blankResume(),
+          journey: {
+            step: 0,
+            experience: "",
+            jobIndex: 0,
+            educationIndex: 0,
+            bulletIndex: 0,
+          },
+        });
+      }
+      const label = name || "Untitled resume";
+      notify(`"${label}" deleted.`, async () => {
+        await store.restore!(snapshot);
+        if (fresh) {
+          // The empty resume opened only because this was the last one; drop it if it is still untouched.
+          const f = await store.load(fresh);
+          if (f && !f.hasSavedChanges && !f.data.basics.name)
+            await store.remove!(fresh);
+        }
+        location.hash = `/r/${initial.id}`;
+      });
+      setConfirm(null);
+      location.hash = fresh ? `/start/${fresh}` : `/r/${others[0].id}`;
+    } catch (e) {
+      setConfirmError(errorText(e));
+    } finally {
+      setConfirmBusy(false);
     }
   }
   async function importFile(event: ChangeEvent<HTMLInputElement>) {
@@ -690,6 +841,14 @@ function Workspace({
           <MoreMenu
             onBackup={() => void exportFile("JSON")}
             onRestore={() => file.current?.click()}
+            onStartOver={() => {
+              setConfirmError("");
+              setConfirm("start");
+            }}
+            onDelete={() => {
+              setConfirmError("");
+              setConfirm("delete");
+            }}
           >
             <div className="phone-resume-links">
               <button
@@ -762,9 +921,54 @@ function Workspace({
         <DownloadDialog
           name={name}
           format={exportKind}
+          resumeId={initial.id}
+          store={store}
+          note={payNote}
+          onBeforePay={async () => {
+            await persist();
+            await store.flush?.();
+          }}
           onClose={() => setDownloadOpen(false)}
           onDownload={() => exportFile(exportKind)}
         />
+      )}
+      {confirm === "start" && (
+        <ConfirmDialog
+          title="Start over?"
+          confirm="Start over"
+          onConfirm={startOver}
+          onCancel={() => setConfirm(null)}
+        >
+          <p>
+            This clears everything you wrote in &ldquo;
+            {name || "Untitled resume"}&rdquo;: contact details, experience,
+            education, skills and summary. The resume keeps its name and look,
+            and any download you already paid for stays unlocked. You can undo
+            for 8 seconds.
+          </p>
+        </ConfirmDialog>
+      )}
+      {confirm === "delete" && (
+        <ConfirmDialog
+          title="Delete this resume?"
+          confirm="Delete resume"
+          busy={confirmBusy}
+          error={confirmError}
+          onConfirm={() => void deleteResume()}
+          onCancel={() => setConfirm(null)}
+        >
+          <p>
+            This deletes &ldquo;{name || "Untitled resume"}&rdquo; from this
+            device
+            {store.signedIn?.() ? " and from your account" : ""}, including its
+            saved text
+            {paidSession(initial.id)
+              ? " and the download you paid for (the $1 is not refunded)"
+              : ""}
+            . You can undo for 8 seconds. After that it cannot be recovered. To
+            keep a copy, choose More, then Save a copy to a file, first.
+          </p>
+        </ConfirmDialog>
       )}
       {saveError && (
         <div className="error" role="alert">
