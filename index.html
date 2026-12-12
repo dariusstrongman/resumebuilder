@@ -110,7 +110,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offs
 @media (max-width:900px){.nav__links{display:none}.nav__signin{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :root{--tint:#EEF1F8;--deep:#0B1F3A;--card:#fff;--kick:#2B4C86;--act-on-deep:#FFB547;--act-ink:#0B1F3A;
---ink-2:#4A546B;--ink-3:#6B7489;--ok-soft:#DDF2E5;--bad:#9A3B2E;--h2-weight:600;--h2-track:-.015em;--h3-weight:600;--q-weight:500}
+--ink-2:#4A546B;--ink-3:#636C82;--ok-soft:#DDF2E5;--bad:#9A3B2E;--h2-weight:600;--h2-track:-.015em;--h3-weight:600;--q-weight:500}
 .sec{padding:clamp(72px,9vw,120px) 0}
 .sec--tint{background:var(--tint)}
 .sec--deep{background:var(--deep);color:#fff}
@@ -342,7 +342,7 @@ dialog.dlg::backdrop{background:rgba(8,18,36,.72)}
 .lk-check{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px}
 .lk-check i{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid #9AA5BA;margin-top:1px}
 .lk-check .pill{margin-left:auto;font:700 11.5px/1 var(--f-text);background:#FFF1D6;color:#5A3D00;border-radius:6px;padding:4px 6px}
-.lk-in{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;color:#7A8499;font-size:13px}
+.lk-in{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink-3);font-size:13px}
 .lk-go{display:flex;align-items:center;justify-content:space-between;background:transparent;color:var(--ink);border:1.5px dashed #B9C2D3;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px}
 .lk-go span{background:var(--field);color:#fff;border-radius:6px;padding:4px 7px;font-size:12.5px}
 .lk-note{font-size:12px;color:#56607A;margin:0}
@@ -675,6 +675,7 @@ html.pm-open{overflow:hidden}
 .go__ta--cv[hidden]{display:none}
 .go__row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .hero .go__btn{min-height:52px;padding:0 26px;white-space:nowrap}
+.go{--trust-line-ink:#D7DEEB}.plan>a.btn{align-self:start}.go__cleanup{margin:0 0 14px;max-width:600px}.go__cleanup a{font:600 15px/1.3 var(--f-text);color:#D7DEEB;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(215,222,235,.5)}main .go__cleanup a:hover{color:#fff;text-decoration-color:#fff}
 .go__alt{font:600 15px/1.2 var(--f-text);color:#D7DEEB;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(215,222,235,.5)}
 main .go__alt:hover{color:#fff;text-decoration-color:#fff}
 .go__note{display:flex;align-items:center;gap:8px;margin:10px 0 0;min-height:18px;font:500 13.5px/1.3 var(--f-text);color:#C9D3E4}
@@ -714,7 +715,7 @@ main .go__alt:hover{color:#fff;text-decoration-color:#fff}
 .lens__body{display:grid}
 .lens__v{grid-area:1/1;transition:opacity .2s ease,visibility .2s}
 .lens__who{display:block;margin:0 0 4px;font:700 12.5px/1.2 var(--f-text);color:#1D6B45}
-.lens__v--before .lens__who{color:#6B7489}
+.lens__v--before .lens__who{color:#636C82}
 .lens__v p{margin:0;font:500 14.5px/1.45 var(--f-text);color:var(--ink)}
 .lens__v--before p{color:#3F4A61}
 .lens mark{background:var(--hi);color:inherit;border-radius:3px;padding:0 2px}
@@ -887,12 +888,13 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div class="go__f"><div class="go__head"><label class="go__k" for="go-job"><b>2</b>The job posting</label></div>
 <div class="go__box"><textarea id="go-job" name="job_posting" autocomplete="off" class="go__ta" placeholder="Paste the full posting text, not the link…"></textarea></div></div>
 </div>
-<div class="go__row"><button type="submit" class="btn btn--main go__btn" data-main-action>Tailor my resume · $1</button><a class="go__alt" href="#free-demo">Try it free on a sample</a></div>
+<div class="go__row"><button data-pay type="submit" class="btn btn--main go__btn" data-main-action>Tailor my resume · $1</button><a class="go__alt" href="#free-demo">Try it free on a sample</a></div>
 <div class="promo-wrap go__promo"><button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack or promo code?</button>
 <div class="promo-input-wrap" id="promoInputWrap" hidden><label class="sr" for="promoCode">10-pack or promo code</label><input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" class="promo-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="promo-status" id="promoStatus" aria-live="polite"></span></div></div>
-<p class="go__note go__micro"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g></svg><span class="go__delivery"><span>Paid via Stripe</span><span>PDF + Word by email in about 60 seconds</span></span></p>
+<p class="go__note go__micro"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g></svg><span class="go__delivery"><span>PDF + Word by email in about 60 seconds</span></span></p>
 <p class="go__note go__err" role="alert" data-go-err></p>
 </form>
+<p class="go__cleanup"><a href="/tailor.html?mode=cleanup" data-cleanup-link>No job posting? Clean up my resume →</a></p>
 <a class="mproof" href="#h-stage" onclick="var e=document.querySelector('.stage');if(e){e.scrollIntoView({behavior:'smooth',block:'start'});return false}"><span><span class="mproof__line">8 of 8 posting terms matched</span><span class="mproof__line">See the real sample: before and after</span></span></a>
 <ul class="trust"><li>Never makes anything up</li><li>One plain single-column format</li><li>Free fix or refund if it breaks</li></ul>
 </div>
@@ -967,9 +969,9 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <article class="plan plan--pick"><span class="plan__tab">Start here</span><h3>One resume</h3><p class="plan__for">For the job you are applying to today.</p><p class="plan__p"><b>$1</b><span>per resume</span></p><p class="plan__bill">Paid once. No account.</p>
 <a class="btn btn--main" href="#generate">Tailor my resume · $1</a><ul><li>Your resume rewritten for one posting</li><li>A PDF to send and a Word file to edit</li><li>A matching cover letter, +$0.50 if you want one</li></ul><a class="plan__more" href="/how-it-works.html">See how it works →</a></article>
 <article class="plan"><h3>10-Pack</h3><p class="plan__for">For a search with several applications.</p><p class="plan__p"><b>$5</b><span>for 10 resumes</span></p><p class="plan__bill">$0.50 each. The code never expires.</p>
-<button type="button" id="buyPackBtn" class="btn btn--out"><span class="submit-btn__label">Buy 10-pack</span> <span class="submit-btn__price">$5.00</span></button><ul><li>A code with 10 uses, sent by email</li><li>Every tailored resume as PDF and Word</li><li>Redeem one use at a time</li></ul><a class="plan__more" href="/help.html">Questions about codes →</a></article>
+<button data-pay type="button" id="buyPackBtn" class="btn btn--out"><span class="submit-btn__label">Buy 10-pack</span> <span class="submit-btn__price">$5.00</span></button><ul><li>A code with 10 uses, sent by email</li><li>Every tailored resume as PDF and Word</li><li>Redeem one use at a time</li></ul><a class="plan__more" href="/help.html">Questions about codes →</a></article>
 <article class="plan plan--pro"><h3>Pro</h3><p class="plan__for">For a long search, up to 50 a month.</p><div class="pricing-toggle" id="pricingToggle" role="tablist"><button type="button" class="pricing-toggle__btn pricing-toggle__btn--active" data-plan="pro_monthly" role="tab">Monthly</button><button type="button" class="pricing-toggle__btn" data-plan="pro_yearly" role="tab">Annual <span class="pricing-toggle__save">save 45%</span></button></div><p class="plan__p"><b>$<span id="pricingAmount">15</span></b><span id="pricingPer">per month</span></p><p class="plan__bill" id="pricingAddon"><span class="swp" data-p="pro_monthly">Same 50/month cap, saved resume history in one dashboard, cancel anytime.</span><span class="swp is-off" data-p="pro_yearly">Works out to $8.25/mo, $81 less than paying monthly (45% off). Same 50/month cap, 10-day money-back, cancel anytime.</span></p>
-<button type="button" id="goProBtn" data-plan="pro_monthly" class="btn btn--out"><span class="submit-btn__label">Go Pro</span> <span class="submit-btn__price" id="goProPrice">$15/mo</span></button><ul><li>50 tailored resumes a month, cover letters included</li><li>An ATS gap report on every resume, an application tracker with follow-up reminders</li><li>Saved resume history, files kept 30 days. Cancel anytime</li></ul><a class="plan__more" href="/pro.html">What Pro includes →</a></article>
+<button data-pay type="button" id="goProBtn" data-plan="pro_monthly" class="btn btn--out"><span class="submit-btn__label">Go Pro</span> <span class="submit-btn__price" id="goProPrice">$15/mo</span></button><ul><li>50 tailored resumes a month, cover letters included</li><li>An ATS gap report on every resume, an application tracker with follow-up reminders</li><li>Saved resume history, files kept 30 days. Cancel anytime</li></ul><a class="plan__more" href="/pro.html">What Pro includes →</a></article>
 </div>
 <div class="vs" role="group" aria-labelledby="vs-h"><p class="vs__h" id="vs-h">What the big resume builders charge</p>
 <ul class="vs__row"><li class="vs__us"><b>ATSHack</b><span class="vs__p">$1 once</span><small>No account. Nothing renews.</small></li>
@@ -1103,4 +1105,4 @@ els.forEach(function(e){io.observe(e)});})();</script><script src="https://cdnjs
                     btn.dataset.plan = plan;
                 });
             })();
-        </script></body></html>
+        </script><script src="/assets/trust-line.js" defer></script></body></html>
