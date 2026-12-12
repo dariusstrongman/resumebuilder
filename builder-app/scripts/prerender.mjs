@@ -37,14 +37,6 @@ try {
     () =>
       `<div id="root"><div class="prerender" data-pre="landing">${landing}</div><div class="prerender" data-pre="editor">${shell}</div></div>`,
   );
-  // The site nav is baked in too (assets/menubar.html, the same text menubar.js would fetch), so the bar is in the first paint.
-  const nav = await readFile(
-    path.resolve(app, "../assets/menubar.html"),
-    "utf8",
-  );
-  if (!html.includes('<div id="atsMenubarMount"></div>'))
-    throw new Error("prerender: nav mount not found in builder/index.html");
-  html = html.replace('<div id="atsMenubarMount"></div>', () => nav);
   html = html.replace(
     "</head>",
     () => `<script src="/builder/route-shell.js"></script></head>`,
