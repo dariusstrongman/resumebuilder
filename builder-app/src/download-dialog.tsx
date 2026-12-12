@@ -1,29 +1,103 @@
-import { useEffect, useRef } from "react";
-import { PAYWALL } from "./paywall";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  PRICE_LABEL,
+  PRO_LABEL,
+  TRUST_LINE,
+  createCheckout,
+  verifyAccess,
+  type Access,
+} from "./paywall";
+import type { ResumeStore } from "./store";
+
+type State =
+  | { kind: "checking" }
+  | { kind: "locked" }
+  | { kind: "unlocked"; via: "pro" | "paid" }
+  | { kind: "redirecting" }
+  | { kind: "error"; message: string };
+
 export function DownloadDialog({
   name,
   format,
+  resumeId,
+  store,
+  note,
+  onBeforePay,
   onClose,
   onDownload,
 }: {
   name: string;
   format: string;
+  resumeId: string;
+  store: ResumeStore;
+  note?: string;
+  /** Saves the resume (and flushes the account copy) before the page leaves for Stripe. */
+  onBeforePay: () => Promise<void>;
   onClose: () => void;
   onDownload: () => void | Promise<void>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnTo = useRef(document.activeElement as HTMLElement | null);
+  const [state, setState] = useState<State>({ kind: "checking" });
+  const check = useCallback(async (): Promise<Access> => {
+    const token = await store.accessToken?.();
+    return verifyAccess(resumeId, token);
+  }, [resumeId, store]);
+  const run = useCallback(() => {
+    setState({ kind: "checking" });
+    check().then(
+      (a) =>
+        setState(
+          a.unlocked && a.via
+            ? { kind: "unlocked", via: a.via }
+            : { kind: "locked" },
+        ),
+      (e: unknown) =>
+        setState({
+          kind: "error",
+          message: e instanceof Error ? e.message : String(e),
+        }),
+    );
+  }, [check]);
   useEffect(() => {
-    if (PAYWALL.mode === "stub") dialog.current?.showModal();
+    dialog.current?.showModal();
+    run();
     return () => {
       returnTo.current?.focus();
     };
-  }, []);
+  }, [run]);
+  const fail = (e: unknown) =>
+    setState({
+      kind: "error",
+      message: e instanceof Error ? e.message : String(e),
+    });
+  const pay = async () => {
+    setState({ kind: "redirecting" });
+    try {
+      await onBeforePay();
+      location.assign(await createCheckout(resumeId));
+    } catch (e) {
+      fail(e);
+    }
+  };
+  const download = async () => {
+    // The server is asked again at the moment of download, not just when the dialog opened.
+    try {
+      const a = await check();
+      if (!a.unlocked) return setState({ kind: "locked" });
+      onClose();
+      void onDownload();
+    } catch (e) {
+      fail(e);
+    }
+  };
+  const unlocked = state.kind === "unlocked";
   return (
     <dialog
       ref={dialog}
       className="download-dialog"
-      data-paywall="stub"
+      data-paywall="pay"
+      data-state={state.kind}
       aria-labelledby="paywall-heading"
       onCancel={(e) => {
         e.preventDefault();
@@ -43,21 +117,62 @@ export function DownloadDialog({
           <dd>{format}</dd>
         </div>
       </dl>
-      <p>$1, one time. No subscription.</p>
+      {note && <p role="status">{note}</p>}
+      {state.kind === "checking" && (
+        <p role="status">Checking your download...</p>
+      )}
+      {(state.kind === "locked" || state.kind === "redirecting") && (
+        <p className="price-line">
+          <strong>{PRICE_LABEL}</strong>, one time. No subscription.
+        </p>
+      )}
+      {unlocked && (
+        <p className="price-line">
+          <strong>{state.via === "pro" ? PRO_LABEL : "Paid"}</strong>
+          {state.via === "pro"
+            ? ". Your Pro plan covers PDF and Word."
+            : ". PDF and Word are unlocked for this resume."}
+        </p>
+      )}
+      {state.kind === "error" && <p role="alert">{state.message}</p>}
       <div className="payment-actions">
-        <button
-          autoFocus
-          type="button"
-          className="primary"
-          data-paywall="stub"
-          onClick={() => {
-            onClose();
-            void onDownload();
-          }}
-        >
-          Download free while testing
-        </button>
-        <small>Payment is not connected yet (test mode)</small>
+        {state.kind === "locked" && (
+          <button
+            autoFocus
+            type="button"
+            className="primary"
+            data-paywall="pay"
+            onClick={() => void pay()}
+          >
+            Pay $1 and download
+          </button>
+        )}
+        {unlocked && (
+          <button
+            autoFocus
+            type="button"
+            className="primary"
+            data-paywall="download"
+            onClick={() => void download()}
+          >
+            Download {format}
+          </button>
+        )}
+        {state.kind === "redirecting" && (
+          <button type="button" className="primary" disabled>
+            Opening secure checkout...
+          </button>
+        )}
+        {state.kind === "error" && (
+          <button type="button" className="primary" onClick={run}>
+            Try again
+          </button>
+        )}
+        {state.kind === "locked" && (
+          <small className="trust-line" data-trust-line>
+            {TRUST_LINE}
+          </small>
+        )}
         <button type="button" onClick={onClose}>
           Cancel
         </button>

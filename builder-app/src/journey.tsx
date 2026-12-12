@@ -31,8 +31,8 @@ export function SignInNudge({ store }: { store: ResumeStore }) {
   if (store.signedIn?.()) return null;
   return (
     <p className="signin-nudge">
-      <a href="/login.html?next=/builder/">Sign in to keep this resume</a>{" "}
-      on any device.
+      <a href="/login.html?next=/builder/">Sign in to keep this resume</a> on
+      any device.
     </p>
   );
 }
@@ -79,13 +79,23 @@ function StatusIcon({ state }: { state: "done" | "todo" | "optional" }) {
       ) : state === "todo" ? (
         <>
           <circle cx="10" cy="10" r="10" />
-          <path d="M10 5v6.2" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+          <path
+            d="M10 5v6.2"
+            fill="none"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
           <circle cx="10" cy="14.6" r="1.3" className="status-dot" />
         </>
       ) : (
         <>
           <circle cx="10" cy="10" r="8.9" fill="none" strokeWidth="2.2" />
-          <path d="M6.5 10h7" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+          <path
+            d="M6.5 10h7"
+            fill="none"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
         </>
       )}
     </svg>
@@ -445,6 +455,13 @@ export function Journey({
         <DownloadDialog
           name={data.basics.name || "My resume"}
           format="PDF"
+          resumeId={initial.id}
+          store={store}
+          onBeforePay={async () => {
+            if (!(await save()))
+              throw new Error("Your resume could not be saved. Try again.");
+            await store.flush?.();
+          }}
           onClose={() => setDownloadOpen(false)}
           onDownload={async () => {
             const blob = await resumePdf(data);

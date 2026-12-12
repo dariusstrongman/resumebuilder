@@ -1,3 +1,87 @@
-/** Phase 2: replace this stub with Stripe Checkout. Release PDF/DOCX export only
- * after a server has verified the paid order. Never trust a client-side flag. */
-export const PAYWALL = { mode: "stub" } as const;
+/** The $1 download. The browser never decides on its own that a resume is paid for: every unlock comes from the
+ * pay workflow (n8n, sol@ "ATSHack v2 - Builder Pay"), which asks Stripe whether the Checkout session is paid and
+ * unused, or asks Supabase whether the signed-in member has Pro. localStorage only remembers WHICH session to ask about. */
+const ENDPOINT =
+  (import.meta.env?.VITE_PAY_ENDPOINT as string | undefined) ||
+  "https://n8n.stromation.com/webhook/builder-pay-v2";
+export const PRICE_LABEL = "$1 · PDF + Word";
+export const PRO_LABEL = "Included with Pro";
+/** The same one-line trust note every pay button on atshack.com carries (site source: assets/trust-line.txt). */
+export const TRUST_LINE =
+  "Secure checkout by Stripe · Free fix or refund if it breaks · Questions? contact@atshack.com";
+const PAID_PREFIX = "atshack.pay.";
+
+export type Access = { unlocked: boolean; via: "pro" | "paid" | null };
+
+async function call(body: Record<string, unknown>) {
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok || json.ok !== true)
+    throw new Error(
+      res.status === 429
+        ? "Too many tries. Wait a minute and try again."
+        : "We could not reach the payment service. Try again in a moment.",
+    );
+  return json;
+}
+
+export const paidSession = (resumeId: string): string =>
+  localStorage.getItem(PAID_PREFIX + resumeId) || "";
+export const rememberPaidSession = (resumeId: string, sessionId: string) =>
+  localStorage.setItem(PAID_PREFIX + resumeId, sessionId);
+export const forgetPaidSession = (resumeId: string) =>
+  localStorage.removeItem(PAID_PREFIX + resumeId);
+
+/** Asks the server. Pro (signed in) wins; otherwise the remembered or given Checkout session is verified. */
+export async function verifyAccess(
+  resumeId: string,
+  token?: string,
+  sessionId?: string,
+): Promise<Access> {
+  const session = sessionId ?? paidSession(resumeId);
+  if (!token && !session) return { unlocked: false, via: null };
+  const json = await call({
+    action: "verify_session",
+    resume_id: resumeId,
+    ...(token ? { access_token: token } : {}),
+    ...(session ? { session_id: session } : {}),
+  });
+  const via = json.via === "pro" || json.via === "paid" ? json.via : null;
+  if (json.unlocked === true && via === "paid" && session)
+    rememberPaidSession(resumeId, session);
+  if (json.unlocked !== true && session && via === null && !token)
+    forgetPaidSession(resumeId);
+  return { unlocked: json.unlocked === true, via };
+}
+
+/** Creates the $1 Stripe Checkout and returns its URL. */
+export async function createCheckout(resumeId: string): Promise<string> {
+  const json = await call({
+    action: "create_session",
+    resume_id: resumeId,
+    return_origin: location.origin,
+  });
+  if (typeof json.url !== "string" || !json.url.startsWith("https://"))
+    throw new Error("Checkout did not start. Try again.");
+  return json.url;
+}
+
+/** Stripe sends the buyer back to /builder/?pay_session=cs_...#/r/<id> (paid) or ?pay_cancel=1 (cancelled).
+ * Read once at page load, then the query is removed so a refresh or a shared link never replays it. */
+export type PayReturn = { session?: string; cancelled?: boolean };
+let pending: PayReturn | undefined = (() => {
+  const q = new URLSearchParams(location.search);
+  const session = q.get("pay_session") || undefined;
+  const cancelled = q.has("pay_cancel");
+  return session || cancelled ? { session, cancelled } : undefined;
+})();
+export function takePayReturn(): PayReturn | undefined {
+  const taken = pending;
+  pending = undefined;
+  if (taken) history.replaceState(null, "", location.pathname + location.hash);
+  return taken;
+}

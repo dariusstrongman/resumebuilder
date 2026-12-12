@@ -2,10 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export function MoreMenu({
   onBackup,
   onRestore,
+  onStartOver,
+  onDelete,
   children,
 }: {
   onBackup: () => void;
   onRestore: () => void;
+  onStartOver?: () => void;
+  onDelete?: () => void;
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -89,6 +93,31 @@ export function MoreMenu({
             Load from a file
           </button>
           {children}
+          {onStartOver && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                close();
+                onStartOver();
+              }}
+            >
+              Start over
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              role="menuitem"
+              className="danger"
+              onClick={() => {
+                close();
+                onDelete();
+              }}
+            >
+              Delete this resume
+            </button>
+          )}
         </div>
       )}
     </div>

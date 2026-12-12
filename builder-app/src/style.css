@@ -2509,3 +2509,56 @@ body {
     display: none;
   }
 }
+.confirm-dialog .confirm-actions {
+  flex-direction: row-reverse;
+}
+.confirm-dialog .confirm-actions button {
+  width: auto;
+  flex: 1;
+}
+.confirm-dialog p[role="alert"] {
+  color: var(--danger, #9b1c1c);
+}
+.more-menu [role="menuitem"].danger {
+  color: var(--danger, #9b1c1c);
+}
+.confirm-dialog button.danger {
+  background: var(--danger, #9b1c1c);
+  border-color: var(--danger, #9b1c1c);
+  color: #fff;
+}
+.trust-line {
+  text-wrap: balance;
+}
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bx-4) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--bx-4);
+  width: max-content;
+  max-width: calc(100vw - var(--bx-5));
+  padding: var(--bx-3) var(--bx-4);
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--bx-r-ctl);
+  box-shadow: var(--bx-shadow-pop);
+}
+.undo-toast button {
+  min-height: var(--bx-ctl-md);
+  padding: 0 var(--bx-4);
+  border: var(--bx-hair) solid #fff;
+  background: transparent;
+  color: #fff;
+  border-radius: var(--bx-r-ctl);
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 767px) {
+  .undo-toast {
+    bottom: calc(var(--bx-8) + env(safe-area-inset-bottom));
+  }
+}

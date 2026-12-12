@@ -21,6 +21,8 @@
     "smoke:c4": "node e2e/c4.mjs",
     "smoke:c5": "node e2e/c5.mjs",
     "smoke:c6": "node e2e/c6.mjs",
+    "smoke:c7": "node e2e/c7.mjs",
+    "test:delete": "node test/delete-undo.test.mjs",
     "samples:refresh": "node scripts/refresh-samples.mjs"
   },
   "dependencies": {
