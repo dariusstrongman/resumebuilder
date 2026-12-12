@@ -74,9 +74,11 @@
                                     </div>
                 </div>
                 <div class="welcome__actions">
-                    <a href="/#generate" class="btn btn--main" id="heroCta"><span class="submit-btn__label">Tailor a resume</span></a>
+                    <div class="hero-main">
+                        <a href="/#generate" class="btn btn--main" id="heroCta"><span class="submit-btn__label">Tailor a resume</span></a>
+                        <p class="welcome__hint" id="heroCtaHint" hidden></p>
+                    </div>
                     <a href="/resume-grader.html" class="btn btn--ghost" id="gradeCta">Grade a resume &middot; free</a>
-                    <p class="welcome__hint" id="heroCtaHint" hidden></p>
                 </div>
             </section>
 
@@ -145,7 +147,7 @@
                 </header>
                 <p class="resume-list__retention" id="retentionNote" hidden>Resume and cover letter files are kept for 30 days after they're saved. Open a resume to download the PDF or DOCX, and keep a copy on your computer.</p>
                 <div id="resumeList" class="resume-list">
-                    <div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will be saved here for 30 days.</span><a class="resume-empty__go" href="/#generate">Tailor your first resume</a></div>
+                    <div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will show up here.</span><a class="resume-empty__go" href="/#generate">Tailor your first resume</a></div>
                 </div>
                 <button type="button" class="resume-list__more" id="viewAllResumesBtn" hidden></button>
                 <nav class="toolkit-row" aria-label="Free job-hunt guides">
@@ -341,8 +343,9 @@
                 <p class="avatar-upload-hint">PNG, JPG, WebP or GIF, up to 2 MB.</p>
             </div>
 
-            <div class="avatar-current" id="avatarCurrent" hidden>
-                <button type="button" class="pop__btn" id="avatarRemoveBtn">Use my initials</button>
+            <div class="avatar-current" id="avatarCurrent">
+                <button type="button" class="pop__btn" id="avatarInitialsBtn">Use my initials</button>
+                <button type="button" class="pop__btn" id="avatarRemoveBtn" hidden>Remove photo</button>
             </div>
 
             <div class="avatar-msg" id="avatarMsg" aria-live="polite"></div>
@@ -689,8 +692,8 @@
         });
         var g = document.getElementById('avatarPresetGrid');
         if (g) g.querySelectorAll('.avatar-preset').forEach(function(b) {
-            b.textContent = avatarInitial();
-            b.setAttribute('aria-pressed', av === 'preset:' + b.dataset.key ? 'true' : 'false');
+            b.textContent = b.classList.contains('avatar-preset--photo') ? '' : avatarInitial();
+            b.setAttribute('aria-pressed', (b.dataset.av || '') === (av || '') ? 'true' : 'false');
         });
     }
     renderAvatar(profile.avatar);
@@ -708,22 +711,38 @@
         var msg = document.getElementById('avatarMsg');
         if (!avBtn || !modal) return;
 
-        // Build preset grid once
-        AVATAR_PRESETS.forEach(function(p) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'avatar-preset';
-            b.style.background = p.bg;
-            b.dataset.key = p.key;
-            b.setAttribute('aria-label', 'Use this color');
-            grid.appendChild(b);
-        });
-        renderAvatar(profile.avatar);
+        var initialsBtn = document.getElementById('avatarInitialsBtn');
+        // 12-11 recheck: the grid always holds the CURRENT avatar (photo or initials) plus colors, 8 circles in 4x2,
+        // and the current one carries the ring + check.
+        function buildGrid() {
+            var cur = profile.avatar || '';
+            var isPhoto = /^https?:/i.test(cur);
+            var items = [];
+            if (isPhoto) items.push({ av: cur, label: 'Your photo' });
+            items.push({ av: '', label: 'Your initials' });
+            var room = 8 - items.length;
+            var presets = AVATAR_PRESETS.slice();
+            var ci = presets.findIndex(function(p) { return 'preset:' + p.key === cur; });
+            if (ci >= room) { var keep = presets[ci]; presets.splice(ci, 1); presets.splice(room - 1, 0, keep); }
+            presets.slice(0, room).forEach(function(p) { items.push({ av: 'preset:' + p.key, label: 'Use this color', bg: p.bg }); });
+            grid.innerHTML = '';
+            items.forEach(function(it) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'avatar-preset' + (it.av === '' ? ' avatar-preset--initials' : '') + (isPhoto && it.av === cur ? ' avatar-preset--photo' : '');
+                b.dataset.av = it.av;
+                b.setAttribute('aria-label', it.label);
+                if (it.bg) b.style.background = it.bg;
+                if (isPhoto && it.av === cur) { b.style.backgroundImage = 'url("' + cur + '")'; b.style.backgroundSize = 'cover'; b.style.backgroundPosition = 'center'; }
+                grid.appendChild(b);
+            });
+            renderAvatar(profile.avatar);
+        }
 
         function setMsg(t, isErr) { msg.textContent = t; msg.className = 'avatar-msg' + (isErr ? ' avatar-msg--err' : ''); }
         function open() {
-            currentWrap.hidden = !profile.avatar;
-            removeBtn.textContent = /^https?:/i.test(profile.avatar || '') ? 'Remove photo' : 'Use my initials';
+            buildGrid();
+            removeBtn.hidden = !/^https?:/i.test(profile.avatar || '');
             setMsg('', false);
             modal.hidden = false;
             document.body.style.overflow = 'hidden';
@@ -754,9 +773,10 @@
         grid.addEventListener('click', async function(e) {
             var b = e.target.closest('.avatar-preset');
             if (!b) return;
-            var key = b.dataset.key;
+            var v = b.dataset.av || null;
+            if ((v || '') === (profile.avatar || '')) { close(); return; }
             setMsg('Saving...', false);
-            if (await saveAvatar('preset:' + key)) close();
+            if (await saveAvatar(v)) close();
         });
 
         uploadBtn.addEventListener('click', function() { fileInput.click(); });
@@ -786,10 +806,13 @@
             if (await saveAvatar(bustUrl)) close();
         });
 
-        removeBtn.addEventListener('click', async function() {
+        async function toInitials() {
+            if (!profile.avatar) { close(); return; }
             setMsg('Saving...', false);
             if (await saveAvatar(null)) close();
-        });
+        }
+        removeBtn.addEventListener('click', toInitials);
+        initialsBtn.addEventListener('click', toInitials);
     })();
 
     // Target-role pill: click to edit, save updates profiles.target_role.
@@ -1626,7 +1649,7 @@
         else if (!viewAllBtn.hidden) viewAllBtn.textContent = 'Browse all ' + newTotal + ' resumes';
         if (!listEl.querySelector('[data-resume-id]')) {
             document.getElementById('retentionNote').hidden = true;
-            listEl.innerHTML = '<div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will be saved here for 30 days.</span><a class="resume-empty__go" href="/#generate">Tailor your first resume</a></div>';
+            listEl.innerHTML = '<div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will show up here.</span><a class="resume-empty__go" href="/#generate">Tailor your first resume</a></div>';
         }
     }
 
@@ -1900,7 +1923,7 @@
                 var row = listEl.querySelector('[data-resume-id="' + currentResumeId + '"]');
                 if (row) row.remove();
                 if (!listEl.querySelector('[data-resume-id]')) {
-                    listEl.innerHTML = '<div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will be saved here for 30 days.</span><a class="resume-empty__go" href="/#generate">Tailor your first resume</a></div>';
+                    listEl.innerHTML = '<div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will show up here.</span><a class="resume-empty__go" href="/#generate">Tailor your first resume</a></div>';
                 }
                 // Splice from carousel + cache
                 var deletedIdx = allResumes.findIndex(function(r) { return r.id === currentResumeId; });
