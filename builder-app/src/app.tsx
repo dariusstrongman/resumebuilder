@@ -23,7 +23,6 @@ import { blankResume, id, titleOf } from "./model";
 import { DesignPanel, WritePanel, type Update } from "./editor";
 import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
 import { Preview } from "./preview";
-import { resumePdf } from "./pdf";
 import { ImportScreen } from "./import-screen";
 import type { Template } from "./vendor/schema/templates";
 
@@ -604,8 +603,11 @@ function Workspace({
     setBusy(kind);
     setMessage("");
     try {
-      if (kind === "PDF") download(await resumePdf(data), "pdf");
-      else if (kind === "DOCX") {
+      if (kind === "PDF") {
+        // Loaded only now, after the pay dialog got its "unlocked" answer from the server.
+        const { resumePdf } = await import("./pdf");
+        download(await resumePdf(data), "pdf");
+      } else if (kind === "DOCX") {
         const { buildDocx } = await import("./vendor/docx");
         download(
           await buildDocx(data, (sectionId) => titleOf(data, sectionId)),

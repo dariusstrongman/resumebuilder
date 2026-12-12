@@ -20,7 +20,6 @@ import { JourneyPreview } from "./journey-preview";
 import { blankResume, createEntry, htmlToText, textToHtml } from "./model";
 import type { JourneyState, ResumeStore, SavedResume } from "./store";
 import { DownloadDialog } from "./download-dialog";
-import { resumePdf } from "./pdf";
 import { splitImportDates } from "./import/map";
 import { RepeatableEntry } from "./repeatable-entry";
 
@@ -464,6 +463,7 @@ export function Journey({
           }}
           onClose={() => setDownloadOpen(false)}
           onDownload={async () => {
+            const { resumePdf } = await import("./pdf"); // only after the server said unlocked
             const blob = await resumePdf(data);
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
