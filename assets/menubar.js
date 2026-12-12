@@ -1,12 +1,13 @@
-/* menubar.js (12-11): loads /assets/menubar.html (the v3 site nav) into <div id="atsMenubarMount"> and wires it exactly as the v3 pages do:
+/* menubar.js (12-11): wires the shared menu bar (the v3 site nav). Pages carry the bar in their HTML, stamped from
+   /assets/menubar.html by _tools/atshack_menubar_stamp.py; an unstamped <div id="atsMenubarMount"> still gets it fetched. Wired exactly as the v3 pages do:
    scroll shadow, mega menus (click, Esc, outside, focus-out), phone menu, Sign in -> Account for a signed-in visitor.
    Page needs: <link rel="stylesheet" href="/assets/menubar.css">, <div id="atsMenubarMount"></div> first in <body>, <script src="/assets/menubar.js" defer></script>.
    Optional data-auth="in|out" on the mount forces the state. */
 (function () {
   var mount = document.getElementById('atsMenubarMount');
-  if (!mount) return;
+  if (!mount && !document.querySelector('.nav2')) return;
   function localIn() {
-    var f = mount.getAttribute('data-auth');
+    var f = mount && mount.getAttribute('data-auth');
     if (f === 'in') return true;
     if (f === 'out') return false;
     try {
@@ -29,6 +30,46 @@
     }
     if (localIn()) swap(true);
     document.addEventListener('resumego:auth-ready', function (e) { swap(!!(e.detail && e.detail.user)); });
+    // 12-11 Tailor button by plan, on every page with this bar: Pro = "Tailor a resume" (no price, while Pro
+    // tailorings are left), pack holder = credits left, everyone else = $1. The dashboard sends its exact numbers
+    // (atshack:plan); other signed-in pages read the same two rows (subscriptions, resumego_packs) themselves.
+    var ctas = [h.querySelector('.nav2__cta'), h.querySelector('.pm .btn--main')].filter(Boolean);
+    function setCta(p) {
+      if (!p) return;
+      try {  // remembered for the pre-paint script in menubar.html, so the next page shows the right button from frame 1
+        var tk = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null');
+        var uu = tk && (tk.user || (tk.currentSession && tk.currentSession.user));
+        if (uu) localStorage.setItem('atsPlan', JSON.stringify({ uid: uu.id, pro: !!p.pro, proLeft: p.proLeft, packCredits: p.packCredits || 0 }));
+      } catch (e) {}
+      var long = 'Tailor my resume \u00b7 $1', short = 'Tailor \u00b7 $1', kind = 'pay';
+      if (p.pro && p.proLeft !== 0) { long = 'Tailor a resume'; short = 'Tailor'; kind = 'pro'; }
+      else if (p.packCredits > 0) { long = 'Tailor \u00b7 ' + p.packCredits + ' credit' + (p.packCredits === 1 ? '' : 's') + ' left'; short = 'Tailor \u00b7 ' + p.packCredits + ' left'; kind = 'pack'; }
+      ctas.forEach(function (b) {
+        b.setAttribute('data-plan', kind);
+        var l = b.querySelector('.long'), s = b.querySelector('.short');
+        if (l) { l.textContent = long; if (s) s.textContent = short; }
+        else b.textContent = long;
+      });
+    }
+    document.addEventListener('atshack:plan', function (e) { setCta(e.detail); });
+    if (window.__atsPlan) setCta(window.__atsPlan);
+    else if (localIn() && window.SUPABASE_URL && window.SUPABASE_PUBLISHABLE_KEY) {
+      try {
+        var tok = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token'));
+        var at = tok.access_token || (tok.currentSession && tok.currentSession.access_token);
+        var u = tok.user || (tok.currentSession && tok.currentSession.user) || {};
+        var hd = { apikey: window.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + at };
+        var base = window.SUPABASE_URL + '/rest/v1/';
+        Promise.all([
+          fetch(base + 'subscriptions?select=plan&status=eq.active&user_id=eq.' + encodeURIComponent(u.id), { headers: hd }).then(function (r) { return r.ok ? r.json() : []; }),
+          fetch(base + 'resumego_packs?select=uses_remaining&uses_remaining=gt.0&user_email=eq.' + encodeURIComponent((u.email || '').toLowerCase()), { headers: hd }).then(function (r) { return r.ok ? r.json() : []; })
+        ]).then(function (x) {
+          if (window.__atsPlan) return;  // the dashboard's own numbers win
+          var pro = x[0].some(function (r) { return r.plan === 'pro_monthly' || r.plan === 'pro_yearly'; });
+          setCta({ pro: pro, proLeft: null, packCredits: x[1].reduce(function (n, r) { return n + (r.uses_remaining || 0); }, 0) });
+        }).catch(function () {});
+      } catch (e) {}
+    }
     // scroll state
     h.setAttribute('data-live', '');
     function s() { h.toggleAttribute('data-scrolled', window.scrollY > 8); }
@@ -53,12 +94,22 @@
     });
     if (m) m.addEventListener('toggle', function () { document.documentElement.classList.toggle('pm-open', m.open); });
   }
+  // 12-11: signed-in Account menu (Dashboard / Settings / Sign out), shared with the v3 pages: assets/account-menu.js
+  function acct() {
+    if (window.ATSAccountMenu) { window.ATSAccountMenu.init(); return; }
+    var s = document.createElement('script'); s.src = '/assets/account-menu.js'; s.defer = true; document.head.appendChild(s);
+  }
   // One slow or dropped request must not leave the page with no menu bar: retry up to 3 times.
   var injected = false;
+  // 12-11: pages carry the bar in their HTML (stamped by _tools/atshack_menubar_stamp.py), so it paints with the page;
+  // this script only wires it. The fetch below is the fallback for a page that was not stamped.
+  if (!document.getElementById('atsMenubarMount') || document.querySelector('.nav2')) {
+    injected = true; wire(); acct(); return;
+  }
   function load(n) {
     fetch('/assets/menubar.html', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
-      .then(function (h) { mount.outerHTML = h; injected = true; wire(); })
+      .then(function (h) { mount.outerHTML = h; injected = true; wire(); acct(); })
       .catch(function () { if (!injected && n < 3) setTimeout(function () { load(n + 1); }, 400 * n); });
   }
   load(1);
