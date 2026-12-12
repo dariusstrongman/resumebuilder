@@ -1,0 +1,1282 @@
+import { normalizeTypedDates } from "./edit-dates";
+import { bulletStarters, hasBlanks, suggestedSkills } from "./writing-help";
+import {
+  useEffect,
+  useRef,
+  useState,
+  Children,
+  cloneElement,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import type {
+  ResumeData,
+  ExperienceItem,
+  EducationItem,
+} from "./vendor/schema/resume/data";
+import { LookPicker } from "./look-picker";
+import { JourneyPreview } from "./journey-preview";
+import { blankResume, createEntry, htmlToText, textToHtml } from "./model";
+import type { JourneyState, ResumeStore, SavedResume } from "./store";
+import { DownloadDialog } from "./download-dialog";
+import { resumePdf } from "./pdf";
+import { splitImportDates } from "./import/map";
+import { RepeatableEntry } from "./repeatable-entry";
+
+/** Signed-out nudge shown in page content (the shared menu bar carries Sign in / Account). */
+export function SignInNudge({ store }: { store: ResumeStore }) {
+  const [, refresh] = useState(0);
+  useEffect(() => store.subscribe?.(() => refresh((n) => n + 1)), [store]);
+  if (store.signedIn?.()) return null;
+  return (
+    <p className="signin-nudge">
+      <a href="/login.html?next=/builder/">Sign in to keep this resume</a>{" "}
+      on any device.
+    </p>
+  );
+}
+const headings = [
+  "Where are you in your career?",
+  "Choose your resume's look",
+  "How can employers reach you?",
+  "Add your work history",
+  "Write about your work",
+  "Add your education",
+  "Which skills do you bring?",
+  "Write your summary",
+  "Your resume is ready to review",
+];
+const initialJourney: JourneyState = {
+  step: 0,
+  experience: "",
+  jobIndex: 0,
+  educationIndex: 0,
+  bulletIndex: 0,
+};
+/** Step 9 order: missing required items, then complete ones, then optional ones not set. */
+function rank(item: { complete: boolean; optional?: boolean }) {
+  return item.complete ? 1 : item.optional ? 2 : 0;
+}
+function StatusIcon({ state }: { state: "done" | "todo" | "optional" }) {
+  return (
+    <svg
+      className={`status-icon status-${state}`}
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+    >
+      {state === "done" ? (
+        <>
+          <circle cx="10" cy="10" r="10" />
+          <path
+            d="m5.8 10.3 2.8 2.8 5.6-6"
+            fill="none"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      ) : state === "todo" ? (
+        <>
+          <circle cx="10" cy="10" r="10" />
+          <path d="M10 5v6.2" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="10" cy="14.6" r="1.3" className="status-dot" />
+        </>
+      ) : (
+        <>
+          <circle cx="10" cy="10" r="8.9" fill="none" strokeWidth="2.2" />
+          <path d="M6.5 10h7" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  );
+}
+function Field({
+  label,
+  wide = false,
+  children,
+}: {
+  label: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <label className={wide ? "field wide" : "field"}>
+      <span>{label}</span>
+      {Children.map(children, (child) =>
+        isValidElement(child)
+          ? cloneElement(child as ReactElement<Record<string, unknown>>, {
+              "aria-label": label,
+            })
+          : child,
+      )}
+    </label>
+  );
+}
+export function Journey({
+  initial,
+  store,
+  onFinish,
+}: {
+  initial: SavedResume;
+  store: ResumeStore;
+  onFinish: () => void;
+}) {
+  const [data, setData] = useState(initial.data);
+  const [journey, setJourney] = useState(initial.journey ?? initialJourney);
+  const [skill, setSkill] = useState("");
+  const [error, setError] = useState("");
+  const hasInitialChoice = Boolean(
+    initial.hasSavedChanges ||
+    initial.journey?.experience ||
+    initial.journey?.source,
+  );
+  const savedChange = useRef(hasInitialChoice);
+  const [status, setStatus] = useState(
+    hasInitialChoice ? store.status?.() || "Saved on this device" : "",
+  );
+  const [pageFill, setPageFill] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const latest = useRef({ data, journey });
+  latest.current = { data, journey };
+  const save = async () => {
+    const current = latest.current;
+    if (
+      !savedChange.current &&
+      current.data === initial.data &&
+      current.journey === initial.journey
+    )
+      return true;
+    try {
+      await store.save(initial.id, {
+        hasSavedChanges: true,
+        name: current.data.basics.name || "My resume",
+        ...current,
+      });
+      setError("");
+      savedChange.current = true;
+      setStatus(store.status?.() || "Saved on this device");
+      return true;
+    } catch {
+      setError(
+        "Could not save your changes. Keep this page open and try again.",
+      );
+      return false;
+    }
+  };
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void saveRef.current();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [data, journey]);
+  useEffect(() => {
+    const flush = () => {
+      void saveRef
+        .current()
+        .then(() => store.flush?.())
+        .catch(() => undefined);
+    };
+    addEventListener("pagehide", flush);
+    const visibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    addEventListener("visibilitychange", visibility);
+    return () => {
+      flush();
+      removeEventListener("pagehide", flush);
+      removeEventListener("visibilitychange", visibility);
+    };
+  }, [store]);
+  useEffect(
+    () =>
+      store.subscribe?.(
+        () =>
+          savedChange.current &&
+          setStatus(store.status?.() || "Saved on this device"),
+      ),
+    [store],
+  );
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    document.querySelector(".journey-main")?.scrollTo(0, 0);
+  }, [
+    journey.step,
+    journey.jobIndex,
+    journey.educationIndex,
+    journey.bulletIndex,
+  ]);
+  const change = (fn: (draft: ResumeData) => void) =>
+    setData((previous) => {
+      const draft = structuredClone(previous);
+      fn(draft);
+      return draft;
+    });
+  const move = async (step: number) => {
+    if (journey.step === 6 && skill.trim()) addSkills();
+    if (await save()) setJourney((j) => ({ ...j, step }));
+  };
+  const jobs = data.sections.experience.items;
+  const education = data.sections.education.items;
+  const job = jobs[journey.jobIndex];
+  const school = education[journey.educationIndex];
+  const bulletJob = jobs[journey.bulletIndex];
+  const bullets = bulletJob
+    ? htmlToText(bulletJob.description)
+        .split("\n")
+        .filter(Boolean)
+        .map((b) => b.replace(/^[-*] /, ""))
+    : [];
+  const addJob = () => {
+    change((d) => {
+      d.sections.experience.items.push(
+        createEntry("experience") as ExperienceItem,
+      );
+    });
+    setJourney((j) => ({ ...j, jobIndex: jobs.length }));
+  };
+  const addEducation = () => {
+    const unused = education.findIndex(
+      (item) =>
+        ![
+          item.degree,
+          item.school,
+          item.area,
+          item.period,
+          htmlToText(item.description),
+        ].some((value) => value.trim()),
+    );
+    if (unused >= 0) {
+      setJourney((j) => ({ ...j, educationIndex: unused }));
+      return;
+    }
+    change((d) => {
+      d.sections.education.items.push(
+        createEntry("education") as EducationItem,
+      );
+    });
+    setJourney((j) => ({ ...j, educationIndex: education.length }));
+  };
+  const jobField = (field: keyof ExperienceItem, value: string) =>
+    change((d) => {
+      const item = d.sections.experience.items[journey.jobIndex];
+      (item as unknown as Record<string, unknown>)[field] = value;
+      if (field === "period") item.dates = undefined;
+    });
+  const eduField = (field: keyof EducationItem, value: string) =>
+    change((d) => {
+      const item = d.sections.education.items[journey.educationIndex];
+      (item as unknown as Record<string, unknown>)[field] = value;
+      if (field === "period") item.dates = undefined;
+    });
+  const periodParts = (period = "") =>
+    journey.source === "import"
+      ? splitImportDates(period)
+      : period.split(/\s[-–—]\s/);
+  const currentPeriod = (period: string) =>
+    /^(Present|Current|Now)$/i.test(periodParts(period)[1] || "");
+  const skills = data.sections.skills.items[0]?.keywords ?? [];
+  const reviewSkills = data.sections.skills.items
+    .filter((item) => !item.hidden)
+    .flatMap((item) => item.keywords)
+    .filter((value) => value.trim());
+  function addSkills(value = skill) {
+    const values = value
+      .split(/[,\n]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!values.length) return;
+    change((d) => {
+      if (!d.sections.skills.items.length) {
+        const entry = createEntry(
+          "skills",
+        ) as ResumeData["sections"]["skills"]["items"][number];
+        entry.name = "Skills";
+        d.sections.skills.items.push(entry);
+      }
+      d.sections.skills.items[0].keywords = [
+        ...new Set([...d.sections.skills.items[0].keywords, ...values]),
+      ];
+    });
+    setSkill("");
+  }
+  const putBullets = (lines: string[]) =>
+    change((d) => {
+      d.sections.experience.items[journey.bulletIndex].description = textToHtml(
+        lines.map((l) => "- " + l).join("\n"),
+      );
+    });
+  // Keep empty bullet rows as editable local form state without inserting any suggested text.
+  const [bulletLines, setBulletLines] = useState<string[]>(
+    bullets.length ? bullets : [""],
+  );
+  useEffect(() => {
+    const entry =
+      latest.current.data.sections.experience.items[journey.bulletIndex];
+    const lines = entry
+      ? htmlToText(entry.description)
+          .split("\n")
+          .filter(Boolean)
+          .map((b) => b.replace(/^[-*] /, ""))
+      : [];
+    setBulletLines(lines.length ? lines : [""]);
+  }, [journey.bulletIndex, journey.step]);
+  useEffect(() => {
+    if (
+      journey.step === 5 &&
+      !latest.current.data.sections.education.items.length
+    )
+      addEducation();
+  }, [journey.step]);
+  const [downloadOpen, setDownloadOpen] = useState(false);
+  const required = journey.step === 0 && !journey.experience;
+  const readyToDownload = Boolean(
+    data.basics.name.trim() &&
+    (data.basics.email.trim() || data.basics.phone.trim()),
+  );
+  const reviewItems: {
+    text: string;
+    step: number;
+    complete: boolean;
+    optional?: boolean;
+    job?: string;
+  }[] = [
+    {
+      text: data.basics.name.trim() ? "Name: complete" : "Add your name",
+      step: 2,
+      complete: !!data.basics.name.trim(),
+    },
+    {
+      text:
+        data.basics.email.trim() || data.basics.phone.trim()
+          ? "Contact details: complete"
+          : "Add an email or phone number",
+      step: 2,
+      complete: !!(data.basics.email.trim() || data.basics.phone.trim()),
+    },
+    {
+      text: data.basics.headline.trim()
+        ? `Job title you want: ${data.basics.headline}`
+        : "Job title you want: not set",
+      step: 2,
+      complete: !!data.basics.headline.trim(),
+      optional: true,
+    },
+    ...jobs
+      .filter(
+        (j) =>
+          !j.hidden &&
+          [j.position, j.company, htmlToText(j.description)].some((v) =>
+            v.trim(),
+          ),
+      )
+      .flatMap((j) => {
+        const text = htmlToText(j.description);
+        const count = text
+          .split("\n")
+          .filter(
+            (line) =>
+              /^[-*] /.test(line.trim()) &&
+              line.trim().length > 2 &&
+              !hasBlanks(line),
+          ).length;
+        const title = j.position || j.company || "your job";
+        return [
+          ...(hasBlanks(text)
+            ? [
+                {
+                  text: `Fill the blanks in ${title}`,
+                  step: 4,
+                  job: j.id,
+                  complete: false,
+                },
+              ]
+            : []),
+          {
+            text:
+              count < 3
+                ? `Add ${3 - count} more ${3 - count === 1 ? "bullet" : "bullets"} to ${title}`
+                : `${title}: ${count} bullets complete`,
+            step: 4,
+            job: j.id,
+            complete: count >= 3,
+          },
+        ];
+      }),
+    {
+      text: htmlToText(data.summary.content).trim()
+        ? "Summary: complete"
+        : "Add a summary",
+      step: 7,
+      complete: !!htmlToText(data.summary.content).trim(),
+    },
+    {
+      text: reviewSkills.length
+        ? `Skills: ${reviewSkills.length} added`
+        : "Add your skills",
+      step: 6,
+      complete: !!reviewSkills.length,
+    },
+    {
+      text: education.filter((e) => !e.hidden && (e.school || e.degree)).length
+        ? `Education: ${education.filter((e) => !e.hidden && (e.school || e.degree)).length} added`
+        : "Education: none added",
+      step: 5,
+      complete: education.some((e) => !e.hidden && (e.school || e.degree)),
+      optional: true,
+    },
+  ].sort((a, b) => rank(a) - rank(b));
+
+  async function openBuilder() {
+    const completed = { ...journey, complete: true };
+    setJourney(completed);
+    latest.current = { data, journey: completed };
+    if (await save()) onFinish();
+  }
+
+  return (
+    <div
+      className={`journey-shell ${journey.step === 8 ? "journey-review" : ""}`}
+    >
+      {downloadOpen && (
+        <DownloadDialog
+          name={data.basics.name || "My resume"}
+          format="PDF"
+          onClose={() => setDownloadOpen(false)}
+          onDownload={async () => {
+            const blob = await resumePdf(data);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${data.basics.name || "My resume"}.pdf`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}
+        />
+      )}
+      <main
+        className={`journey-main ${journey.step === 1 ? "journey-look-layout" : ""}`}
+      >
+        <div className="journey-progress">
+          <div className="progress-meta">
+            <span>Build my resume</span>
+            <span className="progress-right">
+              <span className="journey-save" role="status">
+                {status}
+              </span>
+              <span>Step {journey.step + 1} of 9</span>
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Resume progress"
+            aria-valuemin={0}
+            aria-valuemax={9}
+            aria-valuenow={journey.step + 1}
+            aria-valuetext={`Step ${journey.step + 1} of 9`}
+          >
+            <div style={{ width: `${((journey.step + 1) / 9) * 100}%` }} />
+          </div>
+        </div>
+        <div className="journey-columns">
+          <section
+            className={`journey-card ${journey.step === 1 ? "look-step" : ""}`}
+          >
+            <h1 ref={heading} tabIndex={-1}>
+              {journey.step === 8 && pageFill < 0.6
+                ? "Review your resume"
+                : headings[journey.step]}
+            </h1>
+            <p className="journey-intro">
+              {
+                [
+                  "This helps put the most useful sections first.",
+                  "Every look uses a single column. You can change it later.",
+                  "Add the details you want to share on your resume.",
+                  "Start with your most recent job. Add only the details you want to include.",
+                  "Use your own words for each job.",
+                  "Include a degree, course, or training you want employers to see.",
+                  "Add tools, methods, and skills you want to highlight.",
+                  "Give employers a short introduction in your own words.",
+                  "Check the items below, then open the builder or download.",
+                ][journey.step]
+              }
+            </p>
+            {journey.source === "import" &&
+              journey.step >= 2 &&
+              journey.step <= 7 && (
+                <p className="import-review">
+                  Check this against your resume. We only moved your own words,
+                  nothing is added.
+                </p>
+              )}
+            {journey.source === "import" && journey.sortedOnDevice && (
+              <p className="import-hint">Sorted on this device</p>
+            )}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!required) void move(Math.min(8, journey.step + 1));
+              }}
+            >
+              {journey.step === 0 && (
+                <div className="career-choices">
+                  {[
+                    "Student",
+                    "Starting my career",
+                    "Some experience",
+                    "Experienced professional",
+                    "Changing careers",
+                  ].map((choice, i) => (
+                    <button
+                      type="button"
+                      key={choice}
+                      aria-pressed={journey.experience === choice}
+                      onClick={() => {
+                        setJourney((j) => ({ ...j, experience: choice }));
+                        change((d) => {
+                          const other = d.metadata.layout.pages[0].main.filter(
+                            (k) => !["education", "experience"].includes(k),
+                          );
+                          const at = other.indexOf("summary") + 1;
+                          other.splice(
+                            at,
+                            0,
+                            ...(i < 2
+                              ? ["education", "experience"]
+                              : ["experience", "education"]),
+                          );
+                          d.metadata.layout.pages[0].main = other;
+                        });
+                      }}
+                    >
+                      {choice}
+                      {journey.experience === choice && (
+                        <span className="choice-tick" aria-hidden="true">
+                          ✓
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {journey.step === 1 && (
+                <LookPicker
+                  data={data}
+                  onChange={(look, accent) =>
+                    change((d) => {
+                      d.metadata.template = look;
+                      d.metadata.design.colors.primary = accent;
+                    })
+                  }
+                />
+              )}
+              {journey.step === 2 && (
+                <div className="fields">
+                  <Field label="Full name">
+                    <input
+                      autoComplete="name"
+                      value={data.basics.name}
+                      onChange={(e) =>
+                        change((d) => {
+                          d.basics.name = e.target.value;
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="Job title you want (optional)">
+                    <input
+                      value={data.basics.headline}
+                      onChange={(e) =>
+                        change((d) => {
+                          d.basics.headline = e.target.value;
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="Email">
+                    <input
+                      inputMode="email"
+                      autoComplete="email"
+                      value={data.basics.email}
+                      onChange={(e) =>
+                        change((d) => {
+                          d.basics.email = e.target.value;
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="Phone">
+                    <input
+                      inputMode="tel"
+                      autoComplete="tel"
+                      value={data.basics.phone}
+                      onChange={(e) =>
+                        change((d) => {
+                          d.basics.phone = e.target.value;
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="City, state">
+                    <input
+                      autoComplete="address-level2"
+                      value={data.basics.location}
+                      onChange={(e) =>
+                        change((d) => {
+                          d.basics.location = e.target.value;
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="LinkedIn or website (optional)">
+                    <input
+                      inputMode="url"
+                      value={data.basics.website.url}
+                      onChange={(e) =>
+                        change((d) => {
+                          d.basics.website.url = e.target.value;
+                        })
+                      }
+                    />
+                  </Field>
+                  {journey.source === "import" && (
+                    <>
+                      {data.basics.customFields.map((link, index) => (
+                        <Field
+                          key={link.id}
+                          label={`Additional link ${index + 1}`}
+                        >
+                          <input
+                            value={link.text}
+                            onChange={(e) =>
+                              change((d) => {
+                                d.basics.customFields[index].text =
+                                  e.target.value;
+                                d.basics.customFields[index].link =
+                                  e.target.value;
+                              })
+                            }
+                          />
+                        </Field>
+                      ))}
+                    </>
+                  )}
+                </div>
+              )}
+              {journey.step === 3 && (
+                <>
+                  {job ? (
+                    <RepeatableEntry
+                      noun="Job"
+                      entries={jobs.map((j) => ({
+                        id: j.id,
+                        title: j.position,
+                        empty: ![
+                          j.position,
+                          j.company,
+                          j.location,
+                          j.period,
+                          htmlToText(j.description),
+                          ...j.roles.map(
+                            (r) => r.position || htmlToText(r.description),
+                          ),
+                        ].some((v) => v.trim()),
+                      }))}
+                      index={journey.jobIndex}
+                      onSelect={(jobIndex) =>
+                        setJourney((j) => ({ ...j, jobIndex }))
+                      }
+                      onRemove={() => {
+                        change((d) => {
+                          d.sections.experience.items.splice(
+                            journey.jobIndex,
+                            1,
+                          );
+                        });
+                        setJourney((j) => ({
+                          ...j,
+                          jobIndex: Math.max(0, j.jobIndex - 1),
+                        }));
+                      }}
+                    >
+                      <div className="fields">
+                        {(
+                          [
+                            ["position", "Job title"],
+                            ["company", "Company"],
+                            ["location", "Job location"],
+                          ] as const
+                        ).map(([field, label]) => (
+                          <Field
+                            label={label}
+                            key={field}
+                            wide={field === "location"}
+                          >
+                            <input
+                              value={job[field]}
+                              onChange={(e) => jobField(field, e.target.value)}
+                            />
+                          </Field>
+                        ))}
+                        <Field label="Start date">
+                          <input
+                            onBlur={() =>
+                              jobField(
+                                "period",
+                                normalizeTypedDates(job.period),
+                              )
+                            }
+                            placeholder="Jan 2022"
+                            value={periodParts(job.period)[0] || ""}
+                            onChange={(e) =>
+                              jobField(
+                                "period",
+                                `${e.target.value} - ${periodParts(job.period)[1] || ""}`,
+                              )
+                            }
+                          />
+                        </Field>
+                        <div className="end-date-field">
+                          <Field label="End date">
+                            <input
+                              onBlur={() =>
+                                jobField(
+                                  "period",
+                                  normalizeTypedDates(job.period),
+                                )
+                              }
+                              placeholder="Present"
+                              disabled={currentPeriod(job.period)}
+                              value={
+                                currentPeriod(job.period)
+                                  ? "Present"
+                                  : periodParts(job.period)[1] || ""
+                              }
+                              onChange={(e) =>
+                                jobField(
+                                  "period",
+                                  `${periodParts(job.period)[0] || ""} - ${e.target.value}`,
+                                )
+                              }
+                            />
+                          </Field>
+                          <label className="check">
+                            <input
+                              type="checkbox"
+                              checked={currentPeriod(job.period)}
+                              onChange={(e) =>
+                                jobField(
+                                  "period",
+                                  `${periodParts(job.period)[0] || ""} - ${e.target.checked ? "Present" : ""}`,
+                                )
+                              }
+                            />
+                            I work here now
+                          </label>
+                        </div>
+                      </div>
+                    </RepeatableEntry>
+                  ) : (
+                    <p>Add a job, or continue without work history.</p>
+                  )}
+                  <button type="button" className="add-entry" onClick={addJob}>
+                    Add another job
+                  </button>
+                </>
+              )}
+              {journey.step === 4 &&
+                (bulletJob ? (
+                  <>
+                    <h2>
+                      {bulletJob.position || `Job ${journey.bulletIndex + 1}`}
+                      {bulletJob.company ? ` at ${bulletJob.company}` : ""}
+                    </h2>
+                    <aside className="tip">
+                      Fill every ___ with your details. Unfilled starters stay
+                      out of downloads.
+                    </aside>
+                    <div
+                      className="bullet-starters"
+                      aria-label="Bullet starters"
+                    >
+                      {bulletStarters.map((starter) => (
+                        <button
+                          type="button"
+                          key={starter}
+                          onClick={() => {
+                            const next = [
+                              ...bulletLines.filter((line) => line.trim()),
+                              starter,
+                            ];
+                            setBulletLines(next);
+                            putBullets(next);
+                          }}
+                        >
+                          {starter}
+                        </button>
+                      ))}
+                    </div>
+                    {bulletLines.map((line, i) => (
+                      <div className="bullet-row" key={i}>
+                        <Field label={`Bullet ${i + 1}`}>
+                          <textarea
+                            rows={3}
+                            value={line}
+                            onChange={(e) => {
+                              const next = [...bulletLines];
+                              next[i] = e.target.value;
+                              setBulletLines(next);
+                              putBullets(next);
+                            }}
+                          />
+                        </Field>
+                        <button
+                          type="button"
+                          aria-label={`Remove bullet ${i + 1}`}
+                          onClick={() => {
+                            const next = bulletLines.filter((_, n) => n !== i);
+                            setBulletLines(next);
+                            putBullets(next);
+                          }}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setBulletLines((lines) => [...lines, ""])}
+                    >
+                      Add a bullet
+                    </button>
+                    {journey.bulletIndex > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setJourney((j) => ({
+                            ...j,
+                            bulletIndex: j.bulletIndex - 1,
+                          }))
+                        }
+                      >
+                        Previous job
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <p>You can add work history later in the editor.</p>
+                ))}
+              {journey.step === 5 && (
+                <>
+                  {school && (
+                    <RepeatableEntry
+                      noun="Education"
+                      entries={education.map((e) => ({
+                        id: e.id,
+                        title: e.school,
+                        empty: ![
+                          e.school,
+                          e.degree,
+                          e.area,
+                          e.location,
+                          e.period,
+                          e.grade,
+                          htmlToText(e.description),
+                        ].some((v) => v.trim()),
+                      }))}
+                      index={journey.educationIndex}
+                      onSelect={(educationIndex) =>
+                        setJourney((j) => ({ ...j, educationIndex }))
+                      }
+                      onRemove={() => {
+                        change((d) => {
+                          d.sections.education.items.splice(
+                            journey.educationIndex,
+                            1,
+                          );
+                        });
+                        setJourney((j) => ({
+                          ...j,
+                          educationIndex: Math.max(0, j.educationIndex - 1),
+                        }));
+                      }}
+                    >
+                      <div className="fields">
+                        {(
+                          [
+                            ["degree", "Degree or qualification"],
+                            ["school", "School"],
+                            ["area", "Field of study"],
+                            ["period", "Education dates"],
+                          ] as const
+                        ).map(([field, label]) => (
+                          <Field label={label} key={field}>
+                            <input
+                              placeholder={
+                                field === "period" ? "2016 - 2020" : undefined
+                              }
+                              onBlur={() => {
+                                if (field === "period")
+                                  eduField(
+                                    field,
+                                    normalizeTypedDates(school[field]),
+                                  );
+                              }}
+                              value={school[field]}
+                              onChange={(e) => eduField(field, e.target.value)}
+                            />
+                          </Field>
+                        ))}
+                      </div>
+                      {journey.source === "import" && (
+                        <Field label="Education details">
+                          <textarea
+                            rows={4}
+                            value={htmlToText(school.description)}
+                            onChange={(e) =>
+                              eduField(
+                                "description",
+                                textToHtml(e.target.value),
+                              )
+                            }
+                          />
+                        </Field>
+                      )}
+                    </RepeatableEntry>
+                  )}
+                  <button
+                    type="button"
+                    className="add-entry"
+                    onClick={addEducation}
+                  >
+                    Add education
+                  </button>
+                </>
+              )}
+              {journey.step === 6 && (
+                <>
+                  <div className="skill-input-row">
+                    <Field label="Add a skill">
+                      <input
+                        value={skill}
+                        placeholder="Type a skill"
+                        onChange={(e) => setSkill(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === ",") {
+                            e.preventDefault();
+                            addSkills();
+                          }
+                        }}
+                        onBlur={() => addSkills()}
+                      />
+                    </Field>
+                    <button type="button" onClick={() => addSkills()}>
+                      Add
+                    </button>
+                  </div>
+                  <p className="hint">
+                    Choose skills you have, or add your own.
+                  </p>
+                  <div
+                    className="skill-suggestions"
+                    aria-label="Suggested skills"
+                  >
+                    {suggestedSkills(
+                      data.basics.headline || jobs[0]?.position || "",
+                    ).map((value) => (
+                      <button
+                        type="button"
+                        key={value}
+                        disabled={skills.includes(value)}
+                        onClick={() => addSkills(value)}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="skill-chips">
+                    {skills.map((s, i) => (
+                      <button
+                        type="button"
+                        aria-label={`Remove skill ${s}`}
+                        key={i}
+                        onClick={() =>
+                          change((d) => {
+                            d.sections.skills.items[0].keywords.splice(i, 1);
+                          })
+                        }
+                      >
+                        {s}
+                        <span aria-hidden="true"> ×</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {journey.step === 7 && (
+                <>
+                  <p className="tip">
+                    Describe your focus, relevant experience, and the work you
+                    want to do next.
+                  </p>
+                  <Field label="Professional summary">
+                    <textarea
+                      rows={6}
+                      value={htmlToText(data.summary.content)}
+                      onChange={(e) =>
+                        change((d) => {
+                          d.summary.content = textToHtml(e.target.value);
+                        })
+                      }
+                    />
+                  </Field>
+                  {journey.source === "import" &&
+                    data.customSections.length > 0 && (
+                      <section className="import-other">
+                        <h2>Anything else we found</h2>
+                        <p>
+                          Check these sections, edit them, or remove anything
+                          you do not want to include.
+                        </p>
+                        {data.customSections.map((section) => (
+                          <div className="import-other-card" key={section.id}>
+                            <Field label="Section heading">
+                              <input
+                                value={section.title}
+                                onChange={(e) =>
+                                  change((d) => {
+                                    d.customSections.find(
+                                      (s) => s.id === section.id,
+                                    )!.title = e.target.value;
+                                  })
+                                }
+                              />
+                            </Field>
+                            {section.type === "summary" && (
+                              <Field label={`${section.title || "Other"} text`}>
+                                <textarea
+                                  rows={5}
+                                  value={section.items
+                                    .map((item) => htmlToText(item.content))
+                                    .join("\n")}
+                                  onChange={(e) =>
+                                    change((d) => {
+                                      const target = d.customSections.find(
+                                        (s) => s.id === section.id,
+                                      )!;
+                                      if (target.type === "summary")
+                                        target.items[0].content = textToHtml(
+                                          e.target.value,
+                                        );
+                                    })
+                                  }
+                                />
+                              </Field>
+                            )}
+                            <button
+                              type="button"
+                              className="text-danger"
+                              onClick={() =>
+                                change((d) => {
+                                  d.customSections = d.customSections.filter(
+                                    (s) => s.id !== section.id,
+                                  );
+                                  d.metadata.layout.pages[0].main =
+                                    d.metadata.layout.pages[0].main.filter(
+                                      (s) => s !== section.id,
+                                    );
+                                })
+                              }
+                            >
+                              Remove {section.title || "Other"} section
+                            </button>
+                          </div>
+                        ))}
+                      </section>
+                    )}
+                </>
+              )}
+              {journey.step === 8 && (
+                <div className="finish-card">
+                  <h2>Before you download</h2>
+                  <ul className="review-checklist">
+                    {reviewItems.map((item, i) => [
+                      item.optional &&
+                      !item.complete &&
+                      !(
+                        reviewItems[i - 1]?.optional &&
+                        !reviewItems[i - 1]?.complete
+                      ) ? (
+                        <li key={`optional-${i}`} className="review-subhead">
+                          Optional
+                        </li>
+                      ) : null,
+                      <li
+                        key={i}
+                        data-complete={item.complete}
+                        data-optional={item.optional ? "true" : undefined}
+                      >
+                        <StatusIcon
+                          state={
+                            item.complete
+                              ? "done"
+                              : item.optional
+                                ? "optional"
+                                : "todo"
+                          }
+                        />
+                        <span>
+                          <span className="sr-only">
+                            {item.complete
+                              ? "Complete: "
+                              : item.optional
+                                ? "Optional: "
+                                : "Needs attention: "}
+                          </span>
+                          <span>{item.text}</span>
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Edit: ${item.text}`}
+                          onClick={() => {
+                            if (item.job)
+                              setJourney((j) => ({
+                                ...j,
+                                bulletIndex: jobs.findIndex(
+                                  (job) => job.id === item.job,
+                                ),
+                              }));
+                            void move(item.step);
+                          }}
+                        >
+                          Edit
+                        </button>
+                      </li>,
+                    ])}
+                  </ul>
+                  <button
+                    type="button"
+                    className="quiet open-builder-inline"
+                    onClick={() => void openBuilder()}
+                  >
+                    Open full builder
+                  </button>
+                  <SignInNudge store={store} />
+                </div>
+              )}
+              <div className="journey-navigation">
+                <button
+                  type="button"
+                  className="nav-back"
+                  onClick={() =>
+                    journey.step > 0
+                      ? void move(journey.step - 1)
+                      : (location.hash = "")
+                  }
+                >
+                  {journey.step === 0 ? "Back to start" : "Back"}
+                </button>
+                {required && (
+                  <p className="hint navigation-hint">Choose one to continue</p>
+                )}
+                {journey.step > 0 && journey.step < 8 && (
+                  <button
+                    type="button"
+                    className="quiet"
+                    onClick={() => void move(journey.step + 1)}
+                  >
+                    Skip this step
+                  </button>
+                )}
+                {journey.step === 8 ? (
+                  <div className="review-actions">
+                    {!readyToDownload && (
+                      <p className="readiness-inline">
+                        Add your name and one contact first
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className={
+                        readyToDownload
+                          ? "primary review-download"
+                          : "review-download"
+                      }
+                      onClick={() => setDownloadOpen(true)}
+                    >
+                      Download
+                    </button>
+                    <button
+                      type="button"
+                      className="open-builder"
+                      onClick={() => void openBuilder()}
+                    >
+                      Open full builder
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type={
+                      journey.step === 4 &&
+                      journey.bulletIndex < jobs.length - 1
+                        ? "button"
+                        : "submit"
+                    }
+                    className="primary"
+                    disabled={required}
+                    onClick={
+                      journey.step === 4 &&
+                      journey.bulletIndex < jobs.length - 1
+                        ? (event) => {
+                            // React flips this button to type="submit" on the last job during this same click;
+                            // without preventDefault the browser then submits the form and skips the last job's bullets.
+                            event.preventDefault();
+                            setJourney((j) => ({
+                              ...j,
+                              bulletIndex: j.bulletIndex + 1,
+                            }));
+                          }
+                        : undefined
+                    }
+                  >
+                    {journey.step === 3
+                      ? jobs.length
+                        ? "I'm done with jobs"
+                        : "No jobs yet"
+                      : journey.step === 4 &&
+                          journey.bulletIndex < jobs.length - 1
+                        ? "Next job"
+                        : "Next"}
+                  </button>
+                )}
+              </div>
+            </form>
+            {error && (
+              <p role="alert">
+                {error}
+                <button type="button" onClick={() => void save()}>
+                  Retry save
+                </button>
+              </p>
+            )}
+          </section>
+          <JourneyPreview
+            data={data}
+            lookStep={journey.step === 1}
+            imported={journey.source === "import" || journey.step === 8}
+            onPageFill={journey.step === 8 ? setPageFill : undefined}
+            barNote={
+              journey.step === 8 && !readyToDownload
+                ? "Add name and contact first"
+                : undefined
+            }
+          />
+        </div>
+      </main>
+    </div>
+  );
+}

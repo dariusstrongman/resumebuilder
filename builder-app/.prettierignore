@@ -1,0 +1,9 @@
+node_modules/
+local-builds/
+e2e/out/
+src/vendor/
+public/
+license-overrides/
+LICENSE-reactive-resume
+NOTICE.md
+package-lock.json

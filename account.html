@@ -74,13 +74,12 @@
                             <span class="name-edit-msg" id="targetRoleMsg" aria-live="polite"></span>
                         </form>
                     </div>
+                    <a href="#settings" class="settings-btn" id="settingsBtn" aria-controls="settingsView"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a>
                                     </div>
                 </div>
                 <div class="welcome__actions">
                     <a href="/#generate" class="btn btn--main" id="heroCta"><span class="submit-btn__label">Tailor a resume</span></a>
-                    <a href="/resume-grader.html" class="btn btn--ghost" id="gradeCta">Grade a resume &mdash; free</a>
-                    <!-- FLAG builder-pending (12-11): turn on once /builder/ is on main (PR #6): set href="/builder/" and drop hidden. -->
-                    <a class="btn btn--ghost" id="buildCta" data-flag="builder-pending" data-href="/builder/" hidden>Build a resume</a>
+                    <a href="/resume-grader.html" class="btn btn--ghost" id="gradeCta">Grade a resume &middot; free</a>
                     <p class="welcome__hint" id="heroCtaHint" hidden></p>
                 </div>
             </section>
@@ -130,7 +129,10 @@
             <section class="account-section resumes-section" aria-labelledby="resumesTitle">
                 <header class="account-section-head">
                     <h2 id="resumesTitle">Recent resumes</h2>
-                    <span class="account-pill account-pill--quiet" id="resumeCountPill">0 saved</span>
+                    <div class="resumes-head__actions">
+                        <span class="account-pill account-pill--quiet" id="resumeCountPill">0 saved</span>
+                        <a class="btn btn--build" id="buildCta" href="/builder/#/start">Build my resume</a>
+                    </div>
                 </header>
                 <p class="resume-list__retention">Resume and cover letter files are kept for 30 days after they're saved. Open a resume to download the PDF or DOCX, and keep a copy on your computer.</p>
                 <div id="resumeList" class="resume-list">
@@ -177,10 +179,11 @@
                 <a href="/salary-playbook.html">Salary negotiation playbook</a>
             </nav>
 
-            <!-- SETTINGS -->
-            <section class="account-section settings-section" aria-labelledby="settingsTitle">
+            <!-- SETTINGS VIEW (12-11, Darius: "should be a settings button"): opened by #settingsBtn / #settings -->
+            <section class="account-section settings-view" id="settingsView" aria-labelledby="settingsTitle" hidden>
+                <a href="#dashboard" class="settings-back" id="settingsBack">&larr; Back to dashboard</a>
                 <header class="account-section-head">
-                    <h2 id="settingsTitle">Settings</h2>
+                    <h1 id="settingsTitle" tabindex="-1">Settings</h1>
                 </header>
                 <div class="account-settings">
                     <div class="account-row">
@@ -385,6 +388,23 @@
     // perceived load time from ~2-4s (n8n cold start) down to <300ms.
     document.getElementById('loadingState').hidden = true;
     document.getElementById('dashboard').hidden = false;
+
+    // Settings view (12-11): #settings shows only the Settings card; any other hash shows the dashboard.
+    (function() {
+        var dash = document.getElementById('dashboard');
+        var view = document.getElementById('settingsView');
+        function route() {
+            var on = window.location.hash === '#settings';
+            Array.prototype.forEach.call(dash.children, function(el) {
+                if (el === view) el.hidden = !on;
+                else el.classList.toggle('view-off', on);
+            });
+            document.body.classList.toggle('is-settings', on);
+            if (on) { window.scrollTo(0, 0); document.getElementById('settingsTitle').focus({ preventScroll: true }); }
+        }
+        window.addEventListener('hashchange', route);
+        route();
+    })();
 
     // Handle post-checkout callback before loading dashboard data.
     // Stripe charged the card BEFORE redirecting, so even if our fulfill call

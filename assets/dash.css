@@ -464,9 +464,25 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
 .toolkit-row a{display:inline-flex;align-items:center;min-height:44px;font:600 15px/1.3 var(--f-text);color:var(--kick);text-decoration:none}
 .toolkit-row a::after{content:"\2192";margin-left:6px}
 .toolkit-row a:hover{text-decoration:underline;text-underline-offset:3px}
-/* 6 settings: quiet */
-.settings-section{background:transparent;border:0;box-shadow:none;padding:8px 0 0}
-.settings-section .account-section-head h2{font-size:20px}
+/* 6 settings: its own view, one card (12-11) */
+.view-off{display:none!important}
+.settings-view{max-width:760px}
+.settings-view .account-section-head h1{margin:0;font:600 var(--fs-h2)/1.15 var(--f-disp);color:var(--ink)}
+.settings-view .account-section-head h1:focus{outline:none}
+.settings-back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 6px;font:600 15px/1 var(--f-text);text-decoration:none}
+.dash .settings-back{color:var(--kick)}
+.settings-back:hover{text-decoration:underline;text-underline-offset:3px}
+.welcome__text{display:flex;flex-wrap:wrap;align-items:center;gap:10px 10px}
+.welcome__text > .account-title,.welcome__text > .name-edit-form{flex-basis:100%}
+.welcome .target-role{margin-top:0}
+.dash .welcome a.settings-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font:600 13.5px/1 var(--f-text);text-decoration:none}
+.dash .welcome a.settings-btn:hover{border-color:var(--act)}
+.dash .welcome a.settings-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.welcome .settings-btn svg{color:var(--act)}
+.resumes-head__actions{display:flex;align-items:center;gap:12px}
+.dash a.btn--build{min-height:40px;padding:0 16px;font-size:14.5px;border-radius:10px;background:#fff;color:var(--field);border:1.5px solid var(--field);text-decoration:none;white-space:nowrap}
+.dash a.btn--build:hover{background:var(--field);color:#fff}
+@media (max-width:640px){.resumes-section .account-section-head{flex-wrap:wrap}.resumes-head__actions{width:100%;justify-content:space-between}.welcome .target-role__pill,.dash .welcome a.settings-btn{min-height:40px}}
 @media (max-width:760px){
   .welcome{padding-bottom:72px}
   .welcome__actions{justify-content:flex-start;width:100%}
