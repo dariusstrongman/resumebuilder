@@ -4,9 +4,10 @@
    Optional data-auth="in|out" on the mount forces the state. */
 (function () {
   var mount = document.getElementById('atsMenubarMount');
-  if (!mount) return;
+  // A page can bake the nav markup into its HTML (builder/index.html does, so the bar is in the first paint): then there is no mount, just wire it.
+  if (!mount) { if (document.querySelector('.nav2')) wire(); return; }
   function localIn() {
-    var f = mount.getAttribute('data-auth');
+    var f = mount && mount.getAttribute('data-auth');
     if (f === 'in') return true;
     if (f === 'out') return false;
     try {

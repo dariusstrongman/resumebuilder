@@ -18,6 +18,8 @@ import { DownloadDialog } from "./download-dialog";
 import { ConfirmDialog, UndoToast } from "./confirm-dialog";
 import { paidSession, takePayReturn, verifyAccess } from "./paywall";
 import { MoreMenu } from "./more-menu";
+import { Landing } from "./landing";
+import { EditorShell } from "./editor-shell";
 import { SamplePage } from "./look-picker";
 import { blankResume, id, titleOf } from "./model";
 import { DesignPanel, WritePanel, type Update } from "./editor";
@@ -62,7 +64,6 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
     [],
   );
   const [error, setError] = useState("");
-  const [showAll, setShowAll] = useState(false);
   const [looks, setLooks] = useState<Record<string, string>>({});
   const [route, setRoute] = useState(location.hash);
   const [loading, setLoading] = useState(true);
@@ -196,11 +197,12 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
         </button>
       </main>
     );
+  // First paint is the final layout: the landing page itself (empty list) or the editor grid, never a centered loader box.
   if (loading || loadedRoute !== route)
-    return (
-      <main className="startup" role="status">
-        Opening resume...
-      </main>
+    return /^#\/(r\/|start|import)/.test(route) ? (
+      <EditorShell />
+    ) : (
+      <Landing list={[]} looks={{}} store={store} startLook={startLook} />
     );
   if (route === "#/import") return <ImportScreen store={store} />;
   if (/^#\/start(?:\/|$)/.test(route) && record)
@@ -224,166 +226,8 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
         resumes={list.filter((r) => !r.editorUrl)}
       />
     );
-  // Every listed resume gets a distinct name: unnamed ones are "Untitled resume N", repeated names get " (2)", " (3)".
-  const continueNames = new Map<string, string>();
-  {
-    const seen = new Map<string, number>();
-    let untitled = 0;
-    for (const r of list) {
-      const named = r.name && !/^(My resume|Untitled resume)$/i.test(r.name);
-      let label = named ? r.name : `Untitled resume ${++untitled}`;
-      if (named) {
-        const n = (seen.get(label) || 0) + 1;
-        seen.set(label, n);
-        if (n > 1) label = `${label} (${n})`;
-      }
-      continueNames.set(r.id, label);
-    }
-  }
   return (
-    <div className="landing">
-      <main className="landing-main">
-        <div className="landing-hero">
-          <div className="hero-copy">
-            <p className="eyebrow">ATSHack resume builder</p>
-            <h1>A clear resume, built around your experience.</h1>
-            <p>
-              Choose a look, write your story, and see your resume take shape.
-            </p>
-            <div className="landing-actions">
-              <a className="bx-link-btn primary" href="#/start">
-                Build my resume
-              </a>
-              <a className="bx-link-btn import-start" href="#/import">
-                Upload my resume
-              </a>
-            </div>
-            <p className="price-note">
-              Single-column, text-based PDF. Free to build.{" "}
-              <span className="nowrap">$1 to download.</span>{" "}
-              <span className="nowrap">No subscription.</span>
-            </p>
-          </div>
-          <figure className="hero-resume">
-            <figcaption>Sample</figcaption>
-            <SamplePage look="atshack" accent="#0B1F3A" />
-          </figure>
-        </div>
-        <ol className="landing-steps">
-          <li>
-            <span className="step-number">1</span>
-            <strong>Choose a look</strong>
-            <p>Choose from four single-column resume layouts.</p>
-          </li>
-          <li>
-            <span className="step-number">2</span>
-            <strong>Add your details</strong>
-            <p>Add your contact details, experience, education, and skills.</p>
-          </li>
-          <li>
-            <span className="step-number">3</span>
-            <strong>Download your resume</strong>
-            <p>Review your resume and download a text-based PDF.</p>
-          </li>
-        </ol>
-        <h2 className="landing-looks-heading">Four looks, one column</h2>
-        <div className="landing-looks" aria-label="Four resume looks">
-          {builderTemplates.map((look) => (
-            <figure key={look.id}>
-              <button
-                type="button"
-                aria-label={`Build with ${look.name}`}
-                onClick={() => void startLook(look.id)}
-              >
-                <SamplePage look={look.id} accent="#0B1F3A" />
-              </button>
-              <figcaption>{look.name}</figcaption>
-            </figure>
-          ))}
-        </div>
-        {list.length > 0 && (
-          <section className="continue-card" id="continue-resumes">
-            <h2>Continue where you left off</h2>
-            <SignInNudge store={store} />
-            {!list.length && <p>Your saved resumes will appear here.</p>}
-            <ul className="continue-list">
-              {(showAll ? list : list.slice(0, 3)).map((r) => {
-                const label = continueNames.get(r.id)!;
-                return (
-                  <li key={r.id}>
-                    <a
-                      className="continue-row"
-                      aria-label={`${label}${r.editorUrl ? ", open in the editor" : ""}`}
-                      href={
-                        r.editorUrl ||
-                        (r.journey && !r.journey.complete
-                          ? `#/start/${r.id}`
-                          : `#/r/${r.id}`)
-                      }
-                    >
-                      <span className="continue-thumb" aria-hidden="true" />
-                      <span className="continue-text">
-                        <strong>{label}</strong>
-                        <span>
-                          {looks[r.id] || "Saved resume"} · edited{" "}
-                          {new Date(r.updatedAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                          })}
-                        </span>
-                      </span>
-                      <span className="continue-open">Open</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="continue-actions">
-              {list.length > 3 && !showAll && (
-                <button type="button" onClick={() => setShowAll(true)}>
-                  See all
-                </button>
-              )}
-              {list.length > 0 && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const newId = id();
-                    await store.save(newId, {
-                      name: "My resume",
-                      data: blankResume(),
-                      journey: {
-                        step: 0,
-                        experience: "",
-                        jobIndex: 0,
-                        educationIndex: 0,
-                        bulletIndex: 0,
-                      },
-                    });
-                    location.hash = `/start/${newId}`;
-                  }}
-                >
-                  Start a new one
-                </button>
-              )}
-            </div>
-          </section>
-        )}
-        <section className="landing-closing">
-          <h2>Put your experience on the page.</h2>
-          <p>Start fresh or bring the resume you already have.</p>
-          <div className="landing-actions">
-            <a className="bx-link-btn primary" href="#/start">
-              Build my resume
-            </a>
-            <a className="bx-link-btn on-dark" href="#/import">
-              Upload my resume
-            </a>
-          </div>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
+    <Landing list={list} looks={looks} store={store} startLook={startLook} />
   );
 }
 

@@ -74,6 +74,7 @@ export async function createCheckout(resumeId: string): Promise<string> {
  * Read once at page load, then the query is removed so a refresh or a shared link never replays it. */
 export type PayReturn = { session?: string; cancelled?: boolean };
 let pending: PayReturn | undefined = (() => {
+  if (typeof location === "undefined") return undefined; // build-time prerender has no address
   const q = new URLSearchParams(location.search);
   const session = q.get("pay_session") || undefined;
   const cancelled = q.has("pay_cancel");

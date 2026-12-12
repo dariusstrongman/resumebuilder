@@ -2562,3 +2562,42 @@ body {
     bottom: calc(var(--bx-8) + env(safe-area-inset-bottom));
   }
 }
+.shell-block {
+  background: var(--line);
+  border-radius: var(--bx-r-ctl);
+}
+.shell-title {
+  height: var(--bx-ctl-lg);
+  width: 100%;
+}
+.shell-tab {
+  display: block;
+  height: var(--bx-ctl-md);
+  flex: 1;
+}
+.shell .panel-scroll {
+  display: grid;
+  gap: var(--bx-3);
+  align-content: start;
+  padding: var(--bx-4);
+}
+.shell-row {
+  height: var(--bx-8);
+}
+.shell .preview-panel {
+  display: grid;
+  place-items: start center;
+  padding: var(--bx-5);
+}
+.shell-page {
+  width: 100%;
+  max-width: var(--bx-page-w);
+  aspect-ratio: 8.5 / 11;
+}
+.prerender {
+  display: contents;
+}
+html[data-route="editor"] [data-pre="landing"],
+html:not([data-route="editor"]) [data-pre="editor"] {
+  display: none;
+}
