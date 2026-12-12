@@ -611,9 +611,8 @@ function renderGraderResult(d) {
     // Uses only the score already returned; no extra AI call.
     var nextSteps = score < 60
         ? [['Pull the keywords from the posting you want', '/keyword-extractor.html', 'Keyword extractor'],
-           ['Rewrite your weakest bullets with numbers', '/resume-bullet-analyzer.html', 'Bullet analyzer'],
-           ['Check the posting is a real opening before you apply', '/ghost-job-detector.html', 'Ghost job check']]
-        : [['Check the posting is a real opening before you apply', '/ghost-job-detector.html', 'Ghost job check'],
+           ['Rewrite your weakest bullets with numbers', '/resume-bullet-analyzer.html', 'Bullet analyzer']]
+        : [['Pull the keywords from the posting you want', '/keyword-extractor.html', 'Keyword extractor'],
            ['Send a follow-up a week after you apply', '/follow-up-emails.html', 'Follow-up templates'],
            ['Prepare your salary answer before the first call', '/salary-playbook.html', 'Salary playbook']];
     html += '<div class="grader-next"><h4>What to do next</h4><ol>'
