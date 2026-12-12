@@ -1,12 +1,13 @@
-/* menubar.js (12-11): loads /assets/menubar.html (the v3 site nav) into <div id="atsMenubarMount"> and wires it exactly as the v3 pages do:
+/* menubar.js (12-11): wires the shared menu bar (the v3 site nav). Pages carry the bar in their HTML, stamped from
+   /assets/menubar.html by _tools/atshack_menubar_stamp.py; an unstamped <div id="atsMenubarMount"> still gets it fetched. Wired exactly as the v3 pages do:
    scroll shadow, mega menus (click, Esc, outside, focus-out), phone menu, Sign in -> Account for a signed-in visitor.
    Page needs: <link rel="stylesheet" href="/assets/menubar.css">, <div id="atsMenubarMount"></div> first in <body>, <script src="/assets/menubar.js" defer></script>.
    Optional data-auth="in|out" on the mount forces the state. */
 (function () {
   var mount = document.getElementById('atsMenubarMount');
-  if (!mount) return;
+  if (!mount && !document.querySelector('.nav2')) return;
   function localIn() {
-    var f = mount.getAttribute('data-auth');
+    var f = mount && mount.getAttribute('data-auth');
     if (f === 'in') return true;
     if (f === 'out') return false;
     try {
@@ -35,6 +36,11 @@
     var ctas = [h.querySelector('.nav2__cta'), h.querySelector('.pm .btn--main')].filter(Boolean);
     function setCta(p) {
       if (!p) return;
+      try {  // remembered for the pre-paint script in menubar.html, so the next page shows the right button from frame 1
+        var tk = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null');
+        var uu = tk && (tk.user || (tk.currentSession && tk.currentSession.user));
+        if (uu) localStorage.setItem('atsPlan', JSON.stringify({ uid: uu.id, pro: !!p.pro, proLeft: p.proLeft, packCredits: p.packCredits || 0 }));
+      } catch (e) {}
       var long = 'Tailor my resume \u00b7 $1', short = 'Tailor \u00b7 $1', kind = 'pay';
       if (p.pro && p.proLeft !== 0) { long = 'Tailor a resume'; short = 'Tailor'; kind = 'pro'; }
       else if (p.packCredits > 0) { long = 'Tailor \u00b7 ' + p.packCredits + ' credit' + (p.packCredits === 1 ? '' : 's') + ' left'; short = 'Tailor \u00b7 ' + p.packCredits + ' left'; kind = 'pack'; }
@@ -88,12 +94,22 @@
     });
     if (m) m.addEventListener('toggle', function () { document.documentElement.classList.toggle('pm-open', m.open); });
   }
+  // 12-11: signed-in Account menu (Dashboard / Settings / Sign out), shared with the v3 pages: assets/account-menu.js
+  function acct() {
+    if (window.ATSAccountMenu) { window.ATSAccountMenu.init(); return; }
+    var s = document.createElement('script'); s.src = '/assets/account-menu.js'; s.defer = true; document.head.appendChild(s);
+  }
   // One slow or dropped request must not leave the page with no menu bar: retry up to 3 times.
   var injected = false;
+  // 12-11: pages carry the bar in their HTML (stamped by _tools/atshack_menubar_stamp.py), so it paints with the page;
+  // this script only wires it. The fetch below is the fallback for a page that was not stamped.
+  if (!document.getElementById('atsMenubarMount') || document.querySelector('.nav2')) {
+    injected = true; wire(); acct(); return;
+  }
   function load(n) {
     fetch('/assets/menubar.html', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
-      .then(function (h) { mount.outerHTML = h; injected = true; wire(); })
+      .then(function (h) { mount.outerHTML = h; injected = true; wire(); acct(); })
       .catch(function () { if (!injected && n < 3) setTimeout(function () { load(n + 1); }, 400 * n); });
   }
   load(1);

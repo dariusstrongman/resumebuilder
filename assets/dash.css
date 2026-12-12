@@ -501,3 +501,14 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
   .toolkit-row{flex-direction:column;align-items:flex-start;gap:0;padding:14px 18px}
   .toolkit-row__label{margin-bottom:4px}
 }
+
+/* ===== 12-11 load: one paint, no jump (atshack_load_check.py) ===== */
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.account-dashboard.is-loading > :not(.welcome):not(.stat-row){visibility:hidden}
+.account-dashboard.is-loading .welcome > *,.account-dashboard.is-loading .stat-card > *{visibility:hidden}
+.account-dashboard.is-loading .welcome::after{content:"";position:absolute;left:0;top:6px;width:min(460px,80%);height:44px;border-radius:12px;background:rgba(255,255,255,.09)}
+.account-dashboard.is-loading .stat-card{background:linear-gradient(90deg,#fff 0,#F3F5FA 40%,#fff 80%) 0 0/200% 100%;animation:dashSkel 1.2s linear infinite}
+@keyframes dashSkel{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.account-dashboard.is-loading .stat-card{animation:none}}
+@media (max-width:640px){.account-dashboard.is-loading .stat-row{visibility:hidden}}
+.welcome__hint[hidden]{display:block;visibility:hidden;min-height:1.4em}
