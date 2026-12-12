@@ -1,7 +1,7 @@
-@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:swap}
-@font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-@font-face{font-family:"Bricolage";src:url(/assets/fonts/bricolage-grotesque.woff2) format("woff2");font-weight:300 800;font-display:swap}
-@font-face{font-family:"Instrument";src:url(/assets/fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
+@font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
+@font-face{font-family:"Bricolage";src:url(/assets/fonts/bricolage-grotesque.woff2) format("woff2");font-weight:300 800;font-display:optional}
+@font-face{font-family:"Instrument";src:url(/assets/fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:optional}
 :root{--paper:#F6F7FB;--ink:#141A2C;--line:#E3E7F0;--nav-bg:#fff;--nav-ink:#141A2C;--field:#0B1F3A;--field2:#132B4F;
 --act:#FFB547;--act-ink:#0B1F3A;--sel:#8FB8FF;--hi:#FFE3A8;--focus:#FFB547;--f-text:"Figtree",system-ui,sans-serif;--f-disp:"Newsreader",Georgia,serif;--f-logo:"Newsreader",Georgia,serif}
 .btn--main{background:var(--act);color:var(--act-ink);box-shadow:0 10px 24px -10px rgba(255,181,71,.7)}
