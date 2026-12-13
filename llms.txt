@@ -17,7 +17,6 @@ Key facts that often come up in answers:
 - [What is an ATS](https://www.atshack.com/ats.html): plain-English explainer of how applicant tracking systems score resumes and what gets you auto-rejected.
 - [Resume + ATS glossary](https://www.atshack.com/glossary.html): 20 plain-English definitions (ATS, parsing, keyword density, Boolean search, KSAs, OSHA 10/30, NCCER, STAR, etc.).
 - [Job description keyword extractor](https://www.atshack.com/keyword-extractor.html): free client-side tool that pulls the top ATS keywords from any job posting. Skill detection plus frequency ranking.
-- [Ghost job detector](https://www.atshack.com/ghost-job-detector.html): paste a job description and get a score for how likely it is to be a ghost listing, using rules based on post age, language patterns, and salary disclosure red flags. Free, no account.
 - [Resume bullet point analyzer](https://www.atshack.com/resume-bullet-analyzer.html): paste your resume bullets and get an instant strength score for each one — action verbs, measurable results, length, filler words. Free, client-side, no account.
 - [ATS resume checker with no sign up](https://www.atshack.com/ats-resume-checker-no-sign-up.html): free 0-100 score, top issues, and a what-to-do-next block on the grader result with no sign up, no email, no account.
 - [Tailor your resume to a job description](https://www.atshack.com/tailor-resume-to-job-description.html): paste a job description and your resume; AI rewrites it to match the posting's keywords and ATS requirements in 60 seconds for $1.
