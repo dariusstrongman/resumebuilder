@@ -904,9 +904,9 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .go__swaptile{height:66px;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.06);color:#fff;font:700 15px/1.2 var(--f-text);text-decoration:none;padding:0 12px;cursor:pointer}
 .go__swaptile:hover{border-color:rgba(255,255,255,.55)}.go__swaptile:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .go[data-cv=paste] .go__swaptile,.go--one .go__f[data-cv=paste] .go__swaptile{border-color:var(--act)}
-@media (min-width:981px){.hero .hero__in{grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr)}}
+
 @media (max-width:560px){.go--one .go__startrow{grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr);gap:6px}.go__swaptile{height:60px;font-size:14px;padding:0 6px}}
-@media (min-width:981px){.go--one{max-width:680px}}
+@media (min-width:981px){.go--one{max-width:none}}.go--one .go__startrow .go__dl{white-space:normal}
 @media (max-width:560px){.go--one .go__startrow .go__ic{display:none}.go--one .go__startrow [data-file-sub]{display:none}.go--one .go__startrow .go__dl,.go__scard b{font-size:13.5px;line-height:1.2;text-align:center}.go--one .go__drop,.go__scard{justify-content:center;padding:0 6px}}
 .go__swaptile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left}
 .go__swaptile::after{content:"Plain text works";font:500 13px/1.3 var(--f-text);color:#C9D3E4}
