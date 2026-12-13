@@ -888,7 +888,7 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .go[data-mode=edit] .go__build,.go[data-blank] .go__build{display:inline-grid;place-items:center}
 .go[data-mode=edit]:not([data-blank]) .go__build [data-blab=edit],.go[data-blank] .go__build [data-blab=blank]{display:inline}
 .go[data-mode=edit] [data-main-action],.go[data-blank] [data-main-action],.go[data-mode=edit] .trust-line,.go[data-blank] .trust-line,.go[data-mode=edit] .go__promo,.go[data-blank] .go__promo,.go[data-mode=edit] .go__alt,.go[data-blank] .go__alt{display:none}
-.go--one[data-blank] .go__jobf,.go--one[data-blank] .go__step2{display:none}.go--one[data-blank] .go__box,.go--one[data-blank] .go__swaptile{opacity:.55}
+.go--one[data-blank] .go__jobf,.go--one[data-blank] .go__step2{display:none}
 
 .go__build{min-height:52px;padding:0 26px;white-space:nowrap}@media (max-width:980px){.hero .go__build{width:100%;box-sizing:border-box}}.go__free{display:none}.go[data-mode=edit] .go__free,.go[data-blank] .go__free{display:block}
 .go__free b{color:var(--act)}
@@ -900,7 +900,7 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 @media (min-width:981px){.go--one .go__jobf .go__box{height:clamp(56px,7svh,72px)}.go--one .go__step2{margin-top:10px}.go--one .go__jobf{margin-top:10px}.go--one .go__row{margin-top:12px}}
 .go--one[data-mode=cleanup] .go__jobf .go__box,.go--one[data-mode=edit] .go__jobf .go__box{opacity:.9}.go--one[data-mode=cleanup] .go__jobf .go__k,.go--one[data-mode=edit] .go__jobf .go__k{opacity:.6}
 .go--one[data-mode=cleanup] .go__ta--job,.go--one[data-mode=edit] .go__ta--job{background:rgba(255,255,255,.08);color:#C9D3E4;border:1.5px dashed rgba(255,255,255,.35)}
-.go--one .go__startrow{grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1fr)}
+.go--one .go__startrow{grid-template-columns:repeat(3,minmax(0,1fr))}
 .go__swaptile{height:66px;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.06);color:#fff;font:700 15px/1.2 var(--f-text);text-decoration:none;padding:0 12px;cursor:pointer}
 .go__swaptile:hover{border-color:rgba(255,255,255,.55)}.go__swaptile:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .go[data-cv=paste] .go__swaptile,.go--one .go__f[data-cv=paste] .go__swaptile{border-color:var(--act)}
@@ -908,6 +908,14 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 @media (max-width:560px){.go--one .go__startrow{grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr);gap:6px}.go__swaptile{height:60px;font-size:14px;padding:0 6px}}
 @media (min-width:981px){.go--one{max-width:680px}}
 @media (max-width:560px){.go--one .go__startrow .go__ic{display:none}.go--one .go__startrow [data-file-sub]{display:none}.go--one .go__startrow .go__dl,.go__scard b{font-size:13.5px;line-height:1.2;text-align:center}.go--one .go__drop,.go__scard{justify-content:center;padding:0 6px}}
+.go__swaptile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left}
+.go__swaptile::after{content:"Plain text works";font:500 13px/1.3 var(--f-text);color:#C9D3E4}
+.go--one[data-mode=cleanup] .go__jobf .go__k b,.go--one[data-mode=edit] .go__jobf .go__k b{visibility:hidden}
+.go--one[data-mode=cleanup] .go__ta--job,.go--one[data-mode=edit] .go__ta--job{color:#E3E9F3}
+.hero .go--one .go__micro{display:none}
+.go--one .go__promo{margin-top:8px}
+@media (max-width:980px){.go--one .go__alt{align-self:flex-start}}
+@media (max-width:560px){.go__swaptile{align-items:center;text-align:center}.go__swaptile::after{display:none}}
 </style></head><body><a class="sr" href="#main">Skip to content</a><style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
 <header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
 <a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
