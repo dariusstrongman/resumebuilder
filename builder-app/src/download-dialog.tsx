@@ -4,6 +4,8 @@ import {
   PRO_LABEL,
   TRUST_LINE,
   createCheckout,
+  packCredits,
+  usePackCredit,
   verifyAccess,
   type Access,
 } from "./paywall";
@@ -11,10 +13,29 @@ import type { ResumeStore } from "./store";
 
 type State =
   | { kind: "checking" }
-  | { kind: "locked" }
-  | { kind: "unlocked"; via: "pro" | "paid" }
+  | { kind: "locked"; credits: number }
+  | { kind: "unlocked"; via: "pro" | "paid"; source?: "tailor" | "pack" }
   | { kind: "redirecting" }
   | { kind: "error"; message: string };
+
+/** The site bar's Tailor button shows the credits left; after a spend it gets the new number so every screen agrees. */
+function tellMenubar(packCredits: number) {
+  try {
+    let plan: Record<string, unknown> = {};
+    try {
+      plan = JSON.parse(localStorage.getItem("atsPlan") || "{}") ?? {};
+    } catch {
+      plan = {};
+    }
+    document.dispatchEvent(
+      new CustomEvent("atshack:plan", {
+        detail: { pro: plan.pro === true, proLeft: plan.proLeft, packCredits },
+      }),
+    );
+  } catch {
+    /* the bar is decoration; a missing event never blocks the download */
+  }
+}
 
 export function DownloadDialog({
   name,
@@ -44,16 +65,22 @@ export function DownloadDialog({
     const token = await store.accessToken?.();
     return verifyAccess(resumeId, token);
   }, [resumeId, store]);
+  /** 10-pack credits of the signed-in member (0 when signed out): offered next to the $1 button, never spent without a click. */
+  const credits = useCallback(async (): Promise<number> => {
+    const token = await store.accessToken?.();
+    return packCredits(resumeId, token);
+  }, [resumeId, store]);
   const run = useCallback(
     (restoring = false) => {
       setState({ kind: "checking" });
       setRestoreNote("");
       check().then(
-        (a) => {
+        async (a) => {
+          const left = a.unlocked ? 0 : await credits();
           setState(
             a.unlocked && a.via
-              ? { kind: "unlocked", via: a.via }
-              : { kind: "locked" },
+              ? { kind: "unlocked", via: a.via, source: a.source }
+              : { kind: "locked", credits: left },
           );
           if (restoring && !a.unlocked)
             setRestoreNote(
@@ -67,7 +94,7 @@ export function DownloadDialog({
           }),
       );
     },
-    [check],
+    [check, credits],
   );
   useEffect(() => {
     dialog.current?.showModal();
@@ -92,11 +119,32 @@ export function DownloadDialog({
       fail(e);
     }
   };
+  const spendCredit = async () => {
+    setState({ kind: "checking" });
+    try {
+      const token = await store.accessToken?.();
+      if (!token) return run();
+      const a = await usePackCredit(resumeId, token);
+      if (a.unlocked && a.via) {
+        setState({ kind: "unlocked", via: a.via, source: a.source ?? "pack" });
+        if (a.spent && a.creditsLeft !== undefined) tellMenubar(a.creditsLeft);
+      } else {
+        setState({ kind: "locked", credits: 0 });
+        setRestoreNote(
+          a.noCredit
+            ? "You have no pack credits left. Pay $1 to download this resume."
+            : "We could not use a pack credit. Nothing was spent.",
+        );
+      }
+    } catch (e) {
+      fail(e);
+    }
+  };
   const download = async () => {
     // The server is asked again at the moment of download, not just when the dialog opened.
     try {
       const a = await check();
-      if (!a.unlocked) return setState({ kind: "locked" });
+      if (!a.unlocked) return run();
       onClose();
       void onDownload();
     } catch (e) {
@@ -138,9 +186,22 @@ export function DownloadDialog({
           <strong>{PRICE_LABEL}</strong>, one time. No subscription.
         </p>
       )}
+      {state.kind === "locked" && state.credits > 0 && (
+        <p>
+          You have {state.credits} pack{" "}
+          {state.credits === 1 ? "credit" : "credits"}. Using one unlocks PDF
+          and Word for this resume for good.
+        </p>
+      )}
       {unlocked && (
         <p className="price-line">
-          <strong>{state.via === "pro" ? PRO_LABEL : "Paid"}</strong>
+          <strong>
+            {state.via === "pro"
+              ? PRO_LABEL
+              : state.source === "pack"
+                ? "Pack credit used"
+                : "Paid"}
+          </strong>
           {state.via === "pro"
             ? ". Your Pro plan covers PDF and Word."
             : ". PDF and Word are unlocked for this resume."}
@@ -181,6 +242,15 @@ export function DownloadDialog({
         {state.kind === "error" && (
           <button type="button" className="primary" onClick={() => run()}>
             Try again
+          </button>
+        )}
+        {state.kind === "locked" && state.credits > 0 && (
+          <button
+            type="button"
+            data-paywall="pack"
+            onClick={() => void spendCredit()}
+          >
+            Use 1 pack credit ({state.credits} left)
           </button>
         )}
         {state.kind === "locked" && (
