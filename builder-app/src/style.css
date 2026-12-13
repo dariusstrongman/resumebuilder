@@ -1897,7 +1897,7 @@ body {
 }
 .document-title {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: var(--bx-l-cap) var(--bx-l-md);
   column-gap: var(--bx-3);
   width: var(--bx-name-w);
@@ -1916,6 +1916,7 @@ body {
   line-height: var(--bx-l-cap);
   font-weight: 600;
   color: var(--ink-2);
+  white-space: nowrap;
 }
 .document-title > span {
   grid-row: 1;
@@ -1924,6 +1925,10 @@ body {
   line-height: var(--bx-l-cap);
   color: var(--ink-2);
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
 }
 .document-title input {
   grid-row: 2;
