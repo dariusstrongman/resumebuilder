@@ -121,7 +121,9 @@ export async function packCredits(
 export async function usePackCredit(
   resumeId: string,
   token: string,
-): Promise<Access & { spent: boolean; noCredit: boolean }> {
+): Promise<
+  Access & { spent: boolean; noCredit: boolean; creditsLeft?: number }
+> {
   const tailor = tailorSession(resumeId);
   const json = await call({
     action: "use_pack",
@@ -140,6 +142,8 @@ export async function usePackCredit(
     source,
     spent: json.spent === true,
     noCredit: json.reason === "no_credit",
+    creditsLeft:
+      typeof json.credits_left === "number" ? json.credits_left : undefined,
   };
 }
 

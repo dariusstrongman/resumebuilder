@@ -18,6 +18,25 @@ type State =
   | { kind: "redirecting" }
   | { kind: "error"; message: string };
 
+/** The site bar's Tailor button shows the credits left; after a spend it gets the new number so every screen agrees. */
+function tellMenubar(packCredits: number) {
+  try {
+    let plan: Record<string, unknown> = {};
+    try {
+      plan = JSON.parse(localStorage.getItem("atsPlan") || "{}") ?? {};
+    } catch {
+      plan = {};
+    }
+    document.dispatchEvent(
+      new CustomEvent("atshack:plan", {
+        detail: { pro: plan.pro === true, proLeft: plan.proLeft, packCredits },
+      }),
+    );
+  } catch {
+    /* the bar is decoration; a missing event never blocks the download */
+  }
+}
+
 export function DownloadDialog({
   name,
   format,
@@ -106,9 +125,10 @@ export function DownloadDialog({
       const token = await store.accessToken?.();
       if (!token) return run();
       const a = await usePackCredit(resumeId, token);
-      if (a.unlocked && a.via)
+      if (a.unlocked && a.via) {
         setState({ kind: "unlocked", via: a.via, source: a.source ?? "pack" });
-      else {
+        if (a.spent && a.creditsLeft !== undefined) tellMenubar(a.creditsLeft);
+      } else {
         setState({ kind: "locked", credits: 0 });
         setRestoreNote(
           a.noCredit
