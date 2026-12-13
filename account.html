@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="/assets/strip-pay-ids.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RW4Z3ETF5P"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -534,8 +535,8 @@
     // the session_id and keep retrying. The handler is idempotent
     // (on_conflict=stripe_subscription_id), so safe to call multiple times.
     var params = new URLSearchParams(window.location.search);
-    if (params.get('upgrade') === '1' && params.get('session_id')) {
-        try { localStorage.setItem('resumegoPendingUpgrade', params.get('session_id')); } catch(e) {}
+    if (params.get('upgrade') === '1' && window.__atshackSid) {
+        try { localStorage.setItem('resumegoPendingUpgrade', window.__atshackSid); } catch(e) {}
         window.history.replaceState({}, '', '/account.html');
     } else if (params.get('upgrade_cancelled') === '1') {
         window.history.replaceState({}, '', '/account.html');

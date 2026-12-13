@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="/assets/strip-pay-ids.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RW4Z3ETF5P"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -149,7 +150,7 @@
 
     </div>
 </main>
-<script>/* pre-paint (12-11): a page opened without a payment session shows its error in the first frame, not a loading screen that swaps a moment later (atshack_load_check.py). Same messages as showError() below. */(function(){try{var q=new URLSearchParams(location.search),sid=q.get('session_id'),m=null;if(q.get('pack')==='1'&&!sid)m='This page was opened without a payment, so there is nothing to confirm.';else if(q.get('pack')!=='1'&&q.get('promo')!=='1'&&!sid)m='No payment session found. Please go back and try again.';if(!m)return;document.getElementById('loading').style.display='none';document.getElementById('error').style.display='flex';document.getElementById('errorMsg').textContent=m;}catch(e){}})();</script>
+<script>/* pre-paint (12-11): a page opened without a payment session shows its error in the first frame, not a loading screen that swaps a moment later (atshack_load_check.py). Same messages as showError() below. */(function(){try{var q=new URLSearchParams(location.search),sid=window.__atshackSid||q.get('session_id'),m=null;if(q.get('pack')==='1'&&!sid)m='This page was opened without a payment, so there is nothing to confirm.';else if(q.get('pack')!=='1'&&q.get('promo')!=='1'&&!sid)m='No payment session found. Please go back and try again.';if(!m)return;document.getElementById('loading').style.display='none';document.getElementById('error').style.display='flex';document.getElementById('errorMsg').textContent=m;}catch(e){}})();</script>
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth-config.js"></script>
@@ -166,7 +167,7 @@
     }, 1800);
 
     var params = new URLSearchParams(window.location.search);
-    var sessionId = params.get('session_id');
+    var sessionId = window.__atshackSid || params.get('session_id');
     var isPromo = params.get('promo') === '1';
     var isPack = params.get('pack') === '1';
 
@@ -468,7 +469,7 @@
         // Self-identifying support email: include the Stripe session id so
         // support can find the charge without back-and-forth.
         try {
-            var sid = new URLSearchParams(window.location.search).get('session_id');
+            var sid = new URLSearchParams(window.location.search).get('session_id') || window.__atshackSid;
             var chk = document.getElementById('errorCheckBtn');
             if (chk) chk.hidden = !sid;
             var link = document.getElementById('errorSupportLink');
