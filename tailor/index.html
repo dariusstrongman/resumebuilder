@@ -1033,6 +1033,13 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .hero.tool .trust{justify-content:flex-start}
 .tool #generate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 22px;align-items:start;max-width:none;padding:20px 22px 16px}
 .tool #generate>*{grid-column:1/-1}
+.tool #generate{align-content:start}
+.tool #generate>*{order:4}
+.tool #generate>.go__f[data-cv]{order:1}
+.tool #generate>.go__jobf{order:2}
+.tool #generate>.go__step2{order:3}
+.tool #generate .go__wins{flex-direction:column;gap:12px}
+.tool #generate .go__wins li{font-size:15px}
 .tool #generate>.go__f[data-cv]{grid-column:1;grid-row:1}
 .tool #generate>.go__jobf{grid-column:2;grid-row:1;margin:0}
 .tool #generate .go__startrow{display:block}
