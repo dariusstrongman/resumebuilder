@@ -13,7 +13,12 @@ const PAID_PREFIX = "atshack.pay.";
 /** A resume that came from the Tailor success page remembers WHICH paid Tailor session to ask about (12-12: no second $1). */
 const TAILOR_PREFIX = "atshack.tailor.";
 
-export type Access = { unlocked: boolean; via: "pro" | "paid" | null };
+export type Access = {
+  unlocked: boolean;
+  via: "pro" | "paid" | null;
+  /** How a "paid" unlock was made on the server: "tailor" (a Tailor order) or "pack" (a 10-pack credit spent on this resume). */
+  source?: "tailor" | "pack";
+};
 
 async function call(body: Record<string, unknown>) {
   const res = await fetch(ENDPOINT, {
@@ -84,7 +89,58 @@ export async function verifyAccess(
     TAILOR_DEAD.has(json.reason)
   )
     forgetTailorSession(resumeId);
-  return { unlocked: json.unlocked === true, via };
+  const source =
+    json.source === "tailor" || json.source === "pack"
+      ? json.source
+      : undefined;
+  return { unlocked: json.unlocked === true, via, source };
+}
+
+/** How many 10-pack credits the signed-in member has (0 when signed out or when the service is unreachable: the $1 button always stays). */
+export async function packCredits(
+  resumeId: string,
+  token?: string,
+): Promise<number> {
+  if (!token) return 0;
+  try {
+    const json = await call({
+      action: "pack_status",
+      resume_id: resumeId,
+      access_token: token,
+    });
+    return json.signed_in === true && typeof json.credits === "number"
+      ? Math.max(0, Math.floor(json.credits))
+      : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Spends exactly ONE pack credit on this resume (the server does it atomically and never twice for one resume, and never when
+ * the resume is already unlocked). Returns the access plus whether a credit was spent. */
+export async function usePackCredit(
+  resumeId: string,
+  token: string,
+): Promise<Access & { spent: boolean; noCredit: boolean }> {
+  const tailor = tailorSession(resumeId);
+  const json = await call({
+    action: "use_pack",
+    resume_id: resumeId,
+    access_token: token,
+    ...(tailor ? { tailor_session: tailor } : {}),
+  });
+  const via = json.via === "pro" || json.via === "paid" ? json.via : null;
+  const source =
+    json.source === "tailor" || json.source === "pack"
+      ? json.source
+      : undefined;
+  return {
+    unlocked: json.unlocked === true && via !== null,
+    via,
+    source,
+    spent: json.spent === true,
+    noCredit: json.reason === "no_credit",
+  };
 }
 
 /** Creates the $1 Stripe Checkout and returns its URL, or null when this resume is already paid (no second checkout). */
