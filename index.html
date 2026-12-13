@@ -8,7 +8,7 @@
 <title>Your resume, tailored to the job you want | ATSHack</title>
 <meta name="description" content="ATSHack rewrites your resume around one job posting, using only what you have actually done. A clean PDF and an editable Word file by email in about 60 seconds. $1, no account.">
 <meta property="og:title" content="ATSHack: your resume, rewritten for the job you want"><meta property="og:description" content="Your resume, rewritten around one job posting, using only what you have actually done. PDF and Word by email. $1."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
 @font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
 @font-face{font-family:"Bricolage";src:url(/assets/fonts/bricolage-grotesque.woff2) format("woff2");font-weight:300 800;font-display:optional}
@@ -924,6 +924,31 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .go--one[data-mode=cleanup] .go__jobf .go__k,.go--one[data-mode=edit] .go__jobf .go__k{visibility:hidden}
 @media (min-width:981px){.hero .stage{transform:scale(.92);transform-origin:100% 50%}}
 @media (max-width:560px){.go--one .go__mode--3 .go__card b{font-size:13px;line-height:1.2}}
+
+/* r6 (12-13): three equal tiles; off Tailor the posting space holds a plain note (same box, nothing moves: check 12a) */
+.go--one .go__startrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.go--one .go__startrow .go__box{height:66px}
+.go--one .go__startrow .go__drop,.go--one .go__swaptile,.go--one .go__scard{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;height:66px;padding:0 14px;box-sizing:border-box;text-align:left;border-style:solid}
+.go--one .go__startrow .go__ic{display:block;width:22px;height:22px;color:var(--act);opacity:1}
+.go--one .go__startrow .go__dl,.go--one .go__swaptile b,.go--one .go__scard b{font:700 15px/1.2 var(--f-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.go--one .go__startrow .go__dt small{display:block;font:500 12.5px/1.25 var(--f-text);color:#C9D3E4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go--one .go__swaptile::after{content:none}
+.go--one .go__jobf{position:relative}
+.go__jobnote{display:none}
+.go--one[data-mode=cleanup] .go__jobf>.go__head,.go--one[data-mode=cleanup] .go__jobf>.go__box,.go--one[data-mode=edit] .go__jobf>.go__head,.go--one[data-mode=edit] .go__jobf>.go__box{visibility:hidden}
+.go--one[data-mode=cleanup] .go__jobnote,.go--one[data-mode=edit] .go__jobnote{position:absolute;inset:0;display:flex;align-items:center;padding:0 2px}
+.go__jobnote p{display:none;margin:0;font:500 14.5px/1.45 var(--f-text);color:#C9D3E4;max-width:48ch}
+.go__jobnote b{display:block;color:#fff;font-weight:700;margin-bottom:2px}
+.go--one[data-mode=cleanup] [data-note=cleanup],.go--one[data-mode=edit] [data-note=edit]{display:block}
+@media (max-width:560px){.go--one .go__startrow{gap:6px}
+.go--one .go__startrow .go__drop,.go--one .go__swaptile,.go--one .go__scard{flex-direction:column;justify-content:center;align-items:center;gap:5px;height:74px;padding:0 4px;text-align:center}
+.go--one .go__startrow .go__ic{width:20px;height:20px}
+.go--one .go__startrow .go__dl,.go--one .go__swaptile b,.go--one .go__scard b{font-size:13.5px;text-align:center}
+.go--one .go__startrow .go__dt{align-items:center}
+.go--one .go__startrow .go__dt small{display:none}
+.go__jobnote p{font-size:14px}
+.go--one .go__startrow .go__box{height:74px}
+}
 </style></head><body><a class="sr" href="#main">Skip to content</a><style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
 <header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
 <a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
@@ -937,12 +962,12 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <p class="lead">Upload it, paste it, or start from scratch. Then tailor it to a posting, clean it up, or edit it yourself.</p>
 <form class="go go--one" id="generate" action="/tailor.html" method="get" novalidate data-go data-start="upload" aria-label="The ATSHack resume tool: your resume, then what to do with it">
 <div class="go__f" data-cv="upload"><div class="go__head"><span class="go__k" id="go-cv-k"><b>1</b>Your resume</span></div>
-<div class="go__startrow"><div class="go__box" id="go-cv-box"><div class="go__drop" data-drop><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></g></svg><span class="go__dt"><span class="go__dl" data-file-label>Upload PDF or Word</span><small data-file-sub>Up to 5MB</small></span><input type="file" id="go-file" name="resume_file" class="go__file" accept=".pdf,.doc,.docx" aria-labelledby="go-cv-k"></div>
+<div class="go__startrow"><div class="go__box" id="go-cv-box"><div class="go__drop" data-drop><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></g></svg><span class="go__dt"><span class="go__dl" data-file-label>Upload file</span><small data-file-sub>PDF or Word</small></span><input type="file" id="go-file" name="resume_file" class="go__file" accept=".pdf,.doc,.docx" aria-labelledby="go-cv-k"></div>
 <textarea id="go-cv" name="resume_text" autocomplete="off" class="go__ta go__ta--cv" placeholder="Paste your resume text…" aria-labelledby="go-cv-k" hidden></textarea></div>
-<button type="button" class="go__swap go__swaptile" data-cv-swap aria-controls="go-cv-box">Paste instead</button><label class="go__scratch"><input type="checkbox" id="go-blank" data-blank><span class="go__scard"><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></g></svg><span class="go__dt"><b>Start from scratch</b><small>No resume yet</small></span></span></label></div></div>
+<button type="button" class="go__swap go__swaptile" data-cv-swap aria-controls="go-cv-box"><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h4"/></g></svg><span class="go__dt"><b data-swap-lab>Paste text</b><small data-swap-sub>Plain text works</small></span></button><label class="go__scratch"><input type="checkbox" id="go-blank" data-blank><span class="go__scard"><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></g></svg><span class="go__dt"><b>Start blank</b><small>No resume yet</small></span></span></label></div></div>
 <div class="go__step2"><p class="go__k" id="go-mode-k"><b>2</b>What should we do?</p>
 <div class="go__mode go__mode--3" role="radiogroup" aria-labelledby="go-mode-k"><label class="go__opt"><input type="radio" name="resumeMode" value="tailor" checked><span class="go__card"><b>Tailor for a job</b><small>Match one posting.</small></span></label><label class="go__opt"><input type="radio" name="resumeMode" value="cleanup"><span class="go__card"><b>Clean up my resume</b><small>Polish and ATS-format.</small></span></label><label class="go__opt"><input type="radio" name="resumeMode" value="edit"><span class="go__card"><b>Edit it myself</b><small>In the free builder.</small></span></label></div></div>
-<div class="go__f go__jobf"><div class="go__head"><label class="go__k" for="go-job"><b>3</b>The job posting</label></div> <div class="go__box"><textarea id="go-job" name="job_posting" autocomplete="off" class="go__ta go__ta--job" placeholder="Paste the full posting text, not the link…"></textarea></div></div>
+<div class="go__f go__jobf"><div class="go__head"><label class="go__k" for="go-job"><b>3</b>The job posting</label></div> <div class="go__box"><textarea id="go-job" name="job_posting" autocomplete="off" class="go__ta go__ta--job" placeholder="Paste the full posting text, not the link…"></textarea></div><div class="go__jobnote"><p data-note="cleanup"><b>No job posting needed.</b>We polish the wording and format it for ATS. You get PDF + Word by email.</p><p data-note="edit"><b>No job posting needed.</b>Your resume opens in the free builder, sorted on this device. Change any line yourself.</p></div></div>
 <div class="go__row"><button data-pay type="submit" class="btn btn--main go__btn" data-main-action><span class="go__lab" data-lab="tailor">Tailor my resume · $1</span><span class="go__lab" data-lab="cleanup">Clean up my resume · $1</span></button><a class="btn btn--main go__build" href="/builder/#/start" data-builder-go><span data-blab="blank">Start building, free</span><span data-blab="edit">Open it in the builder</span></a><a class="go__alt" href="#free-demo">Try it free on a sample</a></div>
 <div class="promo-wrap go__promo"><button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack or promo code?</button> <div class="promo-input-wrap" id="promoInputWrap" hidden><label class="sr" for="promoCode">10-pack or promo code</label><input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" class="promo-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="promo-status" id="promoStatus" aria-live="polite"></span></div></div>
 <p class="go__note go__free">Free to write and edit in your browser. <b>$1</b> only when you download the PDF + Word.</p>
@@ -1071,7 +1096,7 @@ function firstEmpty(){if(cvF.getAttribute('data-cv')==='paste'){if(cvTa.value.tr
 document.addEventListener('click',function(e){var a=e.target.closest('a[href="#generate"]');if(!a)return;e.preventDefault();var m=document.querySelector('.nav__menu');if(m&&m.open)m.open=false;
  form.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});setTimeout(function(){try{firstEmpty().focus({preventScroll:true})}catch(x){}},rm?0:450)});
 /* resume: upload a file, or paste the text */
-swap.addEventListener('click',function(){var p=cvF.getAttribute('data-cv')!=='paste';cvF.setAttribute('data-cv',p?'paste':'upload');cvTa.hidden=!p;swap.textContent=p?'Upload instead':'Paste instead';(p?cvTa:file).focus()});
+swap.addEventListener('click',function(){var p=cvF.getAttribute('data-cv')!=='paste';cvF.setAttribute('data-cv',p?'paste':'upload');cvTa.hidden=!p;swap.querySelector('[data-swap-lab]').textContent=p?'Upload a file':'Paste text';swap.querySelector('[data-swap-sub]').textContent=p?'PDF or Word':'Plain text works';(p?cvTa:file).focus()});
 function setFile(f){var ok=/\.(pdf|docx?)$/i.test(f.name);if(!ok){say('Upload a PDF or Word file, or paste the text instead.',cvF);return}
  if(f.size>5*1024*1024){say('That file is over 5MB. Upload a smaller file, or paste the text instead.',cvF);return}
  picked=f;lbl.textContent=f.name;sub.textContent='Ready. Click to choose another file';drop.classList.add('has-file');clear()}
@@ -1089,7 +1114,7 @@ if(blank)blank.addEventListener('change',applyStart);
 function offBlank(){if(blank&&blank.checked){blank.checked=false;applyStart()}}file.addEventListener('click',offBlank);swap.addEventListener('click',offBlank);
 function toBuilder(){if(blank&&blank.checked){location.href='/builder/#/start';return}
  var paste=cvF.getAttribute('data-cv')==='paste',cv=cvTa.value.trim();
- if(paste?cv.length<100:!picked){say(paste?'Paste your full resume (at least 100 characters), or pick Start from scratch.':'Add your resume: upload a PDF or Word file, paste the text, or pick Start from scratch.',cvF);(paste?cvTa:file).focus();return}
+ if(paste?cv.length<100:!picked){say(paste?'Paste your full resume (at least 100 characters), or pick Start blank.':'Add your resume: upload a PDF or Word file, paste the text, or pick Start blank.',cvF);(paste?cvTa:file).focus();return}
  var go=function(){location.href='/builder/#/import'};
  window.ATSHandoff.putBuilder({resumeText:paste?cv:'',file:paste?null:picked,fileName:paste?'':picked.name,at:Date.now()}).then(go,go)}
 /* keep the card one height across Tailor / Clean up / Edit (desktop) so switching never moves the hero */
