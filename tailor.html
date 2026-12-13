@@ -528,7 +528,7 @@ html.pm-open{overflow:hidden}
 .plan .plan__more{align-self:end}
 @media (max-width:980px){.plan{margin-bottom:20px}}
 @media (min-width:981px){
-  .hero{box-sizing:border-box;height:100svh;min-height:600px;padding:0;display:flex;align-items:center}
+  .hero{box-sizing:border-box;height:auto;min-height:max(600px,100svh);padding:0;display:flex;align-items:center}
   .hero .hero__in{width:min(1440px,100% - 96px);margin-inline:auto;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:clamp(32px,3.6vw,64px);align-items:center;padding-block:clamp(10px,2svh,28px);box-sizing:border-box}
   .hero .eyebrow{margin-bottom:clamp(10px,2.4svh,28px)}
   .hero .hero__in>div:first-child{container-type:inline-size}
