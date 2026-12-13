@@ -51,7 +51,7 @@
                 window.RESUMEGO_USER_EMAIL = user.email || '';
                 setLink(true);
                 var emailInput = document.getElementById('userEmail');
-                if (emailInput && !emailInput.value) emailInput.value = user.email || '';
+                emailInput && !emailInput.value && (emailInput.value = user.email || '');
             } else {
                 setLink(false);
             }

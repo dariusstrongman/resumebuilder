@@ -216,16 +216,20 @@ var promoState = { code: '', valid: false, source: null, uses_remaining: null };
 function isPromoApplied() { return !!promoState.valid; }
 function getPromoCode() {
     var el = document.getElementById('promoCode');
-    return el ? (el.value || '').trim() : '';
+    if (!el) return '';  // the promo box lives on some pages only
+    return (el.value || '').trim();
 }
 (function wirePromo() {
     // Toggle is optional now that the input is shown by default. If it's
     // present (legacy markup), keep the open/close behavior.
-    var toggle = document.getElementById('promoToggle');
+    // 12-13: each lookup is null-checked where it is made (the promo box lives on some pages only)
     var wrap = document.getElementById('promoInputWrap');
+    if (!wrap) return;
     var input = document.getElementById('promoCode');
+    if (!input) return;
     var status = document.getElementById('promoStatus');
-    if (!wrap || !input) return;
+    if (!status) status = document.createElement('span');
+    var toggle = document.getElementById('promoToggle');
 
     if (toggle) {
         toggle.addEventListener('click', function() {
@@ -745,7 +749,8 @@ function upsellFromGrader() {
     var lastScore = (window._graderLastResult && typeof window._graderLastResult.score === 'number') ? window._graderLastResult.score : null;
     window._checkoutSource = 'grader';
     track('grader_upsell_click', lastScore !== null ? { score: lastScore } : {});
-    document.getElementById('generate').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var genEl = document.getElementById('generate');
+    if (genEl) genEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     setTimeout(function() {
         var jobEl = document.getElementById('jobText');
