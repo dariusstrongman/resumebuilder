@@ -240,6 +240,12 @@
                             </div>
                             <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="settingsBuyPackBtn"><span class="submit-btn__label">Buy 10 credits &middot; $5</span></button>
                         </div>
+                        <form class="account-row account-row--form" id="settingsClaimForm">
+                            <label class="account-row__field"><span class="account-row__label">Add a pack code</span>
+                                <input type="text" id="claimCode" class="email-input" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PACK-XXXX-XXXX"></label>
+                            <button type="submit" class="submit-btn submit-btn--inline submit-btn--light" id="claimPackBtn"><span class="submit-btn__label">Add code</span></button>
+                        </form>
+                        <p class="name-edit-msg settings-msg" id="claimMsg" aria-live="polite">Bought a pack without signing in? Paste its code here to put it on this account.</p>
                         <div class="account-row" id="settingsBillingRow" hidden>
                             <div>
                                 <p class="account-row__label">Receipts</p>
@@ -607,8 +613,8 @@
     var resumesPromise = sb.from('resumes').select('id, title, target_role, target_company, created_at', { count: 'exact' }).order('created_at', { ascending: false }).limit(5);
     var totalSessionsPromise = sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('status', 'complete');
     var monthSessionsPromise = sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('status', 'complete').gte('created_at', monthStartIso);
-    var userEmailLower = (user.email || '').toLowerCase().trim();
-    var packsPromise = sb.from('resumego_packs').select('code, uses_remaining, uses_total, created_at').eq('user_email', userEmailLower).gt('uses_remaining', 0).order('created_at', { ascending: true });
+    // 12-13: packs belong to the account (user_id), never to an e-mail address (the project auto-confirms signups, so an e-mail proves nothing)
+    var packsPromise = sb.from('resumego_packs').select('code, uses_remaining, uses_total, created_at').eq('user_id', user.id).gt('uses_remaining', 0).order('created_at', { ascending: true });
 
     var [profileR, subR, resumesR, totalSessionsR, monthSessionsR, packsListR] = await Promise.all([profilePromise, subPromise, resumesPromise, totalSessionsPromise, monthSessionsPromise, packsPromise]);
 
@@ -1121,12 +1127,16 @@
         }
         btn.disabled = false; lab.textContent = orig;
     }
+    // The signed-in member's access token rides along so the pack is saved on the account (the server verifies it; a bad token just means a code-only pack).
+    async function packToken() {
+        try { var gs = await sb.auth.getSession(); return (gs && gs.data && gs.data.session && gs.data.session.access_token) || ''; } catch (e) { return ''; }
+    }
     // Same $5 pack checkout as the pricing page (mode buy_pack).
     async function buyPack(btn) {
         var lab = btn.querySelector('.submit-btn__label') || btn, orig = lab.textContent;
         btn.disabled = true; lab.textContent = 'Redirecting…';
         try {
-            var r3 = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'buy_pack' }) });
+            var r3 = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'buy_pack', access_token: await packToken() }) });
             var d3 = await r3.json();
             if (d3.payment_url) { window.location.href = d3.payment_url; return; }
             alert(d3.error || 'Could not start checkout.');
@@ -1141,6 +1151,19 @@
     });
     document.getElementById('settingsPlanBtn').addEventListener('click', function() { if (isPro) openPortal(this); else openPlan(this); });
     document.getElementById('billingHistoryBtn').addEventListener('click', function() { openPortal(this); });
+    document.getElementById('settingsClaimForm').addEventListener('submit', async function(ev) {
+        ev.preventDefault();
+        var btn = document.getElementById('claimPackBtn'), msg = document.getElementById('claimMsg'), code = (document.getElementById('claimCode').value || '').trim();
+        if (!code) { msg.textContent = 'Paste the pack code from your receipt email first.'; return; }
+        btn.disabled = true;
+        try {
+            var cr = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'claim_pack', access_token: await packToken(), code: code }) });
+            var cd = await cr.json();
+            if (cd && cd.ok) { msg.textContent = 'Added. Your credits are on this account now.'; setTimeout(function() { window.location.reload(); }, 900); return; }
+            msg.textContent = (cd && cd.error) || 'Could not add that code. Check it and try again.';
+        } catch (e) { msg.textContent = 'Could not add that code. Please try again.'; }
+        btn.disabled = false;
+    });
     document.getElementById('buyPackBtn').addEventListener('click', function() { buyPack(this); });
     document.getElementById('settingsBuyPackBtn').addEventListener('click', function() { buyPack(this); });
 
