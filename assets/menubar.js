@@ -62,7 +62,7 @@
         var base = window.SUPABASE_URL + '/rest/v1/';
         Promise.all([
           fetch(base + 'subscriptions?select=plan&status=eq.active&user_id=eq.' + encodeURIComponent(u.id), { headers: hd }).then(function (r) { return r.ok ? r.json() : []; }),
-          fetch(base + 'resumego_packs?select=uses_remaining&uses_remaining=gt.0&user_email=eq.' + encodeURIComponent((u.email || '').toLowerCase()), { headers: hd }).then(function (r) { return r.ok ? r.json() : []; })
+          fetch(base + 'resumego_packs?select=uses_remaining&uses_remaining=gt.0&user_id=eq.' + encodeURIComponent(u.id), { headers: hd }).then(function (r) { return r.ok ? r.json() : []; })
         ]).then(function (x) {
           if (window.__atsPlan) return;  // the dashboard's own numbers win
           var pro = x[0].some(function (r) { return r.plan === 'pro_monthly' || r.plan === 'pro_yearly'; });

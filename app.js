@@ -1074,6 +1074,9 @@ document.addEventListener('DOMContentLoaded', function() {
         return (v && v.indexOf('@') > 0) ? v : '';
     }
 
+    // signed-in members send their access token with a pack purchase so the pack is saved on the account (verified server-side; no token = a code-only pack)
+    function packToken() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); return (t && (t.access_token || (t.currentSession && t.currentSession.access_token))) || ''; } catch (e) { return ''; } }
+
     function startCheckout(btn, body, anonRedirect) {
         var origHTML = btn.innerHTML;
         btn.disabled = true;
@@ -1104,7 +1107,7 @@ document.addEventListener('DOMContentLoaded', function() {
         packBtn.addEventListener('click', function(e) {
             e.preventDefault();
             // Stripe Checkout collects the email itself. No upfront prompt needed.
-            startCheckout(packBtn, { mode: 'buy_pack' });
+            startCheckout(packBtn, { mode: 'buy_pack', access_token: packToken() });
         });
     }
 
