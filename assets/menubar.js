@@ -41,7 +41,7 @@
         var uu = tk && (tk.user || (tk.currentSession && tk.currentSession.user));
         if (uu) localStorage.setItem('atsPlan', JSON.stringify({ uid: uu.id, pro: !!p.pro, proLeft: p.proLeft, packCredits: p.packCredits || 0 }));
       } catch (e) {}
-      var long = 'Tailor my resume \u00b7 $1', short = 'Tailor \u00b7 $1', kind = 'pay';
+      var long = 'Build my resume', short = 'Build', kind = 'pay';  // 12-12 one tool: the bar opens the home tool (build, tailor, clean up)
       if (p.pro && p.proLeft !== 0) { long = 'Tailor a resume'; short = 'Tailor'; kind = 'pro'; }
       else if (p.packCredits > 0) { long = 'Tailor \u00b7 ' + p.packCredits + ' credit' + (p.packCredits === 1 ? '' : 's') + ' left'; short = 'Tailor \u00b7 ' + p.packCredits + ' left'; kind = 'pack'; }
       ctas.forEach(function (b) {

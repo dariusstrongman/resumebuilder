@@ -5,6 +5,8 @@ import { IMPORT_LIMIT, LIMIT_MESSAGE, validateSource } from "./import/config";
 import { extractResumeFile } from "./import/extract";
 import { mapImportedResume } from "./import/map";
 import { sortResumeText } from "./import/sort";
+import { takeHomeHandoff } from "./import/home-handoff";
+import { rememberTailorSession } from "./paywall";
 
 export function ImportScreen({ store }: { store: ResumeStore }) {
   const [tab, setTab] = useState<"file" | "text">("file");
@@ -16,6 +18,30 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
   const controller = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
+  // From the home page tool (Edit it myself): fill the same file/paste input, then read it once, as if Read my resume was clicked.
+  const [fromHome, setFromHome] = useState(false);
+  const autoRead = useRef(false);
+  const tailorPaid = useRef("");
+  useEffect(() => {
+    let live = true;
+    void takeHomeHandoff().then((h) => {
+      if (!live || !h) return;
+      tailorPaid.current = h.tailorSession ?? "";
+      if (h.file) {
+        setTab("file");
+        chooseFile(h.file);
+      } else {
+        setTab("text");
+        setText(h.text);
+      }
+      setFromHome(true);
+      autoRead.current = true;
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(
     () => () => {
       generation.current++;
@@ -53,7 +79,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
     }
     setFile(selected);
   };
-  const read = async () => {
+  const read = async (local = false) => {
     if (busy) return;
     const at = ++generation.current;
     controller.current = new AbortController();
@@ -75,6 +101,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
       setBusy("Sorting into sections...");
       const result = await sortResumeText(source, {
         signal: controller.current.signal,
+        local,
       });
       if (at !== generation.current) return;
       const newId = id();
@@ -92,6 +119,8 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
           sortedOnDevice: result.onDevice,
         },
       });
+      // A resume that came from a paid Tailor order: remember which Tailor payment to ask about, so it downloads with no second $1.
+      if (tailorPaid.current) rememberTailorSession(newId, tailorPaid.current);
       if (at === generation.current) location.hash = `/start/${newId}`;
     } catch (e) {
       if (at === generation.current)
@@ -104,6 +133,14 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
       if (at === generation.current) setBusy("");
     }
   };
+  useEffect(() => {
+    if (!fromHome || !autoRead.current || busy || error) return;
+    if (tab === "file" ? !file : !text.trim()) return;
+    autoRead.current = false;
+    // From the home page: sorted on this device only. Nothing is sent; the server sort stays the explicit Read my resume click.
+    void read(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromHome, tab, file, text]);
   const errorMessage = error && (
     <div role="alert" className="import-error">
       {tab === "file" ? (
@@ -324,6 +361,21 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
               onClick={() => void read()}
             >
               Read my resume
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              data-local-sort
+              disabled={
+                !!busy ||
+                !!error ||
+                (tab === "file"
+                  ? !file || !file.size
+                  : !text.trim() || text.length > IMPORT_LIMIT)
+              }
+              onClick={() => void read(true)}
+            >
+              Sort on this device only
             </button>
           </div>
         </section>

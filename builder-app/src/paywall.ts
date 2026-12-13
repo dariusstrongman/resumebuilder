@@ -10,6 +10,8 @@ export const PRO_LABEL = "Included with Pro";
 export const TRUST_LINE =
   "Secure checkout by Stripe · Free fix or refund if it breaks · Questions? contact@atshack.com";
 const PAID_PREFIX = "atshack.pay.";
+/** A resume that came from the Tailor success page remembers WHICH paid Tailor session to ask about (12-12: no second $1). */
+const TAILOR_PREFIX = "atshack.tailor.";
 
 export type Access = { unlocked: boolean; via: "pro" | "paid" | null };
 
@@ -36,25 +38,52 @@ export const rememberPaidSession = (resumeId: string, sessionId: string) =>
 export const forgetPaidSession = (resumeId: string) =>
   localStorage.removeItem(PAID_PREFIX + resumeId);
 
-/** Asks the server. Pro (signed in) wins; otherwise the remembered or given Checkout session is verified. */
+export const tailorSession = (resumeId: string): string =>
+  localStorage.getItem(TAILOR_PREFIX + resumeId) || "";
+export const rememberTailorSession = (resumeId: string, sessionId: string) =>
+  localStorage.setItem(TAILOR_PREFIX + resumeId, sessionId);
+export const forgetTailorSession = (resumeId: string) =>
+  localStorage.removeItem(TAILOR_PREFIX + resumeId);
+/** Reasons that mean the Tailor payment can never unlock this resume (a transient bind_failed is not one). */
+const TAILOR_DEAD = new Set([
+  "already_used",
+  "refunded",
+  "not_paid",
+  "not_tailor",
+  "bad_session",
+  "unknown_session",
+]);
+
+/** Asks the server. Pro (signed in) wins; otherwise the remembered or given Checkout session is verified,
+ * and a resume that came from a paid Tailor order sends that Tailor session too. */
 export async function verifyAccess(
   resumeId: string,
   token?: string,
   sessionId?: string,
 ): Promise<Access> {
   const session = sessionId ?? paidSession(resumeId);
+  const tailor = tailorSession(resumeId);
   // Always asks the server: with no session id it looks for a paid, unrefunded payment bound to this resume id.
   const json = await call({
     action: "verify_session",
     resume_id: resumeId,
     ...(token ? { access_token: token } : {}),
     ...(session ? { session_id: session } : {}),
+    ...(tailor ? { tailor_session: tailor } : {}),
   });
   const via = json.via === "pro" || json.via === "paid" ? json.via : null;
   if (json.unlocked === true && via === "paid" && session)
     rememberPaidSession(resumeId, session);
   if (json.unlocked !== true && session && via === null && !token)
     forgetPaidSession(resumeId);
+  if (
+    json.unlocked !== true &&
+    tailor &&
+    !token &&
+    typeof json.reason === "string" &&
+    TAILOR_DEAD.has(json.reason)
+  )
+    forgetTailorSession(resumeId);
   return { unlocked: json.unlocked === true, via };
 }
 
@@ -68,6 +97,9 @@ export async function createCheckout(
     resume_id: resumeId,
     return_origin: location.origin,
     ...(token ? { access_token: token } : {}),
+    ...(tailorSession(resumeId)
+      ? { tailor_session: tailorSession(resumeId) }
+      : {}),
   });
   if (json.already_paid === true) return null;
   if (typeof json.url !== "string" || !json.url.startsWith("https://"))

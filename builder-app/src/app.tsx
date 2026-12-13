@@ -16,7 +16,12 @@ import type { ResumeStore, SavedResume } from "./store";
 import { Journey, SignInNudge } from "./journey";
 import { DownloadDialog } from "./download-dialog";
 import { ConfirmDialog, UndoToast } from "./confirm-dialog";
-import { paidSession, takePayReturn, verifyAccess } from "./paywall";
+import {
+  paidSession,
+  tailorSession,
+  takePayReturn,
+  verifyAccess,
+} from "./paywall";
 import { MoreMenu } from "./more-menu";
 import { Landing } from "./landing";
 import { EditorShell } from "./editor-shell";
@@ -823,7 +828,7 @@ function Workspace({
             device
             {store.signedIn?.() ? " and from your account" : ""}, including its
             saved text
-            {paidSession(initial.id)
+            {paidSession(initial.id) || tailorSession(initial.id)
               ? " and the download you paid for (the $1 is not refunded)"
               : ""}
             . You can undo for 8 seconds. After that it cannot be recovered. To
