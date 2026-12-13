@@ -949,6 +949,25 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .go__jobnote p{font-size:14px}
 .go--one .go__startrow .go__box{height:74px}
 }
+
+/* r7 (12-13): note panel sits in the posting box; Edit keeps the paid card height (JS min-height); wider tool, smaller sample */
+.go__jk[data-jk=note]{display:none}
+.go--one[data-mode=cleanup] .go__jk[data-jk=job],.go--one[data-mode=edit] .go__jk[data-jk=job]{display:none}
+.go--one[data-mode=cleanup] .go__jk[data-jk=note],.go--one[data-mode=edit] .go__jk[data-jk=note]{display:inline}
+.go--one[data-mode=cleanup] .go__jobf>.go__head,.go--one[data-mode=edit] .go__jobf>.go__head,.go--one[data-mode=cleanup] .go__jobf .go__k,.go--one[data-mode=edit] .go__jobf .go__k,.go--one[data-mode=cleanup] .go__jobf .go__k b,.go--one[data-mode=edit] .go__jobf .go__k b{visibility:visible;opacity:1}
+.go--one .go__jobf>.go__box{position:relative}
+.go--one[data-mode=cleanup] .go__jobnote,.go--one[data-mode=edit] .go__jobnote{visibility:visible;position:absolute;inset:0;display:flex;align-items:center;padding:0 16px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.04);box-sizing:border-box}
+.go__jobnote p{max-width:none}
+.go--one .go__startrow .go__scard b{white-space:nowrap}
+@media (min-width:981px){.hero .hero__in{grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr)}
+.hero .stage{transform:scale(.86)}
+.hero .eyebrow{margin-bottom:clamp(16px,2.6svh,28px)}
+}
+@media (max-width:560px){.go--one .go__startrow .go__box,.go--one .go__startrow .go__drop,.go--one .go__swaptile,.go--one .go__scard{height:84px}
+.go--one .go__startrow .go__scard b{white-space:normal}
+.go--one .go__startrow .go__dt small{display:block;font-size:11px;text-align:center;color:#C9D3E4}
+.go__jobnote p{font-size:13.5px;line-height:1.4}
+}
 </style></head><body><a class="sr" href="#main">Skip to content</a><style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
 <header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
 <a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
@@ -964,10 +983,10 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div class="go__f" data-cv="upload"><div class="go__head"><span class="go__k" id="go-cv-k"><b>1</b>Your resume</span></div>
 <div class="go__startrow"><div class="go__box" id="go-cv-box"><div class="go__drop" data-drop><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></g></svg><span class="go__dt"><span class="go__dl" data-file-label>Upload file</span><small data-file-sub>PDF or Word</small></span><input type="file" id="go-file" name="resume_file" class="go__file" accept=".pdf,.doc,.docx" aria-labelledby="go-cv-k"></div>
 <textarea id="go-cv" name="resume_text" autocomplete="off" class="go__ta go__ta--cv" placeholder="Paste your resume text…" aria-labelledby="go-cv-k" hidden></textarea></div>
-<button type="button" class="go__swap go__swaptile" data-cv-swap aria-controls="go-cv-box"><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h4"/></g></svg><span class="go__dt"><b data-swap-lab>Paste text</b><small data-swap-sub>Plain text works</small></span></button><label class="go__scratch"><input type="checkbox" id="go-blank" data-blank><span class="go__scard"><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></g></svg><span class="go__dt"><b>Start blank</b><small>No resume yet</small></span></span></label></div></div>
+<button type="button" class="go__swap go__swaptile" data-cv-swap aria-controls="go-cv-box"><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h4"/></g></svg><span class="go__dt"><b data-swap-lab>Paste text</b><small data-swap-sub>Plain text works</small></span></button><label class="go__scratch"><input type="checkbox" id="go-blank" data-blank><span class="go__scard"><svg class="go__ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></g></svg><span class="go__dt"><b>Start from scratch</b><small>No resume yet</small></span></span></label></div></div>
 <div class="go__step2"><p class="go__k" id="go-mode-k"><b>2</b>What should we do?</p>
 <div class="go__mode go__mode--3" role="radiogroup" aria-labelledby="go-mode-k"><label class="go__opt"><input type="radio" name="resumeMode" value="tailor" checked><span class="go__card"><b>Tailor for a job</b><small>Match one posting.</small></span></label><label class="go__opt"><input type="radio" name="resumeMode" value="cleanup"><span class="go__card"><b>Clean up my resume</b><small>Polish and ATS-format.</small></span></label><label class="go__opt"><input type="radio" name="resumeMode" value="edit"><span class="go__card"><b>Edit it myself</b><small>In the free builder.</small></span></label></div></div>
-<div class="go__f go__jobf"><div class="go__head"><label class="go__k" for="go-job"><b>3</b>The job posting</label></div> <div class="go__box"><textarea id="go-job" name="job_posting" autocomplete="off" class="go__ta go__ta--job" placeholder="Paste the full posting text, not the link…"></textarea></div><div class="go__jobnote"><p data-note="cleanup"><b>No job posting needed.</b>We polish the wording and format it for ATS. You get PDF + Word by email.</p><p data-note="edit"><b>No job posting needed.</b>Your resume opens in the free builder, sorted on this device. Change any line yourself.</p></div></div>
+<div class="go__f go__jobf"><div class="go__head"><label class="go__k" for="go-job"><b>3</b><span class="go__jk" data-jk="job">The job posting</span><span class="go__jk" data-jk="note">What you get</span></label></div> <div class="go__box"><textarea id="go-job" name="job_posting" autocomplete="off" class="go__ta go__ta--job" placeholder="Paste the full posting text, not the link…"></textarea><div class="go__jobnote"><p data-note="cleanup"><b>No job posting needed.</b>We polish the wording and format it for ATS. You get PDF + Word by email.</p><p data-note="edit"><b>No job posting needed.</b>Your resume opens in the free builder, ready to edit line by line.</p></div></div></div>
 <div class="go__row"><button data-pay type="submit" class="btn btn--main go__btn" data-main-action><span class="go__lab" data-lab="tailor">Tailor my resume · $1</span><span class="go__lab" data-lab="cleanup">Clean up my resume · $1</span></button><a class="btn btn--main go__build" href="/builder/#/start" data-builder-go><span data-blab="blank">Start building, free</span><span data-blab="edit">Open it in the builder</span></a><a class="go__alt" href="#free-demo">Try it free on a sample</a></div>
 <div class="promo-wrap go__promo"><button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack or promo code?</button> <div class="promo-input-wrap" id="promoInputWrap" hidden><label class="sr" for="promoCode">10-pack or promo code</label><input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" class="promo-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="promo-status" id="promoStatus" aria-live="polite"></span></div></div>
 <p class="go__note go__free">Free to write and edit in your browser. <b>$1</b> only when you download the PDF + Word.</p>
@@ -1114,7 +1133,7 @@ if(blank)blank.addEventListener('change',applyStart);
 function offBlank(){if(blank&&blank.checked){blank.checked=false;applyStart()}}file.addEventListener('click',offBlank);swap.addEventListener('click',offBlank);
 function toBuilder(){if(blank&&blank.checked){location.href='/builder/#/start';return}
  var paste=cvF.getAttribute('data-cv')==='paste',cv=cvTa.value.trim();
- if(paste?cv.length<100:!picked){say(paste?'Paste your full resume (at least 100 characters), or pick Start blank.':'Add your resume: upload a PDF or Word file, paste the text, or pick Start blank.',cvF);(paste?cvTa:file).focus();return}
+ if(paste?cv.length<100:!picked){say(paste?'Paste your full resume (at least 100 characters), or pick Start from scratch.':'Add your resume: upload a PDF or Word file, paste the text, or pick Start from scratch.',cvF);(paste?cvTa:file).focus();return}
  var go=function(){location.href='/builder/#/import'};
  window.ATSHandoff.putBuilder({resumeText:paste?cv:'',file:paste?null:picked,fileName:paste?'':picked.name,at:Date.now()}).then(go,go)}
 /* keep the card one height across Tailor / Clean up / Edit (desktop) so switching never moves the hero */
@@ -1205,4 +1224,9 @@ els.forEach(function(e){io.observe(e)});})();</script><script src="https://cdnjs
                 });
             })();
         </script><script src="/assets/account-menu.js" defer></script>
-<script src="/assets/trust-line.js" defer></script></body></html>
+<script src="/assets/trust-line.js" defer></script><script>/* 12-13 r7: Edit it myself keeps the paid card height, so nothing below the card moves when switching modes (check 12a) */
+(function(){var f=document.getElementById('generate');if(!f||!window.MutationObserver)return;var ph=0;
+function m(){var md=f.getAttribute('data-mode'),bl=f.hasAttribute('data-blank');if(md==='edit'&&!bl){if(ph)f.style.minHeight=ph+'px'}else{f.style.minHeight='';if(!bl)ph=f.getBoundingClientRect().height}}
+new MutationObserver(m).observe(f,{attributes:true,attributeFilter:['data-mode','data-blank']});
+if(window.ResizeObserver)new ResizeObserver(function(){if(f.getAttribute('data-mode')!=='edit'&&!f.hasAttribute('data-blank')&&!f.style.minHeight)ph=f.getBoundingClientRect().height}).observe(f);
+addEventListener('resize',function(){var md=f.getAttribute('data-mode');f.style.minHeight='';if(md!=='edit'&&!f.hasAttribute('data-blank'))ph=f.getBoundingClientRect().height;m()});m()})();</script></body></html>
