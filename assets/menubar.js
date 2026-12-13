@@ -72,7 +72,8 @@
     }
     // scroll state
     h.setAttribute('data-live', '');
-    function s() { h.toggleAttribute('data-scrolled', window.scrollY > 8); }
+    // on past 24px, off under 4px: the gap is wider than the bar's 13px shrink, so the shrink can't flip it back (12-13 jitter loop)
+    function s() { var y = window.scrollY, o = h.hasAttribute('data-scrolled'); if (!o && y > 24) h.setAttribute('data-scrolled', ''); else if (o && y < 4) h.removeAttribute('data-scrolled'); }
     s(); addEventListener('scroll', s, { passive: true });
     // mega menus + phone menu (v3 behavior)
     var its = [].slice.call(h.querySelectorAll('.has-mega'));
