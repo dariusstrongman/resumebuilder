@@ -3,17 +3,19 @@
    - put(v): the home page stores {mode, job, resumeText, file, fileName, at} in IndexedDB (a File survives as-is).
    - On the tailor page (#resumeForm), the stored inputs are read once, deleted, and filled into the SAME fields
      the live form uses (#jobText, #resumeText, the upload zone), the way app.js's upsellFromGrader() does it.
+   - putBuilder(v) (12-12): the home tool's Edit it myself path stores {resumeText, file, fileName, at} under key 'builder';
+     the builder's import screen (#/import) reads it once, deletes it, and prefills its own file/paste input. The tailor page never reads that key.
    Nothing is sent anywhere by this file. Older than 30 minutes = ignored. */
 (function(){
 var DB='atshack-handoff',ST='h',KEY='latest',MAX_AGE=30*60*1000;
 function open(){return new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error('no indexedDB'));var r;try{r=indexedDB.open(DB,1)}catch(e){return rej(e)}
  r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
-function put(v){return open().then(function(db){return new Promise(function(res,rej){var tx=db.transaction(ST,'readwrite');tx.objectStore(ST).put(v,KEY);tx.oncomplete=function(){db.close();res()};tx.onerror=function(){rej(tx.error)}})})}
+function put(v,k){return open().then(function(db){return new Promise(function(res,rej){var tx=db.transaction(ST,'readwrite');tx.objectStore(ST).put(v,k||KEY);tx.oncomplete=function(){db.close();res()};tx.onerror=function(){rej(tx.error)}})})}
 function take(){return open().then(function(db){return new Promise(function(res){var tx=db.transaction(ST,'readwrite'),s=tx.objectStore(ST),g=s.get(KEY),v=null;g.onsuccess=function(){v=g.result||null;s.delete(KEY)};
  tx.oncomplete=function(){db.close();res(v)};tx.onerror=function(){res(null)}})}).catch(function(){return null}).then(function(v){
  if(!v){try{var raw=sessionStorage.getItem('atshack-handoff');if(raw){sessionStorage.removeItem('atshack-handoff');v=JSON.parse(raw)}}catch(e){}}
  return v&&v.at&&Date.now()-v.at<MAX_AGE?v:null})}
-window.ATSHandoff={put:put,take:take};
+window.ATSHandoff={put:put,take:take,putBuilder:function(v){return put(v,'builder')}};
 
 /* reader: only on the tailor form */
 function fill(){var form=document.getElementById('resumeForm');if(!form)return;take().then(function(v){if(!v)return;

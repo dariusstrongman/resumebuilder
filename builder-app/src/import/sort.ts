@@ -9,9 +9,13 @@ export async function sortResumeText(
     fetch?: typeof fetch;
     timeoutMs?: number;
     signal?: AbortSignal;
+    // true = never send: parse in this browser only (home "Edit it myself" path and "Sort on this device only").
+    local?: boolean;
   } = {},
 ) {
   validateSource(text);
+  if (options.local)
+    return { ...reconcileImport(text, parseResumeText(text)), onDevice: true };
   const controller = new AbortController();
   const cancel = () => controller.abort();
   options.signal?.addEventListener("abort", cancel, { once: true });
