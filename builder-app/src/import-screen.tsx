@@ -6,6 +6,7 @@ import { extractResumeFile } from "./import/extract";
 import { mapImportedResume } from "./import/map";
 import { sortResumeText } from "./import/sort";
 import { takeHomeHandoff } from "./import/home-handoff";
+import { rememberTailorSession } from "./paywall";
 
 export function ImportScreen({ store }: { store: ResumeStore }) {
   const [tab, setTab] = useState<"file" | "text">("file");
@@ -20,10 +21,12 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
   // From the home page tool (Edit it myself): fill the same file/paste input, then read it once, as if Read my resume was clicked.
   const [fromHome, setFromHome] = useState(false);
   const autoRead = useRef(false);
+  const tailorPaid = useRef("");
   useEffect(() => {
     let live = true;
     void takeHomeHandoff().then((h) => {
       if (!live || !h) return;
+      tailorPaid.current = h.tailorSession ?? "";
       if (h.file) {
         setTab("file");
         chooseFile(h.file);
@@ -116,6 +119,8 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
           sortedOnDevice: result.onDevice,
         },
       });
+      // A resume that came from a paid Tailor order: remember which Tailor payment to ask about, so it downloads with no second $1.
+      if (tailorPaid.current) rememberTailorSession(newId, tailorPaid.current);
       if (at === generation.current) location.hash = `/start/${newId}`;
     } catch (e) {
       if (at === generation.current)

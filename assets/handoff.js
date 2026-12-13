@@ -5,6 +5,8 @@
      the live form uses (#jobText, #resumeText, the upload zone), the way app.js's upsellFromGrader() does it.
    - putBuilder(v) (12-12): the home tool's Edit it myself path stores {resumeText, file, fileName, at} under key 'builder';
      the builder's import screen (#/import) reads it once, deletes it, and prefills its own file/paste input. The tailor page never reads that key.
+   The Tailor success page's "Open in the builder" (12-12) stores {resumeText, tailorSession, at} under the same key; tailorSession is the paid Tailor
+   Checkout session id, which the builder's pay workflow checks with Stripe so that resume downloads with no second $1.
    Nothing is sent anywhere by this file. Older than 30 minutes = ignored. */
 (function(){
 var DB='atshack-handoff',ST='h',KEY='latest',MAX_AGE=30*60*1000;

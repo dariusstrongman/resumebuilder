@@ -154,6 +154,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth-config.js"></script>
 <script src="/assets/edit-link.js"></script>
+<script src="/assets/handoff.js"></script>
 <script>
 (function() {
     // Animate loading steps
@@ -245,6 +246,12 @@
         showError('Connection error. Refresh the page to try again, or email contact@atshack.com.');
     });
 
+    window.openInBuilder = function() {
+        var go = function() { location.href = '/builder/#/import'; };
+        if (!window.ATSHandoff || !window._resumeText) return go();
+        window.ATSHandoff.putBuilder({ resumeText: window._resumeText, tailorSession: sessionId, at: Date.now() }).then(go, go);
+    };
+
     function showSuccess(data) {
         document.getElementById('loading').style.display = 'none';
         document.getElementById('success').style.display = 'flex';
@@ -290,6 +297,11 @@
             html += '<a href="data:application/msword;base64,' + data.cover_docx_base64 + '" download="cover_letter.doc" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_docx\')"><span class="submit-btn__label">Cover Letter Word</span></a>';
         }
         html += '<span id="editLinkSlot"></span>';
+        // 12-12: a resume paid here ($1) opens in the free builder with NO second $1. The paid Checkout session id rides with the text;
+        // the builder never trusts it: its pay workflow asks Stripe (paid, a Tailor order, not refunded, one resume per payment).
+        if (/^cs_(test|live)_[A-Za-z0-9]{10,250}$/.test(sessionId || '') && !isPromo && !isPack && data.resume_text) {
+            html += '<button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="openInBuilder" onclick="openInBuilder()"><span class="submit-btn__label">Open in the builder</span></button>';
+        }
         html += '<button onclick="copyToClipboard()" class="grader-reset" id="copyBtn">Copy resume text</button>';
         btns.innerHTML = html;
 

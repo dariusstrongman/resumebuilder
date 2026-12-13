@@ -1,7 +1,10 @@
 // The home page tool's "Edit it myself" path (index.html + /assets/handoff.js putBuilder, 12-12).
 // The home page stores {resumeText, file, fileName, at} in this browser's IndexedDB under key "builder";
 // this reads it ONCE, deletes it, and returns it. Nothing is sent anywhere. Older than 30 minutes = ignored.
-export type HomeHandoff = { text: string; file?: File };
+// tailorSession (12-12): the paid Tailor Checkout session id the tailor success page sends with "Open in the builder", so a resume
+// already paid through the Tailor downloads here with no second $1. It is only a claim: the pay workflow asks Stripe.
+export type HomeHandoff = { text: string; file?: File; tailorSession?: string };
+const TAILOR_SESSION = /^cs_(test|live)_[A-Za-z0-9]{10,250}$/;
 
 const DB = "atshack-handoff";
 const STORE = "h";
@@ -52,9 +55,14 @@ function parse(v: unknown): HomeHandoff | null {
     resumeText?: unknown;
     file?: unknown;
     fileName?: unknown;
+    tailorSession?: unknown;
     at?: unknown;
   };
   if (typeof r.at !== "number" || Date.now() - r.at > MAX_AGE) return null;
+  const tailorSession =
+    typeof r.tailorSession === "string" && TAILOR_SESSION.test(r.tailorSession)
+      ? r.tailorSession
+      : undefined;
   if (r.file instanceof Blob) {
     const name =
       typeof r.fileName === "string" && r.fileName ? r.fileName : "resume";
@@ -62,9 +70,9 @@ function parse(v: unknown): HomeHandoff | null {
       r.file instanceof File
         ? r.file
         : new File([r.file], name, { type: r.file.type });
-    return { text: "", file };
+    return { text: "", file, tailorSession };
   }
   if (typeof r.resumeText === "string" && r.resumeText.trim())
-    return { text: r.resumeText };
+    return { text: r.resumeText, tailorSession };
   return null;
 }
