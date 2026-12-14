@@ -1,5 +1,10 @@
 import { normalizeTypedDates } from "./edit-dates";
-import { bulletStarters, hasBlanks, resumeSkillEvidence, suggestedSkills } from "./writing-help";
+import {
+  bulletStarters,
+  hasBlanks,
+  resumeSkillEvidence,
+  suggestedSkills,
+} from "./writing-help";
 import {
   useEffect,
   useRef,
@@ -288,9 +293,13 @@ export function Journey({
   const currentPeriod = (period: string) =>
     /^(Present|Current|Now)$/i.test(periodParts(period)[1] || "");
   const skills = data.sections.skills.items[0]?.keywords ?? [];
-  const skillSuggestions = journey.step === 6
-    ? suggestedSkills(data.basics.headline || jobs[0]?.position || "", resumeSkillEvidence(data, htmlToText))
-    : null;
+  const skillSuggestions =
+    journey.step === 6
+      ? suggestedSkills(
+          data.basics.headline || jobs[0]?.position || "",
+          resumeSkillEvidence(data, htmlToText),
+        )
+      : null;
   const reviewSkills = data.sections.skills.items
     .filter((item) => !item.hidden)
     .flatMap((item) => item.keywords)
@@ -999,10 +1008,23 @@ export function Journey({
                     </button>
                   </div>
                   {[
-                    { id: "from-resume", label: "From your resume", values: skillSuggestions.fromResume },
-                    { id: "common-for-role", label: "Common for this role - add only if true", values: skillSuggestions.commonForRole },
+                    {
+                      id: "from-resume",
+                      label: "From your resume",
+                      values: skillSuggestions.fromResume,
+                    },
+                    {
+                      id: "common-for-role",
+                      label: "Common for this role - add only if true",
+                      values: skillSuggestions.commonForRole,
+                    },
                   ].map(({ id, label, values }) => (
-                    <div className={`skill-group ${id}`} key={id} role="group" aria-labelledby={id}>
+                    <div
+                      className={`skill-group ${id}`}
+                      key={id}
+                      role="group"
+                      aria-labelledby={id}
+                    >
                       <h2 id={id}>{label}</h2>
                       {values.length > 0 ? (
                         <div className="skill-suggestions">
@@ -1010,7 +1032,10 @@ export function Journey({
                             <button
                               type="button"
                               key={value}
-                              disabled={skills.some((skill) => skill.toLowerCase() === value.toLowerCase())}
+                              disabled={skills.some(
+                                (skill) =>
+                                  skill.toLowerCase() === value.toLowerCase(),
+                              )}
                               onClick={() => addSkills(value)}
                             >
                               {value}
@@ -1018,7 +1043,11 @@ export function Journey({
                           ))}
                         </div>
                       ) : (
-                        <p className="hint">{id === "from-resume" ? "No matches yet." : "All role suggestions are listed above."}</p>
+                        <p className="hint">
+                          {id === "from-resume"
+                            ? "No matches yet."
+                            : "All role suggestions are listed above."}
+                        </p>
                       )}
                     </div>
                   ))}

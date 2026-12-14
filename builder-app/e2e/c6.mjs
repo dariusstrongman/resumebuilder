@@ -152,17 +152,26 @@ try {
         .then((v) => v.includes("___")),
     );
     await shot("bullet-starters");
-    job.description = "<ul><li>Scheduled shifts and tested radio equipment.</li></ul>";
+    job.description =
+      "<ul><li>Scheduled shifts and tested radio equipment.</li></ul>";
     await seed(sparse, 6);
     const grounded = page.getByRole("group", { name: "From your resume" });
-    const role = page.getByRole("group", { name: "Common for this role - add only if true" });
-    assert.deepEqual(await grounded.getByRole("button").allTextContents(), ["Scheduling", "Testing"]);
+    const role = page.getByRole("group", {
+      name: "Common for this role - add only if true",
+    });
+    assert.deepEqual(await grounded.getByRole("button").allTextContents(), [
+      "Scheduling",
+      "Testing",
+    ]);
     assert.equal(await role.getByRole("button").count(), 7);
     assert.equal(await page.locator(".skill-chips button").count(), 0);
     await shot("skill-suggestions");
     await role.getByRole("button", { name: "Route planning" }).click();
     assert(await btn("Remove skill Route planning").isVisible());
-    assert.equal(await grounded.getByRole("button", { name: "Route planning" }).count(), 0);
+    assert.equal(
+      await grounded.getByRole("button", { name: "Route planning" }).count(),
+      0,
+    );
     await seed(sampleResume(), 3);
     await page.getByLabel("Start date", { exact: true }).fill("jan 2022");
     await page.getByLabel("Company", { exact: true }).focus();

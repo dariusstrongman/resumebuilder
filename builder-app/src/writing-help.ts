@@ -107,48 +107,98 @@ const wordForms: Record<string, string> = {
   writing: "writing|write|writes|wrote|written",
 };
 
-const skillMatchers = [...new Set([
-  ...skillGroups.flatMap(([, skills]) => skills),
-  ...generalSkills,
-  "Cash handling", "Inventory management", "POS systems", "Staff training",
-  "Primary care", "Triage", "Wound care", "Patient education",
-  "Digital marketing", "Market research", "Social media", "Copywriting",
-  "Microsoft Word", "Excel", "Google Sheets", "PowerPoint", "Google Analytics",
-  "Salesforce", "QuickBooks", "Canva", "Photoshop",
-  "Accessibility", "Keyboard testing", "Playwright", "TypeScript", "JavaScript",
-  "Python", "Java", "SQL", "React", "AWS", "Docker", "Git",
-])].map((skill) => {
-  const phrase = skill.toLowerCase().split(" ")
+const skillMatchers = [
+  ...new Set([
+    ...skillGroups.flatMap(([, skills]) => skills),
+    ...generalSkills,
+    "Cash handling",
+    "Inventory management",
+    "POS systems",
+    "Staff training",
+    "Primary care",
+    "Triage",
+    "Wound care",
+    "Patient education",
+    "Digital marketing",
+    "Market research",
+    "Social media",
+    "Copywriting",
+    "Microsoft Word",
+    "Excel",
+    "Google Sheets",
+    "PowerPoint",
+    "Google Analytics",
+    "Salesforce",
+    "QuickBooks",
+    "Canva",
+    "Photoshop",
+    "Accessibility",
+    "Keyboard testing",
+    "Playwright",
+    "TypeScript",
+    "JavaScript",
+    "Python",
+    "Java",
+    "SQL",
+    "React",
+    "AWS",
+    "Docker",
+    "Git",
+  ]),
+].map((skill) => {
+  const phrase = skill
+    .toLowerCase()
+    .split(" ")
     .map((word) => `(?:${wordForms[word] ?? word})`)
     .join("(?:[ \\t]+|[ \\t]*[-‐‑–][ \\t]*)");
-  return [skill, new RegExp(`(?<![\\p{L}\\p{N}_])${phrase}(?![\\p{L}\\p{N}_])`, "iu")] as const;
+  return [
+    skill,
+    new RegExp(`(?<![\\p{L}\\p{N}_])${phrase}(?![\\p{L}\\p{N}_])`, "iu"),
+  ] as const;
 });
 
-export function resumeSkillEvidence(data: ResumeData, toText: (html: string) => string) {
+export function resumeSkillEvidence(
+  data: ResumeData,
+  toText: (html: string) => string,
+) {
   return [
     toText(data.summary.content),
     ...data.sections.experience.items.flatMap((item) => [
       toText(item.description),
       ...item.roles.map((role) => toText(role.description)),
     ]),
-    ...data.sections.education.items.flatMap((item) => [item.degree, item.area, toText(item.description)]),
+    ...data.sections.education.items.flatMap((item) => [
+      item.degree,
+      item.area,
+      toText(item.description),
+    ]),
     // Import keeps unmatched lines in editable custom text sections.
-    ...data.customSections.flatMap((section) => section.type === "summary"
-      ? section.items.map((item) => toText(item.content))
-      : []),
+    ...data.customSections.flatMap((section) =>
+      section.type === "summary"
+        ? section.items.map((item) => toText(item.content))
+        : [],
+    ),
   ];
 }
 
 export function suggestedSkills(title: string, evidence: readonly string[]) {
-  const clauses = evidence.flatMap((text) => text.split(/\r?\n/))
+  const clauses = evidence
+    .flatMap((text) => text.split(/\r?\n/))
     .filter((line) => !hasBlanks(line))
     .flatMap((line) => line.split(/[.!?;](?:\s|$)/))
-    .filter((clause) => !/\b(?:no|not|never|without|lack(?:s|ed|ing)?)\b/i.test(clause));
+    .filter(
+      (clause) =>
+        !/\b(?:no|not|never|without|lack(?:s|ed|ing)?)\b/i.test(clause),
+    );
   const fromResume = skillMatchers
     .filter(([, pattern]) => clauses.some((clause) => pattern.test(clause)))
     .map(([skill]) => skill);
-  const roleSkills = skillGroups.find(([pattern]) => pattern.test(title))?.[1] ?? generalSkills;
-  return { fromResume, commonForRole: roleSkills.filter((skill) => !fromResume.includes(skill)) };
+  const roleSkills =
+    skillGroups.find(([pattern]) => pattern.test(title))?.[1] ?? generalSkills;
+  return {
+    fromResume,
+    commonForRole: roleSkills.filter((skill) => !fromResume.includes(skill)),
+  };
 }
 
 export const hasBlanks = (text: string) => /_{3,}/.test(text);
