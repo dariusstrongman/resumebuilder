@@ -41,7 +41,13 @@ function fill(){var form=document.getElementById('resumeForm');if(!form)return;t
    if(folded)refresh();else if(preview){details.hidden=true;preview.setAttribute('aria-expanded','false');bar.querySelector('.carried__cue').textContent='Preview resume and posting ⌄'}
    if(!folded){var target=document.getElementById('resume-fields');if(target){target.scrollIntoView({block:'nearest',behavior:'auto'});var field=window.resumeMode==='paste'?document.getElementById('resumeText'):document.getElementById('uploadZone');if(field)field.focus({preventScroll:true})}}});
   refresh();addEventListener('pagehide',clearURL)}
- var em=document.getElementById('userEmail');if(em)em.focus({preventScroll:false})})}
+ var em=document.getElementById('userEmail');
+ if(v.workspace) {
+   import('./tailor-flow.js').then(function(flow){flow.startWorkspaceCheckout(form,v)}).catch(function(){
+     if(em&&v.email)em.value=v.email;
+     if(em)em.focus({preventScroll:false})
+   });
+ }else if(em)em.focus({preventScroll:false})})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
 })();
 

@@ -12,3 +12,19 @@ function take(){return open().then(function(db){return new Promise(function(res)
  return v&&v.at&&Date.now()-v.at<MAX_AGE?v:null})}
 window.ATSHandoff={put:put,take:take,putBuilder:function(v){return put(v,'builder')}};
 })();
+
+// The workspace's Stripe return keeps success.html in charge of fulfillment.
+// Only that checkout's tab and session can supply the input text for the preview.
+(function () {
+  var sid = window.__atshackSid;
+  if (location.pathname !== '/success.html' || !sid || new URLSearchParams(location.search).has('pack')) return;
+  try {
+    if (!sessionStorage.getItem('atshack:workspace:' + sid)) return;
+  } catch (_) { return; }
+  import('./tailor-flow.js').then(function (flow) {
+    var input = flow.takeCheckoutPreview(sid);
+    if (input) return import('./tailor-progress.js').then(function (progress) {
+      progress.enhancePaidSuccess(input);
+    });
+  }).catch(function () {});
+})();
