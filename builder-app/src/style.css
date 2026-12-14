@@ -1204,6 +1204,17 @@ body {
 .skill-chips button {
   background: var(--tint);
 }
+.skill-group h2 {
+  margin: 0 0 var(--bx-2);
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+}
+.skill-group.from-resume .skill-suggestions button {
+  background: var(--tint);
+}
+.skill-group.common-for-role h2 {
+  font-weight: 500;
+}
 .bullet-row {
   display: flex;
   align-items: flex-end;
