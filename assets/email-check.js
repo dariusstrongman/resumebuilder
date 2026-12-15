@@ -27,7 +27,7 @@
         return { ok: true, message: '', suggestion: '' };
       }
     }
-    return { ok: false, message: 'Enter an email address like you@example.com.', suggestion: '' };
+    return { ok: false, message: 'Enter a valid email address.', suggestion: '' };
   }
 
   function validateField(input) {

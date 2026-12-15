@@ -11,7 +11,6 @@ const file = form.querySelector('#go-file');
 const drop = select('[data-drop]');
 const button = select('[data-main-action]');
 const resumeStatus = select('[data-resume-status]');
-const error = select('[data-go-err]');
 const editor = select('[data-resume-edit]');
 const preview = select('[data-resume-preview]');
 const tools = select('[data-resume-tools]');
@@ -21,19 +20,20 @@ const payBar = select('[data-pay-bar]');
 let text = '';
 let displayText = '';
 let originalFile = null;
+let recoveringAsPaste = false;
 let importing = false;
 let busy = false;
 let editIntent = 0;
 let errorField;
 
-function setError(message, field) {
+function setError(message, field, paste) {
   errorField?.removeAttribute('aria-invalid');
   errorField = field;
-  error.textContent = message;
   if (field) {
     field.setAttribute('aria-invalid', 'true');
     field.focus();
   }
+  window.showTailorError(form, message, paste);
 }
 
 // MAIN_ACTION_REACHABLE: keep the same submit button above the on-screen keyboard.
@@ -96,15 +96,23 @@ function openEditor() {
   window.ATSAnalytics?.toolStart(window.getResumeMode());
   editIntent++;
   importing = false;
+  recoveringAsPaste = false;
   resumeStatus.textContent = '';
   cv.value = displayText;
   setView('edit');
   cv.focus();
 }
 
+function pasteInstead(value = displayText) {
+  setError('');
+  openEditor();
+  recoveringAsPaste = true;
+  cv.value = value;
+}
+
 function saveText() {
   const value = cv.value.trim();
-  if (value.length < 100 && !(originalFile && value === displayText)) {
+  if (value.length < 100 && !(originalFile && !recoveringAsPaste && value === displayText)) {
     setError('Paste your full resume (at least 100 characters).', cv);
     return false;
   }
@@ -112,7 +120,7 @@ function saveText() {
     setError('That resume is over 50,000 characters. Paste a shorter version.', cv);
     return false;
   }
-  if (value !== displayText) {
+  if (value !== displayText || recoveringAsPaste) {
     originalFile = null;
     text = value;
     displayText = value;
@@ -126,16 +134,17 @@ async function readFile(picked) {
   if (!picked || busy) return;
   const intent = ++editIntent;
   importing = false;
+  resumeStatus.textContent = '';
   if (!/\.(pdf|docx?)$/i.test(picked.name)) {
-    resumeStatus.textContent = 'Choose a PDF or Word file, or paste your resume text.';
+    setError('Choose a PDF or Word file for your resume.', null, () => pasteInstead());
     return;
   }
   if (picked.size > 5 * 1024 * 1024) {
-    resumeStatus.textContent = 'That file is over 5 MB. Choose a smaller file, or paste your resume text.';
+    setError('That file is over 5 MB. Choose a smaller file.', null, () => pasteInstead());
     return;
   }
   if (/\.doc$/i.test(picked.name)) {
-    resumeStatus.textContent = 'Save this Word file as .docx or PDF, or paste your resume text.';
+    setError('Save this Word file as .docx or PDF.', null, () => pasteInstead());
     return;
   }
   importing = true;
@@ -144,7 +153,12 @@ async function readFile(picked) {
   try {
     const extracted = await readResume(picked);
     if (intent !== editIntent) return;
-    if (extracted.text.length < 50) throw new Error('No readable text');
+    if (extracted.text.length < 50) {
+      resumeStatus.textContent = '';
+      setError('We could not read enough text from your file.', null,
+        () => pasteInstead(extracted.display || displayText));
+      return;
+    }
     text = extracted.text.slice(0, window.MAX_RESUME_CHARS);
     displayText = extracted.display.slice(0, window.MAX_RESUME_CHARS);
     originalFile = picked;
@@ -156,9 +170,11 @@ async function readFile(picked) {
     });
     resumeStatus.textContent = '';
     select('[data-replace]').focus();
-  } catch (_) {
+  } catch (error) {
     if (intent === editIntent) {
-      resumeStatus.textContent = 'We couldn’t read that file. Try a text-based PDF or .docx, or paste your resume text.';
+      resumeStatus.textContent = '';
+      setError('We could not read that file. Try a text-based PDF or .docx.', null,
+        () => pasteInstead(error.resumeText || displayText));
     }
   } finally {
     if (intent === editIntent) importing = false;
@@ -255,7 +271,7 @@ form.addEventListener('submit', async (event) => {
   if (busy || importing || window.promoChecking) return;
   if (!editor.hidden && !saveText()) return;
   if (!text) {
-    setError('Upload your resume or paste its text.', select('[data-cv-swap]'));
+    setError('Upload your resume or paste its text.', select('[data-cv-swap]'), () => pasteInstead());
     return;
   }
   const mode = window.getResumeMode();
@@ -271,6 +287,7 @@ form.addEventListener('submit', async (event) => {
     setError('That posting is over 20,000 characters. Paste the main part.', job);
     return;
   }
+  setError('');
   if (!window.ATSEmail.validateField(email)) return;
   const address = email.value;
   const promo = window.getPromoCode();
@@ -281,7 +298,6 @@ form.addEventListener('submit', async (event) => {
     workspace: true, mode: mode, promo, job: posting, resumeText: text,
     email: address, cover: wantsCover, pages, inputMethod, at: Date.now()
   };
-  setError('');
   busy = true;
   button.disabled = true;
   let progress;
@@ -305,12 +321,13 @@ form.addEventListener('submit', async (event) => {
     } else if (result?.resume_text) {
       progress.done(result);
     } else {
-      progress.close();
-      setError(window.errorText(result?.error, 'Could not tailor your resume. Please try again.'));
+      const message = window.errorText(result?.error, 'Could not tailor your resume. Please try again.');
+      progress.fail(form, message, window.tailorErrorAllowsPaste(message) ? () => pasteInstead() : null);
     }
   } catch (_) {
-    progress?.close();
-    setError('Could not complete your request. Please try again.');
+    const message = 'Could not complete your request. Please try again.';
+    if (progress) progress.fail(form, message);
+    else setError(message);
   } finally {
     if (!leaving) {
       busy = false;

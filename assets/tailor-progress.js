@@ -131,6 +131,7 @@ export function showWorkspaceProgress(body, pending = true) {
     delete dialog.dataset.scanning;
   }
   function close() {
+    if (!dialog.open) return;
     stopMotion();
     dialog.close();
     dialog.remove();
@@ -198,6 +199,10 @@ export function showWorkspaceProgress(body, pending = true) {
   }
   return {
     close,
+    fail(form, message, paste) {
+      close();
+      window.showTailorError(form, message, paste);
+    },
     done(result) {
       isPending = false;
       stopMotion();

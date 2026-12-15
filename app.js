@@ -40,6 +40,33 @@ function toast(message, type) {
     _toastTimer = setTimeout(function() { _toastEl.classList.remove('show'); }, 4500);
 }
 
+// ERROR_IN_VIEW: keep tailor errors and their recovery action beside Submit.
+function showTailorError(form, message, paste) {
+    var error = form.querySelector('[data-tailor-error]');
+    var pasteButton = error.querySelector('button');
+    var alert = error.querySelector('[role="alert"]');
+    alert.hidden = !message;
+    alert.textContent = message;
+    pasteButton.hidden = !paste;
+    pasteButton.onclick = paste ? function() {
+        showTailorError(form, '');
+        paste();
+    } : null;
+    if (message) error.scrollIntoView({ block: 'center', behavior: 'instant' });
+}
+
+function tailorErrorAllowsPaste(message) {
+    return /could not be verified/i.test(message);
+}
+
+function useTailorPaste(text) {
+    var resume = document.getElementById('resumeText');
+    document.querySelector('.is-carried [data-carried-edit]')?.click();
+    if (text) resume.value = text;
+    switchResumeTab('paste');
+    resume.focus();
+}
+
 // ========== TAILOR FORM TABS ==========
 var resumeMode = 'upload';
 
@@ -350,24 +377,25 @@ if (uploadZone) {
         uploadDefault.style.display = 'block';
         uploadDone.style.display = 'none';
         uploadZone.classList.remove('has-file', 'file-error');
+        showTailorError(form, '');
     });
 }
 
 function handleFile(file) {
     var validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     if (validTypes.indexOf(file.type) === -1 && !file.name.match(/\.(pdf|doc|docx)$/i)) {
-        uploadZone.classList.add('file-error');
-        uploadDefault.innerHTML = '<p style="color:var(--red);font-weight:600;">Please upload a PDF or Word document</p><p class="upload-hint">PDF or Word, 5MB max</p>';
-        setTimeout(function() {
-            uploadZone.classList.remove('file-error');
-            uploadDefault.innerHTML = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><p class="upload-text">Drop your resume here or <span class="upload-link">click to browse</span></p><p class="upload-hint">PDF or Word, 5MB max</p>';
-        }, 3000);
+        showTailorError(form, 'Choose a PDF or Word file for your resume.', useTailorPaste);
         return;
     }
     if (file.size > 5 * 1024 * 1024) {
-        toast('File is too large. Maximum 5MB.', 'error');
+        showTailorError(form, 'That file is over 5 MB. Choose a smaller file.', useTailorPaste);
         return;
     }
+    if (/\.doc$/i.test(file.name)) {
+        showTailorError(form, 'Save this Word file as .docx or PDF.', useTailorPaste);
+        return;
+    }
+    showTailorError(form, '');
     uploadedFile = file;
     fileNameEl.textContent = file.name;
     uploadDefault.style.display = 'none';
@@ -740,25 +768,27 @@ function upsellFromGrader() {
 // Form submit
 var form = document.getElementById('resumeForm');
 if (form) {
+    form.addEventListener('input', function() { showTailorError(form, ''); });
     form.addEventListener('submit', function(e) {
         e.preventDefault();
         if (document.getElementById('submitBtn').disabled || promoChecking) return;
         var promo = getPromoCode();
+        showTailorError(form, '');
         var cleanupOnly = (getResumeMode() === 'cleanup');
         var job = document.getElementById('jobText').value.trim();
         if (!cleanupOnly) {
             if (!job || job.length < 50) {
-                toast('Paste the full job description (at least 50 characters).', 'error');
+                showTailorError(form, 'Paste the full job description (at least 50 characters).');
                 return;
             }
             // Block bare-URL submissions: we cannot fetch pages, GPT only sees the literal text
             var jobStripped = job.replace(/https?:\/\/\S+/g, '').trim();
             if (jobStripped.length < 50) {
-                toast('Paste the full job description, not just the link. We cannot fetch URLs.', 'error');
+                showTailorError(form, 'Paste the text of the job description. We cannot open links.');
                 return;
             }
             if (job.length > MAX_JOB_CHARS) {
-                toast('Job posting too long. Maximum ' + MAX_JOB_CHARS + ' characters.', 'error');
+                showTailorError(form, 'Job posting too long. Maximum ' + MAX_JOB_CHARS + ' characters.');
                 return;
             }
         } else {
@@ -770,11 +800,11 @@ if (form) {
         if (resumeMode === 'paste') {
             var resumeTextVal = document.getElementById('resumeText').value.trim();
             if (!resumeTextVal || resumeTextVal.length < 100) {
-                toast('Paste your full resume (at least 100 characters).', 'error');
+                showTailorError(form, 'Paste your full resume (at least 100 characters).');
                 return;
             }
             if (resumeTextVal.length > MAX_RESUME_CHARS) {
-                toast('Resume too long. Maximum ' + MAX_RESUME_CHARS + ' characters.', 'error');
+                showTailorError(form, 'Resume too long. Maximum ' + MAX_RESUME_CHARS + ' characters.');
                 return;
             }
             btn.disabled = true;
@@ -782,16 +812,17 @@ if (form) {
             sendPayload({ resume: resumeTextVal, job_posting: job, include_cover_letter: wantCover }, btn, 'paste', promo);
         } else {
             if (!uploadedFile) {
-                uploadZone.classList.add('file-error');
-                setTimeout(function() { uploadZone.classList.remove('file-error'); }, 2000);
+                showTailorError(form, 'Upload your resume or paste its text.', useTailorPaste);
                 return;
             }
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span>Reading your resume...';
             extractTextFromFile(uploadedFile).then(function(text) {
                 if (!text || text.length < 50) {
-                    toast('Could not extract enough text from your file. Try the Paste text tab.', 'error');
                     resetBtn(btn);
+                    showTailorError(form, 'We could not read enough text from your file.', function() {
+                        useTailorPaste(text);
+                    });
                     return;
                 }
                 if (text.length > MAX_RESUME_CHARS) {
@@ -800,9 +831,11 @@ if (form) {
                 btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
                 sendPayload({ resume: text, job_posting: job, include_cover_letter: wantCover }, btn, 'upload', promo);
             }).catch(function(err) {
-                console.error('File extraction error:', err);
-                toast('Could not read your file. Try the Paste text tab.', 'error');
+                console.error('File extraction error:', err.message);
                 resetBtn(btn);
+                showTailorError(form, 'We could not read your file.', function() {
+                    useTailorPaste(err.resumeText);
+                });
             });
         }
     });
@@ -875,6 +908,10 @@ function pdfItemsToLines(items) {
 
 function extractTextFromFile(file) {
     return new Promise(function(resolve, reject) {
+        function rejectExtraction(message, text) {
+            reject(Object.assign(new Error(message), { resumeText: text }));
+        }
+
         var reader = new FileReader();
         reader.onerror = function() { reject(new Error('Could not read file')); };
         reader.onload = function() {
@@ -900,9 +937,9 @@ function extractTextFromFile(file) {
                                             if (done === total) {
                                                 var result = pages.join('\n\n').trim();
                                                 if (result.length <= 50) {
-                                                    reject(new Error('PDF appears to be scanned or image-based. Please use the Paste Text tab.'));
+                                                    rejectExtraction('PDF appears to be scanned or image-based. Please use the Paste Text tab.', result);
                                                 } else if (looksLikeBrokenExtraction(result)) {
-                                                    reject(new Error("We couldn't read this PDF cleanly (looks like it was designed in Canva or a similar tool that positions every letter). Please paste the text in the Paste Text tab, or re-export your resume from Word as PDF and try again."));
+                                                    rejectExtraction("We couldn't read this PDF cleanly (looks like it was designed in Canva or a similar tool that positions every letter). Please paste the text in the Paste Text tab, or re-export your resume from Word as PDF and try again.", result);
                                                 } else {
                                                     resolve(result);
                                                 }
@@ -921,9 +958,9 @@ function extractTextFromFile(file) {
                     mammoth.extractRawText({ arrayBuffer: arrayBuffer }).then(function(result) {
                         var text = (result.value || '').trim();
                         if (text.length <= 50) {
-                            reject(new Error('Could not extract text from Word document'));
+                            rejectExtraction('Could not extract text from Word document', text);
                         } else if (looksLikeBrokenExtraction(text)) {
-                            reject(new Error("We couldn't read this Word file cleanly. Please paste the text in the Paste Text tab instead."));
+                            rejectExtraction("We couldn't read this Word file cleanly. Please paste the text in the Paste Text tab instead.", text);
                         } else {
                             resolve(text);
                         }
@@ -941,7 +978,7 @@ function extractTextFromFile(file) {
     });
 }
 
-function sendPayload(data, btn, inputMethod, promo) {
+async function sendPayload(data, btn, inputMethod, promo) {
     data.mode = 'tailor';
     data.amount = data.include_cover_letter ? 150 : 100;
     var pageRadio = document.querySelector('input[name="page_pref"]:checked');
@@ -957,48 +994,57 @@ function sendPayload(data, btn, inputMethod, promo) {
     if (window.RESUMEGO_USER_ID) data.user_id = window.RESUMEGO_USER_ID;
     if (promo) data.promo_code = promo;
 
-    // Free paths: hand the payload to success.html
-    // so the loading animation + result UI matches the paid flow instead of
-    // dumping the result inline on the form.
-    if (promo || isProUnderCap()) {
-        try {
-            sessionStorage.removeItem('resumegoPromoResult');
-            sessionStorage.setItem('resumegoPromoPayload', JSON.stringify(data));
-            sessionStorage.setItem('resumegoPromoInputMethod', inputMethod);
-        } catch(e) {}
-        window.location.href = '/success.html?promo=1';
-        return;
-    }
-
-    fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(resp) {
-        if (resp.payment_url) {
+    var progress;
+    try {
+        var flow = await import('/assets/tailor-flow.js');
+        if (promo || isProUnderCap()) {
+            var view = await import('/assets/tailor-progress.js');
+            progress = view.showWorkspaceProgress(data);
+        }
+        var resp = await flow.requestTailoring(data);
+        if (resp?.payment_url) {
+            progress?.close();
             if (resp.pro_cap_reached) {
                 var amt = data.include_cover_letter ? '$1.50' : '$1.00';
                 var ok = confirm(
                     "You've used your 50 monthly Pro tailorings. Resets on the 1st of next month.\n\n" +
                     "Continue with this one for " + amt + "? You can also buy a 10-pack code for $5 from the Pricing page."
                 );
-                if (!ok) { resetBtn(btn); return; }
+                if (!ok) return;
+            } else if (progress && !flow.confirmCheckoutPrice(data)) {
+                return;
             }
             window.ATSAnalytics?.startTailorCheckout(resp.payment_url, data, inputMethod, window._checkoutSource || 'direct');
             window.location.href = resp.payment_url;
-        } else if (resp.resume_text) {
-            showResult(resp);
-        } else if (resp.error) {
-            toast(errorText(resp.error), 'error');
-            resetBtn(btn);
+        } else if (resp?.resume_text) {
+            if (!progress) {
+                showResult(resp);
+                return;
+            }
+            // Keep the existing results page for direct code and Pro runs.
+            try {
+                sessionStorage.setItem('resumegoPromoResult', JSON.stringify(resp));
+            } catch (_) {
+                progress.done(resp);
+                return;
+            }
+            progress.close();
+            window.location.href = '/success.html?promo=1';
+        } else {
+            var message = errorText(resp?.error, 'Could not tailor your resume. Please try again.');
+            var paste = tailorErrorAllowsPaste(message) ? function() {
+                useTailorPaste(inputMethod === 'upload' ? data.resume : '');
+            } : null;
+            if (progress) progress.fail(form, message, paste);
+            else showTailorError(form, message, paste);
         }
-    })
-    .catch(function() {
-        toast('Something went wrong. Please try again.', 'error');
+    } catch (_) {
+        var message = 'Could not complete your request. Please try again.';
+        if (progress) progress.fail(form, message);
+        else showTailorError(form, message);
+    } finally {
         resetBtn(btn);
-    });
+    }
 }
 
 function resetBtn(btn) {
