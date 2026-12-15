@@ -74,13 +74,13 @@ export function showWorkspaceProgress(body, pending = true) {
     </header>
     <ol class="tp-steps"></ol>
     <div class="tp-documents">
-      <section class="tp-posting">
-        <h3>The job posting</h3>
-        <div class="tp-scroll" role="region" tabindex="0" aria-label="Posting matches"><div class="tp-posting-text"></div></div>
-      </section>
       <section class="tp-resume">
         <h3>Your resume</h3>
         <div class="tp-scroll" role="region" tabindex="0" aria-label="Resume text"><div class="tp-paper"></div></div>
+      </section>
+      <section class="tp-posting">
+        <h3>The job posting</h3>
+        <div class="tp-scroll" role="region" tabindex="0" aria-label="Posting matches"><div class="tp-posting-text"></div></div>
       </section>
     </div>
     <div class="tp-downloads" hidden></div>`;
@@ -172,8 +172,8 @@ export function showWorkspaceProgress(body, pending = true) {
       flight.className = 'tp-flight';
       flight.setAttribute('aria-hidden', 'true');
       flight.textContent = start.textContent;
-      flight.style.left = (a.left - d.left) + 'px';
-      flight.style.top = (a.top - d.top) + 'px';
+      flight.style.left = (a.left - d.left + dialog.scrollLeft) + 'px';
+      flight.style.top = (a.top - d.top + dialog.scrollTop) + 'px';
       dialog.append(flight);
       flight.animate([
         { transform: 'translate(0, 0)', opacity: 1 },
