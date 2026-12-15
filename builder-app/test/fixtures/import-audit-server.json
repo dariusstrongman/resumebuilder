@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "parsed": {
+    "name": "Jordan Avery",
+    "headline": "",
+    "email": "jordan.avery@example.com",
+    "phone": "(713) 555-0182",
+    "location": "Houston, TX",
+    "links": [],
+    "summary": "Operations analyst with 6 years scheduling freight and tracking daily pickups.",
+    "experience": [
+      {
+        "title": "Dispatch Clerk",
+        "company": "Gulf Freight Co",
+        "location": "Houston, TX",
+        "dates": "2019 - 2021",
+        "bullets": ["Booked 30 driver routes a day."]
+      },
+      {
+        "title": "Operations Analyst",
+        "company": "Bayou Logistics",
+        "location": "Houston, TX",
+        "dates": "2022 - Present",
+        "bullets": ["Tracked 40 daily pickups."]
+      }
+    ],
+    "education": [
+      {
+        "degree": "A.A.",
+        "school": "Lone Star College",
+        "field": "Business",
+        "dates": "2018",
+        "details": []
+      }
+    ],
+    "skills": ["Excel", "Scheduling", "Route planning"],
+    "other": []
+  }
+}
