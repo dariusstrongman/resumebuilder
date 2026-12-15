@@ -535,6 +535,14 @@ export function Journey({
                 ][journey.step]
               }
             </p>
+            {journey.step === 0 && journey.source !== "import" && (
+              <p className="journey-upload-alt">
+                Already have a resume?{" "}
+                <a className="bx-link-btn import-start" href="#/import">
+                  Upload my resume instead
+                </a>
+              </p>
+            )}
             {journey.source === "import" &&
               journey.step >= 2 &&
               journey.step <= 7 && (
