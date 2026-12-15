@@ -1,4 +1,8 @@
-import { normalizeTypedDates } from "./edit-dates";
+import {
+  isValidJourneyDate,
+  normalizeTypedDates,
+  splitJourneyDateRange,
+} from "./edit-dates";
 import {
   bulletStarters,
   hasBlanks,
@@ -8,6 +12,7 @@ import {
 } from "./writing-help";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   Children,
@@ -23,11 +28,23 @@ import type {
 } from "./vendor/schema/resume/data";
 import { LookPicker } from "./look-picker";
 import { JourneyPreview } from "./journey-preview";
-import { blankResume, createEntry, htmlToText, textToHtml } from "./model";
+import {
+  createEntry,
+  hasResumeItemContent,
+  hasRichTextContent,
+  htmlToText,
+  textToHtml,
+} from "./model";
 import type { JourneyState, ResumeStore, SavedResume } from "./store";
 import { DownloadDialog } from "./download-dialog";
 import { splitImportDates } from "./import/map";
 import { RepeatableEntry } from "./repeatable-entry";
+import {
+  contactRequirements,
+  journeyStepOrder,
+  REVIEW_HEADING,
+} from "./journey-rules";
+import { accents } from "./accents";
 
 /** Signed-out nudge shown in page content (the shared menu bar carries Sign in / Account). */
 export function SignInNudge({ store }: { store: ResumeStore }) {
@@ -50,7 +67,18 @@ const headings = [
   "Add your education",
   "Which skills do you bring?",
   "Write your summary",
-  "Your resume is ready to review",
+  REVIEW_HEADING,
+];
+const stepNames = [
+  "career",
+  "look",
+  "contact",
+  "work-history",
+  "work-bullets",
+  "education",
+  "skills",
+  "summary",
+  "review",
 ];
 const initialJourney: JourneyState = {
   step: 0,
@@ -109,12 +137,18 @@ function StatusIcon({ state }: { state: "done" | "todo" | "optional" }) {
 function Field({
   label,
   wide = false,
+  error,
+  errorId,
   children,
 }: {
   label: string;
   wide?: boolean;
+  error?: string;
+  errorId?: string;
   children: ReactNode;
 }) {
+  const generatedId = useId();
+  const id = errorId ?? generatedId;
   return (
     <label className={wide ? "field wide" : "field"}>
       <span>{label}</span>
@@ -122,12 +156,51 @@ function Field({
         isValidElement(child)
           ? cloneElement(child as ReactElement<Record<string, unknown>>, {
               "aria-label": label,
+              ...(error && { "aria-invalid": true, "aria-describedby": id }),
             })
           : child,
+      )}
+      {error && (
+        <span className="journey-field-error" id={id}>
+          {error}
+        </span>
       )}
     </label>
   );
 }
+
+function DateField({
+  label,
+  value,
+  placeholder,
+  allowPresent = false,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  placeholder: string;
+  allowPresent?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const valid = isValidJourneyDate(value, allowPresent);
+  return (
+    <Field
+      label={label}
+      error={valid ? undefined : "Use a year like 2021 or a month like Mar 2021"}
+    >
+      <input
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onBlur={() => {
+          const normalized = normalizeTypedDates(value);
+          if (valid && normalized !== value) onChange(normalized);
+        }}
+      />
+    </Field>
+  );
+}
+
 export function Journey({
   initial,
   store,
@@ -138,7 +211,12 @@ export function Journey({
   onFinish: () => void;
 }) {
   const [data, setData] = useState(initial.data);
-  const [journey, setJourney] = useState(initial.journey ?? initialJourney);
+  const [journey, setJourney] = useState(() => {
+    const saved = initial.journey ?? initialJourney;
+    return saved.step === 4 && !initial.data.sections.experience.items.length
+      ? { ...saved, step: 5 }
+      : saved;
+  });
   const [skill, setSkill] = useState("");
   const [error, setError] = useState("");
   const hasInitialChoice = Boolean(
@@ -150,8 +228,24 @@ export function Journey({
   const [status, setStatus] = useState(
     hasInitialChoice ? store.status?.() || "Saved on this device" : "",
   );
-  const [pageFill, setPageFill] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const trackedStep = useRef<number>(undefined);
+  const contactErrorId = useId();
+  const jobs = data.sections.experience.items;
+  const education = data.sections.education.items;
+  const stepOrder = journeyStepOrder(jobs.length);
+  const visibleStep = stepOrder.indexOf(journey.step) + 1;
+  const nextStep = stepOrder[visibleStep];
+  const previousStep = stepOrder[visibleStep - 2];
+  useEffect(() => {
+    if (trackedStep.current === journey.step) return;
+    trackedStep.current = journey.step;
+    window.ATSAnalytics?.track("builder_step", {
+      step: visibleStep,
+      step_name: stepNames[journey.step],
+      source: journey.source ?? "scratch",
+    });
+  }, [journey.step, journey.source, visibleStep]);
   const latest = useRef({ data, journey });
   latest.current = { data, journey };
   const save = async () => {
@@ -234,8 +328,6 @@ export function Journey({
     if (journey.step === 6 && skill.trim()) addSkills();
     if (await save()) setJourney((j) => ({ ...j, step }));
   };
-  const jobs = data.sections.experience.items;
-  const education = data.sections.education.items;
   const job = jobs[journey.jobIndex];
   const school = education[journey.educationIndex];
   const bulletJob = jobs[journey.bulletIndex];
@@ -254,16 +346,7 @@ export function Journey({
     setJourney((j) => ({ ...j, jobIndex: jobs.length }));
   };
   const addEducation = () => {
-    const unused = education.findIndex(
-      (item) =>
-        ![
-          item.degree,
-          item.school,
-          item.area,
-          item.period,
-          htmlToText(item.description),
-        ].some((value) => value.trim()),
-    );
+    const unused = education.findIndex((item) => !hasResumeItemContent(item));
     if (unused >= 0) {
       setJourney((j) => ({ ...j, educationIndex: unused }));
       return;
@@ -287,12 +370,23 @@ export function Journey({
       (item as unknown as Record<string, unknown>)[field] = value;
       if (field === "period") item.dates = undefined;
     });
-  const periodParts = (period = "") =>
-    journey.source === "import"
-      ? splitImportDates(period)
-      : period.split(/\s[-–—]\s/);
-  const currentPeriod = (period: string) =>
-    /^(Present|Current|Now)$/i.test(periodParts(period)[1] || "");
+  const jobDates = (item: ExperienceItem) =>
+    journey.jobDateInputs?.[item.id] ??
+    splitJourneyDateRange(item.period) ??
+    splitImportDates(item.period);
+  const [jobStart, jobEnd] = job ? jobDates(job) : ["", ""];
+  const jobIsCurrent = /^(Present|Current)$/i.test(jobEnd.trim());
+  const setJobDates = (item: ExperienceItem, start: string, end: string) => {
+    jobField("period", [start.trim(), end.trim()].filter(Boolean).join(" - "));
+    setJourney((j) => ({
+      ...j,
+      jobDateInputs: { ...j.jobDateInputs, [item.id]: [start, end] },
+    }));
+  };
+  const jobDatesInvalid = (item: ExperienceItem) => {
+    const [start, end] = jobDates(item);
+    return !isValidJourneyDate(start) || !isValidJourneyDate(end, true);
+  };
   const skills = data.sections.skills.items[0]?.keywords ?? [];
   const skillSuggestions =
     journey.step === 6
@@ -328,7 +422,10 @@ export function Journey({
   const putBullets = (lines: string[]) =>
     change((d) => {
       d.sections.experience.items[journey.bulletIndex].description = textToHtml(
-        lines.map((l) => "- " + l).join("\n"),
+        lines
+          .filter((line) => line.trim())
+          .map((line) => "- " + line)
+          .join("\n"),
       );
     });
   // Keep empty bullet rows as editable local form state without inserting any suggested text.
@@ -350,15 +447,46 @@ export function Journey({
     if (
       journey.step === 5 &&
       !latest.current.data.sections.education.items.length
-    )
-      addEducation();
+    ) {
+      change((d) => {
+        if (d.sections.education.items.length === 0) {
+          d.sections.education.items.push(createEntry("education") as EducationItem);
+        }
+      });
+    }
   }, [journey.step]);
   const [downloadOpen, setDownloadOpen] = useState(false);
-  const required = journey.step === 0 && !journey.experience;
-  const readyToDownload = Boolean(
-    data.basics.name.trim() &&
-    (data.basics.email.trim() || data.basics.phone.trim()),
-  );
+  const { hasName, hasContact } = contactRequirements(data.basics);
+  const readyToDownload = hasName && hasContact;
+  const contactBlocked = journey.step === 2 && !readyToDownload;
+  const workDatesBlocked = journey.step === 3 && jobs.some(jobDatesInvalid);
+  const educationDatesBlocked =
+    journey.step === 5 &&
+    education.some((item) => !isValidJourneyDate(item.period));
+  const stepHasData = [
+    Boolean(journey.experience),
+    Boolean(
+      journey.lookChosen ||
+      data.metadata.template !== "atshack" ||
+      data.metadata.design.colors.primary !== accents[0].hex,
+    ),
+    hasResumeItemContent(data.basics),
+    jobs.some(hasResumeItemContent),
+    jobs.some((item) => hasRichTextContent(item.description)),
+    education.some(hasResumeItemContent),
+    Boolean(skill.trim()) ||
+      data.sections.skills.items.some(hasResumeItemContent),
+    hasRichTextContent(data.summary.content) ||
+      data.customSections.some(
+        (section) => section.title.trim() || section.items.some(hasResumeItemContent),
+      ),
+    true,
+  ][journey.step];
+  const careerBlocked = journey.step === 0 && !stepHasData;
+  const nextBlocked =
+    careerBlocked || contactBlocked || workDatesBlocked || educationDatesBlocked;
+  const nextJob = journey.step === 4 && journey.bulletIndex < jobs.length - 1;
+  const canSkip = nextStep !== undefined && journey.step !== 2 && !stepHasData;
   const reviewItems: {
     text: string;
     step: number;
@@ -497,18 +625,18 @@ export function Journey({
               <span className="journey-save" role="status">
                 {status}
               </span>
-              <span>Step {journey.step + 1} of 9</span>
+              <span>Step {visibleStep} of {stepOrder.length}</span>
             </span>
           </div>
           <div
             role="progressbar"
             aria-label="Resume progress"
             aria-valuemin={0}
-            aria-valuemax={9}
-            aria-valuenow={journey.step + 1}
-            aria-valuetext={`Step ${journey.step + 1} of 9`}
+            aria-valuemax={stepOrder.length}
+            aria-valuenow={visibleStep}
+            aria-valuetext={`Step ${visibleStep} of ${stepOrder.length}`}
           >
-            <div style={{ width: `${((journey.step + 1) / 9) * 100}%` }} />
+            <div style={{ width: `${(visibleStep / stepOrder.length) * 100}%` }} />
           </div>
         </div>
         <div className="journey-columns">
@@ -516,9 +644,7 @@ export function Journey({
             className={`journey-card ${journey.step === 1 ? "look-step" : ""}`}
           >
             <h1 ref={heading} tabIndex={-1}>
-              {journey.step === 8 && pageFill < 0.6
-                ? "Review your resume"
-                : headings[journey.step]}
+              {headings[journey.step]}
             </h1>
             <p className="journey-intro">
               {
@@ -557,7 +683,12 @@ export function Journey({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!required) void move(Math.min(8, journey.step + 1));
+                if (nextBlocked || nextStep === undefined) return;
+                if (nextJob) {
+                  setJourney((j) => ({ ...j, bulletIndex: j.bulletIndex + 1 }));
+                } else {
+                  void move(nextStep);
+                }
               }}
             >
               {journey.step === 0 && (
@@ -604,17 +735,21 @@ export function Journey({
               {journey.step === 1 && (
                 <LookPicker
                   data={data}
-                  onChange={(look, accent) =>
+                  onChange={(look, accent) => {
+                    setJourney((j) => ({ ...j, lookChosen: true }));
                     change((d) => {
                       d.metadata.template = look;
                       d.metadata.design.colors.primary = accent;
-                    })
-                  }
+                    });
+                  }}
                 />
               )}
               {journey.step === 2 && (
                 <div className="fields">
-                  <Field label="Full name">
+                  <Field
+                    label="Full name"
+                    error={hasName ? undefined : "Add your name so employers know who this is"}
+                  >
                     <input
                       autoComplete="name"
                       value={data.basics.name}
@@ -635,7 +770,11 @@ export function Journey({
                       }
                     />
                   </Field>
-                  <Field label="Email">
+                  <Field
+                    label="Email"
+                    errorId={contactErrorId}
+                    error={hasContact ? undefined : "Add an email or phone so employers can reach you"}
+                  >
                     <input
                       inputMode="email"
                       autoComplete="email"
@@ -651,6 +790,8 @@ export function Journey({
                     <input
                       inputMode="tel"
                       autoComplete="tel"
+                      aria-invalid={!hasContact || undefined}
+                      aria-describedby={hasContact ? undefined : contactErrorId}
                       value={data.basics.phone}
                       onChange={(e) =>
                         change((d) => {
@@ -713,16 +854,7 @@ export function Journey({
                       entries={jobs.map((j) => ({
                         id: j.id,
                         title: j.position,
-                        empty: ![
-                          j.position,
-                          j.company,
-                          j.location,
-                          j.period,
-                          htmlToText(j.description),
-                          ...j.roles.map(
-                            (r) => r.position || htmlToText(r.description),
-                          ),
-                        ].some((v) => v.trim()),
+                        empty: !hasResumeItemContent(j),
                       }))}
                       index={journey.jobIndex}
                       onSelect={(jobIndex) =>
@@ -735,10 +867,19 @@ export function Journey({
                             1,
                           );
                         });
-                        setJourney((j) => ({
-                          ...j,
-                          jobIndex: Math.max(0, j.jobIndex - 1),
-                        }));
+                        setJourney((j) => {
+                          const jobDateInputs = { ...j.jobDateInputs };
+                          delete jobDateInputs[job.id];
+                          return {
+                            ...j,
+                            jobDateInputs,
+                            jobIndex: Math.max(0, j.jobIndex - 1),
+                            bulletIndex: Math.max(
+                              0,
+                              Math.min(j.bulletIndex, jobs.length - 2),
+                            ),
+                          };
+                        });
                       }}
                     >
                       <div className="fields">
@@ -760,56 +901,29 @@ export function Journey({
                             />
                           </Field>
                         ))}
-                        <Field label="Start date">
-                          <input
-                            onBlur={() =>
-                              jobField(
-                                "period",
-                                normalizeTypedDates(job.period),
-                              )
-                            }
-                            placeholder="Jan 2022"
-                            value={periodParts(job.period)[0] || ""}
-                            onChange={(e) =>
-                              jobField(
-                                "period",
-                                `${e.target.value} - ${periodParts(job.period)[1] || ""}`,
-                              )
-                            }
-                          />
-                        </Field>
+                        <DateField
+                          label="Start date"
+                          placeholder="Jan 2022"
+                          value={jobStart}
+                          onChange={(start) => setJobDates(job, start, jobEnd)}
+                        />
                         <div className="end-date-field">
-                          <Field label="End date">
-                            <input
-                              onBlur={() =>
-                                jobField(
-                                  "period",
-                                  normalizeTypedDates(job.period),
-                                )
-                              }
-                              placeholder="Present"
-                              disabled={currentPeriod(job.period)}
-                              value={
-                                currentPeriod(job.period)
-                                  ? "Present"
-                                  : periodParts(job.period)[1] || ""
-                              }
-                              onChange={(e) =>
-                                jobField(
-                                  "period",
-                                  `${periodParts(job.period)[0] || ""} - ${e.target.value}`,
-                                )
-                              }
-                            />
-                          </Field>
+                          <DateField
+                            label="End date"
+                            placeholder="Present"
+                            value={jobEnd}
+                            allowPresent
+                            onChange={(end) => setJobDates(job, jobStart, end)}
+                          />
                           <label className="check">
                             <input
                               type="checkbox"
-                              checked={currentPeriod(job.period)}
+                              checked={jobIsCurrent}
                               onChange={(e) =>
-                                jobField(
-                                  "period",
-                                  `${periodParts(job.period)[0] || ""} - ${e.target.checked ? "Present" : ""}`,
+                                setJobDates(
+                                  job,
+                                  jobStart,
+                                  e.target.checked ? "Present" : "",
                                 )
                               }
                             />
@@ -916,15 +1030,7 @@ export function Journey({
                       entries={education.map((e) => ({
                         id: e.id,
                         title: e.school,
-                        empty: ![
-                          e.school,
-                          e.degree,
-                          e.area,
-                          e.location,
-                          e.period,
-                          e.grade,
-                          htmlToText(e.description),
-                        ].some((v) => v.trim()),
+                        empty: !hasResumeItemContent(e),
                       }))}
                       index={journey.educationIndex}
                       onSelect={(educationIndex) =>
@@ -949,26 +1055,21 @@ export function Journey({
                             ["degree", "Degree or qualification"],
                             ["school", "School"],
                             ["area", "Field of study"],
-                            ["period", "Education dates"],
                           ] as const
                         ).map(([field, label]) => (
                           <Field label={label} key={field}>
                             <input
-                              placeholder={
-                                field === "period" ? "2016 - 2020" : undefined
-                              }
-                              onBlur={() => {
-                                if (field === "period")
-                                  eduField(
-                                    field,
-                                    normalizeTypedDates(school[field]),
-                                  );
-                              }}
                               value={school[field]}
                               onChange={(e) => eduField(field, e.target.value)}
                             />
                           </Field>
                         ))}
+                        <DateField
+                          label="Education dates"
+                          placeholder="2016 - 2020"
+                          value={school.period}
+                          onChange={(value) => eduField("period", value)}
+                        />
                       </div>
                       {journey.source === "import" && (
                         <Field label="Education details">
@@ -1235,21 +1336,35 @@ export function Journey({
                   type="button"
                   className="nav-back"
                   onClick={() =>
-                    journey.step > 0
-                      ? void move(journey.step - 1)
+                    previousStep !== undefined
+                      ? void move(previousStep)
                       : (location.hash = "")
                   }
                 >
                   {journey.step === 0 ? "Back to start" : "Back"}
                 </button>
-                {required && (
-                  <p className="hint navigation-hint">Choose one to continue</p>
+                {careerBlocked && (
+                  <p className="hint navigation-hint">
+                    Choose your career stage or skip this step.
+                  </p>
                 )}
-                {journey.step > 0 && journey.step < 8 && (
+                {workDatesBlocked && job && !jobDatesInvalid(job) && (
+                  <p className="hint navigation-hint">
+                    Check the dates in your other job entries.
+                  </p>
+                )}
+                {educationDatesBlocked &&
+                  school &&
+                  isValidJourneyDate(school.period) && (
+                    <p className="hint navigation-hint">
+                      Check the dates in your other education entries.
+                    </p>
+                  )}
+                {canSkip && (
                   <button
                     type="button"
                     className="quiet"
-                    onClick={() => void move(journey.step + 1)}
+                    onClick={() => void move(nextStep)}
                   >
                     Skip this step
                   </button>
@@ -1282,37 +1397,11 @@ export function Journey({
                   </div>
                 ) : (
                   <button
-                    type={
-                      journey.step === 4 &&
-                      journey.bulletIndex < jobs.length - 1
-                        ? "button"
-                        : "submit"
-                    }
+                    type="submit"
                     className="primary"
-                    disabled={required}
-                    onClick={
-                      journey.step === 4 &&
-                      journey.bulletIndex < jobs.length - 1
-                        ? (event) => {
-                            // React flips this button to type="submit" on the last job during this same click;
-                            // without preventDefault the browser then submits the form and skips the last job's bullets.
-                            event.preventDefault();
-                            setJourney((j) => ({
-                              ...j,
-                              bulletIndex: j.bulletIndex + 1,
-                            }));
-                          }
-                        : undefined
-                    }
+                    disabled={nextBlocked}
                   >
-                    {journey.step === 3
-                      ? jobs.length
-                        ? "I'm done with jobs"
-                        : "No jobs yet"
-                      : journey.step === 4 &&
-                          journey.bulletIndex < jobs.length - 1
-                        ? "Next job"
-                        : "Next"}
+                    {nextJob ? "Next job" : "Next"}
                   </button>
                 )}
               </div>
@@ -1329,8 +1418,9 @@ export function Journey({
           <JourneyPreview
             data={data}
             lookStep={journey.step === 1}
-            imported={journey.source === "import" || journey.step === 8}
-            onPageFill={journey.step === 8 ? setPageFill : undefined}
+            showSamples={
+              journey.source !== "import" && journey.step !== 8 && !skill.trim()
+            }
             barNote={
               journey.step === 8 && !readyToDownload
                 ? "Add name and contact first"

@@ -88,6 +88,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
           jobIndex: 0,
           educationIndex: 0,
           bulletIndex: 0,
+          lookChosen: true,
         },
       });
       window.ATSAnalytics?.toolStart("builder");
