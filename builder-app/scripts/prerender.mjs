@@ -47,7 +47,9 @@ try {
   const END = "<!-- ats-menubar:end -->";
   const bar = (
     await readFile(path.resolve(app, "../assets/menubar.html"), "utf8")
-  ).trim();
+  )
+    .replace(/\r\n?/g, "\n") // a Windows checkout has CRLF; the published bar must match the LF source byte for byte
+    .trim();
   const a = html.indexOf(START);
   const lineEnd = html.indexOf("\n", a);
   const b = html.indexOf(END);
@@ -55,7 +57,7 @@ try {
     throw new Error("prerender: menubar stamp markers not found in builder/index.html");
   html = html.slice(0, lineEnd + 1) + bar + "\n" + html.slice(b);
   const stamped = html.slice(html.indexOf("\n", html.indexOf(START)) + 1, html.indexOf(END)).trim();
-  if (stamped.replace(/\r/g, "") !== bar.replace(/\r/g, ""))
+  if (stamped !== bar)
     throw new Error("prerender: built menubar differs from assets/menubar.html");
   await writeFile(file, html);
   console.log(
