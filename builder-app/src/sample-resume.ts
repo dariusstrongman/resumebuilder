@@ -4,7 +4,12 @@ import type {
   ResumeData,
   SkillItem,
 } from "./vendor/schema/resume/data";
-import { blankResume, createEntry, textToHtml } from "./model";
+import { blankResume, createEntry, htmlToText, textToHtml } from "./model";
+import {
+  resumeRoleTitle,
+  resumeSkillEvidence,
+  suggestedSkills,
+} from "./writing-help";
 
 /** Synthetic, display-only content. Never pass this object to a store or download. */
 function buildSample(): ResumeData {
@@ -88,7 +93,7 @@ const sample = buildSample();
 export const sampleResume = () => structuredClone(sample);
 
 /** Section replacement happens on a detached render copy, never on the user's resume. */
-export function journeyPreview(data: ResumeData) {
+export function journeyPreview(data: ResumeData, toText = htmlToText) {
   const preview = structuredClone(data);
   const sampleSections: string[] = [];
   if (
@@ -109,7 +114,7 @@ export function journeyPreview(data: ResumeData) {
     preview.summary = structuredClone(sample.summary);
     sampleSections.push("summary");
   }
-  for (const key of ["experience", "education", "skills"] as const) {
+  for (const key of ["experience", "education"] as const) {
     const hasContent = data.sections[key].items.some((item) =>
       Object.entries(item).some(
         ([field, value]) =>
@@ -130,6 +135,24 @@ export function journeyPreview(data: ResumeData) {
         structuredClone(sample.sections[key]),
       );
       sampleSections.push(key);
+    }
+  }
+  const skills = data.sections.skills;
+  const title = resumeRoleTitle(data);
+  if (
+    title &&
+    !skills.hidden &&
+    !skills.items.some((item) => item.keywords.some((skill) => skill.trim()))
+  ) {
+    const { commonForRole } = suggestedSkills(
+      title,
+      resumeSkillEvidence(data, toText),
+    );
+    if (commonForRole.length) {
+      preview.sections.skills.items = [
+        { ...sample.sections.skills.items[0], keywords: commonForRole },
+      ];
+      sampleSections.push("skills");
     }
   }
   return { data: preview, sampleSections };

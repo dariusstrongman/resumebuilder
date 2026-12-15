@@ -2,6 +2,7 @@ import { normalizeTypedDates } from "./edit-dates";
 import {
   bulletStarters,
   hasBlanks,
+  resumeRoleTitle,
   resumeSkillEvidence,
   suggestedSkills,
 } from "./writing-help";
@@ -296,7 +297,7 @@ export function Journey({
   const skillSuggestions =
     journey.step === 6
       ? suggestedSkills(
-          data.basics.headline || jobs[0]?.position || "",
+          resumeRoleTitle(data),
           resumeSkillEvidence(data, htmlToText),
         )
       : null;

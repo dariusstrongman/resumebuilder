@@ -200,18 +200,9 @@ export function Preview({
           pinch.current = null;
         }}
       >
-        {!doc &&
-          !error &&
-          (options?.previewSampleSections?.length === 5 ? (
-            <img
-              className="initial-sample"
-              style={{ width: pageWidth * scale }}
-              src={`${import.meta.env.BASE_URL}samples/${data.metadata.template}.png`}
-              alt="Sample resume: Alex Morgan"
-            />
-          ) : (
-            <p className="preview-loading">Rendering your resume...</p>
-          ))}
+        {!doc && !error && (
+          <p className="preview-loading">Rendering your resume...</p>
+        )}
         {doc &&
           Array.from({ length: doc.numPages }, (_, i) => (
             <PdfPage

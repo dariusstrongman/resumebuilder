@@ -296,7 +296,12 @@ try {
       const blank = blankResume();
       const source = structuredClone(blank);
       const preview = journeyPreview(blank);
-      assert.equal(preview.sampleSections.length, 5);
+      assert.deepEqual(preview.sampleSections, [
+        "basics",
+        "summary",
+        "experience",
+        "education",
+      ]);
       assert.deepEqual(blank, source);
       assert.deepEqual(sample, copy);
       blank.basics.name = "Actual person";

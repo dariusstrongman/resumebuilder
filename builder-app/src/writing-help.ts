@@ -157,6 +157,16 @@ const skillMatchers = [
   ] as const;
 });
 
+export function resumeRoleTitle(data: ResumeData): string {
+  return (
+    data.basics.headline.trim() ||
+    data.sections.experience.items
+      .find((item) => item.position.trim())
+      ?.position.trim() ||
+    ""
+  );
+}
+
 export function resumeSkillEvidence(
   data: ResumeData,
   toText: (html: string) => string,
