@@ -4,12 +4,13 @@ import type {
   ResumeData,
   SkillItem,
 } from "./vendor/schema/resume/data";
-import { blankResume, createEntry, htmlToText, textToHtml } from "./model";
 import {
-  resumeRoleTitle,
-  resumeSkillEvidence,
-  suggestedSkills,
-} from "./writing-help";
+  blankResume,
+  createEntry,
+  hasResumeItemContent,
+  hasRichTextContent,
+  textToHtml,
+} from "./model";
 
 /** Synthetic, display-only content. Never pass this object to a store or download. */
 function buildSample(): ResumeData {
@@ -92,68 +93,29 @@ function buildSample(): ResumeData {
 const sample = buildSample();
 export const sampleResume = () => structuredClone(sample);
 
-/** Section replacement happens on a detached render copy, never on the user's resume. */
-export function journeyPreview(data: ResumeData, toText = htmlToText) {
+/** A blank draft shows a sample. Any authored content switches the whole preview to the draft. */
+export function journeyPreview(data: ResumeData) {
+  if (
+    hasResumeItemContent(data.basics) ||
+    data.picture.url.trim() ||
+    data.summary.title.trim() ||
+    hasRichTextContent(data.summary.content) ||
+    [...Object.values(data.sections), ...data.customSections].some(
+      (section) =>
+        section.title.trim() || section.items.some(hasResumeItemContent),
+    )
+  ) {
+    return { data, sampleSections: [] };
+  }
+
   const preview = structuredClone(data);
-  const sampleSections: string[] = [];
-  if (
-    ![
-      data.basics.name,
-      data.basics.headline,
-      data.basics.email,
-      data.basics.phone,
-      data.basics.location,
-      data.basics.website.url,
-      ...data.basics.customFields.map((f) => f.text),
-    ].some((v) => v?.trim())
-  ) {
-    preview.basics = structuredClone(sample.basics);
-    sampleSections.push("basics");
+  const sections = ["experience", "education", "skills"] as const;
+  preview.basics = structuredClone(sample.basics);
+  preview.summary.content = sample.summary.content;
+  for (const key of sections) {
+    Object.assign(preview.sections[key], {
+      items: structuredClone(sample.sections[key].items),
+    });
   }
-  if (!data.summary.content.replace(/<[^>]+>/g, "").trim()) {
-    preview.summary = structuredClone(sample.summary);
-    sampleSections.push("summary");
-  }
-  for (const key of ["experience", "education"] as const) {
-    const hasContent = data.sections[key].items.some((item) =>
-      Object.entries(item).some(
-        ([field, value]) =>
-          !["id", "hidden", "level", "icon", "website", "dates"].includes(
-            field,
-          ) &&
-          (typeof value === "string"
-            ? value.replace(/<[^>]+>/g, "").trim()
-            : Array.isArray(value)
-              ? value.length
-              : false),
-      ),
-    );
-    if (!hasContent) {
-      // Whole sections are swapped so sample details never appear inside a user's entry.
-      Object.assign(
-        preview.sections[key],
-        structuredClone(sample.sections[key]),
-      );
-      sampleSections.push(key);
-    }
-  }
-  const skills = data.sections.skills;
-  const title = resumeRoleTitle(data);
-  if (
-    title &&
-    !skills.hidden &&
-    !skills.items.some((item) => item.keywords.some((skill) => skill.trim()))
-  ) {
-    const { commonForRole } = suggestedSkills(
-      title,
-      resumeSkillEvidence(data, toText),
-    );
-    if (commonForRole.length) {
-      preview.sections.skills.items = [
-        { ...sample.sections.skills.items[0], keywords: commonForRole },
-      ];
-      sampleSections.push("skills");
-    }
-  }
-  return { data: preview, sampleSections };
+  return { data: preview, sampleSections: ["basics", "summary", ...sections] };
 }
