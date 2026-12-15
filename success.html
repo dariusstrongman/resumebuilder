@@ -156,6 +156,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth-config.js"></script>
 <script src="/assets/edit-link.js"></script>
+<script src="/assets/friendly-error.js"></script>
 <script src="/assets/handoff-store.js"></script>
 <script>
 (function() {
@@ -226,7 +227,7 @@
         clearInterval(stepTimer);
         if (isPack) {
             if (data && data.code) showPack(data);
-            else showError((data && data.error) || 'Could not issue your 10-pack code. Email contact@atshack.com with your receipt.');
+            else showError(ATSFriendlyError(data?.error, 'packReturn'));
             return;
         }
         // BUTTON_PRICE_TRUTH: confirm the price if the server returns checkout for a free submission.
@@ -259,11 +260,11 @@
             }
             showSuccess(data);
         }
-        else showError((data && data.error) || 'Failed to generate your resume. Email contact@atshack.com for help.');
+        else showError(ATSFriendlyError(data?.error, isPromo ? 'tailor' : 'tailorReturn'));
     })
-    .catch(function() {
+    .catch(function(error) {
         clearInterval(stepTimer);
-        showError('Connection error. Refresh the page to try again, or email contact@atshack.com.');
+        showError(ATSFriendlyError(error, isPromo ? 'tailor' : isPack ? 'packReturn' : 'tailorReturn'));
     });
 
     window.openInBuilder = function() {
@@ -543,12 +544,12 @@
                         window.location.href = d.payment_url;
                         return;
                     }
-                    alert((d && d.error) || 'Could not start checkout. Please try again.');
+                    alert(ATSFriendlyError(d?.error, 'pay'));
                     btn.disabled = false;
                     if (label) label.textContent = origText;
                 })
-                .catch(function() {
-                    alert('Could not start checkout. Please try again.');
+                .catch(function(error) {
+                    alert(ATSFriendlyError(error, 'pay'));
                     btn.disabled = false;
                     if (label) label.textContent = origText;
                 });

@@ -359,7 +359,7 @@ document.addEventListener('click',function(e){if(!h.contains(e.target)){close(nu
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=its.filter(function(i){return i.classList.contains('open')})[0];
  if(o){close(null);o.querySelector('.nav2__trig').focus()}else if(m&&m.open){m.open=false;m.querySelector('summary').focus()}});
 if(m)m.addEventListener('toggle',function(){document.documentElement.classList.toggle('pm-open',m.open)});
-})();</script><script>
+})();</script><script src="/assets/friendly-error.js"></script><script>
 (function(){var f=document.getElementById('ct-form');if(f){var err=f.querySelector('.err'),ready=f.querySelector('.ready'),g=document.getElementById('ct-gmail'),m=document.getElementById('ct-mailto');
 f.addEventListener('submit',function(e){e.preventDefault();var n=f.elements.name.value.trim(),em=f.elements.email,t=f.elements.topic.value,msg=f.elements.message.value.trim(),bad=[];
 if(!window.ATSEmail.validateField(em)){err.textContent='';ready.classList.remove('on');return}
@@ -369,8 +369,8 @@ var sub=(t||'Question for ATSHack'),body=msg+'\n\n'+n+'\n'+em.value,to='contact@
 g.href='https://mail.google.com/mail/?view=cm&fs=1&to='+to+'&su='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
 m.href='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);ready.classList.add('on');ready.querySelector('a').focus()});}
 document.querySelectorAll('[data-topic]').forEach(function(a){a.addEventListener('click',function(){var s=document.getElementById('ct-t2');if(s){s.value=a.getAttribute('data-topic')}})});
-var c=document.getElementById('ct-copy');if(c)c.addEventListener('click',function(){var done=function(ok){c.textContent=ok?'Copied':'Select and copy';document.getElementById('ct-copied').textContent=ok?'Email address copied.':''};
-if(navigator.clipboard){navigator.clipboard.writeText('contact@atshack.com').then(function(){done(true)},function(){done(false)})}else done(false)});})();
+var c=document.getElementById('ct-copy');if(c)c.addEventListener('click',function(){var done=function(ok,error){c.textContent=ok?'Copied':'Select and copy';document.getElementById('ct-copied').textContent=ok?'Email address copied.':ATSFriendlyError(error,'copyEmail')};
+if(navigator.clipboard){navigator.clipboard.writeText('contact@atshack.com').then(function(){done(true)},function(error){done(false,error)})}else done(false)});})();
 </script><script>(function(){
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 [].forEach.call(document.querySelectorAll('.hero .chip--post .terms li'),function(e,i){e.style.setProperty('--ti',i)});

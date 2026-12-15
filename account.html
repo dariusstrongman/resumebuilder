@@ -485,6 +485,7 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/assets/friendly-error.js"></script>
 <script src="auth-config.js"></script>
 <script>
 (async function() {
@@ -581,13 +582,13 @@
                 await new Promise(function(res) { setTimeout(res, attempt * 1500); });
                 return tryFulfill(sessionId, attempt + 1);
             }
-            return { ok: false, error: (d && d.error) || 'Fulfill failed.' };
+            return { ok: false, error: d?.error };
         } catch(e) {
             if (attempt < 4) {
                 await new Promise(function(res) { setTimeout(res, attempt * 1500); });
                 return tryFulfill(sessionId, attempt + 1);
             }
-            return { ok: false, error: 'Network error. Your card was charged. Please retry below.' };
+            return { ok: false, error: e };
         }
     }
 
@@ -782,7 +783,7 @@
 
         async function saveAvatar(value) {
             var res = await sb.from('profiles').upsert({ id: user.id, email: user.email, avatar: value }).select().single();
-            if (res.error) { setMsg('Save failed. ' + (res.error.message || ''), true); return false; }
+            if (res.error) { setMsg(ATSFriendlyError(res.error, 'save'), true); return false; }
             profile.avatar = value;
             renderAvatar(value);
             return true;
@@ -809,7 +810,7 @@
             uploadBtn.disabled = true; uploadLabel.textContent = 'Uploading...'; setMsg('', false);
             var up = await sb.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type });
             if (up.error) {
-                setMsg('Upload failed. ' + (up.error.message || ''), true);
+                setMsg(ATSFriendlyError(up.error, 'upload'), true);
                 uploadBtn.disabled = false; uploadLabel.textContent = 'Upload a photo';
                 fileInput.value = '';
                 return;
@@ -877,7 +878,7 @@
             btn.disabled = true; label.textContent = 'Saving...'; msg.textContent = '';
             var res = await sb.from('profiles').upsert({ id: user.id, email: user.email, target_role: newRole || null }).select().single();
             btn.disabled = false; label.textContent = 'Save';
-            if (res.error) { msg.textContent = 'Could not save. ' + (res.error.message || ''); return; }
+            if (res.error) { msg.textContent = ATSFriendlyError(res.error, 'save'); return; }
             profile.target_role = newRole || '';
             render(profile.target_role);
             closeEdit();
@@ -947,7 +948,7 @@
             btn.disabled = false; label.textContent = 'Save';
 
             if (res.error) {
-                editMsg.textContent = 'Could not save. ' + (res.error.message || '');
+                editMsg.textContent = ATSFriendlyError(res.error, 'save');
                 return;
             }
             nameSpan.textContent = newName;
@@ -974,7 +975,7 @@
             btn.disabled = true; lab.textContent = 'Saving...'; msg.textContent = ''; msg.classList.remove('is-err');
             var res = await sb.from('profiles').upsert(Object.assign({ id: user.id, email: user.email }, patch)).select().single();
             btn.disabled = false; lab.textContent = 'Save';
-            if (res.error) { msg.textContent = 'Could not save. ' + (res.error.message || ''); msg.classList.add('is-err'); return; }
+            if (res.error) { msg.textContent = ATSFriendlyError(res.error, 'save'); msg.classList.add('is-err'); return; }
             done();
             msg.textContent = 'Saved.';
         }
@@ -1096,9 +1097,9 @@
                 window.location.href = d.payment_url;
                 return;
             }
-            alert(d.error || 'Could not start checkout.');
+            alert(ATSFriendlyError(d?.error, 'pay'));
         } catch(e) {
-            alert('Could not start checkout. Try again in a moment.');
+            alert(ATSFriendlyError(e, 'pay'));
         }
         if (srcBtn) { srcBtn.disabled = false; srcBtn.innerHTML = origHTML; }
     }
@@ -1134,9 +1135,9 @@
             });
             var d2 = await r2.json();
             if (d2.portal_url) { window.location.href = d2.portal_url; return; }
-            alert(d2.error || 'Could not open billing portal.');
+            alert(ATSFriendlyError(d2?.error, 'billing'));
         } catch (e) {
-            alert('Could not open the billing portal. Try again in a moment.');
+            alert(ATSFriendlyError(e, 'billing'));
         }
         btn.disabled = false; lab.textContent = orig;
     }
@@ -1156,9 +1157,9 @@
                 window.location.href = d3.payment_url;
                 return;
             }
-            alert(d3.error || 'Could not start checkout.');
+            alert(ATSFriendlyError(d3?.error, 'pay'));
         } catch (e) {
-            alert('Could not start checkout. Please try again.');
+            alert(ATSFriendlyError(e, 'pay'));
         }
         btn.disabled = false; lab.textContent = orig;
     }
@@ -1177,8 +1178,8 @@
             var cr = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'claim_pack', access_token: await packToken(), code: code }) });
             var cd = await cr.json();
             if (cd && cd.ok) { msg.textContent = 'Your 10-pack code is now on this account.'; setTimeout(function() { window.location.reload(); }, 900); return; }
-            msg.textContent = (cd && cd.error) || 'Could not add that code. Check it and try again.';
-        } catch (e) { msg.textContent = 'Could not add that code. Please try again.'; }
+            msg.textContent = ATSFriendlyError(cd?.error, 'codeClaim');
+        } catch (e) { msg.textContent = ATSFriendlyError(e, 'codeClaim'); }
         btn.disabled = false;
     });
     document.getElementById('buyPackBtn').addEventListener('click', function() { buyPack(this); });
@@ -1402,7 +1403,7 @@
             } else {
                 rb.disabled = false;
                 label.textContent = 'Retry now';
-                alert(rr.error || 'Still could not finalize. Please email support with the session id.');
+                alert(ATSFriendlyError(rr.error, 'paymentReturn'));
             }
         });
     }
@@ -1412,7 +1413,7 @@
         if (!pw) return;
         if (pw.length < 8) { alert('Password must be at least 8 characters.'); return; }
         var res = await sb.auth.updateUser({ password: pw });
-        alert(res.error ? res.error.message : 'Password updated.');
+        alert(res.error ? ATSFriendlyError(res.error, 'password') : 'Password updated.');
     });
 
     function escTxt(s) { if (s && typeof s === 'object') { var a = s.title || s.text || s.name || s.label || s.skill || s.issue || s.message || s.headline || ''; var b = s.description || s.detail || s.why || ''; s = (a && b) ? a + ': ' + b : (a || b || ''); } return s == null ? '' : s; }
@@ -1750,7 +1751,7 @@
                 .eq('user_id', user.id)
                 .then(function(res) {
                     if (res && res.error) {
-                        alert(res.error.message || 'Could not save the new name.');
+                        alert(ATSFriendlyError(res.error, 'rename'));
                         span.textContent = current;
                         if (meta) meta.title = current;
                     }
@@ -1802,7 +1803,7 @@
                         .eq('id', rid)
                         .eq('user_id', user.id);
                     if (r.error) {
-                        alert(r.error.message || 'Could not delete.');
+                        alert(ATSFriendlyError(r.error, 'delete'));
                         row.dataset.confirming = '';
                         actions.innerHTML = origActions;
                         return;
@@ -1863,7 +1864,7 @@
                 .eq('user_id', user.id)
                 .then(function(res) {
                     if (res && res.error) {
-                        alert(res.error.message || 'Could not save the new name.');
+                        alert(ATSFriendlyError(res.error, 'rename'));
                         meta.title = current;
                         modalTitle.textContent = current || 'Resume';
                         if (listRow) listRow.textContent = current || 'Untitled resume';
@@ -1965,7 +1966,7 @@
                     .eq('id', currentResumeId)
                     .eq('user_id', user.id);
                 if (r.error) {
-                    alert(r.error.message || 'Could not delete.');
+                    alert(ATSFriendlyError(r.error, 'delete'));
                     restoreDeleteButton();
                     return;
                 }
@@ -2362,7 +2363,7 @@
                 renderApps();
                 closeAppsModal();
             } catch (err) {
-                alert('Could not save: ' + (err && err.message ? err.message : 'unknown error'));
+                alert(ATSFriendlyError(err, 'save'));
             } finally {
                 appsSaveBtn.disabled = false;
                 label.textContent = origLabel;
@@ -2379,7 +2380,7 @@
                 renderApps();
                 return true;
             } catch (err) {
-                alert('Could not delete: ' + (err && err.message ? err.message : 'unknown error'));
+                alert(ATSFriendlyError(err, 'delete'));
                 return false;
             }
         }
@@ -2404,7 +2405,7 @@
                 if (err && err.code === '42P01') {
                     appsErrorEl.textContent = 'Applications table not yet provisioned. Run migrations/applications.sql in Supabase.';
                 } else {
-                    appsErrorEl.textContent = 'Could not load applications: ' + (err && err.message ? err.message : 'unknown error');
+                    appsErrorEl.textContent = ATSFriendlyError(err, 'applications');
                 }
             }
         })();

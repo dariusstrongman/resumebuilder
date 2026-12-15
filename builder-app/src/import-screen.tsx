@@ -1,3 +1,4 @@
+import { ATSFriendlyError } from "./friendly-error";
 import { useEffect, useRef, useState } from "react";
 import { id } from "./model";
 import type { ResumeStore } from "./store";
@@ -134,11 +135,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
       if (at === generation.current) location.hash = `/start/${newId}`;
     } catch (e) {
       if (at === generation.current)
-        setError(
-          e instanceof Error
-            ? e.message
-            : "Please try again, or paste your text.",
-        );
+        setError(ATSFriendlyError(e, "import"));
     } finally {
       if (at === generation.current) setBusy("");
     }

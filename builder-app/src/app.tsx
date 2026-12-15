@@ -1,3 +1,4 @@
+import { ATSFriendlyError } from "./friendly-error";
 import { SiteFooter } from "./site-footer";
 import {
   useCallback,
@@ -38,7 +39,6 @@ import { Preview } from "./preview";
 import { ImportScreen } from "./import-screen";
 import type { Template } from "./vendor/schema/templates";
 
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 type Notify = (message: string, undo: () => Promise<void>) => void;
 const UNDO_MS = 8000;
 export function App({ store }: { store: ResumeStore }) {
@@ -99,7 +99,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
       window.ATSAnalytics?.toolStart("builder");
       location.hash = `/start/${newId}`;
     } catch (error) {
-      setError(errorText(error));
+      setError(ATSFriendlyError(error, "newResume"));
     }
   };
   useEffect(() => {
@@ -187,7 +187,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
     }
     load().catch((e) => {
       if (!stopped) {
-        setError(errorText(e));
+        setError(ATSFriendlyError(e, "openResume"));
         setLoading(false);
       }
     });
@@ -359,7 +359,7 @@ function Workspace({
         }
       } catch (e) {
         setPayNote("");
-        setMessage(errorText(e));
+        setMessage(ATSFriendlyError(e, "paymentReturn"));
       }
     })();
   }, [initial.id, store]);
@@ -440,9 +440,7 @@ function Workspace({
         (e) => {
           if (at === version.current) {
             setSave("Changes not saved");
-            setSaveError(
-              `Could not save on this device: ${errorText(e)}. Download JSON to keep a backup.`,
-            );
+            setSaveError(ATSFriendlyError(e, "saveLocal"));
           }
           throw e;
         },
@@ -538,7 +536,7 @@ function Workspace({
         });
       setMessage(`${kind} downloaded.`);
     } catch (e) {
-      setMessage(`Download failed: ${errorText(e)}`);
+      setMessage(ATSFriendlyError(e, "download"));
     } finally {
       setBusy("");
     }
@@ -611,7 +609,7 @@ function Workspace({
       setConfirm(null);
       location.hash = fresh ? `/start/${fresh}` : `/r/${others[0].id}`;
     } catch (e) {
-      setConfirmError(errorText(e));
+      setConfirmError(ATSFriendlyError(e, "delete"));
     } finally {
       setConfirmBusy(false);
     }
@@ -644,7 +642,7 @@ function Workspace({
       });
       location.hash = `/r/${newId}`;
     } catch (e) {
-      setMessage(`Import failed: ${errorText(e)}`);
+      setMessage(ATSFriendlyError(e, "import"));
     }
   }
   return (

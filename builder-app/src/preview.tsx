@@ -1,3 +1,4 @@
+import { ATSFriendlyError } from "./friendly-error";
 import { useEffect, useRef, useState } from "react";
 import {
   getDocument,
@@ -95,7 +96,7 @@ export function Preview({
           setLoading(false);
         } catch (e) {
           if (!cancelled) {
-            setError(e instanceof Error ? e.message : String(e));
+            setError(ATSFriendlyError(e, "preview"));
             setLoading(false);
           }
         }

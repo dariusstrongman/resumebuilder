@@ -1,3 +1,4 @@
+import { ATSFriendlyError } from "./friendly-error";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DOWNLOAD_FORMAT,
@@ -148,7 +149,7 @@ export function DownloadDialog({
         (e: unknown) =>
           setState({
             kind: "error",
-            message: e instanceof Error ? e.message : String(e),
+            message: ATSFriendlyError(e, "pay"),
           }),
       );
     },
@@ -172,10 +173,10 @@ export function DownloadDialog({
   useEffect(() => {
     if (ready) run();
   }, [ready, run]);
-  const fail = (e: unknown) =>
+  const fail = (e: unknown, context = "pay") =>
     setState({
       kind: "error",
-      message: e instanceof Error ? e.message : String(e),
+      message: ATSFriendlyError(e, context),
     });
   const pay = async () => {
     if (!downloadReadiness(latestData.current).ready) return;
@@ -225,7 +226,7 @@ export function DownloadDialog({
       onClose();
       void onDownload();
     } catch (e) {
-      fail(e);
+      fail(e, "paymentReturn");
     }
   };
   const unlocked = state.kind === "unlocked";
