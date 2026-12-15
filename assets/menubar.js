@@ -7,6 +7,7 @@
   var mount = document.getElementById('atsMenubarMount');
   if (!mount && !document.querySelector('.nav2')) return;
   function localIn() {
+    if (window.__atsAuthUser !== undefined) return !!window.__atsAuthUser;
     var f = mount && mount.getAttribute('data-auth');
     if (f === 'in') return true;
     if (f === 'out') return false;
@@ -28,10 +29,13 @@
         else if (a.getAttribute('data-auth') === 'in') { a.textContent = 'Sign in'; a.href = '/login.html'; a.removeAttribute('data-auth'); }
       });
     }
-    if (localIn()) swap(true);
-    document.addEventListener('resumego:auth-ready', function (e) { swap(!!(e.detail && e.detail.user)); });
+    swap(localIn());
+    document.addEventListener('resumego:auth-ready', function (e) {
+      window.__atsAuthUser = e.detail && e.detail.user || null;
+      swap(!!window.__atsAuthUser);
+    });
     // 12-11 Tailor button by plan, on every page with this bar: Pro = "Tailor a resume" (no price, while Pro
-    // tailorings are left), pack holder = credits left, everyone else = $1. The dashboard sends its exact numbers
+    // tailorings are left), pack holder = uses left, everyone else = $1. The dashboard sends its exact numbers
     // (atshack:plan); other signed-in pages read the same two rows (subscriptions, resumego_packs) themselves.
     var ctas = [h.querySelector('.nav2__cta'), h.querySelector('.pm .btn--main')].filter(Boolean);
     function setCta(p) {
@@ -43,7 +47,7 @@
       } catch (e) {}
       var long = 'Tailor my resume', short = 'Tailor', kind = 'pay';  // 12-13 Darius: the bar button says Tailor my resume and opens /tailor/
       if (p.pro && p.proLeft !== 0) { long = 'Tailor a resume'; short = 'Tailor'; kind = 'pro'; }
-      else if (p.packCredits > 0) { long = 'Tailor \u00b7 ' + p.packCredits + ' credit' + (p.packCredits === 1 ? '' : 's') + ' left'; short = 'Tailor \u00b7 ' + p.packCredits + ' left'; kind = 'pack'; }
+      else if (p.packCredits > 0) { long = 'Tailor \u00b7 ' + p.packCredits + ' use' + (p.packCredits === 1 ? '' : 's') + ' left'; short = 'Tailor \u00b7 ' + p.packCredits + ' left'; kind = 'pack'; }
       ctas.forEach(function (b) {
         b.setAttribute('data-plan', kind);
         var l = b.querySelector('.long'), s = b.querySelector('.short');
@@ -66,7 +70,8 @@
         ]).then(function (x) {
           if (window.__atsPlan) return;  // the dashboard's own numbers win
           var pro = x[0].some(function (r) { return r.plan === 'pro_monthly' || r.plan === 'pro_yearly'; });
-          setCta({ pro: pro, proLeft: null, packCredits: x[1].reduce(function (n, r) { return n + (r.uses_remaining || 0); }, 0) });
+          var packCredits = x[1].reduce(function (n, r) { return n + (r.uses_remaining || 0); }, 0);
+          document.dispatchEvent(new CustomEvent('atshack:plan', { detail: { pro: pro, proLeft: null, packCredits: packCredits } }));
         }).catch(function () {});
       } catch (e) {}
     }
@@ -98,6 +103,7 @@
   // 12-11: signed-in Account menu (Dashboard / Settings / Sign out), shared with the v3 pages: assets/account-menu.js
   function acct() {
     if (window.ATSAccountMenu) { window.ATSAccountMenu.init(); return; }
+    if (document.querySelector('script[src="/assets/account-menu.js"]')) return;
     var s = document.createElement('script'); s.src = '/assets/account-menu.js'; s.defer = true; document.head.appendChild(s);
   }
   // One slow or dropped request must not leave the page with no menu bar: retry up to 3 times.

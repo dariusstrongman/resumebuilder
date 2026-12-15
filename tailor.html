@@ -9,6 +9,7 @@
 <meta name="description" content="ATSHack rewrites your resume around one job posting, using only what you have actually done. A clean PDF and an editable Word file by email in about 60 seconds. $1, no account.">
 <meta property="og:title" content="ATSHack: your resume, rewritten for the job you want"><meta property="og:description" content="Your resume, rewritten around one job posting, using only what you have actually done. PDF and Word by email. $1."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/email-check.css">
 <style>@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
 @font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
 @font-face{font-family:"Bricolage";src:url(/assets/fonts/bricolage-grotesque.woff2) format("woff2");font-weight:300 800;font-display:optional}
@@ -949,8 +950,8 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 </div></div><style>.nav2__in{visibility:visible}</style></header><script>(function(){var h=document.currentScript.previousElementSibling;h.setAttribute("data-live","");function s(){var y=scrollY,o=h.hasAttribute("data-scrolled");if(!o&&y>24)h.setAttribute("data-scrolled","");else if(o&&y<4)h.removeAttribute("data-scrolled")}s();addEventListener("scroll",s,{passive:true})})();</script><script>(function(){var p=document.querySelector(".pm__signin");if(!p)return;function s(i){if(i){p.textContent="Account";p.href="/account.html";p.setAttribute("data-auth","in")}else if(p.getAttribute("data-auth")==="in"){p.textContent="Sign in";p.href="/login.html";p.removeAttribute("data-auth")}}try{var r=localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token");if(r){var q=JSON.parse(r);if(q&&(q.access_token||(q.currentSession&&q.currentSession.access_token)))s(1)}}catch(e){}document.addEventListener("resumego:auth-ready",function(e){s(e.detail&&e.detail.user)})})();</script><main id="main"><section class="tl" aria-labelledby="tl-h"><div class="wrap tl__in">
 <div class="tl__copy"><p class="eyebrow"><b>$1</b> per resume · no account · PDF + Word by email</p>
 <h1 id="tl-h">Tailor your resume</h1>
-<p class="tl__lead">Check your resume and the posting, add the email the files go to, and pay $1 through Stripe. Your PDF and Word file arrive in about 60 seconds.</p>
-<p class="tl__got" data-got hidden>Your resume and the job posting came over from the home page. Add your email to finish.</p>
+<p class="tl__lead">Check your resume and the posting, then add the email where we should send the files. Your PDF and Word file arrive in about 60 seconds.</p>
+<p class="tl__got" data-got hidden></p>
 <ul class="trust"><li>Never makes anything up</li><li>One plain single-column format</li><li>Free fix or refund if it breaks</li></ul></div>
 <!-- the live form (atshack.com #generate): same ids, names and order, so app.js and handoff.js work on it unchanged -->
 <aside class="form-card form-panel">
@@ -970,24 +971,32 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div id="resumePasteTab" style="display:none;"><textarea id="resumeText" placeholder="Paste your resume text here…" rows="8" aria-labelledby="cv-k"></textarea></div>
 </div>
 <div class="field" id="jobField"><label for="jobText" class="field-label"><span class="field-num">2</span><span class="field-name">Job posting</span><span class="field-hint" id="jobHint"></span></label>
-<textarea id="jobText" placeholder="Paste the full job description text here (not the URL). Works for any job board." rows="5"></textarea></div>
+<textarea id="jobText" placeholder="Paste the full job description text here (not the URL). Works for any job board." rows="5"></textarea>
+<button type="button" class="promo-toggle" data-cleanup-instead hidden>Clean up my resume instead</button></div>
 <label class="addon checkbox-wrap" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span class="addon__body"><span class="addon__title">Add a matching cover letter <span class="addon__price" id="coverLetterPrice">+$0.50</span></span><span class="addon__desc">Same tone, addressed to the company</span></span></label>
-<div class="field"><label for="userEmail" class="field-label"><span class="field-num">3</span><span class="field-name">Email</span></label>
-<input type="email" id="userEmail" placeholder="you@example.com" class="email-input" required autocomplete="email">
-<p class="field-hint">We email the files here. Double-check the spelling.</p></div>
-<div class="promo-wrap"><button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack or promo code?</button>
-<div class="promo-input-wrap" id="promoInputWrap" hidden><label class="sr" for="promoCode">10-pack or promo code</label><input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" class="promo-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="promo-status" id="promoStatus" aria-live="polite"></span></div></div>
+<div class="promo-wrap"><button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack code?</button>
+<div class="promo-input-wrap" id="promoInputWrap" hidden><label class="sr" for="promoCode">10-pack code</label><input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" class="promo-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="promo-status" id="promoStatus" aria-live="polite"></span></div></div>
 <div class="field"><p class="field-label" id="len-k"><span class="field-name">Resume length</span></p>
 <div class="mode-picker mode-picker--len" role="radiogroup" aria-labelledby="len-k">
 <label class="mode-option"><input type="radio" name="page_pref" value="1" checked><span class="mode-card"><span class="mode-title">1 page (highly recommended for ATS)</span></span></label>
 <label class="mode-option"><input type="radio" name="page_pref" value="2"><span class="mode-card"><span class="mode-title">2 pages (long career, many accomplishments)</span></span></label>
 </div></div>
 <p class="pro-hint" id="proHint" hidden></p>
+<p class="field-hint" id="postingRequired" role="status" hidden>Paste at least 50 characters of the job posting to continue.</p>
+<div>
+<div class="field"><label for="userEmail" class="field-label"><span class="field-num">3</span><span class="field-name">Email</span></label>
+<p class="field-hint" id="email-hint">We email the files here. Double-check the spelling.</p>
+<input type="text" inputmode="email" id="userEmail" placeholder="you@example.com" class="email-input" aria-describedby="email-hint" required autocomplete="email" autocapitalize="none" spellcheck="false"></div>
+<div class="tailor-error" data-tailor-error>
+<p role="alert" hidden></p>
+<button class="ri-tab" type="button" hidden>Paste text instead</button>
+</div>
 <button data-pay type="submit" class="submit-btn" id="submitBtn"><span class="submit-btn__label">Tailor my resume</span><span class="submit-btn__price" id="btnPrice">$1.00</span></button>
+</div>
 <p class="pay-trust"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g></svg><span>PDF + Word by email in about 60 seconds</span></p>
 <p class="tl__local" id="localNote" role="status" hidden></p><div id="resultArea" class="result-area" style="display:none;"><div id="resultContent"></div></div>
 <p class="form-fine form-fine--guarantee">Broken or unusable output? We regenerate it or refund your dollar. No questions: <a href="mailto:contact@atshack.com">contact@atshack.com</a></p>
-<p class="form-fine">Paid once via Stripe. Delivered to your inbox. On the $1 path your resume is processed in memory and discarded after delivery. (Pro accounts save to your dashboard.)</p>
+<p class="form-fine" data-tailor-payment-note>Paid once via Stripe. Delivered to your inbox. On the $1 path your resume is processed in memory and discarded after delivery. (Pro accounts save to your dashboard.)</p>
 </form>
 </aside>
 </div></section>
@@ -1000,6 +1009,8 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="/assets/tailor-session.js"></script>
+<script src="/assets/email-check.js"></script>
 <script src="/app.js"></script>
 
 <script src="/assets/handoff-store.js"></script><script src="/assets/handoff.js"></script><script>(function(){
@@ -1016,4 +1027,4 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o
  if(o){close(null);o.querySelector('.nav2__trig').focus()}else if(m&&m.open){m.open=false;m.querySelector('summary').focus()}});
 if(m)m.addEventListener('toggle',function(){document.documentElement.classList.toggle('pm-open',m.open)});
 })();</script><script src="/assets/account-menu.js" defer></script>
-<script>(function(){var m=new URLSearchParams(location.search).get("mode");if(m==="cleanup"){var r=document.querySelector('input[name="resumeMode"][value="cleanup"]');if(r){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}));}}})();</script><script src="/assets/trust-line.js" defer></script></body></html>
+<script src="/assets/trust-line.js" defer></script></body></html>

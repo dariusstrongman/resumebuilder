@@ -49,7 +49,7 @@ export async function readResume(file) {
     const body = display.split('\n').filter((line) => !/^(?:\p{Lu}\s+){3,}\p{Lu}$/u.test(line))
       .join(' ').replace(/\s+/g, ' ').trim();
     if (window.looksLikeBrokenExtraction(body)) {
-      throw new Error('Unreadable PDF text');
+      throw Object.assign(new Error('Unreadable PDF text'), { resumeText: display });
     }
     // Send the line-preserving text (RESUME_TEXT_HAS_LINES). Flat text only if no lines came out.
     return { text: display.includes('\n') ? display : text, display };

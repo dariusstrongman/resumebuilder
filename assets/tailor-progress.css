@@ -169,3 +169,8 @@
   .tp-flight, .tailor-progress:not([data-done]) .tp-documents { display: none; }
   [data-scanning] .tp-posting::after { animation: none; display: none; }
 }
+.tailor-error { color: var(--bad); font-size: 14px; }
+.tailor-error p { margin: 0; }
+.tailor-error:has(p:not(:empty)) { margin-bottom: 8px; }
+.tailor-error button { margin-top: 8px; }
+.tailor-error button[hidden] { display: none; }

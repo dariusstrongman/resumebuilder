@@ -1,5 +1,5 @@
-import { buildTailorBody, goToCheckout, requestTailoring } from './tailor-flow.js';
-import { showWorkspaceProgress } from './tailor-progress.js';
+import { buildTailorBody, confirmCheckoutPrice, goToCheckout, requestTailoring } from './tailor-flow.js';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js';
 import { readResume } from './tailor-resume-file.js';
 
 const form = document.querySelector('#generate');
@@ -11,28 +11,68 @@ const file = form.querySelector('#go-file');
 const drop = select('[data-drop]');
 const button = select('[data-main-action]');
 const resumeStatus = select('[data-resume-status]');
-const error = select('[data-go-err]');
 const editor = select('[data-resume-edit]');
 const preview = select('[data-resume-preview]');
 const tools = select('[data-resume-tools]');
 const source = select('[data-resume-source]');
 const cover = select('#coverLetter');
-const price = select('#btnPrice');
+const payBar = select('[data-pay-bar]');
+const pages = select('#go-pages');
+const promo = select('#promoCode');
+const promoWrap = select('#promoInputWrap');
+const promoToggle = select('#promoToggle');
+const draftKey = 'atshack:tailor:workspace-draft';
+const session = window.ATSTailorSession;
 let text = '';
 let displayText = '';
 let originalFile = null;
+let fileName = '';
+let recoveringAsPaste = false;
 let importing = false;
 let busy = false;
 let editIntent = 0;
+let errorField;
 
-function setError(message, field) {
-  form.querySelector('[aria-invalid=true]')?.removeAttribute('aria-invalid');
-  error.textContent = message;
+function saveDraft() {
+  session.set(draftKey, {
+    text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
+    job: job.value, email: email.value, mode: window.getResumeMode(),
+    cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden
+  });
+}
+
+function setError(message, field, paste) {
+  errorField?.removeAttribute('aria-invalid');
+  errorField = field;
   if (field) {
     field.setAttribute('aria-invalid', 'true');
     field.focus();
   }
+  window.showTailorError(form, message, paste);
 }
+
+// MAIN_ACTION_REACHABLE: keep the same submit button above the on-screen keyboard.
+const phone = matchMedia('(max-width: 600px)');
+const viewport = window.visualViewport;
+const root = document.documentElement;
+function syncPayBar() {
+  if (!phone.matches) return;
+  const layoutHeight = root.clientHeight;
+  const height = viewport?.height ?? layoutHeight;
+  const inset = Math.max(0, layoutHeight - height - (viewport?.offsetTop ?? 0));
+  root.style.setProperty('--pay-bar-inset', `${inset}px`);
+  root.style.setProperty('--pay-bar-height', `${payBar.offsetHeight}px`);
+  root.style.setProperty('--workspace-visible-height', `${height}px`);
+}
+const payBarObserver = new ResizeObserver(syncPayBar);
+payBarObserver.observe(payBar);
+phone.addEventListener('change', syncPayBar);
+window.addEventListener('resize', syncPayBar);
+viewport?.addEventListener('scroll', syncPayBar);
+viewport?.addEventListener('resize', () => {
+  syncPayBar();
+  if (phone.matches && document.activeElement === job) job.scrollIntoView({ block: 'nearest' });
+});
 
 function renderResume() {
   const paper = select('[data-resume-paper]');
@@ -52,8 +92,8 @@ function renderResume() {
       }
     }
   }
-  source.textContent = originalFile?.name || 'Pasted text';
-  source.title = originalFile?.name || '';
+  source.textContent = fileName || 'Pasted text';
+  source.title = fileName;
   source.hidden = false;
   cv.value = displayText;
   setView('preview');
@@ -71,15 +111,25 @@ function openEditor() {
   window.ATSAnalytics?.toolStart(window.getResumeMode());
   editIntent++;
   importing = false;
+  recoveringAsPaste = false;
   resumeStatus.textContent = '';
   cv.value = displayText;
   setView('edit');
+  saveDraft();
   cv.focus();
+}
+
+function pasteInstead(value = displayText) {
+  setError('');
+  openEditor();
+  recoveringAsPaste = true;
+  cv.value = value;
+  saveDraft();
 }
 
 function saveText() {
   const value = cv.value.trim();
-  if (value.length < 100 && !(originalFile && value === displayText)) {
+  if (value.length < 100 && !(fileName && !recoveringAsPaste && value === displayText.trim())) {
     setError('Paste your full resume (at least 100 characters).', cv);
     return false;
   }
@@ -87,13 +137,16 @@ function saveText() {
     setError('That resume is over 50,000 characters. Paste a shorter version.', cv);
     return false;
   }
-  if (value !== displayText) {
+  if (value !== displayText.trim() || recoveringAsPaste) {
     originalFile = null;
+    fileName = '';
     text = value;
     displayText = value;
   }
+  recoveringAsPaste = false;
   setError('');
   renderResume();
+  saveDraft();
   return true;
 }
 
@@ -101,16 +154,17 @@ async function readFile(picked) {
   if (!picked || busy) return;
   const intent = ++editIntent;
   importing = false;
+  resumeStatus.textContent = '';
   if (!/\.(pdf|docx?)$/i.test(picked.name)) {
-    resumeStatus.textContent = 'Choose a PDF or Word file, or paste your resume text.';
+    setError('Choose a PDF or Word file for your resume.', null, () => pasteInstead());
     return;
   }
   if (picked.size > 5 * 1024 * 1024) {
-    resumeStatus.textContent = 'That file is over 5 MB. Choose a smaller file, or paste your resume text.';
+    setError('That file is over 5 MB. Choose a smaller file.', null, () => pasteInstead());
     return;
   }
   if (/\.doc$/i.test(picked.name)) {
-    resumeStatus.textContent = 'Save this Word file as .docx or PDF, or paste your resume text.';
+    setError('Save this Word file as .docx or PDF.', null, () => pasteInstead());
     return;
   }
   importing = true;
@@ -119,11 +173,18 @@ async function readFile(picked) {
   try {
     const extracted = await readResume(picked);
     if (intent !== editIntent) return;
-    if (extracted.text.length < 50) throw new Error('No readable text');
+    if (extracted.text.length < 50) {
+      resumeStatus.textContent = '';
+      setError('We could not read enough text from your file.', null,
+        () => pasteInstead(extracted.display || displayText));
+      return;
+    }
     text = extracted.text.slice(0, window.MAX_RESUME_CHARS);
     displayText = extracted.display.slice(0, window.MAX_RESUME_CHARS);
     originalFile = picked;
+    fileName = picked.name;
     renderResume();
+    saveDraft();
     const tool = window.getResumeMode();
     window.ATSAnalytics?.toolStart(tool);
     window.track('resume_uploaded', {
@@ -131,9 +192,11 @@ async function readFile(picked) {
     });
     resumeStatus.textContent = '';
     select('[data-replace]').focus();
-  } catch (_) {
+  } catch (error) {
     if (intent === editIntent) {
-      resumeStatus.textContent = 'We couldn’t read that file. Try a text-based PDF or .docx, or paste your resume text.';
+      resumeStatus.textContent = '';
+      setError('We could not read that file. Try a text-based PDF or .docx.', null,
+        () => pasteInstead(error.resumeText || displayText));
     }
   } finally {
     if (intent === editIntent) importing = false;
@@ -148,6 +211,7 @@ select('[data-save-text]').addEventListener('click', () => {
 select('[data-cancel-edit]').addEventListener('click', () => {
   setError('');
   setView(text ? 'preview' : 'upload');
+  saveDraft();
   select(text ? '[data-edit-text]' : '[data-cv-swap]').focus();
 });
 for (const selector of ['[data-file-label]', '[data-replace]']) {
@@ -191,10 +255,6 @@ for (const radio of form.querySelectorAll('[name="resumeMode"]')) {
     select('[data-choice="' + (radio.value === 'cleanup' ? 'tailor' : 'cleanup') + '"] input').focus({ preventScroll: true });
   });
 }
-new MutationObserver(() => {
-  const label = price.textContent.replace('$1.00', '$1').replace('FREE', 'Free');
-  if (label !== price.textContent) price.textContent = label;
-}).observe(price, { childList: true });
 job.addEventListener('input', () => {
   window.ATSAnalytics?.toolStart(window.getResumeMode());
   const words = job.value.trim().match(/\S+/g)?.length || 0;
@@ -220,21 +280,12 @@ select('[data-builder-go]').addEventListener('click', async (event) => {
   }
 });
 
-async function handoff(data) {
-  try {
-    await window.ATSHandoff.put(data);
-  } catch (_) {
-    sessionStorage.setItem('atshack-handoff', JSON.stringify(data));
-  }
-  location.assign(form.action + '#from-home');
-}
-
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (busy || importing) return;
+  if (busy || importing || window.promoChecking) return;
   if (!editor.hidden && !saveText()) return;
   if (!text) {
-    setError('Upload your resume or paste its text.', select('[data-cv-swap]'));
+    setError('Upload your resume or paste its text.', select('[data-cv-swap]'), () => pasteInstead());
     return;
   }
   const mode = window.getResumeMode();
@@ -250,48 +301,48 @@ form.addEventListener('submit', async (event) => {
     setError('That posting is over 20,000 characters. Paste the main part.', job);
     return;
   }
-  if (!email.validity.valid) {
-    setError('Enter a valid email address.', email);
-    return;
-  }
-  const address = email.value.trim();
-  const promo = window.getPromoCode();
-  const pages = select('#go-pages').value;
-  const wantsCover = mode === 'tailor' && cover.checked;
-  const inputMethod = originalFile ? 'upload' : 'paste';
-  const data = {
-    workspace: true, mode: mode, promo, job: posting, resumeText: text,
-    email: address, cover: wantsCover, pages, inputMethod, at: Date.now()
-  };
   setError('');
+  const code = window.getPromoCode();
+  if ((email.value || !code) && !window.ATSEmail.validateField(email)) return;
+  const address = email.value;
+  const wantsCover = mode === 'tailor' && cover.checked;
+  const inputMethod = fileName ? 'upload' : 'paste';
+  const data = {
+    source: 'workspace', workspace: true, mode, promo: code, job: posting, resumeText: text,
+    email: address, cover: wantsCover, pages: pages.value, fileName, at: Date.now()
+  };
+  saveDraft();
   busy = true;
   button.disabled = true;
   let progress;
   let leaving = false;
   try {
-    if (!address || (!promo && !window.isProUnderCap())) {
-      await handoff(data);
+    if (!address || (!code && !window.isProUnderCap())) {
+      await window.ATSHandoff.putTailor(data);
+      location.assign(form.action + '#from-home');
       leaving = true;
       return;
     }
     const body = buildTailorBody({
-      resume: text, job: posting, cover: wantsCover, pages, email: address, promo
+      resume: text, job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code
     });
     progress = showWorkspaceProgress(body);
     const result = await requestTailoring(body);
     if (result?.payment_url) {
       progress.close();
+      if (!confirmCheckoutPrice(body)) return;
       goToCheckout(result.payment_url, body, inputMethod);
       leaving = true;
     } else if (result?.resume_text) {
       progress.done(result);
     } else {
-      progress.close();
-      setError(window.errorText(result?.error, 'Could not tailor your resume. Please try again.'));
+      const message = window.errorText(result?.error, 'Could not tailor your resume. Please try again.');
+      progress.fail(form, message, window.tailorErrorAllowsPaste(message) ? () => pasteInstead() : null);
     }
   } catch (_) {
-    progress?.close();
-    setError('Could not complete your request. Please try again.');
+    const message = 'Could not complete your request. Please try again.';
+    if (progress) progress.fail(form, message);
+    else setError(message);
   } finally {
     if (!leaving) {
       busy = false;
@@ -307,15 +358,38 @@ window.addEventListener('pageshow', (event) => {
   }
 });
 const query = new URLSearchParams(location.search);
-if (query.get('mode') === 'cleanup') {
+const saved = session.get(draftKey);
+if ((saved?.mode || query.get('mode')) === 'cleanup') {
   select('[name="resumeMode"][value="cleanup"]').checked = true;
+  window.applyModeUI();
   applyMode();
 }
-const promo = query.get('promo');
-if (promo) {
-  select('#promoToggle').click();
-  if (promo !== '1') {
-    select('#promoCode').value = promo;
-    select('#promoCode').dispatchEvent(new Event('input', { bubbles: true }));
+if (saved) {
+  text = saved.text;
+  displayText = saved.displayText;
+  fileName = saved.fileName;
+  if (text) renderResume();
+  if (saved.editing) {
+    setView('edit');
+    cv.value = saved.editorText;
+    recoveringAsPaste = !!saved.recoveringAsPaste;
   }
+  job.value = saved.job;
+  job.dispatchEvent(new Event('input'));
+  email.value = saved.email;
+  cover.checked = saved.cover;
+  pages.value = saved.pages;
+  window.refreshPriceLabel();
 }
+const code = saved ? saved.promo : query.get('promo');
+if (saved?.promoOpen || code) {
+  promoWrap.hidden = false;
+  promoToggle.setAttribute('aria-expanded', 'true');
+  promo.value = !code || code === '1' ? '' : code;
+  promo.dispatchEvent(new Event('input', { bubbles: true }));
+}
+form.addEventListener('input', saveDraft);
+form.addEventListener('change', saveDraft);
+promoToggle.addEventListener('click', saveDraft);
+document.addEventListener('resumego:auth-ready', saveDraft);
+restoreWorkspaceResult();

@@ -1,56 +1,260 @@
-/* assets/handoff.js (ATSHack v3, 12-03)
-   Carries the resume and the job posting from the home page form to the tailor form, in this browser only.
-   - put(v): the home page stores {mode, job, resumeText, file, fileName, at} in IndexedDB (a File survives as-is).
-   - On the tailor page (#resumeForm), the stored inputs are read once, deleted, and filled into the SAME fields
-     the live form uses (#jobText, #resumeText, the upload zone), the way app.js's upsellFromGrader() does it.
-   - putBuilder(v) (12-12): the home tool's Edit it myself path stores {resumeText, file, fileName, at} under key 'builder';
-     the builder's import screen (#/import) reads it once, deletes it, and prefills its own file/paste input. The tailor page never reads that key.
-   The Tailor success page's "Open in the builder" (12-12) stores {resumeText, tailorSession, at} under the same key; tailorSession is the paid Tailor
-   Checkout session id, which the builder's pay workflow checks with Stripe so that resume downloads with no second $1.
-   Nothing is sent anywhere by this file. Older than 30 minutes = ignored.
-   12-12: the store (put/take/putBuilder) lives in /assets/handoff-store.js, loaded first; this file is the tailor-form filler only. */
-(function(){
-if(!window.ATSHandoff)return;var take=window.ATSHandoff.take;
+(function () {
+  const form = document.querySelector('#resumeForm');
+  if (!form) return;
+  const draftKey = 'atshack:tailor:checkout-draft';
+  const session = window.ATSTailorSession;
+  const select = (selector) => form.querySelector(selector);
+  const resume = select('#resumeText');
+  const job = select('#jobText');
+  const email = select('#userEmail');
+  const cover = select('#coverLetter');
+  const promo = select('#promoCode');
+  const promoWrap = select('#promoInputWrap');
+  const promoToggle = select('#promoToggle');
+  const banner = document.querySelector('[data-got]');
+  const bar = select('[data-carried]');
+  const card = bar.closest('.form-card');
+  const edit = select('[data-carried-edit]');
+  const preview = select('[data-carried-preview]');
+  const details = select('#carried-preview');
+  const cleanup = select('[name="resumeMode"][value="cleanup"]');
+  const cleanupInstead = select('[data-cleanup-instead]');
+  let carried;
+  let fileURL;
 
-/* reader: only on the tailor form */
-function fill(){var form=document.getElementById('resumeForm');if(!form)return;take().then(function(v){if(!v)return;
- if(v.promo){var pi=document.getElementById('promoCode'),pw=document.getElementById('promoInputWrap'),pt=document.getElementById('promoToggle');if(pi){if(pw)pw.removeAttribute('hidden');if(pt)pt.setAttribute('aria-expanded','true');pi.value=v.promo;pi.dispatchEvent(new Event('input',{bubbles:true}))}}
- if(v.mode==='cleanup'){var cr=document.querySelector('input[name="resumeMode"][value="cleanup"]');if(cr){cr.checked=true;cr.dispatchEvent(new Event('change',{bubbles:true}))}}
- var jt=document.getElementById('jobText');if(jt&&v.job){jt.value=v.job;jt.dispatchEvent(new Event('input',{bubbles:true}))}
- if(v.file&&typeof window.switchResumeTab==='function'){window.uploadedFile=v.file;
-  var n=document.getElementById('fileName'),d=document.getElementById('uploadDefault'),k=document.getElementById('uploadDone'),z=document.getElementById('uploadZone');
-  if(n)n.textContent=v.fileName||v.file.name;if(d)d.style.display='none';if(k)k.style.display='flex';if(z)z.classList.add('has-file');window.switchResumeTab('upload')}
- else if(v.resumeText){var rt=document.getElementById('resumeText');if(rt)rt.value=v.resumeText;if(typeof window.switchResumeTab==='function')window.switchResumeTab('paste')}
- var got=document.querySelector('[data-got]');if(got)got.hidden=false;
- /* tailor.html only: keep the carried inputs available as an inline preview and editable fields. */
- var bar=document.querySelector('[data-carried]');if(bar){var card=bar.closest('.form-card')||form;
-  var preview=bar.querySelector('[data-carried-preview]'),details=bar.querySelector('.carried__details'),body=bar.querySelector('[data-preview-resume]'),jobPreview=bar.querySelector('[data-preview-job]'),ed=bar.querySelector('[data-carried-edit]'),fileURL=null;
-  function clearURL(){if(fileURL){URL.revokeObjectURL(fileURL);fileURL=null}}
-  function refresh(){var f=window.resumeMode==='paste'?null:window.uploadedFile,rt=document.getElementById('resumeText');
-   bar.querySelector('[data-carried-cv]').textContent=f?f.name:'Your pasted resume';
-   var j=jt?jt.value:'',jl=j.replace(/\s+/g,' ').trim();bar.querySelector('[data-carried-job]').textContent=jl?'Posting: '+(jl.length>70?jl.slice(0,70)+'…':jl):'No job posting added';
-   if(!jobPreview)return;jobPreview.textContent=j;body.replaceChildren();clearURL();
-   if(!f){var p=document.createElement('p');p.className='carried__text';p.textContent=rt?rt.value:'';body.appendChild(p);return}
-   fileURL=URL.createObjectURL(f);
-   if(/\.pdf$/i.test(f.name)&&navigator.pdfViewerEnabled){var pdf=document.createElement('iframe');pdf.className='carried__pdf';pdf.title='Your uploaded resume: '+f.name;pdf.src=fileURL;body.appendChild(pdf)}
-   else{var note=document.createElement('p');note.className='carried__text';note.textContent='Your '+(/\.pdf$/i.test(f.name)?'PDF':'Word file')+' is ready. Download the original file to review its contents.';body.appendChild(note)}
-   var a=document.createElement('a');a.className='carried__file-link';a.href=fileURL;a.download=f.name;a.textContent='Download your original '+(/\.pdf$/i.test(f.name)?'PDF':'Word file');body.appendChild(a)}
-  bar.hidden=false;card.classList.add('is-carried');
-  if(preview)preview.addEventListener('click',function(){var show=details.hidden;if(show)refresh();details.hidden=!show;preview.setAttribute('aria-expanded',show?'true':'false');bar.querySelector('.carried__cue').textContent=show?'Hide preview ⌃':'Preview resume and posting ⌄'});
-  ed.addEventListener('click',function(){var folded=card.classList.toggle('is-carried');ed.setAttribute('aria-expanded',folded?'false':'true');ed.textContent=folded?'Edit':'Done';
-   if(folded)refresh();else if(preview){details.hidden=true;preview.setAttribute('aria-expanded','false');bar.querySelector('.carried__cue').textContent='Preview resume and posting ⌄'}
-   if(!folded){var target=document.getElementById('resume-fields');if(target){target.scrollIntoView({block:'nearest',behavior:'auto'});var field=window.resumeMode==='paste'?document.getElementById('resumeText'):document.getElementById('uploadZone');if(field)field.focus({preventScroll:true})}}});
-  refresh();addEventListener('pagehide',clearURL)}
- var em=document.getElementById('userEmail');
- if(v.workspace) {
-   window.ATSHandoffMode=v.mode;
-   import('./tailor-flow.js').then(function(flow){flow.startWorkspaceCheckout(form,v)}).catch(function(){
-     if(em&&v.email)em.value=v.email;
-     if(em)em.focus({preventScroll:false})
-   });
- }else if(em)em.focus({preventScroll:false})})}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
+  function chooseMode(mode) {
+    select(mode === 'cleanup' ? '[name="resumeMode"][value="cleanup"]' : '[name="resumeMode"][value="tailor"]').checked = true;
+    window.applyModeUI();
+  }
+
+  function showPromo(value, open) {
+    promo.value = value;
+    promoWrap.hidden = !open;
+    promoToggle.setAttribute('aria-expanded', String(open));
+    promo.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function inferredSource(data) {
+    if (data.workspace) return 'workspace';
+    if (location.hash === '#from-home') return 'home';
+    if (!document.referrer) return '';
+    const from = new URL(document.referrer);
+    if (from.origin !== location.origin) return '';
+    if (from.pathname === '/') return 'home';
+    if (from.pathname === '/resume-grader.html') return 'grader';
+    if (from.pathname === '/account.html') return 'account';
+    return 'tools';
+  }
+
+  // HANDOFF_TRUTH: Describe the fields the sender actually provided.
+  function describeHandoff(data) {
+    const fields = [];
+    if (data.resumeText?.trim() || data.file) fields.push('your resume');
+    if (data.job?.trim()) fields.push('the job posting');
+    if (data.email?.trim()) fields.push('your email');
+    if (data.promo?.trim()) fields.push('your code');
+    if (!fields.length) return null;
+    const joined = fields.length > 2 ? fields.slice(0, -1).join(', ') + ', and ' + fields.at(-1) : fields.join(' and ');
+    const from = { home: 'the home page', grader: 'the grader', tools: 'the tools page',
+      account: 'your account', workspace: 'the workspace' };
+    return {
+      source: data.source,
+      text: joined[0].toUpperCase() + joined.slice(1) + ' came over from ' + (from[data.source] || 'the previous page') + '.',
+      resume: fields.includes('your resume'),
+      job: fields.includes('the job posting')
+    };
+  }
+
+  function clearURL() {
+    if (fileURL) URL.revokeObjectURL(fileURL);
+    fileURL = '';
+  }
+
+  function refreshPreview() {
+    const upload = window.resumeMode === 'upload';
+    const name = upload ? window.uploadedResumeName : '';
+    const file = upload ? window.uploadedFile : null;
+    const text = upload ? window.uploadedResumeText : resume.value;
+    select('[data-carried-cv]').textContent = name || (text.trim() ? 'Your pasted resume' : 'No resume added');
+    const posting = job.value.replace(/\s+/g, ' ').trim();
+    select('[data-carried-job]').textContent = posting
+      ? 'Posting: ' + (posting.length > 70 ? posting.slice(0, 70) + '…' : posting) : 'No job posting added';
+    if (details.hidden) return;
+    select('[data-preview-job]').textContent = job.value;
+    const body = select('[data-preview-resume]');
+    body.replaceChildren();
+    clearURL();
+    if (text || !file) {
+      const paragraph = document.createElement('p');
+      paragraph.className = 'carried__text';
+      paragraph.textContent = text || 'No resume added';
+      body.append(paragraph);
+    }
+    if (file) {
+      fileURL = URL.createObjectURL(file);
+      const pdf = /\.pdf$/i.test(file.name);
+      if (pdf && navigator.pdfViewerEnabled && !text) {
+        const frame = document.createElement('iframe');
+        frame.className = 'carried__pdf';
+        frame.title = 'Your uploaded resume: ' + file.name;
+        frame.src = fileURL;
+        body.append(frame);
+      }
+      const link = document.createElement('a');
+      link.className = 'carried__file-link';
+      link.href = fileURL;
+      link.download = file.name;
+      link.textContent = 'Download your original ' + (pdf ? 'PDF' : 'Word file');
+      body.append(link);
+    }
+  }
+
+  function setFolded(folded) {
+    card.classList.toggle('is-carried', folded);
+    edit.setAttribute('aria-expanded', String(!folded));
+    edit.textContent = folded ? 'Edit' : 'Done';
+  }
+
+  function syncHandoff() {
+    if (!carried) return;
+    const needsPosting = window.needsTailorPosting();
+    if (needsPosting) setFolded(false);
+    banner.textContent = carried.text + (needsPosting && !carried.job ? ' Paste the job posting.' : '');
+    cleanupInstead.hidden = !carried.resume || !needsPosting;
+    edit.hidden = needsPosting;
+    refreshPreview();
+  }
+
+  function saveDraft() {
+    session.set(draftKey, {
+      resumeText: resume.value,
+      uploadText: window.uploadedResumeText,
+      fileName: window.uploadedResumeText ? window.uploadedResumeName : '',
+      inputTab: window.resumeMode,
+      job: job.value,
+      email: email.value,
+      mode: window.getResumeMode(),
+      cover: cover.checked,
+      pages: select('[name="page_pref"]:checked').value,
+      promo: promo.value,
+      promoOpen: !promoWrap.hidden,
+      handoff: form.dataset.handoff === 'true',
+      workspace: form.dataset.workspace === 'true',
+      carried,
+      folded: card.classList.contains('is-carried')
+    });
+  }
+
+  function fillDraft(draft) {
+    chooseMode(draft.mode);
+    resume.value = draft.resumeText || '';
+    if (draft.uploadText && draft.fileName) window.setTailorUpload(null, draft.uploadText, draft.fileName);
+    window.switchResumeTab(draft.inputTab || 'upload');
+    job.value = draft.job || '';
+    job.dispatchEvent(new Event('input'));
+    if (draft.email !== undefined) email.value = draft.email;
+    cover.checked = !!draft.cover;
+    select(draft.pages === '2' ? '[name="page_pref"][value="2"]' : '[name="page_pref"][value="1"]').checked = true;
+    showPromo(draft.promo || '', draft.promoOpen || !!draft.promo);
+    carried = draft.carried;
+    setFolded(!!draft.folded);
+  }
+
+  async function init() {
+    const incoming = await window.ATSHandoff.take();
+    const saved = session.get(draftKey);
+    const query = new URLSearchParams(location.search);
+    form.dataset.handoff = String(!!(incoming || saved?.handoff || saved?.carried));
+    if (incoming) {
+      incoming.source ||= inferredSource(incoming);
+      carried = describeHandoff(incoming);
+      const name = incoming.fileName || incoming.file?.name;
+      const uploaded = incoming.file || (name && incoming.resumeText);
+      fillDraft({
+        ...incoming, carried, resumeText: uploaded ? '' : incoming.resumeText,
+        inputTab: uploaded || !incoming.resumeText ? 'upload' : 'paste',
+        folded: carried?.resume && (carried.job || incoming.mode === 'cleanup')
+      });
+      if (uploaded) window.setTailorUpload(incoming.file || null, incoming.resumeText, name);
+      if (incoming.file && !incoming.resumeText) window.readTailorUpload().catch(() => {});
+    } else if (saved) {
+      fillDraft(saved);
+    } else {
+      if (query.get('mode') === 'cleanup') chooseMode('cleanup');
+      const code = query.get('promo');
+      if (code) {
+        showPromo(code === '1' ? '' : code, true);
+        promo.focus();
+      }
+    }
+
+    banner.hidden = !carried;
+    bar.hidden = !carried || (!carried.resume && !carried.job);
+    if (carried?.source === 'grader') window._checkoutSource = 'grader';
+    syncHandoff();
+    if (incoming && carried) {
+      if (window.getResumeMode() === 'tailor' && !carried.job) job.focus();
+      else if (!carried.resume) select('#uploadZone').focus();
+      else email.focus();
+    }
+
+    const workspace = incoming ? incoming.workspace : saved?.workspace;
+    form.dataset.workspace = String(!!workspace);
+    const update = () => {
+      syncHandoff();
+      saveDraft();
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    document.addEventListener('tailor:resume-change', update);
+    promoToggle.addEventListener('click', saveDraft);
+    document.addEventListener('resumego:auth-ready', saveDraft);
+    addEventListener('pagehide', clearURL);
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        window.resetBtn(select('#submitBtn'));
+        if (!bar.hidden) refreshPreview();
+      }
+    });
+    cleanupInstead.addEventListener('click', () => {
+      cleanup.checked = true;
+      cleanup.dispatchEvent(new Event('change', { bubbles: true }));
+      select('#submitBtn').focus();
+    });
+    preview.addEventListener('click', () => {
+      details.hidden = !details.hidden;
+      preview.setAttribute('aria-expanded', String(!details.hidden));
+      select('.carried__cue').textContent = details.hidden ? 'Preview resume and posting ⌄' : 'Hide preview ⌃';
+      if (details.hidden) clearURL();
+      else refreshPreview();
+    });
+    edit.addEventListener('click', () => {
+      const folded = !card.classList.contains('is-carried');
+      setFolded(folded);
+      if (!folded) {
+        if (!details.hidden) preview.click();
+        (window.resumeMode === 'paste' ? resume : select('#uploadZone')).focus();
+      }
+      update();
+    });
+    if (incoming || saved) saveDraft();
+
+    if (incoming) {
+      session.remove('atshack:tailor:result:' + location.pathname);
+      session.remove('atshack:tailor:inline-result');
+    }
+    if (workspace) {
+      window.ATSHandoffMode = incoming?.mode || saved?.mode;
+      const { startWorkspaceCheckout } = await import('./tailor-flow.js');
+      startWorkspaceCheckout(form, !!incoming && !!incoming.email);
+    }
+    if (!incoming) {
+      const { restoreWorkspaceResult } = await import('./tailor-progress.js');
+      restoreWorkspaceResult();
+      const inline = session.get('atshack:tailor:inline-result');
+      if (inline && !document.querySelector('.tailor-progress')) window.showResult(inline);
+    }
+  }
+
+  init();
 })();
-
-/* ?promo=1 (or ?promo=CODE) opens the promo box on the tailor page and, for a code, prefills it so app.js wirePromo() validates it: one mechanism. */
-(function(){try{var q=new URLSearchParams(location.search).get('promo');if(!q)return;function go(){var pi=document.getElementById('promoCode'),pw=document.getElementById('promoInputWrap'),pt=document.getElementById('promoToggle');if(!pi||!pw)return;pw.removeAttribute('hidden');if(pt)pt.setAttribute('aria-expanded','true');if(q!=='1'){pi.value=q;pi.dispatchEvent(new Event('input',{bubbles:true}))}pi.focus({preventScroll:false})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()}catch(e){}})();

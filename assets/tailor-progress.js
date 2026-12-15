@@ -61,6 +61,11 @@ function addDownloads(container, result, tool) {
   }
 }
 
+export function restoreWorkspaceResult() {
+  const saved = window.ATSTailorSession.get('atshack:tailor:result:' + location.pathname);
+  if (saved?.result?.resume_text) showWorkspaceProgress(saved.body, false).done(saved.result);
+}
+
 export function showWorkspaceProgress(body, pending = true) {
   const dialog = document.createElement('dialog');
   const postage = Boolean(body.job_posting);
@@ -131,6 +136,7 @@ export function showWorkspaceProgress(body, pending = true) {
     delete dialog.dataset.scanning;
   }
   function close() {
+    if (!dialog.open) return;
     stopMotion();
     dialog.close();
     dialog.remove();
@@ -198,14 +204,23 @@ export function showWorkspaceProgress(body, pending = true) {
   }
   return {
     close,
+    fail(form, message, paste) {
+      close();
+      window.showTailorError(form, message, paste);
+    },
     done(result) {
+      // NO_LOST_INPUT: Restore the done screen without submitting the resume again.
+      window.ATSTailorSession.set('atshack:tailor:result:' + location.pathname, {
+        body: { resume: body.resume, job_posting: body.job_posting, user_email: body.user_email }, result
+      });
       isPending = false;
       stopMotion();
       const text = result.resume_text;
       const check = comparison(body.resume, text);
       steps.forEach(finishStep);
       dialog.dataset.done = '';
-      select('#tp-title').textContent = 'Sent to ' + (result.email || body.user_email);
+      const email = (result.email || body.user_email || '').trim();
+      select('#tp-title').textContent = email ? 'Sent to ' + email : 'Your resume is ready';
       status.textContent = check;
       select('.tp-resume h3').textContent = postage ? 'Tailored resume' : 'Updated resume';
       resume.textContent = text;
@@ -246,8 +261,12 @@ export function enhancePaidSuccess(body) {
     if (window._resumeText) {
       const heading = success.querySelector('.success-h');
       const delivered = success.querySelector('#deliveryEmail');
-      if (delivered.textContent === 'your email') delivered.textContent = body.email;
-      heading.textContent = 'Sent to ' + delivered.textContent;
+      const email = delivered.textContent || body.email;
+      if (email) {
+        delivered.textContent = email;
+        delivered.closest('[data-delivery]').hidden = false;
+        heading.textContent = 'Sent to ' + email;
+      }
       const summary = document.createElement('p');
       summary.className = 'success-sub';
       summary.textContent = comparison(body.resume, window._resumeText);
