@@ -10,7 +10,14 @@ function take(){return open().then(function(db){return new Promise(function(res)
  tx.oncomplete=function(){db.close();res(v)};tx.onerror=function(){res(null)}})}).catch(function(){return null}).then(function(v){
  if(!v){try{var raw=sessionStorage.getItem('atshack-handoff');if(raw){sessionStorage.removeItem('atshack-handoff');v=JSON.parse(raw)}}catch(e){}}
  return v&&v.at&&Date.now()-v.at<MAX_AGE?v:null})}
-window.ATSHandoff={put:put,take:take,putBuilder:function(v){return put(v,'builder')}};
+function putTailor(value) {
+  return put(value).catch(function () {
+    var fallback = Object.assign({}, value);
+    delete fallback.file;
+    sessionStorage.setItem('atshack-handoff', JSON.stringify(fallback));
+  });
+}
+window.ATSHandoff={put:put,take:take,putTailor:putTailor,putBuilder:function(v){return put(v,'builder')}};
 })();
 
 // The workspace's Stripe return keeps success.html in charge of fulfillment.
@@ -22,7 +29,7 @@ window.ATSHandoff={put:put,take:take,putBuilder:function(v){return put(v,'builde
     if (!sessionStorage.getItem('atshack:workspace:' + sid)) return;
   } catch (_) { return; }
   import('./tailor-flow.js').then(function (flow) {
-    var input = flow.takeCheckoutPreview(sid);
+    var input = flow.getCheckoutPreview(sid);
     if (input) return import('./tailor-progress.js').then(function (progress) {
       progress.enhancePaidSuccess(input);
     });

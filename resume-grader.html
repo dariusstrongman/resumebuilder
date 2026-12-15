@@ -166,13 +166,6 @@ els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><scri
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
 <script src="auth-nav.js"></script>
-<script src="/assets/handoff-store.js"></script><script src="/assets/handoff.js"></script>
-<script>/* v3 only: live scrolls to #generate on the same page; the v3 tailor form is /tailor.html, so hand the resume over and go there */
-(function(){var orig=window.upsellFromGrader;if(typeof orig!=="function")return;
-window.upsellFromGrader=function(){var file=window._graderResumeFile,text=window._graderResumeText;
-var last=window._graderLastResult,score=(last&&typeof last.score==="number")?last.score:null;
-window._checkoutSource="grader";track("grader_upsell_click",score!==null?{score:score}:{});
-var go=function(){window.location.href="/tailor.html"};
-if(window.ATSHandoff&&(file||text)){ATSHandoff.put({mode:"tailor",job:"",resumeText:file?"":(text||""),file:file||null,fileName:file?file.name:"",at:Date.now()}).then(go,go)}else go()}})();</script>
+<script src="/assets/handoff-store.js"></script>
 <!--/tools6:scripts--><script src="/assets/account-menu.js" defer></script>
 </body></html>
