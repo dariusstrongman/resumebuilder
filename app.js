@@ -878,6 +878,25 @@ function looksLikeBrokenExtraction(text) {
     return false;
 }
 
+// Rebuilds a PDF page's lines from PDF.js text items (same rule as assets/tailor-resume-file.js pdfPageText).
+// Every resume upload must send text WITH line breaks: the tailor engine cannot read a flat one-line resume.
+function pdfItemsToLines(items) {
+    var lines = [], line = '', prior = null;
+    (items || []).forEach(function(item) {
+        if (!('str' in item)) return;
+        if (!item.str.trim() && !item.hasEOL) return;
+        var height = Math.abs(item.height) || 10;
+        var x = item.transform[4], y = item.transform[5];
+        if (prior && Math.abs(y - prior.y) > Math.min(2.5, height * 0.22)) { lines.push(line.trim()); line = ''; }
+        if (line && prior && x - prior.end > height * 0.08 && !/\s$/.test(line) && !/^\s/.test(item.str)) line += ' ';
+        line += item.str;
+        prior = { y: y, end: x + item.width };
+        if (item.hasEOL) { lines.push(line.trim()); line = ''; prior = null; }
+    });
+    if (line.trim()) lines.push(line.trim());
+    return lines.join('\n').trim();
+}
+
 function extractTextFromFile(file) {
     return new Promise(function(resolve, reject) {
         var reader = new FileReader();
@@ -898,7 +917,8 @@ function extractTextFromFile(file) {
                                 (function(pageNum) {
                                     pdf.getPage(pageNum).then(function(page) {
                                         page.getTextContent().then(function(content) {
-                                            var text = content.items.map(function(item) { return item.str; }).join(' ');
+                                            // 12-15 (stupid-proof #1, RESUME_TEXT_HAS_LINES): keep the PDF's line breaks; the engine fails on flat text
+                                            var text = pdfItemsToLines(content.items);
                                             pages[pageNum - 1] = text;
                                             done++;
                                             if (done === total) {
