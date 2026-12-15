@@ -8,6 +8,8 @@ import {
 import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { resumePdf } from "./pdf";
+import { PageChoice } from "./page-choice-control";
+import type { PageChoiceValue } from "./page-choice";
 import type { ResumeRenderOptions } from "./vendor/pdf/context";
 GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 
@@ -15,10 +17,12 @@ export function Preview({
   data,
   options,
   onPageFill,
+  onPageChoiceChange,
 }: {
   data: ResumeData;
   options?: ResumeRenderOptions;
   onPageFill?: (fill: number) => void;
+  onPageChoiceChange?: (choice: PageChoiceValue) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [rendered, setRendered] = useState<{
@@ -112,7 +116,9 @@ export function Preview({
             ? "Preview failed"
             : loading
               ? "Updating preview..."
-              : `${doc?.numPages ?? 1} page${doc?.numPages === 1 ? "" : "s"} · ${data.metadata.page.format === "letter" ? "Letter" : "A4"}`}
+              : doc
+                ? `${doc.numPages} page${doc.numPages === 1 ? "" : "s"} · ${data.metadata.page.format === "letter" ? "Letter" : "A4"}`
+                : ""}
         </span>
         <div className="zoom">
           <button
@@ -150,6 +156,13 @@ export function Preview({
           </button>
         </div>
       </div>
+      {onPageChoiceChange && (
+        <PageChoice
+          choice={data.pageChoice === 2 ? 2 : 1}
+          renderedPages={!loading && !error ? doc?.numPages : undefined}
+          onChange={onPageChoiceChange}
+        />
+      )}
       {error && (
         <div role="alert" className="error">
           {error}{" "}

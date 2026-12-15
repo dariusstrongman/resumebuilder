@@ -4,33 +4,36 @@ import type { ResumeData } from "./vendor/schema/resume/data";
 import { journeyPreview } from "./sample-resume";
 import { Preview } from "./preview";
 import { PreviewDialog } from "./preview-dialog";
+import type { PageChoiceValue } from "./page-choice";
 
 export function JourneyPreview({
   data,
   lookStep,
-  imported = false,
+  showSamples = true,
   onPageFill,
   barNote,
+  onPageChoiceChange,
 }: {
   data: ResumeData;
   lookStep: boolean;
-  imported?: boolean;
+  showSamples?: boolean;
   onPageFill?: (fill: number) => void;
   /** Phone strip: a line that replaces the caption (step 9 blocked-download reason, next to the sticky Download). */
   barNote?: string;
+  onPageChoiceChange?: (choice: PageChoiceValue) => void;
 }) {
   const preview = useMemo(
-    () => (imported ? { data, sampleSections: [] } : journeyPreview(data)),
-    [data, imported],
+    () => (showSamples ? journeyPreview(data) : { data, sampleSections: [] }),
+    [data, showSamples],
   );
   const options = useMemo(
-    () => ({ previewSampleSections: preview.sampleSections }),
-    [preview],
+    () => preview.sampleSections.length
+      ? { previewSampleSections: preview.sampleSections }
+      : undefined,
+    [preview.sampleSections],
   );
-  // Drop the previous PDF immediately when its sample skills no longer apply.
-  const sampleSkillsKey = preview.sampleSections.includes("skills")
-    ? preview.data.sections.skills.items[0].keywords.join("|")
-    : "";
+  // Drop the old PDF immediately when the draft replaces its sample content.
+  const previewKey = preview.sampleSections.length ? "sample" : "draft";
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"page" | "reading">("page");
   const caption = preview.sampleSections.length
@@ -51,10 +54,11 @@ export function JourneyPreview({
           <p>{caption}</p>
         </div>
         <Preview
-          key={sampleSkillsKey}
+          key={previewKey}
           data={preview.data}
           options={options}
           onPageFill={onPageFill}
+          onPageChoiceChange={onPageChoiceChange}
         />
         {preview.sampleSections.length > 0 && (
           <p className="preview-note">
@@ -72,7 +76,7 @@ export function JourneyPreview({
         ) : (
           <div className="page-peek" aria-hidden="true" onClick={show}>
             <Preview
-              key={sampleSkillsKey}
+              key={previewKey}
               data={preview.data}
               options={options}
             />
@@ -125,9 +129,10 @@ export function JourneyPreview({
           ) : (
             <div className="sheet-pdf">
               <Preview
-                key={sampleSkillsKey}
+                key={previewKey}
                 data={preview.data}
                 options={options}
+                onPageChoiceChange={onPageChoiceChange}
               />
             </div>
           )}

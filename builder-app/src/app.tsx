@@ -14,7 +14,12 @@ import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import { builderTemplates } from "@reactive-resume/schema/templates";
 import type { ResumeStore, SavedResume } from "./store";
 import { Journey, SignInNudge } from "./journey";
-import { DownloadDialog } from "./download-dialog";
+import { DownloadButton, DownloadDialog } from "./download-dialog";
+import {
+  downloadMissingText,
+  downloadReadiness,
+  trackDownloadBlocked,
+} from "./readiness";
 import { ConfirmDialog, UndoToast } from "./confirm-dialog";
 import {
   paidSession,
@@ -88,6 +93,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
           jobIndex: 0,
           educationIndex: 0,
           bulletIndex: 0,
+          lookChosen: true,
         },
       });
       window.ATSAnalytics?.toolStart("builder");
@@ -269,6 +275,18 @@ function Workspace({
   const [busy, setBusy] = useState("");
   const [exportKind, setExportKind] = useState<"PDF" | "DOCX">("PDF");
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const readiness = downloadReadiness(data);
+  const downloadReason = readiness.ready
+    ? undefined
+    : downloadMissingText(readiness.missing);
+  function openDownload() {
+    const readiness = downloadReadiness(current.current);
+    if (!readiness.ready) {
+      trackDownloadBlocked(readiness.missing);
+      return;
+    }
+    if (!busy) setDownloadOpen(true);
+  }
   const [payNote, setPayNote] = useState("");
   const [confirm, setConfirm] = useState<"start" | "delete" | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
@@ -331,7 +349,8 @@ function Workspace({
             );
           }
           setPayNote("Payment confirmed. Your resume is ready to download.");
-          setDownloadOpen(true);
+          if (downloadReadiness(current.current).ready) setDownloadOpen(true);
+          else setMessage("Payment confirmed. Your download is unlocked.");
         } else {
           setPayNote("");
           setMessage(
@@ -630,6 +649,20 @@ function Workspace({
   }
   return (
     <div className={`workspace mobile-${view}`}>
+      <style>{`
+        .workspace-download { display: flex; align-items: center; gap: var(--bx-2); }
+        .workspace-download button { padding-inline: var(--bx-5); }
+        .workspace-mobile-download-note { display: none; }
+        @media (max-width: 767px) {
+          .workspace .document-actions {
+            grid-template-columns: auto minmax(0, 1fr);
+            grid-template-areas: "title title" "history more";
+          }
+          .workspace .exports > .more-menu { justify-self: end; }
+          .workspace-download { display: none; }
+          .workspace-mobile-download-note { display: block; }
+        }
+      `}</style>
       <div className="document-actions">
         <div className="document-title">
           <label htmlFor="resume-name">Resume name</label>
@@ -720,16 +753,19 @@ function Workspace({
               <option>DOCX</option>
             </select>
           </label>
-          <button
-            type="button"
-            className="primary"
-            disabled={Boolean(busy)}
-            onClick={() => {
-              setDownloadOpen(true);
-            }}
-          >
-            Download
-          </button>
+          <div className="workspace-download">
+            {downloadReason && (
+              <span id="workspace-download-reason">{downloadReason}</span>
+            )}
+            <DownloadButton
+              data={data}
+              readiness={readiness}
+              busy={Boolean(busy)}
+              className="primary"
+              describedBy="workspace-download-reason"
+              onOpen={openDownload}
+            />
+          </div>
           <MoreMenu
             onBackup={() => void exportFile("JSON")}
             onRestore={() => file.current?.click()}
@@ -811,6 +847,7 @@ function Workspace({
       )}
       {downloadOpen && (
         <DownloadDialog
+          data={data}
           name={name}
           format={exportKind}
           resumeId={initial.id}
@@ -906,9 +943,36 @@ function Workspace({
             )}
           </div>
         </aside>
-        <Preview data={data} />
+        <Preview
+          data={data}
+          onPageChoiceChange={(choice) =>
+            update((draft) => {
+              draft.pageChoice = choice;
+            }, true)
+          }
+        />
       </main>
-      <MobileTabBar view={view} onModeChange={choose} />
+      {downloadReason && (
+        <div
+          id="mobile-download-reason"
+          className="download-note workspace-mobile-download-note"
+        >
+          {downloadReason}
+        </div>
+      )}
+      <MobileTabBar
+        view={view}
+        onModeChange={choose}
+        download={
+          <DownloadButton
+            data={data}
+            readiness={readiness}
+            busy={Boolean(busy)}
+            describedBy="mobile-download-reason"
+            onOpen={openDownload}
+          />
+        }
+      />
     </div>
   );
 }

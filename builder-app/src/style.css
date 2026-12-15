@@ -291,6 +291,11 @@ body {
   font-weight: 600;
   color: var(--ink-2);
 }
+.journey-field-error {
+  color: var(--bad);
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+}
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

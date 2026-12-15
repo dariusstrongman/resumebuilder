@@ -162,3 +162,22 @@ export function htmlToText(html: string) {
   doc.querySelectorAll("li,br").forEach((el) => el.append("\n"));
   return (doc.body.textContent || "").trimEnd();
 }
+
+export const hasRichTextContent = (html: string) =>
+  Boolean(html.replace(/<[^>]*>|&nbsp;|&#0*160;|&#x0*a0;/gi, "").trim());
+
+/** Entry IDs, formatting and empty nested fields do not make a draft resume entry. */
+export function hasResumeItemContent(item: object): boolean {
+  return Object.entries(item).some(([field, value]) => {
+    if (["id", "icon", "iconColor"].includes(field)) return false;
+    if (typeof value === "string") {
+      return field === "description" || field === "content"
+        ? hasRichTextContent(value)
+        : Boolean(value.trim());
+    }
+    if (field === "present") return value === true;
+    return Boolean(
+      value && typeof value === "object" && hasResumeItemContent(value),
+    );
+  });
+}
