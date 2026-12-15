@@ -949,7 +949,7 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 </div></div><style>.nav2__in{visibility:visible}</style></header><script>(function(){var h=document.currentScript.previousElementSibling;h.setAttribute("data-live","");function s(){var y=scrollY,o=h.hasAttribute("data-scrolled");if(!o&&y>24)h.setAttribute("data-scrolled","");else if(o&&y<4)h.removeAttribute("data-scrolled")}s();addEventListener("scroll",s,{passive:true})})();</script><script>(function(){var p=document.querySelector(".pm__signin");if(!p)return;function s(i){if(i){p.textContent="Account";p.href="/account.html";p.setAttribute("data-auth","in")}else if(p.getAttribute("data-auth")==="in"){p.textContent="Sign in";p.href="/login.html";p.removeAttribute("data-auth")}}try{var r=localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token");if(r){var q=JSON.parse(r);if(q&&(q.access_token||(q.currentSession&&q.currentSession.access_token)))s(1)}}catch(e){}document.addEventListener("resumego:auth-ready",function(e){s(e.detail&&e.detail.user)})})();</script><main id="main"><section class="tl" aria-labelledby="tl-h"><div class="wrap tl__in">
 <div class="tl__copy"><p class="eyebrow"><b>$1</b> per resume · no account · PDF + Word by email</p>
 <h1 id="tl-h">Tailor your resume</h1>
-<p class="tl__lead">Check your resume and the posting, add the email the files go to, and pay $1 through Stripe. Your PDF and Word file arrive in about 60 seconds.</p>
+<p class="tl__lead">Check your resume and the posting, then add the email where we should send the files. Your PDF and Word file arrive in about 60 seconds.</p>
 <p class="tl__got" data-got hidden>Your resume and the job posting came over from the home page. Add your email to finish.</p>
 <ul class="trust"><li>Never makes anything up</li><li>One plain single-column format</li><li>Free fix or refund if it breaks</li></ul></div>
 <!-- the live form (atshack.com #generate): same ids, names and order, so app.js and handoff.js work on it unchanged -->
@@ -975,8 +975,8 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div class="field"><label for="userEmail" class="field-label"><span class="field-num">3</span><span class="field-name">Email</span></label>
 <input type="email" id="userEmail" placeholder="you@example.com" class="email-input" required autocomplete="email">
 <p class="field-hint">We email the files here. Double-check the spelling.</p></div>
-<div class="promo-wrap"><button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack or promo code?</button>
-<div class="promo-input-wrap" id="promoInputWrap" hidden><label class="sr" for="promoCode">10-pack or promo code</label><input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" class="promo-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="promo-status" id="promoStatus" aria-live="polite"></span></div></div>
+<div class="promo-wrap"><button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack code?</button>
+<div class="promo-input-wrap" id="promoInputWrap" hidden><label class="sr" for="promoCode">10-pack code</label><input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" class="promo-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="promo-status" id="promoStatus" aria-live="polite"></span></div></div>
 <div class="field"><p class="field-label" id="len-k"><span class="field-name">Resume length</span></p>
 <div class="mode-picker mode-picker--len" role="radiogroup" aria-labelledby="len-k">
 <label class="mode-option"><input type="radio" name="page_pref" value="1" checked><span class="mode-card"><span class="mode-title">1 page (highly recommended for ATS)</span></span></label>
@@ -987,7 +987,7 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <p class="pay-trust"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g></svg><span>PDF + Word by email in about 60 seconds</span></p>
 <p class="tl__local" id="localNote" role="status" hidden></p><div id="resultArea" class="result-area" style="display:none;"><div id="resultContent"></div></div>
 <p class="form-fine form-fine--guarantee">Broken or unusable output? We regenerate it or refund your dollar. No questions: <a href="mailto:contact@atshack.com">contact@atshack.com</a></p>
-<p class="form-fine">Paid once via Stripe. Delivered to your inbox. On the $1 path your resume is processed in memory and discarded after delivery. (Pro accounts save to your dashboard.)</p>
+<p class="form-fine" data-tailor-payment-note>Paid once via Stripe. Delivered to your inbox. On the $1 path your resume is processed in memory and discarded after delivery. (Pro accounts save to your dashboard.)</p>
 </form>
 </aside>
 </div></section>

@@ -25,6 +25,11 @@ export async function requestTailoring(body) {
   return response.json();
 }
 
+export function confirmCheckoutPrice(body) {
+  const price = body.include_cover_letter ? '$1.50' : '$1.00';
+  return confirm('This tailoring now costs ' + price + '. Continue to checkout?');
+}
+
 export function goToCheckout(url, body, inputMethod) {
   const checkout = new URL(url);
   const session = checkout.pathname.split('/').find((part) => /^cs_(live|test)_[A-Za-z0-9]+$/.test(part));
@@ -73,7 +78,7 @@ export function startWorkspaceCheckout(form, carried) {
         (!cleanup && postingText.length < 50) || job.length > window.MAX_JOB_CHARS) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (button.disabled) return;
+    if (button.disabled || window.promoChecking) return;
     const body = buildTailorBody({
       resume, job, cover: !cleanup && cover.checked,
       pages: form.querySelector('[name="page_pref"]:checked')?.value,
@@ -91,9 +96,7 @@ export function startWorkspaceCheckout(form, carried) {
       const result = await requestTailoring(body);
       if (result?.payment_url) {
         progress?.close();
-        if (result.pro_cap_reached && !progress && !confirm(
-          'You’ve used your 50 monthly Pro tailorings. Continue for ' + (body.amount === 150 ? '$1.50' : '$1.00') + '?'
-        )) return;
+        if ((progress || result.pro_cap_reached) && !confirmCheckoutPrice(body)) return;
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {

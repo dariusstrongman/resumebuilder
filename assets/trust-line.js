@@ -9,7 +9,8 @@
     var st = document.createElement("style");
     st.id = "trust-line-css";
     st.textContent = ".trust-line{display:block;flex:0 0 100%;grid-column:1/-1;width:100%;box-sizing:border-box;margin:8px 0 0;font-size:13px;line-height:1.45;" +
-      "font-weight:500;color:var(--trust-line-ink,inherit);text-align:inherit}.trust-wrap>.btn,.trust-wrap>button{width:100%}.trust-line a{color:inherit!important;text-decoration:underline;text-underline-offset:2px}";
+      "font-weight:500;color:var(--trust-line-ink,inherit);text-align:inherit}.trust-wrap>.btn,.trust-wrap>button{width:100%}.trust-line a{color:inherit!important;text-decoration:underline;text-underline-offset:2px}" +
+      "[data-free-tailoring] .trust-line,[data-free-tailoring] [data-tailor-payment-note]{display:none}";
     document.head.appendChild(st);
   }
   function add(btn) {
