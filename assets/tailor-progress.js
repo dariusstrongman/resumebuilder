@@ -86,7 +86,11 @@ export function showWorkspaceProgress(body, pending = true) {
         <div class="tp-scroll" role="region" tabindex="0" aria-label="Posting matches"><div class="tp-posting-text"></div></div>
       </section>
     </div>
-    <div class="tp-downloads" hidden></div>`;
+    <div class="tp-downloads" hidden></div>
+    <section class="tp-checks" aria-labelledby="tp-checks-title" hidden>
+      <h3 id="tp-checks-title">Check before you send</h3>
+      <ul></ul>
+    </section>`;
   const select = (selector) => dialog.querySelector(selector);
   const status = select('.tp-status');
   const list = select('.tp-steps');
@@ -95,6 +99,8 @@ export function showWorkspaceProgress(body, pending = true) {
   const resume = select('.tp-paper');
   const dismiss = select('.tp-close');
   const downloads = select('.tp-downloads');
+  const checks = select('.tp-checks');
+  const checkList = checks.querySelector('ul');
   const labels = postage
     ? ['Reading the posting', 'Matching your experience', 'Writing', 'Checking every line']
     : ['Reading your resume', 'Writing', 'Checking every line'];
@@ -207,6 +213,16 @@ export function showWorkspaceProgress(body, pending = true) {
       posting.closest('.tp-scroll').scrollTop = 0;
       addDownloads(downloads, result, postage ? 'tailor' : 'cleanup');
       downloads.hidden = !downloads.childElementCount;
+
+      const items = Array.isArray(result.check_before_send) ? result.check_before_send : [];
+      checkList.replaceChildren();
+      for (const item of items) {
+        if (typeof item !== 'string' || !item.trim()) continue;
+        const bullet = document.createElement('li');
+        bullet.textContent = item.trim();
+        checkList.append(bullet);
+      }
+      checks.hidden = !checkList.childElementCount;
       dismiss.hidden = false;
       dismiss.focus({ preventScroll: true });
     }
