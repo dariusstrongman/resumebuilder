@@ -68,6 +68,7 @@ function setView(view) {
 }
 
 function openEditor() {
+  window.ATSAnalytics?.toolStart(window.getResumeMode());
   editIntent++;
   importing = false;
   resumeStatus.textContent = '';
@@ -123,6 +124,11 @@ async function readFile(picked) {
     displayText = extracted.display.slice(0, window.MAX_RESUME_CHARS);
     originalFile = picked;
     renderResume();
+    const tool = window.getResumeMode();
+    window.ATSAnalytics?.toolStart(tool);
+    window.track('resume_uploaded', {
+      tool, file_type: picked.name.split('.').pop().toLowerCase(), file_size_kb: Math.round(picked.size / 1024)
+    });
     resumeStatus.textContent = '';
     select('[data-replace]').focus();
   } catch (_) {
@@ -190,6 +196,7 @@ new MutationObserver(() => {
   if (label !== price.textContent) price.textContent = label;
 }).observe(price, { childList: true });
 job.addEventListener('input', () => {
+  window.ATSAnalytics?.toolStart(window.getResumeMode());
   const words = job.value.trim().match(/\S+/g)?.length || 0;
   select('[data-word-count]').textContent = words.toLocaleString() + (words === 1 ? ' word' : ' words');
 });
@@ -231,6 +238,7 @@ form.addEventListener('submit', async (event) => {
     return;
   }
   const mode = window.getResumeMode();
+  window.ATSAnalytics?.toolStart(mode);
   const posting = mode === 'cleanup' ? '' : job.value.trim();
   if (mode === 'tailor' && posting.replace(/https?:\/\/\S+/g, '').trim().length < 50) {
     setError(/https?:\/\//.test(posting)
@@ -269,12 +277,11 @@ form.addEventListener('submit', async (event) => {
     const body = buildTailorBody({
       resume: text, job: posting, cover: wantsCover, pages, email: address, promo
     });
-    window.track('begin_checkout', { with_cover_letter: wantsCover, input_method: inputMethod, source: 'workspace' });
     progress = showWorkspaceProgress(body);
     const result = await requestTailoring(body);
     if (result?.payment_url) {
       progress.close();
-      goToCheckout(result.payment_url, body);
+      goToCheckout(result.payment_url, body, inputMethod);
       leaving = true;
     } else if (result?.resume_text) {
       progress.done(result);

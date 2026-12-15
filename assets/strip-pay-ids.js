@@ -7,7 +7,12 @@
     var u = new URL(location.href), v = null, hit = false;
     ["session_id", "pay_session"].forEach(function (k) {
       var x = u.searchParams.get(k);
-      if (x) { v = v || x; u.searchParams.delete(k); hit = true; }
+      if (x) {
+        if (k === 'pay_session') window.__atshackPaySession = x;
+        v = v || x;
+        u.searchParams.delete(k);
+        hit = true;
+      }
     });
     var key = "atshack.paysid:" + location.pathname;
     if (hit) {

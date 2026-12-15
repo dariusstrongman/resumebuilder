@@ -25,7 +25,7 @@ export async function requestTailoring(body) {
   return response.json();
 }
 
-export function goToCheckout(url, body) {
+export function goToCheckout(url, body, inputMethod) {
   const checkout = new URL(url);
   const session = checkout.pathname.split('/').find((part) => /^cs_(live|test)_[A-Za-z0-9]+$/.test(part));
   if (session) {
@@ -35,6 +35,7 @@ export function goToCheckout(url, body) {
       }));
     } catch (_) {}
   }
+  window.ATSAnalytics?.startTailorCheckout(url, body, inputMethod, 'workspace');
   location.assign(checkout.href);
 }
 
@@ -64,6 +65,7 @@ export function startWorkspaceCheckout(form, carried) {
     if (window.resumeMode !== 'paste') return;
     const resume = form.querySelector('#resumeText').value.trim();
     const cleanup = window.getResumeMode() === 'cleanup';
+    if (window.getResumeMode() !== carried.mode) window.ATSAnalytics?.toolStart(window.getResumeMode());
     const job = cleanup ? '' : form.querySelector('#jobText').value.trim();
     const postingText = job.replace(/https?:\/\/\S+/g, '').trim();
     const minResume = carried.inputMethod === 'upload' && resume === carried.resumeText ? 50 : 100;
@@ -79,9 +81,7 @@ export function startWorkspaceCheckout(form, carried) {
     });
     button.disabled = true;
     form.setAttribute('aria-busy', 'true');
-    window.track('begin_checkout', {
-      with_cover_letter: body.include_cover_letter, input_method: carried.inputMethod, source: 'workspace'
-    });
+    const inputMethod = resume === carried.resumeText ? carried.inputMethod : 'paste';
     let progress;
     try {
       if (body.promo_code || window.isProUnderCap()) {
@@ -94,7 +94,7 @@ export function startWorkspaceCheckout(form, carried) {
         if (result.pro_cap_reached && !progress && !confirm(
           'You’ve used your 50 monthly Pro tailorings. Continue for ' + (body.amount === 150 ? '$1.50' : '$1.00') + '?'
         )) return;
-        goToCheckout(result.payment_url, body);
+        goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
           const { showWorkspaceProgress } = await import('./tailor-progress.js');

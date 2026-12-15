@@ -40,7 +40,7 @@ function comparison(original, output) {
     ' with your original. ' + unchanged + ' stayed the same.';
 }
 
-function addDownloads(container, result) {
+function addDownloads(container, result, tool) {
   const files = [
     ['resume_pdf_base64', 'application/pdf', 'tailored_resume.pdf', 'Download PDF'],
     ['resume_docx_base64', 'application/msword', 'tailored_resume.doc', 'Download Word'],
@@ -54,6 +54,9 @@ function addDownloads(container, result) {
     link.href = 'data:' + mime + ';base64,' + result[key];
     link.download = filename;
     link.textContent = label;
+    link.addEventListener('click', () => window.ATSAnalytics?.track('download', {
+      tool, file_name: filename, file_extension: filename.split('.').pop()
+    }));
     container.append(link);
   }
 }
@@ -202,7 +205,7 @@ export function showWorkspaceProgress(body, pending = true) {
       resume.textContent = text;
       resume.closest('.tp-scroll').scrollTop = 0;
       posting.closest('.tp-scroll').scrollTop = 0;
-      addDownloads(downloads, result);
+      addDownloads(downloads, result, postage ? 'tailor' : 'cleanup');
       downloads.hidden = !downloads.childElementCount;
       dismiss.hidden = false;
       dismiss.focus({ preventScroll: true });

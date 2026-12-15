@@ -90,6 +90,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
           bulletIndex: 0,
         },
       });
+      window.ATSAnalytics?.toolStart("builder");
       location.hash = `/start/${newId}`;
     } catch (error) {
       setError(errorText(error));
@@ -145,6 +146,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
             },
           });
           saved = await store.load(newId);
+          if (!stopped) window.ATSAnalytics?.toolStart("builder");
         }
         if (!stopped) setRecord(saved!);
       } else if (match || route === "#/") {
@@ -310,6 +312,24 @@ function Workspace({
         const token = await store.accessToken?.();
         const access = await verifyAccess(initial.id, token, back.session);
         if (access.unlocked) {
+          const session = back.session;
+          // An unlock can also come from Pro, a Tailor order, or a pack credit.
+          // Match this return to a checkout created for this resume.
+          if (
+            session &&
+            access.via === "paid" &&
+            !access.source &&
+            window.ATSAnalytics?.checkoutDetails(session)?.resumeId ===
+              initial.id
+          ) {
+            void window.ATSAnalytics.trackPurchase(
+              session,
+              "builder",
+              1,
+              "builder_download",
+              "Resume Builder Download",
+            );
+          }
           setPayNote("Payment confirmed. Your resume is ready to download.");
           setDownloadOpen(true);
         } else {
@@ -444,6 +464,7 @@ function Workspace({
   async function newResume() {
     try {
       await persist();
+      window.ATSAnalytics?.toolStart("builder");
       location.hash = `/r/${id()}`;
     } catch {
       /* Keep this document open until the save or a backup succeeds. */
@@ -491,6 +512,11 @@ function Workspace({
           ),
           "json",
         );
+      if (kind !== "JSON")
+        window.ATSAnalytics?.track("download", {
+          tool: "builder",
+          file_extension: kind.toLowerCase(),
+        });
       setMessage(`${kind} downloaded.`);
     } catch (e) {
       setMessage(`Download failed: ${errorText(e)}`);

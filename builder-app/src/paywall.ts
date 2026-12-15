@@ -164,6 +164,8 @@ export async function createCheckout(
   if (json.already_paid === true) return null;
   if (typeof json.url !== "string" || !json.url.startsWith("https://"))
     throw new Error("Checkout did not start. Try again.");
+  if (typeof json.session_id === "string")
+    window.ATSAnalytics?.rememberCheckout(json.session_id, { resumeId });
   return json.url;
 }
 
@@ -173,7 +175,8 @@ export type PayReturn = { session?: string; cancelled?: boolean };
 let pending: PayReturn | undefined = (() => {
   if (typeof location === "undefined") return undefined; // build-time prerender has no address
   const q = new URLSearchParams(location.search);
-  const session = q.get("pay_session") || undefined;
+  const session =
+    window.__atshackPaySession || q.get("pay_session") || undefined;
   const cancelled = q.has("pay_cancel");
   return session || cancelled ? { session, cancelled } : undefined;
 })();
