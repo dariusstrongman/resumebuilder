@@ -219,7 +219,6 @@ assert(
   !JSON.stringify(repaired.resume).includes("Reviewed the weekly record."),
 );
 assert.deepEqual(repaired.resume.other[0].lines, [
-  "Volunteer",
   "Packed boxes every Saturday.",
 ]);
 rows.push({

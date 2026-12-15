@@ -10,6 +10,8 @@ export type JourneyState = {
   jobIndex: number;
   educationIndex: number;
   bulletIndex: number;
+  lookChosen?: boolean;
+  jobDateInputs?: Record<string, [start: string, end: string]>;
   complete?: boolean;
   source?: "import";
   sortedOnDevice?: boolean;

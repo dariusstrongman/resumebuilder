@@ -1,4 +1,9 @@
 import {
+  parsePeriod,
+  type PeriodEndpoint,
+} from "../vendor/schema/resume/period";
+import { getHeadingKind } from "./fallback-parser";
+import {
   emptyParsedResume,
   parsedResumeSchema,
   type ParsedResume,
@@ -26,7 +31,7 @@ const tokens = (s: string) =>
   normalizeImport(s).match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? [];
 export function sourceLineCovered(line: string, values: string[]) {
   const normalized = normalizeImport(line);
-  if (!normalized) return true;
+  if (!normalized || getHeadingKind(line)) return true;
   if (values.some((v) => normalizeImport(v).includes(normalized))) return true;
   // Split headers, contact and date rows may live in several separate fields.
   const fragments = values
@@ -35,6 +40,27 @@ export function sourceLineCovered(line: string, values: string[]) {
   const coveredTokens = new Set(fragments.flatMap(tokens));
   const required = tokens(normalized);
   return required.length > 0 && required.every((t) => coveredTokens.has(t));
+}
+
+function monthIndex(date: PeriodEndpoint | undefined, defaultMonth: number) {
+  return date ? date.year * 12 + (date.month ?? defaultMonth) : 0;
+}
+
+function sortJobsNewestFirst(jobs: ParsedResume["experience"]) {
+  return jobs
+    .map((job) => {
+      const period = parsePeriod(job.dates);
+      const ongoing =
+        period?.ongoing || /^(present|current|now)$/i.test(job.dates.trim());
+      return {
+        job,
+        ongoing: Number(ongoing),
+        end: ongoing ? 0 : monthIndex(period?.end ?? period?.start, 12),
+        start: monthIndex(period?.start, 1),
+      };
+    })
+    .sort((a, b) => b.ongoing - a.ongoing || b.end - a.end || b.start - a.start)
+    .map(({ job }) => job);
 }
 
 /** Reject unsupported model strings, then retain every uncovered line in original order. */
@@ -59,6 +85,15 @@ export function reconcileImport(sourceText: string, parsed: unknown) {
   const resume: ParsedResume = checked.success
     ? checked.data
     : emptyParsedResume();
+  resume.experience = sortJobsNewestFirst(resume.experience);
+  resume.other = resume.other.flatMap(({ heading, lines }) => {
+    const kind = getHeadingKind(heading);
+    const content = lines.filter((line) => !getHeadingKind(line));
+    if (!content.length && (kind || !heading)) return [];
+    return [
+      { heading: kind && kind !== "other" ? "Other" : heading, lines: content },
+    ];
+  });
   const kept = importStrings(resume);
   const lines = sourceText.split(/\r?\n/).filter((line) => line.trim());
   const missing = lines.filter((line) => !sourceLineCovered(line, kept));
@@ -69,7 +104,6 @@ export function reconcileImport(sourceText: string, parsed: unknown) {
     if (existing) existing.lines.push(...missing);
     else resume.other.push({ heading: "Other", lines: missing });
   }
-  resume.other = resume.other.filter((s) => s.heading || s.lines.length);
   return {
     resume,
     dropped,
