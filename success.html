@@ -9,6 +9,7 @@
       gtag('js', new Date());
       gtag('config', 'G-RW4Z3ETF5P');gtag('config', 'AW-18121492223');
     </script>
+    <script src="/assets/analytics.js"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Your Resume is Ready | ATSHack</title>
@@ -170,6 +171,8 @@
     var sessionId = window.__atshackSid || params.get('session_id');
     var isPromo = params.get('promo') === '1';
     var isPack = params.get('pack') === '1';
+    var checkout = window.ATSAnalytics?.checkoutDetails(sessionId);
+    var resumeTool = checkout?.tool || 'tailor';
 
     var fetchBody = null;
     if (isPack) {
@@ -202,6 +205,7 @@
             showError('Submission was corrupted. Tailor again from the home page.');
             return;
         }
+        resumeTool = fetchBody.job_posting ? 'tailor' : 'cleanup';
     } else if (sessionId) {
         fetchBody = { mode: 'fulfill', session_id: sessionId };
     } else {
@@ -227,7 +231,13 @@
         // cap, but server actually returned a payment_url (cap reached). Send
         // them to Stripe instead of showing an error.
         if (data && data.payment_url) {
-            try { sessionStorage.removeItem('resumegoPromoPayload'); } catch(e) {}
+            var inputMethod = 'paste';
+            try {
+                inputMethod = sessionStorage.getItem('resumegoPromoInputMethod') || inputMethod;
+                sessionStorage.removeItem('resumegoPromoInputMethod');
+                sessionStorage.removeItem('resumegoPromoPayload');
+            } catch(e) {}
+            window.ATSAnalytics?.startTailorCheckout(data.payment_url, fetchBody, inputMethod, 'success_fallback');
             window.location.href = data.payment_url;
             return;
         }
@@ -236,6 +246,7 @@
                 try {
                     sessionStorage.setItem('resumegoPromoResult', JSON.stringify(data));
                     sessionStorage.removeItem('resumegoPromoPayload');
+                    sessionStorage.removeItem('resumegoPromoInputMethod');
                 } catch(e) {}
             }
             showSuccess(data);
@@ -273,12 +284,10 @@
             banner.style.display = 'inline-flex';
         }
 
-        if (window.gtag && !isPromo) {
-            gtag('event', 'purchase', {
-                currency: 'USD',
-                value: data.cover_letter_text ? 1.50 : 1.00,
-                items: [{ item_id: 'resume_tailor', item_name: 'Tailored Resume', quantity: 1 }]
-            });
+        if (!isPromo && fetchBody?.mode === 'fulfill') {
+            window.ATSAnalytics?.trackPurchase(sessionId, resumeTool,
+                checkout?.value ?? (data.cover_letter_text ? 1.50 : 1.00), 'resume_tailor',
+                resumeTool === 'cleanup' ? 'Cleaned Up Resume' : 'Tailored Resume');
         }
 
         var btns = document.getElementById('downloadBtns');
@@ -388,6 +397,7 @@
 
     window.trackDownload = function(which) {
         if (window.gtag) gtag('event', 'file_download', { file_name: which });
+        window.ATSAnalytics?.track('download', { tool: resumeTool, file_name: which });
     };
 
     window.copyToClipboard = function() {
@@ -404,6 +414,7 @@
     window.downloadPdfFallback = function() {
         if (!window._resumeText) return;
         var w = window.open('', '_blank');
+        if (!w) return;
         var lines = window._resumeText.split('\n');
         var html = '<html><head><style>body{margin:0.4in 0.55in;font-family:Georgia,serif;color:#1a1a1a;font-size:11px;line-height:1.45;}h1{text-align:center;font-size:20px;margin:0;letter-spacing:1px;}p.contact{text-align:center;font-size:9px;color:#333;margin:2px 0 8px;}h2{font-size:11px;text-transform:uppercase;letter-spacing:1px;border-bottom:1.5px solid #000;padding-bottom:2px;margin:12px 0 6px;}li{font-size:10.5px;margin-bottom:1px;}p.line{font-size:10.5px;margin:1px 0;}.role-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:6px 0 2px;}.role-left{flex:1;font-size:11px;}.role-date{font-style:italic;font-size:10px;color:#333;white-space:nowrap;}</style></head><body>';
         for (var i = 0; i < lines.length; i++) {
@@ -428,7 +439,7 @@
         }
         html += '</body></html>';
         w.document.write(html); w.document.close();
-        setTimeout(function() { w.print(); }, 500);
+        setTimeout(function() { trackDownload('resume_pdf'); w.print(); }, 500);
     };
 
     function showPack(data) {
@@ -441,13 +452,7 @@
         if (data.user_email) {
             document.getElementById('packDeliveryEmail').textContent = data.user_email;
         }
-        if (window.gtag) {
-            gtag('event', 'purchase', {
-                currency: 'USD',
-                value: 5.00,
-                items: [{ item_id: 'resume_pack_10', item_name: '10-Pack', quantity: 1 }]
-            });
-        }
+        window.ATSAnalytics?.trackPurchase(sessionId, 'pack', 5.00, 'resume_pack_10', '10-Pack');
         var btn = document.getElementById('packCopyBtn');
         if (btn) {
             btn.addEventListener('click', function() {

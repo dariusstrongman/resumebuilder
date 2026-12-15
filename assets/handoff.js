@@ -43,6 +43,7 @@ function fill(){var form=document.getElementById('resumeForm');if(!form)return;t
   refresh();addEventListener('pagehide',clearURL)}
  var em=document.getElementById('userEmail');
  if(v.workspace) {
+   window.ATSHandoffMode=v.mode;
    import('./tailor-flow.js').then(function(flow){flow.startWorkspaceCheckout(form,v)}).catch(function(){
      if(em&&v.email)em.value=v.email;
      if(em)em.focus({preventScroll:false})

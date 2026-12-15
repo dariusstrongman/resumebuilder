@@ -395,7 +395,9 @@ function handleFile(file) {
     uploadDefault.style.display = 'none';
     uploadDone.style.display = 'flex';
     uploadZone.classList.add('has-file');
-    track('resume_uploaded', { file_type: file.name.split('.').pop().toLowerCase(), file_size_kb: Math.round(file.size/1024) });
+    var tool = getResumeMode();
+    if (tool !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(tool);
+    track('resume_uploaded', { tool: tool, file_type: file.name.split('.').pop().toLowerCase(), file_size_kb: Math.round(file.size/1024) });
 }
 
 // ========== GRADER UPLOAD ==========
@@ -765,6 +767,7 @@ var form = document.getElementById('resumeForm');
 if (form) {
     form.addEventListener('submit', function(e) {
         e.preventDefault();
+        if (document.getElementById('submitBtn').disabled) return;
         var cleanupOnly = (getResumeMode() === 'cleanup');
         var job = document.getElementById('jobText').value.trim();
         if (!cleanupOnly) {
@@ -800,8 +803,7 @@ if (form) {
             }
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
-            track('begin_checkout', { with_cover_letter: wantCover, input_method: 'paste', source: window._checkoutSource || 'direct' });
-            sendPayload({ resume: resumeTextVal, job_posting: job, include_cover_letter: wantCover }, btn);
+            sendPayload({ resume: resumeTextVal, job_posting: job, include_cover_letter: wantCover }, btn, 'paste');
         } else {
             if (!uploadedFile) {
                 uploadZone.classList.add('file-error');
@@ -820,8 +822,7 @@ if (form) {
                     text = text.substring(0, MAX_RESUME_CHARS);
                 }
                 btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
-                track('begin_checkout', { with_cover_letter: wantCover, input_method: 'upload', source: window._checkoutSource || 'direct' });
-                sendPayload({ resume: text, job_posting: job, include_cover_letter: wantCover }, btn);
+                sendPayload({ resume: text, job_posting: job, include_cover_letter: wantCover }, btn, 'upload');
             }).catch(function(err) {
                 console.error('File extraction error:', err);
                 toast('Could not read your file. Try the Paste text tab.', 'error');
@@ -944,7 +945,7 @@ function extractTextFromFile(file) {
     });
 }
 
-function sendPayload(data, btn) {
+function sendPayload(data, btn, inputMethod) {
     data.mode = 'tailor';
     data.amount = data.include_cover_letter ? 150 : 100;
     var pageRadio = document.querySelector('input[name="page_pref"]:checked');
@@ -956,6 +957,8 @@ function sendPayload(data, btn) {
         return;
     }
     data.user_email = email;
+    var tool = data.job_posting ? 'tailor' : 'cleanup';
+    if (tool !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(tool);
     if (window.RESUMEGO_USER_ID) data.user_id = window.RESUMEGO_USER_ID;
     var promo = getPromoCode();
     if (promo) data.promo_code = promo;
@@ -967,6 +970,7 @@ function sendPayload(data, btn) {
         try {
             sessionStorage.removeItem('resumegoPromoResult');
             sessionStorage.setItem('resumegoPromoPayload', JSON.stringify(data));
+            sessionStorage.setItem('resumegoPromoInputMethod', inputMethod);
         } catch(e) {}
         window.location.href = '/success.html?promo=1';
         return;
@@ -988,6 +992,7 @@ function sendPayload(data, btn) {
                 );
                 if (!ok) { resetBtn(btn); return; }
             }
+            window.ATSAnalytics?.startTailorCheckout(resp.payment_url, data, inputMethod, window._checkoutSource || 'direct');
             window.location.href = resp.payment_url;
         } else if (resp.resume_text) {
             showResult(resp);
@@ -1094,6 +1099,9 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(function(r) { return r.json(); })
         .then(function(resp) {
             if (resp.payment_url) {
+                window.ATSAnalytics?.track('begin_checkout', {
+                    tool: body.mode === 'buy_pack' ? 'pack' : 'pro', plan: body.plan, source: 'home'
+                });
                 window.location.href = resp.payment_url;
             } else {
                 toast(resp.error || 'Could not start checkout.', 'error');
@@ -1170,6 +1178,11 @@ function showResult(data) {
     }
 
     content.innerHTML = html;
+    content.onclick = function(event) {
+        if (event.target.closest('a[download]')) window.ATSAnalytics?.track('download', {
+            tool: getResumeMode(), file_extension: 'pdf'
+        });
+    };
     area.style.display = 'block';
     area.scrollIntoView({ behavior: 'smooth' });
     resetBtn(btn);
@@ -1247,14 +1260,19 @@ function printResume() {
         }
 
         pdf.save('tailored_resume.pdf');
+        window.ATSAnalytics?.track('download', { tool: getResumeMode(), file_extension: 'pdf' });
         document.body.removeChild(container);
     }).catch(function() {
         document.body.removeChild(container);
         // Fallback to print
         var w = window.open('', '_blank');
+        if (!w) return;
         w.document.write('<html><head><style>body{margin:0.4in 0.55in;font-family:Georgia,serif;color:#1a1a1a;}</style></head><body>' + html + '</body></html>');
         w.document.close();
-        setTimeout(function() { w.print(); }, 500);
+        setTimeout(function() {
+            window.ATSAnalytics?.track('download', { tool: getResumeMode(), file_extension: 'pdf' });
+            w.print();
+        }, 500);
     });
 }
 

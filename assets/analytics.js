@@ -1,0 +1,75 @@
+(function () {
+  const tag = document.currentScript?.dataset.ga;
+  if (tag) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    // Some public utility pages receive private links with query strings or fragments.
+    window.gtag('config', tag, {
+      page_location: location.origin + location.pathname,
+      page_referrer: document.referrer ? new URL(document.referrer).origin : ''
+    });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(tag);
+    document.head.append(script);
+  }
+
+  const started = new Set();
+  const reported = new Set();
+  const checkoutPrefix = 'atshack.ga.checkout:';
+
+  function track(event, params) {
+    try { window.gtag?.('event', event, params); } catch (_) {}
+  }
+
+  function toolStart(tool) {
+    if (started.has(tool)) return;
+    started.add(tool);
+    track('tool_start', { tool });
+  }
+
+  function rememberCheckout(session, details) {
+    if (!session) return;
+    try { sessionStorage.setItem(checkoutPrefix + session, JSON.stringify(details)); } catch (_) {}
+  }
+
+  function checkoutDetails(session) {
+    try { return JSON.parse(sessionStorage.getItem(checkoutPrefix + session)); }
+    catch (_) { return null; }
+  }
+
+  function startTailorCheckout(url, body, inputMethod, source) {
+    const tool = body.job_posting ? 'tailor' : 'cleanup';
+    const session = url.match(/\bcs_(?:live|test)_[A-Za-z0-9]+\b/)?.[0];
+    rememberCheckout(session, { tool, value: body.amount / 100 });
+    track('begin_checkout', { tool, with_cover_letter: body.include_cover_letter, input_method: inputMethod, source });
+  }
+
+  async function trackPurchase(session, tool, value, itemId, itemName) {
+    if (!/^cs_(?:live|test)_[A-Za-z0-9]+$/.test(session) || typeof window.gtag !== 'function') return;
+    try {
+      const id = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(session));
+      const transactionId = Array.from(new Uint8Array(id), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      const key = 'atshack.ga.purchase:' + transactionId;
+      if (reported.has(key)) return;
+      for (const storage of ['localStorage', 'sessionStorage']) {
+        try {
+          if (window[storage].getItem(key)) return;
+          window[storage].setItem(key, '1');
+          break;
+        } catch (_) {}
+      }
+      reported.add(key);
+      track('purchase', {
+        tool,
+        transaction_id: transactionId,
+        value,
+        currency: 'USD',
+        items: [{ item_id: itemId, item_name: itemName, price: value, quantity: 1 }]
+      });
+    } catch (_) {}
+  }
+
+  window.ATSAnalytics = { track, toolStart, rememberCheckout, checkoutDetails, startTailorCheckout, trackPurchase };
+})();

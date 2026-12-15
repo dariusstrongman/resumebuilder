@@ -18,6 +18,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
   const controller = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
+  const reportedFile = useRef<File>(undefined);
   // From the home page tool (Edit it myself): fill the same file/paste input, then read it once, as if Read my resume was clicked.
   const [fromHome, setFromHome] = useState(false);
   const autoRead = useRef(false);
@@ -98,6 +99,15 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
         setText(source);
       }
       validateSource(source);
+      window.ATSAnalytics?.toolStart("builder");
+      if (tab === "file" && file && reportedFile.current !== file) {
+        reportedFile.current = file;
+        window.ATSAnalytics?.track("resume_uploaded", {
+          tool: "builder",
+          file_type: file.name.split(".").pop()?.toLowerCase() || "",
+          file_size_kb: Math.round(file.size / 1024),
+        });
+      }
       setBusy("Sorting into sections...");
       const result = await sortResumeText(source, {
         signal: controller.current.signal,

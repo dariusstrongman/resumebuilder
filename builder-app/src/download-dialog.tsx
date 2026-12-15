@@ -113,8 +113,10 @@ export function DownloadDialog({
     try {
       await onBeforePay();
       const url = await createCheckout(resumeId, await store.accessToken?.());
-      if (url) location.assign(url);
-      else run(); // already paid for this resume: straight to download, no second checkout
+      if (url) {
+        window.ATSAnalytics?.track("begin_checkout", { tool: "builder" });
+        location.assign(url);
+      } else run(); // already paid for this resume: straight to download, no second checkout
     } catch (e) {
       fail(e);
     }

@@ -332,6 +332,7 @@
       var j = await exportFiles(), base = (S.d.name || 'Resume').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') + '_Resume';
       var blob = kind === 'pdf' ? b64blob(j.resume_pdf_base64, 'application/pdf') : b64blob(j.resume_docx_base64, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = base + (kind === 'pdf' ? '.pdf' : '.docx'); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      window.ATSAnalytics?.track('download', { tool: 'tailor', source: 'dashboard_editor', file_extension: kind === 'pdf' ? 'pdf' : 'docx' });
       var note = j.pages === S.pages ? '' : ' (the real file is ' + j.pages + ' page' + (j.pages === 1 ? '' : 's') + ', the preview showed ' + S.pages + ')';
       toast((kind === 'pdf' ? 'PDF' : 'Word file') + ' ready: ' + j.pages + ' page' + (j.pages === 1 ? '' : 's') + note + '.');
       (j.edit_fixes || []).forEach(addFix);
