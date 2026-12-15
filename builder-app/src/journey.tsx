@@ -1,5 +1,11 @@
 import { normalizeTypedDates } from "./edit-dates";
-import { bulletStarters, hasBlanks, suggestedSkills } from "./writing-help";
+import {
+  bulletStarters,
+  hasBlanks,
+  resumeRoleTitle,
+  resumeSkillEvidence,
+  suggestedSkills,
+} from "./writing-help";
 import {
   useEffect,
   useRef,
@@ -288,6 +294,13 @@ export function Journey({
   const currentPeriod = (period: string) =>
     /^(Present|Current|Now)$/i.test(periodParts(period)[1] || "");
   const skills = data.sections.skills.items[0]?.keywords ?? [];
+  const skillSuggestions =
+    journey.step === 6
+      ? suggestedSkills(
+          resumeRoleTitle(data),
+          resumeSkillEvidence(data, htmlToText),
+        )
+      : null;
   const reviewSkills = data.sections.skills.items
     .filter((item) => !item.hidden)
     .flatMap((item) => item.keywords)
@@ -974,7 +987,7 @@ export function Journey({
                   </button>
                 </>
               )}
-              {journey.step === 6 && (
+              {skillSuggestions && (
                 <>
                   <div className="skill-input-row">
                     <Field label="Add a skill">
@@ -995,26 +1008,50 @@ export function Journey({
                       Add
                     </button>
                   </div>
-                  <p className="hint">
-                    Choose skills you have, or add your own.
-                  </p>
-                  <div
-                    className="skill-suggestions"
-                    aria-label="Suggested skills"
-                  >
-                    {suggestedSkills(
-                      data.basics.headline || jobs[0]?.position || "",
-                    ).map((value) => (
-                      <button
-                        type="button"
-                        key={value}
-                        disabled={skills.includes(value)}
-                        onClick={() => addSkills(value)}
-                      >
-                        {value}
-                      </button>
-                    ))}
-                  </div>
+                  {[
+                    {
+                      id: "from-resume",
+                      label: "From your resume",
+                      values: skillSuggestions.fromResume,
+                    },
+                    {
+                      id: "common-for-role",
+                      label: "Common for this role - add only if true",
+                      values: skillSuggestions.commonForRole,
+                    },
+                  ].map(({ id, label, values }) => (
+                    <div
+                      className={`skill-group ${id}`}
+                      key={id}
+                      role="group"
+                      aria-labelledby={id}
+                    >
+                      <h2 id={id}>{label}</h2>
+                      {values.length > 0 ? (
+                        <div className="skill-suggestions">
+                          {values.map((value) => (
+                            <button
+                              type="button"
+                              key={value}
+                              disabled={skills.some(
+                                (skill) =>
+                                  skill.toLowerCase() === value.toLowerCase(),
+                              )}
+                              onClick={() => addSkills(value)}
+                            >
+                              {value}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="hint">
+                          {id === "from-resume"
+                            ? "No matches yet."
+                            : "All role suggestions are listed above."}
+                        </p>
+                      )}
+                    </div>
+                  ))}
                   <div className="skill-chips">
                     {skills.map((s, i) => (
                       <button

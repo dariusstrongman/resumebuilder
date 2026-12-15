@@ -697,12 +697,6 @@ body {
   margin-top: var(--bx-8);
   color: var(--ink-2);
 }
-.initial-sample {
-  display: block;
-  height: auto;
-  opacity: 0.38;
-  box-shadow: var(--bx-shadow-pop);
-}
 .error {
   background: var(--bad-soft);
   color: var(--bad);
@@ -1203,6 +1197,17 @@ body {
 }
 .skill-chips button {
   background: var(--tint);
+}
+.skill-group h2 {
+  margin: 0 0 var(--bx-2);
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+}
+.skill-group.from-resume .skill-suggestions button {
+  background: var(--tint);
+}
+.skill-group.common-for-role h2 {
+  font-weight: 500;
 }
 .bullet-row {
   display: flex;

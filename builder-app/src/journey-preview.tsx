@@ -27,6 +27,10 @@ export function JourneyPreview({
     () => ({ previewSampleSections: preview.sampleSections }),
     [preview],
   );
+  // Drop the previous PDF immediately when its sample skills no longer apply.
+  const sampleSkillsKey = preview.sampleSections.includes("skills")
+    ? preview.data.sections.skills.items[0].keywords.join("|")
+    : "";
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"page" | "reading">("page");
   const caption = preview.sampleSections.length
@@ -47,6 +51,7 @@ export function JourneyPreview({
           <p>{caption}</p>
         </div>
         <Preview
+          key={sampleSkillsKey}
           data={preview.data}
           options={options}
           onPageFill={onPageFill}
@@ -66,7 +71,11 @@ export function JourneyPreview({
           </svg>
         ) : (
           <div className="page-peek" aria-hidden="true" onClick={show}>
-            <Preview data={preview.data} options={options} />
+            <Preview
+              key={sampleSkillsKey}
+              data={preview.data}
+              options={options}
+            />
           </div>
         )}
         <span className={barNote ? "bar-note" : undefined} role={barNote ? "status" : undefined}>
@@ -115,7 +124,11 @@ export function JourneyPreview({
             </>
           ) : (
             <div className="sheet-pdf">
-              <Preview data={preview.data} options={options} />
+              <Preview
+                key={sampleSkillsKey}
+                data={preview.data}
+                options={options}
+              />
             </div>
           )}
         </PreviewDialog>

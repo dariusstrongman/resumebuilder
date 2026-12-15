@@ -2,6 +2,7 @@ import "./source-loader.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { launchBrowser } from "./browser.mjs";
+import { fileURLToPath } from "node:url";
 import { serveBuilder } from "./server.mjs";
 import { mockPay } from "./pay-mock.mjs";
 const { sampleResume } = await import("../src/sample-resume.ts");
@@ -41,7 +42,7 @@ try {
     const shot = async (name, fullPage = false) => {
       await page.waitForTimeout(800);
       await page.screenshot({
-        path: new URL(`${width}-${name}.png`, out).pathname.slice(1),
+        path: fileURLToPath(new URL(`${width}-${name}.png`, out)),
         fullPage,
       });
     };
@@ -151,10 +152,26 @@ try {
         .then((v) => v.includes("___")),
     );
     await shot("bullet-starters");
+    job.description =
+      "<ul><li>Scheduled shifts and tested radio equipment.</li></ul>";
     await seed(sparse, 6);
-    assert.equal(await page.locator(".skill-suggestions button").count(), 8);
-    await page.locator(".skill-suggestions button").first().click();
+    const grounded = page.getByRole("group", { name: "From your resume" });
+    const role = page.getByRole("group", {
+      name: "Common for this role - add only if true",
+    });
+    assert.deepEqual(await grounded.getByRole("button").allTextContents(), [
+      "Scheduling",
+      "Testing",
+    ]);
+    assert.equal(await role.getByRole("button").count(), 7);
+    assert.equal(await page.locator(".skill-chips button").count(), 0);
     await shot("skill-suggestions");
+    await role.getByRole("button", { name: "Route planning" }).click();
+    assert(await btn("Remove skill Route planning").isVisible());
+    assert.equal(
+      await grounded.getByRole("button", { name: "Route planning" }).count(),
+      0,
+    );
     await seed(sampleResume(), 3);
     await page.getByLabel("Start date", { exact: true }).fill("jan 2022");
     await page.getByLabel("Company", { exact: true }).focus();
