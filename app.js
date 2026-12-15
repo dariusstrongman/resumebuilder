@@ -18,6 +18,9 @@ var GRADER_EMAIL_URL  = 'https://n8n.stromation.com/webhook/grader-email-report'
 var MAX_RESUME_CHARS = 50000;
 var MAX_JOB_CHARS = 20000;
 var uploadedFile = null;
+var uploadedResumeName = '';
+var uploadedResumeText = '';
+var uploadRead = null;
 
 function track(event, params) {
     if (window.gtag) gtag('event', event, params || {});
@@ -77,6 +80,7 @@ function switchResumeTab(tab) {
     if (target) target.classList.add('active');
     document.getElementById('resumeUploadTab').style.display = tab === 'upload' ? 'block' : 'none';
     document.getElementById('resumePasteTab').style.display = tab === 'paste' ? 'block' : 'none';
+    document.dispatchEvent(new Event('tailor:resume-change'));
 }
 
 // ========== GRADER TABS ==========
@@ -119,7 +123,6 @@ var jobField = document.getElementById('jobField');
 var coverLetterWrap = document.getElementById('coverLetterWrap');
 var formCardLabel = document.getElementById('formCardLabel');
 var formCardStep = document.getElementById('formCardStep');
-var submitBtnLabel = document.querySelector('#submitBtn .submit-btn__label');
 function getResumeMode() {
     var checked = document.querySelector('input[name="resumeMode"]:checked');
     return checked ? checked.value : 'tailor';
@@ -134,8 +137,10 @@ function applyModeUI() {
     }
     if (formCardLabel) formCardLabel.textContent = cleanup ? 'CLEAN UP A RESUME' : 'TAILOR A RESUME';
     if (formCardStep)  formCardStep.textContent  = cleanup ? '2 STEPS · 60 SECONDS' : '3 STEPS · 60 SECONDS';
+    var submitBtnLabel = document.querySelector('#submitBtn .submit-btn__label');
     if (submitBtnLabel) submitBtnLabel.textContent = cleanup ? 'Clean up my resume' : 'Tailor my resume';
     if (typeof refreshPriceLabel === 'function') refreshPriceLabel();
+    syncTailorPosting();
 }
 document.querySelectorAll('input[name="resumeMode"]').forEach(function(r) {
     r.addEventListener('change', applyModeUI);
@@ -346,9 +351,37 @@ var uploadDone = document.getElementById('uploadDone');
 var fileNameEl = document.getElementById('fileName');
 var removeBtn = document.getElementById('removeFile');
 
+function setTailorUpload(file, text, name) {
+    uploadedFile = file;
+    uploadedResumeText = text || '';
+    uploadedResumeName = name || file?.name || '';
+    uploadRead = null;
+    fileNameEl.textContent = uploadedResumeName;
+    uploadDefault.style.display = uploadedResumeName ? 'none' : 'block';
+    uploadDone.style.display = uploadedResumeName ? 'flex' : 'none';
+    uploadZone.classList.toggle('has-file', !!uploadedResumeName);
+    uploadZone.classList.remove('file-error');
+    document.dispatchEvent(new Event('tailor:resume-change'));
+}
+
+function readTailorUpload() {
+    if (uploadedResumeText || !uploadedFile) return Promise.resolve(uploadedResumeText);
+    if (uploadRead) return uploadRead;
+    var file = uploadedFile;
+    uploadRead = extractTextFromFile(file).then(function(text) {
+        if (file !== uploadedFile) return '';
+        uploadedResumeText = text.slice(0, MAX_RESUME_CHARS);
+        document.dispatchEvent(new Event('tailor:resume-change'));
+        return uploadedResumeText;
+    }).finally(function() {
+        if (file === uploadedFile) uploadRead = null;
+    });
+    return uploadRead;
+}
+
 if (uploadZone) {
     uploadZone.addEventListener('click', function() {
-        if (!uploadedFile) fileInput.click();
+        if (!uploadedResumeName) fileInput.click();
     });
 
     uploadZone.addEventListener('dragover', function(e) {
@@ -372,11 +405,8 @@ if (uploadZone) {
 
     removeBtn.addEventListener('click', function(e) {
         e.stopPropagation();
-        uploadedFile = null;
+        setTailorUpload(null);
         fileInput.value = '';
-        uploadDefault.style.display = 'block';
-        uploadDone.style.display = 'none';
-        uploadZone.classList.remove('has-file', 'file-error');
         showTailorError(form, '');
     });
 }
@@ -396,11 +426,8 @@ function handleFile(file) {
         return;
     }
     showTailorError(form, '');
-    uploadedFile = file;
-    fileNameEl.textContent = file.name;
-    uploadDefault.style.display = 'none';
-    uploadDone.style.display = 'flex';
-    uploadZone.classList.add('has-file');
+    setTailorUpload(file);
+    if (window.ATSTailorSession) readTailorUpload().catch(function() {});
     var tool = getResumeMode();
     if (tool !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(tool);
     track('resume_uploaded', { tool: tool, file_type: file.name.split('.').pop().toLowerCase(), file_size_kb: Math.round(file.size/1024) });
@@ -737,13 +764,20 @@ function resetGrader() {
 function upsellFromGrader() {
     var text = window._graderResumeText;
     var file = window._graderResumeFile;
+    var lastScore = (window._graderLastResult && typeof window._graderLastResult.score === 'number') ? window._graderLastResult.score : null;
+    window._checkoutSource = 'grader';
+    track('grader_upsell_click', lastScore !== null ? { score: lastScore } : {});
+
+    if (!uploadZone && window.ATSHandoff) {
+        var go = function() { location.assign('/tailor.html'); };
+        if (!text && !file) return go();
+        window.ATSHandoff.putTailor({ source: 'grader', mode: 'tailor', resumeText: text,
+            file: file || null, fileName: file?.name || '', at: Date.now() }).then(go, go);
+        return;
+    }
 
     if (file && uploadZone) {
-        uploadedFile = file;
-        fileNameEl.textContent = file.name;
-        uploadDefault.style.display = 'none';
-        uploadDone.style.display = 'flex';
-        uploadZone.classList.add('has-file');
+        setTailorUpload(file, text);
         switchResumeTab('upload');
     } else if (text) {
         var pasteEl = document.getElementById('resumeText');
@@ -751,9 +785,6 @@ function upsellFromGrader() {
         switchResumeTab('paste');
     }
 
-    var lastScore = (window._graderLastResult && typeof window._graderLastResult.score === 'number') ? window._graderLastResult.score : null;
-    window._checkoutSource = 'grader';
-    track('grader_upsell_click', lastScore !== null ? { score: lastScore } : {});
     var genEl = document.getElementById('generate');
     if (genEl) genEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -767,8 +798,30 @@ function upsellFromGrader() {
 
 // Form submit
 var form = document.getElementById('resumeForm');
+var postingRequired = document.getElementById('postingRequired');
+function needsTailorPosting() {
+    return getResumeMode() === 'tailor' && jobText.value.replace(/https?:\/\/\S+/gi, '').trim().length < 50;
+}
+function syncTailorPosting() {
+    if (!postingRequired) return;
+    var missing = form.dataset.handoff === 'true' && needsTailorPosting();
+    var submit = document.getElementById('submitBtn');
+    postingRequired.hidden = !missing;
+    if (missing) submit.setAttribute('aria-describedby', postingRequired.id);
+    else submit.removeAttribute('aria-describedby');
+    submit.disabled = missing || form.hasAttribute('aria-busy') ||
+        document.body.classList.contains('has-maintenance-banner');
+}
+function setTailorSubmitting(busy) {
+    if (busy) form.setAttribute('aria-busy', 'true');
+    else form.removeAttribute('aria-busy');
+    if (postingRequired) syncTailorPosting();
+    else document.getElementById('submitBtn').disabled = busy;
+}
 if (form) {
     form.addEventListener('input', function() { showTailorError(form, ''); });
+    jobText.addEventListener('input', syncTailorPosting);
+    syncTailorPosting();
     form.addEventListener('submit', function(e) {
         e.preventDefault();
         if (document.getElementById('submitBtn').disabled || promoChecking) return;
@@ -807,17 +860,17 @@ if (form) {
                 showTailorError(form, 'Resume too long. Maximum ' + MAX_RESUME_CHARS + ' characters.');
                 return;
             }
-            btn.disabled = true;
+            setTailorSubmitting(true);
             btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
             sendPayload({ resume: resumeTextVal, job_posting: job, include_cover_letter: wantCover }, btn, 'paste', promo);
         } else {
-            if (!uploadedFile) {
+            if (!uploadedResumeName) {
                 showTailorError(form, 'Upload your resume or paste its text.', useTailorPaste);
                 return;
             }
-            btn.disabled = true;
+            setTailorSubmitting(true);
             btn.innerHTML = '<span class="spinner"></span>Reading your resume...';
-            extractTextFromFile(uploadedFile).then(function(text) {
+            readTailorUpload().then(function(text) {
                 if (!text || text.length < 50) {
                     resetBtn(btn);
                     showTailorError(form, 'We could not read enough text from your file.', function() {
@@ -984,7 +1037,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var pageRadio = document.querySelector('input[name="page_pref"]:checked');
     data.page_pref = (pageRadio && pageRadio.value === '2') ? '2' : '1';
     var email = document.getElementById('userEmail');
-    if (!window.ATSEmail.validateField(email)) {
+    if ((email.value || !promo) && !window.ATSEmail.validateField(email)) {
         resetBtn(btn);
         return;
     }
@@ -1017,15 +1070,19 @@ async function sendPayload(data, btn, inputMethod, promo) {
             window.ATSAnalytics?.startTailorCheckout(resp.payment_url, data, inputMethod, window._checkoutSource || 'direct');
             window.location.href = resp.payment_url;
         } else if (resp?.resume_text) {
+            var result = Object.assign({ email: data.user_email }, resp);
             if (!progress) {
-                showResult(resp);
+                window.ATSTailorSession?.set('atshack:tailor:inline-result', result);
+                showResult(result);
                 return;
             }
             // Keep the existing results page for direct code and Pro runs.
             try {
-                sessionStorage.setItem('resumegoPromoResult', JSON.stringify(resp));
+                sessionStorage.setItem('resumegoPromoResult', JSON.stringify({ result: result, tool: tool }));
+                sessionStorage.removeItem('resumegoPromoPayload');
+                sessionStorage.removeItem('resumegoPromoInputMethod');
             } catch (_) {
-                progress.done(resp);
+                progress.done(result);
                 return;
             }
             progress.close();
@@ -1048,10 +1105,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
 }
 
 function resetBtn(btn) {
-    btn.disabled = false;
     var label = getResumeMode() === 'cleanup' ? 'Clean up my resume' : 'Tailor my resume';
     btn.innerHTML = '<span class="submit-btn__label">' + label + '</span><span class="submit-btn__price" id="btnPrice"></span>';
     refreshPriceLabel();
+    setTailorSubmitting(false);
 }
 
 // === PRICING CTAs (10-pack + Pro) ===
@@ -1203,7 +1260,7 @@ function showResult(data) {
         html += '<div class="resume-preview" style="margin-top:.75rem;">' + formatResumePreview(data.cover_letter_text) + '</div></details>';
     }
 
-    var userEmail = document.getElementById('userEmail').value.trim();
+    var userEmail = (data.email || '').trim();
     if (userEmail) {
         html += '<div style="margin-top:1rem;padding:.85rem 1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;gap:.75rem;">'
             + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>'

@@ -57,7 +57,7 @@
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l2.5 2.5L16 9"/></svg>
             </div>
             <h1 class="success-h">Your tailored resume is ready.</h1>
-            <p class="success-sub">Download below. A copy was also sent to <strong id="deliveryEmail">your email</strong>. Check your spam folder if you don't see it.</p>
+            <p class="success-sub">Download below.<span data-delivery hidden> A copy was also sent to <strong id="deliveryEmail"></strong>. Check your spam folder if you don't see it.</span></p>
             <div id="packBanner" class="pack-banner" style="display:none;">
                 <span class="pack-banner__label">10-pack code applied</span>
                 <span class="pack-banner__code" id="packBannerCode"></span>
@@ -183,13 +183,15 @@
         }
         fetchBody = { mode: 'fulfill_pack', session_id: sessionId };
     } else if (isPromo) {
-        // Cached result from a refresh? Show immediately.
+        // NO_LOST_INPUT: A promo result stays available in this tab after a refresh.
         var cached = null;
         try { cached = sessionStorage.getItem('resumegoPromoResult'); } catch(e) {}
         if (cached) {
             try {
                 clearInterval(stepTimer);
-                showSuccess(JSON.parse(cached));
+                var saved = JSON.parse(cached);
+                resumeTool = saved.tool || resumeTool;
+                showSuccess(saved.result || saved);
                 return;
             } catch(e) {}
         }
@@ -248,8 +250,9 @@
         }
         if (data && data.resume_text) {
             if (isPromo) {
+                if (data.email == null) data.email = fetchBody.user_email;
                 try {
-                    sessionStorage.setItem('resumegoPromoResult', JSON.stringify(data));
+                    sessionStorage.setItem('resumegoPromoResult', JSON.stringify({ result: data, tool: resumeTool }));
                     sessionStorage.removeItem('resumegoPromoPayload');
                     sessionStorage.removeItem('resumegoPromoInputMethod');
                 } catch(e) {}
@@ -277,6 +280,7 @@
 
         if (data.email) {
             document.getElementById('deliveryEmail').textContent = data.email;
+            document.querySelector('[data-delivery]').hidden = false;
             window._userEmail = data.email;
         }
         wireUpsell();

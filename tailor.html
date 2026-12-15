@@ -951,7 +951,7 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div class="tl__copy"><p class="eyebrow"><b>$1</b> per resume · no account · PDF + Word by email</p>
 <h1 id="tl-h">Tailor your resume</h1>
 <p class="tl__lead">Check your resume and the posting, then add the email where we should send the files. Your PDF and Word file arrive in about 60 seconds.</p>
-<p class="tl__got" data-got hidden>Your resume and the job posting came over from the home page. Add your email to finish.</p>
+<p class="tl__got" data-got hidden></p>
 <ul class="trust"><li>Never makes anything up</li><li>One plain single-column format</li><li>Free fix or refund if it breaks</li></ul></div>
 <!-- the live form (atshack.com #generate): same ids, names and order, so app.js and handoff.js work on it unchanged -->
 <aside class="form-card form-panel">
@@ -971,7 +971,8 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div id="resumePasteTab" style="display:none;"><textarea id="resumeText" placeholder="Paste your resume text here…" rows="8" aria-labelledby="cv-k"></textarea></div>
 </div>
 <div class="field" id="jobField"><label for="jobText" class="field-label"><span class="field-num">2</span><span class="field-name">Job posting</span><span class="field-hint" id="jobHint"></span></label>
-<textarea id="jobText" placeholder="Paste the full job description text here (not the URL). Works for any job board." rows="5"></textarea></div>
+<textarea id="jobText" placeholder="Paste the full job description text here (not the URL). Works for any job board." rows="5"></textarea>
+<button type="button" class="promo-toggle" data-cleanup-instead hidden>Clean up my resume instead</button></div>
 <label class="addon checkbox-wrap" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span class="addon__body"><span class="addon__title">Add a matching cover letter <span class="addon__price" id="coverLetterPrice">+$0.50</span></span><span class="addon__desc">Same tone, addressed to the company</span></span></label>
 <div class="promo-wrap"><button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack code?</button>
 <div class="promo-input-wrap" id="promoInputWrap" hidden><label class="sr" for="promoCode">10-pack code</label><input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" class="promo-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="promo-status" id="promoStatus" aria-live="polite"></span></div></div>
@@ -981,10 +982,11 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <label class="mode-option"><input type="radio" name="page_pref" value="2"><span class="mode-card"><span class="mode-title">2 pages (long career, many accomplishments)</span></span></label>
 </div></div>
 <p class="pro-hint" id="proHint" hidden></p>
+<p class="field-hint" id="postingRequired" role="status" hidden>Paste at least 50 characters of the job posting to continue.</p>
+<div>
 <div class="field"><label for="userEmail" class="field-label"><span class="field-num">3</span><span class="field-name">Email</span></label>
 <p class="field-hint" id="email-hint">We email the files here. Double-check the spelling.</p>
 <input type="text" inputmode="email" id="userEmail" placeholder="you@example.com" class="email-input" aria-describedby="email-hint" required autocomplete="email" autocapitalize="none" spellcheck="false"></div>
-<div>
 <div class="tailor-error" data-tailor-error>
 <p role="alert" hidden></p>
 <button class="ri-tab" type="button" hidden>Paste text instead</button>
@@ -1007,6 +1009,7 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="/assets/tailor-session.js"></script>
 <script src="/assets/email-check.js"></script>
 <script src="/app.js"></script>
 
@@ -1024,4 +1027,4 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o
  if(o){close(null);o.querySelector('.nav2__trig').focus()}else if(m&&m.open){m.open=false;m.querySelector('summary').focus()}});
 if(m)m.addEventListener('toggle',function(){document.documentElement.classList.toggle('pm-open',m.open)});
 })();</script><script src="/assets/account-menu.js" defer></script>
-<script>(function(){var m=new URLSearchParams(location.search).get("mode");if(m==="cleanup"){var r=document.querySelector('input[name="resumeMode"][value="cleanup"]');if(r){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}));}}})();</script><script src="/assets/trust-line.js" defer></script></body></html>
+<script src="/assets/trust-line.js" defer></script></body></html>
