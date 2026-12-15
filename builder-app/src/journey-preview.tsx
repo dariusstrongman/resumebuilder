@@ -4,6 +4,7 @@ import type { ResumeData } from "./vendor/schema/resume/data";
 import { journeyPreview } from "./sample-resume";
 import { Preview } from "./preview";
 import { PreviewDialog } from "./preview-dialog";
+import type { PageChoiceValue } from "./page-choice";
 
 export function JourneyPreview({
   data,
@@ -11,6 +12,7 @@ export function JourneyPreview({
   imported = false,
   onPageFill,
   barNote,
+  onPageChoiceChange,
 }: {
   data: ResumeData;
   lookStep: boolean;
@@ -18,14 +20,17 @@ export function JourneyPreview({
   onPageFill?: (fill: number) => void;
   /** Phone strip: a line that replaces the caption (step 9 blocked-download reason, next to the sticky Download). */
   barNote?: string;
+  onPageChoiceChange?: (choice: PageChoiceValue) => void;
 }) {
   const preview = useMemo(
     () => (imported ? { data, sampleSections: [] } : journeyPreview(data)),
     [data, imported],
   );
   const options = useMemo(
-    () => ({ previewSampleSections: preview.sampleSections }),
-    [preview],
+    () => preview.sampleSections.length
+      ? { previewSampleSections: preview.sampleSections }
+      : undefined,
+    [preview.sampleSections],
   );
   // Drop the previous PDF immediately when its sample skills no longer apply.
   const sampleSkillsKey = preview.sampleSections.includes("skills")
@@ -55,6 +60,7 @@ export function JourneyPreview({
           data={preview.data}
           options={options}
           onPageFill={onPageFill}
+          onPageChoiceChange={onPageChoiceChange}
         />
         {preview.sampleSections.length > 0 && (
           <p className="preview-note">
@@ -128,6 +134,7 @@ export function JourneyPreview({
                 key={sampleSkillsKey}
                 data={preview.data}
                 options={options}
+                onPageChoiceChange={onPageChoiceChange}
               />
             </div>
           )}

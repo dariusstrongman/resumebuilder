@@ -25,7 +25,8 @@ import { LookPicker } from "./look-picker";
 import { JourneyPreview } from "./journey-preview";
 import { blankResume, createEntry, htmlToText, textToHtml } from "./model";
 import type { JourneyState, ResumeStore, SavedResume } from "./store";
-import { DownloadDialog } from "./download-dialog";
+import { DownloadButton, DownloadDialog } from "./download-dialog";
+import { downloadMissingText, downloadReadiness } from "./readiness";
 import { splitImportDates } from "./import/map";
 import { RepeatableEntry } from "./repeatable-entry";
 
@@ -355,10 +356,10 @@ export function Journey({
   }, [journey.step]);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const required = journey.step === 0 && !journey.experience;
-  const readyToDownload = Boolean(
-    data.basics.name.trim() &&
-    (data.basics.email.trim() || data.basics.phone.trim()),
-  );
+  const readiness = journey.step === 8 ? downloadReadiness(data) : undefined;
+  const downloadReason = readiness && !readiness.ready
+    ? downloadMissingText(readiness.missing)
+    : undefined;
   const reviewItems: {
     text: string;
     step: number;
@@ -465,6 +466,7 @@ export function Journey({
     >
       {downloadOpen && (
         <DownloadDialog
+          data={data}
           name={data.basics.name || "My resume"}
           format="PDF"
           resumeId={initial.id}
@@ -1256,22 +1258,25 @@ export function Journey({
                 )}
                 {journey.step === 8 ? (
                   <div className="review-actions">
-                    {!readyToDownload && (
-                      <p className="readiness-inline">
-                        Add your name and one contact first
+                    {downloadReason && (
+                      <p
+                        id="review-download-reason"
+                        className="readiness-inline"
+                      >
+                        {downloadReason}
                       </p>
                     )}
-                    <button
-                      type="button"
+                    <DownloadButton
+                      data={data}
+                      readiness={readiness}
                       className={
-                        readyToDownload
+                        readiness?.ready
                           ? "primary review-download"
                           : "review-download"
                       }
-                      onClick={() => setDownloadOpen(true)}
-                    >
-                      Download
-                    </button>
+                      describedBy="review-download-reason"
+                      onOpen={() => setDownloadOpen(true)}
+                    />
                     <button
                       type="button"
                       className="open-builder"
@@ -1331,11 +1336,14 @@ export function Journey({
             lookStep={journey.step === 1}
             imported={journey.source === "import" || journey.step === 8}
             onPageFill={journey.step === 8 ? setPageFill : undefined}
-            barNote={
-              journey.step === 8 && !readyToDownload
-                ? "Add name and contact first"
+            onPageChoiceChange={
+              journey.step === 8
+                ? (choice) => change((draft) => {
+                    draft.pageChoice = choice;
+                  })
                 : undefined
             }
+            barNote={journey.step === 8 ? downloadReason : undefined}
           />
         </div>
       </main>

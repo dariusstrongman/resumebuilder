@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  DOWNLOAD_FORMAT,
   PRICE_LABEL,
   PRO_LABEL,
   TRUST_LINE,
@@ -9,7 +10,57 @@ import {
   verifyAccess,
   type Access,
 } from "./paywall";
+import {
+  downloadMissingText,
+  downloadReadiness,
+  trackDownloadBlocked,
+} from "./readiness";
 import type { ResumeStore } from "./store";
+import type { ResumeData } from "./vendor/schema/resume/data";
+
+export function DownloadButton({
+  data,
+  readiness = downloadReadiness(data),
+  busy = false,
+  className,
+  describedBy,
+  onOpen,
+}: {
+  data: ResumeData;
+  readiness?: ReturnType<typeof downloadReadiness>;
+  busy?: boolean;
+  className?: string;
+  describedBy?: string;
+  onOpen: () => void;
+}) {
+  const disabled = !readiness.ready || busy;
+  const click = () => {
+    const { ready, missing } = downloadReadiness(data);
+    if (!ready) {
+      trackDownloadBlocked(missing);
+      return;
+    }
+    if (!busy) onOpen();
+  };
+  return (
+    <span
+      style={{ display: "grid", flex: 1 }}
+      onClick={!readiness.ready ? click : undefined}
+    >
+      <button
+        type="button"
+        className={className}
+        disabled={disabled}
+        aria-disabled={disabled}
+        aria-describedby={!readiness.ready ? describedBy : undefined}
+        style={!readiness.ready ? { pointerEvents: "none" } : undefined}
+        onClick={click}
+      >
+        Download
+      </button>
+    </span>
+  );
+}
 
 type State =
   | { kind: "checking" }
@@ -38,6 +89,7 @@ function tellMenubar(packCredits: number) {
 }
 
 export function DownloadDialog({
+  data,
   name,
   format,
   resumeId,
@@ -47,6 +99,7 @@ export function DownloadDialog({
   onClose,
   onDownload,
 }: {
+  data: ResumeData;
   name: string;
   format: string;
   resumeId: string;
@@ -59,7 +112,12 @@ export function DownloadDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnTo = useRef(document.activeElement as HTMLElement | null);
-  const [state, setState] = useState<State>({ kind: "checking" });
+  const trackedOpen = useRef(false);
+  const latestData = useRef(data);
+  latestData.current = data;
+  const { ready, missing } = downloadReadiness(data);
+  const [accessState, setState] = useState<State>({ kind: "checking" });
+  const state = ready ? accessState : { kind: "blocked" as const };
   const [restoreNote, setRestoreNote] = useState("");
   const check = useCallback(async (): Promise<Access> => {
     const token = await store.accessToken?.();
@@ -97,22 +155,35 @@ export function DownloadDialog({
     [check, credits],
   );
   useEffect(() => {
-    dialog.current?.showModal();
-    run();
+    const element = dialog.current;
+    element?.showModal();
+    if (!trackedOpen.current) {
+      trackedOpen.current = true;
+      window.ATSAnalytics?.track("download_open", {
+        tool: "builder",
+        ready: downloadReadiness(latestData.current).ready ? 1 : 0,
+      });
+    }
     return () => {
+      element?.close();
       returnTo.current?.focus();
     };
-  }, [run]);
+  }, []);
+  useEffect(() => {
+    if (ready) run();
+  }, [ready, run]);
   const fail = (e: unknown) =>
     setState({
       kind: "error",
       message: e instanceof Error ? e.message : String(e),
     });
   const pay = async () => {
+    if (!downloadReadiness(latestData.current).ready) return;
     setState({ kind: "redirecting" });
     try {
       await onBeforePay();
-      const url = await createCheckout(resumeId, await store.accessToken?.());
+      const token = await store.accessToken?.();
+      const url = await createCheckout(resumeId, latestData.current, token);
       if (url) {
         window.ATSAnalytics?.track("begin_checkout", { tool: "builder" });
         location.assign(url);
@@ -122,9 +193,11 @@ export function DownloadDialog({
     }
   };
   const spendCredit = async () => {
+    if (!downloadReadiness(latestData.current).ready) return;
     setState({ kind: "checking" });
     try {
       const token = await store.accessToken?.();
+      if (!downloadReadiness(latestData.current).ready) return;
       if (!token) return run();
       const a = await usePackCredit(resumeId, token);
       if (a.unlocked && a.via) {
@@ -143,9 +216,11 @@ export function DownloadDialog({
     }
   };
   const download = async () => {
+    if (!downloadReadiness(latestData.current).ready) return;
     // The server is asked again at the moment of download, not just when the dialog opened.
     try {
       const a = await check();
+      if (!downloadReadiness(latestData.current).ready) return;
       if (!a.unlocked) return run();
       onClose();
       void onDownload();
@@ -176,10 +251,11 @@ export function DownloadDialog({
         </div>
         <div>
           <dt>Format</dt>
-          <dd>{format}</dd>
+          <dd>{DOWNLOAD_FORMAT}</dd>
         </div>
       </dl>
-      {note && <p role="status">{note}</p>}
+      {!ready && <p role="status">{downloadMissingText(missing)}</p>}
+      {ready && note && <p role="status">{note}</p>}
       {state.kind === "checking" && (
         <p role="status">Checking your download...</p>
       )}
@@ -220,6 +296,8 @@ export function DownloadDialog({
             type="button"
             className="primary"
             data-paywall="pay"
+            disabled={!ready}
+            aria-disabled={!ready}
             onClick={() => void pay()}
           >
             Pay $1 and download
@@ -231,6 +309,8 @@ export function DownloadDialog({
             type="button"
             className="primary"
             data-paywall="download"
+            disabled={!ready}
+            aria-disabled={!ready}
             onClick={() => void download()}
           >
             Download {format}

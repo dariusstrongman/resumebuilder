@@ -1,10 +1,14 @@
+import { downloadReadiness, EMPTY_RESUME_MESSAGE } from "./readiness";
+import type { ResumeData } from "./vendor/schema/resume/data";
+
 /** The $1 download. The browser never decides on its own that a resume is paid for: every unlock comes from the
  * pay workflow (n8n, sol@ "ATSHack v2 - Builder Pay"), which asks Stripe whether the Checkout session is paid and
  * unused, or asks Supabase whether the signed-in member has Pro. localStorage only remembers WHICH session to ask about. */
 const ENDPOINT =
   (import.meta.env?.VITE_PAY_ENDPOINT as string | undefined) ||
   "https://n8n.stromation.com/webhook/builder-pay-v2";
-export const PRICE_LABEL = "$1 · PDF + Word";
+export const DOWNLOAD_FORMAT = "PDF + Word";
+export const PRICE_LABEL = `$1 · ${DOWNLOAD_FORMAT}`;
 export const PRO_LABEL = "Included with Pro";
 /** The same one-line trust note every pay button on atshack.com carries (site source: assets/trust-line.txt). */
 export const TRUST_LINE =
@@ -27,6 +31,8 @@ async function call(body: Record<string, unknown>) {
     body: JSON.stringify(body),
   });
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (res.status === 400 && json.error === "empty_resume")
+    throw new Error(EMPTY_RESUME_MESSAGE);
   if (!res.ok || json.ok !== true)
     throw new Error(
       res.status === 429
@@ -150,10 +156,14 @@ export async function usePackCredit(
 /** Creates the $1 Stripe Checkout and returns its URL, or null when this resume is already paid (no second checkout). */
 export async function createCheckout(
   resumeId: string,
+  data: ResumeData,
   token?: string,
 ): Promise<string | null> {
+  const { ready, content } = downloadReadiness(data);
+  if (!ready) throw new Error(EMPTY_RESUME_MESSAGE);
   const json = await call({
     action: "create_session",
+    content,
     resume_id: resumeId,
     return_origin: location.origin,
     ...(token ? { access_token: token } : {}),
