@@ -134,3 +134,15 @@ test("checkout blocks incomplete data and sends only the readiness flags and cou
     content: { name: true, contact: true, sections: 1 },
   });
 });
+
+test("a resume whose only content is a built-in section like projects is ready", () => {
+  const data = contactResume();
+  const ids = Object.keys(data.sections).filter(
+    (id) => !["experience", "education", "skills"].includes(id),
+  );
+  const id = ids.find((k) => k === "projects") ?? ids[0];
+  const placed = data.metadata.layout.pages.flatMap(({ main, sidebar }) => [...main, ...sidebar]);
+  if (!placed.includes(id)) data.metadata.layout.pages[0].main.push(id);
+  data.sections[id].items.push({ ...createEntry(id), name: "Route planner app" });
+  assert.equal(downloadReadiness(data).ready, true, id);
+});

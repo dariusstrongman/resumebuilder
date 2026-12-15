@@ -27,11 +27,13 @@ export function downloadReadiness(input: ResumeData) {
       ...sidebar,
     ]),
   );
-  const { experience, education, skills } = data.sections;
+  // Every built-in section (projects, certifications, languages, ...) counts, not only the guided ones (money review P2).
   const itemSections = [
-    { ...experience, id: "experience", type: "experience" },
-    { ...education, id: "education", type: "education" },
-    { ...skills, id: "skills", type: "skills" },
+    ...Object.entries(data.sections).map(([id, section]) => ({
+      ...section,
+      id,
+      type: id,
+    })),
     ...data.customSections,
   ];
   let sections = Number(
