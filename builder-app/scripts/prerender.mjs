@@ -41,6 +41,22 @@ try {
     "</head>",
     () => `<script src="/builder/route-shell.js"></script></head>`,
   );
+  // Vite strips comments inside the stamped menubar's <style>, so the built bar drifted from /assets/menubar.html after every
+  // bundle (12-15, atshack_state check D). Re-stamp it verbatim from the shared file, then refuse to finish if it still differs.
+  const START = "<!-- ats-menubar:start";
+  const END = "<!-- ats-menubar:end -->";
+  const bar = (
+    await readFile(path.resolve(app, "../assets/menubar.html"), "utf8")
+  ).trim();
+  const a = html.indexOf(START);
+  const lineEnd = html.indexOf("\n", a);
+  const b = html.indexOf(END);
+  if (a < 0 || b < 0 || lineEnd < 0 || lineEnd > b)
+    throw new Error("prerender: menubar stamp markers not found in builder/index.html");
+  html = html.slice(0, lineEnd + 1) + bar + "\n" + html.slice(b);
+  const stamped = html.slice(html.indexOf("\n", html.indexOf(START)) + 1, html.indexOf(END)).trim();
+  if (stamped.replace(/\r/g, "") !== bar.replace(/\r/g, ""))
+    throw new Error("prerender: built menubar differs from assets/menubar.html");
   await writeFile(file, html);
   console.log(
     `prerender: landing ${landing.length} bytes, editor shell ${shell.length} bytes`,
