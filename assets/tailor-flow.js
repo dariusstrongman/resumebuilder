@@ -74,10 +74,11 @@ export function startWorkspaceCheckout(form, carried) {
     event.preventDefault();
     event.stopImmediatePropagation();
     if (button.disabled) return;
+    if (!window.ATSEmail.validateField(email)) return;
     const body = buildTailorBody({
       resume, job, cover: !cleanup && cover.checked,
       pages: form.querySelector('[name="page_pref"]:checked')?.value,
-      email: email.value.trim(), promo: window.getPromoCode()
+      email: email.value, promo: window.getPromoCode()
     });
     button.disabled = true;
     form.setAttribute('aria-busy', 'true');
@@ -113,7 +114,7 @@ export function startWorkspaceCheckout(form, carried) {
       button.disabled = false;
     }
   }, { capture: true });
-  if (carried.email && email.validity.valid && !button.disabled) {
+  if (carried.email && window.ATSEmail.check(email.value).ok && !button.disabled) {
     const submitReady = () => { if (!button.disabled) form.requestSubmit(button); };
     if (document.querySelector('#navAuthLink[data-auth="in"]') && !window.RESUMEGO_USER_ID) {
       document.addEventListener('resumego:auth-ready', submitReady, { once: true });

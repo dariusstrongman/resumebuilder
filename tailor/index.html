@@ -4,7 +4,7 @@
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-RW4Z3ETF5P');gtag('config', 'AW-18121492223');
-    </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Tailor your resume to a job · ATSHack</title>
 <meta name="description" content="Upload or paste your resume, paste the job posting, and get it tailored to the job. $1 for PDF + Word by email, no account.">
 <meta property="og:title" content="ATSHack: your resume, rewritten for the job you want"><meta property="og:description" content="Your resume, rewritten around one job posting, using only what you have actually done. PDF and Word by email. $1."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/tailor/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/assets/ats-tokens.css">
 <link rel="stylesheet" href="/assets/menubar.css">
 <link rel="stylesheet" href="/assets/tailor-workspace.css">
+<link rel="stylesheet" href="/assets/email-check.css">
 <link rel="stylesheet" href="/assets/tailor-progress.css">
 <script src="/assets/analytics.js"></script>
 </head>
@@ -85,9 +86,9 @@
     <section class="action-column" aria-label="Delivery and checkout">
       <div class="action-card">
         <label for="userEmail">Email address</label>
-        <input type="email" id="userEmail" name="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-hint">
+        <input type="text" inputmode="email" id="userEmail" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="email-hint" required>
         <p class="email-hint" id="email-hint">We send the PDF + Word here.</p>
-        <div class="go__row">
+        <div class="go__row" data-pay-bar>
           <button data-pay type="submit" class="btn btn--main go__btn" data-main-action>
             <span class="go__lab" data-lab="tailor">Tailor</span><span class="go__lab" data-lab="cleanup" hidden>Clean up my resume</span>
             <span aria-hidden="true">·</span> <span id="btnPrice">$1</span>
@@ -134,6 +135,7 @@
 <script src="/assets/account-menu.js" defer></script>
 <script src="/assets/trust-line.js" defer></script>
 <script src="/assets/handoff-store.js"></script>
+<script src="/assets/email-check.js" defer></script>
 <script src="/app.js" defer></script>
 <script src="/assets/tailor-workspace.js" type="module"></script>
 </body>

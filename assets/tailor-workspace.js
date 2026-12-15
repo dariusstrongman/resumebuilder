@@ -18,21 +18,47 @@ const tools = select('[data-resume-tools]');
 const source = select('[data-resume-source]');
 const cover = select('#coverLetter');
 const price = select('#btnPrice');
+const payBar = select('[data-pay-bar]');
 let text = '';
 let displayText = '';
 let originalFile = null;
 let importing = false;
 let busy = false;
 let editIntent = 0;
+let errorField;
 
 function setError(message, field) {
-  form.querySelector('[aria-invalid=true]')?.removeAttribute('aria-invalid');
+  errorField?.removeAttribute('aria-invalid');
+  errorField = field;
   error.textContent = message;
   if (field) {
     field.setAttribute('aria-invalid', 'true');
     field.focus();
   }
 }
+
+// MAIN_ACTION_REACHABLE: keep the same submit button above the on-screen keyboard.
+const phone = matchMedia('(max-width: 600px)');
+const viewport = window.visualViewport;
+const root = document.documentElement;
+function syncPayBar() {
+  if (!phone.matches) return;
+  const layoutHeight = root.clientHeight;
+  const height = viewport?.height ?? layoutHeight;
+  const inset = Math.max(0, layoutHeight - height - (viewport?.offsetTop ?? 0));
+  root.style.setProperty('--pay-bar-inset', `${inset}px`);
+  root.style.setProperty('--pay-bar-height', `${payBar.offsetHeight}px`);
+  root.style.setProperty('--workspace-visible-height', `${height}px`);
+}
+const payBarObserver = new ResizeObserver(syncPayBar);
+payBarObserver.observe(payBar);
+phone.addEventListener('change', syncPayBar);
+window.addEventListener('resize', syncPayBar);
+viewport?.addEventListener('scroll', syncPayBar);
+viewport?.addEventListener('resize', () => {
+  syncPayBar();
+  if (phone.matches && document.activeElement === job) job.scrollIntoView({ block: 'nearest' });
+});
 
 function renderResume() {
   const paper = select('[data-resume-paper]');
@@ -250,11 +276,8 @@ form.addEventListener('submit', async (event) => {
     setError('That posting is over 20,000 characters. Paste the main part.', job);
     return;
   }
-  if (!email.validity.valid) {
-    setError('Enter a valid email address.', email);
-    return;
-  }
-  const address = email.value.trim();
+  if (!window.ATSEmail.validateField(email)) return;
+  const address = email.value;
   const promo = window.getPromoCode();
   const pages = select('#go-pages').value;
   const wantsCover = mode === 'tailor' && cover.checked;
@@ -269,7 +292,7 @@ form.addEventListener('submit', async (event) => {
   let progress;
   let leaving = false;
   try {
-    if (!address || (!promo && !window.isProUnderCap())) {
+    if (!promo && !window.isProUnderCap()) {
       await handoff(data);
       leaving = true;
       return;

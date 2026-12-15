@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <script src="/assets/analytics.js" data-ga="G-RW4Z3ETF5P"></script>
+<link rel="stylesheet" href="/assets/email-check.css">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Resume Grader: score out of 100 | ATSHack</title><meta name="description" content="Upload or paste your resume and see a score out of 100 with the top things dragging it down, in about 10 seconds. Free, no account."><meta property="og:title" content="Free Resume Grader: score out of 100 | ATSHack"><meta property="og:description" content="Upload or paste your resume and see a score out of 100 with the top things dragging it down, in about 10 seconds. Free, no account."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/resume-grader.html"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"><!--tools6:head--><style id="tools6-css">
 .phead--tool .eyebrow{margin-bottom:18px}
 .toolbox .btn--out-l{border-color:#CDD5E4}
@@ -66,8 +67,10 @@
 .grader-email-capture h4{margin:0 0 6px;font:700 18px/1.25 var(--f-text);color:var(--ink)}
 .grader-email-capture>p{margin:0 0 12px;color:var(--ink-2);font-size:15px;line-height:1.5}
 .grader-email-form{display:flex;gap:10px;flex-wrap:wrap}
-.grader-email-form input[type=email]{flex:1 1 220px;background:#fff;border:1.5px solid #CDD5E4;color:var(--ink);border-radius:12px;padding:12px 14px;font:500 15.5px var(--f-text)}
-.grader-email-form input[type=email]:focus{outline:none;border-color:var(--field);box-shadow:0 0 0 3px rgba(255,181,71,.6)}
+.grader-email-field{flex:1 1 220px;min-width:0}
+.grader-email-field input{width:100%;background:#fff;border:1.5px solid #CDD5E4;color:var(--ink);border-radius:12px;padding:12px 14px;font:500 15.5px var(--f-text)}
+.grader-email-field input:focus{outline:none;border-color:var(--field);box-shadow:0 0 0 3px rgba(255,181,71,.6)}
+.grader-email-form{align-items:flex-start}
 .grader-email-form .submit-btn{flex:0 0 auto;width:auto;margin:0;padding:0 20px}
 .grader-email-note{margin:10px 0 0;font-size:13.5px;color:var(--ink-3)}
 .grader-email-success h4{margin:0 0 6px;font:700 18px var(--f-text);color:#14663A}
@@ -162,6 +165,7 @@ els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><scri
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
 <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="/assets/email-check.js"></script>
 <script src="app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>

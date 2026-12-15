@@ -20,6 +20,7 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css">
+    <link rel="stylesheet" href="/assets/email-check.css">
     <link rel="stylesheet" href="/assets/menubar.css">
 </head>
 <body class="dash dash--login">
@@ -41,14 +42,14 @@
             <button class="auth-tab" data-mode="signup" role="tab">Create account</button>
         </div>
 
-        <form id="signinForm" class="auth-form">
+        <form id="signinForm" class="auth-form" novalidate>
             <h1 class="auth-h">Welcome back.</h1>
             <p class="auth-sub">Manage your resumes, applications and subscription.</p>
 
-            <label class="auth-label">
-                <span>Email</span>
-                <input type="email" name="email" required autocomplete="email" autofocus>
-            </label>
+            <div class="auth-label">
+                <label for="signinEmail">Email</label>
+                <input type="text" inputmode="email" id="signinEmail" name="email" required autocomplete="email" autocapitalize="none" spellcheck="false" autofocus>
+            </div>
             <label class="auth-label">
                 <span>Password</span>
                 <input type="password" name="password" required autocomplete="current-password">
@@ -63,7 +64,7 @@
             <div class="auth-msg" id="signinMsg" aria-live="polite"></div>
         </form>
 
-        <form id="signupForm" class="auth-form" hidden>
+        <form id="signupForm" class="auth-form" novalidate hidden>
             <h1 class="auth-h">Create your account.</h1>
             <p class="auth-sub">Save resumes and track applications.</p>
 
@@ -71,10 +72,10 @@
                 <span>Name</span>
                 <input type="text" name="name" required autocomplete="name">
             </label>
-            <label class="auth-label">
-                <span>Email</span>
-                <input type="email" name="email" required autocomplete="email">
-            </label>
+            <div class="auth-label">
+                <label for="signupEmail">Email</label>
+                <input type="text" inputmode="email" id="signupEmail" name="email" required autocomplete="email" autocapitalize="none" spellcheck="false">
+            </div>
             <label class="auth-label">
                 <span>Password</span>
                 <input type="password" name="password" required minlength="8" autocomplete="new-password">
@@ -92,6 +93,7 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
+<script src="/assets/email-check.js"></script>
 <script>
 (function() {
     var sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
@@ -140,13 +142,14 @@
 
     document.getElementById('signinForm').addEventListener('submit', async function(e) {
         e.preventDefault();
+        clearMsg('signinMsg');
+        if (!window.ATSEmail.validateField(e.target.elements.email) || !e.target.reportValidity()) return;
         var fd = new FormData(e.target);
         var btn = e.target.querySelector('button[type="submit"]');
         var label = btn.querySelector('.submit-btn__label');
         btn.disabled = true; label.textContent = 'Signing in...';
-        clearMsg('signinMsg');
         var res = await sb.auth.signInWithPassword({
-            email: (fd.get('email') || '').trim(),
+            email: fd.get('email'),
             password: fd.get('password') || ''
         });
         if (res.error) {
@@ -159,13 +162,14 @@
 
     document.getElementById('signupForm').addEventListener('submit', async function(e) {
         e.preventDefault();
+        clearMsg('signupMsg');
+        if (!window.ATSEmail.validateField(e.target.elements.email) || !e.target.reportValidity()) return;
         var fd = new FormData(e.target);
         var btn = e.target.querySelector('button[type="submit"]');
         var label = btn.querySelector('.submit-btn__label');
         btn.disabled = true; label.textContent = 'Creating account...';
-        clearMsg('signupMsg');
         var res = await sb.auth.signUp({
-            email: (fd.get('email') || '').trim(),
+            email: fd.get('email'),
             password: fd.get('password') || '',
             options: {
                 data: { display_name: (fd.get('name') || '').trim() },
@@ -185,13 +189,9 @@
 
     document.getElementById('forgotLink').addEventListener('click', async function() {
         var emailInput = document.querySelector('#signinForm input[name="email"]');
-        var email = (emailInput.value || '').trim();
-        if (!email) {
-            setMsg('signinMsg', 'Enter your email above, then click "Forgot password?" again.', true);
-            emailInput.focus();
-            return;
-        }
-        var res = await sb.auth.resetPasswordForEmail(email, {
+        clearMsg('signinMsg');
+        if (!window.ATSEmail.validateField(emailInput)) return;
+        var res = await sb.auth.resetPasswordForEmail(emailInput.value, {
             redirectTo: window.location.origin + '/reset-password.html'
         });
         if (res.error) setMsg('signinMsg', res.error.message, true);

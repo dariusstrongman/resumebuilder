@@ -298,6 +298,25 @@ body {
   .foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .foot__grid > :first-child { grid-column: 1 / -1; }
 }
+@media (max-width: 600px) {
+  html { scroll-padding-bottom: calc(var(--pay-bar-height, 112px) + var(--pay-bar-inset, 0px) + 8px); }
+  body { padding-bottom: var(--pay-bar-height, 112px); }
+  .workspace [data-pay-bar] {
+    position: fixed;
+    z-index: 35;
+    right: 0;
+    bottom: var(--pay-bar-inset, 0px);
+    left: 0;
+    padding: 8px max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    border-top: 1px solid var(--line-2);
+    background: var(--card);
+    box-shadow: 0 -4px 20px #0b1f3a16;
+  }
+  .posting-stage {
+    min-height: clamp(120px, calc(var(--workspace-visible-height, 100dvh) - var(--pay-bar-height, 112px) - 100px), 318px);
+  }
+  .toast { bottom: calc(var(--pay-bar-height, 112px) + var(--pay-bar-inset, 0px) + 8px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .workspace *, .tailor-progress * { animation: none !important; transition: none !important; }
 }

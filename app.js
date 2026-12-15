@@ -633,8 +633,8 @@ function renderGraderResult(d) {
             + '<p>We will email the full breakdown: every issue, every strength worth keeping, and how to fix each one yourself.</p>'
           : '<h4>Want the full breakdown? It is free.</h4>'
             + '<p>Drop your email and we will send the in-depth report: ATS compatibility score, every strength worth keeping, and every gap with how to fix it.</p>')
-      + '<form class="grader-email-form" onsubmit="sendGraderReport(event); return false;">'
-        + '<input type="email" id="graderEmailInput" placeholder="you@email.com" required autocomplete="email">'
+      + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
+        + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false"></div>'
         + '<button type="submit" class="submit-btn submit-btn--inline" id="graderEmailBtn">'
           + '<span class="submit-btn__label">Email my full report</span>'
         + '</button>'
@@ -667,11 +667,8 @@ function sendGraderReport(e) {
     var btn = document.getElementById('graderEmailBtn');
     if (!capture || !input || !btn) return;
 
-    var email = (input.value || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        toast('Enter a valid email.', 'error');
-        return;
-    }
+    if (!window.ATSEmail.validateField(input)) return;
+    var email = input.value;
 
     var grade = window._graderLastResult || null;
     var resumeText = window._graderResumeText || '';
@@ -970,13 +967,12 @@ function sendPayload(data, btn, inputMethod) {
     data.amount = data.include_cover_letter ? 150 : 100;
     var pageRadio = document.querySelector('input[name="page_pref"]:checked');
     data.page_pref = (pageRadio && pageRadio.value === '2') ? '2' : '1';
-    var email = document.getElementById('userEmail').value.trim();
-    if (!email || email.indexOf('@') < 1) {
-        toast('Please enter a valid email address.', 'error');
+    var email = document.getElementById('userEmail');
+    if (!window.ATSEmail.validateField(email)) {
         resetBtn(btn);
         return;
     }
-    data.user_email = email;
+    data.user_email = email.value;
     var tool = data.job_posting ? 'tailor' : 'cleanup';
     if (tool !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(tool);
     if (window.RESUMEGO_USER_ID) data.user_id = window.RESUMEGO_USER_ID;
@@ -1034,8 +1030,7 @@ function resetBtn(btn) {
 }
 
 // === PRICING CTAs (10-pack + Pro) ===
-// Both auto-use the logged-in user's email when available; fall back to the
-// inline email field on the page (or /login.html for Pro) when anonymous.
+// Stripe collects the anonymous 10-pack buyer's email. Pro uses the account email.
 // ========== BACKEND HEALTH CHECK ==========
 // Pings n8n on page load. If the webhook is unreachable (502, timeout,
 // network error), shows a maintenance banner and disables the Generate
@@ -1096,13 +1091,6 @@ document.addEventListener('DOMContentLoaded', function() {
     checkBackendHealth();
     var packBtn = document.getElementById('buyPackBtn');
     var proBtn = document.getElementById('goProBtn');
-
-    function readEmail() {
-        if (window.RESUMEGO_USER_EMAIL) return window.RESUMEGO_USER_EMAIL;
-        var input = document.getElementById('userEmail');
-        var v = input && input.value ? input.value.trim() : '';
-        return (v && v.indexOf('@') > 0) ? v : '';
-    }
 
     // signed-in members send their access token with a pack purchase so the pack is saved on the account (verified server-side; no token = a code-only pack)
     function packToken() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); return (t && (t.access_token || (t.currentSession && t.currentSession.access_token))) || ''; } catch (e) { return ''; } }
