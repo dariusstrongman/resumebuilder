@@ -87,13 +87,16 @@
         <label for="userEmail">Email address</label>
         <input type="email" id="userEmail" name="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-hint">
         <p class="email-hint" id="email-hint">We send the PDF + Word here.</p>
+        <div class="tailor-error" data-tailor-error>
+          <p role="alert"></p>
+          <button class="small-button" type="button" hidden>Paste text instead</button>
+        </div>
         <div class="go__row">
           <button data-pay type="submit" class="btn btn--main go__btn" data-main-action>
             <span class="go__lab" data-lab="tailor">Tailor</span><span class="go__lab" data-lab="cleanup" hidden>Clean up my resume</span>
             <span aria-hidden="true">·</span> <span id="btnPrice">$1</span>
           </button>
         </div>
-        <p class="workspace-error" role="alert" data-go-err></p>
         <div class="workspace-options">
           <div class="go__mode" role="radiogroup" aria-labelledby="go-mode-k">
             <span class="sr" id="go-mode-k">Resume service</span>

@@ -257,10 +257,8 @@ body {
 #promoInputWrap { margin-top: 4px; }
 #promoStatus { display: block; color: var(--ink-2); font-size: 13px; }
 #promoStatus:not(:empty) { margin-top: 5px; }
-#promoStatus.is-invalid, .workspace-error { color: var(--bad); }
+#promoStatus.is-invalid { color: var(--bad); }
 #promoStatus.is-valid { color: #185c39; }
-.workspace-error { margin: 0; font-size: 14px; }
-.workspace-error:not(:empty) { margin-top: 8px; }
 .workspace [aria-invalid=true] { outline: 2px solid var(--bad); outline-offset: -2px; }
 .foot { padding: 32px 0 24px; border-top: 1px solid var(--line-2); color: var(--ink-2); background: white; font-size: 14px; }
 .foot a { color: inherit; }

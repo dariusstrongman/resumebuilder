@@ -22,7 +22,8 @@ export async function requestTailoring(body) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
-  return response.json();
+  const result = await response.json();
+  return response.ok ? result : { error: result?.error };
 }
 
 export function goToCheckout(url, body, inputMethod) {
@@ -74,6 +75,11 @@ export function startWorkspaceCheckout(form, carried) {
     event.preventDefault();
     event.stopImmediatePropagation();
     if (button.disabled) return;
+    window.showTailorError(form, '');
+    if (!email.validity.valid) {
+      window.showTailorError(form, 'Enter a valid email address.');
+      return;
+    }
     const body = buildTailorBody({
       resume, job, cover: !cleanup && cover.checked,
       pages: form.querySelector('[name="page_pref"]:checked')?.value,
@@ -102,12 +108,15 @@ export function startWorkspaceCheckout(form, carried) {
         }
         progress.done(result);
       } else {
-        progress?.close();
-        window.toast(window.errorText(result?.error, 'Could not start checkout. Please try again.'), 'error');
+        const message = window.errorText(result?.error, 'Could not start checkout. Please try again.');
+        const paste = window.tailorErrorAllowsPaste(message) ? () => window.useTailorPaste() : null;
+        if (progress) progress.fail(form, message, paste);
+        else window.showTailorError(form, message, paste);
       }
     } catch (_) {
-      progress?.close();
-      window.toast('Could not complete your request. Please try again.', 'error');
+      const message = 'Could not complete your request. Please try again.';
+      if (progress) progress.fail(form, message);
+      else window.showTailorError(form, message);
     } finally {
       form.removeAttribute('aria-busy');
       button.disabled = false;
