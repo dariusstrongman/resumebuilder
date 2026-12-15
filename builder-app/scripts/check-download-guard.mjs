@@ -79,14 +79,14 @@ function find(path, predicate) {
 
 const sessions = find("paywall.ts", (node) =>
   node.type === "ObjectExpression" && node.properties.some(
-    (property) => property.key?.name === "action" && property.value?.value === "create_session",
+    (property) => property.key?.name === "action" && ["create_session", "use_pack"].includes(property.value?.value),
   ),
 );
 requireRule(
-  sessions.length > 0 && sessions.every((session) =>
+  sessions.length >= 2 && sessions.every((session) =>
     session.properties.some((property) => property.key?.name === "content"),
   ),
-  "F2: every create_session body must send content",
+  "F2: every create_session and use_pack body must send content (the server refuses a new charge or credit spend without it)",
 );
 
 const hasChoice = (file, component) =>

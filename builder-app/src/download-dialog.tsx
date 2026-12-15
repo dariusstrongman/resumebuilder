@@ -199,7 +199,7 @@ export function DownloadDialog({
       const token = await store.accessToken?.();
       if (!downloadReadiness(latestData.current).ready) return;
       if (!token) return run();
-      const a = await usePackCredit(resumeId, token);
+      const a = await usePackCredit(resumeId, latestData.current, token);
       if (a.unlocked && a.via) {
         setState({ kind: "unlocked", via: a.via, source: a.source ?? "pack" });
         if (a.spent && a.creditsLeft !== undefined) tellMenubar(a.creditsLeft);

@@ -126,13 +126,18 @@ export async function packCredits(
  * the resume is already unlocked). Returns the access plus whether a credit was spent. */
 export async function usePackCredit(
   resumeId: string,
+  data: ResumeData,
   token: string,
 ): Promise<
   Access & { spent: boolean; noCredit: boolean; creditsLeft?: number }
 > {
+  // Same rule as createCheckout: a credit is never spent on a resume that is not ready (the server refuses it too).
+  const { ready, content } = downloadReadiness(data);
+  if (!ready) throw new Error(EMPTY_RESUME_MESSAGE);
   const tailor = tailorSession(resumeId);
   const json = await call({
     action: "use_pack",
+    content,
     resume_id: resumeId,
     access_token: token,
     ...(tailor ? { tailor_session: tailor } : {}),
