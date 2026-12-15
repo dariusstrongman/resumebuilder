@@ -299,7 +299,9 @@ function getPromoCode() {
     var request;
     input.addEventListener('input', function() {
         var code = normalizePromoCode(input.value);
-        if (code !== input.value) {
+        // NO_LOST_INPUT: Keep multiword drafts as entered, while validating the normalized code.
+        var looksLikeCode = /^PACK-/.test(code) || !/\s/.test(input.value.trim());
+        if (looksLikeCode && code !== input.value) {
             var caret = normalizePromoCode(input.value.slice(0, input.selectionStart)).length;
             input.value = code;
             input.setSelectionRange(caret, caret);
@@ -1070,7 +1072,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
             window.ATSAnalytics?.startTailorCheckout(resp.payment_url, data, inputMethod, window._checkoutSource || 'direct');
             window.location.href = resp.payment_url;
         } else if (resp?.resume_text) {
-            var result = Object.assign({ email: data.user_email }, resp);
+            var result = { ...resp, email: resp.email ?? data.user_email };
             if (!progress) {
                 window.ATSTailorSession?.set('atshack:tailor:inline-result', result);
                 showResult(result);
