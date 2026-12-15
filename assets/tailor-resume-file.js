@@ -37,7 +37,9 @@ export async function readResume(file) {
     for (let page = 1; page <= pdf.numPages; page++) {
       const content = await (await pdf.getPage(page)).getTextContent();
       const items = content.items.filter((item) => 'str' in item);
-      // Preserve the legacy payload. Use PDF.js line endings for the paper preview.
+      // 12-15 (stupid-proof #1): the engine needs the resume's line breaks. A flat
+      // ' '-joined payload failed every coded upload ("could not be verified").
+      // The payload is the line-preserving text; the flat join is only a fallback.
       payload.push(items.map((item) => item.str).join(' '));
       preview.push(pdfPageText(items));
     }
@@ -49,14 +51,14 @@ export async function readResume(file) {
     if (window.looksLikeBrokenExtraction(body)) {
       throw new Error('Unreadable PDF text');
     }
-    // A PDF that previously failed extraction can use its reconstructed text.
-    return { text: window.looksLikeBrokenExtraction(text) ? display : text, display };
+    // Send the line-preserving text (RESUME_TEXT_HAS_LINES). Flat text only if no lines came out.
+    return { text: display.includes('\n') ? display : text, display };
   } finally {
     await task.destroy();
   }
 }
 
-function pdfPageText(items) {
+export function pdfPageText(items) {
   const lines = [];
   let line = '';
   let prior;
