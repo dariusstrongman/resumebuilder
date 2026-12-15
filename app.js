@@ -116,19 +116,23 @@ document.querySelectorAll('input[name="resumeMode"]').forEach(function(r) {
 
 // Price toggle
 var coverCheck = document.getElementById('coverLetter');
-var totalEl = document.getElementById('btnPrice');
 var proStatus = { isPro: false, periodUsed: 0, periodLimit: 50, periodEnd: null };
 function isProUnderCap() { return proStatus.isPro && proStatus.periodUsed < proStatus.periodLimit; }
+// BUTTON_PRICE_TRUTH: use the same validated code and Pro status for the label and submit flow.
 function currentPriceLabel() {
-    if (isPromoApplied()) return 'FREE';
-    if (isProUnderCap()) return 'FREE';
-    return coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
+    if (getPromoCode()) return 'Free with code';
+    if (isProUnderCap()) return 'Free with Pro';
+    return getResumeMode() !== 'cleanup' && coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
 }
 function refreshPriceLabel() {
+    var totalEl = document.getElementById('btnPrice');
     if (totalEl) totalEl.textContent = currentPriceLabel();
+    var tailorForm = document.getElementById('resumeForm') || document.querySelector('form[data-go]');
+    var free = !!getPromoCode() || isProUnderCap();
+    if (tailorForm) tailorForm.toggleAttribute('data-free-tailoring', free);
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
-        coverPrice.textContent = isProUnderCap() ? 'included' : '+$0.50';
+        coverPrice.textContent = free ? 'included' : '+$0.50';
     }
     var hint = document.getElementById('proHint');
     if (!hint) return;
@@ -169,16 +173,15 @@ function cacheProStatus() {
     } catch(e) {}
 }
 
-document.addEventListener('resumego:auth-ready', async function(e) {
-    var user = e && e.detail && e.detail.user;
-    if (!user || !window.__sb) {
+async function updateProStatus(userId) {
+    if (!userId || !window.__sb) {
         try { localStorage.removeItem('resumegoProStatus'); } catch(eR) {}
         return;
     }
     try {
         var subR = await window.__sb.from('subscriptions')
             .select('plan,status,current_period_start,current_period_end')
-            .eq('user_id', user.id)
+            .eq('user_id', userId)
             .order('created_at', { ascending: false })
             .limit(1)
             .maybeSingle();
@@ -190,144 +193,119 @@ document.addEventListener('resumego:auth-ready', async function(e) {
             refreshPriceLabel();
             return;
         }
-        proStatus.isPro = true;
         proStatus.periodEnd = sub.current_period_end || null;
         try {
             var periodStart = sub.current_period_start || null;
             if (periodStart) {
                 var cR = await window.__sb.from('resumego_sessions')
                     .select('id', { count: 'exact', head: true })
-                    .eq('user_id', user.id)
+                    .eq('user_id', userId)
                     .eq('status', 'complete')
                     .gte('created_at', periodStart);
                 if (typeof cR.count === 'number') proStatus.periodUsed = cR.count;
             }
         } catch(ePsf) {}
+        proStatus.isPro = true;
         cacheProStatus();
         refreshPriceLabel();
     } catch(eFetch) {}
-});
+}
 
-// ========== PROMO CODE ==========
-// Static codes are checked instantly; pack codes (PACK-XXXX-XXXX) are validated
-// server-side via mode:'validate_promo' so we can show 'X uses left' before submit.
-var KNOWN_PROMO_CODES = ['TEST1'];
-var promoState = { code: '', valid: false, source: null, uses_remaining: null };
-function isPromoApplied() { return !!promoState.valid; }
+document.addEventListener('resumego:auth-ready', function(e) {
+    updateProStatus(e.detail.user && e.detail.user.id);
+});
+// Deferred scripts on /tailor/ can load after auth-nav has already resolved.
+if (window.RESUMEGO_USER_ID) updateProStatus(window.RESUMEGO_USER_ID);
+
+// NO_CLIENT_ENTITLEMENT: only a successful validate_promo response can apply a code.
+var validatedPromoCode = '';
+var promoChecking = false;
+function normalizePromoCode(value) { return value.replace(/\s/g, '').toUpperCase(); }
 function getPromoCode() {
     var el = document.getElementById('promoCode');
-    if (!el) return '';  // the promo box lives on some pages only
-    return (el.value || '').trim();
+    return el && normalizePromoCode(el.value) === validatedPromoCode ? validatedPromoCode : '';
 }
 (function wirePromo() {
-    // Toggle is optional now that the input is shown by default. If it's
-    // present (legacy markup), keep the open/close behavior.
-    // 12-13: each lookup is null-checked where it is made (the promo box lives on some pages only)
     var wrap = document.getElementById('promoInputWrap');
-    if (!wrap) return;
     var input = document.getElementById('promoCode');
-    if (!input) return;
     var status = document.getElementById('promoStatus');
-    if (!status) status = document.createElement('span');
     var toggle = document.getElementById('promoToggle');
+    if (!wrap || !input || !status) return;
 
     if (toggle) {
-        toggle.addEventListener('click', function() {
-            var open = !wrap.hasAttribute('hidden');
-            if (open) {
-                wrap.setAttribute('hidden', '');
-                toggle.setAttribute('aria-expanded', 'false');
-            } else {
-                wrap.removeAttribute('hidden');
-                toggle.setAttribute('aria-expanded', 'true');
-                input.focus();
-            }
-        });
-    }
-
-    function setUI(state) {
-        input.classList.remove('is-valid', 'is-invalid');
-        status.classList.remove('is-valid', 'is-invalid');
-        if (state === 'valid') {
-            input.classList.add('is-valid');
-            status.classList.add('is-valid');
-        } else if (state === 'invalid') {
-            status.classList.add('is-invalid');
+        var toggled = false;
+        function setOpen(open) {
+            wrap.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
         }
+        function openForPackOwner() {
+            if (toggled || !window.RESUMEGO_USER_ID) return;
+            try {
+                var plan = JSON.parse(localStorage.getItem('atsPlan'));
+                if (plan && plan.uid === window.RESUMEGO_USER_ID && plan.packCredits > 0) setOpen(true);
+            } catch (_) {}
+        }
+        toggle.addEventListener('click', function() {
+            toggled = true;
+            setOpen(wrap.hidden);
+            if (!wrap.hidden) input.focus();
+        });
+        document.addEventListener('resumego:auth-ready', openForPackOwner);
+        document.addEventListener('atshack:plan', openForPackOwner);
+        openForPackOwner();
     }
 
-    function reset() {
-        promoState = { code: '', valid: false, source: null, uses_remaining: null };
-        status.textContent = '';
-        setUI('');
+    function setUI(message, valid, invalid) {
+        status.textContent = message;
+        input.classList.toggle('is-valid', !!valid);
+        status.classList.toggle('is-valid', !!valid);
+        status.classList.toggle('is-invalid', !!invalid);
         refreshPriceLabel();
     }
 
     var debounceTimer;
-    var inflight;
+    var request;
     input.addEventListener('input', function() {
+        var code = normalizePromoCode(input.value);
+        if (code !== input.value) {
+            var caret = normalizePromoCode(input.value.slice(0, input.selectionStart)).length;
+            input.value = code;
+            input.setSelectionRange(caret, caret);
+        }
         clearTimeout(debounceTimer);
-        var v = (this.value || '').trim().toUpperCase();
-        if (!v) { reset(); return; }
+        if (request) request.abort();
+        validatedPromoCode = '';
+        promoChecking = !!code;
+        setUI(code ? 'Checking…' : '');
+        if (!code) return;
 
-        // Static codes: instant validation
-        if (KNOWN_PROMO_CODES.indexOf(v) !== -1) {
-            promoState = { code: v, valid: true, source: 'static', uses_remaining: null };
-            status.textContent = 'Applied';
-            setUI('valid');
-            refreshPriceLabel();
-            return;
-        }
-
-        // Looks like a pack code? Show 'Checking…' and validate via webhook
-        var packShape = /^PACK-[A-Z0-9]{2,}-[A-Z0-9]{2,}$/.test(v);
-        if (!packShape) {
-            // Unknown format: clear any prior state, no immediate verdict
-            promoState = { code: '', valid: false, source: null, uses_remaining: null };
-            status.textContent = '';
-            setUI('');
-            refreshPriceLabel();
-            return;
-        }
-
-        status.textContent = 'Checking…';
-        setUI('');
-        var thisCode = v;
+        var controller = new AbortController();
+        request = controller;
         debounceTimer = setTimeout(function() {
-            if (inflight) inflight.abort && inflight.abort();
-            inflight = (typeof AbortController !== 'undefined') ? new AbortController() : null;
             fetch(WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'validate_promo', code: thisCode }),
-                signal: inflight ? inflight.signal : undefined
+                body: JSON.stringify({ mode: 'validate_promo', code: code }),
+                signal: controller.signal
             })
-            .then(function(r) { return r.json(); })
-            .then(function(resp) {
-                // Stale response: user kept typing
-                if (((input.value || '').trim().toUpperCase()) !== thisCode) return;
-                if (resp.valid) {
-                    promoState = { code: thisCode, valid: true, source: resp.source || 'pack', uses_remaining: (resp.uses_remaining != null ? resp.uses_remaining : null) };
-                    var msg = 'Applied';
-                    if (resp.source === 'pack' && resp.uses_remaining != null) {
-                        msg = 'Applied · ' + resp.uses_remaining + ' use' + (resp.uses_remaining === 1 ? '' : 's') + ' left';
-                    }
-                    status.textContent = msg;
-                    setUI('valid');
+            .then(async function(response) {
+                var result = await response.json();
+                if (controller.signal.aborted) return;
+                promoChecking = false;
+                if (response.ok && result && result.valid === true) {
+                    validatedPromoCode = code;
+                    var left = result.uses_remaining;
+                    var message = 'Code applied';
+                    if (left != null) message += ', ' + left + (left === 1 ? ' use left' : ' uses left');
+                    setUI(message, true);
                 } else {
-                    promoState = { code: '', valid: false, source: null, uses_remaining: null };
-                    status.textContent = (resp.source === 'pack' && resp.uses_remaining === 0)
-                        ? 'No uses remaining on this code'
-                        : 'Code not found';
-                    setUI('invalid');
+                    setUI('Code not found', false, true);
                 }
-                refreshPriceLabel();
             })
-            .catch(function(err) {
-                if (err && err.name === 'AbortError') return;
-                if (((input.value || '').trim().toUpperCase()) !== thisCode) return;
-                status.textContent = '';
-                setUI('');
+            .catch(function() {
+                if (controller.signal.aborted) return;
+                promoChecking = false;
+                setUI('Could not check the code. Try again.', false, true);
             });
         }, 350);
     });
@@ -764,7 +742,8 @@ var form = document.getElementById('resumeForm');
 if (form) {
     form.addEventListener('submit', function(e) {
         e.preventDefault();
-        if (document.getElementById('submitBtn').disabled) return;
+        if (document.getElementById('submitBtn').disabled || promoChecking) return;
+        var promo = getPromoCode();
         var cleanupOnly = (getResumeMode() === 'cleanup');
         var job = document.getElementById('jobText').value.trim();
         if (!cleanupOnly) {
@@ -800,7 +779,7 @@ if (form) {
             }
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
-            sendPayload({ resume: resumeTextVal, job_posting: job, include_cover_letter: wantCover }, btn, 'paste');
+            sendPayload({ resume: resumeTextVal, job_posting: job, include_cover_letter: wantCover }, btn, 'paste', promo);
         } else {
             if (!uploadedFile) {
                 uploadZone.classList.add('file-error');
@@ -819,7 +798,7 @@ if (form) {
                     text = text.substring(0, MAX_RESUME_CHARS);
                 }
                 btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
-                sendPayload({ resume: text, job_posting: job, include_cover_letter: wantCover }, btn, 'upload');
+                sendPayload({ resume: text, job_posting: job, include_cover_letter: wantCover }, btn, 'upload', promo);
             }).catch(function(err) {
                 console.error('File extraction error:', err);
                 toast('Could not read your file. Try the Paste text tab.', 'error');
@@ -962,7 +941,7 @@ function extractTextFromFile(file) {
     });
 }
 
-function sendPayload(data, btn, inputMethod) {
+function sendPayload(data, btn, inputMethod, promo) {
     data.mode = 'tailor';
     data.amount = data.include_cover_letter ? 150 : 100;
     var pageRadio = document.querySelector('input[name="page_pref"]:checked');
@@ -976,10 +955,9 @@ function sendPayload(data, btn, inputMethod) {
     var tool = data.job_posting ? 'tailor' : 'cleanup';
     if (tool !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(tool);
     if (window.RESUMEGO_USER_ID) data.user_id = window.RESUMEGO_USER_ID;
-    var promo = getPromoCode();
     if (promo) data.promo_code = promo;
 
-    // Free paths (promo code OR Pro under cap): hand the payload to success.html
+    // Free paths: hand the payload to success.html
     // so the loading animation + result UI matches the paid flow instead of
     // dumping the result inline on the form.
     if (promo || isProUnderCap()) {
@@ -1004,7 +982,7 @@ function sendPayload(data, btn, inputMethod) {
                 var amt = data.include_cover_letter ? '$1.50' : '$1.00';
                 var ok = confirm(
                     "You've used your 50 monthly Pro tailorings. Resets on the 1st of next month.\n\n" +
-                    "Continue with this one for " + amt + "? Or cancel and grab a 10-pack ($5 for 10) from the Pricing section."
+                    "Continue with this one for " + amt + "? You can also buy a 10-pack code for $5 from the Pricing page."
                 );
                 if (!ok) { resetBtn(btn); return; }
             }
@@ -1025,8 +1003,9 @@ function sendPayload(data, btn, inputMethod) {
 
 function resetBtn(btn) {
     btn.disabled = false;
-    btn.innerHTML = '<span class="submit-btn__label">Tailor my resume</span><span class="submit-btn__price" id="btnPrice">' + currentPriceLabel() + '</span>';
-    totalEl = document.getElementById('btnPrice');
+    var label = getResumeMode() === 'cleanup' ? 'Clean up my resume' : 'Tailor my resume';
+    btn.innerHTML = '<span class="submit-btn__label">' + label + '</span><span class="submit-btn__price" id="btnPrice"></span>';
+    refreshPriceLabel();
 }
 
 // === PRICING CTAs (10-pack + Pro) ===

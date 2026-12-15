@@ -1,4 +1,4 @@
-import { buildTailorBody, goToCheckout, requestTailoring } from './tailor-flow.js';
+import { buildTailorBody, confirmCheckoutPrice, goToCheckout, requestTailoring } from './tailor-flow.js';
 import { showWorkspaceProgress } from './tailor-progress.js';
 import { readResume } from './tailor-resume-file.js';
 
@@ -17,7 +17,6 @@ const preview = select('[data-resume-preview]');
 const tools = select('[data-resume-tools]');
 const source = select('[data-resume-source]');
 const cover = select('#coverLetter');
-const price = select('#btnPrice');
 const payBar = select('[data-pay-bar]');
 let text = '';
 let displayText = '';
@@ -217,10 +216,6 @@ for (const radio of form.querySelectorAll('[name="resumeMode"]')) {
     select('[data-choice="' + (radio.value === 'cleanup' ? 'tailor' : 'cleanup') + '"] input').focus({ preventScroll: true });
   });
 }
-new MutationObserver(() => {
-  const label = price.textContent.replace('$1.00', '$1').replace('FREE', 'Free');
-  if (label !== price.textContent) price.textContent = label;
-}).observe(price, { childList: true });
 job.addEventListener('input', () => {
   window.ATSAnalytics?.toolStart(window.getResumeMode());
   const words = job.value.trim().match(/\S+/g)?.length || 0;
@@ -257,7 +252,7 @@ async function handoff(data) {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (busy || importing) return;
+  if (busy || importing || window.promoChecking) return;
   if (!editor.hidden && !saveText()) return;
   if (!text) {
     setError('Upload your resume or paste its text.', select('[data-cv-swap]'));
@@ -304,6 +299,7 @@ form.addEventListener('submit', async (event) => {
     const result = await requestTailoring(body);
     if (result?.payment_url) {
       progress.close();
+      if (!confirmCheckoutPrice(body)) return;
       goToCheckout(result.payment_url, body, inputMethod);
       leaving = true;
     } else if (result?.resume_text) {
@@ -336,7 +332,7 @@ if (query.get('mode') === 'cleanup') {
 }
 const promo = query.get('promo');
 if (promo) {
-  select('#promoToggle').click();
+  if (select('#promoInputWrap').hidden) select('#promoToggle').click();
   if (promo !== '1') {
     select('#promoCode').value = promo;
     select('#promoCode').dispatchEvent(new Event('input', { bubbles: true }));
