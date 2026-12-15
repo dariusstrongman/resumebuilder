@@ -315,6 +315,9 @@ function getPromoCode() {
 
         var controller = new AbortController();
         request = controller;
+        var timedOut = false;
+        // ERROR_IN_VIEW: a code check that hangs must not leave Submit silently stuck (8 s limit)
+        var limit = setTimeout(function() { timedOut = true; controller.abort(); }, 8350);
         debounceTimer = setTimeout(function() {
             fetch(WEBHOOK_URL, {
                 method: 'POST',
@@ -337,10 +340,11 @@ function getPromoCode() {
                 }
             })
             .catch(function() {
-                if (controller.signal.aborted) return;
+                if (controller.signal.aborted && !timedOut) return;
                 promoChecking = false;
                 setUI('Could not check the code. Try again.', false, true);
-            });
+            })
+            .finally(function() { clearTimeout(limit); });
         }, 350);
     });
 })();
