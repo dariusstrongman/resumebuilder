@@ -339,10 +339,10 @@ function getPromoCode() {
                     setUI('Code not found', false, true);
                 }
             })
-            .catch(function() {
+            .catch(function(error) {
                 if (controller.signal.aborted && !timedOut) return;
                 promoChecking = false;
-                setUI('Could not check the code. Try again.', false, true);
+                setUI(ATSFriendlyError(error, 'codeCheck'), false, true);
             })
             .finally(function() { clearTimeout(limit); });
         }, 350);
@@ -511,16 +511,16 @@ function gradeResume() {
         .then(function(data) {
             document.getElementById('graderLoading').style.display = 'none';
             if (data && data.error) {
-                toast(errorText(data.error, 'We could not grade that resume. Please try again.'), 'error');
+                toast(ATSFriendlyError(data.error, 'grade'), 'error');
                 document.getElementById('graderInput').style.display = 'block';
                 resetGraderBtn();
                 return;
             }
             renderGraderResult(data);
         })
-        .catch(function() {
+        .catch(function(error) {
             document.getElementById('graderLoading').style.display = 'none';
-            toast('Connection error. Please try again.', 'error');
+            toast(ATSFriendlyError(error, 'grade'), 'error');
             document.getElementById('graderInput').style.display = 'block';
             resetGraderBtn();
         });
@@ -738,7 +738,7 @@ function sendGraderReport(e) {
         if (data && data.error) {
             btn.disabled = false;
             if (label && prevLabel) label.textContent = prevLabel;
-            toast(errorText(data.error, 'Could not send. Please try again.'), 'error');
+            toast(ATSFriendlyError(data.error, 'email'), 'error');
             return;
         }
         capture.innerHTML = '<div class="grader-email-success">'
@@ -751,10 +751,10 @@ function sendGraderReport(e) {
             + '</button>'
             + '</div>';
     })
-    .catch(function() {
+    .catch(function(error) {
         btn.disabled = false;
         if (label && prevLabel) label.textContent = prevLabel;
-        toast('Could not send. Please try again.', 'error');
+        toast(ATSFriendlyError(error, 'email'), 'error');
     });
 }
 
@@ -1094,15 +1094,15 @@ async function sendPayload(data, btn, inputMethod, promo) {
             progress.close();
             window.location.href = '/success.html?promo=1';
         } else {
-            var message = errorText(resp?.error, 'Could not tailor your resume. Please try again.');
+            var message = ATSFriendlyError(resp?.error, 'tailor');
             var paste = tailorErrorAllowsPaste(message) ? function() {
                 useTailorPaste(inputMethod === 'upload' ? data.resume : '');
             } : null;
             if (progress) progress.fail(form, message, paste);
             else showTailorError(form, message, paste);
         }
-    } catch (_) {
-        var message = 'Could not complete your request. Please try again.';
+    } catch (error) {
+        var message = ATSFriendlyError(error, 'tailor');
         if (progress) progress.fail(form, message);
         else showTailorError(form, message);
     } finally {
@@ -1200,13 +1200,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 window.location.href = resp.payment_url;
             } else {
-                toast(resp.error || 'Could not start checkout.', 'error');
+                toast(ATSFriendlyError(resp?.error, 'pay'), 'error');
                 btn.disabled = false;
                 btn.innerHTML = origHTML;
             }
         })
-        .catch(function() {
-            toast('Could not start checkout. Please try again.', 'error');
+        .catch(function(error) {
+            toast(ATSFriendlyError(error, 'pay'), 'error');
             btn.disabled = false;
             btn.innerHTML = origHTML;
         });
@@ -1416,11 +1416,6 @@ function displayItemHtml(v) {
         return escapeHtml(head || body);
     }
     return escapeHtml(displayText(v));
-}
-
-// Error text from an API response, with a plain fallback.
-function errorText(e, fallback) {
-    return displayText(e) || fallback || 'Something went wrong. Please try again.';
 }
 
 // FAQ toggle

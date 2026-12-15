@@ -104,7 +104,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         }
         progress.done(result);
       } else {
-        const message = window.errorText(result?.error, 'Could not start checkout. Please try again.');
+        const message = window.ATSFriendlyError(result?.error, 'tailor');
         const paste = window.tailorErrorAllowsPaste(message) ? () => window.useTailorPaste(resume) : null;
         if (progress) progress.fail(form, message, paste);
         else window.showTailorError(form, message, paste);
@@ -114,7 +114,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         window.showTailorError(form, 'We could not read your file.', () => window.useTailorPaste(error.resumeText));
         return;
       }
-      const message = 'Could not complete your request. Please try again.';
+      const message = window.ATSFriendlyError(error, 'tailor');
       if (progress) progress.fail(form, message);
       else window.showTailorError(form, message);
     } finally {

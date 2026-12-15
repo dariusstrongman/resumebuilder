@@ -1,3 +1,4 @@
+import { ATSFriendlyError } from "./friendly-error";
 import { StrictMode, Component, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app";
@@ -8,7 +9,7 @@ import "./looks.css";
 class Boundary extends Component<{ children: ReactNode }, { error: string }> {
   state = { error: "" };
   static getDerivedStateFromError(error: Error) {
-    return { error: error.message };
+    return { error: ATSFriendlyError(error, "builder") };
   }
   render() {
     return this.state.error ? (

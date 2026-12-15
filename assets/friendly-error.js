@@ -1,0 +1,85 @@
+/* NO_RAW_ERROR_TEXT: Only reviewed copy may cross from an error into the UI. */
+(function (root) {
+    'use strict';
+
+    var connection = "We couldn't reach ATSHack. Check your connection and try again.";
+    var network = /failed to fetch|fetch failed|network\s*error|network request failed|load failed|aborterror|timeouterror|timed?\s*out|\btimeout\b/i;
+    var fallbacks = {
+        pay: 'Could not start checkout. Please try again.',
+        tailor: 'Could not tailor your resume. Please try again.',
+        paymentReturn: 'Could not confirm your payment. Try again in a moment.',
+        packReturn: 'Could not issue your 10-pack code. Email contact@atshack.com with your receipt.',
+        tailorReturn: 'Could not finish your resume. Email contact@atshack.com for help.',
+        grade: 'Could not grade your resume. Please try again.',
+        email: 'Could not send the email. Please try again.',
+        codeCheck: 'Could not check the code. Try again.',
+        codeClaim: 'Could not add that code. Check it and try again.',
+        signIn: 'Could not sign in. Please try again.',
+        signUp: 'Could not create your account. Please try again.',
+        resetLink: 'Could not send a reset link. Please try again.',
+        password: 'Could not update your password. Please try again.',
+        billing: 'Could not open the billing portal. Please try again.',
+        save: 'Could not save your changes. Please try again.',
+        upload: 'Could not upload the file. Please try again.',
+        rename: 'Could not save the new name. Please try again.',
+        delete: 'Could not delete it. Please try again.',
+        applications: 'Could not load your applications. Please try again.',
+        newResume: 'Could not start a resume. Please try again.',
+        openResume: 'Could not open your saved resume. Please try again.',
+        saveLocal: 'Could not save on this device. Download JSON to keep a backup.',
+        download: 'Could not download your resume. Please try again.',
+        import: 'Could not import your resume. Try again, or paste your text.',
+        preview: 'Could not show the preview. Please try again.',
+        builder: 'Could not open the Builder. Reload the page and try again.',
+        copyEmail: 'Could not copy the email address. Select it and copy it manually.'
+    };
+    var reviewed = new Set([
+        'The resume could not be verified. Your credit was not used.',
+        'The resume could not be verified. Please retry from the success page.',
+        'Resume text is missing. Please paste your resume or upload a file.',
+        'This pack code has no uses remaining. Buy another pack to continue.',
+        'Your earlier request has a result. Open it from your dashboard.',
+        'Your previous request is still being processed. Please wait about 60 seconds and check your dashboard before resubmitting.',
+        'Add your name, one contact and at least one section before you download.',
+        'Too many tries. Wait a minute and try again.',
+        'We could not reach the payment service. Try again in a moment.',
+        'Checkout did not start. Try again.',
+        'Choose a PDF or Word file first, or switch to Paste text.',
+        'This PDF has no readable text layer. It may be scanned. Please paste your resume text instead.',
+        'This Word file could not be read. Save it as .docx again, or paste your text.',
+        'This Word file could not be read. Please paste your text instead.',
+        'Please save your .doc file as .docx or PDF, or paste your text.',
+        'Choose a PDF or Word (.docx) file, or paste your text.',
+        'We could not read this file. Try saving it again, or paste your resume text.',
+        'Your resume is longer than 15,000 characters. Please trim it or paste the part you want to use.',
+        'Please add some resume text first.',
+        'JSON files must be smaller than 5 MB.',
+        'This resume link is invalid.',
+        'The saved resume is invalid. Import a JSON backup to recover it.',
+        'Could not delete the copy saved to your account. Nothing was deleted.',
+        'Account save failed. Your resume is saved on this device.'
+    ]);
+    var auth = {
+        invalid_credentials: 'The email or password is incorrect.',
+        email_not_confirmed: 'Confirm your email before signing in.',
+        user_already_exists: 'An account already uses this email. Try signing in.',
+        weak_password: 'Choose a stronger password and try again.',
+        same_password: 'Choose a password different from your current one.',
+        over_email_send_rate_limit: 'Wait a minute before asking for another email.'
+    };
+
+    root.ATSFriendlyError = function ATSFriendlyError(err, context) {
+        var fields = err && typeof err === 'object' ? err : {};
+        var message = typeof err === 'string' ? err.trim() :
+            typeof fields.message === 'string' ? fields.message.trim() : '';
+        if (network.test(message) || network.test(fields.name || '') ||
+            fields.name === 'AuthRetryableFetchError') {
+            return connection + (context === 'pay' || context === 'tailor' ? ' You were not charged.' : '');
+        }
+        if (reviewed.has(message)) return message;
+        if (/^(?:signIn|signUp|resetLink|password)$/.test(context) &&
+            Object.prototype.hasOwnProperty.call(auth, fields.code)) return auth[fields.code];
+        if (Object.prototype.hasOwnProperty.call(fallbacks, context)) return fallbacks[context];
+        return 'Something went wrong. Please try again.';
+    };
+})(globalThis);

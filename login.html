@@ -93,6 +93,7 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
+<script src="/assets/friendly-error.js"></script>
 <script src="/assets/email-check.js"></script>
 <script>
 (function() {
@@ -153,7 +154,7 @@
             password: fd.get('password') || ''
         });
         if (res.error) {
-            setMsg('signinMsg', res.error.message, true);
+            setMsg('signinMsg', ATSFriendlyError(res.error, 'signIn'), true);
             btn.disabled = false; label.textContent = 'Sign in';
         } else {
             window.location.href = safeNext();
@@ -177,7 +178,7 @@
             }
         });
         if (res.error) {
-            setMsg('signupMsg', res.error.message, true);
+            setMsg('signupMsg', ATSFriendlyError(res.error, 'signUp'), true);
             btn.disabled = false; label.textContent = 'Create account';
         } else if (res.data && res.data.session) {
             window.location.href = safeNext();
@@ -194,7 +195,7 @@
         var res = await sb.auth.resetPasswordForEmail(emailInput.value, {
             redirectTo: window.location.origin + '/reset-password.html'
         });
-        if (res.error) setMsg('signinMsg', res.error.message, true);
+        if (res.error) setMsg('signinMsg', ATSFriendlyError(res.error, 'resetLink'), true);
         else setMsg('signinMsg', 'Reset link sent. Check your email.', false);
     });
 })();

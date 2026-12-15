@@ -3,6 +3,10 @@
    Test hooks: ?demo=1 loads a made-up resume; window.EDITOR_CFG can override exportUrl / gradeUrl. */
 (function () {
   'use strict';
+  // The dashboard also loads this editor as a standalone classic script.
+  var friendlyReady = import('../friendly-error.js').then(function () { return window.ATSFriendlyError; }, function () {
+    return function () { return 'Something went wrong. Reload the page and try again.'; };
+  });
   var RC = window.ResumeCore;
   var CFG = Object.assign({ exportUrl: 'https://n8n.stromation.com/webhook/resume-editor-export-v2', gradeUrl: 'https://n8n.stromation.com/webhook/resume-tailor', gradeDebounceMs: 3500, gradeMinGapMs: 8000, gradeMaxPerVisit: 12 }, window.EDITOR_CFG || {});
   var $ = function (id) { return document.getElementById(id); };
@@ -283,11 +287,15 @@
     try {
       var r = await fetch(CFG.gradeUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'grade', resume: text.slice(0, 20000) }) });
       var j = await r.json(), sc = Number(j && j.score);
-      if (!j || j.error || !isFinite(sc) || j.score === null || j.score === '') throw new Error('no score');
+      if (!j || j.error || !isFinite(sc) || j.score === null || j.score === '') throw j?.error || new Error('no score');
       S.gradedText = text; S.score = Math.round(Math.min(100, Math.max(0, sc))); if (S.firstScore == null) S.firstScore = S.score;
       var issues = (Array.isArray(j.issues) ? j.issues : []).map(function (it) { return typeof it === 'string' ? { title: it } : it; }).filter(function (it) { return it && (it.title || it.description); }).slice(0, 2);
       showScore(issues);
-    } catch (e) { $('scoreLine').textContent = S.score != null ? 'Last score ' + S.score : 'Could not check right now'; $('scoreSub').textContent = 'Try Check now in a moment.'; }
+    } catch (e) {
+      var friendlyError = await friendlyReady;
+      $('scoreLine').textContent = S.score != null ? 'Last score ' + S.score : 'Could not check right now';
+      $('scoreSub').textContent = friendlyError(e, 'grade');
+    }
     $('btnGrade').disabled = false;
   }
   function showScore(issues) {
@@ -306,7 +314,7 @@
     S.d = RC.cleanData(S.d).data; var text = RC.resumeToText(S.d);
     try {
       var q = await S.sb.from('resumes').update({ tailored_resume_text: text }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
-      if (q.error || !q.data || !q.data.length) throw new Error(q.error ? q.error.message : 'not saved');
+      if (q.error || !q.data || !q.data.length) throw q.error || new Error('not saved');
       S.dirty = false; try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} setState('saved', 'Saved'); toast('Saved.');
     } catch (e) { setState('err', 'Not saved'); toast('Could not save. Your edits are kept in this browser.', 'err'); }
     S.saving = false; $('btnSave').disabled = false;
@@ -336,7 +344,10 @@
       var note = j.pages === S.pages ? '' : ' (the real file is ' + j.pages + ' page' + (j.pages === 1 ? '' : 's') + ', the preview showed ' + S.pages + ')';
       toast((kind === 'pdf' ? 'PDF' : 'Word file') + ' ready: ' + j.pages + ' page' + (j.pages === 1 ? '' : 's') + note + '.');
       (j.edit_fixes || []).forEach(addFix);
-    } catch (e) { toast(e.code === 'login_required' ? 'Sign in again to download.' : (e.message || 'Download failed'), 'err'); }
+    } catch (e) {
+      var friendlyError = await friendlyReady;
+      toast(e?.code === 'login_required' ? 'Sign in again to download.' : friendlyError(e, 'download'), 'err');
+    }
     btn.textContent = old; $('btnPdf').disabled = $('btnWord').disabled = false; S.exporting = false;
   }
   $('btnPdf').onclick = function () { download('pdf'); }; $('btnWord').onclick = function () { download('word'); };

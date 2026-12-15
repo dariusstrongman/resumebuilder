@@ -336,11 +336,11 @@ form.addEventListener('submit', async (event) => {
     } else if (result?.resume_text) {
       progress.done(result);
     } else {
-      const message = window.errorText(result?.error, 'Could not tailor your resume. Please try again.');
+      const message = window.ATSFriendlyError(result?.error, 'tailor');
       progress.fail(form, message, window.tailorErrorAllowsPaste(message) ? () => pasteInstead() : null);
     }
-  } catch (_) {
-    const message = 'Could not complete your request. Please try again.';
+  } catch (error) {
+    const message = window.ATSFriendlyError(error, 'tailor');
     if (progress) progress.fail(form, message);
     else setError(message);
   } finally {

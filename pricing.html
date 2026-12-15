@@ -81,7 +81,8 @@
 .mail{background:#fff;border-radius:10px;padding:12px 14px;line-height:1.5}
 @media (max-width:1000px){.feat{grid-template-columns:1fr}}
 @media (max-width:640px){.tracker .hide-s{display:none}.tracker td,.tracker th{padding:10px 10px}}
-#pricingAddon{display:grid}#pricingAddon .swp{grid-area:1/1}#pricingAddon .swp.is-off{visibility:hidden}#pricingAmount,#pricingPer,#goProPrice,.pricing-toggle__btn{font-variant-numeric:tabular-nums}</style><style id="carry-live">.plan--pro,.pcard--pro{position:relative}.plan .pricing-toggle,.pcard .pricing-toggle{position:absolute;top:17px;right:24px;margin:0;display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line,currentColor);border-radius:999px;background:var(--card,#fff)}.pcard .pricing-toggle{top:54px}.pricing-toggle__btn{font:inherit;font-size:13px;font-weight:700;padding:6px 11px;border:0;border-radius:999px;background:transparent;color:var(--ink,inherit);cursor:pointer;white-space:nowrap}.pricing-toggle__btn--active{background:var(--ink,#0b1f3a);color:#fff}.pricing-toggle__save{font-weight:500;opacity:.85;margin-left:.2em}.btn .submit-btn__price{margin-left:.5em;font-weight:500;opacity:.9}</style><script src="/assets/analytics.js"></script>
+#pricingAddon{display:grid}#pricingAddon .swp{grid-area:1/1}#pricingAddon .swp.is-off{visibility:hidden}#pricingAmount,#pricingPer,#goProPrice,.pricing-toggle__btn{font-variant-numeric:tabular-nums}</style><style id="carry-live">.plan--pro,.pcard--pro{position:relative}.plan .pricing-toggle,.pcard .pricing-toggle{position:absolute;top:17px;right:24px;margin:0;display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line,currentColor);border-radius:999px;background:var(--card,#fff)}.pcard .pricing-toggle{top:54px}.pricing-toggle__btn{font:inherit;font-size:13px;font-weight:700;padding:6px 11px;border:0;border-radius:999px;background:transparent;color:var(--ink,inherit);cursor:pointer;white-space:nowrap}.pricing-toggle__btn--active{background:var(--ink,#0b1f3a);color:#fff}.pricing-toggle__save{font-weight:500;opacity:.85;margin-left:.2em}.btn .submit-btn__price{margin-left:.5em;font-weight:500;opacity:.9}</style><script src="/assets/friendly-error.js"></script>
+<script src="/assets/analytics.js"></script>
 </head><body><a class="sr" href="#main">Skip to content</a><style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
 <header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
 <a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
@@ -246,13 +247,13 @@ els.forEach(function(e){io.observe(e)});})();</script><script>
                 });
                 window.location.href = resp.payment_url;
             } else {
-                alert(resp.error || 'Could not start checkout.');
+                alert(ATSFriendlyError(resp?.error, 'pay'));
                 btn.disabled = false;
                 btn.innerHTML = origHTML;
             }
         })
-        .catch(function() {
-            alert('Could not start checkout. Please try again.');
+        .catch(function(error) {
+            alert(ATSFriendlyError(error, 'pay'));
             btn.disabled = false;
             btn.innerHTML = origHTML;
         });
