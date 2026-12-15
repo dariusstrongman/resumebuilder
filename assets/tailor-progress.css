@@ -134,7 +134,18 @@
 .tp-downloads { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .tp-download { background: #ffb547; border-color: #ffb547; }
 @media (max-width: 620px) {
-  [data-posting] .tp-documents { grid-template: 'posting' auto 'resume' auto / minmax(0, 1fr); gap: 8px; }
+  .tailor-progress {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    overscroll-behavior: contain;
+  }
+  [data-posting] .tp-documents { grid-template: 'resume' auto 'posting' auto / minmax(0, 1fr); gap: 8px; }
   .tp-steps, .tailor-progress:not([data-posting]) .tp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tp-scroll { height: clamp(112px, 21dvh, 190px); font-size: 14px; }
   .tp-posting-text, .tp-paper { padding: 9px; }
