@@ -7,7 +7,10 @@
 (function () {
   if (window.ATSAccountMenu) { window.ATSAccountMenu.init(); return; }
   var KEY = 'sb-jjiizicwjldusuteffnb-auth-token';
+  var desktopEvents = new WeakMap();
+  var signingOut = false;
   function signedIn() {
+    if (window.__atsAuthUser !== undefined) return !!window.__atsAuthUser;
     try {
       var p = JSON.parse(localStorage.getItem(KEY) || 'null');
       return !!(p && (p.access_token || (p.currentSession && p.currentSession.access_token)));
@@ -27,7 +30,7 @@
       '.acct__item:hover,.acct__item:focus-visible{background:var(--tint,#EEF1F8);outline:none}' +
       '.acct__item--out{border-top:1px solid var(--line,#E3E7F0);border-radius:0 0 8px 8px;margin-top:4px;color:var(--ink-2,#4A546B)!important}' +
       '.acct__caret{margin-left:6px;width:10px;height:10px}' +
-      '.pm__acct{display:flex;gap:8px;margin-top:8px}' +
+      '.pm__acct{grid-column:1/-1;display:flex;gap:8px}' +
       '.pm__acct a,.pm__acct button{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1.5px solid var(--line-2,#D5DCE7);' +
       'background:#fff;color:var(--ink,#141A2C)!important;font:600 15px/1 var(--f-text,"Figtree",system-ui,sans-serif);text-decoration:none!important;cursor:pointer}';
     document.head.appendChild(s);
@@ -39,11 +42,17 @@
   }
   async function signOut(e) {
     if (e) e.preventDefault();
+    if (signingOut) return;
+    signingOut = true;
     try {
-      if (!window.SUPABASE_URL) await load('/auth-config.js');
-      if (!(window.supabase && window.supabase.createClient)) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
-      var sb = window.__atsSb || window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
-      await sb.auth.signOut();
+      var sb = window.__atsSb || window.__sb;
+      if (!sb) {
+        if (!window.SUPABASE_URL) await load('/auth-config.js');
+        if (!(window.supabase && window.supabase.createClient)) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+        sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
+      }
+      var result = await sb.auth.signOut();
+      if (result && result.error) throw result.error;
     } catch (err) {
       try { localStorage.removeItem(KEY); } catch (e2) {}
     }
@@ -55,6 +64,9 @@
     if (link.getAttribute('data-acct') === '1') return;
     link.setAttribute('data-acct', '1');
     var wrap = document.createElement('span'); wrap.className = 'acct';
+    var events = new AbortController();
+    desktopEvents.set(wrap, events);
+    var options = { signal: events.signal };
     link.parentNode.insertBefore(wrap, link); wrap.appendChild(link);
     var menu = document.createElement('div');
     menu.className = 'acct__menu'; menu.id = 'acctMenu'; menu.hidden = true;
@@ -68,11 +80,11 @@
       e.preventDefault();
       var open = menu.hidden; menu.hidden = !open; link.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) { var f = menu.querySelector('.acct__item'); if (f) f.focus(); }
-    });
+    }, options);
     menu.querySelectorAll('a.acct__item').forEach(function (a) { a.addEventListener('click', function () { close(menu, link); }); });
     menu.querySelector('#logoutBtnNav').addEventListener('click', signOut);
-    document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(menu, link); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { close(menu, link); link.focus(); } });
+    document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(menu, link); }, options);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { close(menu, link); link.focus(); } }, options);
     wrap.addEventListener('focusout', function (e) { if (!wrap.contains(e.relatedTarget)) close(menu, link); });
   }
   function buildPhone(a) {
@@ -80,7 +92,7 @@
     a.setAttribute('data-acct', '1');
     var row = document.createElement('div'); row.className = 'pm__acct';
     row.innerHTML = '<a href="/account.html#settings">Settings</a><button type="button" id="logoutBtnNavPhone">Sign out</button>';
-    a.parentNode.insertBefore(row, a.nextSibling);
+    a.parentNode.appendChild(row);
     row.querySelector('button').addEventListener('click', signOut);
     row.querySelector('a').addEventListener('click', function () {
       var m = a.closest('details'); if (m) m.open = false;
@@ -89,6 +101,7 @@
   function teardown() {
     document.querySelectorAll('.pm__acct').forEach(function (r) { r.remove(); });
     document.querySelectorAll('.acct').forEach(function (w) {
+      var events = desktopEvents.get(w); if (events) events.abort();
       var l = w.querySelector('#navAuthLink'); if (l) { l.removeAttribute('data-acct'); l.removeAttribute('aria-haspopup'); l.removeAttribute('aria-expanded'); l.removeAttribute('aria-controls'); w.parentNode.insertBefore(l, w); }
       w.remove();
     });
@@ -102,6 +115,10 @@
     document.querySelectorAll('.pm__signin').forEach(buildPhone);
   }
   window.ATSAccountMenu = { init: init, signOut: signOut };
-  document.addEventListener('resumego:auth-ready', function (e) { if (e.detail && e.detail.user) init(); else teardown(); });
+  // SIGNOUT_IN_MENU: confirmed auth takes precedence over the cached session.
+  document.addEventListener('resumego:auth-ready', function (e) {
+    window.__atsAuthUser = e.detail && e.detail.user || null;
+    if (window.__atsAuthUser) init(); else teardown();
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

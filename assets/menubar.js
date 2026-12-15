@@ -7,6 +7,7 @@
   var mount = document.getElementById('atsMenubarMount');
   if (!mount && !document.querySelector('.nav2')) return;
   function localIn() {
+    if (window.__atsAuthUser !== undefined) return !!window.__atsAuthUser;
     var f = mount && mount.getAttribute('data-auth');
     if (f === 'in') return true;
     if (f === 'out') return false;
@@ -28,8 +29,11 @@
         else if (a.getAttribute('data-auth') === 'in') { a.textContent = 'Sign in'; a.href = '/login.html'; a.removeAttribute('data-auth'); }
       });
     }
-    if (localIn()) swap(true);
-    document.addEventListener('resumego:auth-ready', function (e) { swap(!!(e.detail && e.detail.user)); });
+    swap(localIn());
+    document.addEventListener('resumego:auth-ready', function (e) {
+      window.__atsAuthUser = e.detail && e.detail.user || null;
+      swap(!!window.__atsAuthUser);
+    });
     // 12-11 Tailor button by plan, on every page with this bar: Pro = "Tailor a resume" (no price, while Pro
     // tailorings are left), pack holder = credits left, everyone else = $1. The dashboard sends its exact numbers
     // (atshack:plan); other signed-in pages read the same two rows (subscriptions, resumego_packs) themselves.
@@ -98,6 +102,7 @@
   // 12-11: signed-in Account menu (Dashboard / Settings / Sign out), shared with the v3 pages: assets/account-menu.js
   function acct() {
     if (window.ATSAccountMenu) { window.ATSAccountMenu.init(); return; }
+    if (document.querySelector('script[src="/assets/account-menu.js"]')) return;
     var s = document.createElement('script'); s.src = '/assets/account-menu.js'; s.defer = true; document.head.appendChild(s);
   }
   // One slow or dropped request must not leave the page with no menu bar: retry up to 3 times.

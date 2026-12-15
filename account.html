@@ -75,7 +75,9 @@
                         </form>
                     </div>
                     <a href="#settings" class="settings-btn" id="settingsBtn" aria-controls="settingsView"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a>
-                                    </div>
+                        <!-- SIGNOUT_IN_MENU: give Account a direct sign-out control. -->
+                        <button type="button" id="logoutBtnTop" class="account-signout">Sign out</button>
+                    </div>
                 </div>
                 <div class="welcome__actions">
                     <div class="hero-main">
@@ -151,7 +153,7 @@
                 </header>
                 <p class="resume-list__retention" id="retentionNote" hidden>Resume and cover letter files are kept for 30 days after they're saved. Open a resume to download the PDF or DOCX, and keep a copy on your computer.</p>
                 <div id="resumeList" class="resume-list">
-                    <div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will show up here.</span><a class="resume-empty__go" href="/tailor/">Tailor your first resume</a></div>
+                    <div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>Pro saves every resume here.</strong> $1 resumes arrive by email.</span><a class="resume-empty__go" href="/pro.html">See Pro</a></div>
                 </div>
                 <button type="button" class="resume-list__more" id="viewAllResumesBtn" hidden></button>
                 <nav class="toolkit-row" aria-label="Free job-hunt guides">
@@ -486,7 +488,7 @@
 <script src="auth-config.js"></script>
 <script>
 (async function() {
-    var sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
+    var sb = window.__atsSb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
 
     var userRes = await sb.auth.getUser();
     var user = userRes && userRes.data ? userRes.data.user : null;
@@ -494,6 +496,12 @@
         window.location.href = '/login.html';
         return;
     }
+
+    window.__atsAuthUser = user;
+    document.dispatchEvent(new CustomEvent('resumego:auth-ready', { detail: { user: user } }));
+    document.querySelectorAll('#logoutBtnTop, #logoutBtn').forEach(function(button) {
+        button.addEventListener('click', function(e) { window.ATSAccountMenu.signOut(e); });
+    });
 
     document.getElementById('userEmail').textContent = user.email || '';
 
@@ -1291,6 +1299,18 @@
     // ── RECENT RESUMES ────────────────────────────────────────────────────
     document.getElementById('resumeCountPill').textContent = totalCount + ' saved';
     var listEl = document.getElementById('resumeList');
+    // CLAIMS_MATCH: Pro tailorings appear here. The $1 path delivers by email.
+    if (isPro) {
+        listEl.querySelector('.resume-empty__text').textContent = 'No saved resumes yet. Tailor a resume with Pro to see it here.';
+        var emptyLink = listEl.querySelector('.resume-empty__go');
+        emptyLink.href = '/tailor/';
+        emptyLink.textContent = 'Tailor your first resume';
+    }
+    var emptyResumeHtml = listEl.innerHTML;
+    function renderResumeEmpty() {
+        listEl.innerHTML = emptyResumeHtml;
+        document.getElementById('retentionNote').hidden = true;
+    }
     function rowHtml(r) {
         var title = r.title || [r.target_role, r.target_company].filter(Boolean).join(' at ') || 'Untitled resume';
         var date = r.created_at ? fmtDate(r.created_at) : '';
@@ -1386,17 +1406,6 @@
             }
         });
     }
-
-    async function doSignOut(e) {
-        if (e && e.preventDefault) e.preventDefault();
-        await sb.auth.signOut();
-        window.location.href = '/';
-    }
-    document.getElementById('logoutBtn').addEventListener('click', doSignOut);
-    var logoutBtnTop = document.getElementById('logoutBtnTop');
-    if (logoutBtnTop) logoutBtnTop.addEventListener('click', doSignOut);
-    var logoutBtnNav = document.getElementById('logoutBtnNav');
-    if (logoutBtnNav) logoutBtnNav.addEventListener('click', doSignOut);
 
     document.getElementById('changePasswordBtn').addEventListener('click', async function() {
         var pw = prompt('Enter a new password (8+ characters):');
@@ -1689,8 +1698,7 @@
         if (newTotal <= 5 && !viewAllBtn.hidden) viewAllBtn.hidden = true;
         else if (!viewAllBtn.hidden) viewAllBtn.textContent = 'Browse all ' + newTotal + ' resumes';
         if (!listEl.querySelector('[data-resume-id]')) {
-            document.getElementById('retentionNote').hidden = true;
-            listEl.innerHTML = '<div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will show up here.</span><a class="resume-empty__go" href="/tailor/">Tailor your first resume</a></div>';
+            renderResumeEmpty();
         }
     }
 
@@ -1964,7 +1972,7 @@
                 var row = listEl.querySelector('[data-resume-id="' + currentResumeId + '"]');
                 if (row) row.remove();
                 if (!listEl.querySelector('[data-resume-id]')) {
-                    listEl.innerHTML = '<div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>No resumes yet.</strong> Tailor one to a job posting and it will show up here.</span><a class="resume-empty__go" href="/tailor/">Tailor your first resume</a></div>';
+                    renderResumeEmpty();
                 }
                 // Splice from carousel + cache
                 var deletedIdx = allResumes.findIndex(function(r) { return r.id === currentResumeId; });
