@@ -14,7 +14,8 @@ var WEBHOOK_URL       = 'https://n8n.stromation.com/webhook/resume-tailor';
   } catch(e) {}
 })();
 var HEALTH_URL        = 'https://n8n.stromation.com/webhook/health';
-var GRADER_EMAIL_URL  = 'https://n8n.stromation.com/webhook/grader-email-report';
+// Server relay (12-15): adds the shared token + visitor IP, then calls the n8n lead workflow.
+var GRADER_EMAIL_URL  = 'https://jjiizicwjldusuteffnb.supabase.co/functions/v1/grader-relay';
 var MAX_RESUME_CHARS = 50000;
 var MAX_JOB_CHARS = 20000;
 var uploadedFile = null;

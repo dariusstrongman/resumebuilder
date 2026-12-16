@@ -43,6 +43,21 @@ export function sourceLineCovered(line: string, values: string[]) {
   return required.length > 0 && required.every((t) => coveredTokens.has(t));
 }
 
+/**
+ * Rule (12-15): a skills label line ("Languages: Python, JavaScript", "Tools  Figma  Jira") whose every item is
+ * already in Skills is covered; the label is not put back as a duplicate line in Other. Any label word works.
+ */
+export function skillsLabelLineCovered(line: string, skills: string[]) {
+  const match = /^([^:\t|]+?)(?:[ \t]*[:|][ \t]*| {2,}|\t+)(.+)$/.exec(line.trim());
+  if (!match || match[1].trim().split(/\s+/).length > 4) return false;
+  const have = new Set(skills.map(normalizeImport));
+  const parts = match[2].split(/[,;|•●▪◦‣·]/);
+  const items = (parts.length > 1 ? parts : match[2].split(/\t+| {2,}/))
+    .map(normalizeImport)
+    .filter(Boolean);
+  return items.length > 0 && items.every((item) => have.has(item));
+}
+
 function monthIndex(date: PeriodEndpoint | undefined, defaultMonth: number) {
   return date ? date.year * 12 + (date.month ?? defaultMonth) : 0;
 }
@@ -129,7 +144,10 @@ export function reconcileImport(sourceText: string, parsed: unknown) {
   });
   const kept = importStrings(resume);
   const lines = sourceText.split(/\r?\n/).filter((line) => line.trim());
-  const missing = lines.filter((line) => !sourceLineCovered(line, kept));
+  const missing = lines.filter(
+    (line) =>
+      !sourceLineCovered(line, kept) && !skillsLabelLineCovered(line, resume.skills),
+  );
   if (missing.length) {
     const existing = resume.other.find(
       (s) => normalizeImport(s.heading) === "other",

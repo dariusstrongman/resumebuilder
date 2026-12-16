@@ -284,3 +284,26 @@ test("F4 sorts ongoing jobs and month dates, keeping ties and undated jobs in fi
     "Earlier start", "Older end", "Undated first", "Unclear dates",
   ]);
 });
+
+// Rule (12-15): a skills label line never comes back as a duplicate line in Other (every label, every separator).
+test("S1 skills label lines already in Skills are not put back in Other", () => {
+  const labels = [
+    "Languages", "Frameworks", "Tools", "Technologies", "Databases", "Cloud", "Libraries", "Platforms",
+    "Methodologies", "Soft Skills", "Technical Skills", "Core Skills", "Software", "Programming Languages",
+  ];
+  const separators = [": ", "  ", "\t", " | "];
+  const items = ["Python", "JavaScript", "Figma"];
+  for (const label of labels) {
+    for (const sep of separators) {
+      const joiner = sep === "\t" || sep === "  " ? sep : ", ";
+      const line = label + sep + items.join(joiner);
+      const text = ["Jordan Avery", "Skills", line].join("\n");
+      const { resume } = reconcileImport(text, { ...emptyParsedResume(), name: "Jordan Avery", skills: items });
+      assert.deepEqual(resume.other, [], JSON.stringify(line));
+    }
+  }
+  // A label line with an item that is NOT in Skills must still be kept (nothing silently lost).
+  const text = ["Jordan Avery", "Skills", "Languages  Python, Rust"].join("\n");
+  const { resume } = reconcileImport(text, { ...emptyParsedResume(), name: "Jordan Avery", skills: ["Python"] });
+  assert.ok(resume.other.some((s) => s.lines.some((l) => l.includes("Rust"))));
+});
