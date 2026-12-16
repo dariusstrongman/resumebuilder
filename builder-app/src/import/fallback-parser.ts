@@ -71,8 +71,12 @@ const dateRange = new RegExp(
   "\\b" + date + "\\s*(?:to|[-–—])\\s*(?:" + date + "|Present|Current|Now)\\b",
   "i",
 );
-const graduationYear = /^(?:19|20)\d{2}\b|\b(?:19|20)\d{2}(?=\s*[).]?\s*$)/;
+const graduationDate = new RegExp(
+  "\\b(?:Expected\\s+)?" + date + "(?=\\s*[).]?\\s*$)|^" + year.source + "\\b",
+  "i",
+);
 const bullet = /^\s*(?:[-*•●▪◦‣–—]|\d+[.)])\s+/;
+export const isBulletLine = (line: string) => bullet.test(line);
 const headerSeparator = /(\s*\|\s*|\s+at\s+|\s+[-—–]\s+|,\s*|\t+| {2,}|\n)/i;
 const cityAndState = /^[\p{L} .'-]+,\s*[A-Z]{2}$/u;
 const schoolName =
@@ -81,10 +85,31 @@ const degreeName =
   /^(?:bachelor|master|doctor|associate|diploma|certificate|high school diploma)\b/i;
 const abbreviatedDegree =
   /^(?:A\.?A\.?S\.?|A\.?A\.?|A\.?S\.?|B\.?S\.?c?\.?|B\.?A\.?|BBA|BEng|M\.?S\.?c?\.?|M\.?A\.?|MBA|MEng|Ph\.?D\.?)(?=$|\s)/i;
+const emailPattern = /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i;
+const phonePattern = /(?:\+\d{1,3}[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/;
+const linkPattern = /(?:https?:\/\/|www\.|linkedin\.com\/|github\.com\/)[^\s|]+/gi;
+const continuationWord = /^(?:(?:and|or|to|with|for|of|in|by|while|including|across|from)\b|&)/i;
+
+export const startsContinuation = (line: string) =>
+  /^\p{Ll}/u.test(line) || continuationWord.test(line);
+
+export const joinWrappedText = (previous: string, next: string) =>
+  /\p{L}-$/u.test(previous) ? previous + next : previous + " " + next;
+
+function headingKind(line: string, section: HeadingKind | "header") {
+  return getHeadingKind(line) ||
+    (line.length < 55 &&
+      /^[\p{Lu}\s/&:-]+$/u.test(line) &&
+      /\p{Lu}/u.test(line) &&
+      (section === "header" || section === "summary" ||
+        section === "other" || line.endsWith(":"))
+      ? "other"
+      : undefined);
+}
 
 function datedLine(line: string, allowSingleYear = false) {
   const match =
-    dateRange.exec(line) || (allowSingleYear ? graduationYear.exec(line) : null);
+    dateRange.exec(line) || (allowSingleYear ? graduationDate.exec(line) : null);
   if (!match) return { content: line, dates: "" };
   const before = line.slice(0, match.index).replace(/[\s,|(\-–—]+$/, "");
   const after = line.slice(match.index + match[0].length);
@@ -96,6 +121,48 @@ function datedLine(line: string, allowSingleYear = false) {
     content: [before, remainder].filter(Boolean).join(" | "),
     dates: match[0],
   };
+}
+
+function isContactLine(line: string) {
+  return cityAndState.test(line) ||
+    [emailPattern, phonePattern, /^(?:https?:\/\/|www\.|linkedin\.com\/|github\.com\/)/i]
+      .some((pattern) => line.search(pattern) === 0);
+}
+
+function joinWrappedLines(lines: string[]) {
+  const joined: string[] = [];
+  let section: HeadingKind | "header" = "header";
+  let blank = false;
+  let previousWasStructure = false;
+  for (const line of lines) {
+    if (!line) {
+      blank = true;
+      continue;
+    }
+    const heading = headingKind(line, section);
+    if (heading) section = heading;
+    const structure =
+      Boolean(heading || datedLine(line, section === "education").dates) ||
+      isContactLine(line);
+    const previous = joined.at(-1);
+    if (
+      section !== "skills" &&
+      previous &&
+      !previousWasStructure &&
+      !/[.!?:;]$/.test(previous) &&
+      !structure &&
+      !isBulletLine(line) &&
+      (startsContinuation(line) || /^[,.)\]}»”’]/u.test(line) ||
+        (!blank && isBulletLine(previous)))
+    ) {
+      joined[joined.length - 1] = joinWrappedText(previous, line);
+    } else {
+      joined.push(line);
+    }
+    blank = false;
+    previousWasStructure = structure;
+  }
+  return joined;
 }
 
 function jobHeader(header: string) {
@@ -146,8 +213,8 @@ export function parseResumeText(sourceText: string): ParsedResume {
     if (typeof sourceText !== "string") return result;
     const lines = sourceText
       .split(/\r?\n/)
-      .map((s) => s.trim())
-      .filter(Boolean);
+      .map((s) => s.trim());
+    while (lines.length && !lines[0]) lines.shift();
     result.name = lines.shift() || "";
     let section: HeadingKind | "header" = "header";
     let other: ParsedResume["other"][number] | undefined;
@@ -155,19 +222,15 @@ export function parseResumeText(sourceText: string): ParsedResume {
     let job: ParsedResume["experience"][number] | undefined;
     let education: ParsedResume["education"][number] | undefined;
     let pendingSchool: ReturnType<typeof datedLine> | undefined;
-    for (const line of lines) {
-      const known = getHeadingKind(line);
-      if (
-        known ||
-        (line.length < 55 &&
-          /^[\p{Lu}\s/&:-]+$/u.test(line) &&
-          /\p{Lu}/u.test(line) &&
-          (section === "header" ||
-            section === "summary" ||
-            section === "other" ||
-            line.endsWith(":")))
-      ) {
-        section = known || "other";
+    const flushPending = () => {
+      job?.bullets.push(...pending);
+      pending = [];
+    };
+    for (const line of joinWrappedLines(lines)) {
+      const heading = headingKind(line, section);
+      if (heading) {
+        section = heading;
+        flushPending();
         pending = [];
         job = undefined;
         education = undefined;
@@ -180,14 +243,9 @@ export function parseResumeText(sourceText: string): ParsedResume {
         continue;
       }
       if (section === "header") {
-        const email = line.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0];
-        const phone = line.match(
-          /(?:\+\d{1,3}[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/,
-        )?.[0];
-        const links =
-          line.match(
-            /(?:https?:\/\/|www\.|linkedin\.com\/|github\.com\/)[^\s|]+/gi,
-          ) || [];
+        const email = line.match(emailPattern)?.[0];
+        const phone = line.match(phonePattern)?.[0];
+        const links = line.match(linkPattern) || [];
         const city = line.match(/[\p{L} .'-]+,\s*[A-Z]{2}\b/u)?.[0]?.trim();
         if (email && !result.email) result.email = email;
         if (phone && !result.phone) result.phone = phone;
@@ -206,22 +264,27 @@ export function parseResumeText(sourceText: string): ParsedResume {
             .filter(Boolean),
         );
       } else if (section === "experience") {
-        if (job && bullet.test(line)) {
+        if (job && isBulletLine(line)) {
+          flushPending();
           job.bullets.push(line.replace(bullet, ""));
           continue;
         }
         const { content, dates } = datedLine(line);
         if (dates) {
           const header = jobHeader(content);
+          const next = header.company
+            ? header
+            : jobHeader([...pending.splice(job ? -2 : 0), content].filter(Boolean).join("\n"));
+          flushPending();
           job = {
-            ...(header.company
-              ? header
-              : jobHeader([...pending, content].filter(Boolean).join("\n"))),
+            ...next,
             dates,
             bullets: [],
           };
           result.experience.push(job);
-          pending = [];
+        } else if (job && (/[.!?]$/.test(line) || line.split(/\s+/).length >= 6)) {
+          flushPending();
+          job.bullets.push(line);
         } else if (job && !job.bullets.length && !job.company) {
           const [company, , ...location] = line.split(/(\s*\|\s*|\t+| {2,})/);
           job.company = company;
@@ -230,10 +293,9 @@ export function parseResumeText(sourceText: string): ParsedResume {
           job && !job.bullets.length && !job.location && cityAndState.test(line)
         ) {
           job.location = line;
-        } else if (job && /\s.*[.!?]$/.test(line)) job.bullets.push(line);
-        else pending.push(line);
+        } else pending.push(line);
       } else if (section === "education") {
-        if (education && bullet.test(line)) {
+        if (education && isBulletLine(line)) {
           education.details.push(line.replace(bullet, ""));
           continue;
         }
@@ -254,6 +316,7 @@ export function parseResumeText(sourceText: string): ParsedResume {
         else education.details.push(line);
       } else other?.lines.push(line);
     }
+    flushPending();
   } catch {
     /* Malformed input still returns a usable empty or partial parse. */
   }

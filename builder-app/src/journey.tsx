@@ -41,6 +41,8 @@ import { downloadMissingText, downloadReadiness } from "./readiness";
 import { splitImportDates } from "./import/map";
 import { RepeatableEntry } from "./repeatable-entry";
 import {
+  applyCareerStage,
+  careerStages,
   contactRequirements,
   journeyStepOrder,
   REVIEW_HEADING,
@@ -655,7 +657,9 @@ export function Journey({
             <p className="journey-intro">
               {
                 [
-                  "This helps put the most useful sections first.",
+                  journey.inferredExperience
+                    ? "Picked from the dates on your resume. Change it if it is wrong."
+                    : "This helps put the most useful sections first.",
                   "Every look uses a single column. You can change it later.",
                   "Add the details you want to share on your resume.",
                   "Start with your most recent job. Add only the details you want to include.",
@@ -683,9 +687,6 @@ export function Journey({
                   nothing is added.
                 </p>
               )}
-            {journey.source === "import" && journey.sortedOnDevice && (
-              <p className="import-hint">Sorted on this device</p>
-            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -699,33 +700,18 @@ export function Journey({
             >
               {journey.step === 0 && (
                 <div className="career-choices">
-                  {[
-                    "Student",
-                    "Starting my career",
-                    "Some experience",
-                    "Experienced professional",
-                    "Changing careers",
-                  ].map((choice, i) => (
+                  {careerStages.map((choice) => (
                     <button
                       type="button"
                       key={choice}
                       aria-pressed={journey.experience === choice}
                       onClick={() => {
-                        setJourney((j) => ({ ...j, experience: choice }));
-                        change((d) => {
-                          const other = d.metadata.layout.pages[0].main.filter(
-                            (k) => !["education", "experience"].includes(k),
-                          );
-                          const at = other.indexOf("summary") + 1;
-                          other.splice(
-                            at,
-                            0,
-                            ...(i < 2
-                              ? ["education", "experience"]
-                              : ["experience", "education"]),
-                          );
-                          d.metadata.layout.pages[0].main = other;
-                        });
+                        setJourney((j) => ({
+                          ...j,
+                          experience: choice,
+                          inferredExperience: false,
+                        }));
+                        change((draft) => applyCareerStage(draft, choice));
                       }}
                     >
                       {choice}
@@ -1431,7 +1417,7 @@ export function Journey({
               journey.source !== "import" && journey.step !== 8 && !skill.trim()
             }
             onPageChoiceChange={
-              journey.step === 8
+              journey.step > 0
                 ? (choice) => change((draft) => {
                     draft.pageChoice = choice;
                   })

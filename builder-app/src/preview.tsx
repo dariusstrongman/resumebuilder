@@ -10,7 +10,7 @@ import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { resumePdf } from "./pdf";
 import { PageChoice } from "./page-choice-control";
-import type { PageChoiceValue } from "./page-choice";
+import { pageChoiceNote, type PageChoiceValue } from "./page-choice";
 import type { ResumeRenderOptions } from "./vendor/pdf/context";
 GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 
@@ -109,18 +109,28 @@ export function Preview({
       if (task && !published) void task.destroy();
     };
   }, [data, options, retry]);
+  const choice = data.pageChoice === 2 ? 2 : 1;
+  const choiceNote =
+    onPageChoiceChange && !loading && !error && doc
+      ? pageChoiceNote(choice, doc.numPages)
+      : "";
   return (
     <section className="preview-panel" aria-label="Resume preview">
       <div className="preview-toolbar">
-        <span role="status" aria-live="polite" data-testid="preview-status">
-          {error
-            ? "Preview failed"
-            : loading
-              ? "Updating preview..."
-              : doc
-                ? `${doc.numPages} page${doc.numPages === 1 ? "" : "s"} · ${data.metadata.page.format === "letter" ? "Letter" : "A4"}`
-                : ""}
-        </span>
+        <div className="preview-toolbar-start">
+          <span role="status" aria-live="polite" data-testid="preview-status">
+            {error
+              ? "Preview failed"
+              : loading
+                ? "Updating preview..."
+                : doc
+                  ? `${doc.numPages} page${doc.numPages === 1 ? "" : "s"} · ${data.metadata.page.format === "letter" ? "Letter" : "A4"}`
+                  : ""}
+          </span>
+          {onPageChoiceChange && (
+            <PageChoice choice={choice} onChange={onPageChoiceChange} />
+          )}
+        </div>
         <div className="zoom">
           <button
             type="button"
@@ -157,12 +167,8 @@ export function Preview({
           </button>
         </div>
       </div>
-      {onPageChoiceChange && (
-        <PageChoice
-          choice={data.pageChoice === 2 ? 2 : 1}
-          renderedPages={!loading && !error ? doc?.numPages : undefined}
-          onChange={onPageChoiceChange}
-        />
+      {choiceNote && (
+        <div className="page-choice-note" role="status">{choiceNote}</div>
       )}
       {error && (
         <div role="alert" className="error">

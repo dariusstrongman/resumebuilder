@@ -1,4 +1,5 @@
 import { unzipSync, strFromU8 } from "fflate";
+import { isBulletLine, joinWrappedText } from "./fallback-parser";
 
 export const normalizeSourceWhitespace = (text: string) =>
   text.replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ");
@@ -105,7 +106,10 @@ export function extractDocx(bytes: Uint8Array) {
         return Array.from(el.childNodes).map(walk).join("");
       };
       const text = walk(p);
-      return (p.getElementsByTagNameNS("*", "numPr").length ? "- " : "") + text;
+      const numbered = p.getElementsByTagNameNS("*", "numPr").length > 0;
+      if (!numbered && !isBulletLine(text)) return text;
+      const parts = text.split("\n").map((part) => part.trim()).filter(Boolean);
+      return parts.length ? (numbered ? "- " : "") + parts.reduce(joinWrappedText) : "";
     };
     const blocks = (el: Element): string[] => {
       if (el.localName === "p") return [paragraph(el)];
