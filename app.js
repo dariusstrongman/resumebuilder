@@ -1050,7 +1050,12 @@ async function sendPayload(data, btn, inputMethod, promo) {
     data.user_email = email.value;
     var tool = data.job_posting ? 'tailor' : 'cleanup';
     if (tool !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(tool);
-    if (window.RESUMEGO_USER_ID) data.user_id = window.RESUMEGO_USER_ID;
+    if (window.RESUMEGO_USER_ID) {
+        data.user_id = window.RESUMEGO_USER_ID;
+        // the server trusts only the verified sign-in (Pro quota, saved resume); getSession refreshes an expired token
+        try { var gsT = window.__sb && await window.__sb.auth.getSession(); data.access_token = (gsT && gsT.data && gsT.data.session && gsT.data.session.access_token) || ''; } catch (eT) {}
+        if (!data.access_token) { try { var lsT = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); data.access_token = (lsT && (lsT.access_token || (lsT.currentSession && lsT.currentSession.access_token))) || ''; } catch (eL) {} }
+    }
     if (promo) data.promo_code = promo;
 
     var progress;
@@ -1201,7 +1206,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 window.location.href = resp.payment_url;
             } else {
-                toast(resp?.auth_error && resp.error ? resp.error : ATSFriendlyError(resp?.error, 'pay'), 'error');
+                toast(ATSFriendlyError(resp?.error, 'pay'), 'error');
                 btn.disabled = false;
                 btn.innerHTML = origHTML;
             }

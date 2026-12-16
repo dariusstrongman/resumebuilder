@@ -549,7 +549,7 @@
                         window.location.href = d.payment_url;
                         return;
                     }
-                    alert(d?.auth_error && d.error ? d.error : ATSFriendlyError(d?.error, 'pay'));
+                    alert(ATSFriendlyError(d?.error, 'pay'));
                     btn.disabled = false;
                     if (label) label.textContent = origText;
                 })

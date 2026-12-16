@@ -248,7 +248,7 @@ els.forEach(function(e){io.observe(e)});})();</script><script>
                 });
                 window.location.href = resp.payment_url;
             } else {
-                alert(resp?.auth_error && resp.error ? resp.error : ATSFriendlyError(resp?.error, 'pay'));
+                alert(ATSFriendlyError(resp?.error, 'pay'));
                 btn.disabled = false;
                 btn.innerHTML = origHTML;
             }

@@ -34,6 +34,15 @@
         copyEmail: 'Could not copy the email address. Select it and copy it manually.'
     };
     var reviewed = new Set([
+        // sign-in refusals from the server (401, n8n_v2/auth_guard.py 12-15)
+        'Please sign in again to delete a saved resume.',
+        'Please sign in again to manage your subscription.',
+        'Please sign in again to open this report.',
+        'Please sign in again to open your saved resume.',
+        'Please sign in again to see your packs.',
+        'Please sign in again to see your plan.',
+        'Please sign in again to subscribe.',
+        'Please sign in again to use your account.',
         'The resume could not be verified. Your credit was not used.',
         'The resume could not be verified. Please retry from the success page.',
         'Resume text is missing. Please paste your resume or upload a file.',
