@@ -22,7 +22,7 @@ export function buildTailorBody({ resume, job, cover, pages, email, promo }) {
 const LATE_AFTER_MS = 40000;
 const LATE_POLL_MS = 6000;
 const LATE_GIVE_UP_MS = 200000;
-export const LATE_GIVE_UP_MESSAGE = 'This is taking longer than usual. Your files will arrive by email or in your dashboard, so please check there before trying again.';
+export const LATE_GIVE_UP_MESSAGE = 'We could not confirm whether your resume finished. Check your email and your dashboard in a few minutes before trying again. If nothing arrives and your credit count went down, email contact@atshack.com.';
 
 function resultTicket() {
   const bytes = new Uint8Array(16);
@@ -67,8 +67,8 @@ export async function requestTailoring(body) {
   }
   const { response, result } = sent;
   if (late() && (!result || response.status >= 500)) return pickUpLate(ticket, started);
-  if (ticket && result?.resume_text) {
-    // answered directly: drop the copy the server keeps under the ticket
+  if (ticket && result) {
+    // answered directly (result or error): drop the copy the server keeps under the ticket
     postTailor({ mode: 'tailor_result', result_ticket: ticket, discard: true }).catch(() => {});
   }
   if (!result) throw new Error('network error');
