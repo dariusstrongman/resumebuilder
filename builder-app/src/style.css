@@ -2,7 +2,7 @@
    Colours and type come from /assets/ats-tokens.css (the v3 site: navy --field, amber --act, Figtree text, Newsreader display).
    Every size below comes from the --bx tokens in the first block; no other raw lengths (check: npm run check:tokens).
    Components: button (.primary / default secondary / .quiet / pressed), field, card, row, menu, toolbar, dock.
-   Resume-look rendering lives in looks.css. The shared menu bar (/assets/menubar.css) is not restyled here. */
+   Resume-look rendering lives in looks.css. */
 :root {
   /* space scale */
   --bx-1: 4px;
@@ -665,15 +665,27 @@ body {
 }
 .preview-toolbar {
   display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
-  gap: var(--bx-3);
+  gap: var(--bx-1) var(--bx-3);
   min-height: var(--bx-strip);
-  padding: 0 var(--bx-5);
+  padding: var(--bx-1) var(--bx-5);
   border-bottom: var(--bx-hair) solid var(--line);
   font-size: var(--bx-t-cap);
   line-height: var(--bx-l-cap);
   color: var(--ink-2);
+}
+.preview-toolbar-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bx-1) var(--bx-3);
+  max-width: 100%;
+}
+.page-choice-note {
+  padding: var(--bx-2) var(--bx-gutter);
 }
 .zoom {
   display: flex;
@@ -2214,8 +2226,7 @@ body {
     padding: var(--bx-5) var(--bx-gutter) var(--bx-6);
   }
   .preview-toolbar {
-    padding: 0 var(--bx-gutter);
-    white-space: nowrap;
+    padding-inline: var(--bx-gutter);
   }
   /* phone editor preview: pinch to zoom; Fit, the percent and Whole page stay */
   .workspace .zoom button[aria-label="Zoom in"],

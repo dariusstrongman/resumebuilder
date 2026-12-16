@@ -277,3 +277,15 @@
     display: none;
   }
 }
+
+.nav2 .nav2__cta.btn--main {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.nav2 .nav2__cta.btn--main:hover {
+  transform: none;
+  text-decoration: underline;
+}

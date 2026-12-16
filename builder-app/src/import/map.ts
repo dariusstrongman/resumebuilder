@@ -1,4 +1,6 @@
 import { blankResume, createEntry, id, textToHtml } from "../model";
+import { applyCareerStage, inferCareerStage } from "../journey-rules";
+import type { ResumePatch } from "../store";
 import { sectionDefaults } from "../vendor/schema/resume/default";
 import type {
   EducationItem,
@@ -73,4 +75,25 @@ export function mapImportedResume(parsed: ParsedResume) {
     ...data.customSections.map((s) => s.id),
   );
   return data;
+}
+
+export function importedResumePatch(parsed: ParsedResume, sortedOnDevice: boolean): ResumePatch {
+  const data = mapImportedResume(parsed);
+  const experience = inferCareerStage(parsed);
+  if (experience) applyCareerStage(data, experience);
+  return {
+    hasSavedChanges: true,
+    name: parsed.name || "My resume",
+    data,
+    journey: {
+      step: 0,
+      experience,
+      inferredExperience: Boolean(experience),
+      jobIndex: 0,
+      educationIndex: 0,
+      bulletIndex: 0,
+      source: "import",
+      sortedOnDevice,
+    },
+  };
 }

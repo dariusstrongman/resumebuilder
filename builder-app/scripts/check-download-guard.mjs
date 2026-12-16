@@ -96,9 +96,14 @@ requireRule(
     hasChoice("journey-preview.tsx", "Preview") &&
     hasChoice("app.tsx", "Preview") &&
     find("preview.tsx", (node) =>
-      tag(node) === "PageChoice" && attr(node, "renderedPages"),
+      tag(node) === "PageChoice" && attr(node, "onChange"),
+    ).length === 1 &&
+    find("preview.tsx", (node) =>
+      call(node) && node.callee.name === "pageChoiceNote" &&
+      node.arguments[1]?.object?.name === "doc" &&
+      node.arguments[1]?.property?.name === "numPages",
     ).length === 1,
-  "F3: Review and the full builder must show PageChoice with a rendered page count",
+  "F3: Review and the full builder must show PageChoice and a note based on the rendered page count",
 );
 
 const formatRows = find("download-dialog.tsx", (node) =>

@@ -173,7 +173,27 @@ export function DesignedPage({
                 {basics.headline}
               </Text>
             )}
-            {house ? <Text style={{ textAlign: "center", fontSize: a.body, lineHeight: a.lh, marginBottom: 1 }}>{contact.map(c => c.value).join(" | ")}</Text> : <View
+            {house ? (
+              <View
+                style={{
+                  alignSelf: "stretch",
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  justifyContent: "center",
+                  marginBottom: 1,
+                }}
+              >
+                {contact.map(({ value }, index) => (
+                  <Text
+                    key={index}
+                    wrap={false}
+                    style={{ flexShrink: 0, fontSize: a.body, lineHeight: a.lh }}
+                  >
+                    {index < contact.length - 1 ? value + " | " : value}
+                  </Text>
+                ))}
+              </View>
+            ) : <View
               style={{
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -186,11 +206,12 @@ export function DesignedPage({
                   key={index}
                   style={{
                     flexDirection: "row",
+                    flexShrink: 0,
                     alignItems: "center",
                     columnGap: 0,
                   }}
                 >
-                  <View style={{ flexDirection: "row", alignItems: "center", columnGap: 5 }}>
+                  <View style={{ flexDirection: "row", flexShrink: 0, alignItems: "center", columnGap: 5 }}>
                   {bold && (
                     <Svg
                       aria-hidden="true"
@@ -201,7 +222,9 @@ export function DesignedPage({
                     />
                   )}
                   <Text
+                    wrap={false}
                     style={{
+                      flexShrink: 0,
                       fontSize: 10,
                       fontWeight: 400,
                       color: modern ? "#ffffff" : ink,

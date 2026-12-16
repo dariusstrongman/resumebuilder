@@ -4,7 +4,7 @@ import { id } from "./model";
 import type { ResumeStore } from "./store";
 import { IMPORT_LIMIT, LIMIT_MESSAGE, validateSource } from "./import/config";
 import { extractResumeFile } from "./import/extract";
-import { mapImportedResume } from "./import/map";
+import { importedResumePatch } from "./import/map";
 import { sortResumeText } from "./import/sort";
 import { takeHomeHandoff } from "./import/home-handoff";
 import { rememberTailorSession } from "./paywall";
@@ -116,20 +116,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
       });
       if (at !== generation.current) return;
       const newId = id();
-      await store.save(newId, {
-        hasSavedChanges: true,
-        name: result.resume.name || "My resume",
-        data: mapImportedResume(result.resume),
-        journey: {
-          step: 0,
-          experience: "",
-          jobIndex: 0,
-          educationIndex: 0,
-          bulletIndex: 0,
-          source: "import",
-          sortedOnDevice: result.onDevice,
-        },
-      });
+      await store.save(newId, importedResumePatch(result.resume, result.onDevice));
       // A resume that came from a paid Tailor order: remember which Tailor payment to ask about, so it downloads with no second $1.
       if (tailorPaid.current) rememberTailorSession(newId, tailorPaid.current);
       if (at === generation.current) location.hash = `/start/${newId}`;
@@ -345,7 +332,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
               <rect x="5" y="10" width="14" height="11" rx="2" />
               <path d="M8 10V7a4 4 0 0 1 8 0v3" />
             </svg>
-            Only your text is sent, once, then discarded. Anything we cannot
+            Only your text is sent, then discarded. Anything we cannot
             place goes in an Other section.
           </p>
           {busy && (

@@ -2,7 +2,7 @@ import {
   parsePeriod,
   type PeriodEndpoint,
 } from "../vendor/schema/resume/period";
-import { getHeadingKind } from "./fallback-parser";
+import { getHeadingKind, joinWrappedText, startsContinuation } from "./fallback-parser";
 import {
   emptyParsedResume,
   parsedResumeSchema,
@@ -16,6 +16,7 @@ export const normalizeImport = (text: string) =>
     .replace(/[“”]/g, '"')
     .replace(/[‘’]/g, "'")
     .replace(/(?:^|\n)\s*(?:[-*•●▪◦‣–—]|\d+[.)])\s+/g, " ")
+    .replace(/(\p{L}-)[ \t]*\r?\n\s*(?=\p{L})/gu, "$1")
     .replace(/[•●▪◦‣]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -85,6 +86,23 @@ export function reconcileImport(sourceText: string, parsed: unknown) {
   const resume: ParsedResume = checked.success
     ? checked.data
     : emptyParsedResume();
+  const joinAdjacent = (lines: string[]) => {
+    const joined: string[] = [];
+    for (const line of lines) {
+      const previous = joined.at(-1);
+      if (previous && startsContinuation(line.trimStart())) {
+        const combined = joinWrappedText(previous.trimEnd(), line.trimStart());
+        if (source.includes(normalizeImport(combined))) {
+          joined[joined.length - 1] = combined;
+          continue;
+        }
+      }
+      joined.push(line);
+    }
+    return joined;
+  };
+  for (const job of resume.experience) job.bullets = joinAdjacent(job.bullets);
+  for (const school of resume.education) school.details = joinAdjacent(school.details);
   resume.experience = sortJobsNewestFirst(resume.experience);
   resume.other = resume.other.flatMap(({ heading, lines }) => {
     const kind = getHeadingKind(heading);
@@ -104,6 +122,7 @@ export function reconcileImport(sourceText: string, parsed: unknown) {
     if (existing) existing.lines.push(...missing);
     else resume.other.push({ heading: "Other", lines: missing });
   }
+  for (const section of resume.other) section.lines = joinAdjacent(section.lines);
   return {
     resume,
     dropped,

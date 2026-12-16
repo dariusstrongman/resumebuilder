@@ -1,7 +1,8 @@
+import "../e2e/source-loader.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { contactRequirements, journeyStepOrder } from "../src/journey-rules.ts";
 import { isValidJourneyDate, splitJourneyDateRange } from "../src/edit-dates.ts";
+const { contactRequirements, journeyStepOrder } = await import("../src/journey-rules.ts");
 
 function assertStepOrder(order) {
   for (const [jobs, expected] of [

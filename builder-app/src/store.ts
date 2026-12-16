@@ -7,6 +7,7 @@ import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 export type JourneyState = {
   step: number;
   experience: string;
+  inferredExperience?: boolean;
   jobIndex: number;
   educationIndex: number;
   bulletIndex: number;
