@@ -35,6 +35,12 @@ ok(need({ code: 'PACK1', cover: true }, true) === false, 'code + cover letter + 
 ok(need({ code: 'PACK1', cover: false }, false) === false, 'code + resume only: no change (optional)');
 ok(need({ code: '', cover: false }, false) === true && need({ code: '', cover: true }, true) === true, 'no code (checkout): always needed, as before');
 
+// site and server agree: every address the site accepts passes the Tailor's guard (n8n_v2/build_cover4.py EMAIL_GUARD, same literal)
+const SERVER_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const odd = ["o'brien@gmail.com", 'a+tag@sub.example.co.uk', 'first.last@x-y.io', "q!#$%&*/=?^_`{|}~-@ex.org", 'UPPER@EXAMPLE.COM', 'j@a1.museum'];
+for (const e of odd) ok(!E.check(e).ok || SERVER_SHAPE.test(e), 'server accepts what the site accepts: ' + e);
+ok(['', 'a@b', 'not-an-email@', 'a b@c.com'].every((e) => !SERVER_SHAPE.test(e)), 'server still refuses blank and broken addresses');
+
 if (process.env.STATIC_ONLY) { console.log(fail ? 'FAILED ' + fail : 'static cover-email checks pass'); process.exit(fail ? 1 : 0); }
 
 // 3. browser journey on /tailor.html at 390 and 1440 (n8n mocked: validate_promo says valid, tailor answers a stub)
