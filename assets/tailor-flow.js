@@ -16,13 +16,62 @@ export function buildTailorBody({ resume, job, cover, pages, email, promo }) {
   return body;
 }
 
-export async function requestTailoring(body) {
+// LATE_COVER_PICKUP (12-16): a request with a cover letter carries a one-time ticket made here. The server keeps writing
+// the new cover letter past the 60 s gateway cut and stores the finished answer under that ticket; this page then
+// checks back (mode tailor_result) and shows "still writing" instead of failing or getting the old-style letter.
+const LATE_AFTER_MS = 40000;
+const LATE_POLL_MS = 6000;
+const LATE_GIVE_UP_MS = 200000;
+export const LATE_GIVE_UP_MESSAGE = 'We could not confirm whether your resume finished. Check your email and your dashboard in a few minutes before trying again. If nothing arrives and your credit count went down, email contact@atshack.com.';
+
+function resultTicket() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function postTailor(body) {
   const response = await fetch(window.WEBHOOK_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
-  const result = await response.json();
+  let result = null;
+  try { result = await response.json(); } catch (_) { result = null; }
+  return { response, result };
+}
+
+async function pickUpLate(ticket, started) {
+  window.dispatchEvent(new CustomEvent('atshack:tailor-late'));
+  while (Date.now() - started < LATE_GIVE_UP_MS) {
+    await new Promise((resolve) => setTimeout(resolve, LATE_POLL_MS));
+    try {
+      const { response, result } = await postTailor({ mode: 'tailor_result', result_ticket: ticket });
+      const answer = Array.isArray(result) ? result[0] : result;
+      if (response.ok && answer && !answer.pending) return answer.resume_text ? answer : { error: answer.error };
+    } catch (_) { /* keep checking until the give-up time */ }
+  }
+  return { error: LATE_GIVE_UP_MESSAGE };
+}
+
+export async function requestTailoring(body) {
+  const started = Date.now();
+  const ticket = body.include_cover_letter ? resultTicket() : null;
+  const late = () => ticket && Date.now() - started >= LATE_AFTER_MS;
+  let sent;
+  try {
+    sent = await postTailor(ticket ? { ...body, result_ticket: ticket } : body);
+  } catch (error) {
+    if (late()) return pickUpLate(ticket, started);
+    throw error;
+  }
+  const { response, result } = sent;
+  if (late() && (!result || response.status >= 500)) return pickUpLate(ticket, started);
+  if (ticket && result) {
+    // answered directly (result or error): drop the copy the server keeps under the ticket
+    postTailor({ mode: 'tailor_result', result_ticket: ticket, discard: true }).catch(() => {});
+  }
+  if (!result) throw new Error('network error');
   return response.ok ? result : { error: result?.error };
 }
 

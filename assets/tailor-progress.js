@@ -136,6 +136,7 @@ export function showWorkspaceProgress(body, pending = true) {
     delete dialog.dataset.scanning;
   }
   function close() {
+    window.removeEventListener('atshack:tailor-late', onLate);
     if (!dialog.open) return;
     stopMotion();
     dialog.close();
@@ -157,6 +158,13 @@ export function showWorkspaceProgress(body, pending = true) {
   status.textContent = postage && terms.size
     ? 'Highlighted terms appear in both documents. Waiting for your files…'
     : 'Waiting for your files…';
+  // LATE_COVER_PICKUP: the server is still writing the cover letter; say so and keep waiting.
+  const onLate = () => {
+    if (!isPending || !body.include_cover_letter) return;
+    dialog.dataset.late = '';
+    status.textContent = 'Still writing your cover letter. This can take up to two minutes, so keep this page open.';
+  };
+  window.addEventListener('atshack:tailor-late', onLate);
   document.body.append(dialog);
   dialog.showModal();
   dialog.focus();
@@ -214,6 +222,8 @@ export function showWorkspaceProgress(body, pending = true) {
         body: { resume: body.resume, job_posting: body.job_posting, user_email: body.user_email }, result
       });
       isPending = false;
+      window.removeEventListener('atshack:tailor-late', onLate);
+      delete dialog.dataset.late;
       stopMotion();
       const text = result.resume_text;
       const check = comparison(body.resume, text);
