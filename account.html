@@ -1089,7 +1089,7 @@
             var r = await fetch(WEBHOOK, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'create_subscription', plan: plan, user_id: user.id, user_email: user.email, site_url: window.location.origin })
+                body: JSON.stringify({ mode: 'create_subscription', plan: plan, user_id: user.id, user_email: user.email, site_url: window.location.origin, access_token: await packToken() })
             });
             var d = await r.json();
             if (d.payment_url) {
@@ -1131,7 +1131,7 @@
             var r2 = await fetch(WEBHOOK, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'customer_portal', user_id: user.id, site_url: window.location.origin })
+                body: JSON.stringify({ mode: 'customer_portal', user_id: user.id, site_url: window.location.origin, access_token: await packToken() })
             });
             var d2 = await r2.json();
             if (d2.portal_url) { window.location.href = d2.portal_url; return; }
@@ -1607,11 +1607,18 @@
             fetch(WEBHOOK, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: meta.id, with_files: true })
+                body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: meta.id, with_files: true, access_token: await packToken() })
             }).then(function(r) { return r.json(); }).then(function(full) {
-                if (!full || full.error) return;
-                Object.assign(data, full);
                 data._filesPending = false;
+                if (!full) return;
+                if (full.error) {
+                    if (!modal.hidden && currentResumeId === meta.id) {
+                        var dlRow = modalBody.querySelector('.modal__downloads');
+                        if (dlRow) dlRow.textContent = ATSFriendlyError(full.error, 'download');
+                    }
+                    return;
+                }
+                Object.assign(data, full);
                 if (currentResumeId === meta.id) applyDownloadFiles(data);
             }).catch(function() { data._filesPending = false; });
         }

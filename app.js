@@ -1050,7 +1050,12 @@ async function sendPayload(data, btn, inputMethod, promo) {
     data.user_email = email.value;
     var tool = data.job_posting ? 'tailor' : 'cleanup';
     if (tool !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(tool);
-    if (window.RESUMEGO_USER_ID) data.user_id = window.RESUMEGO_USER_ID;
+    if (window.RESUMEGO_USER_ID) {
+        data.user_id = window.RESUMEGO_USER_ID;
+        // the server trusts only the verified sign-in (Pro quota, saved resume); getSession refreshes an expired token
+        try { var gsT = window.__sb && await window.__sb.auth.getSession(); data.access_token = (gsT && gsT.data && gsT.data.session && gsT.data.session.access_token) || ''; } catch (eT) {}
+        if (!data.access_token) { try { var lsT = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); data.access_token = (lsT && (lsT.access_token || (lsT.currentSession && lsT.currentSession.access_token))) || ''; } catch (eL) {} }
+    }
     if (promo) data.promo_code = promo;
 
     var progress;
@@ -1181,6 +1186,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var proBtn = document.getElementById('goProBtn');
 
     // signed-in members send their access token with a pack purchase so the pack is saved on the account (verified server-side; no token = a code-only pack)
+    function tokenFresh(t) { try { var p = JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return !!p.exp && p.exp * 1000 > Date.now() + 60000; } catch (e) { return false; } }
     function packToken() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); return (t && (t.access_token || (t.currentSession && t.currentSession.access_token))) || ''; } catch (e) { return ''; } }
 
     function startCheckout(btn, body, anonRedirect) {
@@ -1230,12 +1236,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 window.location.href = '/login.html?next=' + encodeURIComponent('/account.html?intent=' + plan);
                 return;
             }
+            // an expired stored sign-in would be refused (401): account.html refreshes it and starts this checkout itself
+            if (!tokenFresh(packToken())) { window.location.href = '/account.html?intent=' + plan; return; }
             startCheckout(proBtn, {
                 mode: 'create_subscription',
                 plan: plan,
                 user_id: window.RESUMEGO_USER_ID,
                 user_email: window.RESUMEGO_USER_EMAIL,
-                site_url: window.location.origin
+                site_url: window.location.origin,
+                access_token: packToken()
             });
         });
     }

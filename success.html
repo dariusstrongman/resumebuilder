@@ -501,7 +501,7 @@
             var p = JSON.parse(raw);
             var sess = p && (p.currentSession || p);
             var u = sess && sess.user;
-            if (u && u.id) return { id: u.id, email: u.email || '' };
+            if (u && u.id) return { id: u.id, email: u.email || '', access_token: p.access_token || sess.access_token || '' };
         } catch(e) {}
         return null;
     }
@@ -526,6 +526,10 @@
                     window.location.href = url;
                     return;
                 }
+                // an expired stored sign-in would be refused (401): account.html refreshes it and starts this checkout itself
+                var tokFresh = false;
+                try { var tp = JSON.parse(atob(String(auth.access_token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); tokFresh = !!tp.exp && tp.exp * 1000 > Date.now() + 60000; } catch (eTok) {}
+                if (!tokFresh) { window.location.href = '/account.html?intent=' + encodeURIComponent(plan); return; }
 
                 fetch('https://n8n.stromation.com/webhook/resume-tailor', {
                     method: 'POST',
@@ -535,7 +539,8 @@
                         plan: plan,
                         user_id: auth.id,
                         user_email: auth.email,
-                        site_url: window.location.origin
+                        site_url: window.location.origin,
+                        access_token: auth.access_token
                     })
                 })
                 .then(function(r) { return r.json(); })
