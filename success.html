@@ -501,7 +501,7 @@
             var p = JSON.parse(raw);
             var sess = p && (p.currentSession || p);
             var u = sess && sess.user;
-            if (u && u.id) return { id: u.id, email: u.email || '' };
+            if (u && u.id) return { id: u.id, email: u.email || '', access_token: p.access_token || sess.access_token || '' };
         } catch(e) {}
         return null;
     }
@@ -535,7 +535,8 @@
                         plan: plan,
                         user_id: auth.id,
                         user_email: auth.email,
-                        site_url: window.location.origin
+                        site_url: window.location.origin,
+                        access_token: auth.access_token
                     })
                 })
                 .then(function(r) { return r.json(); })
@@ -544,7 +545,7 @@
                         window.location.href = d.payment_url;
                         return;
                     }
-                    alert(ATSFriendlyError(d?.error, 'pay'));
+                    alert(d?.auth_error && d.error ? d.error : ATSFriendlyError(d?.error, 'pay'));
                     btn.disabled = false;
                     if (label) label.textContent = origText;
                 })

@@ -247,7 +247,7 @@ els.forEach(function(e){io.observe(e)});})();</script><script>
                 });
                 window.location.href = resp.payment_url;
             } else {
-                alert(ATSFriendlyError(resp?.error, 'pay'));
+                alert(resp?.auth_error && resp.error ? resp.error : ATSFriendlyError(resp?.error, 'pay'));
                 btn.disabled = false;
                 btn.innerHTML = origHTML;
             }
@@ -275,7 +275,8 @@ els.forEach(function(e){io.observe(e)});})();</script><script>
                 plan: plan,
                 user_id: auth.id,
                 user_email: auth.email,
-                site_url: window.location.origin
+                site_url: window.location.origin,
+                access_token: packToken()
             });
         });
     }

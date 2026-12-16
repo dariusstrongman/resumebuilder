@@ -1200,7 +1200,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 window.location.href = resp.payment_url;
             } else {
-                toast(ATSFriendlyError(resp?.error, 'pay'), 'error');
+                toast(resp?.auth_error && resp.error ? resp.error : ATSFriendlyError(resp?.error, 'pay'), 'error');
                 btn.disabled = false;
                 btn.innerHTML = origHTML;
             }
@@ -1235,7 +1235,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 plan: plan,
                 user_id: window.RESUMEGO_USER_ID,
                 user_email: window.RESUMEGO_USER_EMAIL,
-                site_url: window.location.origin
+                site_url: window.location.origin,
+                access_token: packToken()
             });
         });
     }
