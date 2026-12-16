@@ -20,7 +20,7 @@ export function buildTailorBody({ resume, job, cover, pages, email, promo }) {
 // the new cover letter past the 60 s gateway cut and stores the finished answer under that ticket; this page then
 // checks back (mode tailor_result) and shows "still writing" instead of failing or getting the old-style letter.
 const LATE_AFTER_MS = 40000;
-const LATE_POLL_MS = 4000;
+const LATE_POLL_MS = 6000;
 const LATE_GIVE_UP_MS = 200000;
 export const LATE_GIVE_UP_MESSAGE = 'This is taking longer than usual. Your files will arrive by email or in your dashboard, so please check there before trying again.';
 
@@ -67,8 +67,8 @@ export async function requestTailoring(body) {
   }
   const { response, result } = sent;
   if (late() && (!result || response.status >= 500)) return pickUpLate(ticket, started);
-  if (late() && result?.resume_text) {
-    // answered in time after all: drop the stored copy, if the server made one
+  if (ticket && result?.resume_text) {
+    // answered directly: drop the copy the server keeps under the ticket
     postTailor({ mode: 'tailor_result', result_ticket: ticket, discard: true }).catch(() => {});
   }
   if (!result) throw new Error('network error');
