@@ -38,6 +38,8 @@
         'We could not confirm whether your resume finished. Check your email and your dashboard in a few minutes before trying again. If nothing arrives and your credit count went down, email contact@atshack.com.',
         // a Tailor run that failed after the gateway cut (n8n_v2/build_cover4.py TAILOR_FAILED, 12-16)
         'Something went wrong while tailoring your resume. Please try again. If your credit count went down, email contact@atshack.com and we will fix it.',
+        // a code run with a cover letter, no sign-in and no email (n8n_v2/build_cover4.py TAILOR_EMAIL_REQUIRED, 12-16)
+        'Enter your email so your cover letter reaches you if you close this page. Your credit was not used.',
         // sign-in refusals from the server (401, n8n_v2/auth_guard.py 12-15)
         'Please sign in again to delete a saved resume.',
         'Please sign in again to manage your subscription.',
