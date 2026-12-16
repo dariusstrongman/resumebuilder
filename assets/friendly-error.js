@@ -34,6 +34,8 @@
         copyEmail: 'Could not copy the email address. Select it and copy it manually.'
     };
     var reviewed = new Set([
+        // late cover-letter pickup gave up (assets/tailor-flow.js LATE_GIVE_UP_MESSAGE, 12-16)
+        'This is taking longer than usual. Your files will arrive by email or in your dashboard, so please check there before trying again.',
         // sign-in refusals from the server (401, n8n_v2/auth_guard.py 12-15)
         'Please sign in again to delete a saved resume.',
         'Please sign in again to manage your subscription.',
