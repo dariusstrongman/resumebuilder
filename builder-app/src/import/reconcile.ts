@@ -104,6 +104,21 @@ export function reconcileImport(sourceText: string, parsed: unknown) {
   for (const job of resume.experience) job.bullets = joinAdjacent(job.bullets);
   for (const school of resume.education) school.details = joinAdjacent(school.details);
   resume.experience = sortJobsNewestFirst(resume.experience);
+  // Rule (12-15): the headline is only a title from the header block (above the first section heading).
+  // A sentence a sorter lifted from under SUMMARY goes back to the start of the summary, verbatim.
+  if (resume.headline) {
+    const sourceLines = sourceText.split(/\r?\n/);
+    const firstHeading = sourceLines.findIndex((line) => getHeadingKind(line));
+    const headerBlock = normalizeImport(
+      (firstHeading < 0 ? sourceLines : sourceLines.slice(0, firstHeading)).join("\n"),
+    );
+    if (!headerBlock.includes(normalizeImport(resume.headline))) {
+      resume.summary = resume.summary
+        ? resume.headline.trimEnd() + " " + resume.summary.trimStart()
+        : resume.headline;
+      resume.headline = "";
+    }
+  }
   resume.other = resume.other.flatMap(({ heading, lines }) => {
     const kind = getHeadingKind(heading);
     const content = lines.filter((line) => !getHeadingKind(line));

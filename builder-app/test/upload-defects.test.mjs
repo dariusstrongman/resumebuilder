@@ -412,3 +412,13 @@ test("each exported look keeps long contact values whole on Letter and A4", asyn
     }
   }
 });
+
+test("a headline lifted from under SUMMARY goes back to the summary; a real header title stays", () => {
+  const source = "DANIEL OKAFOR\nBackend Engineer\nAustin, TX | d@example.com\n\nSUMMARY\n\nBuilt scalable Python systems for 8 years. Proven track\nrecord of cutting latency.\n";
+  const base = { name: "DANIEL OKAFOR", email: "d@example.com", phone: "", location: "Austin, TX", links: [], experience: [], education: [], skills: [], other: [] };
+  const lifted = reconcileImport(source, { ...base, headline: "Built scalable Python systems for 8 years.", summary: "Proven track record of cutting latency." }).resume;
+  assert.equal(lifted.headline, "");
+  assert.equal(lifted.summary, "Built scalable Python systems for 8 years. Proven track record of cutting latency.");
+  const kept = reconcileImport(source, { ...base, headline: "Backend Engineer", summary: "Built scalable Python systems for 8 years. Proven track record of cutting latency." }).resume;
+  assert.equal(kept.headline, "Backend Engineer");
+});
