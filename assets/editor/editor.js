@@ -62,7 +62,7 @@
   async function boot2() { var draft = null; try { draft = JSON.parse(localStorage.getItem('atshack_edit_draft_' + S.id) || 'null'); } catch (e) {} if (await openRow(draft)) finishBoot(); }
   async function pickList() {
     var h = '<h1>Pick a resume to edit</h1><p>Your saved resumes, newest first.</p>', items = [];
-    try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, created_at').order('created_at', { ascending: false }).limit(20); items = (q && q.data) || []; } catch (e) {}
+    try { var q = await window.ATSSavedResumes.fetchList(S.sb, S.session.user.id); items = ((q && q.data) || []).slice(0, 20); } catch (e) {}  /* one saved-resumes data source: assets/saved-resumes.js */
     var fmt = function (iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
     h += items.length ? '<ul class="ed-pick">' + items.map(function (r) { return '<li><a href="/dashboard/edit/?id=' + encodeURIComponent(r.id) + '"><span>' + esc(r.title || r.target_role || 'Resume') + (r.target_company ? ' at ' + esc(r.target_company) : '') + '</span><span class="ed-pick__sub">' + esc(fmt(r.created_at)) + '</span></a></li>'; }).join('') + '</ul><p style="margin-top:1rem"><a class="btn btn-outline btn-sm" href="/#tailor">Tailor a new resume</a></p>' : '<p>You have no saved resumes yet.</p><a class="btn" href="/#tailor">Tailor a resume</a>';
     setGate(h);

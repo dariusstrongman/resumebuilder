@@ -687,3 +687,22 @@ body.dash > main{flex:1 0 auto}
 @media (max-width:640px){.hero-main{width:100%}.hero-main .btn{width:100%}}
 /* 12-12: the footer waits for the dashboard data (it jumped down when resume rows painted on live) */
 body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
+
+/* Saved resumes: select several, delete in one go, Undo (assets/saved-resumes.js, 12-17) */
+.resume-row__check{display:flex;align-items:center;align-self:stretch;padding:0 4px 0 8px;cursor:pointer;flex:none}
+.resume-row__check input,.resume-bulk__all input{width:18px;height:18px;margin:0;accent-color:var(--field);cursor:pointer}
+.resume-row--picked{background:var(--tint)}
+.resume-bulk{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-size:14.5px;color:var(--ink-2)}
+.resume-bulk[hidden],.resume-undo[hidden]{display:none}
+.resume-bulk__all{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);cursor:pointer}
+.resume-bulk__btns{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.resume-bulk__hint{color:var(--ink-3);font-size:13.5px}
+.resume-bulk__ask{color:var(--ink);font-weight:700}
+.resume-row__btn.resume-row__btn--solid{background:var(--bad);border:1.5px solid var(--bad);color:#fff!important;padding:0 14px;text-decoration:none}
+.resume-row__btn.resume-row__btn--solid:hover{background:#7f2f24;border-color:#7f2f24;text-decoration:none}
+.resume-row__btn.resume-row__btn--solid:disabled{opacity:.7;cursor:wait}
+.resume-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--field);color:#fff;font-size:14.5px;font-weight:600}
+.resume-undo--err{background:var(--bad-soft);color:var(--bad);border:1.5px solid var(--bad)}
+.resume-undo__btn{min-height:34px;padding:0 16px;border-radius:9px;border:1.5px solid var(--act);background:var(--act);color:var(--act-ink);font:700 14px/1 var(--f-text);cursor:pointer}
+.resume-undo__btn:hover{filter:brightness(.96)}
+@media (max-width:640px){.resume-bulk{flex-direction:column;align-items:stretch}.resume-bulk__btns{justify-content:flex-end}.resume-row__check{padding-left:6px}.resume-row__open{flex-basis:calc(100% - 40px)}}
