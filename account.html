@@ -376,9 +376,6 @@
                 <button type="button" class="modal__rename" id="modalRenameBtn" aria-label="Rename resume" hidden>Rename</button>
             </div>
             <div class="modal__nav">
-                <button type="button" class="modal__nav-btn" id="modalPrev" aria-label="Previous">&larr;</button>
-                <span class="modal__counter" id="modalCounter">1 of 1</span>
-                <button type="button" class="modal__nav-btn" id="modalNext" aria-label="Next">&rarr;</button>
                 <button type="button" class="modal__close" data-close="1" aria-label="Close">&times;</button>
             </div>
         </header>
@@ -486,6 +483,7 @@
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js"></script>
+<script src="/assets/saved-resumes.js"></script>
 <script src="auth-config.js"></script>
 <script>
 (async function() {
@@ -620,7 +618,7 @@
     var monthStartIso = calMonthStart.toISOString();
     var profilePromise = sb.from('profiles').select('display_name, email, target_role, current_title, years_experience, target_salary_min, target_salary_max, target_location, open_to_remote, work_auth').eq('id', user.id).maybeSingle();
     var subPromise = sb.from('subscriptions').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle();
-    var resumesPromise = sb.from('resumes').select('id, title, target_role, target_company, created_at', { count: 'exact' }).order('created_at', { ascending: false }).limit(5);
+    var resumesPromise = ATSSavedResumes.fetchList(sb, user.id);  // the one saved-resumes data source (assets/saved-resumes.js)
     var totalSessionsPromise = sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('status', 'complete');
     var monthSessionsPromise = sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('status', 'complete').gte('created_at', monthStartIso);
     // 12-13: packs belong to the account (user_id), never to an e-mail address (the project auto-confirms signups, so an e-mail proves nothing)
@@ -1207,7 +1205,6 @@
         modalTitle.textContent = 'Your 10-pack codes';
         modalDate.textContent = 'Uses remaining';
         currentResumeId = null;
-        ['modalPrev', 'modalNext', 'modalCounter'].forEach(function(id) { document.getElementById(id).style.visibility = 'hidden'; });
         modal.querySelector('.modal__panel').classList.add('modal__panel--pack');
         var rows = packs.map(function(p) {
             return '<div class="pack-list__row">'
@@ -1308,34 +1305,6 @@
         emptyLink.textContent = 'Tailor your first resume';
     }
     var emptyResumeHtml = listEl.innerHTML;
-    function renderResumeEmpty() {
-        listEl.innerHTML = emptyResumeHtml;
-        document.getElementById('retentionNote').hidden = true;
-    }
-    function rowHtml(r) {
-        var title = r.title || [r.target_role, r.target_company].filter(Boolean).join(' at ') || 'Untitled resume';
-        var date = r.created_at ? fmtDate(r.created_at) : '';
-        return '<div class="resume-row" data-resume-id="' + r.id + '">'
-            + '<button type="button" class="resume-row__open" data-action="open">'
-            +   '<span class="resume-row__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>'
-            +   '<span class="resume-row__title">' + esc(title) + '</span>'
-            +   '<span class="resume-row__date">' + date + '</span>'
-            +   '<span class="resume-row__perf" data-perf-for="' + r.id + '" hidden></span>'
-            + '</button>'
-            + '<div class="resume-row__actions">'
-            +   '<button type="button" class="resume-row__btn resume-row__btn--dl" data-action="download"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Download</button>'
-            +   '<a class="resume-row__btn resume-row__btn--main" data-action="edit" href="/dashboard/edit/?id=' + encodeURIComponent(r.id) + '">Edit</a>'
-            +   '<span class="row-menu">'
-            +     '<button type="button" class="resume-row__btn resume-row__btn--more" data-action="more" aria-haspopup="true" aria-expanded="false" aria-label="More actions">'
-            +       '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>'
-            +     '<span class="row-menu__list" role="menu" hidden>'
-            +       '<button type="button" role="menuitem" class="row-menu__item" data-action="rename">Rename</button>'
-            +       '<button type="button" role="menuitem" class="row-menu__item row-menu__item--danger" data-action="delete">Delete</button>'
-            +     '</span>'
-            +   '</span>'
-            + '</div>'
-            + '</div>';
-    }
     function closeRowMenus(except) {
         document.querySelectorAll('.row-menu__list:not([hidden])').forEach(function(m) {
             if (m === except) return;
@@ -1349,6 +1318,7 @@
     // Outcome stats panel: groups tracked applications by resume_id and shows
     // counts per saved resume. Re-rendered any time renderApps() runs.
     window.__renderResumePerf = function(appsArr) {
+        window.__lastApps = appsArr;
         if (!Array.isArray(appsArr) || appsArr.length === 0) return;
         var byResume = {};
         appsArr.forEach(function(a) {
@@ -1375,15 +1345,16 @@
             el.classList.toggle('resume-row__perf--winner', s.total >= 3 && rate >= 0.2);
         });
     };
-    if (resumes.length > 0) {
-        listEl.innerHTML = resumes.map(rowHtml).join('');
-    }
-    document.getElementById('retentionNote').hidden = resumes.length === 0;
-    var viewAllBtn = document.getElementById('viewAllResumesBtn');
-    if (totalCount > resumes.length) {
-        viewAllBtn.textContent = 'Browse all ' + totalCount + ' resumes';
-        viewAllBtn.hidden = false;
-    }
+    // One list, one data source: assets/saved-resumes.js draws the rows, the "N saved" pill, Browse all / Show fewer,
+    // select + delete + Undo, and the empty state (only when the server says there are none).
+    var store = ATSSavedResumes.createStore(sb, user, resumesR);
+    if (!store.loaded) store.refresh().catch(function() {});
+    var ctl = ATSSavedResumes.mount({
+        store: store, listEl: listEl, pillEl: document.getElementById('resumeCountPill'),
+        retentionEl: document.getElementById('retentionNote'), moreBtn: document.getElementById('viewAllResumesBtn'),
+        esc: esc, fmtDate: fmtDate, emptyHtml: emptyResumeHtml,
+        onRender: function() { if (window.__lastApps) window.__renderResumePerf(window.__lastApps); }
+    });
     clearTimeout(revealBackstop);
     revealDashboard();
 
@@ -1501,19 +1472,14 @@
     });
     var modalTitle = document.getElementById('modalTitle');
     var modalDate = document.getElementById('modalDate');
-    var modalPrev = document.getElementById('modalPrev');
-    var modalNext = document.getElementById('modalNext');
-    var modalCounter = document.getElementById('modalCounter');
     var modalRenameBtn = document.getElementById('modalRenameBtn');
 
-    // Carousel state
-    var allResumes = resumes.slice(); // start with the 5 already loaded
-    var currentIndex = -1;
+    // Viewer state: one resume at a time, picked from the list (the list itself lives in assets/saved-resumes.js).
+    var currentId = null;
     var resumeContentCache = {};
-    var allResumesLoaded = (allResumes.length >= totalCount);
 
     function openModal() { modal.hidden = false; document.body.style.overflow = 'hidden'; }
-    function closeModal() { modal.querySelector('.modal__panel').classList.remove('modal__panel--pack'); modal.hidden = true; document.body.style.overflow = ''; currentIndex = -1; modalRenameBtn.hidden = true; modalTitle.dataset.editing = ''; }
+    function closeModal() { modal.querySelector('.modal__panel').classList.remove('modal__panel--pack'); modal.hidden = true; document.body.style.overflow = ''; currentId = null; modalRenameBtn.hidden = true; modalTitle.dataset.editing = ''; }
 
     modal.addEventListener('click', function(e) {
         if (e.target.dataset && e.target.dataset.close) closeModal();
@@ -1521,48 +1487,12 @@
     document.addEventListener('keydown', function(e) {
         if (modal.hidden) return;
         if (e.key === 'Escape') closeModal();
-        else if (e.key === 'ArrowLeft' && currentIndex > 0) openResumeAt(currentIndex - 1);
-        else if (e.key === 'ArrowRight' && currentIndex < allResumes.length - 1) openResumeAt(currentIndex + 1);
     });
 
-    modalPrev.addEventListener('click', function() {
-        if (currentIndex > 0) openResumeAt(currentIndex - 1);
-    });
-    modalNext.addEventListener('click', function() {
-        if (currentIndex < allResumes.length - 1) openResumeAt(currentIndex + 1);
-    });
-
-    function updateNav() {
-        if (allResumes.length <= 1) {
-            modalPrev.style.visibility = 'hidden';
-            modalNext.style.visibility = 'hidden';
-            modalCounter.style.visibility = 'hidden';
-        } else {
-            modalPrev.style.visibility = 'visible';
-            modalNext.style.visibility = 'visible';
-            modalCounter.style.visibility = 'visible';
-            modalPrev.disabled = currentIndex <= 0;
-            modalNext.disabled = currentIndex >= allResumes.length - 1;
-            modalCounter.textContent = (currentIndex + 1) + ' of ' + allResumes.length;
-        }
-    }
-
-    async function ensureAllResumes() {
-        if (allResumesLoaded) return;
-        try {
-            var allR = await sb.from('resumes')
-                .select('id, title, target_role, target_company, created_at')
-                .order('created_at', { ascending: false })
-                .limit(500);
-            if (allR && allR.data) allResumes = allR.data;
-            allResumesLoaded = true;
-        } catch(e) {}
-    }
-
-    async function openResumeAt(index) {
-        if (index < 0 || index >= allResumes.length) return;
-        currentIndex = index;
-        var meta = allResumes[index];
+    async function openResume(id) {
+        var meta = store.find(id);
+        if (!meta) return;
+        currentId = id;
         var title = meta.title || [meta.target_role, meta.target_company].filter(Boolean).join(' at ') || 'Resume';
         modalTitle.textContent = title;
         modalTitle.dataset.editing = '';
@@ -1571,7 +1501,6 @@
         modalDate.textContent = meta.created_at ? fmtDate(meta.created_at) : '';
         modalBody.innerHTML = '<div class="account-loading" style="padding:2rem 0;"><div class="spinner-large"></div><p>Loading&hellip;</p></div>';
         if (modal.hidden) openModal();
-        updateNav();
 
         var data = resumeContentCache[meta.id];
         if (!data) {
@@ -1593,7 +1522,7 @@
             }
         }
         // If user advanced before fetch finished, ignore.
-        if (currentIndex !== index) return;
+        if (currentId !== id) return;
         renderResumeView(data);
 
         // Path A: URLs present on the row (new saves). Show instant download links.
@@ -1667,6 +1596,7 @@
     listEl.addEventListener('click', async function(e) {
         var row = e.target.closest('[data-resume-id]');
         if (!row) return;
+        if (e.target.closest('.resume-row__check')) return; // the select tick box belongs to the list (assets/saved-resumes.js)
         var actionBtn = e.target.closest('[data-action]');
         var action = actionBtn ? actionBtn.dataset.action : 'open';
         var rid = row.dataset.resumeId;
@@ -1685,30 +1615,11 @@
         if (action === 'rename') {
             startRowRename(row, rid);
         } else if (action === 'delete') {
-            startRowDelete(row, rid);
+            ctl.askRow(row, rid);
         } else {
-            await ensureAllResumes();
-            var idx = allResumes.findIndex(function(r) { return r.id === rid; });
-            if (idx < 0) idx = 0;
-            openResumeAt(idx);
+            openResume(rid);
         }
     });
-
-    function refreshTotalsAfterDelete() {
-        var pill = document.getElementById('resumeCountPill');
-        var newTotal = Math.max(0, totalCount - 1);
-        if (pill) pill.textContent = newTotal + ' saved';
-        // statTotal is the lifetime tailoring count (from resumego_sessions),
-        // not the saved-resume count, so deleting a saved resume must not
-        // decrement it. Only the resume-list pill / Browse-all button reflect
-        // the saved count.
-        totalCount = newTotal;
-        if (newTotal <= 5 && !viewAllBtn.hidden) viewAllBtn.hidden = true;
-        else if (!viewAllBtn.hidden) viewAllBtn.textContent = 'Browse all ' + newTotal + ' resumes';
-        if (!listEl.querySelector('[data-resume-id]')) {
-            renderResumeEmpty();
-        }
-    }
 
     function startRowRename(row, rid) {
         if (row.dataset.editing === '1') return;
@@ -1750,7 +1661,7 @@
             }
             span.textContent = newTitle;
             // local cache update
-            var meta = allResumes.find(function(r) { return r.id === rid; });
+            var meta = store.find(rid);
             if (meta) meta.title = newTitle;
             sb.from('resumes')
                 .update({ title: newTitle })
@@ -1786,54 +1697,11 @@
         });
     }
 
-    function startRowDelete(row, rid) {
-        if (row.dataset.confirming === '1') return;
-        row.dataset.confirming = '1';
-        var actions = row.querySelector('.resume-row__actions');
-        var origActions = actions.innerHTML;
-        actions.innerHTML = '<span class="resume-row__confirm">Delete?</span>'
-            + '<button type="button" class="resume-row__btn" data-action="row-delete-cancel">Cancel</button>'
-            + '<button type="button" class="resume-row__btn resume-row__btn--danger" data-action="row-delete-yes">Yes, delete</button>';
-        actions.addEventListener('click', async function handler(e) {
-            var b = e.target.closest('[data-action]');
-            if (!b) return;
-            e.stopPropagation();
-            if (b.dataset.action === 'row-delete-cancel') {
-                row.dataset.confirming = '';
-                actions.innerHTML = origActions;
-            } else if (b.dataset.action === 'row-delete-yes') {
-                b.disabled = true;
-                b.textContent = 'Deleting…';
-                try {
-                    var r = await sb.from('resumes')
-                        .delete()
-                        .eq('id', rid)
-                        .eq('user_id', user.id);
-                    if (r.error) {
-                        alert(ATSFriendlyError(r.error, 'delete'));
-                        row.dataset.confirming = '';
-                        actions.innerHTML = origActions;
-                        return;
-                    }
-                    var idx = allResumes.findIndex(function(x) { return x.id === rid; });
-                    if (idx >= 0) allResumes.splice(idx, 1);
-                    delete resumeContentCache[rid];
-                    row.remove();
-                    refreshTotalsAfterDelete();
-                } catch(err) {
-                    alert('Could not delete. Try again.');
-                    row.dataset.confirming = '';
-                    actions.innerHTML = origActions;
-                }
-            }
-        });
-    }
-
     // ── RENAME ────────────────────────────────────────────────────────────
     function startRename() {
-        if (currentIndex < 0) return;
+        if (!currentId) return;
         if (modalTitle.dataset.editing === '1') return;
-        var meta = allResumes[currentIndex];
+        var meta = store.find(currentId);
         if (!meta) return;
         var current = meta.title || [meta.target_role, meta.target_company].filter(Boolean).join(' at ') || '';
         modalTitle.dataset.editing = '1';
@@ -1900,17 +1768,6 @@
         }
     });
 
-    // View all → open carousel at the most recent.
-    viewAllBtn.addEventListener('click', async function() {
-        viewAllBtn.disabled = true;
-        var origText = viewAllBtn.textContent;
-        viewAllBtn.textContent = 'Loading…';
-        await ensureAllResumes();
-        viewAllBtn.disabled = false;
-        viewAllBtn.textContent = origText;
-        if (allResumes.length > 0) openResumeAt(0);
-    });
-
     function dlButton(label, base64, mime, filename) {
         if (!base64) return '';
         return '<a class="modal__dl" href="data:' + mime + ';base64,' + base64 + '" download="' + esc(filename) + '">' + esc(label) + '</a>';
@@ -1967,46 +1824,11 @@
             confirmBtn.disabled = true;
             cancelBtn.disabled = true;
             confirmBtn.textContent = 'Deleting…';
-            try {
-                var r = await sb.from('resumes')
-                    .delete()
-                    .eq('id', currentResumeId)
-                    .eq('user_id', user.id);
-                if (r.error) {
-                    alert(ATSFriendlyError(r.error, 'delete'));
-                    restoreDeleteButton();
-                    return;
-                }
-                var row = listEl.querySelector('[data-resume-id="' + currentResumeId + '"]');
-                if (row) row.remove();
-                if (!listEl.querySelector('[data-resume-id]')) {
-                    renderResumeEmpty();
-                }
-                // Splice from carousel + cache
-                var deletedIdx = allResumes.findIndex(function(r) { return r.id === currentResumeId; });
-                if (deletedIdx >= 0) allResumes.splice(deletedIdx, 1);
-                delete resumeContentCache[currentResumeId];
-                var pill = document.getElementById('resumeCountPill');
-                if (pill) {
-                    var newTotal = Math.max(0, totalCount - 1);
-                    pill.textContent = newTotal + ' saved';
-                    // Don't touch statTotal: it tracks lifetime tailorings
-                    // (from resumego_sessions), not saved resumes.
-                    totalCount = newTotal;
-                    if (newTotal <= 5 && !viewAllBtn.hidden) viewAllBtn.hidden = true;
-                    else if (!viewAllBtn.hidden) viewAllBtn.textContent = 'Browse all ' + newTotal + ' resumes';
-                }
-                // Advance to next resume in carousel, or close if none left
-                if (allResumes.length === 0) {
-                    closeModal();
-                } else {
-                    var nextIdx = Math.min(deletedIdx, allResumes.length - 1);
-                    openResumeAt(nextIdx);
-                }
-            } catch(eDel) {
-                alert('Could not delete. Try again.');
-                restoreDeleteButton();
-            }
+            var gone = currentResumeId;
+            var r = await ctl.deleteIds([gone]);   // same delete as the list: server answer, list refills, Undo offered
+            delete resumeContentCache[gone];
+            if (r && r.deleted && r.deleted.indexOf(gone) >= 0) closeModal();
+            else restoreDeleteButton();
         }
 
         function showConfirmation() {
