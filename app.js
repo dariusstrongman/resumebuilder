@@ -345,7 +345,7 @@ function getPromoCode() {
                 promoChecking = false;
                 setUI(ATSFriendlyError(error, 'codeCheck'), false, true);
             })
-            .finally(function() { clearTimeout(limit); });
+            .finally(function() { clearTimeout(limit); document.dispatchEvent(new Event('atshack:promo')); });
         }, 350);
     });
 })();
@@ -1044,7 +1044,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var pageRadio = document.querySelector('input[name="page_pref"]:checked');
     data.page_pref = (pageRadio && pageRadio.value === '2') ? '2' : '1';
     var email = document.getElementById('userEmail');
-    if ((email.value || !promo) && !window.ATSEmail.validateField(email)) {
+    if (!window.ATSEmail.validateForRun(email, { code: promo, cover: data.include_cover_letter })) {
         resetBtn(btn);
         return;
     }

@@ -123,7 +123,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
     if (button.disabled || window.promoChecking) return;
     window.showTailorError(form, '');
     const promo = window.getPromoCode();
-    if ((email.value || !promo) && !window.ATSEmail.validateField(email)) return;
+    if (!window.ATSEmail.validateForRun(email, { code: promo, cover: !cleanup && cover.checked })) return;
     if (window.getResumeMode() !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(window.getResumeMode());
     const options = { job, cover: !cleanup && cover.checked, pages: form.querySelector('[name="page_pref"]:checked')?.value,
       email: email.value, promo };

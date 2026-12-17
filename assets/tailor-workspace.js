@@ -303,9 +303,9 @@ form.addEventListener('submit', async (event) => {
   }
   setError('');
   const code = window.getPromoCode();
-  if ((email.value || !code) && !window.ATSEmail.validateField(email)) return;
-  const address = email.value;
   const wantsCover = mode === 'tailor' && cover.checked;
+  if (!window.ATSEmail.validateForRun(email, { code, cover: wantsCover })) return;
+  const address = email.value;
   const inputMethod = fileName ? 'upload' : 'paste';
   const data = {
     source: 'workspace', workspace: true, mode, promo: code, job: posting, resumeText: text,
