@@ -30,8 +30,9 @@
     return { ok: false, message: 'Enter a valid email address.', suggestion: '' };
   }
 
-  function validateField(input) {
+  function validateField(input, blankMessage) {
     const result = check(input.value);
+    if (!result.ok && blankMessage && !input.value.trim()) result.message = blankMessage;
     if (result.ok) {
       fields.get(input)?.clear();
       return true;
@@ -78,5 +79,34 @@
     return false;
   }
 
-  window.ATSEmail = { check, validateField };
+  // COVER_CODE_EMAIL (12-16): a code run with a cover letter and no sign-in can outlast the page (late pickup), and
+  // an email is then its only way back to the buyer, so that run asks for one before it starts. A run without a code
+  // always needs one (checkout); a signed-in buyer keeps the dashboard. Every run start calls validateForRun
+  // (scripts/test-cover-email.mjs fails any entry that skips it); the Tailor server refuses the same run (email_required).
+  const LETTER_ASK = 'Where should we send your letter if you close this page?';
+  const LETTER_BLANK = 'Enter your email so your cover letter reaches you if you close this page.';
+  function runNeedsEmail(run) {
+    return !run.code || (!!run.cover && !window.RESUMEGO_USER_ID);
+  }
+  function validateForRun(input, run) {
+    if (!input.value && !runNeedsEmail(run)) return true;
+    return validateField(input, run.code && run.cover ? LETTER_BLANK : '');
+  }
+  // Show the ask above the field as soon as the run needs it (code applied, cover letter ticked, signed out).
+  function syncLetterHint() {
+    const input = document.getElementById('userEmail');
+    const hint = document.getElementById('email-hint');
+    const cover = document.getElementById('coverLetter');
+    if (!input || !hint || !cover) return;
+    if (!hint.dataset.plain) hint.dataset.plain = hint.textContent;
+    const cleanup = typeof window.getResumeMode === 'function' && window.getResumeMode() === 'cleanup';
+    const code = typeof window.getPromoCode === 'function' ? window.getPromoCode() : '';
+    const ask = !!code && cover.checked && !cleanup && !window.RESUMEGO_USER_ID;
+    hint.textContent = ask ? LETTER_ASK : hint.dataset.plain;
+  }
+  ['change', 'input', 'click', 'resumego:auth-ready', 'atshack:promo'].forEach((type) => document.addEventListener(type, () => setTimeout(syncLetterHint, 0)));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncLetterHint);
+  else syncLetterHint();
+
+  window.ATSEmail = { check, validateField, validateForRun, runNeedsEmail, LETTER_ASK };
 })();
