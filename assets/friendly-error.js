@@ -34,6 +34,10 @@
         copyEmail: 'Could not copy the email address. Select it and copy it manually.'
     };
     var reviewed = new Set([
+        // late cover-letter pickup gave up without any answer (assets/tailor-flow.js LATE_GIVE_UP_MESSAGE, 12-16): promises nothing
+        'We could not confirm whether your resume finished. Check your email and your dashboard in a few minutes before trying again. If nothing arrives and your credit count went down, email contact@atshack.com.',
+        // a Tailor run that failed after the gateway cut (n8n_v2/build_cover4.py TAILOR_FAILED, 12-16)
+        'Something went wrong while tailoring your resume. Please try again. If your credit count went down, email contact@atshack.com and we will fix it.',
         // sign-in refusals from the server (401, n8n_v2/auth_guard.py 12-15)
         'Please sign in again to delete a saved resume.',
         'Please sign in again to manage your subscription.',
