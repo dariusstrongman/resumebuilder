@@ -116,7 +116,11 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
       });
       if (at !== generation.current) return;
       const newId = id();
-      await store.save(newId, importedResumePatch(result.resume, result.onDevice));
+      const patch = importedResumePatch(result.resume, result.onDevice);
+      // 12-21 ONE_READ: the server read is the default; when it failed or timed out the device sort ran instead, and the
+      // next screen says so in plain words (never when the person chose "Keep it on my device").
+      if (!local && result.onDevice && patch.journey) patch.journey.readFellBack = true;
+      await store.save(newId, patch);
       // A resume that came from a paid Tailor order: remember which Tailor payment to ask about, so it downloads with no second $1.
       if (tailorPaid.current) rememberTailorSession(newId, tailorPaid.current);
       if (at === generation.current) location.hash = `/start/${newId}`;
@@ -335,11 +339,6 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
             Only your text is sent, then discarded. Anything we cannot
             place goes in an Other section.
           </p>
-          {busy && (
-            <p role="status" className="import-progress">
-              {busy}
-            </p>
-          )}
           {tab === "text" && errorMessage}
           <div className="import-actions">
             <button
@@ -356,22 +355,31 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
             >
               Read my resume
             </button>
-            <button
-              type="button"
-              className="secondary"
-              data-local-sort
-              disabled={
-                !!busy ||
-                !!error ||
-                (tab === "file"
-                  ? !file || !file.size
-                  : !text.trim() || text.length > IMPORT_LIMIT)
-              }
-              onClick={() => void read(true)}
-            >
-              Sort on this device only
-            </button>
           </div>
+          {/* NO_SHIFT: one line that holds either the device option or the progress, so reading moves nothing. */}
+          <p className="import-local" role="status" aria-live="polite">
+            {busy ? (
+              <span className="import-busy">{busy}</span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="link-button"
+                  data-local-sort
+                  disabled={
+                    !!error ||
+                    (tab === "file"
+                      ? !file || !file.size
+                      : !text.trim() || text.length > IMPORT_LIMIT)
+                  }
+                  onClick={() => void read(true)}
+                >
+                  Keep it on my device
+                </button>
+                <span>Sorted in your browser. Nothing is sent.</span>
+              </>
+            )}
+          </p>
         </section>
       </main>
     </div>

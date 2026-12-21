@@ -275,7 +275,7 @@ try {
         );
         if (filename !== "import-a.pdf")
           await page
-            .getByText("Sorted on this device", { exact: true })
+            .getByText(/did not answer in time/)
             .waitFor();
         await page
           .getByRole("button", { name: "Some experience", exact: true })
