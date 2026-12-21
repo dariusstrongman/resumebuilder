@@ -279,13 +279,15 @@ body {
 }
 .quiet-link:hover { color: var(--field); text-decoration-color: currentColor; }
 .workspace-options { position: relative; }
-/* NO_SHIFT: the 10-pack code box is a popover under its link, never part of the flow */
+/* NO_SHIFT: the 10-pack code box takes over the link list in place (same box, never added to the flow); Cancel or Escape puts the links back */
 .workspace-options .go__promo {
-  position: absolute; z-index: 20; top: 100%; right: 0; left: 0; margin-top: 2px; padding: 10px;
-  border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-card);
+  position: absolute; z-index: 20; top: 0; right: 0; left: 0; min-height: 100%; padding: 6px 0;
+  display: flex; flex-wrap: wrap; align-content: center; gap: 6px 8px; background: var(--card);
 }
+.workspace-options .go__promo input { flex: 1 1 0; width: auto; min-width: 0; }
+.go__promo .small-button { flex: none; min-height: 44px; }
+#promoStatus { flex-basis: 100%; }
 #promoStatus { display: block; color: var(--ink-2); font-size: 13px; }
-#promoStatus:not(:empty) { margin-top: 5px; }
 #promoStatus.is-invalid { color: var(--bad); }
 #promoStatus.is-valid { color: #185c39; }
 /* NO_SHIFT: error lines are bubbles over the page, never rows that push the pay button */
@@ -296,9 +298,10 @@ body {
 .workspace [data-pay-bar] .tailor-error:has(p:not([hidden]):not(:empty)) {
   margin: 0; padding: 10px 12px; border: 1px solid var(--bad); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-card);
 }
+/* the email error takes over the helper line above the field (same box, same height) */
 .go__email .email-feedback {
-  position: absolute; z-index: 20; top: 100%; right: 0; left: 0; margin: 4px 0 0; padding: 8px 12px;
-  border: 1px solid var(--bad); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-card);
+  position: absolute; z-index: 20; top: 0; right: 0; left: 0; min-height: 2.9em; margin: 0 0 4px; padding: 0;
+  background: var(--card); font-size: 13px; line-height: 1.45;
 }
 .workspace [aria-invalid=true] { outline: 2px solid var(--bad); outline-offset: -2px; }
 .foot { padding: 32px 0 24px; border-top: 1px solid var(--line-2); color: var(--ink-2); background: white; font-size: 14px; }
@@ -357,12 +360,14 @@ body {
     bottom: calc(var(--pay-bar-height, 112px) + var(--pay-bar-inset, 0px));
     left: 0;
     top: auto;
+    min-height: 0;
     margin: 0;
     padding: 8px 16px 0;
     border: 0;
     border-radius: 0;
     background: white;
     box-shadow: none;
+    font-size: 14px;
   }
   .posting-stage {
     min-height: clamp(120px, calc(var(--workspace-visible-height, 100dvh) - var(--pay-bar-height, 112px) - 100px), 318px);

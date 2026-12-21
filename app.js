@@ -289,12 +289,16 @@ function getPromoCode() {
             setOpen(wrap.hidden);
             if (!wrap.hidden) input.focus({ preventScroll: true });
         });
-        // the code box is a popover over the page (NO_SHIFT): Escape closes it and returns to its link
-        input.addEventListener('keydown', function(e) {
-            if (e.key !== 'Escape' || wrap.hidden) return;
+        // the code box takes over the link list in place (NO_SHIFT): Cancel or Escape closes it and returns to its link
+        function closeBox() {
             setOpen(false);
             toggle.focus({ preventScroll: true });
+        }
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !wrap.hidden) closeBox();
         });
+        var closeBtn = document.getElementById('promoClose');
+        if (closeBtn) closeBtn.addEventListener('click', closeBox);
         document.addEventListener('resumego:auth-ready', openForPackOwner);
         document.addEventListener('atshack:plan', openForPackOwner);
         openForPackOwner();
