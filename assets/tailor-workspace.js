@@ -241,8 +241,8 @@ function applyMode() {
   form.dataset.mode = mode;
   job.disabled = cleanup;
   select('[data-word-count]').style.visibility = cleanup ? 'hidden' : '';
-  select('[data-choice="cleanup"]').hidden = cleanup;
-  select('[data-choice="tailor"]').hidden = !cleanup;
+  select('#coverLetterWrap').hidden = cleanup;
+  if (cleanup) select('#coverLetter').checked = false;
   select('[data-lab="tailor"]').hidden = cleanup;
   select('[data-lab="cleanup"]').hidden = !cleanup;
   select('[data-note="cleanup"]').hidden = !cleanup;
@@ -252,7 +252,6 @@ function applyMode() {
 for (const radio of form.querySelectorAll('[name="resumeMode"]')) {
   radio.addEventListener('change', () => {
     applyMode();
-    select('[data-choice="' + (radio.value === 'cleanup' ? 'tailor' : 'cleanup') + '"] input').focus({ preventScroll: true });
   });
 }
 job.addEventListener('input', () => {
