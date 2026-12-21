@@ -290,13 +290,14 @@ body {
 #promoStatus.is-valid { color: #185c39; }
 /* NO_SHIFT: error lines are bubbles over the page, never rows that push the pay button */
 .action-card { position: relative; }
+.go__email { position: relative; }
 .workspace [data-pay-bar] { position: relative; }
 .workspace [data-pay-bar] .tailor-error { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 8px); left: 0; margin: 0; }
 .workspace [data-pay-bar] .tailor-error:has(p:not([hidden]):not(:empty)) {
   margin: 0; padding: 10px 12px; border: 1px solid var(--bad); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-card);
 }
-.action-card .email-feedback {
-  position: absolute; z-index: 20; right: 16px; left: 16px; margin: 4px 0 0; padding: 8px 12px;
+.go__email .email-feedback {
+  position: absolute; z-index: 20; top: 100%; right: 0; left: 0; margin: 4px 0 0; padding: 8px 12px;
   border: 1px solid var(--bad); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-card);
 }
 .workspace [aria-invalid=true] { outline: 2px solid var(--bad); outline-offset: -2px; }
@@ -355,6 +356,7 @@ body {
     right: 0;
     bottom: calc(var(--pay-bar-height, 112px) + var(--pay-bar-inset, 0px));
     left: 0;
+    top: auto;
     margin: 0;
     padding: 8px 16px 0;
     border: 0;
