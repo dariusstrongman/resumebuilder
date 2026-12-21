@@ -241,8 +241,6 @@ function applyMode() {
   form.dataset.mode = mode;
   job.disabled = cleanup;
   select('[data-word-count]').style.visibility = cleanup ? 'hidden' : '';
-  select('#coverLetterWrap').hidden = cleanup;
-  if (cleanup) select('#coverLetter').checked = false;
   select('[data-lab="tailor"]').hidden = cleanup;
   select('[data-lab="cleanup"]').hidden = !cleanup;
   select('[data-note="cleanup"]').hidden = !cleanup;

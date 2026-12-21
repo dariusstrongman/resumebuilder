@@ -11,7 +11,7 @@
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/ats-tokens.css">
 <link rel="stylesheet" href="/assets/menubar.css">
-<link rel="stylesheet" href="/assets/tailor-workspace.css?v=20261221">
+<link rel="stylesheet" href="/assets/tailor-workspace.css?v=20261221b">
 <link rel="stylesheet" href="/assets/email-check.css">
 <link rel="stylesheet" href="/assets/tailor-progress.css">
 <script src="/assets/analytics.js"></script>
@@ -97,7 +97,7 @@
         <p class="email-hint" id="email-hint">We send the PDF + Word here.</p>
         <input type="text" inputmode="email" id="userEmail" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="email-hint" required>
         <div class="go__addons">
-          <label class="go__cover" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span>Add a cover letter <span class="go__price" id="coverLetterPrice">+$0.50</span></span></label>
+          <label class="go__cover" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span class="go__cover-txt"><span>Add a cover letter <span class="go__price" id="coverLetterPrice">+$0.50</span></span><small data-cover-note>Written for your job posting</small></span></label>
           <div class="go__len"><label for="go-pages">Resume length</label><select id="go-pages"><option value="1">1 page</option><option value="2">2 pages</option></select></div>
         </div>
         <div class="go__row" data-pay-bar>
@@ -112,9 +112,9 @@
         </div>
         <div class="workspace-options">
           <a class="quiet-link" href="/builder/#/import" data-builder-go>Edit my resume for free</a>
+          <a class="quiet-link go__alt" href="/#free-demo">Try it free on a sample</a>
           <!-- ONE_PRODUCT_NAME: call this a 10-pack code wherever customers see it. -->
           <button type="button" class="quiet-link" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack code?</button>
-          <a class="quiet-link go__alt" href="/#free-demo">Try it free on a sample</a>
           <div class="go__promo" id="promoInputWrap" hidden>
             <label class="sr" for="promoCode">10-pack code</label>
             <input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -141,7 +141,7 @@
 <script src="/assets/tailor-session.js"></script>
 <script src="/assets/email-check.js" defer></script>
 <script src="/assets/friendly-error.js" defer></script>
-<script src="/app.js" defer></script>
-<script src="/assets/tailor-workspace.js?v=20261221" type="module"></script>
+<script src="/app.js?v=20261221b" defer></script>
+<script src="/assets/tailor-workspace.js?v=20261221b" type="module"></script>
 </body>
 </html>
