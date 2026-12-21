@@ -135,6 +135,12 @@ try {
     await dialog.getByText(NO_PAYMENT).waitFor();
     step(tag("D5 Restore with nothing paid shows 'No payment found' (after the click only)"), true);
     await toggle.click();
+    await input.fill("PACK-NOPE-5678");
+    await dialog.getByRole("button", { name: "Apply" }).click();
+    await dialog.getByText("Code not found. Check it").waitFor();
+    step(tag("D5b a code message never sits next to 'No payment found'"), !(await dialog.innerText()).includes(NO_PAYMENT));
+    await dialog.getByRole("button", { name: "Close the code box" }).click();
+    await toggle.click();
     const before = pay.st.calls.filter((c) => c === "use_code").length;
     await input.fill("pack-good-0001");
     await dialog.getByRole("button", { name: "Apply" }).click();

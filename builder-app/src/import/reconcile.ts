@@ -130,6 +130,27 @@ function restoreLostSections(sourceText: string, resume: ParsedResume) {
   }
 }
 
+const certificationLine =
+  /\b(?:certified|certification|certificate|comptia|itil|licen[cs]ed?|licen[cs]e|pmp|cissp|ccna|ccnp|cpa)\b/i;
+const degreeLine = /^(?:bachelor|master|doctor|associate|diploma|high school|[ABM]\.?[AS]\.?c?\b|BBA|MBA|Ph\.?D)/i;
+/**
+ * Rule (12-21, CERTS_OWN_SECTION): certification lines that a sorter hung under a degree ("AWS Certified ..., ITIL 4" as a
+ * detail of a B.S.) go to their own Certifications section, in source order. Nothing is reworded.
+ */
+function moveCertifications(resume: ParsedResume) {
+  const certs: string[] = [];
+  for (const school of resume.education)
+    school.details = school.details.filter((line) => {
+      if (!certificationLine.test(line) || degreeLine.test(line.trim())) return true;
+      certs.push(line);
+      return false;
+    });
+  if (!certs.length) return;
+  const existing = resume.other.find((s) => /certif|licen/i.test(s.heading));
+  if (existing) existing.lines.unshift(...certs);
+  else resume.other.push({ heading: "Certifications", lines: certs });
+}
+
 /**
  * Rule (12-21, NO_ADDED_LENGTH): a sorter may move the person's lines, never repeat them. A line, bullet or skill that comes out
  * more often than the source has it is dropped after its first places (the AI read had put a skills line in Skills and Other).
@@ -195,6 +216,7 @@ export function reconcileImport(sourceText: string, parsed: unknown) {
     return joined;
   };
   restoreLostSections(sourceText, resume);
+  moveCertifications(resume);
   dropRepeats(source, resume);
   for (const job of resume.experience) job.bullets = joinAdjacent(job.bullets);
   for (const school of resume.education) school.details = joinAdjacent(school.details);

@@ -1,6 +1,9 @@
 JORDAN EXAMPLE
 Plano, TX | (555) 010-0199 | jordan@example.test | linkedin.com/in/jordan-example
 
+PROFESSIONAL SUMMARY
+Currently administers server hardware remotely in a 24/7 production environment; brings help desk and field cabling experience.
+
 PROFESSIONAL EXPERIENCE
 Data Center Technician II | Northgate Colo | Fort Worth, TX	May 2025 – Present
 * Administer and troubleshoot server hardware remotely via iLO, iDRAC, and IPMI in 24/7 production.

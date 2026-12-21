@@ -232,6 +232,7 @@ export function DownloadDialog({
     if (!/^[A-Z0-9-]{4,64}$/.test(value)) return setCodeNote(CODE_REASON.bad_code);
     if (!downloadReadiness(latestData.current).ready) return;
     setCodeBusy(true);
+    setRestoreNote(""); // a Restore result never sits next to a code message
     setCodeNote("Checking your code...");
     try {
       const token = await store.accessToken?.();
@@ -330,7 +331,7 @@ export function DownloadDialog({
             : ". PDF and Word are unlocked for this resume."}
         </p>
       )}
-      {restoreNote && (state.kind === "locked" || unlocked) && (
+      {restoreNote && (unlocked || (state.kind === "locked" && !codeOpen)) && (
         <p role="status">{restoreNote}</p>
       )}
       {state.kind === "error" && <p role="alert">{state.message}</p>}
@@ -391,6 +392,7 @@ export function DownloadDialog({
               hidden={codeOpen}
               onClick={() => {
                 setCodeOpen(true);
+                setRestoreNote("");
                 requestAnimationFrame(() =>
                   codeInput.current?.focus({ preventScroll: true }),
                 );

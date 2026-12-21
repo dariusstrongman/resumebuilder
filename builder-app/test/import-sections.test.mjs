@@ -97,6 +97,18 @@ test("the planted 12-21 upload keeps Education on the device sort", async () => 
   assert.equal(resume.education.length, 2);
   assert.ok(resume.skills.includes("AWS (EC2, S3, IAM, VPC, CloudWatch)"));
   assert.ok(!resume.skills.some((s) => /education|western|example state/i.test(s)), "education lines leaked into Skills");
+  assert.match(resume.summary, /^Currently administers server hardware/, "the summary was lost");
+  // CERTS_OWN_SECTION: the certification line leaves the B.S. entry for its own section, word for word
+  assert.deepEqual(resume.education.flatMap((e) => e.details), []);
+  assert.deepEqual(resume.other.find((o) => o.heading === "Certifications")?.lines,
+    ["AWS Certified Solutions Architect, AWS Certified Cloud Practitioner, CompTIA Data+, ITIL 4"]);
+  // the same through the server path when the AI hangs the certs under the degree and drops the summary
+  const ai = parseResumeText(source);
+  ai.summary = "";
+  ai.education[1].details = ["AWS Certified Solutions Architect", "AWS Certified Cloud Practitioner", "CompTIA Data+", "ITIL 4"];
+  const fromAi = reconcileImport(source, ai).resume;
+  assert.match(fromAi.summary, /^Currently administers/, "server path lost the summary");
+  assert.equal(fromAi.other.find((o) => o.heading === "Certifications")?.lines.length, 4);
 });
 
 test("every source section survives both sort paths, nothing is added", async (t) => {
