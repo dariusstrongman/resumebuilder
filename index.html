@@ -1208,6 +1208,29 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .hero[data-v=before] #h-stage .hside .hpost .chip__found{color:#FFB547}
 .hero[data-v=before] #h-stage .hside .hpost .terms li[data-orig="0"]{background:none;color:#C9D3E4;outline-color:rgba(201,211,228,.55)}
 .hero #h-stage .hside .terms,.hero #h-stage .hside .chip__found{opacity:1 !important}
+</style><style id="hero-2col">/* 12-21 Darius "left hella blank space": two columns at desktop. Left = copy then the posting card; right = Emily's page, sized by JS (--ph) so both columns end level and the page still fits the first screen. "Open full size" sits at the page's left edge, clear of the chat bubble corner. */
+@media (min-width:981px){
+  .hero .hero__in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"copy page" "card page";column-gap:clamp(36px,4vw,64px);row-gap:20px;align-items:start;align-content:center}
+  .hero .hero__copy{grid-area:copy;position:static;align-self:start}
+  .hero #h-stage.hstage{display:contents}
+  .hero .hside{grid-area:card;align-self:end;padding:0}
+  .hero .hmain{grid-area:page;align-self:start}
+  .hero #h-stage .hside .hpost{padding:16px 20px}
+  .hero #h-stage .hside .hpost .terms{display:flex;flex-wrap:wrap;gap:6px}
+  .hero .hpage__foot{justify-content:flex-start;flex-wrap:nowrap}
+  .hero .hpage__foot .doc__more--link{order:-1}
+  .hero .hero__in{grid-template-columns:minmax(0,1fr) clamp(380px,38vw,540px)}
+  .hero .hero__copy .lead{max-width:560px}
+  .hero .hero__copy .trust{display:flex}
+  .hero .hside{max-width:820px}
+  .hero #h-stage .hside .hpost .terms{gap:5px}
+  .hero #h-stage .hside .hpost .terms li{padding-inline:6px}
+  .hero .hmain{width:100%}
+  .hero .hpage{height:var(--ph);overflow:hidden;position:relative;border-radius:3px}
+  .hero .hshot{height:auto;aspect-ratio:1275/1650}
+  @media (max-height:740px){.hero .hero__go{margin-bottom:8px}.hero .hero__copy .trust{margin-top:0}.hero #h-stage .hside .hpost{padding:12px 18px}.hero #h-stage .hside .hpost .chip__found{margin-top:6px;padding-top:6px}}
+  .hero .hpage.is-cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(rgba(255,255,255,0),#fff 85%);pointer-events:none;z-index:2}
+}
 </style></head><body><a class="sr" href="#main">Skip to content</a><style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
 <header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
 <a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
@@ -1405,4 +1428,4 @@ els.forEach(function(e){io.observe(e)});})();</script><script src="https://cdnjs
                 });
             })();
         </script><script src="/assets/account-menu.js" defer></script>
-<script src="/assets/trust-line.js" defer></script><script src="/assets/maya-chat.js" defer></script></body></html>
+<script>/* 12-21 hero-2col: page height = left column height, capped so the whole page fits under the header */(function(){var st=document.getElementById('h-stage');if(!st)return;var hero=st.closest('.hero');function fit(){if(innerWidth<981){st.style.removeProperty('--ph');var pp=st.querySelector('.hpage');if(pp)pp.classList.remove('is-cut');return}var copy=hero.querySelector('.hero__copy'),side=st.querySelector('.hside'),main=st.querySelector('.hmain'),page=st.querySelector('.hpage');if(!copy||!side||!main||!page)return;var extra=main.offsetHeight-page.offsetHeight;var L=copy.offsetHeight+20+side.offsetHeight;var top=main.getBoundingClientRect().top+scrollY;var cap=innerHeight-top-extra-10;var nat=main.offsetWidth*1650/1275;var ph=Math.round(Math.max(360,Math.min(L-extra,cap,nat)));st.style.setProperty('--ph',ph+'px');page.classList.toggle('is-cut',ph<nat-4)}fit();addEventListener('load',fit);addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit)})();</script><script src="/assets/trust-line.js" defer></script><script src="/assets/maya-chat.js" defer></script></body></html>

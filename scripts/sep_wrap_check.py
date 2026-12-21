@@ -35,7 +35,17 @@ SEPS = """root => {const out=[];root.querySelectorAll('i.sep').forEach(s=>{const
 GEO = """() => {const h=document.querySelector('.hero').getBoundingClientRect();const n=document.querySelector('.hero').nextElementSibling.getBoundingClientRect();
  return [Math.round(h.height), Math.round(n.top - h.top)]}"""
 FIT = """() => {const s=[...document.querySelectorAll('.hshot')].map(x=>x.getBoundingClientRect());const h=document.querySelector('.hero').getBoundingClientRect();
- return {heights:s.map(r=>Math.round(r.height)), pageBottom:Math.round(Math.max(...s.map(r=>r.bottom))+scrollY), heroBottom:Math.round(h.bottom+scrollY), vh:innerHeight}}"""
+ return {heights:s.map(r=>Math.round(r.height)), pageBottom:Math.round(Math.min(Math.max(...s.map(r=>r.bottom)),document.querySelector('.hero .hpage').getBoundingClientRect().bottom)+scrollY), heroBottom:Math.round(h.bottom+scrollY), vh:innerHeight}}"""
+
+
+BAL = """() => {
+  const R = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null };
+  const copy = R('.hero .hero__copy'), card = R('.hero .hside'), main = R('.hero .hmain');
+  const ctl = [...document.querySelectorAll('.hero a, .hero button')].filter(e => e.offsetParent && e.getBoundingClientRect().width * e.getBoundingClientRect().height < 20000)
+    .map(e => { const r = e.getBoundingClientRect(); return [(e.textContent || '').trim().slice(0, 24), r.right, r.bottom] });
+  return {copyBottom: copy.bottom, cardTop: card.top, cardBottom: card.bottom, mainBottom: main.bottom, vw: innerWidth, vh: innerHeight, ctl};
+}"""
+BUBBLE = 110  # the chat bubble corner: no hero control may reach into the last 110 x 110 px of the first screen
 
 
 def serve():
@@ -55,7 +65,7 @@ def main():
     fails = []
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for w, hgt in [(1440, 681), (1440, 900), (390, 844)]:
+        for w, hgt in [(1440, 681), (1440, 737), (1440, 900), (390, 844)]:
             pg = b.new_page(viewport={"width": w, "height": hgt})
             pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
             pg.goto(base + "/index.html", wait_until="load"); pg.wait_for_timeout(900); pg.evaluate("scrollTo(0,0)")
@@ -67,6 +77,12 @@ def main():
                 f = pg.evaluate(FIT)
                 if len(set(f["heights"])) != 1:
                     fails.append(f"{w}x{hgt} hero {v}: the two pages differ in height {f['heights']} (a gap under one)")
+                bl = pg.evaluate(BAL)
+                if w > 980:
+                    gaps = {"left column ends above page": bl["mainBottom"] - bl["cardBottom"], "page ends above left column": bl["cardBottom"] - bl["mainBottom"], "copy to card": bl["cardTop"] - bl["copyBottom"]}
+                    fails += [f"{w}x{hgt} hero {v}: empty block {k} {round(x)}px (max 120)" for k, x in gaps.items() if x > 120]
+                fails += [f"{w}x{hgt} hero {v}: '{t}' sits under the chat bubble corner" for t, r, btm in bl["ctl"]
+                          if r > bl["vw"] - BUBBLE and bl["vh"] - BUBBLE < btm <= bl["vh"] + 40]
                 if w > 980 and (f["pageBottom"] > f["vh"] or f["heroBottom"] > f["vh"] + 1):
                     fails.append(f"{w}x{hgt} hero {v}: whole page / hero not in the first screen {f}")
                 if v == "before":
@@ -88,7 +104,7 @@ def main():
         b.close()
     for f in fails:
         print("FAIL", f)
-    print(f"sep_wrap_check: 2 widths, hero + {len(IDS)} samples, {len(fails)} failures")
+    print(f"sep_wrap_check: 4 viewports, hero + {len(IDS)} samples, {len(fails)} failures")
     sys.exit(1 if fails else 0)
 
 
