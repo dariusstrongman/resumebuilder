@@ -1,0 +1,85 @@
+{
+  "_what": "The 8 sample resumes' 'before' line (what the person wrote) and 'after' line (what ATSHack put on the page). Rule: the after only rephrases the before. Every content word or number in an after must be in its before, or listed under 'rephrase' with the before words it stands for. Checked by scripts/sample_facts_check.py. Change a sample = change it here, re-render its PDF/Word/PNG/thumb, update every page that shows it, then run the check.",
+  "retired": [
+    "unit admissions and discharges",
+    "5 bedside RNs",
+    "4 first-year teachers",
+    "14-clinic dental group",
+    "sales, margin and order backlog",
+    "26 renewed after"
+  ],
+  "samples": [
+    {
+      "id": "registered-nurse-med-surg",
+      "pdfs": ["registered-nurse-med-surg", "registered-nurse-med-surg-ec"],
+      "before": "Charge nurse when needed (around 4x a month), make the assignments for usually 5 RNs and 3 techs",
+      "after": "Serve as relief charge nurse about 4 shifts a month, making assignments for a typical team of 5 RNs and 3 patient care technicians.",
+      "posting": "Provide direct patient care on our 32-bed medical-surgical unit, carrying a 5-patient assignment on 12-hour shifts. Complete admission assessments, chart and give medications in Epic with barcode scanning, and deliver patient education before discharge. Serve as charge nurse as needed and act as preceptor for new graduate nurses. Active RN license, BLS and ACLS required; 2+ years of acute care experience preferred.",
+      "matched": ["medical-surgical", "admission assessments", "Epic", "patient education", "charge nurse", "preceptor", "ACLS", "acute care"],
+      "rephrase": {"serve": "charge nurse (the role)", "relief": "when needed", "about": "around", "shifts": "4x a month", "typical": "usually", "team": "5 RNs and 3 techs", "patient": "techs", "care": "techs", "technicians": "techs"}
+    },
+    {
+      "id": "assistant-store-manager",
+      "pdfs": ["assistant-store-manager"],
+      "before": "Did the schedule every week for everybody (32 people) and tried to stay in payroll hours, made it within 1% most weeks (46 of 52 last year)",
+      "after": "Build the weekly schedule for 32 associates, landing within 1% of the payroll hours budget in 46 of 52 weeks in 2025.",
+      "posting": "Partner with the Store Manager to grow sales and hit KPIs in a $6M store. Lead a team of 25+ associates, build the weekly schedule within payroll budget, and run inventory control and shrink reduction. Coach associates to deliver a consistent customer experience. 3+ years of retail leadership experience; open availability including nights and weekends.",
+      "matched": ["KPIs", "weekly schedule", "payroll", "inventory control", "shrink", "coach", "customer experience", "retail leadership"],
+      "rephrase": {"build": "did", "weekly": "every week", "associates": "people", "landing": "made it", "budget": "payroll hours", "2025": "last year (sample dated 2026)"}
+    },
+    {
+      "id": "junior-data-analyst",
+      "pdfs": ["junior-data-analyst"],
+      "before": "Made dashboards in Tableau for the sales team (30 people) on weekly sales, margin and backlog, 4 total, they look at them every Monday in the pipeline meeting",
+      "after": "Built 4 Tableau dashboards for weekly sales, margin and backlog; the 30-person sales team reviews them in its Monday pipeline meeting.",
+      "posting": "Write SQL queries against our Snowflake warehouse and build Tableau dashboards for the product and sales teams. Clean and join data in Python (pandas), run A/B test readouts, and present findings to stakeholders. Bachelor's in a quantitative field; 0 to 2 years of experience, internships count.",
+      "matched": ["SQL", "Snowflake", "Tableau", "dashboards", "Python", "pandas", "A/B test", "stakeholders"],
+      "rephrase": {"built": "made", "person": "people", "reviews": "look at them"}
+    },
+    {
+      "id": "journeyman-electrician",
+      "pdfs": ["journeyman-electrician"],
+      "before": "Ran crews (2-4 guys) on TI jobs, 14 jobs, offices clinics retail, 4k to 60k sq ft. Most finished on time (12 of 14)",
+      "after": "Lead crews of 2 to 4 on 14 commercial tenant improvement jobs (offices, clinics, retail) from 4,000 to 60,000 sq ft; 12 of 14 finished on schedule.",
+      "posting": "Install conduit, wire and gear on commercial tenant improvement and new construction projects up to 100,000 sq ft. Read blueprints, bend EMT and rigid conduit, terminate and troubleshoot 120/208V and 277/480V systems, and lead a 2- to 4-person crew. Texas journeyman license required; OSHA 30 preferred; 4+ years in the trade and working knowledge of the NEC.",
+      "matched": ["tenant improvement", "blueprints", "EMT", "rigid conduit", "277/480V", "troubleshoot", "NEC", "OSHA 30"],
+      "rephrase": {"lead": "ran", "commercial": "offices, clinics, retail", "tenant": "TI", "improvement": "TI", "4000": "4k", "60000": "60k", "schedule": "on time"}
+    },
+    {
+      "id": "instructional-coordinator",
+      "pdfs": ["instructional-coordinator"],
+      "before": "Mentored new teachers (4 of them), observed their classes, gave feedback, planned together, 6 weeks each, all got rehired",
+      "after": "Coached 4 new teachers through 6-week coaching cycles of classroom observations, feedback and co-planning; all 4 were rehired.",
+      "posting": "Support K-5 teachers across 6 elementary campuses as they implement our literacy curriculum. Plan and lead professional development, conduct classroom observations and coaching cycles, and analyze benchmark data from i-Ready and DIBELS to guide small-group instruction. 5+ years of classroom teaching required; master's in education preferred.",
+      "matched": ["K-5", "literacy curriculum", "professional development", "classroom observations", "coaching cycles", "benchmark data", "DIBELS", "small-group instruction"],
+      "rephrase": {"coached": "mentored", "coaching": "mentored", "cycles": "6 weeks each", "classroom": "their classes", "observations": "observed", "co": "planned together", "planning": "planned together"}
+    },
+    {
+      "id": "staff-accountant",
+      "pdfs": ["staff-accountant"],
+      "before": "Did 12 reconciliations every month (cash, prepaids, accrued payroll) for all 14 clinics, cleaned up $38k of old reconciling items",
+      "after": "Prepared 12 balance sheet reconciliations a month (cash, prepaids, accrued payroll) across all 14 clinics, clearing $38,000 in aged reconciling items.",
+      "posting": "Own month-end close tasks, including journal entries, accruals and balance sheet reconciliations. Manage accounts payable for 200+ vendors in NetSuite, maintain fixed asset schedules, and support the annual audit. Bachelor's in accounting, 0 to 2 years of experience, and strong Excel (pivot tables, XLOOKUP); CPA candidates encouraged.",
+      "matched": ["month-end close", "journal entries", "accruals", "balance sheet reconciliations", "accounts payable", "NetSuite", "fixed asset", "annual audit"],
+      "rephrase": {"prepared": "did", "balance": "cash, prepaids, accrued payroll are balance sheet accounts", "sheet": "same", "clearing": "cleaned up", "38000": "38k", "aged": "old"}
+    },
+    {
+      "id": "customer-success-manager",
+      "pdfs": ["customer-success-manager"],
+      "before": "Made a report in Salesforce that shows accounts at risk (ticket spikes, logins dropping). Flagged 31 last year and we saved 26 of them",
+      "after": "Built an account health scores report in Salesforce from ticket spikes and login drops; it flagged churn risk at 31 accounts in 2025, and the team saved 26 of them.",
+      "posting": "Own a book of 60 to 80 mid-market accounts after onboarding. Drive product adoption, run quarterly business reviews, and lead renewals with an eye on net revenue retention. Track health scores in Salesforce, flag churn risk early, and partner with Sales on expansion. 3+ years in a customer-facing SaaS role.",
+      "matched": ["onboarding", "adoption", "quarterly business reviews", "renewals", "health scores", "Salesforce", "churn", "expansion"],
+      "rephrase": {"built": "made", "account": "accounts", "health": "shows accounts at risk", "scores": "shows accounts at risk", "login": "logins", "drops": "dropping", "churn": "at risk", "2025": "last year (sample dated 2026)", "team": "we"}
+    },
+    {
+      "id": "logistics-coordinator-veteran",
+      "pdfs": ["logistics-coordinator-veteran"],
+      "before": "Primary hand receipt holder for $12.4M of property (vehicles, generators, commo gear) for 4 companies, 0 losses, 3 annual 100% inventories",
+      "after": "Held property accountability for $12.4M in vehicles, generators and communications equipment across 4 companies, with zero losses in 3 annual inventories.",
+      "posting": "Manage emergency supply inventory across 3 county warehouses and maintain property accountability for $5M+ in equipment. Coordinate transportation and distribution during disaster response, set up points of distribution, and train volunteers to run them. Process procurement requests and keep our inventory management system current. 4+ years of logistics experience; military logistics experience welcome.",
+      "matched": ["warehouses", "property accountability", "transportation", "distribution", "disaster response", "points of distribution", "procurement", "inventory management"],
+      "rephrase": {"held": "holder", "accountability": "primary hand receipt holder", "communications": "commo", "equipment": "gear", "zero": "0"}
+    }
+  ]
+}
