@@ -125,6 +125,9 @@ test("every source section survives both sort paths, nothing is added", async (t
       // (a) the section dumped into Skills / dropped, (b) a line repeated in Other with its heading.
       const good = parseResumeText(source);
       assertSorted(label + " (server)", source, reconcileImport(source, good));
+      // The same resume pasted as ONE line (a real 12-21 upload): sorted right, it must not come back twice as long.
+      const flat = source.split(/\r?\n/).filter((l) => l.trim()).join("  ");
+      assertSorted(label + " (one-line paste, server)", flat, reconcileImport(flat, good));
       const dropped = { ...structuredClone(good), education: [], summary: "" };
       dropped.skills.push(...good.education.flatMap((e) => [e.degree, e.school].filter(Boolean)));
       assertSorted(label + " (server dropped a section)", source, reconcileImport(source, dropped));
