@@ -1,6 +1,7 @@
 // Bakes the first-paint markup into builder/index.html so the page already has its final layout before any JavaScript runs.
 // Two blocks: the landing page (no hash) and the editor grid (#/r/, #/start, #/import). public/route-shell.js tags <html data-route>
 // before first paint (inline scripts are blocked by the CSP) and CSS shows the right block. React replaces both once it loads.
+import { inlineScriptsBlockedByCsp, withInlineScriptHashes } from "./csp-inline.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -59,6 +60,13 @@ try {
   const stamped = html.slice(html.indexOf("\n", html.indexOf(START)) + 1, html.indexOf(END)).trim();
   if (stamped !== bar)
     throw new Error("prerender: built menubar differs from assets/menubar.html");
+  // CSP_INLINE_HASH (12-21): the stamped bar's pre-paint script changed ("credit" -> "use") but the page's CSP kept the old hash,
+  // so browsers blocked it on the live builder (signed-in visitors saw "Sign in" first). Every inline script's hash is now
+  // written into the CSP after stamping, and the build refuses to finish if any inline script is not allowed.
+  html = withInlineScriptHashes(html);
+  const blocked = inlineScriptsBlockedByCsp(html);
+  if (blocked.length)
+    throw new Error("prerender: inline script not allowed by the CSP: " + blocked.join(", "));
   await writeFile(file, html);
   console.log(
     `prerender: landing ${landing.length} bytes, editor shell ${shell.length} bytes`,

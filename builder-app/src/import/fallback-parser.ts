@@ -60,7 +60,44 @@ export function getHeadingKind(line: string): HeadingKind | undefined {
     .trim()
     .replace(/\s+/g, " ")
     .toLowerCase();
-  return Object.hasOwn(headingKinds, heading) ? headingKinds[heading] : undefined;
+  if (Object.hasOwn(headingKinds, heading)) return headingKinds[heading];
+  return compoundHeadingKind(heading);
+}
+
+/** Words that only ever name a section, used for joined headings such as "Education & Certifications". */
+const headingWords: Readonly<Record<string, HeadingKind>> = {
+  ...headingKinds,
+  training: "education",
+  coursework: "education",
+  "relevant coursework": "education",
+  degrees: "education",
+  licenses: "other",
+  licences: "other",
+  honors: "other",
+  honours: "other",
+  activities: "other",
+  leadership: "other",
+  affiliations: "other",
+  memberships: "other",
+  tools: "skills",
+  technologies: "skills",
+  "technical proficiencies": "skills",
+  proficiencies: "skills",
+  qualifications: "summary",
+  "professional development": "education",
+};
+
+/**
+ * Rule (12-21, a real upload lost its Education under "EDUCATION & CERTIFICATIONS"): a heading made of known section names
+ * joined by "&", "and", "/", "+" or "," is that section heading, named by its first part. Every part must be a section word,
+ * so a skills line such as "Python & SQL" never becomes a heading.
+ */
+function compoundHeadingKind(heading: string): HeadingKind | undefined {
+  if (heading.length > 60 || /\d/.test(heading)) return undefined;
+  const parts = heading.split(/\s*(?:&|\+|\/|,|\band\b)\s*/).filter(Boolean);
+  if (parts.length < 2 || !parts.every((part) => Object.hasOwn(headingWords, part)))
+    return undefined;
+  return headingWords[parts[0]];
 }
 
 const month =
@@ -78,6 +115,8 @@ const graduationDate = new RegExp(
 const bullet = /^\s*(?:[-*•●▪◦‣–—]|\d+[.)])\s+/;
 export const isBulletLine = (line: string) => bullet.test(line);
 const headerSeparator = /(\s*\|\s*|\s+at\s+|\s+[-—–]\s+|,\s*|\t+| {2,}|\n)/i;
+// School names hold " at " ("University of Texas at Dallas"), so education rows never split on it.
+const educationSeparator = /(\s*\|\s*|\s+[-—–]\s+|,\s*|\t+| {2,}|\n)/i;
 const cityAndState = /^[\p{L} .'-]+,\s*[A-Z]{2}$/u;
 const schoolName =
   /\b(college|university|school|institute|academy|polytechnic|conservatory)\b/i;
@@ -96,8 +135,35 @@ export const startsContinuation = (line: string) =>
 export const joinWrappedText = (previous: string, next: string) =>
   /\p{L}-$/u.test(previous) ? previous + next : previous + " " + next;
 
+/** Splits a list on separators that are not inside brackets: "AWS (EC2, S3), Git" -> ["AWS (EC2, S3)", "Git"]. */
+export function splitTopLevel(line: string, separators: RegExp) {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const char of line) {
+    if ("([{".includes(char)) depth++;
+    else if (")]}".includes(char)) depth = Math.max(0, depth - 1);
+    if (depth === 0 && separators.test(char)) {
+      parts.push(current);
+      current = "";
+    } else current += char;
+  }
+  parts.push(current);
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+/** An all-capitals short line that names a section ("EDUCATION HISTORY", "TECHNICAL SKILLS & TOOLS") starts it in any section. */
+function capsHeadingKind(line: string): HeadingKind | undefined {
+  const text = line.replace(/:\s*$/, "").trim();
+  if (text.length > 55 || !/^[\p{Lu}\s/&+,-]+$/u.test(text) || !/\p{Lu}{3}/u.test(text)) return undefined;
+  const words = text.toLowerCase().split(/[\s/&+,-]+/).filter(Boolean);
+  if (words.length > 6) return undefined;
+  const known = words.find((word) => Object.hasOwn(headingWords, word));
+  return known ? headingWords[known] : undefined;
+}
+
 function headingKind(line: string, section: HeadingKind | "header") {
-  return getHeadingKind(line) ||
+  return getHeadingKind(line) || capsHeadingKind(line) ||
     (line.length < 55 &&
       /^[\p{Lu}\s/&:-]+$/u.test(line) &&
       /\p{Lu}/u.test(line) &&
@@ -179,7 +245,7 @@ function educationHeader(
   pendingSchool: ReturnType<typeof datedLine> | undefined,
 ): ParsedResume["education"][number] | undefined {
   const parts = content
-    .split(headerSeparator)
+    .split(educationSeparator)
     .filter((_, i) => i % 2 === 0)
     .map((part) => part.trim());
   const degreeIndex = parts.findIndex(
@@ -195,8 +261,13 @@ function educationHeader(
   const inlineSchool =
     parts[degreeIndex - 1] ||
     (schoolIndex >= 0 ? afterDegree.splice(schoolIndex, 1)[0] : "");
-  const school =
-    inlineSchool || pendingSchool?.content || afterDegree.pop() || "";
+  // "Degree | School | Hayward, CA": the town and state stay with the school (the comma split them into a field and a lost "CA").
+  const place = afterDegree.slice(-2).join(", ");
+  const town = afterDegree.length >= 2 && cityAndState.test(place) ? afterDegree.splice(-2).join(", ") : "";
+  const named = inlineSchool || pendingSchool?.content || afterDegree.pop() || "";
+  // Kept verbatim from the row ("Heald College | Hayward, CA"): the import only keeps text that is in the source.
+  const at = town && named ? content.indexOf(named) : -1;
+  const school = at >= 0 && content.trimEnd().endsWith(town) ? content.slice(at).trim() : named;
   return {
     degree,
     school,
@@ -204,6 +275,24 @@ function educationHeader(
     dates: dates || (inlineSchool ? "" : pendingSchool?.dates || ""),
     details: [],
   };
+}
+
+export type SourceSection = { kind: HeadingKind; heading: string; lines: string[] };
+/** The source's own sections, as the person wrote them: every heading and the lines under it (rule 12-21: none may be lost). */
+export function sourceSections(sourceText: string): SourceSection[] {
+  const lines = sourceText.split(/\r?\n/).map((s) => s.trim());
+  while (lines.length && !lines[0]) lines.shift();
+  lines.shift(); // the name line
+  const sections: SourceSection[] = [];
+  let section: HeadingKind | "header" = "header";
+  for (const line of joinWrappedLines(lines)) {
+    const kind = headingKind(line, section);
+    if (kind) {
+      section = kind;
+      sections.push({ kind, heading: line, lines: [] });
+    } else if (section !== "header") sections.at(-1)?.lines.push(line);
+  }
+  return sections.filter((s) => s.lines.length > 0);
 }
 
 /** Conservative placement only. Reconciliation preserves anything this parser cannot identify. */
@@ -246,7 +335,8 @@ export function parseResumeText(sourceText: string): ParsedResume {
         const email = line.match(emailPattern)?.[0];
         const phone = line.match(phonePattern)?.[0];
         const links = line.match(linkPattern) || [];
-        const city = line.match(/[\p{L} .'-]+,\s*[A-Z]{2}\b/u)?.[0]?.trim();
+        // "Henderson, NV 89014": the ZIP stays with the city, so the contact line is not repeated in Other.
+        const city = line.match(/[\p{L} .'-]+,\s*[A-Z]{2}\b(?:\s+\d{5}(?:-\d{4})?\b)?/u)?.[0]?.trim();
         if (email && !result.email) result.email = email;
         if (phone && !result.phone) result.phone = phone;
         if (city && !result.location) result.location = city;
@@ -256,13 +346,10 @@ export function parseResumeText(sourceText: string): ParsedResume {
       } else if (section === "summary") {
         result.summary += (result.summary ? "\n" : "") + line;
       } else if (section === "skills") {
-        result.skills.push(
-          ...line
-            .replace(bullet, "")
-            .split(/[,;|•●▪◦‣\t]+/)
-            .map((s) => s.trim())
-            .filter(Boolean),
-        );
+        // "Languages: Python, SQL" keeps the items; the short label before the colon names a group, not a skill.
+        const item = line.replace(bullet, "").replace(/^[^:,;|]{1,40}:\s*(?=\S)/, (label) =>
+          label.trim().split(/\s+/).length <= 4 ? "" : label);
+        result.skills.push(...splitTopLevel(item, /[,;|•●▪◦‣\t]/));
       } else if (section === "experience") {
         if (job && isBulletLine(line)) {
           flushPending();

@@ -100,8 +100,13 @@ export const hasVisibleItems = (section: ItemSectionLike, sectionType?: string):
 	return !section.hidden && filterItems(section.items, sectionType).length > 0;
 };
 
+/** Rich text that shows at least one character once tags and spaces are gone. */
+export const hasRichText = (html: string): boolean =>
+	html.replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;/gi, " ").trim().length > 0;
+
 export const isVisibleSummary = (summary: Pick<Summary, "hidden" | "content">): boolean => {
-	return !summary.hidden && summary.content.trim().length > 0;
+	// 12-21: "<p></p>" (an import with no summary) has no text, so no empty Summary heading is drawn.
+	return !summary.hidden && hasRichText(summary.content);
 };
 
 const getSectionForFiltering = (sectionId: string, data: FilterableData) => {

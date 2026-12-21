@@ -9,3 +9,7 @@ export function pageChoiceNote(choice: PageChoiceValue, renderedPages: number) {
     return `This runs onto ${renderedPages} pages. Cut a few lines to fit 2 pages.`;
   return "";
 }
+
+/** PAGE_CHOICE (12-10 rule): the page count the house fit aims for, 2 only when the person picked 2 pages, otherwise 1. */
+export const housePageTarget = (data: unknown): PageChoiceValue =>
+  (data as { pageChoice?: unknown } | null)?.pageChoice === 2 ? 2 : 1;

@@ -1,3 +1,4 @@
+import { housePageTarget } from "../../page-choice";
 import { normalizeRenderDates } from "../../render-dates";
 import houseMetrics from "../../house-metrics.json";
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
@@ -88,7 +89,9 @@ export const createResumePdfBlob = async ({
         for (const e of p.elements) visit(e);
         return { pages: pages.length, fill: (bottom - 54) / (p.height - 108) };
       };
-      const wanted = extent(result).pages > 1 ? 2 : 1;
+      // PAGE_CHOICE (12-10 rule, 12-21 fix): the person's page pick decides the target, 1 page unless 2 pages was picked.
+      // It used to be "however many pages the first render took", so a long import was spread out to 2 pages on a 1-page pick.
+      const wanted = housePageTarget(input.data);
       for (const index of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
         const preset = houseMetrics.layouts[index];
         data.metadata.typography.body.fontSize = preset.body;

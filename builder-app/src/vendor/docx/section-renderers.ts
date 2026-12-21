@@ -9,6 +9,7 @@ import type {
 import { BorderStyle, ExternalHyperlink, HeadingLevel, Paragraph, TabStopPosition, TabStopType, TextRun } from "docx";
 import { toSafeLink } from "@reactive-resume/utils/link";
 import { htmlToParagraphs } from "./html-to-docx";
+import { isVisibleSummary } from "../pdf/templates/shared/filtering";
 
 type Sections = ResumeData["sections"];
 
@@ -167,7 +168,7 @@ const itemTrailer = (item: { description: string; website: { url: string; label:
 // --- Section-specific renderers ---
 
 export function renderSummary(summary: ResumeData["summary"], colorHex: string): Paragraph[] {
-	if (summary.hidden || !summary.content) return [];
+	if (!isVisibleSummary(summary)) return []; // 12-21: "<p></p>" draws no empty Summary heading (same rule as the PDF)
 
 	return [...headingOf(summary, colorHex), ...htmlToParagraphs(summary.content, getHtmlStyle())];
 }
