@@ -85,9 +85,21 @@
 
     <section class="action-column" aria-label="Delivery and checkout">
       <div class="action-card">
+        <header class="pane-heading"><h2>Checkout</h2></header>
+        <div class="go__mode" role="radiogroup" aria-labelledby="go-mode-k">
+          <span class="go__mode-k" id="go-mode-k">What do you need?</span>
+          <div class="go__seg">
+            <label class="go__opt" data-choice="tailor"><input type="radio" name="resumeMode" value="tailor" checked><span><strong>Tailor for a job</strong><small>Have a posting</small></span></label>
+            <label class="go__opt" data-choice="cleanup"><input type="radio" name="resumeMode" value="cleanup"><span><strong>Clean up</strong><small>No posting</small></span></label>
+          </div>
+        </div>
         <label for="userEmail">Email address</label>
         <p class="email-hint" id="email-hint">We send the PDF + Word here.</p>
         <input type="text" inputmode="email" id="userEmail" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="email-hint" required>
+        <div class="go__addons">
+          <label class="go__cover" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span>Add a cover letter <span class="go__price" id="coverLetterPrice">+$0.50</span></span></label>
+          <div class="go__len"><label for="go-pages">Resume length</label><select id="go-pages"><option value="1">1 page</option><option value="2">2 pages</option></select></div>
+        </div>
         <div class="go__row" data-pay-bar>
           <div class="tailor-error" data-tailor-error>
             <p role="alert" hidden></p>
@@ -99,28 +111,15 @@
           </button>
         </div>
         <div class="workspace-options">
-          <div class="go__mode" role="radiogroup" aria-labelledby="go-mode-k">
-            <span class="sr" id="go-mode-k">Resume service</span>
-            <label class="go__opt" data-choice="tailor" hidden><input type="radio" name="resumeMode" value="tailor" checked><span>Have a job posting? <strong>Tailor for a job</strong></span></label>
-            <label class="go__opt" data-choice="cleanup"><input type="radio" name="resumeMode" value="cleanup"><span>No job posting? <strong>Clean up my resume</strong></span></label>
-          </div>
-          <a class="quiet-link" href="/builder/#/import" data-builder-go>Do it yourself? <strong>Edit my resume for free</strong></a>
+          <a class="quiet-link" href="/builder/#/import" data-builder-go>Edit my resume for free</a>
           <!-- ONE_PRODUCT_NAME: call this a 10-pack code wherever customers see it. -->
-          <div class="go__promo">
-            <button type="button" class="quiet-link" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack code?</button>
-            <div id="promoInputWrap" hidden>
-              <label class="sr" for="promoCode">10-pack code</label>
-              <input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
-              <span id="promoStatus" aria-live="polite"></span>
-            </div>
+          <button type="button" class="quiet-link" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack code?</button>
+          <a class="quiet-link go__alt" href="/#free-demo">Try it free on a sample</a>
+          <div class="go__promo" id="promoInputWrap" hidden>
+            <label class="sr" for="promoCode">10-pack code</label>
+            <input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <span id="promoStatus" aria-live="polite"></span>
           </div>
-          <details class="file-options">
-            <summary>File options</summary>
-            <label id="coverLetterWrap"><input type="checkbox" id="coverLetter"> Add a cover letter <span id="coverLetterPrice">+$0.50</span></label>
-            <label for="go-pages">Resume length</label>
-            <select id="go-pages"><option value="1">1 page</option><option value="2">2 pages</option></select>
-            <a class="quiet-link go__alt" href="/#free-demo">Try it free on a sample</a>
-          </details>
         </div>
       </div>
     </section>
