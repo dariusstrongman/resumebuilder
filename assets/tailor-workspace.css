@@ -206,6 +206,7 @@ body {
   box-shadow: var(--shadow-card);
 }
 .action-card { display: flex; flex-direction: column; height: 100%; }
+.action-card > .pane-heading { margin: -16px -16px 14px; }
 .action-card > label { display: block; margin: 0 0 5px; font-size: 14px; font-weight: 750; }
 .action-card :is(input[type=email], input[type=text], select) {
   width: 100%;
@@ -220,7 +221,7 @@ body {
 .email-hint { margin: 0 0 6px; color: var(--ink-2); font-size: 13px; }
 .go__row { margin-top: 8px; }
 .go__btn { width: 100%; gap: 6px; min-height: 52px; padding-inline: 8px; color: var(--field); }
-.go__btn:disabled { cursor: not-allowed; opacity: 1 !important; background: color-mix(in srgb, var(--act) 60%, white); color: rgba(11, 31, 58, .72); box-shadow: none; }
+.go__btn:disabled { cursor: wait; }
 .action-card .trust-line { --trust-line-ink: var(--ink-2); }
 .go__mode { margin: 0 0 14px; }
 .go__mode-k { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 750; }
