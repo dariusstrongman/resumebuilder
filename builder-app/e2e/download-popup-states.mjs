@@ -335,6 +335,11 @@ try {
         await dialog.waitFor({ state: "hidden" });
         step(tag("Cancel and Escape both dismiss the dialog"), true);
       }
+      const gap = await page.evaluate(() => {
+        const [ask, mail] = [".support-ask", ".support-mail"].map((q) => document.querySelector(q)?.getBoundingClientRect());
+        return ask && mail ? (mail.top >= ask.bottom - 1 ? "stacked" : mail.left - ask.right) : null;
+      });
+      if (gap !== null) step(`Questions? and the email do not touch @${width} [${name}]`, gap === "stacked" || gap >= 3, String(gap));
       release();
       await context.close();
     }

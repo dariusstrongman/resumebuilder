@@ -772,6 +772,7 @@ body {
 .download-dialog .payment-links .link-button {
   display: inline-flex;
   align-items: center;
+  column-gap: var(--bx-1);
   min-height: var(--bx-ctl-sm);
 }
 .code-row {
