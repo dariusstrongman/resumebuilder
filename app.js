@@ -649,12 +649,13 @@ function renderGraderResult(d) {
       + '<h4>' + reportHead + '</h4>'
       + '<p>We email the complete breakdown: every issue with the fix you can make yourself, plus the strengths worth keeping.</p>'
       + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
-        + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false"></div>'
+        + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false">'
+          // The note sits in a band that is always reserved; a typo hint takes its place, so nothing moves.
+          + '<p class="grader-email-note">One email. No spam. Unsubscribe with a click.</p></div>'
         + '<button type="submit" class="submit-btn submit-btn--inline" id="graderEmailBtn">'
           + '<span class="submit-btn__label">Email my free report</span>'
         + '</button>'
       + '</form>'
-      + '<p class="grader-email-note">One email. No spam. Unsubscribe with a click.</p>'
     + '</div>';
 
     // High-score reframe: a 90+ generic score can still get filtered out by
@@ -809,11 +810,17 @@ function sendGraderReport(e) {
             + '<h4>Sent. Check your inbox.</h4>'
             + '<p>Your full report is on its way to <strong>' + escapeHtml(email) + '</strong>. '
             + 'It can take a minute. Check spam if you don’t see it.</p>'
-            + '<button class="submit-btn submit-btn--inline" onclick="upsellFromGrader()" style="margin-top:14px;">'
-              + '<span class="submit-btn__label">Fix all of this for $1</span>'
-              + '<span class="submit-btn__price">$1.00</span>'
-            + '</button>'
+            + '<ul class="grader-email-sent-list"><li>Every issue, worst first</li><li>The fix for each one</li><li>The strengths worth keeping</li></ul>'
+            + '<button type="button" class="grader-email-fixlink" onclick="upsellFromGrader()">Rather have it done for you? Fix my resume for $1 &rarr;</button>'
             + '</div>';
+        // NO_SHIFT guard: the sent box may never grow past the form's height; drop the list if it would.
+        var lockH = parseFloat(capture.style.minHeight) || 0;
+        if (lockH && capture.offsetHeight > lockH + 1) {
+            var list = capture.querySelector('.grader-email-sent-list');
+            if (list) list.remove();
+        }
+        var more = document.querySelector('.grader-issues-more');
+        if (more) more.textContent = more.textContent.replace('in your free report above', 'on its way to your inbox');
     })
     .catch(function(error) {
         btn.disabled = false;
