@@ -136,12 +136,11 @@ try {
     await dialog.getByRole("button", { name: "Pay $1 and download" }).click();
     await stripePay(page);
     await page.waitForURL(/127\.0\.0\.1:8123\/builder\//, { timeout: 90000 });
-    await dialog.getByText("Paid").first().waitFor({ timeout: 40000 });
+    await dialog.getByText("Payment confirmed. Your resume is ready to download.").waitFor({ timeout: 40000 });
     const session = seen.session;
     step(tag("Stripe test card 4242 -> back on /builder/, resume route kept, session sent to the server"), /^cs_test_/.test(session || "") && page.url().includes(`#/r/${R1}`), (session || "").slice(0, 12) + "...");
-    await dialog.getByText("Paid").first().waitFor({ timeout: 40000 });
     await shot("2-paid");
-    step(tag("server confirmed paid: dialog shows Paid, URL query removed"), !page.url().includes("pay_session"), page.url().slice(0, 70));
+    step(tag("server confirmed paid: dialog shows payment confirmation, URL query removed"), !page.url().includes("pay_session"), page.url().slice(0, 70));
     const kept = await page.evaluate((id) => JSON.parse(localStorage.getItem("atshack.builder." + id)).data.basics.name, R1);
     step(tag("resume survived the redirect (localStorage)"), kept === "Pia Paid", kept);
     let wait = page.waitForEvent("download", { timeout: 60000 });
@@ -150,8 +149,8 @@ try {
     step(tag("PDF unlocked and downloads"), bytes.subarray(0, 4).toString() === "%PDF", `${bytes.length} bytes`);
     await page.reload();
     await page.getByRole("button", { name: "Download", exact: true }).click();
-    await page.getByRole("dialog").getByText("Paid").first().waitFor({ timeout: 40000 });
-    step(tag("refresh after paying still unlocks via the confirmed session"), true, "dialog shows Paid after reload");
+    await dialog.getByText("Payment found. PDF and Word are unlocked for this resume.").waitFor({ timeout: 40000 });
+    step(tag("refresh after paying still unlocks via the confirmed session"), true, "dialog says payment was found after reload");
     await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
     await page.getByLabel("Download format", { exact: true }).selectOption("DOCX").catch(async () => {
       await page.getByRole("button", { name: "More", exact: true }).click();

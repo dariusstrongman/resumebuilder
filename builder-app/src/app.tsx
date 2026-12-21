@@ -916,7 +916,7 @@ function Workspace({
             await store.flush?.();
           }}
           onClose={() => setDownloadOpen(false)}
-          onDownload={() => exportFile(exportKind)}
+          onDownload={(kind) => exportFile(kind)}
         />
       )}
       {confirm === "start" && (

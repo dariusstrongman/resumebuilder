@@ -14,6 +14,7 @@
   --bx-7: 48px;
   --bx-8: 64px;
   /* type scale: size / line height */
+  --bx-t-caption: 12px;
   --bx-t-cap: 13px;
   --bx-l-cap: 18px;
   --bx-t-sm: 14px;
@@ -496,47 +497,282 @@ body {
 :where(#root) dialog h2 {
   font-size: var(--bx-t-h2);
 }
+.download-dialog {
+  width: var(--bx-dialog-w);
+  max-height: calc(100dvh - var(--bx-4));
+  overflow: auto;
+}
+.download-dialog h2 {
+  margin-bottom: var(--bx-3);
+}
+.download-dialog[data-paywall] {
+  --danger: var(--bad);
+  --payment-price-size: calc((var(--bx-t-sm) + var(--bx-t-md)) / 2);
+  --payment-links-min: var(--bx-ctl-sm);
+  max-height: calc(100dvh - var(--bx-6));
+  overflow-y: auto;
+  padding-block: var(--bx-5);
+}
+.download-dialog .payment-close {
+  position: absolute;
+  top: var(--bx-3);
+  right: var(--bx-3);
+  width: var(--bx-6);
+  height: var(--bx-6);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bx-r-pill);
+  background: transparent;
+  color: var(--ink-2);
+}
+.download-dialog .payment-close::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--bx-6) - var(--bx-ctl-md)) / 2);
+  border-radius: inherit;
+}
+.download-dialog .payment-close:is(:enabled:hover, :focus-visible) {
+  background: var(--tint);
+}
+.payment-close svg,
+.payment-summary svg {
+  flex: none;
+  width: var(--bx-4);
+  height: var(--bx-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.download-dialog[data-paywall] h2 {
+  padding-right: var(--bx-6);
+}
 .download-dialog dl {
-  margin: 0 0 var(--bx-5);
+  margin: 0;
 }
 .download-dialog dl > div {
   display: flex;
   justify-content: space-between;
   gap: var(--bx-4);
-  padding: var(--bx-3) 0;
+  padding: var(--bx-2) 0;
   border-bottom: var(--bx-hair) solid var(--line);
 }
 .download-dialog dd {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
   text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.download-dialog dt {
+  flex-shrink: 0;
+}
+.dl-perks {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--bx-2);
+  margin: 0 0 var(--bx-4);
+  padding: var(--bx-3) 0;
+  border-bottom: var(--bx-hair) solid var(--line);
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--bx-t-caption);
+  font-weight: 500;
+  line-height: var(--bx-l-cap);
+}
+.dl-perks li {
+  display: flex;
+  align-items: center;
+  gap: var(--bx-1);
+  white-space: nowrap;
+}
+.dl-perks svg {
+  flex: none;
+  width: var(--bx-t-sm);
+  height: var(--bx-t-sm);
+}
+.payment-group {
+  display: flex;
+  flex-direction: column;
+}
+.payment-summary {
+  --payment-summary-leading: var(--bx-l-md);
+  display: grid;
+  align-items: start;
+  min-height: var(--payment-summary-leading);
+  margin-bottom: var(--bx-2);
+  font-size: var(--payment-price-size);
+  line-height: var(--payment-summary-leading);
+}
+.payment-summary p {
+  margin: 0;
+}
+.download-dialog[data-state="blocked"] .payment-summary {
+  align-items: center;
+  min-height: var(--bx-ctl-md);
+  margin-bottom: 0;
+  font-size: var(--bx-t-cap);
+  line-height: var(--bx-l-cap);
+}
+.price-placeholder {
+  display: block;
+  width: min(70%, var(--bx-name-w));
+  margin-block: calc((var(--payment-summary-leading) - var(--bx-3)) / 2);
+  height: var(--bx-3);
+  border-radius: var(--bx-r-pill);
+  background: var(--line);
+}
+.payment-status,
+.payment-alert {
+  display: flex;
+  align-items: start;
+  gap: var(--bx-1);
+}
+.payment-status svg {
+  width: var(--bx-t-sm);
+  height: var(--bx-t-sm);
+  margin-top: calc((var(--payment-summary-leading) - var(--bx-t-sm)) / 2);
+  color: var(--ok);
+}
+.payment-status {
+  text-wrap: balance;
+}
+.payment-summary .payment-alert {
+  padding: var(--bx-ring) var(--bx-2);
+  border: var(--bx-hair) solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: var(--bx-r-card);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+  color: var(--danger);
+  font-size: var(--bx-t-cap);
+  line-height: var(--bx-4);
 }
 .payment-actions {
   display: flex;
   flex-direction: column;
-  gap: var(--bx-3);
+  gap: var(--bx-2);
+}
+.confirm-actions {
+  padding-bottom: var(--bx-4);
+  border-bottom: var(--bx-hair) solid var(--line);
 }
 .payment-actions button {
   width: 100%;
   min-height: var(--bx-ctl-lg);
 }
-.payment-actions small {
-  text-align: center;
-  font-size: var(--bx-t-cap);
-  line-height: var(--bx-l-cap);
-  color: var(--ink-2);
-}
-/* 12-21 code box in the Download dialog. NO_SHIFT: the slot keeps one height whether the toggle or the code row shows,
-   and the note line is always laid out, so opening, typing, a refused code or closing moves nothing in the dialog. */
-.code-slot {
+.payment-downloads {
   display: grid;
-  grid-template-rows: var(--bx-ctl-lg) var(--bx-l-cap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--bx-2);
 }
-.code-slot > .code-toggle {
-  width: auto;
-  min-height: var(--bx-ctl-lg);
-  justify-self: center;
+.payment-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bx-2);
+}
+.payment-spinner {
+  flex: none;
+  width: var(--bx-4);
+  height: var(--bx-4);
+  border: calc(2 * var(--bx-hair)) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--bx-r-pill);
+  animation: payment-spin 0.8s linear infinite;
+}
+@keyframes payment-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .payment-spinner {
+    animation: none;
+  }
+}
+.download-dialog[data-state="checking"] .payment-checkout:disabled {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+.download-dialog[data-state="redirecting"] .payment-checkout:disabled {
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--act-ink);
+  opacity: 0.75;
+}
+.download-dialog:is([data-state="checking"], [data-state="redirecting"])
+  :is(.code-slot, .trust-line) {
+  opacity: 0.5;
+}
+.download-dialog[data-state="redirecting"] .tailor-card button {
+  opacity: 0.5;
+}
+.download-dialog .trust-line,
+.payment-note {
+  display: block;
+  color: var(--ink-2);
+  text-align: center;
+  font-size: var(--bx-t-caption);
+  line-height: var(--bx-l-cap);
+  text-wrap: balance;
+}
+.payment-trust {
+  display: grid;
+  align-items: start;
+  margin-top: var(--bx-2);
+}
+.payment-trust > * {
+  grid-area: 1 / 1;
+}
+.download-dialog .trust-line span {
+  white-space: nowrap;
+}
+.trust-size {
+  /* Reserve the checkout caption's height at widths where it wraps. */
+  visibility: hidden;
+}
+.payment-link-slot {
+  min-height: var(--payment-links-min);
+  margin-top: var(--bx-4);
+}
+.payment-link-slot ~ .payment-note {
+  min-height: var(--bx-5);
+}
+.code-slot {
+  display: grid;
+  align-items: center;
+}
+.code-slot > [hidden] {
+  display: none;
+}
+.payment-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--bx-1) var(--bx-3);
+}
+.download-dialog :is(.payment-links, .code-row) .link-button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--bx-t-cap);
+  font-weight: 500;
+  line-height: var(--bx-l-cap);
+  text-decoration: underline var(--line);
+  text-underline-offset: var(--bx-ring);
+  opacity: 1;
+}
+.download-dialog :is(.payment-links, .code-row) .link-button:hover {
+  text-decoration-color: var(--ink-2);
+}
+.download-dialog .payment-links .link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--bx-ctl-sm);
 }
 .code-row {
   display: flex;
@@ -544,21 +780,105 @@ body {
   gap: var(--bx-2);
   min-width: 0;
 }
-.code-slot > [hidden] {
-  display: none;
-}
 .code-row input {
   flex: 1;
   min-width: 0;
-  min-height: var(--bx-ctl-lg);
+  min-height: var(--bx-ctl-sm);
   text-transform: uppercase;
 }
-.payment-actions .code-row button {
-  width: auto;
+.code-row button {
   flex: none;
+  min-height: var(--bx-ctl-sm);
+  padding-inline: var(--bx-3);
+  font-size: var(--bx-t-sm);
 }
-.code-note {
-  min-height: var(--bx-l-cap);
+.tailor-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bx-3);
+  padding: var(--bx-t-sm) var(--bx-4);
+  border-radius: var(--bx-r-card);
+  background: var(--paper);
+}
+.tailor-card p {
+  margin: 0;
+  text-wrap: balance;
+}
+#tailor-card-title {
+  font-weight: 700;
+}
+.tailor-card .muted {
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+}
+.tailor-card button {
+  min-height: var(--bx-ctl-sm);
+  padding-inline: var(--bx-3);
+  font-size: var(--bx-t-sm);
+}
+@media (max-width: 600px) {
+  .download-dialog {
+    padding: var(--bx-3) var(--bx-4);
+  }
+  .download-dialog[data-paywall] {
+    padding: var(--bx-icon) var(--bx-4) var(--bx-4);
+  }
+  .download-dialog[data-paywall] h2 {
+    font-size: var(--bx-t-h2-phone);
+    line-height: var(--bx-l-h2-phone);
+  }
+  .download-dialog dl > div {
+    padding-block: var(--bx-1);
+  }
+  .confirm-actions {
+    padding-bottom: var(--bx-3);
+  }
+}
+@media (max-width: 500px) {
+  .payment-summary {
+    --payment-summary-leading: var(--bx-l-cap);
+    min-height: calc(2 * var(--payment-summary-leading));
+    margin-bottom: var(--bx-1);
+  }
+  .payment-summary .payment-alert {
+    padding-block: var(--bx-hair);
+  }
+}
+@media (max-width: 460px) {
+  .download-dialog[data-paywall] {
+    --payment-links-min: calc(2 * (var(--bx-l-cap) + 2 * var(--bx-check-r)) + var(--bx-1));
+  }
+  .payment-links {
+    flex-direction: column;
+  }
+  .code-slot:has([data-paywall="restore"]:only-child) {
+    min-height: 0;
+  }
+  .download-dialog .payment-links .link-button {
+    min-height: 0;
+    padding-block: var(--bx-check-r);
+  }
+}
+@media (max-width: 360px) {
+  .payment-downloads button {
+    padding-inline: var(--bx-2);
+    font-size: var(--bx-t-sm);
+    line-height: var(--bx-l-sm);
+  }
+}
+@media (max-width: 350px) {
+  .dl-perks {
+    column-gap: var(--bx-1);
+    font-size: calc(var(--bx-t-caption) - var(--bx-hair));
+  }
+  .dl-perks li {
+    gap: calc(2 * var(--bx-hair));
+  }
+  .dl-perks svg {
+    width: var(--bx-3);
+    height: var(--bx-3);
+  }
 }
 .preview-dialog {
   width: min(var(--bx-sheet-w), calc(100vw - var(--bx-7)));

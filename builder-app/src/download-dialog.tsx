@@ -20,6 +20,7 @@ import {
   trackDownloadBlocked,
 } from "./readiness";
 import type { ResumeStore } from "./store";
+import { sendToTailor } from "./tailor-handoff";
 import type { ResumeData } from "./vendor/schema/resume/data";
 
 export function DownloadButton({
@@ -66,11 +67,24 @@ export function DownloadButton({
   );
 }
 
+const [stripeTrust, refundTrust, supportTrust] = TRUST_LINE.split(" · ");
+const supportEmail = supportTrust.replace("Questions? ", "");
+const checkoutTrust = (
+  <>
+    <span>{stripeTrust} ·</span>{" "}
+    <span>{refundTrust}</span>
+  </>
+);
+const downloadFormats = [
+  { kind: "PDF", label: "Download PDF" },
+  { kind: "DOCX", label: "Download Word" },
+] as const;
+
 type State =
-  | { kind: "checking" }
+  | { kind: "checking"; credits: number }
   | { kind: "locked"; credits: number }
   | { kind: "unlocked"; via: "pro" | "paid"; source?: "tailor" | "pack" }
-  | { kind: "redirecting" }
+  | { kind: "redirecting"; credits: number }
   | { kind: "error"; message: string };
 
 /** The site bar's Tailor button shows the credits left; after a spend it gets the new number so every screen agrees. */
@@ -105,14 +119,14 @@ export function DownloadDialog({
 }: {
   data: ResumeData;
   name: string;
-  format: string;
+  format: "PDF" | "DOCX";
   resumeId: string;
   store: ResumeStore;
   note?: string;
-  /** Saves the resume (and flushes the account copy) before the page leaves for Stripe. */
+  /** Saves the resume (and flushes the account copy) before leaving the builder. */
   onBeforePay: () => Promise<void>;
   onClose: () => void;
-  onDownload: () => void | Promise<void>;
+  onDownload: (kind: "PDF" | "DOCX") => void | Promise<void>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnTo = useRef(document.activeElement as HTMLElement | null);
@@ -120,10 +134,14 @@ export function DownloadDialog({
   const latestData = useRef(data);
   latestData.current = data;
   const { ready, missing } = downloadReadiness(data);
-  const [accessState, setState] = useState<State>({ kind: "checking" });
+  const [accessState, setState] = useState<State>({
+    kind: "checking",
+    credits: 0,
+  });
   const state = ready ? accessState : { kind: "blocked" as const };
   const [restoreNote, setRestoreNote] = useState("");
-  // 12-21 code box: the same "Have a 10-pack code?" the Tailor has. Its slot is always laid out (NO_SHIFT: opening it moves nothing).
+  const [tailorBusy, setTailorBusy] = useState(false);
+  const [downloadBusy, setDownloadBusy] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
   const [code, setCode] = useState("");
   const [codeNote, setCodeNote] = useState("");
@@ -141,7 +159,10 @@ export function DownloadDialog({
   }, [resumeId, store]);
   const run = useCallback(
     (restoring = false) => {
-      setState({ kind: "checking" });
+      setState((previous) => ({
+        kind: "checking",
+        credits: "credits" in previous ? previous.credits : 0,
+      }));
       setRestoreNote("");
       check().then(
         async (a) => {
@@ -152,9 +173,7 @@ export function DownloadDialog({
               : { kind: "locked", credits: left },
           );
           if (restoring && !a.unlocked)
-            setRestoreNote(
-              "No payment found for this resume yet. If you just paid, wait a minute and try again.",
-            );
+            setRestoreNote("No payment found for this resume yet.");
         },
         (e: unknown) =>
           setState({
@@ -189,8 +208,9 @@ export function DownloadDialog({
       message: ATSFriendlyError(e, context),
     });
   const pay = async () => {
-    if (!downloadReadiness(latestData.current).ready) return;
-    setState({ kind: "redirecting" });
+    if (state.kind !== "locked" || !downloadReadiness(latestData.current).ready)
+      return;
+    setState({ kind: "redirecting", credits: state.credits });
     try {
       await onBeforePay();
       const token = await store.accessToken?.();
@@ -204,8 +224,9 @@ export function DownloadDialog({
     }
   };
   const spendCredit = async () => {
-    if (!downloadReadiness(latestData.current).ready) return;
-    setState({ kind: "checking" });
+    if (state.kind !== "locked" || !downloadReadiness(latestData.current).ready)
+      return;
+    setState({ kind: "checking", credits: state.credits });
     try {
       const token = await store.accessToken?.();
       if (!downloadReadiness(latestData.current).ready) return;
@@ -218,7 +239,7 @@ export function DownloadDialog({
         setState({ kind: "locked", credits: 0 });
         setRestoreNote(
           a.noCredit
-            ? "You have no pack credits left. Pay $1 to download this resume."
+            ? "You have no pack credits left."
             : "We could not use a pack credit. Nothing was spent.",
         );
       }
@@ -229,7 +250,8 @@ export function DownloadDialog({
   const applyCode = async () => {
     const value = normalizeCode(code);
     if (!value || codeBusy) return;
-    if (!/^[A-Z0-9-]{4,64}$/.test(value)) return setCodeNote(CODE_REASON.bad_code);
+    if (!/^[A-Z0-9-]{4,64}$/.test(value))
+      return setCodeNote(CODE_REASON.bad_code);
     if (!downloadReadiness(latestData.current).ready) return;
     setCodeBusy(true);
     setRestoreNote(""); // a Restore result never sits next to a code message
@@ -259,22 +281,65 @@ export function DownloadDialog({
     setCode("");
     setCodeNote("");
     // the toggle is shown again on the next render; focus it then
-    requestAnimationFrame(() => codeToggle.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() =>
+      codeToggle.current?.focus({ preventScroll: true }),
+    );
   };
-  const download = async () => {
-    if (!downloadReadiness(latestData.current).ready) return;
+  const download = async (kind: "PDF" | "DOCX") => {
+    if (downloadBusy || !downloadReadiness(latestData.current).ready) return;
+    setDownloadBusy(true);
     // The server is asked again at the moment of download, not just when the dialog opened.
     try {
       const a = await check();
-      if (!downloadReadiness(latestData.current).ready) return;
+      if (!dialog.current?.open || !downloadReadiness(latestData.current).ready)
+        return;
       if (!a.unlocked) return run();
       onClose();
-      void onDownload();
+      void onDownload(kind);
     } catch (e) {
       fail(e, "paymentReturn");
+    } finally {
+      setDownloadBusy(false);
     }
   };
   const unlocked = state.kind === "unlocked";
+  const locked = state.kind === "locked";
+  const checkout = "credits" in state;
+  const checking = state.kind === "checking";
+  const redirecting = state.kind === "redirecting";
+  const hasCredits = checkout && state.credits > 0;
+  const showCode = codeOpen && !hasCredits;
+  const status = unlocked
+    ? state.via === "pro"
+      ? `${PRO_LABEL}. PDF and Word are covered.`
+      : state.source === "pack"
+        ? "Pack credit used. PDF and Word are unlocked for this resume."
+        : note || "Paid. PDF and Word are unlocked for this resume."
+    : "";
+  const statusLead = status.match(/^[^.]+\./)?.[0] ?? status;
+  const actionNote = unlocked
+    ? restoreNote
+    : checkout
+      ? showCode
+        ? codeNote
+        : restoreNote
+      : "";
+  const tailorDisabled = tailorBusy || redirecting || state.kind === "blocked";
+  const tailor = async () => {
+    if (tailorDisabled || !downloadReadiness(latestData.current).ready) return;
+    setTailorBusy(true);
+    try {
+      await onBeforePay();
+      await sendToTailor(latestData.current);
+    } catch {
+      setState({
+        kind: "error",
+        message: "The Tailor couldn’t open your resume. Try again.",
+      });
+    } finally {
+      setTailorBusy(false);
+    }
+  };
   return (
     <dialog
       ref={dialog}
@@ -284,14 +349,25 @@ export function DownloadDialog({
       aria-labelledby="paywall-heading"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (!tailorBusy) onClose();
       }}
     >
+      <button
+        className="payment-close"
+        type="button"
+        aria-label="Cancel"
+        disabled={tailorBusy}
+        onClick={onClose}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m4 4 8 8m0-8-8 8" />
+        </svg>
+      </button>
       <h2 id="paywall-heading">Download your resume</h2>
       <dl>
         <div>
           <dt>File name</dt>
-          <dd>
+          <dd title={`${name}.${format.toLowerCase()}`}>
             {name}.{format.toLowerCase()}
           </dd>
         </div>
@@ -300,110 +376,203 @@ export function DownloadDialog({
           <dd>{DOWNLOAD_FORMAT}</dd>
         </div>
       </dl>
-      {!ready && <p role="status">{downloadMissingText(missing)}</p>}
-      {ready && note && <p role="status">{note}</p>}
-      {state.kind === "checking" && (
-        <p role="status">Checking your download...</p>
-      )}
-      {(state.kind === "locked" || state.kind === "redirecting") && (
-        <p className="price-line">
-          <strong>{PRICE_LABEL}</strong>, one time. No subscription.
-        </p>
-      )}
-      {state.kind === "locked" && state.credits > 0 && (
-        <p>
-          You have {state.credits} pack{" "}
-          {state.credits === 1 ? "credit" : "credits"}. Using one unlocks PDF
-          and Word for this resume for good.
-        </p>
-      )}
-      {unlocked && (
-        <p className="price-line">
-          <strong>
-            {state.via === "pro"
-              ? PRO_LABEL
-              : state.source === "pack"
-                ? "Pack credit used"
-                : "Paid"}
-          </strong>
-          {state.via === "pro"
-            ? ". Your Pro plan covers PDF and Word."
-            : ". PDF and Word are unlocked for this resume."}
-        </p>
-      )}
-      {restoreNote && (unlocked || (state.kind === "locked" && !codeOpen)) && (
-        <p role="status">{restoreNote}</p>
-      )}
-      {state.kind === "error" && <p role="alert">{state.message}</p>}
-      <div className="payment-actions">
-        {state.kind === "locked" && (
-          <button
-            autoFocus
-            type="button"
-            className="primary"
-            data-paywall="pay"
-            disabled={!ready}
-            aria-disabled={!ready}
-            onClick={() => void pay()}
+      <ul className="dl-perks" aria-label="What you get" role="list">
+        <li>
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            Pay $1 and download
-          </button>
-        )}
-        {unlocked && (
-          <button
-            autoFocus
-            type="button"
-            className="primary"
-            data-paywall="download"
-            disabled={!ready}
-            aria-disabled={!ready}
-            onClick={() => void download()}
+            <path d="M4 2h5l3 3v9H4zM9 2v3h3M6 9l1.5 1.5L10 8" />
+          </svg>
+          ATS-safe PDF
+        </li>
+        <li>
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            Download {format}
-          </button>
-        )}
-        {state.kind === "redirecting" && (
-          <button type="button" className="primary" disabled>
-            Opening secure checkout...
-          </button>
-        )}
-        {state.kind === "error" && (
-          <button type="button" className="primary" onClick={() => run()}>
-            Try again
-          </button>
-        )}
-        {state.kind === "locked" && state.credits > 0 && (
-          <button
-            type="button"
-            data-paywall="pack"
-            onClick={() => void spendCredit()}
+            <path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8h4m-4 2.5h4" />
+          </svg>
+          Word file
+        </li>
+        <li>
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            Use 1 pack credit ({state.credits} left)
-          </button>
+            <path d="M13 8a5 5 0 1 1-1.5-3.6L13 6m0-3v3h-3" />
+          </svg>
+          Re-download free
+        </li>
+      </ul>
+      <div className="payment-group">
+        <div className="payment-summary">
+          {state.kind === "blocked" && (
+            <p role="status">{downloadMissingText(missing)}</p>
+          )}
+          {checking && <span className="price-placeholder" aria-hidden="true" />}
+          {(locked || redirecting) && (
+            <p className="price-line">
+              <strong>{PRICE_LABEL}</strong>, one time. No subscription.
+            </p>
+          )}
+          {unlocked && (
+            <p className="payment-status" role="status">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m3 8 3 3 7-7" />
+              </svg>
+              <span>
+                <strong>{statusLead}</strong>
+                {status.slice(statusLead.length)}
+              </span>
+            </p>
+          )}
+          {state.kind === "error" && (
+            <p className="payment-alert" role="alert">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="6" />
+                <path d="M8 5v3m0 2.5h.01" />
+              </svg>
+              {state.message}
+            </p>
+          )}
+        </div>
+        {ready && (
+          <div className="payment-controls">
+            <div className="payment-actions" inert={tailorBusy || undefined}>
+              {checkout && (
+                <button
+                  autoFocus={locked}
+                  type="button"
+                  className="primary payment-checkout"
+                  data-paywall="pay"
+                  disabled={!locked}
+                  aria-disabled={!locked}
+                  onClick={() => void pay()}
+                >
+                  {checking ? (
+                    <span className="payment-progress" role="status">
+                      <span className="payment-spinner" aria-hidden="true" />
+                      Checking your download...
+                    </span>
+                  ) : redirecting ? (
+                    <span className="payment-progress">
+                      <span className="payment-spinner" aria-hidden="true" />
+                      Opening secure checkout...
+                    </span>
+                  ) : (
+                    "Pay $1 and download"
+                  )}
+                </button>
+              )}
+              {hasCredits && (
+                <button
+                  type="button"
+                  data-paywall="pack"
+                  disabled={!locked}
+                  onClick={() => void spendCredit()}
+                >
+                  Use 1 pack credit ({state.credits} left)
+                </button>
+              )}
+              {unlocked && (
+                <div className="payment-downloads">
+                  {downloadFormats.map(({ kind, label }) => {
+                    const selected = kind === format;
+                    return (
+                      <button
+                        key={kind}
+                        autoFocus={selected}
+                        type="button"
+                        className={kind === "PDF" ? "primary" : undefined}
+                        data-paywall={selected ? "download" : "download-other"}
+                        disabled={!ready || downloadBusy}
+                        aria-disabled={!ready || downloadBusy}
+                        onClick={() => void download(kind)}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {state.kind === "error" && (
+                <button
+                  type="button"
+                  className="primary payment-retry"
+                  onClick={() => run()}
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+            <div className="payment-trust">
+              {unlocked && (
+                <small className="trust-line trust-size" aria-hidden="true">
+                  {checkoutTrust}
+                </small>
+              )}
+              <small className="trust-line" data-trust-line>
+                {unlocked ? <span>{refundTrust}</span> : checkoutTrust}
+              </small>
+            </div>
+          </div>
         )}
-        {state.kind === "locked" && (
-          <div className="code-slot" data-paywall="code" data-open={codeOpen}>
-            <button
-              ref={codeToggle}
-              type="button"
-              className="link-button code-toggle"
-              aria-expanded={codeOpen}
-              aria-controls="download-code-row"
-              hidden={codeOpen}
-              onClick={() => {
-                setCodeOpen(true);
-                setRestoreNote("");
-                requestAnimationFrame(() =>
-                  codeInput.current?.focus({ preventScroll: true }),
-                );
-              }}
-            >
-              Have a 10-pack code?
-            </button>
+        {checkout && (
+          <div
+            className="payment-link-slot code-slot"
+            data-paywall="code"
+            data-open={showCode}
+            inert={!locked || tailorBusy || undefined}
+          >
+            <div className="payment-links" hidden={showCode}>
+              <button
+                type="button"
+                className="link-button"
+                data-paywall="restore"
+                disabled={!locked}
+                onClick={() => run(true)}
+              >
+                Already paid? Restore my download
+              </button>
+              {!hasCredits && (
+                <button
+                  ref={codeToggle}
+                  type="button"
+                  className="link-button code-toggle"
+                  aria-expanded={showCode}
+                  aria-controls="download-code-row"
+                  onClick={() => {
+                    setCodeOpen(true);
+                    setRestoreNote("");
+                    requestAnimationFrame(() =>
+                      codeInput.current?.focus({ preventScroll: true }),
+                    );
+                  }}
+                >
+                  Have a 10-pack code?
+                </button>
+              )}
+            </div>
             <form
               id="download-code-row"
               className="code-row"
-              hidden={!codeOpen}
+              hidden={!showCode}
               onSubmit={(e) => {
                 e.preventDefault();
                 void applyCode();
@@ -447,30 +616,34 @@ export function DownloadDialog({
                 Close
               </button>
             </form>
-            <small id="download-code-note" className="code-note" role="status">
-              {codeOpen ? codeNote : ""}
-            </small>
           </div>
         )}
-        {state.kind === "locked" && (
-          <button
-            type="button"
-            className="link-button"
-            data-paywall="restore"
-            onClick={() => run(true)}
-          >
-            Already paid? Restore my download
-          </button>
+        {ready && !checkout && (
+          <div className="payment-link-slot payment-links">
+            <a className="link-button" href={`mailto:${supportEmail}`}>
+              {supportTrust}
+            </a>
+          </div>
         )}
-        {state.kind === "locked" && (
-          <small className="trust-line" data-trust-line>
-            {TRUST_LINE}
-          </small>
-        )}
-        <button type="button" onClick={onClose}>
-          Cancel
-        </button>
+        <small id="download-code-note" className="payment-note" role="status">
+          {actionNote}
+        </small>
       </div>
+      <section className="tailor-card" aria-labelledby="tailor-card-title">
+        <div>
+          <p id="tailor-card-title">Applying to a specific job?</p>
+          <p className="muted">We tailor this resume to the posting. $1.</p>
+        </div>
+        <button
+          type="button"
+          data-paywall="tailor"
+          disabled={tailorDisabled}
+          aria-disabled={tailorDisabled}
+          onClick={() => void tailor()}
+        >
+          Tailor it
+        </button>
+      </section>
     </dialog>
   );
 }

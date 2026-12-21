@@ -36,7 +36,7 @@ try {
       .click();
     const downloading = page.waitForEvent("download", { timeout: 60000 });
     await page
-      .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
+      .locator('[data-paywall="download"]')
       .click();
     const download = await downloading;
     assert.equal(await download.failure(), null);

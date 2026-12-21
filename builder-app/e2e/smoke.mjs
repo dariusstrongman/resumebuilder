@@ -111,7 +111,7 @@ async function download(page, button, file) {
       "pay",
     );
     await page
-      .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
+      .locator('[data-paywall="download"]')
       .click();
   } else if (button === "Export JSON") {
     await page.getByRole("button", { name: "More", exact: true }).click();

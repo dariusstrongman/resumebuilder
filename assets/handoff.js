@@ -55,7 +55,7 @@
     if (data.promo?.trim()) fields.push('your code');
     if (!fields.length) return null;
     const joined = fields.length > 2 ? fields.slice(0, -1).join(', ') + ', and ' + fields.at(-1) : fields.join(' and ');
-    const from = { home: 'the home page', grader: 'the grader', tools: 'the tools page',
+    const from = { home: 'the home page', grader: 'the grader', builder: 'the builder', tools: 'the tools page',
       account: 'your account', workspace: 'the workspace' };
     return {
       source: data.source,

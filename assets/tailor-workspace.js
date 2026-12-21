@@ -397,3 +397,24 @@ document.addEventListener('DOMContentLoaded', () => {
   if (trustLine) select('.workspace-options').after(trustLine);
 });
 restoreWorkspaceResult();
+
+// 12-21 Builder -> Tailor: the Builder's Download dialog ("Tailor it") stores this resume's text in the browser-only handoff store
+// (IndexedDB atshack-handoff / latest, nothing is sent anywhere). Taken ONCE here; older than 30 minutes is ignored by the store.
+(async () => {
+  let incoming = null;
+  try { incoming = await window.ATSHandoff?.take(); } catch (_) { return; }
+  if (!incoming) return;
+  if (incoming.file && !incoming.resumeText) {
+    readFile(incoming.file).catch(() => {});
+    return;
+  }
+  const value = typeof incoming.resumeText === 'string' ? incoming.resumeText.trim() : '';
+  if (!value || value.length > window.MAX_RESUME_CHARS) return;
+  originalFile = null;
+  fileName = '';
+  text = value;
+  displayText = value;
+  renderResume();
+  saveDraft();
+  job.focus({ preventScroll: true });
+})();
