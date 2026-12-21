@@ -179,24 +179,22 @@ for p in pages:
 
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
 hero = next(s for s in FACTS["samples"] if s["id"] == "registered-nurse-med-surg")
-sys.path.insert(0, str(ROOT / "scripts"))
-from render_originals import html_for  # noqa: E402
-hero_o = next(o for o in ORIG["samples"] if o["id"] == "registered-nurse-med-surg-ec")
-blk = lambda name: (re.search(r"<!--%s-->(.*?)<!--/%s-->" % (name, name), idx, re.S) or [None, None])[1]
-ho, ht = blk("orig-hero"), blk("hero-tailored")
-tpl = re.search(r'<template id="doc-registered-nurse-med-surg-ec"[^>]*>(.*?)</template>', idx, re.S)
-if ho is None or ht is None:
-    fails.append("index.html: hero original / tailored page markers missing")
-else:
-    if ho != html_for(hero_o, hero["matched"]):
-        fails.append("index.html: hero original page differs from sample_originals.json (run build_sample_originals_html.py)")
-    if not tpl or ht != tpl.group(1).replace('class="doc "', 'class="doc doc--full"', 1):
-        fails.append("index.html: hero tailored page differs from the sample's own page (run build_sample_originals_html.py)")
-    if norm(hero["after"]) not in norm(re.sub(r"<[^>]+>", "", ht)):
-        fails.append("index.html: hero tailored page lacks the after line")
+bc = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_sample_originals_html.py"), "--check"], cwd=ROOT,
+                    capture_output=True, text=True)
+if bc.returncode:
+    fails.append("index.html: hero / sample markup is stale against sample_originals.json and the PDFs (run scripts/build_sample_originals_html.py)")
 for m in re.finditer(r"(\d+) of (\d+) posting terms", idx):
     if m.group(1) != m.group(2) or int(m.group(2)) != len(hero["matched"]):
         fails.append(f"index.html: '{m.group(0)}' but the hero sample has {len(hero['matched'])} matched terms")
+
+# 7. separators: every "|" inside a sample page (templates + hero) must be <i class="sep">|&nbsp;</i>, glued to the
+#    item after it, so no separator can end a wrapped line (scripts/sep_wrap_check.py proves it in a browser).
+for m in re.finditer(r'<template id="(?:doc|orig)-([^"]+)"[^>]*>(.*?)</template>', idx, re.S):
+    body = m.group(2) or ""
+    bare = re.sub(r'<i class="sep">\|\u00a0</i>', "", body)
+    bare = re.sub(r"<[^>]*>", "", bare)
+    if "|" in bare:
+        fails.append(f"index.html {m.group(1)}: a '|' separator is not glued (use <i class=\"sep\">|&nbsp;</i>)")
 
 for f in fails:
     print("FAIL", f)

@@ -114,6 +114,9 @@ def raster(pdf, png, thumb):
     doc.close()
 
 
+SEP = ' <i class="sep">|\u00a0</i>'  # glued to the next item: a separator can never end a line
+
+
 def html_for(o, terms=()):
     """HTML copy of an original. `terms` (the posting terms) are marked where the original already has them."""
     import re as _re
@@ -124,7 +127,7 @@ def html_for(o, terms=()):
         t = e(t)
         return pat.sub(lambda x: f"<mark>{x.group(0)}</mark>", t) if pat else t
     out = [f'<div class="odoc" aria-label="Original resume: {e(o["name"])}, as pasted in">',
-           f'<p class="odoc__n">{e(o["name"])}</p><p class="odoc__c">{e(o["contact"].replace("  ·  ", " | "))}</p>',
+           f'<p class="odoc__n">{e(o["name"])}</p><p class="odoc__c">{SEP.join(e(x) for x in o["contact"].split("  ·  "))}</p>',
            f'<h6>Objective</h6><p>{m(o["objective"])}</p>']
     for sec in o["sections"]:
         out.append(f'<h6>{e(sec["h"])}</h6>')
