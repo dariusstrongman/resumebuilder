@@ -1132,9 +1132,9 @@ async function sendPayload(data, btn, inputMethod, promo) {
 
     var progress;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261221w');
+        var flow = await import('/assets/tailor-flow.js?v=20261221x');
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261221w');
+            var view = await import('/assets/tailor-progress.js?v=20261221x');
             progress = view.showWorkspaceProgress(data);
         }
         var resp = await flow.requestTailoring(data);

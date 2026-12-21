@@ -1,6 +1,8 @@
 const wordPattern = /[\p{L}\p{N}][\p{L}\p{N}+#./-]*/gu;
 const commonWords = new Set(('about across after also able been being before both can could each from have into more most only other over some than that their them then these they this those through under using very were what when where which while will with work would your ' +
-  'and are but for had has its may not our per the too use who you looking seeking join team role job position experience').split(' '));
+  'and are but for had has its may not our per the too use who you looking seeking join team role job position experience ' +
+  'data teams skills years year including ability strong support help must plus time high level based within business company ' +
+  'responsible required preferred degree full part remote hybrid onsite location salary benefits apply').split(' '));
 const shortTerms = new Set(['ai', 'bi', 'c#', 'c++', 'hr', 'qa', 'r', 'seo', 'sql', 'ui', 'ux']);
 const normalize = (word) => word.toLowerCase().replace(/[./-]+$/, '');
 const wordsIn = (text) => new Set(Array.from(text.matchAll(wordPattern), ([word]) => normalize(word)));
@@ -155,8 +157,10 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
   const tailoring = Boolean(job);
   const originalLines = resumeLines(original);
   const beforeWords = wordsIn(original);
+  // Name, city and contact lines never count as posting matches (a shared city like 'Austin' is not a skill).
+  const headerWords = wordsIn(original.split(/\r\n?|\n/).map((line) => line.trim()).filter(Boolean).slice(0, 2).join('\n'));
   const jobTerms = [...wordsIn(job)].filter((term) =>
-    (shortTerms.has(term) || (term.length >= 4 && /\p{L}/u.test(term))) && !commonWords.has(term));
+    (shortTerms.has(term) || (term.length >= 4 && /\p{L}/u.test(term))) && !commonWords.has(term) && !headerWords.has(term));
   const matches = new Set(jobTerms.filter((term) => beforeWords.has(term)));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const dialog = document.createElement('dialog');
