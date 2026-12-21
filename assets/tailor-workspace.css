@@ -36,7 +36,7 @@ body {
   flex-direction: column;
   gap: 20px;
   min-height: calc(100svh - 79px);
-  padding: 24px clamp(16px, 2.1vw, 32px) 28px;
+  padding-block: 24px 28px;
 }
 .workspace-heading h1 {
   margin: 0 0 4px;
@@ -47,7 +47,7 @@ body {
 .workspace-heading p { margin: 0; color: var(--ink-2); }
 .workspace-grid {
   display: grid;
-  grid-template: "resume action posting" 1fr / minmax(0, 1fr) clamp(256px, 20vw, 286px) minmax(0, 1fr);
+  grid-template: "resume action posting" 1fr / minmax(0, 1fr) clamp(280px, 25vw, 376px) minmax(0, 1fr);
   flex: 1;
   gap: clamp(12px, 1.4vw, 20px);
 }
@@ -201,14 +201,20 @@ body {
 .pane-status:not(:empty) { padding: 10px 14px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-card); }
 .action-column { grid-area: action; align-self: stretch; min-width: 0; }
 .action-card {
-  padding: 16px;
+  --checkout-padding: clamp(16px, 1.4vw, 20px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--checkout-padding);
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  background: white;
+  background: var(--card);
   box-shadow: var(--shadow-card);
 }
-.action-card { display: flex; flex-direction: column; height: 100%; }
-.action-card > .pane-heading { margin: -16px -16px 14px; }
+.action-card > .pane-heading {
+  margin: calc(-1 * var(--checkout-padding)) calc(-1 * var(--checkout-padding)) 16px;
+  padding-inline: var(--checkout-padding);
+}
 .action-card > label { display: block; margin: 0 0 5px; font-size: 14px; font-weight: 750; }
 .action-card :is(input[type=email], input[type=text], select) {
   width: 100%;
@@ -220,9 +226,20 @@ body {
   background: var(--card);
   font: inherit;
 }
-.email-hint { margin: 0 0 4px; min-height: 2.9em; color: var(--ink-2); font-size: 13px; line-height: 1.45; }
-.go__row { margin-top: 8px; }
-.go__btn { width: 100%; gap: 6px; min-height: 52px; padding-inline: 8px; color: var(--field); }
+.email-hint { margin: 0 0 4px; min-height: 2.9em; color: var(--ink-2); font-size: 13px; line-height: 1.45; text-wrap: pretty; }
+/* The shared trust-line script appends the note after a flex row. */
+.go__row { display: flex; margin-top: 8px; }
+.go__btn {
+  width: 100%;
+  gap: 6px;
+  min-height: 52px;
+  padding-inline: 8px;
+  color: var(--field);
+  font-size: clamp(14px, 5.7cqi, 17px);
+  white-space: nowrap;
+}
+#btnPrice { font-variant-numeric: tabular-nums; }
+.go__btn:hover { transform: none; translate: none; }
 .go__btn:disabled { cursor: wait; }
 .action-card .trust-line { --trust-line-ink: var(--ink-2); }
 .go__mode { margin: 0 0 14px; }
@@ -239,7 +256,8 @@ body {
 .go__addons { display: grid; gap: 12px; margin-top: 14px; }
 .go__cover { display: flex; justify-content: flex-start; align-items: center; gap: 9px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 14px; font-weight: 650; cursor: pointer; }
 .go__cover:has(input:checked) { border-color: var(--field); background: #eef2fb; }
-.go__cover-txt { display: grid; gap: 1px; min-width: 0; }
+.go__cover-txt { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.go__cover-txt > span { display: flex; justify-content: space-between; gap: 6px; }
 .go__cover-txt small { color: var(--ink-2); font: 400 12px/1.3 var(--f-text); }
 .go__cover.is-disabled, .go__cover.is-disabled .go__price { background: #eef0f5; color: var(--ink-2); cursor: not-allowed; }
 .go__cover.is-disabled { border-color: var(--line); }
@@ -253,8 +271,8 @@ body {
 
 .go__addons + .go__row { margin-top: 12px; }
 .workspace-options { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 18px; padding-top: 0; }
-.action-card .trust-line { margin-top: 10px; font-size: 12px; text-align: center; text-wrap: balance; }
-.action-card .trust-line a { display: block; }
+.action-card .trust-line { flex: none; margin-top: 10px; font-size: 12px; text-align: center; text-wrap: balance; }
+.action-card .trust-line a { white-space: nowrap; }
 /* NO_SHIFT: a free run (code applied) used to remove the trust line and pull everything under it up; keep its room instead */
 .workspace-grid[data-free-tailoring] .trust-line { display: block; visibility: hidden; }
 @container (min-width: 420px) {
@@ -279,6 +297,7 @@ body {
 }
 .quiet-link:hover { color: var(--field); text-decoration-color: currentColor; }
 .workspace-options { position: relative; }
+.workspace-options:has(.go__promo:not([hidden])) > .quiet-link { visibility: hidden; }
 /* NO_SHIFT: the 10-pack code box takes over the link list in place (same box, never added to the flow); Cancel or Escape puts the links back */
 .workspace-options .go__promo {
   position: absolute; z-index: 20; top: 0; right: 0; left: 0; min-height: 100%; padding: 6px 0;
@@ -292,16 +311,24 @@ body {
 #promoStatus.is-valid { color: #185c39; }
 /* NO_SHIFT: error lines are bubbles over the page, never rows that push the pay button */
 .action-card { position: relative; }
-.go__email { position: relative; }
+.go__email { position: relative; display: grid; grid-template-rows: auto auto; }
 .workspace [data-pay-bar] { position: relative; }
 .workspace [data-pay-bar] .tailor-error { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 8px); left: 0; margin: 0; }
 .workspace [data-pay-bar] .tailor-error:has(p:not([hidden]):not(:empty)) {
   margin: 0; padding: 10px 12px; border: 1px solid var(--bad); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-card);
 }
-/* the email error takes over the helper line above the field (same box, same height) */
+/* Anchor feedback to the helper row so it stays above the field at every width. */
 .go__email .email-feedback {
-  position: absolute; z-index: 20; top: 0; right: 0; left: 0; min-height: 2.9em; margin: 0 0 4px; padding: 0;
-  background: var(--card); font-size: 13px; line-height: 1.45;
+  position: absolute;
+  grid-row: 1 / 2;
+  z-index: 20;
+  inset: auto 0 0;
+  min-height: 2.9em;
+  margin: 0 0 4px;
+  padding: 0;
+  background: var(--card);
+  font-size: 13px;
+  line-height: 1.45;
 }
 .workspace [aria-invalid=true] { outline: 2px solid var(--bad); outline-offset: -2px; }
 .foot { padding: 32px 0 24px; border-top: 1px solid var(--line-2); color: var(--ink-2); background: white; font-size: 14px; }
@@ -340,39 +367,33 @@ body {
   .foot__grid > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
-  html { scroll-padding-bottom: calc(var(--pay-bar-height, 112px) + var(--pay-bar-inset, 0px) + 8px); }
-  body { padding-bottom: var(--pay-bar-height, 112px); }
+  html {
+    --pay-bar-height: 53px;
+    scroll-padding-bottom: calc(var(--pay-bar-height) + var(--pay-bar-inset, 0px) + 8px);
+  }
+  body { padding-bottom: var(--pay-bar-height); }
   .workspace [data-pay-bar] {
     position: fixed;
     z-index: 35;
     right: 0;
     bottom: var(--pay-bar-inset, 0px);
     left: 0;
-    padding: 8px max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-    border-top: 1px solid var(--line-2);
+    padding: 4px max(24px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    border-top: 1px solid var(--line);
     background: var(--card);
-    box-shadow: 0 -4px 20px #0b1f3a16;
+    box-shadow: 0 -2px 8px var(--line);
   }
-  .workspace .email-feedback:not([hidden]) {
-    position: fixed;
-    z-index: 36;
-    right: 0;
-    bottom: calc(var(--pay-bar-height, 112px) + var(--pay-bar-inset, 0px));
-    left: 0;
-    top: auto;
-    min-height: 0;
-    margin: 0;
-    padding: 8px 16px 0;
-    border: 0;
-    border-radius: 0;
-    background: white;
+  .workspace .go__btn {
+    min-height: 44px;
+    border-radius: var(--r-sm);
+    font-size: clamp(14px, 4.1vw, 16px);
     box-shadow: none;
-    font-size: 14px;
   }
+  .action-card > .trust-line { margin-top: 14px; }
   .posting-stage {
-    min-height: clamp(120px, calc(var(--workspace-visible-height, 100dvh) - var(--pay-bar-height, 112px) - 100px), 318px);
+    min-height: clamp(120px, calc(var(--workspace-visible-height, 100dvh) - var(--pay-bar-height) - 100px), 318px);
   }
-  .toast { bottom: calc(var(--pay-bar-height, 112px) + var(--pay-bar-inset, 0px) + 8px); }
+  .toast { bottom: calc(var(--pay-bar-height) + var(--pay-bar-inset, 0px) + 8px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace *, .tailor-progress * { animation: none !important; transition: none !important; }
