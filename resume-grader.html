@@ -63,7 +63,7 @@
 .grader-issues li::before{content:'\2715';position:absolute;left:0;top:1px;color:var(--bad);font-size:13px;font-weight:700}
 .grader-issues li strong{color:var(--ink)}
 .grader-issues-more{margin:10px 0 0;font-size:14px;color:var(--ink-3)}
-.grader-email-capture{margin:0;padding:18px 20px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.grader-email-capture{margin:0 0 16px;padding:18px 20px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
 .grader-email-capture h4{margin:0 0 6px;font:700 18px/1.25 var(--f-text);color:var(--ink)}
 .grader-email-capture>p{margin:0 0 12px;color:var(--ink-2);font-size:15px;line-height:1.5}
 .grader-email-form{display:flex;gap:10px;flex-wrap:wrap}
@@ -73,6 +73,13 @@
 .grader-email-form{align-items:flex-start}
 .grader-email-form .submit-btn{flex:0 0 auto;width:auto;margin:0;padding:0 20px}
 .grader-email-note{margin:10px 0 0;font-size:13.5px;color:var(--ink-3)}
+#graderResult{scroll-margin-top:84px}
+.grader-email-capture.is-sent{display:flex;flex-direction:column;justify-content:center}
+.grader-email-field{position:relative;padding-bottom:24px}
+.grader-email-capture .email-feedback{position:absolute;left:0;right:0;bottom:0;margin:0;display:flex;align-items:center;gap:4px;font-size:13.5px;line-height:22px;white-space:nowrap}
+.grader-email-capture .email-feedback[hidden]{display:none}
+.grader-email-capture .email-feedback span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.grader-email-capture .email-feedback button{flex:0 0 auto;padding:0 2px}
 .grader-email-success h4{margin:0 0 6px;font:700 18px var(--f-text);color:#14663A}
 .grader-email-success p{margin:0;color:var(--ink-2);font-size:15px}
 .grader-reset-wrap{text-align:center;margin-top:22px}
@@ -167,7 +174,7 @@ els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><scri
 <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script src="/assets/email-check.js"></script>
 <script src="/assets/friendly-error.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261221-email-first"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
 <script src="auth-nav.js"></script>
