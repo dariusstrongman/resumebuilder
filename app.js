@@ -167,11 +167,13 @@ function refreshPriceLabel() {
     var totalEl = document.getElementById('btnPrice');
     if (totalEl) totalEl.textContent = currentPriceLabel();
     var tailorForm = document.getElementById('resumeForm') || document.querySelector('form[data-go]');
-    var free = !!getPromoCode() || isProUnderCap();
+    var code = getPromoCode();
+    var free = !!code || isProUnderCap();
     if (tailorForm) tailorForm.toggleAttribute('data-free-tailoring', free);
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
-        coverPrice.textContent = free ? 'included' : '+$0.50';
+        coverPrice.textContent = code && tailorForm?.classList.contains('workspace-grid')
+            ? 'Free with code' : (free ? 'included' : '+$0.50');
     }
     var hint = document.getElementById('proHint');
     if (!hint) return;
@@ -270,6 +272,8 @@ function getPromoCode() {
     var status = document.getElementById('promoStatus');
     var toggle = document.getElementById('promoToggle');
     if (!wrap || !input || !status) return;
+    var closeBtn = document.getElementById('promoClose');
+    var workspace = wrap.parentElement.classList.contains('promo-row');
 
     if (toggle) {
         var toggled = false;
@@ -289,15 +293,21 @@ function getPromoCode() {
             setOpen(wrap.hidden);
             if (!wrap.hidden) input.focus({ preventScroll: true });
         });
-        // the code box takes over the link list in place (NO_SHIFT): Cancel or Escape closes it and returns to its link
+        // Cancel or Escape closes the code editor and returns focus to its toggle.
         function closeBox() {
             setOpen(false);
+            if (workspace) {
+                if (getPromoCode() || promoChecking) {
+                    input.value = '';
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                document.dispatchEvent(new Event('atshack:promo'));
+            }
             toggle.focus({ preventScroll: true });
         }
-        input.addEventListener('keydown', function(e) {
+        (workspace ? wrap : input).addEventListener('keydown', function(e) {
             if (e.key === 'Escape' && !wrap.hidden) closeBox();
         });
-        var closeBtn = document.getElementById('promoClose');
         if (closeBtn) closeBtn.addEventListener('click', closeBox);
         document.addEventListener('resumego:auth-ready', openForPackOwner);
         document.addEventListener('atshack:plan', openForPackOwner);
@@ -309,6 +319,12 @@ function getPromoCode() {
         input.classList.toggle('is-valid', !!valid);
         status.classList.toggle('is-valid', !!valid);
         status.classList.toggle('is-invalid', !!invalid);
+        if (workspace) {
+            var focusRemove = valid && document.activeElement === input;
+            input.hidden = !!valid;
+            closeBtn.textContent = valid ? 'Remove' : 'Cancel';
+            if (focusRemove) closeBtn.focus({ preventScroll: true });
+        }
         refreshPriceLabel();
     }
 
@@ -349,8 +365,8 @@ function getPromoCode() {
                 if (response.ok && result && result.valid === true) {
                     validatedPromoCode = code;
                     var left = result.uses_remaining;
-                    var message = 'Code applied';
-                    if (left != null) message += ', ' + left + (left === 1 ? ' use left' : ' uses left');
+                    var message = workspace ? code + ' applied' : 'Code applied';
+                    if (left != null) message += (workspace ? ' · ' : ', ') + left + (left === 1 ? ' use left' : ' uses left');
                     setUI(message, true);
                 } else {
                     setUI('Code not found', false, true);

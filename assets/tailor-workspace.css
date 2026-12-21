@@ -113,7 +113,7 @@ body {
   flex: 1;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   border: 1px dashed #aebbd1;
   border-radius: var(--r-md);
   text-align: center;
@@ -194,7 +194,7 @@ body {
 }
 .workspace textarea::placeholder, .workspace input::placeholder { color: var(--ink-3); opacity: 1; }
 .posting-stage textarea:disabled { visibility: hidden; }
-.cleanup-note { align-self: center; margin: 0 auto; padding: 20px 28px; max-width: 34ch; color: var(--ink-2); text-align: center; }
+.cleanup-note { position: absolute; inset: 0; margin: 0; padding: 18px; color: var(--ink-2); }
 .resume-pane { position: relative; }
 /* NO_SHIFT: status text floats over the bottom of the resume box, so showing it never grows the pane */
 .pane-status { position: absolute; z-index: 3; right: 16px; bottom: 16px; left: 16px; margin: 0; color: var(--ink-2); font-size: 14px; }
@@ -242,6 +242,7 @@ body {
 .go__btn:hover { transform: none; translate: none; }
 .go__btn:disabled { cursor: wait; }
 .action-card .trust-line { --trust-line-ink: var(--ink-2); }
+.pay-bar-note { display: none; }
 .go__mode { margin: 0 0 14px; }
 .go__mode-k { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 750; }
 .go__seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #eef0f7; }
@@ -263,18 +264,19 @@ body {
 .go__cover.is-disabled { border-color: var(--line); }
 .go__cover.is-disabled input { cursor: not-allowed; }
 .go__cover input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--field); }
-.go__price { display: inline; color: var(--field); font-weight: 750; white-space: nowrap; }
+.go__price { flex: 0 0 7em; min-width: 0; color: var(--field); font-weight: 750; text-align: right; white-space: nowrap; }
 .go__len { display: block; }
 .go__len label { margin: 0 0 5px; color: var(--ink); font-size: 14px; font-weight: 750; }
 .go__len select { width: 100%; min-height: 44px; }
 .action-card { container-type: inline-size; }
 
 .go__addons + .go__row { margin-top: 12px; }
-.workspace-options { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 18px; padding-top: 0; }
+.workspace-options { display: flex; flex-direction: column; align-items: center; margin-top: 20px; }
 .action-card .trust-line { flex: none; margin-top: 10px; font-size: 12px; text-align: center; text-wrap: balance; }
 .action-card .trust-line a { white-space: nowrap; }
-/* NO_SHIFT: a free run (code applied) used to remove the trust line and pull everything under it up; keep its room instead */
-.workspace-grid[data-free-tailoring] .trust-line { display: block; visibility: hidden; }
+@media (min-width: 601px) {
+  .workspace-grid[data-free-tailoring] .trust-line { display: block; visibility: hidden; }
+}
 @container (min-width: 420px) {
   .workspace-options { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 24px; }
   .workspace-options .quiet-link { position: relative; }
@@ -296,19 +298,39 @@ body {
   text-underline-offset: 3px;
 }
 .quiet-link:hover { color: var(--field); text-decoration-color: currentColor; }
-.workspace-options { position: relative; }
-.workspace-options:has(.go__promo:not([hidden])) > .quiet-link { visibility: hidden; }
-/* NO_SHIFT: the 10-pack code box takes over the link list in place (same box, never added to the flow); Cancel or Escape puts the links back */
-.workspace-options .go__promo {
-  position: absolute; z-index: 20; top: 0; right: 0; left: 0; min-height: 100%; padding: 6px 0;
-  display: flex; flex-wrap: wrap; align-content: center; gap: 6px 8px; background: var(--card);
-}
-.workspace-options .go__promo input { flex: 1 1 0; width: auto; min-width: 0; }
-.go__promo .small-button { flex: none; min-height: 44px; }
-#promoStatus { flex-basis: 100%; }
-#promoStatus { display: block; color: var(--ink-2); font-size: 13px; }
+.promo-row { display: grid; place-items: center; min-height: 44px; margin-top: 16px; }
+.promo-row > * { grid-area: 1 / 1; }
+.promo-row > #promoToggle { min-height: 44px; }
+.promo-row:has(.go__promo:not([hidden])) > #promoToggle { visibility: hidden; }
+.promo-row .go__promo { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; }
+.promo-row .go__promo input { flex: 1 1 0; width: auto; min-width: 0; }
+.go__promo .small-button { flex: none; }
+#promoStatus { position: absolute; top: calc(100% + 2px); left: 0; color: var(--ink-2); font-size: 13px; }
 #promoStatus.is-invalid { color: var(--bad); }
-#promoStatus.is-valid { color: #185c39; }
+.promo-separator { display: none; }
+.go__promo:has(#promoStatus.is-valid) {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  gap: 5px;
+  padding-inline: 8px;
+  border-radius: 22px;
+  background: #e6f4eb;
+  color: #185c39;
+}
+.go__promo:has(#promoStatus.is-valid) label { display: none; }
+#promoStatus.is-valid { position: static; color: inherit; font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
+#promoStatus.is-valid + .promo-separator { display: inline; }
+#promoStatus.is-valid ~ #promoClose {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 /* NO_SHIFT: error lines are bubbles over the page, never rows that push the pay button */
 .action-card { position: relative; }
 .go__email { position: relative; display: grid; grid-template-rows: auto auto; }
@@ -359,7 +381,7 @@ body {
   .pane-heading p { max-width: 22ch; }
   .resume-stage { min-height: 305px; }
   .posting-stage { min-height: 318px; }
-  .resume-empty { margin: 10px; }
+  .resume-empty { justify-content: center; margin: 10px; }
   .resume-scroll { padding: 10px; }
   .action-column { align-self: stretch; }
   .quiet-link { padding-block: 6px; }
@@ -368,7 +390,7 @@ body {
 }
 @media (max-width: 600px) {
   html {
-    --pay-bar-height: 53px;
+    --pay-bar-height: calc(70px + max(4px, env(safe-area-inset-bottom)));
     scroll-padding-bottom: calc(var(--pay-bar-height) + var(--pay-bar-inset, 0px) + 8px);
   }
   body { padding-bottom: var(--pay-bar-height); }
@@ -378,6 +400,8 @@ body {
     right: 0;
     bottom: var(--pay-bar-inset, 0px);
     left: 0;
+    flex-wrap: wrap;
+    row-gap: 4px;
     padding: 4px max(24px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
     border-top: 1px solid var(--line);
     background: var(--card);
@@ -389,7 +413,15 @@ body {
     font-size: clamp(14px, 4.1vw, 16px);
     box-shadow: none;
   }
-  .action-card > .trust-line { margin-top: 14px; }
+  .pay-bar-note {
+    display: block;
+    width: 100%;
+    margin: 0;
+    color: var(--ink-2);
+    font: 500 12px/17px var(--f-text);
+    text-align: center;
+  }
+  .action-card > .trust-line { display: none; }
   .posting-stage {
     min-height: clamp(120px, calc(var(--workspace-visible-height, 100dvh) - var(--pay-bar-height) - 100px), 318px);
   }
