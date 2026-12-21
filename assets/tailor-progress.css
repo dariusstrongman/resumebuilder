@@ -154,8 +154,9 @@
   padding-bottom: 4px;
   color: var(--tp-navy);
   font: 650 30px/1.08 var(--f-disp, Newsreader, Georgia, serif);
+  text-align: center;
 }
-.tp-line--contact { color: var(--tp-muted); font-size: 12px; }
+.tp-line--contact { color: var(--tp-muted); font-size: 12px; text-align: center; }
 .tp-line--section, .tp-line--section[data-gap] {
   margin: 11px 0 5px;
   padding: 3px 0;
