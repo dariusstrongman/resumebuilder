@@ -1035,20 +1035,20 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 </style><script src="/assets/analytics.js"></script>
 <style>/* 12-21 Darius: the hero shows Emily's WHOLE page, readable; Original / Tailored switches the whole page.
    Both pages sit in one grid cell, so the cell is always the taller page's height: nothing moves when it flips. */
-.hero{overflow:clip}
-.hero #h-stage.hstage{display:block;position:relative;padding:0;margin:0;min-height:0;height:auto;transform:none;grid-template-columns:none;grid-template-areas:none;background:none;border:0;box-shadow:none;-webkit-mask-image:none;mask-image:none;overflow:visible}
-.hero .trust{flex-wrap:wrap !important;white-space:normal !important}
-.hero #h-stage .hbar{position:sticky;top:76px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px;padding:8px 8px 8px 16px;border-radius:14px;background:rgba(11,31,58,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(255,255,255,.1)}
-.hero #h-stage .hbar__k{margin:0;font:700 14px/1.2 var(--f-text);color:#E6ECF5}
-.hero #h-stage .seg{min-width:230px}
-.hero #h-stage .seg button{min-height:40px;font-size:14.5px}
+.hero-v2off{overflow:clip}
+.hero-v2off #h-stage-v2off.hstage{display:block;position:relative;padding:0;margin:0;min-height:0;height:auto;transform:none;grid-template-columns:none;grid-template-areas:none;background:none;border:0;box-shadow:none;-webkit-mask-image:none;mask-image:none;overflow:visible}
+.hero-v2off .trust{flex-wrap:wrap !important;white-space:normal !important}
+.hero-v2off #h-stage-v2off .hbar{position:sticky;top:76px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px;padding:8px 8px 8px 16px;border-radius:14px;background:rgba(11,31,58,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.hero-v2off #h-stage-v2off .hbar__k{margin:0;font:700 14px/1.2 var(--f-text);color:#E6ECF5}
+.hero-v2off #h-stage-v2off .seg{min-width:230px}
+.hero-v2off #h-stage-v2off .seg button{min-height:40px;font-size:14.5px}
 .hpage{display:grid}
 .hpage__v{grid-area:1/1;transition:opacity .22s ease,visibility .22s}
 .hstage[data-v=after] .hpage__v--before,.hstage[data-v=before] .hpage__v--after{opacity:0;visibility:hidden}
 .hpage__v>.doc,.hpage__v>.odoc{height:100%;box-sizing:border-box;border-radius:4px;box-shadow:0 34px 70px -30px rgba(0,0,0,.65),0 3px 10px rgba(0,0,0,.18)}
-.hero .hpage .doc{max-height:none;overflow:visible;font-size:14px}
-.hero .hpage .doc::after{display:none}
-.hero .hpage .doc__n{white-space:normal}
+.hero-v2off .hpage .doc{max-height:none;overflow:visible;font-size:14px}
+.hero-v2off .hpage .doc::after{display:none}
+.hero-v2off .hpage .doc__n{white-space:normal}
 .odoc{background:#fff;color:#111;font:400 14px/1.45 "Times New Roman",Times,serif;text-align:left;padding:32px 34px 28px;letter-spacing:0}
 .odoc p{margin:0 0 4px}
 .odoc__n{font-weight:700;font-size:22px;line-height:1.2;margin:0 0 2px !important}
@@ -1063,32 +1063,32 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .hpage__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:14px 0 0;color:#C9D3E4;font:500 14px/1.4 var(--f-text)}
 .hpage__say--before,.hstage[data-v=before] .hpage__say--after{display:none}
 .hstage[data-v=before] .hpage__say--before{display:inline}
-.hero .hpage__foot .doc__more--link{color:#E6ECF5}
+.hero-v2off .hpage__foot .doc__more--link{color:#E6ECF5}
 /* the posting card sits under the hero copy, with what her original already had */
-.hero .hpost{position:static;display:block;width:auto;max-width:520px;margin:20px 0 0;padding:14px 16px;animation:none;translate:none;box-shadow:0 24px 50px -22px rgba(0,0,0,.55)}
-.hero .hpost h3{font-size:18px;color:var(--ink)}
-.hero .hpost .terms li{transition:opacity .2s ease,background-color .2s ease}
-.hero .hpost .chip__found{display:flex !important;align-items:center;gap:8px;margin:12px 0 0;padding-top:10px;border-top:1px solid #E6EAF1;font:700 14px/1.2 var(--f-text);color:#1D6B45}
-.hero .hpost .chip__found::before{content:"";width:18px;height:18px;border-radius:50%;flex:none;background:#1D6B45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5 7.8 12 13 6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.hero-v2off .hpost{position:static;display:block;width:auto;max-width:520px;margin:20px 0 0;padding:14px 16px;animation:none;translate:none;box-shadow:0 24px 50px -22px rgba(0,0,0,.55)}
+.hero-v2off .hpost h3{font-size:18px;color:var(--ink)}
+.hero-v2off .hpost .terms li{transition:opacity .2s ease,background-color .2s ease}
+.hero-v2off .hpost .chip__found{display:flex !important;align-items:center;gap:8px;margin:12px 0 0;padding-top:10px;border-top:1px solid #E6EAF1;font:700 14px/1.2 var(--f-text);color:#1D6B45}
+.hero-v2off .hpost .chip__found::before{content:"";width:18px;height:18px;border-radius:50%;flex:none;background:#1D6B45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5 7.8 12 13 6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
 .hpost__n--before{display:none}
-.hero[data-v=before] .hpost__n--after{display:none}
-.hero[data-v=before] .hpost__n--before{display:inline}
-.hero[data-v=before] .hpost .chip__found{color:#8A5A00}
-.hero[data-v=before] .hpost .chip__found::before{background:#C9D3E4}
-.hero[data-v=before] .hpost .terms li[data-orig="0"]{background:#EEF1F8;color:#8A93A6;text-decoration:line-through}
+.hero-v2off[data-v=before] .hpost__n--after{display:none}
+.hero-v2off[data-v=before] .hpost__n--before{display:inline}
+.hero-v2off[data-v=before] .hpost .chip__found{color:#8A5A00}
+.hero-v2off[data-v=before] .hpost .chip__found::before{background:#C9D3E4}
+.hero-v2off[data-v=before] .hpost .terms li[data-orig="0"]{background:#EEF1F8;color:#8A93A6;text-decoration:line-through}
 @media (min-width:981px){
-  .hero{height:auto;min-height:0;display:block;padding:clamp(28px,5svh,56px) 0 72px}
-  .hero .hero__in{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:start}
-  .hero .hero__copy{position:sticky;top:96px;align-self:start}
-  .hero .hero__copy .quote{display:none}
-  .hero .mproof{display:none}
+  .hero-v2off{height:auto;min-height:0;display:block;padding:clamp(28px,5svh,56px) 0 72px}
+  .hero-v2off .hero-v2off__in{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:start}
+  .hero-v2off .hero-v2off__copy{position:sticky;top:96px;align-self:start}
+  .hero-v2off .hero-v2off__copy .quote{display:none}
+  .hero-v2off .mproof{display:none}
 }
 @media (max-width:980px){
-  .hero .hpost{max-width:none;margin:16px 0 0}
-  .hero #h-stage .hbar{top:64px;padding:6px 6px 6px 12px}
-  .hero #h-stage .seg{min-width:0;flex:0 0 auto}
-  .hero #h-stage .seg button{padding:0 14px;font-size:14px}
-  .hero .hpage .doc{padding:20px 16px;font-size:13px}
+  .hero-v2off .hpost{max-width:none;margin:16px 0 0}
+  .hero-v2off #h-stage-v2off .hbar{top:64px;padding:6px 6px 6px 12px}
+  .hero-v2off #h-stage-v2off .seg{min-width:0;flex:0 0 auto}
+  .hero-v2off #h-stage-v2off .seg button{padding:0 14px;font-size:14px}
+  .hero-v2off .hpage .doc{padding:20px 16px;font-size:13px}
   .odoc{padding:20px 16px;font-size:13.5px}
   .odoc__n{font-size:19px}
   .odoc__r{flex-wrap:wrap;gap:0 10px}
@@ -1107,16 +1107,16 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .hpage__v{align-self:start}
 .hpage__v>.doc,.hpage__v>.odoc{height:auto}
 .hpage mark{white-space:nowrap}
-.hero .odoc mark{background:#FFE2A8;color:inherit;padding:0 1px;border-radius:3px}
-.hero #h-stage.hstage .seg button[aria-pressed=true]{background:var(--act);color:#0B1F3A;box-shadow:none;outline:0;border:0}
-.hero .hpost .chip__k{margin-bottom:8px}
-.hero[data-v=before] .hpost .terms li[data-orig="0"]{background:none;color:#5B6577;text-decoration:none;box-shadow:none;outline:1.5px dashed #9AA3B5;outline-offset:-1.5px}
-.hero[data-v=before] .hpost .chip__found::before{content:attr(data-badge);width:auto;height:18px;padding:0 7px;border-radius:999px;background:#FFB547;color:#0B1F3A;font:800 12px/18px var(--f-text)}
-.hero .hero__note{display:none}
+.hero-v2off .odoc mark{background:#FFE2A8;color:inherit;padding:0 1px;border-radius:3px}
+.hero-v2off #h-stage-v2off.hstage .seg button[aria-pressed=true]{background:var(--act);color:#0B1F3A;box-shadow:none;outline:0;border:0}
+.hero-v2off .hpost .chip__k{margin-bottom:8px}
+.hero-v2off[data-v=before] .hpost .terms li[data-orig="0"]{background:none;color:#5B6577;text-decoration:none;box-shadow:none;outline:1.5px dashed #9AA3B5;outline-offset:-1.5px}
+.hero-v2off[data-v=before] .hpost .chip__found::before{content:attr(data-badge);width:auto;height:18px;padding:0 7px;border-radius:999px;background:#FFB547;color:#0B1F3A;font:800 12px/18px var(--f-text)}
+.hero-v2off .hero-v2off__note{display:none}
 @media (max-width:980px){
-  .hero .mproof{display:none}
-  .hero .trust li:nth-child(n+2){display:none}
-  .hero .lead{margin-bottom:14px}
+  .hero-v2off .mproof{display:none}
+  .hero-v2off .trust li:nth-child(n+2){display:none}
+  .hero-v2off .lead{margin-bottom:14px}
 }
 /* 12-21 class fix: a "|" separator never ends a line (glued to the next item); one that starts a line is hidden */
 .doc i.sep,.odoc i.sep{font-style:normal;color:#9AA3B2;margin:0 2px;white-space:nowrap}  /* "|" allows a break after it (Unicode BA) even before a no-break space */
@@ -1134,38 +1134,38 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 /* 12-21 Darius: the WHOLE page fits the first screen. Both pages are the real exported page pictures at one fixed
    aspect, scaled to the space under the header, so the two states are always the same height (no shift, no gap);
    tap/click opens it full size for reading. The switch bar is not sticky. */
-.hero #h-stage .hbar{position:static}
+.hero-v2off #h-stage-v2off .hbar{position:static}
 .hpage__v,.hpage__v--before{align-self:start;display:block}
 .hshot{position:relative;display:block;padding:0;margin:0;border:0;background:#fff;cursor:zoom-in;aspect-ratio:1275/1650;width:100%;border-radius:3px;overflow:hidden;box-shadow:0 34px 70px -30px rgba(0,0,0,.65),0 3px 10px rgba(0,0,0,.18)}
 .hshot img{display:block;width:100%;height:100%;object-fit:fill}
 .hshot .pg__m{position:absolute;border-radius:2px;background:rgba(255,196,77,.38);box-shadow:inset 0 -1.5px 0 #D4960F;pointer-events:none}
-#h-stage.hstage .hshot .pg__m{opacity:1}
+#h-stage-v2off.hstage .hshot .pg__m{opacity:1}
 .hshot:focus-visible{outline:3px solid var(--act);outline-offset:3px}
 .hpage__foot .doc__more--link{white-space:nowrap}
 @media (min-width:981px){
-  .hero{padding:16px 0 20px !important;min-height:0}
-  .hero .hero__in{align-items:center;grid-template-columns:minmax(0,1fr) auto}
-  .hero .hero__copy{position:static}
-  .hero #h-stage.hstage{--ph:clamp(380px,calc(100svh - 250px),820px);width:calc(var(--ph) * 1275 / 1650)}
-  .hero #h-stage .hbar{margin:0 0 10px;padding:6px 6px 6px 14px}
-  .hero #h-stage .seg{min-width:200px}
-  .hero #h-stage .seg button{min-height:36px}
+  .hero-v2off{padding:16px 0 20px !important;min-height:0}
+  .hero-v2off .hero-v2off__in{align-items:center;grid-template-columns:minmax(0,1fr) auto}
+  .hero-v2off .hero-v2off__copy{position:static}
+  .hero-v2off #h-stage-v2off.hstage{--ph:clamp(380px,calc(100svh - 250px),820px);width:calc(var(--ph) * 1275 / 1650)}
+  .hero-v2off #h-stage-v2off .hbar{margin:0 0 10px;padding:6px 6px 6px 14px}
+  .hero-v2off #h-stage-v2off .seg{min-width:200px}
+  .hero-v2off #h-stage-v2off .seg button{min-height:36px}
   .hshot{width:100%;height:var(--ph)}
   .hpage__foot{margin:8px 0 0;font-size:13.5px;flex-wrap:nowrap}
   .hpage__say{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media (min-width:981px) and (max-height:820px){
-  .hero .eyebrow{margin-bottom:10px}
-  .hero h1{margin-bottom:10px}
-  .hero .lead{font-size:16px;margin-bottom:12px}
-  .hero .hpost{margin-top:12px;padding:10px 14px}
-  .hero .hpost>p:not(.chip__k):not(.chip__found){display:none}
-  .hero .hpost .chip__found{margin-top:8px;padding-top:8px}
+  .hero-v2off .eyebrow{margin-bottom:10px}
+  .hero-v2off h1{margin-bottom:10px}
+  .hero-v2off .lead{font-size:16px;margin-bottom:12px}
+  .hero-v2off .hpost{margin-top:12px;padding:10px 14px}
+  .hero-v2off .hpost>p:not(.chip__k):not(.chip__found){display:none}
+  .hero-v2off .hpost .chip__found{margin-top:8px;padding-top:8px}
 }
 @media (max-width:980px){
   .hpage__say{display:none !important}
   .hpage__foot{justify-content:center}
-  .hero #h-stage.hstage{width:100%}
+  .hero-v2off #h-stage-v2off.hstage{width:100%}
   .hshot{width:100%}
 }
 /* 12-21 Fable fit list: posting card beside the page (fills the middle band), switch shows the term count,
@@ -1174,62 +1174,62 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .hbar__n{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font:700 12.5px/1.4 var(--f-text);vertical-align:1px}
 .hbar__n--before{display:none;background:#FFB547;color:#0B1F3A}
 .hbar__n--after{background:#1D6B45;color:#fff}
-.hero[data-v=before] .hbar__n--before{display:inline-block}
-.hero[data-v=before] .hbar__n--after{display:none}
+.hero-v2off[data-v=before] .hbar__n--before{display:inline-block}
+.hero-v2off[data-v=before] .hbar__n--after{display:none}
 .hpage__foot{color:rgba(255,255,255,.8);font-size:14px}
-.hero .hside .hpost{margin:0;max-width:none}
+.hero-v2off .hside .hpost{margin:0;max-width:none}
 @media (min-width:981px){
-  .hero #h-stage.hstage{display:grid;grid-template-columns:clamp(236px,18vw,280px) calc(var(--ph) * 1275 / 1650);gap:0 22px;align-items:start;width:auto}
-  .hero .hside{padding-top:0}
-  .hero .hside .hpost h3{font-size:17px}
-  .hero .hside .hpost .terms li{font-size:12.5px}
-  .hero .eyebrow{margin-bottom:18px !important}
-  .hero .hero__go{margin-bottom:16px}
+  .hero-v2off #h-stage-v2off.hstage{display:grid;grid-template-columns:clamp(236px,18vw,280px) calc(var(--ph) * 1275 / 1650);gap:0 22px;align-items:start;width:auto}
+  .hero-v2off .hside{padding-top:0}
+  .hero-v2off .hside .hpost h3{font-size:17px}
+  .hero-v2off .hside .hpost .terms li{font-size:12.5px}
+  .hero-v2off .eyebrow{margin-bottom:18px !important}
+  .hero-v2off .hero-v2off__go{margin-bottom:16px}
 }
 @media (min-width:981px) and (max-height:820px){
-  .hero .hside .hpost>p:not(.chip__k):not(.chip__found){display:block}
+  .hero-v2off .hside .hpost>p:not(.chip__k):not(.chip__found){display:block}
 }
 @media (max-width:980px){
-  .hero .hero__in{display:flex;flex-direction:column;gap:0}
-  .hero .hero__copy{display:contents}
-  .hero .trust,.hero .mproof{display:none !important}
-  .hero #h-stage.hstage{order:1;display:flex;flex-direction:column;gap:14px;margin-top:22px}
-  .hero .hmain{order:1}
-  .hero .hside{order:2}
-  .hero #h-stage .hbar{margin:0 0 10px}
-  .hero #h-stage.hstage .seg{background:rgba(255,255,255,.08)}
-  .hero #h-stage.hstage .seg button{color:#fff;background:none}
-  .hero #h-stage.hstage .seg button[aria-pressed=true]{background:var(--act);color:#0B1F3A}
-  .hero .lead{margin-bottom:16px}
+  .hero-v2off .hero-v2off__in{display:flex;flex-direction:column;gap:0}
+  .hero-v2off .hero-v2off__copy{display:contents}
+  .hero-v2off .trust,.hero-v2off .mproof{display:none !important}
+  .hero-v2off #h-stage-v2off.hstage{order:1;display:flex;flex-direction:column;gap:14px;margin-top:22px}
+  .hero-v2off .hmain{order:1}
+  .hero-v2off .hside{order:2}
+  .hero-v2off #h-stage-v2off .hbar{margin:0 0 10px}
+  .hero-v2off #h-stage-v2off.hstage .seg{background:rgba(255,255,255,.08)}
+  .hero-v2off #h-stage-v2off.hstage .seg button{color:#fff;background:none}
+  .hero-v2off #h-stage-v2off.hstage .seg button[aria-pressed=true]{background:var(--act);color:#0B1F3A}
+  .hero-v2off .lead{margin-bottom:16px}
 }
-.hero #h-stage .hside .hpost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:none;color:#fff}
-.hero #h-stage .hside .hpost h3{color:#fff}
-.hero #h-stage .hside .hpost .chip__found{color:#8FE0B5;border-top-color:rgba(255,255,255,.14)}
-.hero[data-v=before] #h-stage .hside .hpost .chip__found{color:#FFB547}
-.hero[data-v=before] #h-stage .hside .hpost .terms li[data-orig="0"]{background:none;color:#C9D3E4;outline-color:rgba(201,211,228,.55)}
-.hero #h-stage .hside .terms,.hero #h-stage .hside .chip__found{opacity:1 !important}
+.hero-v2off #h-stage-v2off .hside .hpost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:none;color:#fff}
+.hero-v2off #h-stage-v2off .hside .hpost h3{color:#fff}
+.hero-v2off #h-stage-v2off .hside .hpost .chip__found{color:#8FE0B5;border-top-color:rgba(255,255,255,.14)}
+.hero-v2off[data-v=before] #h-stage-v2off .hside .hpost .chip__found{color:#FFB547}
+.hero-v2off[data-v=before] #h-stage-v2off .hside .hpost .terms li[data-orig="0"]{background:none;color:#C9D3E4;outline-color:rgba(201,211,228,.55)}
+.hero-v2off #h-stage-v2off .hside .terms,.hero-v2off #h-stage-v2off .hside .chip__found{opacity:1 !important}
 </style><style id="hero-2col">/* 12-21 Darius "left hella blank space": two columns at desktop. Left = copy then the posting card; right = Emily's page, sized by JS (--ph) so both columns end level and the page still fits the first screen. "Open full size" sits at the page's left edge, clear of the chat bubble corner. */
 @media (min-width:981px){
-  .hero .hero__in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"copy page" "card page";column-gap:clamp(36px,4vw,64px);row-gap:20px;align-items:start;align-content:center}
-  .hero .hero__copy{grid-area:copy;position:static;align-self:start}
-  .hero #h-stage.hstage{display:contents}
-  .hero .hside{grid-area:card;align-self:end;padding:0}
-  .hero .hmain{grid-area:page;align-self:start}
-  .hero #h-stage .hside .hpost{padding:16px 20px}
-  .hero #h-stage .hside .hpost .terms{display:flex;flex-wrap:wrap;gap:6px}
-  .hero .hpage__foot{justify-content:flex-start;flex-wrap:nowrap}
-  .hero .hpage__foot .doc__more--link{order:-1}
-  .hero .hero__in{grid-template-columns:minmax(0,1fr) clamp(380px,38vw,540px)}
-  .hero .hero__copy .lead{max-width:560px}
-  .hero .hero__copy .trust{display:flex}
-  .hero .hside{max-width:820px}
-  .hero #h-stage .hside .hpost .terms{gap:5px}
-  .hero #h-stage .hside .hpost .terms li{padding-inline:6px}
-  .hero .hmain{width:100%}
-  .hero .hpage{height:var(--ph);overflow:hidden;position:relative;border-radius:3px}
-  .hero .hshot{height:auto;aspect-ratio:1275/1650}
-  @media (max-height:740px){.hero .hero__go{margin-bottom:8px}.hero .hero__copy .trust{margin-top:0}.hero #h-stage .hside .hpost{padding:12px 18px}.hero #h-stage .hside .hpost .chip__found{margin-top:6px;padding-top:6px}}
-  .hero .hpage.is-cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(rgba(255,255,255,0),#fff 85%);pointer-events:none;z-index:2}
+  .hero-v2off .hero-v2off__in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"copy page" "card page";column-gap:clamp(36px,4vw,64px);row-gap:20px;align-items:start;align-content:center}
+  .hero-v2off .hero-v2off__copy{grid-area:copy;position:static;align-self:start}
+  .hero-v2off #h-stage-v2off.hstage{display:contents}
+  .hero-v2off .hside{grid-area:card;align-self:end;padding:0}
+  .hero-v2off .hmain{grid-area:page;align-self:start}
+  .hero-v2off #h-stage-v2off .hside .hpost{padding:16px 20px}
+  .hero-v2off #h-stage-v2off .hside .hpost .terms{display:flex;flex-wrap:wrap;gap:6px}
+  .hero-v2off .hpage__foot{justify-content:flex-start;flex-wrap:nowrap}
+  .hero-v2off .hpage__foot .doc__more--link{order:-1}
+  .hero-v2off .hero-v2off__in{grid-template-columns:minmax(0,1fr) clamp(380px,38vw,540px)}
+  .hero-v2off .hero-v2off__copy .lead{max-width:560px}
+  .hero-v2off .hero-v2off__copy .trust{display:flex}
+  .hero-v2off .hside{max-width:820px}
+  .hero-v2off #h-stage-v2off .hside .hpost .terms{gap:5px}
+  .hero-v2off #h-stage-v2off .hside .hpost .terms li{padding-inline:6px}
+  .hero-v2off .hmain{width:100%}
+  .hero-v2off .hpage{height:var(--ph);overflow:hidden;position:relative;border-radius:3px}
+  .hero-v2off .hshot{height:auto;aspect-ratio:1275/1650}
+  @media (max-height:740px){.hero-v2off .hero-v2off__go{margin-bottom:8px}.hero-v2off .hero-v2off__copy .trust{margin-top:0}.hero-v2off #h-stage-v2off .hside .hpost{padding:12px 18px}.hero-v2off #h-stage-v2off .hside .hpost .chip__found{margin-top:6px;padding-top:6px}}
+  .hero-v2off .hpage.is-cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(rgba(255,255,255,0),#fff 85%);pointer-events:none;z-index:2}
 }
 </style></head><body><a class="sr" href="#main">Skip to content</a><style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
 <header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
@@ -1245,14 +1245,17 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div class="hero__go"><a class="btn btn--main hero__cta" href="/tailor/" data-tool-go>Tailor my resume</a><a class="hero__scratch" href="/builder/">Build one from scratch</a></div><p class="hero__note"><b>$1</b> for the PDF + Word by email · no account · free to build</p>
 <a class="mproof" href="#h-stage" onclick="var e=document.querySelector('.stage');if(e){e.scrollIntoView({behavior:'smooth',block:'start'});return false}"><span><span class="mproof__line">8 of 8 posting terms matched</span><span class="mproof__line">See the real sample: before and after</span></span></a>
 <ul class="trust"><li>Never makes anything up</li><li>One plain single-column format</li><li>Free fix or refund if it breaks</li></ul>
-
 </div>
-<div class="stage hstage" id="h-stage" data-v="after" aria-label="Emily’s resume as she wrote it and as ATSHack tailored it to the posting">
-<div class="hside"><div class="chip chip--post hpost"><p class="chip__k">The job posting</p><h3>Registered Nurse, Medical-Surgical</h3><p>Brightwater Regional Medical Center, Tulsa, OK</p><!--orig-terms--><ul class="terms"><li data-orig="1">medical-surgical</li><li data-orig="0">admission assessments</li><li data-orig="1">Epic</li><li data-orig="0">patient education</li><li data-orig="1">charge nurse</li><li data-orig="0">preceptor</li><li data-orig="1">ACLS</li><li data-orig="0">acute care</li></ul><p class="chip__found" data-badge="4/8"><span class="hpost__n hpost__n--after">All 8 terms matched</span><span class="hpost__n hpost__n--before">Her original had 4 of 8</span></p><!--/orig-terms--></div></div>
-<div class="hmain">
-<div class="hbar"><p class="hbar__k" id="hbar-k">Emily’s resume <!--orig-count--><span class="hbar__n hbar__n--before">4 of 8 terms</span><span class="hbar__n hbar__n--after">8 of 8 terms</span><!--/orig-count--></p><div class="seg" role="group" aria-labelledby="hbar-k"><button type="button" data-page-to="before" aria-pressed="false">Original</button><button type="button" data-page-to="after" aria-pressed="true">Tailored</button></div></div>
-<div class="hpage"><div class="hpage__v hpage__v--before"><!--orig-hero--><button type="button" class="hshot" data-enlarge="registered-nurse-med-surg-ec" data-dlg-v="before" aria-haspopup="dialog" aria-label="Emily Carter's original resume, the whole page, with the 4 posting terms it already had marked. Open it full size"><img src="/samples/original/registered-nurse-med-surg-ec.png?v=1221" width="1275" height="1651" loading="lazy" decoding="async" alt="Emily Carter's original resume, the whole page, with the 4 posting terms it already had marked"><span class="pg__m" title="medical-surgical" style="left:16.04%;top:58.43%;width:12.40%;height:1.76%"></span><span class="pg__m" title="Epic" style="left:44.22%;top:47.20%;width:3.19%;height:1.76%"></span><span class="pg__m" title="Epic" style="left:17.34%;top:66.59%;width:3.19%;height:1.76%"></span><span class="pg__m" title="charge nurse" style="left:11.18%;top:26.39%;width:9.41%;height:1.76%"></span><span class="pg__m" title="ACLS" style="left:8.84%;top:60.15%;width:4.48%;height:1.46%"></span></button><!--/orig-hero--><!--orig-diff--><!--/orig-diff--></div><div class="hpage__v hpage__v--after"><!--hero-tailored--><button type="button" class="hshot" data-enlarge="registered-nurse-med-surg-ec" data-dlg-v="after" aria-haspopup="dialog" aria-label="Emily Carter's tailored resume, the whole page, with the 8 posting terms marked. Open it full size"><img src="/samples/registered-nurse-med-surg-ec.png?v=1221" width="1275" height="1651" fetchpriority="high" decoding="async" alt="Emily Carter's tailored resume, the whole page, with the 8 posting terms marked"><span class="pg__m" title="medical-surgical" style="left:25.86%;top:7.54%;width:14.52%;height:1.26%"></span><span class="pg__m" title="medical-surgical" style="left:19.92%;top:15.20%;width:11.56%;height:1.69%"></span><span class="pg__m" title="medical-surgical" style="left:16.28%;top:27.11%;width:11.23%;height:1.64%"></span><span class="pg__m" title="medical-surgical" style="left:47.55%;top:27.11%;width:11.23%;height:1.64%"></span><span class="pg__m" title="medical-surgical" style="left:21.05%;top:37.96%;width:12.09%;height:1.69%"></span><span class="pg__m" title="medical-surgical" style="left:12.47%;top:41.51%;width:10.50%;height:1.58%"></span><span class="pg__m" title="admission assessments" style="left:55.48%;top:16.93%;width:16.75%;height:1.45%"></span><span class="pg__m" title="admission assessments" style="left:17.31%;top:50.11%;width:16.75%;height:1.45%"></span><span class="pg__m" title="admission assessments" style="left:7.32%;top:77.54%;width:16.98%;height:1.45%"></span><span class="pg__m" title="Epic" style="left:76.02%;top:16.97%;width:2.78%;height:1.65%"></span><span class="pg__m" title="Epic" style="left:76.14%;top:41.55%;width:2.53%;height:1.54%"></span><span class="pg__m" title="Epic" style="left:24.63%;top:52.71%;width:2.78%;height:1.65%"></span><span class="pg__m" title="Epic" style="left:53.77%;top:70.46%;width:2.78%;height:1.65%"></span><span class="pg__m" title="Epic" style="left:26.98%;top:77.58%;width:2.78%;height:1.65%"></span><span class="pg__m" title="patient education" style="left:15.82%;top:18.66%;width:12.70%;height:1.69%"></span><span class="pg__m" title="charge nurse" style="left:51.42%;top:7.54%;width:11.27%;height:1.26%"></span><span class="pg__m" title="charge nurse" style="left:15.98%;top:16.93%;width:9.28%;height:1.69%"></span><span class="pg__m" title="charge nurse" style="left:20.44%;top:43.28%;width:9.28%;height:1.69%"></span><span class="pg__m" title="charge nurse" style="left:7.38%;top:79.27%;width:9.47%;height:1.69%"></span><span class="pg__m" title="preceptor" style="left:65.82%;top:7.54%;width:8.35%;height:1.26%"></span><span class="pg__m" title="preceptor" style="left:29.04%;top:17.06%;width:7.07%;height:1.56%"></span><span class="pg__m" title="ACLS" style="left:79.59%;top:18.71%;width:3.48%;height:1.40%"></span><span class="pg__m" title="ACLS" style="left:37.00%;top:29.27%;width:3.32%;height:1.36%"></span><span class="pg__m" title="acute care" style="left:46.70%;top:15.33%;width:7.44%;height:1.32%"></span></button><!--/hero-tailored--></div></div>
-<p class="hpage__foot"><span class="hpage__say hpage__say--before">What she pasted in</span><span class="hpage__say hpage__say--after">Her page as it arrives</span> <button type="button" class="doc__more doc__more--link" data-enlarge="registered-nurse-med-surg-ec" aria-haspopup="dialog">Open full size</button></p></div>
+<div class="stage" id="h-stage" data-v="after" aria-label="A real exported sample resume, the job posting it was tailored to, and one of its lines before and after">
+<div class="sheet sheet--main sheet--live"><div class="doc doc--hero doc--page" data-proof="doc" data-real="sample" data-real-src="/samples/registered-nurse-med-surg-ec.pdf" aria-label="Resume: Emily Carter, BSN, RN, CMSRN, tailored to a Registered Nurse, Medical-Surgical posting"><img src="/samples/registered-nurse-med-surg-ec.png" width="1275" height="1650" fetchpriority="high" decoding="async" alt="The whole one-page resume of Emily Carter, BSN, RN, CMSRN, Medical-Surgical RN | Relief Charge Nurse | Preceptor, with the 8 posting terms marked in the summary"><span class="pg__m" style="left:19.67%;top:15.15%;width:12.06%;height:2.05%;--mi:0" title="medical-surgical"></span><span class="pg__m" style="left:55.23%;top:16.88%;width:17.25%;height:2.05%;--mi:1" title="admission assessments"></span><span class="pg__m" style="left:75.77%;top:16.92%;width:3.28%;height:2.05%;--mi:2" title="Epic"></span><span class="pg__m" style="left:15.57%;top:18.61%;width:13.20%;height:2.05%;--mi:3" title="patient education"></span><span class="pg__m" style="left:15.73%;top:16.88%;width:9.78%;height:2.05%;--mi:4" title="charge nurse"></span><span class="pg__m" style="left:28.79%;top:17.01%;width:7.57%;height:2.05%;--mi:5" title="preceptor"></span><span class="pg__m" style="left:79.34%;top:18.66%;width:3.98%;height:2.05%;--mi:6" title="ACLS"></span><span class="pg__m" style="left:46.45%;top:15.28%;width:7.94%;height:2.05%;--mi:7" title="acute care"></span><span class="pg__line" style="left:9.2%;top:43.13%;width:82.0%;height:3.65%" aria-hidden="true"><span class="pg__original">Charge nurse when needed (around 4x a month), make the assignments for usually 5 RNs and 3 techs</span></span></div></div><p class="sheet__more"><button type="button" class="doc__more doc__more--link" data-enlarge="registered-nurse-med-surg-ec" aria-haspopup="dialog">Read the whole page</button></p>
+<div class="rail"><div class="chip chip--post"><p class="chip__k">The job posting</p><h3>Registered Nurse, Medical-Surgical</h3><p>Brightwater Regional Medical Center, Tulsa, OK</p><ul class="terms"><li>medical-surgical</li><li>admission assessments</li><li>Epic</li><li>patient education</li><li>charge nurse</li><li>preceptor</li><li>ACLS</li><li>acute care</li></ul><p class="chip__found">All 8 terms matched</p></div>
+<div class="lens" data-lens data-v="after"><div class="lens__top"><p class="lens__k" id="lens-k">One line of Emily’s, before and after</p>
+<div class="seg" role="group" aria-labelledby="lens-k"><button type="button" data-lens-to="before" aria-pressed="false">Original</button><button type="button" data-lens-to="after" aria-pressed="true">Tailored</button></div></div>
+<div class="lens__body" aria-live="polite"><div class="lens__v lens__v--before"><span class="lens__who">Emily wrote</span><p>Charge nurse when needed (around 4x a month), make the assignments for usually 5 RNs and 3 techs</p></div>
+<span class="lens__arrow" aria-hidden="true">↓</span>
+<div class="lens__v lens__v--after"><span class="lens__who">ATSHack wrote, on her page</span><p>Serve as relief <mark>charge nurse</mark> about 4 shifts a month, making assignments for a typical team of 5 RNs and 3 patient care technicians.</p></div></div></div>
+</div>
+<p class="chip chip--files">PDF + Word · both by email</p>
 </div></div></section>
 <section class="gal" id="samples" data-hl="on" aria-labelledby="g-h"><div class="wrap">
 <h2 id="g-h">Eight people, eight postings, one clean format.</h2>
