@@ -2,6 +2,7 @@ import "../e2e/source-loader.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  inflateBox,
   nodesForTarget,
   overflowLines,
   sameBlock,
@@ -50,6 +51,22 @@ test("highlights follow a split entry and fall back to its section if needed", (
   assert.deepEqual(
     nodesForTarget(pageMap, { sectionId: "custom", itemId: "missing" }),
     [anotherSection],
+  );
+});
+
+test("highlight boxes expand by the padding and stay within the page", () => {
+  const page = { width: 100, height: 80 };
+  assert.deepEqual(
+    inflateBox({ left: 20, top: 15, width: 30, height: 10 }, page, 8, 6),
+    { left: 12, top: 9, width: 46, height: 22 },
+  );
+  assert.deepEqual(
+    inflateBox({ left: 3, top: 2, width: 30, height: 10 }, page, 8, 6),
+    { left: 0, top: 0, width: 41, height: 18 },
+  );
+  assert.deepEqual(
+    inflateBox({ left: 68, top: 67, width: 30, height: 10 }, page, 8, 6),
+    { left: 60, top: 61, width: 40, height: 19 },
   );
 });
 

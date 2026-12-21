@@ -25,6 +25,19 @@ export function nodesForTarget(pageMap: PageMap, target: BlockTarget) {
   );
 }
 
+export function inflateBox(
+  box: { left: number; top: number; width: number; height: number },
+  page: { width: number; height: number },
+  padX: number,
+  padY: number,
+) {
+  const left = Math.min(page.width, Math.max(0, box.left - padX));
+  const top = Math.min(page.height, Math.max(0, box.top - padY));
+  const right = Math.min(page.width, Math.max(0, box.left + box.width + padX));
+  const bottom = Math.min(page.height, Math.max(0, box.top + box.height + padY));
+  return { left, top, width: right - left, height: bottom - top };
+}
+
 export function overflowLines(
   pageMap: PageMap | undefined,
   choice: number,

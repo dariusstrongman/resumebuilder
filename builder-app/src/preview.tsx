@@ -10,6 +10,7 @@ import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { pageMapOf, resumePdf } from "./pdf";
 import {
+  inflateBox,
   nodesForTarget,
   overflowLines,
   targetForNode,
@@ -406,14 +407,31 @@ function PdfPage({
             />
           ))}
       {page &&
-        highlighted.map((node) => (
-          <div
-            key={`${node.key}-${flashKey ?? "active"}`}
-            aria-hidden="true"
-            className={`pdf-block-highlight${flashKey === undefined ? "" : " pdf-block-flash"}`}
-            style={box(node)}
-          />
-        ))}
+        highlighted.map((node) => {
+          const block = box(node);
+          const padX = 8;
+          const padY = 6;
+          const highlight = inflateBox(block, size, padX, padY);
+          return (
+            <div
+              key={`${node.key}-${flashKey ?? "active"}`}
+              aria-hidden="true"
+              className={`pdf-block-highlight${flashKey === undefined ? "" : " pdf-block-flash"}`}
+              style={highlight}
+            >
+              {/* Paint with full padding so page-edge clipping cannot move the ring onto the text. */}
+              <div
+                className="pdf-block-highlight-ring"
+                style={{
+                  left: block.left - padX - highlight.left,
+                  top: block.top - padY - highlight.top,
+                  width: block.width + 2 * padX,
+                  height: block.height + 2 * padY,
+                }}
+              />
+            </div>
+          );
+        })}
       <figcaption className="sr-only" data-testid="preview-text">
         {text}
       </figcaption>

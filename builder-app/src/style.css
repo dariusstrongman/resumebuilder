@@ -2156,17 +2156,16 @@ body {
 }
 .pdf-page .pdf-block-hit:focus-visible {
   outline: var(--bx-ring) solid var(--focus);
-  outline-offset: calc(-1 * var(--bx-ring));
+  outline-offset: var(--bx-1);
   box-shadow: none;
 }
 @media (hover: hover) {
   .pdf-page .pdf-block-hit:hover {
     outline: var(--bx-ring) solid var(--focus);
-    outline-offset: calc(-1 * var(--bx-ring));
+    outline-offset: var(--bx-1);
   }
 }
-.pdf-block-highlight,
-.block-flash {
+.outline button.block-flash {
   box-shadow: inset 0 0 0 var(--bx-ring) var(--focus);
   background: color-mix(in srgb, var(--focus) 10%, transparent);
 }
@@ -2174,6 +2173,12 @@ body {
   position: absolute;
   pointer-events: none;
   z-index: 6;
+}
+.pdf-block-highlight-ring {
+  position: absolute;
+  background: color-mix(in srgb, var(--focus) 10%, transparent);
+  box-shadow: inset 0 0 0 var(--bx-ring) var(--focus),
+    inset 0 0 0 calc(2 * var(--bx-ring)) color-mix(in srgb, var(--focus) 10%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .pdf-block-flash {
@@ -2286,6 +2291,26 @@ body {
 }
 .section-title h2 {
   margin: 0;
+}
+.section-editor,
+.entry-fields {
+  scroll-margin-block: calc(var(--bx-2) + 2 * var(--bx-ring));
+}
+.section-editor.block-flash,
+.entry-fields.block-flash {
+  position: relative;
+  box-shadow: 0 0 0 var(--bx-2) color-mix(in srgb, var(--focus) 10%, transparent);
+}
+.section-editor.block-flash::after,
+.entry-fields.block-flash::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--bx-2));
+  pointer-events: none;
+  box-shadow: 0 0 0 var(--bx-ring) var(--focus);
+}
+.entry-fields.block-flash::after {
+  inset-block-start: calc(-1 * (var(--bx-2) + var(--bx-hair)));
 }
 .entry-fields {
   margin-top: var(--bx-5);
