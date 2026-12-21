@@ -142,8 +142,10 @@ try {
             assert.deepEqual((await savedResume(page)).data.metadata.layout.pages[0].main.slice(0, 3),
               ["summary", "experience", "education"]);
           });
-          await check(label + " internal sort wording stays hidden", async () => {
-            assert.doesNotMatch(await page.locator("body").innerText(), /Sorted on this device/i);
+          await check(label + " fallback note only when the server read failed (12-21 ONE_READ)", async () => {
+            const said = /did not answer in time, so we sorted your resume in\s+your browser/i.test(await page.locator("body").innerText());
+            assert.equal(said, scenario.name === "device");
+            assert.equal((await savedResume(page)).journey.readFellBack === true, scenario.name === "device");
           });
           await check(label + " job one stores the full bullets in order", async () => {
             const job = (await savedResume(page)).data.sections.experience.items[0];
