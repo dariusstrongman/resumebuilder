@@ -1132,9 +1132,9 @@ async function sendPayload(data, btn, inputMethod, promo) {
 
     var progress;
     try {
-        var flow = await import('/assets/tailor-flow.js');
+        var flow = await import('/assets/tailor-flow.js?v=20261221w');
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js');
+            var view = await import('/assets/tailor-progress.js?v=20261221w');
             progress = view.showWorkspaceProgress(data);
         }
         var resp = await flow.requestTailoring(data);
@@ -1150,8 +1150,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
             } else if (progress && !flow.confirmCheckoutPrice(data)) {
                 return;
             }
-            window.ATSAnalytics?.startTailorCheckout(resp.payment_url, data, inputMethod, window._checkoutSource || 'direct');
-            window.location.href = resp.payment_url;
+            flow.goToCheckout(resp.payment_url, data, inputMethod, window._checkoutSource || 'direct');
         } else if (resp?.resume_text) {
             var result = { ...resp, email: resp.email ?? data.user_email };
             if (!progress) {
@@ -1168,8 +1167,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
                 progress.done(result);
                 return;
             }
-            progress.close();
-            window.location.href = '/success.html?promo=1';
+            progress.done(result, function() { window.location.href = '/success.html?promo=1'; });
         } else {
             var message = ATSFriendlyError(resp?.error, 'tailor');
             var paste = tailorErrorAllowsPaste(message) ? function() {

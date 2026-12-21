@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Watch a resume update · Local ATSHack demo</title>
+  <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/ats-tokens.css">
+  <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261221w">
+  <style>
+    body { margin: 0; background: #eef1f8; color: #0b1f3a; font: 16px/1.5 var(--f-text); }
+    main { width: min(560px, calc(100% - 40px)); margin: 7vh auto; }
+    header { padding: 15px 20px; background: white; border-bottom: 1px solid #d5dce7; }
+    header img { display: block; max-width: 145px; height: auto; }
+    h1 { font: 650 42px/1.05 var(--f-disp); }
+    button { margin: 0 6px 6px 0; }
+    label { display: block; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header><img src="/assets/brand/logo-light.svg" alt="ATSHack" width="145" height="29"></header>
+  <main>
+    <h1>Watch a resume update</h1>
+    <p>This local demo uses Minh Tran’s junior data analyst sample. The preview runs locally without placing an order.</p>
+    <button class="tp-button tp-download" id="tailoring" type="button">Watch tailoring</button>
+    <button class="tp-button" id="cleanup" type="button">Watch clean-up</button>
+    <label><input type="checkbox" id="waiting"> Stay in the waiting preview</label>
+  </main>
+  <script src="/assets/tailor-session.js"></script>
+  <script type="module">
+    import { showWorkspaceProgress } from '/assets/tailor-progress.js?v=20261221w';
+
+    // Based on samples/junior-data-analyst.docx. Both versions use the sample’s facts.
+    const original = `Minh Tran
+Austin, TX | (512) 555-0163 | minh.tran@example.com
+
+PROFESSIONAL SUMMARY
+Statistics graduate with two years of part-time data work. Used SQL, Python and Tableau during an analytics internship.
+
+CORE COMPETENCIES
+SQL (Snowflake, PostgreSQL), Python (pandas, NumPy), Tableau, A/B tests, Excel, R, Git
+
+PROFESSIONAL EXPERIENCE
+**Data Analytics Intern** | Harlow Supply Co. | May 2026 – Nov 2026
+- Built four dashboards for the weekly sales meeting.
+- Wrote more than 60 SQL queries. The weekly margin report took one hour instead of five.
+- Prepared 2.3 million rows of order data for a free-shipping A/B test across two regions.
+- Met with sales and finance every week and made 15 changes to the dashboards.
+- Wrote definitions for 25 metrics used across dashboards.
+
+**Undergraduate Research Assistant, Economics** | Pecan Hollow University | Jan 2025 – Apr 2026
+- Cleaned 14 years of county housing data in Python.
+- Wrote a script to download monthly Census Bureau API data.
+- Produced 12 figures and regression tables in matplotlib and R.
+
+EDUCATION
+BS, Statistics; minor in Computer Science; GPA 3.6 | Dec 2026
+Pecan Hollow University
+
+CERTIFICATIONS
+Tableau Desktop Specialist (Aug 2026)`;
+
+    const finished = `Minh Tran
+Austin, TX | (512) 555-0163 | minh.tran@example.com
+
+PROFESSIONAL SUMMARY
+Statistics graduate with two years of part-time analytics work in dashboard development, SQL reporting and A/B test analysis. Built four Tableau dashboards used weekly by a 30-person sales team.
+
+CORE COMPETENCIES
+SQL (Snowflake, PostgreSQL) | Python (pandas, NumPy) | Tableau | A/B test analysis | Excel | R | Git
+
+PROFESSIONAL EXPERIENCE
+**Data Analytics Intern** | Harlow Supply Co. | May 2026 – Nov 2026
+- Built four Tableau dashboards to track weekly sales, margin and order backlog for a 30-person sales team.
+- Wrote 60+ SQL queries in Snowflake and cut weekly margin reporting from five hours to one.
+- Cleaned and joined 2.3 million rows of order data in Python (pandas) for a free-shipping A/B test across two regions.
+- Scoped dashboard requests with sales and finance stakeholders and shipped 15 updates.
+- Standardized definitions for 25 dashboard metrics.
+
+**Undergraduate Research Assistant, Economics** | Pecan Hollow University | Jan 2025 – Apr 2026
+- Cleaned 14 years of county housing data in Python.
+- Automated monthly Census Bureau API downloads, replacing a two-hour manual process.
+- Produced 12 figures and regression tables in matplotlib and R.
+
+EDUCATION
+BS, Statistics; minor in Computer Science; GPA 3.6 | Dec 2026
+Pecan Hollow University
+
+CERTIFICATIONS
+Tableau Desktop Specialist (Aug 2026)`;
+
+    const posting = `Junior Data Analyst
+Austin, TX
+
+Build Tableau dashboards and write SQL queries in Snowflake. Help improve weekly sales and margin reporting.
+
+Use Python and pandas to clean and join data for A/B test analysis. Work with sales and finance stakeholders to define dashboard metrics and present findings.`;
+
+    function start(tailor) {
+      const email = 'minh.tran@example.com';
+      const panel = showWorkspaceProgress({ resume: original, job_posting: tailor ? posting : '', user_email: email });
+      if (!document.querySelector('#waiting').checked) {
+        setTimeout(() => panel.done({ resume_text: finished, email }), 5200);
+      }
+    }
+
+    document.querySelector('#tailoring').onclick = () => start(true);
+    document.querySelector('#cleanup').onclick = () => start(false);
+  </script>
+</body>
+</html>

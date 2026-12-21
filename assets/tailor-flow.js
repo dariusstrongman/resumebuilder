@@ -80,7 +80,7 @@ export function confirmCheckoutPrice(body) {
   return confirm('This tailoring now costs ' + price + '. Continue to checkout?');
 }
 
-export function goToCheckout(url, body, inputMethod) {
+export function goToCheckout(url, body, inputMethod, source = 'workspace') {
   const checkout = new URL(url);
   const session = checkout.pathname.split('/').find((part) => /^cs_(live|test)_[A-Za-z0-9]+$/.test(part));
   if (session) {
@@ -90,7 +90,7 @@ export function goToCheckout(url, body, inputMethod) {
       }));
     } catch (_) {}
   }
-  window.ATSAnalytics?.startTailorCheckout(url, body, inputMethod, 'workspace');
+  window.ATSAnalytics?.startTailorCheckout(url, body, inputMethod, source);
   location.assign(checkout.href);
 }
 
@@ -138,7 +138,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js');
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261221w');
         progress = showWorkspaceProgress(body);
       }
       const result = await requestTailoring(body);
@@ -148,7 +148,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261221w');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);
