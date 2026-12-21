@@ -1,43 +1,124 @@
 const wordPattern = /[\p{L}\p{N}][\p{L}\p{N}+#./-]*/gu;
-const commonWords = new Set('about across after also able been being before both can could each from have into more most only other over some than that their them then these they this those through under using very were what when where which while will with work would your'.split(' '));
+const commonWords = new Set(('about across after also able been being before both can could each from have into more most only other over some than that their them then these they this those through under using very were what when where which while will with work would your ' +
+  'and are but for had has its may not our per the too use who you looking seeking join team role job position experience ' +
+  'data teams skills years year including ability strong support help must plus time high level based within business company ' +
+  'responsible required preferred degree full part remote hybrid onsite location salary benefits apply').split(' '));
+const shortTerms = new Set(['ai', 'bi', 'c#', 'c++', 'hr', 'qa', 'r', 'seo', 'sql', 'ui', 'ux']);
 const normalize = (word) => word.toLowerCase().replace(/[./-]+$/, '');
+const wordsIn = (text) => new Set(Array.from(text.matchAll(wordPattern), ([word]) => normalize(word)));
+const sectionPattern = /^(?:(?:professional|career|work|relevant|technical|core|academic|volunteer) )?(?:summary|profile|objective|experience|employment(?: history)?|skills|competencies|education(?: and training)?|certifications?|credentials|trainings?|projects|achievements|awards|publications|languages|interests|volunteer(?:ing| work)?)$/i;
+const reviewPattern = /\b(summary|profile|objective|experience|employment|skills|competencies)\b/i;
 
-function sharedTerms(resume, posting) {
-  const words = new Set([...resume.matchAll(wordPattern)].map(([word]) => normalize(word)));
-  const matches = new Set();
-  for (const [word] of posting.matchAll(wordPattern)) {
-    const term = normalize(word);
-    if (term.length >= 4 && !commonWords.has(term) && words.has(term)) matches.add(term);
-    if (matches.size === 12) break;
-  }
-  return matches;
-}
-
-function markTerms(node, text, terms) {
-  const content = document.createDocumentFragment();
-  const marks = new Map();
+function markTerms(node, text, terms, kind) {
   let offset = 0;
   for (const { 0: word, index } of text.matchAll(wordPattern)) {
-    const key = normalize(word);
-    if (!terms.has(key)) continue;
+    if (!terms.has(normalize(word))) continue;
     const mark = document.createElement('mark');
-    mark.textContent = word;
-    content.append(text.slice(offset, index), mark);
-    offset = index + word.length;
-    if (!marks.has(key)) marks.set(key, mark);
+    mark.className = 'tp-mark tp-mark--' + kind;
+    mark.textContent = word.replace(/[./-]+$/, '');
+    node.append(text.slice(offset, index), mark);
+    offset = index + mark.textContent.length;
   }
-  content.append(text.slice(offset));
-  node.replaceChildren(content);
-  return marks;
+  node.append(text.slice(offset));
 }
 
-function comparison(original, output) {
-  const lines = (text) => text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const before = new Set(lines(original));
-  const after = lines(output);
-  const unchanged = after.filter((line) => before.has(line)).length;
-  return 'Compared ' + after.length + (after.length === 1 ? ' line' : ' lines') +
-    ' with your original. ' + unchanged + ' stayed the same.';
+function resumeLines(text) {
+  const lines = [];
+  let section = '';
+  let gap = false;
+  for (const raw of text.split(/\r\n?|\n/)) {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      gap = Boolean(lines.length);
+      continue;
+    }
+    const content = trimmed.replace(/^#{1,6}\s+/, '').replace(/\*\*(.+?)\*\*/g, '$1');
+    const heading = content.replace(/:$/, '');
+    const bullet = content.match(/^(?:[-*–—]\s+|[•●▪◦‣]\s*)(.+)$/);
+    let kind = 'line';
+    if (!bullet && (sectionPattern.test(heading) ||
+        (lines.length && /^[A-Z][A-Z &/]{3,44}$/.test(heading) && (gap || section)))) {
+      section = content;
+      kind = 'section';
+    } else if (!lines.length && !bullet) kind = 'name';
+    else if (bullet) kind = 'bullet';
+    else if (!section && lines.length <= 3 && /[|@]|https?:\/\//.test(content)) kind = 'contact';
+    else if (/^\*\*.+?\*\*/.test(trimmed)) kind = 'role';
+    const label = bullet ? bullet[1] : content;
+    lines.push({ kind, label, gap, section, key: label.replace(/\s+/g, ' ') });
+    gap = false;
+  }
+  return lines;
+}
+
+function renderLine(line, terms, markKind) {
+  const el = document.createElement(line.kind === 'section' ? 'h4' : 'div');
+  el.className = 'tp-line tp-line--' + line.kind;
+  if (line.gap) el.dataset.gap = '';
+  if (reviewPattern.test(line.section)) el.dataset.review = '';
+  markTerms(el, line.label, terms, markKind);
+  return el;
+}
+
+// Align unchanged lines in order and pair the lines between them for the replay.
+// The bound keeps unusually long pastes from allocating a large quadratic table.
+function resumeEdits(before, after) {
+  const edits = [];
+  const cols = after.length + 1;
+  const size = (before.length + 1) * cols;
+  const table = size <= 1_000_000 ? new Uint32Array(size) : null;
+  if (table) {
+    for (let i = before.length - 1; i >= 0; i--) {
+      for (let j = after.length - 1; j >= 0; j--) {
+        const cell = i * cols + j;
+        table[cell] = before[i].key === after[j].key
+          ? 1 + table[cell + cols + 1]
+          : Math.max(table[cell + cols], table[cell + 1]);
+      }
+    }
+  }
+  let i = 0;
+  let j = 0;
+  let oldStart = 0;
+  let newStart = 0;
+  const appendRun = () => {
+    for (let a = oldStart, b = newStart; a < i || b < j; a++, b++) {
+      edits.push({ old: a < i ? a : null, next: b < j ? b : null, anchor: i });
+    }
+  };
+  while (i < before.length && j < after.length) {
+    if (before[i].key === after[j].key) {
+      appendRun();
+      oldStart = ++i;
+      newStart = ++j;
+    } else if (!table || table[(i + 1) * cols + j] >= table[i * cols + j + 1]) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  i = before.length;
+  j = after.length;
+  appendRun();
+  return edits;
+}
+
+function comparison(before, after, addedTerms) {
+  const counts = new Map();
+  for (const { key } of before) counts.set(key, (counts.get(key) || 0) + 1);
+  let added = 0;
+  for (const { key } of after) {
+    if (counts.get(key)) counts.set(key, counts.get(key) - 1);
+    else added++;
+  }
+  const removed = before.length - after.length + added;
+  const parts = [];
+  if (added) parts.push(added + (added === 1 ? ' line added or updated' : ' lines added or updated'));
+  else if (removed) parts.push(removed + (removed === 1 ? ' line removed' : ' lines removed'));
+  else if (before.some((line, index) => line.key !== after[index].key)) parts.push('Line order updated');
+  else parts.push('Line text stayed the same');
+  if (addedTerms.size) parts.push(addedTerms.size + (addedTerms.size === 1 ? ' posting keyword added' : ' posting keywords added'));
+  return parts.join(' · ');
 }
 
 function addDownloads(container, result, tool) {
@@ -61,54 +142,84 @@ function addDownloads(container, result, tool) {
   }
 }
 
+const resultKey = () => 'atshack:tailor:result:' + location.pathname;
+
 export function restoreWorkspaceResult() {
-  const saved = window.ATSTailorSession.get('atshack:tailor:result:' + location.pathname);
-  if (saved?.result?.resume_text) showWorkspaceProgress(saved.body, false).done(saved.result);
+  const saved = window.ATSTailorSession.get(resultKey());
+  if (saved?.result?.resume_text) {
+    showWorkspaceProgress(saved.body, false, { replay: false }).done(saved.result);
+  }
 }
 
-export function showWorkspaceProgress(body, pending = true) {
-  const dialog = document.createElement('dialog');
-  const postage = Boolean(body.job_posting);
+export function showWorkspaceProgress(body, pending = true, { replay = true, paid = false } = {}) {
+  const original = typeof body.resume === 'string' ? body.resume : '';
+  const job = typeof body.job_posting === 'string' ? body.job_posting.trim() : '';
+  const tailoring = Boolean(job);
+  const originalLines = resumeLines(original);
+  const beforeWords = wordsIn(original);
+  // Name, city and contact lines never count as posting matches (a shared city like 'Austin' is not a skill).
+  const headerWords = wordsIn(original.split(/\r\n?|\n/).map((line) => line.trim()).filter(Boolean).slice(0, 2).join('\n'));
+  const jobTerms = [...wordsIn(job)].filter((term) =>
+    (shortTerms.has(term) || (term.length >= 4 && /\p{L}/u.test(term))) && !commonWords.has(term) && !headerWords.has(term));
+  const matches = new Set(jobTerms.filter((term) => beforeWords.has(term)));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const dialog = document.createElement('dialog');
   dialog.className = 'tailor-progress';
+  dialog.setAttribute('autofocus', '');
   dialog.setAttribute('aria-labelledby', 'tp-title');
   dialog.innerHTML = `
     <header class="tp-head">
-      <div>
-        <h2 id="tp-title">${postage ? 'Tailoring your resume' : 'Cleaning up your resume'}</h2>
-        <p class="tp-status" role="status"></p>
-      </div>
-      <button class="tp-button tp-close" type="button" hidden>Back to workspace</button>
+      <h2 id="tp-title">${tailoring ? 'Tailoring your resume' : 'Cleaning up your resume'}</h2>
+      <p class="tp-status" role="status"></p>
+      <ol class="tp-steps"></ol>
     </header>
-    <ol class="tp-steps"></ol>
     <div class="tp-documents">
       <section class="tp-resume">
-        <h3>Your resume</h3>
-        <div class="tp-scroll" role="region" tabindex="0" aria-label="Resume text"><div class="tp-paper"></div></div>
+        <div class="tp-bar">
+          <h3>Original resume</h3>
+          <span class="tp-note" aria-hidden="true"></span>
+        </div>
+        <div class="tp-viewport">
+          <div class="tp-scroll" role="region" tabindex="0" aria-label="Resume preview"><div class="tp-paper"></div></div>
+          <span class="tp-scan" aria-hidden="true"></span>
+        </div>
       </section>
-      <section class="tp-posting">
-        <h3>The job posting</h3>
-        <div class="tp-scroll" role="region" tabindex="0" aria-label="Posting matches"><div class="tp-posting-text"></div></div>
+      <section class="tp-posting" hidden>
+        <div class="tp-bar"><h3>Job posting</h3></div>
+        <div class="tp-scroll" role="region" tabindex="0" aria-label="Job posting"><div class="tp-posting-text"></div></div>
+        <p class="tp-matches" hidden></p>
       </section>
     </div>
+    <footer class="tp-foot">
+      <p class="tp-summary" role="status"></p>
+      <button class="tp-button tp-skip" type="button" hidden>Skip animation</button>
+      <button class="tp-button tp-close" type="button" hidden>${paid ? 'View downloads' : 'Back to workspace'}</button>
+    </footer>
     <div class="tp-downloads" hidden></div>
     <section class="tp-checks" aria-labelledby="tp-checks-title" hidden>
       <h3 id="tp-checks-title">Check before you send</h3>
       <ul></ul>
     </section>`;
   const select = (selector) => dialog.querySelector(selector);
+  const title = select('#tp-title');
   const status = select('.tp-status');
-  const list = select('.tp-steps');
+  const note = select('.tp-note');
+  const summary = select('.tp-summary');
+  const resumeTitle = select('.tp-resume h3');
+  const paper = select('.tp-paper');
+  const scroller = select('.tp-resume .tp-scroll');
   const postingPanel = select('.tp-posting');
-  const posting = select('.tp-posting-text');
-  const resume = select('.tp-paper');
+  const matchCount = select('.tp-matches');
   const dismiss = select('.tp-close');
+  const skip = select('.tp-skip');
   const downloads = select('.tp-downloads');
   const checks = select('.tp-checks');
   const checkList = checks.querySelector('ul');
-  const labels = postage
-    ? ['Reading the posting', 'Matching your experience', 'Writing', 'Checking every line']
+  const labels = tailoring
+    ? ['Reading your resume', 'Matching your experience', 'Writing', 'Checking every line']
     : ['Reading your resume', 'Writing', 'Checking every line'];
+  const writing = labels.length - 2;
+  const checking = labels.length - 1;
   const steps = labels.map((label, index) => {
     const step = document.createElement('li');
     const indicator = document.createElement('span');
@@ -116,140 +227,220 @@ export function showWorkspaceProgress(body, pending = true) {
     indicator.setAttribute('aria-hidden', 'true');
     indicator.textContent = index + 1;
     step.append(indicator, label);
-    list.append(step);
+    select('.tp-steps').append(step);
     return step;
   });
-  const finishStep = (step) => {
-    step.dataset.complete = '';
-    step.firstChild.textContent = '✓';
-  };
+
+  const originalRows = originalLines.map((line) => renderLine(line, matches, 'match'));
+  paper.append(...originalRows);
+  const hasReviewSections = originalRows.some((line) => line.hasAttribute('data-review'));
+  if (tailoring) {
+    dialog.dataset.posting = '';
+    postingPanel.hidden = false;
+    markTerms(select('.tp-posting-text'), job, matches, 'match');
+    matchCount.textContent = matches.size
+      ? matches.size + (matches.size === 1 ? ' term also in your original' : ' terms also in your original')
+      : 'No shared terms found in your original';
+  }
+
   let isPending = pending;
-  let flight;
-  let animationTimer;
-  let frame;
+  let timer;
+  let late = false;
+  let finishReplay;
+  let continueToResults;
+  let followEdits = true;
   const origin = document.activeElement;
 
-  function stopMotion() {
-    clearTimeout(animationTimer);
-    cancelAnimationFrame(frame);
-    flight?.remove();
-    delete dialog.dataset.scanning;
+  function phase(name, active, message, detail = '') {
+    dialog.dataset.phase = name;
+    steps.forEach((step, index) => {
+      step.toggleAttribute('data-complete', index < active);
+      step.firstChild.textContent = index < active ? '✓' : index + 1;
+      if (index === active) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    });
+    status.textContent = message;
+    note.textContent = detail;
   }
+
   function close() {
     window.removeEventListener('atshack:tailor-late', onLate);
+    reducedMotion.removeEventListener('change', onMotionChange);
+    clearTimeout(timer);
     if (!dialog.open) return;
-    stopMotion();
     dialog.close();
     dialog.remove();
     origin?.focus({ preventScroll: true });
+    continueToResults?.();
   }
+
+  function showWaiting() {
+    phase('waiting', writing, late
+      ? 'Still writing your cover letter. This can take up to two minutes, so keep this page open.'
+      : 'We’ll show the changes when your finished resume arrives.',
+    !tailoring && hasReviewSections ? 'Sections in focus' : '');
+  }
+
+  function onLate() {
+    if (!isPending || !body.include_cover_letter) return;
+    late = true;
+    showWaiting();
+  }
+
+  function startWaiting() {
+    phase('reading', 0, 'Looking through the original you submitted.');
+    timer = setTimeout(() => {
+      if (!tailoring) {
+        showWaiting();
+        return;
+      }
+      phase('matching', 1, 'Highlighting words that appear in your resume and in the posting.');
+      matchCount.hidden = false;
+      timer = setTimeout(showWaiting, 1650);
+    }, 1850);
+  }
+
+  function onMotionChange(event) {
+    if (event.matches) finishReplay?.();
+  }
+
+  function finish(result, after, additions) {
+    clearTimeout(timer);
+    finishReplay = undefined;
+    const moveFocus = document.activeElement === skip;
+    paper.replaceChildren(...after.map((line) => renderLine(line, additions, 'added')));
+    if (followEdits) scroller.scrollTop = 0;
+    resumeTitle.textContent = tailoring ? 'Tailored resume' : 'Updated resume';
+    summary.textContent = comparison(originalLines, after, additions);
+    const email = [result.email, body.user_email].find((value) => typeof value === 'string' && value.trim())?.trim();
+    title.textContent = 'Your resume is ready';
+    phase('done', steps.length, email ? 'Files sent to ' + email : 'Your resume is ready to review.',
+      additions.size ? 'New posting terms highlighted' : '');
+    dialog.dataset.done = '';
+    skip.hidden = true;
+    if (!paid) addDownloads(downloads, result, tailoring ? 'tailor' : 'cleanup');
+    downloads.hidden = !downloads.childElementCount;
+    const items = Array.isArray(result.check_before_send) ? result.check_before_send : [];
+    for (const item of items) {
+      if (typeof item !== 'string' || !item.trim()) continue;
+      const bullet = document.createElement('li');
+      bullet.textContent = item.trim();
+      checkList.append(bullet);
+    }
+    checks.hidden = !checkList.childElementCount;
+    dismiss.hidden = false;
+    if (moveFocus) dismiss.focus({ preventScroll: true });
+  }
+
+  function playEdits(result, after, additions, edits) {
+    finishReplay = () => finish(result, after, additions);
+    phase('replay', writing, 'Here’s how your original changed in the finished resume.');
+    resumeTitle.textContent = 'Updating your preview';
+    skip.hidden = false;
+
+    const batchSize = Math.ceil(edits.length / 22);
+    let index = 0;
+    let commit = () => {};
+    const advance = () => {
+      commit();
+      if (index === edits.length) {
+        phase('checking', checking, 'Comparing the finished resume with your original.');
+        timer = setTimeout(finishReplay, 600);
+        return;
+      }
+      const swaps = [];
+      for (const edit of edits.slice(index, index + batchSize)) {
+        const oldRow = originalRows[edit.old];
+        const line = after[edit.next];
+        const newRow = line ? renderLine(line, additions, 'added') : null;
+        const swap = document.createElement('div');
+        swap.className = 'tp-swap';
+        if (oldRow) {
+          oldRow.replaceWith(swap);
+          oldRow.classList.add('tp-outgoing');
+          oldRow.setAttribute('aria-hidden', 'true');
+          swap.append(oldRow);
+        } else {
+          paper.insertBefore(swap, originalRows[edit.anchor] || null);
+        }
+        if (newRow) {
+          newRow.classList.add('tp-incoming');
+          swap.append(newRow);
+        }
+        swaps.push({ swap, newRow });
+        note.textContent = (line || originalLines[edit.old]).section;
+      }
+      const target = swaps[0].swap;
+      if (followEdits) {
+        const bounds = scroller.getBoundingClientRect();
+        const row = target.getBoundingClientRect();
+        if (row.top < bounds.top + 10 || row.bottom > bounds.bottom - 20) {
+          scroller.scrollTop += row.top - bounds.top - Math.min(85, scroller.clientHeight / 4);
+        }
+      }
+      commit = () => {
+        for (const { swap, newRow } of swaps) {
+          if (newRow) {
+            newRow.classList.remove('tp-incoming');
+            swap.replaceWith(newRow);
+          } else swap.remove();
+        }
+      };
+      index = Math.min(index + batchSize, edits.length);
+      timer = setTimeout(advance, 410);
+    };
+    advance();
+  }
+
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
-    if (!isPending) close();
+    if (finishReplay) finishReplay();
+    else if (!isPending) close();
   });
   dismiss.addEventListener('click', close);
-
-  if (!postage) postingPanel.hidden = true;
-  else dialog.dataset.posting = '';
-  const terms = postage ? sharedTerms(body.resume, body.job_posting) : new Set();
-  const from = markTerms(posting, body.job_posting, terms);
-  const to = markTerms(resume, body.resume, terms);
-  steps.slice(0, postage ? 2 : 1).forEach(finishStep);
-  status.textContent = postage && terms.size
-    ? 'Highlighted terms appear in both documents. Waiting for your files…'
-    : 'Waiting for your files…';
-  // LATE_COVER_PICKUP: the server is still writing the cover letter; say so and keep waiting.
-  const onLate = () => {
-    if (!isPending || !body.include_cover_letter) return;
-    dialog.dataset.late = '';
-    status.textContent = 'Still writing your cover letter. This can take up to two minutes, so keep this page open.';
-  };
+  skip.addEventListener('click', () => finishReplay?.());
+  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    scroller.addEventListener(event, () => { followEdits = false; }, { passive: true });
+  }
+  reducedMotion.addEventListener('change', onMotionChange);
   window.addEventListener('atshack:tailor-late', onLate);
   document.body.append(dialog);
   dialog.showModal();
-  dialog.focus();
+  dialog.focus({ preventScroll: true });
+  if (pending) startWaiting();
 
-  // Replay the local match result while the server handles the request.
-  if (pending && postage && !reducedMotion.matches) {
-    dialog.dataset.scanning = '';
-    const keys = [...from.keys()].slice(0, 4);
-    let index = 0;
-    const moveTerm = () => {
-      if (!isPending || reducedMotion.matches || index === keys.length) return;
-      const key = keys[index++];
-      const start = from.get(key);
-      const end = to.get(key);
-      const reveal = (mark) => {
-        const scroller = mark.closest('.tp-scroll');
-        const bounds = scroller.getBoundingClientRect();
-        const y = mark.getBoundingClientRect().top;
-        if (y < bounds.top + 5 || y > bounds.bottom - 24) scroller.scrollTop += y - bounds.top - 24;
-      };
-      reveal(start);
-      reveal(end);
-      const a = start.getBoundingClientRect();
-      const b = end.getBoundingClientRect();
-      const d = dialog.getBoundingClientRect();
-      flight?.remove();
-      flight = document.createElement('span');
-      flight.className = 'tp-flight';
-      flight.setAttribute('aria-hidden', 'true');
-      flight.textContent = start.textContent;
-      flight.style.left = (a.left - d.left + dialog.scrollLeft) + 'px';
-      flight.style.top = (a.top - d.top + dialog.scrollTop) + 'px';
-      dialog.append(flight);
-      flight.animate([
-        { transform: 'translate(0, 0)', opacity: 1 },
-        { transform: 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px)', opacity: 1, offset: .84 },
-        { transform: 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px)', opacity: 0 }
-      ], { duration: 1040, easing: 'cubic-bezier(.35,.04,.25,1)' });
-      animationTimer = setTimeout(() => {
-        flight?.remove();
-        moveTerm();
-      }, 1270);
-    };
-    frame = requestAnimationFrame(() => { animationTimer = setTimeout(moveTerm, 520); });
-  }
   return {
     close,
     fail(form, message, paste) {
       close();
       window.showTailorError(form, message, paste);
     },
-    done(result) {
-      // NO_LOST_INPUT: Restore the done screen without submitting the resume again.
-      window.ATSTailorSession.set('atshack:tailor:result:' + location.pathname, {
-        body: { resume: body.resume, job_posting: body.job_posting, user_email: body.user_email }, result
-      });
+    done(result, next) {
+      if (!dialog.open || finishReplay || dialog.hasAttribute('data-done') || result?.pending) return;
+      const text = typeof result?.resume_text === 'string' ? result.resume_text.trim() : '';
+      if (!text) return;
+      clearTimeout(timer);
       isPending = false;
+      continueToResults = next;
       window.removeEventListener('atshack:tailor-late', onLate);
-      delete dialog.dataset.late;
-      stopMotion();
-      const text = result.resume_text;
-      const check = comparison(body.resume, text);
-      steps.forEach(finishStep);
-      dialog.dataset.done = '';
-      const email = (result.email || body.user_email || '').trim();
-      select('#tp-title').textContent = email ? 'Sent to ' + email : 'Your resume is ready';
-      status.textContent = check;
-      select('.tp-resume h3').textContent = postage ? 'Tailored resume' : 'Updated resume';
-      resume.textContent = text;
-      resume.closest('.tp-scroll').scrollTop = 0;
-      posting.closest('.tp-scroll').scrollTop = 0;
-      addDownloads(downloads, result, postage ? 'tailor' : 'cleanup');
-      downloads.hidden = !downloads.childElementCount;
-
-      const items = Array.isArray(result.check_before_send) ? result.check_before_send : [];
-      checkList.replaceChildren();
-      for (const item of items) {
-        if (typeof item !== 'string' || !item.trim()) continue;
-        const bullet = document.createElement('li');
-        bullet.textContent = item.trim();
-        checkList.append(bullet);
+      if (next) dismiss.textContent = 'View results';
+      if (!paid && replay && !next) {
+        window.ATSTailorSession?.set(resultKey(), {
+          body: { resume: original, job_posting: job, user_email: body.user_email }, result
+        });
       }
-      checks.hidden = !checkList.childElementCount;
-      dismiss.hidden = false;
-      dismiss.focus({ preventScroll: true });
+      matchCount.hidden = !tailoring;
+      const after = resumeLines(text);
+      const afterWords = wordsIn(text);
+      const additions = new Set(jobTerms.filter((term) => !beforeWords.has(term) && afterWords.has(term)));
+      if (replay && !reducedMotion.matches) {
+        const edits = resumeEdits(originalLines, after);
+        if (edits.length) {
+          playEdits(result, after, additions, edits);
+          return;
+        }
+      }
+      finish(result, after, additions);
     }
   };
 }
@@ -258,17 +449,15 @@ export function enhancePaidSuccess(body) {
   const loading = document.querySelector('#loading');
   const success = document.querySelector('#success');
   if (!loading || !success) return;
-  const style = document.createElement('link');
-  style.rel = 'stylesheet';
-  style.href = '/assets/tailor-progress.css';
-  document.head.append(style);
 
+  const open = (pending) => showWorkspaceProgress({
+    resume: body.resume, job_posting: body.job, user_email: body.email
+  }, pending, { paid: true });
   let panel;
   const update = () => {
-    if (!window._resumeText && loading.style.display !== 'none') return;
+    if (loading.style.display !== 'none') return;
     observer.disconnect();
-    panel?.close();
-    if (window._resumeText) {
+    if (typeof window._resumeText === 'string' && window._resumeText.trim()) {
       const heading = success.querySelector('.success-h');
       const delivered = success.querySelector('#deliveryEmail');
       const email = delivered.textContent || body.email;
@@ -277,22 +466,12 @@ export function enhancePaidSuccess(body) {
         delivered.closest('[data-delivery]').hidden = false;
         heading.textContent = 'Sent to ' + email;
       }
-      const summary = document.createElement('p');
-      summary.className = 'success-sub';
-      summary.textContent = comparison(body.resume, window._resumeText);
-      heading.after(summary);
-    }
+      panel ||= open(false);
+      panel.done({ resume_text: window._resumeText, email });
+    } else panel?.close();
   };
   const observer = new MutationObserver(update);
   observer.observe(loading, { attributes: true, attributeFilter: ['style'] });
-  if (loading.style.display === 'none') {
-    update();
-    return;
-  }
-  const show = () => {
-    if (loading.style.display !== 'none') {
-      panel = showWorkspaceProgress({ resume: body.resume, job_posting: body.job, user_email: body.email });
-    }
-  };
-  style.addEventListener('load', show, { once: true });
+  if (loading.style.display === 'none') update();
+  else panel = open(true);
 }
