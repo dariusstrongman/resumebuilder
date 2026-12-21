@@ -621,7 +621,8 @@ export function DownloadDialog({
         {ready && !checkout && (
           <div className="payment-link-slot payment-links">
             <a className="link-button" href={`mailto:${supportEmail}`}>
-              {supportTrust}
+              <span className="support-ask">Questions?</span>{" "}
+              <span className="support-mail">{supportEmail}</span>
             </a>
           </div>
         )}

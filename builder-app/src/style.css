@@ -852,6 +852,12 @@ body {
   .payment-links {
     flex-direction: column;
   }
+  /* the lone support link fills the same two-line slot the two stacked links use in the pay states: no blank band, same height */
+  .payment-link-slot:not(.code-slot) .link-button {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--bx-check-r);
+  }
   .code-slot:has([data-paywall="restore"]:only-child) {
     min-height: 0;
   }
