@@ -526,6 +526,40 @@ body {
   line-height: var(--bx-l-cap);
   color: var(--ink-2);
 }
+/* 12-21 code box in the Download dialog. NO_SHIFT: the slot keeps one height whether the toggle or the code row shows,
+   and the note line is always laid out, so opening, typing, a refused code or closing moves nothing in the dialog. */
+.code-slot {
+  display: grid;
+  grid-template-rows: var(--bx-ctl-lg) var(--bx-l-cap);
+  gap: var(--bx-2);
+}
+.code-slot > .code-toggle {
+  width: auto;
+  min-height: var(--bx-ctl-lg);
+  justify-self: center;
+}
+.code-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bx-2);
+  min-width: 0;
+}
+.code-slot > [hidden] {
+  display: none;
+}
+.code-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--bx-ctl-lg);
+  text-transform: uppercase;
+}
+.payment-actions .code-row button {
+  width: auto;
+  flex: none;
+}
+.code-note {
+  min-height: var(--bx-l-cap);
+}
 .preview-dialog {
   width: min(var(--bx-sheet-w), calc(100vw - var(--bx-7)));
   max-width: none;

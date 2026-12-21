@@ -1,0 +1,25 @@
+JORDAN EXAMPLE
+Plano, TX | (555) 010-0199 | jordan@example.test | linkedin.com/in/jordan-example
+
+PROFESSIONAL EXPERIENCE
+Data Center Technician II | Northgate Colo | Fort Worth, TX	May 2025 – Present
+* Administer and troubleshoot server hardware remotely via iLO, iDRAC, and IPMI in 24/7 production.
+* Rack, stack, and commission new infrastructure across colocation suites for customer deployments.
+* Deploy and validate fiber and copper cabling supporting cloud-connected enterprise networks.
+Security Systems Technician | Harbor Alarm Co | Texas	Nov 2024 – May 2025
+* Configured IP-based surveillance and IoT automation systems, resolving network connectivity issues.
+* Documented all deployments to client specifications, maintaining low-voltage and safety compliance.
+IT Service Desk Analyst | Metro Cable Example | Plano, TX	Nov 2023 – Nov 2024
+* Resolved 300+ weekly tickets in ServiceNow across Windows and macOS, sustaining SLA adherence.
+* Managed user provisioning via Active Directory, enforcing least-privilege access controls.
+
+TECHNICAL SKILLS
+Languages: Python, SQL
+Cloud & DevOps: AWS (EC2, S3, IAM, VPC, CloudWatch), Azure, Git
+Operations: Linux, Windows Server, Active Directory, iLO, iDRAC, IPMI
+Tools: ServiceNow, Jira
+
+EDUCATION & CERTIFICATIONS
+M.S. Software Engineering | Example State University 2025
+B.S. Data Analytics | Example State University 2024
+* AWS Certified Solutions Architect, AWS Certified Cloud Practitioner, CompTIA Data+, ITIL 4

@@ -2,7 +2,14 @@ import {
   parsePeriod,
   type PeriodEndpoint,
 } from "../vendor/schema/resume/period";
-import { getHeadingKind, joinWrappedText, startsContinuation } from "./fallback-parser";
+import {
+  getHeadingKind,
+  joinWrappedText,
+  parseResumeText,
+  sourceSections,
+  splitTopLevel,
+  startsContinuation,
+} from "./fallback-parser";
 import {
   emptyParsedResume,
   parsedResumeSchema,
@@ -39,7 +46,8 @@ export function sourceLineCovered(line: string, values: string[]) {
     .map(normalizeImport)
     .filter((v) => v && normalized.includes(v));
   const coveredTokens = new Set(fragments.flatMap(tokens));
-  const required = tokens(normalized);
+  // "Title at Company" rows: "at" only joins the fields it sits between.
+  const required = tokens(normalized).filter((t) => t !== "at");
   return required.length > 0 && required.every((t) => coveredTokens.has(t));
 }
 
@@ -51,7 +59,7 @@ export function skillsLabelLineCovered(line: string, skills: string[]) {
   const match = /^([^:\t|]+?)(?:[ \t]*[:|][ \t]*| {2,}|\t+)(.+)$/.exec(line.trim());
   if (!match || match[1].trim().split(/\s+/).length > 4) return false;
   const have = new Set(skills.map(normalizeImport));
-  const parts = match[2].split(/[,;|•●▪◦‣·]/);
+  const parts = splitTopLevel(match[2], /[,;|•●▪◦‣·]/);
   const items = (parts.length > 1 ? parts : match[2].split(/\t+| {2,}/))
     .map(normalizeImport)
     .filter(Boolean);
@@ -77,6 +85,76 @@ function sortJobsNewestFirst(jobs: ParsedResume["experience"]) {
     })
     .sort((a, b) => b.ongoing - a.ongoing || b.end - a.end || b.start - a.start)
     .map(({ job }) => job);
+}
+
+type Bucket = "summary" | "experience" | "education" | "skills";
+const bucketFilled = (resume: ParsedResume, kind: Bucket) =>
+  kind === "summary" ? Boolean(resume.summary.trim()) : resume[kind].length > 0;
+
+/**
+ * Rule (12-21, NO_LOST_SECTION): every summary, experience, education or skills section of the source comes out as that
+ * section, whichever sorter ran. Returns the source sections the sorted resume is missing (empty = nothing lost).
+ */
+export function lostSections(sourceText: string, resume: ParsedResume) {
+  return sourceSections(sourceText)
+    .filter((s): s is typeof s & { kind: Bucket } => s.kind !== "other")
+    .filter((s) => !bucketFilled(resume, s.kind));
+}
+
+/** A section the sorter missed is sorted again on its own from the source text; its lines leave Skills if they landed there. */
+function restoreLostSections(sourceText: string, resume: ParsedResume) {
+  for (const lost of lostSections(sourceText, resume)) {
+    if (bucketFilled(resume, lost.kind)) continue;
+    const block = parseResumeText(["-", lost.heading, ...lost.lines].join("\n"));
+    const heading = getHeadingKind(lost.heading) ? lost.heading : lost.kind;
+    const again = block[lost.kind].length
+      ? block
+      : parseResumeText(["-", heading, ...lost.lines].join("\n"));
+    if (lost.kind === "summary") resume.summary = again.summary;
+    else if (lost.kind === "skills") resume.skills = again.skills;
+    else if (lost.kind === "education") resume.education = again.education;
+    else resume.experience = again.experience;
+    if (lost.kind !== "skills") {
+      const blockText = normalizeImport(lost.lines.join("\n"));
+      const skillsText = normalizeImport(
+        sourceSections(sourceText)
+          .filter((s) => s.kind === "skills")
+          .flatMap((s) => s.lines)
+          .join("\n"),
+      );
+      resume.skills = resume.skills.filter((item) => {
+        const n = normalizeImport(item);
+        return !n || !blockText.includes(n) || skillsText.includes(n);
+      });
+    }
+  }
+}
+
+/**
+ * Rule (12-21, NO_ADDED_LENGTH): a sorter may move the person's lines, never repeat them. A line, bullet or skill that comes out
+ * more often than the source has it is dropped after its first places (the AI read had put a skills line in Skills and Other).
+ */
+function dropRepeats(source: string, resume: ParsedResume) {
+  const seen = new Map<string, number>();
+  const keep = (value: string) => {
+    const n = normalizeImport(value);
+    if (n.length < 12) return true; // short items ("SQL") legitimately repeat inside longer lines
+    const used = (seen.get(n) ?? 0) + 1;
+    seen.set(n, used);
+    return used <= source.split(n).length - 1;
+  };
+  for (const job of resume.experience) job.bullets = job.bullets.filter(keep);
+  for (const school of resume.education) school.details = school.details.filter(keep);
+  resume.skills = resume.skills.filter(keep);
+  // A line put in Other that the rest of the resume already holds is a repeat (unless the source has it twice).
+  const rest = importStrings({ ...resume, other: [] });
+  for (const section of resume.other)
+    section.lines = section.lines.filter(
+      (line) =>
+        keep(line) &&
+        !(source.split(normalizeImport(line)).length - 1 <= 1 && sourceLineCovered(line, rest)),
+    );
+  resume.other = resume.other.filter((section) => section.lines.length > 0);
 }
 
 /** Reject unsupported model strings, then retain every uncovered line in original order. */
@@ -116,6 +194,8 @@ export function reconcileImport(sourceText: string, parsed: unknown) {
     }
     return joined;
   };
+  restoreLostSections(sourceText, resume);
+  dropRepeats(source, resume);
   for (const job of resume.experience) job.bullets = joinAdjacent(job.bullets);
   for (const school of resume.education) school.details = joinAdjacent(school.details);
   resume.experience = sortJobsNewestFirst(resume.experience);

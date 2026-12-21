@@ -158,6 +158,46 @@ export async function usePackCredit(
   };
 }
 
+/** What a 10-pack code box shows for a refused code (nothing is spent on any of these). */
+export const CODE_REASON: Record<string, string> = {
+  bad_code: "Use letters, numbers and dashes only.",
+  unknown_code: "Code not found. Check it and try again.",
+  used_up: "This code has no uses left.",
+};
+export const normalizeCode = (value: string) => value.replace(/\s/g, "").toUpperCase();
+
+/** 12-21: a 10-pack code (the same code the Tailor's "Have a 10-pack code?" box takes) unlocks THIS resume, one use, once.
+ * NO_CLIENT_ENTITLEMENT: only the server's answer unlocks; it spends atomically and never twice for one resume. */
+export async function useCode(
+  resumeId: string,
+  data: ResumeData,
+  code: string,
+  token?: string,
+): Promise<Access & { spent: boolean; reason?: string; usesLeft?: number }> {
+  const { ready, content } = downloadReadiness(data);
+  if (!ready) throw new Error(EMPTY_RESUME_MESSAGE);
+  const tailor = tailorSession(resumeId);
+  const json = await call({
+    action: "use_code",
+    code: normalizeCode(code),
+    content,
+    resume_id: resumeId,
+    ...(token ? { access_token: token } : {}),
+    ...(tailor ? { tailor_session: tailor } : {}),
+  });
+  const via = json.via === "pro" || json.via === "paid" ? json.via : null;
+  const source =
+    json.source === "tailor" || json.source === "pack" ? json.source : undefined;
+  return {
+    unlocked: json.unlocked === true && via !== null,
+    via,
+    source,
+    spent: json.spent === true,
+    reason: typeof json.reason === "string" ? json.reason : undefined,
+    usesLeft: typeof json.uses_left === "number" ? json.uses_left : undefined,
+  };
+}
+
 /** Creates the $1 Stripe Checkout and returns its URL, or null when this resume is already paid (no second checkout). */
 export async function createCheckout(
   resumeId: string,

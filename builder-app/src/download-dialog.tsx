@@ -5,8 +5,11 @@ import {
   PRICE_LABEL,
   PRO_LABEL,
   TRUST_LINE,
+  CODE_REASON,
   createCheckout,
+  normalizeCode,
   packCredits,
+  useCode,
   usePackCredit,
   verifyAccess,
   type Access,
@@ -120,6 +123,13 @@ export function DownloadDialog({
   const [accessState, setState] = useState<State>({ kind: "checking" });
   const state = ready ? accessState : { kind: "blocked" as const };
   const [restoreNote, setRestoreNote] = useState("");
+  // 12-21 code box: the same "Have a 10-pack code?" the Tailor has. Its slot is always laid out (NO_SHIFT: opening it moves nothing).
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [codeNote, setCodeNote] = useState("");
+  const [codeBusy, setCodeBusy] = useState(false);
+  const codeInput = useRef<HTMLInputElement>(null);
+  const codeToggle = useRef<HTMLButtonElement>(null);
   const check = useCallback(async (): Promise<Access> => {
     const token = await store.accessToken?.();
     return verifyAccess(resumeId, token);
@@ -216,6 +226,40 @@ export function DownloadDialog({
       fail(e);
     }
   };
+  const applyCode = async () => {
+    const value = normalizeCode(code);
+    if (!value || codeBusy) return;
+    if (!/^[A-Z0-9-]{4,64}$/.test(value)) return setCodeNote(CODE_REASON.bad_code);
+    if (!downloadReadiness(latestData.current).ready) return;
+    setCodeBusy(true);
+    setCodeNote("Checking your code...");
+    try {
+      const token = await store.accessToken?.();
+      const a = await useCode(resumeId, latestData.current, value, token);
+      if (a.unlocked && a.via) {
+        setCodeNote("");
+        setState({ kind: "unlocked", via: a.via, source: a.source });
+        if (a.spent && a.usesLeft !== undefined)
+          setRestoreNote(
+            `Code used. ${a.usesLeft} ${a.usesLeft === 1 ? "use" : "uses"} left on this code.`,
+          );
+      } else
+        setCodeNote(
+          CODE_REASON[a.reason ?? ""] ?? "Code not used. Nothing was spent.",
+        );
+    } catch (e) {
+      setCodeNote(ATSFriendlyError(e, "codeCheck"));
+    } finally {
+      setCodeBusy(false);
+    }
+  };
+  const closeCode = () => {
+    setCodeOpen(false);
+    setCode("");
+    setCodeNote("");
+    // the toggle is shown again on the next render; focus it then
+    requestAnimationFrame(() => codeToggle.current?.focus({ preventScroll: true }));
+  };
   const download = async () => {
     if (!downloadReadiness(latestData.current).ready) return;
     // The server is asked again at the moment of download, not just when the dialog opened.
@@ -286,7 +330,7 @@ export function DownloadDialog({
             : ". PDF and Word are unlocked for this resume."}
         </p>
       )}
-      {restoreNote && state.kind === "locked" && (
+      {restoreNote && (state.kind === "locked" || unlocked) && (
         <p role="status">{restoreNote}</p>
       )}
       {state.kind === "error" && <p role="alert">{state.message}</p>}
@@ -335,6 +379,76 @@ export function DownloadDialog({
           >
             Use 1 pack credit ({state.credits} left)
           </button>
+        )}
+        {state.kind === "locked" && (
+          <div className="code-slot" data-paywall="code" data-open={codeOpen}>
+            <button
+              ref={codeToggle}
+              type="button"
+              className="link-button code-toggle"
+              aria-expanded={codeOpen}
+              aria-controls="download-code-row"
+              hidden={codeOpen}
+              onClick={() => {
+                setCodeOpen(true);
+                requestAnimationFrame(() =>
+                  codeInput.current?.focus({ preventScroll: true }),
+                );
+              }}
+            >
+              Have a 10-pack code?
+            </button>
+            <form
+              id="download-code-row"
+              className="code-row"
+              hidden={!codeOpen}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void applyCode();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  closeCode();
+                }
+              }}
+            >
+              <label className="sr-only" htmlFor="download-code">
+                10-pack code
+              </label>
+              <input
+                ref={codeInput}
+                id="download-code"
+                type="text"
+                value={code}
+                placeholder="PACK-XXXX-XXXX"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                aria-describedby="download-code-note"
+                aria-invalid={Boolean(codeNote) && !codeBusy}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  if (!codeBusy) setCodeNote("");
+                }}
+              />
+              <button type="submit" disabled={codeBusy || !normalizeCode(code)}>
+                {codeBusy ? "Checking..." : "Apply"}
+              </button>
+              <button
+                type="button"
+                className="link-button"
+                aria-label="Close the code box"
+                onClick={closeCode}
+              >
+                Close
+              </button>
+            </form>
+            <small id="download-code-note" className="code-note" role="status">
+              {codeOpen ? codeNote : ""}
+            </small>
+          </div>
         )}
         {state.kind === "locked" && (
           <button
