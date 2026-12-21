@@ -82,14 +82,26 @@
   window.soFirstTouch = firstTouch;
 
   var CHECKOUT_MODES = { tailor: 1, create_subscription: 1, buy_pack: 1 }, CHECKOUT_ACTIONS = { create_session: 1 };
+  var GRADER_RELAY = 'https://jjiizicwjldusuteffnb.supabase.co/functions/v1/grader-relay';
   var isN8n = function (u) { return /^https:\/\/n8n\.stromation\.com\/webhook\//.test(u); };
   window.soAttribBody = function (url, body) {
-    if (!isN8n(String(url || '')) || typeof body !== 'string') return body;
+    if (typeof body !== 'string') return body;
+    url = String(url || '');
+    var isGrader = url === GRADER_RELAY;
+    if (!isGrader && !isN8n(url)) return body;
     try {
       var b = JSON.parse(body);
       if (!b || typeof b !== 'object' || Array.isArray(b)) return body;
+      var hasFt = Object.prototype.hasOwnProperty.call(b, 'ft');
+      if (isGrader) {
+        if (b.mode !== 'grade-email' || hasFt) return body;
+        var graderFt = firstTouch();
+        if (!graderFt) return body;
+        b.ft = graderFt;
+        return JSON.stringify(b);
+      }
       if (!CHECKOUT_MODES[b.mode] && !CHECKOUT_ACTIONS[b.action]) return body;
-      var tag = read(), ft = firstTouch(), hasFt = Object.prototype.hasOwnProperty.call(b, 'ft');
+      var tag = read(), ft = firstTouch();
       if ((!tag || b.so_src) && !ft && !hasFt) return body;
       if (tag && !b.so_src) {
         b.so_src = tag.so_src;

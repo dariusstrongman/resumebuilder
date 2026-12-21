@@ -155,6 +155,26 @@ ok(JSON.stringify(b.ft) === JSON.stringify({ med: 'b'.repeat(40), camp: 'c'.repe
 p = boot('', { [FT_KEY]: JSON.stringify({ src: '<script>', med: 'x y', camp: '+bad', ref: 'javascript:alert(1)', land: 'no-slash', t: NOW }) });
 ok(p.win.SelfOperate.firstTouch() === null && !('ft' in p.send(N8N, { mode: 'tailor' })), 'an entirely invalid touch is omitted');
 
+// Simulate an older app.js that sends the grader email without first touch.
+p = boot('?utm_source=SelfOperate&utm_medium=Email&utm_campaign=alex-j12&so=job_123');
+const graderBody = { mode: 'grade-email', email: 'visitor@example.com' };
+b = p.send(GRADER, graderBody);
+ok(JSON.stringify(b) === JSON.stringify({ ...graderBody, ft: taggedFt }), 'fetch wrapper adds only cleaned first touch to the grader email POST');
+
+const graderPassthrough = [
+  [GRADER, 'POST', '{ "mode": "tailor" }', 'a different grader mode'],
+  [GRADER, 'POST', '{ "mode": "grade-email", "ft": { "src": "existing" } }', 'existing grader first touch'],
+  [GRADER, 'POST', '{ "mode": "grade-email", "ft": null }', 'explicitly null grader first touch'],
+  [GRADER, 'PUT', '{ "mode": "grade-email" }', 'a non-POST grader request'],
+  [GRADER + '?test=1', 'POST', '{ "mode": "grade-email" }', 'the grader URL with a query string'],
+  [GRADER.replace('/grader-relay', '/other-function'), 'POST', '{ "mode": "grade-email" }', 'another Supabase function'],
+  ['https://abc.supabase.co/functions/v1/grader-relay', 'POST', '{ "mode": "grade-email" }', 'a different Supabase host'],
+];
+for (const [target, method, body, label] of graderPassthrough) {
+  p.win.fetch(target, { method, body });
+  ok(p.calls.at(-1)[1].body === body, `fetch wrapper leaves ${label} unchanged`);
+}
+
 // Exercise the real app.js grader email call with the browser fetch stub.
 p = boot('', {}, NOW, { land: landing, referrer: 'https://example.org/search?q=private' });
 let [url, init] = p.sendGrader();
