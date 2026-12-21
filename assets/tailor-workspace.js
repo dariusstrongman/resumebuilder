@@ -21,6 +21,7 @@ const pages = select('#go-pages');
 const promo = select('#promoCode');
 const promoWrap = select('#promoInputWrap');
 const promoToggle = select('#promoToggle');
+const postingTitle = select('#go-job-title label');
 const draftKey = 'atshack:tailor:workspace-draft';
 const session = window.ATSTailorSession;
 let text = '';
@@ -240,6 +241,7 @@ function applyMode() {
   const cleanup = mode === 'cleanup';
   form.dataset.mode = mode;
   job.disabled = cleanup;
+  postingTitle.textContent = cleanup ? "What we'll fix" : 'The job posting';
   select('[data-word-count]').style.visibility = cleanup ? 'hidden' : '';
   select('[data-lab="tailor"]').hidden = cleanup;
   select('[data-lab="cleanup"]').hidden = !cleanup;
@@ -388,5 +390,10 @@ if (saved?.promoOpen || code) {
 form.addEventListener('input', saveDraft);
 form.addEventListener('change', saveDraft);
 promoToggle.addEventListener('click', saveDraft);
+document.addEventListener('atshack:promo', saveDraft);
 document.addEventListener('resumego:auth-ready', saveDraft);
+document.addEventListener('DOMContentLoaded', () => {
+  const trustLine = select('.action-card > .trust-line');
+  if (trustLine) select('.workspace-options').after(trustLine);
+});
 restoreWorkspaceResult();
