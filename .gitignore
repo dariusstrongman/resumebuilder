@@ -32,3 +32,6 @@ extension-build/
 builder-app/node_modules/
 builder-app/e2e/out/
 builder-app/local-builds/
+
+# Local Playwright screenshots for the home step previews
+/_steps_shots/*.png

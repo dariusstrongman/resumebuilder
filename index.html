@@ -9,6 +9,7 @@
 <meta name="description" content="ATSHack rewrites your resume around one job posting, using only what you have actually done. A clean PDF and an editable Word file by email in about 60 seconds. $1, no account.">
 <meta property="og:title" content="ATSHack: your resume, rewritten for the job you want"><meta property="og:description" content="Your resume, rewritten around one job posting, using only what you have actually done. PDF and Word by email. $1."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/home-steps.css">
 <style>@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
 @font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
 @font-face{font-family:"Bricolage";src:url(/assets/fonts/bricolage-grotesque.woff2) format("woff2");font-weight:300 800;font-display:optional}
@@ -324,32 +325,6 @@ dialog.dlg::backdrop{background:rgba(8,18,36,.72)}
 .look__bar i{width:9px;height:9px;border-radius:50%;background:#D3D9E5}
 .look__bar .u{margin-left:6px}
 .look__bar .lk{margin-left:auto;font:700 11px/1 var(--f-text);letter-spacing:.06em;text-transform:uppercase;background:var(--field);color:#fff;border-radius:6px;padding:5px 7px}
-.look__in{padding:14px 14px 16px;display:grid;gap:10px}
-.lk-k{font:700 11.5px/1 var(--f-text);letter-spacing:.07em;text-transform:uppercase;color:#56607A;display:flex;align-items:center;gap:7px}
-.lk-k b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--act);color:var(--act-ink,#1A1200);font-size:12px;letter-spacing:0}
-.lk-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.lk-opt{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px}
-.lk-opt strong{display:block;font-size:13px}.lk-opt span{font-size:12px;color:#56607A}
-.lk-opt--on{border-color:var(--field);box-shadow:inset 0 0 0 1px var(--field);background:#F3F6FC}
-.lk-tabs{display:inline-flex;gap:4px;background:#EEF2F8;border-radius:8px;padding:3px;font-size:12.5px;font-weight:600;width:max-content}
-.lk-tabs span{padding:5px 10px;border-radius:6px;color:#56607A}.lk-tabs .on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.lk-file{display:flex;align-items:center;gap:10px;border:1.5px dashed #B9C3D6;border-radius:10px;padding:9px 11px;font-size:13px}
-.lk-file small{color:#56607A;font-size:12px}
-.lk-file .ficon{font:800 11px/1 var(--f-text);color:#fff;background:#C2362B;border-radius:5px;padding:5px 6px}
-.lk-post{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.5;color:#2A3346;max-height:104px;overflow:hidden;position:relative}
-.lk-post::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(rgba(255,255,255,0),#fff)}
-.lk-post mark{background:#FFE2A8;color:inherit;border-radius:3px;padding:0 2px}
-.lk-check{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px}
-.lk-check i{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid #9AA5BA;margin-top:1px}
-.lk-check .pill{margin-left:auto;font:700 11.5px/1 var(--f-text);background:#FFF1D6;color:#5A3D00;border-radius:6px;padding:4px 6px}
-.lk-in{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink-3);font-size:13px}
-.lk-go{display:flex;align-items:center;justify-content:space-between;background:transparent;color:var(--ink);border:1.5px dashed #B9C2D3;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px}
-.lk-go span{background:var(--field);color:#fff;border-radius:6px;padding:4px 7px;font-size:12.5px}
-.lk-note{font-size:12px;color:#56607A;margin:0}
-.lk-terms{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0;padding:0}
-.lk-terms li,.lk-terms span{background:#FFE2A8;color:#3A2A00;border-radius:6px;padding:3px 7px;font-size:12.5px;font-weight:600}
-.lk-count{display:flex;align-items:center;gap:10px;font-size:13px}.lk-count b{font:800 20px/1 var(--f-text);white-space:nowrap;flex:none}
-
 /* 12-02 interact_check: carousel dots were 10px targets; the button is now 24px with the dot drawn inside */
 .dots button{width:24px;height:40px;background:none!important;display:grid;place-items:center}
 .dots button::before{content:"";width:10px;height:10px;border-radius:99px;background:#C7CFDD;transition:width .2s,background .2s}
@@ -1275,13 +1250,93 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <p class="sub">About two minutes, start to finish. $1, no account.</p><p class="swipe" aria-hidden="true">Swipe or use the arrows for all three steps</p></div>
 <ol class="steps" id="how-steps" tabindex="0" aria-label="Three steps, swipe or use the arrow keys">
 <li class="step"><p class="step__n">Step one</p><h3>Add your resume and the posting</h3><p>Upload a PDF or Word file (up to 5MB) or paste the text, then paste the full job posting.</p>
-<figure class="look" data-proof="view" data-design-width="480" role="img" aria-label="Resume and job posting fields from the tailor form, with Minh's real posting">
+<figure class="look" data-proof="view" data-design-width="480" role="img" aria-label="The tailor workspace with junior-data-analyst.pdf and the sample job posting">
 <div class="look__bar" aria-hidden="true"><i></i><i></i><i></i><span class="u">atshack.com/tailor</span></div>
-<div class="look__in" aria-hidden="true"><div class="lk-k"><b>1</b> Your resume</div><div class="lk-tabs"><span class="on">Upload file</span><span>Paste text</span></div><div class="lk-file"><span class="ficon">PDF</span><span>junior-data-analyst.pdf<br><small>PDF or Word · up to 5MB</small></span></div><div class="lk-k"><b>2</b> Job posting</div><div class="lk-post lk-post--real">Write SQL queries against our Snowflake warehouse and build Tableau dashboards for the product and sales teams. Clean and join data in Python (pandas), run A/B test readouts, and present findings to stakeholders. Bachelor&#x27;s in a quantitative field; 0 to 2 years of experience, internships count.</div><div class="lk-note">Paste the full posting, not a link.</div></div></figure><p class="step__files"><a href="/resume-grader.html">Grade your resume free first</a> · <a href="/how-it-works.html">Read the full walkthrough</a></p></li>
+<div class="step-preview" data-step-preview="workspace" aria-hidden="true">
+  <div class="step-preview__panel">
+    <div class="step-preview__heading"><strong>Your resume</strong> <small>junior-data-analyst.pdf</small></div>
+    <div class="step-preview__stage">
+      <div class="step-preview__drop">
+        <span class="step-preview__drop-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 17v-6m-2.5 2.5L12 11l2.5 2.5"/></svg>
+        </span>
+        <strong>Upload your resume</strong>
+        <span>Drop a PDF or Word file here, up to 5 MB.</span>
+        <div class="step-preview__actions">
+          <span class="step-preview__action step-preview__action--navy">Choose file</span>
+          <span class="step-preview__action">Paste text</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="step-preview__panel">
+    <div class="step-preview__heading"><strong>The job posting</strong> <small>46 words</small></div>
+    <div class="step-preview__posting">Write SQL queries against our Snowflake warehouse and build Tableau dashboards for the product and sales teams. Clean and join data in Python (pandas), run A/B test readouts, and present findings to stakeholders. Bachelor&#x27;s in a quantitative field; 0 to 2 years of experience, internships count.</div>
+  </div>
+</div>
+</figure><p class="step__files"><a href="/resume-grader.html">Grade your resume free first</a> · <a href="/how-it-works.html">Read the full walkthrough</a></p></li>
 <li class="step"><p class="step__n">Step two</p><h3>Pay $1, add a cover letter if you like</h3><p>A matching cover letter is $0.50 more. Choose one page or two, and where to send the files.</p>
-<figure class="look" data-proof="view" data-design-width="480" role="img" aria-label="How the ATSHack checkout looks: a cover letter for $0.50 more, your email, one or two pages, Tailor my resume for $1.00"><div class="look__bar" aria-hidden="true"><i></i><i></i><i></i><span class="u">atshack.com/tailor</span></div><div class="look__in" aria-hidden="true"><div class="lk-check"><i></i><span><strong>Add a matching cover letter</strong><br><span class="lk-note">Same tone, addressed to the company</span></span><span class="pill">+$0.50</span></div><div class="lk-k"><b>3</b>Email</div><div class="lk-in">you@example.com</div><div class="lk-note">Have a 10-pack code? You enter it here too.</div><div class="lk-k">Resume length</div><div class="lk-seg"><div class="lk-opt lk-opt--on"><strong>1 page</strong><span>highly recommended for ATS</span></div><div class="lk-opt"><strong>2 pages</strong><span>long career, many accomplishments</span></div></div><div class="lk-go">Tailor my resume<span>$1.00</span></div><div class="lk-note">Paid once via Stripe. Delivered to your inbox. Broken or unusable output? We regenerate it or refund your dollar.</div></div></figure><p class="step__files"><a href="/pricing.html">View all plans and prices</a> · <a href="/help.html">Read the refund policy</a></p></li>
+<figure class="look" data-proof="view" data-design-width="480" role="img" aria-label="Checkout with Tailor for a job selected, an email field, an optional cover letter for $0.50, and a one-page resume for $1.00">
+<div class="look__bar" aria-hidden="true"><i></i><i></i><i></i><span class="u">atshack.com/tailor</span></div>
+<div class="step-preview" data-step-preview="checkout" aria-hidden="true">
+  <div class="step-preview__panel">
+    <div class="step-preview__heading">Checkout</div>
+    <div class="step-preview__checkout">
+      <div class="step-preview__field">
+        <strong>What do you need?</strong>
+        <div class="step-preview__segments">
+          <div class="step-preview__segment step-preview__segment--selected"><strong>Tailor for a job</strong> <small>Have a posting</small></div>
+          <div class="step-preview__segment"><strong>Clean up</strong> <small>No posting</small></div>
+        </div>
+      </div>
+      <div class="step-preview__field">
+        <strong>Email address</strong>
+        <span class="step-preview__hint">We send the PDF + Word here. Allow a few minutes for delivery.</span>
+        <div class="step-preview__control step-preview__control--placeholder">you@example.com</div>
+      </div>
+      <div class="step-preview__cover">
+        <span class="step-preview__checkbox"></span>
+        <div class="step-preview__field">
+          <div class="step-preview__cover-label">Add a cover letter <span class="step-preview__price">+$0.50</span></div>
+          <small class="step-preview__hint">Written for your job posting</small>
+        </div>
+      </div>
+      <div class="step-preview__field">
+        <strong>Resume length</strong>
+        <div class="step-preview__control step-preview__select">1 page</div>
+      </div>
+      <div class="step-preview__field">
+        <div class="step-preview__pay">Tailor my resume · $1.00</div>
+        <small class="step-preview__trust">Secure checkout by Stripe · Free fix or refund</small>
+      </div>
+      <div class="step-preview__promo">Have a 10-pack code?</div>
+    </div>
+  </div>
+</div>
+</figure><p class="step__files"><a href="/pricing.html">View all plans and prices</a> · <a href="/help.html">Read the refund policy</a></p></li>
 <li class="step"><p class="step__n">Step three</p><h3>Open your inbox</h3><p>In about 60 seconds: a PDF to send and an editable Word file. Review both before you apply.</p>
-<figure class="look" data-proof="view" data-design-width="480" role="img" aria-label="What arrives: a PDF and a Word file; on this sample, 8 of 8 posting terms are on the page"><div class="look__bar" aria-hidden="true"><i></i><i></i><i></i><span class="u">your inbox</span></div><div class="look__in" aria-hidden="true"><div class="lk-count"><b>8 of 8</b><span>terms from the Junior Data Analyst posting are on the sample page</span></div><p class="lk-terms"><span>SQL</span><span>Snowflake</span><span>Tableau</span><span>dashboards</span><span>Python</span><span>pandas</span><span>A/B test</span><span>stakeholders</span></p><div class="lk-file" style="border-style:solid"><span class="ficon">PDF</span><span>Minh-Tran-tailored.pdf<br><small>to send</small></span></div><div class="lk-file" style="border-style:solid"><span class="ficon" style="background:#2B5BD7">DOCX</span><span>Minh-Tran-tailored.docx<br><small>to edit in Word</small></span></div></div></figure><p class="step__files"><a href="/samples/junior-data-analyst.pdf?v=1221" target="_blank" rel="noopener">Open this sample PDF</a> · <a href="/samples/junior-data-analyst.docx?v=1221">Download this sample Word file</a></p></li>
+<figure class="look" data-proof="view" data-design-width="480" role="img" aria-label="Your tailored resume is ready. Minh Tran’s PDF and Word files are attached, with 8 of 8 posting terms matched in the sample.">
+<div class="look__bar" aria-hidden="true"><i></i><i></i><i></i><span class="u">your inbox</span></div>
+<div class="step-preview step-preview--inbox" data-step-preview="inbox" aria-hidden="true">
+  <div class="step-preview__email-header"><img src="/assets/email/logo.png" alt="" width="1130" height="222"></div>
+  <div class="step-preview__email">
+    <strong class="step-preview__subject">Your tailored resume is ready</strong>
+    <div class="step-preview__email-box">
+      <strong>Attached files</strong>
+      <span class="step-preview__attachment">Minh-Tran-tailored.pdf</span>
+      <span class="step-preview__attachment">Minh-Tran-tailored.docx</span>
+    </div>
+    <div class="step-preview__email-box">
+      <strong>ATS match for this job</strong>
+      <span class="step-preview__match">8 of 8</span>
+      <ul class="step-preview__terms">
+        <li>SQL</li><li>Snowflake</li><li>Tableau</li><li>dashboards</li>
+        <li>Python</li><li>pandas</li><li>A/B test</li><li>stakeholders</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</figure><p class="step__files"><a href="/samples/junior-data-analyst.pdf?v=1221" target="_blank" rel="noopener">Open this sample PDF</a> · <a href="/samples/junior-data-analyst.docx?v=1221">Download this sample Word file</a></p></li>
 </ol>
 <div class="arrows steps-nav" aria-label="How it works navigation"><button type="button" data-step-prev data-prev aria-label="Previous step" aria-controls="how-steps">‹</button><div class="dots" data-step-dots></div><button type="button" data-step-next data-next aria-label="Next step" aria-controls="how-steps">›</button></div></div></section><section class="sec sec--deep" id="features" aria-labelledby="fmt-h"><div class="wrap fmt">
 <div class="fmt__l"><div class="stat"><span class="kicker">Why one resume per job</span><p class="stat__n">88%</p>

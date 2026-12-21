@@ -1,0 +1,5 @@
+# Fixed delivery-email copy transcribed from _email_ref.png.
+# Refresh these lines from the email kit when the delivery email changes.
+Your tailored resume is ready
+Attached files
+ATS match for this job
