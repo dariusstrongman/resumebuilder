@@ -15,6 +15,7 @@ var WEBHOOK_URL       = 'https://n8n.stromation.com/webhook/resume-tailor';
 })();
 var HEALTH_URL        = 'https://n8n.stromation.com/webhook/health';
 // Server relay (12-15): adds the shared token + visitor IP, then calls the n8n lead workflow.
+var GRADER_EMAIL_VARIANT = 'email_top_1221'; // GA param: which grader result layout a visitor saw
 var GRADER_EMAIL_URL  = 'https://jjiizicwjldusuteffnb.supabase.co/functions/v1/grader-relay';
 var MAX_RESUME_CHARS = 50000;
 var MAX_JOB_CHARS = 20000;
@@ -638,6 +639,25 @@ function renderGraderResult(d) {
         + '</div>'
         + '<div class="grader-details-col">';
 
+    // Email ask FIRST, directly under the score (12-21 lead fix). May-Jun 2026 it sat here and
+    // 37-48% of graders gave an email; the 07-03 rebuild moved it below the issues, the $1 pitch
+    // and (12-10) the next-step links, framed as a consolation, and the rate fell to 11-15%.
+    var reportHead = issues.length
+        ? 'Get your full report free: all ' + issues.length + (issues.length === 1 ? ' issue' : ' issues') + ' and how to fix each one'
+        : 'Get your full report free';
+    html += '<div class="grader-email-capture" id="graderEmailCapture" data-variant="' + GRADER_EMAIL_VARIANT + '">'
+      + '<h4>' + reportHead + '</h4>'
+      + '<p>We email the complete breakdown: every issue with the fix you can make yourself, plus the strengths worth keeping.</p>'
+      + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
+        + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false">'
+          // The note sits in a band that is always reserved; a typo hint takes its place, so nothing moves.
+          + '<p class="grader-email-note">One email. No spam. Unsubscribe with a click.</p></div>'
+        + '<button type="submit" class="submit-btn submit-btn--inline" id="graderEmailBtn">'
+          + '<span class="submit-btn__label">Email my free report</span>'
+        + '</button>'
+      + '</form>'
+    + '</div>';
+
     // High-score reframe: a 90+ generic score can still get filtered out by
     // a specific job's ATS. The pitch is "your resume is great, but ATS
     // doesn't grade you generically — it grades you against the posting."
@@ -662,7 +682,7 @@ function renderGraderResult(d) {
             html += '<div class="grader-issues">'
               + '<h4>' + issues.length + (issues.length === 1 ? ' issue is' : ' issues are') + ' dragging your score down</h4>'
               + '<ul>' + shownIssues + '</ul>'
-              + (issues.length > 3 ? '<p class="grader-issues-more">+ ' + (issues.length - 3) + ' more found. The full list is in your emailed report below.</p>' : '')
+              + (issues.length > 3 ? '<p class="grader-issues-more">+ ' + (issues.length - 3) + ' more found. The full list is in your free report above.</p>' : '')
             + '</div>';
         }
 
@@ -697,22 +717,6 @@ function renderGraderResult(d) {
       + nextSteps.map(function(n) { return '<li>' + n[0] + ' <a href="' + n[1] + '">' + n[2] + ' &rarr;</a></li>'; }).join('')
       + '</ol></div>';
 
-    // Email capture: the exit ramp for people not fixing it today,
-    // not the headline next step.
-    html += '<div class="grader-email-capture" id="graderEmailCapture">'
-      + (score < 90
-          ? '<h4>Not fixing it today? At least keep the report.</h4>'
-            + '<p>We will email the full breakdown: every issue, every strength worth keeping, and how to fix each one yourself.</p>'
-          : '<h4>Want the full breakdown? It is free.</h4>'
-            + '<p>Drop your email and we will send the in-depth report: ATS compatibility score, every strength worth keeping, and every gap with how to fix it.</p>')
-      + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
-        + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false"></div>'
-        + '<button type="submit" class="submit-btn submit-btn--inline" id="graderEmailBtn">'
-          + '<span class="submit-btn__label">Email my full report</span>'
-        + '</button>'
-      + '</form>'
-      + '<p class="grader-email-note">One email. No spam. Unsubscribe with a click.</p>'
-    + '</div>';
 
     html += '</div></div>'
       + '<div class="grader-reset-wrap"><button class="grader-reset" onclick="resetGrader()">Grade another resume</button></div>';
@@ -723,13 +727,35 @@ function renderGraderResult(d) {
 
     // Stash for the email-report handler.
     window._graderLastResult = d;
-    track('grader_result', { score: score, issues: issues.length });
+    track('grader_result', { score: score, issues: issues.length, variant: GRADER_EMAIL_VARIANT });
+    watchGraderEmailAsk(score);
 
     // Animate the gauge fill in after mount
     setTimeout(function() {
         var fill = resultEl.querySelector('.gauge-fill');
         if (fill) fill.style.strokeDashoffset = finalOffset.toFixed(2);
     }, 120);
+}
+
+// One GA event when the email ask is really seen (half of it on screen), so
+// 'gave email / saw the ask' is measurable per layout variant.
+function graderScoreBand(score) {
+    return score >= 90 ? '90+' : score >= 60 ? '60-89' : score >= 40 ? '40-59' : '0-39';
+}
+function watchGraderEmailAsk(score) {
+    var box = document.getElementById('graderEmailCapture');
+    if (!box) return;
+    var sent = false;
+    function shown() {
+        if (sent) return;
+        sent = true;
+        track('grader_email_ask_shown', { variant: GRADER_EMAIL_VARIANT, score_band: graderScoreBand(score) });
+    }
+    if (!('IntersectionObserver' in window)) { shown(); return; }
+    var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(en) { if (en.isIntersecting) { shown(); io.disconnect(); } });
+    }, { threshold: 0.5 });
+    io.observe(box);
 }
 
 function sendGraderReport(e) {
@@ -754,7 +780,8 @@ function sendGraderReport(e) {
     var prevLabel = label ? label.textContent : null;
     if (label) label.textContent = 'Sending…';
 
-    track('grader_email_capture', { email_domain: email.split('@')[1] || '' });
+    var band = graderScoreBand(Number(grade.score));
+    track('grader_email_capture', { email_domain: email.split('@')[1] || '', variant: GRADER_EMAIL_VARIANT, score_band: band });
 
     fetch(GRADER_EMAIL_URL, {
         method: 'POST',
@@ -772,22 +799,34 @@ function sendGraderReport(e) {
             btn.disabled = false;
             if (label && prevLabel) label.textContent = prevLabel;
             toast(ATSFriendlyError(data.error, 'email'), 'error');
+            track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
             return;
         }
+        track('grader_email_given', { variant: GRADER_EMAIL_VARIANT, score_band: band });
+        // Keep the box the same height so nothing below it moves.
+        capture.style.minHeight = capture.offsetHeight + 'px';
+        capture.classList.add('is-sent');
         capture.innerHTML = '<div class="grader-email-success">'
             + '<h4>Sent. Check your inbox.</h4>'
             + '<p>Your full report is on its way to <strong>' + escapeHtml(email) + '</strong>. '
             + 'It can take a minute. Check spam if you don’t see it.</p>'
-            + '<button class="submit-btn submit-btn--inline" onclick="upsellFromGrader()" style="margin-top:14px;">'
-              + '<span class="submit-btn__label">Fix all of this for $1</span>'
-              + '<span class="submit-btn__price">$1.00</span>'
-            + '</button>'
+            + '<ul class="grader-email-sent-list"><li>Every issue, worst first</li><li>The fix for each one</li><li>The strengths worth keeping</li></ul>'
+            + '<button type="button" class="grader-email-fixlink" onclick="upsellFromGrader()">Rather have it done for you? Fix my resume for $1 &rarr;</button>'
             + '</div>';
+        // NO_SHIFT guard: the sent box may never grow past the form's height; drop the list if it would.
+        var lockH = parseFloat(capture.style.minHeight) || 0;
+        if (lockH && capture.offsetHeight > lockH + 1) {
+            var list = capture.querySelector('.grader-email-sent-list');
+            if (list) list.remove();
+        }
+        var more = document.querySelector('.grader-issues-more');
+        if (more) more.textContent = more.textContent.replace('in your free report above', 'on its way to your inbox');
     })
     .catch(function(error) {
         btn.disabled = false;
         if (label && prevLabel) label.textContent = prevLabel;
         toast(ATSFriendlyError(error, 'email'), 'error');
+        track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
     });
 }
 
@@ -805,7 +844,7 @@ function upsellFromGrader() {
     var file = window._graderResumeFile;
     var lastScore = (window._graderLastResult && typeof window._graderLastResult.score === 'number') ? window._graderLastResult.score : null;
     window._checkoutSource = 'grader';
-    track('grader_upsell_click', lastScore !== null ? { score: lastScore } : {});
+    track('grader_upsell_click', lastScore !== null ? { score: lastScore, variant: GRADER_EMAIL_VARIANT } : { variant: GRADER_EMAIL_VARIANT });
 
     if (!uploadZone && window.ATSHandoff) {
         var go = function() { location.assign('/tailor.html'); };
