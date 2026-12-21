@@ -188,7 +188,7 @@ tpl = re.search(r'<template id="doc-registered-nurse-med-surg-ec"[^>]*>(.*?)</te
 if ho is None or ht is None:
     fails.append("index.html: hero original / tailored page markers missing")
 else:
-    if ho != html_for(hero_o):
+    if ho != html_for(hero_o, hero["matched"]):
         fails.append("index.html: hero original page differs from sample_originals.json (run build_sample_originals_html.py)")
     if not tpl or ht != tpl.group(1).replace('class="doc "', 'class="doc doc--full"', 1):
         fails.append("index.html: hero tailored page differs from the sample's own page (run build_sample_originals_html.py)")

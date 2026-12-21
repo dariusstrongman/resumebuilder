@@ -38,7 +38,6 @@ def plain(o):
 doc = open(IDX, encoding="utf-8", newline="").read()
 orig = {o["id"]: o for o in DATA["samples"]}
 hero_o = orig[HERO]
-doc = fill(doc, "orig-hero", html_for(hero_o))
 
 tp = re.search(r'<template id="doc-%s"[^>]*>(.*?)</template>' % HERO, doc, re.S)
 if not tp:
@@ -51,9 +50,10 @@ text = plain(hero_o)
 had = [t for t in facts["matched"] if re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(t.lower()), text)]
 lis = "".join(f'<li data-orig="{1 if t in had else 0}">{t}</li>' for t in facts["matched"])
 n = len(facts["matched"])
-terms = (f'<ul class="terms">{lis}</ul><p class="chip__found"><span class="hpost__n hpost__n--after">All {n} terms matched</span>'
+terms = (f'<ul class="terms">{lis}</ul><p class="chip__found" data-badge="{len(had)}/{n}"><span class="hpost__n hpost__n--after">All {n} terms matched</span>'
          f'<span class="hpost__n hpost__n--before">Her original had {len(had)} of {n}</span></p>')
 doc = fill(doc, "orig-terms", terms)
+doc = fill(doc, "orig-hero", html_for(hero_o, facts["matched"]))
 
 tpls = "".join(f'<template id="orig-{o["id"]}" data-title="{o["name"]}, original">{html_for(o)}</template>' for o in DATA["samples"])
 doc = fill(doc, "orig-templates", tpls)

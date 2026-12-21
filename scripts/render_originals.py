@@ -114,18 +114,25 @@ def raster(pdf, png, thumb):
     doc.close()
 
 
-def html_for(o):
+def html_for(o, terms=()):
+    """HTML copy of an original. `terms` (the posting terms) are marked where the original already has them."""
+    import re as _re
     e = html.escape
-    out = [f'<div class="odoc" aria-label="Original resume: {e(o["name"])}, as she or he pasted it in">',
+    pat = _re.compile("|".join(r"(?<![A-Za-z])%s(?![A-Za-z])" % _re.escape(e(t)) for t in sorted(terms, key=len, reverse=True)), _re.I) if terms else None
+
+    def m(t):
+        t = e(t)
+        return pat.sub(lambda x: f"<mark>{x.group(0)}</mark>", t) if pat else t
+    out = [f'<div class="odoc" aria-label="Original resume: {e(o["name"])}, as pasted in">',
            f'<p class="odoc__n">{e(o["name"])}</p><p class="odoc__c">{e(o["contact"].replace("  ·  ", " | "))}</p>',
-           f'<h6>Objective</h6><p>{e(o["objective"])}</p>']
+           f'<h6>Objective</h6><p>{m(o["objective"])}</p>']
     for sec in o["sections"]:
         out.append(f'<h6>{e(sec["h"])}</h6>')
         for j in sec.get("jobs", []):
-            out.append(f'<p class="odoc__r"><b>{e(j["t"])}</b><span>{e(j["d"])}</span></p><p class="odoc__w">{e(j["e"])}</p><ul>'
-                       + "".join(f"<li>{e(b)}</li>" for b in j["b"]) + "</ul>")
+            out.append(f'<p class="odoc__r"><b>{m(j["t"])}</b><span>{e(j["d"])}</span></p><p class="odoc__w">{m(j["e"])}</p><ul>'
+                       + "".join(f"<li>{m(b)}</li>" for b in j["b"]) + "</ul>")
         for ln in sec.get("lines", []):
-            out.append(f"<p>{e(ln)}</p>")
+            out.append(f"<p>{m(ln)}</p>")
     out.append("</div>")
     return "".join(out)
 
