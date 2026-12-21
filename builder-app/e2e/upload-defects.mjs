@@ -122,26 +122,36 @@ try {
             return route.fulfill({ headers, json: { ok: true, parsed } });
           });
 
-          const uploaded = await check(label + " file upload opens career stage", async () => {
-            await page.goto(server.base + "/builder/#/import");
-            await page.getByLabel("Choose resume file", { exact: true })
-              .setInputFiles(fileURLToPath(new URL(filename, fixtures)));
-            await page.getByRole("button", { name: "Read my resume", exact: true }).click();
-            await page.getByRole("heading", { name: "Where are you in your career?" }).waitFor();
-          });
+          const uploaded = await check(
+            label + " file upload opens the full editor",
+            async () => {
+              await page.goto(server.base + "/builder/#/import");
+              await page
+                .getByLabel("Choose resume file", { exact: true })
+                .setInputFiles(fileURLToPath(new URL(filename, fixtures)));
+              await page
+                .getByRole("button", { name: "Read my resume", exact: true })
+                .click();
+              await page.waitForURL(/#\/r\/[A-Za-z0-9-]+$/);
+              await page.getByLabel("Resume name", { exact: true }).waitFor();
+            },
+          );
           if (!uploaded) continue;
           await check(label + " expected number of server calls and saved sort path", async () => {
             assert.equal(calls, scenario.calls);
             assert.equal((await savedResume(page)).journey.sortedOnDevice, scenario.name === "device");
           });
-          await check(label + " career stage is pre-selected and Next is enabled", async () => {
-            const career = page.getByRole("button", { name: "Experienced professional", exact: true });
-            assert.equal(await career.getAttribute("aria-pressed"), "true");
-            assert(await page.getByText("Picked from the dates on your resume. Change it if it is wrong.").isVisible());
-            assert(await page.getByRole("button", { name: "Next", exact: true }).isEnabled());
-            assert.deepEqual((await savedResume(page)).data.metadata.layout.pages[0].main.slice(0, 3),
-              ["summary", "experience", "education"]);
-          });
+          await check(
+            label + " inferred career stage sets the editor section order",
+            async () => {
+              const { data, journey } = await savedResume(page);
+              assert.equal(journey.experience, "Experienced professional");
+              assert.deepEqual(
+                data.metadata.layout.pages[0].main.slice(0, 3),
+                ["summary", "experience", "education"],
+              );
+            },
+          );
           await check(label + " fallback note only when the server read failed (12-21 ONE_READ)", async () => {
             const said = /did not answer in time, so we sorted your resume in\s+your browser/i.test(await page.locator("body").innerText());
             assert.equal(said, scenario.name === "device");
@@ -163,14 +173,57 @@ try {
             assert.equal(await cta.evaluate((node) => getComputedStyle(node).backgroundColor), "rgba(0, 0, 0, 0)");
           });
 
-          const stepTwo = await check(label + " reaches the contact step", async () => {
-            const next = page.getByRole("button", { name: "Next", exact: true });
-            await next.click();
-            await page.getByRole("heading", { name: "Choose your resume's look" }).waitFor();
-            await next.click();
-            await page.getByRole("heading", { name: "How can employers reach you?" }).waitFor();
-            if (width === 390) await page.getByRole("button", { name: "Preview", exact: true }).click();
-          });
+          const stepTwo = await check(
+            label + " reaches the contact step",
+            async () => {
+              const resumeId = new URL(page.url()).hash.split("/").at(-1);
+              if (width === 390)
+                await page
+                  .getByRole("tab", { name: "Write", exact: true })
+                  .click();
+              await page
+                .getByRole("link", {
+                  name: "Walk me through it step by step",
+                  exact: true,
+                })
+                .click();
+              await page.waitForURL(
+                (url) => url.hash === `#/start/${resumeId}`,
+              );
+              await page
+                .getByRole("heading", { name: "Where are you in your career?" })
+                .waitFor();
+              const career = page.getByRole("button", {
+                name: "Experienced professional",
+                exact: true,
+              });
+              assert.equal(await career.getAttribute("aria-pressed"), "true");
+              assert(
+                await page
+                  .getByText(
+                    "Picked from the dates on your resume. Change it if it is wrong.",
+                  )
+                  .isVisible(),
+              );
+              const next = page.getByRole("button", {
+                name: "Next",
+                exact: true,
+              });
+              assert(await next.isEnabled());
+              await next.click();
+              await page
+                .getByRole("heading", { name: "Choose your resume's look" })
+                .waitFor();
+              await next.click();
+              await page
+                .getByRole("heading", { name: "How can employers reach you?" })
+                .waitFor();
+              if (width === 390)
+                await page
+                  .getByRole("button", { name: "Preview", exact: true })
+                  .click();
+            },
+          );
           if (!stepTwo) continue;
           const preview = page.locator(width === 390 ? ".preview-sheet" : ".journey-live");
           await checkPageChoice(preview.locator(".preview-toolbar"), label);

@@ -2,7 +2,7 @@ import "./source-loader.mjs";
 // ONE_READ (12-21, Darius "ok do it"): Upload my resume has ONE primary action (the server read) and a small
 // "Keep it on my device" link with a one-line privacy note. At 390 and 1440 with a stand-in server:
 //   R1 one primary button, the device link and its note show                R2 NO_SHIFT: reading moves nothing (button, card, link line)
-//   R3 a failed / timed-out read falls back to the device sort with a plain note on the next screen
+//   R3 a failed / timed-out read opens the editor with a plain note about device sorting
 //   R4 "Keep it on my device" sends nothing to the server and shows no fallback note
 // Prints one JSON line per step; exit 1 on any failure.
 import { fileURLToPath } from "node:url";
@@ -31,6 +31,9 @@ try {
       let calls = 0;
       let release;
       const held = new Promise((r) => (release = r));
+      await context.route("**/webhook/builder-pay-v2", (route) =>
+        route.fulfill({ json: { ok: true, unlocked: false } }),
+      );
       await context.route("**/webhook/resume-builder-import-v2", async (route) => {
         calls++;
         if (mode === "down") return route.fulfill({ status: 503, body: "" });
@@ -56,7 +59,13 @@ try {
         release();
       } else if (mode === "down") await primary.click();
       else await local.click();
-      await page.getByRole("heading", { name: "Where are you in your career?" }).waitFor();
+      await page.waitForURL(/#\/r\/[A-Za-z0-9-]+$/);
+      const name = page.getByLabel("Resume name", { exact: true });
+      await name.waitFor();
+      step(
+        tag("upload opens the prefilled editor"),
+        (await name.inputValue()) === "Casey Synthetic",
+      );
       const said = NOTE.test(await page.locator("body").innerText());
       if (mode === "local") step(tag("R4 device sort: no server call, no fallback note"), calls === 0 && !said, `calls=${calls}`);
       else step(tag("R3 failed read falls back with a plain note"), calls >= 1 && said, `calls=${calls}`);

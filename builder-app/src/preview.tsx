@@ -8,10 +8,21 @@ import {
 } from "pdfjs-dist";
 import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
-import { resumePdf } from "./pdf";
+import { pageMapOf, resumePdf } from "./pdf";
+import {
+  inflateBox,
+  nodesForTarget,
+  overflowLines,
+  sameBlock,
+  scrollTopToReveal,
+  targetForNode,
+  type BlockTarget,
+} from "./block-target";
+import { entriesOf, entryTitle, titleOf } from "./model";
 import { PageChoice } from "./page-choice-control";
 import { pageChoiceNote, type PageChoiceValue } from "./page-choice";
 import type { ResumeRenderOptions } from "./vendor/pdf/context";
+import type { PageMap, PageMapNode } from "./vendor/pdf/page-map";
 GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 
 export function Preview({
@@ -19,16 +30,27 @@ export function Preview({
   options,
   onPageFill,
   onPageChoiceChange,
+  highlight,
+  flashKey,
+  onSelectBlock,
 }: {
   data: ResumeData;
   options?: ResumeRenderOptions;
   onPageFill?: (fill: number) => void;
   onPageChoiceChange?: (choice: PageChoiceValue) => void;
+  highlight?: BlockTarget | null;
+  flashKey?: number;
+  onSelectBlock?: (target: BlockTarget) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const scrollRequest = useRef<
+    (BlockTarget & { flashKey?: number; handled: boolean }) | null
+  >(null);
   const [rendered, setRendered] = useState<{
     doc: PDFDocumentProxy;
     task: ReturnType<typeof getDocument>;
+    pageMap?: PageMap;
+    data: ResumeData;
   }>();
   const doc = rendered?.doc;
   const [error, setError] = useState("");
@@ -92,7 +114,7 @@ export function Preview({
             return;
           }
           published = true;
-          setRendered({ doc: loaded, task });
+          setRendered({ doc: loaded, task, pageMap: pageMapOf(blob), data });
           setLoading(false);
         } catch (e) {
           if (!cancelled) {
@@ -110,10 +132,77 @@ export function Preview({
     };
   }, [data, options, retry]);
   const choice = data.pageChoice === 2 ? 2 : 1;
+  const body = (rendered?.data ?? data).metadata.typography.body;
+  const overLines = overflowLines(
+    rendered?.pageMap,
+    choice,
+    body.fontSize * body.lineHeight,
+  );
   const choiceNote =
     onPageChoiceChange && !loading && !error && doc
-      ? pageChoiceNote(choice, doc.numPages)
+      ? pageChoiceNote(choice, doc.numPages, overLines)
       : "";
+  const highlighted =
+    highlight && rendered?.pageMap
+      ? nodesForTarget(rendered.pageMap, highlight)
+      : [];
+  const [firstNode] = highlighted;
+  const firstPage = firstNode && rendered?.pageMap?.pages[firstNode.page];
+  const sectionId = highlight?.sectionId;
+  const itemId = highlight?.itemId;
+  useEffect(() => {
+    if (sectionId === undefined) {
+      scrollRequest.current = null;
+      return;
+    }
+    const block = { sectionId, itemId };
+    let request = scrollRequest.current;
+    if (
+      !request ||
+      !sameBlock(request, block) ||
+      request.flashKey !== flashKey
+    ) {
+      request = { ...block, flashKey, handled: false };
+      scrollRequest.current = request;
+    }
+    if (request.handled) return;
+
+    const scroller = host.current;
+    if (!scroller) return;
+    if (!scroller.getClientRects().length) {
+      request.handled = true;
+      return;
+    }
+    // A new target can arrive before its page map. Scroll once when its box is available.
+    if (!firstNode || !firstPage) return;
+    const figure = scroller.querySelectorAll(".pdf-page")[firstNode.page];
+    if (!figure) return;
+    request.handled = true;
+
+    const pageBox = figure.getBoundingClientRect();
+    const scaleY = pageBox.height / firstPage.height;
+    const viewTop = scroller.scrollTop;
+    const viewHeight = scroller.clientHeight;
+    const hostTop = scroller.getBoundingClientRect().top + scroller.clientTop;
+    const pageTop = viewTop + pageBox.top - hostTop;
+    const top = scrollTopToReveal(
+      pageTop + firstNode.y * scaleY,
+      firstNode.height * scaleY,
+      viewTop,
+      viewHeight,
+      16,
+    );
+    if (top === null) return;
+    const scrollTop = Math.min(top, scroller.scrollHeight - viewHeight);
+    if (scrollTop === viewTop) return;
+    scroller.scrollTo({
+      top: scrollTop,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [sectionId, itemId, flashKey, firstNode, firstPage]);
+
   return (
     <section className="preview-panel" aria-label="Resume preview">
       <div className="preview-toolbar">
@@ -231,6 +320,16 @@ export function Preview({
               pageNumber={i + 1}
               width={pageWidth * scale}
               onPageFill={i === 0 ? onPageFill : undefined}
+              page={rendered?.pageMap?.pages[i]}
+              blocks={
+                onSelectBlock && rendered?.pageMap
+                  ? rendered.pageMap.nodes.filter((node) => node.page === i)
+                  : []
+              }
+              data={rendered?.data ?? data}
+              highlighted={highlighted.filter((node) => node.page === i)}
+              flashKey={flashKey}
+              onSelectBlock={onSelectBlock}
             />
           ))}
       </div>
@@ -243,15 +342,30 @@ function PdfPage({
   pageNumber,
   width,
   onPageFill,
+  page,
+  blocks,
+  data,
+  highlighted,
+  flashKey,
+  onSelectBlock,
 }: {
   doc: PDFDocumentProxy;
   pageNumber: number;
   width: number;
   onPageFill?: (fill: number) => void;
+  page?: PageMap["pages"][number];
+  blocks: PageMapNode[];
+  data: ResumeData;
+  highlighted: PageMapNode[];
+  flashKey?: number;
+  onSelectBlock?: (target: BlockTarget) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width, height: width * 1.414 });
+  const [size, setSize] = useState({
+    width,
+    height: width * (page ? page.height / page.width : 1.414),
+  });
   const [text, setText] = useState("");
   useEffect(() => {
     let cancelled = false;
@@ -322,6 +436,14 @@ function PdfPage({
       textLayer?.cancel();
     };
   }, [doc, pageNumber, width, onPageFill]);
+  const scaleX = page ? size.width / page.width : 1;
+  const scaleY = page ? size.height / page.height : 1;
+  const box = ({ x, y, width, height }: PageMapNode) => ({
+    left: x * scaleX,
+    top: y * scaleY,
+    width: width * scaleX,
+    height: height * scaleY,
+  });
   return (
     <figure
       className="pdf-page"
@@ -334,9 +456,62 @@ function PdfPage({
         aria-label={`Resume page ${pageNumber} canvas`}
       />
       <div ref={layer} className="textLayer" />
+      {/* Tab order follows the page while CSS places items above their sections. */}
+      {page &&
+        onSelectBlock &&
+        blocks
+          .toSorted((a, b) => a.y - b.y || a.x - b.x)
+          .map((node) => (
+            <button
+              key={node.key}
+              type="button"
+              className={`pdf-block-hit pdf-block-${node.kind}`}
+              style={box(node)}
+              aria-label={blockLabel(data, node)}
+              onClick={() => onSelectBlock(targetForNode(node))}
+            />
+          ))}
+      {page &&
+        highlighted.map((node) => {
+          const block = box(node);
+          const padX = 8;
+          const padY = 6;
+          const highlight = inflateBox(block, size, padX, padY);
+          return (
+            <div
+              key={`${node.key}-${flashKey ?? "active"}`}
+              aria-hidden="true"
+              className={`pdf-block-highlight ${flashKey === undefined ? "pdf-block-active" : "pdf-block-flash"}`}
+              style={highlight}
+            >
+              {/* Paint with full padding so page-edge clipping cannot move the ring onto the text. */}
+              <div
+                className="pdf-block-highlight-ring"
+                style={{
+                  left: block.left - padX - highlight.left,
+                  top: block.top - padY - highlight.top,
+                  width: block.width + 2 * padX,
+                  height: block.height + 2 * padY,
+                }}
+              />
+            </div>
+          );
+        })}
       <figcaption className="sr-only" data-testid="preview-text">
         {text}
       </figcaption>
     </figure>
   );
+}
+
+function blockLabel(data: ResumeData, node: PageMapNode) {
+  if (node.kind === "header") return "Edit contact details";
+  const section = titleOf(data, node.sectionId);
+  const item =
+    node.kind === "item"
+      ? entriesOf(data, node.sectionId).find(
+          (entry) => entry.id === node.itemId,
+        )
+      : undefined;
+  return item ? `Edit ${section}: ${entryTitle(item)}` : `Edit ${section}`;
 }

@@ -263,11 +263,10 @@ try {
     await page.screenshot({ path: `${OUT}/tailor-${width}-success.png` });
     // the SAME paid session must not unlock a resume the builder has not bound yet before it is used: ask for resume X first
     await btn.click();
-    await page.waitForURL(/\/builder\/#\/(import|start)/, { timeout: 30000 });
-    await page.waitForURL(/\/builder\/#\/start\/[A-Za-z0-9-]+/, {
+    await page.waitForURL(/\/builder\/#\/r\/[A-Za-z0-9-]+$/, {
       timeout: 60000,
     });
-    const R = (page.url().match(/#\/start\/([A-Za-z0-9-]+)/) || [])[1];
+    const R = (page.url().match(/#\/r\/([A-Za-z0-9-]+)$/) || [])[1];
     step(
       tag("builder opened with the tailored text and sorted it (new resume)"),
       !!R,
@@ -282,7 +281,6 @@ try {
       kept === cs,
       String(kept).slice(-8),
     );
-    await page.goto(base + `#/r/${R}`);
     await page.reload();
     await page.getByRole("button", { name: "Download", exact: true }).click();
     let dialog = page.getByRole("dialog");

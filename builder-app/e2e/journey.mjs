@@ -257,6 +257,10 @@ export async function journeyChecks({
             ),
           );
           assert(saved.journey.complete);
+          assert.equal(
+            await page.locator(".journey-resume-link").count(),
+            0,
+          );
           assert.equal(saved.data.metadata.template, "modern");
           assert.equal(saved.data.metadata.page.format, "letter");
           assert(

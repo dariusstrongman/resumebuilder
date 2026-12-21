@@ -9,5 +9,20 @@ let bad = 0;
 for (const [f, re] of Object.entries(ENTRIES)) {
   if (!re.test(readFileSync(path.join(root, f), "utf8"))) { console.error(`FAIL ${f}: entry step has no upload link to #/import`); bad++; }
 }
+const importScreen = readFileSync(
+  path.join(root, "src/import-screen.tsx"),
+  "utf8",
+);
+if (
+  !/location\.hash = `\/r\/\$\{newId\}`/.test(importScreen) ||
+  /location\.hash[^\n]*\/start/.test(importScreen)
+) {
+  console.error(
+    "FAIL src/import-screen.tsx: a successful import must open the full editor at #/r/<id>",
+  );
+  bad++;
+}
 if (bad) process.exit(1);
-console.log("entry-upload OK: landing + #/start both offer upload");
+console.log(
+  "entry-upload OK: landing and the blank journey offer upload, and imports open the full editor",
+);

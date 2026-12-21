@@ -382,7 +382,7 @@ test("each exported look keeps long contact values whole on Letter and A4", asyn
     assert.match(url.pathname, /^\/builder\/fonts\//);
     return new Response(await readFile(new URL("../public/" + url.pathname.slice("/builder/".length), import.meta.url)));
   });
-  const { renderResumePdf } = await import("../src/export/render.ts");
+  const { pageMapOf, resumePdf } = await import("../src/pdf.ts");
   const data = blankResume();
   const email = "daniel.okafor.engineering.and.platform.delivery@example-consulting.example";
   const linkedin = "linkedin.com/in/daniel-okafor-senior-platform-and-distributed-systems-engineer";
@@ -400,7 +400,12 @@ test("each exported look keeps long contact values whole on Letter and A4", asyn
       await t.test(id + " " + format, async () => {
         data.metadata.template = id;
         data.metadata.page.format = format;
-        const { blob } = await renderResumePdf({ data });
+        const pending = resumePdf(data);
+        const blob = await pending;
+        const pageMap = pageMapOf(blob);
+        assert(pageMap?.nodes.some((node) => node.kind === "header"));
+        assert.equal(resumePdf(data), pending);
+        assert.equal(pageMapOf(await resumePdf(data)), pageMap);
         const text = await extractPdf(new Uint8Array(await blob.arrayBuffer()));
         const lines = text.split("\n");
         for (const token of [email, linkedin, github])

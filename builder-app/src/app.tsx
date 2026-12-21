@@ -32,10 +32,11 @@ import { MoreMenu } from "./more-menu";
 import { Landing } from "./landing";
 import { EditorShell } from "./editor-shell";
 import { SamplePage } from "./look-picker";
-import { blankResume, id, titleOf } from "./model";
+import { blankResume, entriesOf, id, sectionOrder, titleOf } from "./model";
 import { DesignPanel, WritePanel, type Update } from "./editor";
 import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
 import { Preview } from "./preview";
+import { blockFlashMs, sameBlock, type BlockTarget } from "./block-target";
 import { ImportScreen } from "./import-screen";
 import type { Template } from "./vendor/schema/templates";
 
@@ -133,7 +134,11 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
           (r) => !r.editorUrl && (!start[1] || r.id === start[1]),
         )) {
           const candidate = await store.load(r.id);
-          if (candidate?.journey && !candidate.journey.complete) {
+          if (
+            candidate?.journey &&
+            !candidate.journey.complete &&
+            (start[1] || candidate.journey.source !== "import")
+          ) {
             saved = candidate;
             break;
           }
@@ -272,6 +277,16 @@ function Workspace({
   );
   const [saveError, setSaveError] = useState("");
   const [message, setMessage] = useState("");
+  const journey = initial.journey;
+  const journeyHref =
+    journey && !journey.complete ? `#/start/${initial.id}` : undefined;
+  const importNote =
+    journeyHref &&
+    journey?.source === "import" &&
+    journey.readFellBack &&
+    journey.step <= 1
+      ? "Our reader did not answer in time, so we sorted your resume in your browser instead."
+      : "";
   const [busy, setBusy] = useState("");
   const [exportKind, setExportKind] = useState<"PDF" | "DOCX">("PDF");
   const [downloadOpen, setDownloadOpen] = useState(false);
@@ -365,6 +380,33 @@ function Workspace({
   }, [initial.id, store]);
   const [view, setView] = useState<EditorView>("page");
   const [mode, setMode] = useState<"write" | "design">("write");
+  const [flash, setFlash] = useState<
+    (BlockTarget & { nonce: number; source: "preview" | "editor" }) | null
+  >(null);
+  const [active, setActive] = useState<BlockTarget | null>(null);
+  const flashNonce = useRef(0);
+  const target = flash?.source === "preview" ? flash : null;
+  const reveal = flash?.source === "editor" ? flash : null;
+  useEffect(() => {
+    if (!flash) return;
+    const timer = setTimeout(() => {
+      setFlash((current) => (current === flash ? null : current));
+    }, blockFlashMs);
+    return () => clearTimeout(timer);
+  }, [flash]);
+  const onActiveChange = useCallback((block: BlockTarget | null) => {
+    setActive((previous) => (sameBlock(previous, block) ? previous : block));
+    if (block) {
+      setFlash((previous) =>
+        previous?.source === "editor" && !sameBlock(previous, block)
+          ? null
+          : previous,
+      );
+    }
+  }, []);
+  const onReveal = (block: BlockTarget) => {
+    setFlash({ ...block, nonce: ++flashNonce.current, source: "editor" });
+  };
   const file = useRef<HTMLInputElement>(null);
   const past = useRef<ResumeData[]>([]);
   const future = useRef<ResumeData[]>([]);
@@ -477,6 +519,24 @@ function Workspace({
   const choose = (next: EditorView) => {
     setView(next);
     if (next !== "page") setMode(next);
+    if (next !== "write") setActive(null);
+    if (next === "design" || (next === "page" && reveal)) setFlash(null);
+  };
+  const selectBlock = ({ sectionId, itemId }: BlockTarget) => {
+    if (sectionId !== "basics" && !sectionOrder(data).includes(sectionId))
+      return;
+    if (
+      itemId &&
+      !entriesOf(data, sectionId).some((entry) => entry.id === itemId)
+    )
+      itemId = undefined;
+    choose("write");
+    setFlash({
+      sectionId,
+      itemId,
+      nonce: ++flashNonce.current,
+      source: "preview",
+    });
   };
   async function newResume() {
     try {
@@ -910,9 +970,9 @@ function Workspace({
           </button>
         </div>
       )}
-      {(busy || message) && (
+      {(busy || message || importNote) && (
         <div className="message" role="status">
-          {busy ? `Preparing ${busy}...` : message}
+          {busy ? `Preparing ${busy}...` : message || importNote}
         </div>
       )}
       <main className="editor-layout">
@@ -935,7 +995,14 @@ function Workspace({
           </nav>
           <div className="panel-scroll">
             {mode === "write" ? (
-              <WritePanel data={data} update={update} />
+              <WritePanel
+                data={data}
+                update={update}
+                journeyHref={journeyHref}
+                target={target}
+                onActiveChange={onActiveChange}
+                onReveal={onReveal}
+              />
             ) : (
               <DesignPanel data={data} update={update} />
             )}
@@ -943,6 +1010,9 @@ function Workspace({
         </aside>
         <Preview
           data={data}
+          highlight={reveal ?? active ?? target}
+          flashKey={reveal?.nonce ?? (active ? undefined : target?.nonce)}
+          onSelectBlock={selectBlock}
           onPageChoiceChange={(choice) =>
             update((draft) => {
               draft.pageChoice = choice;
