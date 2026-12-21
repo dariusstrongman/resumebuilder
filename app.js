@@ -783,15 +783,15 @@ function sendGraderReport(e) {
     var band = graderScoreBand(Number(grade.score));
     track('grader_email_capture', { email_domain: email.split('@')[1] || '', variant: GRADER_EMAIL_VARIANT, score_band: band });
 
+    var body = { mode: 'grade-email', email: email, grade: grade, resume: resumeText };
+    var so = window.SelfOperate;
+    var ft = so && typeof so.firstTouch === 'function' ? so.firstTouch() : null;
+    if (ft) body.ft = ft;
+
     fetch(GRADER_EMAIL_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            mode: 'grade-email',
-            email: email,
-            grade: grade,
-            resume: resumeText
-        })
+        body: JSON.stringify(body)
     })
     .then(function(r) { return r.json().catch(function() { return {}; }); })
     .then(function(data) {

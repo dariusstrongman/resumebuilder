@@ -1,11 +1,8 @@
-/* so-attrib.js (12-20): SelfOperate sales attribution, first touch, 30 days.
-   A SelfOperate link carries ?utm_source=selfoperate&utm_campaign=<employee>-<job>&so=<job id> (or so_src / so_campaign / so).
-   1) On any page: if the URL has a source tag and nothing valid is stored yet, store it in localStorage for 30 days.
-   2) Checkout calls to n8n (Tailor $1, Builder $1, 10-pack, Pro) get so_src / so_campaign / so added to the JSON body.
-   No stored tag = every request is exactly as before. Only POSTs to n8n.stromation.com/webhook/ with a checkout mode change.
-   Same clean-up rules as the n8n side (n8n_v2/attribution_patch.py). Check: scripts/so_attrib_check.mjs */
+/* Keep the first visit for 30 days and attach it to checkout and grader email requests.
+   SelfOperate link attribution is tracked independently for n8n checkout requests.
+   Run: node scripts/test-so-attrib.mjs */
 (function () {
-  var KEY = 'atshack.so_attrib', TTL = 30 * 864e5;
+  var KEY = 'atshack.so_attrib', FT_KEY = 'atshack.first_touch', TTL = 30 * 864e5;
   var low = function (v, n) { v = String(v == null ? '' : v).trim().toLowerCase().slice(0, n); return /^[a-z0-9][a-z0-9_.-]*$/.test(v) ? v : ''; };
   var job = function (v) { v = String(v == null ? '' : v).trim().slice(0, 64); return /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(v) ? v : ''; };
   var read = function () {
@@ -24,20 +21,83 @@
     }
   } catch (e) {}
 
+  // Match FT_CLEAN in n8n_v2/first_touch_patch.py.
+  var ftTag = function (v, n) {
+    v = String(v == null ? '' : v).trim().toLowerCase().slice(0, n);
+    return /^[a-z0-9][a-z0-9_.+-]*$/.test(v) ? v : '';
+  };
+  var ftUrl = function (v, n) {
+    v = String(v == null ? '' : v).trim().slice(0, n);
+    return /^[\x21-\x7e]+$/.test(v) && !/[?#]/.test(v) ? v : '';
+  };
+  var cleanFirstTouch = function (f) {
+    var ref = ftUrl(f.ref, 200), land = ftUrl(f.land, 120);
+    return {
+      src: ftTag(f.src, 40), med: ftTag(f.med, 40), camp: ftTag(f.camp, 60),
+      ref: /^https?:\/\//.test(ref) ? ref : '', land: land.charAt(0) === '/' ? land : ''
+    };
+  };
+  var privateVisit = function () {
+    return navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
+  };
+  var storedFirstTouch = function () {
+    try {
+      var f = JSON.parse(localStorage.getItem(FT_KEY) || 'null');
+      if (f && typeof f === 'object' && !Array.isArray(f) && typeof f.t === 'number' && Date.now() - f.t < TTL) return f;
+    } catch (e) {}
+    return null;
+  };
+  var outsideReferrer = function () {
+    try {
+      var ref = new URL(document.referrer);
+      if (ref.protocol !== 'http:' && ref.protocol !== 'https:') return '';
+      if (ref.hostname === location.hostname || /(^|\.)atshack\.com\.?$/.test(ref.hostname)) return '';
+      return ref.origin + ref.pathname;
+    } catch (e) { return ''; }
+  };
+  try {
+    if (!privateVisit() && !storedFirstTouch()) {
+      var params = new URLSearchParams(location.search);
+      var touch = cleanFirstTouch({
+        src: params.get('utm_source'), med: params.get('utm_medium'), camp: params.get('utm_campaign'),
+        ref: outsideReferrer(), land: location.pathname
+      });
+      touch.t = Date.now();
+      localStorage.setItem(FT_KEY, JSON.stringify(touch));
+    }
+  } catch (e) {}
+
+  var firstTouch = function () {
+    if (privateVisit()) return null;
+    var f = storedFirstTouch();
+    if (!f) return null;
+    try {
+      var clean = cleanFirstTouch(f), out = {};
+      Object.keys(clean).forEach(function (key) { if (clean[key]) out[key] = clean[key]; });
+      return Object.keys(out).length ? out : null;
+    } catch (e) { return null; }
+  };
+  window.SelfOperate = window.SelfOperate || {};
+  window.SelfOperate.firstTouch = firstTouch;
+  window.soFirstTouch = firstTouch;
+
   var CHECKOUT_MODES = { tailor: 1, create_subscription: 1, buy_pack: 1 }, CHECKOUT_ACTIONS = { create_session: 1 };
   var isN8n = function (u) { return /^https:\/\/n8n\.stromation\.com\/webhook\//.test(u); };
   window.soAttribBody = function (url, body) {
     if (!isN8n(String(url || '')) || typeof body !== 'string') return body;
-    var tag = read();
-    if (!tag) return body;
     try {
       var b = JSON.parse(body);
       if (!b || typeof b !== 'object' || Array.isArray(b)) return body;
       if (!CHECKOUT_MODES[b.mode] && !CHECKOUT_ACTIONS[b.action]) return body;
-      if (b.so_src) return body;
-      b.so_src = tag.so_src;
-      if (tag.so_campaign) b.so_campaign = tag.so_campaign;
-      if (tag.so) b.so = tag.so;
+      var tag = read(), ft = firstTouch(), hasFt = Object.prototype.hasOwnProperty.call(b, 'ft');
+      if ((!tag || b.so_src) && !ft && !hasFt) return body;
+      if (tag && !b.so_src) {
+        b.so_src = tag.so_src;
+        if (tag.so_campaign) b.so_campaign = tag.so_campaign;
+        if (tag.so) b.so = tag.so;
+      }
+      if (ft) b.ft = ft;
+      else if (hasFt) delete b.ft;
       return JSON.stringify(b);
     } catch (e) { return body; }
   };
