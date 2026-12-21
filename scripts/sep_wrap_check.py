@@ -35,7 +35,7 @@ SEPS = """root => {const out=[];root.querySelectorAll('i.sep').forEach(s=>{const
 GEO = """() => {const h=document.querySelector('.hero').getBoundingClientRect();const n=document.querySelector('.hero').nextElementSibling.getBoundingClientRect();
  return [Math.round(h.height), Math.round(n.top - h.top)]}"""
 FIT = """() => {const s=[...document.querySelectorAll('.hshot')].map(x=>x.getBoundingClientRect());const h=document.querySelector('.hero').getBoundingClientRect();
- return {heights:s.map(r=>Math.round(r.height)), pageBottom:Math.round(Math.max(...s.map(r=>r.bottom))+scrollY), heroBottom:Math.round(h.bottom+scrollY), vh:innerHeight}}"""
+ return {heights:s.map(r=>Math.round(r.height)), pageBottom:Math.round(Math.min(Math.max(...s.map(r=>r.bottom)),document.querySelector('.hero .hpage').getBoundingClientRect().bottom)+scrollY), heroBottom:Math.round(h.bottom+scrollY), vh:innerHeight}}"""
 
 
 BAL = """() => {
