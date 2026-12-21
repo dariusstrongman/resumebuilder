@@ -4,6 +4,8 @@ import {
   Children,
   cloneElement,
   isValidElement,
+  useEffect,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
@@ -36,6 +38,7 @@ import {
   type EntryRecord,
 } from "./model";
 import { SortList, SortRow } from "./dnd";
+import type { BlockTarget } from "./block-target";
 
 export type Update = (
   change: (draft: ResumeData) => void,
@@ -86,32 +89,103 @@ function outlineCount(data: ResumeData, sectionId: string) {
           : "item";
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
+const editableField =
+  "input:not([type=hidden]):enabled, textarea:enabled, select:enabled";
+
 export function WritePanel({
   data,
   update,
+  journeyHref,
+  target,
+  onActiveChange,
 }: {
   data: ResumeData;
   update: Update;
+  journeyHref?: string;
+  target: (BlockTarget & { nonce: number }) | null;
+  onActiveChange: (block: BlockTarget | null) => void;
 }) {
-  const [selected, setSelected] = useState("basics");
+  const [selected, setSelected] = useState<BlockTarget>({
+    sectionId: "basics",
+  });
+  const [seenNonce, setSeenNonce] = useState(0);
+  if (target && target.nonce !== seenNonce) {
+    setSeenNonce(target.nonce);
+    setSelected({ sectionId: target.sectionId, itemId: target.itemId });
+  }
   const [adding, setAdding] = useState(false);
   const [newType, setNewType] = useState("custom");
   const [customTitle, setCustomTitle] = useState("");
   const order = sectionOrder(data);
-  const selection =
-    selected === "basics" || order.includes(selected) ? selected : "basics";
+  const selection = order.includes(selected.sectionId)
+    ? selected.sectionId
+    : "basics";
+  const sectionEditor = useRef<HTMLDivElement>(null);
+  const clearFocus = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(clearFocus.current), []);
+  useEffect(() => {
+    if (!target) return;
+    const frame = requestAnimationFrame(() => {
+      const editor = sectionEditor.current;
+      const block = target.itemId
+        ? editor?.querySelector<HTMLElement>(".entry-fields")
+        : editor;
+      if (!block || !block.getClientRects().length) return;
+      // A whole-section click (Summary) should land in the writing box, not the heading field above it.
+      const field = target.itemId
+        ? block.querySelector<HTMLElement>(editableField)
+        : (block.querySelector<HTMLElement>("textarea:enabled") ??
+          block.querySelector<HTMLElement>(editableField));
+      const panel = block.closest(".panel-scroll");
+      // A tall block can already span the panel while its first field is offscreen.
+      const scrollTarget =
+        field && panel && block.offsetHeight > panel.clientHeight
+          ? field
+          : block;
+      scrollTarget.scrollIntoView({
+        block: "nearest",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
+      field?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  const chooseSection = (sectionId: string) => {
+    setSelected((previous) =>
+      previous.sectionId === sectionId ? previous : { sectionId },
+    );
+  };
+  const activateField = (element: EventTarget) => {
+    if (!(element instanceof HTMLElement) || !element.matches(editableField))
+      return;
+    clearTimeout(clearFocus.current);
+    const itemId = element.closest(".entry-fields")
+      ? selected.itemId
+      : undefined;
+    onActiveChange({ sectionId: selection, itemId });
+  };
+  const sectionFlash = target?.sectionId === selection;
   const move = (list: unknown[], from: number, to: number) => {
     if (from >= 0 && to >= 0) list.splice(to, 0, list.splice(from, 1)[0]);
   };
   return (
     <>
       <h1>Write your resume</h1>
-      <p className="muted">Your changes save as you write.</p>
+      <p className="muted write-intro">
+        <span>Your changes save as you write.</span>
+        {journeyHref && (
+          <a className="journey-resume-link" href={journeyHref}>
+            Walk me through it step by step
+          </a>
+        )}
+      </p>
       <div className="outline">
         <button
           type="button"
-          className={`outline-basics ${selection === "basics" ? "selected" : ""}`}
-          onClick={() => setSelected("basics")}
+          className={`outline-basics${selection === "basics" ? " selected" : ""}${target?.sectionId === "basics" ? " block-flash" : ""}`}
+          onClick={() => chooseSection("basics")}
         >
           Basics <span>Name and contact details</span>
         </button>
@@ -130,8 +204,8 @@ export function WritePanel({
             >
               <button
                 type="button"
-                className={`section-link ${selection === sectionId ? "selected" : ""}`}
-                onClick={() => setSelected(sectionId)}
+                className={`section-link${selection === sectionId ? " selected" : ""}${target?.sectionId === sectionId ? " block-flash" : ""}`}
+                onClick={() => chooseSection(sectionId)}
               >
                 {titleOf(data, sectionId)}
                 <span>
@@ -160,7 +234,7 @@ export function WritePanel({
             update((draft) => {
               added = addSection(draft, newType, customTitle);
             }, true);
-            setSelected(added);
+            chooseSection(added);
             setAdding(false);
             setCustomTitle("");
           }}
@@ -198,7 +272,24 @@ export function WritePanel({
           </div>
         </form>
       )}
-      <div className="section-editor" data-testid="section-editor">
+      <div
+        ref={sectionEditor}
+        className={`section-editor${sectionFlash && !target?.itemId ? " block-flash" : ""}`}
+        data-testid="section-editor"
+        onFocusCapture={(event) => activateField(event.target)}
+        onChangeCapture={(event) => activateField(event.target)}
+        onBlurCapture={() => {
+          clearTimeout(clearFocus.current);
+          clearFocus.current = setTimeout(() => {
+            const focused = document.activeElement;
+            if (
+              !sectionEditor.current?.contains(focused) ||
+              !focused?.matches(editableField)
+            )
+              onActiveChange(null);
+          }, 0);
+        }}
+      >
         {selection === "basics" ? (
           <Basics data={data} update={update} />
         ) : (
@@ -207,9 +298,14 @@ export function WritePanel({
             sectionId={selection}
             data={data}
             update={update}
+            openItemId={selected.itemId}
+            onOpenItem={(itemId) =>
+              setSelected({ sectionId: selection, itemId })
+            }
+            flashItemId={sectionFlash ? target?.itemId : undefined}
             onRemove={() => {
               update((draft) => removeSection(draft, selection), true);
-              setSelected("basics");
+              chooseSection("basics");
             }}
           />
         )}
@@ -360,21 +456,26 @@ function SectionEditor({
   data,
   update,
   onRemove,
+  openItemId,
+  onOpenItem,
+  flashItemId,
 }: {
   sectionId: string;
   data: ResumeData;
   update: Update;
   onRemove: () => void;
+  openItemId?: string;
+  onOpenItem: (itemId: string) => void;
+  flashItemId?: string;
 }) {
-  const [open, setOpen] = useState<string | null>(null);
   const section = getSection(data, sectionId);
   const type = sectionType(data, sectionId);
   const title = titleOf(data, sectionId);
   const entries = entriesOf(data, sectionId);
-  const selected = entries.find((e) => e.id === open);
+  const selected = entries.find((e) => e.id === openItemId);
   const writeEntry = (field: string, value: unknown) =>
     update((draft) => {
-      const item = entriesOf(draft, sectionId).find((e) => e.id === open);
+      const item = entriesOf(draft, sectionId).find((e) => e.id === openItemId);
       if (item) (item as EntryRecord)[field] = value;
     });
   return (
@@ -482,9 +583,9 @@ function SectionEditor({
                 label={`${entryTitle(entry)} item ${i + 1}`}
               >
                 <button
-                  className={`entry-link ${entry.id === open ? "selected" : ""}`}
+                  className={`entry-link${entry.id === openItemId ? " selected" : ""}`}
                   type="button"
-                  onClick={() => setOpen(entry.id)}
+                  onClick={() => onOpenItem(entry.id)}
                 >
                   {entryTitle(entry)}
                   {entry.hidden && <span>Hidden</span>}
@@ -516,13 +617,16 @@ function SectionEditor({
               update((draft) => {
                 entriesOf(draft, sectionId).push(entry);
               }, true);
-              setOpen(entry.id);
+              onOpenItem(entry.id);
             }}
           >
             + Add item
           </button>
           {selected && (
-            <div className="entry-fields" key={selected.id}>
+            <div
+              className={`entry-fields${selected.id === flashItemId ? " block-flash" : ""}`}
+              key={selected.id}
+            >
               <h3>Edit item</h3>
               <EntryFields type={type} entry={selected} set={writeEntry} />
             </div>

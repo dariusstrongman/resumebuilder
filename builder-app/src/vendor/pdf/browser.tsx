@@ -1,6 +1,6 @@
 import { housePageTarget } from "../../page-choice";
 import { normalizeRenderDates } from "../../render-dates";
-import houseMetrics from "../../house-metrics.json";
+import { houseLayouts, housePresetOrder } from "../../house-layouts";
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import type { ResumeRenderOptions } from "./context";
 import type { PageMap } from "./page-map";
@@ -92,17 +92,23 @@ export const createResumePdfBlob = async ({
       // PAGE_CHOICE (12-10 rule, 12-21 fix): the person's page pick decides the target, 1 page unless 2 pages was picked.
       // It used to be "however many pages the first render took", so a long import was spread out to 2 pages on a 1-page pick.
       const wanted = housePageTarget(input.data);
-      for (const index of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
-        const preset = houseMetrics.layouts[index];
+      let thin: typeof result | undefined;
+      for (const index of housePresetOrder(wanted)) {
+        const preset = houseLayouts[index];
         data.metadata.typography.body.fontSize = preset.body;
         data.metadata.typography.body.lineHeight = preset.lh;
         const candidate = await renderResume({
           renderSerializedDocWithLayout: async document => { await ready; return forme.renderSerializedDocWithLayout(document); },
           prepareFont: async (bytes, text) => (await ready)[1](bytes, text),
         }, { ...input, data, renderOptions: { ...input.renderOptions, houseLayout: index } });
-        if (extent(candidate).pages <= wanted) { result = candidate; break; }
-        if (index === 8) result = candidate;
+        const e = extent(candidate);
+        // 2 pages picked: a second page with only a few lines on it reads worse than one full page, so it is kept only as
+        // the fallback while tighter presets are tried for a clean 1 page (the page note then says there is not enough for two).
+        if (wanted === 2 && e.pages === 2 && e.fill < 0.15) { thin ??= candidate; continue; }
+        if (e.pages <= wanted) { result = candidate; thin = undefined; break; }
+        if (index === 8) result = candidate; // nothing fit: the tightest one, and the page note says how far over it is
       }
+      if (thin) result = thin;
     }
 
 	assertPdfFonts(result, input.fontMirrorUrl);

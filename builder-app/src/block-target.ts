@@ -1,0 +1,40 @@
+import type { PageMap, PageMapTarget } from "./vendor/pdf/page-map";
+
+export type BlockTarget = { sectionId: string; itemId?: string };
+
+export const blockFlashMs = 1600;
+
+export function sameBlock(a: BlockTarget | null, b: BlockTarget | null) {
+  return a?.sectionId === b?.sectionId && a?.itemId === b?.itemId;
+}
+
+export function targetForNode(node: PageMapTarget): BlockTarget {
+  if (node.kind === "header") return { sectionId: "basics" };
+  if (node.kind === "item")
+    return { sectionId: node.sectionId, itemId: node.itemId };
+  return { sectionId: node.sectionId };
+}
+
+export function nodesForTarget(pageMap: PageMap, target: BlockTarget) {
+  const matching = pageMap.nodes.filter((node) =>
+    sameBlock(targetForNode(node), target),
+  );
+  if (matching.length || !target.itemId) return matching;
+  return pageMap.nodes.filter(
+    (node) => node.kind === "section" && node.sectionId === target.sectionId,
+  );
+}
+
+export function overflowLines(
+  pageMap: PageMap | undefined,
+  choice: number,
+  lineHeight: number,
+): number | null {
+  if (!pageMap || !Number.isFinite(lineHeight) || lineHeight <= 0) return null;
+  let height = 0;
+  for (const { contentBounds } of pageMap.pages.slice(choice)) {
+    if (!contentBounds) return null;
+    height += contentBounds.bottom - contentBounds.top;
+  }
+  return height / lineHeight;
+}

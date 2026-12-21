@@ -1,4 +1,4 @@
-import houseMetrics from "../../../../house-metrics.json";
+import { houseLayouts } from "../../../../house-layouts";
 import type { Style } from "../../forme/style-types";
 import type { ReactElement, ReactNode } from "react";
 import { cloneElement, isValidElement } from "react";
@@ -100,7 +100,7 @@ export const RichText = ({ children, semanticField }: RichTextProps) => {
 	const richListItemMarkerStyle = useTemplateStyle("richListItemMarker");
 	const richListItemContentStyle = useTemplateStyle("richListItemContent");
 	const bodyLineHeight = resolveRichTextBodyLineHeight(richParagraphStyle, richListItemContentStyle);
-	const house = houseMetrics.layouts[renderOptions.houseLayout ?? 2];
+	const house = houseLayouts[renderOptions.houseLayout ?? 2];
     const proseSpacing = metadata.template === "atshack" ? { paragraph: { marginTop: 0, marginBottom: house.head }, listItem: { marginTop: 0, marginBottom: house.li } } : createRichTextProseSpacing(bodyLineHeight);
 
 	const normalizedHtml = normalizeRichTextHtml(children, {

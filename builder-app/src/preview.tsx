@@ -8,10 +8,18 @@ import {
 } from "pdfjs-dist";
 import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
-import { resumePdf } from "./pdf";
+import { pageMapOf, resumePdf } from "./pdf";
+import {
+  nodesForTarget,
+  overflowLines,
+  targetForNode,
+  type BlockTarget,
+} from "./block-target";
+import { entriesOf, entryTitle, titleOf } from "./model";
 import { PageChoice } from "./page-choice-control";
 import { pageChoiceNote, type PageChoiceValue } from "./page-choice";
 import type { ResumeRenderOptions } from "./vendor/pdf/context";
+import type { PageMap, PageMapNode } from "./vendor/pdf/page-map";
 GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 
 export function Preview({
@@ -19,16 +27,24 @@ export function Preview({
   options,
   onPageFill,
   onPageChoiceChange,
+  highlight,
+  flashKey,
+  onSelectBlock,
 }: {
   data: ResumeData;
   options?: ResumeRenderOptions;
   onPageFill?: (fill: number) => void;
   onPageChoiceChange?: (choice: PageChoiceValue) => void;
+  highlight?: BlockTarget | null;
+  flashKey?: number;
+  onSelectBlock?: (target: BlockTarget) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [rendered, setRendered] = useState<{
     doc: PDFDocumentProxy;
     task: ReturnType<typeof getDocument>;
+    pageMap?: PageMap;
+    data: ResumeData;
   }>();
   const doc = rendered?.doc;
   const [error, setError] = useState("");
@@ -92,7 +108,7 @@ export function Preview({
             return;
           }
           published = true;
-          setRendered({ doc: loaded, task });
+          setRendered({ doc: loaded, task, pageMap: pageMapOf(blob), data });
           setLoading(false);
         } catch (e) {
           if (!cancelled) {
@@ -110,10 +126,20 @@ export function Preview({
     };
   }, [data, options, retry]);
   const choice = data.pageChoice === 2 ? 2 : 1;
+  const body = (rendered?.data ?? data).metadata.typography.body;
+  const overLines = overflowLines(
+    rendered?.pageMap,
+    choice,
+    body.fontSize * body.lineHeight,
+  );
   const choiceNote =
     onPageChoiceChange && !loading && !error && doc
-      ? pageChoiceNote(choice, doc.numPages)
+      ? pageChoiceNote(choice, doc.numPages, overLines)
       : "";
+  const highlighted =
+    highlight && rendered?.pageMap
+      ? nodesForTarget(rendered.pageMap, highlight)
+      : [];
   return (
     <section className="preview-panel" aria-label="Resume preview">
       <div className="preview-toolbar">
@@ -231,6 +257,16 @@ export function Preview({
               pageNumber={i + 1}
               width={pageWidth * scale}
               onPageFill={i === 0 ? onPageFill : undefined}
+              page={rendered?.pageMap?.pages[i]}
+              blocks={
+                onSelectBlock && rendered?.pageMap
+                  ? rendered.pageMap.nodes.filter((node) => node.page === i)
+                  : []
+              }
+              data={rendered?.data ?? data}
+              highlighted={highlighted.filter((node) => node.page === i)}
+              flashKey={flashKey}
+              onSelectBlock={onSelectBlock}
             />
           ))}
       </div>
@@ -243,11 +279,23 @@ function PdfPage({
   pageNumber,
   width,
   onPageFill,
+  page,
+  blocks,
+  data,
+  highlighted,
+  flashKey,
+  onSelectBlock,
 }: {
   doc: PDFDocumentProxy;
   pageNumber: number;
   width: number;
   onPageFill?: (fill: number) => void;
+  page?: PageMap["pages"][number];
+  blocks: PageMapNode[];
+  data: ResumeData;
+  highlighted: PageMapNode[];
+  flashKey?: number;
+  onSelectBlock?: (target: BlockTarget) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -322,6 +370,14 @@ function PdfPage({
       textLayer?.cancel();
     };
   }, [doc, pageNumber, width, onPageFill]);
+  const scaleX = page ? size.width / page.width : 1;
+  const scaleY = page ? size.height / page.height : 1;
+  const box = ({ x, y, width, height }: PageMapNode) => ({
+    left: x * scaleX,
+    top: y * scaleY,
+    width: width * scaleX,
+    height: height * scaleY,
+  });
   return (
     <figure
       className="pdf-page"
@@ -334,9 +390,45 @@ function PdfPage({
         aria-label={`Resume page ${pageNumber} canvas`}
       />
       <div ref={layer} className="textLayer" />
+      {/* Tab order follows the page while CSS places items above their sections. */}
+      {page &&
+        onSelectBlock &&
+        blocks
+          .toSorted((a, b) => a.y - b.y || a.x - b.x)
+          .map((node) => (
+            <button
+              key={node.key}
+              type="button"
+              className={`pdf-block-hit pdf-block-${node.kind}`}
+              style={box(node)}
+              aria-label={blockLabel(data, node)}
+              onClick={() => onSelectBlock(targetForNode(node))}
+            />
+          ))}
+      {page &&
+        highlighted.map((node) => (
+          <div
+            key={`${node.key}-${flashKey ?? "active"}`}
+            aria-hidden="true"
+            className={`pdf-block-highlight${flashKey === undefined ? "" : " pdf-block-flash"}`}
+            style={box(node)}
+          />
+        ))}
       <figcaption className="sr-only" data-testid="preview-text">
         {text}
       </figcaption>
     </figure>
   );
+}
+
+function blockLabel(data: ResumeData, node: PageMapNode) {
+  if (node.kind === "header") return "Edit contact details";
+  const section = titleOf(data, node.sectionId);
+  const item =
+    node.kind === "item"
+      ? entriesOf(data, node.sectionId).find(
+          (entry) => entry.id === node.itemId,
+        )
+      : undefined;
+  return item ? `Edit ${section}: ${entryTitle(item)}` : `Edit ${section}`;
 }

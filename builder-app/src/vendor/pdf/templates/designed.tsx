@@ -1,4 +1,4 @@
-import houseMetrics from "../../../house-metrics.json";
+import { houseLayouts } from "../../../house-layouts";
 import type { TemplatePageProps } from "../document";
 import type { TemplateStyleSlots } from "./shared/types";
 import { Page, Text, View, Svg } from "#react-pdf-renderer";
@@ -32,7 +32,7 @@ export function DesignedPage({
   const modern = look === "modern";
   const executive = look === "executive";
   const bold = look === "bold";
-  const a = houseMetrics.layouts[renderOptions.houseLayout ?? 2];
+  const a = houseLayouts[renderOptions.houseLayout ?? 2];
   const accent = house ? "#000000" : metadata.design.colors.primary;
   const ink = house ? "#000000" : "#111111";
   const faded = (section: string) =>

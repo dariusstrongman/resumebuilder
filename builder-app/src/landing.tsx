@@ -115,7 +115,9 @@ export function Landing({
                       aria-label={`${label}${r.editorUrl ? ", open in the editor" : ""}`}
                       href={
                         r.editorUrl ||
-                        (r.journey && !r.journey.complete
+                        (r.journey &&
+                        !r.journey.complete &&
+                        r.journey.source !== "import"
                           ? `#/start/${r.id}`
                           : `#/r/${r.id}`)
                       }

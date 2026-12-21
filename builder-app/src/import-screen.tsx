@@ -20,13 +20,15 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
   const generation = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const reportedFile = useRef<File>(undefined);
-  // From the home page tool (Edit it myself): fill the same file/paste input, then read it once, as if Read my resume was clicked.
+  // Reuse the one-time handoff read if React re-runs the effect.
+  const handoff = useRef<ReturnType<typeof takeHomeHandoff>>(undefined);
   const [fromHome, setFromHome] = useState(false);
   const autoRead = useRef(false);
   const tailorPaid = useRef("");
   useEffect(() => {
     let live = true;
-    void takeHomeHandoff().then((h) => {
+    handoff.current ??= takeHomeHandoff();
+    void handoff.current.then((h) => {
       if (!live || !h) return;
       tailorPaid.current = h.tailorSession ?? "";
       if (h.file) {
@@ -123,7 +125,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
       await store.save(newId, patch);
       // A resume that came from a paid Tailor order: remember which Tailor payment to ask about, so it downloads with no second $1.
       if (tailorPaid.current) rememberTailorSession(newId, tailorPaid.current);
-      if (at === generation.current) location.hash = `/start/${newId}`;
+      if (at === generation.current) location.hash = `/r/${newId}`;
     } catch (e) {
       if (at === generation.current)
         setError(ATSFriendlyError(e, "import"));

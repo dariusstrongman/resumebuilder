@@ -10,6 +10,7 @@
     "check:tokens": "node scripts/check-tokens.mjs --selftest && node scripts/check-tokens.mjs",
     "smoke": "node e2e/smoke.mjs && node e2e/c1.mjs",
     "smoke:c1": "node e2e/c1.mjs",
+    "smoke:click-section": "node e2e/click-to-section.mjs",
     "test:import": "node test/import.test.mjs",
     "test:import-audit": "node --test --test-reporter=tap test/import-audit.test.mjs",
     "test:writing-help": "node --test test/writing-help.test.mjs test/journey-preview.test.mjs",

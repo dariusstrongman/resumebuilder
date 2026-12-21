@@ -8,6 +8,7 @@ import { serveBuilder } from "./server.mjs";
 import { launchBrowser } from "./browser.mjs";
 import { importA } from "../test/fixtures/import-records.mjs";
 const { sourceLineCovered } = await import("../src/import/reconcile.ts");
+const { inferCareerStage } = await import("../src/journey-rules.ts");
 const out = fileURLToPath(new URL("./out/", import.meta.url));
 const fixtures = fileURLToPath(new URL("../test/fixtures/", import.meta.url));
 const { sources } = JSON.parse(
@@ -18,6 +19,7 @@ const server = await serveBuilder();
 const browser = await launchBrowser();
 const results = [];
 const endpoint = "https://n8n.stromation.com/webhook/resume-builder-import-v2";
+const payEndpoint = "https://n8n.stromation.com/webhook/builder-pay-v2";
 const blank = await PDFDocument.create();
 blank.addPage();
 const scanned = Buffer.from(await blank.save());
@@ -31,9 +33,11 @@ try {
       const context = await browser.newContext({
         viewport: { width, height: width === 390 ? 844 : 1000 },
         acceptDownloads: true,
+        hasTouch: width === 390,
       });
       const errors = [],
         external = [],
+        payRequests = [],
         requests = [];
       let releaseSort;
       const sortingGate = new Promise((resolve) => {
@@ -57,6 +61,10 @@ try {
             return route.fulfill({ json: { ok: true, parsed: importA } });
           }
           return route.fulfill({ json: { ok: false } });
+        }
+        if (url === payEndpoint) {
+          payRequests.push(route.request().postDataJSON());
+          return route.fulfill({ json: { ok: true, unlocked: false } });
         }
         if (/^https?:/.test(url) && new URL(url).hostname !== "127.0.0.1")
           return route.abort();
@@ -256,7 +264,32 @@ try {
           await capture("uploading");
           releaseSort();
         }
-        await step(1);
+        await page.waitForURL(/#\/r\/[A-Za-z0-9-]+$/);
+        const editorHash = new URL(page.url()).hash;
+        const resumeId = editorHash.split("/").at(-1);
+        await page.getByLabel("Resume name", { exact: true }).waitFor();
+        assert.equal(
+          await page.getByLabel("Resume name", { exact: true }).inputValue(),
+          expectedName,
+        );
+        assert.equal(await page.locator('[role="progressbar"]').count(), 0);
+        const imported = await page.evaluate(
+          (id) => JSON.parse(localStorage.getItem("atshack.builder." + id)),
+          resumeId,
+        );
+        const importedDates = (section) =>
+          imported.data.sections[section].items.map(({ period }) => ({
+            dates: period,
+          }));
+        const expectedStage = inferCareerStage({
+          experience: importedDates("experience"),
+          education: importedDates("education"),
+        });
+        assert.equal(imported.journey.experience, expectedStage);
+        assert.equal(
+          imported.journey.inferredExperience,
+          Boolean(expectedStage),
+        );
         assert.equal(requests.length, 1);
         assert.deepEqual(Object.keys(requests[0]), ["text"]);
         assert.equal(requests[0].text.replace(/\r\n/g, "\n"), sources[filename].replace(/\r\n/g, "\n"));
@@ -267,12 +300,74 @@ try {
             ),
           expectedName,
         );
-        assert(
+        const link = page.getByRole("link", {
+          name: "Walk me through it step by step",
+          exact: true,
+        });
+        const jobBlock = page
+          .getByRole("button", { name: new RegExp(`^Edit .*: ${title}$`) })
+          .first();
+        if (width === 390) {
+          await jobBlock.tap();
+          assert.equal(
+            await page
+              .getByRole("tab", { name: "Write", exact: true })
+              .getAttribute("aria-selected"),
+            "true",
+          );
+        } else {
+          await page
+            .getByRole("button", { name: "Design", exact: true })
+            .click();
+          await jobBlock.press("Enter");
+          assert.equal(
+            await page
+              .getByRole("button", { name: "Write", exact: true })
+              .getAttribute("aria-pressed"),
+            "true",
+          );
+        }
+        await page.waitForFunction(
+          () =>
+            document.activeElement?.getAttribute("aria-label") === "Company",
+        );
+        assert.equal(
+          await page.getByLabel("Job title", { exact: true }).inputValue(),
+          title,
+        );
+        if (width !== 390) {
+          const highlight = page.locator(".pdf-block-highlight").first();
+          await highlight.waitFor();
+          await page.getByLabel("Job title", { exact: true }).focus();
+          await page.waitForFunction(
+            () =>
+              !!document.querySelector(
+                ".pdf-block-highlight:not(.pdf-block-flash)",
+              ),
+          );
+          await page.getByLabel("Resume name", { exact: true }).focus();
+          await highlight.waitFor({ state: "detached" });
+        }
+        if (filename !== "import-a.pdf")
+          await page.getByText(/did not answer in time/).waitFor();
+        const journeyHash = editorHash.replace("#/r/", "#/start/");
+        assert.equal(await link.getAttribute("href"), journeyHash);
+        await link.click();
+        await page.waitForURL((url) => url.hash === journeyHash);
+        await step(1);
+        assert.equal(
           await page
             .getByRole("button", { name: "Next", exact: true })
             .isDisabled(),
-          "Career level is not guessed",
+          !expectedStage,
         );
+        if (expectedStage)
+          assert.equal(
+            await page
+              .getByRole("button", { name: expectedStage, exact: true })
+              .getAttribute("aria-pressed"),
+            "true",
+          );
         if (filename !== "import-a.pdf")
           await page
             .getByText(/did not answer in time/)
@@ -398,7 +493,9 @@ try {
         await page
           .getByRole("button", { name: "Open full builder", exact: true })
           .click();
+        await page.waitForURL((url) => url.hash === editorHash);
         await page.getByLabel("Resume name", { exact: true }).waitFor();
+        assert.equal(await page.locator(".journey-resume-link").count(), 0);
         assert.equal(
           await page.getByLabel("Resume name", { exact: true }).inputValue(),
           expectedName,
@@ -463,7 +560,16 @@ try {
           /licen[cs]e|credits/i,
         );
         assert.deepEqual(errors, []);
-        assert.deepEqual(external, [endpoint]);
+        assert.deepEqual(
+          external.filter((url) => url !== payEndpoint),
+          [endpoint],
+        );
+        assert(payRequests.length > 0);
+        for (const request of payRequests)
+          assert.deepEqual(request, {
+            action: "verify_session",
+            resume_id: resumeId,
+          });
         results.push({
           width,
           source: filename,
@@ -471,7 +577,7 @@ try {
           requests: requests.length,
         });
         console.log(
-          `PASS C2 ${width}: ${filename}, prefilled journey, preview, reload, single text request`,
+          `PASS C2 ${width}: ${filename}, direct editor, preview selection, optional journey, reload, single text request`,
         );
       } catch (error) {
         console.error({
@@ -494,6 +600,9 @@ try {
   }
   // Sparse imports must keep missing fields and preview sections empty.
   const sparseContext = await browser.newContext();
+  await sparseContext.route(payEndpoint, (route) =>
+    route.fulfill({ json: { ok: true, unlocked: false } }),
+  );
   await sparseContext.route(endpoint, (route) =>
     route.fulfill({ json: { ok: false } }),
   );
@@ -509,6 +618,7 @@ try {
     await sparsePage
       .getByRole("button", { name: "Read my resume", exact: true })
       .click();
+    await sparsePage.waitForURL(/#\/r\/[A-Za-z0-9-]+$/);
     await sparsePage.waitForFunction(() =>
       [...document.querySelectorAll('[data-testid="preview-text"]')].some((e) =>
         e.textContent.includes("Morgan Placeholder"),

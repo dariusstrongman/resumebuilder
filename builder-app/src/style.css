@@ -691,6 +691,7 @@ body {
 
 /* ---------- preview panel (live resume) ---------- */
 .preview-panel {
+  position: relative;
   min-height: 0;
   min-width: 0;
   display: flex;
@@ -718,8 +719,20 @@ body {
   gap: var(--bx-1) var(--bx-3);
   max-width: 100%;
 }
+/* 12-21 no-layout-jump: the page note floats over the bottom of the preview, so picking 1 or 2 pages never moves the page. */
 .page-choice-note {
-  padding: var(--bx-2) var(--bx-gutter);
+  position: absolute;
+  left: var(--bx-gutter);
+  right: var(--bx-gutter);
+  bottom: var(--bx-3);
+  z-index: 4;
+  padding: var(--bx-2) var(--bx-3);
+  background: var(--tint);
+  border: var(--bx-hair) solid var(--line);
+  box-shadow: var(--bx-shadow-pop);
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+  pointer-events: none;
 }
 .zoom {
   display: flex;
@@ -2105,6 +2118,75 @@ body {
 .panel-scroll h2 {
   font: 700 var(--bx-t-h3) / var(--bx-l-lg) var(--f-text);
   letter-spacing: 0;
+}
+.write-intro {
+  display: flex;
+  gap: var(--bx-2);
+  font-size: var(--bx-t-cap);
+}
+.write-intro > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.write-intro .journey-resume-link {
+  flex-shrink: 0;
+  color: inherit;
+  white-space: nowrap;
+}
+@media (max-width: 419px) {
+  .write-intro:has(.journey-resume-link) > span {
+    display: none;
+  }
+}
+.pdf-page .pdf-block-hit {
+  position: absolute;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  z-index: 3;
+}
+.pdf-page .pdf-block-item {
+  z-index: 4;
+}
+.pdf-page .pdf-block-header {
+  z-index: 5;
+}
+.pdf-page .pdf-block-hit:focus-visible {
+  outline: var(--bx-ring) solid var(--focus);
+  outline-offset: calc(-1 * var(--bx-ring));
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .pdf-page .pdf-block-hit:hover {
+    outline: var(--bx-ring) solid var(--focus);
+    outline-offset: calc(-1 * var(--bx-ring));
+  }
+}
+.pdf-block-highlight,
+.block-flash {
+  box-shadow: inset 0 0 0 var(--bx-ring) var(--focus);
+  background: color-mix(in srgb, var(--focus) 10%, transparent);
+}
+.pdf-block-highlight {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pdf-block-flash {
+    animation: pdf-block-fade 1.6s ease-out forwards;
+  }
+}
+@keyframes pdf-block-fade {
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 .outline {
   margin: var(--bx-4) 0 var(--bx-5);
