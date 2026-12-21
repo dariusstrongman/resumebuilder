@@ -56,7 +56,7 @@ function showTailorError(form, message, paste) {
         showTailorError(form, '');
         paste();
     } : null;
-    if (message) error.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (message) error.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
 
 function tailorErrorAllowsPaste(message) {
@@ -132,9 +132,15 @@ function applyModeUI() {
     var mode = getResumeMode();
     var cleanup = (mode === 'cleanup');
     if (jobField) jobField.style.display = cleanup ? 'none' : '';
-    if (coverLetterWrap) coverLetterWrap.style.display = cleanup ? 'none' : '';
-    if (cleanup && coverCheck) {
-        coverCheck.checked = false;
+    // NO_SHIFT: the cover-letter row never leaves the page (the pay button would jump); Clean up greys it out instead.
+    if (coverLetterWrap) {
+        coverLetterWrap.classList.toggle('is-disabled', cleanup);
+        var coverNote = coverLetterWrap.querySelector('[data-cover-note]');
+        if (coverNote) coverNote.textContent = cleanup ? 'Needs a job posting' : 'Written for your job posting';
+    }
+    if (coverCheck) {
+        coverCheck.disabled = cleanup;
+        if (cleanup) coverCheck.checked = false;
     }
     if (formCardLabel) formCardLabel.textContent = cleanup ? 'CLEAN UP A RESUME' : 'TAILOR A RESUME';
     if (formCardStep)  formCardStep.textContent  = cleanup ? '2 STEPS · 60 SECONDS' : '3 STEPS · 60 SECONDS';
@@ -281,8 +287,18 @@ function getPromoCode() {
         toggle.addEventListener('click', function() {
             toggled = true;
             setOpen(wrap.hidden);
-            if (!wrap.hidden) input.focus();
+            if (!wrap.hidden) input.focus({ preventScroll: true });
         });
+        // the code box takes over the link list in place (NO_SHIFT): Cancel or Escape closes it and returns to its link
+        function closeBox() {
+            setOpen(false);
+            toggle.focus({ preventScroll: true });
+        }
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !wrap.hidden) closeBox();
+        });
+        var closeBtn = document.getElementById('promoClose');
+        if (closeBtn) closeBtn.addEventListener('click', closeBox);
         document.addEventListener('resumego:auth-ready', openForPackOwner);
         document.addEventListener('atshack:plan', openForPackOwner);
         openForPackOwner();
