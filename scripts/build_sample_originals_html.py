@@ -97,6 +97,7 @@ n = len(facts["matched"])
 terms = (f'<ul class="terms">{lis}</ul><p class="chip__found" data-badge="{len(had)}/{n}"><span class="hpost__n hpost__n--after">All {n} terms matched</span>'
          f'<span class="hpost__n hpost__n--before">Her original had {len(had)} of {n}</span></p>')
 doc = fill(doc, "orig-terms", terms)
+doc = fill(doc, "orig-count", f'<span class="hbar__n hbar__n--before">{len(had)} of {n} terms</span><span class="hbar__n hbar__n--after">{n} of {n} terms</span>')
 doc = fill(doc, "orig-hero", shot("before", f"samples/original/{HERO}.png", f"samples/original/{HERO}.pdf", had,
                                   f"Emily Carter's original resume, the whole page, with the {len(had)} posting terms it already had marked", False))
 doc = fill(doc, "orig-diff", "")

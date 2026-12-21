@@ -1168,6 +1168,46 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
   .hero #h-stage.hstage{width:100%}
   .hshot{width:100%}
 }
+/* 12-21 Fable fit list: posting card beside the page (fills the middle band), switch shows the term count,
+   stronger marks, phone puts the page right under the button */
+.hshot .pg__m{background:#FFC24D;mix-blend-mode:multiply;box-shadow:0 0 0 1px #D4960F}
+.hbar__n{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font:700 12.5px/1.4 var(--f-text);vertical-align:1px}
+.hbar__n--before{display:none;background:#FFB547;color:#0B1F3A}
+.hbar__n--after{background:#1D6B45;color:#fff}
+.hero[data-v=before] .hbar__n--before{display:inline-block}
+.hero[data-v=before] .hbar__n--after{display:none}
+.hpage__foot{color:rgba(255,255,255,.8);font-size:14px}
+.hero .hside .hpost{margin:0;max-width:none}
+@media (min-width:981px){
+  .hero #h-stage.hstage{display:grid;grid-template-columns:clamp(236px,18vw,280px) calc(var(--ph) * 1275 / 1650);gap:0 22px;align-items:start;width:auto}
+  .hero .hside{padding-top:0}
+  .hero .hside .hpost h3{font-size:17px}
+  .hero .hside .hpost .terms li{font-size:12.5px}
+  .hero .eyebrow{margin-bottom:18px !important}
+  .hero .hero__go{margin-bottom:16px}
+}
+@media (min-width:981px) and (max-height:820px){
+  .hero .hside .hpost>p:not(.chip__k):not(.chip__found){display:block}
+}
+@media (max-width:980px){
+  .hero .hero__in{display:flex;flex-direction:column;gap:0}
+  .hero .hero__copy{display:contents}
+  .hero .trust,.hero .mproof{display:none !important}
+  .hero #h-stage.hstage{order:1;display:flex;flex-direction:column;gap:14px;margin-top:22px}
+  .hero .hmain{order:1}
+  .hero .hside{order:2}
+  .hero #h-stage .hbar{margin:0 0 10px}
+  .hero #h-stage.hstage .seg{background:rgba(255,255,255,.08)}
+  .hero #h-stage.hstage .seg button{color:#fff;background:none}
+  .hero #h-stage.hstage .seg button[aria-pressed=true]{background:var(--act);color:#0B1F3A}
+  .hero .lead{margin-bottom:16px}
+}
+.hero #h-stage .hside .hpost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:none;color:#fff}
+.hero #h-stage .hside .hpost h3{color:#fff}
+.hero #h-stage .hside .hpost .chip__found{color:#8FE0B5;border-top-color:rgba(255,255,255,.14)}
+.hero[data-v=before] #h-stage .hside .hpost .chip__found{color:#FFB547}
+.hero[data-v=before] #h-stage .hside .hpost .terms li[data-orig="0"]{background:none;color:#C9D3E4;outline-color:rgba(201,211,228,.55)}
+.hero #h-stage .hside .terms,.hero #h-stage .hside .chip__found{opacity:1 !important}
 </style></head><body><a class="sr" href="#main">Skip to content</a><style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
 <header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
 <a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
@@ -1182,12 +1222,14 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div class="hero__go"><a class="btn btn--main hero__cta" href="/tailor/" data-tool-go>Tailor my resume</a><a class="hero__scratch" href="/builder/">Build one from scratch</a></div><p class="hero__note"><b>$1</b> for the PDF + Word by email · no account · free to build</p>
 <a class="mproof" href="#h-stage" onclick="var e=document.querySelector('.stage');if(e){e.scrollIntoView({behavior:'smooth',block:'start'});return false}"><span><span class="mproof__line">8 of 8 posting terms matched</span><span class="mproof__line">See the real sample: before and after</span></span></a>
 <ul class="trust"><li>Never makes anything up</li><li>One plain single-column format</li><li>Free fix or refund if it breaks</li></ul>
-<div class="chip chip--post hpost"><p class="chip__k">The job posting</p><h3>Registered Nurse, Medical-Surgical</h3><p>Brightwater Regional Medical Center, Tulsa, OK</p><!--orig-terms--><ul class="terms"><li data-orig="1">medical-surgical</li><li data-orig="0">admission assessments</li><li data-orig="1">Epic</li><li data-orig="0">patient education</li><li data-orig="1">charge nurse</li><li data-orig="0">preceptor</li><li data-orig="1">ACLS</li><li data-orig="0">acute care</li></ul><p class="chip__found" data-badge="4/8"><span class="hpost__n hpost__n--after">All 8 terms matched</span><span class="hpost__n hpost__n--before">Her original had 4 of 8</span></p><!--/orig-terms--></div>
+
 </div>
 <div class="stage hstage" id="h-stage" data-v="after" aria-label="Emily’s resume as she wrote it and as ATSHack tailored it to the posting">
-<div class="hbar"><p class="hbar__k" id="hbar-k">Emily’s resume</p><div class="seg" role="group" aria-labelledby="hbar-k"><button type="button" data-page-to="before" aria-pressed="false">Original</button><button type="button" data-page-to="after" aria-pressed="true">Tailored</button></div></div>
+<div class="hside"><div class="chip chip--post hpost"><p class="chip__k">The job posting</p><h3>Registered Nurse, Medical-Surgical</h3><p>Brightwater Regional Medical Center, Tulsa, OK</p><!--orig-terms--><ul class="terms"><li data-orig="1">medical-surgical</li><li data-orig="0">admission assessments</li><li data-orig="1">Epic</li><li data-orig="0">patient education</li><li data-orig="1">charge nurse</li><li data-orig="0">preceptor</li><li data-orig="1">ACLS</li><li data-orig="0">acute care</li></ul><p class="chip__found" data-badge="4/8"><span class="hpost__n hpost__n--after">All 8 terms matched</span><span class="hpost__n hpost__n--before">Her original had 4 of 8</span></p><!--/orig-terms--></div></div>
+<div class="hmain">
+<div class="hbar"><p class="hbar__k" id="hbar-k">Emily’s resume <!--orig-count--><span class="hbar__n hbar__n--before">4 of 8 terms</span><span class="hbar__n hbar__n--after">8 of 8 terms</span><!--/orig-count--></p><div class="seg" role="group" aria-labelledby="hbar-k"><button type="button" data-page-to="before" aria-pressed="false">Original</button><button type="button" data-page-to="after" aria-pressed="true">Tailored</button></div></div>
 <div class="hpage"><div class="hpage__v hpage__v--before"><!--orig-hero--><button type="button" class="hshot" data-enlarge="registered-nurse-med-surg-ec" data-dlg-v="before" aria-haspopup="dialog" aria-label="Emily Carter's original resume, the whole page, with the 4 posting terms it already had marked. Open it full size"><img src="/samples/original/registered-nurse-med-surg-ec.png?v=1221" width="1275" height="1651" loading="lazy" decoding="async" alt="Emily Carter's original resume, the whole page, with the 4 posting terms it already had marked"><span class="pg__m" title="medical-surgical" style="left:16.04%;top:58.43%;width:12.40%;height:1.76%"></span><span class="pg__m" title="Epic" style="left:44.22%;top:47.20%;width:3.19%;height:1.76%"></span><span class="pg__m" title="Epic" style="left:17.34%;top:66.59%;width:3.19%;height:1.76%"></span><span class="pg__m" title="charge nurse" style="left:11.18%;top:26.39%;width:9.41%;height:1.76%"></span><span class="pg__m" title="ACLS" style="left:8.84%;top:60.15%;width:4.48%;height:1.46%"></span></button><!--/orig-hero--><!--orig-diff--><!--/orig-diff--></div><div class="hpage__v hpage__v--after"><!--hero-tailored--><button type="button" class="hshot" data-enlarge="registered-nurse-med-surg-ec" data-dlg-v="after" aria-haspopup="dialog" aria-label="Emily Carter's tailored resume, the whole page, with the 8 posting terms marked. Open it full size"><img src="/samples/registered-nurse-med-surg-ec.png?v=1221" width="1275" height="1651" fetchpriority="high" decoding="async" alt="Emily Carter's tailored resume, the whole page, with the 8 posting terms marked"><span class="pg__m" title="medical-surgical" style="left:25.86%;top:7.54%;width:14.52%;height:1.26%"></span><span class="pg__m" title="medical-surgical" style="left:19.92%;top:15.20%;width:11.56%;height:1.69%"></span><span class="pg__m" title="medical-surgical" style="left:16.28%;top:27.11%;width:11.23%;height:1.64%"></span><span class="pg__m" title="medical-surgical" style="left:47.55%;top:27.11%;width:11.23%;height:1.64%"></span><span class="pg__m" title="medical-surgical" style="left:21.05%;top:37.96%;width:12.09%;height:1.69%"></span><span class="pg__m" title="medical-surgical" style="left:12.47%;top:41.51%;width:10.50%;height:1.58%"></span><span class="pg__m" title="admission assessments" style="left:55.48%;top:16.93%;width:16.75%;height:1.45%"></span><span class="pg__m" title="admission assessments" style="left:17.31%;top:50.11%;width:16.75%;height:1.45%"></span><span class="pg__m" title="admission assessments" style="left:7.32%;top:77.54%;width:16.98%;height:1.45%"></span><span class="pg__m" title="Epic" style="left:76.02%;top:16.97%;width:2.78%;height:1.65%"></span><span class="pg__m" title="Epic" style="left:76.14%;top:41.55%;width:2.53%;height:1.54%"></span><span class="pg__m" title="Epic" style="left:24.63%;top:52.71%;width:2.78%;height:1.65%"></span><span class="pg__m" title="Epic" style="left:53.77%;top:70.46%;width:2.78%;height:1.65%"></span><span class="pg__m" title="Epic" style="left:26.98%;top:77.58%;width:2.78%;height:1.65%"></span><span class="pg__m" title="patient education" style="left:15.82%;top:18.66%;width:12.70%;height:1.69%"></span><span class="pg__m" title="charge nurse" style="left:51.42%;top:7.54%;width:11.27%;height:1.26%"></span><span class="pg__m" title="charge nurse" style="left:15.98%;top:16.93%;width:9.28%;height:1.69%"></span><span class="pg__m" title="charge nurse" style="left:20.44%;top:43.28%;width:9.28%;height:1.69%"></span><span class="pg__m" title="charge nurse" style="left:7.38%;top:79.27%;width:9.47%;height:1.69%"></span><span class="pg__m" title="preceptor" style="left:65.82%;top:7.54%;width:8.35%;height:1.26%"></span><span class="pg__m" title="preceptor" style="left:29.04%;top:17.06%;width:7.07%;height:1.56%"></span><span class="pg__m" title="ACLS" style="left:79.59%;top:18.71%;width:3.48%;height:1.40%"></span><span class="pg__m" title="ACLS" style="left:37.00%;top:29.27%;width:3.32%;height:1.36%"></span><span class="pg__m" title="acute care" style="left:46.70%;top:15.33%;width:7.44%;height:1.32%"></span></button><!--/hero-tailored--></div></div>
-<p class="hpage__foot"><span class="hpage__say hpage__say--before">What she pasted in</span><span class="hpage__say hpage__say--after">Her page as it arrives</span> <button type="button" class="doc__more doc__more--link" data-enlarge="registered-nurse-med-surg-ec" aria-haspopup="dialog">Open full size</button></p>
+<p class="hpage__foot"><span class="hpage__say hpage__say--before">What she pasted in</span><span class="hpage__say hpage__say--after">Her page as it arrives</span> <button type="button" class="doc__more doc__more--link" data-enlarge="registered-nurse-med-surg-ec" aria-haspopup="dialog">Open full size</button></p></div>
 </div></div></section>
 <section class="gal" id="samples" data-hl="on" aria-labelledby="g-h"><div class="wrap">
 <h2 id="g-h">Eight people, eight postings, one clean format.</h2>
