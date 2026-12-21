@@ -38,6 +38,30 @@ export function inflateBox(
   return { left, top, width: right - left, height: bottom - top };
 }
 
+export function scrollTopToReveal(
+  boxTop: number,
+  boxHeight: number,
+  viewTop: number,
+  viewHeight: number,
+  margin: number,
+): number | null {
+  const boxBottom = boxTop + boxHeight;
+  if (boxTop >= viewTop && boxBottom <= viewTop + viewHeight) return null;
+
+  // Leave room for the whole block when the requested margin would clip it.
+  const inset =
+    boxHeight > viewHeight
+      ? margin
+      : Math.min(margin, (viewHeight - boxHeight) / 2);
+  const top = Math.max(
+    0,
+    boxTop < viewTop || boxHeight > viewHeight
+      ? boxTop - inset
+      : boxBottom + inset - viewHeight,
+  );
+  return top === viewTop ? null : top;
+}
+
 export function overflowLines(
   pageMap: PageMap | undefined,
   choice: number,

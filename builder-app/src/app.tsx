@@ -380,21 +380,33 @@ function Workspace({
   }, [initial.id, store]);
   const [view, setView] = useState<EditorView>("page");
   const [mode, setMode] = useState<"write" | "design">("write");
-  const [target, setTarget] = useState<
-    (BlockTarget & { nonce: number }) | null
+  const [flash, setFlash] = useState<
+    (BlockTarget & { nonce: number; source: "preview" | "editor" }) | null
   >(null);
   const [active, setActive] = useState<BlockTarget | null>(null);
-  const targetNonce = useRef(0);
+  const flashNonce = useRef(0);
+  const target = flash?.source === "preview" ? flash : null;
+  const reveal = flash?.source === "editor" ? flash : null;
   useEffect(() => {
-    if (!target) return;
+    if (!flash) return;
     const timer = setTimeout(() => {
-      setTarget((current) => (current === target ? null : current));
+      setFlash((current) => (current === flash ? null : current));
     }, blockFlashMs);
     return () => clearTimeout(timer);
-  }, [target]);
+  }, [flash]);
   const onActiveChange = useCallback((block: BlockTarget | null) => {
     setActive((previous) => (sameBlock(previous, block) ? previous : block));
+    if (block) {
+      setFlash((previous) =>
+        previous?.source === "editor" && !sameBlock(previous, block)
+          ? null
+          : previous,
+      );
+    }
   }, []);
+  const onReveal = (block: BlockTarget) => {
+    setFlash({ ...block, nonce: ++flashNonce.current, source: "editor" });
+  };
   const file = useRef<HTMLInputElement>(null);
   const past = useRef<ResumeData[]>([]);
   const future = useRef<ResumeData[]>([]);
@@ -508,7 +520,7 @@ function Workspace({
     setView(next);
     if (next !== "page") setMode(next);
     if (next !== "write") setActive(null);
-    if (next === "design") setTarget(null);
+    if (next === "design" || (next === "page" && reveal)) setFlash(null);
   };
   const selectBlock = ({ sectionId, itemId }: BlockTarget) => {
     if (sectionId !== "basics" && !sectionOrder(data).includes(sectionId))
@@ -519,7 +531,12 @@ function Workspace({
     )
       itemId = undefined;
     choose("write");
-    setTarget({ sectionId, itemId, nonce: ++targetNonce.current });
+    setFlash({
+      sectionId,
+      itemId,
+      nonce: ++flashNonce.current,
+      source: "preview",
+    });
   };
   async function newResume() {
     try {
@@ -984,6 +1001,7 @@ function Workspace({
                 journeyHref={journeyHref}
                 target={target}
                 onActiveChange={onActiveChange}
+                onReveal={onReveal}
               />
             ) : (
               <DesignPanel data={data} update={update} />
@@ -992,8 +1010,8 @@ function Workspace({
         </aside>
         <Preview
           data={data}
-          highlight={active ?? target}
-          flashKey={active ? undefined : target?.nonce}
+          highlight={reveal ?? active ?? target}
+          flashKey={reveal?.nonce ?? (active ? undefined : target?.nonce)}
           onSelectBlock={selectBlock}
           onPageChoiceChange={(choice) =>
             update((draft) => {

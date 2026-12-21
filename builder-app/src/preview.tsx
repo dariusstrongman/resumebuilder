@@ -13,6 +13,8 @@ import {
   inflateBox,
   nodesForTarget,
   overflowLines,
+  sameBlock,
+  scrollTopToReveal,
   targetForNode,
   type BlockTarget,
 } from "./block-target";
@@ -41,6 +43,9 @@ export function Preview({
   onSelectBlock?: (target: BlockTarget) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const scrollRequest = useRef<
+    (BlockTarget & { flashKey?: number; handled: boolean }) | null
+  >(null);
   const [rendered, setRendered] = useState<{
     doc: PDFDocumentProxy;
     task: ReturnType<typeof getDocument>;
@@ -141,6 +146,63 @@ export function Preview({
     highlight && rendered?.pageMap
       ? nodesForTarget(rendered.pageMap, highlight)
       : [];
+  const [firstNode] = highlighted;
+  const firstPage = firstNode && rendered?.pageMap?.pages[firstNode.page];
+  const sectionId = highlight?.sectionId;
+  const itemId = highlight?.itemId;
+  useEffect(() => {
+    if (sectionId === undefined) {
+      scrollRequest.current = null;
+      return;
+    }
+    const block = { sectionId, itemId };
+    let request = scrollRequest.current;
+    if (
+      !request ||
+      !sameBlock(request, block) ||
+      request.flashKey !== flashKey
+    ) {
+      request = { ...block, flashKey, handled: false };
+      scrollRequest.current = request;
+    }
+    if (request.handled) return;
+
+    const scroller = host.current;
+    if (!scroller) return;
+    if (!scroller.getClientRects().length) {
+      request.handled = true;
+      return;
+    }
+    // A new target can arrive before its page map. Scroll once when its box is available.
+    if (!firstNode || !firstPage) return;
+    const figure = scroller.querySelectorAll(".pdf-page")[firstNode.page];
+    if (!figure) return;
+    request.handled = true;
+
+    const pageBox = figure.getBoundingClientRect();
+    const scaleY = pageBox.height / firstPage.height;
+    const viewTop = scroller.scrollTop;
+    const viewHeight = scroller.clientHeight;
+    const hostTop = scroller.getBoundingClientRect().top + scroller.clientTop;
+    const pageTop = viewTop + pageBox.top - hostTop;
+    const top = scrollTopToReveal(
+      pageTop + firstNode.y * scaleY,
+      firstNode.height * scaleY,
+      viewTop,
+      viewHeight,
+      16,
+    );
+    if (top === null) return;
+    const scrollTop = Math.min(top, scroller.scrollHeight - viewHeight);
+    if (scrollTop === viewTop) return;
+    scroller.scrollTo({
+      top: scrollTop,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [sectionId, itemId, flashKey, firstNode, firstPage]);
+
   return (
     <section className="preview-panel" aria-label="Resume preview">
       <div className="preview-toolbar">
@@ -300,7 +362,10 @@ function PdfPage({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width, height: width * 1.414 });
+  const [size, setSize] = useState({
+    width,
+    height: width * (page ? page.height / page.width : 1.414),
+  });
   const [text, setText] = useState("");
   useEffect(() => {
     let cancelled = false;
@@ -416,7 +481,7 @@ function PdfPage({
             <div
               key={`${node.key}-${flashKey ?? "active"}`}
               aria-hidden="true"
-              className={`pdf-block-highlight${flashKey === undefined ? "" : " pdf-block-flash"}`}
+              className={`pdf-block-highlight ${flashKey === undefined ? "pdf-block-active" : "pdf-block-flash"}`}
               style={highlight}
             >
               {/* Paint with full padding so page-edge clipping cannot move the ring onto the text. */}

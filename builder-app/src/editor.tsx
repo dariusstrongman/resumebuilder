@@ -4,6 +4,7 @@ import {
   Children,
   cloneElement,
   isValidElement,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -98,12 +99,14 @@ export function WritePanel({
   journeyHref,
   target,
   onActiveChange,
+  onReveal,
 }: {
   data: ResumeData;
   update: Update;
   journeyHref?: string;
   target: (BlockTarget & { nonce: number }) | null;
   onActiveChange: (block: BlockTarget | null) => void;
+  onReveal?: (block: BlockTarget) => void;
 }) {
   const [selected, setSelected] = useState<BlockTarget>({
     sectionId: "basics",
@@ -122,6 +125,16 @@ export function WritePanel({
     : "basics";
   const sectionEditor = useRef<HTMLDivElement>(null);
   const clearFocus = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const clearInactiveBlock = useCallback(() => {
+    const focused = document.activeElement;
+    if (
+      !sectionEditor.current?.contains(focused) ||
+      !focused?.matches(editableField)
+    )
+      onActiveChange(null);
+  }, [onActiveChange]);
+  // Switching sections or items can remove the focused field without a blur event.
+  useEffect(clearInactiveBlock, [selection, selected.itemId, clearInactiveBlock]);
   useEffect(() => () => clearTimeout(clearFocus.current), []);
   useEffect(() => {
     if (!target) return;
@@ -156,6 +169,7 @@ export function WritePanel({
     setSelected((previous) =>
       previous.sectionId === sectionId ? previous : { sectionId },
     );
+    onReveal?.({ sectionId });
   };
   const activateField = (element: EventTarget) => {
     if (!(element instanceof HTMLElement) || !element.matches(editableField))
@@ -280,14 +294,7 @@ export function WritePanel({
         onChangeCapture={(event) => activateField(event.target)}
         onBlurCapture={() => {
           clearTimeout(clearFocus.current);
-          clearFocus.current = setTimeout(() => {
-            const focused = document.activeElement;
-            if (
-              !sectionEditor.current?.contains(focused) ||
-              !focused?.matches(editableField)
-            )
-              onActiveChange(null);
-          }, 0);
+          clearFocus.current = setTimeout(clearInactiveBlock, 0);
         }}
       >
         {selection === "basics" ? (
@@ -299,13 +306,15 @@ export function WritePanel({
             data={data}
             update={update}
             openItemId={selected.itemId}
-            onOpenItem={(itemId) =>
-              setSelected({ sectionId: selection, itemId })
-            }
+            onOpenItem={(itemId) => {
+              const block = { sectionId: selection, itemId };
+              setSelected(block);
+              onReveal?.(block);
+            }}
             flashItemId={sectionFlash ? target?.itemId : undefined}
             onRemove={() => {
               update((draft) => removeSection(draft, selection), true);
-              chooseSection("basics");
+              setSelected({ sectionId: "basics" });
             }}
           />
         )}

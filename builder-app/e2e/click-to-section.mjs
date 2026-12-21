@@ -138,6 +138,36 @@ for (const width of [1440, 390]) {
     if (tag === "xlong") step(t("xlong: 1 page cannot fit, note says how many lines over"), one.pages === 2 && /about \d+ lines? too long for 1 page/.test(one.note), one.note);
     else step(t(`${tag}: no false overflow note`), !one.note && !/too long/.test(two.note), JSON.stringify([one.note, two.note]));
   }
+  // 5 editor side reveals the resume block (desktop only: at 390 the Preview tab is not visible, nothing extra happens)
+  if (width === 1440) {
+    await importFile(page, "long-sample.txt", true);
+    await page.waitForSelector(".editor-layout"); await settle(page);
+    const still = (r) => ({ actions: r.actions, panel: r.panel, toolbar: r.toolbar, art: r.art, dh: r.dh });
+    const view = () => page.evaluate(() => { const a = document.querySelector(".artboards").getBoundingClientRect(); const h = document.querySelector(".pdf-block-highlight-ring")?.getBoundingClientRect(); return { top: Math.round(document.querySelector(".artboards").scrollTop), inView: !!h && h.top >= a.top - 1 && h.bottom <= a.bottom + 1, hl: document.querySelectorAll(".pdf-block-highlight").length, flash: document.querySelectorAll(".pdf-block-flash").length }; });
+    const r0 = await rects(page);
+    await page.locator(".section-link", { hasText: /Skills/i }).first().click();
+    await page.waitForTimeout(700);
+    const v1 = await view();
+    step(t("card click (Skills): preview scrolls the block into view and flashes"), v1.hl > 0 && v1.flash > 0 && v1.top > 0 && v1.inView, JSON.stringify(v1));
+    step(t("card click: NO SHIFT"), same(still(r0), still(await rects(page))), "");
+    await page.waitForTimeout(1900);
+    const v2 = await view();
+    step(t("card click: flash fades when no field has focus"), v2.hl === 0, JSON.stringify(v2));
+    await page.locator(".section-link", { hasText: /Experience/i }).first().click();
+    await page.locator(".entry-link").nth(3).click();
+    await page.waitForTimeout(700);
+    const v3 = await view();
+    step(t("entry click (4th job): preview shows that item"), v3.hl > 0 && v3.inView, JSON.stringify(v3));
+    await page.locator(".entry-fields input, .entry-fields textarea").first().click();
+    await page.waitForTimeout(2300);
+    const v4 = await view();
+    step(t("focused field: soft outline stays after the flash"), v4.hl > 0 && v4.flash === 0, JSON.stringify(v4));
+    step(t("focused field: NO SHIFT"), same(still(r0), still(await rects(page))), "");
+    await shot(page, `${width}-5-reveal.png`);
+    await page.locator("h1").first().click();
+    await page.waitForTimeout(400);
+    step(t("leaving the field clears the outline"), (await view()).hl === 0);
+  }
   await ctx.close();
 }
 

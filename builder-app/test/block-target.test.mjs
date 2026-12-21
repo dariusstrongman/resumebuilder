@@ -6,6 +6,7 @@ import {
   nodesForTarget,
   overflowLines,
   sameBlock,
+  scrollTopToReveal,
   targetForNode,
 } from "../src/block-target.ts";
 
@@ -68,6 +69,23 @@ test("highlight boxes expand by the padding and stay within the page", () => {
     inflateBox({ left: 68, top: 67, width: 30, height: 10 }, page, 8, 6),
     { left: 60, top: 61, width: 40, height: 19 },
   );
+});
+
+test("a fully visible block leaves the scroll position alone", () => {
+  assert.equal(scrollTopToReveal(104, 40, 100, 200, 16), null);
+  assert.equal(scrollTopToReveal(100, 200, 100, 200, 16), null);
+});
+
+test("clipped blocks scroll up or down with a margin", () => {
+  assert.equal(scrollTopToReveal(90, 40, 100, 200, 16), 74);
+  assert.equal(scrollTopToReveal(290, 40, 100, 200, 16), 146);
+  assert.equal(scrollTopToReveal(8, 40, 100, 200, 16), 0);
+});
+
+test("large blocks fit when possible or reveal their start", () => {
+  assert.equal(scrollTopToReveal(250, 190, 100, 200, 16), 245);
+  assert.equal(scrollTopToReveal(250, 300, 100, 200, 16), 234);
+  assert.equal(scrollTopToReveal(250, 300, 234, 200, 16), null);
 });
 
 test("overflow measures content only on physical pages beyond the page choice", () => {
