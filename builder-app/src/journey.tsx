@@ -680,6 +680,14 @@ export function Journey({
               </p>
             )}
             {journey.source === "import" &&
+              journey.readFellBack &&
+              journey.step <= 1 && (
+                <p className="import-review">
+                  Our reader did not answer in time, so we sorted your resume in
+                  your browser instead. Check each section as you go.
+                </p>
+              )}
+            {journey.source === "import" &&
               journey.step >= 2 &&
               journey.step <= 7 && (
                 <p className="import-review">

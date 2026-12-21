@@ -16,6 +16,8 @@ export type JourneyState = {
   complete?: boolean;
   source?: "import";
   sortedOnDevice?: boolean;
+  /** The server read failed or timed out, so the device sort ran instead (12-21 ONE_READ). */
+  readFellBack?: boolean;
 };
 export type ResumePatch = {
   hasSavedChanges?: boolean;

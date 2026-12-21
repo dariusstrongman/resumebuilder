@@ -1925,12 +1925,36 @@ body {
   min-height: var(--bx-ctl-lg);
   padding: 0 var(--bx-5);
 }
+/* 12-21 ONE_READ: the device option and the reading progress share one line of fixed height (no shift while reading) */
+.import-local {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 var(--bx-2);
+  min-height: var(--bx-ctl-md);
+  margin: var(--bx-2) 0 0;
+  font-size: var(--bx-t-cap);
+  line-height: var(--bx-l-cap);
+  color: var(--ink-2);
+}
+.import-local .link-button {
+  min-height: var(--bx-ctl-md);
+  font-size: var(--bx-t-cap);
+}
+.import-local .import-busy {
+  color: var(--ink);
+}
 @media (max-width: 600px) {
   .import-tabs button {
     padding-inline: var(--bx-2);
   }
   .import-actions button {
     flex: 1;
+  }
+  /* NO_SHIFT: on a phone the link and its note wrap to two lines; the busy text keeps that height */
+  .import-local {
+    min-height: calc(var(--bx-ctl-md) + var(--bx-l-cap));
   }
 }
 
