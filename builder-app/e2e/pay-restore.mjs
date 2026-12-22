@@ -117,7 +117,7 @@ try {
     await shot("reopened");
     await page.getByRole("button", { name: "Download", exact: true }).click();
     dialog = page.getByRole("dialog");
-    await dialog.getByText("Paid").first().waitFor({ timeout: 40000 });
+    await dialog.getByRole("button", { name: "Download PDF", exact: true }).waitFor({ timeout: 40000 });
     step(tag("reopen /builder, press Download: unlocked on its own (Paid), no checkout"), true);
     await dialog.getByText("Payment found. PDF and Word are unlocked for this resume.").waitFor({ timeout: 20000 });
     step(tag("the dialog says the payment was found at load"), true);
@@ -127,14 +127,8 @@ try {
     const pdf = await readBytes(await wait);
     step(tag("PDF downloads with no second payment"), pdf.subarray(0, 4).toString() === "%PDF");
     await page.getByRole("button", { name: "Download", exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click().catch(() => {});
-    await page.getByLabel("Download format", { exact: true }).selectOption("DOCX").catch(async () => {
-      await page.getByRole("button", { name: "More", exact: true }).click();
-      await page.getByLabel("Mobile download format", { exact: true }).selectOption("DOCX");
-    });
-    await page.getByRole("button", { name: "Download", exact: true }).click();
     wait = page.waitForEvent("download", { timeout: 60000 });
-    await page.getByRole("dialog").getByRole("button", { name: "Download DOCX" }).click();
+    await dialog.getByRole("button", { name: "Download Word", exact: true }).click();
     const docx = await readBytes(await wait);
     step(tag("Word downloads too (both files)"), docx.subarray(0, 2).toString() === "PK");
     // a different resume stays locked, and the restore button reports honestly

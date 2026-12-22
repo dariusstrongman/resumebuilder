@@ -53,7 +53,7 @@ async function docxText() {
   await page.getByRole("button", { name: "Download", exact: true }).click();
   const pending = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
+    .locator('[data-paywall="download"]')
     .click();
   const download = await pending;
   const bytes = await readFile(await download.path());
@@ -66,7 +66,7 @@ async function pdfText() {
   await page.getByRole("button", { name: "Download", exact: true }).click();
   const pending = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
+    .locator('[data-paywall="download"]')
     .click();
   const download = await pending;
   const path = await download.path();

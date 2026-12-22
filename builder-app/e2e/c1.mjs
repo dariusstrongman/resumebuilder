@@ -263,7 +263,7 @@ async function download(format, filename) {
   await page.getByRole("button", { name: "Download", exact: true }).click();
   const event = page.waitForEvent("download", { timeout: 60000 });
   await page
-    .getByRole("button", { name: /^Download (PDF|DOCX)$/ })
+    .locator('[data-paywall="download"]')
     .click();
   const file = await event;
   await file.saveAs(path.join(out, filename));

@@ -284,7 +284,7 @@ try {
     await page.reload();
     await page.getByRole("button", { name: "Download", exact: true }).click();
     let dialog = page.getByRole("dialog");
-    await dialog.getByText("Paid").first().waitFor({ timeout: 40000 });
+    await dialog.getByRole("button", { name: "Download PDF", exact: true }).waitFor({ timeout: 40000 });
     step(
       tag("Download on the Tailor-paid resume: unlocked (Paid), no $1 asked"),
       (await dialog.getByText("$1 · PDF + Word").count()) === 0,

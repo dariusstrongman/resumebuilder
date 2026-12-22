@@ -4,7 +4,7 @@ import "./source-loader.mjs";
 // refused) are proven on a TEST copy by _tools/n8n_v2/builder_code_test.py and in the database by builder_code_db.py selftest.
 // This check proves what the BROWSER does, at 390 and 1440:
 //   D1 first open shows no "No payment found" line (it only follows a real Restore click) and offers "Have a 10-pack code?"
-//   D2 NO_SHIFT: opening the box, a refused code, and closing it move nothing (dialog, Pay button, Restore link within 1px)
+//   D2 NO_SHIFT: opening the box, a refused code, and closing it move nothing (dialog, Pay button, shared links/form slot within 1px)
 //   D3 an unknown / used-up / malformed code shows its plain message and unlocks nothing (NO_CLIENT_ENTITLEMENT)
 //   D4 a good code unlocks PDF + Word with exactly one use_code request; reopening spends nothing again
 //   D5 Restore with nothing paid shows the "No payment found" line, after the click only
@@ -76,8 +76,9 @@ const rects = (dialog) =>
     return {
       dialog: r(d),
       pay: r(d.querySelector('[data-paywall="pay"].primary')),
-      restore: r(d.querySelector('[data-paywall="restore"]')),
-      cancel: r([...d.querySelectorAll("button")].at(-1)),
+      links: r(d.querySelector('[data-paywall="code"]')),
+      cancel: r(d.querySelector('button[aria-label="Cancel"]')),
+      tailor: r(d.querySelector(".tailor-card")),
     };
   });
 const same = (a, b) =>
@@ -111,7 +112,8 @@ try {
     const input = dialog.getByLabel("10-pack code");
     await input.waitFor();
     step(tag("D2a opening the code box moves nothing, the input has focus"),
-      same(base, await rects(dialog)) && (await input.evaluate((el) => el === document.activeElement)), JSON.stringify([base, await rects(dialog)]));
+      same(base, await rects(dialog)) && !(await toggle.isVisible()) &&
+        !(await dialog.getByRole("button", { name: "Already paid? Restore my download" }).isVisible()) && (await input.evaluate((el) => el === document.activeElement)), JSON.stringify([base, await rects(dialog)]));
     for (const [code, text, label] of [
       ["PACK-NOPE-1234", "Code not found. Check it", "unknown"],
       ["PACK-USED-0000", "This code has no uses left", "used up"],
