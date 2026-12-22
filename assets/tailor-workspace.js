@@ -1,5 +1,5 @@
-import { buildTailorBody, confirmCheckoutPrice, goToCheckout, requestTailoring } from './tailor-flow.js?v=20261222a';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261221z';
+import { buildTailorBody, confirmCheckoutPrice, goToCheckout, requestTailoring } from './tailor-flow.js?v=20261222c';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261222c';
 import { readResume } from './tailor-resume-file.js';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -346,7 +346,7 @@ form.addEventListener('submit', async (event) => {
   }
   if (jobAd === 'cancel') return;
   const code = window.getPromoCode();
-  const wantsCover = mode === 'tailor' && cover.checked;
+  const wantsCover = cover.checked;
   if (!window.ATSEmail.validateForRun(email, { code, cover: wantsCover })) return;
   const address = email.value;
   const inputMethod = fileName ? 'upload' : 'paste';

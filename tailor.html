@@ -950,7 +950,7 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 </div></div><style>.nav2__in{visibility:visible}</style></header><script>(function(){var h=document.currentScript.previousElementSibling;h.setAttribute("data-live","");function s(){var y=scrollY,o=h.hasAttribute("data-scrolled");if(!o&&y>24)h.setAttribute("data-scrolled","");else if(o&&y<4)h.removeAttribute("data-scrolled")}s();addEventListener("scroll",s,{passive:true})})();</script><script>(function(){var p=document.querySelector(".pm__signin");if(!p)return;function s(i){if(i){p.textContent="Account";p.href="/account.html";p.setAttribute("data-auth","in")}else if(p.getAttribute("data-auth")==="in"){p.textContent="Sign in";p.href="/login.html";p.removeAttribute("data-auth")}}try{var r=localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token");if(r){var q=JSON.parse(r);if(q&&(q.access_token||(q.currentSession&&q.currentSession.access_token)))s(1)}}catch(e){}document.addEventListener("resumego:auth-ready",function(e){s(e.detail&&e.detail.user)})})();</script><main id="main"><section class="tl" aria-labelledby="tl-h"><div class="wrap tl__in">
 <div class="tl__copy"><p class="eyebrow"><b>$1</b> per resume · no account · PDF + Word by email</p>
 <h1 id="tl-h">Tailor your resume</h1>
-<p class="tl__lead">Check your resume and the posting, then add the email where we should send the files. Your PDF and Word file arrive in about 60 seconds.</p>
+<p class="tl__lead">Check your details, then add the email where we should send the files. Your PDF and Word file arrive in about 60 seconds.</p>
 <p class="tl__got" data-got hidden></p>
 <ul class="trust"><li>Never makes anything up</li><li>One plain single-column format</li><li>Free fix or refund if it breaks</li></ul></div>
 <!-- the live form (atshack.com #generate): same ids, names and order, so app.js and handoff.js work on it unchanged -->
@@ -973,7 +973,7 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div class="field" id="jobField"><label for="jobText" class="field-label"><span class="field-num">2</span><span class="field-name">Job posting</span><span class="field-hint" id="jobHint"></span></label>
 <textarea id="jobText" placeholder="Paste the full job description text here (not the URL). Works for any job board." rows="5"></textarea>
 <button type="button" class="promo-toggle" data-cleanup-instead hidden>Clean up my resume instead</button></div>
-<label class="addon checkbox-wrap" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span class="addon__body"><span class="addon__title">Add a matching cover letter <span class="addon__price" id="coverLetterPrice">+$0.50</span></span><span class="addon__desc">Same tone, addressed to the company</span></span></label>
+<label class="addon checkbox-wrap" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span class="addon__body"><span class="addon__title">Add a matching cover letter <span class="addon__price" id="coverLetterPrice">+$0.50</span></span><span class="addon__desc" data-cover-note>Same tone, addressed to the company</span></span></label>
 <div class="promo-wrap"><button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack code?</button>
 <div class="promo-input-wrap" id="promoInputWrap" hidden><label class="sr" for="promoCode">10-pack code</label><input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" class="promo-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="promo-status" id="promoStatus" aria-live="polite"></span></div></div>
 <div class="field"><p class="field-label" id="len-k"><span class="field-name">Resume length</span></p>
@@ -1012,9 +1012,9 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <script src="/assets/tailor-session.js"></script>
 <script src="/assets/email-check.js"></script>
 <script src="/assets/friendly-error.js"></script>
-<script src="/assets/job-ad-detect.js?v=20261222a"></script><script src="/app.js?v=20261222a"></script>
+<script src="/assets/job-ad-detect.js?v=20261222a"></script><script src="/app.js?v=20261222c"></script>
 
-<script src="/assets/handoff-store.js?v=20261222a"></script><script src="/assets/handoff.js?v=20261222a"></script><script>(function(){
+<script src="/assets/handoff-store.js?v=20261222c"></script><script src="/assets/handoff.js?v=20261222c"></script><script>(function(){
 var h=document.querySelector('.nav2');if(!h)return;var its=[].slice.call(h.querySelectorAll('.has-mega'));
 function shut(i){i.classList.remove('open');i.querySelector('.nav2__trig').setAttribute('aria-expanded','false')}
 function close(x){its.forEach(function(i){if(i!==x)shut(i)})}

@@ -77,7 +77,7 @@ export async function requestTailoring(body) {
 
 export function confirmCheckoutPrice(body) {
   const price = body.include_cover_letter ? '$1.50' : '$1.00';
-  return confirm('This tailoring now costs ' + price + '. Continue to checkout?');
+  return confirm('This order now costs ' + price + '. Continue to checkout?');
 }
 
 export function goToCheckout(url, body, inputMethod, source = 'workspace') {
@@ -123,9 +123,9 @@ export function startWorkspaceCheckout(form, autoSubmit) {
     if (button.disabled || window.promoChecking) return;
     window.showTailorError(form, '');
     const promo = window.getPromoCode();
-    if (!window.ATSEmail.validateForRun(email, { code: promo, cover: !cleanup && cover.checked })) return;
+    if (!window.ATSEmail.validateForRun(email, { code: promo, cover: cover.checked })) return;
     if (window.getResumeMode() !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(window.getResumeMode());
-    const options = { job, cover: !cleanup && cover.checked, pages: form.querySelector('[name="page_pref"]:checked')?.value,
+    const options = { job, cover: cover.checked, pages: form.querySelector('[name="page_pref"]:checked')?.value,
       email: email.value, promo };
     window.setTailorSubmitting(true);
     let progress;
@@ -145,7 +145,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261221z');
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261222c');
         progress = showWorkspaceProgress(body);
       }
       const result = await requestTailoring(body);
@@ -155,7 +155,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261221z');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261222c');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);
