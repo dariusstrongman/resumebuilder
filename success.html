@@ -43,11 +43,11 @@
         <!-- LOADING -->
         <div id="loading" class="success-state success-state--loading">
             <div class="spinner-large"></div>
-            <h1 class="success-h">Tailoring your resume&hellip;</h1>
+            <h1 class="success-h">Preparing your resume&hellip;</h1>
             <p class="success-sub">This takes about 30 seconds. Please don't close this page.</p>
             <ul class="success-steps">
                 <li data-step="1"><span class="success-step-dot"></span>Reading your resume</li>
-                <li data-step="2"><span class="success-step-dot"></span>Matching keywords from the posting</li>
+                <li data-step="2"><span class="success-step-dot"></span>Strengthening your bullet points</li>
                 <li data-step="3"><span class="success-step-dot"></span>Building your ATS-ready PDF</li>
             </ul>
         </div>
@@ -87,7 +87,7 @@
             <div class="success-check">
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l2.5 2.5L16 9"/></svg>
             </div>
-            <h1 class="success-h">Your tailored resume is ready.</h1>
+            <h1 class="success-h">Your resume is ready.</h1>
             <p class="success-sub">Download below.<span data-delivery hidden> A copy was also sent to <strong id="deliveryEmail"></strong>. Check your spam folder if you don't see it.</span></p>
             <div id="packBanner" class="pack-banner" style="display:none;">
                 <span class="pack-banner__label">10-pack code applied</span>
@@ -105,7 +105,7 @@
                 <h2 class="success-upsell__title">Pro is $0.30 per resume.</h2>
                 <p class="success-upsell__sub">$15 a month or $99 a year for up to 50 tailored resumes a month. Cancel anytime.</p>
                 <ul class="success-upsell__benefits">
-                    <li>Saved resume history in your dashboard. Files kept 30 days.</li>
+                    <li>Saved resume history in your dashboard. Files are kept while you’re a Pro member.</li>
                     <li>A cover letter with every tailored resume</li>
                     <li>Application tracker with follow-up reminders</li>
                     <li>10-day money-back guarantee on annual</li>
@@ -189,7 +189,7 @@
 <script src="/auth-config.js"></script>
 <script src="/assets/edit-link.js"></script>
 <script src="/assets/friendly-error.js"></script>
-<script src="/assets/handoff-store.js?v=20261222b"></script>
+<script src="/assets/handoff-store.js?v=20261222c"></script>
 <script>
 (function() {
     // Animate loading steps
@@ -292,8 +292,8 @@
             } catch(e) {}
             if (isPromo) {
                 var price = fetchBody.include_cover_letter ? '$1.50' : '$1.00';
-                if (!confirm('This tailoring now costs ' + price + '. Continue to checkout?')) {
-                    showError('Checkout canceled. Go back to review your tailoring options.');
+                if (!confirm('This order now costs ' + price + '. Continue to checkout?')) {
+                    showError('Checkout canceled. Go back to review your order.');
                     return;
                 }
             }
@@ -440,12 +440,12 @@
         var btns = document.getElementById('downloadBtns');
         var html = '';
         if (data.resume_pdf_base64) {
-            html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="tailored_resume.pdf" class="submit-btn submit-btn--inline" onclick="trackDownload(\'resume_pdf\')"><span class="submit-btn__label">Download Resume PDF</span></a>';
+            html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="resume.pdf" class="submit-btn submit-btn--inline" onclick="trackDownload(\'resume_pdf\')"><span class="submit-btn__label">Download Resume PDF</span></a>';
         } else {
             html += '<button onclick="downloadPdfFallback()" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Download Resume PDF</span></button>';
         }
         if (data.resume_docx_base64) {
-            html += '<a href="data:application/msword;base64,' + data.resume_docx_base64 + '" download="tailored_resume.doc" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'resume_docx\')"><span class="submit-btn__label">Download Word</span></a>';
+            html += '<a href="data:application/msword;base64,' + data.resume_docx_base64 + '" download="resume.doc" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'resume_docx\')"><span class="submit-btn__label">Download Word</span></a>';
         }
         if (data.cover_pdf_base64) {
             html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="cover_letter.pdf" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_pdf\')"><span class="submit-btn__label">Cover Letter PDF</span></a>';
