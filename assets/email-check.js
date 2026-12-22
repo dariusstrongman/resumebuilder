@@ -99,9 +99,8 @@
     const cover = document.getElementById('coverLetter');
     if (!input || !hint || !cover) return;
     if (!hint.dataset.plain) hint.dataset.plain = hint.textContent;
-    const cleanup = typeof window.getResumeMode === 'function' && window.getResumeMode() === 'cleanup';
     const code = typeof window.getPromoCode === 'function' ? window.getPromoCode() : '';
-    const ask = !!code && cover.checked && !cleanup && !window.RESUMEGO_USER_ID;
+    const ask = !!code && cover.checked && !window.RESUMEGO_USER_ID;
     hint.textContent = ask ? LETTER_ASK : hint.dataset.plain;
   }
   ['change', 'input', 'click', 'resumego:auth-ready', 'atshack:promo'].forEach((type) => document.addEventListener(type, () => setTimeout(syncLetterHint, 0)));
