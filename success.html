@@ -329,7 +329,8 @@
     function showNeedResume(message, replaced) {
         document.getElementById('loading').style.display = 'none';
         document.getElementById('needResume').style.display = 'flex';
-        // the first ask uses the fixed wording above; a refused replacement shows the server's message as sent
+        // the first ask uses the fixed wording above; a refused replacement says so in new words, any other server message shows as sent
+        if (replaced && /^We got a job posting/.test(message || '')) message = 'That looks like a job posting too. Check the text. If it is your resume, send it again.';
         needMsg.hidden = !(replaced && message);
         needMsg.textContent = replaced && message ? message : '';
         needStatus.textContent = '';
@@ -342,7 +343,11 @@
         document.getElementById('needResumeSend').classList.toggle('submit-btn--light', !ready);
         document.getElementById('needResumeUpload').classList.toggle('submit-btn--light', ready);
     }
-    needText.addEventListener('input', markReady);
+    needText.addEventListener('input', function() {
+        // typing while a file is still being read: the typed text wins
+        if (document.getElementById('needResumeUpload').disabled) { readId++; reading(false); needStatus.textContent = ''; }
+        markReady();
+    });
     // while a file is read nothing can be sent, so an old text in the box never goes out by mistake
     var readId = 0;
     function reading(on) {
