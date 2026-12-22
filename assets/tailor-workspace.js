@@ -1,6 +1,7 @@
-import { buildTailorBody, confirmCheckoutPrice, goToCheckout, requestTailoring } from './tailor-flow.js?v=20261222a';
+import { buildTailorBody, confirmCheckoutPrice, goToCheckout, requestTailoring } from './tailor-flow.js?v=20261222b';
 import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261221z';
 import { readResume } from './tailor-resume-file.js';
+import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
 const form = document.querySelector('#generate');
 const select = (selector) => form.querySelector(selector);
@@ -302,6 +303,48 @@ form.addEventListener('submit', async (event) => {
     return;
   }
   setError('');
+  // JOB_AD_ASK: a posting in the resume box (or the same text in both) is asked about before anything is sent or paid.
+  const jobAd = await askAboutJobAd({ resume: text, job: posting });
+  if (jobAd === 'swap') {
+    const resumeBox = text;
+    editIntent++;
+    originalFile = null;
+    fileName = '';
+    text = posting;
+    displayText = posting;
+    renderResume();
+    job.value = resumeBox;
+    job.dispatchEvent(new Event('input'));
+    resumeStatus.textContent = 'Swapped. Check both boxes, then continue.';
+    saveDraft();
+    return;
+  }
+  if (jobAd === 'job') {
+    job.value = '';
+    job.dispatchEvent(new Event('input'));
+    saveDraft();
+    job.focus();
+    return;
+  }
+  if (jobAd === 'upload') {
+    const ad = text;
+    editIntent++;
+    originalFile = null;
+    fileName = '';
+    text = '';
+    displayText = '';
+    cv.value = '';
+    source.hidden = true;
+    setView('upload');
+    if (!job.disabled && !job.value.trim()) {
+      job.value = ad;
+      job.dispatchEvent(new Event('input'));
+    }
+    saveDraft();
+    select('[data-file-label]').focus();
+    return;
+  }
+  if (jobAd === 'cancel') return;
   const code = window.getPromoCode();
   const wantsCover = cover.checked;
   if (!window.ATSEmail.validateForRun(email, { code, cover: wantsCover })) return;

@@ -136,6 +136,13 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         window.showTailorError(form, 'We could not read enough text from your file.', () => window.useTailorPaste(resume));
         return;
       }
+      // JOB_AD_ASK: a posting in the resume box (or the same text in both) is asked about before anything is sent or paid.
+      const ask = await import('./job-ad-ask.js?v=20261222a').catch(() => null);
+      const jobAd = !ask ? 'ok' : await ask.askAboutJobAd({ resume, job, before: () => window.setTailorSubmitting(false), after: () => window.setTailorSubmitting(true) });
+      if (jobAd !== 'ok' && jobAd !== 'continue') {
+        ask.applyOnTailorPage(jobAd, resume, job, form);
+        return;
+      }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
         const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261221z');

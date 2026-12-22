@@ -1113,6 +1113,22 @@ async function sendPayload(data, btn, inputMethod, promo) {
         resetBtn(btn);
         return;
     }
+    // JOB_AD_ASK: a posting in the resume box (or the same text in both) is asked about before anything is sent or paid.
+    try {
+        var adFlow = await import('/assets/job-ad-ask.js?v=20261222a');
+        var adAnswer = await adFlow.askAboutJobAd({
+            resume: data.resume, job: data.job_posting,
+            before: function() { resetBtn(btn); },
+            after: function() {
+                setTailorSubmitting(true);
+                btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
+            }
+        });
+        if (adAnswer !== 'ok' && adAnswer !== 'continue') {
+            adFlow.applyOnTailorPage(adAnswer, data.resume, data.job_posting, form);
+            return;
+        }
+    } catch (eAd) { /* the question is a courtesy; never block an order if it cannot load */ }
     data.user_email = email.value;
     var tool = data.job_posting ? 'tailor' : 'cleanup';
     if (tool !== window.ATSHandoffMode) window.ATSAnalytics?.toolStart(tool);
@@ -1126,7 +1142,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
 
     var progress;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261222a');
+        var flow = await import('/assets/tailor-flow.js?v=20261222b');
         if (promo || isProUnderCap()) {
             var view = await import('/assets/tailor-progress.js?v=20261221z');
             progress = view.showWorkspaceProgress(data);

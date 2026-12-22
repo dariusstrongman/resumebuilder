@@ -245,7 +245,7 @@
     }
     if (workspace) {
       window.ATSHandoffMode = incoming?.mode || saved?.mode;
-      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261222a');
+      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261222b');
       startWorkspaceCheckout(form, !!incoming && !!incoming.email);
     }
     if (!incoming) {
