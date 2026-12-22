@@ -151,7 +151,7 @@
                         <a class="btn btn--build" id="buildCta" href="/builder/#/start">Build my resume</a>
                     </div>
                 </header>
-                <p class="resume-list__retention" id="retentionNote" hidden>Resume and cover letter files are kept for 30 days after they're saved. Open a resume to download the PDF or DOCX, and keep a copy on your computer.</p>
+                <p class="resume-list__retention" id="retentionNote" hidden>Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.</p>
                 <div id="resumeList" class="resume-list">
                     <div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="resume-empty__text"><strong>Pro saves every resume here.</strong> $1 resumes arrive by email.</span><a class="resume-empty__go" href="/pro.html">See Pro</a></div>
                 </div>
@@ -1568,7 +1568,7 @@
         if (html && createdAt) {
             var created = new Date(createdAt).getTime();
             var daysLeft = Math.max(0, 30 - Math.floor((Date.now() - created) / 86400000));
-            var msg = daysLeft > 1
+            var msg = isPro ? 'Files kept while you’re a Pro member.' : daysLeft > 1
                 ? 'Files available for ' + daysLeft + ' more days. Save a copy to your computer.'
                 : (daysLeft === 1 ? 'Files expire tomorrow. Save a copy to your computer.' : 'Files have expired and may be unavailable.');
             html += '<p class="modal__retention">' + esc(msg) + '</p>';

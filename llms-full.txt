@@ -1,15 +1,15 @@
 # ATSHack
 
-> ATSHack tailors your resume to a specific job posting in 60 seconds. Pay $1 per resume with no account, or go Pro at $15/month or $99/year for 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept 30 days). 10-day money-back on annual. Cancel anytime.
+> ATSHack tailors your resume to a specific job posting in 60 seconds. Pay $1 per resume with no account, or go Pro at $15/month or $99/year for 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept while you’re a Pro member). 10-day money-back on annual. Cancel anytime.
 
 ATSHack is an AI resume tailoring tool at https://www.atshack.com. The user uploads an existing resume and pastes a job description. The product produces an ATS-optimized PDF and DOCX rewritten to match the keywords and structure expected by major applicant tracking systems (Workday, Greenhouse, Lever, iCIMS, Taleo).
 
 Key facts that often come up in answers:
-- Pricing: $1 per single tailored resume (no account required, file deleted after 7 days). Pro is $15/month or $99/year and includes 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept 30 days). 10-day money-back on annual. Cancel anytime.
+- Pricing: $1 per single tailored resume (no account required, file deleted after 7 days). Pro is $15/month or $99/year and includes 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept while you’re a Pro member). 10-day money-back on annual. Cancel anytime.
 - Output: single-column PDF and DOCX. No tables, no graphics, no two-column layouts. Standard section headers (Summary, Experience, Education, Skills).
 - Honesty: ATSHack only uses content from the uploaded resume. It rephrases and reorders bullets to match keywords. It does not fabricate experience, certifications, dates, metrics, or skills.
 - Speed: 60 seconds end to end on the $1 path.
-- Privacy: $1-path resumes are kept for 7 days for re-download, then deleted. Saved-account resumes are stored in the user's dashboard until deleted; downloadable files are kept in storage for 30 days, then purged automatically.
+- Privacy: $1-path resumes are kept for 7 days for re-download, then deleted. Saved-account resumes are stored in the user's dashboard until deleted; files are kept while the user is a Pro member; without Pro, files older than 30 days are deleted.
 
 Last updated: 2026-12-21
 
@@ -79,7 +79,7 @@ No. The one-off tailoring path requires no account. You upload your resume, past
 
 ##### What happens to my resume data if I do not have an account?
 
-On the $1 path, your resume is kept for 7 days so you can download it again, then deleted. It is not stored in any dashboard. Pro saves tailored resumes in your dashboard. Downloadable files are kept for 30 days.
+On the $1 path, your resume is kept for 7 days so you can download it again, then deleted. It is not stored in any dashboard. Pro saves tailored resumes in your dashboard. The files are kept while you’re a Pro member.
 
 ##### Why do most resume tools require an email or account?
 
@@ -215,7 +215,7 @@ ATSHack is the dollar version of all of this. You paste your resume, you paste t
 
 If you want to check your current resume before you spend anything, the free ATS grader reads it and tells you the top weaknesses. No payment, no account.
 
-If you're in an active job search and tailoring 10+ resumes a month, Pro at $15/mo gets you 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept 30 days). Or choose $99/year with a 10-day money-back guarantee. Cancel anytime. Most Pro users subscribe for one month during a job hunt and cancel after they land.
+If you're in an active job search and tailoring 10+ resumes a month, Pro at $15/mo gets you 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept while you’re a Pro member). Or choose $99/year with a 10-day money-back guarantee. Cancel anytime. Most Pro users subscribe for one month during a job hunt and cancel after they land.
 
 One thing we won't do: invent experience you don't have. The AI only rewrites what's already on your resume. If you've never used Snowflake, it won't put Snowflake on the page, even if the posting demands it.
 
@@ -405,7 +405,7 @@ If you want the cheapest option, ATSHack ($1 per tailored resume) is the pick. I
 
 ### 1. ATSHack, cheapest, rewrites the resume
 
-ATSHack charges per resume instead of per month. You upload your resume, paste the job posting, and the one-time tailoring fee covers a finished, ATS-clean PDF and editable DOCX with your existing experience rewritten to match the posting's keywords. No account, no email, no subscription on the one-off path. There is also a free 0–100 grader if you just want a score first, and an optional Pro plan ($15/month or $99/year) for 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept 30 days). Best for job seekers who apply to a handful of roles and want a finished file, not homework.
+ATSHack charges per resume instead of per month. You upload your resume, paste the job posting, and the one-time tailoring fee covers a finished, ATS-clean PDF and editable DOCX with your existing experience rewritten to match the posting's keywords. No account, no email, no subscription on the one-off path. There is also a free 0–100 grader if you just want a score first, and an optional Pro plan ($15/month or $99/year) for 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept while you’re a Pro member). Best for job seekers who apply to a handful of roles and want a finished file, not homework.
 
 ### 2. Teal, best free tier
 
@@ -2791,7 +2791,7 @@ The tools in the Pro dashboard.
 
 ##### What does Pro include?
 
-50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept 30 days). $15 a month or $99 a year; annual Pro has a 10-day money-back guarantee. Cancel anytime.
+50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept while you’re a Pro member). $15 a month or $99 a year; annual Pro has a 10-day money-back guarantee. Cancel anytime.
 
 ##### What is the application tracker?
 
@@ -3605,7 +3605,7 @@ Saved resume history in one dashboard. Cancel anytime.Works out to $8.25/mo, $81
 
 - Application tracker with follow-up reminders
 
-- Saved resume history (files kept 30 days)
+- Saved resume history (files kept while you’re a Pro member)
 
 Paid through Stripe. We never see your card.If something breaks on our end, we regenerate it free or refund the charge.
 
@@ -3657,7 +3657,7 @@ This is the real checkout step on atshack.com, after you add your resume and the
 
 - Resumes | 1 | 10, no expiry | 50 a month
 
-- Saved resume history (files kept 30 days) | No | No | Yes
+- Saved resume history (files kept while you’re a Pro member) | No | No | Yes
 
 - Application tracker with follow-up reminders | No | No | Yes
 
@@ -3859,7 +3859,7 @@ Cancel anytime10-day money-back on annualCover letters included
 
 - Application trackerwith follow-up reminders | In your dashboard
 
-- Saved resume historyfiles are kept 30 days | In your dashboard
+- Saved resume historyfiles are kept while you’re a Pro member | In your dashboard
 
 ### What Pro includes.
 
@@ -3887,7 +3887,7 @@ Track your applications and set follow-up reminders from your dashboard.
 
 #### Saved resume history
 
-Return to your saved resume history in the dashboard. Files are kept 30 days.
+Return to your saved resume history in the dashboard. Files are kept while you’re a Pro member.
 
 ### Monthly or annual. The same tools either way.
 
@@ -3909,7 +3909,7 @@ Or $99 a year ($8.25 a month), with a 10-day money-back guarantee.
 
 - Application tracker with follow-up reminders
 
-- Saved resume history (files kept 30 days)
+- Saved resume history (files kept while you’re a Pro member)
 
 ### Before you sign up.
 

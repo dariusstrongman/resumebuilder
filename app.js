@@ -645,7 +645,7 @@ function renderGraderResult(d) {
       + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
         + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false">'
           // The note sits in a band that is always reserved; a typo hint takes its place, so nothing moves.
-          + '<p class="grader-email-note">One email. No spam. Unsubscribe with a click.</p></div>'
+          + '<p class="grader-email-note">Your report, plus up to three follow-up tips. Unsubscribe anytime.</p></div>'
         + '<button type="submit" class="submit-btn submit-btn--inline" id="graderEmailBtn">'
           + '<span class="submit-btn__label">Email my free report</span>'
         + '</button>'
