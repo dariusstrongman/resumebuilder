@@ -2839,7 +2839,7 @@ The screens below are the real ATSHack form, the same one you will fill in. Pric
 
 A PDF or Word file up to 5MB, or pasted text, read exactly as written. Paste the job description itself, not the link: any job board, any industry.
 
-- No target job yet? Choose “Clean up my resume” for a polish and ATS format without a posting
+- No target job yet? Choose “Clean up my resume” for a polish and ATS format without a posting. You can add a cover letter there too, a general one for your line of work
 
 - A PDF needs to be text-based, not a scan
 
@@ -3637,7 +3637,7 @@ $15 covers up to 50 a month, and adds a cover letter with each, the application 
 
 This is the real checkout step on atshack.com, after you add your resume and the posting.
 
-- A cover letter, if you want oneA matching letter is $0.50 more. Pro includes it.
+- A cover letter, if you want one$0.50 more, with a job posting or without one. Pro includes it.
 
 - Where to send the filesYour email. A 10-pack code goes in here too.
 

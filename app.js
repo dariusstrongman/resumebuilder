@@ -120,11 +120,12 @@ if (jobText) {
     });
 }
 
-// Mode picker (tailor vs cleanup): shows/hides JD field + cover-letter add-on
+// Mode picker (tailor vs cleanup): shows/hides JD field, updates the cover-letter note
 var jobField = document.getElementById('jobField');
 var coverLetterWrap = document.getElementById('coverLetterWrap');
 var formCardLabel = document.getElementById('formCardLabel');
 var formCardStep = document.getElementById('formCardStep');
+var coverNoteTailor = coverLetterWrap && coverLetterWrap.querySelector('[data-cover-note]')?.textContent;
 function getResumeMode() {
     var checked = document.querySelector('input[name="resumeMode"]:checked');
     return checked ? checked.value : 'tailor';
@@ -133,16 +134,9 @@ function applyModeUI() {
     var mode = getResumeMode();
     var cleanup = (mode === 'cleanup');
     if (jobField) jobField.style.display = cleanup ? 'none' : '';
-    // NO_SHIFT: the cover-letter row never leaves the page (the pay button would jump); Clean up greys it out instead.
-    if (coverLetterWrap) {
-        coverLetterWrap.classList.toggle('is-disabled', cleanup);
-        var coverNote = coverLetterWrap.querySelector('[data-cover-note]');
-        if (coverNote) coverNote.textContent = cleanup ? 'Needs a job posting' : 'Written for your job posting';
-    }
-    if (coverCheck) {
-        coverCheck.disabled = cleanup;
-        if (cleanup) coverCheck.checked = false;
-    }
+    // NO_SHIFT: the cover-letter row stays the same size in both modes (the pay button would jump); only its note changes.
+    var coverNote = coverLetterWrap && coverLetterWrap.querySelector('[data-cover-note]');
+    if (coverNote) coverNote.textContent = cleanup ? 'A general letter for your line of work' : coverNoteTailor;
     if (formCardLabel) formCardLabel.textContent = cleanup ? 'CLEAN UP A RESUME' : 'TAILOR A RESUME';
     if (formCardStep)  formCardStep.textContent  = cleanup ? '2 STEPS · 60 SECONDS' : '3 STEPS · 60 SECONDS';
     var submitBtnLabel = document.querySelector('#submitBtn .submit-btn__label');
@@ -162,7 +156,7 @@ function isProUnderCap() { return proStatus.isPro && proStatus.periodUsed < proS
 function currentPriceLabel() {
     if (getPromoCode()) return 'Free with code';
     if (isProUnderCap()) return 'Free with Pro';
-    return getResumeMode() !== 'cleanup' && coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
+    return coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
 }
 function refreshPriceLabel() {
     var totalEl = document.getElementById('btnPrice');
@@ -925,7 +919,7 @@ if (form) {
         } else {
             job = '';
         }
-        var wantCover = !cleanupOnly && document.getElementById('coverLetter').checked;
+        var wantCover = document.getElementById('coverLetter').checked;
         var btn = document.getElementById('submitBtn');
 
         if (resumeMode === 'paste') {
@@ -1132,7 +1126,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
 
     var progress;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261221z');
+        var flow = await import('/assets/tailor-flow.js?v=20261222a');
         if (promo || isProUnderCap()) {
             var view = await import('/assets/tailor-progress.js?v=20261221z');
             progress = view.showWorkspaceProgress(data);
