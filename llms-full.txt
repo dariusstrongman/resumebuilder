@@ -3729,7 +3729,7 @@ One posting in, one tailored resume out: a PDF and a Word file by email, in abou
 
 Source: <https://www.atshack.com/api>
 
-The engine behind atshack.com, as plain HTTPS calls. Every sentence in the output traces to the source resume or to the candidate's own answers, and claims with no source are rejected.
+The engine behind atshack.com, as plain HTTPS calls. Every claim in the output points to a line in your resume, the job ad or the candidate's own answers, and a letter with a claim that has no line is refused (free).
 
 20 free calls per keyNo card to startFailed calls are free
 
@@ -3827,7 +3827,7 @@ Poll until status is succeeded. The job then lists signed links to resume.pdf an
 
 #### Grounded output
 
-The same engine as atshack.com. Every sentence traces to the source resume or the candidate's answers. A claim with no source is rejected.
+The same engine as atshack.com. Every claim in a resume or cover letter points to a line in your resume, the job ad or the candidate's answers, and the result lists those lines. A letter that still has a claim with no line is refused, and a refused call is free. Code checks that each line exists and that figures written in digits appear in the cited lines. Whether a line supports the words is an AI reading, so treat it as a strong check, not a guarantee.
 
 #### Polling or webhooks
 
