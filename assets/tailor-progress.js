@@ -320,6 +320,12 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
     skip.hidden = true;
     if (!paid) addDownloads(downloads, result, tailoring ? 'tailor' : 'cleanup');
     downloads.hidden = !downloads.childElementCount;
+    if (result.cover_letter_delayed && !result.cover_pdf_base64) {
+      const delayed = document.createElement('p');
+      delayed.className = 'tp-checks';
+      delayed.textContent = 'Your cover letter is delayed. We are still working on it and will email it to you. If it has not arrived in an hour, write to contact@atshack.com.';
+      downloads.before(delayed);
+    }
     const items = Array.isArray(result.check_before_send) ? result.check_before_send : [];
     for (const item of items) {
       if (typeof item !== 'string' || !item.trim()) continue;
