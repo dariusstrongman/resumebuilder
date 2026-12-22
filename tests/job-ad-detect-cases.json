@@ -1,0 +1,78 @@
+{
+ "postings": [
+  {
+   "id": "fp1",
+   "t": "Senior Software Engineer (Remote, US)\nAcme Cloud is hiring a Senior Software Engineer to build the APIs behind our billing platform. About the role: you will design services in Go and TypeScript, review code, mentor two junior engineers, and own on-call for your services. What you bring: 5+ years building production backends, solid SQL, experience with AWS, clear writing. Nice to have: Kafka, Stripe. Salary range $150,000 - $185,000 plus equity. Benefits include medical, dental, vision, 401(k) match and unlimited PTO. Acme Cloud is an equal opportunity employer. Apply now through our careers page."
+  },
+  {
+   "id": "fp2",
+   "t": "Retail Sales Associate - Part Time. Greenfield Outfitters, Asheville NC. Greet customers, run the register, restock shelves, keep the fitting rooms tidy, and help set up seasonal displays. Must be able to stand for long periods and lift 25 pounds. Weekend availability required. Previous retail experience is a plus. $15 to $17 per hour depending on experience, employee discount. Come join our team and apply in store or online."
+  },
+  {
+   "id": "fp3",
+   "t": "JOB DESCRIPTION: Registered Nurse, Medical-Surgical Unit. St. Anne's Medical Center is seeking an RN for night shift (7p-7a, three 12-hour shifts per week). DUTIES: Assess patients, administer medications, document care in Epic, coordinate with physicians and families. QUALIFICATIONS: Active state RN license, BLS certification, 1 year acute care experience preferred. We offer a sign-on bonus, tuition assistance and a generous benefits package. EOE."
+  },
+  {
+   "id": "fp4",
+   "t": "Marketing Coordinator\nLocation: Austin, TX (hybrid)\nWe're a fast-growing startup looking for a Marketing Coordinator who loves details. Responsibilities: Schedule social posts, coordinate email campaigns, track results in HubSpot, help plan two events a quarter, keep our brand guidelines current. Requirements: Bachelor's degree in marketing or a related field, 1-2 years of marketing experience, excellent written communication, comfortable with spreadsheets. Perks: free lunch Fridays, learning stipend, flexible hours. To apply send your resume and a short note about a campaign you admire."
+  },
+  {
+   "id": "fp5",
+   "t": "Person specification: Teaching Assistant (SEN), Oakfield Primary School, Leeds. The governors are seeking a committed Teaching Assistant to support pupils with additional needs in Key Stage 1. The successful candidate will work under the direction of the class teacher, deliver small group interventions and help pupils to access the curriculum. Essential: GCSE English and Maths grade 4 or above, experience of working with children, good communication skills. Desirable: Level 2 or 3 TA qualification. Closing date: 12 January. An enhanced DBS check is required. The school is committed to safeguarding."
+  },
+  {
+   "id": "fp6",
+   "t": "Delivery Driver wanted. Cash pay weekly. Must have clean license and own car. Hours 4pm to 11pm Thurs to Sun. Deliver food orders to customers in the downtown area, keep the bag hot, be polite. Tips are yours to keep. Need to be at least 18. Text Mike at the shop to start. We are a family run pizza place and we treat our drivers well. No experience needed, we will train you. Must know the city streets or be able to use a phone map."
+  },
+  {
+   "id": "fp7",
+   "t": "Data Analyst II - Department of Public Health (Full-time, Grade 12). The agency is recruiting a Data Analyst to support epidemiology surveillance. Major duties include: compiling and cleaning case data; producing weekly reports; maintaining dashboards in Tableau; responding to data requests from program staff. Minimum qualifications: Bachelor's degree in statistics, public health, or a related field and two years of related experience. Preferred qualifications: SAS or R. Salary: $58,400 to $74,900 annually. This position is open until filled. Applicants must submit a resume and cover letter. Veterans' preference applies."
+  },
+  {
+   "id": "fp8",
+   "t": "About us: Brightside Home Care provides in-home support to seniors. The role: Caregiver. You will help clients with bathing, meals, light housekeeping and companionship. You will keep notes after each visit and tell the office about any concerns. You should be patient, reliable and kind. You must have a valid driver's license and pass a background check. We provide training and paid mileage. Flexible shifts, 15 to 35 hours per week. Join us and make a difference every day. Apply by emailing careers at brightside dot example."
+  },
+  {
+   "id": "fp9",
+   "t": "Barista - Morning Shift. Cup & Compass Coffee. Make drinks, ring orders, clean the bar, open the shop at 5:30 AM. We want someone friendly who shows up on time. You will learn espresso, latte art and how to run a busy line. Tips, free drinks, flexible schedule. Pay $14 to $16 plus tips. Bring your resume to the shop or apply online today. Previous experience preferred but not required. We are an equal opportunity employer."
+  },
+  {
+   "id": "fp10",
+   "t": "Project Manager, Construction. Ridgeline Builders seeks a Project Manager to oversee commercial build-outs from bid through closeout. Responsibilities: manage budgets and schedules; coordinate subcontractors and inspections; run weekly owner meetings; track RFIs and change orders in Procore. Qualifications: 5+ years in commercial construction; PMP or OSHA 30 a plus; strong negotiation skills. Compensation: $95k-$120k, company truck, bonus. Reports to the VP of Operations. Please submit your application with three references."
+  }
+ ],
+ "resumes": [
+  {
+   "id": "fr1",
+   "t": "Maria Santos\nmaria.santos@example.com | 555-201-3344 | Denver, CO\n\nSUMMARY\nCustomer service lead with 8 years of experience in call centers. Strong in de-escalation and coaching.\n\nEXPERIENCE\nTeam Lead, BlueSky Telecom, 2019 - Present\n- Coached 12 agents and raised CSAT from 82 to 91\n- Handled escalations and wrote the team's response guide\nAgent, BlueSky Telecom, 2016 - 2019\n- Answered 60 calls a day and met quality targets\n\nEDUCATION\nA.A. Business, Community College of Denver, 2016\n\nSKILLS\nZendesk, Salesforce, Spanish (fluent), scheduling"
+  },
+  {
+   "id": "fr2",
+   "t": "JORDAN LEE\nSkills: Python, SQL, Excel, Tableau, statistics, data cleaning, dashboards, A/B testing, communication.\nProjects: Built a churn model for a class project. Created a dashboard for a campus club. Analyzed city bike data and wrote a report.\nEducation: B.S. Statistics, State University. Dean's list. Member of the data science club.\nResponsibilities in the club included planning workshops, managing a budget of $2,000 and recruiting speakers. Requirements gathering for the dashboard project was done through interviews with 6 users. I am looking for an entry level analyst role where I can grow."
+  },
+  {
+   "id": "fr3",
+   "t": "Experienced Operations Manager. I lead teams and I fix broken processes. In my last role I reduced costs by 14 percent, cut delivery times, and trained 30 supervisors. I am seeking a role where you will see results quickly. My approach: listen first, measure, then change. Highlights: Six Sigma Green Belt, PMP, P&L ownership up to 8 million dollars. Previous: Director of Operations at Harbor Foods (2018 to 2024), Operations Manager at Lakeshore Packaging (2012 to 2018). Contact: ops.manager@example.com"
+  },
+  {
+   "id": "fr4",
+   "t": "Carlos Mendoza - Electricista\nTelefono 555 210 8899\nExperiencia: Electricista residencial por 10 anos. Instalacion de tableros, cableado, iluminacion y mantenimiento. Trabaje en Constructora Lopez de 2015 a 2024. Responsabilidades: leer planos, instalar circuitos, revisar la seguridad, supervisar ayudantes. Requisitos cumplidos: licencia vigente, curso de seguridad, experiencia en obra nueva y remodelacion. Educacion: Preparatoria tecnica. Habilidades: trabajo en equipo, puntualidad, manejo de herramientas, lectura de planos electricos y soluciones rapidas."
+  },
+  {
+   "id": "fr5",
+   "t": "Sophie Martin\nIngenieure logiciel\nExperience: Developpeur chez Alpha Systems de 2018 a 2024. Responsable de la conception d'API, de la revue de code et de l'encadrement de deux juniors. Formation: Master informatique, Universite de Lyon. Competences: Java, Python, Docker, Kubernetes, SQL. Langues: francais, anglais. Je recherche un poste de lead developpeur dans une equipe produit. Disponible immediatement. Contact: sophie.martin@example.com, 06 12 34 56 78. Autres: benevole dans une association d'aide aux devoirs."
+  },
+  {
+   "id": "fr6",
+   "t": "Priya Nair, RN\nProfessional Summary: Compassionate registered nurse with 6 years of med-surg and ICU experience. Responsibilities included administering medications, monitoring vitals, educating families and mentoring new graduates. Must-have certifications held: BLS, ACLS, PALS. Benefits of my approach: calm under pressure. Licensed in Texas and Florida. Employers have described me as the ideal teammate. Work History: Memorial Hospital, ICU Nurse (2021-2024); County Medical Center, Med-Surg Nurse (2018-2021). Education: BSN, 2018. References available upon request."
+  },
+  {
+   "id": "fr7",
+   "t": "Tom Wallace\nGeneral laborer and landscaping. I can run a mower, trimmer, blower, skid steer and pressure washer. I have a truck and trailer. Worked for my uncle's lawn company for 6 summers and for a roofing crew one winter. Good with customers, show up early, clean up after the job. Looking for full time work with a company that offers steady hours. I can work weekends. Valid license, no record. Willing to travel up to 50 miles. Call me at 555-440-1290 or email tomw@example.com. Available to start right away and open to training for new equipment."
+  },
+  {
+   "id": "fr8",
+   "t": "Aisha Rahman\nOffice Administrator\n\nPROFILE: Organized administrator who keeps offices running. Strong in scheduling, vendor relations, travel booking, expense reports and onboarding. Our team at Northfield Law relied on me for the calendar of eleven attorneys. You will find me reliable and quick to learn new software.\n\nEXPERIENCE\nNorthfield Law Group - Office Administrator - Jan 2020 to Mar 2025\nSupported 11 attorneys; managed vendor contracts and the supply budget; trained two new hires.\nCity Dental - Front Desk - Jun 2016 to Dec 2019\nChecked in patients, verified insurance and handled billing questions.\n\nEDUCATION\nCertificate, Office Administration, 2016"
+  }
+ ]
+}
