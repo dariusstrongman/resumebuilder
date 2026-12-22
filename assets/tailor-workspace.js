@@ -35,6 +35,7 @@ let editIntent = 0;
 let errorField;
 
 function saveDraft() {
+  if (document.querySelector('.handoff-choice[open]')) return;
   session.set(draftKey, {
     text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
@@ -397,3 +398,82 @@ document.addEventListener('DOMContentLoaded', () => {
   if (trustLine) select('.workspace-options').after(trustLine);
 });
 restoreWorkspaceResult();
+
+function chooseBuilderResume() {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'handoff-choice';
+  dialog.setAttribute('aria-labelledby', 'handoff-choice-title');
+  dialog.setAttribute('aria-describedby', 'handoff-choice-description');
+  dialog.innerHTML = `
+    <h2 id="handoff-choice-title">Use your Builder resume?</h2>
+    <p id="handoff-choice-description">You already have a resume on this page. Which one should we use?</p>
+    <div class="handoff-choice-actions">
+      <button type="button" class="btn btn--out" value="keep" autofocus>Keep what's here</button>
+      <button type="button" class="btn btn--main" value="builder">Use my Builder resume</button>
+    </div>`;
+  for (const button of dialog.querySelectorAll('button')) {
+    button.addEventListener('click', () => dialog.close(button.value));
+  }
+  document.body.append(dialog);
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'builder');
+    }, { once: true });
+    dialog.showModal();
+  });
+}
+
+// 12-21 Builder -> Tailor: the Builder's Download dialog ("Tailor it") stores this resume's text in the browser-only handoff store
+// (IndexedDB atshack-handoff / latest, nothing is sent anywhere). Taken ONCE here; older than 30 minutes is ignored by the store.
+(async () => {
+  let incoming = null;
+  try { incoming = await window.ATSHandoff?.take(); } catch (_) { return; }
+  if (!incoming) return;
+  const fileOnly = incoming.file && !incoming.resumeText;
+  const value = typeof incoming.resumeText === 'string' ? incoming.resumeText.trim() : '';
+  if (value.length > window.MAX_RESUME_CHARS) {
+    setError('That resume is over 50,000 characters. Paste a shorter version.', cv);
+    return;
+  }
+  if (!value && !fileOnly) return;
+
+  const normalize = (resume) => resume?.trim().replace(/\s+/g, ' ') || '';
+  const incomingText = normalize(value);
+  const hasDifferentResume = [text, displayText, editor.hidden ? '' : cv.value]
+    .map(normalize).some((resume) => resume && resume !== incomingText);
+  let returnFocus;
+  if (hasDifferentResume) {
+    returnFocus = document.activeElement === document.body
+      ? (!editor.hidden ? cv : select(preview.hidden ? '[data-cv-swap]' : '[data-edit-text]'))
+      : document.activeElement;
+    if (!await chooseBuilderResume()) {
+      returnFocus.focus({ preventScroll: true });
+      return;
+    }
+  }
+
+  if (incoming.mode !== 'cleanup') {
+    select('[name="resumeMode"][value="tailor"]').checked = true;
+    window.applyModeUI();
+    applyMode();
+  }
+  if (fileOnly) {
+    returnFocus?.focus({ preventScroll: true });
+    readFile(incoming.file).catch(() => {});
+    return;
+  }
+  editIntent++;
+  importing = false;
+  recoveringAsPaste = false;
+  resumeStatus.textContent = '';
+  originalFile = null;
+  fileName = '';
+  text = value;
+  displayText = value;
+  renderResume();
+  saveDraft();
+  const focusTarget = returnFocus?.getClientRects().length
+    ? returnFocus : (job.disabled ? select('[data-edit-text]') : job);
+  focusTarget.focus({ preventScroll: true });
+})();

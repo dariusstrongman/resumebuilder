@@ -19,6 +19,32 @@ const json = (status: number, body: unknown, origin: string | null) =>
     headers: { ...cors(origin), "Content-Type": "application/json" },
   });
 
+// Match FT_CLEAN in n8n_v2/first_touch_patch.py.
+function cleanFirstTouch(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const ft = value as Record<string, unknown>;
+  try {
+    const tag = (v: unknown, n: number) => {
+      const s = String(v == null ? "" : v).trim().toLowerCase().slice(0, n);
+      return /^[a-z0-9][a-z0-9_.+-]*$/.test(s) ? s : "";
+    };
+    const url = (v: unknown, n: number) => {
+      const s = String(v == null ? "" : v).trim().slice(0, n);
+      return /^[\x21-\x7e]+$/.test(s) && !/[?#]/.test(s) ? s : "";
+    };
+    const ref = url(ft.ref, 200);
+    const land = url(ft.land, 120);
+    const fields = {
+      src: tag(ft.src, 40), med: tag(ft.med, 40), camp: tag(ft.camp, 60),
+      ref: /^https?:\/\//.test(ref) ? ref : "", land: land.startsWith("/") ? land : "",
+    };
+    const entries = Object.entries(fields).filter(([, v]) => v);
+    return entries.length ? Object.fromEntries(entries) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -42,6 +68,7 @@ Deno.serve(async (req: Request) => {
   // Visitor IP as Cloudflare/Supabase saw it (last hop appended by the edge, not the visitor-supplied first entries).
   const forwarded = (req.headers.get("x-forwarded-for") || "").split(",").map((v) => v.trim()).filter(Boolean);
   const ip = (req.headers.get("cf-connecting-ip") || forwarded[0] || "").trim();
+  const ft = cleanFirstTouch(body.ft);
 
   try {
     const up = await fetch(UPSTREAM, {
@@ -52,6 +79,7 @@ Deno.serve(async (req: Request) => {
         ...(ip ? { "x-atshack-client-ip": ip } : {}),
       },
       body: JSON.stringify({ mode: body.mode, email: body.email, grade: body.grade, resume: body.resume,
+        ...(ft ? { ft } : {}),
         ...(body.test_run ? { test_run: body.test_run } : {}) }),
       signal: AbortSignal.timeout(58_000),
     });

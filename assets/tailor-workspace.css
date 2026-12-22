@@ -98,6 +98,30 @@ body {
 .small-button:hover { background: var(--tint); border-color: var(--field); }
 .small-button--navy { color: #fff; background: var(--field); border-color: var(--field); }
 .small-button--navy:hover { background: var(--field2); }
+.handoff-choice {
+  position: fixed;
+  inset: 0;
+  width: min(536px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(20px, 4vw, 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+.handoff-choice::backdrop { background: color-mix(in srgb, var(--field) 50%, transparent); }
+.handoff-choice h2 { margin: 0; color: var(--field); font: 600 var(--fs-h2)/1.1 var(--f-disp); }
+.handoff-choice p { margin: 8px 0 24px; color: var(--ink-2); text-wrap: pretty; }
+.handoff-choice-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.handoff-choice-actions .btn { min-height: 48px; padding-inline: 16px; }
+.handoff-choice-actions .btn--out:hover { background: var(--tint); }
+@media (max-width: 480px) {
+  .handoff-choice-actions { display: grid; grid-template-columns: 1fr; }
+}
 .resume-stage, .posting-stage {
   position: relative;
   display: flex;
@@ -428,5 +452,5 @@ body {
   .toast { bottom: calc(var(--pay-bar-height) + var(--pay-bar-inset, 0px) + 8px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .workspace *, .tailor-progress * { animation: none !important; transition: none !important; }
+  .workspace *, .tailor-progress *, .handoff-choice * { animation: none !important; transition: none !important; }
 }
