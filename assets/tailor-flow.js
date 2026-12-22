@@ -137,10 +137,10 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         return;
       }
       // JOB_AD_ASK: a posting in the resume box (or the same text in both) is asked about before anything is sent or paid.
-      const { askAboutJobAd, applyOnTailorPage } = await import('./job-ad-ask.js?v=20261222a');
-      const jobAd = await askAboutJobAd({ resume, job, before: () => window.setTailorSubmitting(false), after: () => window.setTailorSubmitting(true) });
+      const ask = await import('./job-ad-ask.js?v=20261222a').catch(() => null);
+      const jobAd = !ask ? 'ok' : await ask.askAboutJobAd({ resume, job, before: () => window.setTailorSubmitting(false), after: () => window.setTailorSubmitting(true) });
       if (jobAd !== 'ok' && jobAd !== 'continue') {
-        applyOnTailorPage(jobAd, resume, job, form);
+        ask.applyOnTailorPage(jobAd, resume, job, form);
         return;
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });

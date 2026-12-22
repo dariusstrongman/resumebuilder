@@ -319,6 +319,13 @@ form.addEventListener('submit', async (event) => {
     saveDraft();
     return;
   }
+  if (jobAd === 'job') {
+    job.value = '';
+    job.dispatchEvent(new Event('input'));
+    saveDraft();
+    job.focus();
+    return;
+  }
   if (jobAd === 'upload') {
     const ad = text;
     editIntent++;

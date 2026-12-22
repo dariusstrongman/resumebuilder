@@ -58,13 +58,13 @@
             <p class="success-sub">Send your resume here and we'll finish your order. You won't be charged again.</p>
             <form id="needResumeForm" class="need-resume__form" novalidate>
                 <p id="needResumeMsg" class="need-resume__msg" role="alert" hidden></p>
-                <label for="needResumeText" class="need-resume__label">Your resume</label>
-                <textarea id="needResumeText" class="need-resume__text" rows="10" maxlength="50000" autocomplete="off" spellcheck="false" placeholder="Paste your resume text here"></textarea>
+                <button type="button" id="needResumeUpload" class="submit-btn submit-btn--inline need-resume__upload"><span class="submit-btn__label">Upload a PDF or Word file</span></button>
                 <input type="file" id="needResumeFile" accept=".pdf,.docx" hidden aria-label="Upload a PDF or Word resume">
                 <p id="needResumeStatus" class="need-resume__status" role="status"></p>
+                <label for="needResumeText" class="need-resume__label">Or paste your resume text</label>
+                <textarea id="needResumeText" class="need-resume__text" rows="10" maxlength="50000" autocomplete="off" spellcheck="false" placeholder="Paste your resume text here"></textarea>
                 <div class="success-buttons">
-                    <button type="button" id="needResumeUpload" class="submit-btn submit-btn--inline submit-btn--light"><span class="submit-btn__label">Upload a PDF or Word file</span></button>
-                    <button type="submit" id="needResumeSend" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Finish my order</span></button>
+                    <button type="submit" id="needResumeSend" class="submit-btn submit-btn--inline submit-btn--light"><span class="submit-btn__label">Finish my order</span></button>
                 </div>
             </form>
         </div>
@@ -75,7 +75,11 @@
 .need-resume__text{display:block;width:100%;box-sizing:border-box;min-height:220px;padding:12px 14px;border:1.5px solid var(--line-2);border-radius:var(--r-md);font:400 15px/1.45 var(--f-text);color:var(--ink);background:#fff;resize:vertical}
 .need-resume__text:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .need-resume__msg{margin:0 0 14px;padding:10px 14px;border:1px solid var(--bad);border-radius:var(--r-md);background:var(--bad-soft);color:var(--bad);font-size:15px}
-.need-resume__status{min-height:22px;margin:8px 0 0;color:var(--ink-2);font-size:14px}
+.need-resume .success-h,.need-resume .success-sub{text-wrap:balance}
+.need-resume .submit-btn:not(.submit-btn--light){border:1.5px solid transparent}
+.need-resume__upload{display:flex;width:100%;margin:0}
+.need-resume .success-buttons{margin-top:14px}
+.need-resume__status{min-height:22px;margin:8px 0 12px;color:var(--ink-2);font-size:14px}
 </style>
 
         <!-- SUCCESS -->
@@ -245,7 +249,7 @@
         return;
     }
 
-    var polls = 0;
+    var polls = 0, fails = 0;
     function startSteps() {
         clearInterval(stepTimer);
         stepTimer = setInterval(function() {
@@ -312,6 +316,8 @@
     })
     .catch(function(error) {
         clearInterval(stepTimer);
+        // a dropped answer is not a failed order: ask again with the same body, the server makes it only once
+        if (fetchBody.mode === 'fulfill' && fails++ < 5) { startSteps(); setTimeout(go, 3000); return; }
         showError(ATSFriendlyError(error, isPromo ? 'tailor' : isPack ? 'packReturn' : 'tailorReturn'));
     });
     }
@@ -330,6 +336,19 @@
         document.getElementById('needResumeSend').disabled = false;
         (replaced ? needText : document.getElementById('needResumeTitle')).focus();
     }
+    // with a resume in the box, "Finish my order" becomes the main button
+    function markReady() {
+        var ready = needText.value.trim().length >= 50;
+        document.getElementById('needResumeSend').classList.toggle('submit-btn--light', !ready);
+        document.getElementById('needResumeUpload').classList.toggle('submit-btn--light', ready);
+    }
+    needText.addEventListener('input', markReady);
+    // while a file is read nothing can be sent, so an old text in the box never goes out by mistake
+    var readId = 0;
+    function reading(on) {
+        document.getElementById('needResumeSend').disabled = on;
+        document.getElementById('needResumeUpload').disabled = on;
+    }
     document.getElementById('needResumeUpload').addEventListener('click', function() { document.getElementById('needResumeFile').click(); });
     document.getElementById('needResumeFile').addEventListener('change', function(e) {
         var picked = e.target.files && e.target.files[0];
@@ -338,6 +357,8 @@
         needMsg.hidden = true;
         if (!/\.(pdf|docx)$/i.test(picked.name)) { needStatus.textContent = 'Choose a PDF or Word (.docx) file, or paste your resume text.'; return; }
         if (picked.size > 5 * 1024 * 1024) { needStatus.textContent = 'That file is over 5 MB. Choose a smaller file or paste the text.'; return; }
+        var id = ++readId;
+        reading(true);
         needStatus.textContent = 'Reading your resume\u2026';
         // reuse the Tailor page's reader (PDF and Word); these two helpers normally come from app.js
         window.extractTextFromFile = window.extractTextFromFile || function(f) {
@@ -345,22 +366,30 @@
         };
         window.looksLikeBrokenExtraction = window.looksLikeBrokenExtraction || function(t) { return !t || (t.match(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g) || []).length >= 5; };
         import('/assets/tailor-resume-file.js').then(function(m) { return m.readResume(picked); }).then(function(r) {
+            if (id !== readId) return;
+            reading(false);
             if (!r.text || r.text.length < 50) { needStatus.textContent = 'We could not read enough text from that file. Paste your resume text instead.'; return; }
             needText.value = r.text.slice(0, 50000);
+            markReady();
             needStatus.textContent = 'Read ' + picked.name + '. Check the text, then finish your order.';
         }).catch(function(err) {
+            if (id !== readId) return;
+            reading(false);
             if (err && err.resumeText) needText.value = String(err.resumeText).slice(0, 50000);
+            markReady();
             needStatus.textContent = 'We could not read that file cleanly. Check the text, or paste your resume instead.';
         });
     });
     document.getElementById('needResumeForm').addEventListener('submit', function(e) {
         e.preventDefault();
+        if (document.getElementById('needResumeSend').disabled) return;
         var value = needText.value.trim();
         if (value.length < 50) { needMsg.textContent = 'Add your resume (at least 50 characters).'; needMsg.hidden = false; needText.focus(); return; }
         if (value.length > 50000) { needMsg.textContent = 'That resume is over 50,000 characters. Paste a shorter version.'; needMsg.hidden = false; needText.focus(); return; }
         document.getElementById('needResumeSend').disabled = true;
         fetchBody = { mode: 'fulfill', session_id: sessionId, replacement_resume: value };
         polls = 0;
+        fails = 0;
         document.getElementById('needResume').style.display = 'none';
         document.getElementById('loading').style.display = 'flex';
         startSteps();
