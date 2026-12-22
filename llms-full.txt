@@ -2717,11 +2717,11 @@ No. We only use what you upload. We rephrase, reorganize and align with the post
 
 Signed out
 
-- ProcessedIn memory, while the tailoring runs.
+- ProcessedBy our AI writer, in about a minute.
 
 - DeliveredA PDF and a Word file, emailed to you.
 
-- After deliveryDiscarded. Nothing is kept on our side.
+- After deliveryKept for 7 days so you can download it again, then deleted.
 
 #### Pro, or signed in
 
@@ -5325,7 +5325,7 @@ Drop your resume or browse
 
 PDF or Word · Not retained
 
-Your resume is processed in memory and never stored.
+We don’t keep your resume after grading. If a grade fails, that run is deleted after about 3 days.
 
 ### Your next application deserves its own resume.
 
