@@ -933,7 +933,7 @@ if (form) {
                 return;
             }
             setTailorSubmitting(true);
-            btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
+            btn.innerHTML = '<span class="spinner"></span>Preparing your resume...';
             sendPayload({ resume: resumeTextVal, job_posting: job, include_cover_letter: wantCover }, btn, 'paste', promo);
         } else {
             if (!uploadedResumeName) {
@@ -953,7 +953,7 @@ if (form) {
                 if (text.length > MAX_RESUME_CHARS) {
                     text = text.substring(0, MAX_RESUME_CHARS);
                 }
-                btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
+                btn.innerHTML = '<span class="spinner"></span>Preparing your resume...';
                 sendPayload({ resume: text, job_posting: job, include_cover_letter: wantCover }, btn, 'upload', promo);
             }).catch(function(err) {
                 console.error('File extraction error:', err.message);
@@ -1121,7 +1121,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
             before: function() { resetBtn(btn); },
             after: function() {
                 setTailorSubmitting(true);
-                btn.innerHTML = '<span class="spinner"></span>Tailoring your resume...';
+                btn.innerHTML = '<span class="spinner"></span>Preparing your resume...';
             }
         });
         if (adAnswer !== 'ok' && adAnswer !== 'continue') {
@@ -1142,9 +1142,9 @@ async function sendPayload(data, btn, inputMethod, promo) {
 
     var progress;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261222b');
+        var flow = await import('/assets/tailor-flow.js?v=20261222c');
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261221z');
+            var view = await import('/assets/tailor-progress.js?v=20261222c');
             progress = view.showWorkspaceProgress(data);
         }
         var resp = await flow.requestTailoring(data);
@@ -1337,7 +1337,7 @@ function showResult(data) {
 
     var html = '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">';
     if (data.resume_pdf_base64) {
-        html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="tailored_resume.pdf" class="btn">Download Resume PDF</a>';
+        html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="resume.pdf" class="btn">Download Resume PDF</a>';
     } else if (data.resume_text) {
         html += '<button onclick="printResume()" class="btn">Download Resume PDF</button>';
     }
@@ -1444,7 +1444,7 @@ function printResume() {
             heightLeft -= pageHeight;
         }
 
-        pdf.save('tailored_resume.pdf');
+        pdf.save('resume.pdf');
         window.ATSAnalytics?.track('download', { tool: getResumeMode(), file_extension: 'pdf' });
         document.body.removeChild(container);
     }).catch(function() {

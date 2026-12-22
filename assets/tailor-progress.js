@@ -123,8 +123,8 @@ function comparison(before, after, addedTerms) {
 
 function addDownloads(container, result, tool) {
   const files = [
-    ['resume_pdf_base64', 'application/pdf', 'tailored_resume.pdf', 'Download PDF'],
-    ['resume_docx_base64', 'application/msword', 'tailored_resume.doc', 'Download Word'],
+    ['resume_pdf_base64', 'application/pdf', 'resume.pdf', 'Download PDF'],
+    ['resume_docx_base64', 'application/msword', 'resume.doc', 'Download Word'],
     ['cover_pdf_base64', 'application/pdf', 'cover_letter.pdf', 'Cover letter PDF'],
     ['cover_docx_base64', 'application/msword', 'cover_letter.doc', 'Cover letter Word']
   ];

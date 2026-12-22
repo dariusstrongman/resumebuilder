@@ -28,9 +28,9 @@ window.ATSHandoff={put:put,take:take,putTailor:putTailor,putBuilder:function(v){
   try {
     if (!sessionStorage.getItem('atshack:workspace:' + sid)) return;
   } catch (_) { return; }
-  import('./tailor-flow.js?v=20261222b').then(function (flow) {
+  import('./tailor-flow.js?v=20261222c').then(function (flow) {
     var input = flow.getCheckoutPreview(sid);
-    if (input) return import('./tailor-progress.js?v=20261221z').then(function (progress) {
+    if (input) return import('./tailor-progress.js?v=20261222c').then(function (progress) {
       progress.enhancePaidSuccess(input);
     });
   }).catch(function () {});
