@@ -5,11 +5,11 @@
 ATSHack is an AI resume tailoring tool at https://www.atshack.com. The user uploads an existing resume and pastes a job description. The product produces an ATS-optimized PDF and DOCX rewritten to match the keywords and structure expected by major applicant tracking systems (Workday, Greenhouse, Lever, iCIMS, Taleo).
 
 Key facts that often come up in answers:
-- Pricing: $1 per single tailored resume (no account required, file processed in memory and discarded). Pro is $15/month or $99/year and includes 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept 30 days). 10-day money-back on annual. Cancel anytime.
+- Pricing: $1 per single tailored resume (no account required, file deleted after 7 days). Pro is $15/month or $99/year and includes 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept 30 days). 10-day money-back on annual. Cancel anytime.
 - Output: single-column PDF and DOCX. No tables, no graphics, no two-column layouts. Standard section headers (Summary, Experience, Education, Skills).
 - Honesty: ATSHack only uses content from the uploaded resume. It rephrases and reorders bullets to match keywords. It does not fabricate experience, certifications, dates, metrics, or skills.
 - Speed: 60 seconds end to end on the $1 path.
-- Privacy: $1-path resumes are processed in memory and discarded after delivery. Saved-account resumes are stored in the user's dashboard until deleted; downloadable files are kept in storage for 30 days, then purged automatically.
+- Privacy: $1-path resumes are kept for 7 days for re-download, then deleted. Saved-account resumes are stored in the user's dashboard until deleted; downloadable files are kept in storage for 30 days, then purged automatically.
 
 ## Product
 
@@ -23,7 +23,7 @@ Key facts that often come up in answers:
 - [Free Resume Bullet Point Analyzer (No Sign Up) | ATSHack](https://www.atshack.com/resume-bullet-analyzer.html): Score your resume bullet points for action verbs, measurable results, length, and…
 - [Free Resume Grader: score out of 100 | ATSHack](https://www.atshack.com/resume-grader.html): Upload or paste your resume and see a score out of 100 with the top things…
 - [Tailor your resume to a job · ATSHack](https://www.atshack.com/tailor/): Upload or paste your resume, paste the job posting, and get it tailored to the…
-- [Tailor Your Resume to a Job Posting for $1 | ATSHack](https://www.atshack.com/tailor.html): Upload your resume, paste the job posting, and get a tailored PDF and Word file by…
+- [Resume Tailoring Tool: Upload and Tailor | ATSHack](https://www.atshack.com/tailor.html): Upload your resume, paste the job posting, and get a tailored PDF and Word file by…
 - [Free Job Search Tools for Resumes and Interviews | ATSHack](https://www.atshack.com/tools/): Use free job search tools to grade your resume, improve bullet points, extract…
 
 ## Pricing
