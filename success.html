@@ -543,7 +543,6 @@
     function esc(s) { var d = document.createElement('div'); d.textContent = escTxt(s); return d.innerHTML; }
 
     window.trackDownload = function(which) {
-        if (window.gtag) gtag('event', 'file_download', { file_name: which });
         window.ATSAnalytics?.track('download', { tool: resumeTool, file_name: which });
     };
 
