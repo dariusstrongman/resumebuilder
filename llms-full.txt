@@ -47,7 +47,7 @@ There are two steps and neither requires you to sign up:
 
 ### Why "no sign up" actually matters
 
-It is not just convenience. When a tool forces an account, two things happen: your data goes into a database you cannot see, and you usually get funneled toward a monthly subscription. On ATSHack's $1 path, your resume is kept for 7 days so you can download it again, then deleted. You get the result and you are done. No marketing emails, no paid trial that auto-renews.
+It is not just convenience. When a tool forces an account, two things happen: your data goes into a database you cannot see, and you usually get funneled toward a monthly subscription. On ATSHack's $1 path, your resume is kept for 7 days so you can download it again, then deleted. You get the result and you are done, with no paid trial that auto-renews. If you ask us to email your free grader report, you also get up to three follow-up tips, and you can unsubscribe anytime.
 
 ### Most checkers require an account. This one does not.
 
@@ -105,7 +105,7 @@ On one resume
 
 ### How an ATS scores you, on one resume.
 
-The same sample sheet four times. Pick a factor and see which part of the page it reads.
+Four things an ATS reads on the same sample resume.
 
 - 1 Keyword matching The system takes the skills, tools and titles from the posting and looks for those exact strings in your resume. The match is literal.
 
@@ -5336,12 +5336,6 @@ Source: <https://www.atshack.com/resume-grader.html>
 Free tool
 
 See your ATS score and top weaknesses in 10 seconds. No payment. No account.
-
-Drop your resume or browse
-
-PDF or Word · Up to 5 MB
-
-We don’t keep your resume after grading. A failed grade is deleted after about 3 days.
 
 ### Your next application deserves its own resume.
 

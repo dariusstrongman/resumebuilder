@@ -83,7 +83,7 @@
 .grader-email-field:has(.email-feedback:not([hidden])) .grader-email-note{visibility:hidden}
 .grader-email-sent-list{margin:12px 0 0;padding:0 0 0 18px;color:var(--ink-2);font-size:15px;line-height:1.6}
 .grader-email-fixlink{margin:12px 0 0;padding:0;border:0;background:none;font:600 15px var(--f-text);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
-@media (max-width:600px){.grader-email-field{flex-basis:100%;padding-bottom:48px}.grader-email-form{gap:4px}.grader-email-form .submit-btn{width:100%;flex-basis:100%;justify-content:center}}
+@media (max-width:600px){.grader-email-field{flex-basis:100%;padding-bottom:48px}.grader-email-form{gap:12px}.grader-email-form .submit-btn{width:100%;flex-basis:100%;justify-content:center}}
 @media (min-width:900px){.grader-gauge-col{position:sticky;top:100px}}
 @media (min-width:601px){.grader-email-sent-list{display:flex;flex-wrap:wrap;gap:2px 18px;padding:0;list-style:none}.grader-email-sent-list li::before{content:"\2713\00a0";color:#14663A;font-weight:700}}
 .grader-email-capture .email-feedback button{padding:0 2px}

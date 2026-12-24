@@ -744,7 +744,7 @@ function renderGraderResult(d) {
     if (score >= 90) {
         html += '<div class="grader-highscore-callout">'
           + '<h4>Great resume <em>in general</em>. But ATS does not grade you in general.</h4>'
-          + '<p>This score is against generic patterns. A real ATS scores you against the <strong>specific job posting</strong> — its keywords, its phrasing, its required skills. A 90 here can become a 70 against an actual job if the resume is not tailored.</p>'
+          + '<p>This score is against generic patterns. A real ATS scores you against the <strong>specific job posting</strong>: its keywords, its phrasing, its required skills. A 90 here can become a 70 against an actual job if the resume is not tailored.</p>'
           + '<button class="submit-btn submit-btn--inline" onclick="upsellFromGrader()">'
             + '<span class="submit-btn__label">Tailor it to a specific job</span>'
             + '<span class="submit-btn__price">$1.00</span>'
