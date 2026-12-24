@@ -59,4 +59,26 @@ for (const f of ['success.html', 'assets/tailor-progress.js']) {
 }
 // 6 timing wording is one number everywhere
 for (const f of ['success.html', 'tailor/index.html', 'index.html']) ok(!/about 30 seconds|Allow a few minutes for delivery/.test(rd(f)), `${f}: no stale delivery time`, '');
+
+// 7 (12-24, money review) a customer who leaves the slow dialog keeps the order; the page says "email" only when there is one
+const prog = rd('assets/tailor-progress.js');
+ok(/done\(result, next\) \{\s*(\/\/[^\n]*\n\s*)?if \(!dialog\.isConnected && !paid/.test(prog), 'done() keeps a late answer after the dialog was left (saved and shown again)', '');
+ok(/body\.user_email \? 'Close and check my email' : 'Close'/.test(prog), 'the close button mentions email only when there is one', '');
+ok(/atshack:tailor-left', \{ detail: \{ email: !!body\.user_email \}/.test(prog) && /Keep this page open/.test(ws), 'the left-the-page message has a no-email wording', '');
+// 8 strip-pay-ids: only a fresh visit drops the saved order id; reload, back and unknown navigation types (old Safari) keep it
+function stripRun(navType, stored, url = 'https://x.test/success.html') {
+  const store = new Map(stored ? [['atshack.paysid:/success.html', stored]] : []);
+  const win = {};
+  const loc = new URL(url);
+  const context = { window: win, URL, location: loc, history: { state: null, replaceState() {} },
+    sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
+    performance: { getEntriesByType: () => (navType === undefined ? [] : [{ type: navType }]) } };
+  vm.runInNewContext(rd('assets/strip-pay-ids.js'), context);
+  return win.__atshackSid;
+}
+ok(stripRun('reload', 'cs_a') === 'cs_a', 'reload keeps the order id', stripRun('reload', 'cs_a'));
+ok(stripRun('back_forward', 'cs_a') === 'cs_a', 'back keeps the order id', stripRun('back_forward', 'cs_a'));
+ok(stripRun(undefined, 'cs_a') === 'cs_a', 'no navigation timing (old Safari) keeps the order id', stripRun(undefined, 'cs_a'));
+ok(stripRun('navigate', 'cs_a') === null, 'a fresh visit never reuses an old order id', stripRun('navigate', 'cs_a'));
+ok(stripRun('navigate', null, 'https://x.test/success.html?session_id=cs_new') === 'cs_new', 'a new order id in the address is used', '');
 process.exit(bad ? 1 : 0);

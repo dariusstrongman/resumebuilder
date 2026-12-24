@@ -272,7 +272,7 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
     clearTimeout(leaveTimer);
     if (!dialog.open) return;
     // left while the server is still working: the page says so (the button stays off until the request ends)
-    if (isPending && canLeave) window.dispatchEvent(new CustomEvent('atshack:tailor-left'));
+    if (isPending && canLeave) window.dispatchEvent(new CustomEvent('atshack:tailor-left', { detail: { email: !!body.user_email } }));
     dialog.close();
     dialog.remove();
     origin?.focus({ preventScroll: true });
@@ -298,7 +298,7 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
       if (!isPending) return;
       canLeave = true;
       dismiss.hidden = false;
-      dismiss.textContent = 'Close and check my email';
+      dismiss.textContent = body.user_email ? 'Close and check my email' : 'Close';
     }, 60000);
     phase('reading', 0, 'Looking through the original you submitted.');
     timer = setTimeout(() => {
@@ -434,6 +434,13 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
       window.showTailorError(form, message, paste);
     },
     done(result, next) {
+      // LATE_RESULT_KEPT: the customer left the dialog ("Close ...") and the answer comes afterwards: keep it and show it, never drop a finished order
+      if (!dialog.isConnected && !paid && !result?.pending && typeof result?.resume_text === 'string' && result.resume_text.trim()) {
+        if (next) return next();
+        window.ATSTailorSession?.set(resultKey(), { body: { resume: original, job_posting: job, user_email: body.user_email }, result });
+        window.dispatchEvent(new CustomEvent('atshack:tailor-finished'));
+        return restoreWorkspaceResult();
+      }
       if (!dialog.open || finishReplay || dialog.hasAttribute('data-done') || result?.pending) return;
       const text = typeof result?.resume_text === 'string' ? result.resume_text.trim() : '';
       if (!text) return;

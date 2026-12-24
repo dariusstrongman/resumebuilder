@@ -19,10 +19,10 @@
       try { sessionStorage.setItem(key, v); } catch (e) {}
       history.replaceState(history.state, "", u.pathname + u.search + u.hash);
     } else {
-      // T-18: a fresh visit (link, typed address, new tab) must not reuse an old order id; only reload / back-forward does.
+      // T-18: a fresh visit (link, typed address, new tab) must not reuse an old order id; only reload / back-forward does (an unknown type, as in browsers without navigation timing, counts as a reload).
       var nt = '';
       try { var nav = performance.getEntriesByType('navigation')[0]; nt = nav ? nav.type : ''; } catch (e) {}
-      if (nt === 'reload' || nt === 'back_forward') { try { v = sessionStorage.getItem(key); } catch (e) {} }
+      if (nt !== 'navigate') { try { v = sessionStorage.getItem(key); } catch (e) {} }
       else { try { sessionStorage.removeItem(key); } catch (e) {} }
     }
     window.__atshackSid = v || null;

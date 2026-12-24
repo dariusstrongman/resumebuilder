@@ -1,6 +1,6 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261224t';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261224t';
-import { readResume } from './tailor-resume-file.js?v=20261224t';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261224u';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261224u';
+import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
 const form = document.querySelector('#generate');
@@ -485,7 +485,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (trustLine) select('.workspace-options').after(trustLine);
 });
 restoreWorkspaceResult();
-window.addEventListener('atshack:tailor-left', () => setError('Your request is still running. Your files will be emailed when it finishes. Check your email before you send it again.'));
+window.addEventListener('atshack:tailor-left', (event) => setError(event.detail?.email
+  ? 'Your request is still running. Your files will be emailed when it finishes. Check your email before you send it again.'
+  : 'Your request is still running. Keep this page open: your resume will show here when it finishes.'));
+window.addEventListener('atshack:tailor-finished', () => setError(''));
 // RELOAD_MID_RUN: after the draft is back, say a run may still be going (set last so no restore step clears it)
 const lastRun = pendingRunNote();
 if (lastRun) setError(lastRun);
