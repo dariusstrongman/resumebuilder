@@ -10,6 +10,7 @@ import { BorderStyle, ExternalHyperlink, HeadingLevel, Paragraph, TabStopPositio
 import { toSafeLink } from "@reactive-resume/utils/link";
 import { htmlToParagraphs } from "./html-to-docx";
 import { isVisibleSummary } from "../pdf/templates/shared/filtering";
+import { skillRows } from "../utils/skill-rows";
 
 type Sections = ResumeData["sections"];
 
@@ -59,7 +60,10 @@ function sectionHeading(title: string, colorHex: string): Paragraph {
 
 	return new Paragraph({
 		heading: HeadingLevel.HEADING_6,
-		spacing: { before: 240, after: 120 },
+		// J07: a heading never sits alone at the bottom of a page, and the gaps are compact so one page of resume stays one page.
+		keepNext: true,
+		keepLines: true,
+		spacing: { before: 180, after: 80 },
 		border: { bottom: { style: BorderStyle.SINGLE, size: 1, color } },
 		children: [
 			// Section headings use <h6> in templates: calc(var(--page-heading-font-size) * 0.75pt)
@@ -106,7 +110,9 @@ function titleAndSubtitle(primary: string, secondary: string, rightText?: string
 
 	return new Paragraph({
 		tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
-		spacing: { before: 120 },
+		keepNext: true,
+		keepLines: true,
+		spacing: { before: 90 },
 		children,
 	});
 }
@@ -231,15 +237,12 @@ const renderProjects = (section: Sections["projects"], colorHex: string) =>
 	renderEntries(section, colorHex, (item) => [titleAndSubtitle(item.name, "", item.period), ...itemTrailer(item)]);
 
 const renderSkills = (section: Sections["skills"], colorHex: string) => {
-    const items = section.items.filter(item => !item.hidden && item.keywords.some(value => value.trim()));
-    if (section.hidden || !items.length) return [];
+    const rows = skillRows(section.items);
+    if (section.hidden || !rows.length) return [];
     const baseRun = getBaseRun();
-    const lines = config.template === "atshack"
-        ? [items.flatMap(item => item.keywords).filter(Boolean).join(" | ")]
-        : items.map(item => [
-            items.length > 1 && item.name.trim() ? `${item.name}:` : "",
-            item.keywords.filter(Boolean).join(", "),
-        ].filter(Boolean).join(" "));
+    const lines = config.template === "atshack" && !rows.some(r => r.label)
+        ? [rows.flatMap(r => r.values).join(" | ")]
+        : rows.map(r => [r.label ? `${r.label}:` : "", r.values.join(", ")].filter(Boolean).join(" "));
     return [
         ...headingOf(section, colorHex),
         ...lines.map(text => new Paragraph({ spacing: { before: 60 }, children: [new TextRun({ text, ...baseRun })] })),

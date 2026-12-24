@@ -37,7 +37,7 @@ import {
 } from "./model";
 import type { JourneyState, ResumeStore, SavedResume } from "./store";
 import { DownloadButton, DownloadDialog } from "./download-dialog";
-import { downloadMissingText, downloadReadiness } from "./readiness";
+import { contactHint, downloadMissingText, downloadReadiness } from "./readiness";
 import { splitImportDates } from "./import/map";
 import { RepeatableEntry } from "./repeatable-entry";
 import {
@@ -142,12 +142,14 @@ function Field({
   wide = false,
   error,
   errorId,
+  hint,
   children,
 }: {
   label: string;
   wide?: boolean;
   error?: string;
   errorId?: string;
+  hint?: string;
   children: ReactNode;
 }) {
   const generatedId = useId();
@@ -166,6 +168,11 @@ function Field({
       {error && (
         <span className="journey-field-error" id={id}>
           {error}
+        </span>
+      )}
+      {!error && hint && (
+        <span className="journey-field-hint" role="status">
+          {hint}
         </span>
       )}
     </label>
@@ -240,6 +247,8 @@ export function Journey({
   const visibleStep = stepOrder.indexOf(journey.step) + 1;
   const nextStep = stepOrder[visibleStep];
   const previousStep = stepOrder[visibleStep - 2];
+  // The counter must not change while a job is being added: up to the jobs step it always counts the full list.
+  const stepTotal = journey.step <= 3 ? journeyStepOrder(1).length : stepOrder.length;
   useEffect(() => {
     if (trackedStep.current === journey.step) return;
     trackedStep.current = journey.step;
@@ -416,9 +425,17 @@ export function Journey({
         entry.name = "Skills";
         d.sections.skills.items.push(entry);
       }
+      // B-008: "Excel" and "excel" are one skill; the first spelling typed wins.
+      const seen = new Set<string>();
       d.sections.skills.items[0].keywords = [
-        ...new Set([...d.sections.skills.items[0].keywords, ...values]),
-      ];
+        ...d.sections.skills.items[0].keywords,
+        ...values,
+      ].filter((k) => {
+        const key = k.trim().toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
     });
     setSkill("");
   }
@@ -633,18 +650,18 @@ export function Journey({
               <span className="journey-save" role="status">
                 {status}
               </span>
-              <span>Step {visibleStep} of {stepOrder.length}</span>
+              <span>Step {visibleStep} of {stepTotal}</span>
             </span>
           </div>
           <div
             role="progressbar"
             aria-label="Resume progress"
             aria-valuemin={0}
-            aria-valuemax={stepOrder.length}
+            aria-valuemax={stepTotal}
             aria-valuenow={visibleStep}
-            aria-valuetext={`Step ${visibleStep} of ${stepOrder.length}`}
+            aria-valuetext={`Step ${visibleStep} of ${stepTotal}`}
           >
-            <div style={{ width: `${(visibleStep / stepOrder.length) * 100}%` }} />
+            <div style={{ width: `${(visibleStep / stepTotal) * 100}%` }} />
           </div>
         </div>
         <div className="journey-columns">
@@ -774,6 +791,7 @@ export function Journey({
                     label="Email"
                     errorId={contactErrorId}
                     error={hasContact ? undefined : "Add an email or phone so employers can reach you"}
+                    hint={contactHint("email", data.basics.email)}
                   >
                     <input
                       inputMode="email"
@@ -786,7 +804,7 @@ export function Journey({
                       }
                     />
                   </Field>
-                  <Field label="Phone">
+                  <Field label="Phone" hint={contactHint("phone", data.basics.phone)}>
                     <input
                       inputMode="tel"
                       autoComplete="tel"

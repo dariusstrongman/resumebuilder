@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:entry-upload": "node scripts/check-entry-upload.mjs",
-    "check:builder-flow": "node scripts/check-journey-rules.mjs --selftest && node --test test/journey-rules.test.mjs test/journey-preview.test.mjs && npm run test:import-audit && node --test test/import-sections.test.mjs test/readiness.test.mjs test/page-choice.test.mjs test/upload-defects.test.mjs test/tailor-handoff.test.mjs && node scripts/check-download-guard.mjs",
+    "check:builder-flow": "node scripts/check-journey-rules.mjs --selftest && node --test test/journey-rules.test.mjs test/journey-preview.test.mjs && npm run test:import-audit && node --test test/import-sections.test.mjs test/readiness.test.mjs test/page-choice.test.mjs test/upload-defects.test.mjs test/tailor-handoff.test.mjs test/fix-1224.test.mjs && node scripts/check-download-guard.mjs",
     "bundle:site": "node scripts/check-entry-upload.mjs && node scripts/check-tokens.mjs --selftest && node scripts/check-tokens.mjs && node scripts/sync-house.mjs && tsc --noEmit && npm run check:builder-flow && vite build && node scripts/site.mjs && node scripts/prerender.mjs && node --test test/csp-inline.test.mjs",
     "check:professional": "node e2e/c1.mjs --professional && node e2e/c1b-compare.mjs --strict && npm run samples:refresh",
     "setup:checks": "python -m pip install --no-deps --target local-builds/python -r e2e/requirements.txt",

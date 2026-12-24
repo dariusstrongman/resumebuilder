@@ -301,6 +301,7 @@ try {
         "summary",
         "experience",
         "education",
+        "skills",
       ]);
       assert.deepEqual(blank, source);
       assert.deepEqual(sample, copy);

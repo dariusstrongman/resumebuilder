@@ -67,6 +67,20 @@ export function skillsLabelLineCovered(line: string, skills: string[]) {
   return items.length > 0 && items.every((item) => have.has(item));
 }
 
+/**
+ * J05: a bare skills label that ends in a colon ("Regulatory Submissions:") is not content. When the resume already has
+ * Skills, the label is not put back in Other, because the items it named were sorted into Skills.
+ */
+export function skillsLabelOnlyCovered(line: string, skills: string[]) {
+  const text = line.trim();
+  return (
+    skills.length > 0 &&
+    /^[^:\t|]+:$/.test(text) &&
+    text.slice(0, -1).trim().split(/\s+/).length <= 4 &&
+    !getHeadingKind(text)
+  );
+}
+
 function monthIndex(date: PeriodEndpoint | undefined, defaultMonth: number) {
   return date ? date.year * 12 + (date.month ?? defaultMonth) : 0;
 }
@@ -273,10 +287,14 @@ export function reconcileImport(sourceText: string, parsed: unknown) {
       { heading: kind && kind !== "other" ? "Other" : heading, lines: content },
     ];
   });
+  // J05: a bare label such as "Regulatory Submissions:" is not a skill; the items under it are.
+  resume.skills = resume.skills.filter((skill) => !/^[^:|,]{1,40}:$/.test(skill.trim()));
   const kept = importStrings(resume);
   const lines = sourceText.split(/\r?\n/).filter((line) => line.trim());
   const covered = (line: string) =>
-    sourceLineCovered(line, kept) || skillsLabelLineCovered(line, resume.skills);
+    sourceLineCovered(line, kept) ||
+    skillsLabelLineCovered(line, resume.skills) ||
+    skillsLabelOnlyCovered(line, resume.skills);
   // NO_ADDED_LENGTH (12-21): a resume pasted as one long line is sorted piece by piece; only its uncovered pieces
   // go to Other, never the whole line again (a real one-line upload came out twice as long). Pieces split on bullets,
   // runs of 2+ spaces and " | ".

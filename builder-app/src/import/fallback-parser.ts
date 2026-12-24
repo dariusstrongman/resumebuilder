@@ -305,6 +305,9 @@ export function parseResumeText(sourceText: string): ParsedResume {
       .map((s) => s.trim());
     while (lines.length && !lines[0]) lines.shift();
     result.name = lines.shift() || "";
+    // J06: a long name wrapped by the file ("FEATHERSTONEHAUGH-" then "VANDERMEULEN") is one name.
+    if (/\p{L}-$/u.test(result.name) && /^\p{L}[\p{L}'.\- ]{0,30}$/u.test(lines[0] ?? "") && !(lines[0].toLowerCase() in headingKinds))
+      result.name = joinWrappedText(result.name, lines.shift() as string);
     let section: HeadingKind | "header" = "header";
     let other: ParsedResume["other"][number] | undefined;
     let pending: string[] = [];

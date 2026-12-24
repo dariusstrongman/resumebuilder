@@ -3141,3 +3141,59 @@ html:not([data-route="editor"]) [data-pre="editor"] {
   margin: 0 0 var(--bx-4);
   color: var(--ink-2);
 }
+
+/* B-006 (12-24): one long unbroken word (a pasted link) must wrap inside its card, never push the page sideways. */
+.journey-main h1,
+.journey-main h2,
+.journey-main p,
+.journey-main li,
+.journey-main label,
+.review-checklist li > span,
+.skill-chips button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.skill-chips button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+.review-checklist li > span {
+  min-width: 0;
+}
+
+.journey-main,
+.journey-main > *,
+.journey-shell {
+  min-width: 0;
+}
+
+/* B-010: busy state on a landing link tapped before the app script has loaded. */
+a[aria-busy="true"][data-busy-label] {
+  pointer-events: none;
+  opacity: 0.85;
+}
+a[aria-busy="true"][data-busy-label]::after {
+  content: " \2026  " attr(data-busy-label);
+  font-weight: 600;
+}
+
+/* B-014: warn-only format hint under email and phone; never blocks. */
+.journey-field-hint {
+  color: var(--ink-2);
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+}
+
+/* Touch targets: footer links are at least 44px tall at 768 and below. */
+@media (max-width: 768px) {
+  .footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--bx-ctl-md);
+    min-width: var(--bx-ctl-md);
+  }
+  .footer-col {
+    gap: 0;
+  }
+}

@@ -23,11 +23,30 @@ export function splitImportDates(dates: string): [string, string] {
   const custom = dates.split(/\s+(?:to|[-–—])\s*/i);
   return custom.length === 2 ? [custom[0], custom[1]] : [dates, ""];
 }
+/**
+ * J06: a line break the PDF or Word file wrapped inside one field is not a real break. A single break becomes a space,
+ * or nothing after a hyphen at the end of a line ("FEATHERSTONEHAUGH-" + "VANDERMEULEN"); a blank line stays a break.
+ */
+export function unwrapLines(text: string, { name = false } = {}) {
+  const joined = text
+    .replace(/\r\n?/g, "\n")
+    .split(/\n[ \t]*\n/)
+    .map((paragraph) =>
+      paragraph
+        .replace(/(\p{L})-[ \t]*\n[ \t]*(?=\p{L})/gu, "$1-")
+        .replace(/[ \t]*\n[ \t]*/g, " ")
+        .trim(),
+    )
+    .filter(Boolean)
+    .join("\n\n");
+  // A hyphen left at the end of a wrapped name keeps no space after it ("Anne- Marie" is "Anne-Marie").
+  return name ? joined.replace(/(\p{L})-[ \t]+(?=\p{L})/gu, "$1-") : joined;
+}
 export function mapImportedResume(parsed: ParsedResume) {
   const data = blankResume();
   Object.assign(data.basics, {
-    name: parsed.name,
-    headline: parsed.headline,
+    name: unwrapLines(parsed.name, { name: true }),
+    headline: unwrapLines(parsed.headline),
     email: parsed.email,
     phone: parsed.phone,
     location: parsed.location,
@@ -36,10 +55,10 @@ export function mapImportedResume(parsed: ParsedResume) {
   data.basics.customFields = parsed.links
     .slice(1)
     .map((link) => ({ id: id(), icon: "", text: link, link }));
-  data.summary.content = textToHtml(parsed.summary);
+  data.summary.content = textToHtml(unwrapLines(parsed.summary));
   data.sections.experience.items = parsed.experience.map((job) => ({
     ...(createEntry("experience") as ExperienceItem),
-    position: job.title,
+    position: unwrapLines(job.title),
     company: job.company,
     location: job.location,
     period: job.dates,

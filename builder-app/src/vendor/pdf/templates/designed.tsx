@@ -1,4 +1,5 @@
 import { houseLayouts } from "../../../house-layouts";
+import { fitContactText } from "./shared/contact";
 import type { TemplatePageProps } from "../document";
 import type { TemplateStyleSlots } from "./shared/types";
 import { Page, Text, View, Svg } from "#react-pdf-renderer";
@@ -91,8 +92,8 @@ export function DesignedPage({
     basics.email,
     basics.phone,
     basics.location,
-    basics.website.label || basics.website.url,
-    ...basics.customFields.map((f) => f.text),
+    fitContactText(basics.website.label || basics.website.url),
+    ...basics.customFields.map((f) => fitContactText(f.text)),
   ]
     .map((value, icon) => ({ value, icon }))
     .filter((c) => c.value);
