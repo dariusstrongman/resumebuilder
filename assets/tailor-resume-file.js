@@ -8,8 +8,8 @@ function loadReader(isPDF) {
       ? 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
       : 'https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js';
     const load = new Promise((resolve, reject) => {
-      script.onload = () => window[name] ? resolve(window[name]) : reject(new Error('Reader unavailable'));
-      script.onerror = reject;
+      script.onload = () => window[name] ? resolve(window[name]) : reject(Object.assign(new Error('Reader unavailable'), { readerUnavailable: true }));
+      script.onerror = () => reject(Object.assign(new Error('Reader unavailable'), { readerUnavailable: true }));
       document.head.append(script);
     }).catch((reason) => {
       readers.delete(name);

@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><script src="/assets/so-attrib.js"></script><meta charset="utf-8">
 <script src="/assets/analytics.js" data-ga="G-RW4Z3ETF5P"></script>
 <link rel="stylesheet" href="/assets/email-check.css">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Resume Grader: score out of 100 | ATSHack</title><meta name="description" content="Upload or paste your resume and see a score out of 100 with the top things dragging it down, in about 10 seconds. Free, no account."><meta property="og:title" content="Free Resume Grader: score out of 100 | ATSHack"><meta property="og:description" content="Upload or paste your resume and see a score out of 100 with the top things dragging it down, in about 10 seconds. Free, no account."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/resume-grader.html"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"><!--tools6:head--><style id="tools6-css">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Resume Grader: score out of 100 | ATSHack</title><meta name="description" content="Upload or paste your resume and see a score out of 100 with the top things dragging it down, in about 10 seconds. Free, no account."><meta property="og:title" content="Free Resume Grader: score out of 100 | ATSHack"><meta property="og:description" content="Upload or paste your resume and see a score out of 100 with the top things dragging it down, in about 10 seconds. Free, no account."><meta property="og:url" content="https://www.atshack.com/resume-grader.html"><meta property="og:site_name" content="ATSHack"><meta property="og:image" content="https://www.atshack.com/assets/brand/og.png"><meta name="twitter:image" content="https://www.atshack.com/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/resume-grader.html"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"><!--tools6:head--><style id="tools6-css">
 .phead--tool .eyebrow{margin-bottom:18px}
 .toolbox .btn--out-l{border-color:#CDD5E4}
 .phead--tool .phead__vis{animation:none!important}
@@ -10,7 +10,7 @@
 .toolbox.grader{padding:clamp(18px,2.4vw,26px)}
 .grader-input{max-width:none}
 .grader-tabs{display:flex;gap:4px;padding:4px;background:var(--tint);border-radius:12px;margin:0 0 14px}
-.ri-tab{flex:1;background:none;border:0;padding:11px 14px;font:700 15px var(--f-text);color:var(--ink-2);cursor:pointer;border-radius:9px;transition:background .15s,color .15s}
+/* the tabs carry aria-pressed: keep the segmented control, not the pill .toolbox gives every [aria-pressed] */.toolbox .grader-tabs .ri-tab,.toolbox .ri-tabs .ri-tab{border:0;border-radius:9px;padding:11px 14px;font:700 15px var(--f-text);color:var(--ink-2);background:none}.toolbox .grader-tabs .ri-tab.active,.toolbox .ri-tabs .ri-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,26,44,.14)}.ri-tab{flex:1;background:none;border:0;padding:11px 14px;font:700 15px var(--f-text);color:var(--ink-2);cursor:pointer;border-radius:9px;transition:background .15s,color .15s}
 .ri-tab:hover{color:var(--ink)}
 .ri-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,26,44,.14)}
 .upload-zone{border:2px dashed #CDD5E4;background:var(--paper);padding:30px 18px;text-align:center;cursor:pointer;border-radius:14px;position:relative;transition:border-color .15s,background .15s}
@@ -176,9 +176,9 @@ var els=[].filter.call(document.querySelectorAll(sel),function(e){return !e.clos
 els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style.setProperty('--rvd',(i*60)+'ms');e.classList.add('rv')});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
-els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><script src="/assets/email-check.js"></script>
-<script src="/assets/friendly-error.js"></script>
-<script src="app.js?v=20261224r"></script>
+els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><script src="/assets/email-check.js?v=20261224u"></script>
+<script src="/assets/friendly-error.js?v=20261224u"></script>
+<script src="app.js?v=20261224u"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>

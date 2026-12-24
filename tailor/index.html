@@ -7,11 +7,11 @@
     </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Tailor your resume to a job · ATSHack</title>
 <meta name="description" content="Upload or paste your resume, paste the job posting, and get it tailored to the job. $1 for PDF + Word by email, no account.">
-<meta property="og:title" content="ATSHack: your resume, rewritten for the job you want"><meta property="og:description" content="Your resume, rewritten around one job posting, using only what you have actually done. PDF and Word by email. $1."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/tailor/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="ATSHack: your resume, rewritten for the job you want"><meta property="og:description" content="Your resume, rewritten around one job posting, using only what you have actually done. PDF and Word by email. $1."><meta property="og:url" content="https://www.atshack.com/tailor/"><meta property="og:site_name" content="ATSHack"><meta property="og:image" content="https://www.atshack.com/assets/brand/og.png"><meta name="twitter:image" content="https://www.atshack.com/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/tailor/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/ats-tokens.css">
 <link rel="stylesheet" href="/assets/menubar.css">
-<link rel="stylesheet" href="/assets/tailor-workspace.css?v=20261224r">
+<link rel="stylesheet" href="/assets/tailor-workspace.css?v=20261224u">
 <link rel="stylesheet" href="/assets/email-check.css">
 <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261221y">
 <script src="/assets/analytics.js"></script>
@@ -34,7 +34,7 @@
     <h1 id="h1">Tailor your resume</h1>
     <p>Tailor your resume to a job posting, or just clean it up. Get PDF and Word files by email.</p>
   </header>
-  <form id="generate" class="workspace-grid" action="/tailor.html" method="get" data-go data-start="upload" data-mode="tailor" novalidate aria-labelledby="h1">
+  <form id="generate" class="workspace-grid" onsubmit="event.preventDefault()" data-go data-start="upload" data-mode="tailor" novalidate aria-labelledby="h1">
     <section class="workspace-pane resume-pane" data-cv="upload" aria-labelledby="go-cv-k">
       <header class="pane-heading">
         <div>
@@ -94,7 +94,7 @@
           </div>
         </div>
         <label for="userEmail">Email address</label>
-        <div class="go__email"><p class="email-hint" id="email-hint">We send the PDF + Word here. Allow a few minutes for delivery.</p><input type="text" inputmode="email" id="userEmail" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="email-hint" required></div>
+        <div class="go__email"><p class="email-hint" id="email-hint">We send the PDF + Word here, usually in about 60 seconds. Your resume is kept 7 days, then deleted.</p><input type="text" inputmode="email" id="userEmail" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="email-hint" required></div>
         <div class="go__addons">
           <label class="go__cover" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span class="go__cover-txt"><span>Add a cover letter <span class="go__price" id="coverLetterPrice">+$0.50</span></span><small data-cover-note>Written for your job posting</small></span></label>
           <div class="go__len"><label for="go-pages">Resume length</label><select id="go-pages"><option value="1">1 page</option><option value="2">2 pages</option></select></div>
@@ -141,11 +141,11 @@
 <script src="/assets/menubar.js" defer></script>
 <script src="/assets/account-menu.js" defer></script>
 <script src="/assets/trust-line.js" defer></script>
-<script src="/assets/handoff-store.js?v=20261224r"></script>
+<script src="/assets/handoff-store.js?v=20261224u"></script>
 <script src="/assets/tailor-session.js"></script>
-<script src="/assets/email-check.js" defer></script>
-<script src="/assets/friendly-error.js" defer></script>
-<script src="/assets/job-ad-detect.js?v=20261222a"></script><script src="/app.js?v=20261224r" defer></script>
-<script src="/assets/tailor-workspace.js?v=20261222c" type="module"></script>
+<script src="/assets/email-check.js?v=20261224u" defer></script>
+<script src="/assets/friendly-error.js?v=20261224u" defer></script>
+<script src="/assets/job-ad-detect.js?v=20261222a"></script><script src="/app.js?v=20261224u" defer></script>
+<script src="/assets/tailor-workspace.js?v=20261224u" type="module"></script>
 </body>
 </html>

@@ -32,6 +32,8 @@
   }
 
   function validateField(input, blankMessage) {
+    // TRIM_EMAIL: a space at either end (a keyboard suggestion adds one, so does a paste) is dropped, never an error
+    if (input.value !== input.value.trim()) input.value = input.value.trim();
     const result = check(input.value);
     if (!result.ok && blankMessage && !input.value.trim()) result.message = blankMessage;
     if (result.ok) {
@@ -90,7 +92,7 @@
     return !run.code || (!!run.cover && !window.RESUMEGO_USER_ID);
   }
   function validateForRun(input, run) {
-    if (!input.value && !runNeedsEmail(run)) return true;
+    if (!input.value.trim() && !runNeedsEmail(run)) { input.value = ''; return true; }
     return validateField(input, run.code && run.cover ? LETTER_BLANK : '');
   }
   // Show the ask above the field as soon as the run needs it (code applied, cover letter ticked, signed out).

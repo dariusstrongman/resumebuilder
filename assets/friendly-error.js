@@ -7,6 +7,8 @@
     var fallbacks = {
         pay: 'Could not start checkout. Please try again.',
         tailor: 'Could not tailor your resume. Please try again.',
+        // a code or Pro order runs at once on the page: a credit may already be used, so nothing here says "not charged"
+        tailorRun: 'Could not tailor your resume. Please try again. If a credit was used, email contact@atshack.com.',
         paymentReturn: 'Could not confirm your payment. Try again in a moment.',
         packReturn: 'Could not issue your 10-pack code. Email contact@atshack.com with your receipt.',
         tailorReturn: 'Could not finish your resume. Email contact@atshack.com for help.',
@@ -88,18 +90,31 @@
         over_email_send_rate_limit: 'Wait a minute before asking for another email.'
     };
 
-    root.ATSFriendlyError = function ATSFriendlyError(err, context) {
+    // kind 'cleanup' words a Clean up order as Clean up (the server text and the fallback both say "tailor").
+    function fit(message, kind) {
+        if (kind !== 'cleanup') return message;
+        return message.replace('while tailoring your resume', 'while cleaning up your resume')
+            .replace('Could not tailor your resume', 'Could not clean up your resume');
+    }
+    var run = /^tailorRun$/;
+    root.ATSFriendlyError = function ATSFriendlyError(err, context, kind) {
         var fields = err && typeof err === 'object' ? err : {};
         var message = typeof err === 'string' ? err.trim() :
             typeof fields.message === 'string' ? fields.message.trim() : '';
+        // the server answered but with an error page (5xx): say so, never "check your connection"
+        if (fields.name === 'ServerError') {
+            if (run.test(context)) return 'Our server had a problem. Check your email before you try again: your resume may already be on its way.';
+            return 'Our server had a problem. Please try again in a minute.' + (context === 'pay' || context === 'tailor' ? ' You were not charged.' : '');
+        }
         if (network.test(message) || network.test(fields.name || '') ||
             fields.name === 'AuthRetryableFetchError') {
+            if (run.test(context)) return connection + ' Check your email before you try again.';
             return connection + (context === 'pay' || context === 'tailor' ? ' You were not charged.' : '');
         }
-        if (reviewed.has(message)) return message;
+        if (reviewed.has(message)) return fit(message, kind);
         if (/^(?:signIn|signUp|resetLink|password)$/.test(context) &&
             Object.prototype.hasOwnProperty.call(auth, fields.code)) return auth[fields.code];
-        if (Object.prototype.hasOwnProperty.call(fallbacks, context)) return fallbacks[context];
+        if (Object.prototype.hasOwnProperty.call(fallbacks, context)) return fit(fallbacks[context], kind);
         return 'Something went wrong. Please try again.';
     };
 })(globalThis);
