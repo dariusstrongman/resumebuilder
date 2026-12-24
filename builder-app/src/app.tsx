@@ -42,6 +42,22 @@ import type { Template } from "./vendor/schema/templates";
 
 type Notify = (message: string, undo: () => Promise<void>) => void;
 const UNDO_MS = 8000;
+/** B-009: the resume switcher never shows two identical names (same numbering rule as the landing list). */
+function switchOptions(list: { id: string; name: string }[]) {
+  const seen = new Map<string, number>();
+  let untitled = 0;
+  return list.map((r) => {
+    const named = r.name && !/^(My resume|Untitled resume)$/i.test(r.name);
+    let label = named ? r.name : `Untitled resume ${++untitled}`;
+    if (named) {
+      const n = (seen.get(label) || 0) + 1;
+      seen.set(label, n);
+      if (n > 1) label = `${label} (${n})`;
+    }
+    return { id: r.id, label };
+  });
+}
+
 export function App({ store }: { store: ResumeStore }) {
   const [toast, setToast] = useState<{
     message: string;
@@ -307,6 +323,7 @@ function Workspace({
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [confirmError, setConfirmError] = useState("");
   const deleted = useRef(false);
+  const reloading = useRef(false);
   const persisted = useRef({ data: initial.data, name: initial.name });
   const mounted = useRef(true);
   useEffect(() => {
@@ -460,15 +477,23 @@ function Workspace({
     return () => removeEventListener("keydown", keys);
   }, [undo, redo]);
   const persist = useCallback(() => {
-    if (deleted.current) return Promise.resolve();
+    if (deleted.current || reloading.current) return Promise.resolve();
     if (
       !savedChange.current &&
       current.current === initial.data &&
       name === initial.name
     )
       return Promise.resolve();
+    // Write only what this tab has not yet saved, and count it as saved only after the save worked: an old copy in a
+    // hidden or closing tab must never write over a newer edit from another tab, and a failed save is tried again.
+    if (
+      savedChange.current &&
+      current.current === persisted.current.data &&
+      name === persisted.current.name
+    )
+      return Promise.resolve();
     const at = ++version.current;
-    persisted.current = { data: current.current, name };
+    const sent = { data: current.current, name };
     setSave("Saving...");
     setSaveError("");
     return store
@@ -476,6 +501,7 @@ function Workspace({
       .then(
         () => {
           savedChange.current = true;
+          persisted.current = sent;
           if (at === version.current)
             setSave(store.status?.() || "Saved on this device");
         },
@@ -507,6 +533,42 @@ function Workspace({
       removeEventListener("visibilitychange", visibility);
     };
   }, [persist]);
+  // B-004 (12-24): the same resume open in two tabs. The other tab's save arrives as a storage event; reload at once when
+  // this tab has nothing unsaved and nobody is typing, otherwise say so with a button (never silently overwrite).
+  const [otherTab, setOtherTab] = useState(false);
+  useEffect(() => {
+    const key = `atshack.builder.${initial.id}`;
+    let lastTyped = 0;
+    const typed = () => {
+      lastTyped = Date.now();
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== key || !event.newValue || deleted.current) return;
+      try {
+        const record = JSON.parse(event.newValue) as { data?: unknown };
+        if (JSON.stringify(record.data) === JSON.stringify(current.current))
+          return;
+      } catch {
+        return;
+      }
+      const stamp = Number(sessionStorage.getItem("atshack.tabsync") || 0);
+      const quiet =
+        Date.now() - lastTyped > 2500 &&
+        current.current === persisted.current.data &&
+        Date.now() - stamp > 10000;
+      if (quiet) {
+        sessionStorage.setItem("atshack.tabsync", String(Date.now()));
+        reloading.current = true;
+        location.reload();
+      } else setOtherTab(true);
+    };
+    addEventListener("storage", onStorage);
+    addEventListener("input", typed, true);
+    return () => {
+      removeEventListener("storage", onStorage);
+      removeEventListener("input", typed, true);
+    };
+  }, [initial.id]);
   useEffect(
     () =>
       store.subscribe?.(
@@ -547,13 +609,15 @@ function Workspace({
       /* Keep this document open until the save or a backup succeeds. */
     }
   }
+  // B-005: the dialog shows the same file name the browser will save.
+  const fileBase =
+    (data.basics.name || name || "Resume")
+      .replace(/[^\p{L}\p{N} ._-]/gu, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .slice(0, 100) || "Resume";
   const download = (blob: Blob, extension: string) => {
-    const filename =
-      (data.basics.name || name || "Resume")
-        .replace(/[^\p{L}\p{N} ._-]/gu, "")
-        .trim()
-        .replace(/\s+/g, "-")
-        .slice(0, 100) || "Resume";
+    const filename = fileBase;
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -789,12 +853,12 @@ function Workspace({
                 .catch(() => undefined);
             }}
           >
-            {[
+            {switchOptions([
               ...resumes.filter((r) => r.id !== initial.id),
-              { id: initial.id, name, updatedAt: "" },
-            ].map((r) => (
+              { id: initial.id, name },
+            ]).map((r) => (
               <option key={r.id} value={r.id}>
-                {r.name || "Untitled resume"}
+                {r.label}
               </option>
             ))}
           </select>
@@ -858,12 +922,12 @@ function Workspace({
                       .catch(() => undefined);
                   }}
                 >
-                  {[
+                  {switchOptions([
                     ...resumes.filter((r) => r.id !== initial.id),
                     { id: initial.id, name },
-                  ].map((r) => (
+                  ]).map((r) => (
                     <option key={r.id} value={r.id}>
-                      {r.name || "Untitled resume"}
+                      {r.label}
                     </option>
                   ))}
                 </select>
@@ -906,7 +970,7 @@ function Workspace({
       {downloadOpen && (
         <DownloadDialog
           data={data}
-          name={name}
+          name={`${fileBase}-resume`}
           format={exportKind}
           resumeId={initial.id}
           store={store}
@@ -967,6 +1031,21 @@ function Workspace({
             }}
           >
             Retry save
+          </button>
+        </div>
+      )}
+      {otherTab && (
+        <div className="error" role="alert">
+          This resume was changed in another tab. Your changes in this tab will
+          replace them when they save.{" "}
+          <button
+            type="button"
+            onClick={() => {
+              reloading.current = true;
+              location.reload();
+            }}
+          >
+            Load the other tab&apos;s version
           </button>
         </div>
       )}

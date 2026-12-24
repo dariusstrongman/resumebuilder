@@ -33,6 +33,7 @@ export function Preview({
   highlight,
   flashKey,
   onSelectBlock,
+  decorative = false,
 }: {
   data: ResumeData;
   options?: ResumeRenderOptions;
@@ -41,6 +42,8 @@ export function Preview({
   highlight?: BlockTarget | null;
   flashKey?: number;
   onSelectBlock?: (target: BlockTarget) => void;
+  /** A hidden copy of the preview (the small peek): it must not be a stop for the keyboard. */
+  decorative?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const scrollRequest = useRef<
@@ -270,6 +273,13 @@ export function Preview({
       <div
         ref={host}
         className="artboards"
+        {...(decorative
+          ? {}
+          : {
+              tabIndex: 0,
+              role: "region",
+              "aria-label": "Resume preview pages (arrow keys scroll)",
+            })}
         aria-busy={loading}
         data-testid="artboards"
         data-scale={scale}

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { id } from "./model";
 import type { ResumeStore } from "./store";
 import { IMPORT_LIMIT, LIMIT_MESSAGE, validateSource } from "./import/config";
-import { extractResumeFile } from "./import/extract";
+import { extractResumeFile, normalizeSourceWhitespace } from "./import/extract";
 import { importedResumePatch } from "./import/map";
 import { sortResumeText } from "./import/sort";
 import { takeHomeHandoff } from "./import/home-handoff";
@@ -89,7 +89,7 @@ export function ImportScreen({ store }: { store: ResumeStore }) {
     controller.current = new AbortController();
     setError("");
     try {
-      let source = text;
+      let source = normalizeSourceWhitespace(text);
       if (tab === "file") {
         if (!file)
           throw new Error(

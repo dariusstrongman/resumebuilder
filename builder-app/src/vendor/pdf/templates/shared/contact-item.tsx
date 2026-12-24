@@ -5,7 +5,7 @@ import { View } from "#react-pdf-renderer";
 import { resolvedPdfFlowProps } from "../../semantic/adapter";
 import { useResolvedNode, useSemanticNodeKey, useSemanticNodeVisible } from "../../semantic/context";
 import { semanticNodeKeys } from "../../semantic/node-keys";
-import { getCustomFieldLinkUrl, getWebsiteDisplayText } from "./contact";
+import { fitContactText, getCustomFieldLinkUrl, getWebsiteDisplayText } from "./contact";
 import { Icon, Link, Text } from "./primitives";
 import { composeStyles } from "./styles";
 
@@ -85,7 +85,7 @@ export const CustomFieldContactItem = ({
 		<>
 			<Icon nodeKey={keys.iconNodeKey} name={field.icon as IconName} {...(iconColor ? { color: iconColor } : {})} />
 			<Text nodeKey={keys.fieldNodeKey} {...(textStyle ? { style: textStyle } : {})}>
-				{field.text}
+				{fitContactText(field.text)}
 			</Text>
 		</>
 	);
