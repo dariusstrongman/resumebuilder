@@ -1234,7 +1234,7 @@
     // Everything that shows the plan, drawn from one place so every screen says the same thing (12-11 frozen review 1-5).
     function paintPlan() {
         var hasPack = totalCredits > 0;
-        var renew = sub && sub.current_period_end ? fmtDate(sub.current_period_end) : '';
+        var renew = sub && Date.parse(sub.current_period_end) > Date.now() ? fmtDate(sub.current_period_end) : ''; // a past date is a row not refreshed yet
         var price = sub && sub.plan === 'pro_yearly' ? '$99/year' : '$15/month';
         var packName = packs.length > 1 ? packs.length + ' × 10-pack codes' : '10-pack code';
         // usage card

@@ -209,6 +209,17 @@ function cacheProStatus() {
     } catch(e) {}
 }
 
+// the 50 Pro orders are counted per month, also on a yearly plan (same rule as account.html and the Tailor server)
+function proCapStart(periodStart, plan) {
+    if (!periodStart || plan !== 'pro_yearly') return periodStart || null;
+    var ps = new Date(periodStart), now = new Date();
+    var at = function(back) {
+        return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, ps.getUTCDate(), ps.getUTCHours(), ps.getUTCMinutes(), ps.getUTCSeconds()));
+    };
+    var anchor = at(0) > now ? at(1) : at(0);
+    return anchor < ps ? periodStart : anchor.toISOString();
+}
+
 async function updateProStatus(userId) {
     if (!userId || !window.__sb) {
         try { localStorage.removeItem('resumegoProStatus'); } catch(eR) {}
@@ -231,11 +242,12 @@ async function updateProStatus(userId) {
         }
         proStatus.periodEnd = sub.current_period_end || null;
         try {
-            var periodStart = sub.current_period_start || null;
+            var periodStart = proCapStart(sub.current_period_start, sub.plan);
             if (periodStart) {
                 var cR = await window.__sb.from('resumego_sessions')
                     .select('id', { count: 'exact', head: true })
                     .eq('user_id', userId)
+                    .like('stripe_session_id', 'PRO:%')
                     .eq('status', 'complete')
                     .gte('created_at', periodStart);
                 if (typeof cR.count === 'number') proStatus.periodUsed = cR.count;
@@ -364,7 +376,7 @@ function getPromoCode() {
                     if (left != null) message += (workspace ? ' · ' : ', ') + left + (left === 1 ? ' use left' : ' uses left');
                     setUI(message, true);
                 } else {
-                    setUI('Code not found', false, true);
+                    setUI(result?.reason === 'try_again' ? ATSFriendlyError('', 'codeCheck') : 'Code not found', false, true);
                 }
             })
             .catch(function(error) {
@@ -1142,9 +1154,9 @@ async function sendPayload(data, btn, inputMethod, promo) {
 
     var progress;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261222c');
+        var flow = await import('/assets/tailor-flow.js?v=20261224a');
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261222c');
+            var view = await import('/assets/tailor-progress.js?v=20261224a');
             progress = view.showWorkspaceProgress(data);
         }
         var resp = await flow.requestTailoring(data);

@@ -8,7 +8,7 @@
 <title>Resume Tailoring Tool: Upload and Tailor | ATSHack</title>
 <meta name="description" content="Upload your resume, paste the job posting, and get a tailored PDF and Word file by email in about 60 seconds. $1 per resume, no account required.">
 <meta property="og:title" content="Resume Tailoring Tool: Upload and Tailor | ATSHack"><meta property="og:description" content="Upload your resume, paste the job posting, and get a tailored PDF and Word file by email in about 60 seconds. $1 per resume, no account required."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/tailor.html"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/email-check.css">
 <style>@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
 @font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
@@ -282,6 +282,14 @@ main .behind a:hover,main .faq__lead a:hover{color:var(--ink);text-decoration-th
 @media (max-width:640px){.hero{padding:26px 0 56px}.eyebrow{font-size:13px;padding:6px 12px;margin-bottom:16px}h1{font-size:40px;margin-bottom:14px}.lead{font-size:17px;margin-bottom:20px}.lead .long{display:none}.lead span.short{display:inline}.acts{gap:10px}.acts .btn--main{width:100%}.acts .btn--ghost{min-height:46px;width:100%;font-size:16px}.trust,.hero .quote{display:none}.chip--count{display:none}.close__pages{display:none}.nav__act .btn--sm .long{display:none}.nav__act .btn--sm span.short{display:inline}}
 .lead .short,.nav__act .btn--sm .short{display:none}
 @media (max-width:560px){.behind{grid-template-columns:1fr}.ats__n li{font-size:16px}.foot__grid{grid-template-columns:1fr 1fr;column-gap:20px;row-gap:28px}.foot__grid>:first-child{grid-column:1/-1}}
+/* polish-1224: no lone last word in a heading or button; 44px touch targets on phones and tablets; the chat button never sits on a footer link */
+h2,h3,.h2{text-wrap:balance}.btn{text-align:center;text-wrap:balance}
+.foot__about a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.has-chat .foot{padding-bottom:104px}
+@media (max-width:768px){.foot ul{gap:0}.foot li a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}.foot__bar ul{gap:12px}.foot__bar{align-items:center}.foot .logo{padding:8px 0;min-height:44px}
+.crumbs a,.toc a,body .pimg__more,body .zoom,body .doc__more,body .crop__more,body .plan__more,body .hero__scratch,body .promo-toggle,body .api-link,body #ct-copy{min-height:44px}.crumbs a{display:inline-flex;align-items:center}.toc a{display:flex;align-items:center}body .pimg__more,body .zoom,body .doc__more,body .crop__more,body .hero__scratch,body .api-link{display:inline-flex;align-items:center}.copy-btn,body .ri-tab,body .pricing-toggle__btn,.unsub-back{min-height:44px}.copy-btn{min-width:64px}.unsub-back{padding:10px 0}}
+.copy-btn,select{cursor:pointer}
+@media (max-width:600px){body input:not([type=checkbox]):not([type=radio]),body select,body textarea,.toolbox textarea,.toolbox input[type=text],.toolbox select{font-size:16px}}
 .btn--ghost{color:#fff;border:2px solid rgba(255,255,255,.7)}.btn--ghost:hover{background:rgba(255,255,255,.08);border-color:#fff}@media (min-width:981px){.sheet--main{width:440px}.sheet--main img{height:478px;width:100%;object-fit:cover;object-position:top}.sheet--back{left:214px}.chip--post .terms li{font-size:12.5px;padding:3px 7px}}.shot{height:auto;overflow:hidden}.shot__bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#1A1D24;border-bottom:1px solid #2A2E37}.shot__bar i{width:9px;height:9px;border-radius:50%;background:#3A3F4A}.shot__bar .u{margin-left:10px;font:500 12px/1 var(--f-text);color:#A9B0BE}.shot figcaption{left:auto;right:12px;top:6px;padding:4px 7px}.shot__view{height:300px;overflow:hidden}.shot__view img{width:132%;max-width:none;display:block}.shot__view--pay img{width:100%;margin:0}@media (max-width:980px){.shot__view{height:auto}.shot__view img,.shot__view--pay img{width:100%;margin:0}}.qs{grid-template-columns:1fr}
 .doc{--dk:#1C2130;--dm:#545F73;--dn:#0B1F3A;background:#fff;color:var(--dk);font:400 13px/1.5 Calibri,Carlito,"Segoe UI",Arial,sans-serif;text-align:left;padding:30px 32px 26px;border-radius:8px;position:relative;letter-spacing:0}
 .doc__top{text-align:center;border-bottom:1.6px solid var(--dn);padding-bottom:10px;margin-bottom:4px}
@@ -1012,9 +1020,9 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <script src="/assets/tailor-session.js"></script>
 <script src="/assets/email-check.js"></script>
 <script src="/assets/friendly-error.js"></script>
-<script src="/assets/job-ad-detect.js?v=20261222a"></script><script src="/app.js?v=20261222c"></script>
+<script src="/assets/job-ad-detect.js?v=20261222a"></script><script src="/app.js?v=20261224a"></script>
 
-<script src="/assets/handoff-store.js?v=20261222c"></script><script src="/assets/handoff.js?v=20261222c"></script><script>(function(){
+<script src="/assets/handoff-store.js?v=20261224a"></script><script src="/assets/handoff.js?v=20261224a"></script><script>(function(){
 var h=document.querySelector('.nav2');if(!h)return;var its=[].slice.call(h.querySelectorAll('.has-mega'));
 function shut(i){i.classList.remove('open');i.querySelector('.nav2__trig').setAttribute('aria-expanded','false')}
 function close(x){its.forEach(function(i){if(i!==x)shut(i)})}

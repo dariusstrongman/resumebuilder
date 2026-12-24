@@ -16,9 +16,9 @@ export function buildTailorBody({ resume, job, cover, pages, email, promo }) {
   return body;
 }
 
-// LATE_COVER_PICKUP (12-16): a request with a cover letter carries a one-time ticket made here. The server keeps writing
-// the new cover letter past the 60 s gateway cut and stores the finished answer under that ticket; this page then
-// checks back (mode tailor_result) and shows "still writing" instead of failing or getting the old-style letter.
+// LATE_PICKUP (12-16, every code and Pro order since 12-24): an order the server runs at once carries a one-time ticket made
+// here, with or without a cover letter. A long resume alone can pass the 60 s gateway cut too: the server finishes, spends the
+// credit and stores the answer under the ticket; this page then checks back (mode tailor_result) and shows it.
 const LATE_AFTER_MS = 40000;
 const LATE_POLL_MS = 6000;
 const LATE_GIVE_UP_MS = 200000;
@@ -56,7 +56,7 @@ async function pickUpLate(ticket, started) {
 
 export async function requestTailoring(body) {
   const started = Date.now();
-  const ticket = body.include_cover_letter ? resultTicket() : null;
+  const ticket = body.include_cover_letter || body.promo_code || body.user_id || body.access_token ? resultTicket() : null;
   const late = () => ticket && Date.now() - started >= LATE_AFTER_MS;
   let sent;
   try {
@@ -145,7 +145,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261222c');
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261224a');
         progress = showWorkspaceProgress(body);
       }
       const result = await requestTailoring(body);
@@ -155,7 +155,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261222c');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261224a');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);
