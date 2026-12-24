@@ -10,6 +10,8 @@ Rules (each hit names file and what):
   typo        a short missing-apostrophe typo from TYPOS in the same text (dont, didnt, someone elses ...).
   og-image    og:image or twitter:image that is not an absolute https URL.
   og-url      og:url present and different from the canonical link.
+  rival-price a rival's dollar price (e.g. "$49.95/month", "$29 every 30 days") with no "as of <Mon YYYY>" / "checked <date>" /
+              "recorded <Mon YYYY>" in the same text, unless the page carries a "checked <Month D, YYYY>" source note.
   policy-date a policy page date ("Last updated <date>") that another page repeats with a different date, or any page
               other than terms, privacy and extension-privacy that states its own policy date.
 """
@@ -31,6 +33,10 @@ TYPOS = re.compile(
     r"(?:someone|everyone|anyone|somebody|everybody) elses)\b", re.I)
 DATE_RE = re.compile(r"(?:Privacy Policy|Terms)[^<>.]{0,40}?last updated:?\s+([A-Z][a-z]+ \d{1,2}, \d{4})", re.I)
 OWN_DATE_RE = re.compile(r"Last updated:?\s+([A-Z][a-z]+ \d{1,2}, \d{4})")
+ASOF = re.compile(r"\b(?:as of|checked|recorded(?: them)?,? in|recorded)\s+(?:[A-Z][a-z]{2,8}\.? \d{1,2},? )?(?:[A-Z][a-z]{2,8}\.? )?20\d\d", re.I)
+PAGE_NOTE = re.compile(r"\bchecked [A-Z][a-z]+ \d{1,2}, 20\d\d")
+PRICE = re.compile(r"\$(?:[1-9]\d?|1\d\d)(?:\.\d\d)?\s*(?:/\s?(?:mo|month)\b|every \d+ (?:days|weeks|months)|per month|a month|trial|lifetime)", re.I)
+OWN_PRICES = ("$15", "$99", "$8.25")
 POLICY_PAGES = {"terms.html", "privacy.html", "extension-privacy.html"}
 
 
@@ -119,6 +125,21 @@ def check(root):
                 hits.append((rel, "og-image", key + " = " + str(a.get("content"))))
             if key == "og:url" and p.canon and a.get("content") != p.canon:
                 hits.append((rel, "og-url", "og:url " + str(a.get("content")) + " != canonical " + str(p.canon)))
+        page_text = " ".join(html.unescape(t) for k, t in p.segs if k == "text")
+        if not PAGE_NOTE.search(page_text):
+            for kind, text in p.segs:
+                if kind.startswith("meta") or kind in ("title",) or kind.endswith("]"):
+                    parts = [html.unescape(text)]
+                elif kind == "json-ld":
+                    parts = re.split(r'(?<=[.!?])\s+|"text":|"description":', html.unescape(text))
+                else:
+                    parts = [html.unescape(text)]
+                for part in parts:
+                    for m in PRICE.finditer(part):
+                        if m.group(0).startswith(OWN_PRICES):
+                            continue
+                        if not ASOF.search(part):
+                            hits.append((rel, "rival-price", kind + ": ..." + re.sub(r"\s+", " ", part[max(0, m.start() - 30):m.end() + 30]) + "..."))
         visible = " ".join(html.unescape(t) for k, t in p.segs if k in ("text", "json-ld"))
         if rel in POLICY_PAGES:
             m = OWN_DATE_RE.search(visible)
@@ -145,9 +166,11 @@ def selftest():
         "og-image": good.replace("https://www.atshack.com/og.png", "/assets/brand/og.png"),
         "og-url": good.replace('og:url" content="https://www.atshack.com/a.html', 'og:url" content="https://www.atshack.com/b.html'),
         "policy-date": good.replace("<h1>Fine</h1>", "<h1>Fine</h1><p>Privacy Policy last updated April 29, 2026.</p>"),
+        "rival-price": good.replace("<h1>Fine</h1>", "<h1>Fine</h1><p>Jobscan Premium is $49.95/month.</p>"),
     }
     plants_extra = {
         "em-dash (json-ld)": good.replace("</head>", '<script type="application/ld+json">{"description":"a \u2014 b"}</script></head>'),
+        "rival-price (json-ld)": good.replace("</head>", '<script type="application/ld+json">{"text":"Teal+ costs $29 every 30 days."}</script></head>'),
         "em-dash (title)": good.replace("Fine title", "Fine \u2014 title"),
         "typo (someone elses)": good.replace("<h1>Fine</h1>", "<p>onto someone elses resume</p>"),
     }

@@ -379,7 +379,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/best-jobscan-alternatives.html>
 
-Jobscan offers an ATS resume scanner, but Premium is $49.95/month (list price), billed monthly with no per-resume option, and it returns a score and suggestions rather than a finished resume. If you only tailor a few resumes a month, that is a lot to pay. Here are alternatives compared on price, output, and account requirements.
+Jobscan offers an ATS resume scanner, but Premium is $49.95/month (as of Nov 2026), billed monthly with no per-resume option, and it returns a score and suggestions rather than a finished resume. If you only tailor a few resumes a month, that is a lot to pay. Here are alternatives compared on price, output, and account requirements.
 
 Competitor features on this page are from each company’s public site as ATSHack last recorded them. Prices change. The two rival prices shown here, Jobscan and Teal+, carry the date they were checked; for every other tool, check the company’s own pricing page for today’s numbers.
 
@@ -393,9 +393,9 @@ If you want the cheapest option, ATSHack ($1 per tailored resume) is the pick. I
 
 - ATSHack | Per-resume tailoring | Free 0 to 100 grader | No (for one-off path) | Tailored PDF + DOCX
 
-- Jobscan | $49.95/month (list price) | 5 scans, then paywalled | Yes | Match score + suggestions
+- Jobscan | $49.95/month (as of Nov 2026) | 5 scans, then paywalled | Yes | Match score + suggestions
 
-- Teal | $29 every 30 days, Teal+ (list price) | Generous free builder + tracker | Yes | Builder + job tracker
+- Teal | $29 every 30 days, Teal+ (as of Nov 2026) | Generous free builder + tracker | Yes | Builder + job tracker
 
 - Resume Worded | Paid Pro (subscription) | Free resume + LinkedIn score | Yes | Score + line-by-line fixes
 
@@ -409,7 +409,7 @@ ATSHack charges per resume instead of per month. You upload your resume, paste t
 
 ### 2. Teal, best free tier
 
-Teal bundles a resume builder, a Chrome extension, and a job application tracker into a genuinely useful free plan. Its AI features and unlimited use sit behind Teal+ at the rate listed above, every 30 days (list price). If you want one dashboard to manage your whole search and you do not mind creating an account, Teal's free tier is the most generous on this list.
+Teal bundles a resume builder, a Chrome extension, and a job application tracker into a genuinely useful free plan. Its AI features and unlimited use sit behind Teal+ at the rate listed above, every 30 days (as of Nov 2026). If you want one dashboard to manage your whole search and you do not mind creating an account, Teal's free tier is the most generous on this list.
 
 ### 3. Resume Worded, best free score
 
@@ -437,7 +437,7 @@ Rezi is an AI resume builder with ATS optimization baked in, on a subscription o
 
 ### Bottom line
 
-Jobscan is a solid tool, but its monthly subscription is a lot if you are not a power user. For most job seekers the right alternative is the cheapest one that delivers a finished, tailored resume, which is exactly what ATSHack provides for a one-time fee. Want a deeper head-to-head? Read ATSHack vs Jobscan.
+Jobscan is a solid tool, but its monthly subscription (as of Nov 2026) is a lot if you are not a power user. For most job seekers the right alternative is the cheapest one that delivers a finished, tailored resume, which is exactly what ATSHack provides for a one-time fee. Want a deeper head-to-head? Read ATSHack vs Jobscan.
 
 ### Head-to-head comparisons
 
@@ -451,7 +451,7 @@ For a free match score, ATSHack's Resume Grader and Resume Worded's free score a
 
 ##### What is the cheapest Jobscan alternative?
 
-ATSHack is the cheapest paid option for individual tailored resumes. SkillSyncer is the cheapest subscription we list. Jobscan's own cheapest paid plan uses the monthly rate listed above.
+ATSHack is the cheapest paid option for individual tailored resumes. SkillSyncer is the cheapest subscription we list. Jobscan's own cheapest paid plan uses the monthly rate listed above (as of Nov 2026).
 
 ##### Is there a Jobscan alternative with no sign up?
 
@@ -459,7 +459,7 @@ Yes. ATSHack's one-off path requires no account, no email, and no subscription. 
 
 ##### Why are people looking for Jobscan alternatives?
 
-Jobscan Premium is $49.95/month (list price), billed monthly with no per-resume option, and it returns a score and suggestions rather than a finished resume. Job seekers who only tailor a few resumes a month look for cheaper, pay-per-use, or no-sign-up tools.
+Jobscan Premium is $49.95/month (as of Nov 2026), billed monthly with no per-resume option, and it returns a score and suggestions rather than a finished resume. Job seekers who only tailor a few resumes a month look for cheaper, pay-per-use, or no-sign-up tools.
 
 Your resume, for this posting.
 
@@ -1929,9 +1929,9 @@ Nine tools, four questions
 
 - ATSHack | Your resume rewritten for one posting: a PDF and a Word file | $1 per resume | No, on the one-off path | Free 0 to 100 grader, no account
 
-- Jobscan | A match score, a keyword diff and suggestions. No file output | $49.95/month (list price) | Yes | 5 free scans, then paywalled
+- Jobscan | A match score, a keyword diff and suggestions. No file output | $49.95/month (as of Nov 2026) | Yes | 5 free scans, then paywalled
 
-- Teal | A resume builder and tracker with AI rewrite suggestions | $29 every 30 days, Teal+ (list price) | Yes | Free plan: unlimited resumes and job tracking, a few AI credits
+- Teal | A resume builder and tracker with AI rewrite suggestions | $29 every 30 days, Teal+ (as of Nov 2026) | Yes | Free plan: unlimited resumes and job tracking, a few AI credits
 
 - Resume Worded | A score with line-by-line feedback. No file output | Subscription or a 7-day pass | Yes | 1 free score per email
 
@@ -7463,7 +7463,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/vs-jobscan.html>
 
-Jobscan is an ATS resume scanning tool. It charges $49.95/month (list price) for unlimited match-score scans, side-by-side keyword diffs, and "power edit" suggestions. ATSHack does something different: instead of telling you what is wrong, it rewrites your resume to match the posting and delivers a finished PDF + DOCX for $1.
+Jobscan is an ATS resume scanning tool. It charges $49.95/month (as of Nov 2026) for unlimited match-score scans, side-by-side keyword diffs, and "power edit" suggestions. ATSHack does something different: instead of telling you what is wrong, it rewrites your resume to match the posting and delivers a finished PDF + DOCX for $1.
 
 Where each one wins
 
@@ -7477,7 +7477,7 @@ Where Jobscan wins
 
 - A deep library of educational content on how an ATS scores.
 
-- Side-by-side keyword diffs and “power edit” suggestions ($49.95/month, list price).
+- Side-by-side keyword diffs and “power edit” suggestions ($49.95/month, as of Nov 2026).
 
 Where ATSHack wins
 
@@ -7487,15 +7487,15 @@ Where ATSHack wins
 
 - Only content from the resume you upload; nothing invented.
 
-Competitor prices and features on this page are from each company’s public site as ATSHack last recorded them. They change; check the company’s own pricing page for today’s numbers.
+Competitor prices and features on this page are from each company’s public site as ATSHack last recorded them, in Nov 2026. They change; check the company’s own pricing page for today’s numbers.
 
 ### Side-by-side
 
 - Dimension | ATSHack | Jobscan
 
-- Cheapest paid | Per-resume tailoring | Monthly rate listed above
+- Cheapest paid | Per-resume tailoring | Monthly rate listed above (as of Nov 2026)
 
-- Subscription | Optional ($15/mo or $99/yr) | Monthly subscription at the rate listed above
+- Subscription | Optional ($15/mo or $99/yr) | Monthly subscription at the rate listed above (as of Nov 2026)
 
 - Free tier | Free 0 to 100 grader, no account | 5 free scans, then paywalled
 
@@ -7511,7 +7511,7 @@ Competitor prices and features on this page are from each company’s public sit
 
 ### Pricing: pay per resume or subscribe monthly
 
-Jobscan Premium is $49.95/month, billed monthly. That's the math even if you only need to tailor one resume. There's no per-resume option. ATSHack charges $1 once per tailored resume on the $1 path. If you need three resumes for three openings this week, you pay $3 against Jobscan's monthly subscription. The per-resume price is the wedge.
+Jobscan Premium is $49.95/month, billed monthly (as of Nov 2026). That's the math even if you only need to tailor one resume. There's no per-resume option. ATSHack charges $1 once per tailored resume on the $1 path. If you need three resumes for three openings this week, you pay $3 against Jobscan's monthly subscription. The per-resume price is the wedge.
 
 ### Output: rewritten files vs a score and suggestions
 
@@ -7533,7 +7533,7 @@ ATSHack rewrites the resume; Jobscan only tells you what is wrong with yours. If
 
 ##### Is ATSHack a Jobscan alternative?
 
-Yes, but with a different model: ATSHack's per-resume tailoring fee versus Jobscan's monthly subscription. ATSHack is built for job seekers who only tailor a few resumes a month and don't need an unlimited subscription.
+Yes, but with a different model: ATSHack's per-resume tailoring fee versus Jobscan's monthly subscription (as of Nov 2026). ATSHack is built for job seekers who only tailor a few resumes a month and don't need an unlimited subscription.
 
 ##### Does ATSHack give me a match score like Jobscan?
 
@@ -7997,7 +7997,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/vs-teal.html>
 
-Teal is a full job-search platform: a resume builder, a job tracker, AI cover letters and LinkedIn tools. Its free plan includes unlimited resumes and job tracking with a few AI credits; Teal+ lifts the AI limits for $29 every 30 days (list price). ATSHack is narrower on purpose. You already have a resume; we tailor it to a specific posting for $1.
+Teal is a full job-search platform: a resume builder, a job tracker, AI cover letters and LinkedIn tools. Its free plan includes unlimited resumes and job tracking with a few AI credits; Teal+ lifts the AI limits for $29 every 30 days (as of Nov 2026). ATSHack is narrower on purpose. You already have a resume; we tailor it to a specific posting for $1.
 
 Where each one wins
 
@@ -8011,7 +8011,7 @@ Where Teal wins
 
 - More guided if you are starting from scratch.
 
-- May pencil out at 20+ tailored resumes a month with a tracker, at the rate listed above every 30 days (list price).
+- May pencil out at 20+ tailored resumes a month with a tracker, at the rate listed above every 30 days (as of Nov 2026).
 
 Where ATSHack wins
 
@@ -8039,13 +8039,13 @@ Hover or focus a Teal feature to see ATSHack’s honest counterpart. Taken from 
 
 - TealResume scoringATSHack The free grader: a 0 to 100 score.free
 
-Competitor prices and features on this page are from each company’s public site as ATSHack last recorded them. They change; check the company’s own pricing page for today’s numbers.
+Competitor prices and features on this page are from each company’s public site as ATSHack last recorded them, in Nov 2026. They change; check the company’s own pricing page for today’s numbers.
 
 ### Side-by-side
 
 - Dimension | ATSHack | Teal
 
-- Cheapest paid | Per-resume tailoring | Rate listed above, every 30 days (list price)
+- Cheapest paid | Per-resume tailoring | Rate listed above, every 30 days (as of Nov 2026)
 
 - Subscription | Optional ($15/mo or $99/yr) | Teal+, a monthly plan
 
@@ -8063,7 +8063,7 @@ Competitor prices and features on this page are from each company’s public sit
 
 ### Pricing: pay per tailoring or choose a monthly bundle
 
-Teal+ runs at the rate listed above every 30 days (list price) for unlimited use of the AI resume tailor, cover-letter generator, and tracker. ATSHack charges $1 per tailored resume. If you're applying to one or two openings, paying per resume is a straightforward choice. If you're sending out 20+ tailored resumes a month and want a tracker, Teal might pencil out.
+Teal+ runs at the rate listed above every 30 days (as of Nov 2026) for unlimited use of the AI resume tailor, cover-letter generator, and tracker. ATSHack charges $1 per tailored resume. If you're applying to one or two openings, paying per resume is a straightforward choice. If you're sending out 20+ tailored resumes a month and want a tracker, Teal might pencil out.
 
 ### Scope: focused tool vs full job-search platform
 
