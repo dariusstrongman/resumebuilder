@@ -30,11 +30,34 @@ function resultTicket() {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function postTailor(body) {
+// A request that never answers ends: 75 s for the order (the gateway cuts at 60 s), 20 s for each check-back.
+const ORDER_TIMEOUT_MS = 75000;
+const CHECK_TIMEOUT_MS = 20000;
+const runKey = 'atshack:tailor:running';
+function timeoutSignal(ms) {
+  return typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
+}
+function markRun(on) {
+  try { if (on) sessionStorage.setItem(runKey, String(Date.now())); else sessionStorage.removeItem(runKey); } catch (_) {}
+}
+// RELOAD_MID_RUN: an order that runs at once is only in memory; after a reload this says it may still be running.
+export function pendingRunNote() {
+  try {
+    const at = Number(sessionStorage.getItem(runKey));
+    if (at && Date.now() - at < 4 * 60 * 1000) {
+      return 'Your last request may still be running. Check your email before you send it again, so a credit is not used twice.';
+    }
+    if (at) sessionStorage.removeItem(runKey);
+  } catch (_) {}
+  return '';
+}
+
+async function postTailor(body, timeoutMs = ORDER_TIMEOUT_MS) {
   const response = await fetch(window.WEBHOOK_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
+    signal: timeoutSignal(timeoutMs)
   });
   let result = null;
   try { result = await response.json(); } catch (_) { result = null; }
@@ -46,7 +69,7 @@ async function pickUpLate(ticket, started) {
   while (Date.now() - started < LATE_GIVE_UP_MS) {
     await new Promise((resolve) => setTimeout(resolve, LATE_POLL_MS));
     try {
-      const { response, result } = await postTailor({ mode: 'tailor_result', result_ticket: ticket });
+      const { response, result } = await postTailor({ mode: 'tailor_result', result_ticket: ticket }, CHECK_TIMEOUT_MS);
       const answer = Array.isArray(result) ? result[0] : result;
       if (response.ok && answer && !answer.pending) return answer.resume_text ? answer : { error: answer.error };
     } catch (_) { /* keep checking until the give-up time */ }
@@ -58,26 +81,36 @@ export async function requestTailoring(body) {
   const started = Date.now();
   const ticket = body.include_cover_letter || body.promo_code || body.user_id || body.access_token ? resultTicket() : null;
   const late = () => ticket && Date.now() - started >= LATE_AFTER_MS;
-  let sent;
+  if (ticket) markRun(true);
   try {
-    sent = await postTailor(ticket ? { ...body, result_ticket: ticket } : body);
-  } catch (error) {
-    if (late()) return pickUpLate(ticket, started);
-    throw error;
+    let sent;
+    try {
+      sent = await postTailor(ticket ? { ...body, result_ticket: ticket } : body);
+    } catch (error) {
+      if (late()) return await pickUpLate(ticket, started);
+      throw error;
+    }
+    const { response, result } = sent;
+    if (late() && (!result || response.status >= 500)) return await pickUpLate(ticket, started);
+    if (ticket && result) {
+      // answered directly (result or error): drop the copy the server keeps under the ticket
+      postTailor({ mode: 'tailor_result', result_ticket: ticket, discard: true }, CHECK_TIMEOUT_MS).catch(() => {});
+    }
+    if (!result) {
+      // an error page from the server (502, 504...) is not a dropped connection: the two get different words
+      if (response.status >= 500) throw Object.assign(new Error('server error'), { name: 'ServerError', status: response.status });
+      throw new Error('network error');
+    }
+    return response.ok ? result : { error: result?.error };
+  } finally {
+    if (ticket) markRun(false);
   }
-  const { response, result } = sent;
-  if (late() && (!result || response.status >= 500)) return pickUpLate(ticket, started);
-  if (ticket && result) {
-    // answered directly (result or error): drop the copy the server keeps under the ticket
-    postTailor({ mode: 'tailor_result', result_ticket: ticket, discard: true }).catch(() => {});
-  }
-  if (!result) throw new Error('network error');
-  return response.ok ? result : { error: result?.error };
 }
 
+export const CHECKOUT_CANCELED = 'Checkout canceled. Nothing was charged.';
 export function confirmCheckoutPrice(body) {
   const price = body.include_cover_letter ? '$1.50' : '$1.00';
-  return confirm('This order now costs ' + price + '. Continue to checkout?');
+  return confirm('Your code or plan could not cover this order, so it costs ' + price + '. Continue to checkout?');
 }
 
 export function goToCheckout(url, body, inputMethod, source = 'workspace') {
@@ -130,6 +163,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
     window.setTailorSubmitting(true);
     let progress;
     let resume;
+    let leaving = false;
     try {
       resume = inputMethod === 'upload' ? await window.readTailorUpload() : pasted;
       if (resume.length < 50) {
@@ -145,22 +179,28 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261224a');
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261224t');
         progress = showWorkspaceProgress(body);
       }
       const result = await requestTailoring(body);
       if (result?.payment_url) {
         progress?.close();
-        if ((progress || result.pro_cap_reached) && !confirmCheckoutPrice(body)) return;
+        if ((progress || result.pro_cap_reached) && !confirmCheckoutPrice(body)) {
+          window.showTailorError(form, CHECKOUT_CANCELED);
+          return;
+        }
+        // DOUBLE_CHECKOUT: the button stays off until the page really leaves (released after 20 s if the browser stayed)
+        leaving = true;
+        setTimeout(() => window.setTailorSubmitting(false), 20000);
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261224a');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261224t');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);
       } else {
-        const message = window.ATSFriendlyError(result?.error, 'tailor');
+        const message = window.ATSFriendlyError(result?.error, progress ? 'tailorRun' : 'tailor', cleanup ? 'cleanup' : undefined);
         const paste = window.tailorErrorAllowsPaste(message) ? () => window.useTailorPaste(resume) : null;
         if (progress) progress.fail(form, message, paste);
         else window.showTailorError(form, message, paste);
@@ -170,11 +210,11 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         window.showTailorError(form, 'We could not read your file.', () => window.useTailorPaste(error.resumeText));
         return;
       }
-      const message = window.ATSFriendlyError(error, 'tailor');
+      const message = window.ATSFriendlyError(error, progress ? 'tailorRun' : 'tailor', cleanup ? 'cleanup' : undefined);
       if (progress) progress.fail(form, message);
       else window.showTailorError(form, message);
     } finally {
-      window.setTailorSubmitting(false);
+      if (!leaving) window.setTailorSubmitting(false);
     }
   }, { capture: true });
   if (autoSubmit && window.ATSEmail.check(email.value).ok && !button.disabled) {

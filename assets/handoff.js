@@ -245,11 +245,11 @@
     }
     if (workspace) {
       window.ATSHandoffMode = incoming?.mode || saved?.mode;
-      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261224a');
+      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261224t');
       startWorkspaceCheckout(form, !!incoming && !!incoming.email);
     }
     if (!incoming) {
-      const { restoreWorkspaceResult } = await import('./tailor-progress.js?v=20261224a');
+      const { restoreWorkspaceResult } = await import('./tailor-progress.js?v=20261224t');
       restoreWorkspaceResult();
       const inline = session.get('atshack:tailor:inline-result');
       if (inline && !document.querySelector('.tailor-progress')) window.showResult(inline);

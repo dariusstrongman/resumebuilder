@@ -1,6 +1,6 @@
-import { buildTailorBody, confirmCheckoutPrice, goToCheckout, requestTailoring } from './tailor-flow.js?v=20261224a';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261224a';
-import { readResume } from './tailor-resume-file.js';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261224t';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261224t';
+import { readResume } from './tailor-resume-file.js?v=20261224t';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
 const form = document.querySelector('#generate');
@@ -34,6 +34,17 @@ let importing = false;
 let busy = false;
 let editIntent = 0;
 let errorField;
+let toolStarted = false;
+
+// ONE_TOOL_START: one tool_start per visit, and never under the wrong tool. A resume read or saved only counts once the customer
+// has picked a mode (the page opens on Tailor, so a Clean up customer would otherwise be counted as Tailor); posting text, a mode pick
+// or the order button always count. Switching Tailor / Clean up afterwards does not send a second one.
+let modeChosen = false;
+function startTool(always = true) {
+  if (toolStarted || (!always && !modeChosen)) return;
+  toolStarted = true;
+  window.ATSAnalytics?.toolStart(window.getResumeMode());
+}
 
 function saveDraft() {
   if (document.querySelector('.handoff-choice[open]')) return;
@@ -111,7 +122,6 @@ function setView(view) {
 }
 
 function openEditor() {
-  window.ATSAnalytics?.toolStart(window.getResumeMode());
   editIntent++;
   importing = false;
   recoveringAsPaste = false;
@@ -150,6 +160,7 @@ function saveText() {
   setError('');
   renderResume();
   saveDraft();
+  startTool(false);
   return true;
 }
 
@@ -182,14 +193,20 @@ async function readFile(picked) {
         () => pasteInstead(extracted.display || displayText));
       return;
     }
-    text = extracted.text.slice(0, window.MAX_RESUME_CHARS);
-    displayText = extracted.display.slice(0, window.MAX_RESUME_CHARS);
+    if (extracted.text.length > window.MAX_RESUME_CHARS) {
+      resumeStatus.textContent = '';
+      setError('That resume is over 50,000 characters. Paste a shorter version.', null,
+        () => pasteInstead(extracted.display.slice(0, window.MAX_RESUME_CHARS)));
+      return;
+    }
+    text = extracted.text;
+    displayText = extracted.display;
     originalFile = picked;
     fileName = picked.name;
     renderResume();
     saveDraft();
     const tool = window.getResumeMode();
-    window.ATSAnalytics?.toolStart(tool);
+    startTool(false);
     window.track('resume_uploaded', {
       tool, file_type: picked.name.split('.').pop().toLowerCase(), file_size_kb: Math.round(picked.size / 1024)
     });
@@ -198,7 +215,9 @@ async function readFile(picked) {
   } catch (error) {
     if (intent === editIntent) {
       resumeStatus.textContent = '';
-      setError('We could not read that file. Try a text-based PDF or .docx.', null,
+      setError(error?.readerUnavailable
+        ? 'The file reader did not load. Check your connection, or paste your resume text.'
+        : 'We could not read that file. Try a text-based PDF or .docx.', null,
         () => pasteInstead(error.resumeText || displayText));
     }
   } finally {
@@ -253,11 +272,13 @@ function applyMode() {
 
 for (const radio of form.querySelectorAll('[name="resumeMode"]')) {
   radio.addEventListener('change', () => {
+    modeChosen = true;
     applyMode();
+    startTool();
   });
 }
 job.addEventListener('input', () => {
-  window.ATSAnalytics?.toolStart(window.getResumeMode());
+  startTool();
   const words = job.value.trim().match(/\S+/g)?.length || 0;
   select('[data-word-count]').textContent = words.toLocaleString() + (words === 1 ? ' word' : ' words');
 });
@@ -283,14 +304,18 @@ select('[data-builder-go]').addEventListener('click', async (event) => {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (busy || importing || window.promoChecking) return;
+  if (importing) {
+    setError('Still reading your resume. One moment, then try again.');
+    return;
+  }
+  if (busy || window.promoChecking) return;
   if (!editor.hidden && !saveText()) return;
   if (!text) {
     setError('Upload your resume or paste its text.', select('[data-cv-swap]'), () => pasteInstead());
     return;
   }
   const mode = window.getResumeMode();
-  window.ATSAnalytics?.toolStart(mode);
+  startTool();
   const posting = mode === 'cleanup' ? '' : job.value.trim();
   if (mode === 'tailor' && posting.replace(/https?:\/\/\S+/g, '').trim().length < 50) {
     setError(/https?:\/\//.test(posting)
@@ -348,6 +373,11 @@ form.addEventListener('submit', async (event) => {
   const code = window.getPromoCode();
   const wantsCover = cover.checked;
   if (!window.ATSEmail.validateForRun(email, { code, cover: wantsCover })) return;
+  // OFFLINE: the order goes through another page load; say so here instead of leaving the workspace for the browser's offline page
+  if (navigator.onLine === false) {
+    setError('You are offline. Reconnect, then press the button again.');
+    return;
+  }
   const address = email.value;
   const inputMethod = fileName ? 'upload' : 'paste';
   const data = {
@@ -359,34 +389,48 @@ form.addEventListener('submit', async (event) => {
   button.disabled = true;
   let progress;
   let leaving = false;
+  const kind = mode === 'cleanup' ? 'cleanup' : undefined;
+  const runContext = code || window.isProUnderCap() ? 'tailorRun' : 'tailor';
+  const warnLeaving = (event) => { event.preventDefault(); event.returnValue = ''; };
+  // a button that stays off while the page leaves is released after 20 s in case the browser stayed
+  const releaseLater = () => setTimeout(() => { busy = false; button.disabled = false; }, 20000);
   try {
-    if (!address || (!code && !window.isProUnderCap())) {
+    // a code or a Pro plan runs here (an empty email is fine for them); everyone else pays on the checkout page
+    if (!code && !window.isProUnderCap()) {
       await window.ATSHandoff.putTailor(data);
-      location.assign(form.action + '#from-home');
+      location.assign('/tailor.html#from-home');
       leaving = true;
+      releaseLater();
       return;
     }
     const body = buildTailorBody({
       resume: text, job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code
     });
     progress = showWorkspaceProgress(body);
+    window.addEventListener('beforeunload', warnLeaving);
     const result = await requestTailoring(body);
+    window.removeEventListener('beforeunload', warnLeaving);
     if (result?.payment_url) {
       progress.close();
-      if (!confirmCheckoutPrice(body)) return;
-      goToCheckout(result.payment_url, body, inputMethod);
+      if (!confirmCheckoutPrice(body)) {
+        setError(CHECKOUT_CANCELED);
+        return;
+      }
       leaving = true;
+      releaseLater();
+      goToCheckout(result.payment_url, body, inputMethod);
     } else if (result?.resume_text) {
       progress.done(result);
     } else {
-      const message = window.ATSFriendlyError(result?.error, 'tailor');
+      const message = window.ATSFriendlyError(result?.error, runContext, kind);
       progress.fail(form, message, window.tailorErrorAllowsPaste(message) ? () => pasteInstead() : null);
     }
   } catch (error) {
-    const message = window.ATSFriendlyError(error, 'tailor');
+    const message = window.ATSFriendlyError(error, runContext, kind);
     if (progress) progress.fail(form, message);
     else setError(message);
   } finally {
+    window.removeEventListener('beforeunload', warnLeaving);
     if (!leaving) {
       busy = false;
       button.disabled = false;
@@ -441,6 +485,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (trustLine) select('.workspace-options').after(trustLine);
 });
 restoreWorkspaceResult();
+window.addEventListener('atshack:tailor-left', () => setError('Your request is still running. Your files will be emailed when it finishes. Check your email before you send it again.'));
+// RELOAD_MID_RUN: after the draft is back, say a run may still be going (set last so no restore step clears it)
+const lastRun = pendingRunNote();
+if (lastRun) setError(lastRun);
 
 function chooseBuilderResume() {
   const dialog = document.createElement('dialog');
