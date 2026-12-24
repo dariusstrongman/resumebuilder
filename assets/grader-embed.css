@@ -13,6 +13,10 @@
 .ri-tab{flex:1;background:none;border:0;padding:11px 14px;font:700 15px var(--f-text);color:var(--ink-2);cursor:pointer;border-radius:9px;transition:background .15s,color .15s}
 .ri-tab:hover{color:var(--ink)}
 .ri-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,26,44,.14)}
+/* The tabs carry aria-pressed: keep them the segmented control, not the pill button .toolbox gives every [aria-pressed]. */
+.toolbox .grader-tabs .ri-tab{border:0;border-radius:9px;padding:11px 14px;min-height:0;font:700 15px var(--f-text);color:var(--ink-2);background:none}
+.toolbox .grader-tabs .ri-tab:hover{color:var(--ink);border:0}
+.toolbox .grader-tabs .ri-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,26,44,.14)}
 .upload-zone{border:2px dashed #CDD5E4;background:var(--paper);padding:30px 18px;text-align:center;cursor:pointer;border-radius:14px;position:relative;transition:border-color .15s,background .15s}
 .upload-zone:hover,.upload-zone.drag-over{border-color:var(--field);background:var(--tint)}
 .upload-zone.file-error{border-color:var(--bad);background:#FBEDEA;animation:shake .35s}
