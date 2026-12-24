@@ -58,7 +58,7 @@ export function Landing({
               </a>
             </div>
             <p className="price-note">
-              Single-column, text-based PDF. Free to build.{" "}
+              Single-column, text-based PDF and Word. Free to build.{" "}
               <span className="nowrap">$1 to download.</span>{" "}
               <span className="nowrap">No subscription.</span>
             </p>
@@ -82,7 +82,7 @@ export function Landing({
           <li>
             <span className="step-number">3</span>
             <strong>Download your resume</strong>
-            <p>Review your resume and download a text-based PDF.</p>
+            <p>Review your resume and download a text-based PDF or Word file.</p>
           </li>
         </ol>
         <h2 className="landing-looks-heading">Four looks, one column</h2>
