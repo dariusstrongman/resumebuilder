@@ -484,8 +484,16 @@ function Workspace({
       name === initial.name
     )
       return Promise.resolve();
+    // Write only what this tab has not yet saved, and count it as saved only after the save worked: an old copy in a
+    // hidden or closing tab must never write over a newer edit from another tab, and a failed save is tried again.
+    if (
+      savedChange.current &&
+      current.current === persisted.current.data &&
+      name === persisted.current.name
+    )
+      return Promise.resolve();
     const at = ++version.current;
-    persisted.current = { data: current.current, name };
+    const sent = { data: current.current, name };
     setSave("Saving...");
     setSaveError("");
     return store
@@ -493,6 +501,7 @@ function Workspace({
       .then(
         () => {
           savedChange.current = true;
+          persisted.current = sent;
           if (at === version.current)
             setSave(store.status?.() || "Saved on this device");
         },

@@ -299,7 +299,7 @@ function cleanData(d0) {
   const A = v => Array.isArray(v) ? v : [];
   d.name = S(d.name, 120); d.headline = S(d.headline, 160); d.summary = S(d.summary, 900); d.target_field = S(d.target_field, 80);
   d.contact = A(d.contact).map(x => S(x, 120)).filter(Boolean).slice(0, 8);
-  d.competencies = A(d.competencies).map(x => S(x, 80)).filter(Boolean).slice(0, 60);
+  d.competencies = A(d.competencies).map(x => S(x, 600)).filter(Boolean).slice(0, 60);
   d.certifications = A(d.certifications).map(c => ({ name: S(c && c.name, 140), issuer: S(c && c.issuer, 100), date: S(c && c.date, 40) })).filter(c => c.name).slice(0, 20);
   d.experience = A(d.experience).map(j => ({ ...j, title: S(j && j.title, 140), company: S(j && j.company, 140), location: S(j && j.location, 80), dates: S(j && j.dates, 60), bullets: A(j && j.bullets).map(b => S(b, 600)).filter(Boolean).slice(0, 20) })).filter(j => j.title || j.company).slice(0, 15);
   d.education = A(d.education).map(e => ({ degree: S(e && e.degree, 160), school: S(e && e.school, 160), dates: S(e && e.dates, 40), details: S(e && e.details, 300) })).filter(e => e.degree || e.school).slice(0, 8);

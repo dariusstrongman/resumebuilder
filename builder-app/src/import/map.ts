@@ -8,6 +8,7 @@ import type {
   SkillItem,
 } from "../vendor/schema/resume/data";
 import type { ParsedResume } from "./types";
+import { isBulletLine, joinWrappedText } from "./fallback-parser";
 
 /** Avoid splitting the hyphens inside ISO dates. Unreadable ranges remain a single start. */
 export function splitImportDates(dates: string): [string, string] {
@@ -31,12 +32,17 @@ export function unwrapLines(text: string, { name = false } = {}) {
   const joined = text
     .replace(/\r\n?/g, "\n")
     .split(/\n[ \t]*\n/)
-    .map((paragraph) =>
-      paragraph
-        .replace(/(\p{L})-[ \t]*\n[ \t]*(?=\p{L})/gu, "$1-")
-        .replace(/[ \t]*\n[ \t]*/g, " ")
-        .trim(),
-    )
+    .map((paragraph) => {
+      // A line that starts with a bullet is its own line, never glued onto the one above it.
+      const lines = paragraph.split("\n").map((line) => line.trim()).filter(Boolean);
+      return lines
+        .reduce<string[]>((out, line) => {
+          if (!out.length || isBulletLine(line)) out.push(line);
+          else out[out.length - 1] = joinWrappedText(out[out.length - 1], line);
+          return out;
+        }, [])
+        .join("\n");
+    })
     .filter(Boolean)
     .join("\n\n");
   // A hyphen left at the end of a wrapped name keeps no space after it ("Anne- Marie" is "Anne-Marie").

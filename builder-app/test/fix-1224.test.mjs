@@ -74,6 +74,7 @@ test("J06: a wrapped name, title or summary becomes one line; blank lines stay",
 test("J05: a bare skills label is covered only when Skills exist", () => {
   assert.equal(skillsLabelOnlyCovered("Regulatory Submissions:", ["FDA 510(k)"]), true);
   assert.equal(skillsLabelOnlyCovered("Regulatory Submissions:", []), false);
+  assert.equal(skillsLabelOnlyCovered("Regulatory Submissions:", ["FDA 510(k)"], false), false);
   assert.equal(skillsLabelOnlyCovered("Led the Q3 regulatory filing for two devices:", ["x"]), false);
   assert.equal(skillsLabelOnlyCovered("Email: a@b.test", ["x"]), false);
 });
@@ -104,4 +105,33 @@ test("J06/J05: a wrapped name joins; bare skill labels are not skills or Other l
   assert.ok(!resume.skills.some((s) => s.endsWith(":")), JSON.stringify(resume.skills));
   assert.ok(resume.skills.includes("CE Marking"));
   assert.ok(!resume.other.some((o) => o.lines.some((l) => /:$/.test(l.trim()))), JSON.stringify(resume.other));
+});
+
+test("review: a summary written as bullets keeps one bullet per line", () => {
+  assert.equal(unwrapLines("\u2022 First point\n\u2022 Second point"), "\u2022 First point\n\u2022 Second point");
+  assert.equal(unwrapLines("- One\n- Two"), "- One\n- Two");
+  assert.equal(unwrapLines("Led a team that\nshipped on time"), "Led a team that shipped on time");
+});
+
+test("review: a colon label is dropped only inside the Skills block", () => {
+  const source = [
+    "Pat Lee",
+    "Analyst",
+    "",
+    "PROFESSIONAL SUMMARY",
+    "Careful analyst.",
+    "",
+    "AWARDS",
+    "Recognition:",
+    "Employee of the Year",
+    "",
+    "SKILLS",
+    "Reporting:",
+    "Excel, SQL, Tableau",
+  ].join("\n");
+  const { resume } = reconcileImport(source, parseResumeText(source));
+  const everything = JSON.stringify(resume);
+  assert.ok(everything.includes("Recognition:"), "a label from another section is kept");
+  assert.ok(!resume.skills.some((s) => s.endsWith(":")));
+  assert.ok(resume.skills.includes("Excel"));
 });

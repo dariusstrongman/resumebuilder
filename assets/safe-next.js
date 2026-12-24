@@ -12,7 +12,7 @@
     var base = origin || (root.location && root.location.origin) || 'https://www.atshack.com';
     try {
       var u = new URL(raw, base);
-      if (u.origin !== new URL(base).origin) return fallback;
+      if (u.origin !== new URL(base).origin || u.pathname.slice(0, 2) === '//') return fallback;
       return u.pathname + u.search + u.hash;
     } catch (e) { return fallback; }
   }

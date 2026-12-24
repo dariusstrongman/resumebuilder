@@ -46,6 +46,15 @@ check('education with bullets and extra lines', 'Jordan Avery\nOperations Coordi
 check('summary written as bullets', 'Jordan Avery\nOperations Coordinator\n\nSUMMARY\n* Six years in freight\n* Strong with carriers');
 check('only a name and a title', 'Jordan Avery\nOperations Coordinator');
 
+// long skill lines (12-24 review): two or more labelled skill lines keep every word, and a second save changes nothing
+{
+  const long = ['Jordan Avery', 'Software Engineer', '', 'SKILLS', '**Programming Languages:** Python, Java, JavaScript, TypeScript, Go, Rust, Ruby, Scala, Perl, Kotlin, Swift, C++, C#, PHP, Haskell, Elixir, Clojure',
+    '**Tools and Platforms:** Docker, Kubernetes, Terraform, Ansible, Jenkins, GitHub Actions, AWS, Azure, GCP, Datadog, Grafana, Prometheus, Kafka, Redis, Postgres, MySQL'].join('\n');
+  const once = RC.cleanData(RC.textToResume(long)).data, twice = RC.cleanData(JSON.parse(JSON.stringify(once))).data;
+  const text = RC.plainText(once), lost = ['Perl', 'Scala', 'Postgres', 'MySQL', 'Programming Languages', 'Tools and Platforms'].filter(w => !text.includes(w));
+  n++; if (lost.length || JSON.stringify(once) !== JSON.stringify(twice)) { fail++; console.log('FAIL long skill lines - lost', lost, 'second save identical:', JSON.stringify(once) === JSON.stringify(twice)); } else console.log('ok   long skill lines kept whole and saved twice identically');
+}
+
 // class check: a seeded shuffle of every line kind in every dress must never lose a line
 let seed = 12345; const rnd = k => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % k; };
 const pool = ['PROFESSIONAL SUMMARY', '**SUMMARY**', '## Summary', 'Experience:', 'EXPERIENCE', '**EXPERIENCE**', 'Work Experience', 'SKILLS', '**Skills**', 'EDUCATION', '**EDUCATION**', 'CERTIFICATIONS', 'VOLUNTEER WORK', 'PROJECTS',
