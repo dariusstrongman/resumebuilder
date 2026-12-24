@@ -23,6 +23,8 @@
 .upload-link{color:var(--field);text-decoration:underline;text-underline-offset:3px}
 .upload-hint{margin:6px 0 0;font-size:14px;color:var(--ink-3)}
 .upload-done{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;color:var(--ink);font-weight:600}
+#graderFileName{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.upload-default:focus-visible{outline:2px solid var(--field);outline-offset:6px;border-radius:10px}
 .upload-check{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:#1E8E4E;color:#fff;border-radius:50%;font-size:13px;font-weight:700}
 .upload-remove{background:#fff;border:1px solid #CDD5E4;padding:5px 12px;font:600 13.5px var(--f-text);cursor:pointer;color:var(--ink-2);border-radius:8px}
 .upload-remove:hover{border-color:var(--field);color:var(--ink)}
@@ -93,7 +95,8 @@
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(160%);background:var(--field);color:#fff;border-radius:12px;padding:13px 18px;font:600 15px var(--f-text);box-shadow:0 18px 50px rgba(11,31,58,.45);z-index:1000;max-width:min(90vw,420px);transition:transform .4s cubic-bezier(.2,.7,.2,1);display:flex;align-items:center;gap:10px}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .toast--error{border-left:4px solid #FF8A7A}.toast--success{border-left:4px solid #7CD4A0}
-@media(max-width:820px){.grader-result-grid{grid-template-columns:1fr}}
+@media(max-width:820px){.grader-result-grid{grid-template-columns:minmax(0,1fr)}}
+.grader-result-grid>*{min-width:0}.grader-email-success strong,.grader-issues li,.gauge-summary{overflow-wrap:anywhere}
 </style><!--/tools6:head--><script type="application/ld+json" data-seo="atshack-1">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.atshack.com/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"https://www.atshack.com/tools/"},{"@type":"ListItem","position":3,"name":"Resume Grader","item":"https://www.atshack.com/resume-grader.html"}]},{"@type":"WebPage","url":"https://www.atshack.com/resume-grader.html","name":"Free Resume Grader: score out of 100","description":"Upload or paste your resume and see a score out of 100 with the top things dragging it down, in about 10 seconds. Free, no account.","isPartOf":{"@type":"WebSite","@id":"https://www.atshack.com/#website","url":"https://www.atshack.com/"}},{"@type":"WebApplication","url":"https://www.atshack.com/resume-grader.html","name":"Grade your resume. Free.","description":"Upload or paste your resume and see a score out of 100 with the top things dragging it down, in about 10 seconds. Free, no account.","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"}}]}</script></head><body><a class="sr" href="#main">Skip to content</a><style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
 <header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
 <a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
@@ -105,13 +108,13 @@
             <!-- Input -->
             <div class="grader-input" id="graderInput">
                 <div class="grader-tabs">
-                    <button type="button" class="ri-tab active" data-tab="upload" onclick="switchGraderTab('upload')">Upload file</button>
-                    <button type="button" class="ri-tab" data-tab="paste" onclick="switchGraderTab('paste')">Paste text</button>
+                    <button type="button" class="ri-tab active" data-tab="upload" aria-pressed="true" onclick="switchGraderTab('upload')">Upload file</button>
+                    <button type="button" class="ri-tab" data-tab="paste" aria-pressed="false" onclick="switchGraderTab('paste')">Paste text</button>
                 </div>
                 <div id="graderUploadTab">
                     <div class="upload-zone" id="graderUploadZone">
                         <input type="file" id="graderFileInput" accept=".pdf,.doc,.docx" hidden>
-                        <div class="upload-default" id="graderUploadDefault">
+                        <div class="upload-default" id="graderUploadDefault" role="button" tabindex="0" aria-label="Upload your resume, PDF or Word, up to 5 MB">
                             <svg class="upload-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                             <p class="upload-text">Drop your resume or <span class="upload-link">browse</span></p>
                             <p class="upload-hint">PDF or Word &middot; Up to 5 MB</p>
@@ -142,6 +145,7 @@
 
             <!-- Result (populated by JS) -->
             <div class="grader-result" id="graderResult" style="display:none;"></div>
+<script>/* Clicks made before app.js has loaded: show that we are waiting, then app.js replays them. */(function(){window.gradeResume=function(){var b=document.getElementById('graderBtn');if(b){b.disabled=true;b.innerHTML='<span class="spinner"></span>Loading&hellip;'}window.__graderQueued=1};window.switchGraderTab=function(t){window.__graderTab=t;document.querySelectorAll('#graderInput .ri-tab').forEach(function(b){var on=b.getAttribute('data-tab')===t;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false')});document.getElementById('graderUploadTab').style.display=t==='upload'?'block':'none';document.getElementById('graderPasteTab').style.display=t==='paste'?'block':'none'}})();</script>
         </div></section></div></div></section><section class="sec" aria-labelledby="close-h"><div class="wrap"><div class="close">
 <div><h2 id="close-h">Your next application deserves its own resume.</h2><p>Bring your experience and the posting. $1 for a PDF and a Word file, in about 60 seconds.</p><div class="acts"><a class="btn btn--main" href="https://www.atshack.com/tailor/">Tailor my resume · $1</a><a class="btn btn--ghost" href="/tools/">Try the free tools</a></div></div>
 <div class="close__pages" aria-hidden="true"><img src="/samples/journeyman-electrician-thumb.webp" width="640" height="828" loading="lazy" alt=""><img src="/samples/registered-nurse-med-surg-thumb.webp?v=1221" width="640" height="828" loading="lazy" alt=""><img src="/samples/customer-success-manager-thumb.webp?v=1221" width="640" height="828" loading="lazy" alt=""></div></div></div></section></main><footer class="foot"><div class="wrap"><div class="foot__grid">
@@ -172,14 +176,14 @@ var els=[].filter.call(document.querySelectorAll(sel),function(e){return !e.clos
 els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style.setProperty('--rvd',(i*60)+'ms');e.classList.add('rv')});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
-els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><script src="/assets/email-check.js"></script>
+<script src="/assets/friendly-error.js"></script>
+<script src="app.js?v=20261224r"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
 <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
-<script src="/assets/email-check.js"></script>
-<script src="/assets/friendly-error.js"></script>
-<script src="app.js?v=20261224a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
 <script src="auth-nav.js"></script>

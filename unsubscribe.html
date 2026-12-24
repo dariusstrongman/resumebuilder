@@ -5,7 +5,7 @@
 <script src="/assets/analytics.js" data-ga="G-RW4Z3ETF5P"></script>
 
 <title>Unsubscribe — ATSHack</title>
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow"><noscript><style>#working,.unsub-working{display:none!important}#failed,.unsub-failed{display:block!important}</style></noscript>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"><style>
 .unsub-shell{overflow-wrap:anywhere}
@@ -78,13 +78,19 @@ els.forEach(function(e){io.observe(e)});})();</script>
     return;
   }
 
+  // A hung request must end in the "failed" state (with the contact address), not "Unsubscribing..." forever.
+  var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = setTimeout(function() { if (ctl) ctl.abort(); }, 15000);
   fetch('https://n8n.stromation.com/webhook/grader-unsubscribe', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token: token })
+    body: JSON.stringify({ token: token }),
+    signal: ctl ? ctl.signal : undefined
   }).then(function(r) {
+    clearTimeout(timer);
     show(r.ok ? 'done' : 'failed');
   }).catch(function() {
+    clearTimeout(timer);
     show('failed');
   });
 })();
