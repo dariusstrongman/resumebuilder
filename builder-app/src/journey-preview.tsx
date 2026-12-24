@@ -79,6 +79,7 @@ export function JourneyPreview({
               key={previewKey}
               data={preview.data}
               options={options}
+              decorative
             />
           </div>
         )}

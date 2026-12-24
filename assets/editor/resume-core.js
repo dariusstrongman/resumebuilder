@@ -358,7 +358,7 @@ function textToResume(text) {
   for (const s of sections) {
     const L = s.lines;
     if (s.kind === 'summary') { d.summary = (d.summary ? d.summary + ' ' : '') + L.filter(Boolean).map(x => bul(x) !== null ? bul(x) : x.replace(/\*\*/g, '')).join(' '); ord('summary'); }
-    else if (s.kind === 'skills') { if (!d.competencies.length) d.layout.skills_heading = titleCase(s.name); const t = L.filter(Boolean).map(x => (bul(x) || x).replace(/\*\*/g, '')).join(' | '); d.competencies = d.competencies.concat((t.includes('|') ? t.split('|') : t.split(',')).map(x => x.replace(/^[A-Za-z &]+:\s*/, m => m.length < 24 ? '' : m).trim()).filter(Boolean)); ord('skills'); }
+    else if (s.kind === 'skills') { if (!d.competencies.length) d.layout.skills_heading = titleCase(s.name); const t = L.filter(Boolean).map(x => (bul(x) || x).replace(/\*\*/g, '')).join(' | '); d.competencies = d.competencies.concat((t.includes('|') ? t.split('|') : t.split(',')).map(x => x.replace(/^(?:skills|technical skills|core competencies|key skills|competencies|areas of expertise):\s*/i, '').trim()).filter(Boolean)); ord('skills'); }
     else if (s.kind === 'certs') { if (!d.certifications.length) d.layout.cert_heading = titleCase(s.name); for (const x of L) { const t = bul(x) || x.replace(/\*\*/g, ''); if (!t) continue; const p = t.split('|').map(y => y.trim()).filter(Boolean); const c = { name: p[0] || '', issuer: '', date: '' }; if (p.length === 3) { c.issuer = p[1]; c.date = p[2]; } else if (p.length === 2) { if (dateish(p[1]) && /^\W*\d|present/i.test(p[1])) c.date = p[1]; else c.issuer = p[1]; } d.certifications.push(c); } ord('certs'); }
     else if (s.kind === 'experience') {
       let job = null;

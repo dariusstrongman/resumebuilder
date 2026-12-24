@@ -77,6 +77,7 @@ import { createRtlStyleHelpers } from "./rtl";
 import { getInlineItemWebsiteUrl, shouldRenderSeparateItemWebsite } from "./section-links";
 import { hasSplitRowText } from "./split-row";
 import { composeStyles, mergeStyles } from "./styles";
+import { skillRows } from "../../../utils/skill-rows";
 
 type SectionItemsContextValue = {
 	itemStyle: StyleInput;
@@ -1514,7 +1515,8 @@ const getSkillsItemStyle = (isInline: boolean, item: SkillItem, metrics: ReturnT
 const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<SkillItem> = {}) => {
 	const data = useRender();
 	const skills = sectionData ?? data.sections.skills;
-	const items = getVisibleItems(skills, "skills").filter(item => item.keywords.some(value => value.trim()));
+	const rows = skillRows(getVisibleItems(skills, "skills"));
+	const items = getVisibleItems(skills, "skills").filter(item => skillRows([item]).length > 0);
 	const inlineStyle = useTemplateStyle("inline");
 	const metrics = getTemplateMetrics(data.metadata.page);
 	const skillLevelAfterName = useTemplateFeature("skillLevelAfterName");
@@ -1523,7 +1525,7 @@ const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<S
 	if (items.length === 0) return null;
 
   if (["atshack", "modern", "executive", "bold"].includes(data.metadata.template)) return <SectionShell sectionId={sectionId} title={skills.title}>
-    {data.metadata.template === "atshack" ? <Text>{items.flatMap(item => item.keywords.map(keyword => keyword.replace(/ /g, "\u00a0"))).filter(v => v.trim() && !/^skills$/i.test(v.trim())).join(" | ")}</Text> : items.map(item => <Text key={item.id}>{[items.length > 1 && item.name.trim() ? `${item.name}:` : "", item.keywords.filter(Boolean).map(skill => skill.replace(/\s/g, "\u00a0")).join(", ")].filter(Boolean).join(" ")}</Text>)}
+    {data.metadata.template === "atshack" && !rows.some(r => r.label) ? <Text>{rows.flatMap(r => r.values.map(keyword => keyword.replace(/ /g, "\u00a0"))).filter(v => v.trim() && !/^skills$/i.test(v.trim())).join(" | ")}</Text> : rows.map((r, i) => <Text key={i}>{[r.label ? `${r.label}:` : "", r.values.map(skill => skill.replace(/\s/g, "\u00a0")).join(", ")].filter(Boolean).join(" ")}</Text>)}
   </SectionShell>;
 
     const isInlineSkillsItem = "layout" in skills && skills.layout === "inline";

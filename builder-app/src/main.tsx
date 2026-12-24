@@ -26,6 +26,7 @@ class Boundary extends Component<{ children: ReactNode }, { error: string }> {
   }
 }
 // Inject persistence once, outside all UI components. Phase B can supply a ResumeStore implementation here.
+document.documentElement.setAttribute("data-app-ready", "");
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Boundary>

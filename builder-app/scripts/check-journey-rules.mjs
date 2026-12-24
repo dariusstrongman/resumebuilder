@@ -27,7 +27,8 @@ function checkNavigation(source) {
   assert.match(source, /const stepOrder = journeyStepOrder\(jobs\.length\);\s*const visibleStep = stepOrder\.indexOf\(journey\.step\) \+ 1;\s*const nextStep = stepOrder\[visibleStep\];\s*const previousStep = stepOrder\[visibleStep - 2\];/, "F5 must use the visible step order in both directions");
   assert.match(nav, /void move\(previousStep\)/, "F5 Back must use the previous visible step");
   assert.match(source, /onSubmit=\{[\s\S]*?void move\(nextStep\)/, "F5 Next must use the next visible step");
-  assert.match(source, /Step \{visibleStep\} of \{stepOrder\.length\}/, "F5 must count visible steps");
+  assert.match(source, /Step \{visibleStep\} of \{stepTotal\}/, "F5 must count visible steps");
+  assert.match(source, /const stepTotal = journey\.step <= 3 \? journeyStepOrder\(1\)\.length : stepOrder\.length;/, "B-013 the step total must not change while a job is added");
   assert.match(source, /const canSkip =[^;]+&&\s*!stepHasData;/, "F5 must hide Skip when the step has data");
   assert.equal(buttons.filter((button) => /Skip this step/.test(button)).length, 1, "F5 needs one Skip button");
   assert.match(nav, /\{canSkip && \(\s*<button\b[\s\S]*?Skip this step\s*<\/button>/, "F5 must guard the Skip button");

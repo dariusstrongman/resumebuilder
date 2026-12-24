@@ -40,6 +40,7 @@ import {
 } from "./model";
 import { SortList, SortRow } from "./dnd";
 import type { BlockTarget } from "./block-target";
+import { contactHint } from "./readiness";
 
 export type Update = (
   change: (draft: ResumeData) => void,
@@ -49,10 +50,12 @@ function Field({
   label,
   children,
   wide = false,
+  hint,
 }: {
   label: string;
   children: ReactNode;
   wide?: boolean;
+  hint?: string;
 }) {
   return (
     <label className={`field${wide ? " wide" : ""}`}>
@@ -64,6 +67,11 @@ function Field({
               "aria-label": label,
             })
           : child,
+      )}
+      {hint && (
+        <span className="journey-field-hint" role="status">
+          {hint}
+        </span>
       )}
     </label>
   );
@@ -340,6 +348,11 @@ function Basics({ data, update }: { data: ResumeData; update: Update }) {
             key={field}
             label={label}
             wide={field === "name" || field === "headline"}
+            hint={
+              field === "email" || field === "phone"
+                ? contactHint(field, data.basics[field])
+                : undefined
+            }
           >
             <input
               autoComplete={field === "name" ? "name" : "off"}
@@ -668,8 +681,8 @@ const textFields: Record<string, Array<[string, string]>> = {
     ["period", "Dates"],
   ],
   skills: [
-    ["name", "Skill"],
-    ["proficiency", "Proficiency"],
+    ["name", "Skill or group name"],
+    ["proficiency", "Level (optional)"],
   ],
   languages: [
     ["language", "Language"],
@@ -746,7 +759,7 @@ function EntryFields({
         </Field>
       ))}
       {"keywords" in e && (
-        <Field label="Keywords" wide>
+        <Field label={type === "skills" ? "More skills in this group" : "Keywords"} wide>
           <input
             value={(e.keywords as string[]).join(", ")}
             onChange={(event) =>

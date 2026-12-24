@@ -133,3 +133,11 @@ body.ed-sheet-open::after { content: ""; position: fixed; inset: 0; background: 
   .ed-sheet .ed-act--danger { color: var(--bad); }
   .ed-card { padding: 1rem; }
 }
+
+/* sign-in layout from the first paint (inline script in index.html adds ed-gated): the empty sheet is not drawn */
+.ed-gated #edPaper { display: none; }
+/* touch targets: every control in the top bar, tool bar and sign-in card is at least 44px at 768 and below */
+@media (max-width: 768px) {
+  .ed-brand, .ed-back, .ed-top .btn, .ed-gate .btn, .ed-act, .ed-ico, .ed-seg__btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .ed-brand { min-width: 0; }
+}
