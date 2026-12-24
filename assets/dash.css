@@ -706,3 +706,6 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
 .resume-undo__btn{min-height:34px;padding:0 16px;border-radius:9px;border:1.5px solid var(--act);background:var(--act);color:var(--act-ink);font:700 14px/1 var(--f-text);cursor:pointer}
 .resume-undo__btn:hover{filter:brightness(.96)}
 @media (max-width:640px){.resume-bulk{flex-direction:column;align-items:stretch}.resume-bulk__btns{justify-content:flex-end}.resume-row__check{padding-left:6px}.resume-row__open{flex-basis:calc(100% - 40px)}}
+/* polish-1224: 44px touch targets on phones and tablets */
+select{cursor:pointer}
+@media (max-width:768px){.auth-tab,.auth-link-btn{min-height:44px}}

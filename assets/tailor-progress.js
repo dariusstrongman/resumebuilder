@@ -276,7 +276,7 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
 
   function showWaiting() {
     phase('waiting', writing, late
-      ? 'Still writing your cover letter. This can take up to two minutes, so keep this page open.'
+      ? (body.include_cover_letter ? 'Still writing your cover letter.' : 'Still working on your resume.') + ' This can take up to two minutes, so keep this page open.'
       : 'We’ll show the changes when your finished resume arrives.',
     !tailoring && hasReviewSections ? 'Sections in focus' : '');
   }

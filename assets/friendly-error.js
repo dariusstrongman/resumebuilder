@@ -53,6 +53,11 @@
         'The resume could not be verified. Please retry from the success page.',
         'Resume text is missing. Please paste your resume or upload a file.',
         'This pack code has no uses remaining. Buy another pack to continue.',
+        // a look-up that broke says so, it never opens a checkout (n8n_v2/be1224_tailor_patch.py, be1224_pro_patch.py)
+        'Could not check the code. Try again.',
+        'Could not check your Pro plan. Try again in a moment.',
+        // the success page after 7 days (n8n_v2/be1224_payments_patch.py)
+        'This resume was already delivered and the original copy is no longer stored. Check your inbox for the file we sent you, or start a new tailor at www.atshack.com.',
         'Your earlier request has a result. Open it from your dashboard.',
         'Your previous request is still being processed. Please wait about 60 seconds and check your dashboard before resubmitting.',
         'Add your name, one contact and at least one section before you download.',

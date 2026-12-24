@@ -18,6 +18,7 @@
     const parts = /^([a-z\d.!#$%&'*+/=?^_`{|}~-]+)@([a-z\d.-]+)$/i.exec(value);
     if (parts) {
       const [, local, domain] = parts;
+      if (/^\.|\.$|\.\./.test(local)) return { ok: false, message: 'Enter a valid email address.', suggestion: '' };
       const key = domain.toLowerCase();
       if (Object.hasOwn(domainCorrections, key)) {
         const suggestion = local + '@' + domainCorrections[key];

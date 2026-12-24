@@ -451,3 +451,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .workspace *, .tailor-progress *, .handoff-choice * { animation: none !important; transition: none !important; }
 }
+/* polish-1224: 44px touch targets in the footer; pointer on the page-count menu */
+select { cursor: pointer; }
+.foot__about a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 768px) { .foot li { margin: 0; } .foot li a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; } .quiet-link { min-height: 44px; } }
