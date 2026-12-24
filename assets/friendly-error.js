@@ -7,6 +7,8 @@
     var fallbacks = {
         pay: 'Could not start checkout. Please try again.',
         tailor: 'Could not tailor your resume. Please try again.',
+        // a code or Pro order runs at once on the page: a credit may already be used, so nothing here says "not charged"
+        tailorRun: 'Could not tailor your resume. Please try again. If a credit was used, email contact@atshack.com.',
         paymentReturn: 'Could not confirm your payment. Try again in a moment.',
         packReturn: 'Could not issue your 10-pack code. Email contact@atshack.com with your receipt.',
         tailorReturn: 'Could not finish your resume. Email contact@atshack.com for help.',
@@ -53,6 +55,11 @@
         'The resume could not be verified. Please retry from the success page.',
         'Resume text is missing. Please paste your resume or upload a file.',
         'This pack code has no uses remaining. Buy another pack to continue.',
+        // a look-up that broke says so, it never opens a checkout (n8n_v2/be1224_tailor_patch.py, be1224_pro_patch.py)
+        'Could not check the code. Try again.',
+        'Could not check your Pro plan. Try again in a moment.',
+        // the success page after 7 days (n8n_v2/be1224_payments_patch.py)
+        'This resume was already delivered and the original copy is no longer stored. Check your inbox for the file we sent you, or start a new tailor at www.atshack.com.',
         'Your earlier request has a result. Open it from your dashboard.',
         'Your previous request is still being processed. Please wait about 60 seconds and check your dashboard before resubmitting.',
         'Add your name, one contact and at least one section before you download.',
@@ -83,18 +90,31 @@
         over_email_send_rate_limit: 'Wait a minute before asking for another email.'
     };
 
-    root.ATSFriendlyError = function ATSFriendlyError(err, context) {
+    // kind 'cleanup' words a Clean up order as Clean up (the server text and the fallback both say "tailor").
+    function fit(message, kind) {
+        if (kind !== 'cleanup') return message;
+        return message.replace('while tailoring your resume', 'while cleaning up your resume')
+            .replace('Could not tailor your resume', 'Could not clean up your resume');
+    }
+    var run = /^tailorRun$/;
+    root.ATSFriendlyError = function ATSFriendlyError(err, context, kind) {
         var fields = err && typeof err === 'object' ? err : {};
         var message = typeof err === 'string' ? err.trim() :
             typeof fields.message === 'string' ? fields.message.trim() : '';
+        // the server answered but with an error page (5xx): say so, never "check your connection"
+        if (fields.name === 'ServerError') {
+            if (run.test(context)) return 'Our server had a problem. Check your email before you try again: your resume may already be on its way.';
+            return 'Our server had a problem. Please try again in a minute.' + (context === 'pay' || context === 'tailor' ? ' You were not charged.' : '');
+        }
         if (network.test(message) || network.test(fields.name || '') ||
             fields.name === 'AuthRetryableFetchError') {
+            if (run.test(context)) return connection + ' Check your email before you try again.';
             return connection + (context === 'pay' || context === 'tailor' ? ' You were not charged.' : '');
         }
-        if (reviewed.has(message)) return message;
+        if (reviewed.has(message)) return fit(message, kind);
         if (/^(?:signIn|signUp|resetLink|password)$/.test(context) &&
             Object.prototype.hasOwnProperty.call(auth, fields.code)) return auth[fields.code];
-        if (Object.prototype.hasOwnProperty.call(fallbacks, context)) return fallbacks[context];
+        if (Object.prototype.hasOwnProperty.call(fallbacks, context)) return fit(fallbacks[context], kind);
         return 'Something went wrong. Please try again.';
     };
 })(globalThis);

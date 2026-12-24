@@ -10,13 +10,9 @@
 .toolbox.grader{padding:clamp(18px,2.4vw,26px)}
 .grader-input{max-width:none}
 .grader-tabs{display:flex;gap:4px;padding:4px;background:var(--tint);border-radius:12px;margin:0 0 14px}
-.ri-tab{flex:1;background:none;border:0;padding:11px 14px;font:700 15px var(--f-text);color:var(--ink-2);cursor:pointer;border-radius:9px;transition:background .15s,color .15s}
+/* the tabs carry aria-pressed: keep the segmented control, not the pill .toolbox gives every [aria-pressed] */.toolbox .grader-tabs .ri-tab,.toolbox .ri-tabs .ri-tab{border:0;border-radius:9px;padding:11px 14px;font:700 15px var(--f-text);color:var(--ink-2);background:none}.toolbox .grader-tabs .ri-tab.active,.toolbox .ri-tabs .ri-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,26,44,.14)}.ri-tab{flex:1;background:none;border:0;padding:11px 14px;font:700 15px var(--f-text);color:var(--ink-2);cursor:pointer;border-radius:9px;transition:background .15s,color .15s}
 .ri-tab:hover{color:var(--ink)}
 .ri-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,26,44,.14)}
-/* The tabs carry aria-pressed: keep them the segmented control, not the pill button .toolbox gives every [aria-pressed]. */
-.toolbox .grader-tabs .ri-tab{border:0;border-radius:9px;padding:11px 14px;min-height:0;font:700 15px var(--f-text);color:var(--ink-2);background:none}
-.toolbox .grader-tabs .ri-tab:hover{color:var(--ink);border:0}
-.toolbox .grader-tabs .ri-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,26,44,.14)}
 .upload-zone{border:2px dashed #CDD5E4;background:var(--paper);padding:30px 18px;text-align:center;cursor:pointer;border-radius:14px;position:relative;transition:border-color .15s,background .15s}
 .upload-zone:hover,.upload-zone.drag-over{border-color:var(--field);background:var(--tint)}
 .upload-zone.file-error{border-color:var(--bad);background:#FBEDEA;animation:shake .35s}
@@ -26,9 +22,9 @@
 .upload-text{margin:0;font:700 17px var(--f-text);color:var(--ink)}
 .upload-link{color:var(--field);text-decoration:underline;text-underline-offset:3px}
 .upload-hint{margin:6px 0 0;font-size:14px;color:var(--ink-3)}
+.upload-done{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;color:var(--ink);font-weight:600}
 #graderFileName{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .upload-default:focus-visible{outline:2px solid var(--field);outline-offset:6px;border-radius:10px}
-.upload-done{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;color:var(--ink);font-weight:600}
 .upload-check{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:#1E8E4E;color:#fff;border-radius:50%;font-size:13px;font-weight:700}
 .upload-remove{background:#fff;border:1px solid #CDD5E4;padding:5px 12px;font:600 13.5px var(--f-text);cursor:pointer;color:var(--ink-2);border-radius:8px}
 .upload-remove:hover{border-color:var(--field);color:var(--ink)}

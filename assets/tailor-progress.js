@@ -124,9 +124,9 @@ function comparison(before, after, addedTerms) {
 function addDownloads(container, result, tool) {
   const files = [
     ['resume_pdf_base64', 'application/pdf', 'resume.pdf', 'Download PDF'],
-    ['resume_docx_base64', 'application/msword', 'resume.doc', 'Download Word'],
+    ['resume_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'resume.docx', 'Download Word'],
     ['cover_pdf_base64', 'application/pdf', 'cover_letter.pdf', 'Cover letter PDF'],
-    ['cover_docx_base64', 'application/msword', 'cover_letter.doc', 'Cover letter Word']
+    ['cover_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'cover_letter.docx', 'Cover letter Word']
   ];
   for (const [key, mime, filename, label] of files) {
     if (!result[key]) continue;
@@ -245,6 +245,8 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
 
   let isPending = pending;
   let timer;
+  let leaveTimer;
+  let canLeave = false;
   let late = false;
   let finishReplay;
   let continueToResults;
@@ -267,7 +269,10 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
     window.removeEventListener('atshack:tailor-late', onLate);
     reducedMotion.removeEventListener('change', onMotionChange);
     clearTimeout(timer);
+    clearTimeout(leaveTimer);
     if (!dialog.open) return;
+    // left while the server is still working: the page says so (the button stays off until the request ends)
+    if (isPending && canLeave) window.dispatchEvent(new CustomEvent('atshack:tailor-left', { detail: { email: !!body.user_email } }));
     dialog.close();
     dialog.remove();
     origin?.focus({ preventScroll: true });
@@ -276,7 +281,7 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
 
   function showWaiting() {
     phase('waiting', writing, late
-      ? 'Still writing your cover letter. This can take up to two minutes, so keep this page open.'
+      ? (body.include_cover_letter ? 'Still writing your cover letter.' : 'Still working on your resume.') + ' This can take up to two minutes, so keep this page open.'
       : 'We’ll show the changes when your finished resume arrives.',
     !tailoring && hasReviewSections ? 'Sections in focus' : '');
   }
@@ -287,7 +292,14 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
     showWaiting();
   }
 
+  // NEVER_TRAPPED: a request that has not answered after 60 s can be left; the files still go to the email
   function startWaiting() {
+    leaveTimer = setTimeout(() => {
+      if (!isPending) return;
+      canLeave = true;
+      dismiss.hidden = false;
+      dismiss.textContent = body.user_email ? 'Close and check my email' : 'Close';
+    }, 60000);
     phase('reading', 0, 'Looking through the original you submitted.');
     timer = setTimeout(() => {
       if (!tailoring) {
@@ -401,7 +413,7 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
     if (finishReplay) finishReplay();
-    else if (!isPending) close();
+    else if (!isPending || canLeave) close();
   });
   dismiss.addEventListener('click', close);
   skip.addEventListener('click', () => finishReplay?.());
@@ -422,14 +434,22 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
       window.showTailorError(form, message, paste);
     },
     done(result, next) {
+      // LATE_RESULT_KEPT: the customer left the dialog ("Close ...") and the answer comes afterwards: keep it and show it, never drop a finished order
+      if (!dialog.isConnected && !paid && !result?.pending && typeof result?.resume_text === 'string' && result.resume_text.trim()) {
+        if (next) return next();
+        window.ATSTailorSession?.set(resultKey(), { body: { resume: original, job_posting: job, user_email: body.user_email }, result });
+        window.dispatchEvent(new CustomEvent('atshack:tailor-finished'));
+        return restoreWorkspaceResult();
+      }
       if (!dialog.open || finishReplay || dialog.hasAttribute('data-done') || result?.pending) return;
       const text = typeof result?.resume_text === 'string' ? result.resume_text.trim() : '';
       if (!text) return;
       clearTimeout(timer);
+      clearTimeout(leaveTimer);
       isPending = false;
       continueToResults = next;
       window.removeEventListener('atshack:tailor-late', onLate);
-      if (next) dismiss.textContent = 'View results';
+      dismiss.textContent = next ? 'View results' : (paid ? 'View downloads' : 'Back to workspace');
       if (!paid && replay && !next) {
         window.ATSTailorSession?.set(resultKey(), {
           body: { resume: original, job_posting: job, user_email: body.user_email }, result
