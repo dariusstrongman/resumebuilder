@@ -19,7 +19,7 @@ import atshack_words_check as W  # noqa: E402
 
 SITE = "https://www.atshack.com"
 DEFAULT_IMG = SITE + "/assets/brand/og.png"
-SKIP = {"tailor/index.html", "success.html"}
+SKIP = set()
 OG_IMG = re.compile(r'<meta\s+property="og:image"\s+content="([^"]*)"\s*/?>')
 CANON = re.compile(r'<link\s+rel="canonical"\s+href="([^"]+)"')
 
