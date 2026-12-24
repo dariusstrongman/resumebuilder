@@ -151,7 +151,7 @@ document.querySelectorAll('input[name="resumeMode"]').forEach(function(r) {
 
 // Price toggle
 var coverCheck = document.getElementById('coverLetter');
-var proStatus = { isPro: false, periodUsed: 0, periodLimit: 50, periodEnd: null };
+var proStatus = { isPro: false, periodUsed: 0, periodLimit: 50, periodEnd: null, capReset: null };
 function isProUnderCap() { return proStatus.isPro && proStatus.periodUsed < proStatus.periodLimit; }
 // BUTTON_PRICE_TRUTH: use the same validated code and Pro status for the label and submit flow.
 function currentPriceLabel() {
@@ -168,8 +168,14 @@ function refreshPriceLabel() {
     if (tailorForm) tailorForm.toggleAttribute('data-free-tailoring', free);
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
-        coverPrice.textContent = code && tailorForm?.classList.contains('workspace-grid')
-            ? 'Free with code' : (free ? 'included' : '+$0.50');
+        coverPrice.textContent = code ? 'Free with code' : (free ? 'included' : '+$0.50');
+    }
+    // SAME_WORDS: nothing goes to a checkout for a code or a Pro run, so the Stripe line goes while the price says free
+    var payNote = document.querySelector('.pay-bar-note');
+    if (payNote) {
+        if (!payNote.dataset.plain) payNote.dataset.plain = payNote.innerHTML;
+        if (!payNote.dataset.free) payNote.dataset.free = payNote.dataset.plain.replace(/^Secure checkout by Stripe · /, '');
+        payNote.innerHTML = free ? payNote.dataset.free : payNote.dataset.plain;
     }
     var hint = document.getElementById('proHint');
     if (!hint) return;
@@ -179,8 +185,8 @@ function refreshPriceLabel() {
             hint.textContent = 'Pro · free with your plan · ' + left + ' of ' + proStatus.periodLimit + ' left this period';
             hint.classList.remove('pro-hint--cap');
         } else {
-            var resetTxt = proStatus.periodEnd
-                ? new Date(proStatus.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+            var resetTxt = proStatus.capReset
+                ? new Date(proStatus.capReset).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
                 : 'soon';
             hint.textContent = "Pro · you've used your 50 this period. Pay-as-you-go from here, resets " + resetTxt + '.';
             hint.classList.add('pro-hint--cap');
@@ -221,6 +227,18 @@ function proCapStart(periodStart, plan) {
     return anchor < ps ? periodStart : anchor.toISOString();
 }
 
+// when the monthly count of 50 starts again: the period end on a monthly plan, the next monthly anniversary on a yearly one
+function proCapReset(periodStart, plan, periodEnd) {
+    if (plan !== 'pro_yearly' || !periodStart) return periodEnd || null;
+    var d = new Date(proCapStart(periodStart, plan));
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds())).toISOString();
+}
+function proResetText() {
+    return proStatus.capReset
+        ? 'on ' + new Date(proStatus.capReset).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+        : 'at the start of your next period';
+}
+
 async function updateProStatus(userId) {
     if (!userId || !window.__sb) {
         try { localStorage.removeItem('resumegoProStatus'); } catch(eR) {}
@@ -242,6 +260,7 @@ async function updateProStatus(userId) {
             return;
         }
         proStatus.periodEnd = sub.current_period_end || null;
+        proStatus.capReset = proCapReset(sub.current_period_start, sub.plan, sub.current_period_end);
         try {
             var periodStart = proCapStart(sub.current_period_start, sub.plan);
             if (periodStart) {
@@ -373,8 +392,8 @@ function getPromoCode() {
                 if (response.ok && result && result.valid === true) {
                     validatedPromoCode = code;
                     var left = result.uses_remaining;
-                    var message = workspace ? code + ' applied' : 'Code applied';
-                    if (left != null) message += (workspace ? ' · ' : ', ') + left + (left === 1 ? ' use left' : ' uses left');
+                    var message = code + ' applied';
+                    if (left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
                     setUI(message, true);
                 } else {
                     setUI(result?.reason === 'try_again' ? ATSFriendlyError('', 'codeCheck') : 'Code not found', false, true);
@@ -1198,10 +1217,13 @@ async function sendPayload(data, btn, inputMethod, promo) {
     if (promo) data.promo_code = promo;
 
     var progress;
+    var leaving = false;
+    var kind = tool === 'cleanup' ? 'cleanup' : undefined;
+    var runContext = (promo || isProUnderCap()) ? 'tailorRun' : 'tailor';
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261224a');
+        var flow = await import('/assets/tailor-flow.js?v=20261224t');
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261224a');
+            var view = await import('/assets/tailor-progress.js?v=20261224t');
             progress = view.showWorkspaceProgress(data);
         }
         var resp = await flow.requestTailoring(data);
@@ -1210,13 +1232,17 @@ async function sendPayload(data, btn, inputMethod, promo) {
             if (resp.pro_cap_reached) {
                 var amt = data.include_cover_letter ? '$1.50' : '$1.00';
                 var ok = confirm(
-                    "You've used your 50 monthly Pro tailorings. Resets on the 1st of next month.\n\n" +
+                    "You've used your 50 monthly Pro tailorings. Resets " + proResetText() + ".\n\n" +
                     "Continue with this one for " + amt + "? You can also buy a 10-pack code for $5 from the Pricing page."
                 );
-                if (!ok) return;
+                if (!ok) { showTailorError(form, flow.CHECKOUT_CANCELED); return; }
             } else if (progress && !flow.confirmCheckoutPrice(data)) {
+                showTailorError(form, flow.CHECKOUT_CANCELED);
                 return;
             }
+            // DOUBLE_CHECKOUT: the button stays off until the page really leaves (released after 20 s if the browser stayed)
+            leaving = true;
+            setTimeout(function() { resetBtn(btn); }, 20000);
             flow.goToCheckout(resp.payment_url, data, inputMethod, window._checkoutSource || 'direct');
         } else if (resp?.resume_text) {
             var result = { ...resp, email: resp.email ?? data.user_email };
@@ -1236,7 +1262,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
             }
             progress.done(result, function() { window.location.href = '/success.html?promo=1'; });
         } else {
-            var message = ATSFriendlyError(resp?.error, 'tailor');
+            var message = ATSFriendlyError(resp?.error, runContext, kind);
             var paste = tailorErrorAllowsPaste(message) ? function() {
                 useTailorPaste(inputMethod === 'upload' ? data.resume : '');
             } : null;
@@ -1244,11 +1270,11 @@ async function sendPayload(data, btn, inputMethod, promo) {
             else showTailorError(form, message, paste);
         }
     } catch (error) {
-        var message = ATSFriendlyError(error, 'tailor');
+        var message = ATSFriendlyError(error, runContext, kind);
         if (progress) progress.fail(form, message);
         else showTailorError(form, message);
     } finally {
-        resetBtn(btn);
+        if (!leaving) resetBtn(btn);
     }
 }
 
@@ -1419,7 +1445,7 @@ function showResult(data) {
     if (userEmail) {
         html += '<div style="margin-top:1rem;padding:.85rem 1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;gap:.75rem;">'
             + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>'
-            + '<div><span style="font-size:.88rem;color:var(--text);">Resume delivered to <strong>' + escapeHtml(userEmail) + '</strong></span><br><span style="font-size:.75rem;color:var(--text-dim);">Allow a few minutes for delivery. If you dont see it, check your spam or promotions folder.</span></div></div>';
+            + '<div><span style="font-size:.88rem;color:var(--text);">Resume delivered to <strong>' + escapeHtml(userEmail) + '</strong></span><br><span style="font-size:.75rem;color:var(--text-dim);">Usually about 60 seconds. If you don't see it, check your spam or promotions folder.</span></div></div>';
     }
 
     content.innerHTML = html;
