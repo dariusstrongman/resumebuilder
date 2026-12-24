@@ -760,7 +760,7 @@ function renderGraderResult(d) {
             upsellBody = 'Recruiters read the top matches first. The tailor ' + fixLine + ' and rewrites your resume around a specific posting. 60 seconds, no account, no subscription.';
         } else {
             upsellHead = score + '/100 is close. One tailored rewrite puts you in interview range.';
-            upsellBody = 'The before and after examples on our home page went from 23 to 87 and 31 to 92. Yours is a shorter jump. The tailor ' + fixLine + ' and rewrites your resume around the job you actually want.';
+            upsellBody = 'You are most of the way there. The tailor ' + fixLine + ' and rewrites your resume around the job you actually want.';
         }
         html += '<div class="grader-upsell">'
           + '<h3>' + upsellHead + '</h3>'
