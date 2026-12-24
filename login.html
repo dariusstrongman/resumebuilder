@@ -95,6 +95,7 @@
 <script src="auth-config.js"></script>
 <script src="/assets/friendly-error.js"></script>
 <script src="/assets/email-check.js"></script>
+<script src="/assets/safe-next.js"></script>
 <script>
 (function() {
     var sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
@@ -103,11 +104,7 @@
     var nextParam = qs.get('next');
     var emailParam = qs.get('email');
     // Only allow same-site relative redirects.
-    function safeNext() {
-        if (!nextParam) return '/account.html';
-        if (nextParam.charAt(0) !== '/' || nextParam.charAt(1) === '/') return '/account.html';
-        return nextParam;
-    }
+    function safeNext() { return window.ATSSafeNext(nextParam, location.origin, '/account.html'); }
     if (emailParam) {
         try {
             var siInput = document.querySelector('#signinForm input[name="email"]');

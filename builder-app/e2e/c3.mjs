@@ -118,7 +118,7 @@ try {
       assert((await page.locator(".hero-resume img").count()) === 1);
       assert(
         (await page.locator("body").innerText()).includes(
-          "Single-column, text-based PDF. Free to build. $1 to download. No subscription.",
+          "Single-column, text-based PDF and Word. Free to build. $1 to download. No subscription.",
         ),
       );
     },

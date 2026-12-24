@@ -17,6 +17,19 @@ function richText(html: string) {
   return visibleText(root.text);
 }
 
+// B-014: a gentle format hint for the contact fields. It only warns; it never blocks Next or Download.
+export function contactHint(kind: "email" | "phone", value: string) {
+  const text = visibleText(value);
+  if (!text) return undefined;
+  if (kind === "email")
+    return /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(text)
+      ? undefined
+      : "This does not look like an email address. Check it before you send your resume.";
+  return (text.match(/\d/g) ?? []).length >= 7
+    ? undefined
+    : "This does not look like a phone number. Check it before you send your resume.";
+}
+
 export function downloadReadiness(input: ResumeData) {
   const data = enforceResumeStyle(input);
   const name = hasText(data.basics.name);

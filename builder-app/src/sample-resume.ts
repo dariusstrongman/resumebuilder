@@ -74,7 +74,7 @@ function buildSample(): ResumeData {
   data.sections.skills.items = [
     {
       ...createEntry("skills"),
-      name: "Core skills",
+      name: "Skills",
       keywords: [
         "Scheduling",
         "Customer service",

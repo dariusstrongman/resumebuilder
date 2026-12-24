@@ -1,8 +1,13 @@
 import { unzipSync, strFromU8 } from "fflate";
 import { isBulletLine, joinWrappedText } from "./fallback-parser";
 
+// J04: word joiners, zero-width spaces, byte-order marks and soft hyphens are invisible in Word but the PDF font cannot
+// draw them (dates read "Mar 2021 ?-? Present"), so they are removed before the text is read.
 export const normalizeSourceWhitespace = (text: string) =>
-  text.replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ");
+  text
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .replace(/[\u2060\u200b\ufeff\u00ad]/g, "");
 
 export async function extractPdf(bytes: Uint8Array) {
   const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist");
