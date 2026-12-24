@@ -567,7 +567,23 @@ function graderReadMessage(err) {
 }
 
 // ========== GRADER SUBMIT ==========
+// Why a grade failed stays under the button until the next try (a toast is gone in 4.5 seconds).
+function graderNote(message) {
+    var note = document.getElementById('graderError');
+    if (!note) {
+        if (!message) return;
+        note = document.createElement('p');
+        note.id = 'graderError';
+        note.className = 'tailor-error';
+        note.style.cssText = 'color:var(--bad,#b3261e);font-size:15px;line-height:1.45;margin:12px 0 0';
+        note.setAttribute('role', 'alert');
+        document.getElementById('graderBtn').insertAdjacentElement('afterend', note);
+    }
+    note.textContent = message;
+    note.style.display = message ? '' : 'none';
+}
 function gradeResume() {
+    graderNote('');
     var btn = document.getElementById('graderBtn');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span>Reading&hellip;';
@@ -603,7 +619,7 @@ function gradeResume() {
             clearTimeout(gradeTimer);
             document.getElementById('graderLoading').style.display = 'none';
             if (data && data.error) {
-                toast(ATSFriendlyError(data.error, 'grade'), 'error');
+                graderNote(ATSFriendlyError(data.error, 'grade'));
                 document.getElementById('graderInput').style.display = 'block';
                 resetGraderBtn();
                 return;
@@ -613,7 +629,7 @@ function gradeResume() {
         .catch(function(error) {
             clearTimeout(gradeTimer);
             document.getElementById('graderLoading').style.display = 'none';
-            toast(ATSFriendlyError(error, 'grade'), 'error');
+            graderNote(ATSFriendlyError(error, 'grade'));
             document.getElementById('graderInput').style.display = 'block';
             resetGraderBtn();
         });
