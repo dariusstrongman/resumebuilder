@@ -11,7 +11,7 @@ Key facts that often come up in answers:
 - Speed: 60 seconds end to end on the $1 path.
 - Privacy: $1-path resumes are kept for 7 days for re-download, then deleted. Saved-account resumes are stored in the user's dashboard until deleted; files are kept while the user is a Pro member; without Pro, files older than 30 days are deleted.
 
-Last updated: 2026-12-21
+Last updated: 2026-12-24
 
 ## Facts
 
@@ -23,7 +23,7 @@ Last updated: 2026-12-21
 
 Source: <https://www.atshack.com/ats-resume-checker-no-sign-up.html>
 
-Almost every resume checker makes you create an account or hand over your email before it shows you anything. ATSHack does not. Paste your resume and a job posting into the free Resume Grader and get a 0–100 ATS match score immediately — no account, no email, no sign up. If the score is low and you want it fixed, you can tailor the resume for $1, still.
+Almost every resume checker makes you create an account or hand over your email before it shows you anything. ATSHack does not. Upload or paste your resume into the free Resume Grader and get a 0 to 100 ATS score immediately, no account, no email, no sign up. If the score is low and you want it fixed, you can tailor the resume for $1, still.
 
 Free score, then an optional paid fix
 
@@ -31,19 +31,19 @@ Free score, then an optional paid fix
 
 Step 1 · free
 
-The Resume Grader scores how well your resume matches a specific posting, 0–100, and shows what is missing.
+The Resume Grader scores your resume 0 to 100 and shows the top things dragging it down.
 
 Step 2 · optional tailoring
 
-If you want the match raised, ATSHack rewrites the resume for that posting and returns a finished PDF and DOCX.
+If you want it matched to a job, ATSHack rewrites the resume for the posting you choose and returns a finished PDF and DOCX.
 
 ### Free score, then optional paid fix
 
 There are two steps and neither requires you to sign up:
 
-- Free: the Resume Grader scores how well your resume matches a specific posting (0–100), the same idea as a paid ATS scan.
+- Free: the Resume Grader scores your resume 0 to 100 and lists its top weaknesses, the same idea as a paid ATS scan.
 
-- Optional paid tailoring: if you want the resume rewritten to raise that match, ATSHack tailors it and returns a finished PDF + DOCX, still no subscription.
+- Optional paid tailoring: if you want the resume rewritten for one posting, ATSHack tailors it and returns a finished PDF + DOCX, still no subscription.
 
 ### Why "no sign up" actually matters
 
@@ -53,7 +53,7 @@ It is not just convenience. When a tool forces an account, two things happen: yo
 
 - Tool | See result without an account?
 
-- ATSHack | Yes — free score and one-off tailor
+- ATSHack | Yes. Free score and one-off tailor
 
 - Jobscan | Needs an email and password
 
@@ -65,13 +65,13 @@ It is not just convenience. When a tool forces an account, two things happen: yo
 
 ### How the free check works
 
-Paste the text of your resume and the full job posting into the grader. It compares the keywords, skills, and titles the posting asks for against what is on your resume, and returns a match score plus what is missing. Want to understand the scoring? Read what an ATS is and how it scores resumes. Ready to fix a low score? See how to tailor your resume to the job description.
+Upload or paste your resume into the grader. It checks the resume on its own for ATS compatibility and impact, and returns a score out of 100 plus the top things dragging it down. To compare against one posting, use the keyword extractor or the tailor. Want to understand the scoring? Read what an ATS is and how it scores resumes. Ready to fix a low score? See how to tailor your resume to the job description.
 
 ### Questions
 
 ##### Is there an ATS resume checker with no sign up?
 
-Yes. ATSHack's free Resume Grader gives you a 0–100 ATS match score against any job posting, no email, and no sign up. You paste your resume and the posting and get the score immediately.
+Yes. ATSHack's free Resume Grader gives you a 0 to 100 ATS score for your resume, no email, and no sign up. You upload or paste your resume and get the score in about 10 seconds. To match one job posting, use the keyword extractor or the $1 tailor.
 
 ##### Do I have to create an account to tailor my resume?
 
@@ -379,7 +379,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/best-jobscan-alternatives.html>
 
-Jobscan offers an ATS resume scanner, but Premium is $49.95/month (as of Nov 2026), billed monthly with no per-resume option, and it returns a score and suggestions rather than a finished resume. If you only tailor a few resumes a month, that is a lot to pay. Here are alternatives compared on price, output, and account requirements.
+Jobscan offers an ATS resume scanner, but Premium is $49.95/month (list price), billed monthly with no per-resume option, and it returns a score and suggestions rather than a finished resume. If you only tailor a few resumes a month, that is a lot to pay. Here are alternatives compared on price, output, and account requirements.
 
 Competitor features on this page are from each company’s public site as ATSHack last recorded them. Prices change. The two rival prices shown here, Jobscan and Teal+, carry the date they were checked; for every other tool, check the company’s own pricing page for today’s numbers.
 
@@ -391,11 +391,11 @@ If you want the cheapest option, ATSHack ($1 per tailored resume) is the pick. I
 
 - Tool | Cheapest paid | Free tier | Account? | What you get
 
-- ATSHack | Per-resume tailoring | Free 0–100 grader | No (for one-off path) | Tailored PDF + DOCX
+- ATSHack | Per-resume tailoring | Free 0 to 100 grader | No (for one-off path) | Tailored PDF + DOCX
 
-- Jobscan | $49.95/month (as of Nov 2026) | 5 scans, then paywalled | Yes | Match score + suggestions
+- Jobscan | $49.95/month (list price) | 5 scans, then paywalled | Yes | Match score + suggestions
 
-- Teal | $29 every 30 days, Teal+ (as of Nov 2026) | Generous free builder + tracker | Yes | Builder + job tracker
+- Teal | $29 every 30 days, Teal+ (list price) | Generous free builder + tracker | Yes | Builder + job tracker
 
 - Resume Worded | Paid Pro (subscription) | Free resume + LinkedIn score | Yes | Score + line-by-line fixes
 
@@ -405,11 +405,11 @@ If you want the cheapest option, ATSHack ($1 per tailored resume) is the pick. I
 
 ### 1. ATSHack, cheapest, rewrites the resume
 
-ATSHack charges per resume instead of per month. You upload your resume, paste the job posting, and the one-time tailoring fee covers a finished, ATS-clean PDF and editable DOCX with your existing experience rewritten to match the posting's keywords. No account, no email, no subscription on the one-off path. There is also a free 0–100 grader if you just want a score first, and an optional Pro plan ($15/month or $99/year) for 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept while you’re a Pro member). Best for job seekers who apply to a handful of roles and want a finished file, not homework.
+ATSHack charges per resume instead of per month. You upload your resume, paste the job posting, and the one-time tailoring fee covers a finished, ATS-clean PDF and editable DOCX with your existing experience rewritten to match the posting's keywords. No account, no email, no subscription on the one-off path. There is also a free 0 to 100 grader if you just want a score first, and an optional Pro plan ($15/month or $99/year) for 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, an application tracker with follow-up reminders, and saved resume history in the dashboard (files kept while you’re a Pro member). Best for job seekers who apply to a handful of roles and want a finished file, not homework.
 
 ### 2. Teal, best free tier
 
-Teal bundles a resume builder, a Chrome extension, and a job application tracker into a genuinely useful free plan. Its AI features and unlimited use sit behind Teal+ at the rate listed above, every 30 days (as of Nov 2026). If you want one dashboard to manage your whole search and you do not mind creating an account, Teal's free tier is the most generous on this list.
+Teal bundles a resume builder, a Chrome extension, and a job application tracker into a genuinely useful free plan. Its AI features and unlimited use sit behind Teal+ at the rate listed above, every 30 days (list price). If you want one dashboard to manage your whole search and you do not mind creating an account, Teal's free tier is the most generous on this list.
 
 ### 3. Resume Worded, best free score
 
@@ -417,11 +417,11 @@ Resume Worded's "Score My Resume" and LinkedIn review tools give you a detailed,
 
 ### 4. SkillSyncer, cheapest subscription
 
-SkillSyncer is the most direct "cheaper Jobscan" — same keyword-match-score model at a lower subscription price than Jobscan. Free plan is one scan per week, and it is free for students and military. Best if you specifically want unlimited match scans and prefer a subscription to pay-per-use.
+SkillSyncer is the most direct "cheaper Jobscan", same keyword-match-score model at a lower subscription price than Jobscan. Free plan is one scan per week, and it is free for students and military. Best if you specifically want unlimited match scans and prefer a subscription to pay-per-use.
 
 ### 5. Rezi, full AI builder
 
-Rezi is an AI resume builder with ATS optimization baked in, on a subscription or a one-time lifetime license. It is more than a scanner — it builds the whole resume. Best if you are starting from scratch rather than tailoring an existing resume.
+Rezi is an AI resume builder with ATS optimization baked in, on a subscription or a one-time lifetime license. It is more than a scanner. It builds the whole resume. Best if you are starting from scratch rather than tailoring an existing resume.
 
 ### How to choose
 
@@ -437,7 +437,7 @@ Rezi is an AI resume builder with ATS optimization baked in, on a subscription o
 
 ### Bottom line
 
-Jobscan is a solid tool, but its monthly subscription (as of Nov 2026) is a lot if you are not a power user. For most job seekers the right alternative is the cheapest one that delivers a finished, tailored resume — which is exactly what ATSHack provides for a one-time fee. Want a deeper head-to-head? Read ATSHack vs Jobscan.
+Jobscan is a solid tool, but its monthly subscription is a lot if you are not a power user. For most job seekers the right alternative is the cheapest one that delivers a finished, tailored resume, which is exactly what ATSHack provides for a one-time fee. Want a deeper head-to-head? Read ATSHack vs Jobscan.
 
 ### Head-to-head comparisons
 
@@ -451,7 +451,7 @@ For a free match score, ATSHack's Resume Grader and Resume Worded's free score a
 
 ##### What is the cheapest Jobscan alternative?
 
-ATSHack is the cheapest paid option for individual tailored resumes. SkillSyncer is the cheapest subscription we list. Jobscan's own cheapest paid plan uses the monthly rate listed above (as of Nov 2026).
+ATSHack is the cheapest paid option for individual tailored resumes. SkillSyncer is the cheapest subscription we list. Jobscan's own cheapest paid plan uses the monthly rate listed above.
 
 ##### Is there a Jobscan alternative with no sign up?
 
@@ -459,7 +459,7 @@ Yes. ATSHack's one-off path requires no account, no email, and no subscription. 
 
 ##### Why are people looking for Jobscan alternatives?
 
-Jobscan Premium is $49.95/month (as of Nov 2026), billed monthly with no per-resume option, and it returns a score and suggestions rather than a finished resume. Job seekers who only tailor a few resumes a month look for cheaper, pay-per-use, or no-sign-up tools.
+Jobscan Premium is $49.95/month (list price), billed monthly with no per-resume option, and it returns a score and suggestions rather than a finished resume. Job seekers who only tailor a few resumes a month look for cheaper, pay-per-use, or no-sign-up tools.
 
 Your resume, for this posting.
 
@@ -1247,7 +1247,7 @@ Your professional summary sits at the top of your resume. Its the first thing a 
 
 ### What a professional summary should do
 
-It should answer three questions in two to four sentences: Who are you? What do you do? What makes you worth interviewing? That's it. No fluff, no buzzwords, no "seeking challenging opportunities to grow." Recruiters read hundreds of these a day. Yours needs to be specific enough that it couldn't be copy-pasted onto someone elses resume.
+It should answer three questions in two to four sentences: Who are you? What do you do? What makes you worth interviewing? That's it. No fluff, no buzzwords, no "seeking challenging opportunities to grow." Recruiters read hundreds of these a day. Yours needs to be specific enough that it couldn't be copy-pasted onto someone else's resume.
 
 ### The formula that works
 
@@ -1303,7 +1303,7 @@ If you're applying to jobs and hearing nothing back, the first thing to rule out
 
 ### What "ATS-friendly" actually means
 
-Two things. First, the system can parse your resume — it can read your name, contact info, jobs, dates, and skills into the right fields without garbling them. Second, your resume matches the posting — it contains the keywords and skills the job actually asks for. A resume can be perfectly parseable and still rank low because it doesn't match. You need both. (For the full breakdown, see what an ATS is and how it scores resumes.)
+Two things. First, the system can parse your resume. It can read your name, contact info, jobs, dates, and skills into the right fields without garbling them. Second, your resume matches the posting. It contains the keywords and skills the job actually asks for. A resume can be perfectly parseable and still rank low because it doesn't match. You need both. (For the full breakdown, see what an ATS is and how it scores resumes.)
 
 ### The 7 quick checks
 
@@ -1317,7 +1317,7 @@ Open your resume and run down this list:
 
 - Real text, not graphics: if you can't highlight and copy your text, the ATS can't read it either. Logos, icons, and skill bars are invisible to it.
 
-- Contact info in the body: don't put your phone and email in the header or footer of the document — some parsers ignore those regions.
+- Contact info in the body: don't put your phone and email in the header or footer of the document. Some parsers ignore those regions.
 
 - Standard fonts: stick to common fonts (Arial, Calibri, Georgia). Decorative fonts can render as gibberish.
 
@@ -1327,11 +1327,11 @@ Miss the first six and your resume gets garbled. Miss the seventh and it gets re
 
 ### The fastest check: score it against a real posting
 
-The checklist tells you if your resume is parseable. It doesn't tell you if it matches the specific job you're eyeing. The quickest way to know both is to run it through a grader: paste your resume and the job posting and get a match score plus what's missing. Our free ATS resume grader does this with no account and no email — you see the number in seconds.
+The checklist tells you if your resume is parseable. It doesn't tell you if it matches the specific job you're eyeing. The quickest way to know both is to run it through a grader: paste your resume and the job posting and get a match score plus what's missing. Our free ATS resume grader does this with no account and no email. You see the number in seconds.
 
 ### If it fails, here's the fix
 
-If the format checks fail, rebuild the resume in a single-column, plain-header layout. If the match score is low, that means your wording doesn't line up with the posting — the fix is tailoring, not starting over. You keep all your real experience and rephrase it to mirror the language the job uses. That's exactly what tailoring your resume to the job description means, and you can have it done in about 60 seconds.
+If the format checks fail, rebuild the resume in a single-column, plain-header layout. If the match score is low, that means your wording doesn't line up with the posting. The fix is tailoring, not starting over. You keep all your real experience and rephrase it to mirror the language the job uses. That's exactly what tailoring your resume to the job description means, and you can have it done in about 60 seconds.
 
 Most people who think they have an experience problem actually have a formatting-and-matching problem. Its fixable, and its faster to fix than you think.
 
@@ -1351,7 +1351,7 @@ Related
 
 Find out in seconds. Free.
 
-Paste your resume and the job posting. Get your ATS match score with no account. If its low, tailor it for $1.
+Paste your resume and the job posting. Get your ATS match score with no account. If it's low, tailor it for $1.
 
 ---
 
@@ -1927,11 +1927,11 @@ Nine tools, four questions
 
 - Tool | What you get | Price | Account needed | Free tier
 
-- ATSHack | Your resume rewritten for one posting: a PDF and a Word file | $1 per resume | No, on the one-off path | Free 0–100 grader, no account
+- ATSHack | Your resume rewritten for one posting: a PDF and a Word file | $1 per resume | No, on the one-off path | Free 0 to 100 grader, no account
 
-- Jobscan | A match score, a keyword diff and suggestions. No file output | $49.95/month (as of Nov 2026) | Yes | 5 free scans, then paywalled
+- Jobscan | A match score, a keyword diff and suggestions. No file output | $49.95/month (list price) | Yes | 5 free scans, then paywalled
 
-- Teal | A resume builder and tracker with AI rewrite suggestions | $29 every 30 days, Teal+ (as of Nov 2026) | Yes | Free plan: unlimited resumes and job tracking, a few AI credits
+- Teal | A resume builder and tracker with AI rewrite suggestions | $29 every 30 days, Teal+ (list price) | Yes | Free plan: unlimited resumes and job tracking, a few AI credits
 
 - Resume Worded | A score with line-by-line feedback. No file output | Subscription or a 7-day pass | Yes | 1 free score per email
 
@@ -2033,7 +2033,7 @@ The ten we hear most, from the help page. Anything else, write to us.
 
 - How you payThrough Stripe. We never see your card.
 
-- Your dataPrivacy Policy last updated April 29, 2026. Read it.
+- Your dataWhat we keep and for how long. Read the Privacy Policy.
 
 #### Help and FAQ
 
@@ -2114,6 +2114,8 @@ The duty block
 ### The duty block, field by field.
 
 Every position carries the same fields. This is the layout we keep for each role; the content comes from your own resume. Some announcements still ask for the supervisor and “may we contact?”; we keep them when your resume has them.
+
+GS-0343-11 Program Analyst · Jun 2019 – Present GS-0343-09 Management Analyst · Aug 2016 – May 2019 Duty block
 
 Program Analyst, Regional Benefits Office
 
@@ -2361,7 +2363,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/glossary.html>
 
-Twenty terms recruiters, applicant tracking systems, and federal HR forms actually use. Plain-English definitions, not marketing copy. Updated May 2026.
+Twenty terms recruiters, applicant tracking systems, and federal HR forms actually use. Plain-English definitions, not marketing copy.
 
 ### Applicant tracking system (ATS)
 
@@ -2381,11 +2383,11 @@ A knockout question is a required question in an application form that can end a
 
 ### Boolean search
 
-Boolean search is the query syntax recruiters use inside the ATS database: AND, OR, NOT, quotation marks for exact phrases, and parentheses for grouping. Example: "python" AND ("AWS" OR "GCP") NOT "intern" returns mid-and-up Python engineers with cloud experience and excludes interns. The keywords on your resume have to literally match the recruiter's Boolean query — synonyms don't help.
+Boolean search is the query syntax recruiters use inside the ATS database: AND, OR, NOT, quotation marks for exact phrases, and parentheses for grouping. Example: "python" AND ("AWS" OR "GCP") NOT "intern" returns mid-and-up Python engineers with cloud experience and excludes interns. The keywords on your resume have to literally match the recruiter's Boolean query. Synonyms don't help.
 
 ### ATS score / match score
 
-An ATS score is a 0–100 number that ATS platforms (or third-party tools like Jobscan, Resume Worded, and the ATSHack free grader) generate to tell you how well your resume matches a job posting. There is no industry-standard scoring algorithm; every tool weights keywords, format, and recency differently. Treat scores as directional signal, not gospel.
+An ATS score is a 0 to 100 number that ATS platforms (or third-party tools like Jobscan, Resume Worded, and the ATSHack free grader) generate to tell you how well your resume matches a job posting. There is no industry-standard scoring algorithm; every tool weights keywords, format, and recency differently. Treat scores as directional signal, not gospel.
 
 ### Resume tailoring
 
@@ -2429,19 +2431,19 @@ National Center for Construction Education and Research credential. A constructi
 
 ### Cover letter
 
-A 200–400 word document explaining why you're applying to this specific role and why you're a fit. Most ATS accept a cover letter, and many recruiters read it after your resume. Including the ATSHack tailor's cover-letter add-on costs $0.50.
+A 200 to 400 word document explaining why you're applying to this specific role and why you're a fit. Most ATS accept a cover letter, and many recruiters read it after your resume. Including the ATSHack tailor's cover-letter add-on costs $0.50.
 
 ### Professional summary
 
-The 2–4 sentence block at the top of a resume positioning your experience for a target role. Replaces the older "Objective" section. It sits at the top and is dense with the role's words, so recruiters and keyword searches both read it first. How to write one →
+The 2 to 4 sentence block at the top of a resume positioning your experience for a target role. Replaces the older "Objective" section. It sits at the top and is dense with the role's words, so recruiters and keyword searches both read it first. How to write one →
 
 ### Action verb
 
-A strong verb that opens a resume bullet — built, shipped, led, reduced, automated, owned. Replaces weak phrasing like "responsible for" or "helped with." Recruiters read action verbs as a sign of what you did. See 50 action verbs that get noticed.
+A strong verb that opens a resume bullet: built, shipped, led, reduced, automated, owned. Replaces weak phrasing like "responsible for" or "helped with." Recruiters read action verbs as a sign of what you did. See 50 action verbs that get noticed.
 
 ### STAR format
 
-Situation, Task, Action, Result. The structure recruiters score behavioral interview answers on. Aim for 4–6 sentences per answer.
+Situation, Task, Action, Result. The structure recruiters score behavioral interview answers on. Aim for 4 to 6 sentences per answer.
 
 Your resume, for this posting.
 
@@ -2999,9 +3001,9 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/keyword-extractor.html>
 
-Free Tool · Updated May 2026
+Free Tool
 
-Paste any job description below. The extractor returns the top ATS keywords — known skills first, frequent role-specific terms second — in 2 seconds. Runs entirely in your browser. Nothing is uploaded.
+Paste any job description below. The extractor returns the top ATS keywords: known skills first, frequent role-specific terms second, in 2 seconds. Runs entirely in your browser. Nothing is uploaded.
 
 #### Recognized skills (lift these into your Skills section)
 
@@ -3019,13 +3021,13 @@ It does not call any backend. The job description never leaves your browser. The
 
 ### What to do with the keywords
 
-For each recognized skill in the result: check whether your resume already contains that exact string in the Skills section or a recent role bullet. If it's missing and you've actually used the skill, add it. If you haven't used it, leave it off — fabricated skills cost you offers when they get verified.
+For each recognized skill in the result: check whether your resume already contains that exact string in the Skills section or a recent role bullet. If it's missing and you've actually used the skill, add it. If you haven't used it, leave it off. Fabricated skills cost you offers when they get verified.
 
 For the frequent role-specific terms: these are usually the verbs and nouns that describe the work. Make sure your bullets use the same language. "Built and shipped" beats "helped develop" if the posting says "build and ship."
 
 ### Limits of keyword extraction
 
-A keyword extractor is a starting point, not a finishing line. It can't tell you which keywords are mandatory vs nice-to-have. It can't read between the lines ("strong communicator" implies things the literal string doesn't capture). And it can't tell you the structure your resume should be in to actually score well — that's what a full ATS-tailoring tool does.
+A keyword extractor is a starting point, not a finishing line. It can't tell you which keywords are mandatory vs nice-to-have. It can't read between the lines ("strong communicator" implies things the literal string doesn't capture). And it can't tell you the structure your resume should be in to actually score well. That's what a full ATS-tailoring tool does.
 
 Use this to find the gaps. Use ATSHack's $1 tailor to fix them.
 
@@ -3046,6 +3048,12 @@ The 60-second read
 ### Three answers, found in five seconds each.
 
 The page’s own test: if any answer takes more than five seconds to find, the resume needs a rewrite. Where each answer sits on the sample, and a check for yours.
+
+- What is this person’s role today?For example, “Shift Supervisor, Corner Market, Nov 2021 – Present”
+
+- What is the strongest accomplishment?“Support loss prevention on a team that posted the district’s lowest shrink in 2023”
+
+- Why are they applying here?“Targeting Assistant Store Manager”
 
 ### How Lever processes your application
 
@@ -3327,7 +3335,7 @@ Left is how the military says it. Right is what the posting scans for. Your real
 
 - PCS Permanent change of station, spelled out.
 
-- “Led a squad”The scope made explicit: the number of people, the equipment value, the scale of operations.
+- “Led a squad” The scope made explicit: the number of people, the equipment value, the scale of operations.
 
 - Mission description Job terms such as operations management or supply chain.
 
@@ -3484,6 +3492,8 @@ Med-surg registered nurse with 5 years on a 32-bed unit, charge nurse on weekend
 - 2 Unit and role size and charge duties, from your record
 
 - 3 Charting system by name, never “EHR” alone
+
+Dana Whitfield's summary, word for word.
 
 ATSHack moves these to the front when they are on your resume; it never adds a unit you did not work.
 
@@ -3947,7 +3957,7 @@ Paste your resume bullet points below, one per line, and get an instant strength
 
 - Measurable result (30 pts): a number, percentage, or dollar amount makes the impact concrete and credible.
 
-- Length (20 pts): roughly 8–32 words. Too short lacks substance; too long gets skimmed.
+- Length (20 pts): roughly 8 to 32 words. Too short lacks substance; too long gets skimmed.
 
 - No filler (20 pts): words like "various", "several", "things", "etc", and first-person "I/my" weaken a bullet.
 
@@ -3957,7 +3967,7 @@ Action verb + what you did + quantified result. Compare "Responsible for improvi
 
 ### Then tailor it to the job
 
-Strong bullets are step one. Step two is making sure they use the keywords from the specific posting you are applying to — that is what gets you past the ATS. Run your resume through the free ATS grader to see your match score, or tailor it to the job description for $1.
+Strong bullets are step one. Step two is making sure they use the keywords from the specific posting you are applying to. That is what gets you past the ATS. Run your resume through the free ATS grader to see your match score, or tailor it to the job description for $1.
 
 ### FAQ
 
@@ -4031,7 +4041,7 @@ Add your resume, paste the posting, and the PDF and Word file reach your inbox i
 
 Source: <https://www.atshack.com/resume-examples/accountant.html>
 
-Accountant resumes are scored on the systems (NetSuite, QuickBooks, Sage, SAP), the certifications (CPA, CMA), the close cycle (monthly, quarterly, year-end), and the size of the books managed. Workday and iCIMS at large CPA firms often search this closely — the GAAP, IFRS, SOX keywords belong in a Skills block, not buried in bullets.
+Accountant resumes are scored on the systems (NetSuite, QuickBooks, Sage, SAP), the certifications (CPA, CMA), the close cycle (monthly, quarterly, year-end), and the size of the books managed. Workday and iCIMS at large CPA firms often search this closely. The GAAP, IFRS, SOX keywords belong in a Skills block, not buried in bullets.
 
 Priya Nair
 
@@ -4097,7 +4107,7 @@ The literal strings ATS parsers and recruiter Boolean searches scan for. Lift th
 
 ### Tools, frameworks, and certifications
 
-ERP / accounting: NetSuite, QuickBooks (Online + Desktop), Sage Intacct, Xero, SAP, Oracle Financials, Workday Financial Management. Tax: Intuit ProSeries, Drake, Lacerte, CCH Axcess. Audit: ACL, IDEA, AuditBoard. Spreadsheets: Excel (advanced — pivot, VLOOKUP, INDEX/MATCH, Power Query, VBA).
+ERP / accounting: NetSuite, QuickBooks (Online + Desktop), Sage Intacct, Xero, SAP, Oracle Financials, Workday Financial Management. Tax: Intuit ProSeries, Drake, Lacerte, CCH Axcess. Audit: ACL, IDEA, AuditBoard. Spreadsheets: Excel (advanced: pivot, VLOOKUP, INDEX/MATCH, Power Query, VBA).
 
 Free tool
 
@@ -4117,13 +4127,13 @@ No. "US GAAP, IFRS, SOX 404" in a Skills block is enough. Don't list ASC topics 
 
 List as "CPA candidate (eligible YYYY)" or "CPA exam in progress (3 of 4 sections passed)." Don't claim CPA until you have the license.
 
-##### Big 4 vs industry — does the resume look different?
+##### Big 4 vs industry: does the resume look different?
 
 Yes. Big 4 audit resumes lean on industry coverage (clients in 5 verticals), engagement complexity, and PCAOB / AICPA standards. Industry resumes lean on company size, close cycle, and ERP fluency. ATSHack reorders emphasis based on the posting.
 
 ##### Does ATSHack work for staff accountant, senior accountant, controller, CFO?
 
-Yes. Each level has different scope language; ATSHack preserves what the source resume shows. We don't elevate a senior accountant into a controller — your source has to support it.
+Yes. Each level has different scope language; ATSHack preserves what the source resume shows. We don't elevate a senior accountant into a controller. Your source has to support it.
 
 Your resume, for this posting.
 
@@ -4213,7 +4223,7 @@ Paste your bullets and see which ones are weak, and why.
 
 ### Common ATS pitfalls for business analyst resumes
 
-BA resumes often read like a list of methods, such as requirements gathering, process mapping and stakeholder interviews, without naming the business problem solved. Recruiters and hiring managers want to see the outcome — "cut close cycle from 9 to 5.5 days" — not just the method.
+BA resumes often read like a list of methods, such as requirements gathering, process mapping and stakeholder interviews, without naming the business problem solved. Recruiters and hiring managers want to see the outcome: "cut close cycle from 9 to 5.5 days", not just the method.
 
 ### Questions
 
@@ -4257,6 +4267,8 @@ Phoenix, AZ · (602) 555-0164 · tanya.whitlow@example.com · linkedin.com/in/ta
 
 Experience
 
+Bellmont Software, Phoenix, AZ
+
 - Handled 80 to 110 customer tickets per day across email, chat and phone in Zendesk; sustained a 94% CSAT over 18 months.
 
 - Reduced average first-response time from 6.2 hours to 1.4 hours during a queue overhaul; coached 4 new hires through the process.
@@ -4265,6 +4277,8 @@ Experience
 
 - Translated 12 macros and 40 help articles into Spanish; lifted Spanish-language CSAT from 81% to 93%.
 
+Copper State Mobile, Mesa, AZ
+
 - Took 60+ calls a day with a 92% first-call resolution rate and the team’s lowest repeat-contact rate.
 
 Education
@@ -4272,6 +4286,8 @@ Education
 Skills
 
 Salesforce Service Cloud, Zendesk, Intercom, Freshdesk, CSAT, NPS, first-call resolution, ticket queue
+
+The numbers show the kind of figure to use, from your own record.
 
 ### Keywords recruiters search for in customer service
 
@@ -4367,7 +4383,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/resume-examples/data-analyst.html>
 
-A data analyst resume is scanned for the literal stack — SQL, Python, Tableau, Power BI, Looker — and for measurable business impact. Workday and Greenhouse parsers grab tool names from the Skills block. Recruiters scan bullets for percentages and dollar amounts. If your resume has the tools but no quantified outcome, it gets a low score even with a perfect skills match.
+A data analyst resume is scanned for the literal stack: SQL, Python, Tableau, Power BI, Looker, and for measurable business impact. Workday and Greenhouse parsers grab tool names from the Skills block. Recruiters scan bullets for percentages and dollar amounts. If your resume has the tools but no quantified outcome, it gets a low score even with a perfect skills match.
 
 Wei Zhang
 
@@ -4427,7 +4443,7 @@ The literal strings ATS parsers and recruiter Boolean searches scan for. Lift th
 
 ### Tools, frameworks, and certifications
 
-Languages: SQL (every dialect), Python (pandas, NumPy, scikit-learn), R. BI: Tableau, Power BI, Looker, Mode, Metabase, Hex. Warehouses: Snowflake, BigQuery, Redshift, Databricks. Spreadsheets: Excel, Google Sheets (advanced — VLOOKUP, pivot tables, Apps Script).
+Languages: SQL (every dialect), Python (pandas, NumPy, scikit-learn), R. BI: Tableau, Power BI, Looker, Mode, Metabase, Hex. Warehouses: Snowflake, BigQuery, Redshift, Databricks. Spreadsheets: Excel, Google Sheets (advanced: VLOOKUP, pivot tables, Apps Script).
 
 Free tool
 
@@ -4435,7 +4451,7 @@ Paste your bullets and see which ones are weak, and why.
 
 ### Common ATS pitfalls for data analyst resumes
 
-Data analyst resumes typically over-list tools and under-quantify impact. Listing 14 BI tools in a Skills section is fine; what's missing is the business number — "reduced churn by 6 points," "saved finance 18 hours/week," "drove $1.4M ARR change." The numbers don't have to be huge, but they have to exist.
+Data analyst resumes typically over-list tools and under-quantify impact. Listing 14 BI tools in a Skills section is fine; what's missing is the business number: "reduced churn by 6 points," "saved finance 18 hours/week," "drove $1.4M ARR change." The numbers don't have to be huge, but they have to exist.
 
 ### Questions
 
@@ -4443,17 +4459,17 @@ Data analyst resumes typically over-list tools and under-quantify impact. Listin
 
 No. "SQL (Snowflake, Postgres, BigQuery)" is enough. Listing "PL/SQL, T-SQL, ANSI SQL, BigQuery SQL" looks like padding.
 
-##### What's more important — Python or SQL?
+##### What's more important, Python or SQL?
 
 SQL. Every data analyst job description requires SQL; Python is increasingly common but still optional at non-tech companies. Lead with SQL on your skills line, mention Python second.
 
 ##### Do I need a portfolio of dashboards?
 
-Helpful for entry-level. Tableau Public or a personal Hex/Looker portfolio with 3–5 cleanly-built dashboards beats a list of bullet points. Senior analysts skip the portfolio and lean on company impact.
+Helpful for entry-level. Tableau Public or a personal Hex/Looker portfolio with 3 to 5 cleanly-built dashboards beats a list of bullet points. Senior analysts skip the portfolio and lean on company impact.
 
 ##### Does ATSHack handle technical bullet language correctly?
 
-Yes. We preserve SQL function names, Python library names, and BI tool names verbatim — they're load-bearing for the keyword match.
+Yes. We preserve SQL function names, Python library names, and BI tool names verbatim. They're load-bearing for the keyword match.
 
 Your resume, for this posting.
 
@@ -4579,7 +4595,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/resume-examples/marketing-manager.html>
 
-Marketing manager resumes are scored on channels owned, budgets managed, and quantified outcomes (CAC, LTV, MQLs, pipeline, brand metrics). The hardest part is the keyword sprawl — a single posting can require SEO, paid media, lifecycle, brand, and content keywords all at once. ATSHack flags which of those keywords your source resume already supports and which are missing.
+Marketing manager resumes are scored on channels owned, budgets managed, and quantified outcomes (CAC, LTV, MQLs, pipeline, brand metrics). The hardest part is the keyword sprawl: a single posting can require SEO, paid media, lifecycle, brand, and content keywords all at once. ATSHack flags which of those keywords your source resume already supports and which are missing.
 
 Sofia Alvarez
 
@@ -4657,7 +4673,7 @@ Marketing manager resumes lose to mid-career applicants when they describe chann
 
 ##### What if I don't know my CAC or LTV?
 
-Use what you can verify — total spend, leads generated, conversion rate, retention. "Drove 4,200 MQLs in Q3" is fine if you don't have the full unit economics.
+Use what you can verify: total spend, leads generated, conversion rate, retention. "Drove 4,200 MQLs in Q3" is fine if you don't have the full unit economics.
 
 ##### Should I lead with channels or programs?
 
@@ -4669,7 +4685,7 @@ List the marketing automation platform (HubSpot or Marketo), the CRM (Salesforce
 
 ##### Does ATSHack handle product marketing manager roles too?
 
-Yes. PMM resumes look different from growth or demand-gen — more positioning, messaging, sales enablement, launch — and ATSHack preserves that emphasis when the source resume has it.
+Yes. PMM resumes look different from growth or demand-gen, more positioning, messaging, sales enablement, launch, and ATSHack preserves that emphasis when the source resume has it.
 
 Your resume, for this posting.
 
@@ -4685,7 +4701,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/resume-examples/operations-manager.html>
 
-Operations manager resumes are scored on what was owned (cost, throughput, headcount, regions, sites, P&L), the systems used to manage it (ERP, WMS, OMS, Lean tools), and the quantified improvements made. The trap: "managed operations" is the kind of phrase that scans for nothing. Replace every generic verb with a number — heads, dollars, hours, percent, units.
+Operations manager resumes are scored on what was owned (cost, throughput, headcount, regions, sites, P&L), the systems used to manage it (ERP, WMS, OMS, Lean tools), and the quantified improvements made. The trap: "managed operations" is the kind of phrase that scans for nothing. Replace every generic verb with a number: heads, dollars, hours, percent, units.
 
 Tom Hartigan
 
@@ -4761,7 +4777,7 @@ Ops resumes typically describe activities ("managed operations, oversaw warehous
 
 ##### What if I don't have P&L responsibility yet?
 
-Lead with the next-most-credible scope — labor budget, headcount, site count, throughput volume. "Managed a 32-person team across 2 shifts" is fine without P&L.
+Lead with the next-most-credible scope: labor budget, headcount, site count, throughput volume. "Managed a 32-person team across 2 shifts" is fine without P&L.
 
 ##### Do I need Six Sigma certification?
 
@@ -4773,7 +4789,7 @@ Same numbers, different scale. For example, "Owned $400k DC budget, 6 FTEs" is c
 
 ##### Does ATSHack work for ops in healthcare, retail, manufacturing, tech, or supply chain?
 
-Yes. Each industry has its own keyword pack — HIPAA for healthcare, OSHA for manufacturing, SLA for tech ops, OTIF for supply chain. ATSHack reads the posting and emphasizes the right pack from your source resume.
+Yes. Each industry has its own keyword pack: HIPAA for healthcare, OSHA for manufacturing, SLA for tech ops, OTIF for supply chain. ATSHack reads the posting and emphasizes the right pack from your source resume.
 
 Your resume, for this posting.
 
@@ -4861,7 +4877,7 @@ Paste your bullets and see which ones are weak, and why.
 
 ### Common ATS pitfalls for product manager resumes
 
-PM resumes fail when they read like a feature changelog ("shipped X, shipped Y, shipped Z") without business context. Every bullet should answer "why does the company care?" — revenue, retention, conversion, time-to-value, NPS. Without those numbers, the resume looks like an engineering manager's resume, which is a different job and a different keyword set.
+PM resumes fail when they read like a feature changelog ("shipped X, shipped Y, shipped Z") without business context. Every bullet should answer "why does the company care?": revenue, retention, conversion, time-to-value, NPS. Without those numbers, the resume looks like an engineering manager's resume, which is a different job and a different keyword set.
 
 ### Questions
 
@@ -4983,7 +4999,7 @@ List CSM (Certified ScrumMaster) prominently, then PMI-ACP if you have it. PMP i
 
 ##### How do I show "managing managers" on my resume?
 
-Use the Scope line on each role: "Led a team of 4 PMs and 1 program coordinator," or "Owned a $12M portfolio with 3 direct PM reports." Don't bury it in a bullet — make it visible.
+Use the Scope line on each role: "Led a team of 4 PMs and 1 program coordinator," or "Owned a $12M portfolio with 3 direct PM reports." Don't bury it in a bullet. Make it visible.
 
 ##### Does ATSHack work for technical project managers (TPM)?
 
@@ -5003,7 +5019,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/resume-examples/sales-representative.html>
 
-Sales rep resumes are scored almost entirely on quota attainment, deal size, and tenure. Recruiters and sales managers verify quota numbers via reference checks, so inflation isn't worth it. ATSHack will not pad quota numbers — it surfaces what's on your source resume and reformats for ATS parsing. The format that wins: company, role, dates, then quota + attainment + top deals + tooling on every position.
+Sales rep resumes are scored almost entirely on quota attainment, deal size, and tenure. Recruiters and sales managers verify quota numbers via reference checks, so inflation isn't worth it. ATSHack will not pad quota numbers. It surfaces what's on your source resume and reformats for ATS parsing. The format that wins: company, role, dates, then quota + attainment + top deals + tooling on every position.
 
 Brent Marchetti
 
@@ -5081,15 +5097,15 @@ Sales resumes fail when they describe activities (for example, "prospected, qual
 
 ##### What if my company didn't share quota with reps?
 
-Use the verifiable proxy — total ARR closed, number of deals, average ACV. "Closed $2.1M ARR across 14 logos" is still credible without an explicit quota number.
+Use the verifiable proxy: total ARR closed, number of deals, average ACV. "Closed $2.1M ARR across 14 logos" is still credible without an explicit quota number.
 
 ##### Do I list President's Club?
 
-Yes — it's a verifiable signal. List year and rank if known ("President's Club FY23 — top 8% globally").
+Yes. It's a verifiable signal. List year and rank if known ("President's Club FY23, top 8% globally").
 
 ##### Should I include SPIFs and short-term contests?
 
-No. President's Club, top-X-of-N, year-end ranks — all good. SPIFs from a single quarter look like padding.
+No. President's Club, top-X-of-N, year-end ranks, all good. SPIFs from a single quarter look like padding.
 
 ##### Does ATSHack handle SDR/BDR resumes too?
 
@@ -5179,13 +5195,13 @@ Paste your bullets and see which ones are weak, and why.
 
 ### Common ATS pitfalls for software engineer resumes
 
-Most software-engineer resumes fail two ATS rules: they list languages and frameworks inside bullet text instead of a dedicated Skills section (so keyword scans miss the literal string match), and they describe what the team did rather than what the candidate shipped. Fix both: lift every language, framework, and cloud platform into a top Skills block, and rewrite team bullets in the first person — "built" not "helped build," "shipped" not "contributed to," "owned" not "was responsible for."
+Most software-engineer resumes fail two ATS rules: they list languages and frameworks inside bullet text instead of a dedicated Skills section (so keyword scans miss the literal string match), and they describe what the team did rather than what the candidate shipped. Fix both: lift every language, framework, and cloud platform into a top Skills block, and rewrite team bullets in the first person: "built" not "helped build," "shipped" not "contributed to," "owned" not "was responsible for."
 
 ### Questions
 
 ##### Do I need to list every language on my resume?
 
-List every language you'd be comfortable being asked about in a coding interview. ATS keyword scans match literal strings, so if a posting says "Python" and your resume only says "backend development," it doesn't score. But don't list languages you can't whiteboard in — recruiters do call references, and inflated language lists are a fast way to lose an offer.
+List every language you'd be comfortable being asked about in a coding interview. ATS keyword scans match literal strings, so if a posting says "Python" and your resume only says "backend development," it doesn't score. But don't list languages you can't whiteboard in. Recruiters do call references, and inflated language lists are a fast way to lose an offer.
 
 ##### Should I include side projects?
 
@@ -5193,11 +5209,11 @@ Include projects when they show relevant skills or results that your work histor
 
 ##### What about a GitHub or portfolio link?
 
-Include a GitHub link if your top repos are pinned, have READMEs, and were updated in the last year. A bare GitHub with a single fork doesn't help. For senior roles, link to a 1–2 page case-study site instead.
+Include a GitHub link if your top repos are pinned, have READMEs, and were updated in the last year. A bare GitHub with a single fork doesn't help. For senior roles, link to a 1 to 2 page case-study site instead.
 
 ##### Does ATSHack work for senior/staff/principal SWE roles?
 
-Yes. Senior+ resumes lean on scope (team size, system scope, cross-org influence) and ATSHack preserves that emphasis when your source resume has it. We won't add scope you didn't list — it has to come from the source.
+Yes. Senior+ resumes lean on scope (team size, system scope, cross-org influence) and ATSHack preserves that emphasis when your source resume has it. We won't add scope you didn't list. It has to come from the source.
 
 Your resume, for this posting.
 
@@ -5213,7 +5229,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/resume-examples/ux-designer.html>
 
-UX designer resumes get scored on tools (Figma, Sketch, design systems), shipped products, and research. The risk for designers is that bullets read like a process diary — "conducted user research, ideated solutions, iterated wireframes" — without naming the actual product or the actual outcome. The bullet that wins names the product, the user, the metric, and the stakeholder.
+UX designer resumes get scored on tools (Figma, Sketch, design systems), shipped products, and research. The risk for designers is that bullets read like a process diary: "conducted user research, ideated solutions, iterated wireframes", without naming the actual product or the actual outcome. The bullet that wins names the product, the user, the metric, and the stakeholder.
 
 Ben Carter
 
@@ -5225,7 +5241,7 @@ Experience
 
 - Built and maintained a 240-component Figma design system used by 18 designers and 60 engineers across 7 product squads.
 
-- Ran 9 usability studies with 6–8 participants each; identified the top 3 friction points in the onboarding flow that drove a 22% activation lift.
+- Ran 9 usability studies with 6 to 8 participants each; identified the top 3 friction points in the onboarding flow that drove a 22% activation lift.
 
 - Led accessibility remediation across 14 web flows to WCAG 2.1 AA; reduced reported accessibility tickets 78%.
 
@@ -5283,13 +5299,13 @@ Paste your bullets and see which ones are weak, and why.
 
 ### Common ATS pitfalls for ux designer resumes
 
-UX resumes fail when they describe deliverables ("created wireframes, ran research, made prototypes") without naming the user or the product. Every bullet should answer "what shipped, who used it, what changed." If the project never shipped, frame it as research that informed a decision — even unfinished work has measurable outcomes if you frame it as influence.
+UX resumes fail when they describe deliverables ("created wireframes, ran research, made prototypes") without naming the user or the product. Every bullet should answer "what shipped, who used it, what changed." If the project never shipped, frame it as research that informed a decision. Even unfinished work has measurable outcomes if you frame it as influence.
 
 ### Questions
 
 ##### Do I need a portfolio link?
 
-Yes — at the top of the resume next to your contact info. A live URL with 3–5 case studies is the minimum for any mid+ UX role. Behance and Dribbble are weaker signals than a self-hosted portfolio.
+Yes. At the top of the resume next to your contact info. A live URL with 3 to 5 case studies is the minimum for any mid+ UX role. Behance and Dribbble are weaker signals than a self-hosted portfolio.
 
 ##### What's the right way to list design systems work?
 
@@ -5297,7 +5313,7 @@ Name the company, the system (for example "the Fernhill Design System"), the sco
 
 ##### Should I show research bullets if I'm a visual designer?
 
-Yes — even if you don't lead research, listing collaboration with researchers and synthesis of research into design decisions is a credible signal of mature UX practice.
+Yes. Even if you don't lead research, listing collaboration with researchers and synthesis of research into design decisions is a credible signal of mature UX practice.
 
 ##### Does ATSHack handle product design vs UX research vs UX writing?
 
@@ -5353,13 +5369,13 @@ The first call's most important moment. Never anchor first if you can help it. T
 
 If they push back: "My current comp is in the [broad range] band, but I'm flexible on structure. The bigger questions for me are scope, growth, and equity. If those line up, the cash piece tends to work itself out. What's the band on your side?"
 
-If they insist on a number: "Based on what I've seen for similar roles in [city/market], I'd expect base in the [number]–[number+15-20%] range, with the equity and bonus structure making up the difference. But I'd rather hear what you have in mind. You'll know better than I do what's competitive at [Company]."
+If they insist on a number: "Based on what I've seen for similar roles in [city/market], I'd expect base in the [number] to [number+15-20%] range, with the equity and bonus structure making up the difference. But I'd rather hear what you have in mind. You'll know better than I do what's competitive at [Company]."
 
 02
 
 ### Countering the first offer
 
-Counter at +10–15% of base. Always counter once. Recruiters expect it and have authority to move. Send by email so they can forward it up the chain.
+Counter at +10 to 15% of base. Always counter once. Recruiters expect it and have authority to move. Send by email so they can forward it up the chain.
 
 Subject: [Role] offer, quick thoughts
 
@@ -5367,7 +5383,7 @@ Hi [Name],
 
 Thanks for the offer. I'm genuinely excited about the role and the team. I want to talk through a couple of pieces before I sign.
 
-On base, I was hoping for [target number, +10–15% over their offer]. The reason: [pick one or two: my current comp, a competing offer, market data for the role, the scope they described in interviews]. The work itself is what's pulling me in, but the number needs to land in a range that reflects the level we discussed.
+On base, I was hoping for [target number, +10 to 15% over their offer]. The reason: [pick one or two: my current comp, a competing offer, market data for the role, the scope they described in interviews]. The work itself is what's pulling me in, but the number needs to land in a range that reflects the level we discussed.
 
 I'd also love to talk through the equity refresh schedule and signing bonus. Happy to be flexible on the mix if total comp lines up.
 
@@ -5409,9 +5425,9 @@ I'm not pushing on the number yet. Just want to make sure I'm comparing offers f
 
 ### "I need a few days" (the polite hold)
 
-When they want an answer today and you don't have one. Buys you 48–72 hours to think, talk to your partner, finish other interviews, or counter.
+When they want an answer today and you don't have one. Buys you 48 to 72 hours to think, talk to your partner, finish other interviews, or counter.
 
-"I really appreciate the offer and want to give it the consideration it deserves. Could I have until [day, 2–3 days out] to come back with a final answer? I'm finishing up another conversation and want to make sure I'm comparing fairly. The goal is to be sure when I sign with you that I'm fully in.
+"I really appreciate the offer and want to give it the consideration it deserves. Could I have until [day, 2 to 3 days out] to come back with a final answer? I'm finishing up another conversation and want to make sure I'm comparing fairly. The goal is to be sure when I sign with you that I'm fully in.
 
 If anything time-sensitive on your side makes that hard, let me know and we can find a middle ground."
 
@@ -5463,6 +5479,8 @@ Number first
 
 Each line below is moved to the front of its bullet, using only the figures already on your resume. Press a row to move that figure.
 
+Move every figure to the front
+
 - Quota attainment The number up front, with the quota it was measured against.
 
 - Deal size Average deal size, in the first words of the bullet.
@@ -5477,7 +5495,7 @@ Each line below is moved to the front of its bullet, using only the figures alre
 
 - Methodology and segment MEDDIC, Challenger, Sandler, SPIN; SMB, mid-market or enterprise.
 
-- Title“Account Executive” or “Business Development Representative”, matching the role without raising seniority.
+- Title “Account Executive” or “Business Development Representative”, matching the role without raising seniority.
 
 Derek Hollis, bullets as they sit in the source resume
 
@@ -5597,7 +5615,7 @@ Hard working and reliable team player looking for a position with a growing comp
 
 WORK EXPERIENCE:
 
-Corner Market, Mesquite TX — Cashier (3/2021), Shift Supervisor (11/2021 - current)
+Corner Market, Mesquite TX, Cashier (3/2021), Shift Supervisor (11/2021 - current)
 
 - Responsible for supervising the store on nights and weekends (store does about $45K a week), key holder
 
@@ -5733,7 +5751,7 @@ Hard working and reliable team player looking for a position with a growing comp
 
 WORK EXPERIENCE:
 
-Corner Market, Mesquite TX — Cashier (3/2021), Shift Supervisor (11/2021 - current)
+Corner Market, Mesquite TX, Cashier (3/2021), Shift Supervisor (11/2021 - current)
 
 - Responsible for supervising the store on nights and weekends (store does about $45K a week), key holder
 
@@ -5865,7 +5883,7 @@ Hard working and reliable team player looking for a position with a growing comp
 
 WORK EXPERIENCE:
 
-Corner Market, Mesquite TX — Cashier (3/2021), Shift Supervisor (11/2021 - current)
+Corner Market, Mesquite TX, Cashier (3/2021), Shift Supervisor (11/2021 - current)
 
 - Responsible for supervising the store on nights and weekends (store does about $45K a week), key holder
 
@@ -6067,7 +6085,7 @@ Agile is a widely used keyword in software, IT, and product postings. ATS parser
 
 ### Sample bullet templates that prove Agile
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Replaced quarterly waterfall releases with 2-week Scrum sprints across 4 squads (28 engineers), cutting time-to-production from 90 days to 11 days.
 
@@ -6139,11 +6157,11 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/skills/aws.html>
 
-AWS is a widely used cloud platform in US tech postings. ATS parsers match "AWS" as a literal but recruiters look for the specific services used — EC2, S3, Lambda, RDS, ECS/EKS, CloudFront, IAM, VPC. Listing 30 services is padding; listing the 6–8 you've used in production is signal.
+AWS is a widely used cloud platform in US tech postings. ATS parsers match "AWS" as a literal but recruiters look for the specific services used: EC2, S3, Lambda, RDS, ECS/EKS, CloudFront, IAM, VPC. Listing 30 services is padding; listing the 6 to 8 you've used in production is signal.
 
 ### Sample bullet templates that prove AWS
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Architected a serverless data pipeline on AWS Lambda + S3 + DynamoDB; processed 18M events/day at $480/month run rate.
 
@@ -6193,7 +6211,7 @@ Paste a job description and get the words it is scanning for. Runs in your brows
 
 ##### Should I list every AWS service I've touched?
 
-No. List the 6–10 services you've used in production. "EC2, S3, Lambda, RDS, ECS, CloudFront, IAM" beats a list of 25 names.
+No. List the 6 to 10 services you've used in production. "EC2, S3, Lambda, RDS, ECS, CloudFront, IAM" beats a list of 25 names.
 
 ##### Do AWS certifications matter?
 
@@ -6221,11 +6239,11 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/skills/excel.html>
 
-Excel remains among the most-required spreadsheet skills across finance, accounting, ops, HR, and business analyst postings. ATS parsers match the literal "Excel" — list it. The differentiator at mid+ level is what you've built — financial models, pivot tables, Power Query workflows, VBA macros — not just the keyword.
+Excel remains among the most-required spreadsheet skills across finance, accounting, ops, HR, and business analyst postings. ATS parsers match the literal "Excel": list it. The differentiator at mid+ level is what you've built: financial models, pivot tables, Power Query workflows, VBA macros, not just the keyword.
 
 ### Sample bullet templates that prove Excel
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Built a 12-tab three-statement financial model in Excel; reduced quarterly forecasting time from 3 days to 6 hours.
 
@@ -6265,13 +6283,13 @@ Paste a job description and get the words it is scanning for. Runs in your brows
 
 ### Questions
 
-##### What's worth more — Excel or Google Sheets?
+##### What's worth more, Excel or Google Sheets?
 
 Excel for finance, accounting, banking, and traditional enterprise. Google Sheets for tech, startups, and SaaS-native companies. List both if you're comfortable; lead with whichever the posting emphasizes.
 
 ##### Do I need VBA on my Excel resume?
 
-Helpful for finance/accounting roles where automation saves real hours. Skip it for tech/startup roles — Python is the expected automation language there.
+Helpful for finance/accounting roles where automation saves real hours. Skip it for tech/startup roles. Python is the expected automation language there.
 
 ##### What about Power Query and Power Pivot?
 
@@ -6299,7 +6317,7 @@ Java is a widely used language in financial-services, insurance, telecom, and la
 
 ### Sample bullet templates that prove Java
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Built and shipped a Spring Boot 3 microservice on Java 21 + Postgres + Kafka; handled 12k req/s with p95 latency 35ms.
 
@@ -6345,11 +6363,11 @@ Paste a job description and get the words it is scanning for. Runs in your brows
 
 ##### Should I list Spring separately from Java?
 
-Yes — Spring Boot is the most-searched Java framework. "Java (Spring Boot, Spring Cloud, Hibernate)" is the right format.
+Yes. Spring Boot is the most-searched Java framework. "Java (Spring Boot, Spring Cloud, Hibernate)" is the right format.
 
 ##### What about Kotlin on a Java resume?
 
-Helpful for Android and modern back-end shops. List separately under languages: "Java, Kotlin." Don't blend them — recruiters want to know which one you're stronger in.
+Helpful for Android and modern back-end shops. List separately under languages: "Java, Kotlin." Don't blend them. Recruiters want to know which one you're stronger in.
 
 ##### Do I need Java 17 LTS or Java 21 LTS to be current?
 
@@ -6373,11 +6391,11 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/skills/javascript.html>
 
-JavaScript is a most-required language in front-end and full-stack postings. ATS parsers match the literal string. Recruiters look for the framework (React, Next.js, Vue, Svelte), the runtime (Node.js, Bun, Deno), and the year — modern JavaScript work in 2026 implies TypeScript fluency.
+JavaScript is a most-required language in front-end and full-stack postings. ATS parsers match the literal string. Recruiters look for the framework (React, Next.js, Vue, Svelte), the runtime (Node.js, Bun, Deno), and the year: modern JavaScript work in 2026 implies TypeScript fluency.
 
 ### Sample bullet templates that prove JavaScript
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Built and shipped a React 18 + TypeScript dashboard used by 12k weekly users; reduced bundle size 38% via code splitting and tree shaking.
 
@@ -6457,7 +6475,7 @@ Project management is one of the most-searched skill keywords across constructio
 
 ### Sample bullet templates that prove project management
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Delivered a 14-month, $4.2M ERP migration on schedule and 6% under budget; coordinated 5 vendors and a 22-person internal team across 3 time zones.
 
@@ -6507,7 +6525,7 @@ No. Pair it with the methodology ("Agile project management" or "Waterfall proje
 
 ##### Do I need PMP for an entry-level PM role?
 
-No — PMP requires 4,500–7,500 hours of project management experience. CSM is the entry-level certification path.
+No. PMP requires 4,500 to 7,500 hours of project management experience. CSM is the entry-level certification path.
 
 ##### What if I've managed projects without the title 'Project Manager'?
 
@@ -6531,11 +6549,11 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/skills/python.html>
 
-Python is one of the most-searched skill keywords across software, data, and ML postings. ATS parsers match the literal string "Python" so it belongs in a Skills block at the top, but recruiters look beyond the keyword for proof — frameworks (Django, FastAPI, pandas, scikit-learn), shipped systems, and concrete versions of the language used (3.10+ for type hints, async).
+Python is one of the most-searched skill keywords across software, data, and ML postings. ATS parsers match the literal string "Python" so it belongs in a Skills block at the top, but recruiters look beyond the keyword for proof: frameworks (Django, FastAPI, pandas, scikit-learn), shipped systems, and concrete versions of the language used (3.10+ for type hints, async).
 
 ### Sample bullet templates that prove Python
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Built and shipped a [system] in Python 3.11 using FastAPI + asyncio, handling [N] req/s with p95 latency under [X]ms.
 
@@ -6583,11 +6601,11 @@ Paste a job description and get the words it is scanning for. Runs in your brows
 
 ##### Where should Python go on my resume?
 
-Top of a dedicated Skills section as the first language. Then in role bullets where you used it — but only when the bullet has a result, not just "used Python."
+Top of a dedicated Skills section as the first language. Then in role bullets where you used it, but only when the bullet has a result, not just "used Python."
 
 ##### Should I list every Python library I know?
 
-List the 5–8 most relevant to the role. "Python (pandas, NumPy, scikit-learn, PyTorch, FastAPI)" is enough for a data-engineering role; longer lists look like padding.
+List the 5 to 8 most relevant to the role. "Python (pandas, NumPy, scikit-learn, PyTorch, FastAPI)" is enough for a data-engineering role; longer lists look like padding.
 
 ##### What's a Python version worth listing?
 
@@ -6611,11 +6629,11 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/skills/salesforce.html>
 
-Salesforce is a widely used CRM in enterprise US sales, marketing, and customer service postings. ATS parsers match "Salesforce" as a literal, but recruiters look for the specific cloud used — Sales Cloud, Service Cloud, Marketing Cloud, Pardot, Experience Cloud — and the role taken (admin, developer, end user, business analyst).
+Salesforce is a widely used CRM in enterprise US sales, marketing, and customer service postings. ATS parsers match "Salesforce" as a literal, but recruiters look for the specific cloud used: Sales Cloud, Service Cloud, Marketing Cloud, Pardot, Experience Cloud, and the role taken (admin, developer, end user, business analyst).
 
 ### Sample bullet templates that prove Salesforce
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Administered Salesforce Sales Cloud for a 60-person sales org; built 14 reports, 8 dashboards, and 22 workflow rules used daily.
 
@@ -6663,11 +6681,11 @@ Both. Salesforce (Sales Cloud, Service Cloud) matches the broad ATS string and t
 
 ##### Do Salesforce certifications matter?
 
-Yes — Admin, Advanced Admin, Platform Developer I/II, and the role-specific certs (Sales Cloud Consultant, Service Cloud Consultant) all show up in recruiter Boolean searches.
+Yes. Admin, Advanced Admin, Platform Developer I/II, and the role-specific certs (Sales Cloud Consultant, Service Cloud Consultant) all show up in recruiter Boolean searches.
 
 ##### What if I'm a sales rep using Salesforce, not an admin?
 
-Mention Salesforce in your tools/skills line as an end user. Don't claim admin work you didn't do — Salesforce admins verify quickly.
+Mention Salesforce in your tools/skills line as an end user. Don't claim admin work you didn't do. Salesforce admins verify quickly.
 
 ##### Is Salesforce experience portable to HubSpot?
 
@@ -6687,11 +6705,11 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/skills/sql.html>
 
-SQL is among the most-required skills across data analyst, business analyst, data engineer, and analytics engineer postings. ATS parsers match "SQL" as a literal, but the deeper signal is which dialect (Postgres, MySQL, Snowflake, BigQuery, Redshift, T-SQL) and what you've actually queried — production warehouses, transactional databases, data marts.
+SQL is among the most-required skills across data analyst, business analyst, data engineer, and analytics engineer postings. ATS parsers match "SQL" as a literal, but the deeper signal is which dialect (Postgres, MySQL, Snowflake, BigQuery, Redshift, T-SQL) and what you've actually queried: production warehouses, transactional databases, data marts.
 
 ### Sample bullet templates that prove SQL
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Wrote 200+ production SQL queries against a 4TB Snowflake warehouse; reduced finance team's manual reporting time by 18 hours per week.
 
@@ -6739,7 +6757,7 @@ No. "SQL (Snowflake, Postgres, BigQuery)" is enough. Listing PL/SQL, T-SQL, ANSI
 
 ##### What if I've only done basic SELECT/JOIN?
 
-Be honest. Recruiters at data shops will ask you to write window functions and CTEs in the interview. "SQL — basic" is fine for entry-level analyst roles.
+Be honest. Recruiters at data shops will ask you to write window functions and CTEs in the interview. "SQL: basic" is fine for entry-level analyst roles.
 
 ##### Do I need dbt on my resume to compete?
 
@@ -6763,11 +6781,11 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/skills/tableau.html>
 
-Tableau is a widely recognized BI tool name in non-tech enterprise (finance, healthcare, retail, government). ATS parsers match "Tableau" as a literal. The deeper signal recruiters look for is the dashboard scope — number of users served, frequency of use, and business decisions enabled.
+Tableau is a widely recognized BI tool name in non-tech enterprise (finance, healthcare, retail, government). ATS parsers match "Tableau" as a literal. The deeper signal recruiters look for is the dashboard scope: number of users served, frequency of use, and business decisions enabled.
 
 ### Sample bullet templates that prove Tableau
 
-Use these as a structural template — verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
 
 - Built a Tableau dashboard tracking customer churn across 12 cohorts; identified a 6-point retention lift opportunity that drove a $1.4M ARR change.
 
@@ -6803,13 +6821,13 @@ Paste a job description and get the words it is scanning for. Runs in your brows
 
 ### Questions
 
-##### Tableau or Power BI — which should I list?
+##### Tableau or Power BI: which should I list?
 
 List whichever you've actually built dashboards in. If you've done both, list both: "Tableau, Power BI." Tableau is common in non-tech enterprise; Power BI is common in Microsoft shops.
 
 ##### Do I need Tableau Public to prove my work?
 
-Helpful for entry-level. A Tableau Public profile with 3–5 published dashboards is a credible signal. Senior analysts skip it and lean on company impact numbers.
+Helpful for entry-level. A Tableau Public profile with 3 to 5 published dashboards is a credible signal. Senior analysts skip it and lean on company impact numbers.
 
 ##### What about Tableau certifications?
 
@@ -6817,7 +6835,7 @@ Tableau Desktop Specialist and Tableau Certified Data Analyst are recognized but
 
 ##### How do I show 'I built a complex calculated field' on a resume?
 
-Don't. Recruiters don't read at that level of detail. Show the dashboard outcome — users, frequency, decisions enabled — not the underlying mechanics.
+Don't. Recruiters don't read at that level of detail. Show the dashboard outcome: users, frequency, decisions enabled, not the underlying mechanics.
 
 Your resume, for this posting.
 
@@ -6833,7 +6851,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/tailor-resume-to-job-description.html>
 
-A common reason qualified people get screened out is not their experience — it is that their resume does not use the same words as the posting. ATS software can compare resume language with posting requirements, so tailor the wording to the specific role rather than reusing one generic version everywhere. ATSHack reads the job description, rewrites your existing resume to match it, and hands you a finished PDF and DOCX for $1.
+A common reason qualified people get screened out is not their experience; it is that their resume does not use the same words as the posting. ATS software can compare resume language with posting requirements, so tailor the wording to the specific role rather than reusing one generic version everywhere. ATSHack reads the job description, rewrites your existing resume to match it, and hands you a finished PDF and DOCX for $1.
 
 Four changes, one at a time
 
@@ -6841,25 +6859,37 @@ Four changes, one at a time
 
 One sample role. Pick a change and see only that change applied. Nothing is added in any of them.
 
+Before Keyword match Bullet order Skills alignment Phrasing
+
 Corner Market, Mesquite, TX
 
-- Dealt with upset customers, refunds and exchanges Dealt with customer escalations, refunds and exchanges Handled upset customers, refunds and exchanges
+- Before Dealt with upset customers, refunds and exchangesKeyword match Dealt with customer escalations, refunds and exchangesPhrasing Handled upset customers, refunds and exchanges
 
-- Responsible for setting shifts for 12 associates each week Responsible for scheduling for 12 associates each week Set shifts for 12 associates each week
+- Before Responsible for setting shifts for 12 associates each weekKeyword match Responsible for scheduling for 12 associates each weekPhrasing Set shifts for 12 associates each week
 
-- Helped train new hires on the register and store rules (about 15 people)Helped train new hires on the register and store rules (about 15 people)Helped train new hires on the register and store rules (about 15 people)
+- Helped train new hires on the register and store rules (about 15 people)
 
-- Counted the drawers and did the night deposit, never came up short Counted the drawers and did the night deposit, never came up short Count drawers and prepare the nightly deposit, with no shortages
+- Before Counted the drawers and did the night deposit, never came up shortPhrasing Count drawers and prepare the nightly deposit, with no shortages
 
 Skills
 
-The line as the resume had it. The posting asks for scheduling, onboarding, customer escalations and cash reconciliation.Keyword match: the posting’s exact terms replace looser wording, where they are true. Order and everything else stay.Bullet order: the most relevant lines move to the top of the role. Not one word changes.Skills alignment: the skills line puts what this employer asked for first. Only skills already on the resume appear.Phrasing: the same accomplishments in the language of the job. The numbers do not change.
+Before Hard worker, team player, cash register, counting money, Word, Excel, bilingual (Spanish)Skills alignment Store Operations · Scheduling · Onboarding and Training · Cash Reconciliation · Inventory Management · Loss Prevention · Customer Escalations · POS Register · Microsoft Excel and Word · Bilingual: English and Spanish
+
+- The line as the resume had it. The posting asks for scheduling, onboarding, customer escalations and cash reconciliation.
+
+- Keyword match: the posting’s exact terms replace looser wording, where they are true. Order and everything else stay.
+
+- Bullet order: the most relevant lines move to the top of the role. Not one word changes.
+
+- Skills alignment: the skills line puts what this employer asked for first. Only skills already on the resume appear.
+
+- Phrasing: the same accomplishments in the language of the job. The numbers do not change.
 
 ### How it works (about 60 seconds)
 
 - Upload your resume. PDF or DOCX.
 
-- Paste the job description. The full posting — the AI reads its keywords, required skills, and the exact titles the employer uses.
+- Paste the job description. The full posting: the AI reads its keywords, required skills, and the exact titles the employer uses.
 
 - Download the tailored resume. Pay once and get a rewritten, ATS-clean PDF and editable DOCX matched to that specific posting.
 
@@ -6867,23 +6897,23 @@ The line as the resume had it. The posting asks for scheduling, onboarding, cust
 
 Tailoring is not rewriting your resume from scratch and it is not lying. Your facts stay identical. What changes:
 
-- Keyword match — the posting's exact terms appear in your summary and bullets where they truthfully apply.
+- Keyword match: the posting's exact terms appear in your summary and bullets where they truthfully apply.
 
-- Bullet order — the most relevant experience moves to the top of each role.
+- Bullet order: the most relevant experience moves to the top of each role.
 
-- Skills alignment — your skills section foregrounds what this employer asked for.
+- Skills alignment: your skills section foregrounds what this employer asked for.
 
-- Phrasing — the same accomplishments, described in the language the job uses.
+- Phrasing: the same accomplishments, described in the language the job uses.
 
-A "Project Coordinator" and a "Program Manager" posting can describe the same work. If your resume says one and the ATS scans for the other, you get filtered — even though you are qualified. Tailoring closes that gap. For more, see why tailoring your resume matters and the keywords that get interviews.
+A "Project Coordinator" and a "Program Manager" posting can describe the same work. If your resume says one and the ATS scans for the other, you get filtered, even though you are qualified. Tailoring closes that gap. For more, see why tailoring your resume matters and the keywords that get interviews.
 
 ### The no-fabrication rule
 
-This is the part that matters: ATSHack only uses content from the resume you upload. It rephrases and reorders what is already there. It will not invent a job, a date, a certification, a metric, or a skill you did not list. Some all-in-one AI resume builders hallucinate fake experience — that is a fast way to fail a reference check. ATSHack does not do that.
+This is the part that matters: ATSHack only uses content from the resume you upload. It rephrases and reorders what is already there. It will not invent a job, a date, a certification, a metric, or a skill you did not list. Some all-in-one AI resume builders hallucinate fake experience. That is a fast way to fail a reference check. ATSHack does not do that.
 
 ### Why pay per resume without an account
 
-Most tools in this space bill a monthly subscription and make you create an account before you see anything. If you only apply to a handful of jobs, that is the wrong shape. ATSHack charges $1 per resume on a $1 path because that is actually what a job seeker needs — a tailored file for this posting, right now. Want the deeper comparison? See the best Jobscan alternatives and ATSHack vs Jobscan.
+Most tools in this space bill a monthly subscription and make you create an account before you see anything. If you only apply to a handful of jobs, that is the wrong shape. ATSHack charges $1 per resume on a $1 path because that is actually what a job seeker needs: a tailored file for this posting, right now. Want the deeper comparison? See the best Jobscan alternatives and ATSHack vs Jobscan.
 
 ### Questions
 
@@ -7229,6 +7259,8 @@ Before: as the sample resume has them
 
 The ticket block
 
+Group my tickets
+
 - OSHA 30-Hour card Completion card, no date
 
 - NCCER Electrical Level 4 Craft level
@@ -7349,6 +7381,8 @@ Two routes to a reader
 
 - Design helps
 
+If a recruiter will read your resume directly through a referral, Enhancv’s design can help.
+
 - You
 
 - The parser reads it first
@@ -7357,7 +7391,7 @@ Two routes to a reader
 
 - A single column wins
 
-If a recruiter will read your resume directly through a referral, Enhancv’s design can help.If it goes through an ATS, plain wins: columns, sidebars and graphics can confuse a parser.
+If it goes through an ATS, plain wins: columns, sidebars and graphics can confuse a parser.
 
 Competitor features on this page are from each company’s public site as ATSHack last recorded them. Prices change and are not repeated here: check the company’s own pricing page for today’s numbers.
 
@@ -7369,7 +7403,7 @@ Competitor features on this page are from each company’s public site as ATSHac
 
 - Model | Tailor existing resume, ATS-plain | Design-forward builder
 
-- Free tier | Free 0–100 grader, no account | Free ATS checker, trial
+- Free tier | Free 0 to 100 grader, no account | Free ATS checker, trial
 
 - Account required | No (for one-off path) | Yes
 
@@ -7429,7 +7463,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/vs-jobscan.html>
 
-Jobscan is an ATS resume scanning tool. It charges $49.95/month (as of Nov 2026) for unlimited match-score scans, side-by-side keyword diffs, and "power edit" suggestions. ATSHack does something different: instead of telling you what is wrong, it rewrites your resume to match the posting and delivers a finished PDF + DOCX for $1.
+Jobscan is an ATS resume scanning tool. It charges $49.95/month (list price) for unlimited match-score scans, side-by-side keyword diffs, and "power edit" suggestions. ATSHack does something different: instead of telling you what is wrong, it rewrites your resume to match the posting and delivers a finished PDF + DOCX for $1.
 
 Where each one wins
 
@@ -7443,7 +7477,7 @@ Where Jobscan wins
 
 - A deep library of educational content on how an ATS scores.
 
-- Side-by-side keyword diffs and “power edit” suggestions ($49.95/month, as of Nov 2026).
+- Side-by-side keyword diffs and “power edit” suggestions ($49.95/month, list price).
 
 Where ATSHack wins
 
@@ -7453,17 +7487,17 @@ Where ATSHack wins
 
 - Only content from the resume you upload; nothing invented.
 
-Competitor prices and features on this page are from each company’s public site as ATSHack last recorded them, in Nov 2026. They change; check the company’s own pricing page for today’s numbers.
+Competitor prices and features on this page are from each company’s public site as ATSHack last recorded them. They change; check the company’s own pricing page for today’s numbers.
 
 ### Side-by-side
 
 - Dimension | ATSHack | Jobscan
 
-- Cheapest paid | Per-resume tailoring | Monthly rate listed above (as of Nov 2026)
+- Cheapest paid | Per-resume tailoring | Monthly rate listed above
 
-- Subscription | Optional ($15/mo or $99/yr) | Monthly subscription at the rate listed above (as of Nov 2026)
+- Subscription | Optional ($15/mo or $99/yr) | Monthly subscription at the rate listed above
 
-- Free tier | Free 0–100 grader, no account | 5 free scans, then paywalled
+- Free tier | Free 0 to 100 grader, no account | 5 free scans, then paywalled
 
 - Output | Tailored PDF + DOCX | Match score + keyword diff + suggestions
 
@@ -7477,7 +7511,7 @@ Competitor prices and features on this page are from each company’s public sit
 
 ### Pricing: pay per resume or subscribe monthly
 
-Jobscan Premium is $49.95/month, billed monthly (as of Nov 2026). That's the math even if you only need to tailor one resume — there's no per-resume option. ATSHack charges $1 once per tailored resume on the $1 path. If you need three resumes for three openings this week, you pay $3 against Jobscan's monthly subscription. The per-resume price is the wedge.
+Jobscan Premium is $49.95/month, billed monthly. That's the math even if you only need to tailor one resume. There's no per-resume option. ATSHack charges $1 once per tailored resume on the $1 path. If you need three resumes for three openings this week, you pay $3 against Jobscan's monthly subscription. The per-resume price is the wedge.
 
 ### Output: rewritten files vs a score and suggestions
 
@@ -7485,7 +7519,7 @@ Jobscan returns a number (your match score), a side-by-side keyword diff, and bu
 
 ### Honesty: neither tool fabricates, and that matters
 
-ATSHack's hard rule: it only uses content from the resume you upload. It rephrases bullets, reorders sections, and surfaces relevant keywords — but it does not invent experience, dates, certifications, metrics, or skills. Jobscan doesn't fabricate either (it doesn't write resumes at all). Some all-in-one AI resume builders do hallucinate fake jobs; both Jobscan and ATSHack avoid that failure mode.
+ATSHack's hard rule: it only uses content from the resume you upload. It rephrases bullets, reorders sections, and surfaces relevant keywords, but it does not invent experience, dates, certifications, metrics, or skills. Jobscan doesn't fabricate either (it doesn't write resumes at all). Some all-in-one AI resume builders do hallucinate fake jobs; both Jobscan and ATSHack avoid that failure mode.
 
 ### Where Jobscan still wins
 
@@ -7499,11 +7533,11 @@ ATSHack rewrites the resume; Jobscan only tells you what is wrong with yours. If
 
 ##### Is ATSHack a Jobscan alternative?
 
-Yes, but with a different model: ATSHack's per-resume tailoring fee versus Jobscan's monthly subscription (as of Nov 2026). ATSHack is built for job seekers who only tailor a few resumes a month and don't need an unlimited subscription.
+Yes, but with a different model: ATSHack's per-resume tailoring fee versus Jobscan's monthly subscription. ATSHack is built for job seekers who only tailor a few resumes a month and don't need an unlimited subscription.
 
 ##### Does ATSHack give me a match score like Jobscan?
 
-Yes — the free Resume Grader on the homepage gives you a 0–100 match score against any posting before you pay. Same idea as Jobscan's score, no account required.
+Yes. The free Resume Grader on the homepage gives you a 0 to 100 match score against any posting before you pay. Same idea as Jobscan's score, no account required.
 
 ##### Will my Jobscan score go up if I run my resume through ATSHack first?
 
@@ -7581,7 +7615,7 @@ Competitor features on this page are from each company’s public site as ATSHac
 
 - Model | Tailor existing resume | Template builder + examples
 
-- Free tier | Free 0–100 grader, no account | Limited free (free for students)
+- Free tier | Free 0 to 100 grader, no account | Limited free (free for students)
 
 - Account required | No (for one-off path) | Yes
 
@@ -7663,7 +7697,7 @@ Competitor features on this page are from each company’s public site as ATSHac
 
 - Subscription | Optional ($15/mo or $99/yr) | Monthly or short-term pass; see its pricing page
 
-- Free tier | Free 0–100 grader, no account | 1 free score per email
+- Free tier | Free 0 to 100 grader, no account | 1 free score per email
 
 - Output | Tailored PDF + DOCX | Score + line-by-line feedback
 
@@ -7681,11 +7715,11 @@ Resume Worded sells time-based access, not single resumes; its pricing page has 
 
 ### Output: critique vs deliverable
 
-Resume Worded returns line-by-line feedback ("this bullet is weak — quantify the impact," "missing keyword X for this role"). You apply the feedback yourself in your editor of choice. ATSHack returns a finished PDF + DOCX with the feedback already applied — bullets rewritten, keywords surfaced, format ATS-safe.
+Resume Worded returns line-by-line feedback ("this bullet is weak: quantify the impact," "missing keyword X for this role"). You apply the feedback yourself in your editor of choice. ATSHack returns a finished PDF + DOCX with the feedback already applied: bullets rewritten, keywords surfaced, format ATS-safe.
 
 ### Critique depth
 
-On critique, Resume Worded is more thorough than ATSHack's free grader — they coach you on bullet-level wording, action verbs, quantification. The ATSHack grader is intentionally simpler: a single 0–100 score so you know whether to bother tailoring. Different layers of the funnel.
+On critique, Resume Worded is more thorough than ATSHack's free grader. They coach you on bullet-level wording, action verbs, quantification. The ATSHack grader is intentionally simpler: a single 0 to 100 score so you know whether to bother tailoring. Different layers of the funnel.
 
 ### When Resume Worded wins
 
@@ -7699,7 +7733,7 @@ ATSHack rewrites and exports; Resume Worded reviews and explains. If your bottle
 
 ##### Is ATSHack a Resume Worded alternative?
 
-It's adjacent. Resume Worded grades and coaches; ATSHack rewrites and ships. Some users use both — Resume Worded for the master critique, ATSHack for per-posting tailoring.
+It's adjacent. Resume Worded grades and coaches; ATSHack rewrites and ships. Some users use both: Resume Worded for the master critique, ATSHack for per-posting tailoring.
 
 ##### Does ATSHack give me line-by-line feedback?
 
@@ -7771,7 +7805,7 @@ Competitor features on this page are from each company’s public site as ATSHac
 
 - Model | Tailor an existing resume | Build a resume from scratch
 
-- Free tier | Free 0–100 grader, no account | Limited free (1 resume, few exports)
+- Free tier | Free 0 to 100 grader, no account | Limited free (1 resume, few exports)
 
 - Account required | No (for one-off path) | Yes
 
@@ -7851,7 +7885,7 @@ Where ATSHack wins
 
 - Pay per tailoring, cheaper than a single month of SkillSyncer for a few resumes.
 
-- A free 0–100 grader that does the same scoring.
+- A free 0 to 100 grader that does the same scoring.
 
 Closing the gap, honestly
 
@@ -7903,7 +7937,7 @@ Competitor features on this page are from each company’s public site as ATSHac
 
 - Model | Rewrites your resume | Scores keyword match
 
-- Free tier | Free 0–100 grader, no account | 1 scan / week (free for .edu/.mil)
+- Free tier | Free 0 to 100 grader, no account | 1 scan / week (free for .edu/.mil)
 
 - Account required | No (for one-off path) | Yes
 
@@ -7913,7 +7947,7 @@ Competitor features on this page are from each company’s public site as ATSHac
 
 ### Score vs finished resume
 
-SkillSyncer is a scanner: it shows your match percentage and the keywords you are missing, then you go rewrite the resume yourself. ATSHack includes a free 0–100 grader that does the same scoring, but the paid step actually rewrites the resume for you and returns the file. You skip the manual edit.
+SkillSyncer is a scanner: it shows your match percentage and the keywords you are missing, then you go rewrite the resume yourself. ATSHack includes a free 0 to 100 grader that does the same scoring, but the paid step actually rewrites the resume for you and returns the file. You skip the manual edit.
 
 ### Pricing: one-time tailoring versus a subscription
 
@@ -7963,7 +7997,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/vs-teal.html>
 
-Teal is a full job-search platform: a resume builder, a job tracker, AI cover letters and LinkedIn tools. Its free plan includes unlimited resumes and job tracking with a few AI credits; Teal+ lifts the AI limits for $29 every 30 days (as of Nov 2026). ATSHack is narrower on purpose. You already have a resume; we tailor it to a specific posting for $1.
+Teal is a full job-search platform: a resume builder, a job tracker, AI cover letters and LinkedIn tools. Its free plan includes unlimited resumes and job tracking with a few AI credits; Teal+ lifts the AI limits for $29 every 30 days (list price). ATSHack is narrower on purpose. You already have a resume; we tailor it to a specific posting for $1.
 
 Where each one wins
 
@@ -7977,7 +8011,7 @@ Where Teal wins
 
 - More guided if you are starting from scratch.
 
-- May pencil out at 20+ tailored resumes a month with a tracker, at the rate listed above every 30 days (as of Nov 2026).
+- May pencil out at 20+ tailored resumes a month with a tracker, at the rate listed above every 30 days (list price).
 
 Where ATSHack wins
 
@@ -7995,17 +8029,27 @@ Teal’s bundle, item by item
 
 Hover or focus a Teal feature to see ATSHack’s honest counterpart. Taken from the comparison below.
 
-Competitor prices and features on this page are from each company’s public site as ATSHack last recorded them, in Nov 2026. They change; check the company’s own pricing page for today’s numbers.
+- TealResume builderATSHack Bring your own resume. We tailor the one you have.free to bring
+
+- TealApplication tracker and Chrome extensionATSHack Pro includes an application tracker with reminders and linked resume versions.Pro
+
+- TealAI cover lettersATSHack A cover letter on the tailor, or included in Pro.
+
+- TealLinkedIn analysisATSHack None. We do not analyze LinkedIn profiles.none
+
+- TealResume scoringATSHack The free grader: a 0 to 100 score.free
+
+Competitor prices and features on this page are from each company’s public site as ATSHack last recorded them. They change; check the company’s own pricing page for today’s numbers.
 
 ### Side-by-side
 
 - Dimension | ATSHack | Teal
 
-- Cheapest paid | Per-resume tailoring | Rate listed above, every 30 days (as of Nov 2026)
+- Cheapest paid | Per-resume tailoring | Rate listed above, every 30 days (list price)
 
 - Subscription | Optional ($15/mo or $99/yr) | Teal+, a monthly plan
 
-- Free tier | Free 0–100 grader, no account | Free plan: unlimited resumes and job tracking, a few AI credits
+- Free tier | Free 0 to 100 grader, no account | Free plan: unlimited resumes and job tracking, a few AI credits
 
 - Output | Tailored PDF + DOCX | Resume builder with AI rewrite suggestions
 
@@ -8019,7 +8063,7 @@ Competitor prices and features on this page are from each company’s public sit
 
 ### Pricing: pay per tailoring or choose a monthly bundle
 
-Teal+ runs at the rate listed above every 30 days (as of Nov 2026) for unlimited use of the AI resume tailor, cover-letter generator, and tracker. ATSHack charges $1 per tailored resume. If you're applying to one or two openings, paying per resume is a straightforward choice. If you're sending out 20+ tailored resumes a month and want a tracker, Teal might pencil out.
+Teal+ runs at the rate listed above every 30 days (list price) for unlimited use of the AI resume tailor, cover-letter generator, and tracker. ATSHack charges $1 per tailored resume. If you're applying to one or two openings, paying per resume is a straightforward choice. If you're sending out 20+ tailored resumes a month and want a tracker, Teal might pencil out.
 
 ### Scope: focused tool vs full job-search platform
 
@@ -8027,11 +8071,11 @@ Teal bundles a builder, a tracker, a Chrome extension, AI cover letters, LinkedI
 
 ### Source resume: bring your own vs build from scratch
 
-Teal pulls you into their resume builder — you re-enter your work history into their template, then export. ATSHack accepts whatever you already have (PDF, DOCX, plain text) and works from that. If you've spent years polishing your existing resume, ATSHack respects that. If you're starting from scratch, Teal's builder is more guided.
+Teal pulls you into their resume builder. You re-enter your work history into their template, then export. ATSHack accepts whatever you already have (PDF, DOCX, plain text) and works from that. If you've spent years polishing your existing resume, ATSHack respects that. If you're starting from scratch, Teal's builder is more guided.
 
 ### Account requirement
 
-Teal requires an email-based account before you can do anything. ATSHack's one-off path has no account — you upload, paste the posting, pay, and download. The optional Pro plan adds saved history and an application tracker; its monthly and annual rates are listed above.
+Teal requires an email-based account before you can do anything. ATSHack's one-off path has no account: you upload, paste the posting, pay, and download. The optional Pro plan adds saved history and an application tracker; its monthly and annual rates are listed above.
 
 ### Bottom line
 
@@ -8189,6 +8233,32 @@ Corner Market, Mesquite, TX
 
 - Own weekly scheduling for a team of 12 associates
 
+Employer
+
+Corner Market
+
+Job title
+
+Shift Supervisor
+
+Dates
+
+Nov 2021 – Present
+
+Location
+
+Mesquite, TX
+
+Description
+
+Own weekly scheduling for a team of 12 associates
+
+Phone and email
+
+(469) 555-0142 · kayla.ramirez@example.com
+
+Single column, standard headers, round bullets: every field lands where it belongs.
+
 Kayla Ramirez
 
 (469) 555-0142 · kayla.ramirez@example.com
@@ -8209,6 +8279,32 @@ Excel
 
 Bilingual
 
+Employer
+
+Corner Market
+
+Job title
+
+Shift Supervisor POS register
+
+Dates
+
+Nov 2021 – Present
+
+Location
+
+Mesquite, TX
+
+Description
+
+Own weekly Excel scheduling for Bilingual a team of 12 associates (garbled parse, shown on purpose)
+
+Phone and email
+
+(469) 555-0142 · kayla.ramirez@example.com
+
+A typical failure: the right column is read interleaved with the left, so a skills sidebar leaks into the work history.
+
 Kayla Ramirez
 
 (469) 555-0142 · kayla.ramirez@example.com
@@ -8219,6 +8315,32 @@ Experience
 
 - Own weekly scheduling for a team of 12 associates
 
+Employer
+
+(empty)
+
+Job title
+
+(empty)
+
+Dates
+
+(empty)
+
+Location
+
+(empty)
+
+Description
+
+Own weekly scheduling for a team of 12 associates
+
+Phone and email
+
+(469) 555-0142 · kayla.ramirez@example.com
+
+Even a borderless table can break the parse. The fix is plain paragraphs.
+
 Kayla Ramirez
 
 (469) 555-0142 · kayla.ramirez@example.com
@@ -8228,6 +8350,32 @@ Experience
 Corner Market, Mesquite, TX
 
 - Own weekly scheduling for a team of 12 associates
+
+Employer
+
+Corner Market
+
+Job title
+
+Shift Supervisor
+
+Dates
+
+Nov 2021 – Present
+
+Location
+
+Mesquite, TX
+
+Description
+
+➤ Own weekly scheduling for a team of 12 associates
+
+Phone and email
+
+(469) 555-0142 · kayla.ramirez@example.com
+
+Chevrons, arrows and em-dashes used as bullets can show up as a literal character inside the bullet text. Stick to round bullets or simple dashes.
 
 Kayla Ramirez · Mesquite, TX · (469) 555-0142 · kayla.ramirez@example.com (in the page header)
 
@@ -8239,29 +8387,29 @@ Corner Market, Mesquite, TX
 
 Employer
 
-Corner Market(empty)
+Corner Market
 
 Job title
 
-Shift Supervisor Shift Supervisor POS register(empty)
+Shift Supervisor
 
 Dates
 
-Nov 2021 – Present(empty)
+Nov 2021 – Present
 
 Location
 
-Mesquite, TX(empty)
+Mesquite, TX
 
 Description
 
-Own weekly scheduling for a team of 12 associates Own weekly Excel scheduling for Bilingual a team of 12 associates (garbled parse, shown on purpose)Own weekly scheduling for a team of 12 associates➤ Own weekly scheduling for a team of 12 associates
+Own weekly scheduling for a team of 12 associates
 
 Phone and email
 
-(469) 555-0142 · kayla.ramirez@example.com(missing from the application)
+(missing from the application)
 
-Single column, standard headers, round bullets: every field lands where it belongs.A typical failure: the right column is read interleaved with the left, so a skills sidebar leaks into the work history.Even a borderless table can break the parse. The fix is plain paragraphs.Chevrons, arrows and em-dashes used as bullets can show up as a literal character inside the bullet text. Stick to round bullets or simple dashes.Some parsers ignore header and footer regions, so contact details kept there can disappear. Put them in the body.
+Some parsers ignore header and footer regions, so contact details kept there can disappear. Put them in the body.
 
 ### How Workday parses a resume
 

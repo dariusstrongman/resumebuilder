@@ -129,8 +129,6 @@ def check(root):
                 stated.append((rel, m.group(1)))
     for rel, d in stated:
         hits.append((rel, "policy-date", "states its own policy date '" + d + "'; only the policy pages carry a date"))
-    if "terms.html" in dates and "privacy.html" in dates and not dates["terms.html"] and not dates["privacy.html"]:
-        pass
     return hits
 
 
@@ -141,8 +139,8 @@ def selftest():
             '<p>We don\u2019t add dashes. Date range Jan 2020 \u2013 Mar 2023.</p><script>var x = "\u2014 code is ignored";</script>'
             '</body></html>')
     plants = {
-        "em-dash": good.replace("<h1>Fine</h1>", "<h1>Fine \u2014 really</h1>"),
-        "em-dash": good.replace("Plain words.", "Plain &mdash; words."),
+        "em-dash (h1 char)": good.replace("<h1>Fine</h1>", "<h1>Fine \u2014 really</h1>"),
+        "em-dash (meta entity)": good.replace("Plain words.", "Plain &mdash; words."),
         "typo": good.replace("<h1>Fine</h1>", "<h1>If you dont see it</h1>"),
         "og-image": good.replace("https://www.atshack.com/og.png", "/assets/brand/og.png"),
         "og-url": good.replace('og:url" content="https://www.atshack.com/a.html', 'og:url" content="https://www.atshack.com/b.html'),
@@ -173,13 +171,6 @@ def selftest():
             else:
                 print("SELFTEST FAIL: planted", rule, "did not fire:", h)
                 bad += 1
-        # em-dash plant by entity and by character are both in plants (dict key reuse hides one): run the character one too
-        (td / "x.html").write_text(plants_extra["em-dash (title)"].replace("Fine \u2014 title", "Fine title").replace("<h1>Fine</h1>", "<h1>Fine \u2014 really</h1>"), encoding="utf-8")
-        if not any(r == "em-dash" for _, r, _ in check(td)):
-            print("SELFTEST FAIL: planted literal em dash in h1 did not fire")
-            bad += 1
-        else:
-            print("ok   planted em-dash (h1 character) -> fires")
     print("SELFTEST", "FAILED" if bad else "PASSED")
     return 1 if bad else 0
 
