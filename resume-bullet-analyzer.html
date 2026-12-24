@@ -132,7 +132,7 @@
             <div class="rba-overall__num" id="rbaScore">&mdash;</div>
             <div class="rba-overall__lbl" id="rbaLbl"></div>
         </div>
-        <div id="rbaResults"></div>
+        <div id="rbaResults" aria-live="polite"></div>
 
         <article class="legal-doc prose">
             <h2>What the analyzer checks</h2>
@@ -223,7 +223,7 @@ function toggleFaq(btn){ btn.parentElement.classList.toggle('open'); }
     function esc(s){ var d=document.createElement('div'); d.textContent=escTxt(s); return d.innerHTML; }
 
     function analyze(line){
-        var raw = line.replace(/^[\s•\-\*·●]+/, '').trim();
+        var raw = line.replace(/^[\s•\-\*·●\u2013\u2014\uf0b7\u25aa\u25ab\u25cf\u25e6\u25a0\u2713\u27a2>]+/, '').replace(/^\d{1,2}[.)]\s+/, '').trim();
         var lower = raw.toLowerCase();
         var words = raw.split(/\s+/).filter(Boolean);
         var wc = words.length;
@@ -248,7 +248,7 @@ function toggleFaq(btn){ btn.parentElement.classList.toggle('open'); }
 
         // Filler / first person
         var fillers = FILLER.filter(function(f){ return new RegExp('\\b'+f.replace(/ /g,'\\s')+'\\b').test(lower); });
-        var firstPerson = /\b(i|my|me)\b/.test(lower);
+        var firstPerson = /\b(my|me)\b/.test(raw) || /(^|[,;:.]\s*|\b(?:and|but|then|while|when|where|after|before|so|that|which)\s+)I(?=\s+[a-z]|'[a-z])/.test(raw);
         if (fillers.length === 0 && !firstPerson){ score += 20; tips.push(['ok','No filler or first-person.']); }
         else {
             score += 6;

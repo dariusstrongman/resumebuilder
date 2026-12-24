@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script src="/assets/so-attrib.js"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-RW4Z3ETF5P"></script>
+<!doctype html><html lang="en"><head><script src="/assets/so-attrib.js"></script><link rel="stylesheet" href="/assets/email-check.css"><script src="/assets/email-check.js" defer></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-RW4Z3ETF5P"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RW4Z3ETF5P');gtag('config', 'AW-18121492223');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resume Tailoring and Grading API | ATSHack</title><meta name="description" content="Tailor a resume to a job, grade a resume or write a cover letter with three HTTPS calls. From $0.25 a call, 20 free calls per key, no card."><meta property="og:title" content="Resume Tailoring and Grading API | ATSHack"><meta property="og:description" content="Tailor a resume to a job, grade a resume or write a cover letter with three HTTPS calls. From $0.25 a call, 20 free calls per key, no card."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/api"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"><style>.plans3{display:grid;grid-template-columns:repeat(3,1fr);column-gap:22px;row-gap:0;align-items:stretch}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:22px;display:grid;grid-row:span 9;grid-template-rows:subgrid;row-gap:0;overflow:hidden;box-shadow:0 30px 60px -44px rgba(11,31,58,.5);transition:transform .2s,box-shadow .2s}
 .pcard:hover{transform:translateY(-4px);box-shadow:0 40px 70px -40px rgba(11,31,58,.55)}
@@ -93,11 +93,11 @@
 <div class="api-step"><h3><b>1</b> Grade a resume</h3><p>Grade answers in the same request.</p><pre><code>curl -X POST https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io/v1/grade \
   -H "Authorization: Bearer atk_live_..." \
   -H "Content-Type: application/json" \
-  -d '{"resume_text": "Jordan Lee\nSenior Accountant ..."}'</code></pre></div>
+  -d '{"resume_text": "Jordan Lee\nSenior Accountant\nFive years of month-end close, reconciliations and audit support at a regional firm."}'</code></pre></div>
 <div class="api-step"><h3><b>2</b> Queue a tailored resume</h3><p>Tailor returns <code>202</code> with a job. The job id starts with <code>job_</code>.</p><pre><code>curl -X POST https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io/v1/tailor \
   -H "Authorization: Bearer atk_live_..." \
   -H "Content-Type: application/json" \
-  -d '{"resume_text": "...", "job_text": "..."}'</code></pre></div>
+  -d '{"resume_text": "Jordan Lee\nSenior Accountant\nFive years of month-end close, reconciliations and audit support at a regional firm.", "job_text": "Accounts Payable Lead. Own vendor payments, month-end accruals and audit prep for a 200-person company. NetSuite and Excel required."}'</code></pre></div>
 <div class="api-step"><h3><b>3</b> Fetch the result</h3><p>Poll until <code>status</code> is <code>succeeded</code>. The job then lists signed links to <code>resume.pdf</code> and <code>resume.docx</code>.</p><pre><code>curl https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io/v1/jobs/job_... \
   -H "Authorization: Bearer atk_live_..."</code></pre></div>
 </div></div></section>
@@ -157,7 +157,7 @@ function say(t,k){msg.textContent=t;msg.className="api-msg"+(k?" is-"+k:"")}
 form.addEventListener("submit",function(e){
  e.preventDefault();
  var email=(input.value||"").trim();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say("Enter a valid email address.","err");input.focus();return}
+ if(window.ATSEmail?!window.ATSEmail.validateField(input):!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say(window.ATSEmail?"":"Enter a valid email address.","err");input.focus();return}
  btn.disabled=true;say("Sending...","");
  var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},20000);
  fetch(API_BASE+"/v1/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email}),signal:ctl?ctl.signal:undefined})
