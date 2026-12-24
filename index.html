@@ -9,6 +9,7 @@
 <meta name="description" content="Tailor your resume to a job posting for $1. Get a PDF and an editable Word file by email in about 60 seconds. No account required.">
 <meta property="og:title" content="Tailor Your Resume to a Job Posting for $1 | ATSHack"><meta property="og:description" content="Tailor your resume to a job posting for $1. Get a PDF and an editable Word file by email in about 60 seconds. No account required."><meta property="og:image" content="/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Tailor Your Resume to a Job Posting for $1 | ATSHack"><meta name="twitter:description" content="Tailor your resume to a job posting for $1. Get a PDF and an editable Word file by email in about 60 seconds. No account required."><link rel="canonical" href="https://www.atshack.com/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/grader-embed.css?v=20261224a">
 <link rel="stylesheet" href="/assets/home-steps.css">
 <style>@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
 @font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
@@ -1007,6 +1008,16 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .hero__note{margin:0 0 18px;font:500 14px/1.4 var(--f-text);color:#C9D3E4}
 .hero__note b{color:var(--act)}
 @media (max-width:560px){.hero__cta{width:100%;justify-content:center}.hero__go{gap:12px}}
+</style><style id="home-grader">/* 12-24 preview: the free grader under the hero. Card, form and result styles come from /assets/grader-embed.css (shared with /resume-grader.html). */
+.grade{padding:clamp(56px,6.5vw,88px) 0}
+.grade__in{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(28px,4.5vw,72px);align-items:center}
+.grade .h2{margin:0 0 14px}.grade .h2 em{color:#B26A00;font-style:normal}
+.grade__lead{margin:0;max-width:30em;font-size:18.5px;line-height:1.55;color:var(--ink-2)}
+.grade .toolbox{border:1px solid var(--line);box-shadow:0 30px 60px -38px rgba(20,26,44,.4)}
+/* Upload tab and Paste tab are the same height, so switching tabs moves nothing below the card (the standalone grader page lets the card grow 58px). */
+.grade .upload-zone{box-sizing:border-box;min-height:200px;display:flex;flex-direction:column;justify-content:center}
+.grade:has(#graderResult[style*="block"]) .grade__in{grid-template-columns:minmax(0,1fr)}
+@media (max-width:860px){.grade__in{grid-template-columns:minmax(0,1fr)}}
 </style><script src="/assets/analytics.js"></script>
 <style>/* 12-21 Darius: the hero shows Emily's WHOLE page, readable; Original / Tailored switches the whole page.
    Both pages sit in one grid cell, so the cell is always the taller page's height: nothing moves when it flips. */
@@ -1217,7 +1228,7 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 <div class="hero__copy"><p class="eyebrow"><span><b>Free</b> to build · <b>$1</b> for PDF + Word · no account</span></p>
 <h1 id="h1"><span class="l">Build your resume.</span> <em>Tailor it to any job.</em></h1>
 <p class="lead">Paste a job posting and your resume. ATSHack rewrites it to match the job, in one plain ATS-safe format, and emails you the PDF + Word.</p>
-<div class="hero__go"><a class="btn btn--main hero__cta" href="/tailor/" data-tool-go>Tailor my resume</a><a class="hero__scratch" href="/builder/">Build one from scratch</a></div><p class="hero__note"><b>$1</b> for the PDF + Word by email · no account · free to build</p>
+<div class="hero__go"><a class="btn btn--main hero__cta" href="/tailor/" data-tool-go>Tailor my resume</a><a class="hero__scratch" href="/builder/">Build one from scratch</a><a class="hero__scratch" href="#grade">Grade my resume free</a></div><p class="hero__note"><b>$1</b> for the PDF + Word by email · no account · free to build</p>
 <a class="mproof" href="#h-stage" onclick="var e=document.querySelector('.stage');if(e){e.scrollIntoView({behavior:'smooth',block:'start'});return false}"><span><span class="mproof__line">8 of 8 posting terms matched</span><span class="mproof__line">See the real sample: before and after</span></span></a>
 <ul class="trust"><li>Never makes anything up</li><li>One plain single-column format</li><li>Free fix or refund if it breaks</li></ul>
 </div>
@@ -1232,6 +1243,11 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 </div>
 <p class="chip chip--files">PDF + Word · both by email</p>
 </div></div></section>
+<section class="sec sec--tint grade" id="grade" aria-labelledby="grade-h"><div class="wrap grade__in">
+<div class="grade__copy"><span class="kicker">Free tool</span><h2 class="h2" id="grade-h">Grade your resume. <em>Free.</em></h2>
+<p class="grade__lead">See your ATS score and the top things dragging it down in about 10 seconds. No payment, no account.</p></div>
+<div class="toolbox grader" id="grader"><div class="grader-shell" data-grader-mount data-grader-page="home"></div><script src="/assets/grader-embed.js?v=20261224a"></script><noscript><p class="grader-note"><a href="/resume-grader.html">Open the free resume grader</a></p></noscript></div>
+</div></section>
 <section class="gal" id="samples" data-hl="on" aria-labelledby="g-h"><div class="wrap">
 <h2 id="g-h">Eight people, eight postings, one clean format.</h2>
 <p class="gal__lead">Every sample below is a real exported file, the same single-column PDF the systems read. Pick a field or swipe.</p>
