@@ -38,6 +38,7 @@ function toast(message, type) {
         document.body.appendChild(_toastEl);
     }
     _toastEl.className = 'toast toast--' + (type || 'error');
+    _toastEl.setAttribute('role', type === 'success' ? 'status' : 'alert');
     _toastEl.textContent = message;
     void _toastEl.offsetWidth;
     _toastEl.classList.add('show');
@@ -91,9 +92,9 @@ var graderFile = null;
 
 function switchGraderTab(tab) {
     graderMode = tab;
-    document.querySelectorAll('#graderInput .ri-tab').forEach(function(b) { b.classList.remove('active'); });
+    document.querySelectorAll('#graderInput .ri-tab').forEach(function(b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
     var target = document.querySelector('#graderInput [data-tab="' + tab + '"]');
-    if (target) target.classList.add('active');
+    if (target) { target.classList.add('active'); target.setAttribute('aria-pressed', 'true'); }
     document.getElementById('graderUploadTab').style.display = tab === 'upload' ? 'block' : 'none';
     document.getElementById('graderPasteTab').style.display = tab === 'paste' ? 'block' : 'none';
 }
@@ -478,6 +479,17 @@ function handleFile(file) {
     var removeBtn = document.getElementById('graderRemoveFile');
 
     zone.addEventListener('click', function() { if (!graderFile) input.click(); });
+    // Keyboard: the "Drop your resume or browse" area is a real tab stop (Enter or Space opens the file picker).
+    def.addEventListener('keydown', function(e) {
+        if ((e.key === 'Enter' || e.key === ' ') && !graderFile) { e.preventDefault(); input.click(); }
+    });
+    // A file dropped beside the zone must not make the browser open it and drop the page.
+    ['dragover', 'drop'].forEach(function(t) {
+        window.addEventListener(t, function(e) {
+            var types = e.dataTransfer && e.dataTransfer.types;
+            if (types && Array.prototype.indexOf.call(types, 'Files') !== -1) e.preventDefault();
+        });
+    });
     zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.classList.add('drag-over'); });
     zone.addEventListener('dragleave', function() { zone.classList.remove('drag-over'); });
     zone.addEventListener('drop', function(e) {
@@ -495,12 +507,8 @@ function handleFile(file) {
     });
 
     function handleGraderFile(file) {
-        var valid = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-        if (valid.indexOf(file.type) === -1 && !file.name.match(/\.(pdf|doc|docx)$/i)) {
-            toast('Please upload a PDF or Word document.', 'error');
-            return;
-        }
-        if (file.size > 5 * 1024 * 1024) { toast('File is too large. Maximum 5MB.', 'error'); return; }
+        var problem = graderFileProblem(file);
+        if (problem) { toast(problem, 'error'); return; }
         graderFile = file;
         nameEl.textContent = file.name;
         def.style.display = 'none';
@@ -508,6 +516,24 @@ function handleFile(file) {
         zone.classList.add('has-file');
     }
 })();
+
+// Why a grader file cannot be used, in plain words ('' = fine). Same rules as the tailor upload: PDF or .docx only.
+function graderFileProblem(file) {
+    var name = (file && file.name) || '';
+    if (/\.doc$/i.test(name)) return 'Save this Word file as .docx or PDF.';
+    if (!/\.(pdf|docx)$/i.test(name)) return 'Please upload a PDF or Word document.';
+    if (file.size > 5 * 1024 * 1024) return 'File is too large. Maximum 5MB.';
+    return '';
+}
+// The specific reason a file could not be read (scanned PDF, unreadable Word file...), never a raw error.
+function graderReadMessage(err) {
+    var m = String((err && err.message) || '');
+    if (/scanned|image-based/i.test(m)) return 'This PDF has no readable text layer. It may be scanned. Please paste your resume text instead.';
+    if (/\.doc format/i.test(m)) return 'Please save your .doc file as .docx or PDF, or paste your text.';
+    if (/Word/i.test(m)) return 'This Word file could not be read. Please paste your text instead.';
+    if (/couldn't read this PDF|Could not parse PDF|PDF parser/i.test(m)) return 'We could not read this file. Try saving it again, or paste your resume text.';
+    return 'Could not read the file. Try the Paste text tab.';
+}
 
 // ========== GRADER SUBMIT ==========
 function gradeResume() {
@@ -521,22 +547,29 @@ function gradeResume() {
             resetGraderBtn();
             return;
         }
-        if (text.length > MAX_RESUME_CHARS) text = text.substring(0, MAX_RESUME_CHARS);
+        if (text.length > MAX_RESUME_CHARS) {
+            text = text.substring(0, MAX_RESUME_CHARS);
+            toast('Only the first 50,000 characters of your resume were graded.', 'error');
+        }
 
         window._graderResumeText = text;
         window._graderResumeFile = graderFile;
 
         document.getElementById('graderInput').style.display = 'none';
         document.getElementById('graderLoading').style.display = 'block';
-        track('resume_graded', { method: graderMode });
 
+        // A hung server must not leave the spinner up forever: give up after 90 seconds.
+        var gradeCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var gradeTimer = setTimeout(function() { if (gradeCtl) gradeCtl.abort(); }, 90000);
         fetch(WEBHOOK_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mode: 'grade', resume: text })
+            body: JSON.stringify({ mode: 'grade', resume: text }),
+            signal: gradeCtl ? gradeCtl.signal : undefined
         })
         .then(function(r) { return r.json(); })
         .then(function(data) {
+            clearTimeout(gradeTimer);
             document.getElementById('graderLoading').style.display = 'none';
             if (data && data.error) {
                 toast(ATSFriendlyError(data.error, 'grade'), 'error');
@@ -547,6 +580,7 @@ function gradeResume() {
             renderGraderResult(data);
         })
         .catch(function(error) {
+            clearTimeout(gradeTimer);
             document.getElementById('graderLoading').style.display = 'none';
             toast(ATSFriendlyError(error, 'grade'), 'error');
             document.getElementById('graderInput').style.display = 'block';
@@ -562,8 +596,8 @@ function gradeResume() {
             resetGraderBtn();
             return;
         }
-        extractTextFromFile(graderFile).then(submit).catch(function() {
-            toast('Could not read the file. Try the Paste text tab.', 'error');
+        extractTextFromFile(graderFile).then(submit).catch(function(err) {
+            toast(graderReadMessage(err), 'error');
             resetGraderBtn();
         });
     }
@@ -574,7 +608,12 @@ function resetGraderBtn() {
     if (!btn) return;
     btn.disabled = false;
     btn.innerHTML = '<span class="submit-btn__label">Grade my resume</span><span class="submit-btn__price">FREE</span>';
+    // The button was disabled (and its panel hidden) while grading: give focus back so keyboard users are not dropped on the page.
+    if (btn.offsetParent !== null && (!document.activeElement || document.activeElement === document.body)) btn.focus({ preventScroll: true });
 }
+// Clicks made before this script finished loading (resume-grader.html keeps a stub until now): replay them.
+if (window.__graderTab) switchGraderTab(window.__graderTab);
+if (window.__graderQueued) { window.__graderQueued = 0; setTimeout(gradeResume, 0); }
 
 function renderGraderResult(d) {
     var resultEl = document.getElementById('graderResult');
@@ -690,7 +729,7 @@ function renderGraderResult(d) {
             upsellBody = 'Recruiters read the top matches first. The tailor ' + fixLine + ' and rewrites your resume around a specific posting. 60 seconds, no account, no subscription.';
         } else {
             upsellHead = score + '/100 is close. One tailored rewrite puts you in interview range.';
-            upsellBody = 'The before and after examples on this page went from 23 to 87 and 31 to 92. Yours is a shorter jump. The tailor ' + fixLine + ' and rewrites your resume around the job you actually want.';
+            upsellBody = 'The before and after examples on our home page went from 23 to 87 and 31 to 92. Yours is a shorter jump. The tailor ' + fixLine + ' and rewrites your resume around the job you actually want.';
         }
         html += '<div class="grader-upsell">'
           + '<h3>' + upsellHead + '</h3>'
@@ -721,7 +760,11 @@ function renderGraderResult(d) {
 
     // Stash for the email-report handler.
     window._graderLastResult = d;
+    track('resume_graded', { method: graderMode });
     track('grader_result', { score: score, issues: issues.length, variant: GRADER_EMAIL_VARIANT });
+    // Screen readers: move focus to the result (without scrolling again) so the new score is read out.
+    resultEl.setAttribute('tabindex', '-1');
+    resultEl.focus({ preventScroll: true });
     watchGraderEmailAsk(score);
 
     // Animate the gauge fill in after mount
@@ -775,7 +818,6 @@ function sendGraderReport(e) {
     if (label) label.textContent = 'Sending…';
 
     var band = graderScoreBand(Number(grade.score));
-    track('grader_email_capture', { email_domain: email.split('@')[1] || '', variant: GRADER_EMAIL_VARIANT, score_band: band });
 
     var body = { mode: 'grade-email', email: email, grade: grade, resume: resumeText };
     var so = window.SelfOperate;
@@ -787,15 +829,18 @@ function sendGraderReport(e) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
     })
-    .then(function(r) { return r.json().catch(function() { return {}; }); })
-    .then(function(data) {
-        if (data && data.error) {
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(data) { return { ok: r.ok, data: data }; }); })
+    .then(function(res) {
+        var data = res.data;
+        // The relay answers {"ok":true} only when the lead workflow ran; any other status or body is a failed send.
+        if (!res.ok || !data || data.ok !== true || data.error) {
             btn.disabled = false;
             if (label && prevLabel) label.textContent = prevLabel;
-            toast(ATSFriendlyError(data.error, 'email'), 'error');
+            toast(ATSFriendlyError(data && data.error, 'email'), 'error');
             track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
             return;
         }
+        track('grader_email_capture', { email_domain: email.split('@')[1] || '', variant: GRADER_EMAIL_VARIANT, score_band: band });
         track('grader_email_given', { variant: GRADER_EMAIL_VARIANT, score_band: band });
         // Keep the box the same height so nothing below it moves.
         capture.style.minHeight = capture.offsetHeight + 'px';
@@ -1212,12 +1257,15 @@ function showMaintenanceBanner() {
     if (document.querySelector('.maintenance-banner')) return;
     var b = document.createElement('div');
     b.className = 'maintenance-banner';
-    b.innerHTML = '<strong>Maintenance in progress.</strong> Resume tailoring is paused for a few minutes while we update the system. Refresh in a bit.';
+    var freeToolsOnly = document.getElementById('graderBtn') && !document.getElementById('resumeForm');
+    b.innerHTML = freeToolsOnly
+        ? '<strong>Maintenance in progress.</strong> The free tools are paused for a few minutes while we update the system. Refresh in a bit.'
+        : '<strong>Maintenance in progress.</strong> Resume tailoring is paused for a few minutes while we update the system. Refresh in a bit.';
     document.body.appendChild(b);
     document.body.classList.add('has-maintenance-banner');
     requestAnimationFrame(function() { b.classList.add('show'); });
     // Disable any submit / generate buttons on the page
-    var ids = ['tailorSubmitBtn', 'generateBtn', 'submitBtn', 'buyPackBtn', 'goProBtn'];
+    var ids = ['tailorSubmitBtn', 'generateBtn', 'submitBtn', 'buyPackBtn', 'goProBtn', 'graderBtn'];
     ids.forEach(function(id) {
         var el = document.getElementById(id);
         if (el) { el.disabled = true; el.style.opacity = '0.55'; el.style.cursor = 'not-allowed'; }

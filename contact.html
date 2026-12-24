@@ -335,7 +335,7 @@ a.f4-card:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 <div class="row2"><div><label for="ct-n">Your name</label><input id="ct-n" name="name" autocomplete="name"></div>
 <div><label for="ct-e">Email</label><input id="ct-e" name="email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></div></div>
 <div><label for="ct-t2">What it is about <small>optional</small></label><select id="ct-t2" name="topic"><option value="">Choose a topic</option><option>A tailoring that failed or looks wrong</option><option>A 10-pack code that will not redeem</option><option>An annual Pro refund</option><option>Deleting my account</option><option>Something else</option></select></div>
-<div><label for="ct-m">Message <small>a line or two is plenty</small></label><textarea id="ct-m" name="message"></textarea></div>
+<div><label for="ct-m">Message <small>a line or two is plenty</small></label><textarea id="ct-m" name="message" maxlength="3000"></textarea></div>
 <p class="err" role="alert"></p><button class="btn btn--navy" type="submit">Prepare the email draft</button>
 <div class="ready" role="status"><b>Your draft is ready.</b> Open it, review it and send it from your own email account.<div class="acts"><a class="btn btn--main" id="ct-gmail" href="#" target="_blank" rel="noopener">Open draft in Gmail</a><a class="btn btn--out-l" id="ct-mailto" href="#">Open in your mail app</a></div></div></form><div class="ct-steps"><h3 style="font:var(--h3-weight) 26px/1.15 var(--f-disp);margin:0">What happens next</h3><ol>
 <li><b>1</b><div><strong>Your email lands in one inbox</strong><span>contact@atshack.com, read by people in Dallas, Texas.</span></div></li>
@@ -361,6 +361,7 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o
 if(m)m.addEventListener('toggle',function(){document.documentElement.classList.toggle('pm-open',m.open)});
 })();</script><script src="/assets/friendly-error.js"></script><script>
 (function(){var f=document.getElementById('ct-form');if(f){var err=f.querySelector('.err'),ready=f.querySelector('.ready'),g=document.getElementById('ct-gmail'),m=document.getElementById('ct-mailto');
+['input','change'].forEach(function(t){f.addEventListener(t,function(){ready.classList.remove('on')})});
 f.addEventListener('submit',function(e){e.preventDefault();var n=f.elements.name.value.trim(),em=f.elements.email,t=f.elements.topic.value,msg=f.elements.message.value.trim(),bad=[];
 if(!window.ATSEmail.validateField(em)){err.textContent='';ready.classList.remove('on');return}
 if(!n)bad.push('your name');if(!msg)bad.push('a line about what happened');
