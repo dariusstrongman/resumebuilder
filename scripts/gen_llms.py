@@ -248,7 +248,9 @@ def build_outputs():
         if group == "Compare":
             check_prices(description.partition(" vs ")[0], site_prices, filename)
         if path in {"/contact.html", "/help.html", "/pro.html"}:
-            check_prices(visible.plain_text(), site_prices, filename)
+            # pro.html "When is Pro cheaper": totals worked out from the $1, $0.50 and $15 prices, never typed prices of their own
+            worked_out = {Decimal(n) * each for n in (5, 10, 15, 30, 50) for each in (Decimal("1.5"), Decimal(1))} if path == "/pro.html" else set()
+            check_prices(visible.plain_text(), site_prices | worked_out, filename)
 
         groups[group].append((f"- [{markdown_title(title)}]({url}): ", description))
         if group in FULL_GROUPS or path in FULL_PRODUCT:
