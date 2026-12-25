@@ -18,6 +18,7 @@ var HEALTH_URL        = 'https://n8n.stromation.com/webhook/health';
 var GRADER_EMAIL_VARIANT = 'email_top_1221'; // GA param: which grader result layout a visitor saw
 var GRADER_EMAIL_URL  = 'https://jjiizicwjldusuteffnb.supabase.co/functions/v1/grader-relay';
 var MAX_RESUME_CHARS = 50000;
+var MAX_GRADE_CHARS = 15000; // the grader reads this much (n8n "Grader & Reports", __GRADE_CAP__)
 var MAX_JOB_CHARS = 20000;
 var uploadedFile = null;
 var uploadedResumeName = '';
@@ -594,9 +595,9 @@ function gradeResume() {
             resetGraderBtn();
             return;
         }
-        if (text.length > MAX_RESUME_CHARS) {
-            text = text.substring(0, MAX_RESUME_CHARS);
-            toast('Only the first 50,000 characters of your resume were graded.', 'error');
+        if (text.length > MAX_GRADE_CHARS) {
+            text = text.substring(0, MAX_GRADE_CHARS);
+            toast('Only the first 15,000 characters of your resume are graded.', 'error');
         }
 
         window._graderResumeText = text;
@@ -744,7 +745,7 @@ function renderGraderResult(d) {
     if (score >= 90) {
         html += '<div class="grader-highscore-callout">'
           + '<h4>Great resume <em>in general</em>. But ATS does not grade you in general.</h4>'
-          + '<p>This score is against generic patterns. A real ATS scores you against the <strong>specific job posting</strong>: its keywords, its phrasing, its required skills. A 90 here can become a 70 against an actual job if the resume is not tailored.</p>'
+          + '<p>This score looks at your resume on its own. An employer compares it with one <strong>specific job posting</strong>: its keywords, its phrasing, its required skills. A 90 here can still miss the words one posting asks for.</p>'
           + '<button class="submit-btn submit-btn--inline" onclick="upsellFromGrader()">'
             + '<span class="submit-btn__label">Tailor it to a specific job</span>'
             + '<span class="submit-btn__price">$1.00</span>'
@@ -766,17 +767,17 @@ function renderGraderResult(d) {
             + '</div>';
         }
 
-        var fixLine = issues.length ? 'fixes every issue above' : 'fixes the weaknesses for you';
+        // Only claims we can support: the score is ours, not an employer's, and a rewrite promises no interview.
         var upsellHead, upsellBody;
         if (score < 40) {
-            upsellHead = 'At ' + score + '/100 this resume is getting filtered out before a human reads it.';
-            upsellBody = 'Most rejected resumes die in the ATS keyword filter, and yours is currently in that pile. The tailor rebuilds it around a real job posting and ' + fixLine + '. ATS-clean PDF and DOCX in 60 seconds.';
+            upsellHead = 'At ' + score + '/100, this resume is hard to scan.';
+            upsellBody = 'The tailor rebuilds it around a real job posting, using only what is true for you. You get a clean PDF and Word file in about 60 seconds.';
         } else if (score < 60) {
-            upsellHead = score + '/100 loses to tailored resumes almost every time.';
-            upsellBody = 'Recruiters read the top matches first. The tailor ' + fixLine + ' and rewrites your resume around a specific posting. 60 seconds, no account, no subscription.';
+            upsellHead = score + '/100 leaves easy points on the table.';
+            upsellBody = 'The tailor strengthens your wording and rewrites your resume around one posting. About 60 seconds, no account, no subscription.';
         } else {
-            upsellHead = score + '/100 is close. One tailored rewrite puts you in interview range.';
-            upsellBody = 'You are most of the way there. The tailor ' + fixLine + ' and rewrites your resume around the job you actually want.';
+            upsellHead = score + '/100 is a solid base. Now match it to the job.';
+            upsellBody = 'The tailor rewrites your resume around the job you actually want, using its words where they are true for you.';
         }
         html += '<div class="grader-upsell">'
           + '<h3>' + upsellHead + '</h3>'
