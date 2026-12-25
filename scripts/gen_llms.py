@@ -245,8 +245,8 @@ def build_outputs():
         if group == "Compare" or path == "/api":
             allowed = site_prices | prices(visible.plain_text())
         check_prices(title + " " + description, allowed, filename)
-        if group == "Compare":
-            check_prices(description.partition(" vs ")[0], site_prices, filename)
+        # 12-25: comparison descriptions now lead with the rival's price ("How much does Jobscan cost?"); the check above still
+        # requires every price in a title or description to be visible on that page.
         if path in {"/contact.html", "/help.html", "/pro.html"}:
             # pro.html "When is Pro cheaper": totals worked out from the $1, $0.50 and $15 prices, never typed prices of their own
             worked_out = {Decimal(n) * each for n in (5, 10, 15, 30, 50) for each in (Decimal("1.5"), Decimal(1))} if path == "/pro.html" else set()
