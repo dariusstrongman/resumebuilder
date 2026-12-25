@@ -28,7 +28,7 @@ R.render_pdf(s, S / f"{ID}.pdf"); R.render_docx(s, S / f"{ID}.docx")
 R.raster(S / f"{ID}.pdf", S / f"{ID}.png", S / f"{ID}-thumb.png")
 im = Image.open(S / f"{ID}.png").convert("RGB")
 im.save(S / f"{ID}.webp", "WEBP", lossless=True, quality=100, method=6)
-im.resize((639, round(im.height * 639 / im.width)), Image.LANCZOS).save(S / f"{ID}-thumb.webp", "WEBP", quality=88, method=6)
+# the thumbnail is the one the sample renderer writes (sample_facts_check compares it with the PDF)
 (S / f"{ID}-thumb.png").unlink(missing_ok=True)
 
 p = ROOT / "scripts/sample_originals.json"; o = json.loads(p.read_text(encoding="utf-8"))
@@ -54,7 +54,8 @@ for i, t in enumerate(s["matched"]):
     hit = next(b for b in boxes(t) if (H - b[3]) / H > .125 and b[3] - b[1] < 14)  # past the title line, on one line
     x0, y0, x1, y1 = hit; mid = (H - (y0 + y1) / 2) / H * 100
     marks += f'<span class="pg__m" style="left:{x0/W*100-.2:.2f}%;top:{mid-1.03:.2f}%;width:{(x1-x0)/W*100+.4:.2f}%;height:2.05%;--mi:{i}" title="{html.escape(t)}"></span>'
-first = next(boxes("Built 4 Tableau", False)); top = (H - first[3]) / H * 100 - .3
+first = list(boxes("Built 4 Tableau", False))[-1]  # the summary says "built 4 Tableau" too: the job bullet is the last one
+top = (H - first[3]) / H * 100 - .3
 marks += (f'<span class="pg__line" style="left:9.2%;top:{top:.2f}%;width:82.0%;height:3.65%" aria-hidden="true"><span class="pg__original">'
           f'{html.escape(s["before_snippet"])}</span></span>')
 r, po = s["resume"], s["posting"]
