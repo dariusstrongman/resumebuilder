@@ -37,7 +37,7 @@ VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
 PREFIX = {f"h{level}": "#" * min(level + 1, 6) + " " for level in range(1, 7)}
 PREFIX.update({"summary": "##### ", "p": "", "li": "- ", "tr": "- ", "dt": "", "dd": ""})
 DOLLAR = r"\$\d+(?:,\d{3})*(?:\.\d+)?"
-OUTPUT_LIMITS = {"llms.txt": 20_000, "llms-full.txt": 400_000}
+OUTPUT_LIMITS = {"llms.txt": 20_000, "llms-full.txt": 700_000}
 
 
 def group_for(path):
