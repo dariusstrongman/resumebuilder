@@ -349,8 +349,8 @@ a:hover .go-line .go,.go-line:hover .go{transform:translateX(4px)}
 .prose table{width:100%;border-collapse:separate;border-spacing:0;margin:26px 0;font-size:15.5px;line-height:1.45;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block;overflow-x:auto}
 .prose th,.prose td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 /* 12-02 sweep [reflow]: on desktop a table fills the column (the block form is only for phone scrolling), names never break */
-@media (min-width:981px){.prose table{display:table}}.prose th[scope=row]{white-space:nowrap}
-.prose thead th,.prose tr:first-child th{background:var(--field);color:#fff;font-weight:700}
+@media (min-width:981px){.prose table{display:table}}.prose th[scope=row]{min-width:8.5em}
+.prose thead th,.prose table:not(:has(thead)) tr:first-child th:not([scope=row]){background:var(--field);color:#fff;font-weight:700}
 .prose tbody tr:nth-child(even) td{background:#FAFBFD}
 .prose tr:last-child td{border-bottom:0}
 .prose code{font:600 .92em/1 ui-monospace,Consolas,monospace;background:var(--tint);padding:2px 6px;border-radius:6px}
