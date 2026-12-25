@@ -102,5 +102,5 @@ var els=[].filter.call(document.querySelectorAll(sel),function(e){return !e.clos
 els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style.setProperty('--rvd',(i*60)+'ms');e.classList.add('rv')});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
-els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><script src="/assets/email-check.js?v=20261224u"></script><script src="/assets/friendly-error.js?v=20261224w"></script><script src="/app.js?v=20261224x"></script><script src="/assets/handoff-store.js"></script><!--/tools6:scripts--><script src="/assets/account-menu.js" defer></script>
+els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><script src="/assets/email-check.js?v=20261224u"></script><script src="/assets/friendly-error.js?v=20261224w"></script><script src="/app.js?v=20261225a"></script><script src="/assets/handoff-store.js"></script><!--/tools6:scripts--><script src="/assets/account-menu.js" defer></script>
 </body></html>
