@@ -12,6 +12,7 @@ Rules (each hit names file and what):
   og-url      og:url present and different from the canonical link.
   rival-price a rival's dollar price (e.g. "$49.95/month", "$29 every 30 days") with no "as of <Mon YYYY>" / "checked <date>" /
               "recorded <Mon YYYY>" in the same text, unless the page carries a "checked <Month D, YYYY>" source note.
+  too-long    a title over 62 or a description over 160 characters on a page Google may show (12-25).
   policy-date a policy page date ("Last updated <date>") that another page repeats with a different date, or any page
               other than terms, privacy and extension-privacy that states its own policy date.
 """
@@ -125,6 +126,12 @@ def check(root):
                 hits.append((rel, "og-image", key + " = " + str(a.get("content"))))
             if key == "og:url" and p.canon and a.get("content") != p.canon:
                 hits.append((rel, "og-url", "og:url " + str(a.get("content")) + " != canonical " + str(p.canon)))
+        if not re.search(r'<meta name="robots"[^>]*noindex', src):  # 12-25: Google cuts longer ones off in the results
+            title = re.search(r"<title>(.*?)</title>", src, re.S)
+            desc = re.search(r'<meta name="description" content="(.*?)"', src, re.S)
+            for name, m, cap in (("title", title, 62), ("description", desc, 160)):
+                if m and len(html.unescape(m.group(1))) > cap:
+                    hits.append((rel, "too-long", "%s is %d characters, at most %d" % (name, len(html.unescape(m.group(1))), cap)))
         page_text = " ".join(html.unescape(t) for k, t in p.segs if k == "text")
         if not PAGE_NOTE.search(page_text):
             for kind, text in p.segs:
@@ -172,6 +179,8 @@ def selftest():
         "em-dash (json-ld)": good.replace("</head>", '<script type="application/ld+json">{"description":"a \u2014 b"}</script></head>'),
         "rival-price (json-ld)": good.replace("</head>", '<script type="application/ld+json">{"text":"Teal+ costs $29 every 30 days."}</script></head>'),
         "em-dash (title)": good.replace("Fine title", "Fine \u2014 title"),
+        "too-long (title)": good.replace("Fine title", "Fine title " * 7),
+        "too-long (description)": good.replace("Plain words.", "Plain words. " * 14),
         "typo (someone elses)": good.replace("<h1>Fine</h1>", "<p>onto someone elses resume</p>"),
     }
     bad = 0
