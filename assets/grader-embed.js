@@ -1,10 +1,11 @@
-/* Free resume grader: the ONE copy of the grader form's markup, used by /resume-grader.html and the home page.
+/* Free resume grader: the ONE copy of the grader form's markup, used by /resume-grader.html, /ats-resume-checker-no-sign-up.html and the home page.
+   The first two carry a static copy between grader:start and grader:end: after a change to TEMPLATE run py scripts/grader_embed.py --write.
    Styles: /assets/grader-embed.css. Grading, result, email box: app.js (loaded by both pages).
    A page adds <div class="grader-shell" data-grader-mount data-grader-page="NAME"></div> and this script right after it.
    What this file also does so the home page stays light:
    - the PDF and Word readers (pdf.js, mammoth) load only when a file of that type is picked (never on page load);
    - the small helper scripts the email box and the "Fix my resume" button need load on first touch of the form;
-   - every grader tracking event carries page=NAME (home or resume-grader), each sent once, by app.js as before. */
+   - every grader tracking event carries page=NAME (home, resume-grader or no-sign-up), each sent once, by app.js as before. */
 (function () {
   'use strict';
   var TEMPLATE = `
@@ -94,7 +95,7 @@
 
   function mount(el) {
     if (el.getAttribute('data-grader-ready')) return;
-    el.innerHTML = TEMPLATE;
+    if (!el.querySelector('#graderInput')) el.innerHTML = TEMPLATE; // already in the HTML on pages with the static copy
     el.setAttribute('data-grader-ready', '1');
     var page = el.getAttribute('data-grader-page') || 'home';
     window.GRADER_PAGE = page;

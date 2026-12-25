@@ -31,7 +31,7 @@ TOOLS = {
 }
 WEB_PAGES = (TOOLS - {"ats-resume-checker-no-sign-up.html"}) | {
     "404.html", "api.html", "api/index.html", "contact.html", "extension-privacy.html",
-    "library/index.html", "compare/index.html", "privacy.html", "tailor.html",
+    "library/index.html", "compare/index.html", "privacy.html", "tailor.html", "tailor/index.html",
     "terms.html", "tools/index.html", "blog/index.html", "help.html", "about.html",
     "glossary.html", "pro.html",
 }
@@ -621,6 +621,9 @@ def page_schema(page, root, logo, offers, unmanaged):
         nodes.append(breadcrumb(page, root))
         if page.relative == "pricing.html":
             product = named_page(page, "Product", "ATSHack")
+            image = page.meta("property", "og:image")  # Google drops a Product with no image
+            if image:
+                product["image"] = image
             if offers:
                 product["offers"] = offers
             nodes.append(product)
