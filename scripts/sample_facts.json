@@ -29,7 +29,7 @@
     },
     {
       "id": "junior-data-analyst",
-      "pdfs": ["junior-data-analyst"],
+      "pdfs": ["junior-data-analyst", "junior-data-analyst-mf"],
       "before": "Made dashboards in Tableau for the sales team (30 people) on weekly sales, margin and backlog, 4 total, they look at them every Monday in the pipeline meeting",
       "after": "Built 4 Tableau dashboards for weekly sales, margin and backlog; the 30-person sales team reviews them in its Monday pipeline meeting.",
       "posting": "Write SQL queries against our Snowflake warehouse and build Tableau dashboards for the product and sales teams. Clean and join data in Python (pandas), run A/B test readouts, and present findings to stakeholders. Bachelor's in a quantitative field; 0 to 2 years of experience, internships count.",

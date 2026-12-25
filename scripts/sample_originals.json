@@ -1,255 +1,524 @@
 {
-  "_what": "The resume each sample person started from (what they pasted in). Ordinary on purpose: an objective, duty-style bullets, vague or buried numbers, posting words missing or said differently, skills in one line. Every fact on the tailored page must already be here (scripts/sample_facts_check.py). Rendered by scripts/render_originals.py to samples/original/<id>.pdf/.docx/.png/-thumb.webp and the HTML in index.html.",
-  "samples": [
+ "_what": "The resume each sample person started from (what they pasted in). Ordinary on purpose: an objective, duty-style bullets, vague or buried numbers, posting words missing or said differently, skills in one line. Every fact on the tailored page must already be here (scripts/sample_facts_check.py). Rendered by scripts/render_originals.py to samples/original/<id>.pdf/.docx/.png/-thumb.webp and the HTML in index.html.",
+ "samples": [
+  {
+   "id": "registered-nurse-med-surg-ec",
+   "facts_id": "registered-nurse-med-surg",
+   "tailored_pdf": "registered-nurse-med-surg-ec",
+   "name": "Emily Carter, RN",
+   "may_rephrase": {
+    "Advanced Cardiovascular Life Support": "ACLS",
+    "Basic Life Support": "BLS",
+    "Technician": "Tech",
+    "ECGs": "EKGs"
+   },
+   "contact": "Broken Arrow, OK  ·  (918) 555-0142  ·  emily.carter@example.com",
+   "objective": "Hardworking and compassionate registered nurse looking for a position in a hospital where I can use my skills and experience to provide quality patient care and continue to grow professionally.",
+   "sections": [
     {
-      "id": "registered-nurse-med-surg-ec",
-      "facts_id": "registered-nurse-med-surg",
-      "tailored_pdf": "registered-nurse-med-surg-ec",
-      "name": "Emily Carter, RN",
-      "may_rephrase": {"Advanced Cardiovascular Life Support": "ACLS", "Basic Life Support": "BLS", "Technician": "Tech", "ECGs": "EKGs"},
-      "contact": "Broken Arrow, OK  ·  (918) 555-0142  ·  emily.carter@example.com",
-      "objective": "Hardworking and compassionate registered nurse looking for a position in a hospital where I can use my skills and experience to provide quality patient care and continue to grow professionally.",
-      "sections": [
-        {"h": "Work Experience", "jobs": [
-          {"t": "Registered Nurse", "e": "Cimarron Valley Hospital, Tulsa, OK", "d": "08/2022 - Present", "b": [
-            "Responsible for patient care on a 28 bed med/surg floor, usually 5-6 patients per 12 hr shift (post-op, heart failure, COPD, sepsis)",
-            "Charge nurse when needed (around 4x a month), make the assignments for usually 5 RNs and 3 techs",
-            "Helped orient new grad nurses (6 since 2024), all of them finished their 12 week orientation on time",
-            "Responsible for admissions, admit assessments and reassessments every shift, notify the provider early when a patient starts to decline",
-            "Pass meds and chart in the EHR, barcode scanning around 99% on the 2025 quarterly audits",
-            "Helped write a heart failure discharge handout and used teach-back for a unit education project, our 30 day heart failure readmissions went from 22% to 16% (2024 to 2025)",
-            "Helped roll out the Unit Practice Council fall prevention bundle, falls with injury went down from 1.3 to 0.6 per 1,000 patient days (2024 to 2025)"
-          ]},
-          {"t": "Patient Care Tech", "e": "Cimarron Valley Hospital, Tulsa, OK (Telemetry)", "d": "08/2020 - 07/2022", "b": [
-            "Took vitals, blood sugars, I&O and 12 lead EKGs for 10-12 patients a shift on a 30 bed tele unit",
-            "Helped train 4 new techs on unit routines and Epic flowsheets"
-          ]}
-        ]},
-        {"h": "Education", "lines": ["Bachelor of Science in Nursing (BSN), Redbud State University, Tulsa, OK, May 2022"]},
-        {"h": "Licenses / Certifications", "lines": [
-          "RN, Oklahoma Board of Nursing (multistate), exp. Jun 2028",
-          "CMSRN, Medical-Surgical Nursing Certification Board, exp. Aug 2030",
-          "ACLS and BLS, American Heart Association, exp. Mar 2028"
-        ]},
-        {"h": "Skills", "lines": ["Patient assessment, medication administration, IV therapy, patient teaching (teach-back), fall prevention, precepting, Epic, teamwork, time management, Microsoft Office"]}
-      ]
+     "h": "Work Experience",
+     "jobs": [
+      {
+       "t": "Registered Nurse",
+       "e": "Cimarron Valley Hospital, Tulsa, OK",
+       "d": "08/2022 - Present",
+       "b": [
+        "Responsible for patient care on a 28 bed med/surg floor, usually 5-6 patients per 12 hr shift (post-op, heart failure, COPD, sepsis)",
+        "Charge nurse when needed (around 4x a month), make the assignments for usually 5 RNs and 3 techs",
+        "Helped orient new grad nurses (6 since 2024), all of them finished their 12 week orientation on time",
+        "Responsible for admissions, admit assessments and reassessments every shift, notify the provider early when a patient starts to decline",
+        "Pass meds and chart in the EHR, barcode scanning around 99% on the 2025 quarterly audits",
+        "Helped write a heart failure discharge handout and used teach-back for a unit education project, our 30 day heart failure readmissions went from 22% to 16% (2024 to 2025)",
+        "Helped roll out the Unit Practice Council fall prevention bundle, falls with injury went down from 1.3 to 0.6 per 1,000 patient days (2024 to 2025)"
+       ]
+      },
+      {
+       "t": "Patient Care Tech",
+       "e": "Cimarron Valley Hospital, Tulsa, OK (Telemetry)",
+       "d": "08/2020 - 07/2022",
+       "b": [
+        "Took vitals, blood sugars, I&O and 12 lead EKGs for 10-12 patients a shift on a 30 bed tele unit",
+        "Helped train 4 new techs on unit routines and Epic flowsheets"
+       ]
+      }
+     ]
     },
     {
-      "id": "assistant-store-manager",
-      "facts_id": "assistant-store-manager",
-      "tailored_pdf": "assistant-store-manager",
-      "name": "Marisol Vega",
-      "contact": "Columbus, OH  ·  (614) 555-0118  ·  marisol.vega@example.com",
-      "objective": "Motivated retail professional with 7 years in retail seeking an assistant manager position where I can use my leadership and customer service skills to help the store succeed.",
-      "sections": [
-        {"h": "Experience", "jobs": [
-          {"t": "Store Supervisor", "e": "Brightline Outfitters, Columbus, OH", "d": "March 2023 - Present", "b": [
-            "Open and close the store and run shifts (8 to 14 people), cover for the store manager on her 2 days off each week. Store does about $4.8M a year (apparel and home)",
-            "Did the schedule every week for everybody (32 people) and tried to stay in payroll hours, made it within 1% most weeks (46 of 52 last year)",
-            "In charge of receiving and backstock. Moved fragrance and small electronics into a locked case, shrink went from 2.1% to 1.4% of sales (2024 count vs 2025 count)",
-            "Coach associates on greeting, fitting rooms and store card sign-ups. In 2025 our customer experience score went from 78 to 86 and card sign-ups from 2.5% to 4.1% of transactions",
-            "Send the weekly numbers (sales to plan, conversion, UPT) to the store manager. We were 4th of 22 stores in the district in Q3 2025"
-          ]},
-          {"t": "Key Holder / Sales Associate", "e": "Brightline Outfitters, Columbus, OH", "d": "March 2021 - February 2023", "b": [
-            "Top 3 in sales out of 20 associates for 6 months straight (about $1,900 per 8 hour shift)",
-            "Helped the visual lead with 4 floor moves a year, about 60 fixtures each time, overnight",
-            "Opened and closed 3 nights a week and counted down the drawers ($3,000 to $6,000)",
-            "Trained 9 new hires on register, returns and loss prevention"
-          ]},
-          {"t": "Cashier", "e": "Hartwell Street Market, Columbus, OH", "d": "June 2019 - February 2021", "b": [
-            "Rang up 200+ customers a shift, never had a drawer shortage in 20 months",
-            "Backup receiver, checked in 3 grocery deliveries a week against the invoices"
-          ]}
-        ]},
-        {"h": "Education", "lines": ["Scioto Ridge Community College, Columbus, OH - AAS Business Management, May 2022"]},
-        {"h": "Training", "lines": ["Brightline Outfitters Leader-in-Training program (12 weeks), finished Feb 2023"]},
-        {"h": "Skills", "lines": ["Scheduling, payroll hours, inventory, physical counts, shrink, KPI reports, coaching, onboarding, customer service, cash handling, POS, Microsoft Excel, friendly attitude"]}
-      ]
+     "h": "Education",
+     "lines": [
+      "Bachelor of Science in Nursing (BSN), Redbud State University, Tulsa, OK, May 2022"
+     ]
     },
     {
-      "id": "junior-data-analyst",
-      "facts_id": "junior-data-analyst",
-      "tailored_pdf": "junior-data-analyst",
-      "name": "Minh Tran",
-      "contact": "Austin, TX  ·  (512) 555-0163  ·  minh.tran@example.com",
-      "objective": "Recent statistics graduate looking for an entry level data analyst job where I can apply my technical skills and keep learning.",
-      "sections": [
-        {"h": "Education", "lines": ["Pecan Hollow University - BS Statistics, minor in Computer Science, GPA 3.6, Dec 2026", "Senior capstone (Aug 2026 to Dec 2026): bike-share demand forecast, hourly demand from 1.1M trips in Python (scikit-learn), 18% less error than a seasonal baseline"]},
-        {"h": "Experience", "jobs": [
-          {"t": "Data Analytics Intern", "e": "Harlow Supply Co., Austin, TX", "d": "May 2026 - Nov 2026", "b": [
-            "Made dashboards in Tableau for the sales team (30 people) on weekly sales, margin and backlog, 4 total, they look at them every Monday in the pipeline meeting",
-            "Wrote SQL queries (60+) in Snowflake. The weekly margin report used to take about 5 hours of Excel pulls, now about 1 hour",
-            "Cleaned and joined order data in Python/pandas (2.3M rows) for a free shipping test in 2 regions, presented results to 3 department heads (average order size up 7%, margin flat)",
-            "Met with sales and finance every week about dashboard requests, made 15 changes over the internship",
-            "Wrote definitions for 25 dashboard metrics after finding 3 reports that counted active customers 3 different ways"
-          ]},
-          {"t": "Undergraduate Research Assistant, Economics", "e": "Pecan Hollow University, Austin, TX", "d": "Jan 2025 - Apr 2026", "b": [
-            "Cleaned 14 years of county housing data (about 40,000 rows) in Python for a professor's paper on rent growth",
-            "Wrote a script to pull monthly Census Bureau API data instead of downloading it by hand (2 hours)",
-            "Made 12 figures and regression tables in matplotlib and R"
-          ]},
-          {"t": "Statistics Tutor, Learning Center", "e": "Pecan Hollow University, Austin, TX", "d": "Aug 2023 - Dec 2024", "b": [
-            "Tutored 8 to 12 students a week in intro statistics and R"
-          ]}
-        ]},
-        {"h": "Certifications", "lines": ["Tableau Desktop Specialist, Aug 2026"]},
-        {"h": "Skills", "lines": ["SQL, Snowflake, PostgreSQL, Python, pandas, NumPy, matplotlib, scikit-learn, Tableau, A/B test analysis, Excel (pivot tables, XLOOKUP), R, Git, communication, problem solving"]}
-      ]
+     "h": "Licenses / Certifications",
+     "lines": [
+      "RN, Oklahoma Board of Nursing (multistate), exp. Jun 2028",
+      "CMSRN, Medical-Surgical Nursing Certification Board, exp. Aug 2030",
+      "ACLS and BLS, American Heart Association, exp. Mar 2028"
+     ]
     },
     {
-      "id": "journeyman-electrician",
-      "facts_id": "journeyman-electrician",
-      "tailored_pdf": "journeyman-electrician",
-      "name": "Terrence Whitaker",
-      "contact": "Pasadena, TX  ·  (713) 555-0137  ·  t.whitaker@example.com",
-      "objective": "Licensed journeyman electrician with 12 years in the trade looking for steady commercial work with a good company.",
-      "sections": [
-        {"h": "Work History", "jobs": [
-          {"t": "Journeyman Electrician / Crew Lead", "e": "Brazos Bend Electrical Contractors, Houston, TX", "d": "4/2021 - Present", "b": [
-            "Ran crews (2-4 guys) on TI jobs, 14 jobs, offices clinics retail, 4k to 60k sq ft. Most finished on time (12 of 14)",
-            "Read prints and lay out panel, lighting and receptacle runs. Bent and installed about 9,000 ft of EMT and 1,200 ft of rigid in 2025",
-            "Set and terminated 38 panels and 6 dry type transformers (up to 112.5 kVA), 120/208V and 277/480V",
-            "Service calls for maintenance customers (about 10 a month), find faults with a megger and clamp meter",
-            "Passed 40+ city rough-in and final inspections, only 2 corrections total"
-          ]},
-          {"t": "Journeyman Electrician", "e": "Gulf Line Electric, Houston, TX", "d": "3/2018 - 3/2021", "b": [
-            "Wired 25+ commercial and light industrial jobs including 2 new warehouses (80,000 sq ft each)",
-            "Pulled and terminated feeders up to 400A, installed 277/480V high bay lighting in both warehouses",
-            "Trained 5 apprentices on bending, wire pulls and NEC box fill"
-          ]},
-          {"t": "Apprentice", "e": "Gulf Line Electric, Houston, TX", "d": "1/2014 - 2/2018", "b": [
-            "8,000+ hours on the job, residential and commercial, plus 4 years of night classes at Bayou City Electrical Training Center"
-          ]}
-        ]},
-        {"h": "Licenses", "lines": ["Texas Journeyman Electrician License, TDLR (Mar 2018)", "OSHA 30 Construction (Jun 2024)", "NFPA 70E arc flash training (Feb 2025)"]},
-        {"h": "Education", "lines": ["Cypress Fork High School, Houston, TX - Diploma, May 2013"]},
-        {"h": "Skills", "lines": ["Commercial, new construction, blueprints, layout, EMT, rigid, PVC, panels, transformers, feeders to 400A, 120/208V, 277/480V, troubleshooting, megohmmeter, clamp meter, multimeter, NEC 2023, crew lead, hard worker, own tools, valid driver's license"]}
-      ]
-    },
-    {
-      "id": "instructional-coordinator",
-      "facts_id": "instructional-coordinator",
-      "tailored_pdf": "instructional-coordinator",
-      "name": "Priya Raman",
-      "contact": "Chandler, AZ  ·  (480) 555-0129  ·  priya.raman@example.com",
-      "objective": "Dedicated elementary teacher with 9 years in the classroom seeking a position where I can support teachers and help every student become a confident reader.",
-      "sections": [
-        {"h": "Teaching Experience", "jobs": [
-          {"t": "2nd Grade Teacher / Grade-Level Literacy Lead", "e": "Ocotillo Bend Elementary School, Chandler, AZ", "d": "Aug 2020 - Present", "b": [
-            "Piloted the district's new K-5 reading curriculum in 2023-24, then did 6 after-school PD sessions on it for 40+ teachers at 3 campuses",
-            "Mentored new teachers (4 of them), observed their classes, gave feedback, planned together, 6 weeks each, all got rehired",
-            "Literacy lead since Aug 2022, run our 5-teacher grade team's weekly data meeting, use i-Ready and DIBELS scores to regroup about 125 students for small groups every 6 weeks",
-            "My class of 26 went from 48% to 81% at or above benchmark on DIBELS 8 (fall to spring 2024-25)",
-            "Made a shared bank of 60+ decodable text lessons in Google Drive that all 5 second grade teachers use",
-            "Site Literacy Committee chair since Aug 2023, schedule the 3 benchmark windows each year and lead the data review for 18 K-5 teachers"
-          ]},
-          {"t": "4th Grade Teacher", "e": "Mesquite Flats Elementary School, Phoenix, AZ", "d": "Aug 2017 - May 2020", "b": [
-            "Taught all subjects, classes of 28 to 31. In 2018-19, 68% of my class met the standard on the state reading test (school was 55%)",
-            "Wrote 18 novel study units that our 3-teacher 4th grade team used",
-            "Ran an after-school reading club twice a week for 15 kids reading below grade level"
-          ]}
-        ]},
-        {"h": "Education", "lines": ["M.Ed. Curriculum and Instruction, Sonoran Ridge University, Tempe, AZ, May 2022", "BA Elementary Education, Sonoran Ridge University, Tempe, AZ, May 2017"]},
-        {"h": "Certifications", "lines": ["Arizona Elementary Teaching Certificate, Standard Professional (renewed Jul 2025)", "LETRS Volumes 1 and 2 (May 2024)"]},
-        {"h": "Skills", "lines": ["Reading curriculum, PD, observations, coaching, DIBELS 8, i-Ready, small groups, reading intervention, lesson planning, unit design, Google Workspace, classroom management, parent communication"]}
-      ]
-    },
-    {
-      "id": "staff-accountant",
-      "facts_id": "staff-accountant",
-      "tailored_pdf": "staff-accountant",
-      "name": "Hannah Lindqvist",
-      "contact": "Minneapolis, MN  ·  (612) 555-0154  ·  hannah.lindqvist@example.com",
-      "objective": "Detail-oriented accounting graduate with 18 months of experience seeking a staff accountant position with opportunity for growth.",
-      "sections": [
-        {"h": "Experience", "jobs": [
-          {"t": "Accounts Payable Specialist", "e": "Northstar Millwork Supply, Minneapolis, MN", "d": "January 2026 - Present", "b": [
-            "Responsible for AP for 180 active vendors and 3 entities in NetSuite, about 1,100 invoices a month, 3-way match to POs and receipts",
-            "Post 25 to 30 accruals at month end for goods received not invoiced, reconcile AP subledger to the GL, variances under $500 every month of 2026",
-            "Worked with the controller to set up approval routing in NetSuite, approvals went from 9 days to 4 on average",
-            "Moved 2/10 net 30 vendors to a weekly payment run, got $14,200 in early pay discounts in 2026",
-            "Helped with the 2025 audit, pulled 85 invoice samples and W-9s for the auditors within 3 days"
-          ]},
-          {"t": "Accounting Intern", "e": "Halvorsen Dental Partners, Bloomington, MN", "d": "June 2025 - December 2025", "b": [
-            "Did 12 reconciliations every month (cash, prepaids, accrued payroll) for all 14 clinics, cleaned up $38k of old reconciling items",
-            "Drafted 40+ journal entries a month for the senior accountant to review (payroll allocations, prepaid amortization)",
-            "Built a fixed asset schedule in Excel for 320 pieces of clinic equipment, used pivot tables to tie depreciation to the GL by clinic"
-          ]},
-          {"t": "VITA Volunteer Tax Preparer", "e": "Minnehaha State University, Minneapolis, MN", "d": "January 2024 - April 2025", "b": [
-            "Did 60+ federal and Minnesota returns for low-income filers over 2 tax seasons, all passed quality review"
-          ]}
-        ]},
-        {"h": "Education", "lines": ["Minnehaha State University - BS Accounting, GPA 3.7, 150 credit hours, Dec 2025"]},
-        {"h": "CPA", "lines": ["Passed AUD (Sep 2026), FAR scheduled Feb 2027"]},
-        {"h": "Skills", "lines": ["Month end close, journal entries, accruals, balance sheet reconciliations, accounts payable, 3-way match, 1099s, vendor setup, NetSuite, QuickBooks Online, Excel (pivot tables, XLOOKUP, SUMIFS), fixed assets, depreciation, US GAAP, organized, team player"]}
-      ]
-    },
-    {
-      "id": "customer-success-manager",
-      "facts_id": "customer-success-manager",
-      "tailored_pdf": "customer-success-manager",
-      "name": "Omar Haddad",
-      "contact": "Aurora, CO  ·  (720) 555-0176  ·  omar.haddad@example.com",
-      "objective": "Customer-focused support leader with 7 years in B2B SaaS looking to move into a customer success role.",
-      "sections": [
-        {"h": "Experience", "jobs": [
-          {"t": "Customer Support Lead", "e": "Routewell Software, Denver, CO", "d": "Feb 2023 - Present", "b": [
-            "Responsible for onboarding our 45 top-tier accounts ($30K+ ARR each). Time to first scheduled job went from 21 days to 9, 90 day adoption went from 55% to 78% of licensed users",
-            "Made a report in Salesforce that shows accounts at risk (ticket spikes, logins dropping). Flagged 31 last year and we saved 26 of them",
-            "Joined 22 QBRs with the account managers before renewals to present support and adoption data, passed 14 expansion leads to Sales (6 closed, $84K new ARR)",
-            "Lead a 7 person support team, about 3,200 tickets a month for 2,400 customers. First response went from 9 hours to 2 and CSAT stayed 94%+ in 2025",
-            "Wrote the 12-step onboarding playbook and 3 kickoff templates the account managers use for new accounts"
-          ]},
-          {"t": "Senior Support Specialist", "e": "Routewell Software, Denver, CO", "d": "Mar 2021 - Jan 2023", "b": [
-            "Handled about 600 tickets a month at 96% CSAT, top 2 of 12 on the team for 5 quarters",
-            "Go-to person for QuickBooks sync issues, about 80 escalations a month",
-            "Sent a weekly ticket trends report to product with the top 5 bug drivers",
-            "Trained 9 new specialists and wrote 40 help center articles (repeat how-to tickets down about 15%)"
-          ]},
-          {"t": "Support Specialist", "e": "Ledgerleaf, Denver, CO", "d": "Jun 2019 - Feb 2021", "b": [
-            "Answered 50+ chats and emails a day for an invoicing SaaS with 9,000 small business customers",
-            "Wrote 20 saved replies that the 6 person team used",
-            "Moved to the billing queue after 8 months, about 30 payment and refund cases a day"
-          ]}
-        ]},
-        {"h": "Education", "lines": ["BA Communication, Clear Creek University, Golden, CO, 2019"]},
-        {"h": "Certifications", "lines": ["Salesforce Certified Administrator (Sep 2024)"]},
-        {"h": "Skills", "lines": ["Onboarding, adoption, health scores, churn risk reports, QBRs, renewals, expansion, Salesforce reports and dashboards, Zendesk, team leadership, help center writing, communication, problem solving"]}
-      ]
-    },
-    {
-      "id": "logistics-coordinator-veteran",
-      "facts_id": "logistics-coordinator-veteran",
-      "tailored_pdf": "logistics-coordinator-veteran",
-      "name": "Keisha Brooks",
-      "may_rephrase": {"Staff Sergeant": "SSG"},
-      "contact": "Fayetteville, NC  ·  (910) 555-0108  ·  keisha.brooks@example.com",
-      "objective": "Transitioning Army NCO with 9 years of supply and transportation experience seeking a civilian logistics position.",
-      "sections": [
-        {"h": "Military Experience", "jobs": [
-          {"t": "Logistics Sergeant (SSG/E-6)", "e": "U.S. Army, Fayetteville, NC", "d": "06/2021 - 08/2026", "b": [
-            "Primary hand receipt holder for $12.4M of property (vehicles, generators, commo gear) for 4 companies, 0 losses, 3 annual 100% inventories",
-            "Coordinated transportation and distribution for 2 disaster response missions in 2024, 180 truckloads of water, MREs and generators to 6 points of distribution over 19 days",
-            "Managed 2,100+ line items in GCSS-Army (the Army's supply system), 99.6% on-hand accuracy",
-            "Processed 300+ supply requests a year ($1.8M) through the GPC (government purchase card) and supply channels",
-            "Supervised and trained 9 supply specialists, 4 promoted at first eligibility"
-          ]},
-          {"t": "Unit Supply Specialist (SGT/E-5)", "e": "U.S. Army, Vilseck, Germany", "d": "06/2017 - 05/2021", "b": [
-            "Ran 2 supply warehouses (14,000 sq ft total) for a 450 person unit",
-            "Got open supply requests down from 140 to 35 in 6 months by checking every order against depot records",
-            "Planned rail and truck movement for 3 overseas exercises, 60+ vehicles and containers each time"
-          ]}
-        ]},
-        {"h": "Other Experience", "jobs": [
-          {"t": "Operations Coordinator Intern (DoD SkillBridge)", "e": "Carolina Pines Distribution, Fayetteville, NC", "d": "06/2026 - 08/2026", "b": [
-            "Scheduled 40 to 60 outbound trucks a day in the WMS for a 220,000 sq ft distribution center",
-            "Redid the dock appointment sheet in Excel, driver wait went from 75 to 40 minutes over 8 weeks"
-          ]}
-        ]},
-        {"h": "Education and Training", "lines": ["AAS Supply Chain Management, Longleaf Technical Community College, Dec 2024", "FEMA ICS-100, ICS-200, IS-700 (Mar 2025)", "DOT hazmat shipping certification (Oct 2023)"]},
-        {"h": "Clearance", "lines": ["Secret (investigated Jun 2021), current eligibility"]},
-        {"h": "Skills", "lines": ["Property accountability, inventories, GCSS-Army, warehouse management systems, warehouse operations, transportation, load planning, points of distribution, procurement, government purchase card, Microsoft Excel, supervision, training, leadership"]}
-      ]
+     "h": "Skills",
+     "lines": [
+      "Patient assessment, medication administration, IV therapy, patient teaching (teach-back), fall prevention, precepting, Epic, teamwork, time management, Microsoft Office"
+     ]
     }
-  ]
+   ]
+  },
+  {
+   "id": "assistant-store-manager",
+   "facts_id": "assistant-store-manager",
+   "tailored_pdf": "assistant-store-manager",
+   "name": "Marisol Vega",
+   "contact": "Columbus, OH  ·  (614) 555-0118  ·  marisol.vega@example.com",
+   "objective": "Motivated retail professional with 7 years in retail seeking an assistant manager position where I can use my leadership and customer service skills to help the store succeed.",
+   "sections": [
+    {
+     "h": "Experience",
+     "jobs": [
+      {
+       "t": "Store Supervisor",
+       "e": "Brightline Outfitters, Columbus, OH",
+       "d": "March 2023 - Present",
+       "b": [
+        "Open and close the store and run shifts (8 to 14 people), cover for the store manager on her 2 days off each week. Store does about $4.8M a year (apparel and home)",
+        "Did the schedule every week for everybody (32 people) and tried to stay in payroll hours, made it within 1% most weeks (46 of 52 last year)",
+        "In charge of receiving and backstock. Moved fragrance and small electronics into a locked case, shrink went from 2.1% to 1.4% of sales (2024 count vs 2025 count)",
+        "Coach associates on greeting, fitting rooms and store card sign-ups. In 2025 our customer experience score went from 78 to 86 and card sign-ups from 2.5% to 4.1% of transactions",
+        "Send the weekly numbers (sales to plan, conversion, UPT) to the store manager. We were 4th of 22 stores in the district in Q3 2025"
+       ]
+      },
+      {
+       "t": "Key Holder / Sales Associate",
+       "e": "Brightline Outfitters, Columbus, OH",
+       "d": "March 2021 - February 2023",
+       "b": [
+        "Top 3 in sales out of 20 associates for 6 months straight (about $1,900 per 8 hour shift)",
+        "Helped the visual lead with 4 floor moves a year, about 60 fixtures each time, overnight",
+        "Opened and closed 3 nights a week and counted down the drawers ($3,000 to $6,000)",
+        "Trained 9 new hires on register, returns and loss prevention"
+       ]
+      },
+      {
+       "t": "Cashier",
+       "e": "Hartwell Street Market, Columbus, OH",
+       "d": "June 2019 - February 2021",
+       "b": [
+        "Rang up 200+ customers a shift, never had a drawer shortage in 20 months",
+        "Backup receiver, checked in 3 grocery deliveries a week against the invoices"
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Education",
+     "lines": [
+      "Scioto Ridge Community College, Columbus, OH - AAS Business Management, May 2022"
+     ]
+    },
+    {
+     "h": "Training",
+     "lines": [
+      "Brightline Outfitters Leader-in-Training program (12 weeks), finished Feb 2023"
+     ]
+    },
+    {
+     "h": "Skills",
+     "lines": [
+      "Scheduling, payroll hours, inventory, physical counts, shrink, KPI reports, coaching, onboarding, customer service, cash handling, POS, Microsoft Excel, friendly attitude"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "junior-data-analyst-mf",
+   "facts_id": "junior-data-analyst",
+   "tailored_pdf": "junior-data-analyst-mf",
+   "name": "Megan Foster",
+   "contact": "Austin, TX  ·  512-555-0163  ·  megan.foster@example.com",
+   "objective": "Recent statistics graduate looking for an entry level data analyst job where I can apply my technical skills and keep learning.",
+   "sections": [
+    {
+     "h": "Education",
+     "lines": [
+      "Pecan Hollow University - BS Statistics, minor in Computer Science, GPA 3.6, Dec 2026",
+      "Senior capstone (Aug 2026 to Dec 2026): bike-share demand forecast, hourly demand from 1.1M trips in Python (scikit-learn), 18% less error than a seasonal baseline"
+     ]
+    },
+    {
+     "h": "Experience",
+     "jobs": [
+      {
+       "t": "Data Analytics Intern",
+       "e": "Harlow Supply Co., Austin, TX",
+       "d": "May 2026 - Nov 2026",
+       "b": [
+        "Made dashboards in Tableau for the sales team (30 people) on weekly sales, margin and backlog, 4 total, they look at them every Monday in the pipeline meeting",
+        "Wrote SQL queries (60+) in Snowflake. The weekly margin report used to take about 5 hours of Excel pulls, now about 1 hour",
+        "Cleaned and joined order data in Python/pandas (2.3M rows) for a free shipping test in 2 regions, presented results to 3 department heads (average order size up 7%, margin flat)",
+        "Met with sales and finance every week about dashboard requests, made 15 changes over the internship",
+        "Wrote definitions for 25 dashboard metrics after finding 3 reports that counted active customers 3 different ways"
+       ]
+      },
+      {
+       "t": "Undergraduate Research Assistant, Economics",
+       "e": "Pecan Hollow University, Austin, TX",
+       "d": "Jan 2025 - Apr 2026",
+       "b": [
+        "Cleaned 14 years of county housing data (about 40,000 rows) in Python for a professor's paper on rent growth",
+        "Wrote a script to pull monthly Census Bureau API data instead of downloading it by hand (2 hours)",
+        "Made 12 figures and regression tables in matplotlib and R"
+       ]
+      },
+      {
+       "t": "Statistics Tutor, Learning Center",
+       "e": "Pecan Hollow University, Austin, TX",
+       "d": "Aug 2023 - Dec 2024",
+       "b": [
+        "Tutored 8 to 12 students a week in intro statistics and R"
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Certifications",
+     "lines": [
+      "Tableau Desktop Specialist, Aug 2026"
+     ]
+    },
+    {
+     "h": "Skills",
+     "lines": [
+      "SQL, Snowflake, PostgreSQL, Python, pandas, NumPy, matplotlib, scikit-learn, Tableau, A/B test analysis, Excel (pivot tables, XLOOKUP), R, Git, communication, problem solving"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "journeyman-electrician",
+   "facts_id": "journeyman-electrician",
+   "tailored_pdf": "journeyman-electrician",
+   "name": "Terrence Whitaker",
+   "contact": "Pasadena, TX  ·  (713) 555-0137  ·  t.whitaker@example.com",
+   "objective": "Licensed journeyman electrician with 12 years in the trade looking for steady commercial work with a good company.",
+   "sections": [
+    {
+     "h": "Work History",
+     "jobs": [
+      {
+       "t": "Journeyman Electrician / Crew Lead",
+       "e": "Brazos Bend Electrical Contractors, Houston, TX",
+       "d": "4/2021 - Present",
+       "b": [
+        "Ran crews (2-4 guys) on TI jobs, 14 jobs, offices clinics retail, 4k to 60k sq ft. Most finished on time (12 of 14)",
+        "Read prints and lay out panel, lighting and receptacle runs. Bent and installed about 9,000 ft of EMT and 1,200 ft of rigid in 2025",
+        "Set and terminated 38 panels and 6 dry type transformers (up to 112.5 kVA), 120/208V and 277/480V",
+        "Service calls for maintenance customers (about 10 a month), find faults with a megger and clamp meter",
+        "Passed 40+ city rough-in and final inspections, only 2 corrections total"
+       ]
+      },
+      {
+       "t": "Journeyman Electrician",
+       "e": "Gulf Line Electric, Houston, TX",
+       "d": "3/2018 - 3/2021",
+       "b": [
+        "Wired 25+ commercial and light industrial jobs including 2 new warehouses (80,000 sq ft each)",
+        "Pulled and terminated feeders up to 400A, installed 277/480V high bay lighting in both warehouses",
+        "Trained 5 apprentices on bending, wire pulls and NEC box fill"
+       ]
+      },
+      {
+       "t": "Apprentice",
+       "e": "Gulf Line Electric, Houston, TX",
+       "d": "1/2014 - 2/2018",
+       "b": [
+        "8,000+ hours on the job, residential and commercial, plus 4 years of night classes at Bayou City Electrical Training Center"
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Licenses",
+     "lines": [
+      "Texas Journeyman Electrician License, TDLR (Mar 2018)",
+      "OSHA 30 Construction (Jun 2024)",
+      "NFPA 70E arc flash training (Feb 2025)"
+     ]
+    },
+    {
+     "h": "Education",
+     "lines": [
+      "Cypress Fork High School, Houston, TX - Diploma, May 2013"
+     ]
+    },
+    {
+     "h": "Skills",
+     "lines": [
+      "Commercial, new construction, blueprints, layout, EMT, rigid, PVC, panels, transformers, feeders to 400A, 120/208V, 277/480V, troubleshooting, megohmmeter, clamp meter, multimeter, NEC 2023, crew lead, hard worker, own tools, valid driver's license"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "instructional-coordinator",
+   "facts_id": "instructional-coordinator",
+   "tailored_pdf": "instructional-coordinator",
+   "name": "Priya Raman",
+   "contact": "Chandler, AZ  ·  (480) 555-0129  ·  priya.raman@example.com",
+   "objective": "Dedicated elementary teacher with 9 years in the classroom seeking a position where I can support teachers and help every student become a confident reader.",
+   "sections": [
+    {
+     "h": "Teaching Experience",
+     "jobs": [
+      {
+       "t": "2nd Grade Teacher / Grade-Level Literacy Lead",
+       "e": "Ocotillo Bend Elementary School, Chandler, AZ",
+       "d": "Aug 2020 - Present",
+       "b": [
+        "Piloted the district's new K-5 reading curriculum in 2023-24, then did 6 after-school PD sessions on it for 40+ teachers at 3 campuses",
+        "Mentored new teachers (4 of them), observed their classes, gave feedback, planned together, 6 weeks each, all got rehired",
+        "Literacy lead since Aug 2022, run our 5-teacher grade team's weekly data meeting, use i-Ready and DIBELS scores to regroup about 125 students for small groups every 6 weeks",
+        "My class of 26 went from 48% to 81% at or above benchmark on DIBELS 8 (fall to spring 2024-25)",
+        "Made a shared bank of 60+ decodable text lessons in Google Drive that all 5 second grade teachers use",
+        "Site Literacy Committee chair since Aug 2023, schedule the 3 benchmark windows each year and lead the data review for 18 K-5 teachers"
+       ]
+      },
+      {
+       "t": "4th Grade Teacher",
+       "e": "Mesquite Flats Elementary School, Phoenix, AZ",
+       "d": "Aug 2017 - May 2020",
+       "b": [
+        "Taught all subjects, classes of 28 to 31. In 2018-19, 68% of my class met the standard on the state reading test (school was 55%)",
+        "Wrote 18 novel study units that our 3-teacher 4th grade team used",
+        "Ran an after-school reading club twice a week for 15 kids reading below grade level"
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Education",
+     "lines": [
+      "M.Ed. Curriculum and Instruction, Sonoran Ridge University, Tempe, AZ, May 2022",
+      "BA Elementary Education, Sonoran Ridge University, Tempe, AZ, May 2017"
+     ]
+    },
+    {
+     "h": "Certifications",
+     "lines": [
+      "Arizona Elementary Teaching Certificate, Standard Professional (renewed Jul 2025)",
+      "LETRS Volumes 1 and 2 (May 2024)"
+     ]
+    },
+    {
+     "h": "Skills",
+     "lines": [
+      "Reading curriculum, PD, observations, coaching, DIBELS 8, i-Ready, small groups, reading intervention, lesson planning, unit design, Google Workspace, classroom management, parent communication"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "staff-accountant",
+   "facts_id": "staff-accountant",
+   "tailored_pdf": "staff-accountant",
+   "name": "Hannah Lindqvist",
+   "contact": "Minneapolis, MN  ·  (612) 555-0154  ·  hannah.lindqvist@example.com",
+   "objective": "Detail-oriented accounting graduate with 18 months of experience seeking a staff accountant position with opportunity for growth.",
+   "sections": [
+    {
+     "h": "Experience",
+     "jobs": [
+      {
+       "t": "Accounts Payable Specialist",
+       "e": "Northstar Millwork Supply, Minneapolis, MN",
+       "d": "January 2026 - Present",
+       "b": [
+        "Responsible for AP for 180 active vendors and 3 entities in NetSuite, about 1,100 invoices a month, 3-way match to POs and receipts",
+        "Post 25 to 30 accruals at month end for goods received not invoiced, reconcile AP subledger to the GL, variances under $500 every month of 2026",
+        "Worked with the controller to set up approval routing in NetSuite, approvals went from 9 days to 4 on average",
+        "Moved 2/10 net 30 vendors to a weekly payment run, got $14,200 in early pay discounts in 2026",
+        "Helped with the 2025 audit, pulled 85 invoice samples and W-9s for the auditors within 3 days"
+       ]
+      },
+      {
+       "t": "Accounting Intern",
+       "e": "Halvorsen Dental Partners, Bloomington, MN",
+       "d": "June 2025 - December 2025",
+       "b": [
+        "Did 12 reconciliations every month (cash, prepaids, accrued payroll) for all 14 clinics, cleaned up $38k of old reconciling items",
+        "Drafted 40+ journal entries a month for the senior accountant to review (payroll allocations, prepaid amortization)",
+        "Built a fixed asset schedule in Excel for 320 pieces of clinic equipment, used pivot tables to tie depreciation to the GL by clinic"
+       ]
+      },
+      {
+       "t": "VITA Volunteer Tax Preparer",
+       "e": "Minnehaha State University, Minneapolis, MN",
+       "d": "January 2024 - April 2025",
+       "b": [
+        "Did 60+ federal and Minnesota returns for low-income filers over 2 tax seasons, all passed quality review"
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Education",
+     "lines": [
+      "Minnehaha State University - BS Accounting, GPA 3.7, 150 credit hours, Dec 2025"
+     ]
+    },
+    {
+     "h": "CPA",
+     "lines": [
+      "Passed AUD (Sep 2026), FAR scheduled Feb 2027"
+     ]
+    },
+    {
+     "h": "Skills",
+     "lines": [
+      "Month end close, journal entries, accruals, balance sheet reconciliations, accounts payable, 3-way match, 1099s, vendor setup, NetSuite, QuickBooks Online, Excel (pivot tables, XLOOKUP, SUMIFS), fixed assets, depreciation, US GAAP, organized, team player"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "customer-success-manager",
+   "facts_id": "customer-success-manager",
+   "tailored_pdf": "customer-success-manager",
+   "name": "Omar Haddad",
+   "contact": "Aurora, CO  ·  (720) 555-0176  ·  omar.haddad@example.com",
+   "objective": "Customer-focused support leader with 7 years in B2B SaaS looking to move into a customer success role.",
+   "sections": [
+    {
+     "h": "Experience",
+     "jobs": [
+      {
+       "t": "Customer Support Lead",
+       "e": "Routewell Software, Denver, CO",
+       "d": "Feb 2023 - Present",
+       "b": [
+        "Responsible for onboarding our 45 top-tier accounts ($30K+ ARR each). Time to first scheduled job went from 21 days to 9, 90 day adoption went from 55% to 78% of licensed users",
+        "Made a report in Salesforce that shows accounts at risk (ticket spikes, logins dropping). Flagged 31 last year and we saved 26 of them",
+        "Joined 22 QBRs with the account managers before renewals to present support and adoption data, passed 14 expansion leads to Sales (6 closed, $84K new ARR)",
+        "Lead a 7 person support team, about 3,200 tickets a month for 2,400 customers. First response went from 9 hours to 2 and CSAT stayed 94%+ in 2025",
+        "Wrote the 12-step onboarding playbook and 3 kickoff templates the account managers use for new accounts"
+       ]
+      },
+      {
+       "t": "Senior Support Specialist",
+       "e": "Routewell Software, Denver, CO",
+       "d": "Mar 2021 - Jan 2023",
+       "b": [
+        "Handled about 600 tickets a month at 96% CSAT, top 2 of 12 on the team for 5 quarters",
+        "Go-to person for QuickBooks sync issues, about 80 escalations a month",
+        "Sent a weekly ticket trends report to product with the top 5 bug drivers",
+        "Trained 9 new specialists and wrote 40 help center articles (repeat how-to tickets down about 15%)"
+       ]
+      },
+      {
+       "t": "Support Specialist",
+       "e": "Ledgerleaf, Denver, CO",
+       "d": "Jun 2019 - Feb 2021",
+       "b": [
+        "Answered 50+ chats and emails a day for an invoicing SaaS with 9,000 small business customers",
+        "Wrote 20 saved replies that the 6 person team used",
+        "Moved to the billing queue after 8 months, about 30 payment and refund cases a day"
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Education",
+     "lines": [
+      "BA Communication, Clear Creek University, Golden, CO, 2019"
+     ]
+    },
+    {
+     "h": "Certifications",
+     "lines": [
+      "Salesforce Certified Administrator (Sep 2024)"
+     ]
+    },
+    {
+     "h": "Skills",
+     "lines": [
+      "Onboarding, adoption, health scores, churn risk reports, QBRs, renewals, expansion, Salesforce reports and dashboards, Zendesk, team leadership, help center writing, communication, problem solving"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "logistics-coordinator-veteran",
+   "facts_id": "logistics-coordinator-veteran",
+   "tailored_pdf": "logistics-coordinator-veteran",
+   "name": "Keisha Brooks",
+   "may_rephrase": {
+    "Staff Sergeant": "SSG"
+   },
+   "contact": "Fayetteville, NC  ·  (910) 555-0108  ·  keisha.brooks@example.com",
+   "objective": "Transitioning Army NCO with 9 years of supply and transportation experience seeking a civilian logistics position.",
+   "sections": [
+    {
+     "h": "Military Experience",
+     "jobs": [
+      {
+       "t": "Logistics Sergeant (SSG/E-6)",
+       "e": "U.S. Army, Fayetteville, NC",
+       "d": "06/2021 - 08/2026",
+       "b": [
+        "Primary hand receipt holder for $12.4M of property (vehicles, generators, commo gear) for 4 companies, 0 losses, 3 annual 100% inventories",
+        "Coordinated transportation and distribution for 2 disaster response missions in 2024, 180 truckloads of water, MREs and generators to 6 points of distribution over 19 days",
+        "Managed 2,100+ line items in GCSS-Army (the Army's supply system), 99.6% on-hand accuracy",
+        "Processed 300+ supply requests a year ($1.8M) through the GPC (government purchase card) and supply channels",
+        "Supervised and trained 9 supply specialists, 4 promoted at first eligibility"
+       ]
+      },
+      {
+       "t": "Unit Supply Specialist (SGT/E-5)",
+       "e": "U.S. Army, Vilseck, Germany",
+       "d": "06/2017 - 05/2021",
+       "b": [
+        "Ran 2 supply warehouses (14,000 sq ft total) for a 450 person unit",
+        "Got open supply requests down from 140 to 35 in 6 months by checking every order against depot records",
+        "Planned rail and truck movement for 3 overseas exercises, 60+ vehicles and containers each time"
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Other Experience",
+     "jobs": [
+      {
+       "t": "Operations Coordinator Intern (DoD SkillBridge)",
+       "e": "Carolina Pines Distribution, Fayetteville, NC",
+       "d": "06/2026 - 08/2026",
+       "b": [
+        "Scheduled 40 to 60 outbound trucks a day in the WMS for a 220,000 sq ft distribution center",
+        "Redid the dock appointment sheet in Excel, driver wait went from 75 to 40 minutes over 8 weeks"
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Education and Training",
+     "lines": [
+      "AAS Supply Chain Management, Longleaf Technical Community College, Dec 2024",
+      "FEMA ICS-100, ICS-200, IS-700 (Mar 2025)",
+      "DOT hazmat shipping certification (Oct 2023)"
+     ]
+    },
+    {
+     "h": "Clearance",
+     "lines": [
+      "Secret (investigated Jun 2021), current eligibility"
+     ]
+    },
+    {
+     "h": "Skills",
+     "lines": [
+      "Property accountability, inventories, GCSS-Army, warehouse management systems, warehouse operations, transportation, load planning, points of distribution, procurement, government purchase card, Microsoft Excel, supervision, training, leadership"
+     ]
+    }
+   ]
+  }
+ ]
 }
