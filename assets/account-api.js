@@ -1,5 +1,5 @@
 /* account-api.js (12-28): the API section of the account page (#api): create a key, see the balance, buy credits, replace the key.
-   The API checks the visitor's Supabase login on every call and emails a 6-digit code before it shows or makes a key.
+   The API checks the visitor's Supabase login on every call and emails an 8-digit code before it shows or makes a key.
    A full key lives only in this page's memory: never in the address, storage, analytics or the console.
    account.html calls ATSAccountApi.open(sb, {paid}) when the section opens and .close() when it is left. */
 (function () {
@@ -109,8 +109,8 @@
         var label = btn.querySelector('.submit-btn__label') || btn, before = label.textContent, mine = run, msg = $('#apiMsg');
         idle = false; btn.disabled = true; label.textContent = 'Sending the code'; msg.textContent = '';
         try {
-            var sent = await call('POST', '/v1/account/code');
-            if (mine === run) showCode(purpose, sent.email);
+            await call('POST', '/v1/account/code', { action: purpose });
+            if (mine === run) showCode(purpose);
         } catch (e) {
             if (mine !== run) return;
             if (e.code === 'login') return showProblem(e);
@@ -118,16 +118,17 @@
         }
     }
 
-    function showCode(purpose, email) {
+    function showCode(purpose) {
         var swap = purpose === 'replace';
         show('<form class="account-section settings-card" id="apiCodeForm" novalidate><h2 class="settings-card__h">Enter your code</h2>' +
-            '<p class="api-p">We sent a 6-digit code to <b class="api-break">' + esc(email) + '</b>. It works for 15 minutes.' +
-            (swap ? ' Your old key stops working when you enter it.' : '') + '</p>' +
+            (swap ? '<p class="api-p">We emailed an 8-digit code to the address your key was made with. It works for 15 minutes. Your old key stops working when you enter it.</p>'
+                // True with and without a key: the page never says whether one exists, or shows another address.
+                : '<p class="api-p">We emailed you an 8-digit code. It works for 15 minutes.</p><p class="api-p">If you already made a key, it goes to the email you used for that key. If not, it goes to <b class="api-break">' + esc(account.email) + '</b>.</p>') +
             '<label class="account-row__label" for="apiCode">Code</label>' +
-            '<div class="api-code"><input type="text" id="apiCode" class="email-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" spellcheck="false" aria-describedby="apiMsg">' +
+            '<div class="api-code"><input type="text" id="apiCode" class="email-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8" spellcheck="false" aria-describedby="apiMsg">' +
             '<button type="submit" class="submit-btn submit-btn--inline"><span class="submit-btn__label">' + (swap ? 'Replace key' : 'Continue') + '</span></button></div>' +
             '<p class="api-msg" id="apiMsg" role="alert"></p>' +
-            '<div class="api-links"><button type="button" class="api-text" id="apiResend">Send a new code</button><button type="button" class="api-text" id="apiCancel">Cancel</button></div></form>');
+            '<div class="api-links"><button type="button" class="api-text" id="apiResend">Send a new code</button><button type="button" class="api-text" id="apiCancel">Cancel</button></div><p class="api-fine">No email after a few minutes? Check spam, or write to contact@atshack.com.</p></form>');
         var input = $('#apiCode'), msg = $('#apiMsg'), btn = $('#apiCodeForm button[type=submit]'), label = btn.firstChild, mine = run;
         input.focus();
         input.addEventListener('input', function () { input.value = input.value.replace(/\D/g, ''); });
@@ -136,7 +137,7 @@
         $('#apiCodeForm').addEventListener('submit', async function (e) {
             e.preventDefault();
             if (btn.disabled) return;
-            if (!/^\d{6}$/.test(input.value)) { msg.textContent = 'Enter the 6 digits from the email.'; input.focus(); return; }
+            if (!/^\d{8}$/.test(input.value)) { msg.textContent = 'Enter the 8 digits from the email.'; input.focus(); return; }
             var before = label.textContent;
             btn.disabled = true; $('#apiCancel').disabled = $('#apiResend').disabled = true; label.textContent = 'Checking'; msg.textContent = '';
             try {

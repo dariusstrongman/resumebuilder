@@ -649,7 +649,7 @@ body.dash > main{flex:1 0 auto}
 .api-wait{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;text-align:center}
 .api-wait p{margin:0;color:var(--ink-2)}
 .api-code{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.dash .api-code .email-input{width:168px;min-height:48px;font:600 22px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em}
+.dash .api-code .email-input{width:200px;min-height:48px;font:600 22px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em}
 .api-code .submit-btn{min-height:48px}
 .api-links{display:flex;gap:22px;margin-top:10px}
 .api-text{min-height:44px;padding:0;border:0;background:none;color:var(--kick);font:600 15px/1 var(--f-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -682,6 +682,7 @@ body.dash > main{flex:1 0 auto}
 .api-call__when{color:var(--ink-2)}
 .api-call__cost{text-align:right;color:var(--ink-2)}
 @media (max-width:640px){
+  .dash .api-code .email-input{width:160px;letter-spacing:.08em}
   .api-packs{grid-template-columns:1fr}
   .api-packs li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 14px}
   .api-packs .submit-btn{margin:0;min-width:92px}
