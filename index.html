@@ -131,7 +131,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offs
 .nav__signin{padding:10px 0;text-underline-offset:5px}.nav__signin:hover{text-decoration:underline}
 main a:not(.btn):not(.tile):not(.card__page):not(.show__page){transition:color .15s,text-decoration-color .15s,outline-color .15s;text-underline-offset:4px}
 main a:where(:not(.btn):not(.card__page):not(.tools a)):hover{color:var(--field);text-decoration-thickness:2px}
+/* 12-28: on a dark band that navy vanished into the background: there the link keeps its own light colour, only the underline grows */
+main :is(.hero,.phead,.sec--deep,.sec--dark,.band) a:where(:not(.btn):not(.card__page)):hover{color:#fff}
 .sec--deep a:not(.btn):hover,.promise a:hover{color:var(--act-on-deep)}
+.sec--deep :is(.plan,.pcard) a:not(.btn):hover{color:var(--ink)}
+main a.feat-art:hover{color:#fff}
 .file-row a:hover,.plan__more:hover{color:var(--ink)}
 .filters button{min-height:44px}.filters button[aria-pressed=true]:hover{background:var(--field2,var(--field));box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
 .dots button{position:relative}.dots button::after{content:"";position:absolute;inset:-12px -4px}
