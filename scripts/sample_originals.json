@@ -6,12 +6,7 @@
    "facts_id": "registered-nurse-med-surg",
    "tailored_pdf": "registered-nurse-med-surg-ec",
    "name": "Emily Carter, RN",
-   "may_rephrase": {
-    "Advanced Cardiovascular Life Support": "ACLS",
-    "Basic Life Support": "BLS",
-    "Technician": "Tech",
-    "ECGs": "EKGs"
-   },
+   "may_rephrase": {"Vital Signs": "vitals", "Blood Sugar Checks": "took blood sugars", "Intake and Output": "I&O", "Charge Nurse Duties": "charge nurse when needed", "Unit Leadership": "charge nurse, precepting (a skills label)"},
    "contact": "Broken Arrow, OK  ·  (918) 555-0142  ·  emily.carter@example.com",
    "objective": "Hardworking and compassionate registered nurse looking for a position in a hospital where I can use my skills and experience to provide quality patient care and continue to grow professionally.",
    "sections": [
@@ -70,6 +65,7 @@
    "facts_id": "assistant-store-manager",
    "tailored_pdf": "assistant-store-manager",
    "name": "Marisol Vega",
+   "may_rephrase": {"Store Operations": "open and close the store (a skills label)", "Inventory Control": "inventory, physical counts, shrink", "Shift Supervision": "run shifts as store supervisor"},
    "contact": "Columbus, OH  ·  (614) 555-0118  ·  marisol.vega@example.com",
    "objective": "Motivated retail professional with 7 years in retail seeking an assistant manager position where I can use my leadership and customer service skills to help the store succeed.",
    "sections": [
@@ -135,6 +131,7 @@
    "facts_id": "junior-data-analyst",
    "tailored_pdf": "junior-data-analyst",
    "name": "Minh Tran",
+   "may_rephrase": {"Junior": "the posting's title, after 'Seeking'", "Data Querying": "SQL queries (a skills label)", "API Data Extraction": "data pulls from the Census Bureau API", "Modeling": "regression, demand forecast (a skills label)"},
    "contact": "Austin, TX  ·  (512) 555-0163  ·  minh.tran@example.com",
    "objective": "Recent statistics graduate looking for an entry level data analyst job where I can apply my technical skills and keep learning.",
    "sections": [
@@ -199,6 +196,7 @@
    "facts_id": "journeyman-electrician",
    "tailored_pdf": "journeyman-electrician",
    "name": "Terrence Whitaker",
+   "may_rephrase": {"Tenant Improvement": "TI", "Conduit": "EMT, rigid, PVC", "Power Systems": "120/208V, 277/480V, panels (a skills label)", "Code": "NEC 2023 (a skills label)"},
    "contact": "Pasadena, TX  ·  (713) 555-0137  ·  t.whitaker@example.com",
    "objective": "Licensed journeyman electrician with 12 years in the trade looking for steady commercial work with a good company.",
    "sections": [
@@ -264,6 +262,7 @@
    "facts_id": "instructional-coordinator",
    "tailored_pdf": "instructional-coordinator",
    "name": "Priya Raman",
+   "may_rephrase": {"Instructional Coordinator": "the posting's title, after 'Seeking'", "Professional Development": "PD", "Tools": "i-Ready, Google Workspace (a skills label)"},
    "contact": "Chandler, AZ  ·  (480) 555-0129  ·  priya.raman@example.com",
    "objective": "Dedicated elementary teacher with 9 years in the classroom seeking a position where I can support teachers and help every student become a confident reader.",
    "sections": [
@@ -385,6 +384,7 @@
    "facts_id": "customer-success-manager",
    "tailored_pdf": "customer-success-manager",
    "name": "Omar Haddad",
+   "may_rephrase": {"Support Operations": "lead a support team (a skills label)", "Customer Content": "playbook, help center articles (a skills label)"},
    "contact": "Aurora, CO  ·  (720) 555-0176  ·  omar.haddad@example.com",
    "objective": "Customer-focused support leader with 7 years in B2B SaaS looking to move into a customer success role.",
    "sections": [
@@ -451,9 +451,7 @@
    "facts_id": "logistics-coordinator-veteran",
    "tailored_pdf": "logistics-coordinator-veteran",
    "name": "Keisha Brooks",
-   "may_rephrase": {
-    "Staff Sergeant": "SSG"
-   },
+   "may_rephrase": {"Supply Request Reconciliation": "checking every order against depot records"},
    "contact": "Fayetteville, NC  ·  (910) 555-0108  ·  keisha.brooks@example.com",
    "objective": "Transitioning Army NCO with 9 years of supply and transportation experience seeking a civilian logistics position.",
    "sections": [
