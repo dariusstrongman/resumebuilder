@@ -152,16 +152,17 @@ els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/accou
 // One constant: change it here and nowhere else.
 var API_BASE="https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io";
 var form=document.getElementById("signup");if(!form)return;
+/* The server sleeps when idle: wake it as soon as this page opens. */try{fetch(API_BASE+"/v1/openapi.json",{mode:"no-cors"}).catch(function(){})}catch(e){}
 var input=document.getElementById("su-email"),msg=document.getElementById("su-msg"),btn=document.getElementById("su-btn");
 function say(t,k){msg.textContent=t;msg.className="api-msg"+(k?" is-"+k:"")}
 form.addEventListener("submit",function(e){
  e.preventDefault();
  var email=(input.value||"").trim();
  if(window.ATSEmail?!window.ATSEmail.validateField(input):!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say(window.ATSEmail?"":"Enter a valid email address.","err");input.focus();return}
- btn.disabled=true;say("Sending...","");
- var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},20000);
+ btn.disabled=true;say("Sending...","");var slow=setTimeout(function(){say("Still sending. This can take up to a minute.","")},6000);
+ var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},75000);
  fetch(API_BASE+"/v1/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email}),signal:ctl?ctl.signal:undefined})
- .then(function(r){
+ .then(function(r){clearTimeout(slow);
   if(r.status===202){say("Check your email for a link to get your key.","ok");input.value="";return}
   if(r.status===429){say("Too many tries, try again later.","err");return}
   if(r.status===400){
@@ -171,7 +172,7 @@ form.addEventListener("submit",function(e){
   }
   say("Something went wrong on our side. Try again in a few minutes.","err");
  })
- .catch(function(){say("We could not reach the signup service. Check your connection and try again.","err")})
+ .catch(function(){clearTimeout(slow);say("We could not reach the signup service. Check your connection and try again.","err")})
  .then(function(){clearTimeout(tm);btn.disabled=false});
 });
 })();
