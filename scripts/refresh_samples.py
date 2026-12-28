@@ -170,14 +170,16 @@ class Resume:
                 o += f"<p>{self.ink(r[1], glue)}</p>"
             elif r[0] == "skill":
                 o += ('<p class="doc__k" style="display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);column-gap:14px">'
-                      f'<span style="color:var(--dm)">{esc(r[1])}</span> <span>{self.ink(r[2], glue)}</span></p>')
+                      f'<span style="color:var(--dm)">{self.ink(r[1], glue)}</span> <span>{self.ink(r[2], glue)}</span></p>')
             elif r[0] == "entry":
                 _, left, bold, date = r
                 if not bold:
                     o += f'<p class="doc__w" style="font-style:normal">{self.ink(left, glue)}</p>'
                 else:
-                    rest = left[len(bold):]
-                    rest = f'<span style="font-weight:400;font-size:inherit;white-space:normal;color:var(--dm)">{self.ink(rest, glue)}</span>' if rest else ""
+                    # the first separator stays outside the span: the pop-up hides a separator with nothing before it
+                    rest = left[len(bold):].removeprefix(" | ")
+                    rest = (" " + (SEP if glue else "|\u00a0") + '<span style="font-weight:400;font-size:inherit;white-space:normal;color:var(--dm)">'
+                            + self.ink(rest, glue) + "</span>") if rest else ""
                     o += f'<p class="doc__r"><b>{self.ink(bold, glue)}{rest}</b>' + (f" <span>{esc(date)}</span>" if date else "") + "</p>"
             else:
                 if not in_list:
