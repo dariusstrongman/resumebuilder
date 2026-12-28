@@ -1,0 +1,4 @@
+Junior Data Analyst
+Copperline Software, Austin, TX
+
+Write SQL queries against our Snowflake warehouse and build Tableau dashboards for the product and sales teams. Clean and join data in Python (pandas), run A/B test readouts, and present findings to stakeholders. Bachelor's in a quantitative field; 0 to 2 years of experience, internships count.

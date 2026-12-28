@@ -131,11 +131,11 @@
    ]
   },
   {
-   "id": "junior-data-analyst-mf",
+   "id": "junior-data-analyst",
    "facts_id": "junior-data-analyst",
-   "tailored_pdf": "junior-data-analyst-mf",
-   "name": "Megan Foster",
-   "contact": "Austin, TX  ·  512-555-0163  ·  megan.foster@example.com",
+   "tailored_pdf": "junior-data-analyst",
+   "name": "Minh Tran",
+   "contact": "Austin, TX  ·  (512) 555-0163  ·  minh.tran@example.com",
    "objective": "Recent statistics graduate looking for an entry level data analyst job where I can apply my technical skills and keep learning.",
    "sections": [
     {
