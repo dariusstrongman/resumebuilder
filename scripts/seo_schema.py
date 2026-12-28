@@ -456,7 +456,10 @@ def logo_url(root, home):
 
 
 def organization(logo):
-    node = {"@type": "Organization", "@id": HOME + "#organization", "name": "ATSHack", "url": HOME}
+    node = {"@type": "Organization", "@id": HOME + "#organization", "name": "ATSHack", "url": HOME,
+            # both are on contact.html and about.html: the public support address and "Dallas, Texas"
+            "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": "contact@atshack.com"},
+            "address": {"@type": "PostalAddress", "addressLocality": "Dallas", "addressRegion": "TX", "addressCountry": "US"}}
     if logo:
         node["logo"] = logo
     return node
