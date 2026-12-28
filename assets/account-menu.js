@@ -29,7 +29,7 @@
       'font:600 15px/1 var(--f-text,"Figtree",system-ui,sans-serif);text-decoration:none!important;text-align:left;cursor:pointer;width:100%}' +
       '.acct__item:hover,.acct__item:focus-visible{background:var(--tint,#EEF1F8);outline:none}' +
       '.acct__item--out{border-top:1px solid var(--line,#E3E7F0);border-radius:0 0 8px 8px;margin-top:4px;color:var(--ink-2,#4A546B)!important}' +
-      '.acct__caret{margin-left:6px;width:10px;height:10px}' +
+      '.acct::after{content:"";position:absolute;top:100%;right:0;width:200px;height:10px}' +
       '.pm__acct{grid-column:1/-1;display:flex;gap:8px}' +
       '.pm__acct a,.pm__acct button{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1.5px solid var(--line-2,#D5DCE7);' +
       'background:#fff;color:var(--ink,#141A2C)!important;font:600 15px/1 var(--f-text,"Figtree",system-ui,sans-serif);text-decoration:none!important;cursor:pointer}';
@@ -71,12 +71,20 @@
     var menu = document.createElement('div');
     menu.className = 'acct__menu'; menu.id = 'acctMenu'; menu.hidden = true;
     menu.innerHTML = '<a class="acct__item" href="/account.html">Dashboard</a>' +
+      '<a class="acct__item" href="/account.html#api">API</a>' +
       '<a class="acct__item" href="/account.html#settings">Settings</a>' +
       '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>';
     wrap.appendChild(menu);
+    // Same feel as the other top menus: a mouse opens it by hovering, and pressing "Account" goes to the account page.
+    // Touch and keyboard have no hover, so there the press opens the menu.
+    var timer, mouse = false;
+    function show() { clearTimeout(timer); menu.hidden = false; link.setAttribute('aria-expanded', 'true'); }
+    wrap.addEventListener('pointerenter', function (e) { mouse = e.pointerType === 'mouse'; if (mouse && link.getAttribute('data-auth') === 'in') show(); });
+    wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') timer = setTimeout(function () { close(menu, link); }, 160); });
     link.setAttribute('aria-haspopup', 'true'); link.setAttribute('aria-expanded', 'false'); link.setAttribute('aria-controls', 'acctMenu');
     link.addEventListener('click', function (e) {
       if (link.getAttribute('data-auth') !== 'in') return;   // signed out: plain Sign in link
+      if (mouse && e.detail > 0) { link.href = '/account.html'; return; }
       e.preventDefault();
       var open = menu.hidden; menu.hidden = !open; link.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) { var f = menu.querySelector('.acct__item'); if (f) f.focus(); }
