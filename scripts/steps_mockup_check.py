@@ -121,7 +121,7 @@ def main():
         suffix = "word" if word_count == 1 else "words"
         upload.add(f"{word_count} {suffix}")
     attachments = {f"{person['name'].replace(' ', '-')}-tailored.{ext}" for ext in ("pdf", "docx")}
-    delivery = attachments | set(sample["matched"]) | {f"{count} of {count}"}
+    delivery = attachments | set(sample["matched"]) | {f"{count} of {len(sample['terms'])}"}
     email_path = "email-templates/tailored-resume-reference.txt"
     email_copy = {line for line in (ROOT / email_path).read_text(encoding="utf-8").splitlines()
                   if line and not line.startswith("#")}

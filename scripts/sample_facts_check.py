@@ -4,11 +4,12 @@ For every sample in scripts/sample_facts.json it fails when:
   1. the 'after' line has a content word or number that is not in the 'before' line and not listed
      under 'rephrase' (an invented duty, number, tool or detail);
   2. a sample PDF does not carry the after line word for word (page and file disagree);
-  3. a matched posting term is missing from the posting or from the PDF, or the hero's
-     "N of N posting terms matched" disagrees with the term count;
+  3. a posting term is not in the posting, or "matched" is not exactly the terms on the PDF by the one rule
+     (scripts/sample_terms.py), or any "N of M posting terms" on any page is not that sample's true count;
   4. a sample PNG or thumbnail is not a raster of its current PDF (stale picture);
-  5. any tracked page still shows a retired (invented) phrase, or the hero's Original / Tailored pages
-     differ from sample_originals.json and the sample's own tailored page.
+  5. any tracked page still shows a retired phrase, the pop-up's Original pages differ from sample_originals.json, a
+     tailored page's text on any site page differs from its PDF, a sample file is not the engine's own file, or
+     anything else is not what scripts/refresh_samples.py would write (old name, headline, mark or ?v= number).
   6. a tailored page has a number or a name-like word (tool, cert, acronym, place) its original lacks.
 
     py scripts/sample_facts_check.py [facts.json]   (exit 1 on any failure)
@@ -19,6 +20,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sample_terms import on_page  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FACTS = json.loads(Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "scripts" / "sample_facts.json").read_text(encoding="utf-8"))
@@ -57,7 +61,7 @@ def pdf_text(p):
     d = pdfium.PdfDocument(str(p))
     t = "".join(d[i].get_textpage().get_text_range() for i in range(len(d)))
     d.close()
-    return norm(t.replace("\r", " ").replace("\n", " "))
+    return norm(t.replace("\ufffe", "-").replace("\r", " ").replace("\n", " "))
 
 
 def png_matches_pdf(pdf, png, thumb):
@@ -91,17 +95,20 @@ for s in FACTS["samples"]:
     if extra:
         fails.append(f"{sid}: after adds numbers not in the before: {extra}")
     post = s["posting"].lower()
-    for t in s["matched"]:
+    for t in s["terms"]:
         if t.lower() not in post:
-            fails.append(f"{sid}: matched term '{t}' is not in the posting")
+            fails.append(f"{sid}: posting term '{t}' is not in the posting")
     for f in s["pdfs"]:
         pdf = ROOT / "samples" / f"{f}.pdf"
         txt = pdf_text(pdf)
         if norm(after) not in txt:
             fails.append(f"{sid}: samples/{f}.pdf does not carry the after line word for word")
-        for t in s["matched"]:
-            if t.lower() not in txt:
-                fails.append(f"{sid}: matched term '{t}' is not on samples/{f}.pdf")
+        if on_page(s["terms"], txt) != s["matched"]:
+            fails.append(f"{sid}: matched {s['matched']} but samples/{f}.pdf has {on_page(s['terms'], txt)}")
+        for ext in (".pdf", ".docx"):
+            engine = ROOT / FACTS["engine"] / f"{s['pdfs'][-1]}{ext}"
+            if engine.read_bytes() != (ROOT / "samples" / f"{f}{ext}").read_bytes():
+                fails.append(f"{sid}: samples/{f}{ext} is not the engine's own file {engine.name}")
         for bad in png_matches_pdf(pdf, ROOT / "samples" / f"{f}.png", ROOT / "samples" / f"{f}-thumb.webp"):
             fails.append(f"{sid}: samples/{bad} is not a picture of the current samples/{f}.pdf (re-render it)")
 
@@ -178,14 +185,32 @@ for p in pages:
             fails.append(f"{p}: still shows the retired invented phrase '{r}'")
 
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
-hero = next(s for s in FACTS["samples"] if s["id"] == "registered-nurse-med-surg")
-bc = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_sample_originals_html.py"), "--check"], cwd=ROOT,
-                    capture_output=True, text=True)
-if bc.returncode:
-    fails.append("index.html: hero / sample markup is stale against sample_originals.json and the PDFs (run scripts/build_sample_originals_html.py)")
-for m in re.finditer(r"(\d+) of (\d+) posting terms", idx):
-    if m.group(1) != m.group(2) or int(m.group(2)) != len(hero["matched"]):
-        fails.append(f"index.html: '{m.group(0)}' but the hero sample has {len(hero['matched'])} matched terms")
+for script, what in (("build_sample_originals_html.py", "Original pages"), ("refresh_samples.py", "tailored samples")):
+    run = subprocess.run([sys.executable, str(ROOT / "scripts" / script), "--check"], cwd=ROOT, capture_output=True, text=True)
+    if run.returncode:
+        fails.append(f"{what} are stale, run scripts/{script}: {(run.stdout + run.stderr).strip()[-600:]}")
+
+# every tailored page and every count, read back from the site pages themselves
+by_pdf = {f: s for s in FACTS["samples"] for f in s["pdfs"]}
+squash = lambda t: re.sub(r"[\s\u2022]+", "", norm(t))
+seen_tpl = seen_count = 0
+for p in pages:
+    if p.startswith(("builder/", "builder-app/", "extension/")) or not p.endswith(".html"):
+        continue
+    raw = (ROOT / p).read_text(encoding="utf-8", errors="replace")
+    for m in re.finditer(r'<template id="doc-([^"]+)"[^>]*>(.*?)</template>', raw, re.S):
+        seen_tpl += 1
+        if squash(re.sub(r"<[^>]*>", " ", m.group(2))) != squash(pdf_text(ROOT / "samples" / f"{m.group(1)}.pdf")):
+            fails.append(f"{p}: the text of doc-{m.group(1)} is not the text of its PDF")
+    live = re.sub(r"<template.*?</template>", "", raw, flags=re.S)
+    for m in re.finditer(r"<figure.*?</figure>", live, re.S):
+        for c in re.finditer(r"(\d+) of (\d+) posting terms", m.group(0)):
+            f = next((k for k in by_pdf if re.search(r'data-enlarge="%s"' % k, m.group(0))), "junior-data-analyst")
+            seen_count += 1
+            if (int(c.group(1)), int(c.group(2))) != (len(by_pdf[f]["matched"]), len(by_pdf[f]["terms"])):
+                fails.append(f"{p}: '{c.group(0)}' for {f}, true count {len(by_pdf[f]['matched'])} of {len(by_pdf[f]['terms'])}")
+if not seen_tpl or not seen_count:
+    fails.append(f"found {seen_tpl} tailored pages and {seen_count} term counts on the site, the check is not reading the pages")
 
 # 7. separators: every "|" inside a sample page (templates + hero) must be <i class="sep">|&nbsp;</i>, glued to the
 #    item after it, so no separator can end a wrapped line (scripts/sep_wrap_check.py proves it in a browser).
@@ -198,5 +223,5 @@ for m in re.finditer(r'<template id="(?:doc|orig)-([^"]+)"[^>]*>(.*?)</template>
 
 for f in fails:
     print("FAIL", f)
-print(f"sample_facts_check: {len(FACTS['samples'])} samples, {len(fails)} failures")
+print(f"sample_facts_check: {len(FACTS['samples'])} samples, {seen_tpl} tailored pages, {seen_count} term counts, {len(fails)} failures")
 sys.exit(1 if fails else 0)
