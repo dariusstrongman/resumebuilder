@@ -1250,37 +1250,47 @@ figure.card:hover .card__sheet{transform:scale(1.025)}
 .hx-go .hx-2:hover{background:rgba(255,255,255,.09);border-color:#fff}
 .hx-note{margin:18px 0 0;font:500 15px/1.5 var(--f-text);color:#C6D2E4}
 .hx-note a{color:#fff;text-underline-offset:3px;display:inline-block;padding:6px 0}
-.hy{min-width:0;display:flex;flex-direction:column;align-items:center;--pw:min(100%,calc((100svh - 244px)*.8615),600px)}
-.hy-tog{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(100%,360px);padding:5px;border-radius:99px;background:rgba(255,255,255,.12);margin:0 0 18px}
-.hy-tog::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:#fff;transition:transform .35s cubic-bezier(.2,.7,.2,1),background .35s}
-.hy[data-v=after] .hy-tog::before{transform:translateX(100%);background:var(--act)}
-.hy-tog button{all:unset;position:relative;z-index:1;box-sizing:border-box;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 16px/1.2 var(--f-text);color:#D5DEEC;cursor:pointer;border-radius:99px;transition:color .25s}
-.hy-tog button[aria-pressed=true]{color:var(--field)}
-.hy-tog button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.hy-page{position:relative;width:var(--pw);aspect-ratio:1275/1480;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 44px 100px -34px rgba(0,0,0,.75)}
-.hy-page img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
-.hy-a{position:absolute;inset:0;clip-path:inset(0 0 0 0);transition:clip-path .7s cubic-bezier(.65,0,.2,1)}
-.hy[data-v=before] .hy-a{clip-path:inset(0 100% 0 0)}
+.hero:has(.hp){overflow:hidden;min-height:0}
+.hp{--u:min((100vw - 610px)/1250,(100svh - 262px)/794,.84px);--top:86px}
+.hp-stage{position:absolute;z-index:0;top:calc(var(--top) - 122*var(--u));right:max(0px,50vw - 1150px);width:calc(1536*var(--u));height:calc(1024*var(--u))}
+.hp-ph{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent 1%,#000 24%),linear-gradient(transparent,#000 9%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 1%,#000 24%),linear-gradient(transparent,#000 9%);mask-composite:intersect}
+.hp-ph img,.hp-hand{position:absolute;display:block}
+.hp-ph img{inset:0;width:100%;height:100%}
+.hp-hand{z-index:3;left:calc(920*var(--u));top:calc(460*var(--u));width:calc(80*var(--u));height:calc(170*var(--u))}
+.hp .v-a{transition:opacity .45s .12s}.hp[data-v=before] .v-a{opacity:0}
+.hp-paper{position:absolute;z-index:2;left:calc(301*var(--u));top:calc(122*var(--u));width:calc(687*var(--u));height:calc(794*var(--u));background:#fff;overflow:hidden;border-radius:2px;box-shadow:calc(-14*var(--u)) calc(22*var(--u)) calc(60*var(--u)) rgba(2,10,24,.5)}
+.hp-paper img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+.hp-a{position:absolute;inset:0;transition:clip-path .7s cubic-bezier(.65,0,.2,1);clip-path:inset(0)}
+.hp[data-v=before] .hp-a{clip-path:inset(0 100% 0 0)}
 .hy-m{position:absolute;background:rgba(255,181,71,.36);border-radius:3px;mix-blend-mode:multiply}
-.hy-cap{display:grid;margin:16px 0 0;font:500 15.5px/1.45 var(--f-text);color:#D5DEEC;text-align:center}
-.hy-cap span{grid-area:1/1;transition:opacity .3s}.hy-cap b{color:#fff}
-.hy[data-v=after] .hy-cap .c-b,.hy[data-v=before] .hy-cap .c-a{opacity:0;visibility:hidden}
-.hy-cap a{color:#fff;text-underline-offset:3px;padding:6px 0;display:inline-block}
-@media (prefers-reduced-motion:reduce){.hy-a,.hy-tog::before,.hy-cap span{transition:none}}
+.hp-tog{position:absolute;z-index:4;left:calc(643*var(--u));top:calc(122*var(--u) - 68px);transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;width:320px;padding:5px;border-radius:99px;background:#24406B}
+.hp-tog::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:#fff;transition:transform .35s cubic-bezier(.2,.7,.2,1),background .35s}
+.hp[data-v=after] .hp-tog::before{transform:translateX(100%);background:var(--act)}
+.hp-tog button{all:unset;position:relative;z-index:1;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;font:700 15.5px/1.2 var(--f-text);color:#fff;cursor:pointer;border-radius:99px;transition:color .25s}
+.hp-tog button[aria-pressed=true]{color:var(--field)}
+.hp-tog button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.hp-cap{position:absolute;z-index:4;left:calc(301*var(--u));width:calc(684*var(--u));top:calc(916*var(--u) + 10px);margin:0;font:500 14.5px/1.4 var(--f-text);color:#D5DEEC;text-align:center}
+.hp-cap a{color:#fff;text-underline-offset:3px;padding:6px 0;display:inline-block}
+@media (min-width:981px){.hero:has(.hp){--u:min((100vw - 610px)/1250,(100svh - 262px)/794,.84px);height:calc(164px + 868*var(--u))}.hero .hp{--u:inherit}.hero:has(.hp) .hero__in{position:static;display:block}.hero:has(.hp) .hx-copy{position:relative;z-index:5;width:min(38.5vw,700px)}.hero:has(.hp) .hx-copy h1{font-size:min(4.25vw,79px)}.hero:has(.hp) .hx-copy .lead{max-width:27em}}
+@media (min-width:981px) and (max-width:1240px){.hero:has(.hp){--u:min((100vw - 470px)/1110,(100svh - 262px)/794);min-height:580px}.hp-stage{right:auto;left:calc(38.5vw + 82px - 301*var(--u))}.hero:has(.hp) .hx-copy .lead{font-size:17px}.hx-go .btn{padding:0 22px;min-height:54px;font-size:16.5px}}
+@media (prefers-reduced-motion:reduce){.hp *{transition:none!important}}
 @media (max-width:980px){.hero .hx-copy h1{font-size:clamp(41px,11.2vw,64px);margin-bottom:16px}.hx-copy .lead{margin-bottom:22px;font-size:17px}
  .hx-go{gap:10px}.hx-go .btn{flex:1 1 100%;min-height:56px}.hx-note{margin-top:14px;text-align:center;font-size:14.5px}
- .hy{--pw:min(100%,460px)}.hy-tog{margin-bottom:14px}}
+ .hero:has(.hp){padding-bottom:0}.hp{--u:min(100vw/1108,.66px);position:relative;height:calc(68px + 834*var(--u) + 58px);margin:26px calc(50% - 50vw) 0}.hp-stage{top:calc(68px - 122*var(--u));right:auto;left:calc(50% - 839*var(--u))}.hp-tog{left:calc(839*var(--u));width:min(88vw,340px)}.hp-cap{left:calc(285*var(--u));width:calc(1108*var(--u));top:calc(956*var(--u) + 8px)}.hp-ph{clip-path:inset(0 0 calc(68*var(--u)) 0)}}
 @media (min-width:600px) and (max-width:980px){.hx-go .btn{flex:0 1 auto}.hx-note{text-align:left}}
 </style><div class="hx-copy"><h1 id="h1"><span class="l">Tailor your resume to any job <em>for $1.</em></span></h1>
 <p class="lead">Paste the job posting. ATSHack rewrites your resume to match, using only what’s true, and emails you the PDF and Word file.</p>
 <div class="hx-go"><a class="btn btn--main hero__cta" href="/tailor/" data-tool-go>Tailor my resume</a><a class="btn hx-2" href="#grade">Grade my resume free</a></div>
 <p class="hx-note">No account. Free fix or refund if it breaks. <a href="/builder/">No resume yet? Build one</a></p>
 </div>
-<div class="hy" id="hy" data-v="after">
-<div class="hy-tog" role="group" aria-label="Show the resume before or after ATSHack"><button type="button" data-hy="before" aria-pressed="false">Before</button><button type="button" data-hy="after" aria-pressed="true">With ATSHack</button></div>
-<div class="hy-page"><img src="/samples/hero/before.webp" srcset="/samples/hero/before-sm.webp 760w, /samples/hero/before.webp 1275w" sizes="(max-width:980px) 92vw, 540px" width="1275" height="1651" decoding="async"  alt="A sample resume before: long paragraphs, mixed headings and results buried in the text"><div class="hy-a"><img src="/samples/hero/after.webp" srcset="/samples/hero/after-sm.webp 760w, /samples/hero/after.webp 1275w" sizes="(max-width:980px) 92vw, 540px" width="1275" height="1651" decoding="async" fetchpriority="high" alt="The same resume after ATSHack: clear sections, results first and the job’s words marked"><i class="hy-m" style="left:25.25%;top:31.30%;width:3.9%;height:1.90%"></i><i class="hy-m" style="left:37.07%;top:31.27%;width:8.36%;height:1.90%"></i><i class="hy-m" style="left:14.83%;top:35.27%;width:6.63%;height:1.90%"></i><i class="hy-m" style="left:21.53%;top:35.27%;width:9.43%;height:1.90%"></i><i class="hy-m" style="left:47.03%;top:39.41%;width:12.99%;height:1.90%"></i><i class="hy-m" style="left:74.16%;top:39.27%;width:6.6%;height:1.90%"></i></div></div>
-<p class="hy-cap" aria-live="polite"><span class="c-b"><b>Sample resume.</b> Good facts, buried in long text.</span><span class="c-a"><b>Same facts.</b> Highlighted words come from the job posting. <a href="/samples/hero/after.pdf" target="_blank" rel="noopener">Open the PDF</a></span></p>
-<script>/* the hero opens on the messy page, turns it once, then the visitor has the switch */(function(){var h=document.getElementById('hy'),b=h.querySelectorAll('[data-hy]'),used=0;function set(v){h.setAttribute('data-v',v);b.forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-hy')===v?'true':'false')})}b.forEach(function(x){x.addEventListener('click',function(){used=1;set(x.getAttribute('data-hy'))})});if(!matchMedia('(prefers-reduced-motion:reduce)').matches){set('before');var go=function(){setTimeout(function(){if(!used)set('after')},2200)};if('IntersectionObserver' in window){var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go()}},{threshold:.45});o.observe(h.querySelector('.hy-page'))}else go()}})();</script>
+<div class="hp" id="hy" data-v="after"><div class="hp-stage">
+<div class="hp-ph" aria-hidden="true"><img class="v-b" src="/samples/hero/person-before.webp" srcset="/samples/hero/person-before-sm.webp 900w, /samples/hero/person-before.webp 1536w" sizes="(max-width:980px) 540px, 1200px" width="1536" height="1024" decoding="async"  alt=""><img class="v-a" src="/samples/hero/person-after.webp" srcset="/samples/hero/person-after-sm.webp 900w, /samples/hero/person-after.webp 1536w" sizes="(max-width:980px) 540px, 1200px" width="1536" height="1024" decoding="async" fetchpriority="high" alt=""></div>
+<div class="hp-tog" role="group" aria-label="Show the resume before or after ATSHack"><button type="button" data-hy="before" aria-pressed="false">Before</button><button type="button" data-hy="after" aria-pressed="true">With ATSHack</button></div>
+<div class="hp-paper"><img src="/samples/hero/before.webp" srcset="/samples/hero/before-sm.webp 760w, /samples/hero/before.webp 1275w" sizes="(max-width:980px) 60vw, 560px" width="1275" height="1651" decoding="async" alt="A sample resume before: long paragraphs, mixed headings and results buried in the text"><div class="hp-a"><img src="/samples/hero/after.webp" srcset="/samples/hero/after-sm.webp 760w, /samples/hero/after.webp 1275w" sizes="(max-width:980px) 60vw, 560px" width="1275" height="1651" decoding="async" alt="The same resume after ATSHack: clear sections, results first and the job’s words marked"><i class="hy-m" style="left:25.25%;top:31.30%;width:3.9%;height:1.90%"></i><i class="hy-m" style="left:37.07%;top:31.27%;width:8.36%;height:1.90%"></i><i class="hy-m" style="left:14.83%;top:35.27%;width:6.63%;height:1.90%"></i><i class="hy-m" style="left:21.53%;top:35.27%;width:9.43%;height:1.90%"></i><i class="hy-m" style="left:47.03%;top:39.41%;width:12.99%;height:1.90%"></i><i class="hy-m" style="left:74.16%;top:39.27%;width:6.6%;height:1.90%"></i></div></div>
+<img class="hp-hand v-b" src="/samples/hero/person-before-hand.webp" width="80" height="170" alt=""><img class="hp-hand v-a" src="/samples/hero/person-after-hand.webp" width="80" height="170" alt="">
+<p class="hp-cap">Sample resume, same facts. <a href="/samples/hero/after.pdf" target="_blank" rel="noopener">Read the full page</a></p>
+</div>
+<script>/* the hero opens on the messy page, turns it once, then the visitor has the switch */(function(){var h=document.getElementById('hy'),b=h.querySelectorAll('[data-hy]'),used=0;function set(v){h.setAttribute('data-v',v);b.forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-hy')===v?'true':'false')})}b.forEach(function(x){x.addEventListener('click',function(){used=1;set(x.getAttribute('data-hy'))})});if(!matchMedia('(prefers-reduced-motion:reduce)').matches){set('before');var go=function(){setTimeout(function(){if(!used)set('after')},2200)};if('IntersectionObserver' in window){var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go()}},{threshold:.45});o.observe(h.querySelector('.hp-paper'))}else go()}})();</script>
 </div>
 </div></div></section>
 <section class="sec sec--tint grade" id="grade" aria-labelledby="grade-h"><div class="wrap grade__in">
