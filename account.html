@@ -75,6 +75,7 @@
                         </form>
                     </div>
                     <a href="#settings" class="settings-btn" id="settingsBtn" aria-controls="settingsView"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a>
+                        <a href="#api" class="settings-btn" id="apiBtn" aria-controls="apiView"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>API</a>
                         <!-- SIGNOUT_IN_MENU: give Account a direct sign-out control. -->
                         <button type="button" id="logoutBtnTop" class="account-signout">Sign out</button>
                     </div>
@@ -192,6 +193,14 @@
                     <div class="apps-list" id="appsList"></div>
                 </div>
                 <div class="apps-error" id="appsError" hidden></div>
+            </section>
+
+            <!-- API VIEW (12-28): opened by #apiBtn / #api, filled by /assets/account-api.js -->
+            <section class="settings-view" id="apiView" aria-labelledby="apiTitle" hidden>
+                <a href="#dashboard" class="settings-back">&larr; Back to dashboard</a>
+                <h1 class="settings-title" id="apiTitle" tabindex="-1">API</h1>
+                <p class="api-note" id="apiNote" role="status"></p>
+                <div class="api-body" id="apiBody"></div>
             </section>
 
             <!-- SETTINGS VIEW (12-11, Darius: "should be a settings button"): opened by #settingsBtn / #settings -->
@@ -485,16 +494,22 @@
 <script src="/assets/friendly-error.js"></script>
 <script src="/assets/saved-resumes.js"></script>
 <script src="auth-config.js"></script>
+<script src="/assets/account-api.js"></script>
 <script>
 (async function() {
     var sb = window.__atsSb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
 
     var userRes = await sb.auth.getUser();
     var user = userRes && userRes.data ? userRes.data.user : null;
+    // The API section's address is ?view=api: sign-in and email links use the #hash for themselves. On the page it becomes #api.
+    var viewParams = new URLSearchParams(window.location.search);
+    var wantsApi = window.location.hash === '#api' || viewParams.get('view') === 'api';
     if (!user) {
-        window.location.href = '/login.html';
+        window.location.href = '/login.html' + (wantsApi ? '?next=' + encodeURIComponent('/account.html?view=api') : '');
         return;
     }
+    var apiPaid = wantsApi && viewParams.get('paid') === '1';
+    if (viewParams.get('view') === 'api') window.history.replaceState({}, '', '/account.html#api');
 
     window.__atsAuthUser = user;
     document.dispatchEvent(new CustomEvent('resumego:auth-ready', { detail: { user: user } }));
@@ -519,18 +534,23 @@
     }
     var revealBackstop = setTimeout(revealDashboard, 10000);
 
-    // Settings view (12-11): #settings shows only the Settings card; any other hash shows the dashboard.
+    // Settings view (12-11) and API view (12-28): #settings and #api each show only their own section; any other hash shows the dashboard.
     (function() {
         var dash = document.getElementById('dashboard');
-        var view = document.getElementById('settingsView');
+        var views = { '#settings': document.getElementById('settingsView'), '#api': document.getElementById('apiView') };
+        var titles = { '#settings': 'settingsTitle', '#api': 'apiTitle' };
+        var all = [views['#settings'], views['#api']];
         function route() {
-            var on = window.location.hash === '#settings';
+            var hash = window.location.hash;
+            var view = views.hasOwnProperty(hash) ? views[hash] : null;
             Array.prototype.forEach.call(dash.children, function(el) {
-                if (el === view) el.hidden = !on;
-                else el.classList.toggle('view-off', on);
+                if (all.indexOf(el) >= 0) el.hidden = el !== view;
+                else el.classList.toggle('view-off', !!view);
             });
-            document.body.classList.toggle('is-settings', on);
-            if (on) { window.scrollTo(0, 0); document.getElementById('settingsTitle').focus({ preventScroll: true }); }
+            document.body.classList.toggle('is-settings', !!view);
+            if (view) { window.scrollTo(0, 0); document.getElementById(titles[hash]).focus({ preventScroll: true }); }
+            if (hash === '#api') { window.ATSAccountApi.open(sb, { paid: apiPaid }); apiPaid = false; }
+            else window.ATSAccountApi.close();
         }
         window.addEventListener('hashchange', route);
         route();
