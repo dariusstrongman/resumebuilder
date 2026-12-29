@@ -593,3 +593,11 @@ select { cursor: pointer; }
   .pane-tools .small-button { padding: 0 10px; }
   .posting-empty, .cleanup-note { justify-content: center; padding-top: 12px; padding-bottom: 12px; }
 }
+/* the line above the email field has one row; a longer message grows upward over the label instead of moving the page */
+.go__email { grid-template-rows: 24px auto; }
+.go__email .email-hint, .go__email .email-feedback { position: absolute; grid-row: 1 / 2; inset: auto 0 0; margin: 0 0 6px; background: var(--card); }
+.go__email .email-hint { z-index: 1; }
+.go__email input { grid-row: 2; }
+.go__email .email-feedback button { position: relative; padding: 0 4px; line-height: 18px; }
+.go__email .email-feedback button::after { content: ""; position: absolute; inset: -13px -6px; }
+@container (max-width: 270px) { .go__email { grid-template-rows: 42px auto; } }
