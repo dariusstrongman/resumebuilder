@@ -1,0 +1,41 @@
+/* Posting check (12-29): the paste-a-posting tool. Markup and logic: assets/posting-match.js. */
+.jm{container-type:inline-size;min-width:0;color:var(--ink)}
+.jm.toolbox{border:1px solid var(--line);padding:clamp(18px,3vw,28px);box-shadow:0 16px 40px -28px rgba(11,31,58,.3)}
+.prose .jm{margin:22px 0 30px}
+.jm-in{display:grid;gap:18px}
+.jm-f{min-width:0}
+.jm .jm-f label{display:block;font:700 15px/1.4 var(--f-text);margin:0 0 8px}
+.jm .jm-f label small{font-weight:500;color:var(--ink-3);margin-left:6px;font-size:15px}
+.jm textarea{display:block;width:100%;max-width:100%;min-height:200px;resize:vertical;font-size:16px}
+.jm textarea:focus-visible,.jm button:focus-visible{outline:3px solid #2B4C86;outline-offset:2px}
+.jm .jm-file{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.jm-pick{min-height:44px;padding:0;border:0;background:none;color:#2B4C86;font:600 15px/1.4 var(--f-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.jm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0}
+.jm .jm-acts .btn{min-height:50px;padding:12px 22px;font-size:16px;cursor:pointer;max-width:100%;white-space:normal}
+.jm .jm-acts .btn--main{border:0}
+.jm .jm-acts .btn--out-l{border:1.5px solid #CDD5E4;background:#fff}
+.jm .jm-say{flex:1 1 200px;min-width:0;margin:0;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.jm .jm-say.is-bad{color:var(--bad);font-weight:600}
+.jm .jm-note{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--ink-3)}
+.jm-out{scroll-margin-top:84px;margin:26px 0 0;padding:24px 0 0;border-top:1px solid var(--line)}
+.jm-out:focus{outline:none}
+.jm .jm-sum{margin:0 0 6px;font:600 22px/1.3 var(--f-disp);color:var(--ink)}
+.jm .jm-sub{margin:0 0 20px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.jm-g{margin:0 0 22px}
+.jm .jm-gh{margin:0 0 10px;font:700 15px/1.45 var(--f-text);color:var(--ink)}
+.jm .jm-gh span{font-weight:500;color:var(--ink-2)}
+.jm ul.jm-pills{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.jm ul.jm-pills li{margin:0;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--tint);color:var(--ink);font:600 15px/1.45 var(--f-text);max-width:100%;overflow-wrap:anywhere}
+.jm ul.jm-pills li::before{content:none}
+.jm ul.jm-pills li small{font-size:14px;font-weight:500;color:var(--ink-2);margin-left:5px}
+.jm ul.jm-pills li.is-have{background:#DDF2E5;border-color:#A9D9BC;color:#14402A}
+.jm ul.jm-pills li.is-near{background:#fff;border:1px dashed #6E7B96}
+.jm ul.jm-pills li.is-miss{background:#FFF4DE;border-color:#F2C77A;color:#3A2A00}
+.jm ul.jm-pills li b{font-weight:700;margin-right:6px}
+.jm .jm-next{margin:26px 0 0;padding:20px;border:1px solid #F2C77A;border-radius:14px;background:#FFF4DE}
+.jm .jm-next p{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--ink)}
+.jm .jm-next p b{display:block;font-size:18px;line-height:1.35;margin-bottom:4px}
+.jm .jm-next .btn{border:0;cursor:pointer;min-height:50px;padding:12px 22px;font-size:16px;white-space:normal;max-width:100%}
+@container (min-width:700px){.jm-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.jm textarea{min-height:240px}}
+.jm-after{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--tint);font-size:16px;line-height:1.5;color:var(--ink)}
+.jm-after a{color:#2B4C86;font-weight:700;text-underline-offset:3px}
