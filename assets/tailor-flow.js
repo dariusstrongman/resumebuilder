@@ -77,7 +77,30 @@ async function pickUpLate(ticket, started) {
   return { error: LATE_GIVE_UP_MESSAGE };
 }
 
-export async function requestTailoring(body) {
+// SIGN_IN_PROOF (12-29): the server only trusts a verified sign-in, never the user id alone. Every order leaves through here, so no page can
+// forget it: a signed-in order carries a fresh token, and one that can't get a token asks the person to sign in before anything is sent.
+export const SIGN_IN_AGAIN = 'Please sign in again to use your account.';
+async function signInToken() {
+  try {
+    const auth = window.__sb && window.__sb.auth;
+    if (!auth) return '';
+    let { data } = await auth.getSession();
+    let session = data && data.session;
+    if (!session || (session.expires_at && session.expires_at * 1000 < Date.now() + 60000)) {
+      ({ data } = await auth.refreshSession());
+      session = (data && data.session) || session;
+    }
+    return (session && session.access_token) || '';
+  } catch (_) { return ''; }
+}
+
+export async function requestTailoring(order) {
+  let body = order;
+  if (body.user_id && !body.access_token) {
+    const token = await signInToken();
+    if (!token) return { error: SIGN_IN_AGAIN };
+    body = { ...body, access_token: token };
+  }
   const started = Date.now();
   const ticket = body.include_cover_letter || body.promo_code || body.user_id || body.access_token ? resultTicket() : null;
   const late = () => ticket && Date.now() - started >= LATE_AFTER_MS;

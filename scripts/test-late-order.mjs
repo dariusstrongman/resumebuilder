@@ -46,4 +46,22 @@ const root = new URL('../', import.meta.url);
 const pages = [...readdirSync(root).filter((f) => /\.(js|html)$/.test(f)), ...readdirSync(new URL('assets/', root)).filter((f) => f.endsWith('.js')).map((f) => 'assets/' + f)];
 const loose = pages.filter((f) => f !== 'assets/tailor-flow.js' && /fetch\([^;]{0,240}mode:\s*'tailor'/.test(readFileSync(new URL(f, root), 'utf8')));
 ok(!loose.length, 'every Tailor order is sent by requestTailoring', loose);
+// SIGN_IN_PROOF (12-29): the server trusts only a verified sign-in. The page builds the body with the user id alone, so the exit point must add the token.
+const signIn = async (session, fresh) => {
+  let sent = null, refreshed = 0;
+  const win = { WEBHOOK_URL: 'x', dispatchEvent() {}, addEventListener() {}, __sb: { auth: {
+    getSession: async () => ({ data: { session } }), refreshSession: async () => { refreshed++; return { data: { session: fresh } }; } } } };
+  const fetch = async (_, { body }) => { const b = JSON.parse(body); if (b.mode === 'tailor') sent = b; return { ok: true, status: 200, json: async () => ({ resume_text: 'FINISHED' }) }; };
+  const run = new Function('window', 'fetch', source.replace(/^export /gm, '') + '\nreturn { buildTailorBody, requestTailoring };')(win, fetch);
+  win.RESUMEGO_USER_ID = 'u1';
+  const out = await run.requestTailoring(run.buildTailorBody({ resume: 'r', job: 'j', cover: false, pages: '1', email: 'a@example.com' }));
+  return { out, sent, refreshed };
+};
+const later = Math.floor(Date.now() / 1000) + 3000, past = Math.floor(Date.now() / 1000) - 10;
+let si = await signIn({ access_token: 'good', expires_at: later });
+ok(si.sent?.access_token === 'good' && si.sent.user_id === 'u1' && si.out.resume_text === 'FINISHED', 'a signed-in order from the page carries the sign-in', si);
+si = await signIn({ access_token: 'old', expires_at: past }, { access_token: 'new', expires_at: later });
+ok(si.sent?.access_token === 'new' && si.refreshed === 1, 'an expired sign-in is renewed before the order is sent', si);
+si = await signIn(null, null);
+ok(si.sent === null && /sign in again/i.test(si.out.error || ''), 'no sign-in to be had: nothing is sent and the page says to sign in', si);
 process.exit(bad ? 1 : 0);
