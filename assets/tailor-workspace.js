@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261229p';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261224u';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261229q';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261229q';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
