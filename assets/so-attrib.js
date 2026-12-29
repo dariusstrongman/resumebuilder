@@ -47,7 +47,7 @@
     kept.forEach(function (k) {
       var busy = k.el.querySelector('[data-pay]:disabled, .is-loading, [aria-busy=true]') || k.el.matches('.is-loading, [aria-busy=true]') || k.el.querySelector('dialog[open]');
       var text = busy ? '' : freeze(k.el), attrs = busy ? '' : [].map.call(k.el.attributes, function (x) { return [x.name, x.value]; });
-      store(k.key, text && text.length < MAX ? JSON.stringify({ at: Date.now(), who: who(), page: k.page, html: text, attrs: attrs }) : null);
+      store(k.key, text && text.length < MAX ? JSON.stringify({ at: Date.now(), who: who(), page: k.page, html: text, attrs: attrs, body: document.body.hasAttribute('data-keep-class') ? document.body.className : null }) : null);
     });
   }
   addEventListener('pagehide', save);
@@ -65,6 +65,7 @@
       el.innerHTML = old.html.replace(/ loading="lazy"/g, '').replace(/ decoding="async"/g, ' decoding="sync"');   // pictures that were there are drawn with the frame
       old.attrs.forEach(function (x) { if (el.getAttribute(x[0]) !== x[1]) el.setAttribute(x[0], x[1]); });
       [].slice.call(el.attributes).forEach(function (x) { if (!old.attrs.some(function (o) { return o[0] === x.name; })) el.removeAttribute(x.name); });
+      if (typeof old.body === 'string' && document.body.hasAttribute('data-keep-class')) document.body.className = old.body;
       return (window.ATSFirstFrame.painted = true);
     }
   };

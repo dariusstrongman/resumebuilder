@@ -62,6 +62,8 @@ def main():
     rows.sort(key=lambda r: (r[2], r[1], r[0])); bad = 0
     for width in sorted({r[2] for r in rows}, reverse=True):
         group = [r for r in rows if r[2] == width]
+        # two pages are different on purpose: the editor has its own tool bar, the page after paying shows no menu links
+        group = [r for r in group if r[0] != "/dashboard/edit/"]
         for name, at in (("settled", 3), ("scrolled", 5)):
             ok = [r for r in group if r[at] and "logo" in r[at]]
             if not ok: continue
@@ -71,7 +73,7 @@ def main():
                 if r[at] is None:
                     if at == 3: bad += 1; print("NO BAR", *r[:3])
                     continue
-                d = off(want, r[at])
+                d = {k: v for k, v in off(want, r[at]).items() if not (r[0] == '/success.html' and k.startswith('link '))}
                 if d: bad += 1; print("OFF", width, name, r[0], r[1], str({k: v for k, v in list(d.items())[:4]})[:420])
                 elif at == 3 and r[4] and off(r[3], r[4]): bad += 1; print("MOVES AFTER THE FIRST FRAME", width, r[0], r[1], str(off(r[3], r[4]))[:300])
                 if r[at].get("wide"): bad += 1; print("SIDE SCROLL", width, r[0], r[1])

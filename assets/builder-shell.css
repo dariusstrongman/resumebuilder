@@ -3,3 +3,4 @@
 .landing .landing-main h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: clamp(38px, 4.2vw, 60px); line-height: 1.04; letter-spacing: -.02em; color: #0B1F3A; }
 .landing .landing-main h2 { font-weight: 600; letter-spacing: -.015em; }
 @media (max-width: 980px) { .landing .landing-main { width: min(1200px, 100% - 48px); } }
+.nav2 .nav2__act a.nav2__cta.btn, .nav2 .nav2__act a.nav2__cta.btn:hover { border: 0; background: #FFB547; color: #0B1F3A; }
