@@ -80,15 +80,15 @@
 
 <section class="sec api-qs" id="quickstart" aria-labelledby="qs-h"><div class="wrap"><span class="kicker">Quickstart</span><h2 class="h2" id="qs-h">Your first call in a minute.</h2><p class="api-lede">Send your key as a bearer token. Replace <code>atk_live_...</code> with your key.</p>
 <div class="api-steps">
-<div class="api-step"><h3><b>1</b> Grade a resume</h3><p>Grade answers in the same request.</p><pre tabindex="0"><code>curl -X POST https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io/v1/grade \
+<div class="api-step"><h3><b>1</b> Grade a resume</h3><p>Grade answers in the same request.</p><pre tabindex="0"><code>curl -X POST https://api.atshack.com/v1/grade \
   -H "Authorization: Bearer atk_live_..." \
   -H "Content-Type: application/json" \
   -d '{"resume_text": "Jordan Lee\nSenior Accountant\nFive years of month-end close, reconciliations and audit support at a regional firm."}'</code></pre></div>
-<div class="api-step"><h3><b>2</b> Queue a tailored resume</h3><p>Tailor returns <code>202</code> with a job. The job id starts with <code>job_</code>.</p><pre tabindex="0"><code>curl -X POST https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io/v1/tailor \
+<div class="api-step"><h3><b>2</b> Queue a tailored resume</h3><p>Tailor returns <code>202</code> with a job. The job id starts with <code>job_</code>.</p><pre tabindex="0"><code>curl -X POST https://api.atshack.com/v1/tailor \
   -H "Authorization: Bearer atk_live_..." \
   -H "Content-Type: application/json" \
   -d '{"resume_text": "Jordan Lee\nSenior Accountant\nFive years of month-end close, reconciliations and audit support at a regional firm.", "job_text": "Accounts Payable Lead. Own vendor payments, month-end accruals and audit prep for a 200-person company. NetSuite and Excel required."}'</code></pre></div>
-<div class="api-step"><h3><b>3</b> Fetch the result</h3><p>Poll until <code>status</code> is <code>succeeded</code>. The job then lists signed links to <code>resume.pdf</code> and <code>resume.docx</code>.</p><pre tabindex="0"><code>curl https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io/v1/jobs/job_... \
+<div class="api-step"><h3><b>3</b> Fetch the result</h3><p>Poll until <code>status</code> is <code>succeeded</code>. The job then lists signed links to <code>resume.pdf</code> and <code>resume.docx</code>.</p><pre tabindex="0"><code>curl https://api.atshack.com/v1/jobs/job_... \
   -H "Authorization: Bearer atk_live_..."</code></pre></div>
 </div></div></section>
 
@@ -99,7 +99,7 @@
 <div><h3>Seven days, then gone</h3><p>Resumes and results are kept for 7 days. <code>DELETE /v1/jobs/{id}</code> erases a job and its files at once.</p></div>
 <div><h3>Prepaid credits</h3><p>1 credit is $0.25. A tailor uses 2 credits, a grade or a cover letter uses 1, and only successful calls spend credits. Check your balance any time with <code>GET /v1/balance</code>.</p></div>
 </div>
-<div class="api-docs"><a class="btn btn--out" href="https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io/docs" rel="noopener">Read the full docs</a><a class="btn btn--out" href="https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io/v1/openapi.json" rel="noopener">OpenAPI file</a><a class="api-link api-link--dark" href="/account.html?view=api">Get a free key</a></div></div></section></main>
+<div class="api-docs"><a class="btn btn--out" href="https://api.atshack.com/docs" rel="noopener">Read the full docs</a><a class="btn btn--out" href="https://api.atshack.com/v1/openapi.json" rel="noopener">OpenAPI file</a><a class="api-link api-link--dark" href="/account.html?view=api">Get a free key</a></div></div></section></main>
 <footer class="foot"><div class="wrap"><div class="foot__grid">
 <div><a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo src="/assets/brand/logo-light.svg" alt="ATSHack" width="153" height="30"></a>
 <p class="foot__about">Your resume, rewritten for one job posting, from what you have actually done. Made in Dallas, Texas. <a href="mailto:contact@atshack.com">contact@atshack.com</a></p></div>
@@ -137,6 +137,4 @@ var els=[].filter.call(document.querySelectorAll(sel),function(e){return !e.clos
 els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style.setProperty('--rvd',(i*60)+'ms');e.classList.add('rv')});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
-els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/account-menu.js" defer></script>
-<script>/* The API server sleeps when idle: wake it now, so the account page finds it ready. */
-fetch("https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io/v1/openapi.json",{mode:"no-cors"}).catch(function(){});</script></body></html>
+els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/account-menu.js" defer></script></body></html>

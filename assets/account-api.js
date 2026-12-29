@@ -5,8 +5,8 @@
 (function () {
     'use strict';
     // One constant (api.html shows the same address in its quickstart).
-    var API_BASE = 'https://atshack-api.mangoocean-8a40e460.eastus2.azurecontainerapps.io';
-    var WAIT = 75000;            // the server sleeps when idle and needs about 30 s to wake
+    var API_BASE = 'https://api.atshack.com';
+    var WAIT = 75000;            // longest wait for one answer; sending an email can take a while
     var CREDITS_BEFORE = 'atshack.apiCreditsBefore';
     var NAMES = { tailor: 'Tailor', cover: 'Cover letter', grade: 'Grade' };
     var TEXT = {
@@ -42,7 +42,7 @@
         var res = fresh ? await sb.auth.refreshSession() : await sb.auth.getSession();
         return (res && res.data && res.data.session && res.data.session.access_token) || '';
     }
-    /* Resolves with the JSON body; rejects with {code}. A read is retried until the server is awake. A write is sent once. */
+    /* Resolves with the JSON body; rejects with {code}. A read is retried through a short restart. A write is sent once. */
     async function call(method, path, body) {
         var ends = Date.now() + WAIT, refreshed = false;
         for (;;) {
@@ -81,7 +81,7 @@
         if (!$('.api-wait')) show('<div class="api-wait">' + SKELETON + '<p class="api-wait__msg" id="apiWaitMsg" role="status"></p></div>');
         var mine = run;
         setTimeout(function () {
-            if (mine === run && $('#apiWaitMsg')) $('#apiWaitMsg').textContent = 'Waking up the API. This can take about 30 seconds.';
+            if (mine === run && $('#apiWaitMsg')) $('#apiWaitMsg').textContent = 'Still loading your API details.';
         }, 3000);
     }
 
