@@ -1,0 +1,320 @@
+{
+ "weak": {
+  "resume": "Marcus Bell\nTulsa, OK | (918) 555-0118 | marcus.bell@example.com\n\nObjective\nLooking for a warehouse job with good hours.\n\nWork Experience\n\nWarehouse Associate, Redbud Distribution, Tulsa, OK   03/2021 - Present\n- Responsible for loading and unloading trucks and picking orders with an RF scanner\n- Worked on the packing line and other duties as needed\n- Cycle counts and keeping the aisles clean\n- Drove a sit-down forklift\n\nStock Clerk, Green Country Grocery, Broken Arrow, OK   06/2018 - 02/2021\n- Stocked shelves at night\n- Helped customers find items and carry out heavy orders\n- Unloaded the truck\n\nEducation\nBroken Arrow High School, diploma, 2018\n\nSkills\nForklift, RF scanner, teamwork, hard working",
+  "answer": {
+   "score": 38,
+   "grade": "F",
+   "summary": "A sparse, duty-only resume with no metrics, a generic objective, and weak skills; it reads as a list of tasks rather than proof of results.",
+   "strengths": [
+    "Clear chronological work history with dates and employers",
+    "Relevant equipment experience: RF scanner and sit-down forklift",
+    "Stable tenure of nearly five years at one distribution employer"
+   ],
+   "issues": [
+    {
+     "title": "Objective is generic and self-focused",
+     "severity": "high",
+     "description": "Your objective 'Looking for a warehouse job with good hours' states what you want, not what you offer; replace it with your role, years of experience, and top skills."
+    },
+    {
+     "title": "Bullets list duties without results",
+     "severity": "high",
+     "description": "Bullets like 'Worked on the packing line and other duties as needed' describe tasks, so add numbers such as orders picked per shift, count accuracy, or trucks unloaded per week."
+    },
+    {
+     "title": "Weak, passive language throughout",
+     "severity": "medium",
+     "description": "'Responsible for' and 'Helped' are passive openers; use strong verbs like Picked, Loaded, Counted, or Operated to show direct ownership."
+    },
+    {
+     "title": "Skills section is vague and padded",
+     "severity": "medium",
+     "description": "'Hard working' and 'teamwork' are unverifiable filler; replace them with specific tools and certifications like OSHA forklift certification if you hold one."
+    }
+   ],
+   "ats_compatibility": {
+    "score": 100,
+    "notes": "Found: text reads cleanly, standard headings, dates, contact details. We read the text only, not the layout."
+   },
+   "fix": {
+    "before": "Responsible for loading and unloading trucks and picking orders with an RF scanner",
+    "after": "Loaded and unloaded trucks and picked orders with an RF scanner",
+    "why": "It starts with what you did and drops the filler. How many trucks or orders per shift? Add it if you know it."
+   }
+  }
+ },
+ "middle": {
+  "resume": "Rohan Kulkarni\nPune, Maharashtra, India | +91 98765 01234 | rohan.kulkarni@example.com\n\nProfile\nAccounts executive with experience in GST and vendor payments.\n\nEmployment History\nAccounts Executive, Sahyadri Auto Components Pvt Ltd, Pune   April 2021 - Present\n• Responsible for GST return filing and TDS calculation for the company in Tally ERP\n• Handling vendor invoices and organising the payment run every week\n• Bank reconciliation of 4 current accounts and follow up of differences\n• Assisted the statutory auditors during the year-end audit\n\nAccounts Assistant, Deccan Traders, Pune   June 2018 - March 2021\n• Data entry of purchase and sales bills\n• Petty cash handling and preparing vouchers\n\nEducation\nB.Com, Savitribai Phule Pune University, 2018\n\nSkills\nTally ERP, MS Excel, GST, TDS\n\nLanguages\nEnglish, Hindi, Marathi",
+  "answer": {
+   "score": 62,
+   "grade": "C",
+   "summary": "Relevant accounting experience and clear structure, but bullets mostly list duties without measurable scope or outcomes.",
+   "strengths": [
+    "Experience in accounts roles since 2018",
+    "Relevant GST, TDS, Tally ERP, and Excel skills"
+   ],
+   "issues": [
+    {
+     "title": "Bullets lack measurable scope",
+     "severity": "high",
+     "description": "Most bullets omit volume or scope; add accurate figures for invoices, payment runs, returns, or audit tasks where available."
+    },
+    {
+     "title": "Several bullets use weak phrasing",
+     "severity": "medium",
+     "description": "“Responsible for,” “Handling,” and “Data entry” obscure direct ownership; use clear action verbs and consistent tense."
+    },
+    {
+     "title": "Profile is too generic",
+     "severity": "low",
+     "description": "The one-sentence profile names a broad role and two areas; specify your level and the accounting work you handle most."
+    }
+   ],
+   "ats_compatibility": {
+    "score": 100,
+    "notes": "Found: text reads cleanly, standard headings, dates, contact details. We read the text only, not the layout."
+   },
+   "fix": {
+    "before": "Responsible for GST return filing and TDS calculation for the company in Tally ERP",
+    "after": "Filed GST returns and calculated TDS for the company in Tally ERP",
+    "why": "It starts with what you did. How many returns did you file? Add it if you know it."
+   }
+  }
+ },
+ "good": {
+  "resume": "Hannah Lindqvist\nMinneapolis, MN | (612) 555-0154 | hannah.lindqvist@example.com\n\nObjective\nDetail-oriented accounting graduate with 18 months of experience seeking a staff accountant position with opportunity for growth.\n\nExperience\nAccounts Payable Specialist, Northstar Millwork Supply, Minneapolis, MN   January 2026 - Present\n- Responsible for AP for 180 active vendors and 3 entities in NetSuite, about 1,100 invoices a month, 3-way match to POs and receipts\n- Post 25 to 30 accruals at month end for goods received not invoiced, reconcile AP subledger to the GL, variances under $500 every month of 2026\n- Worked with the controller to set up approval routing in NetSuite, approvals went from 9 days to 4 on average\n- Moved 2/10 net 30 vendors to a weekly payment run, got $14,200 in early pay discounts in 2026\n- Helped with the 2025 audit, pulled 85 invoice samples and W-9s for the auditors within 3 days\n\nAccounting Intern, Halvorsen Dental Partners, Bloomington, MN   June 2025 - December 2025\n- Did 12 reconciliations every month (cash, prepaids, accrued payroll) for all 14 clinics, cleaned up $38k of old reconciling items\n- Drafted 40+ journal entries a month for the senior accountant to review (payroll allocations, prepaid amortization)\n- Built a fixed asset schedule in Excel for 320 pieces of clinic equipment, used pivot tables to tie depreciation to the GL by clinic\n\nVITA Volunteer Tax Preparer, Minnehaha State University, Minneapolis, MN   January 2024 - April 2025\n- Did 60+ federal and Minnesota returns for low-income filers over 2 tax seasons, all passed quality review\n\n\nEducation\nMinnehaha State University - BS Accounting, GPA 3.7, 150 credit hours, Dec 2025\n\nCPA\nPassed AUD (Sep 2026), FAR scheduled Feb 2027\n\nSkills\nMonth end close, journal entries, accruals, balance sheet reconciliations, accounts payable, 3-way match, 1099s, vendor setup, NetSuite, QuickBooks Online, Excel (pivot tables, XLOOKUP, SUMIFS), fixed assets, depreciation, US GAAP, organized, team player\n",
+  "answer": {
+   "score": 82,
+   "grade": "B",
+   "summary": "Strong early-career accounting resume with clear transaction volume and measurable results, though some bullets undersell ownership and the objective adds little.",
+   "strengths": [
+    "Quantifies AP scope: 180 vendors, 3 entities, and 1,100 invoices monthly",
+    "Shows measurable process and cash impact, including faster approvals and $14,200 discounts",
+    "Relevant accounting experience across AP, reconciliations, fixed assets, and VITA"
+   ],
+   "issues": [
+    {
+     "title": "Replace duty-led bullet openings",
+     "severity": "medium",
+     "description": "Several bullets begin with passive or generic phrasing such as “Responsible for,” “Worked with,” and “Did”; lead with direct actions and clarify your ownership."
+    },
+    {
+     "title": "Objective is generic and redundant",
+     "severity": "low",
+     "description": "The objective repeats your accounting background and target role without adding a differentiator; use the space for a concise, specific professional profile or remove it."
+    },
+    {
+     "title": "Skills include vague traits",
+     "severity": "low",
+     "description": "“Organized” and “team player” are difficult to verify and less useful for ATS matching; replace them with relevant accounting tools or technical skills."
+    }
+   ],
+   "ats_compatibility": {
+    "score": 100,
+    "notes": "Found: text reads cleanly, standard headings, dates, contact details. We read the text only, not the layout."
+   },
+   "fix": {
+    "before": "Did 12 reconciliations every month (cash, prepaids, accrued payroll) for all 14 clinics, cleaned up $38k of old reconciling items",
+    "after": "Cleaned up $38k of old reconciling items while completing 12 monthly reconciliations for all 14 clinics, including cash, prepaids, and accrued payroll",
+    "why": "You put the cleanup result first and clarify what you reconciled."
+   }
+  }
+ },
+ "good-nofix": {
+  "resume": "Omar Haddad\nAurora, CO | (720) 555-0176 | omar.haddad@example.com\n\nObjective\nCustomer-focused support leader with 7 years in B2B SaaS looking to move into a customer success role.\n\nExperience\nCustomer Support Lead, Routewell Software, Denver, CO   Feb 2023 - Present\n- Responsible for onboarding our 45 top-tier accounts ($30K+ ARR each). Time to first scheduled job went from 21 days to 9, 90 day adoption went from 55% to 78% of licensed users\n- Made a report in Salesforce that shows accounts at risk (ticket spikes, logins dropping). Flagged 31 last year and we saved 26 of them\n- Joined 22 QBRs with the account managers before renewals to present support and adoption data, passed 14 expansion leads to Sales (6 closed, $84K new ARR)\n- Lead a 7 person support team, about 3,200 tickets a month for 2,400 customers. First response went from 9 hours to 2 and CSAT stayed 94%+ in 2025\n- Wrote the 12-step onboarding playbook and 3 kickoff templates the account managers use for new accounts\n\nSenior Support Specialist, Routewell Software, Denver, CO   Mar 2021 - Jan 2023\n- Handled about 600 tickets a month at 96% CSAT, top 2 of 12 on the team for 5 quarters\n- Go-to person for QuickBooks sync issues, about 80 escalations a month\n- Sent a weekly ticket trends report to product with the top 5 bug drivers\n- Trained 9 new specialists and wrote 40 help center articles (repeat how-to tickets down about 15%)\n\nSupport Specialist, Ledgerleaf, Denver, CO   Jun 2019 - Feb 2021\n- Answered 50+ chats and emails a day for an invoicing SaaS with 9,000 small business customers\n- Wrote 20 saved replies that the 6 person team used\n- Moved to the billing queue after 8 months, about 30 payment and refund cases a day\n\n\nEducation\nBA Communication, Clear Creek University, Golden, CO, 2019\n\nCertifications\nSalesforce Certified Administrator (Sep 2024)\n\nSkills\nOnboarding, adoption, health scores, churn risk reports, QBRs, renewals, expansion, Salesforce reports and dashboards, Zendesk, team leadership, help center writing, communication, problem solving\n",
+  "answer": {
+   "score": 85,
+   "grade": "B",
+   "summary": "Strong support-to-customer-success experience with quantified adoption, retention, and revenue impact; tighten wording and add a few missing outcomes.",
+   "strengths": [
+    "Strong, relevant onboarding and customer success metrics",
+    "Clear progression from support specialist to team lead",
+    "Quantifies retention saves, expansion revenue, and service improvements"
+   ],
+   "issues": [
+    {
+     "title": "Several bullets use weak or vague phrasing",
+     "severity": "medium",
+     "description": "Phrases like “Responsible for,” “Made a report,” and “Joined 22 QBRs” understate your ownership and contributions."
+    },
+    {
+     "title": "Some work lacks measurable outcomes",
+     "severity": "low",
+     "description": "The ticket trends report, kickoff templates, and saved replies have no stated effect, so their value is harder to assess."
+    },
+    {
+     "title": "Objective is generic and goal-focused",
+     "severity": "low",
+     "description": "Replace the objective with a concise customer success profile that highlights your experience and strongest relevant skills."
+    }
+   ],
+   "ats_compatibility": {
+    "score": 100,
+    "notes": "Found: text reads cleanly, standard headings, dates, contact details. We read the text only, not the layout."
+   }
+  }
+ },
+ "strong": {
+  "resume": "Marisol Vega\nColumbus, OH | (614) 555-0118 | marisol.vega@example.com\n\nObjective\nMotivated retail professional with 7 years in retail seeking an assistant manager position where I can use my leadership and customer service skills to help the store succeed.\n\nExperience\nStore Supervisor, Brightline Outfitters, Columbus, OH   March 2023 - Present\n- Open and close the store and run shifts (8 to 14 people), cover for the store manager on her 2 days off each week. Store does about $4.8M a year (apparel and home)\n- Did the schedule every week for everybody (32 people) and tried to stay in payroll hours, made it within 1% most weeks (46 of 52 last year)\n- In charge of receiving and backstock. Moved fragrance and small electronics into a locked case, shrink went from 2.1% to 1.4% of sales (2024 count vs 2025 count)\n- Coach associates on greeting, fitting rooms and store card sign-ups. In 2025 our customer experience score went from 78 to 86 and card sign-ups from 2.5% to 4.1% of transactions\n- Send the weekly numbers (sales to plan, conversion, UPT) to the store manager. We were 4th of 22 stores in the district in Q3 2025\n\nKey Holder / Sales Associate, Brightline Outfitters, Columbus, OH   March 2021 - February 2023\n- Top 3 in sales out of 20 associates for 6 months straight (about $1,900 per 8 hour shift)\n- Helped the visual lead with 4 floor moves a year, about 60 fixtures each time, overnight\n- Opened and closed 3 nights a week and counted down the drawers ($3,000 to $6,000)\n- Trained 9 new hires on register, returns and loss prevention\n\nCashier, Hartwell Street Market, Columbus, OH   June 2019 - February 2021\n- Rang up 200+ customers a shift, never had a drawer shortage in 20 months\n- Backup receiver, checked in 3 grocery deliveries a week against the invoices\n\n\nEducation\nScioto Ridge Community College, Columbus, OH - AAS Business Management, May 2022\n\nTraining\nBrightline Outfitters Leader-in-Training program (12 weeks), finished Feb 2023\n\nSkills\nScheduling, payroll hours, inventory, physical counts, shrink, KPI reports, coaching, onboarding, customer service, cash handling, POS, Microsoft Excel, friendly attitude\n",
+  "answer": {
+   "score": 92,
+   "grade": "A-",
+   "summary": "Strong retail leadership experience with credible sales, staffing, shrink, and customer metrics; several bullets need tighter, more professional wording.",
+   "strengths": [
+    "Quantifies team size, store revenue, and scheduling scope",
+    "Shows measurable shrink, customer score, and card-sign-up gains",
+    "Demonstrates progression from cashier to store supervisor",
+    "Includes relevant training, education, and retail skills"
+   ],
+   "issues": [
+    {
+     "title": "Several bullets sound informal",
+     "severity": "medium",
+     "description": "Phrases like “did the schedule” and “tried to stay in payroll hours” undersell clear results; use concise, professional action-led wording."
+    },
+    {
+     "title": "Objective is generic",
+     "severity": "low",
+     "description": "The objective relies on broad claims like “motivated” and “help the store succeed”; specify the assistant manager role and strongest relevant experience."
+    },
+    {
+     "title": "Skills include a vague trait",
+     "severity": "low",
+     "description": "Replace “friendly attitude” with a specific, job-relevant skill or remove it; the other listed skills are more useful to recruiters."
+    }
+   ],
+   "ats_compatibility": {
+    "score": 100,
+    "notes": "Found: text reads cleanly, standard headings, dates, contact details. We read the text only, not the layout."
+   },
+   "fix": {
+    "before": "In charge of receiving and backstock. Moved fragrance and small electronics into a locked case, shrink went from 2.1% to 1.4% of sales (2024 count vs 2025 count)",
+    "after": "Received and handled backstock; moved fragrance and small electronics into a locked case, and shrink went from 2.1% to 1.4% of sales from the 2024 count to the 2025 count",
+    "why": "It starts with the work you did and makes the shrink change easier to follow."
+   }
+  }
+ },
+ "nofix": {
+  "resume": "Alyssa Tran\nNorman, OK | alyssa.tran@example.com | (405) 555-0163\n\nObjective\nMotivated first-year student seeking a part-time job on campus.\n\nEducation\nUniversity of Oklahoma, Norman, OK\nBachelor of Science in Biology, Expected May 2030\n- Relevant coursework: General Chemistry, Intro to Biology, Statistics\n- Member of the honors college\n\nNorman North High School, diploma, May 2026, GPA 3.7\n\nSkills\nMicrosoft Word, Excel, Google Slides, conversational Vietnamese\n\nAwards\n- Perfect attendance award, 2025\n\nInterests\nHiking, baking, volleyball",
+  "answer": {
+   "score": 52,
+   "grade": "D",
+   "summary": "A clear, ATS-readable student resume with relevant education and language skills, but it lacks work experience and evidence of job-ready contributions.",
+   "strengths": [
+    "Education includes an expected graduation date and relevant coursework",
+    "Lists conversational Vietnamese and practical software skills"
+   ],
+   "issues": [
+    {
+     "title": "No work or volunteer experience",
+     "severity": "high",
+     "description": "The resume provides no employment, volunteering, or campus involvement examples, so reviewers cannot assess reliability, teamwork, or customer-service experience."
+    },
+    {
+     "title": "Objective is generic",
+     "severity": "medium",
+     "description": "“Motivated first-year student” does not identify a target campus role or specific strengths; tailor it to the job and name relevant skills."
+    },
+    {
+     "title": "Skills lack demonstrated proficiency",
+     "severity": "medium",
+     "description": "Word, Excel, and Google Slides are listed without examples or proficiency levels; connect them to specific coursework or projects where possible."
+    },
+    {
+     "title": "Limited evidence of impact",
+     "severity": "low",
+     "description": "The resume has no measurable accomplishments beyond GPA and attendance; add concrete outcomes from school, activities, or service."
+    }
+   ],
+   "ats_compatibility": {
+    "score": 75,
+    "notes": "To fix: standard headings are missing (Experience, Education, Skills). Found: text reads cleanly, dates, contact details. We read the text only, not the layout."
+   }
+  }
+ },
+ "long": {
+  "resume": "Carla Mendez\nSan Antonio, TX | (210) 555-0171 | carla.mendez@example.com\n\nExperience\nShift Lead, Mission Street Diner, San Antonio, TX   2022 - Present\n- Responsible for opening and closing the restaurant, counting the cash drawers, checking the walk-in and freezer temperatures, writing the prep list for the kitchen, assigning server sections, answering the phone for takeout and catering orders, and talking to guests when something was wrong with their food or their check\n- Train new servers and hosts on the point of sale and the menu\n\nServer, Riverbend Cafe, San Antonio, TX   2019 - 2022\n- Took orders and served food and drinks in a 14 table section\n- Handled cash and card payments\n\nEducation\nGED, 2018\n\nSkills\nToast POS, food handler card, bilingual English and Spanish",
+  "answer": {
+   "score": 52,
+   "grade": "D",
+   "summary": "Relevant restaurant experience and clear role progression, but most bullets list routine duties without showing results, scope, or standout contributions.",
+   "strengths": [
+    "Promoted from server to shift lead",
+    "Shows experience with opening, closing, cash handling, and guest issues",
+    "Lists Toast POS and English-Spanish bilingual skills"
+   ],
+   "issues": [
+    {
+     "title": "Bullets focus on duties, not outcomes",
+     "severity": "high",
+     "description": "The experience bullets describe tasks but provide no measurable results; add verified details such as team size, shift volume, or improvements you delivered."
+    },
+    {
+     "title": "Opening bullet is overloaded",
+     "severity": "medium",
+     "description": "The first bullet packs many unrelated responsibilities into one long sentence; split it into concise, scannable bullets grouped by operational scope."
+    },
+    {
+     "title": "Training contribution lacks scope",
+     "severity": "medium",
+     "description": "The training bullet does not say how many employees you trained or what they learned; add specific, accurate scope or outcomes."
+    }
+   ],
+   "ats_compatibility": {
+    "score": 100,
+    "notes": "Found: text reads cleanly, standard headings, dates, contact details. We read the text only, not the layout."
+   },
+   "fix": {
+    "before": "Responsible for opening and closing the restaurant, counting the cash drawers, checking the walk-in and freezer temperatures, writing the prep list for the kitchen, assigning server sections, answering the phone for takeout and catering orders, and talking to guests when something was wrong with their food or their check",
+    "after": "Opened and closed the restaurant, counted the cash drawers, checked the walk-in and freezer temperatures, wrote the prep list for the kitchen, assigned server sections, answered the phone for takeout and catering orders, and talked to guests when something was wrong with their food or their check",
+    "why": "It starts with what you did. How many shifts did you open or close? Add it if you know it."
+   }
+  }
+ },
+ "posting": {
+  "resume": "Warehouse Associate\nHarbor Freight Movers, Tulsa, OK\n\nAbout the role\nWe are looking for a reliable Warehouse Associate to join our team. In this role you will pick, pack and load orders in a fast-paced distribution center.\n\nResponsibilities\n- Load and unload trucks\n- Pick orders with an RF scanner\n- Keep the work area clean and safe\n\nRequirements\n- High school diploma or GED required\n- 1 year of warehouse experience preferred\n- Must be able to lift 50 pounds\n\nPay range: $18 to $21 an hour. Benefits include health insurance, paid time off and 401(k).\n\nApply now. We are an equal opportunity employer.",
+  "answer": {
+   "error": "That looks like a job posting, not a resume.",
+   "not_resume": "job_posting"
+  }
+ },
+ "old": {
+  "resume": "Marcus Bell\nTulsa, OK | (918) 555-0118 | marcus.bell@example.com\n\nObjective\nLooking for a warehouse job with good hours.\n\nWork Experience\n\nWarehouse Associate, Redbud Distribution, Tulsa, OK   03/2021 - Present\n- Responsible for loading and unloading trucks and picking orders with an RF scanner\n- Worked on the packing line and other duties as needed\n- Cycle counts and keeping the aisles clean\n- Drove a sit-down forklift\n\nStock Clerk, Green Country Grocery, Broken Arrow, OK   06/2018 - 02/2021\n- Stocked shelves at night\n- Helped customers find items and carry out heavy orders\n- Unloaded the truck\n\nEducation\nBroken Arrow High School, diploma, 2018\n\nSkills\nForklift, RF scanner, teamwork, hard working",
+  "answer": {
+   "score": 38,
+   "grade": "F",
+   "summary": "A sparse, duty-only resume with no metrics, a generic objective, and weak skills; it reads as a list of tasks rather than proof of results.",
+   "strengths": [
+    "Clear chronological work history with dates and employers",
+    "Relevant equipment experience: RF scanner and sit-down forklift",
+    "Stable tenure of nearly five years at one distribution employer"
+   ],
+   "issues": [
+    {
+     "title": "Objective is generic and self-focused",
+     "severity": "high",
+     "description": "Your objective 'Looking for a warehouse job with good hours' states what you want, not what you offer; replace it with your role, years of experience, and top skills."
+    },
+    {
+     "title": "Bullets list duties without results",
+     "severity": "high",
+     "description": "Bullets like 'Worked on the packing line and other duties as needed' describe tasks, so add numbers such as orders picked per shift, count accuracy, or trucks unloaded per week."
+    },
+    {
+     "title": "Weak, passive language throughout",
+     "severity": "medium",
+     "description": "'Responsible for' and 'Helped' are passive openers; use strong verbs like Picked, Loaded, Counted, or Operated to show direct ownership."
+    },
+    {
+     "title": "Skills section is vague and padded",
+     "severity": "medium",
+     "description": "'Hard working' and 'teamwork' are unverifiable filler; replace them with specific tools and certifications like OSHA forklift certification if you hold one."
+    }
+   ],
+   "ats_compatibility": {
+    "score": 100,
+    "notes": "Found: text reads cleanly, standard headings, dates, contact details. We read the text only, not the layout."
+   }
+  }
+ }
+}

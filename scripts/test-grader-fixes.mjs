@@ -49,7 +49,7 @@ async function sendCase(answer) {
     track: (n, p) => events.push(n), toast: (m) => toasts.push(m), ATSFriendlyError: (e) => 'friendly', escapeHtml: esc,
     GRADER_EMAIL_VARIANT: 'v', GRADER_EMAIL_URL: 'https://relay.invalid/',
     fetch: () => answer.abort ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve({ ok: answer.status < 400, status: answer.status, json: () => (answer.body === undefined ? Promise.reject(new Error('no json')) : Promise.resolve(answer.body)) }) });
-  vm.runInContext(fnSrc(app, 'graderScoreBand') + fnSrc(app, 'sendGraderReport'), ctx);
+  vm.runInContext(fnSrc(app, 'graderScoreBand') + (fnSrc(app, 'graderFix') || '') + fnSrc(app, 'sendGraderReport'), ctx);
   ctx.sendGraderReport();
   await tick();
   return { events, toasts, sent: doc.els.graderEmailCapture.classList.contains('is-sent') };
