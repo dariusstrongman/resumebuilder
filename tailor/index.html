@@ -11,7 +11,7 @@
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/ats-tokens.css">
 <link rel="stylesheet" href="/assets/menubar.css">
-<link rel="stylesheet" href="/assets/tailor-workspace.css?v=20261229a">
+<link rel="stylesheet" href="/assets/tailor-workspace.css?v=20261229d">
 <link rel="stylesheet" href="/assets/email-check.css">
 <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261221y">
 <script src="/assets/analytics.js"></script>
@@ -39,7 +39,7 @@
       <header class="pane-heading">
         <div>
           <h2 id="go-cv-k">Your resume</h2>
-          <p data-resume-source hidden></p>
+          <p class="pane-file"><span data-resume-source hidden></span><span data-resume-count hidden></span></p>
         </div>
         <div class="pane-tools" data-resume-tools hidden>
           <button class="small-button" type="button" data-replace>Replace</button>
@@ -57,6 +57,7 @@
             <button class="small-button" type="button" data-cv-swap aria-controls="go-cv-box"><span data-swap-lab>Paste text</span></button>
           </div>
           <a class="quiet-link scratch-link" id="go-blank" data-blank href="/builder/#/start">No resume yet? <strong>Build one from scratch</strong></a>
+          <p class="resume-kept">Your resume is kept 7 days, then deleted.</p>
         </div>
         <div class="resume-edit" data-resume-edit hidden>
           <textarea id="go-cv" name="resume_text" autocomplete="off" placeholder="Paste your resume text…" aria-labelledby="go-cv-k" spellcheck="false"></textarea>
@@ -79,7 +80,8 @@
       </header>
       <div class="posting-stage">
         <textarea id="go-job" name="job_posting" autocomplete="off" spellcheck="false" placeholder="Paste the full job posting here."></textarea>
-        <p class="cleanup-note" data-note="cleanup" hidden>We’ll clean up the formatting, strengthen your bullet points, and use an ATS-safe layout.</p>
+        <div class="posting-empty" aria-hidden="true"><svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM9 5.5H7a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V7A1.5 1.5 0 0 0 17 5.500h-2M9 12h6M9 15.500h4"/></svg><p class="drop-title"><strong>Paste the job posting</strong></p><p>Copy all of it: title, duties and requirements.</p></div>
+        <p class="cleanup-note" data-note="cleanup" hidden><svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 11h8M5 16h5m3.500 1 2.200 2.200L20 15"/></svg>We’ll clean up the formatting, strengthen your bullet points, and use an ATS-safe layout.</p>
       </div>
     </section>
 
@@ -94,7 +96,7 @@
           </div>
         </div>
         <label for="userEmail">Email address</label>
-        <div class="go__email"><p class="email-hint" id="email-hint">We send the PDF + Word here, usually in about 60 seconds. Your resume is kept 7 days, then deleted.</p><input type="text" inputmode="email" id="userEmail" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="email-hint" required></div>
+        <div class="go__email"><p class="email-hint" id="email-hint">PDF + Word, usually here in about 60 seconds.</p><input type="text" inputmode="email" id="userEmail" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="email-hint" required></div>
         <div class="go__addons">
           <label class="go__cover" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span class="go__cover-txt"><span>Add a cover letter <span class="go__price" id="coverLetterPrice">+$0.50</span></span><small data-cover-note>Written for your job posting</small></span></label>
           <div class="go__len"><label for="go-pages">Resume length</label><select id="go-pages"><option value="1">1 page (best for most people)</option><option value="2">2 pages (long career, more detail)</option></select><p class="go__advice" data-page-advice><span data-advice-text role="status"></span> <button type="button" data-advice-take hidden>Use 2 pages</button></p></div>
@@ -160,6 +162,6 @@
 <script src="/assets/friendly-error.js?v=20261224w" defer></script>
 <script src="/assets/job-ad-detect.js?v=20261222a"></script><script src="/app.js?v=20261229c" defer></script>
 <script src="/assets/file-names.js?v=20261229a"></script><script src="/assets/page-advice.js?v=20261229a"></script>
-<script src="/assets/tailor-workspace.js?v=20261229c" type="module"></script>
+<script src="/assets/tailor-workspace.js?v=20261229d" type="module"></script>
 </body>
 </html>

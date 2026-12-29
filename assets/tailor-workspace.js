@@ -100,6 +100,11 @@ viewport?.addEventListener('resize', () => {
   if (phone.matches && document.activeElement === job) job.scrollIntoView({ block: 'nearest' });
 });
 
+function wordCount(value) {
+  const words = value.trim().match(/\S+/g)?.length || 0;
+  return words.toLocaleString() + (words === 1 ? ' word' : ' words');
+}
+
 function renderResume() {
   const paper = select('[data-resume-paper]');
   const lines = displayText.split('\n');
@@ -119,6 +124,10 @@ function renderResume() {
     }
   }
   source.textContent = fileName || 'Pasted text';
+  // the name may be cut short on a narrow screen, the word count never is
+  const count = select('[data-resume-count]');
+  count.textContent = wordCount(displayText);
+  count.hidden = false;
   source.title = fileName;
   source.hidden = false;
   cv.value = displayText;
@@ -291,8 +300,9 @@ for (const radio of form.querySelectorAll('[name="resumeMode"]')) {
 }
 job.addEventListener('input', () => {
   startTool();
-  const words = job.value.trim().match(/\S+/g)?.length || 0;
-  select('[data-word-count]').textContent = words.toLocaleString() + (words === 1 ? ' word' : ' words');
+  const output = select('[data-word-count]');
+  output.textContent = wordCount(job.value);
+  output.toggleAttribute('data-ready', job.value.replace(/https?:\/\/\S+/g, '').trim().length >= 50);
 });
 for (const input of [cv, job, email]) input.addEventListener('input', () => setError(''));
 
@@ -514,10 +524,6 @@ form.addEventListener('change', saveDraft);
 promoToggle.addEventListener('click', saveDraft);
 document.addEventListener('atshack:promo', saveDraft);
 document.addEventListener('resumego:auth-ready', saveDraft);
-document.addEventListener('DOMContentLoaded', () => {
-  const trustLine = select('.action-card > .trust-line');
-  if (trustLine) select('.workspace-options').after(trustLine);
-});
 restoreWorkspaceResult();
 window.addEventListener('atshack:tailor-left', (event) => setError(event.detail?.email
   ? 'Your request is still running. Your files will be emailed when it finishes. Check your email before you send it again.'

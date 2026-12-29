@@ -209,6 +209,11 @@
     var checkout = window.ATSAnalytics?.checkoutDetails(sessionId);
     var resumeTool = checkout?.tool || 'tailor';
 
+    // set before the early returns below: a refreshed code or Pro result has these buttons too
+    window.trackDownload = function(which) {
+        window.ATSAnalytics?.track('download', { tool: resumeTool, file_name: which });
+    };
+
     var fetchBody = null;
     if (isPack) {
         if (!sessionId) {
@@ -551,10 +556,6 @@
 
     function escTxt(s) { if (s && typeof s === 'object') { var a = s.title || s.text || s.name || s.label || s.skill || s.issue || s.message || s.headline || ''; var b = s.description || s.detail || s.why || ''; s = (a && b) ? a + ': ' + b : (a || b || ''); } return s == null ? '' : s; }
     function esc(s) { var d = document.createElement('div'); d.textContent = escTxt(s); return d.innerHTML; }
-
-    window.trackDownload = function(which) {
-        window.ATSAnalytics?.track('download', { tool: resumeTool, file_name: which });
-    };
 
     window.copyToClipboard = function() {
         if (!window._resumeText) return;
