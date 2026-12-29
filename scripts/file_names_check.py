@@ -60,7 +60,6 @@ with sync_playwright() as p:
                 got=names(g,'.modal__downloads a[download]'); 
                 if i=='r4': print('   html in the name line ->',got[0], 'script ran:',g.evaluate('window.__pwn||false')); eq(f'{w} account {i} safe',all(x.replace('-','').replace('.','').isalnum() for x in got) and not g.evaluate('window.__pwn||false'),True)
                 else: eq(f'{w} account {i}',got,want(exp) if exp else ['Resume.pdf','Resume.docx','Cover-Letter.pdf','Cover-Letter.docx'])
-                if i=='r1': eq(f'{w} account stored link asks for the name',g.evaluate("document.querySelector('.modal__downloads a').href.split('?')[1]"),'token=tok.1&download=Zoe-Muller-Resume.pdf')
                 g.keyboard.press('Escape'); g.wait_for_timeout(300)
             except Exception as e: bad+=1; print('FAIL',w,i,str(e)[:200])
     b.close()

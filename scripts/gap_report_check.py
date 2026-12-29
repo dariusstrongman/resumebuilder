@@ -40,6 +40,7 @@ def run(browser, w):
                 if step == "hold": g.held = r; return
                 return r.abort() if step == "drop" else send(step)
             g.sent.append(b)
+            if b.get("user_id") and not b.get("access_token"): g.errs.append("a signed-in order without the sign-in proof")
             if b.get("mode") == "fulfill": return send(dict(FILES, status="complete"))
             if b.get("mode") == "tailor": return send(dict(order or FILES))
             return send({"ok": True, "valid": True, "uses_remaining": 9})
@@ -73,7 +74,7 @@ def run(browser, w):
             if path == "/tailor/": g.click("[data-cv-swap]"); g.fill("#go-cv", TEXT); g.click("[data-save-text]"); g.fill("#go-job", JOB)
             else: g.click('[data-tab="paste"]'); g.fill("#resumeText", TEXT); g.fill("#jobText", JOB)
             g.fill("#userEmail", "pat@example.com")
-            if who == "Pro": g.evaluate("()=>{proStatus.isPro=true;window.RESUMEGO_USER_ID='00000000-0000-4000-8000-000000000000'}")
+            if who == "Pro": g.evaluate("()=>{proStatus.isPro=true;window.RESUMEGO_USER_ID='00000000-0000-4000-8000-000000000000';window.__sb={auth:{getSession:async()=>({data:{session:{access_token:'proof',expires_at:4e9}}}),refreshSession:async()=>({data:{session:{access_token:'proof',expires_at:4e9}}})},from(){const q=new Proxy({},{get:(_,k)=>k==='then'?undefined:()=>q});return q}};}")
             else: g.click("#promoToggle"); g.fill("#promoCode", "PACK-TEST-0001"); g.wait_for_timeout(900)
             g.locator("[data-pay]:visible").first.click(); g.wait_for_selector(".tailor-progress[data-done]", timeout=30000); g.wait_for_timeout(300)
             order = [b for b in g.sent if b.get("mode") == "tailor"][0]; tag = f"{w} {who} on {path}"

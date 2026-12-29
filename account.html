@@ -21,7 +21,7 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/brand/logo-light.svg" as="image" fetchpriority="high">
     <link rel="stylesheet" href="/assets/ats-tokens.css">
-    <link rel="stylesheet" href="/assets/dash.css?v=1228">
+    <link rel="stylesheet" href="/assets/dash.css?v=1229">
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=1228">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
@@ -548,8 +548,8 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/friendly-error.js"></script>
-<script src="/assets/file-names.js?v=20261229a"></script>
+<script src="/assets/friendly-error.js?v=20261229q"></script>
+<script src="/assets/file-names.js?v=20261229q"></script>
 <script src="/assets/saved-resumes.js"></script>
 <script src="auth-config.js"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -1574,11 +1574,8 @@
         var data = resumeContentCache[meta.id];
         if (!data) {
             try {
-                // Fast supabase read: text + storage URLs. New saves have URLs
-                // pre-uploaded; legacy saves (URL columns null) fall back to
-                // n8n re-render below.
                 var r = await sb.from('resumes')
-                    .select('id, resume_text:tailored_resume_text, cover_letter_text, resume_pdf_url, resume_docx_url, cover_pdf_url, cover_docx_url')
+                    .select('id, resume_text:tailored_resume_text, cover_letter_text')
                     .eq('id', meta.id)
                     .eq('user_id', user.id)
                     .maybeSingle();
@@ -1594,12 +1591,7 @@
         if (currentId !== id) return;
         renderResumeView(data);
 
-        // Path A: URLs present on the row (new saves). Show instant download links.
-        if (data.resume_pdf_url || data.resume_docx_url || data.cover_pdf_url || data.cover_docx_url) {
-            applyDownloadFilesFromUrls(data, meta.created_at);
-            return;
-        }
-        // Path B: legacy save with no URLs. Re-render via n8n in the background.
+        // The files are made fresh each time: a stored link stops working after 30 days (12-29).
         if (!data.resume_pdf_base64 && !data._filesPending) {
             data._filesPending = true;
             fetch(WEBHOOK, {
@@ -1618,32 +1610,12 @@
                 }
                 Object.assign(data, full);
                 if (currentResumeId === meta.id) applyDownloadFiles(data);
-            }).catch(function() { data._filesPending = false; });
+            }).catch(function() {
+                data._filesPending = false;
+                var dlRow = !modal.hidden && currentResumeId === meta.id && modalBody.querySelector('.modal__downloads');
+                if (dlRow) dlRow.textContent = 'Your files did not load. Close this resume and open it again.';
+            });
         }
-    }
-
-    function applyDownloadFilesFromUrls(d, createdAt) {
-        var dlRow = modalBody.querySelector('.modal__downloads');
-        if (!dlRow) return;
-        var names = ATSFileNames.forOrder(d);
-        function urlBtn(label, url, name) {
-            if (!url) return '';
-            return '<a href="' + esc(ATSFileNames.storedLink(url, name)) + '" class="modal__dl" target="_blank" rel="noopener" download="' + esc(name) + '">' + esc(label) + '</a>';
-        }
-        var html = ''
-            + urlBtn('Resume PDF', d.resume_pdf_url, names.resume.pdf)
-            + urlBtn('Resume DOCX', d.resume_docx_url, names.resume.docx)
-            + urlBtn('Cover PDF', d.cover_pdf_url, names.cover_letter.pdf)
-            + urlBtn('Cover DOCX', d.cover_docx_url, names.cover_letter.docx);
-        if (html && createdAt) {
-            var created = new Date(createdAt).getTime();
-            var daysLeft = Math.max(0, 30 - Math.floor((Date.now() - created) / 86400000));
-            var msg = isPro ? 'Files kept while you’re a Pro member.' : daysLeft > 1
-                ? 'Files available for ' + daysLeft + ' more days. Save a copy to your computer.'
-                : (daysLeft === 1 ? 'Files expire tomorrow. Save a copy to your computer.' : 'Files have expired and may be unavailable.');
-            html += '<p class="modal__retention">' + esc(msg) + '</p>';
-        }
-        dlRow.innerHTML = html || '<span class="modal__dl modal__dl--empty">No downloads available.</span>';
     }
 
     function applyDownloadFiles(d) {

@@ -37,6 +37,7 @@ class Path:
             except ValueError: body = {}
             if body.get("mode") == "tailor":
                 self.sent.append(body)
+                if body.get("user_id") and not body.get("access_token"): self.errors.append("a signed-in order without the sign-in proof: the server refuses it")
                 out = {"payment_url": "https://checkout.stripe.com/c/pay/cs_test_abc123"} if self.answer == "pay" else {"error": "Test stop"}
                 return route.fulfill(content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=json.dumps(out))
             return route.fulfill(content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body='{"ok":true,"valid":true,"uses_remaining":9}')
@@ -129,8 +130,15 @@ def run(browser, base, width):
         p = new(); p.answer = "stop"; p.open(path); p.paste(LONG); p.length("2"); p.fill(code="PACK-TEST-0001"); b = p.order()
         test(f"{path} 10-pack code: order", (b.get("page_pref"), b.get("promo_code")), ("2", "PACK-TEST-0001"))
         p = new(); p.answer = "stop"; p.open(path); p.paste(LONG); p.length("2"); p.fill()
-        p.page.evaluate("()=>{proStatus.isPro=true;window.RESUMEGO_USER_ID='00000000-0000-4000-8000-000000000000'}"); b = p.order()
-        test(f"{path} Pro member: order", (b.get("page_pref"), bool(b.get("user_id"))), ("2", True))
+        p.page.evaluate("()=>{proStatus.isPro=true;window.RESUMEGO_USER_ID='00000000-0000-4000-8000-000000000000';window.__sb={auth:{getSession:async()=>({data:{session:{access_token:'proof',expires_at:4e9}}}),refreshSession:async()=>({data:{session:{access_token:'proof',expires_at:4e9}}})},from(){const q=new Proxy({},{get:(_,k)=>k==='then'?undefined:()=>q});return q}};}"); b = p.order()
+        test(f"{path} Pro member: order, with the sign-in proof", (b.get("page_pref"), bool(b.get("user_id")), b.get("access_token"), p.errors), ("2", True, "proof", []))
+
+    # two tabs: the order asks for what its own tab shows, whatever was picked in the other
+    p = new(); p.open("/tailor/"); p.paste(LONG); p.fill(); q = p.open("/tailor/", p.tab()); p.length("2", q); q.close(); test("1 page here, 2 picked in another tab: order", (p.pick(), p.order().get("page_pref")), ("1", "1"))
+    p = new(); p.open("/tailor/"); p.paste(LONG); p.fill(); q = p.open("/tailor/", p.tab()); p.length("2", q); p.page.reload(); p.page.wait_for_timeout(900); test("and after a refresh here", p.pick(), "1")
+    # a script that did not load, or that an old browser cannot read, must not stop an order
+    for path in ("/tailor.html", "/tailor/"):
+        p = new(); p.ctx.route("**/assets/page-advice.js*", lambda r: r.abort()); p.open(path); p.paste(LONG); p.length("2"); p.fill(); test(f"{path} without page-advice.js: order", (p.order().get("page_pref"), p.errors), ("2", []))
 
     p = new(); p.open("/tailor/"); p.paste(LONG); p.length("2"); p.fill(); p.page.fill("#userEmail", MAIL); p.order(); p.page.wait_for_url("**/checkout.stripe.com/**")
     p.open("/tailor.html"); test("checkout page after /tailor/ shows 2", p.pick(), "2"); p.length("1"); test("changed to 1 at checkout: order", p.order().get("page_pref"), "1")

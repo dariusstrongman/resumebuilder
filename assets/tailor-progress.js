@@ -327,6 +327,7 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
     resumeTitle.textContent = tailoring ? 'Tailored resume' : 'Updated resume';
     summary.textContent = comparison(originalLines, after, additions);
     const email = [result.email, body.user_email].find((value) => typeof value === 'string' && value.trim())?.trim();
+    window.ATSPageAdvice?.choice.done();
     title.textContent = 'Your resume is ready';
     phase('done', steps.length, email ? 'Files sent to ' + email : 'Your resume is ready to review.',
       additions.size ? 'New posting terms highlighted' : '');

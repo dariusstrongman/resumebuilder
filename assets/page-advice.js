@@ -32,8 +32,8 @@
   var YEAR = '((?:19|20)\\d\\d|[\'’]\\d\\d)(?:[年./-](\\d{1,2})(?!\\d)(?:[./-]\\d{1,2}(?!\\d))?月?)?年?';
   var DATE = DAY + MONTH + YEAR;
   var SEP = '\\s*(?:-+|–|—|−|~|→|\\bto\\b|\\buntil\\b|\\btill\\b|\\bbis\\b|\\bà\\b|\\bau\\b|\\bal\\b|\\baté\\b|\\bhasta\\b|\\ba\\b|\\bdo\\b|\\btot\\b|\\bsampai\\b|\\bđến\\b|\\bpo\\b|по|до|至|から)\\s*';
-  var RANGE = new RegExp('(?<![\\p{L}\\d/.-])' + DATE + SEP + '(?:(?:the |la |l\'|le )?(' + NOW_WORDS + ')(?!\\p{L})|' + DATE + ')', 'iu');
-  var SINCE = new RegExp('(?<!\\p{L})(?:since|seit|depuis|desde|dal|od|sejak|sinds|с)\\s+' + DATE + '(?!\\d)', 'iu');
+  var RANGE = new RegExp('(?:^|[^\\p{L}\\d/.-])' + DATE + SEP + '(?:(?:the |la |l\'|le )?(' + NOW_WORDS + ')(?!\\p{L})|' + DATE + ')', 'iu');
+  var SINCE = new RegExp('(?:^|[^\\p{L}])(?:since|seit|depuis|desde|dal|od|sejak|sinds|с)\\s+' + DATE + '(?!\\d)', 'iu');
   var BULLET = /^\s*(?:[•●▪▫■□◦‣⁃∙·►▶➢➤✓✔★☆♦◆❖*○]|[-–—](?=\s)|(?=\s)|(?=\s)|o(?=\s+[A-Z])|\d{1,2}[.)](?=\s))\s*/;
   var EMAIL = /[^\s@|]+@[^\s@|]+\.[a-z]{2,}/i;
   var PHONE = /(?:\+?\d[\d ().-]{7,}\d)/;
@@ -87,14 +87,16 @@
   function rangeIn(line, now) {
     var clean = line.replace(/[()[\]]/g, ' ').replace(/\s+/g, ' ');
     // "Jul - Sep 2017" is "Jul 2017 - Sep 2017"
-    clean = clean.replace(/(?<!\p{L})(\p{L}{3,10})\.?( ?[-–—] ?)(\p{L}{3,10})\.? ((?:19|20)\d\d)/u, function (all, a, dash, b, y) {
-      return MONTHS[a.toLowerCase()] && MONTHS[b.toLowerCase()] ? a + ' ' + y + dash + b + ' ' + y : all;
+    clean = clean.replace(/(^|[^\p{L}])(\p{L}{3,10})\.?( ?[-–—] ?)(\p{L}{3,10})\.? ((?:19|20)\d\d)/u, function (all, lead, a, dash, b, y) {
+      return MONTHS[a.toLowerCase()] && MONTHS[b.toLowerCase()] ? lead + a + ' ' + y + dash + b + ' ' + y : all;
     });
     var m = RANGE.exec(clean), since = m ? null : SINCE.exec(clean);
     var g = m || since;
     if (!g) return null;
+    // no lookbehind anywhere (Safari before 16.4 cannot read it): the character before the date is part of the match, so step over it
+    var found = g[0].replace(/^[^\p{L}\d'’]/u, ''), at = g.index + g[0].length - found.length;
     // "no injuries since 2021" is a duty; "Cashier, Target, since 2021" is a job
-    if (since && (/[.;]$/.test(clean.trim()) || since.index && !/[,|(–-]\s*$/.test(clean.slice(0, since.index)))) return null;
+    if (since && (/[.;]$/.test(clean.trim()) || at && !/[,|(–-]\s*$/.test(clean.slice(0, at)))) return null;
     var thisYear = Math.floor(now), word = monthOf(g[1]);
     var from = yearOf(g[4], thisYear), fromMonth = word > 0 ? word : monthOf('', g[2] || g[3], g[5]);
     // a year with no month counts from its middle, so "2015 - 2020" is 5 years and never 6
@@ -106,7 +108,7 @@
     }
     if (from < 1955 || from > thisYear || end > now + 1.1 || end < start && from !== Math.floor(end)) return null;
     end = Math.max(start, end); start = Math.min(start, now);
-    return { start: start, end: Math.min(end, now), sure: !!fromMonth && !!endMonth, text: g[0], at: g.index };
+    return { start: start, end: Math.min(end, now), sure: !!fromMonth && !!endMonth, text: found, at: at };
   }
   function linesOf(text) {
     var t = String(text || '').normalize('NFC').replace(/\r\n?/g, '\n').replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g, ' ')
@@ -226,7 +228,9 @@
     var career = careerOf(ranges, stated, unsure || groups > 0 || !kinds.job || columns > 3);
     var level = words >= LIMITS.two ? 'two' : words >= LIMITS.between ? 'between' : 'one';
     if (level === 'between' && ranges.length === 1) level = 'one';   // one job: there are no older jobs to keep
-    return { level: level, words: words, years: career.years, jobs: career.jobs };
+    // "older" is only said to somebody with older jobs; a posting that got past the detector has no dates and no contact: say nothing
+    if (!allRanges && !contact && !(kinds.job && kinds.study)) return null;
+    return { level: level, words: words, years: career.years, jobs: career.jobs, older: career.span >= 5 && ranges.length >= 3 };
   }
 
   // Years actually worked (overlaps once) and the number of dated jobs. Any doubt leaves both out.
@@ -254,26 +258,29 @@
   function adviceText(advice) {
     if (!advice) return '';
     if (advice.level === 'one') return '1 page recommended. Your experience fits well on one page.';
-    if (advice.level === 'between') return '1 page recommended. Pick 2 if you want to keep more detail on older jobs.';
+    if (advice.level === 'between') return '1 page recommended. Pick 2 if you want to keep more detail' + (advice.older ? ' on older jobs.' : '.');
     return '2 pages recommended for you. ' + (advice.years && advice.jobs ? 'You have ' + advice.years + ' years and ' + advice.jobs + ' jobs. ' : '') +
-      'One page would leave out some older details.';
+      'One page would leave out some ' + (advice.older ? 'older ' : '') + 'details.';
   }
 
   // PAGE_CHOICE: what the person picked, never what we recommend. The tab's own pick wins; a link opened in a new tab
-  // (cart email, 10-pack email, sign-in email) finds the last pick made in this browser for 3 days.
-  var KEY = 'atshack:page-choice', KEEP = 3 * 24 * 60 * 60 * 1000;
+  // (cart email, 10-pack email, sign-in email) finds the last pick made in this browser for 24 hours, until an order is finished.
+  // What this tab already shows (own) comes before a pick made in another tab.
+  var KEY = 'atshack:page-choice', KEEP = 24 * 60 * 60 * 1000;
   var choice = {
-    get: function () {
+    get: function (own) {
       try {
         var asked = new URLSearchParams(location.search).get('pages');
         var mine = sessionStorage.getItem(KEY);
         if (mine === '1' || mine === '2') return mine;
         if (asked === '1' || asked === '2') return asked;
+        if (own === '1' || own === '2') return own;
         var kept = JSON.parse(localStorage.getItem(KEY));
         if (kept && (kept.pages === '1' || kept.pages === '2') && Date.now() - kept.at < KEEP) return kept.pages;
       } catch (_) {}
       return null;
     },
+    done: function () { try { localStorage.removeItem(KEY); } catch (_) {} },
     set: function (pages) {
       pages = pages === '2' ? '2' : '1';
       try { sessionStorage.setItem(KEY, pages); } catch (_) {}

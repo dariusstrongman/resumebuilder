@@ -4,6 +4,7 @@
 // A name with no Latin letters, or no name at all, gives "Resume.pdf".
 (function (root) {
   var SUFFIX = /^(?:jr|sr|ii|iii|iv|v|rn|bsn|msn|dnp|md|do|dds|dmd|phd|edd|jd|mba|cpa|pe|pmp|cfa|esq)\.?$/i;
+  var TITLE = /^(?:dr|mr|mrs|ms|miss|mx|prof|professor|sir|dame|rev|herr|frau|ing|dipl)$/i;
   var PARTICLE = /^(?:da|das|de|del|della|den|der|di|dos|du|la|le|van|von)$/i;
   var FOLD = { 'Æ': 'AE', 'æ': 'ae', 'Ð': 'D', 'ð': 'd', 'Ø': 'O', 'ø': 'o', 'Ł': 'L', 'ł': 'l', 'Œ': 'OE', 'œ': 'oe', 'ß': 'ss', 'Þ': 'Th', 'þ': 'th' };
   // First lines that are a job title or a heading, on a resume saved without a name
@@ -16,6 +17,7 @@
     var fields = clean.split(',').map(function (f) { return f.trim(); }).filter(Boolean), first = fields[0] || '';
     var names = fields.length === 2 && !/\s/.test(first) && !SUFFIX.test(fields[1]) ? [fields[1], first] : [first];
     var words = names.join(' ').split(/\s+/).map(function (w) { return w.replace(/^-+|-+$/g, '').replace(/-+/g, '-'); }).filter(Boolean);
+    while (words.length > 1 && TITLE.test(words[0])) words.shift();
     while (words.length > 1 && SUFFIX.test(words[words.length - 1])) words.pop();
     if (words.length < 2) return words;
     var surname = words.length - 1;
@@ -45,14 +47,5 @@
     }
     return { resume: { pdf: pick('resume', 'pdf'), docx: pick('resume', 'docx') }, cover_letter: { pdf: pick('cover_letter', 'pdf'), docx: pick('cover_letter', 'docx') } };
   }
-  // A stored file opens under its storage name unless the link asks for another one.
-  function storedLink(url, name) {
-    try {
-      var u = new URL(url);
-      if (!/\.supabase\.co$/.test(u.hostname) || u.pathname.indexOf('/storage/v1/object/') !== 0) return url;
-      u.searchParams.set('download', name);
-      return u.href;
-    } catch (_) { return url; }
-  }
-  root.ATSFileNames = { fromName: fromName, nameLine: nameLine, forOrder: forOrder, storedLink: storedLink };
+  root.ATSFileNames = { fromName: fromName, nameLine: nameLine, forOrder: forOrder };
 })(typeof window !== 'undefined' ? window : globalThis);

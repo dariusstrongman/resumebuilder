@@ -623,9 +623,9 @@ Tactics for getting past ATS filters and onto a recruiter's desk. No generic flu
 
 Which AI keywords actually score, which ones get your resume skipped, and 10 ready-to-paste bullet examples. The honest version.
 
-#### Your Resume Got Rejected by ATS but You're Qualified. Here's the Fix.
+#### Rejected by ATS but Qualified? What the Timing Tells You
 
-The auto-reject was not random. Seven specific causes, the 5-minute fix for each, and how to tell whether the ATS or a human rejected you.
+Rejected in minutes, days or never heard back? What most ATS really do, what probably happened, and what to do next.
 
 #### Is My Resume ATS-Friendly? How to Check in 2 Minutes
 
@@ -985,203 +985,97 @@ Paste your resume. Paste the job posting. Get an ATS-optimized PDF with matched 
 
 ---
 
-## Your Resume Got Rejected by ATS but You're Qualified. Here's Why, and the Exact Fix.
+## Rejected by ATS but Qualified? What the Timing Tells You
 
 Source: <https://www.atshack.com/blog/ats-rejected-but-qualified.html>
 
-You hit submit feeling confident. You meet every requirement, including the obscure certification. Less than an hour later, an automated email lands in your inbox: "Thank you for your interest. We have decided to move forward with other candidates."
+Short answer: Most applicant tracking systems (ATS) store, search and sort applications, and a person usually decides who moves on. The common automatic rejection is a knockout question, a yes or no question the company set up to turn away certain answers. A rejection that arrives within minutes most likely comes from your answers on the form. One that arrives days later most likely means a person looked and passed, or the job closed.
 
-You are not crazy. You were a good fit. The system filtered you out anyway. This is the technical, vendor-specific guide to why that happened and the exact fix. You already know "tailor your resume" is the generic advice. This is the specific one.
+### What probably happened, by how fast it came
 
-### The auto-reject myth (and the actual reality)
+- How fast you were rejected | What probably happened | What to do
 
-You have seen the claim that "75% of resumes are rejected by an ATS before a human sees them." That number traces back to a defunct vendor from 2013 that never published its methodology. It has been repeated for over a decade with no real source. Treat it like folklore.
+- Within minutes | A knockout question turned away one of your answers. The company picks the questions and which answers fail. | Reread the yes or no answers you gave. If you clicked the wrong one, write to the recruiter and say so. If you truly miss the requirement, skip similar jobs.
 
-Here is what is actually happening:
+- Hours to a couple of days | A person may have looked and passed, or a form rule did. The rejection email is a separate setting from the rule, so timing alone cannot prove who decided. | Compare your resume with the posting's top requirements. Add the ones you really meet, using the posting's words.
 
-- Modern ATSes filter, they do not auto-reject most resumes. A 2025 survey of recruiters found 92% of their applicant tracking systems are not configured to auto-reject based on keyword score alone. The platform parses, scores, and ranks. Then a human filters the ranked list.
+- A week or more | Your resume was probably read and not picked, or the job was filled or closed. | Send one short follow-up. Then apply to similar roles with a resume that matches the posting.
 
-- You get "functionally" rejected when you rank low. A posting gets 250 applications. The recruiter reviews the top 20. If the ATS scored you at 48% match and ranked you #150, you are never seen. The system never sent a "rejection." You just sat in the pile.
+- No reply at all | Your application may sit low in a long list, or no one has opened it yet. | Match your wording to the posting before you apply, and use the grader below to find weak spots.
 
-- The real failure rate is a match failure. The average resume submitted to a job is missing 52% of the keywords in the description. Over half of submitted resumes score below 50 on ATS compatibility before any optimization.
+Grade my resume free
 
-The system is not rejecting you. It is failing to match you. Your qualifications are getting lost in translation between your document and the recruiter's search filters. For the foundational view of what the system actually does to your resume, see our piece on how ATS systems actually work.
+The grader needs no account and allows 5 grades a day. Its 0 to 100 score is ATSHack's own number. No employer sees it.
 
-### Seven concrete causes of "qualified but rejected"
+### What most ATS really do
 
-Each of these can drop a qualified candidate to the bottom of the pile or out of the search entirely. The 5-minute fix is at the end of each one.
+They hold applications and let recruiters search, sort and filter them. In a 2020 survey of employers in the United States, United Kingdom and Germany, more than 90% said they use their recruiting software to filter or rank candidates at the start of hiring (Harvard Business School and Accenture, Hidden Workers).
 
-#### 1. Knockout questions you answered "wrong"
+Vendors say a person makes the final call. Greenhouse says its Talent Matching feature "does not auto-reject or auto-advance any candidate" and that recruiters and hiring managers make every decision (Greenhouse FAQ). Workday says "Workday AI does not make hiring decisions" and that customers keep human oversight (Workday blog). Those are the vendors' own words about their own products, and each company sets its own rules.
 
-Symptom: Rejection email within minutes of applying.
+Automatic rejection does exist. Greenhouse's Auto-Reject lets a company reject an applicant for a given answer to a yes or no or multiple choice question. Its example is "Do you have a Class A Commercial Driver's License?" The help page describes rules based on answers to questions and does not say they read resume text (Greenhouse Auto-Reject).
 
-Why: Many applications open with yes/no or multiple-choice questions. "Are you authorized to work in the US?" "Do you currently hold an active security clearance?" "Do you have 5+ years of experience?" If the company marked the requirement as mandatory and you select an answer outside the allowed range, the system disqualifies you instantly. This is one of the few areas where genuine auto-rejection is common.
+The other risk is quiet filtering. In the same survey, 88% of employers said they believed qualified high-skills candidates were vetted out because they did not match the exact criteria in the job description. That is what employers believed, not a count of rejections.
 
-Fix: Be brutally honest with yourself. If you fail a hard requirement (work auth, mandatory certification), do not apply. Save your time. If the question is more flexible (e.g., 4.5 years of experience and they want 5), select "yes" to get past the filter and explain the nuance to a human in the interview.
+### Six causes and what to do
 
-#### 2. Keyword density below the threshold
+#### 1. A knockout question
 
-Symptom: Silence. No rejection email for weeks, then a generic one.
+Companies choose the questions, for example a license, a right to work or a minimum number of years. Answer exactly as the facts are. If your case is close, such as 4.5 years against a 5 year minimum, do not pick the answer that gets you through. Write to the recruiter and say what you have, or choose a job that fits.
 
-Why: The ATS scores your resume by matching words against the job description. It does not understand nuance. "Supply chain logistics" and "shipping and receiving management" are different to the parser. Most systems do not match synonyms. Recruiters then filter for resumes above a match threshold (often 75%).
+#### 2. Different words than the posting
 
-Fix: Open the description and your resume side-by-side. Identify the top 5 to 7 hard skills under the requirements. Use the exact phrasing the posting uses. If it says "data analysis using Python," your resume should say "data analysis using Python," not "Python scripting." Drop these keywords into your work experience bullets, not just the skills section. Match the job title in your headline if you legitimately held an equivalent role.
+Search tools look for words. If the posting says "Kubernetes" and your resume says "container orchestration," a search for the first may miss you. Use the posting's words for work you really did, in your bullets and not only in a skills list. Write credentials in full and short, such as Project Management Professional (PMP). The Harvard report notes that rules for very specific credentials can screen out people who have the right experience. Our free keyword extractor lists the terms in any posting.
 
-#### 3. Formatting that breaks the parser
+#### 3. A file that is hard to read
 
-Symptom: Rejected for a role you are overqualified for. The system did not read your experience correctly.
+A plain file is the safe choice: one column, standard headings, a common font, real text instead of pictures, and your name and contact details in the main body. We found no published failure rate for columns, tables or photos, so we quote none. Two pages are fine when the experience fills them (one page or two).
 
-Why: The first thing the ATS does is parse your file into plain text fields (Name, Contact, Experience). This step breaks easily:
+#### 4. A gap in your dates
 
-- Two-column layouts cause the parser to read across the columns, scrambling unrelated content. Resumes with tables show parsing error rates around 31%.
+In the survey, 48% of employers said they filter middle-skills candidates on employment gaps of more than six months. Show every job with month and year, and give a real gap one plain, true line, such as "Career break, 2023 to 2024: caregiver." Do not remove dates to hide a gap. See how to explain resume gaps.
 
-- Text in document headers and footers is often skipped entirely. Your name and contact info must be in the main body.
+#### 5. Where you live or your right to work
 
-- Photos, logos, and skill-bar graphics are unreadable. Resumes with photos have parsing failure rates near 88%.
+A company can ask about both and reject on the answer. List the city and state where you live now. If you are moving, say so only when it is true, for example "Relocating to Austin, TX in March." Never list an address that is not yours, including a relative's.
 
-- Smart quotes, ligatures (the "fi" or "fl" combined glyphs), and em-dashes can be mangled by older systems.
+#### 6. Things you cannot control
 
-Fix: Convert to a single-column document. Standard font (Arial, Calibri, Times). No tables, text boxes, images, or graphics. Replace any em-dashes and smart quotes with plain equivalents. Save as .docx for the most reliable parsing, or a clean text-based PDF (not exported from Canva or Figma).
+The job may be filled by an internal candidate, the posting may be old, or a hiring manager may prefer another profile. If you answered truthfully and your words match the posting, move on. Some companies block a new application for a set time after a rejection, so check the rejection email or the careers page before you reapply. See follow-up emails for a short message to the recruiter.
 
-#### 4. Date gaps that get the resume flagged
+### Next step
 
-Symptom: Strong experience, weak interview rate, especially after a career break.
+Apply to a company that uses Workday? Read our Workday resume tips. If your wording still lags the posting, ATSHack's $1 tailor changes the wording and order of what your resume already says, for one posting. It never adds experience you do not have.
 
-Why: Many ATSes flag resumes with employment gaps. A Harvard Business School study with Accenture found 71% of employers said their screening systems filter for gaps. The system does not always auto-reject. It flags the resume for manual review. If the recruiter is slammed, the flagged resume drops to the bottom of the pile and never gets reviewed.
+### Sources
 
-Fix: Use consistent date formatting (Month Year - Month Year). Do not just list years. If you have a real gap, address it in your summary or cover letter with one line: "Returning to the workforce after a planned career break for caregiving." Do not delete dates to hide the gap. The system sees missing dates as a worse error.
+Opened December 29, 2026.
 
-#### 5. Location filters auto-rejecting you
+- Harvard Business School and Accenture, Hidden Workers: Untapped Talent (2021): the employer survey figures, 88%, 48% and "more than 90%".
 
-Symptom: Applying to a remote role or planning to relocate, but rejected instantly.
+- Greenhouse, Auto-reject: what an auto-reject rule can use.
 
-Why: Recruiters set location filters in the ATS, often by zip code or radius. Even for a "remote" role, the company often filters for candidates within a specific country or time zone. Your resume listing an out-of-region address triggers the filter. The ATS cannot read "willing to relocate" in your summary and override it.
+- Greenhouse, Talent Matching FAQ: no auto-reject, people decide.
 
-Fix: If you are planning to move to a city, use a city/state line in your contact info without a full street address. For remote roles, make your country and region obvious. If you are seriously committed to relocating, you can use a family member's address in the target city, but this is a workaround, not a recommendation to lie. The cleanest version: list "City, State" only and add "Open to relocation: [target cities]" in your summary.
-
-#### 6. Required certification missing or named differently
-
-Symptom: The role requires a certification you have, but you still get filtered out.
-
-Why: The recruiter is searching for an exact match. If they filter for "Project Management Professional" and your resume only says "PMP," you do not show up. The parser does not know they are the same thing.
-
-Fix: List both the full name and the acronym for every critical certification: "Project Management Professional (PMP)," "Certified Public Accountant (CPA)." Put them in a clear "Certifications" section. Repeat the keyword in your summary if it is a hard requirement.
-
-#### 7. Salary expectation field auto-knockout
-
-Symptom: Rejection within minutes, and the salary field was mandatory.
-
-Why: The application form requires a desired salary number. The recruiter set a hidden budget range in the ATS. If you entered a number above or below that range, the system disqualifies you automatically. This is another form of knockout question.
-
-Fix: Before you apply, research the market rate (Glassdoor, Levels.fyi, BLS) for that role at a company of that size in that location. Enter a single number squarely inside the market rate, not a range. If the field is optional, leave it blank and force the conversation with a human. Do not anchor too low. Do not price yourself out before there is a real conversation.
-
-### Vendor-specific rejection mechanics
-
-Not every ATS behaves the same. The system a Fortune 500 uses is different from a startup's tool. Knowing the vendor gives you an edge.
-
-- Workday. Used by 39%+ of the Fortune 500. Unforgiving of complex formatting. Best results with a traditional single-column chronological format. Heavy keyword matching. Often configured with strict knockout questions. See our Workday ATS guide for the full breakdown.
-
-- Greenhouse and Lever. Dominant in tech and startups. More modern parsers, less likely to break with creative formatting (simple is still safest). Often weights the whole candidate profile (custom application questions, portfolio links, cover letter) heavier than the resume file alone.
-
-- Taleo (Oracle). Legacy system still common at large enterprises. Older parsing tech, more prone to errors. Stick to the most basic format and repeat job-description keywords exactly.
-
-- iCIMS. Highly customizable. Recruiters build their own filter workflows, so rejection logic varies a lot company to company. Keyword matching and knockout questions are core.
-
-- SAP SuccessFactors. Like Workday in spirit. Common in the Fortune 500. Simple, keyword-optimized, single-column resume wins.
-
-- ADP Workforce Now and BambooHR. Typically used by small to mid-size businesses. Filtering capabilities tend to be less complex than Workday-class systems. Clean formatting and keyword matching still apply.
-
-### The math of the "hidden worker"
-
-In 2021, Harvard Business School and Accenture published a landmark report giving a name to the millions of qualified people being filtered out by automated hiring: "hidden workers." The finding that mattered: 88% of employers admitted their automated systems vet out qualified, high-skilled candidates who simply did not match the exact criteria the ATS was programmed for.
-
-The groups disproportionately affected:
-
-- Career changers. A construction project manager has every transferable skill for a tech PM role, but their resume uses construction vocabulary, not tech vocabulary. Skills are there. Keywords are not.
-
-- Veterans. Military experience does not translate neatly to corporate titles and keywords.
-
-- Caregivers returning to the workforce. The system flags the gap.
-
-- People without a specific degree. The system filters for "Bachelor's degree" even on roles that do not require one, eliminating millions of skilled workers.
-
-The report identified 27 million hidden workers in the United States alone. The problem is not your skills. It is the system's inability to recognize them without keyword-aligned presentation.
-
-### ATS or human? The timing tells the story
-
-Sometimes the "automated rejection" was really a human. Recruiters use the ATS to send the templated email after a quick manual reject. You can usually tell which it was by timing.
-
-- Under 1 hour: Almost certainly automated. You failed a knockout question or hit a hard filter (location, salary).
-
-- 1 to 24 hours: A human recruiter did a 15 to 30 second screen and decided not to shortlist you.
-
-- Several days to weeks: Your resume made it past the initial screen, possibly to the hiring manager, and got passed over later in the process.
-
-This matters because the fix is different. Instant rejection means re-audit the technical filters. Day-plus rejection means re-audit your positioning, summary, and pitch.
-
-### The reapply-after-fix protocol
-
-You fixed the issue. Can you reapply? Depends on the company's ATS configuration.
-
-- How long to wait. The conservative answer is 90 days. Many enterprise ATSes have rules that block reapplication within a 60-90 day window. Some systems allow immediate reapplication and just overwrite the previous submission. Safe bet: wait at least 30 days.
-
-- When to bypass the portal. If you are confident you are a strong candidate and have meaningfully improved your resume, find the recruiter or hiring manager on LinkedIn and send a direct, short message.
-
-Sample cold message:
-
-Hi [Name], I applied for the [Job Title] role last week. After re-reading the description, I realized my resume did not properly highlight my experience in [Skill 1] and [Skill 2]. Updated version attached. Happy to walk through how I'd approach [a specific business problem from the JD] if useful. Thanks, [Your Name]
-
-This bypasses the ATS and puts your corrected resume in front of a human. It is bold but shows initiative and demonstrates you understand the role.
-
-### What you cannot control
-
-Even with a perfect resume, some rejections have nothing to do with you. Recognize them and protect your sanity.
-
-- The internal candidate. The role was posted as a formality. The hiring manager has someone in mind. Common and completely out of your hands.
-
-- The ghost job. The posting is not real. Some companies post "evergreen" requisitions to collect resumes and benchmark salaries with no intent to hire. Signs: posting open for months with no updates, vague description, the same company posting the same roles repeatedly.
-
-- Hiring manager bias. Your perfectly parsed resume lands in front of a manager biased against your former employer, your school, or your background. Hard to detect, impossible to fix from a resume.
-
-One 2024 survey found 77% of job seekers reported being ghosted after applying. You cannot fix external factors. Control what you can: the quality and clarity of the application itself.
-
-### The 5-minute ATS audit checklist
-
-Before you submit your next application, run through these seven yes/no checks.
-
-- Knockout questions: Do I meet every mandatory, non-negotiable requirement?
-
-- Keywords: Does my resume use the exact job title and the top 5 to 7 skills from the description, in the experience section?
-
-- Formatting: Single-column, no tables, no text boxes, no images, nothing critical in the header or footer?
-
-- Dates: Consistent format (Month Year - Month Year) across all entries?
-
-- Location: Appropriate for the role (local, or just city/state for remote)?
-
-- Certifications: Both full name and acronym listed for any required cert?
-
-- File type: .docx or a clean text-based PDF?
-
-If you can say "yes" to all seven and still get rejected, the cause is almost certainly something outside your control. Move on to the next opportunity. Do not waste anger on a system you cannot change.
+- Workday, Demystifying AI in Hiring: Workday AI does not make hiring decisions.
 
 Related
 
 - Free ATS resume grader
 
+- Free keyword extractor
+
 - How ATS systems actually work
 
 - How to pass ATS screening
 
-- Workday ATS deep dive
-
-- Keywords that get interviews
+- Workday resume tips
 
 - How to explain resume gaps
 
-Run the audit on autopilot.
+Match your resume to one posting.
 
-Paste your resume. Paste the posting. Get a tailored, ATS-optimized PDF with the exact keywords matched and the formatting fixed. $1, no account needed.
+Paste your resume and the posting. Get a PDF and a Word file reworded for that job, from what you have actually done. $1, no account needed.
 
 ---
 
@@ -4395,7 +4289,7 @@ Straight answers to the questions a job search raises.
 
 - How to Put ChatGPT and AI Skills on Your Resume (2026)
 
-- Resume Rejected by ATS but You're Qualified: Why and the Fix
+- Rejected by ATS but Qualified? What the Timing Tells You
 
 - 5 Resume Mistakes That Make Hiring Managers Skip Yours
 
