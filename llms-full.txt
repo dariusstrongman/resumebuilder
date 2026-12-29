@@ -5013,23 +5013,23 @@ Returns a PDF and a DOCX. Uses 1 credit.
 
 1 credit is $0.25. Pay once through Stripe Checkout. No subscription. Credits are spent only on successful calls.
 
-### Enter your email. We send the link.
+### Your key and balance live in your account.
 
-The link opens your key. Use it for 20 free calls, with no card on file. After that, buy a credit pack once through Stripe Checkout. No subscription.
+- 1 It is free. No card. We email you a code to check the address is yours.
 
-- 20 free calls per key
+#### Create an account
 
-- Then credit packs: $10 for 40, $25 for 100, $50 for 200
+- 2 It is shown once and starts with 20 free calls. Lost it? Replace it on the same page.
 
-- Credits are spent only on successful calls
+#### Copy your key
 
-#### Free API key
+- 3 $10 for 40 credits, $25 for 100, $50 for 200. Only successful calls spend them.
 
-One email with your key link. No newsletter. See the privacy policy.
+#### Load credits when the free calls run out
 
 ### Your first call in a minute.
 
-Send your key as a bearer token. Replace atk_live_... with the key from your email.
+Send your key as a bearer token. Replace atk_live_... with your key.
 
 #### 1 Grade a resume
 
@@ -5070,6 +5070,8 @@ Source: <https://www.atshack.com/pro.html>
 ATSHack Pro · for a longer search
 
 Pro is for a search that runs longer than a week: 50 tailored resumes a month, each with a cover letter and an ATS gap report, plus an application tracker with follow-up reminders and your saved resumes in the dashboard.
+
+Secure checkout by Stripe · Free fix or refund if it breaks · Questions? contact@atshack.com
 
 Cancel anytime10-day money-back on annualCover letters included
 
