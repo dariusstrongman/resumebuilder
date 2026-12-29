@@ -347,3 +347,11 @@
 .tailor-error:has(p:not(:empty)) { margin-bottom: 8px; }
 .tailor-error button { margin-top: 8px; }
 .tailor-error button[hidden] { display: none; }
+
+/* An earlier result: a small note, out of the way of the pay button and the chat button. It never moves the page. */
+.tp-last { position: fixed; left: 24px; bottom: 24px; z-index: 40; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 14px; background: #0b1f3a; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 10px 30px #0b1f3a40; }
+.tp-last button { min-height: 44px; border: 0; border-radius: 10px; font: inherit; cursor: pointer; }
+.tp-last__open { margin-left: 8px; padding: 0 16px; background: #ffb547; color: #0b1f3a; }
+.tp-last__close { width: 44px; background: transparent; color: #fff; font-size: 22px; line-height: 1; }
+.tp-last button:focus-visible { outline: 3px solid #8fb4ff; outline-offset: 2px; }
+@media (max-width: 760px) { .tp-last { left: 12px; right: 12px; bottom: auto; top: 88px; justify-content: space-between; } }
