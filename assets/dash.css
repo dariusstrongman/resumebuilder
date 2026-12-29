@@ -193,6 +193,7 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
 .modal__downloads{display:flex;flex-wrap:wrap;gap:8px}
 .modal__dl{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--field);color:#fff;font:700 14px/1 var(--f-text);text-decoration:none;border:0;cursor:pointer}
 .modal__dl--pending,.modal__dl--empty{background:var(--tint);color:var(--ink-3);cursor:default}
+.dash .modal__downloads a.modal__dl{color:#fff}
 .modal__paper{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:28px 32px;box-shadow:0 10px 30px -18px rgba(11,31,58,.35)}
 .modal__rename,.modal__delete,.modal__danger,.modal__cancel,.modal__confirm{min-height:38px;padding:0 14px;border-radius:9px;border:1.5px solid var(--line-2);background:#fff;font:600 14px/1 var(--f-text);color:var(--ink);cursor:pointer}
 .modal__delete,.modal__danger{color:var(--bad)}
