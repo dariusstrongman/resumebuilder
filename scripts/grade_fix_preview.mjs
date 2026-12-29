@@ -1,19 +1,20 @@
 /* grade_fix_preview.mjs (12-28): try the "one line fixed" grade result on this computer.
-     node scripts/grade_fix_preview.mjs --branch <grade_branch.js> [--port 8836]          then open http://localhost:8836/__preview
-     node scripts/grade_fix_preview.mjs --branch <...> --run [ids,comma] --out answers.json   grade the fictional resumes once each
-   --branch is a copy of the live grade branch (kept out of this public repo). Env ANTHROPIC_API_KEY, never printed.
+     node scripts/grade_fix_preview.mjs --api <atshack-api folder> [--port 8836] [--cap 30]          then open http://localhost:8836/__preview
+     node scripts/grade_fix_preview.mjs --api <...> --run [ids,comma] --out answers.json   grade the fictional resumes once each
+   The api folder holds a copy of the live grade branch and the model helper (both kept out of this public repo). Env ANTHROPIC_API_KEY, never printed.
    A pasted resume is graded for real by Claude Haiku, a stand-in for the live grader's model (CAP model calls, two per grade; the text is never written or logged).
    Email, leads, payment and analytics are answered here: the pages may only call this server (connect-src 'self'). */
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, extname, dirname, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GradeFix = createRequire(import.meta.url)('./grade_fix.js');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const PORT = Number(arg('port', 8836)), HOST = arg('host', '127.0.0.1'), CAP = 30, MODEL = 'claude-haiku-5-5';
+const PORT = Number(arg('port', 8836)), HOST = arg('host', '127.0.0.1'), CAP = Number(arg('cap', 30)), API = arg('api'), MODEL = 'claude-haiku-5-5';
+const BRANCH = join(API, 'vendor/grader/grade_branch.js');
 const AsyncFunction = (async () => {}).constructor;
 
 export async function gradeText(resume, { branch, patched = true, model: ask, log } = {}) {
@@ -23,18 +24,12 @@ export async function gradeText(resume, { branch, patched = true, model: ask, lo
   const out = await run.call({}, 'grade', { resume }, ask, () => ({}), () => ({ first: () => ({ json: { headers: {} } }) }), lib);
   return out[0].json;
 }
-// NOT the live grader's model: that is gpt-6-luna, and no approved key for it is available here.
-export function model(meter = {}) {
-  return async function (system, user) {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, signal: AbortSignal.timeout(60000),
-      body: JSON.stringify({ model: MODEL, max_tokens: 2048, system, messages: [{ role: 'user', content: user }], output_config: { effort: 'low' } }),
-    });
-    if (!r.ok) throw new Error('model answered ' + r.status);
-    const d = await r.json();
-    meter.calls = (meter.calls || 0) + 1; meter.in = (meter.in || 0) + d.usage?.input_tokens; meter.out = (meter.out || 0) + d.usage?.output_tokens;
-    return d.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
-  };
+// Claude Haiku through atshack-api's own helper. NOT the live grader's model: that is gpt-6-luna, and no key for it is used here.
+const { anthropicPost, text } = await import(pathToFileURL(join(resolve(API), 'engine/adapters.mjs')).href);
+const usage = () => ({ calls: 0, input_tokens: 0, output_tokens: 0, model_cost_usd: 0 });
+export function model(meter = usage()) {
+  const post = anthropicPost(process.env, meter);
+  return async (system, user) => text(await post({ model: MODEL, max_tokens: 2048, system, messages: [{ role: 'user', content: user }], output_config: { effort: 'low' } }, Date.now() + 60000));
 }
 const samples = () => JSON.parse(readFileSync(join(ROOT, 'scripts/grade_fix_samples.json'), 'utf8'))
   .concat(JSON.parse(readFileSync(join(ROOT, 'samples/engine-1228/in.json'), 'utf8')).map((r) => ({ id: r.id, note: r.name, resume: r.resume })));
@@ -44,13 +39,13 @@ if (process.argv.includes('--run')) {
   const patched = !process.argv.includes('--old'), fixOnly = process.argv.includes('--fix-only');
   const list = samples().filter((s) => !want.length || want.includes(s.id));
   const out = await Promise.all(list.map(async (s) => {
-    const meter = {}, log = [], t = Date.now();
+    const meter = usage(), log = [], t = Date.now();
     try {
       if (fixOnly) {   // only the small second call, to look at rewrites
         const ask = GradeFix.promptFor(s.resume), raw = ask && await model(meter)(GradeFix.SYSTEM, ask);
         return { id: s.id, ms: Date.now() - t, meter, called: !!ask, raw, refused: log, answer: { fix: ask ? GradeFix.choose(s.resume, raw, log) : null } };
       }
-      const answer = await gradeText(s.resume, { branch: arg('branch'), patched, model: model(meter), log });
+      const answer = await gradeText(s.resume, { branch: BRANCH, patched, model: model(meter), log });
       return { id: s.id, ms: Date.now() - t, meter, refused: log, answer };
     } catch (e) { return { id: s.id, error: e.message }; }
   }));
@@ -67,9 +62,9 @@ const EXAMPLES = [['weak', 'Weak resume'], ['middle', 'Middle resume'], ['good',
 
 // Runs first on every page: outside calls go to this server or get a made-up "ok".
 const SHIM = `<script>(function(){
-  window.__events=[];window.dataLayer=[];
-  function gtag(){if(arguments[0]==='event')window.__events.push([arguments[1],arguments[2]||{}])}
-  Object.defineProperty(window,'gtag',{get:function(){return gtag},set:function(){}});
+  window.__events=[];window.__sent=[];window.dataLayer=[];
+  dataLayer.push=function(a){if(a&&a[0]==='event')window.__events.push([a[1],a[2]||{}]);return Array.prototype.push.apply(this,arguments)};
+  window.gtag=function(){dataLayer.push(arguments)};
   navigator.sendBeacon=function(){return true};
   var real=window.fetch.bind(window),J=function(o){return new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}})};
   window.fetch=function(u,o){
@@ -77,6 +72,7 @@ const SHIM = `<script>(function(){
     if(url.origin===location.origin)return real(u,o);
     var b={};try{b=JSON.parse((o&&o.body)||'{}')}catch(e){}
     if(b.mode==='grade')return real('/__grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({resume:b.resume}),signal:o&&o.signal});
+    if(b.mode==='grade-email'){window.__sent.push(b)}
     if(b.mode==='grade-email')return new Promise(function(r){setTimeout(function(){r(J({ok:true}))},500)});
     if(b.mode==='tailor'){alert('Preview: this is where the $1 payment opens. Nothing is charged or sent here.');return Promise.resolve(J({error:'Preview: payment is switched off here.'}))}
     return Promise.resolve(J({ok:true,status:'ok'}));
@@ -115,7 +111,7 @@ http.createServer(async (req, res) => {
       let raw = '';
       for await (const c of req) { raw += c; if (raw.length > 400000) return json(res, { error: 'Too long.' }); }
       if (used + 2 > CAP) return json(res, { error: 'This preview has used its ' + CAP + ' model calls.' });
-      try { return json(res, await gradeText(String(JSON.parse(raw).resume || ''), { branch: arg('branch'), model: (sys, user) => { used++; return model()(sys, user); } })); }
+      try { return json(res, await gradeText(String(JSON.parse(raw).resume || ''), { branch: BRANCH, model: (sys, user) => { used++; return model()(sys, user); } })); }
       catch (e) { console.log('grade failed: ' + e.name); return json(res, { error: 'Grading failed. Try again in a moment.' }); }
     }
     let file = resolve(ROOT, '.' + path);

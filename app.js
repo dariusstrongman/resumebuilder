@@ -864,51 +864,37 @@ function graderFix(d) {
     if (!before || !after || before === after) return null;
     return { before: before, after: after, why: typeof f.why === 'string' ? f.why.trim() : '' };
 }
-// Both lines as HTML, with the words that changed marked.
+// Both lines as HTML: words that are gone are struck, new words are marked. A word that only moved is neither.
 function markLineChanges(before, after) {
-    var a = before.split(/\s+/), b = after.split(/\s+/), i, j;
+    var words = function(t) { return t.split(/\s+/); };
     var key = function(w) { return w.toLowerCase().replace(/^[^a-z0-9$]+|[^a-z0-9%]+$/g, ''); };
-    var t = [];
-    for (i = a.length; i >= 0; i--) {
-        t[i] = [];
-        for (j = b.length; j >= 0; j--) {
-            t[i][j] = i === a.length || j === b.length ? 0
-                : key(a[i]) === key(b[j]) ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
-        }
+    function side(text, other, tag) {
+        var known = words(other).map(key), html = [], run = [];
+        function close() { if (run.length) html.push('<' + tag + '>' + escapeHtml(run.join(' ')) + '</' + tag + '>'); run = []; }
+        words(text).forEach(function(w) {
+            // the small word right after a dropped opening goes with it: "Responsible for", "In charge of"
+            var tail = tag === 's' && run.length && !html.length && /^(?:for|of|with|on|in)$/i.test(w);
+            if (tail || known.indexOf(key(w)) === -1) run.push(w);
+            else { close(); html.push(escapeHtml(w)); }
+        });
+        close();
+        return html.join(' ');
     }
-    var out = [[], []];
-    function add(side, word, changed) {
-        var runs = out[side], last = runs[runs.length - 1];
-        if (last && last.changed === changed) last.words.push(word);
-        else runs.push({ changed: changed, words: [word] });
-    }
-    i = j = 0;
-    while (i < a.length || j < b.length) {
-        if (i < a.length && j < b.length && key(a[i]) === key(b[j])) { add(0, a[i++], false); add(1, b[j++], false); }
-        else if (j >= b.length || (i < a.length && t[i + 1][j] >= t[i][j + 1])) add(0, a[i++], true);
-        else add(1, b[j++], true);
-    }
-    return out.map(function(runs, side) {
-        var tag = side ? 'mark' : 's';
-        return runs.map(function(r) {
-            var text = escapeHtml(r.words.join(' '));
-            return r.changed ? '<' + tag + '>' + text + '</' + tag + '>' : text;
-        }).join(' ');
-    });
+    return [side(before, after, 's'), side(after, before, 'mark')];
 }
 function graderFixHtml(fix, score) {
     var lines = markLineChanges(fix.before, fix.after);
     // At 80 and up the offer is matching it to one job (the box below), so this card has no button there.
     var offer = score >= 80 ? '' : '<button type="button" class="submit-btn" id="graderFixBtn">'
         + '<span class="submit-btn__label">Fix the whole resume for $1</span></button>'
-        + '<p class="grader-fix-note">No job posting needed. PDF and Word, about 60 seconds.</p>';
+        + '<p class="grader-fix-note">No job posting needed. PDF and Word file.</p>';
     return '<section class="grader-fix" id="graderFix" aria-labelledby="graderFixHead">'
-        + '<h4 id="graderFixHead">We fixed one of your lines</h4>'
+        + '<div class="grader-fix-head"><h4 id="graderFixHead">We fixed one of your lines</h4>'
+          + '<button type="button" class="grader-fix-more" id="graderFixMore" aria-expanded="false" aria-controls="graderFixLines" hidden>Show all</button></div>'
         + '<div class="grader-fix-lines" id="graderFixLines">'
           + '<div class="grader-fix-line"><p class="grader-fix-tag">Your line now</p><p class="grader-fix-text">' + lines[0] + '</p></div>'
           + '<div class="grader-fix-line is-fixed"><p class="grader-fix-tag">Fixed</p><p class="grader-fix-text">' + lines[1] + '</p></div>'
         + '</div>'
-        + '<button type="button" class="grader-fix-more" id="graderFixMore" aria-expanded="false" aria-controls="graderFixLines" hidden>Show the full lines</button>'
         + (fix.why ? '<p class="grader-fix-why">' + escapeHtml(fix.why) + '</p>' : '')
         + offer
     + '</section>';
@@ -922,7 +908,7 @@ function wireGraderFix(root, score) {
     more.addEventListener('click', function() {
         var open = lines.classList.toggle('is-open');
         more.setAttribute('aria-expanded', open ? 'true' : 'false');
-        more.textContent = open ? 'Show less' : 'Show the full lines';
+        more.textContent = open ? 'Show less' : 'Show all';
     });
     if (btn) btn.addEventListener('click', function() {
         track('grader_fix_click', info());
@@ -931,6 +917,19 @@ function wireGraderFix(root, score) {
     whenHalfSeen(box, function() { track('grader_fix_shown', info()); });
 }
 
+// What the emailed report is built from: the grade with its issues and the fixed line, each cut to a sane size.
+// Sent only when the person asks for the report.
+function graderReport(grade) {
+    var cut = function(v, n) { return displayText(v).slice(0, n); };
+    var out = Object.assign({}, grade), fix = graderFix(grade);
+    out.issues = (Array.isArray(grade.issues) ? grade.issues : []).slice(0, 8).map(function(it) {
+        return it && typeof it === 'object' && !Array.isArray(it)
+            ? { title: cut(it.title, 120), severity: cut(it.severity, 10), description: cut(it.description, 400) } : cut(it, 400);
+    }).filter(function(it) { return displayText(it) !== ''; });
+    if (fix) out.fix = { before: fix.before.slice(0, 450), after: fix.after.slice(0, 600), why: fix.why.slice(0, 200) };
+    else delete out.fix;
+    return out;
+}
 function sendGraderReport(e) {
     if (e && e.preventDefault) e.preventDefault();
     var capture = document.getElementById('graderEmailCapture');
@@ -955,8 +954,7 @@ function sendGraderReport(e) {
 
     var band = graderScoreBand(Number(grade.score));
 
-    // The email workflow does not use the fixed line, so it is not sent there.
-    var body = { mode: 'grade-email', email: email, grade: Object.assign({}, grade, { fix: undefined }), resume: resumeText };
+    var body = { mode: 'grade-email', email: email, grade: graderReport(grade), resume: resumeText };
     var so = window.SelfOperate;
     var ft = so && typeof so.firstTouch === 'function' ? so.firstTouch() : null;
     if (ft) body.ft = ft;
