@@ -1,4 +1,4 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261224u';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261229a';
 import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261224u';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
@@ -25,6 +25,17 @@ const promoToggle = select('#promoToggle');
 const postingTitle = select('#go-job-title label');
 const draftKey = 'atshack:tailor:workspace-draft';
 const session = window.ATSTailorSession;
+const advice = window.ATSPageAdvice;
+const lengthNote = advice.attach(select('[data-page-advice]'), {
+  text: () => editor.hidden ? text : cv.value,
+  pages: () => pages.value,
+  choose: (value) => {
+    pages.value = value;
+    advice.choice.set(value);
+    saveDraft();
+  },
+  focus: () => pages.focus({ preventScroll: true })
+});
 let text = '';
 let displayText = '';
 let originalFile = null;
@@ -47,6 +58,7 @@ function startTool(always = true) {
 }
 
 function saveDraft() {
+  lengthNote.soon();
   if (document.querySelector('.handoff-choice[open]')) return;
   session.set(draftKey, {
     text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
@@ -440,6 +452,8 @@ form.addEventListener('submit', async (event) => {
 
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
+    pages.value = advice.choice.get() || pages.value;
+    lengthNote.show();
     button.disabled = false;
     busy = false;
   }
@@ -465,9 +479,15 @@ if (saved) {
   job.dispatchEvent(new Event('input'));
   email.value = saved.email;
   cover.checked = saved.cover;
-  pages.value = saved.pages;
   window.refreshPriceLabel();
 }
+// PAGE_CHOICE: the last length the person picked wins over any older draft
+pages.value = advice.choice.get() || saved?.pages || '1';
+pages.addEventListener('change', () => {
+  advice.choice.set(pages.value);
+  lengthNote.show();
+});
+lengthNote.now();
 const code = saved ? saved.promo : query.get('promo');
 if (saved?.promoOpen || code) {
   promoWrap.hidden = false;

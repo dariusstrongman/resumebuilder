@@ -1329,7 +1329,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var kind = tool === 'cleanup' ? 'cleanup' : undefined;
     var runContext = (promo || isProUnderCap()) ? 'tailorRun' : 'tailor';
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261224u');
+        var flow = await import('/assets/tailor-flow.js?v=20261229a');
         if (promo || isProUnderCap()) {
             var view = await import('/assets/tailor-progress.js?v=20261224u');
             progress = view.showWorkspaceProgress(data);
@@ -1361,7 +1361,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
             }
             // Keep the existing results page for direct code and Pro runs.
             try {
-                sessionStorage.setItem('resumegoPromoResult', JSON.stringify({ result: result, tool: tool }));
+                sessionStorage.setItem('resumegoPromoResult', JSON.stringify({ result: result, tool: tool, pages: data.page_pref }));
                 sessionStorage.removeItem('resumegoPromoPayload');
                 sessionStorage.removeItem('resumegoPromoInputMethod');
             } catch (_) {

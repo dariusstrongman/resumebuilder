@@ -119,7 +119,7 @@ export function goToCheckout(url, body, inputMethod, source = 'workspace') {
   if (session) {
     try {
       sessionStorage.setItem(pendingPrefix + session, JSON.stringify({
-        resume: body.resume, job: body.job_posting, email: body.user_email, at: Date.now()
+        resume: body.resume, job: body.job_posting, email: body.user_email, pages: body.page_pref, at: Date.now()
       }));
     } catch (_) {}
   }

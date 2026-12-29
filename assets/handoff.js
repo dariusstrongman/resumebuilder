@@ -19,6 +19,20 @@
   const details = select('#carried-preview');
   const cleanup = select('[name="resumeMode"][value="cleanup"]');
   const cleanupInstead = select('[data-cleanup-instead]');
+  const advice = window.ATSPageAdvice;
+  const lengths = [...form.querySelectorAll('[name="page_pref"]')];
+  const pagesNow = () => (lengths.find((radio) => radio.checked) || lengths[0]).value;
+  const setPages = (value) => { lengths.forEach((radio) => { radio.checked = radio.value === (value === '2' ? '2' : '1'); }); };
+  const lengthNote = advice.attach(select('[data-page-advice]'), {
+    text: () => window.resumeMode === 'upload' ? window.uploadedResumeText : resume.value,
+    pages: pagesNow,
+    choose: (value) => {
+      setPages(value);
+      advice.choice.set(value);
+      saveDraft();
+    },
+    focus: () => lengths[1].focus({ preventScroll: true })
+  });
   let carried;
   let fileURL;
 
@@ -135,7 +149,7 @@
       email: email.value,
       mode: window.getResumeMode(),
       cover: cover.checked,
-      pages: select('[name="page_pref"]:checked').value,
+      pages: pagesNow(),
       promo: promo.value,
       promoOpen: !promoWrap.hidden,
       handoff: form.dataset.handoff === 'true',
@@ -154,7 +168,8 @@
     job.dispatchEvent(new Event('input'));
     if (draft.email !== undefined) email.value = draft.email;
     cover.checked = !!draft.cover;
-    select(draft.pages === '2' ? '[name="page_pref"][value="2"]' : '[name="page_pref"][value="1"]').checked = true;
+    // PAGE_CHOICE: the last length the person picked wins over any older draft or handoff
+    setPages(advice.choice.get() || draft.pages);
     showPromo(draft.promo || '', draft.promoOpen || !!draft.promo);
     carried = draft.carried;
     setFolded(!!draft.folded);
@@ -180,6 +195,7 @@
     } else if (saved) {
       fillDraft(saved);
     } else {
+      setPages(advice.choice.get() || pagesNow());
       if (query.get('mode') === 'cleanup') chooseMode('cleanup');
       const code = query.get('promo');
       if (code) {
@@ -203,7 +219,13 @@
     const update = () => {
       syncHandoff();
       saveDraft();
+      lengthNote.soon();
     };
+    lengths.forEach((radio) => radio.addEventListener('click', () => {
+      advice.choice.set(radio.value);
+      lengthNote.show();
+    }));
+    lengthNote.now();
     form.addEventListener('input', update);
     form.addEventListener('change', update);
     document.addEventListener('tailor:resume-change', update);
@@ -212,6 +234,8 @@
     addEventListener('pagehide', clearURL);
     addEventListener('pageshow', (event) => {
       if (event.persisted) {
+        setPages(advice.choice.get() || pagesNow());
+        lengthNote.show();
         window.resetBtn(select('#submitBtn'));
         if (!bar.hidden) refreshPreview();
       }
@@ -245,7 +269,7 @@
     }
     if (workspace) {
       window.ATSHandoffMode = incoming?.mode || saved?.mode;
-      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261224u');
+      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261229a');
       startWorkspaceCheckout(form, !!incoming && !!incoming.email);
     }
     if (!incoming) {

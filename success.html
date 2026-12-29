@@ -471,6 +471,11 @@
             var sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
             window.EditLink.resolveEditHref(sb, data.resume_text).then(function(href) {
                 var slot = document.getElementById('editLinkSlot');
+                // PAGE_CHOICE: the editor opens at the length this order asked for (known only in the tab that ordered)
+                try {
+                    var order = JSON.parse(sessionStorage.getItem(isPromo ? 'resumegoPromoResult' : 'atshack:workspace:' + sessionId));
+                    if (href && order && order.pages) href += '&pages=' + (order.pages === '2' ? '2' : '1');
+                } catch (e) {}
                 if (href && slot) slot.outerHTML = '<a href="' + href + '" class="submit-btn submit-btn--inline submit-btn--light" id="editResumeLink"><span class="submit-btn__label">Edit this resume</span></a>';
             });
         } catch(e) {}
