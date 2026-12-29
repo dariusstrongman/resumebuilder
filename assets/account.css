@@ -1,0 +1,187 @@
+/* account.css (12-28): layout of the account page only (account.html). Loaded after dash.css, which holds the shared controls,
+   resume rows, modals and API pieces. Order on the page: welcome band with the tabs, then one tab at a time.
+   Rule for loading: the band, the tabs and every card outline are there on the first paint and never move; words appear once. */
+
+/* the page paints white bar + navy band + paper even before the markup is in */
+html{background:linear-gradient(#fff 0,#fff 60px,var(--field) 60px,var(--field) 220px,var(--paper) 220px) no-repeat,var(--paper)}
+body.dash--account{background:none}
+#dashboard{scroll-margin-top:200vh} /* #dashboard is a tab, not a place to scroll to */
+.acc-body,.hi__in,.acc-tabs{width:min(1080px,100% - 48px);margin-inline:auto}
+
+/* welcome band */
+.hi{background:var(--field);color:#fff;padding-top:32px}
+.hi__in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px 18px}
+.hi .profile-avatar{width:56px;height:56px;background-color:var(--act);color:var(--act-ink)}
+.hi .profile-avatar--preset{color:#fff;font-size:22px}
+.hi__who{position:relative;min-width:0}
+.hi__line{display:flex;align-items:center;min-width:0;height:46px}
+.hi h1.hi__title{display:flex;min-width:0;margin:0;font:600 36px/46px var(--f-disp);letter-spacing:-.02em;color:#fff;white-space:pre}
+.hi__name{display:flex;min-width:0}
+#userName{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#userName::after{content:"."}
+.hi .name-edit-btn{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-left:6px;color:rgba(255,255,255,.7)}
+.hi .pro-badge{flex:none;margin-left:8px}
+.hi__role{display:flex;max-width:100%;min-height:28px;padding:0;border:0;background:none;color:rgba(255,255,255,.78);font:500 15px/28px var(--f-text);text-align:left;white-space:pre;cursor:pointer}
+.hi__role-v{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:4px}
+.hi__role:hover .hi__role-v{text-decoration-color:var(--act)}
+.hi__who>.name-edit-form.pop{top:50px;left:0}
+.hi .pop{align-items:stretch}
+.hi .target-role{margin:0}
+.hi .target-role .pop{left:0}
+.hi__do{display:grid;grid-template-columns:auto auto;justify-content:end;justify-items:end;gap:2px 22px}
+.hi .btn--main{grid-column:1/-1;justify-self:stretch;min-width:248px;min-height:50px;padding:0 24px;font-size:16.5px;color:var(--act-ink);white-space:nowrap;box-shadow:none;transition:none}
+.dash .hi a.btn--main{color:var(--act-ink)}
+.dash .hi a.hi__quiet{display:inline-flex;align-items:center;min-height:32px;color:rgba(255,255,255,.85);font:500 14.5px/1 var(--f-text);text-decoration:none}
+.dash .hi a.hi__quiet:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+/* tabs, on the bottom edge of the band */
+.acc-tabs{display:flex;gap:34px;margin-top:20px}
+.dash .acc-tabs a.acc-tab{position:relative;display:inline-flex;align-items:center;justify-content:center;height:52px;color:rgba(255,255,255,.76);font:600 16.5px/1 var(--f-text);text-decoration:none}
+.dash .acc-tabs a.acc-tab:hover{color:#fff}
+.acc-tab::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:4px 4px 0 0}
+.acc-tab:hover::after{background:rgba(255,255,255,.3)}
+.dash .acc-tabs a.acc-tab[aria-selected=true]{color:#fff}
+.acc-tab[aria-selected=true]::after{background:var(--act)}
+.hi a:focus-visible,.hi button:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+
+/* one tab at a time: html[data-tab] is set in the head, before the first paint */
+.acc-body{padding:28px 0 64px;display:flex;flex-direction:column;gap:20px}
+.acc-panel{display:none;outline:none}
+html[data-tab=resumes] #resumesView,html[data-tab=api] #apiView,html[data-tab=plan] #planView,html[data-tab=settings] #settingsView{display:flex;flex-direction:column;gap:20px}
+.acc-panel.settings-view{width:100%}
+.acc-stuck,.acc-problem{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:18px 24px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:#fff}
+.acc-stuck p,.acc-problem p{flex:1 1 300px;margin:0;color:var(--ink-2)}
+.acc-stuck strong,.acc-problem strong{color:var(--ink)}
+.is-loading.is-stuck .acc-stuck,.plan-failed .acc-problem{display:flex}
+.plan-failed .plan-cards,.plan-failed #planTrust,.plan-failed .plan-total,.plan-failed [aria-labelledby=setPlanH]{display:none}
+
+/* resumes tab */
+.resumes-section .account-section-head{min-height:32px}
+.resumes-section .resume-list{border-top:0}
+.resumes-section .resume-row:last-child{border-bottom:0}
+.resume-row__open{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 14px}
+.resume-row__icon{grid-row:1/3;align-self:start;margin-top:3px}
+.resume-row__title{overflow-wrap:anywhere;line-height:1.35}
+.resume-row__date,.resume-row__perf{grid-column:2;justify-self:start}
+.resume-empty{display:flex;align-items:flex-start;gap:20px;padding:26px;border-radius:var(--r-md);background:var(--tint)}
+.resume-empty__icon{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:var(--r-md);background:#fff;color:var(--field)}
+.resume-empty h3{margin:0 0 6px;font:600 26px/1.2 var(--f-disp);letter-spacing:-.01em}
+.resume-empty p{margin:0;color:var(--ink-2);font-size:16.5px}
+.dash .resume-empty__go{display:inline-flex;align-items:center;min-height:46px;margin-top:18px;padding:0 20px;border:0;border-radius:var(--r-md);background:var(--field);color:#fff!important;font:700 15.5px/1 var(--f-text);text-decoration:none;cursor:pointer}
+.dash .resume-empty__go:hover{background:var(--field2)}
+.resume-empty p.resume-empty__note{margin-top:16px;font-size:14.5px}
+.plan-line{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:8px 28px;border:1px solid var(--line);border-radius:var(--r-lg);background:#fff}
+.plan-line p{margin:0;color:var(--ink);font-weight:600;font-size:15.5px}
+.plan-line a{flex:none;display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-underline-offset:3px}
+.toolkit-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 28px;padding:4px 28px}
+.toolkit-row__label{color:var(--ink-2);font:600 15px/1 var(--f-text)}
+.toolkit-row a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+
+/* plan tab: two equal cards, then the pay line, then the count */
+.plan-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.plan-card{min-height:262px;padding:26px 28px}
+.plan-card .account-card__label,.plan-total .account-card__label{margin-bottom:12px}
+.plan-card .stat-card__value,.plan-card .credit-line__value,.plan-card .usage-none{margin:0;font:600 30px/1.2 var(--f-disp);color:var(--ink)}
+.plan-card .account-card__detail{margin-top:6px;font-size:16px}
+.plan-card .credit-line__sub{font-size:16px}
+.plan-card .usage-bar{height:8px;margin:14px 0 8px}
+.plan-card--pro #packLine{margin-top:12px}
+.plan-card--pro #packLine .credit-line__value{font-size:20px}
+.plan-card .account-card__ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:20px}
+.plan-card .account-card__cta{margin:0;min-height:46px;border-radius:var(--r-md);font-size:15px}
+#planView .trust-line{width:auto;margin:0 28px;color:var(--ink-2);font-size:14.5px;line-height:1.5}
+.plan-total{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:18px 28px}
+.plan-total .account-card__label{margin:0}
+.plan-total .stat-card__value{margin:0;font:600 26px/1.2 var(--f-disp)}
+
+/* settings + API tabs */
+.acc-panel .settings-card{padding:26px 28px}
+.acc-panel .account-row--form{justify-content:flex-start}
+.acc-panel .account-row--form .account-row__field{flex:0 1 420px}
+.acc-panel .account-row{flex-wrap:wrap}
+.acc-panel .account-row>div:first-child{flex:1 1 130px;min-width:0}
+.acc-panel .account-row__value{word-break:normal;overflow-wrap:anywhere}
+#claimMsg{color:var(--ink-2)}
+.api-wait{display:flex;flex-direction:column;gap:18px;position:relative;min-height:0;text-align:left}
+.api-wait__msg{position:absolute;left:28px;right:28px;bottom:26px;margin:0;font-size:16px;color:var(--ink-2)}
+.sk-api{min-height:252px}
+.sk-api--more{display:none;min-height:560px}
+html[data-key] .sk-api--more{display:block}
+html[data-key] .api-wait__msg{bottom:auto;top:200px}
+html[data-tab=api] body:has(.api-wait) .dash-foot{visibility:hidden}
+
+/* loading: outlines stay, words wait */
+.sk{display:block;height:14px;border-radius:7px;background:var(--tint);width:min(420px,80%)}
+.sk+.sk{margin-top:14px}
+.sk--h{height:24px;width:min(260px,60%)}
+.sk--mid{width:min(300px,60%)}
+.sk--btn{height:46px;width:180px;border-radius:var(--r-md)}
+.sk--box{height:92px;width:100%;border-radius:var(--r-md)}
+.sk-list{display:none}
+.sk-list .sk-row{display:none;height:81px;border-bottom:1px solid var(--line);background:linear-gradient(var(--tint),var(--tint)) 44px 50%/min(320px,50%) 14px no-repeat,linear-gradient(var(--tint),var(--tint)) 100% 50%/190px 36px no-repeat}
+.sk-list .sk--bar{display:none;width:100%;height:50px;margin:38px 0 12px;border-radius:var(--r-md)}
+.sk-list .sk--first{width:100%;height:238px;margin:0;border-radius:var(--r-md)}
+html:is([data-rows="1"],[data-rows="2"],[data-rows="3"],[data-rows="4"],[data-rows="5"]) .sk-list .sk--bar{display:block}
+html:is([data-rows="1"],[data-rows="2"],[data-rows="3"],[data-rows="4"],[data-rows="5"]) .sk-list .sk--first{display:none}
+html:is([data-rows="1"],[data-rows="2"],[data-rows="3"],[data-rows="4"],[data-rows="5"]) .sk-row:nth-of-type(2),
+html:is([data-rows="2"],[data-rows="3"],[data-rows="4"],[data-rows="5"]) .sk-row:nth-of-type(3),
+html:is([data-rows="3"],[data-rows="4"],[data-rows="5"]) .sk-row:nth-of-type(4),
+html:is([data-rows="4"],[data-rows="5"]) .sk-row:nth-of-type(5),
+html[data-rows="5"] .sk-row:nth-of-type(6){display:block}
+.is-loading .sk-list{display:block}
+.is-loading .acc-real{display:none}
+.is-loading .plan-line,.is-loading .toolkit-row,.is-loading #planTrust,.is-loading .plan-total{visibility:hidden}
+.is-loading .hi__line>*,.is-loading .hi__role,.is-loading #heroCta>*{visibility:hidden}
+.is-loading .hi__line,.is-loading .target-role,.is-loading #heroCta,.is-loading .hi .profile-avatar{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)) 0 50%/min(340px,86%) 26px no-repeat;pointer-events:none}
+.is-loading .target-role{background-size:min(180px,50%) 14px}
+.is-loading #heroCta,.is-loading .hi .profile-avatar{background-size:100% 100%;border-color:transparent}
+.is-loading .plan-card>*,.is-loading .settings-view .account-row>*,.is-loading .settings-msg{visibility:hidden}
+.is-loading .plan-card,.is-loading .settings-view .account-row{background-image:linear-gradient(var(--tint),var(--tint)),linear-gradient(var(--tint),var(--tint));background-repeat:no-repeat}
+.is-loading .plan-card{background-position:28px 30px,28px 60px;background-size:90px 14px,200px 28px}
+.is-loading .settings-view .account-row{background-position:0 50%,100% 50%;background-size:min(280px,46%) 14px,120px 40px}
+html[data-pro] .is-loading #settingsBillingRow[hidden]{display:flex!important}
+html[data-pro]:not([data-pack]) .is-loading #settingsCreditsRow{display:none}
+html:not([data-rows]) .is-loading #setSecCard{visibility:hidden}
+body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
+
+@media (max-width:860px){
+  .hi h1.hi__title{font-size:30px}
+}
+@media (max-width:760px){
+  .hi{padding-top:22px}
+  .hi__in{grid-template-columns:auto minmax(0,1fr);gap:16px 14px}
+  .hi .profile-avatar{width:48px;height:48px;align-self:start;margin-top:6px}
+  /* the name has its own line, so a long one never makes the band taller */
+  .hi__line{height:64px;align-items:flex-end}
+  .hi h1.hi__title{flex-direction:column;font-size:28px;line-height:32px}
+  .hi .name-edit-btn{width:40px;height:40px;margin:0 0 -4px 2px}
+  .hi .pro-badge{margin-bottom:5px}
+  .hi__who>.name-edit-form.pop{top:70px}
+  .hi__role{min-height:36px;line-height:36px}
+  .hi .pop{left:-62px!important;width:calc(100vw - 48px)}
+  .hi__do{grid-column:1/-1;grid-template-columns:auto auto;justify-content:stretch;justify-items:center;gap:4px 12px}
+  .hi .btn--main{min-width:0;width:100%}
+  .dash .hi a.hi__quiet{min-height:44px}
+  .acc-tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0;margin-top:6px}
+  .dash .acc-tabs a.acc-tab{min-width:52px;font-size:16px}
+  .plan-cards{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .acc-body{padding-top:20px;gap:16px}
+  html[data-tab] .acc-panel{gap:16px}
+  .resume-empty{flex-direction:column;gap:14px;padding:20px 18px}
+  .dash .resume-empty__go{width:100%;justify-content:center}
+  .plan-line{padding:8px 18px}
+  .toolkit-row{flex-direction:column;align-items:flex-start;padding:4px 18px}
+  .toolkit-row__label{margin-bottom:4px}
+  .plan-card{min-height:236px;padding:20px 18px}
+  .plan-card .account-card__cta{width:100%;justify-content:center}
+  .plan-card .account-card__ctas{width:100%}
+  #planView .trust-line{margin:0 18px}
+  .plan-total{padding:16px 18px}
+  .acc-panel .settings-card{padding:20px 18px}
+  .is-loading .plan-card{background-position:18px 24px,18px 54px}
+  .sk-list .sk-row{height:121px;background-position:44px 28px,100% 78px}
+  .sk-list .sk--bar{height:72px;margin-top:84px}
+  .sk-list .sk--first{height:330px}
+}
