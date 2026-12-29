@@ -37,14 +37,14 @@
                     <span class="submit-btn__label">Grade my resume</span>
                     <span class="submit-btn__price">FREE</span>
                 </button>
-                <p class="grader-note">We don’t keep your resume after grading. A failed grade is deleted after about 3 days.</p>
+                <p class="grader-note">We don’t keep your resume after grading. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.</p>
             </div>
 
             <!-- Loading -->
             <div class="grader-loading" id="graderLoading" style="display:none;">
                 <div class="spinner-large"></div>
                 <p class="grader-loading-title">Reading your resume&hellip;</p>
-                <p class="grader-loading-hint">Analyzing ATS compatibility and impact</p>
+                <p class="grader-loading-hint">Checking wording, headings, dates and contact details</p>
             </div>
 
             <!-- Result (populated by JS) -->

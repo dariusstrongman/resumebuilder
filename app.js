@@ -15,7 +15,7 @@ var WEBHOOK_URL       = 'https://n8n.stromation.com/webhook/resume-tailor';
 })();
 var HEALTH_URL        = 'https://n8n.stromation.com/webhook/health';
 // Server relay (12-15): adds the shared token + visitor IP, then calls the n8n lead workflow.
-var GRADER_EMAIL_VARIANT = 'email_top_1221'; // GA param: which grader result layout a visitor saw
+var GRADER_EMAIL_VARIANT = 'email_top_1221'; // GA param: which grader result layout a visitor saw (renderGraderResult sets it)
 var GRADER_EMAIL_URL  = 'https://jjiizicwjldusuteffnb.supabase.co/functions/v1/grader-relay';
 var MAX_RESUME_CHARS = 50000;
 var MAX_GRADE_CHARS = 15000; // the grader reads this much (n8n "Grader & Reports", __GRADE_CAP__)
@@ -583,6 +583,13 @@ function graderNote(message) {
     note.textContent = message;
     note.style.display = message ? '' : 'none';
 }
+// They pasted a job posting: say so, keep what they typed, show no score.
+function showGraderRefusal(data) {
+    graderNote('That looks like a job posting, not a resume. Swap in your resume and grade it again.');
+    document.getElementById('graderInput').style.display = 'block';
+    resetGraderBtn();
+    track('grader_not_resume', { kind: displayText(data.not_resume) });
+}
 function gradeResume() {
     graderNote('');
     var btn = document.getElementById('graderBtn');
@@ -619,6 +626,7 @@ function gradeResume() {
         .then(function(data) {
             clearTimeout(gradeTimer);
             document.getElementById('graderLoading').style.display = 'none';
+            if (data && data.not_resume) { showGraderRefusal(data); return; }
             if (data && data.error) {
                 graderNote(ATSFriendlyError(data.error, 'grade'));
                 document.getElementById('graderInput').style.display = 'block';
@@ -680,6 +688,11 @@ function renderGraderResult(d) {
     var issues = (Array.isArray(d.issues) ? d.issues : []).filter(function(it) { return displayText(it) !== ''; });
     var gradeLetter = displayText(d.grade);
     var summary = displayText(d.summary);
+    // One of their own weak lines, fixed (12-28). Optional: without it the result looks as it did before.
+    var fix = graderFix(d);
+    // From 80 up the true next step is one job: this grade never saw a posting.
+    var writingOnly = score >= 80;
+    GRADER_EMAIL_VARIANT = fix ? 'email_fix_1228' : writingOnly ? 'email_match_1228' : 'email_top_1221';
 
     var gradeClass = 'F';
     if (score >= 90) gradeClass = 'A';
@@ -706,7 +719,7 @@ function renderGraderResult(d) {
         + '</div>';
     }
 
-    var html = liftHtml + '<div class="grader-result-grid">'
+    var html = liftHtml + '<div class="grader-result-grid' + (fix ? ' has-fix' : '') + (fix || writingOnly ? ' one-gold' : '') + (writingOnly ? ' is-writing' : '') + '">'
         + '<div class="grader-gauge-col">'
           + '<div class="gauge">'
             + '<svg viewBox="0 0 120 120" class="gauge-svg">'
@@ -718,9 +731,22 @@ function renderGraderResult(d) {
           + (gradeLetter ? '<div class="gauge-grade-badge">' + escapeHtml(gradeLetter) + '</div>' : '')
           + (summary ? '<p class="gauge-summary">' + escapeHtml(summary) + '</p>' : '')
         + '</div>'
-        + '<div class="grader-details-col">';
+        + '<div class="grader-details-col">'
+        + (fix ? graderFixHtml(fix, score) : '');
 
-    // Email ask FIRST, directly under the score (12-21 lead fix). May-Jun 2026 it sat here and
+    // 80 and up (12-28): the score is for the writing. Matching it to a job is what the $1 buys, so that is the reason given.
+    if (writingOnly) {
+        html += '<div class="grader-highscore-callout">'
+          + '<h4>' + score + ' for writing. Not checked against a job posting yet.</h4>'
+          + '<p>We graded your resume on its own. An employer compares it with <strong>one job posting</strong>: its skills, its words, its must-haves. Paste the job you want and we match your resume to it, using only what is true for you.</p>'
+          + '<button class="submit-btn submit-btn--inline" onclick="upsellFromGrader()">'
+            + '<span class="submit-btn__label">Match it to a job</span>'
+            + '<span class="submit-btn__price">$1.00</span>'
+          + '</button>'
+        + '</div>';
+    }
+
+    // Email ask in the first view (12-21 lead fix); from 80 up the match box sits above it (12-28). May-Jun 2026 it sat here and
     // 37-48% of graders gave an email; the 07-03 rebuild moved it below the issues, the $1 pitch
     // and (12-10) the next-step links, framed as a consolation, and the rate fell to 11-15%.
     var reportHead = issues.length
@@ -732,26 +758,14 @@ function renderGraderResult(d) {
       + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
         + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false">'
           // The note sits in a band that is always reserved; a typo hint takes its place, so nothing moves.
-          + '<p class="grader-email-note">Your report, plus up to three follow-up tips. Unsubscribe anytime.</p></div>'
+          // What we keep for the tips: exactly what the email workflow stores (privacy.html says the same).
+          + '<p class="grader-email-note">Your report, plus up to three follow-up tips. For the tips we keep '
+            + (fix ? 'one line, its fix and ' : '') + 'up to 4 problems, for 10 days at most. Unsubscribe anytime.</p></div>'
         + '<button type="submit" class="submit-btn submit-btn--inline" id="graderEmailBtn">'
           + '<span class="submit-btn__label">Email my free report</span>'
         + '</button>'
       + '</form>'
     + '</div>';
-
-    // High-score reframe: a 90+ generic score can still get filtered out by
-    // a specific job's ATS. The pitch is "your resume is great, but ATS
-    // doesn't grade you generically — it grades you against the posting."
-    if (score >= 90) {
-        html += '<div class="grader-highscore-callout">'
-          + '<h4>Great resume <em>in general</em>. But ATS does not grade you in general.</h4>'
-          + '<p>This score looks at your resume on its own. An employer compares it with one <strong>specific job posting</strong>: its keywords, its phrasing, its required skills. A 90 here can still miss the words one posting asks for.</p>'
-          + '<button class="submit-btn submit-btn--inline" onclick="upsellFromGrader()">'
-            + '<span class="submit-btn__label">Tailor it to a specific job</span>'
-            + '<span class="submit-btn__price">$1.00</span>'
-          + '</button>'
-        + '</div>';
-    }
 
     // Below 90: show the diagnosis first (you cannot sell a fix for problems
     // the buyer cannot see), then lead with the $1 fix, banded by pain level.
@@ -768,6 +782,7 @@ function renderGraderResult(d) {
         }
 
         // Only claims we can support: the score is ours, not an employer's, and a rewrite promises no interview.
+        // With a fixed line on screen the $1 button sits under it, so this block would only repeat it.
         var upsellHead, upsellBody;
         if (score < 40) {
             upsellHead = 'At ' + score + '/100, this resume is hard to scan.';
@@ -779,7 +794,7 @@ function renderGraderResult(d) {
             upsellHead = score + '/100 is a solid base. Now match it to the job.';
             upsellBody = 'The tailor rewrites your resume around the job you actually want, using its words where they are true for you.';
         }
-        html += '<div class="grader-upsell">'
+        if (!fix && !writingOnly) html += '<div class="grader-upsell">'
           + '<h3>' + upsellHead + '</h3>'
           + '<p>' + upsellBody + '</p>'
           + '<button class="submit-btn" onclick="upsellFromGrader()"><span class="submit-btn__label">Fix my resume</span><span class="submit-btn__price">$1.00</span></button>'
@@ -814,6 +829,7 @@ function renderGraderResult(d) {
     resultEl.setAttribute('tabindex', '-1');
     resultEl.focus({ preventScroll: true });
     watchGraderEmailAsk(score);
+    if (fix) wireGraderFix(resultEl, score);
 
     // Animate the gauge fill in after mount
     setTimeout(function() {
@@ -827,22 +843,95 @@ function renderGraderResult(d) {
 function graderScoreBand(score) {
     return score >= 90 ? '90+' : score >= 60 ? '60-89' : score >= 40 ? '40-59' : '0-39';
 }
-function watchGraderEmailAsk(score) {
-    var box = document.getElementById('graderEmailCapture');
+// Runs seen() once, when at least half of the box is on screen.
+function whenHalfSeen(box, seen) {
     if (!box) return;
-    var sent = false;
-    function shown() {
-        if (sent) return;
-        sent = true;
-        track('grader_email_ask_shown', { variant: GRADER_EMAIL_VARIANT, score_band: graderScoreBand(score) });
-    }
-    if (!('IntersectionObserver' in window)) { shown(); return; }
+    if (!('IntersectionObserver' in window)) { seen(); return; }
     var io = new IntersectionObserver(function(entries) {
-        entries.forEach(function(en) { if (en.isIntersecting) { shown(); io.disconnect(); } });
+        if (entries.some(function(en) { return en.isIntersecting; })) { io.disconnect(); seen(); }
     }, { threshold: 0.5 });
     io.observe(box);
 }
+function watchGraderEmailAsk(score) {
+    whenHalfSeen(document.getElementById('graderEmailCapture'), function() {
+        track('grader_email_ask_shown', { variant: GRADER_EMAIL_VARIANT, score_band: graderScoreBand(score) });
+    });
+}
 
+// ---------- One of their lines, fixed. The rewrite rules live with the grader (scripts/grade_fix.js).
+function graderFix(d) {
+    var f = d && d.fix;
+    if (!f || typeof f.before !== 'string' || typeof f.after !== 'string') return null;
+    var before = f.before.trim(), after = f.after.trim();
+    if (!before || !after || before === after) return null;
+    return { before: before, after: after, why: typeof f.why === 'string' ? f.why.trim() : '' };
+}
+// Both lines as HTML: words that are gone are struck, new words are marked. A word that only moved is neither.
+function markLineChanges(before, after) {
+    var words = function(t) { return t.split(/\s+/); };
+    var key = function(w) { return w.toLowerCase().replace(/^[^a-z0-9$]+|[^a-z0-9%]+$/g, ''); };
+    function side(text, other, tag) {
+        var known = words(other).map(key), html = [], run = [];
+        function close() { if (run.length) html.push('<' + tag + '>' + escapeHtml(run.join(' ')) + '</' + tag + '>'); run = []; }
+        words(text).forEach(function(w) {
+            // the small word right after a dropped opening goes with it: "Responsible for", "In charge of"
+            var tail = tag === 's' && run.length && !html.length && /^(?:for|of|with|on|in)$/i.test(w);
+            if (tail || known.indexOf(key(w)) === -1) run.push(w);
+            else { close(); html.push(escapeHtml(w)); }
+        });
+        close();
+        return html.join(' ');
+    }
+    return [side(before, after, 's'), side(after, before, 'mark')];
+}
+function graderFixHtml(fix, score) {
+    var lines = markLineChanges(fix.before, fix.after);
+    // At 80 and up the offer is matching it to one job (the box below), so this card has no button there.
+    var offer = score >= 80 ? '' : '<button type="button" class="submit-btn" id="graderFixBtn">'
+        + '<span class="submit-btn__label">Fix the whole resume for $1</span></button>'
+        + '<p class="grader-fix-note">No job posting needed. PDF and Word file.</p>';
+    return '<section class="grader-fix" id="graderFix" aria-labelledby="graderFixHead">'
+        + '<div class="grader-fix-head"><h4 id="graderFixHead">We fixed one of your lines</h4>'
+          + '<button type="button" class="grader-fix-more" id="graderFixMore" aria-expanded="false" aria-controls="graderFixLines" hidden>Show all</button></div>'
+        + '<div class="grader-fix-lines" id="graderFixLines">'
+          + '<div class="grader-fix-line"><p class="grader-fix-tag">Your line now</p><p class="grader-fix-text">' + lines[0] + '</p></div>'
+          + '<div class="grader-fix-line is-fixed"><p class="grader-fix-tag">Fixed</p><p class="grader-fix-text">' + lines[1] + '</p></div>'
+        + '</div>'
+        + (fix.why ? '<p class="grader-fix-why">' + escapeHtml(fix.why) + '</p>' : '')
+        + offer
+    + '</section>';
+}
+function wireGraderFix(root, score) {
+    var box = root.querySelector('#graderFix'), btn = root.querySelector('#graderFixBtn');
+    var lines = root.querySelector('#graderFixLines'), more = root.querySelector('#graderFixMore');
+    var info = function() { return { variant: GRADER_EMAIL_VARIANT, score_band: graderScoreBand(score) }; };
+    // Very long lines are cut after a few rows, so the email box stays in the first view.
+    more.hidden = ![].some.call(lines.querySelectorAll('.grader-fix-text'), function(p) { return p.scrollHeight > p.clientHeight + 2; });
+    more.addEventListener('click', function() {
+        var open = lines.classList.toggle('is-open');
+        more.setAttribute('aria-expanded', open ? 'true' : 'false');
+        more.textContent = open ? 'Show less' : 'Show all';
+    });
+    if (btn) btn.addEventListener('click', function() {
+        track('grader_fix_click', info());
+        upsellFromGrader('cleanup');
+    });
+    whenHalfSeen(box, function() { track('grader_fix_shown', info()); });
+}
+
+// What the emailed report is built from: the grade with its issues and the fixed line, each cut to a sane size.
+// Sent only when the person asks for the report.
+function graderReport(grade) {
+    var cut = function(v, n) { return displayText(v).slice(0, n); };
+    var out = Object.assign({}, grade), fix = graderFix(grade);
+    out.issues = (Array.isArray(grade.issues) ? grade.issues : []).slice(0, 8).map(function(it) {
+        return it && typeof it === 'object' && !Array.isArray(it)
+            ? { title: cut(it.title, 120), severity: cut(it.severity, 10), description: cut(it.description, 400) } : cut(it, 400);
+    }).filter(function(it) { return displayText(it) !== ''; });
+    if (fix) out.fix = { before: fix.before.slice(0, 450), after: fix.after.slice(0, 600), why: fix.why.slice(0, 200) };
+    else delete out.fix;
+    return out;
+}
 function sendGraderReport(e) {
     if (e && e.preventDefault) e.preventDefault();
     var capture = document.getElementById('graderEmailCapture');
@@ -867,7 +956,7 @@ function sendGraderReport(e) {
 
     var band = graderScoreBand(Number(grade.score));
 
-    var body = { mode: 'grade-email', email: email, grade: grade, resume: resumeText };
+    var body = { mode: 'grade-email', email: email, grade: graderReport(grade), resume: resumeText };
     var so = window.SelfOperate;
     var ft = so && typeof so.firstTouch === 'function' ? so.firstTouch() : null;
     if (ft) body.ft = ft;
@@ -898,7 +987,7 @@ function sendGraderReport(e) {
             + '<p>Your full report is on its way to <strong>' + escapeHtml(email) + '</strong>. '
             + 'It can take a minute. Check spam if you don’t see it.</p>'
             + '<ul class="grader-email-sent-list"><li>Every issue, worst first</li><li>The fix for each one</li><li>The strengths worth keeping</li></ul>'
-            + '<button type="button" class="grader-email-fixlink" onclick="upsellFromGrader()">Rather have it done for you? Fix my resume for $1 &rarr;</button>'
+            + '<button type="button" class="grader-email-fixlink" onclick="upsellFromGrader(' + (graderFix(grade) && Number(grade.score) < 80 ? '\'cleanup\'' : '') + ')">Rather have it done for you? Fix my resume for $1 &rarr;</button>'
             + '</div>';
         // NO_SHIFT guard: the sent box may never grow past the form's height; drop the list if it would.
         var lockH = parseFloat(capture.style.minHeight) || 0;
@@ -926,7 +1015,9 @@ function resetGrader() {
     document.getElementById('grader').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function upsellFromGrader() {
+// mode 'cleanup' = the whole resume without a job posting; default = tailored to a posting.
+function upsellFromGrader(mode) {
+    mode = mode === 'cleanup' ? 'cleanup' : 'tailor';
     var text = window._graderResumeText;
     var file = window._graderResumeFile;
     var lastScore = (window._graderLastResult && typeof window._graderLastResult.score === 'number') ? window._graderLastResult.score : null;
@@ -936,7 +1027,7 @@ function upsellFromGrader() {
     if (!uploadZone && window.ATSHandoff) {
         var go = function() { location.assign('/tailor.html'); };
         if (!text && !file) return go();
-        window.ATSHandoff.putTailor({ source: 'grader', mode: 'tailor', resumeText: text,
+        window.ATSHandoff.putTailor({ source: 'grader', mode: mode, resumeText: text,
             file: file || null, fileName: file?.name || '', at: Date.now() }).then(go, go);
         return;
     }

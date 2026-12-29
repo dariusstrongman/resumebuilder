@@ -29,7 +29,7 @@ Drop your resume or browse
 
 PDF or Word · Up to 5 MB
 
-We don’t keep your resume after grading. A failed grade is deleted after about 3 days.
+We don’t keep your resume after grading. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.
 
 ### What do you have to give to get a result?
 
@@ -71,7 +71,7 @@ Other checkers work without an account too, and a few read your file without sen
 
 - The text is sent to be scored. It goes to our server and to the provider that does the grading, named in our Privacy Policy.
 
-- We don’t keep it after grading. If a check fails, that run is deleted after about 3 days.
+- We don’t keep it after grading. If a check fails, that run is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most.
 
 If you would rather not send your address or phone number, delete them from the text and use “Paste text”. The rest of the resume still gets a score.
 
@@ -121,7 +121,7 @@ No. You upload your resume, paste the posting, pay $1 once, and get the PDF and 
 
 ##### What happens to my resume if I do not have an account?
 
-After a free check we do not keep it. On the $1 path it is kept for 7 days so you can download it again, then deleted.
+After a free check we do not keep it. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. On the $1 path it is kept for 7 days so you can download it again, then deleted.
 
 ##### Will you email me if I only use the free check?
 
@@ -4983,7 +4983,7 @@ Answers in the same request. Uses 1 credit.
 
 - Returns a score, a letter grade, a summary, strengths and issues
 
-- Includes an ATS compatibility read
+- Includes how cleanly software can read the text
 
 Write a cover letter
 
@@ -7225,7 +7225,7 @@ Drop your resume or browse
 
 PDF or Word · Up to 5 MB
 
-We don’t keep your resume after grading. A failed grade is deleted after about 3 days.
+We don’t keep your resume after grading. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.
 
 ### The grader at a glance
 
@@ -7243,9 +7243,9 @@ We don’t keep your resume after grading. A failed grade is deleted after about
 
 - What email adds | Optional: every problem with its fix, plus the strengths worth keeping. You also get up to three follow-up tips, and you can unsubscribe anytime.
 
-- Your resume | Not kept after grading. A failed grade is deleted after about 3 days.
+- Your resume | Not kept after grading. A failed grade is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most.
 
-Updated December 25, 2026. Want to see exactly what a check asks from you and where your file goes? Read about the ATS resume checker with no sign-up.
+Updated December 28, 2026. Want to see exactly what a check asks from you and where your file goes? Read about the ATS resume checker with no sign-up.
 
 ### What is a good resume score?
 
@@ -7253,13 +7253,13 @@ On this grader, 75 or higher is a good score: most of your bullets show results 
 
 - Score | What it means | What to do next
 
-- A · 90+ | Most bullets show a result, the wording is tight and the format is clean | Stop polishing. Match it to each posting.
+- A · 90+ | Most bullets show a result, the wording is tight and the text reads cleanly | Stop polishing. Match it to each posting.
 
 - B · 75–89 | Most bullets show results, with a few gaps | Fix the top problems, then grade it once more
 
 - C · 60–74 | A mix of duties and results, with clear weak spots | Add numbers to the bullets in your last two jobs
 
-- D · 40–59 | Mostly duties with no numbers, or a layout that breaks when software reads it | Fix the layout first, then rewrite duties as results
+- D · 40–59 | Mostly duties with no numbers, or text that comes out scrambled | Make sure the text reads in order, then rewrite duties as results
 
 - F · 0–39 | Hard to read, or most of the content is missing | Paste the text to see what software sees, then rebuild from there
 
@@ -7273,7 +7273,7 @@ Six things decide the score. They are the same six whatever your job is.
 
 - 3 Section headings software knows Experience, Education, Skills. Clever headings are harder to sort.
 
-- 4 Text that reads in order The grader works from the text it can pull out of your file. If columns or tables scramble that text, it counts against you here.
+- 4 Text that reads in order The grader reads the text in your file and never sees the layout. Scrambled text, missing dates or missing contact details count against you here.
 
 - 5 Skills that are current and relevant Real tools, methods and certifications, instead of “team player” and “hard worker”.
 
@@ -7293,7 +7293,7 @@ Then grade it again. The Bullet Analyzer scores one line at a time while you edi
 
 ### Is this the score employers see?
 
-No. Employers never see this score, and there is no single ATS score that every company uses. Each applicant tracking system stores, searches and sorts resumes in its own way, and people still make the hiring decision. Use the grade to find weak writing and layout problems before a recruiter does. How an ATS reads your resume explains the rest.
+No. Employers never see this score, and there is no single ATS score that every company uses. Each applicant tracking system stores, searches and sorts resumes in its own way, and people still make the hiring decision. Use the grade to find weak writing and missing details before a recruiter does. How an ATS reads your resume explains the rest.
 
 ### Can I grade my resume against one job?
 
@@ -7319,7 +7319,7 @@ No. A high score means the resume is clear and easy to read. It does not know th
 
 ##### Do you keep my resume?
 
-No, not after grading. If a grade fails, that run is deleted after about 3 days. If you ask us to email the report, we keep your email address and the report details until you ask us to delete them.
+No, not after grading. If a grade fails, that run is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most. We keep your email address and score until you ask us to delete them.
 
 Your resume, for this posting.
 
@@ -10549,7 +10549,7 @@ Six of the seven are free from start to finish. The Resume Builder is free to us
 
 ##### Which tools keep my text on my own device?
 
-The Keyword Extractor and the Bullet Analyzer run in your browser, so what you paste is not uploaded. The Resume Grader sends the text of your resume to be scored. We do not keep it after grading, and a failed grade is deleted after about 3 days.
+The Keyword Extractor and the Bullet Analyzer run in your browser, so what you paste is not uploaded. The Resume Grader sends the text of your resume to be scored. We do not keep it after grading, and a failed grade is deleted after about 3 days. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most.
 
 ##### Is there a free ATS checker here?
 

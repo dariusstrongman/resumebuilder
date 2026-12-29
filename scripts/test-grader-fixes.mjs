@@ -49,7 +49,7 @@ async function sendCase(answer) {
     track: (n, p) => events.push(n), toast: (m) => toasts.push(m), ATSFriendlyError: (e) => 'friendly', escapeHtml: esc,
     GRADER_EMAIL_VARIANT: 'v', GRADER_EMAIL_URL: 'https://relay.invalid/',
     fetch: () => answer.abort ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve({ ok: answer.status < 400, status: answer.status, json: () => (answer.body === undefined ? Promise.reject(new Error('no json')) : Promise.resolve(answer.body)) }) });
-  vm.runInContext(fnSrc(app, 'graderScoreBand') + fnSrc(app, 'sendGraderReport'), ctx);
+  vm.runInContext(fnSrc(app, 'graderScoreBand') + ['displayText', 'graderFix', 'graderReport'].map((n) => fnSrc(app, n) || '').join('') + fnSrc(app, 'sendGraderReport'), ctx);
   ctx.sendGraderReport();
   await tick();
   return { events, toasts, sent: doc.els.graderEmailCapture.classList.contains('is-sent') };
@@ -85,7 +85,8 @@ for (const [name, ans] of [['HTTP 500 html', { status: 500 }], ['403 {message}',
 // ---- G-13: api.html signup uses the shared email check
 {
   const api = read('api.html');
-  ok(/assets\/email-check\.js/.test(api) && /ATSEmail\.validateField\(input\)/.test(api), 'G-13 api.html loads email-check.js and validates with ATSEmail');
+  // Keys are made in the account page since 12-28, so api.html has no form of its own; if one comes back it must use the shared check.
+  ok(!/<(?:input|form)\b/i.test(api) || (/assets\/email-check\.js/.test(api) && /ATSEmail\.validateField\(input\)/.test(api)), 'G-13 api.html has no email form, or validates it with ATSEmail');
 }
 
 // ---- G-24: email check dots
