@@ -24,7 +24,7 @@
 .gp-k{margin:0!important;font:800 12px/1.3 var(--f-text);letter-spacing:.1em;text-transform:uppercase;color:var(--kick)}
 @media(max-width:640px){.gp-opts{grid-template-columns:1fr}.gp-check .btn{width:100%}}
 /* jobs table */
-.gp-sort{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.gp-sort{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 .gp-sort button{min-height:44px;padding:0 16px;border:1.5px solid #CDD5E4;border-radius:99px;background:#fff;color:var(--ink);font:700 15px/1 var(--f-text);cursor:pointer}
 .gp-sort button:hover{border-color:var(--field)}
 .gp-sort button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
@@ -38,12 +38,12 @@
 .prose table.gp-jobs,.gp-jobs tbody{display:block}
 .gp-jobs thead{position:absolute;left:-9999px}
 .prose table.gp-jobs{border:0;border-radius:0;overflow:visible;margin:16px 0}
-.gp-jobs tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden;background:#fff}
+.gp-jobs tr{display:grid;grid-template-columns:1fr 1.25fr;border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden;background:#fff}
 .gp-jobs tbody th{grid-column:1/-1;background:var(--tint);padding:11px 14px;font-size:17px}
-.gp-jobs .gp-both{margin:0 0 0 8px;vertical-align:2px}
-.prose .gp-jobs td{background:#fff!important;border:0;padding:8px 14px;font-weight:600;white-space:normal}
+.gp-jobs .gp-both{margin:4px 0 0}
+.prose .gp-jobs td{background:#fff!important;border:0;padding:6px 14px;font-weight:600;white-space:normal;display:flex;gap:7px;align-items:baseline}
 .gp-jobs td:last-child{grid-column:1/-1;padding-bottom:12px!important}
-.gp-jobs td::before{content:attr(data-label);display:block;font:600 13px/1.3 var(--f-text);color:var(--ink-2)}
+.gp-jobs td::before{content:attr(data-label);flex:none;font:600 13px/1.3 var(--f-text);color:var(--ink-2)}
 }
 /* job cards */
 .gp-job{margin:0 0 20px;padding:clamp(20px,4vw,28px);background:var(--card);border:1px solid var(--line);border-radius:20px;scroll-margin-top:96px}
@@ -65,3 +65,11 @@
 .gp-sheet .h{font:700 13px/1.2 var(--f-text);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line);padding:0 0 6px;margin:18px 0 9px!important}
 .gp-sheet--old{background:#FBFBFD;color:var(--ink-2)}
 .gp-tag{display:inline-block;margin:0 0 -8px;padding:5px 12px;border-radius:99px;font:700 13px/1.2 var(--f-text);background:var(--hi);color:#6A3D05}
+details.gp-job{padding:0 clamp(20px,4vw,28px);margin:0 0 12px}
+details.gp-job[open]{padding-bottom:clamp(20px,4vw,28px)}
+details.gp-job summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;cursor:pointer;list-style:none}
+details.gp-job summary::-webkit-details-marker{display:none}
+details.gp-job summary::after{content:"+";flex:none;font:400 28px/1 var(--f-text);color:var(--kick)}
+details.gp-job[open] summary::after{content:"\2212"}
+.blog-content details.gp-job summary h3{margin:0;font-size:22px}
+details.gp-job summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:10px}
