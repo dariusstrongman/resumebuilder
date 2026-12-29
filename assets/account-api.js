@@ -75,9 +75,10 @@
     function say(text, bad) { note.textContent = text || ''; note.className = 'api-note' + (bad ? ' is-err' : ''); }
     function show(html, isIdle) { idle = !!isIdle; root.innerHTML = html; }
 
+    // Same skeleton as the one already in account.html, so opening the tab is one swap. The words appear only when the wait is long.
+    var SKELETON = '<div class="account-section sk-api" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i><i class="sk sk--btn"></i></div><div class="account-section sk-api sk-api--more" aria-hidden="true"><i class="sk sk--h"></i><i class="sk sk--box"></i><i class="sk sk--mid"></i><i class="sk sk--box"></i></div>';
     function showWaiting() {
-        show('<div class="account-section settings-card api-wait"><div class="spinner-large" aria-hidden="true"></div>' +
-            '<p id="apiWaitMsg" role="status">Loading your API key and balance.</p></div>');
+        if (!$('.api-wait')) show('<div class="api-wait">' + SKELETON + '<p class="api-wait__msg" id="apiWaitMsg" role="status"></p></div>');
         var mine = run;
         setTimeout(function () {
             if (mine === run && $('#apiWaitMsg')) $('#apiWaitMsg').textContent = 'Waking up the API. This can take about 30 seconds.';
@@ -166,6 +167,7 @@
 
     function showAccount() {
         var k = account && account.key;
+        if (window.ATSDashShape) window.ATSDashShape({ key: k ? 1 : 0 });
         if (!k) return showEmpty();
         var html = '<div class="account-section settings-card"><h2 class="settings-card__h">Your key</h2>';
         if (newKey) {
