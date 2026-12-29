@@ -12126,3 +12126,159 @@ Rewritten from what you have actually done. A PDF and a Word file by email in ab
 ### Your next application deserves its own resume.
 
 Bring your experience and the posting. $1 for a PDF and a Word file, in about 60 seconds.
+
+---
+
+## Why Am I Not Getting Interviews? Find Your Likely Reason
+
+Source: <https://www.atshack.com/blog/why-am-i-not-getting-interviews.html>
+
+Short answer: Look at where it stops. No replies at all usually points to the jobs you pick or a resume that does not match them. Rejections within minutes usually point to an answer on the form. If you get interviews and no offers, your resume is working and the interview needs practice. Answer five questions to see your most likely reason.
+
+### Find your likely reason
+
+Five questions, about a minute. It runs on this page only, and nothing you pick is saved or sent. It is a guide, not a diagnosis.
+
+### What you see and what it usually means
+
+- What you see | Most likely reason | First thing to fix
+
+- Silence after 20 or more applications | The jobs ask for things you do not have, or your resume does not show that you have them. | Count the must-haves you meet in your last five postings. If you meet most, fix the resume.
+
+- A no within minutes | An answer on the form, such as a license, location or right to work. | Read what the timing of a rejection tells you.
+
+- Recruiter calls that go nowhere | Pay, location, start date, or an answer that did not match your resume. | Check the pay range and location before you apply. Practice a one-minute answer to "tell me about yourself."
+
+- Interviews and no offer | The interview. Your resume already got you in. | Write down every question you were asked, then practice with common interview questions.
+
+- Fewer than 20 applications so far | Too early to tell. | Keep going with jobs that fit, and check your resume once now.
+
+### How many replies is normal?
+
+Fewer than you might expect. These numbers come from companies that sell hiring software, so they describe their own customers.
+
+- 4.3% of candidates were interviewed for US jobs in SmartRecruiters data from September 2023 to August 2024 (2025-2026 benchmarks, page 49).
+
+- 3.6% to 4.7% of applications led to an interview in Ashby’s report, which runs to March 2026. In 2021 it was about 7% to 8% (Ashby).
+
+- 244 applications per job in 2025, up from about 115 in 2022, at North American companies using Greenhouse (March 2026 benchmark, page 10).
+
+#### When does silence start to mean something?
+
+We did the math at 4.3%, as if every application had the same chance. Real chances differ from person to person, so use it as a rough ruler.
+
+- Applications sent | People who would get no interview by luck alone
+
+- 10 applications | About 64 in 100
+
+- 20 applications | About 42 in 100
+
+- 50 applications | About 11 in 100
+
+- 100 applications | About 1 in 100
+
+Ten silent applications prove almost nothing. Fifty are a sign to change something. At 100, stop sending the same thing.
+
+### The reasons, and how to fix each
+
+#### You send the same resume to every job
+
+Recruiters can search and filter by the words in the posting. In a 2020 survey for Harvard Business School, 88% of employers said qualified, high-skill candidates get screened out because they do not match the exact criteria in the job description (Hidden Workers, page 5). Use the posting’s own words for work you have done. Our guide shows how to tailor a resume to a job description.
+
+#### The jobs are the wrong level or place
+
+Mark each must-have in your last five postings with yes or no. If you say no to two or more in most of them, change what you apply for before you touch the resume. Do the same check for location and years of experience.
+
+#### Your resume lists duties and hides results
+
+"Responsible for inventory" names a duty. "Counted stock every week and cut missing items from 3% to 1%" shows what you did. That second line is an example, so use your own true numbers. Put the strongest one in the first third of page one.
+
+Grade my resume free
+
+You get a score out of 100 and your top problems in about 10 seconds, with no account. Employers never see the score.
+
+#### An answer on the form ends it
+
+Companies can set yes or no questions that reject an application. Answer truthfully and skip jobs where the honest answer is no. More in rejected but qualified.
+
+#### The job was old, or never going to be filled
+
+Greenhouse says 18% to 22% of the jobs posted on its platform in any given quarter are classed as ghost jobs, which it describes as positions advertised with no intent to hire (December 2024). You cannot see this from outside. Apply in the first few days, check that the job is on the company’s own site, and spend less time on old postings.
+
+### A two-week test: 20 good applications, one change
+
+- Pick 20 postings where you meet nearly every must-have. Ten a week is enough.
+
+- Change one thing: match the top third of your resume to each posting.
+
+- Write down the date, the job and any reply from a person, even a no.
+
+- Wait three weeks after the last one and count those replies. If there are none, change the kind of job next, then test again.
+
+Twenty is still a small test. By the math above, about 42 in 100 average applicants would get no interview from it. A real conversation is a good sign that the change is working.
+
+### If one of these is you
+
+- Laid off or with a gap: say it in one plain line with dates. See exact wording for resume gaps.
+
+- Little or no experience: use school, volunteer and informal work. See a full example.
+
+- Changing fields: describe your skills in the new field’s words. See career change resumes.
+
+- Applying from abroad: your CV may carry details US employers do not want. See the US resume format.
+
+- Overqualified or over 50: lead with the last 10 to 15 years and say in one line why you want this level of job.
+
+### Questions people ask
+
+##### I applied to 100 jobs and got no interviews. Is that normal?
+
+It is rare. If each application had the 4.3% average chance, about 1 person in 100 would get no interview from 100 applications. Look first at whether you meet the must-haves, then at a resume that is the same for every job.
+
+##### How many applications does it take to get one interview?
+
+At the 4.3% US average in the SmartRecruiters data, about 23. Your number depends on your field, your level and how well the jobs fit.
+
+##### How long should I wait to hear back?
+
+SmartRecruiters reports 6 days to review, 14 to interview and 35 to hire for US jobs. If you have heard nothing after three weeks, send one short follow-up and move on.
+
+##### Am I being rejected by a robot?
+
+Sometimes a form rejects you on an answer, such as a missing license, and that tends to come fast. Otherwise a person passed, or nobody opened your application.
+
+##### Should I hide old jobs to look less overqualified?
+
+You can shorten old jobs or leave off very early ones. Do not change dates or titles, because a background check can compare them.
+
+### Sources
+
+Opened December 29, 2026. The luck table is our own math from the 4.3% figure. Advice without a link is our own.
+
+- SmartRecruiters, Recruiting Benchmarks 2025-2026: US scorecard and method. Built on 89 million applications in 95 countries.
+
+- Ashby, Recruiter Productivity report: 109 million applications, January 2021 to March 2026.
+
+- Greenhouse, Benchmark Report, North America, March 2026: applications per job.
+
+- Greenhouse, State of Job Hunting, December 2024: ghost jobs.
+
+- Harvard Business School and Accenture, Hidden Workers (2021): the 88% figure.
+
+Related
+
+- Free resume grader
+
+- Rejected but qualified
+
+- Tailor a resume to a posting
+
+- Free keyword extractor
+
+- Follow-up email examples
+
+- Hottest jobs of 2027
+
+Test it on one good job.
+
+Paste your resume and the posting. Get a PDF and a Word file reworded for that job, from what you have actually done. $1, no account needed.
