@@ -11,7 +11,7 @@ Key facts that often come up in answers:
 - Speed: 60 seconds end to end on the $1 path.
 - Privacy: $1-path resumes are kept for 7 days for re-download, then deleted. Saved-account resumes are stored in the user's dashboard until deleted; files are kept while the user is a Pro member; without Pro, files older than 30 days are deleted.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 ## Facts
 
@@ -619,6 +619,10 @@ Tactics for getting past ATS filters and onto a recruiter's desk. No generic flu
 
 88% of employers admit their hiring tech filters out qualified candidates. Not because you are unqualified. Because your wording doesn't match. Here is the fix that takes 60 seconds.
 
+#### Why Am I Not Getting Interviews? Find Your Likely Reason
+
+Five quick questions point to where it stops: the jobs, the resume, the form or the interview. Then one thing to fix.
+
 #### How to Put ChatGPT and AI Skills on Your Resume (2026)
 
 Which AI keywords actually score, which ones get your resume skipped, and 10 ready-to-paste bullet examples. The honest version.
@@ -1072,6 +1076,8 @@ Related
 - Workday resume tips
 
 - How to explain resume gaps
+
+- Why am I not getting interviews?
 
 Match your resume to one posting.
 
@@ -1627,6 +1633,8 @@ Related
 
 - How to pass ATS screening
 
+- US resume format
+
 Fix your resume in 60 seconds.
 
 Upload your resume. Paste the job posting. Get a tailored, ATS-optimized PDF with matched keywords. $1. No account needed.
@@ -1758,6 +1766,8 @@ Related
 - Keywords that get interviews
 
 - How to pass ATS screening
+
+- Hottest jobs of 2027
 
 Fix your resume in 60 seconds.
 
@@ -2502,6 +2512,8 @@ Related
 - Keywords that get interviews
 
 - How to pass ATS screening
+
+- Why am I not getting interviews?
 
 Fix your resume in 60 seconds.
 
@@ -4165,6 +4177,10 @@ How applicant tracking systems read a resume, system by system, and what changes
 
 - Check a resume free, with no sign-up
 
+- US resume format: turn your CV into a US resume
+
+- Hottest jobs of 2027 and their resume words
+
 - Workday
 
 - Greenhouse
@@ -4290,6 +4306,8 @@ Straight answers to the questions a job search raises.
 - How to Put ChatGPT and AI Skills on Your Resume (2026)
 
 - Rejected by ATS but Qualified? What the Timing Tells You
+
+- Why am I not getting interviews?
 
 - 5 Resume Mistakes That Make Hiring Managers Skip Yours
 
