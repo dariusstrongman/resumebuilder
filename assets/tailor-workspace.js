@@ -60,11 +60,11 @@ function startTool(always = true) {
 function saveDraft() {
   lengthNote.soon();
   if (document.querySelector('.handoff-choice[open]')) return;
-  session.set(draftKey, {
+  session.setDraft(draftKey, {
     text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
     cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden
-  });
+  }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
 }
 
 function setError(message, field, paste) {
@@ -459,7 +459,21 @@ window.addEventListener('pageshow', (event) => {
   }
 });
 const query = new URLSearchParams(location.search);
-const saved = session.get(draftKey);
+// ONE_DRAFT: Stripe's back link always opens this page, also for people who ordered on /tailor.html. Their draft there is the
+// newer one, so it opens here: resume, posting, email, mode, letter and code (the length comes from PAGE_CHOICE below).
+function newestDraft() {
+  const mine = session.get(draftKey);
+  const other = session.get('atshack:tailor:checkout-draft');
+  const pasted = other?.inputTab === 'paste';
+  const resume = other && ((pasted ? other.resumeText : other.uploadText) || other.uploadText || other.resumeText);
+  if (!resume?.trim() || mine && (mine.at || 0) >= (other.at || 0)) return mine;
+  return {
+    text: resume, displayText: resume, fileName: pasted ? '' : other.fileName || '', editing: false,
+    job: other.job || '', email: other.email || '', mode: other.mode, cover: !!other.cover, pages: other.pages,
+    promo: other.promo || '', promoOpen: !!other.promoOpen
+  };
+}
+const saved = newestDraft();
 if ((saved?.mode || query.get('mode')) === 'cleanup') {
   select('[name="resumeMode"][value="cleanup"]').checked = true;
   window.applyModeUI();

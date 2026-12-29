@@ -96,6 +96,19 @@ def run(browser, base, width):
     p.page.reload(); p.page.wait_for_timeout(900); test("form: refresh keeps it, message is back", (p.pick(), p.say()[:7]), ("2", "2 pages"))
     p.fill(); test("form: order carries 2", p.order().get("page_pref"), "2")
     p.page.wait_for_url("**/checkout.stripe.com/**"); p.open("/tailor/"); test("Stripe cancel lands on /tailor/ with 2", p.pick(), "2")
+    # Stripe's back link opens /tailor/: everything typed on /tailor.html must be there and order again unchanged
+    READ = "()=>[document.querySelector('[data-resume-paper]').textContent,document.querySelector('#go-job').value,document.querySelector('#userEmail').value,document.querySelector('[name=resumeMode]:checked').value,document.querySelector('#coverLetter').checked,document.querySelector('#go-pages').value]"
+    flat = lambda t: "".join(c for c in t.lower() if c.isalnum())
+    shows = lambda page, text: flat(text)[-400:] in flat(page) and flat(text)[:60] in flat(page)
+    KEYS = ("resume", "job_posting", "user_email", "include_cover_letter", "page_pref", "amount")
+    for cleanup, cover, pages in ((False, True, "2"), (True, True, "2"), (True, False, "1"), (False, False, "2")):
+        p = new(); p.open("/tailor/"); p.paste(SHORT); p.length("1"); p.open("/tailor.html"); p.paste(LONG); p.length(pages); p.fill(cleanup, cover); first = p.order(); p.page.wait_for_url("**/checkout.stripe.com/**")
+        p.open("/tailor/"); got = p.page.evaluate(READ); tag = f"{'Clean up' if cleanup else 'Tailor'}, letter {cover}, {pages} page"
+        test(f"Stripe cancel keeps all: {tag}", (shows(got[0], LONG) and first["resume"].strip() == LONG.strip(), *got[1:]), (True, "" if cleanup else JOB, MAIL, "cleanup" if cleanup else "tailor", cover, pages))
+        again = p.order(); test(f"  and the second order is the same: {tag}", {k: again.get(k) for k in KEYS}, {k: first.get(k) for k in KEYS})
+        p.page.wait_for_url("**/checkout.stripe.com/**"); p.open("/tailor/"); p.paste(SHORT); p.open("/tailor.html"); p.open("/tailor/")
+        test(f"  a newer edit on /tailor/ is not overwritten: {tag}", shows(p.page.evaluate(READ)[0], SHORT), True)
+    p = new(); p.open("/tailor/"); p.paste(LONG); p.open("/tailor.html"); p.open("/tailor/"); test("an empty /tailor.html never wipes /tailor/", shows(p.page.evaluate(READ)[0], LONG), True)
     p = new(); p.open("/tailor.html"); p.paste(LONG); p.length("2"); p.open("/pricing.html"); p.page.go_back(); p.page.wait_for_timeout(900)
     test("form: back button keeps it", p.pick(), "2")
     p.paste(SHORT); test("a new resume changes the message, never the pick", (p.say()[:18], p.pick()), ("1 page recommended", "2"))

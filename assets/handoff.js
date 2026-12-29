@@ -140,7 +140,7 @@
   }
 
   function saveDraft() {
-    session.set(draftKey, {
+    session.setDraft(draftKey, {
       resumeText: resume.value,
       uploadText: window.uploadedResumeText,
       fileName: window.uploadedResumeText ? window.uploadedResumeName : '',
@@ -156,7 +156,7 @@
       workspace: form.dataset.workspace === 'true',
       carried,
       folded: card.classList.contains('is-carried')
-    });
+    }, ['resumeText', 'uploadText', 'job', 'email', 'mode', 'cover', 'promo']);
   }
 
   function fillDraft(draft) {
