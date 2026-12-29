@@ -22,6 +22,8 @@ var GradeFix = (function () {
   var OTHER_HEAD = /^(?:education.*|academic.*|qualifications?|(?:technical |key |core |other |computer |language )?(?:skills?|competenc(?:y|ies)|strengths)(?:\s*(?:and|&)\s*[a-z ]{3,25})?|summary|professional summary|career summary|objective|career objective|profile|personal profile|about me|certifications?.*|licen[sc]es?.*|awards?.*|honou?rs?.*|languages?|interests?|hobbies.*|references?|courses?|coursework|publications?|training|personal (?:details|information)|contact.*|tools|technologies)$/i;
   var CONTACT = /@|https?:|www\.|linkedin|\b\d{3}[)\s.-]+\d{3}[\s.-]\d{4}\b|\+\d{1,3}[\s\d()-]{7,}/i;
   var SCHOOL = /\b(?:university|college|high school|secondary school|diploma|degree|bachelor|master'?s|b\.?sc|b\.?tech|gpa|ged|coursework|dean'?s list|graduated|certificate|certified|licen[sc]ed?)\b/i;
+  // Inside an experience section "licenses" or "college" can be the work itself; only a real degree line is left out there.
+  var DEGREE = /\b(?:high school|diploma|bachelor|master'?s degree|b\.?sc|b\.?tech|gpa|ged|coursework|dean'?s list|graduated)\b/i;
   var DATES = /\b(?:19|20)\d\d\s*(?:-|\u2013|\u2014|to)\s*(?:present|current|now|(?:19|20)\d\d|\d\d?\/|[A-Z][a-z]{2})|\b\d\d?\/(?:19|20)\d\d\b|\b(?:present|current)\s*$/i;
   var WEAK_OPEN = /^(?:was |were |i was |also )?(?:responsible for|responsibilit|duties|in charge of|tasked with|accountable for|worked (?:on|with|in|as)|involved in|participated in|did\b|dealt with|general\b|various\b)/i;
   // A line that opens with a thing ("Data entry of...") or an -ing word ("Handling...") instead of what the person did.
@@ -106,7 +108,7 @@ var GradeFix = (function () {
     lines.forEach(function (l, i) {
       var t = l.text, n = t.split(' ').length;
       if (l.section === 'other' || (!l.section && !l.bullet)) return;
-      if (n < MIN_WORDS || t.length > MAX_LINE || CONTACT.test(t) || SCHOOL.test(t) || DATES.test(t)) return;
+      if (n < MIN_WORDS || t.length > MAX_LINE || CONTACT.test(t) || (l.section === 'exp' ? DEGREE : SCHOOL).test(t) || DATES.test(t)) return;
       if (!l.bullet && !verbFirst(t)) return;                      // a title, a company or a paragraph, not a duty line
       if (words(t).length < MIN_WORDS || seen[t]) return;
       var w = weakness(t);
@@ -131,9 +133,9 @@ var GradeFix = (function () {
       + '- Use ONLY facts and words from that same line. Never add a number, tool, skill, employer, title, date, purpose or result, No endings such as "ensuring accuracy" or "to improve service".\n'
       + '- Keep every fact, every number and every word like "about", "over" or "usually". If the line says helped or assisted, keep that word: do not turn help into sole credit.\n'
       + '- Make it stronger with wording and order only: start with the exact past-tense verb for the work (turn "Responsible for stocking shelves" into "Stocked shelves"; use present tense if the line does), put the most important fact or the number first, cut filler, fix grammar and spelling.\n'
-      + '- Do not swap a plain word for a fancy one. Never use Managed, Led or Oversaw unless the line says so. One sentence, no dashes as punctuation, plain American English.\n'
+      + '- Do not swap a plain word for a fancy one. Never use Managed, Led or Oversaw unless the line says so. One sentence, no dashes as punctuation, plain English. Keep their own spelling (organised stays organised).\n'
       + '- Skip a line you can only make different, not better.\n'
-      + 'Rules for "why": talk to the person ("you"), in plain words. First say what is better in a few words. If the line has no number, then ask for the one number that would help most, for example "It starts with what you did. How many customers per shift? Add it if you know it." If the line already has a number, ask nothing. Never state a number yourself and never praise.';
+      + 'Rules for "why": plain words. First say in a few words what is better about the new line. We wrote it, so start with "It": never "You put", "You lead with" or "You start with". If the line has no number, then ask for the one number that would help most, for example "It starts with what you did. How many customers per shift? Add it if you know it." If the line already has a number, ask nothing. Never state a number yourself and never praise.';
   }
 
   // ---- the gate. Returns '' when the rewrite is allowed, or the reason it is not.
@@ -175,7 +177,8 @@ var GradeFix = (function () {
     var reason = clean(parts.filter(function (p) { return !/\?/.test(p) && !/^\s*add it/i.test(p); })[0]);
     var ask = clean(parts.filter(function (p) { return /\?/.test(p); })[0]);
     var bad = function (p) { return !p || p.length > 110 || /[<>{}]/.test(p) || hasNumber(p); };
-    if (bad(reason)) reason = 'It starts with what you did.';
+    // The line is ours, so the reason never credits the person with writing it ("You put...").
+    if (bad(reason) || /^(?:you|your|you['\u2019]re|you['\u2019]ve)\b/i.test(reason) || /\byou (?:now |have |also )?(?:put|lead|start|open|begin|turn|clarif|cut|drop|make|made|move|name|show|say|use|add|remove|replace|keep|kept|focus|highlight|emphasi|tighten)/i.test(reason)) reason = open ? 'It starts with what you did.' : 'It starts with what you did and keeps every fact.';
     if (!open) return reason;
     return reason + ' ' + (bad(ask) || !/^how (?:many|much|often|long|big)\b/i.test(ask) ? 'How many, or how often?' : ask) + ' Add it if you know it.';
   }
@@ -225,6 +228,8 @@ var GradeFix = (function () {
   var CLAIMS_FUTURE = /\bfuture\b|\bupcoming\b|\bongoing\b|\bin progress\b|\b(?:not|n['\u2019]t|never|yet to)\b[^.]{0,25}\b(?:conclude|end|finish|happen|occur|pass|arrive|complete)|\bnot yet\b|\bbeyond (?:today|the current)|\bafter (?:today|the current)|\bimpossible\b/i;
   function wrongAboutDate(text, resume, now) {
     text = String(text || '');
+    // "January 2020 - Present: verify it is accurate" is not a problem with the resume
+    if (/(?:-|\u2013|\u2014|\bto)\s*present\b/i.test(text) && /\b(?:verify|confirm|clarif|check that|make sure|indicates? current|still)/i.test(text)) return true;
     if (!CLAIMS_FUTURE.test(text) || !/\bdates?\b|\bjob\b|\brole\b|\bposition\b|\bemploy|\b(?:19|20)\d\d\b/i.test(text)) return false;
     var d = central(now), limit = d.year * 12 + d.month - 1, past = function (x) { return x <= limit; };
     // "today" itself may be quoted in the complaint; it is never later than the limit, so it does no harm
@@ -241,7 +246,7 @@ var GradeFix = (function () {
     var spaced = (t.match(/(?:\b[A-Za-z] ){6,}/g) || []).length;
     check(odd / letters < 0.005 && !spaced, 'text reads cleanly', 'some text comes out scrambled');
     var heads = t.split(/\n/).map(function (l) { return clean(l).replace(/[:\s]+$/, ''); }).filter(function (l) { return l.length < 45; });
-    check(heads.some(function (h) { return GOOD_HEAD.test(h); }) && heads.some(function (h) { return OTHER_HEAD.test(h); }), 'standard headings', 'standard headings are missing (Experience, Education, Skills)');
+    check(heads.filter(function (h) { return GOOD_HEAD.test(h) || OTHER_HEAD.test(h); }).length > 1, 'standard headings', 'standard headings are missing (Experience, Education, Skills)');
     check(datesIn(t).length > 0 && (DATES.test(t) || datesIn(t).length > 1), 'dates', 'job dates are missing');
     var mail = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t), phone = /(?:\+?\d[\s().-]*){10,}/.test(t);
     check(mail && phone, 'contact details', !mail && !phone ? 'no email or phone' : mail ? 'no phone number' : 'no email address');
@@ -297,12 +302,14 @@ var GradeFix = (function () {
       "      + '\"issues\": [{\"title\": \"<short, under 50 chars>\", \"severity\": \"high|medium|low\", \"description\": \"<one specific sentence max 180 chars>\"}]}\\n\\n'");
     swap('clean ATS format, tight', 'text that reads cleanly, tight');
     swap('or formatting that breaks ATS parsing', 'or text that comes out scrambled');
-    swap('standard section headers, single-column ATS-safe format,', 'standard section headers,');
+    swap('standard section headers, single-column ATS-safe format,', 'standard section headers, dates on every job, contact details,');
     swap('    var raw = await gptMini.call(this, GRADER_SYSTEM, GRADER_USER, 0.3);',
       "    // GRADE_FIX: one of their own weak lines, fixed. Runs beside the grade; if it fails or is slow the grade goes out without it.\n"
       + '    var __ask = GradeFix.promptFor(resumeText);\n'
       + '    var __fixCall = __ask ? gptMini.call(this, GradeFix.SYSTEM, __ask, 0.3).catch(function () { return null; }) : null;\n'
       + '    var raw = await gptMini.call(this, GRADER_SYSTEM, GRADER_USER, 0.3);');
+    // the model sometimes adds a stray tail after the JSON, which failed the whole grade (1 of 21 runs on 12-28)
+    swap('parsed = JSON.parse(raw);', "parsed = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));");
     swap('return [{ json: parsed }];', "delete parsed.fix;\n    parsed = GradeFix.checkGrade(parsed, resumeText);\n    if (parsed.not_resume) return [{ json: parsed }];\n"
       + '    if (__fixCall) try {\n'
       + '        var __fix = GradeFix.choose(resumeText, await Promise.race([__fixCall, new Promise(function (r) { setTimeout(r, 3000); })]));\n'

@@ -41,6 +41,8 @@ ok(G.findWeakLines(by('student')).length === 0 && G.promptFor(by('student')) ===
 ok(G.findWeakLines(by('strong')).length === 0, 'strong resume: lines that already open well are left alone');
 ok(/new devices in the store$/.test(G.findWeakLines(by('retail-pdf'))[0].text), 'a wrapped PDF line is read whole');
 ok(G.findWeakLines(by('no-bullets')).length === 2, 'Word text without bullet marks still works');
+ok(G.findWeakLines('Experience\n- Responsible for renewing software licenses for the college').length === 1, 'licenses and college at work are not school lines');
+ok(G.findWeakLines('Education\n- Responsible for a college project on licenses').length === 0, 'nothing from Education');
 ok(G.findWeakLines('').length === 0 && G.findWeakLines(null).length === 0, 'empty text');
 
 // ---- choosing
@@ -50,6 +52,7 @@ ok(pick([{ line: 1, after: 'Loaded and unloaded trucks and picked orders with an
 ok(pick([{ line: 1, after: 'Loaded and unloaded trucks \u2014 picked orders with an RF scanner', why: 'Stronger \u2014 clear. How many?' }]) && !/[\u2013\u2014]/.test(JSON.stringify(pick([{ line: 1, after: 'Loaded and unloaded trucks \u2014 picked orders with an RF scanner', why: 'Stronger \u2014 clear. How many?' }]))), 'no long dashes');
 ok(!/\d/.test(pick([{ line: 1, after: 'Loaded and unloaded trucks and picked orders with an RF scanner', why: 'Teams like this do 200 orders.' }]).why), 'why never states a number');
 ok(/Add it if you know it\.$/.test(pick([{ line: 1, after: 'Loaded and unloaded trucks and picked orders with an RF scanner' }]).why), 'no why: a plain one is used');
+for (const why of ['You put the cleanup result first.', 'You lead with the work. How many orders?', 'Now you start with a verb.', "You've cut the filler."]) ok(!/\byou (?:put|lead|start|now)|you've/i.test(pick([{ line: 1, after: 'Loaded and unloaded trucks and picked orders with an RF scanner', why }]).why), 'why never credits the person: ' + why);
 for (const junk of [undefined, null, 'nope', '{"fix_options":', [], [{}], [null], [{ line: 99, after: 'x' }], [{ line: 1 }], [{ line: 1, after: 5 }]]) ok(pick(junk) === null, 'junk answer gives no fix');
 ok(G.choose(w, '```json\n{"fix_options":[{"line":1,"after":"Loaded and unloaded trucks and picked orders with an RF scanner","why":"Clear."}]}\n```</final>'), 'fenced or tailed JSON is read');
 
@@ -58,6 +61,9 @@ const now = new Date('2026-12-29T03:00:00Z');
 ok(/December 28, 2026/.test(G.dateRule(now)), 'full date, US Central');
 const R = 'Aide, Oak Home   May 2026 - Nov 2026\n- Fed residents';
 for (const t of ['The May 2026 - Nov 2026 job has not concluded as of the current date.', 'Role dated May 2026 to Nov 2026 is listed as finished but is still ongoing.', 'End date is in the future. Fix the dates of your latest job.', 'Dates 05/2026 - 11/2026 are impossible.', 'The job ending December 2026 is not yet finished.']) ok(G.wrongAboutDate(t, R, now), 'dropped: ' + t);
+ok(G.wrongAboutDate('Current role date needs clarification. “January 2020 - Present” indicates current employment; verify it is accurate.', R, now), 'dropped: a doubt about Present');
+ok(!G.wrongAboutDate('Clarify tense. “Lead a squad” is present tense while other bullets describe completed work.', R, now), 'kept: a note about tense');
+ok(G.textCheck(by('student')).score === 100, 'a student without a job still has standard headings');
 for (const t of ['The job ending March 2027 is in the future.', 'Your last job ended in Nov 2026; add what you do now.', 'No numbers. Say how many residents you fed.', 'Add Expected before the date. Surgical Technology May 2028 is in the future.', 'Work on future goals is not described.']) ok(!G.wrongAboutDate(t, R, now), 'kept: ' + t);
 ok(!G.wrongAboutDate('A date is in the future.', 'Aide May 2026 - Feb 2027', now), 'kept when the resume really has a future date');
 

@@ -719,7 +719,7 @@ function renderGraderResult(d) {
         + '</div>';
     }
 
-    var html = liftHtml + '<div class="grader-result-grid' + (fix ? ' has-fix' : '') + (fix || writingOnly ? ' one-gold' : '') + '">'
+    var html = liftHtml + '<div class="grader-result-grid' + (fix ? ' has-fix' : '') + (fix || writingOnly ? ' one-gold' : '') + (writingOnly ? ' is-writing' : '') + '">'
         + '<div class="grader-gauge-col">'
           + '<div class="gauge">'
             + '<svg viewBox="0 0 120 120" class="gauge-svg">'
@@ -734,25 +734,6 @@ function renderGraderResult(d) {
         + '<div class="grader-details-col">'
         + (fix ? graderFixHtml(fix, score) : '');
 
-    // Email ask FIRST, directly under the score (12-21 lead fix). May-Jun 2026 it sat here and
-    // 37-48% of graders gave an email; the 07-03 rebuild moved it below the issues, the $1 pitch
-    // and (12-10) the next-step links, framed as a consolation, and the rate fell to 11-15%.
-    var reportHead = issues.length
-        ? 'Get your full report free: all ' + issues.length + (issues.length === 1 ? ' issue' : ' issues') + ' and how to fix each one'
-        : 'Get your full report free';
-    html += '<div class="grader-email-capture" id="graderEmailCapture" data-variant="' + GRADER_EMAIL_VARIANT + '">'
-      + '<h4>' + reportHead + '</h4>'
-      + '<p>We email the complete breakdown: every issue with the fix you can make yourself, plus the strengths worth keeping.</p>'
-      + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
-        + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false">'
-          // The note sits in a band that is always reserved; a typo hint takes its place, so nothing moves.
-          + '<p class="grader-email-note">Your report, plus up to three follow-up tips. Unsubscribe anytime.</p></div>'
-        + '<button type="submit" class="submit-btn submit-btn--inline" id="graderEmailBtn">'
-          + '<span class="submit-btn__label">Email my free report</span>'
-        + '</button>'
-      + '</form>'
-    + '</div>';
-
     // 80 and up (12-28): the score is for the writing. Matching it to a job is what the $1 buys, so that is the reason given.
     if (writingOnly) {
         html += '<div class="grader-highscore-callout">'
@@ -764,6 +745,27 @@ function renderGraderResult(d) {
           + '</button>'
         + '</div>';
     }
+
+    // Email ask in the first view (12-21 lead fix); from 80 up the match box sits above it (12-28). May-Jun 2026 it sat here and
+    // 37-48% of graders gave an email; the 07-03 rebuild moved it below the issues, the $1 pitch
+    // and (12-10) the next-step links, framed as a consolation, and the rate fell to 11-15%.
+    var reportHead = issues.length
+        ? 'Get your full report free: all ' + issues.length + (issues.length === 1 ? ' issue' : ' issues') + ' and how to fix each one'
+        : 'Get your full report free';
+    html += '<div class="grader-email-capture" id="graderEmailCapture" data-variant="' + GRADER_EMAIL_VARIANT + '">'
+      + '<h4>' + reportHead + '</h4>'
+      + '<p>We email the complete breakdown: every issue with the fix you can make yourself, plus the strengths worth keeping.</p>'
+      + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
+        + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false">'
+          // The note sits in a band that is always reserved; a typo hint takes its place, so nothing moves.
+          // What we keep for the tips: exactly what the email workflow stores (privacy.html says the same).
+          + '<p class="grader-email-note">Your report, plus up to three follow-up tips. For the tips we keep '
+            + (fix ? 'one line, its fix and ' : '') + 'up to 4 problems, for 10 days at most. Unsubscribe anytime.</p></div>'
+        + '<button type="submit" class="submit-btn submit-btn--inline" id="graderEmailBtn">'
+          + '<span class="submit-btn__label">Email my free report</span>'
+        + '</button>'
+      + '</form>'
+    + '</div>';
 
     // Below 90: show the diagnosis first (you cannot sell a fix for problems
     // the buyer cannot see), then lead with the $1 fix, banded by pain level.

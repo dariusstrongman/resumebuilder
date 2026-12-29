@@ -58,7 +58,7 @@ if (process.argv.includes('--run')) {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' };
 const CDN = 'https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net';
 const CSP = `default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: ${CDN}; worker-src 'self' blob: ${CDN}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'`;
-const EXAMPLES = [['weak', 'Weak resume'], ['middle', 'Middle resume'], ['good', '80 or more, with a weak line'], ['good-nofix', '80 or more, no weak line'], ['strong', '90 or more, with a weak line (score set by hand)'], ['nofix', 'Under 80, no line to fix'], ['long', 'Very long line'], ['posting', 'A job posting pasted by mistake'], ['old', 'Old answer without the new field'], ['weak&sent=1', 'Email sent']];
+const EXAMPLES = [['weak', 'Weak resume'], ['middle', 'Middle resume'], ['good', '80 or more, with a weak line'], ['good-nofix', '80 or more, no weak line'], ['strong', '90 or more, no weak line'], ['nofix', 'Under 80, no line to fix'], ['terrible', 'Terrible resume'], ['long', 'Very long line'], ['posting', 'A job posting pasted by mistake'], ['old', 'Old answer without the new field'], ['weak&sent=1', 'Email sent']];
 
 // Runs first on every page: outside calls go to this server or get a made-up "ok".
 const SHIM = `<script>(function(){
@@ -94,7 +94,7 @@ function previewPage() {
   return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grade fix preview</title>
 <style>body{font:17px/1.5 system-ui,sans-serif;color:#0B1F3A;max-width:720px;margin:40px auto;padding:0 20px}h1{font-size:30px;line-height:1.2}a{color:#0B1F3A;font-weight:600}.go{display:inline-block;background:#FFB547;padding:14px 20px;border-radius:12px;text-decoration:none}ul{list-style:none;padding:0}li{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 0;border-top:1px solid #D9DFEA}li b{flex:1 1 260px}</style>
 <h1>Free grade with one line fixed</h1><p>Paste or upload any resume and grade it for real. ${Math.floor((CAP - used) / 2)} real grades left. The text is not saved.</p>
-<p><a class="go" href="/resume-grader.html">Grade a resume</a></p><h2>Ready examples</h2><p>Made-up people. The label says when a score was set by hand.</p><ul>${rows}</ul>
+<p><a class="go" href="/resume-grader.html">Grade a resume</a></p><h2>Ready examples</h2><p>Made-up people. Real answers from the live grader's model, run on a test copy.</p><ul>${rows}</ul>
 <p>Email, payment and analytics are switched off here.</p></html>`;
 }
 const send = (res, code, type, body) => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': CSP }); res.end(body); };
