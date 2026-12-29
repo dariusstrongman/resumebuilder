@@ -1,0 +1,55 @@
+/* paper.css (12-29): the resume on paper (paper.js) and the one failed state (fail.js) */
+.paper { display: grid; gap: 14px; width: 100%; max-width: 816px; margin: 0 auto; }
+.paper__sheet { margin: 0; }
+.paper__page { box-sizing: border-box; display: block; width: 100%; height: auto; aspect-ratio: 8.5 / 11; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px #dfe5ef, 0 16px 34px -22px rgba(11, 31, 58, .45); }
+.paper__count { margin: 7px 0 0; color: #4a546b; font: 600 12.5px/18px var(--f-text, Figtree, system-ui, sans-serif); text-align: center; }
+.paper__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre-wrap; }
+.paper--none { gap: 12px; justify-items: center; align-content: center; min-height: 220px; padding: 28px; border: 1px solid #dfe5ef; border-radius: 12px; background: #fff; color: #4a546b; text-align: center; font: 400 15px/1.5 var(--f-text, Figtree, system-ui, sans-serif); }
+.paper--none p { margin: 0; }
+.paper__open { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #0b1f3a; color: #fff !important; font-weight: 700; text-decoration: none; }
+/* the wait */
+.paper__frame { position: relative; overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px #dfe5ef, 0 16px 34px -22px rgba(11, 31, 58, .45); }
+.paper__frame .paper__page { box-shadow: none; }
+.paper__own { overflow: hidden; padding: 7.5% 8.5%; color: #26324a; font: 400 clamp(8.5px, 1.65cqw, 13.5px)/1.5 var(--f-text, Figtree, system-ui, sans-serif); text-align: left; }
+.paper__frame { container-type: inline-size; }
+.paper__own p { margin: 0 0 .28em; overflow-wrap: anywhere; }
+.paper__own .own-name { margin: 0 0 .3em; color: #0b1f3a; font: 600 2.1em/1.15 var(--f-disp, Newsreader, Georgia, serif); }
+.paper__own .own-head { margin: 1em 0 .4em; padding-bottom: .2em; border-bottom: 1px solid #cfd8e6; color: #0b1f3a; font-weight: 750; letter-spacing: .05em; }
+.paper__own .own-item { padding-left: 1.1em; text-indent: -.9em; }
+.paper__own .own-item::before { content: "\2022"; display: inline-block; width: .9em; text-indent: 0; color: #6b7a93; }
+.paper__own .own-bar { height: .8em; border-radius: 4px; background: #e6ebf4; }
+.paper__own .own-bar--head { height: 1.1em; margin-top: 1.4em; background: #d5deec; }
+/* two soft lights follow each other down the page, a sheen crosses the lines: something is always on its way */
+.paper__light { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.paper__light i { position: absolute; left: 0; right: 0; will-change: transform; }
+.paper__light i:nth-child(1), .paper__light i:nth-child(2) { top: 0; height: 26%; background: linear-gradient(180deg, rgba(255, 181, 71, 0), rgba(255, 181, 71, .17) 78%, rgba(255, 181, 71, .42) 97%, rgba(255, 181, 71, 0)); transform: translateY(-105%); animation: paper-light 5.2s linear infinite; }
+.paper__light i:nth-child(2) { animation-delay: -2.6s; }
+.paper__light i:nth-child(3) { top: 0; bottom: 0; left: -60%; right: auto; width: 55%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .62) 50%, rgba(255, 255, 255, 0)); animation: paper-sheen 2.4s linear infinite; }
+@keyframes paper-light { to { transform: translateY(395%); } }
+@keyframes paper-sheen { to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) {
+  .paper__light i:nth-child(1) { inset: 0; height: auto; transform: none; background: rgba(255, 181, 71, .13); animation: paper-breathe 2.2s ease-in-out infinite alternate !important; }
+  .paper__light i:nth-child(2), .paper__light i:nth-child(3) { display: none; }
+}
+@keyframes paper-breathe { from { opacity: .1; } to { opacity: 1; } }
+
+/* one failed state, everywhere */
+.fail { box-sizing: border-box; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 11px; align-items: start; padding: 14px 16px; border: 0; border-radius: 12px; background: #f3f5fa; color: #26324a; text-align: left; font: 400 15px/21px var(--f-text, Figtree, system-ui, sans-serif); }
+.fail[hidden] { display: none !important; }
+.fail:focus { outline: 0; }
+.fail:focus-visible { outline: 3px solid var(--focus, #ffb547); outline-offset: 2px; }
+.fail__icon { grid-row: 1 / span 3; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffe3a8; color: #0b1f3a; font: 800 15px/1 var(--f-text, Figtree, system-ui, sans-serif); }
+.fail__title { grid-column: 2; margin: 0; color: #0b1f3a; font-weight: 750; }
+.fail__line { grid-column: 2; margin: 0; text-wrap: pretty; }
+.fail__acts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fail__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid #c3cede; border-radius: 10px; background: #fff; color: #0b1f3a; font: 700 14px/1.2 var(--f-text, Figtree, system-ui, sans-serif); text-decoration: none; cursor: pointer; }
+.fail__btn:hover { border-color: #0b1f3a; }
+.fail__btn:first-child { border-color: #0b1f3a; background: #0b1f3a; color: #fff; }
+.fail__btn:disabled { opacity: .6; cursor: default; }
+/* beside a form's own button there is no second button: the words take the place kept for the page advice */
+.fail--slim { gap: 0 9px; grid-template-columns: 20px minmax(0, 1fr); padding: 6px 10px 6px 8px; font-size: 13px; line-height: 18px; }
+.fail--slim .fail__icon { width: 18px; height: 18px; font-size: 12px; }
+.fail--slim .fail__acts { display: inline; margin: 0; }
+.fail--slim .fail__btn, .fail--slim .fail__btn:first-child { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: #0b1f3a; font: inherit; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; position: relative; }
+.fail--slim .fail__btn::after { content: ""; position: absolute; inset: -13px -6px; }
+.fail--slim .fail__line .fail__btn { margin-left: 4px; }

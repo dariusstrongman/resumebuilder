@@ -1,0 +1,68 @@
+/* fail.js (12-29): what a person reads when something does not work, in one style. Every failure becomes a short title, one plain line and
+   the next step. "You weren't charged" and "No credit was used" are said only when that is known (what); when it is not known the words say so
+   and offer a check. No codes on screen: the reference goes into the support mail's subject.
+   ATSFail.read(error, { run, what })  -> { cause, title, line, act, ref }     run: a code or Pro order (a credit may be involved)
+   ATSFail.show(host, info, acts, { slim, focus })   acts: { retry, signin, paste, check, reset, upload } */
+(function (root) {
+  var SAFE = 'Your resume and choices are still here.';
+  var MAIL = 'contact@atshack.com';
+  var last = '';
+  function raw(e) { return typeof e === 'string' ? e : (e && (e.error || e.message)) || ''; }
+  function ref() {
+    try { var t = JSON.parse(sessionStorage.getItem('atshack:tailor:order') || 'null'); if (t && t.ticket) return t.ticket.slice(0, 8).toUpperCase(); } catch (_) {}
+    return new Date().toISOString().slice(2, 16).replace(/\D/g, '');
+  }
+  function read(error, o) {
+    o = o || {};
+    var t = raw(error), name = error && error.name, run = !!o.run, info;
+    // what is known about money: nothing left the page, or the server said so itself
+    var told = /credit was not used|not used\.|wasn.?t charged|not charged/i.test(t), before = o.sent === false;
+    var money = !run ? 'You weren’t charged.' : told || before ? 'No credit was used.' : '';
+    function is(re) { return re.test(t); }
+    if (root.navigator && navigator.onLine === false) info = { cause: 'offline', title: 'You’re offline.', line: 'Nothing was sent. ' + SAFE + ' Connect and try again.' };
+    else if (o.unknown || is(/could not confirm whether your resume finished/i)) info = { cause: 'unknown', title: 'We couldn’t confirm this one.', line: 'It may still finish and arrive by email. Please don’t order again yet.', act: 'check' };
+    else if (is(/sign in again|must be signed in|sign in to|401/i)) info = { cause: 'signin', title: 'Your sign-in has expired.', line: 'Sign in again to use your account. ' + (run ? 'No credit was used. ' : '') + 'Your resume stays here.', act: 'signin' };
+    else if (is(/free grades for today|too many (?:attempts|tries)|try again in an hour/i)) info = { cause: 'limit', title: is(/grades/i) ? 'That’s today’s 5 free grades.' : 'That was a lot of tries.', line: is(/grades/i) ? 'You can grade again tomorrow, or have your resume tailored for $1.' : 'Wait a little and try again. ' + SAFE, act: is(/grades/i) ? 'tailor' : '' };
+    else if (is(/no uses remaining|no uses left/i)) info = { cause: 'limit', title: 'This code has no uses left.', line: 'Remove it to pay $1, or use another code. ' + SAFE };
+    else if (is(/looks like a job posting|holds? a job posting/i)) info = { cause: 'posting', title: 'That looks like a job posting.', line: 'Put your resume in the resume box. The posting goes in the box beside it.' };
+    else if (is(/scanned|image-based|read (?:enough text|that file|this PDF|this Word|your file)|text-based|could not (?:parse|extract)|Canva/i)) info = { cause: 'file', title: 'We couldn’t read that file.', line: 'It may be a scan or a picture. Paste the text instead, or try a Word file.', act: 'paste' };
+    else if (is(/over 5 ?MB/i)) info = { cause: 'file', title: 'That file is over 5 MB.', line: 'Choose a smaller one, or paste the text.', act: 'paste' };
+    else if (is(/as \.docx|\.doc format|PDF or Word|Unsupported file/i)) info = { cause: 'file', title: 'We need a PDF or a Word .docx.', line: 'Save it as one of those, or paste the text.', act: 'paste' };
+    else if (is(/reader (?:did not|not) load|reader unavailable/i)) info = { cause: 'file', title: 'The file reader didn’t load.', line: 'Check your connection, or paste the text instead.', act: 'paste' };
+    else if (is(/over 50,000|too long/i)) info = { cause: 'long', title: 'That text is too long.', line: 'Keep the resume under 50,000 characters and try again.' };
+    else if (is(/over 20,000/i)) info = { cause: 'long', title: 'That posting is too long.', line: 'Paste the main part: title, duties and requirements.' };
+    else if (is(/posting text itself|link/i) && is(/posting/i)) info = { cause: 'need', title: 'We need the words, not the link.', line: 'Copy the job posting’s text and paste it in the box.' };
+    else if (is(/full job posting|50 characters of the job/i)) info = { cause: 'need', title: 'Add the job posting.', line: 'Paste the whole text, or choose “Clean up” if you have no posting.' };
+    else if (is(/upload your resume or paste|resume text is missing|paste or upload|at least (?:50|100) characters/i)) info = { cause: 'need', title: 'Add your resume first.', line: 'Choose a file or paste the full text.', act: o.paste ? 'paste' : '' };
+    else if (is(/checkout canceled/i)) info = { cause: 'canceled', title: 'Checkout closed.', line: 'You weren’t charged. ' + SAFE };
+    else if (is(/still (?:reading|being processed|processing)|request may still be running/i)) info = { cause: 'busy', title: 'Still working on your last one.', line: 'Give it a minute and check your email before you send it again.' };
+    else if (name === 'ServerError' || is(/busy right now|temporarily unavailable|server error|\b50[0-9]\b/i)) info = { cause: 'down', title: 'Our side is having trouble.', line: SAFE + ' ' + (money || 'Try again in a minute.'), act: 'retry' };
+    else if (name === 'TimeoutError' || name === 'AbortError' || is(/timed? ?out|aborted|took too long/i)) info = { cause: 'slow', title: 'That took too long.', line: SAFE + ' ' + (money || 'Try again.'), act: 'retry' };
+    else if (name === 'TypeError' || is(/network|failed to fetch|load failed|couldn.t reach/i)) info = { cause: 'network', title: 'The connection dropped.', line: SAFE + ' ' + (money || 'Try again.'), act: 'retry' };
+    else info = { cause: 'other', title: 'That didn’t go through.', line: SAFE + ' ' + (money || 'Try again, or write to us.'), act: 'retry' };
+    info.ref = ref(); info.money = money; info.run = run; last = info.cause;
+    return info;
+  }
+  var LABEL = { retry: 'Try again', signin: 'Sign in', paste: 'Paste text instead', check: 'Check again', tailor: 'Tailor it for $1' };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function support(info) { return 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Help with my resume (ref ' + info.ref + ')'); }
+  function show(host, info, acts, o) {
+    acts = acts || {}; o = o || {};
+    if (!info) { host.hidden = true; host.replaceChildren(); host.removeAttribute('data-cause'); return; }
+    host.className = 'fail' + (o.slim ? ' fail--slim' : ''); host.setAttribute('role', 'alert'); host.tabIndex = -1; host.dataset.fail = ''; host.dataset.cause = info.cause;
+    var icon = el('span', 'fail__icon', '!'), title = el('p', 'fail__title', info.title), line = el('p', 'fail__line', info.line), row = el('span', 'fail__acts');
+    icon.setAttribute('aria-hidden', 'true');
+    function add(name) {
+      var run = acts[name], link = name === 'signin' && !run ? '/login.html?next=' + encodeURIComponent(location.pathname + location.search) : name === 'tailor' && !run ? '/tailor/' : '';
+      if (!run && !link) return;
+      var b = el(link ? 'a' : 'button', 'fail__btn', LABEL[name]);
+      if (link) b.href = link; else { b.type = 'button'; b.onclick = function () { if (b.disabled) return; b.disabled = true; run(b); }; }
+      if (o.slim) line.append(' ', b); else row.append(b);
+    }
+    if (info.act && !(o.slim && info.act === 'retry')) add(info.act);   // a form's own button is its Try again
+    if (!o.slim && (info.cause === 'other' || info.cause === 'down' || info.cause === 'unknown')) { var m = el('a', 'fail__btn', 'Email us'); m.href = support(info); row.append(m); }
+    host.hidden = false; host.replaceChildren(icon, title, line); if (row.childElementCount) host.append(row);
+    if (o.focus !== false) { host.focus({ preventScroll: true }); var r = host.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) host.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+  }
+  root.ATSFail = { read: read, show: show, support: support };
+})(window);
