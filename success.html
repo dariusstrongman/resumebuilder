@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/assets/dash.css">
     <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261221y">
     <link rel="stylesheet" href="/assets/menubar.css">
-</head>
+<link rel="stylesheet" href="/assets/gap-report.css?v=20261229a"></head>
 <body class="dash dash--success">
 <!-- ats-menubar:start (stamped from /assets/menubar.html by _tools/atshack_menubar_stamp.py; edit menubar.html, then re-stamp) -->
 <style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
@@ -189,9 +189,9 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth-config.js"></script>
-<script src="/assets/file-names.js?v=20261229a"></script><script src="/assets/edit-link.js"></script>
+<script src="/assets/file-names.js?v=20261229a"></script><script src="/assets/gap-report.js?v=20261229a"></script><script src="/assets/edit-link.js"></script>
 <script src="/assets/friendly-error.js?v=20261224w"></script>
-<script src="/assets/handoff-store.js?v=20261229c"></script>
+<script src="/assets/handoff-store.js?v=20261229e"></script>
 <script>
 (function() {
     // Animate loading steps
@@ -487,44 +487,13 @@
         } catch(e) {}
 
         var preview = document.getElementById('preview');
-        var atsHtml = data.ats_report ? renderAtsCard(data.ats_report) : '';
-        preview.innerHTML = atsHtml + '<div class="success-preview-label">PREVIEW</div><div class="resume-preview">' + formatResume(data.resume_text) + '</div>';
+        // GAP_REPORT: files first; the report has its own box above the preview and is asked for after the page is drawn
+        var gapBox = !isPack && resumeTool !== 'cleanup' ? '<section class="gap" id="gapReport"></section>' : '';
+        preview.innerHTML = gapBox + '<div class="success-preview-label">PREVIEW</div><div class="resume-preview">' + formatResume(data.resume_text) + '</div>';
         if (data.cover_letter_text) {
             preview.innerHTML += '<details class="success-cover"><summary>View cover letter</summary><div class="resume-preview" style="margin-top:.8rem;">' + formatResume(data.cover_letter_text) + '</div></details>';
         }
-    }
-
-    function renderAtsCard(rep) {
-        if (!rep || typeof rep.score !== 'number') return '';
-        var sc = rep.score;
-        var cls = sc >= 80 ? 'ats-card__score--good' : sc >= 60 ? 'ats-card__score--ok' : 'ats-card__score--low';
-        function chips(arr, kind) {
-            if (!arr || !arr.length) return '<span class="ats-chip ats-chip--empty">--</span>';
-            return arr.map(function(s) { return '<span class="ats-chip ats-chip--' + kind + '">' + esc(s) + '</span>'; }).join('');
-        }
-        var underHtml = '';
-        if (Array.isArray(rep.skills_underused) && rep.skills_underused.length) {
-            underHtml = '<div class="ats-card__row"><h5>Underused</h5><div class="ats-chips">'
-                + rep.skills_underused.map(function(o) {
-                    return '<span class="ats-chip ats-chip--warn" title="JD mentions ' + (o.jd_count||0) + 'x, your resume ' + (o.resume_count||0) + 'x">' + esc(o.skill || '') + ' <span class="ats-chip__count">' + (o.resume_count||0) + '/' + (o.jd_count||0) + '</span></span>';
-                }).join('') + '</div></div>';
-        }
-        var recsHtml = '';
-        if (Array.isArray(rep.recommendations) && rep.recommendations.length) {
-            recsHtml = '<div class="ats-card__recs"><h5>Quick wins</h5><ol>' + rep.recommendations.map(function(r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>';
-        }
-        return '<div class="ats-card">'
-            + '<div class="ats-card__head">'
-            +   '<div class="ats-card__score ' + cls + '"><span class="ats-card__score-value">' + sc + '</span><span class="ats-card__score-label">ATS match</span></div>'
-            +   '<p class="ats-card__summary">' + esc(rep.summary || '') + '</p>'
-            + '</div>'
-            + '<div class="ats-card__body">'
-            +   '<div class="ats-card__row"><h5>Matched</h5><div class="ats-chips">' + chips(rep.skills_matched, 'good') + '</div></div>'
-            +   '<div class="ats-card__row"><h5>Missing</h5><div class="ats-chips">' + chips(rep.skills_missing, 'bad') + '</div></div>'
-            +   underHtml
-            + '</div>'
-            + recsHtml
-            + '</div>';
+        if (gapBox) ATSGapReport.mount(document.getElementById('gapReport'), { result: data, session: isPromo ? '' : sessionId });
     }
 
     function formatResume(text) {

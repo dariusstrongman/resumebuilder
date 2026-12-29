@@ -11,18 +11,22 @@
 .ab button:hover{color:var(--ink);background:#E2E7F1}.ab button[aria-pressed=true]:hover{background:#1B3A66;color:#fff}
 .ab button[aria-pressed=true]{background:var(--field);color:#fff}
 .ab button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.sheets{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+/* two sheets of paper: same width and height, letter proportion or taller when the text needs it. One alone keeps its size: the other waits hidden in the same cell. */
+.sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:28px}
+.sheets>div{display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);container-type:inline-size}
+.sheets>div>.rz{min-height:129.42cqw;max-height:none}
 .sheets>div>.k{display:flex;justify-content:space-between;align-items:center;font:800 12.5px var(--f-text);letter-spacing:.07em;text-transform:uppercase;color:var(--kick);margin:0 0 12px}
 .sheets .rz{box-shadow:0 30px 60px -36px rgba(11,31,58,.5),0 0 0 1px #E1E6F0}
 .sheets .bad .rz{font-family:"Times New Roman",Georgia,serif;background:#FDFDFB}
-.sheets[data-show=before] .s-after,.sheets[data-show=after] .s-before{display:none}
-.sheets[data-show=before],.sheets[data-show=after]{grid-template-columns:minmax(0,640px);justify-content:center}
+.sheets[data-show=before]>div,.sheets[data-show=after]>div{grid-area:1/1}
+.sheets[data-show=before] .s-after,.sheets[data-show=after] .s-before{visibility:hidden}
+.sheets[data-show=before],.sheets[data-show=after]{grid-template-columns:minmax(0,calc(50% - 14px));justify-content:center}
 .kwmap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;list-style:none;margin:0;padding:0;counter-reset:k}
 .kwmap li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
 .kwmap li b{font-size:16px}.kwmap li span{color:var(--ink-2);font-size:14px}
 .kwmap li.miss{background:#FFF6F3;border-color:#F0C9BF}.kwmap li.miss b{color:var(--bad)}
 .others{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 0;font-weight:600}
-@media (max-width:1000px){.sheets{grid-template-columns:1fr}.kwmap{grid-template-columns:1fr 1fr}}
+@media (max-width:1000px){.sheets>div>.k{min-height:36px;align-items:end}.sheets,.sheets[data-show]{grid-template-columns:minmax(0,1fr)}.kwmap{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.kwmap{grid-template-columns:1fr}.ab{width:100%}.ab button{flex:1;padding:10px 8px}}
 /* roadmap */
 .verdict{background:#fff;color:var(--ink);border-radius:20px;padding:24px;box-shadow:0 40px 80px -36px rgba(0,0,0,.65)}

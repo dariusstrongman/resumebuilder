@@ -77,6 +77,13 @@ async function pickUpLate(ticket, started) {
   return { error: LATE_GIVE_UP_MESSAGE };
 }
 
+// GAP_REPORT: a Tailor order made with a code or Pro keeps its ticket, so the results page can ask for the gap report afterwards.
+// The server's copy under the ticket goes away by itself after 30 minutes.
+function keepGapTicket(result, body, ticket) {
+  if (ticket && result?.resume_text && !result.ats_report && body.job_posting) result.gap = { ticket, job: body.job_posting };
+  return result;
+}
+
 export async function requestTailoring(body) {
   const started = Date.now();
   const ticket = body.include_cover_letter || body.promo_code || body.user_id || body.access_token ? resultTicket() : null;
@@ -87,12 +94,13 @@ export async function requestTailoring(body) {
     try {
       sent = await postTailor(ticket ? { ...body, result_ticket: ticket } : body);
     } catch (error) {
-      if (late()) return await pickUpLate(ticket, started);
+      if (late()) return keepGapTicket(await pickUpLate(ticket, started), body, ticket);
       throw error;
     }
     const { response, result } = sent;
-    if (late() && (!result || response.status >= 500)) return await pickUpLate(ticket, started);
-    if (ticket && result) {
+    keepGapTicket(result, body, ticket);
+    if (late() && (!result || response.status >= 500)) return keepGapTicket(await pickUpLate(ticket, started), body, ticket);
+    if (ticket && result && !result.gap) {
       // answered directly (result or error): drop the copy the server keeps under the ticket
       postTailor({ mode: 'tailor_result', result_ticket: ticket, discard: true }, CHECK_TIMEOUT_MS).catch(() => {});
     }
@@ -179,7 +187,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229c');
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229e');
         progress = showWorkspaceProgress(body);
       }
       const result = await requestTailoring(body);
@@ -195,7 +203,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229c');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229e');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);

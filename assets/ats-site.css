@@ -1081,6 +1081,6 @@ html.pm-open{overflow:hidden}
 /* sample resume sheets: two roles under one employer */
 .rz-co.rz-roles{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-style:normal;color:#1A1B1D}
 .rz-roles>b{font-weight:700}
-.rz-roles>b+span{white-space:nowrap;font-size:12px;color:#4A4D52}
+.rz-roles>b+span{white-space:nowrap;font-size:12px;color:#4A4D52;text-align:right}
 .rz-roles>span+b{margin-top:4px}
 .rz-roles>span+b+span{margin-top:4px}

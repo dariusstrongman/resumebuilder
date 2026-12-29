@@ -200,7 +200,8 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
     <section class="tp-checks" aria-labelledby="tp-checks-title" hidden>
       <h3 id="tp-checks-title">Check before you send</h3>
       <ul></ul>
-    </section>`;
+    </section>
+    <section class="gap" hidden></section>`;
   const select = (selector) => dialog.querySelector(selector);
   const title = select('#tp-title');
   const status = select('.tp-status');
@@ -347,6 +348,7 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
       checkList.append(bullet);
     }
     checks.hidden = !checkList.childElementCount;
+    if (tailoring && !paid) window.ATSGapReport.mount(select('.gap'), { result });
     dismiss.hidden = false;
     if (moveFocus) dismiss.focus({ preventScroll: true });
   }

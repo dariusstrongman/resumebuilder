@@ -1329,9 +1329,9 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var kind = tool === 'cleanup' ? 'cleanup' : undefined;
     var runContext = (promo || isProUnderCap()) ? 'tailorRun' : 'tailor';
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261229c');
+        var flow = await import('/assets/tailor-flow.js?v=20261229e');
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261229c');
+            var view = await import('/assets/tailor-progress.js?v=20261229e');
             progress = view.showWorkspaceProgress(data);
         }
         var resp = await flow.requestTailoring(data);
@@ -1543,6 +1543,7 @@ function showResult(data) {
     html += '</div>';
 
     if (data.resume_text) {
+        if (data.gap || data.ats_report) html += '<section class="gap" id="gapReport"></section>';
         html += '<div class="resume-preview">' + formatResumePreview(data.resume_text) + '</div>';
         html += '<button onclick="copyResume()" class="btn btn-sm" style="margin-top:.75rem;background:var(--bg-card);color:var(--text-mid);border:1px solid var(--border);" id="copyBtn">Copy Resume Text</button>';
     }
@@ -1559,6 +1560,8 @@ function showResult(data) {
     }
 
     content.innerHTML = html;
+    var gapBox = document.getElementById('gapReport');
+    if (gapBox && window.ATSGapReport) ATSGapReport.mount(gapBox, { result: data });
     content.onclick = function(event) {
         if (event.target.closest('a[download]')) window.ATSAnalytics?.track('download', {
             tool: getResumeMode(), file_extension: 'pdf'
