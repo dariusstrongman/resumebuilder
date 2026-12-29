@@ -189,9 +189,9 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth-config.js"></script>
-<script src="/assets/edit-link.js"></script>
+<script src="/assets/file-names.js?v=20261229a"></script><script src="/assets/edit-link.js"></script>
 <script src="/assets/friendly-error.js?v=20261224w"></script>
-<script src="/assets/handoff-store.js?v=20261224u"></script>
+<script src="/assets/handoff-store.js?v=20261229c"></script>
 <script>
 (function() {
     // Animate loading steps
@@ -441,21 +441,22 @@
         // The resume is ready but the checked cover letter is not: say so plainly.
         document.getElementById('letterDelayed').hidden = !data.cover_letter_delayed || !!data.cover_pdf_base64;
 
+        var names = ATSFileNames.forOrder(data);
         var btns = document.getElementById('downloadBtns');
         var html = '';
         if (data.resume_pdf_base64) {
-            html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="resume.pdf" class="submit-btn submit-btn--inline" onclick="trackDownload(\'resume_pdf\')"><span class="submit-btn__label">Download Resume PDF</span></a>';
+            html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="' + names.resume.pdf + '" class="submit-btn submit-btn--inline" onclick="trackDownload(\'resume_pdf\')"><span class="submit-btn__label">Download Resume PDF</span></a>';
         } else {
             html += '<button onclick="downloadPdfFallback()" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Download Resume PDF</span></button>';
         }
         if (data.resume_docx_base64) {
-            html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.resume_docx_base64 + '" download="resume.docx" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'resume_docx\')"><span class="submit-btn__label">Download Word</span></a>';
+            html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.resume_docx_base64 + '" download="' + names.resume.docx + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'resume_docx\')"><span class="submit-btn__label">Download Word</span></a>';
         }
         if (data.cover_pdf_base64) {
-            html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="cover_letter.pdf" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_pdf\')"><span class="submit-btn__label">Cover Letter PDF</span></a>';
+            html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="' + names.cover_letter.pdf + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_pdf\')"><span class="submit-btn__label">Cover Letter PDF</span></a>';
         }
         if (data.cover_docx_base64) {
-            html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.cover_docx_base64 + '" download="cover_letter.docx" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_docx\')"><span class="submit-btn__label">Cover Letter Word</span></a>';
+            html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.cover_docx_base64 + '" download="' + names.cover_letter.docx + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_docx\')"><span class="submit-btn__label">Cover Letter Word</span></a>';
         }
         html += '<span id="editLinkSlot"></span>';
         // 12-12: a resume paid here ($1) opens in the free builder with NO second $1. The paid Checkout session id rides with the text;

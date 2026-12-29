@@ -122,11 +122,12 @@ function comparison(before, after, addedTerms) {
 }
 
 function addDownloads(container, result, tool) {
+  const names = window.ATSFileNames.forOrder(result);
   const files = [
-    ['resume_pdf_base64', 'application/pdf', 'resume.pdf', 'Download PDF'],
-    ['resume_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'resume.docx', 'Download Word'],
-    ['cover_pdf_base64', 'application/pdf', 'cover_letter.pdf', 'Cover letter PDF'],
-    ['cover_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'cover_letter.docx', 'Cover letter Word']
+    ['resume_pdf_base64', 'application/pdf', names.resume.pdf, 'Download PDF'],
+    ['resume_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.resume.docx, 'Download Word'],
+    ['cover_pdf_base64', 'application/pdf', names.cover_letter.pdf, 'Cover letter PDF'],
+    ['cover_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.cover_letter.docx, 'Cover letter Word']
   ];
   for (const [key, mime, filename, label] of files) {
     if (!result[key]) continue;

@@ -1329,9 +1329,9 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var kind = tool === 'cleanup' ? 'cleanup' : undefined;
     var runContext = (promo || isProUnderCap()) ? 'tailorRun' : 'tailor';
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261229a');
+        var flow = await import('/assets/tailor-flow.js?v=20261229c');
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261224u');
+            var view = await import('/assets/tailor-progress.js?v=20261229c');
             progress = view.showWorkspaceProgress(data);
         }
         var resp = await flow.requestTailoring(data);
@@ -1525,18 +1525,20 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function showResult(data) {
+    var names = ATSFileNames.forOrder(data);
+    window._lastResult = data;
     var area = document.getElementById('resultArea');
     var content = document.getElementById('resultContent');
     var btn = document.getElementById('submitBtn');
 
     var html = '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">';
     if (data.resume_pdf_base64) {
-        html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="resume.pdf" class="btn">Download Resume PDF</a>';
+        html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="' + names.resume.pdf + '" class="btn">Download Resume PDF</a>';
     } else if (data.resume_text) {
         html += '<button onclick="printResume()" class="btn">Download Resume PDF</button>';
     }
     if (data.cover_pdf_base64) {
-        html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="cover_letter.pdf" class="btn" style="background:var(--green)">Download Cover Letter PDF</a>';
+        html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="' + names.cover_letter.pdf + '" class="btn" style="background:var(--green)">Download Cover Letter PDF</a>';
     }
     html += '</div>';
 
@@ -1638,7 +1640,7 @@ function printResume() {
             heightLeft -= pageHeight;
         }
 
-        pdf.save('resume.pdf');
+        pdf.save(window.ATSFileNames ? ATSFileNames.forOrder(window._lastResult, text).resume.pdf : 'Resume.pdf');
         window.ATSAnalytics?.track('download', { tool: getResumeMode(), file_extension: 'pdf' });
         document.body.removeChild(container);
     }).catch(function() {
