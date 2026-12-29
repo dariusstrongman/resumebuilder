@@ -127,7 +127,7 @@ var jobField = document.getElementById('jobField');
 var coverLetterWrap = document.getElementById('coverLetterWrap');
 var formCardLabel = document.getElementById('formCardLabel');
 var formCardStep = document.getElementById('formCardStep');
-var coverNoteTailor = coverLetterWrap && coverLetterWrap.querySelector('[data-cover-note]')?.textContent;
+var coverNoteTailor = coverLetterWrap && (coverLetterWrap.querySelector('[data-cover-note]')?.dataset.coverNote || coverLetterWrap.querySelector('[data-cover-note]')?.textContent);
 function getResumeMode() {
     var checked = document.querySelector('input[name="resumeMode"]:checked');
     return checked ? checked.value : 'tailor';
@@ -160,7 +160,16 @@ function currentPriceLabel() {
     if (isProUnderCap()) return 'Free with Pro';
     return coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
 }
+// FIRST_FRAME: a refresh opens on the price it had ("Free with Pro", "Free with code"). It stays until the plan or the code has been read
+// again, so the button never says $1.00 in between. Any change by the person, or 5 seconds, ends the wait.
+var priceHold = !!(window.ATSFirstFrame && window.ATSFirstFrame.painted && document.querySelector('form[data-free-tailoring]'));
+function endPriceHold() { if (priceHold) { priceHold = false; refreshPriceLabel(); } }
+if (priceHold) {
+    ['input', 'change', 'click'].forEach(function(type) { document.addEventListener(type, function(e) { if (e.isTrusted) endPriceHold(); }, true); });
+    setTimeout(endPriceHold, 5000);
+}
 function refreshPriceLabel() {
+    if (priceHold) return;
     var totalEl = document.getElementById('btnPrice');
     if (totalEl) totalEl.textContent = currentPriceLabel();
     var tailorForm = document.getElementById('resumeForm') || document.querySelector('form[data-go]');
@@ -258,6 +267,7 @@ async function updateProStatus(userId) {
             proStatus.isPro = false;
             cacheProStatus();
             refreshPriceLabel();
+            if (!promoChecking) endPriceHold();
             return;
         }
         proStatus.periodEnd = sub.current_period_end || null;
@@ -277,6 +287,7 @@ async function updateProStatus(userId) {
         proStatus.isPro = true;
         cacheProStatus();
         refreshPriceLabel();
+        endPriceHold();
     } catch(eFetch) {}
 }
 
@@ -343,6 +354,7 @@ function getPromoCode() {
     }
 
     function setUI(message, valid, invalid) {
+        if (priceHold && message === 'Checking…') return;   // the code that was already accepted is read again in the background
         status.textContent = message;
         input.classList.toggle('is-valid', !!valid);
         status.classList.toggle('is-valid', !!valid);
@@ -353,6 +365,7 @@ function getPromoCode() {
             closeBtn.textContent = valid ? 'Remove' : 'Cancel';
             if (focusRemove) closeBtn.focus({ preventScroll: true });
         }
+        if (message) endPriceHold();
         refreshPriceLabel();
     }
 

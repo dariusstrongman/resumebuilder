@@ -7,9 +7,6 @@ body {
   font: 400 16px/1.45 var(--f-text);
 }
 [hidden] { display: none !important; }
-/* Keep the editor's position stable when a control scrolls into view. */
-.nav2[data-scrolled] .nav2__in { height: var(--navh); }
-.nav2[data-scrolled] .pm { top: var(--navh); }
 .sr {
   position: absolute;
   width: 1px;
@@ -601,3 +598,4 @@ select { cursor: pointer; }
 .go__email .email-feedback button { position: relative; padding: 0 4px; line-height: 18px; }
 .go__email .email-feedback button::after { content: ""; position: absolute; inset: -13px -6px; }
 @container (max-width: 270px) { .go__email { grid-template-rows: 42px auto; } }
+

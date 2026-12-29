@@ -1,0 +1,5 @@
+/* builder-shell.css (12-29): the Builder's first page in the site's width and type. Loaded after the app's own styles; the app is untouched. */
+.landing .landing-main { width: min(1440px, 100% - 96px); max-width: none; padding-inline: 0; }
+.landing .landing-main h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: clamp(38px, 4.2vw, 60px); line-height: 1.04; letter-spacing: -.02em; color: #0B1F3A; }
+.landing .landing-main h2 { font-weight: 600; letter-spacing: -.015em; }
+@media (max-width: 980px) { .landing .landing-main { width: min(1200px, 100% - 48px); } }

@@ -37,7 +37,6 @@
     // 12-11 Tailor button by plan, on every page with this bar: Pro = "Tailor a resume" (no price, while Pro
     // tailorings are left), pack holder = uses left, everyone else = $1. The dashboard sends its exact numbers
     // (atshack:plan); other signed-in pages read the same two rows (subscriptions, resumego_packs) themselves.
-    var ctas = [h.querySelector('.nav2__cta'), h.querySelector('.pm .btn--main')].filter(Boolean);
     function setCta(p) {
       if (!p) return;
       try {  // remembered for the pre-paint script in menubar.html, so the next page shows the right button from frame 1
@@ -45,15 +44,7 @@
         var uu = tk && (tk.user || (tk.currentSession && tk.currentSession.user));
         if (uu) localStorage.setItem('atsPlan', JSON.stringify({ uid: uu.id, pro: !!p.pro, proLeft: p.proLeft, packCredits: p.packCredits || 0 }));
       } catch (e) {}
-      var long = 'Tailor my resume', short = 'Tailor', kind = 'pay';  // 12-13 Darius: the bar button says Tailor my resume and opens /tailor/
-      if (p.pro && p.proLeft !== 0) { long = 'Tailor a resume'; short = 'Tailor'; kind = 'pro'; }
-      else if (p.packCredits > 0) { long = 'Tailor \u00b7 ' + p.packCredits + ' use' + (p.packCredits === 1 ? '' : 's') + ' left'; short = 'Tailor \u00b7 ' + p.packCredits + ' left'; kind = 'pack'; }
-      ctas.forEach(function (b) {
-        b.setAttribute('data-plan', kind);
-        var l = b.querySelector('.long'), s = b.querySelector('.short');
-        if (l) { l.textContent = long; if (s) s.textContent = short; }
-        else b.textContent = long;
-      });
+      // 12-29 (Darius): one label on every page, whatever the plan; the page itself says what an order costs.
     }
     document.addEventListener('atshack:plan', function (e) { setCta(e.detail); });
     if (window.__atsPlan) setCta(window.__atsPlan);

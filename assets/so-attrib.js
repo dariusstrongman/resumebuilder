@@ -1,3 +1,75 @@
+/* FIRST_FRAME (12-29): a refresh goes straight to what was on the screen. This file is the first script of every page, so it runs before
+   anything is painted. Nothing is hidden: the page's own HTML starts in its last state, in this tab, for this sign-in, and the scripts then
+   find it as they would have left it. Checked frame by frame by scripts/refresh_frames.py.
+   - html[data-again] on a refresh: entrance animations and transitions do not play again (rules in ats-site.css and menubar.css).
+   - --clock: endless animations follow the clock, so a refresh does not send them back to their start.
+   - the menu bar is already in its scrolled look when the page comes back scrolled.
+   - ATSFirstFrame.keep(element): called right after a part that scripts fill in (form, dashboard). */
+(function () {
+  var html = document.documentElement, nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  var again = nav.type === 'reload', here = location.pathname + location.search + location.hash, KEEP = 'ats:keep:', Y = 'ats:y:' + here, MAX = 1500000;
+  function store(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function who() {
+    try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t = t && (t.currentSession || t); return t && t.access_token ? (t.user && t.user.id) || 'in' : 'out'; } catch (e) { return 'out'; }
+  }
+  function sum(s) { for (var h = 5381, i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return s.length + '.' + (h >>> 0); }
+  html.style.setProperty('--clock', '-' + (Date.now() % 1980000) + 'ms');
+  if (again) {
+    html.setAttribute('data-again', '');
+    addEventListener('load', function () { setTimeout(function () { html.removeAttribute('data-again'); }, 1200); });
+  }
+  // The bar shrinks once the page is scrolled. The browser puts the scroll position back only after the first layout: hold the look until then.
+  if (again && +load(Y) > 24) {
+    var hold = true, set = function () { var n = document.querySelector('.nav2'); if (hold && n && !n.hasAttribute('data-scrolled')) n.setAttribute('data-scrolled', ''); };
+    var watch = new MutationObserver(set), let_go = function () { if (!hold) return; hold = false; watch.disconnect(); dispatchEvent(new Event('scroll')); };
+    watch.observe(html, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-scrolled'] });
+    addEventListener('scroll', function () { if (scrollY > 24) let_go(); }, { passive: true });
+    addEventListener('load', function () { setTimeout(let_go, 300); });
+  }
+  var kept = [];
+  function freeze(el) {   // the element's HTML with what was typed and chosen written into it
+    var copy = el.cloneNode(true), a = el.querySelectorAll('input,textarea,select'), b = copy.querySelectorAll('input,textarea,select');
+    for (var i = 0; i < a.length; i++) {
+      var f = a[i], t = b[i];
+      if (f.type === 'checkbox' || f.type === 'radio') t.toggleAttribute('checked', f.checked);
+      else if (f.tagName === 'SELECT') [].forEach.call(t.options, function (o, n) { o.toggleAttribute('selected', n === f.selectedIndex); });
+      else if (f.tagName === 'TEXTAREA') t.textContent = (f.value[0] === '\n' ? '\n' : '') + f.value;
+      else if (f.type !== 'password' && f.type !== 'file') t.setAttribute('value', f.value);
+    }
+    copy.querySelectorAll('script,dialog,.toast').forEach(function (n) { n.remove(); });
+    copy.querySelectorAll('[data-fail]').forEach(function (n) { n.hidden = true; });          // a message about something that went wrong is not kept
+    copy.querySelectorAll('[aria-invalid]').forEach(function (n) { n.removeAttribute('aria-invalid'); });
+    return copy.innerHTML;
+  }
+  function save() {
+    store(Y, scrollY > 24 ? String(Math.round(scrollY)) : null);
+    kept.forEach(function (k) {
+      var busy = k.el.querySelector('[data-pay]:disabled, .is-loading, [aria-busy=true]') || k.el.matches('.is-loading, [aria-busy=true]') || k.el.querySelector('dialog[open]');
+      var text = busy ? '' : freeze(k.el), attrs = busy ? '' : [].map.call(k.el.attributes, function (x) { return [x.name, x.value]; });
+      store(k.key, text && text.length < MAX ? JSON.stringify({ at: Date.now(), who: who(), page: k.page, html: text, attrs: attrs }) : null);
+    });
+  }
+  addEventListener('pagehide', save);
+  if (who() === 'out') try { Object.keys(sessionStorage).forEach(function (k) { var v; if (k.indexOf(KEEP) === 0 && (v = JSON.parse(load(k))) && v.who !== 'out') store(k, null); }); } catch (e) {}
+  window.ATSFirstFrame = {
+    again: again,
+    painted: false,
+    keep: function (selector) {
+      var el = document.querySelector(selector); if (!el) return false;
+      var key = KEEP + here + ' ' + selector, page = sum(el.innerHTML), old = null;
+      kept.push({ el: el, key: key, page: page });
+      try { old = again && JSON.parse(load(key)); } catch (e) {}
+      // only for the same sign-in, the same version of the page, and at most 30 minutes old
+      if (!old || old.who !== who() || old.page !== page || Date.now() - old.at > 1800000) return false;
+      el.innerHTML = old.html.replace(/ loading="lazy"/g, '').replace(/ decoding="async"/g, ' decoding="sync"');   // pictures that were there are drawn with the frame
+      old.attrs.forEach(function (x) { if (el.getAttribute(x[0]) !== x[1]) el.setAttribute(x[0], x[1]); });
+      [].slice.call(el.attributes).forEach(function (x) { if (!old.attrs.some(function (o) { return o[0] === x.name; })) el.removeAttribute(x.name); });
+      return (window.ATSFirstFrame.painted = true);
+    }
+  };
+})();
+
 /* Keep the first visit for 30 days and attach it to checkout and grader email requests.
    SelfOperate link attribution is tracked independently for n8n checkout requests.
    Run: node scripts/test-so-attrib.mjs */

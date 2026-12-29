@@ -113,8 +113,6 @@
 .go__ic{color:#5F6980}
 .go__delivery>span+span::before{content:" · "}
 .hero .chip--files{background:none;border:0;border-radius:0;box-shadow:none;color:#D7DEEB;font-weight:500;margin:0;padding:0;animation:none}
-.nav2 .nav2__signin,.nav2 .pm .pm__signin{border:0!important;border-radius:0;padding-inline:4px;background:transparent!important;text-underline-offset:5px}
-.nav2 .nav2__signin:hover,.nav2 .pm .pm__signin:hover{text-decoration:underline}
 
 /* A single existing sample, with the same type, border and accent tokens. */
 .demo__sample{font:600 14px/1.4 var(--f-text);color:var(--ink-2);margin:0 0 14px}

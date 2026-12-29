@@ -238,3 +238,25 @@ html.pm-open{overflow:hidden}
 .pm__body .mega__grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.nav2,.nav2 *{transition:none !important;animation:none !important}}
 #atsMenubarMount{display:block;height:78px}
+
+/* ONE_BAR (12-29): the same place on every page, whatever the right side says. The right side has one fixed width, signed in or out, so the
+   links never move; "Sign in" and "Account" are the same box. The scrolled bar gives back what it shrinks, so the page does not move either.
+   Checked by scripts/header_check.py. Same block in ats-site.css and menubar.css. */
+html{overflow-y:scroll}
+.nav2{--shrink:12px;border-bottom:1px solid transparent}
+.nav2:not([data-live]):not([data-scrolled]){box-shadow:none;border-bottom-color:transparent}
+.nav2 .nav2__in{box-sizing:border-box}
+.nav2 .nav2__act{flex:none;justify-content:flex-end;gap:12px}
+.nav2 .nav2__signin,.nav2 #navAuthLink.nav2__signin{box-sizing:border-box;width:118px;height:44px;padding:0;justify-content:center;border-width:1.5px;border-style:solid;border-radius:12px;text-decoration:none;white-space:nowrap}
+.nav2 .nav2__cta{box-sizing:border-box;width:188px;justify-content:center;border:0;background:#FFB547;color:#0B1F3A}
+.nav2:not([data-over]){transition:background-color .3s ease,box-shadow .3s ease,border-color .3s ease,margin-bottom .3s ease}
+.nav2[data-scrolled]:not([data-over]){margin-bottom:var(--shrink)}
+.nav2[data-over]{transition:background-color .3s ease,box-shadow .3s ease,border-color .3s ease,margin-bottom .3s ease}
+.nav2[data-over][data-scrolled]{margin-bottom:calc(var(--shrink) - var(--navh))}
+@media (min-width:1101px){.nav2 .nav2__act{width:318px}}
+@media (max-width:1100px){.nav2 .nav2__signin,.nav2 #navAuthLink.nav2__signin{display:none}}
+@media (max-width:600px){.nav2{--shrink:6px}.nav2 .nav2__cta{width:66px;padding:0}}
+/* FIRST_FRAME: a refresh does not play entrances or transitions again (so-attrib.js) */
+html[data-again] *,html[data-again] *::before,html[data-again] *::after{transition:none!important}
+html[data-again] .rv{opacity:1!important;translate:none!important}
+@media (max-width:600px){.nav2{--navh:66px}}
