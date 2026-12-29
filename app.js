@@ -629,11 +629,14 @@ function gradeResume() {
         // A hung server must not leave the spinner up forever: give up after 90 seconds.
         var gradeCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         var gradeTimer = setTimeout(function() { if (gradeCtl) gradeCtl.abort(); }, 90000);
-        fetch(WEBHOOK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mode: 'grade', resume: text }),
-            signal: gradeCtl ? gradeCtl.signal : undefined
+        // a signed-in person has their own daily count (assets/grade-who.js)
+        import('/assets/grade-who.js?v=1229').then(function(m) { return m.gradeWho(); }).catch(function() { return {}; }).then(function(who) {
+            return fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(Object.assign({ mode: 'grade', resume: text }, who)),
+                signal: gradeCtl ? gradeCtl.signal : undefined
+            });
         })
         .then(function(r) { return r.json(); })
         .then(function(data) {
