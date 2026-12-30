@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import '../assets/posting-match.js';
+import { PAIRS } from './posting-pairs.mjs';
+import { score } from '../scripts/posting_pairs_score.mjs';
 
 const { read, check } = globalThis.ATSPosting;
 const POSTING = `Assistant Store Manager
@@ -116,4 +118,43 @@ test('accents stay whole; "R&D" is not R; plain "go" is not Go', () => {
   const all = (t) => read(t).skills.map((s) => s.word);
   assert.ok(!all('Requirements: lead the R&D group and plan the research budget.').includes('r'));
   assert.ok(!all('Requirements: go to market strategy and go live with the new launch plan.').includes('go'));
+});
+
+// ---- The resume side (12-30)
+const one = (ask, cv) => check(`Requirements:\n- ${ask}`, cv, new Date(2026, 11, 30));
+test('54 marked pairs: few wrong matches, few missed ones', () => {
+  const { n } = score(check, PAIRS.filter((p) => !p.unseen)), u = score(check, PAIRS.filter((p) => p.unseen)).n;
+  assert.ok(n.right / n.marked >= 0.97 && n.wrong === 0 && n.missed <= 3, JSON.stringify(n));
+  assert.ok(u.right / u.marked >= 0.85 && u.wrong <= 1 && u.missed <= 5, JSON.stringify(u));
+});
+
+test('words that look alike stay apart', () => {
+  for (const [ask, cv] of [['Class A CDL', 'Class B CDL'], ['OSHA 30', 'OSHA 10 card'], ['C++', 'C and C#'], ['Java', 'JavaScript'], ['PALS', 'helped pals'], ['SAP', 'maple sap'], ['RN license', 'Assisted 3 registered nurses'], ['Bash scripting', 'No experience with Bash']])
+    assert.equal(one(ask, cv).skills[0].status, 'miss', `${ask} / ${cv}`);
+});
+
+test('years: a stated number, job dates, or neither', () => {
+  const y = (cv) => one('3+ years of welding experience', cv).conds[0].status;
+  assert.equal(y('5 years of welding experience'), 'have');
+  assert.equal(y('Welder, 2015 - 2024'), 'near');
+  assert.equal(y('Welder, 2025 - 2026'), 'miss');
+  assert.equal(y('Welder'), 'near');
+});
+
+test('the places it marks are the words in the resume, accents and ligatures included', () => {
+  const r = check('Requirements:\n- Sauté and food prep\n- Certified forklift operator', 'Noé\nRan the saut\u00e9 station, certi\ufb01ed forklift operator\nPrepped food');
+  for (const s of r.skills) for (const [a, b] of s.hits) assert.match(r.resume.slice(a, b), /saut|prep|food|forklift|certified|operator/i);
+  assert.ok(r.skills.every((s) => s.status === 'have'));
+});
+
+test('one of two will do; every gap has a next step', () => {
+  const r = one('Tableau or Power BI', 'Built Power BI reports');
+  assert.equal(r.skills.find((s) => s.word === 'tableau').or, 'Power BI');
+  for (const p of PAIRS) { const c = check(p.posting, p.resume); for (const s of c.skills.concat(c.conds)) if (s.status !== 'have' && !s.form) assert.ok(s.step.length > 20, s.label); }
+});
+
+test('a long resume against a long posting is quick', () => {
+  const t0 = performance.now();
+  check(PAIRS.map((p) => p.posting).join('\n').slice(0, 20000), PAIRS.map((p) => p.resume).join('\n').repeat(3).slice(0, 50000));
+  assert.ok(performance.now() - t0 < 3000, `${Math.round(performance.now() - t0)} ms`);
 });

@@ -1,7 +1,9 @@
-/* The posting check (12-29): what one job posting asks for, and which of it is already on a resume.
-   Used by /keyword-extractor.html, /ats-resume-checker-no-sign-up.html, /tailor-resume-to-job-description.html and /workday-ats.html.
-   - One engine for all four pages. It was the script inside keyword-extractor.html; it now also reads required and preferred, and compares.
-   - No server, no AI, no cost: both texts stay in the browser. Only counts go to analytics.
+/* The Resume-to-Job Check: what one job posting asks for, and which of it is already on a resume.
+   Used by /keyword-extractor.html, /ats-resume-checker-no-sign-up.html, /tailor-resume-to-job-description.html, /workday-ats.html and /resume-grader.html.
+   - One engine for all of them. No server, no cost: both texts stay in the browser. Only counts go to analytics.
+   - read() takes the posting apart. Resume finds each requirement in the resume and keeps the place of the words it went by,
+     so the page can mark them. check() puts the two together.
+   - Matching is measured over the marked pairs in tests/posting-pairs.mjs: node scripts/posting_pairs_score.mjs --unseen
    - The tool's markup is TEMPLATE below. Pages carry a static copy between posting:start and posting:end:
      after a change run py scripts/posting_match_embed.py --write.
    - A page adds <div class="jm toolbox" data-posting-match data-page="NAME"></div>, posting-match.css and this script (defer).
@@ -980,7 +982,7 @@
   var PAPER_WORD = /licen[cs]e|certif|\bcard\b|permit|endorsement|credential|clearance|registration|(?:comptia|network|security|server|\ba)\+/i;
   function kindOf(s) {
     if (PAPER_WORD.test(s.label) || new RegExp('\\b(?:licensed|certified|registered)\\b[^,;]*\\(' + esc(s.label) + '\\)', 'i').test(s.line || '') || PAPERS.some(function (p) { return p.t.test(fold(s.label)); }) || /^(?:cdl|class [abc] cdl|cissp|cism|cisa|ceh|ccn[ap]|csm|cfa|cfp|shrm.*|s?phr|lmsw|lcsw)$/i.test(s.label)) return 'paper';
-    return NAMES.has(s.word) || LABEL[s.word] || /^[A-Z]/.test(s.label) && s.cert || /[a-z][A-Z]|[+#]|\.js$/.test(s.label) ? 'tool' : 'work';
+    return NAMES.has(s.word) || LABEL[s.word] || PRODUCT.test(s.word) || /^(?:Google|Microsoft|Adobe|Apple|Amazon|QuickBooks|Salesforce|Oracle|SAP|Workday|ServiceNow|Python|SQL|Java|Excel|Tableau|Photoshop|Zendesk|Terraform|Docker|Kubernetes)\b/.test(s.label) || /^[A-Z]/.test(s.label) && s.cert || /[a-z][A-Z]|[+#]|\.js$/.test(s.label) ? 'tool' : 'work';
   }
   function step(s) {
     if (s.kind === 'years') return s.status === 'near' ? 'Count only the years that fit, then say the number in your summary.' : 'Do not round up. If you have more than your resume shows, add the missing jobs and dates.';
@@ -1048,10 +1050,10 @@
   var TEMPLATE = `
 <div class="jm-in">
 <div class="jm-f"><label for="jmJob">The job posting</label><textarea id="jmJob" maxlength="20000" placeholder="Paste the full posting: duties, requirements and all."></textarea></div>
-<div class="jm-f"><label for="jmCv">Your resume <small>optional</small></label><textarea id="jmCv" maxlength="50000" placeholder="Paste your resume to see which of those words it already has."></textarea><p class="jm-file"><button type="button" class="jm-pick" id="jmPick">Or choose a PDF or Word file</button><input type="file" id="jmFile" accept=".pdf,.docx" hidden aria-label="Resume file, PDF or Word"><span id="jmFileSay" role="status"></span></p></div>
+<div class="jm-f"><label for="jmCv">Your resume</label><textarea id="jmCv" maxlength="50000" placeholder="Paste your resume text, all of it."></textarea><p class="jm-file"><button type="button" class="jm-pick" id="jmPick">Or choose a PDF or Word file</button><input type="file" id="jmFile" accept=".pdf,.docx" hidden aria-label="Resume file, PDF or Word"><span id="jmFileSay" role="status"></span></p></div>
 </div>
-<div class="jm-acts"><button type="button" class="btn btn--main" id="jmRun">Check the posting</button><button type="button" class="btn btn--out-l" id="jmClear">Clear</button><p class="jm-say" id="jmSay" role="status"></p></div>
-<p class="jm-note">Free, as often as you like. The check runs in your browser, so neither text is sent to us.</p>
+<div class="jm-acts"><button type="button" class="btn btn--main" id="jmRun">Check my resume against this job</button><button type="button" class="btn btn--out-l" id="jmClear">Clear</button><p class="jm-say" id="jmSay" role="status"></p></div>
+<p class="jm-note">Free, as often as you like, with the whole answer on this page. It runs in your browser, so neither text is sent to us. No resume at hand? Leave that box empty to see what the job asks for.</p>
 <div class="jm-out" id="jmOut" tabindex="-1" hidden></div>
 `;
 
@@ -1065,38 +1067,114 @@
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
     function hide() { out.hidden = true; out.replaceChildren(); }
 
+    var marks = {};
     function pills(list) {
       var ul = el('ul', 'jm-pills');
       list.forEach(function (s) {
         var li = el('li', s.status ? 'is-' + s.status : '');
-        if (s.status) { var i = el('b', '', { have: '✓', near: '≈', miss: '+' }[s.status]); i.setAttribute('aria-hidden', 'true'); li.append(i); }
         li.append(s.label);
         if (s.count > 1) li.append(el('small', '', s.count + ' times'));
         ul.append(li);
       });
       return ul;
     }
-    function group(title, note, list) {
-      if (!list.length) return;
-      var g = el('div', 'jm-g'), h = el('p', 'jm-gh', title + ' ');
-      if (note) h.append(el('span', '', note));
-      g.append(h, pills(list));
+    function group(title, note) {
+      var g = el('div', 'jm-g');
+      g.append(el('h4', 'jm-gh', title));
+      if (note) g.append(el('p', 'jm-gn', note));
       out.append(g);
+      return g;
+    }
+    function listed(title, list) { if (list.length) group(title).append(pills(list)); }
+
+    // Go to the words in the marked resume below. Only ever on a click.
+    function jump(s, cls, text) {
+      var b = el('button', cls, text);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        var m = marks[s.hits[0][0]];
+        if (!m) return;
+        m.focus({ preventScroll: true });
+        m.scrollIntoView({ block: 'center' });
+      });
+      return b;
+    }
+    // The line of the resume the words stand in, for "your resume says".
+    function said(r, s) {
+      if (!s.hits.length) return '';
+      var from = r.resume.lastIndexOf('\n', s.hits[0][0] - 1) + 1, to = r.resume.indexOf('\n', s.hits[0][1]);
+      return short(r.resume.slice(from, to < 0 ? r.resume.length : to), s.hits[0][0] - from);
+    }
+    function short(text, at) {
+      var t = text.replace(/^[\s\-–•*·]+/, '').trim();
+      if (t.length <= 150) return t;
+      var from = Math.max(0, (at || 0) - 60);
+      return (from ? '… ' : '') + t.slice(from, from + 140).replace(/^\S*\s/, from ? '' : '$&').replace(/\s+\S*$/, '') + ' …';
+    }
+    var LEVEL = { required: 'Required', preferred: 'Preferred', mentioned: 'Mentioned' };
+
+    // One requirement, where the posting asks for it, and what to do.
+    function rows(r, list) {
+      var ul = el('ul', 'jm-rows');
+      list.forEach(function (s) {
+        var li = el('li', 'is-' + s.status), h = el('p', 'jm-rh');
+        h.append(el('b', '', s.label.charAt(0).toUpperCase() + s.label.slice(1)), ' ', el('span', 'jm-tag', LEVEL[s.level]));
+        li.append(h);
+        var from = short(s.line, s.line.indexOf(s.label));
+        if (from.toLowerCase().replace(/\W+$/, '') !== s.label.toLowerCase()) li.append(el('p', 'jm-q', 'The posting: “' + from + '”'));
+        if (s.status === 'near' && s.hits.length && s.kind !== 'years') {
+          var q = el('p', 'jm-q', 'Your resume: “' + said(r, s) + '” ');
+          q.append(jump(s, 'jm-link', 'Show it'));
+          li.append(q);
+        }
+        li.append(el('p', 'jm-st', (s.note ? s.note + ' ' : '') + s.step));
+        ul.append(li);
+      });
+      return ul;
     }
 
-    // Years, lifting, shifts, licenses and travel: one small line. Then the requirements in the posting's own words, found names marked.
-    function extras(r) {
-      if (r.asks.length) {
-        var a = el('p', 'jm-asks');
-        a.append(el('b', '', 'Also asks for: '), r.asks.join(' · '));
-        out.append(a);
-      }
+    function found(r, list) {
+      var ul = el('ul', 'jm-pills');
+      list.forEach(function (s) {
+        var li = el('li', 'is-have'), b = jump(s, 'jm-hit', s.label);
+        b.append(el('span', 'sr-only', ', show it in your resume'));
+        li.append(b);
+        ul.append(li);
+      });
+      return ul;
+    }
+
+    // The resume itself, every word the check went by marked where it stands.
+    function marked(r, all) {
+      var g = group('Your resume, with those words marked'), spots = [], box = el('div', 'jm-res'), at = 0;
+      all.forEach(function (s) { if (s.status === 'have' || s.status === 'near') s.hits.forEach(function (h) { spots.push([h[0], h[1], s.status]); }); });
+      spots.sort(function (a, b) { return a[0] - b[0] || (a[2] === 'have' ? -1 : 1); });
+      if (spots.length) {
+        var key = el('p', 'jm-gn jm-keys');
+        key.append(el('mark', 'is-have', 'Green'), ' is what the posting asks for. ', el('mark', 'is-near', 'Dashed yellow'), ' is close, or not clear.');
+        g.append(key);
+      } else g.append(el('p', 'jm-gn', 'We found none of the posting’s requirements in it.'));
+      marks = {};
+      var last = null;
+      spots.forEach(function (p) {
+        if (p[1] <= at) { marks[p[0]] = marks[p[0]] || last; return; }
+        var from = Math.max(p[0], at);
+        last = el('mark', 'is-' + p[2], r.resume.slice(from, p[1]));
+        last.tabIndex = -1;
+        box.append(r.resume.slice(at, from), last);
+        marks[p[0]] = last; at = p[1];
+      });
+      box.append(r.resume.slice(at));
+      g.append(box);
+    }
+
+    // The posting's own lines, word for word: our list of names can miss some, the posting itself does not.
+    function own(r) {
       if (!r.own.length) return;
-      var box = el('div', 'jm-g'), ul = el('ul', 'jm-own');
-      box.append(el('p', 'jm-gh', 'Its requirements, in its own words'));
+      var g = group('The posting’s requirements, in its own words', r.compared ? 'Read these too, because a check like this can miss some. Green is on your resume. Yellow is missing or not clear. Unmarked words were not checked.' : ''), ul = el('ul', 'jm-own');
       r.own.forEach(function (line) {
-        var li = el('li'), text = line.text.length > 260 ? line.text.slice(0, 257).replace(/\s+\S*$/, '') + '…' : line.text, low = text.toLowerCase(), at = 0, spots = [];
-        r.skills.forEach(function (s) {
+        var li = el('li'), text = line.text, low = text.toLowerCase(), at = 0, spots = [];
+        r.skills.concat(r.compared ? r.conds.filter(function (c) { return !c.form; }) : []).forEach(function (s) {
           var i = low.indexOf(s.label.toLowerCase());
           if (i >= 0 && !spots.some(function (p) { return i < p[1] && p[0] < i + s.label.length; })) spots.push([i, i + s.label.length, s.status]);
         });
@@ -1107,58 +1185,66 @@
         li.append(text.slice(at));
         ul.append(li);
       });
-      box.append(ul);
-      if (r.compared) box.append(el('p', 'jm-key', 'Green is on your resume. Yellow is not, or is there in other words. Unmarked text is for you to read.'));
-      out.append(box);
+      g.append(ul);
     }
 
-    function render(r) {
-      out.replaceChildren();
-      var n = r.skills.length, of = function (k, v) { return r.skills.filter(function (s) { return s[k] === v; }); };
-      var none = 'We did not recognize a skill by name in this posting.';
-      if (!r.compared) {
-        out.append(el('p', 'jm-sum', n ? 'What this posting asks for' : none),
-          el('p', 'jm-sub', n ? 'Add your resume above to see which of these it already has. We can miss some, so read the posting’s own list too.' : 'Read its requirements yourself. The words it repeats are below.'));
-        group('Listed as required', '', of('level', 'required'));
-        group('Listed as preferred', '', of('level', 'preferred'));
-        group('Also mentioned', '', of('level', 'mentioned'));
-        extras(r);
-        group('Words it repeats', '', r.words);
-      } else {
-        var have = of('status', 'have'), miss = of('status', 'miss');
-        out.append(el('p', 'jm-sum', n ? 'This posting, next to your resume' : none),
-          el('p', 'jm-sub', 'This compares words only. It is not a score, and no employer sees it. We can miss some, so read the posting’s own list too.'));
-        var must = miss.filter(function (s) { return s.level === 'required'; }), rest = miss.filter(function (s) { return s.level !== 'required'; });
-        var rule = 'add one only if it is true for you.';
-        group('Required, not found:', rule, must);
-        group(must.length ? 'Other skills not found:' : 'Not found:', must.length ? 'same rule.' : rule, rest);
-        group('Close, in other words:', 'use the posting’s wording if it means the same thing.', of('status', 'near'));
-        group('Already on your resume:', '', have);
-        extras(r);
-        group('Words the posting repeats, on your resume too:', '', r.words.filter(function (s) { return s.status !== 'miss'; }));
-        group('Words the posting repeats, not on your resume:', '', r.words.filter(function (s) { return s.status === 'miss'; }));
-      }
+    function offer(r) {
       var next = el('div', 'jm-next'), p = el('p');
-      p.append(el('b', '', r.compared ? 'Want it matched for you?' : 'Want your resume matched to this posting?'),
-        'ATSHack rewrites your resume for this posting, using only what is already on it. A PDF and a Word file by email in about 60 seconds, with no account.');
+      p.append(el('b', '', r.compared ? 'Want it rewritten for this job?' : 'Want your resume matched to this posting?'),
+        'ATSHack rewrites your resume for this posting, using only what is already on it. A PDF and a Word file by email in about 60 seconds, with no account. ' +
+        (r.compared ? 'Your resume and the posting come along, so you do not paste them again.' : 'The posting comes along, so you do not paste it again.'));
       var b = el('button', 'btn btn--main', 'Tailor my resume to this job · $1');
       b.type = 'button';
       b.addEventListener('click', tailor);
       next.append(p, b);
       out.append(next);
+    }
+
+    function render(r) {
+      out.replaceChildren();
+      var n = r.skills.length, none = 'We did not recognize a requirement by name in this posting.';
+      if (!r.compared) {
+        out.append(el('h3', 'jm-sum', n ? 'What this posting asks for' : none),
+          el('p', 'jm-sub', n ? 'Add your resume above and check again to see which of these it already shows.' : 'Read its requirements yourself. The words it repeats are below.'));
+        ['required', 'preferred', 'mentioned'].forEach(function (k) { listed({ required: 'Listed as required', preferred: 'Listed as preferred', mentioned: 'Also mentioned' }[k], r.skills.filter(function (s) { return s.level === k; })); });
+        listed('Conditions', r.conds);
+        own(r);
+        listed('Words it repeats', r.words);
+        offer(r);
+      } else {
+        var rank = { required: 0, preferred: 1, mentioned: 2 };
+        var all = r.skills.concat(r.conds.filter(function (c) { return !c.form; })), either = all.filter(function (s) { return s.or; });
+        var count = all.filter(function (s) { return !s.or; }).sort(function (a, b) { return rank[a.level] - rank[b.level]; }), of = function (v) { return count.filter(function (s) { return s.status === v; }); };
+        var have = of('have'), near = of('near'), miss = of('miss'), form = r.conds.filter(function (c) { return c.form; });
+        out.append(el('h3', 'jm-sum', count.length ? 'Your resume shows ' + have.length + ' of the ' + count.length + (count.length === 1 ? ' thing' : ' things') + ' we found in this posting' : none));
+        out.append(el('p', 'jm-sub', (count.length ? near.length + (near.length === 1 ? ' is' : ' are') + ' not clear and ' + miss.length + (miss.length === 1 ? ' is' : ' are') + ' missing. We counted the skills, licenses, schooling and years we could name in the posting. ' : '') + 'It is a word check for you, not a score. No employer sees it.'));
+        if (miss.length) group('Missing from your resume').append(rows(r, miss));
+        if (near.length) group('Not clear on your resume').append(rows(r, near));
+        if (have.length) group('Already on your resume', 'Choose one to see where it stands.').append(found(r, have));
+        if (either.length) {
+          var g = group('Not needed as well', 'The posting takes one or the other.'), ul = el('ul', 'jm-own');
+          either.forEach(function (s) { ul.append(el('li', '', s.label + ': your resume already shows ' + s.or + '.')); });
+          g.append(ul);
+        }
+        if (form.length) group('Be ready to answer', 'These rarely go on a resume. The application or the interview may ask.').append(pills(form.map(function (c) { return { label: c.label }; })));
+        offer(r);
+        marked(r, all.concat(form));
+        own(r);
+        if (n < 4) listed('Words the posting repeats', r.words);
+      }
       out.hidden = false;
     }
 
     function run() {
       var text = job.value.trim(), mine = cv.value.trim();
-      if (text.length < 100) { hide(); tell('Paste the full posting first, at least a paragraph.', true); job.focus(); return; }
+      if (text.length < 100) { hide(); tell('Paste the full job posting first, at least a paragraph.', true); job.focus(); return; }
       if (mine && mine.length < 50) { hide(); tell('That resume text is very short. Paste all of it, or leave the box empty.', true); cv.focus(); return; }
       var r = check(text, mine);
       render(r);
       tell('');
       out.focus({ preventScroll: true });
       out.scrollIntoView({ block: 'start' });
-      if (root.gtag) root.gtag('event', 'keyword_extractor_run', { page: page, length: text.length, skills: r.skills.length, with_resume: r.compared });
+      if (root.gtag) root.gtag('event', 'keyword_extractor_run', { page: page, length: text.length, skills: r.skills.length, with_resume: r.compared, shown: r.skills.filter(function (s) { return s.status === 'have'; }).length });
     }
 
     function tailor() {
