@@ -61,7 +61,7 @@
         add(words, el('b', '', x.title), el('span', '', [x.company, x.place].filter(Boolean).join(', ')), el('small', '', [x.fit, x.resume && 'Resume: ' + x.resume].filter(Boolean).join('. ')), x.also.length ? el('small', '', 'Also open in ' + x.also.slice(0, 3).join('; ') + (x.also.length > 3 ? ' and ' + (x.also.length - 3) + ' more' : '')) : null); ul.append(add(el('li'), add(el('label', 'ln__pick'), i, words)));
       });
       var again = null; if (towns || choices.some(function (x) { return x.also.length; })) { var t = el('input'); t.type = 'checkbox'; t.checked = towns; t.addEventListener('change', function () { towns = t.checked; read(); }); again = add(el('label', 'ln__pick ln__towns'), t, el('span', '', 'Show the same job in other towns too')); }
-      count(); add(d, ul, again, add(el('div', 'jf-acts'), go, first, button('jf-plain', 'Not now', function () { view = 'offer'; draw(); })));
+      count(); add(d, ul, add(el('div', 'jf-acts'), go, first, button('jf-plain', 'Not now', function () { view = 'offer'; draw(); }), again));
     }
 
     // ================================================================ from the chosen jobs to the open line
