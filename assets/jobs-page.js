@@ -1,0 +1,379 @@
+/* assets/jobs-page.js (12-30): the Jobs tab of the dashboard. What needs doing today, Add a job, the list, the last resume, Find jobs like this, and
+ * the page of one job. It draws from the one store in assets/jobs.js and never reads or writes a table itself. The pieces it puts in place:
+ *   job-page.js (one job), job-match.js + posting-match.js (the match), job-emails.js + job-emails-texts.js (the emails), find-jobs.js.
+ * They load after the page is on the screen, so the list does not wait for them.
+ *
+ * ATSJobsPage.mount(o): o = { store, open: may this person use the tracker, trouble: '' | 'plan' | 'jobs', pro, profile(), resumes(), lastResume(),
+ *   text(id) -> the words of a saved resume or '', hasLetter(id), letter(id), nameOf(r), price() -> '' | ', $1' | ', 1 credit', cost() a line,
+ *   files(id) -> Promise of a resume's made files, tailor({ job, posting, resume }), show(id) opens a resume, download(id, format), edit(id), plan(), fmtDate, say(text, actions), steps() }
+ * All stored text is set as text, never as HTML. */
+(function (root) {
+  'use strict';
+  var M = root.ATSJobs.model, FEW = root.innerWidth < 640 ? 6 : 10, DUE_FEW = 3, SEARCH_FROM = 8, V = '?v=20261230w';
+  var ICON = {
+    go: 'M5 12h13M13 6l6 6-6 6', day: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4M16 3v4M4 10h16', mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+    find: 'M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5', check: 'm5 12 5 5 9-10', page: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5'
+  };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+  function icon(name) { var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ji'); p.setAttribute('d', ICON[name]); s.append(p); return s; }
+  function button(cls, words, f) { var b = el('button', cls, words); b.type = 'button'; if (f) b.addEventListener('click', f); return b; }
+  function $(id) { return document.getElementById(id); }
+  function hash(id) { return '#job/' + encodeURIComponent(id); }
+
+  // ---- the pieces, once each, in order
+  var got = {};
+  function load(src) {
+    return got[src] = got[src] || new Promise(function (yes, no) {
+      var css = /\.css$/.test(src), e = el(css ? 'link' : 'script');
+      if (css) { e.rel = 'stylesheet'; e.href = src + V; } else { e.async = false; e.src = src + V; }
+      e.onload = yes; e.onerror = function () { delete got[src]; e.remove(); no(new Error('piece')); };
+      document.head.append(e);
+    });
+  }
+  function need(list) { return Promise.all(list.map(function (n) { return load('/assets/' + n); })); }
+  var MATCH = ['posting-match.js', 'job-match.js'], PAGE = ['job-page.css', 'job-emails.css', 'job-page.js', 'job-emails-texts.js', 'job-emails.js'].concat(MATCH);
+
+  function mount(o) {
+    var store = o.store, uid = o.uid, filter = 'all', query = '', all = false, allDue = false, rows = {}, matchOn = false, openId = '', page = null, blocks = null, turn = 0, came = false;
+    var today = function () { return root.ATSDate.today(); }, sayDay = function (v) { return o.fmtDate(M.moment(v)); };
+    var trouble = function (e) { return root.ATSFriendlyError(e, 'save'); };
+
+    // ================================================================ changes, with a way back
+    function set(id, changes, done, again) {
+      return store.save(id, changes).then(function () { if (done) done(); }, function (e) {
+        var j = store.get(id);
+        if (e.message === 'gone') return o.say('That job was deleted in another tab.');
+        o.say((j ? M.nameOf(j) + ' was not changed. ' : '') + trouble(e), [['Try again', again]]);
+      });
+    }
+    function doneWith(x) {
+      var j = x.job, change = x.due.kind === 'thank' ? { thanked: today() } : { follow_up: '' }, back = x.due.kind === 'thank' ? { thanked: j.thanked } : { follow_up: j.follow_up };
+      set(j.id, change, function () {
+        o.say(x.due.kind === 'thank' ? 'Thank-you note marked as sent.' : 'Follow-up done.', [x.due.kind === 'thank' || j.stage === 'offer' ? null : ['Again in a week', function () { set(j.id, { follow_up: inAWeek() }, function () { o.say('Next follow-up: ' + sayDay(store.get(j.id).follow_up) + '.'); }); }], ['Undo', function () { set(j.id, back); }]].filter(Boolean));
+      }, function () { doneWith(x); });
+    }
+    function inAWeek() { var d = root.ATSDate.parse(today()); d.setDate(d.getDate() + 7); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return root.ATSDate.format(d); }
+    function remove(job) {
+      return store.drop(job.id).then(function (row) {
+        if (!row) return;
+        (function offer(words) {
+          o.say(words, [['Undo', function () { store.bringBack(row).then(function () { o.say('It is back in your list.'); }, function (e) { offer('It did not come back yet. ' + trouble(e)); }); }]]);
+        })(M.nameOf(job) + ' is removed.');
+      });
+    }
+
+    // ================================================================ what needs doing today
+    var todayPart = $('todayPart'), todayList = $('todayList'), asks = [];
+    function dueWords(j, d, brief) {
+      if (brief && d.kind === 'interview' && j.stage === 'interview') return d.days ? 'Tomorrow' : 'Today';
+      if (d.kind === 'interview') { var t = !brief && j.interview_at.length > 10 ? ' at ' + M.moment(j.interview_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ') : ''; return (d.days ? 'Interview tomorrow' : 'Interview today') + t; }
+      if (d.kind === 'thank') return 'Send a thank-you note';
+      return d.days ? 'Follow up, ' + (d.days === -1 ? '1 day' : -d.days + ' days') + ' late' : 'Follow up today';
+    }
+    function drawToday() {
+      var due = o.open && !store.failed ? M.dueList(store.jobs(), today()) : [], had = todayPart.contains(document.activeElement) && document.activeElement.dataset.key;
+      todayPart.hidden = !due.length && !asks.length;
+      if (todayPart.hidden) { todayList.replaceChildren(); return; }
+      var items = asks.map(askItem).concat((allDue ? due : due.slice(0, DUE_FEW)).map(function (x) {
+        var j = x.job, li = el('li', 'due due--' + x.due.kind), text = el('span', 'due__text'), a = el('a', 'due__job', M.nameOf(j)), acts = el('span', 'due__acts');
+        a.href = hash(j.id); a.dataset.key = 'due-' + j.id; text.append(el('strong', '', dueWords(j, x.due)), a);
+        var pic = el('span', 'due__icon'); pic.append(icon(x.due.kind === 'interview' ? 'day' : 'mail'));
+        if (x.due.kind === 'interview') { var p = el('a', 'job-btn', 'Get ready'); p.href = hash(j.id); p.setAttribute('aria-label', 'Get ready: ' + M.nameOf(j)); acts.append(p); }
+        else {
+          var w = el('a', 'job-btn job-btn--main', 'Write it'); w.href = hash(j.id); w.dataset.email = '1'; w.setAttribute('aria-label', 'Write it: ' + M.nameOf(j));
+          var d = button('job-btn', 'Done', function () { doneWith(x); }); d.dataset.key = 'done-' + j.id; d.setAttribute('aria-label', 'Done: ' + M.nameOf(j)); acts.append(w, d);
+        }
+        li.append(pic, text, acts); return li;
+      }));
+      todayList.replaceChildren.apply(todayList, items);
+      var more = $('todayMore'); more.hidden = due.length <= DUE_FEW; more.textContent = allDue ? 'Show fewer' : 'Show ' + (due.length - DUE_FEW) + ' more'; more.setAttribute('aria-expanded', String(allDue));
+      if (had) { var to = todayPart.querySelector('[data-key="' + root.CSS.escape(had) + '"]') || todayPart.querySelector('[data-key]') || $('todayTitle'); to.focus({ preventScroll: true }); }
+    }
+    $('todayMore').addEventListener('click', function () { allDue = !allDue; drawToday(); });
+    // a resume that may belong to a job: the person says so
+    function askItem(q) {
+      var li = el('li', 'due due--ask'), text = el('span', 'due__text'), acts = el('span', 'due__acts'), pic = el('span', 'due__icon'), n = o.nameOf(q.resume), a = button('due__job', [n.main, n.sub].filter(Boolean).join(', ') + ', ' + o.fmtDate(q.resume.created_at), function () { o.show(q.resume.id); });
+      pic.append(icon('page')); text.append(el('strong', '', 'Is this your resume for ' + M.nameOf(q.job) + '?'), a);
+      acts.append(button('job-btn job-btn--main', 'Yes, add it', function () { q.yes(); }), button('job-btn', 'No', function () { q.no(); }));
+      li.append(pic, text, acts); return li;
+    }
+
+    // ================================================================ Add a job. The box works before the account is in; this gives it its meaning.
+    var box = $('addText'), more = $('addMore'), tIn = $('addTitle_'), cIn = $('addCompany'), hint = $('addHint'), msg = $('addMsg'), go = $('addGo'), form = $('addForm'), DRAFT = 'atsAddJob', mine = { title: false, company: false }, read = M.readPaste(''), adding = false;
+    function keepDraft() {
+      try { if (box.value.trim() || tIn.value || cIn.value) sessionStorage.setItem(DRAFT, JSON.stringify({ user: uid, text: box.value, title: tIn.value, company: cIn.value, mine: mine, sent: form.elements.sent.value })); else sessionStorage.removeItem(DRAFT); } catch (e) {}
+    }
+    function grow() { box.style.height = ''; if (box.value) box.style.height = Math.min(260, box.scrollHeight + 4) + 'px'; }
+    function readBox() {
+      read = M.readPaste(box.value); msg.textContent = '';
+      if (!mine.title) tIn.value = read.title;
+      if (!mine.company) cIn.value = read.company;
+      var some = !!read.kind, link = read.kind === 'link';
+      more.hidden = !some; $('addFields').hidden = !o.open;
+      if (!o.open) {
+        go.textContent = 'Tailor my resume' + o.price();
+        hint.textContent = !some ? '' : link ? 'We can\u2019t open links from here. Open the posting, copy its text and paste it here.' : read.kind === 'title' ? 'Paste the posting itself, so your resume can use its words.' : read.title ? 'We read this as ' + M.nameOf(read) + '.' : 'Got it. We bring this posting along.';
+      } else {
+        go.textContent = 'Save this job';
+        hint.textContent = !some ? '' : read.cut ? 'This is very long, so we keep the first 20,000 characters.' : link ? 'Now paste the posting\u2019s text under the link. Your match needs it.'
+          : read.kind === 'title' ? 'You can add the posting later, on the job\u2019s own page.' : read.title && read.company ? 'We read these from the posting. Correct them if they are off.' : read.title ? 'We could not find the company. Add it if you know it.' : read.company ? 'We could not find the job title. Add it here.' : 'We could not find the title or the company. Add them here.';
+      }
+      grow(); keepDraft();
+    }
+    function clearBox() { box.value = tIn.value = cIn.value = ''; mine = { title: false, company: false }; form.elements.sent.value = 'no'; readBox(); }
+    box.addEventListener('input', readBox);
+    // A link alone holds no posting: the next line is ready for the text, right after the paste.
+    box.addEventListener('paste', function () { setTimeout(function () {
+      if (read.kind !== 'link' || /\n$/.test(box.value)) return;
+      box.value = box.value.trim() + '\n'; readBox(); box.style.height = '104px'; box.focus(); box.setSelectionRange(box.value.length, box.value.length);
+    }); });
+    [[tIn, 'title'], [cIn, 'company']].forEach(function (x) { x[0].addEventListener('input', function () { mine[x[1]] = !!x[0].value.trim(); msg.textContent = ''; keepDraft(); }); });
+    form.addEventListener('change', keepDraft);
+    $('addClear').addEventListener('click', function () { clearBox(); box.focus(); });
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault(); if (adding) return;
+      if (!o.open) {
+        if (read.kind !== 'posting' || read.posting.length < 50) { msg.textContent = 'Paste the posting\u2019s text first, at least a paragraph.'; box.focus(); return; }
+        adding = true; go.disabled = true; try { await o.tailor({ posting: read.posting }); } finally { adding = false; go.disabled = false; } return;
+      }
+      var title = tIn.value.trim(), company = cIn.value.trim();
+      if (!title && !company) { msg.textContent = 'Add the job title first.'; tIn.focus(); return; }
+      var twin = store.jobs().filter(function (j) { return (read.url && j.url === read.url) || (title && company && M.plain(j.title) === M.plain(title) && M.plain(j.company) === M.plain(company)); })[0];
+      if (twin && form.dataset.twin !== twin.id) {
+        form.dataset.twin = twin.id; var a = el('a', '', 'Open it'); a.href = hash(twin.id);
+        msg.replaceChildren('You already have ' + M.nameOf(twin) + '. ', a, '. Press Save again to add it a second time.'); return;
+      }
+      adding = true; go.textContent = 'Saving'; go.setAttribute('aria-disabled', 'true'); msg.textContent = '';
+      var sent = form.elements.sent.value === 'yes', fields = { title: title, company: company, stage: sent ? 'applied' : 'saved', url: read.url, posting: read.posting }, id = form.dataset.id = form.dataset.id || store.newId();
+      if (sent) fields.applied = today();
+      try {
+        await store.add(id, fields); delete form.dataset.id; delete form.dataset.twin; clearBox(); filter = 'all'; query = ''; all = false; draw();
+        o.say(sent ? 'Saved as applied.' : 'Job saved.', [sent ? ['Follow up in a week', function () { set(id, { follow_up: inAWeek() }, function () { o.say('Follow-up set for ' + sayDay(store.get(id).follow_up) + '.'); }); }] : ['Open it', function () { location.hash = hash(id); }]]);
+        box.focus({ preventScroll: true });
+      } catch (er) { msg.textContent = 'The job was not saved. ' + trouble(er) + ' Nothing you typed is lost.'; }
+      adding = false; go.removeAttribute('aria-disabled'); go.textContent = 'Save this job';
+    });
+    (function () {
+      var d = null; try { d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (d && d.user !== uid) { sessionStorage.removeItem(DRAFT); d = null; } } catch (e) {}
+      if (d && (!box.value || box.value === box.defaultValue)) { box.value = d.text; tIn.value = d.title; cIn.value = d.company; mine = d.mine || mine; if (d.sent) form.elements.sent.value = d.sent; }
+      readBox();
+    })();
+
+    // ================================================================ the list
+    var listPart = $('listPart'), listEl = $('jobsList'), chips = $('stageChips'), findIn = $('jobsFind'), noneEl = $('jobsNone'), moreBtn = $('jobsMore');
+    // the button that fits: tailoring helps until the company is talking to the person; after that, and once there is a resume, the job is opened
+    function wantsResume(j) { return !j.resumeId && (j.stage === 'saved' || j.stage === 'applied'); }
+    function when(j) {
+      if (j.stage === 'saved') return 'Added ' + o.fmtDate(j.created_at);
+      if (j.stage === 'closed') return j.reason ? M.labelOf(M.REASONS, j.reason) : 'Applied ' + sayDay(j.applied);
+      if (j.interview_at && j.stage === 'interview') return sayDay(j.interview_at);
+      return j.applied ? (j.stage === 'applied' ? '' : 'Applied ') + sayDay(j.applied) : '';
+    }
+    function rowFor(j) {
+      var r = rows[j.id];
+      if (!r) {
+        r = rows[j.id] = { node: el('li', 'jr'), name: el('a', 'jr__name'), title: el('span', 'jr__title'), co: el('span', 'jr__co'), match: el('span', 'jr__match'), stand: el('span', 'jr__stand'), stage: el('span', 'jr__stage'), when: el('span', 'jr__when'), act: el('span', 'jr__act'), box: null, kind: '' };
+        r.node.dataset.job = j.id; r.name.href = hash(j.id); r.name.dataset.key = 'open-' + j.id; r.name.append(r.title, r.co); r.stand.append(r.stage, r.when); r.node.append(r.name, r.match, r.stand, r.act);
+      }
+      var d = M.dueOf(j, today()), tailor = wantsResume(j), kind = tailor ? 'tailor' + o.price() : 'open';
+      r.title.textContent = j.title || (j.company ? 'Job at ' + j.company : 'Untitled job'); r.co.textContent = j.title ? j.company : ''; r.co.hidden = !r.co.textContent;
+      r.node.className = 'jr jr--' + j.stage; r.stage.textContent = M.labelOf(M.STAGES, j.stage);
+      r.when.textContent = d ? dueWords(j, d, true) : when(j); r.when.classList.toggle('is-due', !!d);
+      if (r.kind !== kind) {
+        var had = r.act.contains(document.activeElement), b;
+        if (tailor) b = button('job-btn jr__btn', 'Tailor my resume' + o.price(), function () { hold(b, function () { return o.tailor({ job: store.get(j.id) }); }); });
+        else { b = el('a', 'job-btn jr__btn', 'Open'); b.href = hash(j.id); }
+        r.act.replaceChildren(b); r.kind = kind; if (had) b.focus({ preventScroll: true });
+      }
+      r.act.firstChild.setAttribute('aria-label', r.act.firstChild.textContent + ': ' + M.nameOf(j));
+      drawMatch(r, j);
+      return r;
+    }
+    function hold(b, f) { if (b.getAttribute('aria-disabled')) return; b.setAttribute('aria-disabled', 'true'); Promise.resolve(f()).then(end, end); function end() { b.removeAttribute('aria-disabled'); } }
+    function matchJob(j) {      // what the match and the job's page are given
+      var t = j.resumeId ? o.text(j.resumeId) : '', r = j.resumeId && o.resumes().filter(function (x) { return x.id === j.resumeId; })[0];
+      return Object.assign({}, j, { resume: r ? { id: r.id, title: o.nameOf(r).main, created_at: r.created_at, text: t, pdf: pdfs[r.id] && pdfs[r.id].resume_pdf_base64 } : null, letter: r && o.hasLetter(r.id) ? { text: o.letter(r.id) || '', pdf: pdfs[r.id] && pdfs[r.id].cover_pdf_base64 } : null });
+    }
+    // the real pages of the resume, the same file the download gives. Until they are here, and when they cannot come, the page shows the words.
+    var pdfs = {};
+    function pages(rid) { if (!rid || pdfs[rid] || !o.files) return; o.files(rid).then(function (d) { pdfs[rid] = d; refreshJob(); }, function () {}); }
+    function latest() { var r = o.lastResume(); return r ? o.text(r.id) : ''; }
+    function drawMatch(r, j) {
+      if (j.posting.trim().length < 100) { if (r.box) { r.box.destroy(); r.box = null; } if (r.match.dataset.none !== j.stage) { r.match.dataset.none = j.stage; r.match.replaceChildren(el('span', 'jr__nomatch', j.stage === 'closed' ? '' : 'Add the posting to see your match')); } return; }
+      if (!matchOn) { delete r.match.dataset.none; if (!r.box) r.match.replaceChildren(); return; }
+      if (r.box) return r.box.update(matchJob(j), { resumeText: latest(), small: true });
+      delete r.match.dataset.none; r.match.replaceChildren(); r.box = root.ATSJobMatch.mount(r.match, matchJob(j), { resumeText: latest(), small: true });
+    }
+    function drawList() {
+      var jobs = store.jobs(), on = o.open && !store.failed && !o.trouble && jobs.length > 0;
+      listPart.hidden = !on && !(o.trouble || (o.open && store.failed));
+      $('jobsTrouble').hidden = !(o.trouble || (o.open && store.failed)); $('jobsReal').hidden = !on;
+      $('jobsCount').textContent = '';
+      if (!on) { $('jobsTroubleWords').textContent = o.trouble === 'plan' ? 'We could not check your plan, so your jobs are not shown. Nothing was changed.' : 'We could not load your jobs. They are still saved.'; return; }
+      var count = {}; jobs.forEach(function (j) { count[j.stage] = (count[j.stage] || 0) + 1; });
+      if (filter !== 'all' && !count[filter] && !query) filter = 'all';
+      [].forEach.call(chips.children, function (c) { var k = c.dataset.stage, n = k === 'all' ? jobs.length : count[k] || 0; c.lastChild.textContent = n; c.setAttribute('aria-pressed', String(k === filter)); c.disabled = !n && k !== 'all'; });
+      chips.hidden = jobs.length < 2; $('jobsFindRow').hidden = jobs.length < SEARCH_FROM && !query;
+      var hits = jobs.filter(function (j) { return (filter === 'all' || j.stage === filter) && M.matches(j, query); }), few = all ? hits : hits.slice(0, FEW);
+      few.forEach(function (j, i) { var n = rowFor(j).node; if (listEl.children[i] !== n) listEl.insertBefore(n, listEl.children[i] || null); });
+      while (listEl.children.length > few.length) listEl.lastElementChild.remove();
+      Object.keys(rows).forEach(function (id) { if (!store.get(id)) { if (rows[id].box) rows[id].box.destroy(); delete rows[id]; } });
+      noneEl.hidden = !!hits.length; if (!hits.length) $('jobsNoneWords').textContent = 'No job matches \u201c' + query + '\u201d' + (filter === 'all' ? '' : ' in ' + M.labelOf(M.STAGES, filter)) + '. ';
+      moreBtn.hidden = hits.length <= FEW; moreBtn.textContent = all ? 'Show fewer' : 'Show all ' + hits.length + ' jobs'; moreBtn.setAttribute('aria-expanded', String(all));
+    }
+    chips.replaceChildren(); listEl.replaceChildren();      // a refresh starts from the last frame (so-attrib.js), so what was drawn then goes
+    [['all', 'All']].concat(M.STAGES).forEach(function (s) { var b = button('stage-chip', s[1] + ' ', function () { filter = s[0]; all = false; drawList(); }); b.dataset.stage = s[0]; b.setAttribute('data-off-at-rest', ''); b.append(el('b', '', '0')); chips.append(b); });
+    findIn.addEventListener('input', function () { query = findIn.value; all = false; drawList(); });
+    $('jobsShowAll').addEventListener('click', function () { query = findIn.value = ''; filter = 'all'; drawList(); findIn.focus(); });
+    moreBtn.addEventListener('click', function () { all = !all; drawList(); if (!all) listPart.scrollIntoView({ block: 'start', behavior: 'instant' }); });
+    $('jobsRetry').addEventListener('click', function () {
+      var b = this; if (o.trouble === 'plan') return location.reload();
+      b.disabled = true; b.textContent = 'Loading'; store.reload().catch(function () { store.failed = true; }).then(function () { b.disabled = false; b.textContent = 'Try again'; draw(); warm(); });
+    });
+
+    // ================================================================ the last resume
+    function linkedJob(id) { return store.jobs().filter(function (j) { return j.resumeId === id; })[0]; }
+    function drawLast() {
+      var r = o.lastResume(), part = $('lastPart'), second = $('lastSecond'); part.hidden = !r; if (!r) return;
+      var n = o.nameOf(r), j = o.open && !store.failed ? linkedJob(r.id) : null, can = o.open && !store.failed && !o.trouble;
+      $('lastTitle').textContent = n.main; $('lastSub').textContent = [n.sub, 'Saved ' + o.fmtDate(r.created_at), o.hasLetter(r.id) ? 'With cover letter' : ''].filter(Boolean).join(' \u00b7 '); $('lastCost').textContent = o.cost();
+      second.textContent = j ? 'Open the job' : can ? 'Save it as a job' : 'Open it';
+      second.onclick = function () { if (j) location.hash = hash(j.id); else if (can) hold(second, function () { return fromResume(r); }); else o.show(r.id); };
+    }
+    $('lastTailor').addEventListener('click', function () { var b = this; hold(b, function () { return o.tailor({ resume: o.lastResume().id }); }); });
+    async function fromResume(r) {
+      if (linkedJob(r.id)) return;
+      var n = o.nameOf(r), id = store.newId(), title = r.target_role || n.main || '';
+      try { await store.add(id, { title: title.slice(0, 200), company: r.target_company || '', stage: 'saved', resumeId: r.id }); o.say('Saved to your jobs.', [['Open it', function () { location.hash = hash(id); }]]); }
+      catch (e) { o.say('The job was not saved. ' + trouble(e), [['Try again', function () { fromResume(r); }]]); }
+    }
+
+    // ================================================================ Find jobs like this
+    var finder = null;
+    function findWords() { var j = store.jobs()[0], r = o.lastResume(), p = o.profile(); return { title: (j && j.title) || p.target_role || (r && r.target_role) || '', place: p.target_location || '' }; }
+    function drawFind() {
+      var part = $('findPart'), w = findWords(); part.hidden = !w.title || o.steps.on();
+      if (part.hidden || !root.ATSFindJobs) return;
+      if (finder) finder.update(w); else finder = root.ATSFindJobs.mount($('findHost'), w);
+    }
+
+    function draw() {
+      o.steps.draw(); drawToday(); drawList(); drawLast(); drawFind();
+      $('proLine').hidden = o.open || !!o.trouble;
+      $('jobsEmpty').hidden = !(o.open && !o.trouble && !store.failed && !store.jobs().length && !o.steps.on());
+    }
+
+    // ================================================================ the page of one job
+    var home = $('jobsHome'), jobHost = $('jobHost'), wait = $('jobWait'), gone = $('jobGone');
+    function shut() {
+      turn++; if (blocks) { blocks.match.destroy(); blocks.emails.destroy(); blocks = null; }
+      if (page) { var p = page; page = null; home.hidden = false; p.destroy(); }
+      openId = ''; jobHost.hidden = true; wait.hidden = true; gone.hidden = true; home.hidden = false;
+    }
+    async function openJob(id, email, from) {
+      if (openId === id && (page || !gone.hidden)) return; if (openId) shut();
+      var me = ++turn; openId = id;
+      var j = o.open && !o.trouble && !store.failed ? store.get(id) : null;
+      if (!j) {
+        home.hidden = true; gone.hidden = false; wait.hidden = true;
+        $('jobGoneWords').textContent = o.trouble || store.failed ? 'We could not load this job. It is still saved.' : !o.open ? 'The list of jobs is part of Pro.' : 'This job is not in your list. It may have been removed.';
+        return;
+      }
+      var ready = root.ATSJobPage && root.ATSJobEmails && root.ATSJobMatch, texts = o.texts([j.resumeId]);
+      if (!ready || !o.has(j.resumeId)) {
+        home.hidden = true; wait.hidden = false;
+        try { await Promise.all([need(PAGE), Promise.race([texts, new Promise(function (r) { setTimeout(r, 4000); })])]); } catch (e) { if (me !== turn) return; wait.hidden = true; gone.hidden = false; $('jobGoneWords').textContent = 'This page did not load. Check your connection and try again.'; return; }
+        if (me !== turn) return;
+        wait.hidden = true; if (!(j = store.get(id))) { openId = ''; return openJob(id); }
+      }
+      // the page notes where the list was scrolled to, so the list is back in its place for that moment (nothing is painted in between)
+      var mark = document.documentElement; mark.removeAttribute('data-job'); home.hidden = false; root.scrollTo({ top: from, left: 0, behavior: 'instant' });
+      jobHost.hidden = false;
+      page = root.ATSJobPage.mount(jobHost, matchJob(j), {
+        plan: o.pro ? 'pro' : 'free', price: o.price(), reasons: M.REASONS, thanks: true, addLetter: false, editLetter: false, quietPosting: true,
+        save: function (patch) { return saveFrom(id, patch); },
+        tailor: function () { return o.tailor({ job: store.get(id) }); },
+        openResume: function (rid, format) { return format === 'edit' ? o.edit(rid) : o.download(rid, { pdf: 'pdf', word: 'docx', 'letter-pdf': 'letter-pdf', 'letter-word': 'letter-docx' }[format]); },
+        remove: function (job) { return remove(job); }, back: back, edit: function () { details(id); }
+      });
+      home.hidden = true; mark.setAttribute('data-job', ''); root.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      var m = el('div', 'jp__card'), em = el('div', 'jp__card'); jobHost.querySelector('[data-job-match]').append(m); jobHost.querySelector('[data-job-emails]').append(em);
+      blocks = { match: root.ATSJobMatch.mount(m, matchJob(j), { resumeText: latest(), onPosting: function (text, job) { return store.save(job.id, { posting: text }); } }),
+        emails: root.ATSJobEmails.mount(em, matchJob(j), { name: o.profile().display_name || '', plan: o.pro ? 'pro' : 'free', upgrade: o.plan }), mail: em };
+      pages(j.resumeId);
+      if (email) { em.scrollIntoView({ block: 'start', behavior: 'instant' }); var h = em.querySelector('.je-h'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+    }
+    function saveFrom(id, patch) {
+      return store.save(id, patch, true).catch(function (e) {
+        var j = store.get(id), name = j ? M.nameOf(j) : 'This job';
+        if (e.message === 'gone') o.say('This job was deleted in another tab, so the change was not saved.');
+        else if (e.message === 'changed') o.say(name + ' was also changed in another tab. Your words are still here.', [['Keep mine', function () { store.save(id, patch, true).catch(function () {}); }]]);
+        else if (openId !== id) o.say(name + ': your last change is not saved yet.', [['Try again', function () { saveFrom(id, patch); }]]);
+        throw e;
+      });
+    }
+    function back() {
+      if (openId && jobHost.querySelector('.jp__leave button')) store.forget(openId);
+      if (came) history.back(); else { history.replaceState({}, '', location.pathname + location.search); route(); }
+    }
+    $('jobGoneBack').addEventListener('click', back);
+    function refreshJob() { if (!page) return; var j = store.get(openId); if (!j) { if (!jobHost.querySelector('.jp__sure:not([hidden])')) back(); return; } pages(j.resumeId); j = matchJob(j); page.update(j); blocks.match.update(j, { resumeText: latest() }); blocks.emails.update(j); }
+    var wantEmail = false;
+    document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#job/"]'); if (a) wantEmail = !!a.dataset.email; }, true);
+    function route() {
+      var m = /^#job\/(.+)$/.exec(location.hash), id = ''; try { id = m ? decodeURIComponent(m[1]) : ''; } catch (e) {}
+      var from = openId ? 0 : root.scrollY; document.documentElement.toggleAttribute('data-job', !!id);
+      if (!id) { came = false; if (openId) shut(); return; }
+      var email = wantEmail; wantEmail = false; openJob(id, email, from);
+    }
+    root.addEventListener('hashchange', function (e) { if (/#job\//.test(e.newURL) && !/#job\//.test(e.oldURL)) came = true; route(); });
+
+    // ---- Edit details: what was found when the job was added, and the two things a job seldom needs changed
+    function details(id) {
+      var j = store.get(id); if (!j) return;
+      var d = el('dialog', 'job-dlg'), f = el('form'), start = {}, inputs = {}, busy = false, body = el('div', 'job-dlg__body'), head = el('header', 'modal__head'), h = el('h2', 'modal__title', 'Edit details'), x = button('modal__close', '\u00d7', leave), note = el('p', 'job-dlg__msg'), ok = el('button', 'job-btn job-btn--main', 'Save'), acts = el('div', 'job-dlg__acts'), ask = el('div', 'job-dlg__acts');
+      function field(key, label, input, hint) { var w = el('div', 'field'), l = el('label', 'field-label', label); l.htmlFor = input.id = 'job_' + key; if (hint) l.append(' ', el('span', 'field-hint', hint)); input.value = start[key] = j[key]; inputs[key] = input; w.append(l, input); return w; }
+      function text(type, max) { var i = el('input'); i.type = type; if (max) i.maxLength = max; i.autocomplete = 'off'; return i; }
+      f.noValidate = true; h.id = 'jobDlgTitle'; d.setAttribute('aria-labelledby', h.id); x.setAttribute('aria-label', 'Close'); note.setAttribute('role', 'alert'); ok.type = 'submit';
+      var two = el('div', 'job-dlg__two'), link = text('text'), post = el('textarea'), pick = el('select'); two.append(field('title', 'Job title', text('text', 200)), field('company', 'Company', text('text', 200)));
+      link.inputMode = 'url'; link.spellcheck = false; link.placeholder = 'https://'; post.rows = 7; post.maxLength = M.MAX_POSTING;
+      pick.append(new Option('None', '')); var there = false; o.resumes().forEach(function (r) { var n = o.nameOf(r); there = there || r.id === j.resumeId; pick.append(new Option([n.main, n.sub, o.fmtDate(r.created_at)].filter(Boolean).join(', '), r.id)); }); if (j.resumeId && !there) pick.append(new Option('The resume saved with this job', j.resumeId));
+      body.append(two, field('url', 'Link to the posting', link, 'optional'), field('posting', 'Text of the posting', post, 'optional'), field('resumeId', 'Resume for this job', pick, 'optional'));
+      if (j.stage !== 'saved') body.append(field('applied', 'Applied on', text('date')));
+      acts.append(button('job-btn', 'Cancel', leave), ok); ask.append(el('strong', '', 'Leave without saving?'), button('job-btn', 'Leave', shutIt), button('job-btn job-btn--main', 'Keep editing', function () { swap(false); })); ask.hidden = true;
+      var foot = el('div', 'job-dlg__foot'); foot.append(note, acts, ask); head.append(h, x); f.append(head, body, foot); d.append(f); document.body.append(d);
+      function changed() { var c = {}; Object.keys(inputs).forEach(function (k) { if (inputs[k].value !== start[k]) c[k] = inputs[k].value; }); return c; }
+      function swap(on) { acts.hidden = on; ask.hidden = !on; (on ? ask.lastChild : ok).focus({ preventScroll: true }); }
+      function leave() { if (busy) return; if (Object.keys(changed()).length) swap(true); else shutIt(); }
+      function shutIt() { d.close(); d.remove(); document.body.style.overflow = ''; var b = jobHost.querySelector('.jp__change'); if (b) b.focus({ preventScroll: true }); }
+      d.addEventListener('cancel', function (e) { e.preventDefault(); leave(); });
+      f.addEventListener('input', function (e) { note.textContent = ''; e.target.removeAttribute('aria-invalid'); });
+      function bad(k, words) { note.textContent = words; inputs[k].setAttribute('aria-invalid', 'true'); inputs[k].focus(); }
+      f.addEventListener('submit', async function (e) {
+        e.preventDefault(); if (busy) return; var c = changed();
+        ['title', 'company'].forEach(function (k) { if (k in c) c[k] = c[k].trim(); });
+        if (!inputs.title.value.trim() && !inputs.company.value.trim()) return bad('title', 'A job needs a title or a company.');
+        if ('url' in c) { var u = M.webLink(c.url); if (u === null) return bad('url', 'That link does not look right. Copy it from the address bar, or leave it empty.'); c.url = u; }
+        if (inputs.applied && inputs.applied.validity.badInput) return bad('applied', 'Finish the date first.');
+        if ('applied' in c && !c.applied) delete c.applied;
+        if (!Object.keys(c).length) return shutIt();
+        busy = true; ok.textContent = 'Saving'; ok.disabled = true;
+        try { if (c.resumeId) await o.texts([c.resumeId]); await store.save(id, c); busy = false; shutIt(); o.say('Saved.'); }
+        catch (er) { busy = false; ok.disabled = false; ok.textContent = 'Save'; note.textContent = er.message === 'gone' ? 'This job was deleted in another tab. Copy anything you need before you close this.' : er.message === 'changed' ? 'This job was also changed in another tab. Your words are still here. Press Save to keep yours.' : trouble(er) + ' Nothing you typed is lost.'; }
+      });
+      document.body.style.overflow = 'hidden'; d.showModal(); inputs.title.focus({ preventScroll: true });
+    }
+
+    // ---- after the page is on the screen: the words of the resumes, then the match for the rows, then the rest
+    function warm() {
+      var jobs = store.jobs(), some = o.open && jobs.some(function (j) { return j.posting.trim().length >= 100; });
+      load('/assets/find-jobs.js').then(drawFind, function () {});
+      o.texts(jobs.map(function (j) { return j.resumeId; })).then(function () { return some ? need(MATCH) : null; }).then(function () { if (root.ATSJobMatch) { matchOn = true; drawList(); } refreshJob(); if (o.open && jobs.length) return need(PAGE); }).catch(function () {});
+    }
+
+    store.onChange(function () { draw(); refreshJob(); if (!matchOn && store.jobs().some(function (j) { return j.posting.trim().length >= 100; })) need(MATCH).then(function () { matchOn = true; drawList(); }, function () {}); });
+    draw();
+    return { draw: draw, route: route, warm: warm, ask: function (q) { asks = q; drawToday(); }, plain: function () { return !all && !allDue && !query && filter === 'all' && !openId && more.hidden; }, refresh: function () { draw(); refreshJob(); } };
+  }
+  root.ATSJobsPage = { mount: mount };
+})(window);
