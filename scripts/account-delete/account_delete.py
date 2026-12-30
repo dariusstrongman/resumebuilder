@@ -179,6 +179,7 @@ class Delete:
         if now.get("sending"): no.append("an application of theirs is being sent right now. Try again in a few minutes")
         if now.get("page"): no.append("a company's page is open for them, maybe after their own press on Submit. Ask them to finish or close it first")
         if now.get("others"): no.append("the apply server is working on somebody's application. Try again when it is quiet")
+        if any(n for k, n in (applies or {}).items() if k.startswith("practice ")): no.append("the apply server has practice rows of theirs, which its own delete does not reach. Have them cleared there first")
         if not self.user: return no
         if not self.test and "--real" not in flags: no.append("this is a real account. Add --real when the person asked for it")
         elif not self.proven: no.append("the request did not come from this account's address. Is it the right id?")
@@ -200,10 +201,16 @@ class Delete:
     def lock(self, flags):
         if not self.user: return
         self.p.admin("PUT", "/auth/v1/admin/users/" + self.uid, {"ban_duration": "876000h"})
-        self.p.sql("delete from auth.sessions where user_id = %s returning 1 as n" % lit(self.uid))
-        no = self.refuse(flags, self.p.apply(self.uid, False))     # something may have started since the first look
-        if no and not self.user["locked"]: self.p.admin("PUT", "/auth/v1/admin/users/" + self.uid, {"ban_duration": "none"})
-        if no: raise Stop(". ".join(no) + (". The sign-in works again" if not self.user["locked"] else ". The sign-in is still locked from an earlier run"))
+        mine = not self.user["locked"]      # a lock from an earlier run stays: part of the account may be gone already
+        try:
+            self.p.sql("delete from auth.sessions where user_id = %s returning 1 as n" % lit(self.uid))
+            no = self.refuse(flags, self.p.apply(self.uid, False))     # something may have started since the first look
+        except Failed as e: raise Failed("%s. %s" % (e, self.unlock() if mine else "The sign-in is still locked from an earlier run")) from None
+        if no: raise Stop("%s. %s" % (". ".join(no), self.unlock() if mine else "The sign-in is still locked from an earlier run"))
+
+    def unlock(self):
+        try: self.p.admin("PUT", "/auth/v1/admin/users/" + self.uid, {"ban_duration": "none"}); return "The sign-in works again"
+        except Failed: return "THE SIGN-IN IS STILL LOCKED: start the same command again soon"
 
     def files(self):
         for _ in range(50):
@@ -245,7 +252,7 @@ class Delete:
                 n = p.sql("select (select count(*) from resumego_sessions where user_id is null and lower(user_email) = {m}) + (select count(*) from resumego_packs where user_id is null and lower(user_email) = {m}) + (select count(*) from grader_leads where lower(email) = {m}) n".format(m=self.mail))[0]["n"]; self.mail = mine
                 say("  left alone: %s orders, packs and leads under the same email. The address is not proven" % n)
             elif p.api_accounts(self.user["email"].lower()): say("  NOT REACHED: this email also has a developer API account. It has to be closed there")
-        no = self.refuse(flags, now)
+        no = self.refuse(flags, {**applies, **now})
         for each in no: say("REFUSED: " + each)
         if no: return 2
         if "--yes" not in flags: say("Nothing was changed. Add --yes to do it."); return 0

@@ -9,6 +9,7 @@ NO_APPLY = "--with-apply" not in sys.argv     # the apply server may be in real 
 
 
 class Places(A.Places):
+    practice = 0
     broken, says, jobs_calls, files_broken, checkouts, on_lock = None, "over", 0, False, 0, None
     def admin(self, method, path, body=None):
         if self.files_broken and "/storage/" in path: raise A.Failed("broken on purpose")
@@ -22,8 +23,10 @@ class Places(A.Places):
             if self.broken == self.jobs_calls: raise A.Failed("broken on purpose")
         return super().jobs(uid, delete)
     sending = 0
-    def apply(self, uid, delete): return {"now": {"sending": self.sending}} if NO_APPLY else super().apply(uid, delete)
-    def stripe_says(self, sub): return self.says
+    def apply(self, uid, delete): return {"practice jobs": self.practice, "now": {"sending": self.sending}} if NO_APPLY else super().apply(uid, delete)
+    def stripe_says(self, sub):
+        if self.says == "silent": raise A.Failed("Stripe did not answer")
+        return self.says
 
 
 def check(name, good, seen=""):
@@ -94,6 +97,8 @@ def main():
         p.on_lock = lambda: setattr(p, "sending", 1); code, text = run(p, a["id"], *f); check("an application starts while it locks: refused, and the sign-in works again", code == 2 and "works again" in text and everything(p, a["id"]) | {"apply": 0} == start | {"apply": 0} and token(p, a), text); p.on_lock, p.sending = None, 0
         p.sql("update subscriptions set stripe_subscription_id = 'sub_test%s' where user_id = %s returning 1 n" % (a["tag"], A.lit(a["id"]))); p.says = "runs"
         code, text = run(p, a["id"], "--yes", "--with-subscription", "--give-up-credits"); check("Stripe would go on charging: no flag helps", code == 2 and "go on charging" in text, text); p.says = "ends"
+        p.practice = 1; code, text = run(p, a["id"], *f); check("practice rows its delete cannot reach: refused before anything goes", code == 2 and "practice rows" in text, text); p.practice = 0
+        p.on_lock = lambda: setattr(p, "says", "silent"); code, text = run(p, a["id"], *f); check("Stripe is silent after the lock: it says so, and the sign-in works again", code == 1 and "works again" in text and token(p, a), text); p.on_lock, p.says = None, "ends"
         p.sql("update resumego_sessions set created_at = now() where id = '%s' returning 1 n" % a["orders"][1])
         code, text = run(p, a["id"], "--yes", "--with-subscription", "--give-up-credits"); check("an open checkout: refused", code == 2 and "order is open" in text, text)
         p.sql("update resumego_sessions set created_at = now() - interval '10 days' where id = '%s' returning 1 n" % a["orders"][1])
