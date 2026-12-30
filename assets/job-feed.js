@@ -304,7 +304,7 @@
       if (!done.length) return; await tell({ type: 'apply.saved', ids: done }); list.jobs.forEach(function (j) { if (jobs[j.id] && done.indexOf(jobs[j.id].row) >= 0) { sent[j.id] = true; delete note[j.id]; } });
       draw(); o.say(done.length === 1 ? 'Marked as applied. It is in My jobs.' : done.length + ' jobs marked as applied.');
     }
-    // At most 2 jobs of one company, and one job in several towns once, unless the person wants the towns too.
+    // At most 2 jobs of one company, and one job in several towns once, unless the person wants the towns too (still 2 at most: the extension sends no more to one company in 30 days).
     async function choices(rules, limit, fillable, towns) {
       var firms = {}, same = {};
       if (fillable && !fills) { var hello = await tell({ type: 'apply.hello' }); if (hello && hello.ok) fills = hello; }
@@ -317,7 +317,7 @@
         if (rules.titles && rules.titles.length && !rules.titles.some(function (x) { return plain(x).trim().split(' ').every(function (w) { return title.indexOf(' ' + w + ' ') >= 0; }); })) continue;
         if (rules.places && rules.places.length && !rules.places.some(function (x) { return plain(where(j)).indexOf(plain(x)) >= 0; })) continue;
         var firm = plain(j.company), town = plain(j.place.split(',')[0]).trim(), one = firm + '|' + plain(title.replace(town ? ' ' + town + ' ' : /$^/, ' ').replace(/ (tx|ca|ny|fl|store|location) *$/, ' '));
-        if (same[one]) { if (!towns) { same[one].also.push(where(j)); continue; } } else if ((firms[firm] = (firms[firm] || 0) + 1) > 2) continue;
+        if (same[one] && !towns) { same[one].also.push(where(j)); continue; } if ((firms[firm] = (firms[firm] || 0) + 1) > 2) continue;
         jobs[j.id] = jobs[j.id] || { data: d }; var x = choice(j, d, url); same[one] = same[one] || x; out.push(x);
       }
       return out;

@@ -8,7 +8,7 @@
  * Every text from the extension or a job goes in as text, never as HTML. */
 (function (root) {
   'use strict';
-  var KEEP = 'atsLineup', MOST = 10, NO = { busy: 'A line is already open.', already: 'You sent all of these before.', size: 'These files are too large to open together. Take a few jobs out and try again.' };
+  var KEEP = 'atsLineup', MOST = 10, NO = { busy: 'A line is already open.', already: 'You sent all of these before.', 'company-limit': 'Two applications to this company in 30 days is the most.', size: 'These files are too large to open together. Take a few jobs out and try again.' };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.append(arguments[i]); return p; }
   function button(cls, words, f) { var b = el('button', cls, words); b.type = 'button'; b.addEventListener('click', function () { f(b); }); return b; }
@@ -19,7 +19,7 @@
     try { var kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); if (kept && Array.isArray(kept.ids) && Date.now() - kept.at < 86400000) ids = kept.ids.filter(function (x) { return typeof x === 'string'; }).slice(0, MOST); } catch (e) {}
     function keep(list) { ids = list; try { if (list.length) localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), ids: list })); else localStorage.removeItem(KEEP); } catch (e) {} }
     function row(id) { return o.store.get(id); }
-    function rest() { return ids.filter(function (id) { var j = row(id); return j && j.stage === 'saved' && j.url && j.resumeId; }); }     // still to do, by what My jobs says
+    function rest() { return ids.filter(function (id) { var j = row(id); return j && j.stage === 'saved' && j.url && j.resumeId && !(last && last.jobs.some(function (x) { return x.id === id && x.step === 'company-limit'; })); }); }     // still to do, by what My jobs says
     function name(id) { var j = row(id); return j ? j.company || o.nameOf(j) : ''; }
 
     // ================================================================ today's questions, only when the person wants them first
@@ -99,7 +99,7 @@
     // ================================================================ how the line stands
     function words(x) {
       if (x.step === 'sent') return x.by === 'page' ? 'Sent, the company confirmed it' : 'Sent, you told us'; if (x.step === 'already') return 'You already sent this one';
-      if (x.step === 'pressed') return 'You pressed Submit. Waiting for their answer'; if (x.step === 'closed') return 'Closed, not sent'; if (x.step === 'waiting') return 'Up next';
+      if (x.step === 'pressed') return 'You pressed Submit. Waiting for their answer'; if (x.step === 'company-limit') return 'Left out. Two applications to this company in 30 days is the most'; if (x.step === 'closed') return 'Closed, not sent'; if (x.step === 'waiting') return 'Up next';
       return x.later ? 'For later' : x.now ? 'Open now' + (x.left > 0 ? ', ' + n(x.left, 'thing') + ' left for you' : x.left === 0 ? ', check it and press Submit' : '') : 'Open';
     }
     function running(d) {
