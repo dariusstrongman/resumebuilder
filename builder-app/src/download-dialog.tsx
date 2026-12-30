@@ -332,11 +332,14 @@ export function DownloadDialog({
   const checkout = "credits" in state;
   const checking = state.kind === "checking";
   const redirecting = state.kind === "redirecting";
-  // Someone who already paid sees no price while we look that up.
-  const priced = ready && !unlocked && !(checking && covered);
+  // Someone who already paid sees no price while we look that up, nor when the payment service can't answer.
+  const failed = state.kind === "error";
+  const priced = ready && !unlocked && !((checking || failed) && covered);
   const free = priced && pdfIsFree(data.metadata.template);
   const offerFreeLook = priced && FREE_PDF.on && !free;
   const quietError = state.kind === "error" && Boolean(state.quiet);
+  // Paid before, service down: the PDF of the free look needs no answer, so it is still there, without a price.
+  const pdfAnyway = ready && failed && covered && pdfIsFree(data.metadata.template);
   const wordFirst = format === "DOCX";
   const hasCredits = checkout && state.credits > 0;
   const showCode = codeOpen && !hasCredits;
@@ -465,7 +468,7 @@ export function DownloadDialog({
               <strong>PDF free.</strong> Word is $1, one time.
             </p>
           )}
-          {free && freeResult === "done" && (
+          {(free || pdfAnyway) && freeResult === "done" && (
             <p className="payment-status" role="status">
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="m3 8 3 3 7-7" />
@@ -473,7 +476,7 @@ export function DownloadDialog({
               <strong>Your PDF is downloaded.</strong>
             </p>
           )}
-          {free && freeResult === "failed" && (
+          {(free || pdfAnyway) && freeResult === "failed" && (
             <p className="payment-alert" role="alert">
               The PDF could not be made. Your resume is saved. Try again.
             </p>
@@ -601,10 +604,23 @@ export function DownloadDialog({
                   })}
                 </div>
               )}
+              {pdfAnyway && (
+                <button
+                  autoFocus
+                  type="button"
+                  className="primary"
+                  data-paywall="free"
+                  disabled={downloadBusy}
+                  aria-disabled={downloadBusy}
+                  onClick={() => void downloadFree()}
+                >
+                  Download PDF
+                </button>
+              )}
               {state.kind === "error" && (
                 <button
                   type="button"
-                  className={free ? "payment-retry" : "primary payment-retry"}
+                  className={free || pdfAnyway ? "payment-retry" : "primary payment-retry"}
                   onClick={() => run()}
                 >
                   {free ? "Try Word again" : "Try again"}

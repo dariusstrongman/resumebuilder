@@ -11,7 +11,7 @@ let bad = 0;
 const say = (step, ok, note = "") => (ok || bad++, console.log(JSON.stringify({ step, ok: Boolean(ok), ...(ok ? {} : { note }) })));
 const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
 
-async function open(width, { look = "atshack", verify = "locked" } = {}) {
+async function open(width, { look = "atshack", verify = "locked", paidBefore = false } = {}) {
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, acceptDownloads: true });
   const calls = [];
   let release;
@@ -35,6 +35,7 @@ async function open(width, { look = "atshack", verify = "locked" } = {}) {
   const data = sampleResume();
   data.metadata.template = look;
   await page.evaluate(({ id, data }) => localStorage.setItem("atshack.builder." + id, JSON.stringify({ id, name: "Sample resume", data, hasSavedChanges: true, updatedAt: new Date().toISOString() })), { id, data });
+  if (paidBefore) await page.evaluate((id) => localStorage.setItem("atshack.open." + id, "1"), id);
   await page.goto(`${server.base}/builder/?t#/r/${id}`);
   const saved = () => page.evaluate((id) => JSON.parse(localStorage.getItem("atshack.builder." + id)).data, id);
   const shot = (name) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}-${width}.png` }) : undefined);
@@ -106,6 +107,19 @@ for (const width of [1440, 390]) {
     say(at("one press changes the look and nothing else"), changed === "atshack" && different(before, after) === "", different(before, after));
     const [file] = await Promise.all([t.page.waitForEvent("download"), button(t.dialog, "Download PDF, free").click()]);
     say(at("then the PDF is free"), await isPdf(file));
+    await t.context.close();
+  }
+  for (const look of ["modern", "atshack"]) {
+    const t = await open(width, { look, verify: "down", paidBefore: true });
+    await t.press();
+    await button(t.dialog, "Try again").waitFor();
+    const words = (await t.dialog.innerText()).replace(/Tailor it for \$1/, "");
+    say(at(`paid before, payments down, ${look} look: no price, a plain message`), !/\$1|PDF free|, free/.test(words) && (await t.dialog.getByRole("alert").count()) === 1, words);
+    if (look === "atshack") {
+      const [file] = await Promise.all([t.page.waitForEvent("download"), button(t.dialog, "Download PDF").click()]);
+      say(at("and the ATSHack PDF still downloads"), await isPdf(file));
+      await t.shot("paid-down");
+    } else say(at("and the other look waits for the answer"), (await button(t.dialog, "Download PDF").count()) === 0);
     await t.context.close();
   }
   for (const look of ["modern", "atshack"]) {
