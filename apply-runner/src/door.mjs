@@ -125,6 +125,11 @@ export function door({ who, runner, secret, real = false, systems = ['greenhouse
         if (real && !one) return no(200, 'server-off');
         return await pass(await inside(method, where, { headers: { ...headers, ...told(one) }, body }), (answer) => answer.key ? { ok: true, url: `${self}${base}/live#${answer.key}` } : answer);
       }
+      if (method === 'DELETE' && id) {   // taken out: its way closes now, so that "start again" finds nothing in its place
+        const reply = await inside(method, where, { headers, body }), value = JSON.parse(await text(reply)), one = ways.get(id);
+        if (value.ok === true && one?.person === me.id) { one.gate.close(); ways.delete(id); }
+        return say(reply.statusCode, value);
+      }
       return await pass(await inside(method, where, { headers, body }));
     } catch (error) { note({ failed: String(error.code || error.status || error.message).slice(0, 40) }); if (response.headersSent) response.end(); else no(error.status || 502, error.status ? 'size' : 'server'); }
   });

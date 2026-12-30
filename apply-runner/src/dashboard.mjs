@@ -98,11 +98,11 @@ export function dashboard({ store, runner, secret, ways = null, systems = ['gree
         const said = await body(request, 8e6), [raw] = Array.isArray(said.applications) ? said.applications : [], kept = store.kept(person), refuse = (reason) => reply(200, { ok: false, jobs: [], refused: [{ id: String(raw?.id || ''), reason }] });
         if (!raw || said.applications.length !== 1) return reply(400, { ok: false, reason: 'fields' });
         if (today(person) + moving(person) >= limit) return refuse('limit');
-        if (store.one(raw.id)) return refuse('busy');
+        const old = store.one(raw.id); if (old) return refuse(old.row.person === person && old.row.stop ? 'closing' : 'busy');   // closing: they took it out a moment ago and its page is still going away
         const before = ways?.get(raw.id);
         await way(raw.id, request.headers['x-way'], raw.url);
         const { press, ...application } = raw;   // "Apply means send" is not for this door
-        const got = await store.add(person, { ...application, answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: withDefaults({ ...kept.facts, ...said.facts }), standing: kept.standing?.on === true });
+        const got = await store.add(person, { ...application, approvedAt: store.now(), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: withDefaults({ ...kept.facts, ...said.facts }), standing: kept.standing?.on === true });
         if (!got.ok) { if (before) ways.set(raw.id, before); else ways?.delete(raw.id); return refuse(got.reason); }
         return reply(200, { ok: true, jobs: [card(store.one(got.id, person))], refused: [] });
       }

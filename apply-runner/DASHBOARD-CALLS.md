@@ -49,7 +49,7 @@ Pictures and files need the sign-in too: fetch them and show a `blob:` address, 
 - `facts`: the member's standing answers, `HANDOVER-DASHBOARD.md`. Leave out what we don't know; then it is asked.
 - `tailor: true` is not built. **`tailors: false`: leave the choice "write it for this job" out for now.** The file that is handed over is the file that goes.
 
-`reason`: `link`, `site`, `fields`, `resume`, `approval` (`approvedAt` older than a day), `limit` (3 today), `busy` (this press is already here), `duplicate`, `twin`, `server-off`.
+`reason`: `link`, `site`, `fields`, `resume`, `approval` (`approvedAt` older than a day), `limit` (3 today), `busy` (this press is already here), `closing` (you took it out a moment ago: try again in two seconds), `duplicate`, `twin`, `server-off`.
 
 ## card
 
