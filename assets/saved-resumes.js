@@ -24,7 +24,7 @@
   // what the service itself has ever written as a title, and machine words that are never a name
   var LABEL = /^(?:resume (?:clean ?-?up|tailor(?:ing)?|session)|(?:clean(?:ed)? ?-?up|tailor(?:ed|ing)?|session|pro_tailor|promo_redeem|pack_redeem|tailor_inline)(?: resume| session)?|untitled resume(?: \d+)?|undefined|null|n\/?a|(?:cs_(?:live|test)|promo|pack|pro)[_:][\w:-]{8,}|[0-9a-f]{8}-[0-9a-f-]{27})$/i;
   // the title finder's answer when a posting names no job
-  var NO_TITLE = /^(?:i(?:'|\u2019)?m |i am |i cannot |i can(?:'|\u2019)t |sorry|there (?:is|was) no|no (?:job|title|posting|specific)|the (?:job |given )?(?:posting|text)|please |unable |not (?:specified|stated|provided|found|given|available|mentioned)|unknown|unspecified|job title$|title$|none$)/i;
+  var NO_TITLE = /^(?:i(?:'|\u2019)m |im (?:sorry|unable|not) |i am |i cannot |i can(?:'|\u2019)t |sorry|there (?:is|was) no|no (?:job|title|posting|specific)|the (?:job |given )?(?:posting|text)|please |unable |not (?:specified|stated|provided|found|given|available|mentioned)|unknown|unspecified|job title$|title$|none$)/i;
   function clean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
   function storedRole(v) { v = clean(v); return LABEL.test(v) || NO_TITLE.test(v) ? '' : v; }
   function isLabel(r) { var t = clean(r.title); return !t || LABEL.test(t) || NO_TITLE.test(t) && t === clean(r.target_role); }      // such an answer was saved as both
@@ -55,6 +55,7 @@
   }
   // "WAREHOUSE LEAD, Pinecrest Goods" -> "Warehouse Lead"; '' when these words are not surely a job title
   function readRole(words, line) {      // line: a line of its own, not the head of an entry, so it may be a sentence
+    if (line && /^(?:(?:direct|immediate|line) )?(?:supervisor|manager|director|report(?:s|ed|ing)? to|contact|reference|client)\s*:/i.test(clean(String(words).replace(/\*+/g, '')))) return '';      // the boss, not the person
     var parts = clean(String(words).replace(/\*+|_{2,}/g, '').replace(/\([^)]*\)/g, ' ')).split(/\s+[-\u2013\u2014:\u00B7\u2022]\s+|\s*[,;]\s*|:\s+| (?:at|@) /i), i, p, core, end;
     for (i = 0; i < parts.length; i++) {
       p = clean(parts[i]).replace(/[.:]+$/, ''); if (p.length < 2 || p.length > 100 || /@|https?:|\b(?:19|20)\d\d\b/.test(p) || FIRM.test(p) || line && PROSE.test(p)) continue;

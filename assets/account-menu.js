@@ -99,7 +99,7 @@
         if (!(window.supabase && window.supabase.createClient)) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
         sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
       }
-      var result = await sb.auth.signOut();
+      var result = await Promise.race([sb.auth.signOut(), new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 5000); })]);      // no answer: the sign-in in this browser goes all the same
       if (result && result.error) throw result.error;
     } catch (err) {
       try { localStorage.removeItem(KEY); } catch (e2) {}
