@@ -220,6 +220,21 @@ run('header', async () => {
     await other.ctx.close();
   }
 });
+// the page right after paying (success.html) when the order gives no resume: "Try again" stands only where it can help
+run('after paying', async () => {
+  const cases = [
+    ['the files are gone', 'This resume was already delivered and the original copy is no longer stored. Check your inbox for the file we sent you, or start a new tailor at www.atshack.com.', /couldn’t show your resume/, /Check your inbox for the file we sent you/, false],
+    ['the writer failed', 'The resume could not be verified.', /couldn’t finish your resume/, /order is saved, and you won’t be charged again/, true],
+    ['not paid yet', 'Payment not completed', /couldn’t confirm a payment/, /isn’t complete yet/, true]];
+  for (const w of [390, 1440]) for (const [name, error, title, words, again] of cases) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } }), p = await ctx.newPage(), h = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: h }) : /resume-tailor/.test(r.request().url()) ? r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify({ error }) }) : r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: '{}' }));
+    await p.goto(B + '/success.html?session_id=cs_test_abcdefghijkl'); await p.waitForFunction(() => getComputedStyle(document.getElementById('error')).display !== 'none', null, { timeout: 60000 });
+    const box = await p.locator('#error').innerText(), shown = await p.locator('#errorCheckBtn').isVisible();
+    ok(`${w} after paying, ${name}: heading and words`, title.test(box) && words.test(box), box); ok(`${w} after paying, ${name}: ${again ? '"Try again" is there' : 'no "Try again" and no check button'}`, again ? /Try again/.test(await p.locator('#errorCheckBtn').innerText()) && shown : !/Try again/i.test(box) && !shown, box);
+    if (SHOTS) await p.screenshot({ path: join(SHOTS, `${w}_after_${name.replace(/ /g, '_')}.png`) }); await ctx.close();
+  }
+});
 await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close(); site.close();
 console.log(`test-order-page: ${count} checks, ${bad} bad`);

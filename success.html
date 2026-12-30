@@ -600,7 +600,8 @@
 
     // the heading says what failed: only a missing payment says "confirm a payment"
     function showError(msg, kind, raw) {
-        var unpaid = /payment not completed/i.test(raw || ''), gone = /session|expired/i.test(raw || '');
+        var unpaid = /payment not completed/i.test(raw || ''), over = /no longer stored/i.test(raw || ''), gone = over || /session|expired/i.test(raw || '');
+        if (over) kind = 'expired';   // delivered long ago and the files are gone: trying again can never help, so the server's own words stay
         if (unpaid) { kind = ''; msg = 'Stripe says this payment isn’t complete yet. Try again in a minute.'; }
         var errorHeadings = {
             build: 'We couldn’t finish your resume.',
@@ -624,7 +625,7 @@
         try {
             var sid = new URLSearchParams(window.location.search).get('session_id') || window.__atshackSid;
             var chk = document.getElementById('errorCheckBtn');
-            if (chk) chk.hidden = !sid;
+            if (chk) chk.hidden = !sid || over;
             var link = document.getElementById('errorSupportLink');
             if (sid && link) {
                 link.href = 'mailto:contact@atshack.com?subject=' + encodeURIComponent('Order issue, session ' + sid);
