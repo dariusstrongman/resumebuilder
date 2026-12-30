@@ -10,7 +10,7 @@
   "hireology": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
   "icims": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
   "jazzhr": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
-  "lever": {"submit": true, "autopilot": false, "why": "0 wrong on 40 rebuilt and on the unseen forms. L33 and L57 are explained and fixed. Never tried on a real page"},
+  "lever": {"submit": false, "autopilot": false, "why": "One wrong answer in the sealed half of the second unseen set that nobody has explained yet (tests/apply/UNSEEN2.md). 0 wrong on all open forms"},
   "oracle": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
   "paycor": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
   "paylocity": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
