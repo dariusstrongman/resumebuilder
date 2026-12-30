@@ -5,8 +5,12 @@
 const LONGER = 45000;      // after this the line says it takes longer
 const LEAVE = 60000;       // NEVER_TRAPPED: after this the person can close the dialog; the files still go to the email
 
+// The paper, the file names and the gap report are extras: when one fails the order and its files go on without it (SAFE_EXTRAS in so-attrib.js).
+function extra(run, otherwise) { try { return run(); } catch (error) { console.error(error); return otherwise; } }
+const PLAIN_NAMES = { resume: { pdf: 'Resume.pdf', docx: 'Resume.docx' }, cover_letter: { pdf: 'Cover-Letter.pdf', docx: 'Cover-Letter.docx' } };
+
 export function addDownloads(container, result, tool) {
-  const names = window.ATSFileNames.forOrder(result);
+  const names = extra(() => window.ATSFileNames.forOrder(result), PLAIN_NAMES);
   const files = [
     ['resume_pdf_base64', 'application/pdf', names.resume.pdf, 'Download PDF'],
     ['resume_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.resume.docx, 'Download Word'],
@@ -28,6 +32,14 @@ export function addDownloads(container, result, tool) {
 }
 
 const resultKey = () => 'atshack:tailor:result:' + location.pathname;
+// ONE_PERSON (12-29): a kept result belongs to the account that made it. After a sign-out, or with another account signed in, it is not offered.
+function account() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')), session = saved?.currentSession || saved;
+    return session?.access_token ? session.user?.id || 'in' : 'out';
+  } catch (_) { return 'out'; }
+}
+const keep = (body, result) => window.ATSTailorSession?.set(resultKey(), { body, result, who: account() });
 
 function openSavedResult() {
   const saved = window.ATSTailorSession.get(resultKey());
@@ -37,7 +49,9 @@ function openSavedResult() {
 // NO_POPUP_ON_ARRIVAL (12-29): opening the page never opens a dialog. An earlier result waits behind a small note until the person asks for it.
 export function restoreWorkspaceResult() {
   document.querySelector('.tp-last')?.remove();
-  if (!window.ATSTailorSession.get(resultKey())?.result?.resume_text) return;
+  const saved = window.ATSTailorSession.get(resultKey());
+  if (!saved?.result?.resume_text) return;
+  if (saved.who && saved.who !== 'out' && saved.who !== account()) return window.ATSTailorSession.remove(resultKey());
   const note = document.createElement('div');
   note.className = 'tp-last';
   note.setAttribute('role', 'region');
@@ -121,15 +135,18 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
     timers.forEach(clearTimeout);
     window.ATSPageAdvice?.choice.done();
     const to = [result.email, email].find((value) => typeof value === 'string' && value.trim())?.trim();
-    say('Putting your finished pages on screen.');
-    window.ATSPaper.pages(paper, { pdf: result.resume_pdf_base64, text: result.resume_text, label: 'Your finished resume' }).then((shown) => {
-      title.textContent = 'Your resume is ready';
-      say((to ? 'Files sent to ' + to + '.' : 'Download your files below.') + (shown.pages > 1 ? ' ' + shown.pages + ' pages.' : ''));
-      dialog.dataset.done = '';
+    // FILES_FIRST: the files are here, so the buttons are too. The picture of the pages follows when it is drawn.
+    const where = to ? 'Files sent to ' + to + '. Not there? Check your spam folder.' : 'Download your files below.';
+    title.textContent = 'Your resume is ready';
+    say(where);
+    dialog.dataset.done = '';
+    addDownloads(downloads, result, tailoring ? 'tailor' : 'cleanup');
+    downloads.hidden = !downloads.childElementCount;
+    dismiss.hidden = false;
+    const drawn = extra(() => window.ATSPaper.pages(paper, { pdf: result.resume_pdf_base64, text: result.resume_text, label: 'Your finished resume' }));
+    Promise.resolve(drawn).catch(() => null).then((shown) => {
+      say(where + (shown?.pages > 1 ? ' ' + shown.pages + ' pages.' : ''));
       select('.tp-stage').scrollTop = 0;
-      addDownloads(downloads, result, tailoring ? 'tailor' : 'cleanup');
-      downloads.hidden = !downloads.childElementCount;
-      dismiss.hidden = false;
       const more = select('.tp-more');
       if (result.cover_letter_delayed && !result.cover_pdf_base64) {
         const delayed = document.createElement('p');
@@ -145,10 +162,10 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
         list.append(bullet);
       }
       if (list.childElementCount) list.closest('section').hidden = false;
-      if (tailoring) window.ATSGapReport.mount(select('.gap'), { result });
+      if (tailoring) extra(() => window.ATSGapReport.mount(select('.gap'), { result }));
       if (result.cover_pdf_base64) {
         select('.tp-letter').hidden = false;
-        window.ATSPaper.pages(select('.tp-letter__paper'), { pdf: result.cover_pdf_base64, text: result.cover_letter_text, label: 'Your cover letter' });
+        extra(() => window.ATSPaper.pages(select('.tp-letter__paper'), { pdf: result.cover_pdf_base64, text: result.cover_letter_text, label: 'Your cover letter' }));
       }
       more.hidden = ![...more.children].some((part) => !part.hidden);
     });
@@ -163,7 +180,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
   document.body.append(dialog);
   dialog.showModal();
   dialog.focus({ preventScroll: true });     // the window itself, so no ring is drawn around the sheet until someone tabs to it
-  const waiting = window.ATSPaper.wait(paper, { text: original, file });
+  const waiting = extra(() => window.ATSPaper.wait(paper, { text: original, file }), { stop() {} });
   if (pending) {
     say(tailoring ? 'Writing your resume for this job.' : 'Cleaning up your wording and layout.');
     after(LONGER, longer);
@@ -185,7 +202,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (paste) acts.paste = paste;
       if (ticket) acts.check = async (button) => {
         button.textContent = 'Checking…';
-        const { checkOrder } = await import('./tailor-flow.js?v=20261229s');
+        const { checkOrder } = await import('./tailor-flow.js?v=20261230a');
         const answer = await checkOrder(ticket);
         if (answer?.resume_text) { window.showTailorFailure(form, null); this.done(answer); } else this.fail(form, answer, paste);
       };
@@ -209,7 +226,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       const text = typeof result?.resume_text === 'string' ? result.resume_text.trim() : '';
       if (!dialog.isConnected && !result?.pending && text) {
         if (next) return next();
-        window.ATSTailorSession?.set(resultKey(), { body: { resume: original, job_posting: job, user_email: email }, result });
+        keep({ resume: original, job_posting: job, user_email: email }, result);
         window.dispatchEvent(new CustomEvent('atshack:tailor-finished'));
         return restoreWorkspaceResult();
       }
@@ -218,7 +235,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       continueToResults = next;
       window.removeEventListener('atshack:tailor-late', onLate);
       dismiss.textContent = next ? 'View results' : 'Back to workspace';
-      if (!next) window.ATSTailorSession?.set(resultKey(), { body: { resume: original, job_posting: job, user_email: email }, result });
+      if (!next) keep({ resume: original, job_posting: job, user_email: email }, result);
       finish(result);
     }
   };

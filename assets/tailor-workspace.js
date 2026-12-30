@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261229s';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261229s';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230a';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230a';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -439,6 +439,7 @@ form.addEventListener('submit', async (event) => {
   const releaseLater = () => setTimeout(() => { busy = false; button.disabled = false; }, 20000);
   try {
     // a code or a Pro plan runs here (an empty email is fine for them); everyone else pays on the checkout page
+    if (!code) await window.planAnswer?.();
     if (!code && !window.isProUnderCap()) {
       await window.ATSHandoff.putTailor(data);
       location.assign('/tailor.html#from-home');

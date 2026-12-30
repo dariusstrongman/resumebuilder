@@ -32,7 +32,7 @@ export function model(meter = usage()) {
   return async (system, user) => text(await post({ model: MODEL, max_tokens: 2048, system, messages: [{ role: 'user', content: user }], output_config: { effort: 'low' } }, Date.now() + 60000));
 }
 const samples = () => JSON.parse(readFileSync(join(ROOT, 'scripts/grade_fix_samples.json'), 'utf8'))
-  .concat(JSON.parse(readFileSync(join(ROOT, 'samples/engine-1228/in.json'), 'utf8')).map((r) => ({ id: r.id, note: r.name, resume: r.resume })));
+  .concat(JSON.parse(readFileSync(join(process.env.ATSHACK_SAMPLES || join(ROOT, '../../_tools/atshack_samples'), 'engine-1229/in.json'), 'utf8')).map((r) => ({ id: r.id, note: r.name, resume: r.resume })));
 
 if (process.argv.includes('--run')) {
   const want = (arg('run', '') || '').split(',').filter((x) => x && !x.startsWith('--'));

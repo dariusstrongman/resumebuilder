@@ -1,6 +1,6 @@
 """Render the sample people's ORIGINAL resumes (scripts/sample_originals.json), the plain files they started from.
 
-    py scripts/render_originals.py      -> samples/original/<id>.pdf, .docx, .png (150 dpi), -thumb.webp
+    py scripts/render_originals.py      -> <private folder>/original/<id>.pdf, .docx, .png (150 dpi), -thumb.webp
                                            and prints nothing else; the HTML copies come from html_for(o) (used by
                                            scripts/refresh_samples.py to write samples/reader/<id>.txt)
 
@@ -13,16 +13,19 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from private_samples import PRIV  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "samples" / "original"
-DATA = json.loads((ROOT / "scripts" / "sample_originals.json").read_text(encoding="utf-8"))
+OUT = PRIV / "original"
+DATA = json.loads((PRIV / "sample_originals.json").read_text(encoding="utf-8"))
 
 
 def raw_blocks(o):
     """A sample whose original is a pasted, messy file ("raw": the .txt that was sent): [(kind, text)] in page order."""
     heads = {"Objective": "hs", "Education": "hc", "Work Experience": "hw", "Skills": "hc plain"}
     out = []
-    for i, t in enumerate(x.strip() for x in (ROOT / o["raw"]).read_text(encoding="utf-8").splitlines() if x.strip()):
+    for i, t in enumerate(x.strip() for x in (PRIV / o["raw"]).read_text(encoding="utf-8").splitlines() if x.strip()):
         if i < 3:
             kind = ("title", "name", "contact")[i]
         elif t in heads:

@@ -19,8 +19,10 @@
     var told = /credit was not used|not used\.|wasn.?t charged|not charged/i.test(t), before = o.sent === false;
     var money = o.free ? 'Try again in a minute.' : !run ? 'You weren’t charged.' : told || before ? 'No credit was used.' : '';
     function is(re) { return re.test(t); }
-    if (root.navigator && navigator.onLine === false) info = { cause: 'offline', title: 'You’re offline.', line: 'Nothing was sent. ' + SAFE + ' Connect and try again.' };
-    else if (o.unknown || is(/could not confirm whether your resume finished/i)) info = { cause: 'unknown', title: 'We couldn’t confirm this one.', line: 'It may still finish and arrive by email. Please don’t order again yet.', act: 'check' };
+    // "Nothing was sent" is said only when that is known: the order stopped before it left (12-29)
+    var offline = root.navigator && navigator.onLine === false;
+    if (before || is(/^you are offline/i)) info = { cause: 'offline', title: 'You’re offline.', line: 'Nothing was sent. ' + SAFE + ' Connect and try again.' };
+    else if (o.unknown || offline && run && (name === 'TypeError' || name === 'TimeoutError' || name === 'AbortError') || is(/could not confirm whether your resume finished/i)) info = { cause: 'unknown', title: 'We couldn’t confirm this one.', line: 'It may still finish and arrive by email. Please don’t order again yet.', act: 'check' };
     else if (is(/sign in again|must be signed in|sign in to|401/i)) info = { cause: 'signin', title: 'Your sign-in has expired.', line: 'Sign in again to use your account. ' + (run ? 'No credit was used. ' : '') + 'Your resume stays here.', act: 'signin' };
     else if (is(/network has used today|used up for everyone|very busy today/i)) info = { cause: 'limit', title: is(/very busy/i) ? 'Grading is very busy today.' : is(/network/i) ? 'This network used today’s free grades.' : 'Today’s free grades are used up.', line: is(/very busy/i) ? 'Please come back tomorrow, or have your resume tailored for $1.' : 'Sign in to get your own, or come back tomorrow.', act: is(/very busy/i) ? 'tailor' : 'signin' };
     else if (is(/used your (?:10|100) grades/i)) info = { cause: 'limit', title: 'That’s all your grades for today.', line: 'You can grade again tomorrow, or have your resume tailored.', act: 'tailor' };
@@ -42,6 +44,7 @@
     else if (is(/files will be emailed when it finishes/i)) info = { cause: 'busy', title: 'Still working on your resume.', line: 'Your files will be emailed when it finishes. Check your email before you send it again.' };
     else if (is(/your resume will show here when it finishes/i)) info = { cause: 'busy', title: 'Still working on your resume.', line: 'Keep this page open: it will show here when it finishes.' };
     else if (is(/still (?:reading|being processed|processing)|(?:request|resume) (?:may |is )?still (?:be )?running/i)) info = { cause: 'busy', title: 'Still working on your last one.', line: 'Give it a minute and check your email before you send it again.' };
+    else if (offline) info = { cause: 'offline', title: 'You’re offline.', line: SAFE + (o.free || !money ? '' : ' ' + money) + ' Connect and try again.', act: 'retry' };
     else if (name === 'ServerError' || is(/busy right now|temporarily unavailable|server error|\b50[0-9]\b/i)) info = { cause: 'down', title: 'Our side is having trouble.', line: SAFE + ' ' + (money || 'Try again in a minute.'), act: 'retry' };
     else if (name === 'TimeoutError' || name === 'AbortError' || is(/timed? ?out|aborted|took too long/i)) info = { cause: 'slow', title: 'That took too long.', line: SAFE + ' ' + (money || 'Try again.'), act: 'retry' };
     else if (name === 'TypeError' || is(/network|failed to fetch|load failed|couldn.t reach/i)) info = { cause: 'network', title: 'The connection dropped.', line: SAFE + ' ' + (money || 'Try again.'), act: 'retry' };
