@@ -13,6 +13,13 @@
       "[data-free-tailoring] .trust-line,[data-free-tailoring] [data-tailor-payment-note]{display:none}";
     document.head.appendChild(st);
   }
+  // What happens after the payment, said first (12-30): only Pro renews. The Tailor page says it above its own button.
+  function renews(btn) {
+    var form = btn.closest("form");
+    if (form && form.querySelector(".buy__get")) return "";
+    var pro = /pro_(monthly|yearly)/.test((btn.getAttribute("data-plan") || "") + (btn.getAttribute("href") || "")) || btn.id === "planContinue";
+    return pro ? "Pro renews until you cancel, any time." : "Pay once. Nothing renews.";
+  }
   function add(btn) {
     var last = btn;
     while (last.nextElementSibling && last.nextElementSibling.hasAttribute("data-pay") && last.nextElementSibling.getAttribute("data-pay") !== "covered") last = last.nextElementSibling;
@@ -29,6 +36,8 @@
     if (nx && nx.classList.contains("trust-line")) return;
     var p = document.createElement("p");
     p.className = "trust-line";
+    var first = renews(btn);
+    if (first) { var b = document.createElement("strong"); b.textContent = first; p.appendChild(b); p.appendChild(document.createTextNode(" ")); }
     var i = LINE.indexOf(MAIL);
     p.appendChild(document.createTextNode(LINE.slice(0, i)));
     var a = document.createElement("a");

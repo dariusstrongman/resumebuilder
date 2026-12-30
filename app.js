@@ -137,11 +137,14 @@ function applyModeUI() {
     if (jobField) jobField.style.display = cleanup ? 'none' : '';
     // NO_SHIFT: the cover-letter row stays the same size in both modes (the pay button would jump); only its note changes.
     var coverNote = coverLetterWrap && coverLetterWrap.querySelector('[data-cover-note]');
-    if (coverNote) coverNote.textContent = cleanup ? 'A general letter for your line of work' : coverNoteTailor;
+    if (coverNote) coverNote.textContent = cleanup ? 'Written for your line of work. Ready at the same time.' : coverNoteTailor;
+    // LETTER_FACT: the study is about letters written for one job, so it stands only beside a tailored order
+    var coverFact = coverLetterWrap && coverLetterWrap.querySelector('[data-fact]');
+    if (coverFact && coverNote) { coverFact.hidden = cleanup || !coverFact.dataset.ready; coverNote.hidden = !coverFact.hidden; }
     if (formCardLabel) formCardLabel.textContent = cleanup ? 'CLEAN UP A RESUME' : 'TAILOR A RESUME';
     if (formCardStep)  formCardStep.textContent  = cleanup ? '2 STEPS · 60 SECONDS' : '3 STEPS · 60 SECONDS';
     var submitBtnLabel = document.querySelector('#submitBtn .submit-btn__label');
-    if (submitBtnLabel) submitBtnLabel.textContent = cleanup ? 'Clean up my resume' : 'Tailor my resume';
+    if (submitBtnLabel) submitBtnLabel.textContent = (window.ATSSell && ATSSell.label && ATSSell.label(cleanup)) || (cleanup ? 'Clean up my resume' : 'Tailor my resume');
     if (typeof refreshPriceLabel === 'function') refreshPriceLabel();
     syncTailorPosting();
 }
@@ -157,6 +160,8 @@ function isProUnderCap() { return proStatus.isPro && proStatus.periodUsed < proS
 function currentPriceLabel() {
     if (getPromoCode()) return 'Free with code';
     if (isProUnderCap()) return 'Free with Pro';
+    var chosen = window.ATSSell && ATSSell.price && ATSSell.price();   // a pack or Pro picked at checkout, letter included
+    if (chosen) return chosen;
     return coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
 }
 // FIRST_FRAME: a refresh opens on the price it had ("Free with Pro", "Free with code"). It stays until the plan or the code has been read
@@ -177,7 +182,7 @@ function refreshPriceLabel() {
     if (tailorForm) tailorForm.toggleAttribute('data-free-tailoring', free);
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
-        coverPrice.textContent = code ? 'Free with code' : (free ? 'included' : '+$0.50');
+        coverPrice.textContent = code ? 'Free with code' : (free || (window.ATSSell && ATSSell.price && ATSSell.price()) ? 'included' : '+$0.50');
     }
     // SAME_WORDS: nothing goes to a checkout for a code or a Pro run, so the Stripe line goes while the price says free
     var payNote = document.querySelector('.pay-bar-note');
@@ -435,8 +440,8 @@ function getPromoCode() {
                 if (response.ok && result && result.valid === true) {
                     validatedPromoCode = code;
                     var left = result.uses_remaining;
-                    var message = code + ' applied';
-                    if (left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
+                    var message = workspace ? 'Code applied' + (left != null ? ', ' + left + ' left' : '') : code + ' applied';
+                    if (!workspace && left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
                     setUI(message, true);
                 } else {
                     setUI(result?.reason === 'try_again' ? ATSFriendlyError('', 'codeCheck') : 'Code not found', false, true);
@@ -1378,17 +1383,17 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261230a');
+        var flow = await import('/assets/tailor-flow.js?v=20261230d');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261230a');
+            var view = await import('/assets/tailor-progress.js?v=20261230d');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
         if (resp?.payment_url) {
             progress?.close();
             if (resp.pro_cap_reached) {
-                var amt = data.include_cover_letter ? '$1.50' : '$1.00';
+                var amt = data.buy === 'pack' ? '$5.00 (10 resumes)' : data.include_cover_letter ? '$1.50' : '$1.00';
                 var ok = confirm(
                     "You've used your 50 monthly Pro tailorings. Resets " + proResetText() + ".\n\n" +
                     "Continue with this one for " + amt + "? You can also buy a 10-pack code for $5 from the Pricing page."
@@ -1466,6 +1471,7 @@ function showMaintenanceBanner() {
     });
     // Generic catch: any button with type=submit inside a form
     Array.prototype.forEach.call(document.querySelectorAll('form button[type="submit"], form button:not([type])'), function(el) {
+        if (el.closest('#generate')?.querySelector('[data-buy]')) return;   // the Tailor page's button stays alive and says at the button what is wrong, with "Try again"
         el.disabled = true; el.style.opacity = '0.55'; el.style.cursor = 'not-allowed';
     });
 }

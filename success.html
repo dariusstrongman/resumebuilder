@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/assets/dash.css">
     <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261230a">
     <link rel="stylesheet" href="/assets/menubar.css">
-<link rel="stylesheet" href="/assets/gap-report.css?v=20261230a"><link rel="stylesheet" href="/assets/paper.css?v=20261230a"></head>
+<link rel="stylesheet" href="/assets/sell.css?v=20261230a"><link rel="stylesheet" href="/assets/gap-report.css?v=20261230a"><link rel="stylesheet" href="/assets/paper.css?v=20261230a"></head>
 <body class="dash dash--success">
 <!-- ats-menubar:start (stamped from /assets/menubar.html by _tools/atshack_menubar_stamp.py; edit menubar.html, then re-stamp) -->
 <style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
@@ -98,7 +98,9 @@
             </div>
             <p id="letterDelayed" role="status" hidden style="max-width:560px;margin:0 auto 16px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--tint);text-align:left"><strong>Your cover letter is taking a little longer.</strong> You don’t need to do anything. We’ll email it to you as soon as it’s done.</p>
             <div id="downloadBtns" class="success-buttons"></div>
+            <section id="dealOffer" hidden></section>
             <div id="preview" class="success-preview"></div>
+            <section id="nextJob" aria-labelledby="nextJobTitle" hidden></section>
 
             <!-- Pro upsell: shown to everyone post-purchase. Highest-intent moment in the funnel. -->
             <div class="success-upsell" id="successUpsell">
@@ -190,6 +192,7 @@
 <script src="/auth-config.js"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="/assets/gap-report.js?v=20261230a"></script><script src="/assets/edit-link.js"></script>
 <script src="/assets/friendly-error.js?v=20261230a"></script>
+<script src="/assets/need.js?v=20261230a"></script><script src="/assets/pro-step.js?v=20261230a"></script><script src="/assets/sell.js?v=20261230a"></script><script src="/assets/next-job.js?v=20261230a"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script>
 (function() {
@@ -426,6 +429,11 @@
             window._userEmail = data.email;
         }
         wireUpsell();
+        // ONE_OFFER: 9 more for $4 while this order's deal runs; Pro stands there only when there is no deal
+        dealAnswer.then(function(answer) {
+            var box = document.getElementById('dealOffer');
+            if (window.ATSSell && answer && (ATSSell.third(box, answer.pro, buyPack) || ATSSell.deal(box, answer.deal, buyDeal))) document.getElementById('successUpsell').hidden = true;
+        });
         var another = document.querySelector('#anotherResume .submit-btn__label');
         if (another && resumeTool === 'cleanup') another.textContent = 'Clean up another resume';
 
@@ -434,8 +442,14 @@
             document.getElementById('packBannerCode').textContent = data.pack_code;
             document.getElementById('packBannerUses').textContent =
                 (typeof data.pack_uses_remaining === 'number') ? data.pack_uses_remaining : '?';
+            if (!isPromo) banner.querySelector('.pack-banner__label').textContent = 'Your code for the next ones';
             banner.style.display = 'inline-flex';
         }
+
+        // NEXT_JOB: their own resume from this tab, else the finished one; a clean up has no posting, so the plain button stays there
+        if (resumeTool !== 'cleanup' && window.ATSNextJob && ATSNextJob.mount(document.getElementById('nextJob'), {
+            resume: (typed && typed.resume) || data.resume_text, email: data.email, pages: typed && typed.pages, code: data.pack_code, left: data.pack_uses_remaining
+        })) document.querySelector('#success .success-footer-cta').hidden = true;
 
         if (!isPromo && fetchBody?.mode === 'fulfill') {
             window.ATSAnalytics?.trackPurchase(sessionId, resumeTool,
@@ -558,7 +572,15 @@
         if (data.user_email) {
             document.getElementById('packDeliveryEmail').textContent = data.user_email;
         }
-        window.ATSAnalytics?.trackPurchase(sessionId, 'pack', 5.00, 'resume_pack_10', '10-pack code');
+        var more = data.uses_total === 9;   // the $4 deal: 9 more after a single
+        if (more) {
+            document.querySelector('#pack .success-h').textContent = 'Your 9 more resumes are ready.';
+            document.querySelector('#pack .pack-code-label').textContent = 'Your code for 9 resumes';
+            document.querySelector('#pack a.submit-btn .submit-btn__label').textContent = 'Tailor my next resume';
+            document.querySelectorAll('#pack .success-upsell').forEach(function(n) { n.hidden = true; });   // they just bought: no second offer
+            if (params.get('letter') === '1') document.querySelector('#pack .success-sub').insertAdjacentHTML('afterend', '<p class="success-sub"><strong>The cover letter for your first job</strong> comes soon, by email.</p>');
+        }
+        window.ATSAnalytics?.trackPurchase(sessionId, 'pack', more ? 4.00 : 5.00, more ? 'resume_deal_9' : 'resume_pack_10', more ? '9 more resumes' : '10-pack code');
         var btn = document.getElementById('packCopyBtn');
         if (btn) {
             btn.addEventListener('click', function() {
@@ -608,6 +630,25 @@
             if (u && u.id) return { id: u.id, email: u.email || '', access_token: p.access_token || sess.access_token || '' };
         } catch(e) {}
         return null;
+    }
+
+    // asked while the resume is being written, so the card is there when the result is. No answer in time = no offer, never an error.
+    var dealAnswer = isPromo || isPack || !sessionId ? Promise.resolve(null) : fetch('https://n8n.stromation.com/webhook/resume-tailor', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'pack_status', deal_session: sessionId })
+    }).then(function(r) { return r.json(); }).then(function(a) { return a; }).catch(function() { return null; });
+
+    // DEAL: the server checks that this order's deal still runs and makes the $4 checkout; this page only opens it
+    function buyDeal() { return openCheckout({ mode: 'buy_pack', deal_session: sessionId }); }
+    function buyPack() { var auth = readAuth(); return openCheckout({ mode: 'buy_pack', access_token: auth ? auth.access_token : '', site_url: window.location.origin }); }
+    async function openCheckout(order) {
+        var res = await fetch('https://n8n.stromation.com/webhook/resume-tailor', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(order)
+        });
+        var out = await res.json().catch(function() { return {}; });
+        if (!out.payment_url) throw Object.assign(new Error(out.error || ''), { over: !!out.deal_over });
+        window.location.assign(out.payment_url);
+        await new Promise(function() {});   // the button stays off until the page leaves
     }
 
     function wireUpsell() {
