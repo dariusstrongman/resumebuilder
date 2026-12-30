@@ -111,7 +111,7 @@ await until(() => inbox.at(-1).raw.includes('Many 2'), 5000); await box.stop(); 
 const give = codes({ socket, ms: 25000 }), runner = await w.runner({ holdMs: 60000 }), take = runner.store.take.bind(runner.store); let session;
 if (!/hooks\.code\?\./.test(fs.readFileSync(new URL('../src/runner.mjs', import.meta.url), 'utf8'))) { const set = runner.sessions.set.bind(runner.sessions); runner.sessions.set = (id, each) => { const hold = each.hold.bind(each); each.hold = (code) => { hold(code); if (/^(code|employer)$/.test(code)) runner.hooks.code?.(each); }; return set(id, each); }; }   // the call in hold() comes with the phone branch
 runner.hooks.code = (each) => { session = each; return give(each); };
-const link = w.person('fay'); await w.add('fay', 'steps', 601, {}, {}); company.plan[601] = { go: 'code' };
+const link = w.person('fay'); await w.add('fay', 'steps', 601, {}, {}); company.plan[601] = { one: true, go: 'code' };
 await until(() => box.waiting.size, 40000); const got = inbox.length;
 await send(fay, { subject: 'Thank you for applying', text: 'We got it.' });
 await send(fay, { from: 'Other <no-reply@harbor-co.com>', sign: false, subject: 'Your verification code', text: 'Your verification code is 111111' });
@@ -123,7 +123,7 @@ const done = await w.settled(601, 15000); t.ok(state().state === 'used' && state
 t.ok((await until(() => w.state(601).wait === '', 8000)) && !runner.sessions.size, 'and the browser is closed');
 
 // a code nobody can use goes to the customer
-await w.add('fay', 'steps', 602, {}, {}); company.plan[602] = { go: 'code' }; await until(() => box.waiting.size, 40000);
+await w.add('fay', 'steps', 602, {}, {}); company.plan[602] = { one: true, go: 'code' }; await until(() => box.waiting.size, 40000);
 const asked = [...box.waiting][0]; const second = box.wait({ person: 'fay', system: 'steps', company: 'Other Harbor', since: 0, ms: 20000 });
 await send(fay, { subject: 'Your verification code', text: 'Your verification code is 555666.' }); await sleep(1500);
 t.ok(company.codes.length === 1 && !!asked, 'two jobs wait and the mail names neither: no guess');
