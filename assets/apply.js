@@ -63,8 +63,8 @@
     // "Nothing was sent" is only true while the resume never left for the company's page
     function stopWords(x) { return !x || !x.fileOut ? 'Nothing was sent.' : x.why || 'Your application was not submitted. The company may already have your resume file.'; }
     // the company emailed a code and waits for it: 'code' is the screen where it is typed
-    function wants(x) { return x.code === 'emailed' && (x.state === 'confirm with employer' || x.state === 'sending'); }
-    function late(x) { return x.state === 'needs you' && x.code === 'nobody'; }
+    function wants(x) { return x.code === 'emailed' && (x.state === 'confirm with employer' || x.state === 'sending' && x.live); }
+    function late(x) { return x.state === 'needs you' && x.code === 'nocode'; }      // no code went in: proven, so the company does not have it
     function state(x) { return busy[x.id] === 'code' ? 'checking' : wants(x) ? 'code' : busy[x.id] === 'send' && x.state === 'check' ? 'sending' : x.live && x.state === 'sending' ? 'needs you' : x.state; }
     function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : WORDS[state(x)]; }
     // what only the person can answer, one after the other: { q } a question or { a } a text to agree to
@@ -78,7 +78,7 @@
       try {
         var a = await o.calls.jobs(); if (!a || !Array.isArray(a.jobs)) throw new Error('server');
         jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state]; }); if (Array.isArray(a.sites)) sites = a.sites; trouble = ''; signedOut = false; missed = 0; loaded = true;
-        jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); if (mine && mine.id === x.id) mine = null; if (x.state === 'sent') book(x); if (wants(x)) callFor(x); });
+        jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); if (mine && mine.id === x.id) mine = null; if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); letGo();
       } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
       if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
       paint(); var going = moving() || Object.keys(busy).length || jobs.some(function (x) { return wants(x) || x.live; });
@@ -233,7 +233,7 @@
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
     function page(top, note) {
-      var x = card(now), p = !x && mine && mine.id === now ? mine : null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(s === 'ask' ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why] : p ? ['', p.why] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
+      var x = card(now), p = !x && mine && mine.id === now ? mine : null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(s === 'ask' ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, x.codeNew || 0, x.codeSays || '', !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why] : p ? ['', p.why] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
       var y_ = root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check|') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
       var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who|code)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
       var facts = el('p', 'ck__facts', [j.title, /^(ask|who)$/.test(s) && j.company].filter(Boolean).join(', ')); function words(t) { h.textContent = t; }
@@ -261,7 +261,7 @@
         words('Checking the code'); var one = el('ol', 'ap-steps'), li = el('li', 'is-now', 'Waiting for ' + co + '\u2019s answer'); li.setAttribute('aria-current', 'step'); one.append(li);
         add(c, h, facts, one, el('p', '', 'This usually takes a few seconds. A slow page can take a little over a minute.'), el('p', '', 'You can leave this page. The answer will be here.'));
       } else if (late(x)) {
-        words('The code was not typed in time'); add(c, h, facts, el('p', '', x.why || co + ' did not get your application.'), el('p', '', 'You can still apply on their page. The form there starts empty.'), add(acts, url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Take it out', function () { settle(x, false); })));
+        words('The code was not typed in time'); add(c, h, facts, el('p', '', x.why || 'Not sent. The code was not typed in time.'), el('p', '', x.canAgain ? 'Your answers are kept. Start again and they email you a new code.' : 'You can still apply on their page. The form there starts empty.'), add(acts, x.canAgain ? button('submit-btn', 'Start again', function (b) { newCode(b, x); }) : url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), !x.canAgain && button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Take it out', function () { settle(x, false); })));
       } else if (x.live) {
         words(co + ' needs one more step'); add(c, h, facts, el('p', '', x.why || 'They may have emailed you a code. Type it on their page.'), el('p', '', 'Their page is open and filled in. Finish it right here.'), add(acts, button('submit-btn', 'Finish it here', function (b) { live(b, x); }, 'live'), button('jf-second', 'Leave it', function () { settle(x, false); })));
       } else if (stopped(x) || s === 'failed') {
@@ -295,15 +295,16 @@
     function picture(b, x) { shows(b, 'The company\u2019s page', async function (box, up) { var i = el('img', 'ap-pic'); i.alt = 'The company\u2019s page after Send'; i.src = URL.createObjectURL(await o.calls.picture(x.id)); box.append(i); up(); }); }
 
     // ================================================================ the code the company emails after Submit
-    function callFor(x) {      // once, wherever in the dashboard they are
-      if (toldCode[x.id]) return; toldCode[x.id] = true; if (view === 'apply' && now === x.id) return;
-      o.say((x.company || 'The company') + ' emailed you a code. Your application waits for it.', [['Type the code', function () { open(x.id); }]], true);
+    function callFor(x) {      // once for each code and each wrong try, wherever in the dashboard they are
+      var mark = (x.codeNew || 0) + '/' + (x.codeTries || 0), had = toldCode[x.id]; if (had === mark) return; toldCode[x.id] = mark; if (view === 'apply' && now === x.id) return;
+      o.say(x.codeTries ? 'That code for ' + (x.company || 'the company') + ' did not work. Type the newest one.' : (x.company || 'The company') + ' emailed you a code. Your application waits for it.', [['Type the code', function () { open(x.id); }]], true);
     }
     function minutes(x) { var ms = x.codeTill - Date.now(); return !(x.codeTill > 0) ? '' : ms <= 0 ? 'Time is up. We are checking where it stands.' : ms < 60000 ? 'Less than a minute left' : 'About ' + n(Math.min(20, Math.round(ms / 60000)), 'minute') + ' left'; }
     // a code pressed right before a refresh may not have arrived (Safari drops the request, which is no answer). Until the server has answered it stands in the box again, with a word about it
-    var HELD = 'atshack:code:';
-    function heldCode(x) { try { var k = JSON.parse(root.sessionStorage.getItem(HELD + x.id) || 'null'); if (k && k.tries === (x.codeTries || 0)) return { text: k.text, tries: k.tries, note: 'We could not tell if the code arrived. Press the button again.' }; } catch (e) {} return null; }
-    function holdCode(id, k) { try { if (k) root.sessionStorage.setItem(HELD + id, JSON.stringify({ text: k.text, tries: k.tries })); else root.sessionStorage.removeItem(HELD + id); } catch (e) {} }
+    var HELD = 'atshack:code:'; function of(x) { return (x.codeNew || 0) + '/' + (x.codeTries || 0); }
+    function letGo() { try { Object.keys(root.sessionStorage).forEach(function (key) { if (key.indexOf(HELD)) return; var x = card(key.slice(HELD.length)), k = JSON.parse(root.sessionStorage.getItem(key)); if (!x || !wants(x) || !k || k.of !== of(x)) root.sessionStorage.removeItem(key); }); } catch (e) {} }
+    function heldCode(x) { try { var k = JSON.parse(root.sessionStorage.getItem(HELD + x.id) || 'null'); if (k && k.of === of(x)) return { text: k.text, of: k.of, note: 'We could not tell if the code arrived. Press the button again.' }; } catch (e) {} return null; }
+    function holdCode(id, k) { try { if (k) root.sessionStorage.setItem(HELD + id, JSON.stringify({ text: k.text, of: k.of })); else root.sessionStorage.removeItem(HELD + id); } catch (e) {} }
     function bare(v) { return String(v).replace(/[\s\u2010-\u2015-]/g, ''); }      // capitals stay as typed
     // the way to their own mail. We never read it
     function mailOf(x) {
@@ -313,16 +314,16 @@
     }
     function typeCode(x, c, h, facts, co) {
       var k = codes[x.id] = codes[x.id] || heldCode(x) || { text: '', note: '' }, kind = x.codeKind || {}, box = el('div', 'ap-type ap-code'), l = el('label', '', kind.length ? 'The ' + kind.length + (kind.letters === false ? '-digit' : '-character') + ' code from the email' : 'The code from the email'), i = el('input'), bad = el('p', 'jf-bad'), mail = mailOf(x), left = el('p', 'ap-count', minutes(x)), go_, clock;
-      if (k.tries !== undefined && (x.codeTries || 0) > k.tries) { k.text = ''; k.note = ''; } k.tries = x.codeTries || 0;
+      if (k.of !== undefined && k.of !== of(x)) { k.text = ''; k.note = ''; } k.of = of(x);
       h.textContent = co + ' emailed you a code'; i.id = 'apCode'; l.htmlFor = i.id; i.type = 'text'; i.inputMode = kind.letters === false ? 'numeric' : 'text'; i.autocomplete = 'one-time-code'; i.setAttribute('autocapitalize', 'off'); i.setAttribute('autocorrect', 'off'); i.spellcheck = false; i.maxLength = 40; i.value = k.text;
-      bad.id = 'apCodeBad'; bad.setAttribute('role', 'alert'); bad.textContent = k.note || (k.tries ? 'That code did not work. Use the newest email, and type it exactly as it stands there.' : ''); bad.hidden = !bad.textContent; if (!bad.hidden) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', bad.id); }
+      bad.id = 'apCodeBad'; bad.setAttribute('role', 'alert'); bad.textContent = k.note || (x.codeTries ? (x.codeSays ? co + ' says: \u201c' + x.codeSays + '\u201d ' : 'That code did not work. ') + 'Use the newest email, and type it exactly as it stands there.' : ''); bad.hidden = !bad.textContent; if (!bad.hidden) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', bad.id); }
       i.addEventListener('input', function () { k.text = i.value; if (kind.length && bare(i.value).length === kind.length) sendCode(x, i, bad); });      // complete: no button needed i.addEventListener('paste', function (e) { var t = e.clipboardData && bare(e.clipboardData.getData('text')); if (!t || t.length > 40) return; e.preventDefault(); i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); });
       i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendCode(x, i, bad); } });
       go_ = button('submit-btn', 'Finish my application', function () { sendCode(x, i, bad); }, 'code'); add(box, l, i, bad, add(el('div', 'jf-acts'), go_, mail && out('jf-second', mail[0], mail[1])));
-      clock = setInterval(function () { if (!left.isConnected) return clearInterval(clock); var t = minutes(x); if (left.textContent !== t) { left.textContent = t; if (/^Time/.test(t)) look(); } }, 1000);
+      clock = setInterval(function () { if (!left.isConnected) return clearInterval(clock); var t = minutes(card(x.id) || x); if (left.textContent !== t) { left.textContent = t; if (/^Time/.test(t)) look(); } }, 1000);
       var help = el('div', 'ap-help'); add(help, el('h2', '', 'No email yet?'), el('p', '', 'It can take a few minutes. Look in spam and promotions too. ' + (x.codeFrom ? 'It comes from ' + x.codeFrom + '.' : 'It usually comes from no-reply@us.greenhouse-mail.io, with ' + co + ' in the subject.') + ' If there are several, use the newest.'), x.codeSentTo && el('p', '', 'It went to ' + x.codeSentTo + '.'),
-        add(el('div', 'jf-acts'), x.codeAgain && button('jf-second', 'Email me a new code', function (b) { newCode(b, x); }), x.live && button('jf-second', 'Use the company\u2019s page', function (b) { live(b, x); }, 'live'), button('jf-plain', 'Leave it', function () { settle(x, false); })));
-      add(c, h, facts, el('p', '', 'One step left. Type the code here and we finish your application.'), left, box, help);
+        add(el('div', 'jf-acts'), x.codeAgain && button('jf-second', 'Send me a new code', function (b) { newCode(b, x); }), x.live && button('jf-second', 'Use the company\u2019s page', function (b) { live(b, x); }, 'live'), button('jf-plain', 'Leave it', function () { settle(x, false); })));
+      add(c, h, facts, el('p', '', x.codeNew ? 'A new email is on its way. Only the newest code works.' : 'One step left. Type the code here and we finish your application.'), left, box, help);
     }
     var REFUSED = { fields: 'That does not look like the code. Type it as it stands in the email.', late: 'The time for this code is over.', closed: 'The company\u2019s page is closed.' };
     async function sendCode(x, i, bad) {
@@ -331,17 +332,21 @@
       k.text = v; k.note = ''; holdCode(x.id, k); busy[x.id] = 'code'; paint();
       try { var a = await o.calls.code(x.id, { code: bare(v) }); holdCode(x.id, null); if (!a.ok && a.reason !== 'busy') why = REFUSED[a.reason] || 'That did not work. Try again.'; }
       catch (e) { why = /signed-out/.test(e.message) ? NO.link : 'We could not tell if the code arrived. If this page still asks for it, press the button again.'; }
-      if (asking) await asking; k.note = why; await look(); delete busy[x.id]; paint(); soon(1000);
+      if (asking) await asking; k.note = why; await look();
+      for (var z = card(x.id), was = of(x), i_ = 0; !why && i_ < 7 && z && wants(z) && of(z) === was; i_++) { await new Promise(function (y) { setTimeout(y, 700); }); await look(); z = card(x.id); }      // the server may need a moment before it says "checking"
+      delete busy[x.id]; paint(); soon(1000);
     }
+    // a new code means: the same form, filled in and submitted once more. The code before it stops working, and without one the company has nothing
     async function newCode(b, x) {
-      b.disabled = true; b.textContent = 'Asking'; var ok = false; try { ok = (await o.calls.code(x.id, { again: true })).ok === true; } catch (e) {}
-      b.disabled = false; b.textContent = 'Email me a new code'; o.say(ok ? 'A new code is on its way. Only the newest one works.' : 'That did not work. Try again in a minute.');
+      var words = b.textContent; b.disabled = true; b.textContent = 'Starting'; var a = null; try { a = await o.calls.again(x.id); } catch (e) {}
+      if (a && a.ok) { delete codes[x.id]; holdCode(x.id, null); if (asking) await asking; await look(); return; }
+      b.disabled = false; b.textContent = words; look(); o.say(a && a.reason === 'closed' ? 'That is not possible any more. This page shows how it stands.' : 'That did not work. Try again in a minute.');
     }
 
     // ================================================================ the company's page, live, for a step only the person can do
     async function live(b, x) {
-      b.disabled = true; b.textContent = 'Opening'; try { var a = await o.calls.live(x.id), at = new URL(a.url || '', root.location.href); if (!a.ok || at.origin !== o.calls.origin) throw new Error('closed'); var bar_ = el('div', 'ap-live__bar'); iframe = el('iframe'); iframe.wrap = add(el('div', 'ap-live'), add(bar_, el('b', '', x.company || 'The company\u2019s page'), button('jf-second', 'Close', closeLive)), iframe); iframe.title = 'The company\u2019s page'; iframe.setAttribute('allow', ''); iframe.src = at.href; document.body.append(iframe.wrap); html.setAttribute('data-live', ''); iframe.focus(); }
-      catch (e) { o.say(lost(e) ? 'No connection. Try again.' : 'The company\u2019s page is not open any more.', null, true); look(); } b.disabled = false; b.textContent = 'Finish it here';
+      var words = b.textContent; b.disabled = true; b.textContent = 'Opening'; try { var a = await o.calls.live(x.id), at = new URL(a.url || '', root.location.href); if (!a.ok || at.origin !== o.calls.origin) throw new Error('closed'); var bar_ = el('div', 'ap-live__bar'); iframe = el('iframe'); iframe.wrap = add(el('div', 'ap-live'), add(bar_, el('b', '', x.company || 'The company\u2019s page'), button('jf-second', 'Close', closeLive)), iframe); iframe.title = 'The company\u2019s page'; iframe.setAttribute('allow', ''); iframe.src = at.href; document.body.append(iframe.wrap); html.setAttribute('data-live', ''); iframe.focus(); }
+      catch (e) { o.say(lost(e) ? 'No connection. Try again.' : 'The company\u2019s page is not open any more.', null, true); look(); } b.disabled = false; b.textContent = words;
     }
     function closeLive() { if (!iframe) return; iframe.wrap.remove(); iframe = null; html.removeAttribute('data-live'); look(); soon(2500); var b = o.view.querySelector('[data-key=live]'); if (b) b.focus({ preventScroll: true }); }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLive(); });

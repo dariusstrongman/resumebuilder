@@ -26,6 +26,7 @@
       send: function (id, said) { return call('POST', one(id, 'send'), said); },
       answer: function (id, said) { return call('POST', one(id, 'answer'), said); },
       code: function (id, said) { return call('POST', one(id, 'code'), said); },
+      again: function (id) { return call('POST', one(id, 'again'), {}); },
       later: function (id) { return call('POST', one(id, 'later')); },
       remove: function (id) { return sure(call('DELETE', one(id))); },
       resume: async function (id) { var file = await call('GET', one(id, 'resume')), text = '', b; if (!(file instanceof Blob)) throw new Error('no file'); if (!/pdf/.test(file.type)) return { file: file }; b = new Uint8Array(await file.arrayBuffer()); for (var i = 0; i < b.length; i += 8192) text += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return { pdf: root.btoa(text) }; },
