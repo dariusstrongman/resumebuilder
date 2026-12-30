@@ -1,0 +1,21 @@
+// Turns result files of score-unseen.cjs into the tables of UNSEEN.md:   node report.mjs results.json [forms.json for kinds] [--sealed: totals only]
+import fs from 'fs';
+const file = process.argv[2], sealed = process.argv.includes('--sealed'), here = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
+const { out } = JSON.parse(fs.readFileSync(file)), LV = [0, 10, 20, 40], FIT = { nursing: 'nurse', care: 'twopart', warehouse: 'warehouse', trades: 'returner', retail: 'student', school: 'student', office: 'sponsor', other: 'nurse' };
+const kind = Object.fromEntries((sealed ? JSON.parse(fs.readFileSync(process.env.KINDS || '/dev/null', 'utf8') || '[]') : here('forms.json')).map((f) => [f.no, f.kind]));
+const NEW = () => ({ right: 0, emptyOk: 0, emptyKnown: 0, askedOk: 0, askedKnown: 0, check: 0, wrong: 0 });
+const slot = (x) => x.got === 'right' ? 'right' : x.got === 'wrong' ? 'wrong' : x.got === 'empty' ? (x.want === 'answer' ? 'emptyKnown' : 'emptyOk') : !x.req ? 'check' : x.want === 'answer' ? 'askedKnown' : 'askedOk';
+const tally = (runs, by) => { const t = {}; for (const r of runs) for (const x of r.rows) (t[by(r, x)] ??= NEW())[slot(x)]++; return t; };
+const print = (title, t) => { console.log('\n### ' + title + '\n| | right | empty, rightly | empty, answer known | asked, rightly | asked, answer known | written by the site, to check | WRONG |\n|---|---|---|---|---|---|---|---|'); for (const [k, v] of Object.entries(t)) console.log(`| ${k} | ${Object.values(v).join(' | ')} |`); };
+const pct = (a, b) => `${a} of ${b} (${b ? (100 * a / b).toFixed(1) : 0}%)`;
+const none = (r) => !r.rows.some((x) => (x.got === 'asked' && x.req) || x.got === 'wrong'), could = (r) => !r.rows.some((x) => x.req && x.want === 'ask');
+print('Per system and saved answers', tally(out, (r) => `${r.system}, ${r.level || 'none (panel)'}`));
+if (!sealed) for (const l of [0, 40]) print(`Per kind of question, ${l} saved answers`, Object.fromEntries(Object.entries(tally(out.filter((r) => r.level === l), (r, x) => x.c)).sort()));
+if (!sealed) for (const s of ['greenhouse', 'lever']) print(`Per kind of question, 40 saved answers, ${s}`, Object.fromEntries(Object.entries(tally(out.filter((r) => r.level === 40 && r.system === s), (r, x) => x.c)).sort()));
+console.log('\n### No question at all\n| saved answers | all | greenhouse | lever | best-fitting person | could be, if every saved answer was understood |\n|---|---|---|---|---|---|');
+for (const l of LV) { const R = out.filter((r) => r.level === l), G = R.filter((r) => r.system === 'greenhouse'), V = R.filter((r) => r.system === 'lever'), B = R.filter((r) => FIT[kind[r.no]] === r.who); console.log(`| ${l} | ${[R, G, V, B].map((g) => pct(g.filter(none).length, g.length)).join(' | ')} | ${pct(R.filter(could).length, R.length)} |`); }
+const q = LV.map((l) => { const R = out.filter((r) => r.level === l), n = (r) => r.rows.filter((x) => x.got === 'asked' && x.req).length; const a = R.map(n).sort((x, y) => x - y); return `${l}: median ${a[a.length >> 1]}, mean ${(a.reduce((s, x) => s + x, 0) / a.length).toFixed(1)}`; }); console.log('\nQuestions left per application ' + q.join('; '));
+console.log('stopped also by an answer the site wrote itself:', LV.map((l) => { const R = out.filter((r) => r.level === l); return `${l}: ${pct(R.filter((r) => r.stops === 0 && none(r)).length, R.length)}`; }).join('; '));
+if (sealed) { const f = {}; for (const r of out) { const t = f[r.no] ??= { l: 0, a: 0, w: new Set() }; for (const x of r.rows) if (x.got === 'wrong') t.w.add(r.who + x.n); if (r.level === 40) { t.l += none(r) ? 1 : 0; t.a += r.rows.filter((x) => x.got === 'asked' && x.req).length; } }
+  console.log('\n### Per sealed form\n' + Object.entries(f).sort().map(([k, v]) => `${k}: wrong ${v.w.size}, people without a question ${v.l}/6, asked per application ${(v.a / 6).toFixed(1)}`).join('\n')); }
+else { const w = {}; for (const r of out) for (const x of r.rows) if (x.got === 'wrong') { const k = `${r.no} ${r.system}, "${x.label}" (rule ${x.key})`; ((w[k] ??= {})[r.who] ??= [x.value, []])[1].push(r.level); } console.log('\n### Every wrong'); for (const [k, v] of Object.entries(w)) console.log(k, Object.entries(v).map(([p, [val, l]]) => `${p}: ${val} [${l.sort((a, b) => a - b)}]`).join('; ')); }
