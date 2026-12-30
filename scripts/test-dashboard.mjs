@@ -138,6 +138,11 @@ async function walk(E, width) {
     w.t.applications = manyJobs(60); await t.go(w.url + '/account.html'); await t.ready(); ok(n + '60: a short list and one button for the rest', (await t.js("document.querySelectorAll('.jr').length")) <= 10 && /Show all 60 jobs/.test(await t.text('#jobsMore')));
   });
 
+  test('a link alone', pro({ applications: [] }), async (t, w, n) => {
+    await t.js("(() => { const b = document.getElementById('addText'); b.focus(); b.value = 'https://jobs.example.com/careers/shift-lead'; b.dispatchEvent(new Event('input')); b.dispatchEvent(new Event('paste')); })()"); await t.until("/\\n$/.test(document.getElementById('addText').value)");
+    ok(n + 'one line says the text is needed', /^Now paste the posting.s text under the link\. Your match needs it\.$/.test(await t.text('#addHint')), await t.text('#addHint')); ok(n + 'and the box is ready for it', await t.js("(() => { const b = document.getElementById('addText'); return document.activeElement === b && b.selectionStart === b.value.length && b.offsetHeight > 90; })()"));
+    await t.js(`(() => { const b = document.getElementById('addText'); b.value += ${JSON.stringify(POSTING)}; b.dispatchEvent(new Event('input')); })()`); await t.click('#addGo'); await t.until("document.querySelectorAll('.jr').length === 1"); ok(n + 'link and text are saved together', w.t.applications[0].source_url === 'https://jobs.example.com/careers/shift-lead' && /Forklift/.test(w.t.applications[0].notes), w.t.applications[0]);
+  });
   test('add a job', pro({ applications: [] }), async (t, w, n) => {
     await t.js(`(() => { const b = document.getElementById('addText'); b.value = ${JSON.stringify('https://jobs.example.com/77\n' + POSTING)}; b.dispatchEvent(new Event('input')); })()`);
     same(n + 'title and company are found and shown', await t.js("[document.getElementById('addTitle_').value, document.getElementById('addCompany').value]"), ['Shift Lead', 'Juniper Freight']);

@@ -320,7 +320,7 @@
     if (S.gradeN >= CFG.gradeMaxPerVisit) { $('scoreSub').textContent = 'Check limit for this visit reached. Reload to check again.'; return; }
     S.gradeN++; S.lastGradeAt = Date.now(); $('btnGrade').disabled = true; $('scoreLine').textContent = 'Checking...'; $('chipScore').textContent = 'ATS score: checking...';
     try {
-      var r = await fetch(CFG.gradeUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ mode: 'grade', resume: text.slice(0, 20000) }, await import('/assets/grade-who.js?v=20261230v').then(function (m) { return m.gradeWho(); }).catch(function () { return {}; }))) });
+      var r = await fetch(CFG.gradeUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ mode: 'grade', resume: text.slice(0, 20000) }, await import('/assets/grade-who.js?v=20261230w').then(function (m) { return m.gradeWho(); }).catch(function () { return {}; }))) });
       var j = await r.json(), sc = Number(j && j.score);
       if (!j || j.error || !isFinite(sc) || j.score === null || j.score === '') throw j?.error || new Error('no score');
       S.gradedText = text; S.score = Math.round(Math.min(100, Math.max(0, sc))); if (S.firstScore == null) S.firstScore = S.score;

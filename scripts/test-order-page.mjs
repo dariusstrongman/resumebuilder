@@ -18,7 +18,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 let bad = 0, count = 0;
 const ok = (name, good, seen) => { count++; if (!good) bad++; console.log(good ? 'ok  ' : 'FAIL', name, good ? '' : JSON.stringify(seen ?? '').slice(0, 500)); };
 
-const page = readFileSync(join(ROOT, 'order.html'), 'utf8');
+const page = readFileSync(join(ROOT, 'order.html'), 'utf8').replace(/\r\n/g, '\n');     // the site serves plain line ends; a Windows checkout does not
 // ---- the page as written
 {
   const head = page.slice(0, page.indexOf('</head>')), csp = /Content-Security-Policy" content="([^"]+)"/.exec(head)[1];
@@ -56,7 +56,7 @@ const browser = await chromium.launch();
 // answer(body, n): what to send; 'hold' waits for t.release(answer); 'drop' cuts the line; { status, body } sends that status
 async function open(width, answer, { clock = false, motion, signedIn = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: width > 600 ? 900 : 844 }, reducedMotion: motion, acceptDownloads: true, timezoneId: 'America/Chicago', isMobile: width < 600, hasTouch: width < 600 });
-  const p = await ctx.newPage(), t = { p, ctx, width, posts: [], seen: [], logs: [], errors: [], held: [] };
+  const p = await ctx.newPage(), t = { p, ctx, width, posts: [], tallies: [], seen: [], logs: [], errors: [], held: [] };
   if (clock) await p.clock.install();
   if (signedIn) await ctx.addInitScript(() => localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'a.b.c', user: { id: 'u1' } })));
   await p.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); });
@@ -66,7 +66,9 @@ async function open(width, answer, { clock = false, motion, signedIn = false } =
     const q = r.request(), u = q.url();
     if (u.startsWith(B) || u.startsWith('blob:') || u.startsWith('data:')) return r.continue();
     if (!u.includes('/webhook/atshack-order')) return r.abort();
-    const body = JSON.parse(q.postData() || '{}'); t.posts.push(body);
+    const body = JSON.parse(q.postData() || '{}');
+    if (body.mode === 'order_count') { t.tallies.push(body); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true}' }).catch(() => {}); }   // daily totals: one word, never the link
+    t.posts.push(body);
     const send = (a) => r.fulfill({ status: a.status || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: typeof a.body === 'string' ? a.body : JSON.stringify(a.body || a) }).catch(() => {});
     const a = answer(body, t.posts.length);
     if (a === 'hold') return t.held.push(send);
@@ -82,7 +84,7 @@ async function open(width, answer, { clock = false, motion, signedIn = false } =
   // the token: in the body of our POST only
   t.end = async (name) => {
     for (const token of [A, Z]) {
-      const loose = t.seen.filter((r) => r.url.includes(token) || r.head.includes(token) || (r.body.includes(token) && !(r.method === 'POST' && r.url === 'https://n8n.stromation.com/webhook/atshack-order' && JSON.stringify(Object.keys(JSON.parse(r.body))) === '["mode","token"]')));
+      const loose = t.seen.filter((r) => r.url.includes(token) || r.head.includes(token) || (r.body.includes(token) && !(r.method === 'POST' && r.url === 'https://n8n.stromation.com/webhook/atshack-order' && JSON.stringify(Object.keys(JSON.parse(r.body))) === '["mode","token","again"]')));
       const left = p.isClosed() ? [] : await p.evaluate((x) => [location.href, document.title, JSON.stringify(history.state), document.documentElement.outerHTML, JSON.stringify(localStorage), document.cookie].map((s, i) => s.includes(x) ? i : -1).filter((i) => i >= 0), token);
       if (loose.length || left.length || t.logs.some((l) => l.includes(token))) ok(name + ': the token stays in the POST body', false, [loose, left, t.logs]);
     }
@@ -192,7 +194,7 @@ for (const w of [390, 1440]) {
 
   run('hostile', async () => {
     const x = '<img src=x onerror="window.__pwn=1"><script>window.__pwn=1</script>', n = `${w} hostile text`, t = await open(w, () => order({ resume: { text: x + '\n' + x, pdf_base64: null, docx_base64: WORD }, letter: { text: x, pdf_base64: b64('letter.pdf'), docx_base64: null }, letter_status: 'ready', file_names: { resume: { docx: '../../x.html' } } }, { number: x, job_title: x + 'W'.repeat(300), company: x, date: x, expires_at: 7, updated_at: x }));
-    await t.go(); await t.ready(); await t.p.waitForTimeout(500); ok(n + ': stays text', await t.p.evaluate(() => !window.__pwn && !document.querySelector('main img') && document.querySelectorAll('main script').length === 5) && (await t.words()).includes('<img src=x'), await t.p.evaluate(() => document.querySelectorAll('main script').length)); ok(n + ': an unsafe file name is not used', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download') === 'Resume.docx', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download')); ok(n + ': a date that is not a date is left out', !(await t.words()).includes('Invalid')); await t.shot('hostile'); await t.end(n);
+    await t.go(); await t.ready(); await t.p.waitForTimeout(500); ok(n + ': stays text', await t.p.evaluate(() => !window.__pwn && !document.querySelector('main img') && document.querySelectorAll('main script').length === 6) && (await t.words()).includes('<img src=x'), await t.p.evaluate(() => document.querySelectorAll('main script').length)); ok(n + ': an unsafe file name is not used', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download') === 'Resume.docx', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download')); ok(n + ': a date that is not a date is left out', !(await t.words()).includes('Invalid')); await t.shot('hostile'); await t.end(n);
   });
 
   run('keyboard', async () => {

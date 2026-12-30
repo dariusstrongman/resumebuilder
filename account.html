@@ -21,11 +21,11 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/brand/logo-light.svg" as="image" fetchpriority="high">
     <link rel="stylesheet" href="/assets/ats-tokens.css">
-    <link rel="stylesheet" href="/assets/dash.css?v=20261230v">
+    <link rel="stylesheet" href="/assets/dash.css?v=20261230w">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=20261230v">
-    <link rel="stylesheet" href="/assets/job-match.css?v=20261230v">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230v">
+    <link rel="stylesheet" href="/assets/account.css?v=20261230w">
+    <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230w">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
@@ -225,7 +225,7 @@
                     </div>
                     <div class="usage-bar" id="proBar" hidden><span id="proBarFill"></span></div>
                     <p class="account-card__detail" id="statMonthSub" hidden></p>
-                    <p class="usage-none" id="noCredits" hidden>No uses remaining</p>
+                    <p class="usage-none" id="noCredits" hidden>None yet</p>
                     <div class="credit-line" id="packLine">
                         <span class="credit-line__value"><span id="packCredits">0</span><span id="packOf" hidden> of <span id="packTotal">10</span></span></span>
                         <span class="credit-line__sub" id="packSub">uses remaining</span>
@@ -414,9 +414,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230a"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
-<script src="/assets/saved-resumes.js?v=20261230v"></script>
-<script src="/assets/jobs.js?v=20261230v"></script>
-<script src="/assets/jobs-page.js?v=20261230v"></script>
+<script src="/assets/saved-resumes.js?v=20261230w"></script>
+<script src="/assets/jobs.js?v=20261230w"></script>
+<script src="/assets/jobs-page.js?v=20261230w"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script src="auth-config.js"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -1285,7 +1285,7 @@
         function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
         var state = null; try { state = await ask({ action: 'status' }); } catch (e) {}
         if (!state || !state.ok ? !was : !state.on) return on(false);        // a visit without an answer keeps the tab only for someone who had it: the tab then says what failed
-        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230v'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230v'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
+        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230w'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230w'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
             host: document.getElementById('feedView'), ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
             text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, files: getFiles, names: function(d) { return ATSFileNames.forOrder(d); },
