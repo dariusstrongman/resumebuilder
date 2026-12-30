@@ -202,7 +202,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (paste) acts.paste = paste;
       if (ticket) acts.check = async (button) => {
         button.textContent = 'Checking…';
-        const { checkOrder } = await import('./tailor-flow.js?v=20261230zz');
+        const { checkOrder } = await import('./tailor-flow.js?v=20261230zz5');
         const answer = await checkOrder(ticket);
         if (answer?.resume_text) { window.showTailorFailure(form, null); this.done(answer); } else this.fail(form, answer, paste);
       };
@@ -216,7 +216,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       const all = { ...acts };
       if (!all.retry) all.retry = () => { close(); form.requestSubmit(form.querySelector('[data-pay]')); };
       for (const name of Object.keys(acts)) all[name] = (button) => { if (name !== 'check') close(); acts[name](button); };
-      window.ATSFail.show(select('.tp-fail'), info, all);
+      window.ATSFail.show(select('.tp-fail'), info, all, { close: false });
       dismiss.hidden = false;
       dismiss.textContent = 'Back to my resume';
       window.showTailorFailure(form, info, acts, { focus: false });

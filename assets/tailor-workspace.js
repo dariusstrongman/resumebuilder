@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230zz';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230zz';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230zz5';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230zz5';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -387,7 +387,8 @@ form.addEventListener('submit', async (event) => {
     try {
       await (pick === 'pro' ? window.ATSPro.start('pro_monthly', { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
     } catch (error) {
-      if (!error?.closed) pressError(error?.message || 'Stripe did not open. Nothing was charged.', [], again);
+      const words = error?.message || 'Stripe did not open. Nothing was charged.';
+      if (!error?.closed) pressError(words, [], window.ATSFriendlyError.retry(words) ? again : null);
     } finally {
       busy = false;
       working('');
@@ -483,7 +484,7 @@ form.addEventListener('submit', async (event) => {
       } else if (answer?.resume_text) {
         showWorkspaceProgress(order, false).done(answer);   // a plan covered it after all
       } else {
-        pressError(plainFail(answer), [], again);
+        pressError(plainFail(answer), [], canAgain(answer) ? again : null);
       }
       return;
     }
@@ -510,7 +511,7 @@ form.addEventListener('submit', async (event) => {
     }
   } catch (error) {
     if (progress) progress.fail(form, error);
-    else pressError(plainFail(error), [], again);
+    else pressError(plainFail(error), [], canAgain(error) ? again : null);
   } finally {
     window.removeEventListener('beforeunload', warnLeaving);
     if (!leaving) {
@@ -521,6 +522,8 @@ form.addEventListener('submit', async (event) => {
 });
 
 // one plain sentence for whatever went wrong before Stripe opened; nothing was charged in any of these cases
+// pressing again is offered only where it can help (a code, a limit or a wrong file needs something else first)
+const canAgain = (error) => (window.ATSFail?.read(error || {}, {})?.act || 'retry') === 'retry';
 function plainFail(error) {
   const info = window.ATSFail?.read(error || {}, {});
   const words = info?.line || info?.title || '';
@@ -716,7 +719,7 @@ if (query.get('pro') === '1') {
       } catch (_) {}
       if (!done?.ok) await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
     }
-    if (!done?.ok) return void need.say(button, 'Your payment went through. Your plan shows on your account in a moment.', { tone: 'ok' });
+    if (!done?.ok) return void need.say(button, 'Your payment went through. Your plan shows on your account in a moment.', { tone: 'ok', stay: true });
     try { localStorage.removeItem('resumegoPendingUpgrade'); } catch (_) {}
     const yearly = done.plan === 'pro_yearly';
     window.ATSAnalytics?.trackPurchase(paid, 'pro', yearly ? 99 : 15, yearly ? 'resumego_pro_yearly' : 'resumego_pro_monthly', 'ATSHack Pro');
@@ -724,7 +727,7 @@ if (query.get('pro') === '1') {
     if (window.RESUMEGO_USER_ID) await window.updateProStatus(window.RESUMEGO_USER_ID);
     // said only when this browser really is on Pro: a phone can come back from Stripe signed out, or in another account
     if (!window.isProUnderCap()) {
-      const line = need.say(button, 'Your Pro plan is active. Use it with the email you signed up with. ', { tone: 'ok' });
+      const line = need.say(button, 'Your Pro plan is active. Use it with the email you signed up with. ', { tone: 'ok', stay: true });
       const link = document.createElement('a');
       link.href = '/login.html?next=/tailor/';
       link.textContent = 'Sign in';

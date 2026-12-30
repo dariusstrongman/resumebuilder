@@ -2,7 +2,8 @@
    the next step. "You weren't charged" and "No credit was used" are said only when that is known (what); when it is not known the words say so
    and offer a check. No codes on screen: the reference goes into the support mail's subject.
    ATSFail.read(error, { run, what })  -> { cause, title, line, act, ref }     run: a code or Pro order (a credit may be involved)
-   ATSFail.show(host, info, acts, { slim, focus })   acts: { retry, signin, paste, check, reset, upload } */
+   ATSFail.show(host, info, acts, { slim, focus, close })   acts: { retry, signin, paste, check, reset, upload }
+   A failure stays until it is solved or closed: every one has a close button, unless it is the whole page (close: false). */
 (function (root) {
   var SAFE = 'Your resume and choices are still here.';
   var MAIL = 'contact@atshack.com';
@@ -71,14 +72,17 @@
     if (info.act && !(o.slim && info.act === 'retry')) add(info.act);   // a form's own button is its Try again
     if (!o.slim && (info.cause === 'other' || info.cause === 'down' || info.cause === 'unknown')) { var m = el('a', 'fail__btn', 'Email us'); m.href = support(info); row.append(m); }
     host.hidden = false; host.replaceChildren(icon, title, line); if (row.childElementCount) host.append(row);
+    if (o.close !== false) { var x = el('button', 'fail__x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close this message'); x.onclick = function () { show(host, null); }; host.append(x); }
     if (o.focus !== false) { host.focus({ preventScroll: true }); var r = host.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) host.scrollIntoView({ block: 'center', behavior: 'instant' }); }
   }
   // box: the same words in a small window, for a page with no place beside the button. Never the browser's own grey alert (12-29).
-  function box(line, title) {
+  // info: it only informs ("Password updated."), so it goes by itself after 6 seconds, not while it is pointed at. An error stays until OK.
+  function box(line, title, info) {
     var d = el('dialog', 'fail-box'), ok = el('button', 'fail__btn', 'OK'), h = el('h2', 'fail-box__title', title || 'That didn’t go through.');
     h.id = 'failBoxTitle'; d.setAttribute('aria-labelledby', h.id); ok.type = 'button'; ok.onclick = function () { d.close(); };
     d.addEventListener('close', function () { d.remove(); });
     d.append(h, el('p', 'fail-box__line', line), ok); document.body.append(d); d.showModal();
+    if (info) { var t, run = function () { clearTimeout(t); t = setTimeout(function () { if (d.open) d.close(); }, 6000); }; d.addEventListener('mouseenter', function () { clearTimeout(t); }); d.addEventListener('mouseleave', run); d.addEventListener('keydown', run); run(); }
   }
   root.ATSFail = { read: read, show: show, support: support, box: box };
 })(window);
