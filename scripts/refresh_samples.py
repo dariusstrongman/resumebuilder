@@ -7,7 +7,8 @@ The full files (what the engine returned: <id>.pdf, <id>.docx, in.json, role.jso
 folder outside this repo (scripts/private_samples.py), because everything in the repo is served on the website. Nothing here edits a
 resume. From those files it writes:
   - samples/<id>.webp (840 px, twice its largest size on a page) and -thumb.webp; samples/role/ the same for the guides' examples
-  - samples/hero/before and after (.webp, -sm.webp) and the yellow marks: the home hero is the HERO_ID sample
+  - samples/hero/before and after (.webp, -sm.webp) and the yellow marks: the home hero is the HERO_ID sample. Only when both new
+    pages fit the hero's paper box, which shows the top 89% of a page; else the pair on the site stays as it is and this says so
   - names, headlines, alt texts, marks and "N of M posting terms" on every card (rule: scripts/sample_terms.py)
   - the after lines on home: the bullet that carries the same facts as the before line (sample_facts.json)
   - the reading-size crop and the inbox preview on the home page
@@ -242,6 +243,18 @@ def hero_marks(r, below=26.5):
     return "".join(x[2] for x in sorted(out))
 
 
+def text_ends(pdf):
+    """Where the last line of a one-page PDF ends, 0..1 of the page."""
+    _, boxes, _, high = pdf_chars(pdf)
+    return max((high - y0) / high for x0, y0, x1, y1 in boxes if x1 > x0 and y1 > y0)
+
+
+def hero_shows():
+    """How much of the page the home hero's paper box shows, 0..1, from its own style."""
+    box = re.search(r"\.hp-paper\{[^}]*width:calc\((\d+)\*[^}]*height:calc\((\d+)\*", (ROOT / "index.html").read_text(encoding="utf-8"))
+    return int(box[2]) / int(box[1]) / (11 / 8.5)
+
+
 def closest(before, bullets):
     """The new page's bullet that shares the most with the before line; a shared number weighs three words."""
     def bag(t):
@@ -310,10 +323,13 @@ def rewrite(page, doc, by_id, old_after, facts, ver, roles):
         doc, v = re.subn(r"(<span class=\"step-preview__attachment\">)[^<]*(\.(?:pdf|docx)</span>)", rf"\g<1>{first}-Resume\2", doc)
         doc = re.sub(r"(Your tailored resume is ready\. )[^\u2019]*(\u2019s PDF)", rf"\g<1>{b.name}\2", doc)
         # the marks are placed in % of the whole page, so they sit in a box of the page's shape: the hero shows only its top
-        doc, h = re.subn(r'(?:<span class="hy-pg">)?(?:<i class="hy-m"[^>]*></i>)+(?:</span>)?', lambda _: f'<span class="hy-pg">{by_id[HERO_ID].hero_marks}</span>', doc)
+        h = 1
+        if HERO_NEW[0]:
+            doc, h = re.subn(r'(?:<span class="hy-pg">)?(?:<i class="hy-m"[^>]*></i>)+(?:</span>)?', lambda _: f'<span class="hy-pg">{by_id[HERO_ID].hero_marks}</span>', doc)
         if (n, k, j, v, h) != (1, 1, 1, 2, 1):
             sys.exit(f"index.html: crop {n}, inbox {k}, inbox label {j}, attachments {v}, hero marks {h}; expected 1 1 1 2 1")
-    doc = re.sub(r"(samples/hero/[\w-]+\.webp)(?:\?v=\w+)?", rf"\1?v={ver}", doc)
+    if HERO_NEW[0]:
+        doc = re.sub(r"(samples/hero/[\w-]+\.webp)(?:\?v=\w+)?", rf"\1?v={ver}", doc)
     return re.sub(r"(samples/(?:%s)(?:-thumb)?\.webp)(?:\?v=\w+)?(?![\w-])" % ids, rf"\1?v={ver}", doc)
 
 
@@ -361,6 +377,7 @@ def role_page(page, doc, roles):
 
 
 VER = [""]
+HERO_NEW = [False]
 
 
 def main():
@@ -426,8 +443,16 @@ def main():
         draw(r.id, r.pdf, [(".webp", W)] + ([("-thumb.webp", 240)] if shown(r.id + "-thumb.webp") else []))
     hero = by_id[HERO_ID]
     hero.hero_marks = hero_marks(hero)
-    draw("hero/before", PRIV / "original" / f"{HERO_ID}.pdf", [(".webp", 1166), ("-sm.webp", 760)])
-    draw("hero/after", hero.pdf, [(".webp", 1166), ("-sm.webp", 760)])
+    pair, room = {"before": PRIV / "original" / f"{HERO_ID}.pdf", "after": hero.pdf}, hero_shows() - .01
+    ends = {side: text_ends(pdf) for side, pdf in pair.items()}
+    HERO_NEW[0] = all(e <= room for e in ends.values())
+    if HERO_NEW[0]:
+        for side, pdf in pair.items():
+            draw(f"hero/{side}", pdf, [(".webp", 1166), ("-sm.webp", 760)])
+            if not check:
+                (PRIV / "hero" / f"{side}.pdf").write_bytes(pdf.read_bytes())  # what the hero shows; the checks read it
+    else:
+        print("hero pictures kept: " + ", ".join(f"the new {k} page ends at {e:.1%}" for k, e in ends.items() if e > room) + f", the hero shows {room:.1%}")
     for f in sorted(SAMPLES.rglob("*.webp")):  # a picture no page shows does not stay on the site
         if not shown(f.relative_to(SAMPLES).as_posix()):
             stale.append(f.relative_to(ROOT).as_posix() + " (unused)")
