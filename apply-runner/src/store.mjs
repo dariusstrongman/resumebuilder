@@ -13,6 +13,8 @@ const LIVE = "('opening','filling','SUBMITTING')", DAY = 86400000, MOST_CUTS = 5
 export const ours = (error) => [5, 10, 13].includes(error?.errcode & 255);   // busy, disk trouble, disk full: our own problem, never the job's
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 
+// What the company's field will hold: one of one line takes no line breaks, one of many has its own kind. What they approve has to be what goes out, or Send comes back to them for ever
+const asField = (kind, text) => String(text ?? '').trim().replace(kind === 'text' ? /\s*[\r\n\u2028\u2029]+\s*/g : /\r\n?/g, kind === 'text' ? ' ' : '\n');
 export class Store {
   constructor(file, box, engine, { switches = {}, modes = {}, now = Date.now, lease = LEASE_MS, stopFile = '', applyFile = '' } = {}) {
     Object.assign(this, { box, engine, now, lease, modes, stopFile, applyFile, systems: switches });
@@ -266,7 +268,7 @@ export class Store {
     if (seal !== card.seal) return { ok: false, reason: 'changed' };
     const given = card.asks.map(({ ask, kind, options, max }) => {
       if (kind === 'many') { const on = Array.isArray(answers?.[ask]) ? answers[ask] : []; return { ask, many: true, answer: on.length && on.every((each) => options.includes(each)) ? options.filter((each) => on.includes(each)) : '' }; }
-      const said = String(answers?.[ask] ?? '').trim().slice(0, max || 5000); return { ask, answer: options.length && !options.includes(said) ? '' : said };
+      const said = asField(kind, answers?.[ask]).slice(0, max || 5000); return { ask, answer: options.length && !options.includes(said) ? '' : said };
     });
     const signed = card.agreements.map((each, i) => { const said = agreed?.[i]; return { ...each, answer: each.kind === 'tick' ? said === true : each.kind === 'pick' ? each.options.find((option) => option === said) || '' : String(said ?? '').trim().slice(0, 200) }; });
     const left = [...given, ...signed].filter(({ answer }) => !answer).map(({ ask }) => ask);
@@ -287,7 +289,7 @@ export class Store {
       if (!card || held.row.wait !== 'review' || held.row.go || held.row.step !== 'needs') return { ok: false, reason: 'closed' };
       const open = ask !== undefined && card.asks.find((each) => each.ask === ask), box = Number.isInteger(agree) && card.agreements[agree], said = (text, most) => typeof text === 'string' ? text.trim().slice(0, most) : '';
       let good;
-      if (open) good = open.kind === 'many' ? Array.isArray(answer) && answer.length && answer.every((each) => open.options.includes(each)) && open.options.filter((each) => answer.includes(each)) : (!open.options.length || open.options.includes(answer)) && said(answer, open.max || 5000);
+      if (open) good = open.kind === 'many' ? Array.isArray(answer) && answer.length && answer.every((each) => open.options.includes(each)) && open.options.filter((each) => answer.includes(each)) : (!open.options.length || open.options.includes(answer)) && said(typeof answer === 'string' ? asField(open.kind, answer) : answer, open.max || 5000);
       else if (box) good = box.kind === 'tick' ? value === true : box.kind === 'pick' ? box.options.includes(value) && value : said(value, 200);
       if (!good) return { ok: false, reason: 'questions' };
       if (open) card.said = [...(card.said || []).filter(([name]) => name !== ask), [ask, good]]; else card.vows = [...(card.vows || []).filter(([at]) => at !== agree), [agree, good]];
