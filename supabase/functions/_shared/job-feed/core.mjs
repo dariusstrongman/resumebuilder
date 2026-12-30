@@ -3,7 +3,7 @@
 // LIMITS LIVE HERE AND IN THE DATABASE, never on the page: a free person gets their few jobs of the day in full and, for the rest, one true number.
 // The employer's text is never sent to be shown: the page gets our short facts, our own list of what it asks for and the link to the posting.
 import { families } from './family.mjs';
-import { firm } from './sources.mjs';
+import { firm, spots } from './sources.mjs';
 import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
@@ -11,6 +11,7 @@ import { easy, lift } from './easy.mjs';
 export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230c', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
 const MILES = [10, 25, 50, 100], bad = (why, status = 400) => ({ status, body: { ok: false, why } });
+const firstOf = async (list, ask, ok = Boolean) => { for (const q of list.slice(0, 8)) { const x = await ask(q); if (x && ok(x)) return x; } return null; };
 const good = (body) => ({ status: 200, body: { ok: true, ...body } });
 const uuid = (v) => typeof v === 'string' && /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(v);
 
@@ -68,12 +69,12 @@ export async function answer(ctx, user, body) {
 
   if (act === 'status') return good({ on: true, pro: who.pro });
 
-  if (act === 'places') return good({ places: typeof body.q === 'string' ? await rpc('job_feed_places_like', { q: body.q.slice(0, 80) }) : [] });
+  if (act === 'places') return good({ places: typeof body.q === 'string' ? await firstOf(spots(body.q, true), (q) => rpc('job_feed_places_like', { q }), (x) => x.length) || [] : [] });
 
   if (act === 'save') {
     const p = body.prefs || {}, title = typeof p.title === 'string' ? p.title.replace(/\s+/g, ' ').trim() : '', place = typeof p.place === 'string' ? p.place.trim().slice(0, 80) : '';
     if (title.length < 2 || title.length > 120 || !/[\p{L}\p{N}]/u.test(title)) return bad('title');
-    const remote = ['no', 'also', 'only'].includes(p.remote) ? p.remote : 'also', spot = place ? await rpc('job_feed_place', { q: place }) : null;
+    const remote = ['no', 'also', 'only'].includes(p.remote) ? p.remote : 'also', spot = place ? await firstOf(spots(place), (q) => rpc('job_feed_place', { q })) : null;
     if (!spot && remote !== 'only') return bad('place');
     const pay = p.pay === null || p.pay === undefined || p.pay === '' ? null : Number(p.pay);
     if (pay !== null && !(pay > 0 && pay < 10000000)) return bad('pay');
