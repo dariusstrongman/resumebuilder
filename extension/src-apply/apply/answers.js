@@ -49,8 +49,17 @@ globalThis.applyAnswers = (() => {
     return !one || more ? null : { text: one, topic: said.topic, test: (option) => plain(option) === plain(one) };   // several at once: the person
   }
   const yesNo = (answer) => ({ text: '', test: (option) => plain(option) === answer });
+  // Three answers the person gave: may work in the US now, for any employer or one, needs a sponsor. A question is answered from the part it asks and
+  // from no other. Parts that can't all be true are answered from none of them: then the person decides.
+  function permit(facts) {
+    const now = [facts.workUS, facts.authorized].find((each) => /^(yes|no)$/.test(each)) || '', any = { any: 'yes', one: 'no' }[facts.anyEmployer] || '';
+    const sponsor = { never: 'no', later: 'yes', now: 'yes' }[facts.sponsor] || (/^(yes|no)$/.test(facts.sponsor) ? facts.sponsor : '');
+    const odd = now === 'no' && (any || sponsor === 'no') || any === 'no' && sponsor === 'no' || any === 'yes' && facts.sponsor === 'now'
+      || now === 'no' && facts.sponsor === 'now' && !any;   // the older question was "for any employer?": this No may only mean "not for any"
+    return odd ? { now: '', any: '', sponsor: '' } : { now, any, sponsor };
+  }
   function fromFacts(item, facts, { company, country }) {
-    const authorized = facts.authorized || facts.workUS, sponsor = { never: 'no', later: 'yes', now: 'yes' }[facts.sponsor] || facts.sponsor;   // two answers the person gave. One is never worked out from the other
+    const { now: authorized, any, sponsor } = permit(facts);
     const what = meaning(item.ask, company);
     // their answers are about the United States. A question that doesn't name the country is only about it when the job is there
     // the choices have to be a plain Yes and No. An option that says more ("Yes, but I will need sponsorship") makes it the person's decision
@@ -58,9 +67,10 @@ globalThis.applyAnswers = (() => {
     if (what && what !== 'authorized' && country !== 'US' && !/\busa\b/.test(wording(item.ask, company))) return null;
     switch (what) {
       case 'authorized': case 'authorizedThere': return /^(yes|no)$/.test(authorized) ? yesNo(authorized) : null;
+      case 'authorizedAny': return authorized === 'no' ? yesNo('no') : authorized && any ? yesNo(any) : null;
       case 'sponsor': return /^(yes|no)$/.test(sponsor) ? yesNo(sponsor) : null;
       case 'sponsorPart': return sponsor === 'no' ? yesNo('no') : null;   // "yes" does not say if it is now or later
-      case 'worksWithoutSponsor': return authorized === 'yes' && sponsor === 'no' ? yesNo('yes') : authorized === 'no' ? yesNo('no') : null;   // needs a sponsor, now OR later: that doesn't say if they can work without one today
+      case 'worksWithoutSponsor': return authorized === 'yes' && sponsor === 'no' && any !== 'no' ? yesNo('yes') : authorized === 'no' ? yesNo('no') : null;   // needs a sponsor, now OR later: that doesn't say if they can work without one today
     }
     const self = SELF.find(([, pattern]) => pattern.test(plain(item.ask.replace(/\(optional\)/i, ''))))?.[0];
     const said = self && facts[self];

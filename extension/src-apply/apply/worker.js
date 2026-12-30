@@ -84,7 +84,7 @@ async function start(raw) {
 }
 
 // "Line them up": up to 10 jobs in one window. The first time, and for every system that is new, our own window says what happens and asks Chrome
-async function startLineup(message) {
+async function startLineup(message, sender) {
   const list = Array.isArray(message.applications) ? message.applications : [];
   if (!list.length || list.length > 10 || new Set(list.map((each) => each?.id)).size !== list.length) return { ok: false, reason: 'fields' };
   const packets = [];
@@ -94,8 +94,8 @@ async function startLineup(message) {
     packets.push({ ...packet, given: [...given, ...await answersFor(packet.id)] });
   }
   const { lineupYes } = await chrome.storage.local.get('lineupYes');
-  if (lineupYes && await chrome.permissions.contains({ origins: originsOf(packets) })) return begin(packets);
-  try { await chrome.storage.session.set({ 'apply:ask': { lineup: packets, at: Date.now() } }); } catch (_) { return { ok: false, reason: 'size' }; }
+  if (lineupYes && await chrome.permissions.contains({ origins: originsOf(packets) })) return begin(packets, sender.tab.id);
+  try { await chrome.storage.session.set({ 'apply:ask': { lineup: packets, home: sender.tab.id, at: Date.now() } }); } catch (_) { return { ok: false, reason: 'size' }; }
   await chrome.windows.create({ url: 'apply/ask.html', type: 'popup', width: 460, height: 640 });
   return { ok: true, step: 'ask' };
 }
@@ -133,7 +133,7 @@ const outside = {
     await chrome.storage.local.set({ applySent: applySent.filter((each) => !ids.includes(each.id)) });
     return { ok: true };
   }),
-  'lineup.start': (message) => inTurn(() => startLineup(message)),
+  'lineup.start': (message, sender) => inTurn(() => startLineup(message, sender)),
   ...lineupOutside,
   // ---- Autopilot: refused unless the person switched it on in our own page ----
   'auto.open': async () => { await chrome.tabs.create({ url: 'apply/auto.html' }); return { ok: true }; },
@@ -141,7 +141,16 @@ const outside = {
     const list = Array.isArray(message.applications) ? message.applications : [], packets = list.map(packetOf), bad = packets.findIndex((each) => each.reason);
     if (!list.length || list.length > 25 || new Set(list.map((each) => each?.id)).size !== list.length) return { ok: false, reason: 'fields' };
     if (bad >= 0) return { ok: false, reason: packets[bad].reason, id: list[bad]?.id };
-    return prepare(packets.map((packet, i) => ({ ...packet, given: givenOf(list[i].answers || []) || [], place: words(list[i].place, 200) ? list[i].place : '', match: list[i].match })), message.lineup === true);
+    const ready = packets.map((packet, i) => ({ ...packet, given: givenOf(list[i].answers || []) || [], place: words(list[i].place, 200) ? list[i].place : '', match: list[i].match }));
+    if (message.lineup !== true) return prepare(ready);
+    // the questions of the line, also on the first day: our window asks Chrome first, for the reading and for the line that comes after it
+    return chrome.permissions.contains({ origins: originsOf(ready) }).then(async (good) => {
+      if (good) return prepare(ready, true);
+      if (ready.length > 10) return { ok: false, reason: 'fields' };
+      try { await chrome.storage.session.set({ 'apply:ask': { lineup: ready, read: true, at: Date.now() } }); } catch (_) { return { ok: false, reason: 'size' }; }
+      await chrome.windows.create({ url: 'apply/ask.html', type: 'popup', width: 460, height: 640 });
+      return { ok: true, step: 'ask' };
+    });
   },
   'auto.questions': () => questions(),
   'auto.answer': (message) => answer(message.answers),
@@ -186,7 +195,7 @@ const inside = {
     const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask');
     await chrome.storage.session.remove('apply:ask');
     if (!entry) return { ok: false };
-    if (entry.lineup) { if (message.plain || !(await chrome.permissions.contains({ origins: originsOf(entry.lineup) }))) return { ok: false }; await chrome.storage.local.set({ lineupYes: Date.now() }); return begin(entry.lineup); }
+    if (entry.lineup) { if (message.plain || !(await chrome.permissions.contains({ origins: originsOf(entry.lineup) }))) return { ok: false }; await chrome.storage.local.set({ lineupYes: Date.now() }); return entry.read ? prepare(entry.lineup, true) : begin(entry.lineup, entry.home); }
     if (message.plain) { await chrome.tabs.create({ url: entry.site.form }); return { ok: true }; }   // "Just open the page"
     return { ok: await chrome.permissions.contains({ origins: [entry.site.origin] }) && await open(entry) };
   }),

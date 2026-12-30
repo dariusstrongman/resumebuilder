@@ -15,11 +15,11 @@
   host.style.cssText = 'all:initial!important';
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `<style>*{box-sizing:border-box}:host{color-scheme:light}
-    section{position:fixed;z-index:2147483000;right:20px;bottom:20px;width:344px;max-width:calc(100vw - 24px);max-height:min(560px,calc(100dvh - 40px));display:flex;flex-direction:column;border:1px solid #d5dce7;border-radius:14px;background:#fff;color:#141a2c;box-shadow:0 18px 44px -18px rgba(11,31,58,.45);font:400 15px/21px Figtree,system-ui,sans-serif}
-    header{padding:14px 16px 0}h2{margin:0;color:#0b1f3a;font:600 21px/25px Newsreader,Georgia,serif;text-wrap:balance}h2:focus{outline:0}
+    section{position:fixed;z-index:2147483000;right:20px;bottom:20px;width:344px;max-width:calc(100vw - 24px);max-height:min(560px,calc(100dvh - 40px));display:flex;flex-direction:column;border:1px solid #d5dce7;border-radius:14px;background:#fff;color:#141a2c;box-shadow:0 18px 44px -18px rgba(11,31,58,.45);font:400 15px/21px 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+    header{padding:14px 16px 0}h2{margin:0;color:#0b1f3a;font:600 20px/25px 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-wrap:balance}h2:focus{outline:0}
     p{margin:4px 0 0;color:#4a546b;overflow-wrap:anywhere}.at{color:#636c82;font-size:13px}
     .body{overflow:auto;padding:6px 16px 0;scrollbar-width:thin}footer{padding:12px 16px 14px}
-    ul{margin:8px 0 0;padding:0;list-style:none}button{font:600 15px/20px Figtree,system-ui,sans-serif;color:inherit;cursor:pointer}
+    ul{margin:8px 0 0;padding:0;list-style:none}button{font:600 15px/20px 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;color:inherit;cursor:pointer}
     button:focus-visible,summary:focus-visible{outline:3px solid #ffb547;outline-offset:1px}
     .go{display:grid;grid-template-columns:18px 1fr;gap:8px;width:100%;padding:8px 0;border:0;border-top:1px solid #e3e7f0;background:none;text-align:left}
     .go:hover b{text-decoration:underline}.go i{width:14px;height:14px;margin-top:3px;border:2px solid #9aa6bd;border-radius:50%}.go.done i{border-color:#1f7a4a;background:#1f7a4a}.go.done b{color:#636c82;font-weight:400}
@@ -35,6 +35,12 @@
   const button = (text, act, className = '') => { const el = make('button', { type: 'button', textContent: text, className }); el.addEventListener('click', act); return el; };
   const show = (head, parts = [], acts = []) => { if (!host.isConnected) document.body.append(host); title.textContent = head; under.textContent = `Job ${job.number} of ${job.of}: ${job.title}, ${job.company}`; body.replaceChildren(...parts); foot.replaceChildren(...acts); };
   const text = (words) => make('p', { textContent: words });
+  // one press for "this went wrong": which questions, which system, what we did. Never an answer, a name or a file
+  const problem = () => button('Copy what went wrong', async (event) => {
+    const rowOf = (each) => `- ${each.done ? 'done' : 'open'}: ${nice(each.label)}${each.byPage ? ' (written by the page)' : ''}`, words = [`${job.title}, ${job.company}`, `System: ${site.name}, page: ${location.host}${location.pathname}`, `Step: ${site.step?.() || 'one page'}, panel said: ${title.textContent}`, `On my list (${all.length}):`, ...all.map(rowOf), `Filled in by us (${report?.filled.length || 0}):`, ...(report?.filled || []).map((each) => `- ${nice(each.label)}`), ...(host.dataset.error ? [`Error: ${host.dataset.error}`] : [])].join('\n');
+    try { await navigator.clipboard.writeText(words); } catch (_) { const box = make('textarea', { value: words }); root.append(box); box.select(); document.execCommand('copy'); box.remove(); }
+    event.target.textContent = 'Copied. Paste it to us';
+  });
   const later = () => button('Later, next job', async () => over(await say('lineup.later')));
 
   // ---- the end of this job, and of the line ----
@@ -44,7 +50,7 @@
     ended = true;
     if (now.next) return show(job.step === 'sent' ? 'Sent' : 'Left for later', [text(`Next: ${now.next}. It is open in the next tab.`)]);
     const sum = `${now.sent} sent${now.already ? `, ${now.already} you had sent before` : ''}${now.limit ? `, ${now.limit} left out: two applications to the same company in 30 days is the most` : ''}.`;
-    show(now.left.length ? 'These are left' : 'That was the last one', [text(sum), make('ul', {}, ...now.left.map((each) => make('li', {}, (() => { const go = button('', () => { ended = false; if (each.id !== job.id) say('lineup.show', { id: each.id }); else list(); }, 'go'); go.append(make('i'), make('span', {}, make('b', { textContent: each.company }), make('span', { textContent: each.title }))); return go; })())))]);
+    show(now.left.length ? 'These are left' : 'That was the last one', [text(sum), make('ul', {}, ...now.left.map((each) => make('li', {}, (() => { const go = button('', () => { ended = false; if (each.id !== job.id) say('lineup.show', { id: each.id }); else list(); }, 'go'); go.append(make('i'), make('span', {}, make('b', { textContent: each.company }), make('span', { textContent: each.title }))); return go; })())))], [button('Back to My jobs', () => say('lineup.home'), 'main')]);
   }
   const sent = async (proof) => { job.step = 'sent'; over(await say('lineup.sent', { proof })); };
   function askSent() {
@@ -62,14 +68,19 @@
 
   let report = null, form = null, rows = [], since = 0, seconds = 0, pressed = false, filling = false, readyShown = false;
   setInterval(() => { if (!document.hidden && !ended) seconds++; }, 1000);
-  const area = (el) => el.matches('[data-automation-id^="formField"]') ? el : el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el;
+  // the question with its field. Never a whole form: then the field itself is what we frame
+  const area = (el) => { const box = el.matches('[data-automation-id^="formField"],button,[type="submit"],[data-automation="btn-submit"]') ? el : el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el; return box.getBoundingClientRect().height > 320 ? el : box; };
   function goTo(el) {
     const around = area(el);
+    const target = el.matches('input,select,textarea,button,a,iframe,[tabindex]') ? el : el.querySelector('input:not([type="hidden"]),select,textarea,button,[tabindex]') || el;
     around.scrollIntoView({ block: 'center', behavior: 'auto' });   // at once: the next key already belongs to the field
+    // our panel does not stand on the field: it goes to the other side when there is room
+    const box = root.querySelector('section'), b = target.getBoundingClientRect(), covers = () => { const a = box.getBoundingClientRect(); return b.width > 0 && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top; };
+    box.style.left = box.style.right = '';
+    if (covers()) { box.style.right = 'auto'; box.style.left = '20px'; if (covers()) box.style.left = box.style.right = ''; }
     const before = around.style.outline;
     around.style.outline = '3px solid #ffb547';
     setTimeout(() => { around.style.outline = before; }, 2500);
-    const target = el.matches('input,select,textarea,button,a,iframe,[tabindex]') ? el : el.querySelector('input:not([type="hidden"]),select,textarea,button,[tabindex]') || el;
     target.focus({ preventScroll: true });
     // a control that takes no focus: then nothing has it, so no key can land in the field before
     let at = document.activeElement; while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
@@ -94,7 +105,7 @@
     rows.widget = keep?.isConnected ? keep : null;   // it stays on the list, ticked, after it is answered
     const order = (a, b) => a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1;
     rows.sort(order);
-    const unread = site.run ? Object.assign([...(site.leave?.().open || [])], { at: [] }) : applyFill.unread(form, items), strange = unread.map((label, i) => ({ label, el: unread.at[i] || form, unread: true, done: false })).filter(({ label, el }) => !el.readOnly && area(el).checkVisibility({ visibilityProperty: true }) && !rows.some((row) => row.label === label) && !(/\b(file|resume|cv|attach)/i.test(label) && attached())), widget = checkBox() || (site.stop?.() === 'captcha' && (document.querySelector('.g-recaptcha,.h-captcha,.cf-turnstile,[id*="recaptcha"]') || form)) || rows.widget;
+    const unread = site.run ? Object.assign([...(site.leave?.().open || [])], { at: [] }) : applyFill.unread(form, items), strange = unread.map((label, i) => ({ label, el: unread.at[i] || [...form.querySelectorAll('label,legend')].find((el) => el.textContent.trim().startsWith(label))?.closest('[data-automation-id^="formField"]') || form, unread: !site.run, item: {}, done: false })).filter(({ label, el }) => !el.readOnly && area(el).checkVisibility({ visibilityProperty: true }) && !rows.some((row) => row.label === label) && !(/\b(file|resume|cv|attach)/i.test(label) && attached())), widget = checkBox() || (site.stop?.() === 'captcha' && (document.querySelector('.g-recaptcha,.h-captcha,.cf-turnstile,[id*="recaptcha"]') || form)) || rows.widget;
     rows.widget = widget;
     return [...rows, ...strange, ...(widget ? [{ label: 'The "I am not a robot" check', el: widget, done: checked(), check: true }] : [])];
   }
@@ -106,15 +117,17 @@
     if (open !== told) say('lineup.left', { left: told = open });
     last = drawn();
     const left = all.filter((each) => !each.done), can = report.left.filter((each) => each.label && !each.required && !each.byPage && !each.item?.pledge && !applyFill.valueNow(each.item)), next = forward();
-    const line = (each) => { const go = button('', () => step(each), 'go' + (each.done ? ' done' : '')); go.append(make('i'), make('span', {}, make('b', { textContent: each.label }), ...(each.done ? [] : [make('span', { textContent: each.check ? 'Only you can do this.' : each.unread ? 'We can not read this one. Have a look.' : why(each) })]))); return make('li', {}, go); };
+    const line = (each) => { const go = button('', () => step(each), 'go' + (each.done ? ' done' : '')); go.append(make('i'), make('span', {}, make('b', { textContent: nice(each.label) }), ...(each.done ? [] : [make('span', { textContent: each.check ? 'Only you can do this.' : each.unread ? 'We can not read this one. Have a look.' : why(each) })]))); return make('li', {}, go); };
     const more = (head, inside) => make('details', {}, make('summary', { textContent: head }), inside);
     const act = left.length ? 'Go to the next one' : next ? 'Next page' : 'Go to the Submit button';
     show(left.length ? `${left.length} left for you, then ${next ? 'the next page' : 'Submit'}` : next ? 'This page is done' : 'Ready. Press Submit.', [
       ...(all.length ? [make('ul', {}, ...all.map(line))] : [text(next ? 'Nothing here is left for you.' : 'Everything is filled in. Have a look, then press Submit on the page.')]),
       ...(can.length ? [more(`${can.length} optional, left empty`, make('ul', {}, ...can.map(line)))] : []),
       ...(report.filled.length ? [more(`See the ${report.filled.length} answers we filled in`, make('dl', {}, ...report.filled.flatMap((each) => [make('dt', { textContent: each.label }), make('dd', { textContent: each.value })])))] : [])
-    ], [button(act, () => step(), 'main'), make('div', { className: 'row' }, later(), make('p', { className: 'at', textContent: 'Alt + N does the same' }))]);
+    ], [button(act, () => step(), 'main'), make('div', { className: 'row' }, later(), problem()), make('p', { className: 'at', textContent: 'Alt + N does the same as the yellow button.' })]);
   }
+  // "ethnicityOptions" and "<p>I agree</p>" as a person writes them
+  const nice = (label) => /^[a-z]+([A-Z][a-z]+)+$/.test(label) ? label.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (one) => one.toUpperCase()) : label.replace(/<[^<>]{1,200}>/g, ' ').replace(/\s+/g, ' ').trim() || label;
   // one step on: the next thing that is the person's, then the next page, then the Submit button. Pressing that is theirs
   async function step(which) {
     if (!report || filling || ended || pressed) return;
@@ -161,8 +174,8 @@
 
   // ---- go ----
   if (job.step === 'pressed') { pressed = true; return receipt(); }
-  let shown = '';
-  for (let slow = 0; ; await wait(300)) {   // page by page, as long as nothing on it is the person's
+  let shown = '', failed = 0;
+  const pages = async () => { for (let slow = 0; ; await wait(300)) {   // page by page, as long as nothing on it is the person's
     if (ended) return;
     if (pressed || filling) continue;
     if (!job.packet) {   // a sign-in page or the like. When the address names the job again, ask once more
@@ -177,16 +190,19 @@
     if (block || state) { const head = block || state; if (shown !== head) show(block ? BLOCK[block][0] : state, block ? [text(BLOCK[block][1])] : [], [make('div', { className: 'row' }, later())]); shown = head; report = null; continue; }
     if (!job.packet) { if (++slow === 20) show('Go on to the form', [text('When it shows, we fill it in.')], [make('div', { className: 'row' }, later())]); await wait(500); continue; }
     const step_ = site.step?.() || '', found = applyFill.formOf();
-    if (!found) { if (!report && ++slow === 40) show('We could not find the form', [text('Fill it in on the page as usual, or leave it for later.')], [make('div', { className: 'row' }, later())]); if (report && applyProof.read(site, job.form)) { pressed = true; await say('lineup.pressed', { seconds }); return receipt(); } continue; }   // sent in a way we did not see
+    if (!found) { if (!report && ++slow === 40) show('We could not find the form', [text('Fill it in on the page as usual, or leave it for later.')], [make('div', { className: 'row' }, later(), problem())]); if (report && applyProof.read(site, job.form)) { pressed = true; await say('lineup.pressed', { seconds }); return receipt(); } continue; }   // sent in a way we did not see
     if (report && since === step_) { form = found; const now = openNow(); all = now; if (drawn() !== last) list(); continue; }
     slow = 0; shown = ''; since = step_; form = found; filling = true; rows = [];
     show('Filling in', [text('This takes a few seconds.')]);
     await wait(500);
     const { packet } = job, me = applyPerson.read(packet.text, packet.profile);
     const answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country, state: me.state, city: me.city, here: { ...(packet.facts?.referral ? { referral: packet.facts.referral } : {}), ...packet.about } });
-    report = await applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, saved: packet.saved || {} });
-    await wait(600);
-    await applyFill.look();
+    // whatever goes wrong or takes too long, the person never stands before a page that says "Filling in"
+    let late = false;
+    const done = await Promise.race([applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, saved: packet.saved || {}, halted: () => late }).catch((error) => ({ error })), wait(90000).then(() => ({ error: 'slow' }))]);
+    late = true;
+    if (done.error) { host.dataset.error = String(done.error?.stack || done.error).slice(0, 300); report = { filled: [], left: [] }; }
+    else { report = done; late = false; await wait(600); await applyFill.look().catch(() => []); }
     filling = false;
     form = applyFill.formOf() || form;
     all = openNow();
@@ -194,5 +210,10 @@
     list();
     if (!readyShown && !document.hidden) title.focus({ preventScroll: true });
     readyShown = true;
+  } };
+  // a page we did not expect must never leave the person with a panel that says "Filling in": say it, try once more, then it is theirs
+  while (failed < 2) try { await pages(); break; } catch (error) {
+    failed++; filling = false; report = null; rows = []; host.dataset.error = String(error?.stack || error).slice(0, 400);
+    if (failed === 2) show('Please finish this one yourself', [text('Something on this page did not work with us. What we filled in stays.')], [make('div', { className: 'row' }, later(), problem())]);
   }
 })();

@@ -21,11 +21,12 @@ export async function clear() {
 }
 
 // packets: checked by worker.js, and Chrome's yes for every one of these systems is there
-export const begin = (packets) => inTurn(async () => {
+// home: the dashboard tab that asked, for the way back
+export const begin = (packets, home) => inTurn(async () => {
   const old = await line();
   if (old?.jobs.some((job) => OPEN.test(job.step))) return { ok: false, reason: 'busy' };
   await clear();
-  const now = { id: crypto.randomUUID(), at: Date.now(), jobs: packets.map(({ id, title, company, site }) => ({ id, title, company, site, step: 'waiting' })) };
+  const now = { id: crypto.randomUUID(), at: Date.now(), home, jobs: packets.map(({ id, title, company, site }) => ({ id, title, company, site, step: 'waiting' })) };
   try { for (const packet of packets) await store.set({ [packed(packet.id)]: packet }); await save(now); } catch (_) { await clear(); return { ok: false, reason: 'size' }; }   // Chrome's own memory for this is full
   await chrome.alarms.create('lineup', { delayInMinutes: KEEP_MS / 60000 });
   const made = await chrome.windows.create({ url: 'about:blank', focused: true });
@@ -121,9 +122,21 @@ export const lineupInside = {
     await chrome.storage.local.set({ applySent: [...applySent.filter((each) => each.id !== job.id), { id: job.id, answer: 'sent', at: Date.now() }].slice(-200) });
     await store.remove([key(sender.tab.id), packed(job.id)]);
     tally(now, job, true);
-    return goOn(now, job);
+    // the receipt is read: keep its words, then the tab may go. The last page stays, it shows the end of the line
+    const { lineupLog = [] } = await chrome.storage.local.get('lineupLog');
+    await chrome.storage.local.set({ lineupLog: [...lineupLog, { id: job.id, title: job.title, company: job.company, system: job.site.id, by: job.by, at: Date.now(), page: new URL(sender.url).origin + new URL(sender.url).pathname, receipt: String(message.proof || '').slice(0, 600) }].slice(-200) });
+    const said = await goOn(now, job), old = sender.tab.id;
+    if (said.next) setTimeout(() => chrome.tabs.remove(old).catch(() => {}), 4000);
+    return said;
   }),
   'lineup.later': (_, sender) => inTurn(async () => { const { now, job } = await mine(sender); if (!job) return { ok: false }; const first = !job.later; job.later = true; return goOn(now, job, first ? tally(now, job, false) : ''); }),
+  // back to My jobs: the tab the line was started from, or a new one
+  'lineup.home': (_, sender) => inTurn(async () => {
+    const { now } = await mine(sender), home = now?.home || (await line())?.home;
+    if (sender.tab?.windowId === undefined || sender.frameId !== 0) return false;
+    try { const tab = await chrome.tabs.update(home, { active: true }); await chrome.windows.update(tab.windowId, { focused: true }); } catch (_) { await chrome.tabs.create({ url: 'https://www.atshack.com/account' }); }
+    return true;
+  }),
   'lineup.show': (message, sender) => inTurn(async () => {
     const now = await line(), job = now?.jobs.find((each) => each.id === message.id && OPEN.test(each.step));
     if (!job || sender.tab?.windowId !== now.window) return false;

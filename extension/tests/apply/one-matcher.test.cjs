@@ -42,6 +42,12 @@ for (const set of Object.keys(rows)) t(rows[set].wrong === 0, `${set}: nothing w
 const YN = ['Yes', 'No'], one = (ask, how = {}, more = {}, items) => { const item = { ask, kind: 'own', options: YN, el: {}, section: '', ...more }; const match = applyAnswers.maker({ company: 'Harbor Co', country: 'US', state: 'WA', city: 'Tacoma', ...how }), want = match(item, items || [item]); if (!want || want.resolve && !want.resolve(item.options || [])) return ''; return item.options ? item.options.filter((option) => want.test(option)).join() : want.text; };
 const facts = { authorized: 'yes', sponsor: 'no' }, NEED = 'Do you now or will you in the future require sponsorship?';
 t(one(NEED, { facts }) === 'No' && one(NEED, { facts: { sponsor: 'yes' } }) === 'Yes', 'sponsorship, from the checked list');
+const LEGAL = 'Are you legally authorized to work in the United States?', ANY = 'Are you currently legally authorized to work in the United States for any employer?';
+const three = (facts) => [LEGAL, ANY, NEED].map((ask) => one(ask, { facts }) || 'ask').join();
+t(three({ workUS: 'yes', anyEmployer: 'one', sponsor: 'now' }) === 'Yes,No,Yes', 'a visa tied to one employer: each question from its own part', three({ workUS: 'yes', anyEmployer: 'one', sponsor: 'now' }));
+t(three({ workUS: 'yes', anyEmployer: 'any', sponsor: 'later' }) === 'Yes,Yes,Yes' && three({ workUS: 'yes', anyEmployer: 'any', sponsor: 'never' }) === 'Yes,Yes,No', 'allowed for any employer, with and without a sponsor later');
+t(three({ workUS: 'yes', sponsor: 'now' }) === 'Yes,ask,Yes', 'the part that was not answered is asked');
+for (const odd of [{ workUS: 'no', sponsor: 'now' }, { workUS: 'no', sponsor: 'never' }, { workUS: 'no', anyEmployer: 'any', sponsor: 'later' }, { workUS: 'yes', anyEmployer: 'one', sponsor: 'never' }, { workUS: 'yes', anyEmployer: 'any', sponsor: 'now' }]) t(three(odd) === 'ask,ask,ask', 'parts that do not fit together: the person decides ' + JSON.stringify(odd), three(odd));
 t(one(NEED, { facts, country: '' }) === '', 'without the country of the job it is left');
 t(one('Are you authorized to work in the United States without sponsorship?', { facts: { authorized: 'yes', sponsor: 'yes' } }) === '', 'needs a sponsor now or later: we don\'t know if they can work without one today');
 t(one('Are you in need of any form of visa sponsorship from us?', { facts: { ...facts, workUS: 'yes' } }) === '', 'a wording that is not on the list is left, though a rule might know it');

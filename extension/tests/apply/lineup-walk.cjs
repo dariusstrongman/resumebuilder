@@ -25,7 +25,7 @@ async function panel(page) {
   return out.replace(/\s+/g, ' ').trim();
 }
 const until = async (page, pattern, ms = 60000) => { const end = Date.now() + ms; let now = ''; do { now = await panel(page).catch(() => ''); if (pattern.test(now)) return now; await sleep(120); } while (Date.now() < end); return now; };
-const STOP = /left for you, then|This page is done|Ready\. Press Submit|Did you send it|could not find|Sign in on|Enter the code|Answer the check|did not take it|You already applied|This job is closed|Choose "Apply|Press Apply|^Sent |These are left|That was the last/;
+const STOP = /left for you, then|This page is done|Ready\. Press Submit|Did you send it|could not find|Sign in on|Enter the code|Answer the check|did not take it|You already applied|This job is closed|Choose "Apply|Press Apply|^Sent |These are left|That was the last|Please finish this one/;
 const left = (text) => +(text.match(/^(\d+) left for you/)?.[1] || 0);
 const focused = (page) => page.evaluate(() => {
   let el = document.activeElement;
@@ -38,15 +38,15 @@ const focused = (page) => page.evaluate(() => {
 async function mouse(page, tries, add) {
   const deep = `(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return el; })()`;
   const choice = () => page.evaluate(() => {
-    const all = []; const walk = (root) => { for (const el of root.querySelectorAll('*')) { if (el.matches('[role=option],[role=gridcell],[role=menuitem],[role=listitem],spl-select-option,.select__option') && el.checkVisibility() && el.getBoundingClientRect().height > 4 && !/^(select|please select|choose.*|no (options|results).*|-+|\u2013.*)?$/i.test((el.innerText || el.getAttribute('title') || '').trim())) all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document);
-    const el = all[0]; if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const box = el.getBoundingClientRect(); return [box.x + 12, box.y + box.height / 2];
+    const all = []; const walk = (root) => { for (const el of root.querySelectorAll('*')) { if (!el.closest('[data-automation-id="selectedItem"],[data-automation-id="selectedItemList"]') && el.matches('[role=option],[role=gridcell],[role=menuitem],[role=listitem],spl-select-option,.select__option') && el.checkVisibility() && el.getBoundingClientRect().height > 4 && !/^(select( one)?|please select|choose.*|no (options|results).*|-+|\u2013.*)?$/i.test((el.innerText || el.getAttribute('title') || '').trim())) all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document);
+    const frame = [...document.querySelectorAll('*')].find((one) => /3px solid/.test(one.style.outline)), el = all.find((one) => frame?.contains(one)) || all[0]; if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const box = el.getBoundingClientRect(); return [box.x + 12, box.y + box.height / 2];
   });
   let to = await choice();
   if (!to) {
-    const spot = await page.evaluate(`(() => { const frame = [...document.querySelectorAll('*')].find((one) => /3px solid/.test(one.style.outline)); let el = ${deep}; if (frame && !frame.contains(el)) el = frame.querySelector('input:not([type="hidden"]),select,button,[role="combobox"],[id]:not(label)') || frame; el.scrollIntoView({ block: 'center' }); const box = el.getBoundingClientRect(); return [box.x + Math.min(box.width / 2, 60), box.y + box.height / 2]; })()`);
+    const spot = await page.evaluate(`(() => { const frame = [...document.querySelectorAll('*')].find((one) => /3px solid/.test(one.style.outline)); let el = ${deep}; if (frame && !frame.contains(el)) el = frame.querySelector('[role="radio"]') || frame.querySelector('input:not([type="hidden"]),select,button,[role="combobox"],[id]:not(label)') || frame; el.scrollIntoView({ block: 'center' }); const box = el.getBoundingClientRect(); return [box.x + Math.min(box.width / 2, 60), box.y + box.height / 2]; })()`);
     await page.mouse.click(...spot); add(1.3); await sleep(500); to = await choice();
   }
-  if (!to && await page.evaluate(`${deep}?.tagName === 'INPUT'`)) { await page.keyboard.press('Control+a'); await page.keyboard.type(tries % 2 ? 'Da' : 'a'); add(0.8); await sleep(900); to = await choice(); }
+  if (!to && await page.evaluate(`${deep}?.tagName === 'INPUT'`)) { await page.keyboard.press('Control+a'); if (!page.tree) await page.keyboard.type(tries % 2 ? 'Da' : 'a'); else { await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); } add(0.8); await sleep(900); to = await choice(); }
   if (to) { await page.mouse.click(...to); add(1.3 + 1.5); }
   await sleep(250); to = page.tree && await choice(); if (to) { await page.mouse.click(...to); add(1.3 + 1.5); }   // Workday's lists have two levels
   await sleep(250);
@@ -76,6 +76,7 @@ async function mouse(page, tries, add) {
     const whole = names.filter((name) => chosen.some((job) => name === job || /^(oracle|paylocity|smartrecruiters)$/.test(id) && name.startsWith(job + '-')));
     for (let i = 0; i < whole.length && pick.length < 10; i++) { const shape = set[whole[i]]; let { url } = shape; if (id === 'phenom') url = url.replace(/^https:\/\/[^/]+/, 'https://jobs.bswhealth.com'); // some copies share one address: every job gets its own number
       if (id === 'greenhouse') url = url.replace(/jobs\/\d+/, 'jobs/' + (5000 + i)); if (id === 'lever') url = url.replace(/\d{4}(\/apply)?$/, String(1000 + i) + '$1'); if (id === 'paylocity') url = url.replace(/\d+$/, String(7100000 + i));
+      if (id === 'smartrecruiters') url = url.replace(/[0-9a-f]{4}(\?|$)/, String(1000 + i) + '$1'); if (id === 'oracle') url = url.replace(/\/job\/\d+/, '/job/' + (300000 + i));
       if (seen.has(url)) continue; seen.add(url); pick.push([whole[i], { ...shape, url }]); }
     require('vm').runInThisContext(fs.readFileSync(path.join(__dirname, '../../src-apply/apply/sites', id + '.js'), 'utf8'));
     for (const each of pick) { const shape = each[1]; shape.copy = shape.url; shape.url = applySites[id].open(new URL(shape.url)) || shape.url; }
@@ -110,7 +111,7 @@ async function mouse(page, tries, add) {
         else if (/^(Sent |These are left|That was the last)/.test(now)) row.end = 'receipt';
         else if (!/^\d+ left|^This page is done|^Ready/.test(now)) row.end = now.slice(0, 60);
         if (row.end) break;
-        if (/^Ready/.test(now)) { await key('Alt+n'); const at = await focused(page); if (!/submit|send|apply/i.test(await page.evaluate(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return (el?.innerText || el?.value || '') + el?.type; }))) { const spot = await page.evaluate(() => { const frame = [...document.querySelectorAll('*')].find((el) => /3px solid/.test(el.style.outline)); const el = frame && ([frame, ...frame.querySelectorAll('*')].reverse().find((each) => /^(submit|send|apply)/i.test((each.innerText || '').trim()))); if (!el) return null; const box = el.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; }); if (!spot) { row.end = 'no Submit button reached ' + JSON.stringify(at)?.slice(0, 80); break; } add(1.35 + 1.3); await page.mouse.click(...spot); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit'; continue; } add(1.35); await key('Enter'); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit'; continue; }
+        if (/^Ready/.test(now)) { await key('Alt+n'); const at = await focused(page); if (!/submit|send|apply/i.test(await page.evaluate(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return !el || el === document.body ? '' : (el.innerText || el.value || '') + el.type; }))) { const spot = await page.evaluate(() => { const frame = [...document.querySelectorAll('*')].find((el) => /3px solid/.test(el.style.outline)); const el = frame && ([frame, ...frame.querySelectorAll('*')].reverse().find((each) => /^(submit|send|apply)/i.test((each.innerText || '').trim()))); if (!el) return null; const box = el.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; }); if (!spot) { row.end = 'no Submit button reached ' + JSON.stringify(at)?.slice(0, 80); break; } add(1.35 + 1.3); await page.mouse.click(...spot); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit: ' + now.slice(0, 60); continue; } add(1.35); await key('Enter'); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit: ' + now.slice(0, 60); continue; }
         if (/^This page is done/.test(now)) { row.next++; add(1.35); await key('Alt+n'); await sleep(900); const was = now; now = await until(page, STOP); if (now === was && ++tries > 1) row.end = /^(oracle|paylocity|smartrecruiters)$/.test(id) ? 'page done' : 'Next does not go on'; continue; }
         // one thing that is the person's
         const many = left(now), label = (page.open[0] || '').slice(0, 120);
@@ -136,7 +137,8 @@ async function mouse(page, tries, add) {
         const end = Date.now() + 2500; do { await sleep(200); now = await panel(page); } while (Date.now() < end && left(now) === many);
         if (!STOP.test(now)) now = await until(page, STOP);
       }
-      row.seconds = Math.round(row.seconds); row.list = [...page.asked];
+      if (process.env.OUT && !/asked|receipt|page done/.test(row.end)) await page.screenshot({ path: `${process.env.OUT}/stuck-${name}.png` }).catch(() => {});
+      row.seconds = Math.round(row.seconds); row.list = [...page.asked]; row.error = await page.evaluate(() => document.querySelector('tailor-line')?.dataset.error || '').catch(() => '');
       if (row.end === 'asked') {   // "Yes, I sent it", with the mouse: the panel is ours and always there
         const { root } = await page.cdp.send('DOM.getDocument', { depth: -1, pierce: true }); let yes; const walk = (node, inside) => { const here = inside || node.nodeName === 'TAILOR-LINE'; if (here && node.nodeName === 'BUTTON' && /Yes, I sent/.test(node.children?.[0]?.nodeValue || '')) yes = node.nodeId; for (const child of [...(node.children || []), ...(node.shadowRoots || [])]) walk(child, here); }; walk(root, false);
         const { model } = await page.cdp.send('DOM.getBoxModel', { nodeId: yes }); await page.mouse.click((model.border[0] + model.border[4]) / 2, (model.border[1] + model.border[5]) / 2); await sleep(500);

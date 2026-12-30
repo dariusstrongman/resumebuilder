@@ -142,7 +142,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   function must(el, own = new Set([el])) {
     const parts = space(el, own);
     if (el.id) parts.push(...el.getRootNode().querySelectorAll(`label[for="${CSS.escape(el.id)}"]`));
-    return parts.some((part) => [part, ...[...part.querySelectorAll('label,legend,span,p,div')].slice(0, 40)].some((each) => starred(each.innerText) && !NOTE.test(each.parentElement.innerText) || ['::before', '::after'].some((side) => /[*\u2731]/.test(getComputedStyle(each, side).content) && seen(each))));
+    return parts.some((part) => [part, ...[...part.querySelectorAll('label,legend,span,p,div')].slice(0, 40)].some((each) => starred(each.innerText) && !NOTE.test((each.parentElement || each).innerText) || ['::before', '::after'].some((side) => /[*\u2731]/.test(getComputedStyle(each, side).content) && seen(each))));
   }
   // a signature or a promise is the person's, also when the page does not say it is required.
   // An offer the person may leave alone is no promise: news, job alerts, keeping the data for longer
@@ -301,10 +301,14 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const text = (value) => value ? { text: String(value), test: (option) => same(option, value) } : null;
   const degreeOf = (kind) => kind ? { test: (option) => DEGREES[kind].test(norm(option).replace(/-/g, ' ')) } : null;
 
+  const onlyCollege = (item) => /\b(university|college)\b/i.test(item?.ask || '') && !/\b(school|institution)\b/i.test(item.ask);
+  const isCollege = (one) => one.kind ? one.kind !== 'highschool' : /\b(university|college)\b/i.test(one.school || '');
   function valueOf(key, number, me, item) {
     const now = me.jobs.filter((job) => job.current);
     const level = item?.level && me.schools.filter((each) => item.level === 'highschool' ? each.kind === 'highschool' : each.kind && each.kind !== 'highschool');
     const school = level ? level.length === 1 && level[0] : me.schools[number], job = me.jobs[number];
+    // a high school never goes into a box that asks for a university or college
+    if (/^(school|school1)$/.test(key) && onlyCollege(item)) { const one = key === 'school1' ? me.schools.length === 1 && me.schools[0] : school; return one && isCollege(one) ? text(one.school) : null; }
     switch (key) {
       case 'first': return text(me.first);
       case 'last': return text(me.last);

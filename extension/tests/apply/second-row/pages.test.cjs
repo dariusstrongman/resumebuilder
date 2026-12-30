@@ -82,7 +82,7 @@ const FIELDS = { paycor: '<div id="gnewtonCareerBody"><input id="firstName" name
     const html = ['Submit', 'Apply', 'Save and Continue', 'Next', 'Delete', 'I Accept', 'Sign', 'Send'].map((text, i) => `<span role="button" class="addAttachments" id="b${i}" onclick="window.hit=(window.hit||'')+'${text} '">${text}</span>`).join('') + '<div class="attachmentField"><span class="addAttachments" id="ok" onclick="window.good=1">Upload</span></div><a class="addAttachments" id="link" href="https://evil.example/" onclick="window.hit=\'link\';return false">Upload</a><button class="addAttachments" id="sub" type="submit" onclick="window.hit=\'submit type\'">Upload</button><button id="other" onclick="window.hit=\'other\'">Upload</button>';
     const page = await browser.newPage();
     await page.route('**/*', (route) => route.fulfill({ contentType: 'text/html', body: `<body>${html}</body>` })); await page.goto(FORM.successfactors);
-    const all = code('successfactors'); all[all.length - 1] = all.at(-1).replace('return { run, ', 'return { tap, run, ');
+    const all = code('successfactors').map((text) => text.replace('return { run, ', 'return { tap, run, '));
     for (const each of all) await page.addScriptTag({ content: each });
     const got = await page.evaluate(() => { const ok = applyFill.tap(document.getElementById('ok')); const no = [...document.querySelectorAll('[id^=b],#link,#sub,#other')].map((el) => applyFill.tap(el)); return { ok, no, hit: window.hit || '', good: window.good }; });
     t(got.ok && got.good === 1 && got.no.every((each) => !each) && !got.hit, 'tap() presses only what a system names and what sends nothing', got);
