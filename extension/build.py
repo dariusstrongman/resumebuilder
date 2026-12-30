@@ -1,0 +1,96 @@
+"""Builds the extension. The name lives in brand.json and nowhere else.
+
+  py extension/build.py              writes extension-build/unpacked (load this in Chrome), extension-build/store (texts to paste)
+                                     and extension-build/NAME-extension-VERSION.zip
+  py extension/build.py --quiet      the same, one line
+  py extension/build.py --privacy FILE   also puts the privacy text into that page, between its <!--extension:start--> and <!--extension:end--> marks
+  EXT_BRAND=other.json EXT_OUT=folder  build another name without touching this one
+
+Files in src/ and store/ hold {{NAME}}, {{STORE_NAME}}, {{SITE}}, {{PRICE}}, {{MARK}} and {{LOGO}}. The build fills them in, checks the
+store's length limits, checks the files against a fixed list, and refuses code the store does not allow.
+"""
+import json, os, re, shutil, sys, zipfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.environ.get('EXT_OUT') or os.path.join(HERE, '..', 'extension-build')
+quiet = '--quiet' in sys.argv
+brand = json.load(open(os.environ.get('EXT_BRAND') or os.path.join(HERE, 'brand.json'), encoding='utf-8'))
+mark = brand['mark']
+MARK = (f'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="{mark["tile"]}"/><g transform="translate(4.17 5.23) scale(.2112)">'
+        f'<path d="{mark["letter"]}" fill="#fff"/><path d="{mark["check"]}" fill="none" stroke="{mark["tile"]}" stroke-width="22"/>'
+        f'<path d="{mark["check"]}" fill="none" stroke="{mark["accent"]}" stroke-width="12"/></g></svg>')
+esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')
+own_logo = brand['name'] == brand['site']   # the site's drawn logo spells the site's name; any other name is set in type beside the mark
+LOGO = (f'<img class="light" src="logo-light.svg" alt="{esc(brand["name"])}" width="112" height="22">\n  <img class="dark" src="logo-dark.svg" alt="{esc(brand["name"])}" width="112" height="22">'
+        if own_logo else f'{MARK}<b class="word">{esc(brand["name"])}</b>')
+VALUES = {'NAME': brand['name'], 'STORE_NAME': f"{brand['name']}: {brand['tagline']}", 'SITE': brand['site'], 'PRICE': brand['price'], 'MARK': MARK, 'LOGO': LOGO}
+
+
+def fill(text, name):
+    raw = {'MARK', 'LOGO'}
+    def one(m):
+        value = VALUES[m[1]]
+        if m[1] in raw: return value
+        if name.endswith('.html'): return esc(value)
+        if name.endswith(('.js', '.json')): return json.dumps(value, ensure_ascii=False)[1:-1].replace("'", "\\u0027").replace('`', '\\u0060').replace('<', '\\u003c')
+        return value
+    out = re.sub(r'\{\{([A-Z_]+)\}\}', one, text)
+    if '{{' in out: sys.exit(f'Not built. {name} has an unknown {{{{word}}}}')
+    return out
+
+
+WANT = sorted("""manifest.json worker.js
+fonts/Figtree-OFL.txt fonts/Newsreader-OFL.txt fonts/figtree.woff2 fonts/newsreader.woff2
+icons/icon16.png icons/icon32.png icons/icon48.png icons/icon128.png
+page/button.js page/read-now.js page/reader.js page/tailor.js
+popup/logo-dark.svg popup/logo-light.svg popup/popup.css popup/popup.html popup/popup.js
+shared/posting.js shared/sites.js""".split())
+src = os.path.join(HERE, 'src')
+have = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/') for d, _, fs in os.walk(src) for f in fs)
+if have != WANT:
+    sys.exit(f'Not built. Extra files: {sorted(set(have) - set(WANT))}. Missing files: {sorted(set(WANT) - set(have))}')
+want = [n for n in WANT if own_logo or not n.startswith('popup/logo-')]
+files = {}
+for name in want:
+    data = open(os.path.join(src, name), 'rb').read()
+    if name.endswith(('.js', '.html', '.css', '.json')):
+        text = data.decode('utf-8').replace('\r\n', '\n')
+        left = re.findall(r'(?i)(?<!www\.)atshack(?!\.com)', text)
+        if left: sys.exit(f'Not built. {name} spells the name itself. Use {{{{NAME}}}} or {{{{SITE}}}}.')
+        text = fill(text, name)
+        for bad in (r'\beval\(', r'new Function', r'\bfetch\(', r'XMLHttpRequest', r'sendBeacon', r'WebSocket', r'<script[^>]+src="http', r'import\(', r'console\.log', '\u2014'):
+            if re.search(bad, text): sys.exit(f'Not built. {name} contains {bad}')
+        data = text.encode('utf-8')
+    files[name] = data
+manifest = json.loads(files['manifest.json'])
+for key, most in (('name', 75), ('short_name', 12), ('description', 132)):
+    if len(manifest[key]) > most: sys.exit(f'Not built. {key} is {len(manifest[key])} characters, the most is {most}: {manifest[key]}')
+
+unpacked = os.path.join(OUT, 'unpacked')
+shutil.rmtree(unpacked, ignore_errors=True)
+for name, data in files.items():
+    path = os.path.join(unpacked, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'wb').write(data)
+texts = os.path.join(OUT, 'store')
+os.makedirs(texts, exist_ok=True)
+for name in ('LISTING.md', 'PRIVACY-ANSWERS.md', 'OWNER-STEPS.md', 'privacy-page.html'):
+    text = fill(open(os.path.join(HERE, 'store', name), encoding='utf-8').read().replace('{{ZIP}}', '%ZIP%'), name)
+    slug = re.sub(r'[^a-z0-9]+', '-', brand['name'].lower()).strip('-')
+    open(os.path.join(texts, name), 'w', encoding='utf-8', newline='\n').write(text.replace('%ZIP%', f'{slug}-extension-{manifest["version"]}.zip'))
+if '--privacy' in sys.argv:
+    page = sys.argv[sys.argv.index('--privacy') + 1]
+    old = open(page, encoding='utf-8', newline='').read()
+    text = open(os.path.join(texts, 'privacy-page.html'), encoding='utf-8').read()
+    new, times = re.subn(r'(<!--extension:start-->).*?(<!--extension:end-->)', lambda m: m[1] + chr(10) + text + m[2], old, flags=re.S)
+    if times != 1: sys.exit(f'{page} needs the two extension marks exactly once')
+    open(page, 'w', encoding='utf-8', newline='').write(new)
+out = os.path.join(OUT, f'{slug}-extension-{manifest["version"]}.zip')
+with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+    for name in want:
+        info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16
+        z.writestr(info, files[name])
+with zipfile.ZipFile(out) as z:
+    assert z.testzip() is None and sorted(z.namelist()) == want
+    if not quiet:
+        for i in z.infolist(): print(f'{i.file_size:>8}  {i.filename}')
+print(f'{manifest["name"]} {manifest["version"]}: {len(want)} files, {os.path.getsize(out) // 1024} KB: {os.path.normpath(out)}')

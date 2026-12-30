@@ -8,10 +8,10 @@ const pages = {
 };
 const only = (process.env.ONLY || Object.keys(pages).join()).split(',');
 const keys = (...names) => execFileSync('python3', [__dirname + '/xkey.py', ...names]);
-const where = (page) => page.evaluate(() => { const el = document.querySelector('atshack-button'); if (!el || getComputedStyle(el).display === 'none') return null; const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right }; });
+const where = (page) => page.evaluate(() => { const el = document.querySelector('tailor-button'); if (!el || getComputedStyle(el).display === 'none') return null; const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right }; });
 const until = async (read, good, ms = 4000) => { const end = Date.now() + ms; let value; do { value = await read(); if (good(value)) return value; await sleep(100); } while (Date.now() < end); return value; };
 const frame = (page) => page.evaluate(() => ({ apply: JSON.stringify(document.querySelector('.apply').getBoundingClientRect()), wide: document.documentElement.scrollWidth, high: document.documentElement.scrollHeight }));
-const clear = (page) => page.evaluate(() => { const b = document.querySelector('atshack-button').getBoundingClientRect(); return [...document.querySelectorAll('.apply')].every((el) => { const a = el.getBoundingClientRect(); return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom; }); });
+const clear = (page) => page.evaluate(() => { const b = document.querySelector('tailor-button').getBoundingClientRect(); return [...document.querySelectorAll('.apply')].every((el) => { const a = el.getBoundingClientRect(); return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom; }); });
 (async () => {
   const kit = await start({ headless: false, size: [1280, 900] });
   const t = report('button ' + only);
@@ -62,7 +62,7 @@ const clear = (page) => page.evaluate(() => { const b = document.querySelector('
       await kit.update();
       await page.bringToFront();
       await sleep(700);
-      t.ok(await page.locator('atshack-button').count() === 1 && await where(page), `${name}: one button after an update`);
+      t.ok(await page.locator('tailor-button').count() === 1 && await where(page), `${name}: one button after an update`);
       const now = await where(page);
       await page.mouse.click(now.x + 40, now.y + 22);
       popup = await kit.findPopup();
@@ -76,12 +76,12 @@ const clear = (page) => page.evaluate(() => { const b = document.querySelector('
     await sleep(200);
     if (process.env.SHOTS && name === 'linkedin') await page.screenshot({ path: `${process.env.SHOTS}/hide.png` });
     await page.keyboard.press('Enter');
-    t.ok(await until(() => page.locator('atshack-button').count(), (n) => n === 0) === 0, `${name}: Hide removes it`);
+    t.ok(await until(() => page.locator('tailor-button').count(), (n) => n === 0) === 0, `${name}: Hide removes it`);
     const left = await kit.worker().evaluate(async () => ({ origins: (await chrome.permissions.getAll()).origins, scripts: (await chrome.scripting.getRegisteredContentScripts()).length }));
     t.ok(!left.origins.some((origin) => origin.includes(name)) && left.scripts === 0, `${name}: and gives the permission back`, left);
     await page.goto(pages[name]);
     await sleep(700);
-    t.ok(await page.locator('atshack-button').count() === 0, `${name}: gone after a reload`);
+    t.ok(await page.locator('tailor-button').count() === 0, `${name}: gone after a reload`);
     await page.close();
   }
   await kit.stop();

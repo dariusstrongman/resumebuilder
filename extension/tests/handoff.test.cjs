@@ -5,7 +5,7 @@ const A = 'https://job-boards.greenhouse.io/harborpine/jobs/4000001';
 const B = 'https://www.juniperstreet.example/careers/pastry-lead';
 const RESUME = 'Robin Vale\nrobin@example.com\n\nEXPERIENCE\nDispatcher, Fern Movers, 2021 to 2025\n' + 'Planned routes for nine vans and answered drivers by phone. '.repeat(5);
 const OLD = 'Night Baker\nMoonrise Bakes\n\nThis is a posting the person pasted before. It has duties and requirements and more than fifty characters.';
-const note = (page) => page.locator('atshack-note').count();
+const note = (page) => page.locator('tailor-note').count();
 const box = (page) => page.locator('#go-job').inputValue();
 
 const tests = {
@@ -39,7 +39,7 @@ const tests = {
     await p2.click('go');
     await sleep(900);
     t.ok(kit.tailorPages().length === 1 && await tailor.evaluate(() => document.visibilityState) === 'visible', 'the open Tailor tab is used');
-    t.ok(await box(tailor) === text && await tailor.locator('atshack-note[data-asking]').count() === 1, 'it asks before replacing');
+    t.ok(await box(tailor) === text && await tailor.locator('tailor-note[data-asking]').count() === 1, 'it asks before replacing');
     if (process.env.SHOTS) await tailor.screenshot({ path: process.env.SHOTS + '/ask.png' });
     await tailor.keyboard.press('Tab');
     await tailor.keyboard.press('Enter');
@@ -51,7 +51,7 @@ const tests = {
     p2 = await kit.popup(page);
     await p2.until('found');
     await p2.click('go');
-    await tailor.locator('atshack-note[data-asking]').waitFor({ state: 'attached' });
+    await tailor.locator('tailor-note[data-asking]').waitFor({ state: 'attached' });
     await sleep(200);
     await tailor.keyboard.press('Escape');
     await sleep(300);
@@ -61,7 +61,7 @@ const tests = {
     p2 = await kit.popup(page);
     await p2.until('found');
     await p2.click('go');
-    await tailor.locator('atshack-note[data-asking]').waitFor({ state: 'attached' });
+    await tailor.locator('tailor-note[data-asking]').waitFor({ state: 'attached' });
     await sleep(200);
     await tailor.keyboard.press('Enter');
     const both = await kit.waitTailor(2);
@@ -77,7 +77,7 @@ const tests = {
     const popup = await kit.popup(page);
     await popup.until('found');
     await popup.click('go');
-    await tailor.locator('atshack-note[data-asking]').waitFor({ state: 'attached' });
+    await tailor.locator('tailor-note[data-asking]').waitFor({ state: 'attached' });
     t.ok(await box(tailor) === OLD, 'draft stays while it asks');
     await sleep(200);
     await tailor.keyboard.press('Escape');
@@ -102,7 +102,7 @@ const tests = {
       await tailor.waitForFunction(() => document.querySelector('#go-job')?.value.length > 200);
       await sleep(400);
     }
-    t.ok(kit.tailorPages().length === 1 && await kit.tailorPages()[0].locator('atshack-note[data-asking]').count() === 0, 'no question and no second tab');
+    t.ok(kit.tailorPages().length === 1 && await kit.tailorPages()[0].locator('tailor-note[data-asking]').count() === 0, 'no question and no second tab');
   },
   async 'two jobs before the slow page is there'(kit, t) {
     kit.siteDelay = 2500;
@@ -232,7 +232,7 @@ const tests = {
     t.ok(/could not read/.test(state.none), 'a page Chrome protects gets a plain answer', state);
     // the page's own scripts can't reach the posting or the worker
     t.ok(await page.evaluate(() => typeof chrome === 'undefined' || !chrome.runtime?.sendMessage), 'job pages cannot talk to the extension');
-    t.ok(await page.evaluate(() => typeof atshackReader === 'undefined'), 'nothing leaks into the page');
+    t.ok(await page.evaluate(() => typeof jobReader === 'undefined'), 'nothing leaks into the page');
   }
 };
 (async () => {

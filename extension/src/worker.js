@@ -44,7 +44,7 @@ async function openTailorTab(from) {
     const look = chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: () => !!document.querySelector('#go-job') && !document.querySelector('.tailor-progress, dialog[open]') &&
-        !document.querySelector('atshack-note[data-asking]')
+        !document.querySelector('tailor-note[data-asking]')
     }).then(([frame]) => frame?.result === true, () => false);
     if (await Promise.race([look, new Promise((done) => setTimeout(done, 700, false))])) return tab;
   }

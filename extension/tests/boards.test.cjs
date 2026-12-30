@@ -14,7 +14,7 @@ const expect = {
   'https://careers.brightyard.example/open/2': { job: { ...OTHER, company: '' }, tail: 'after 60 days.' },
   'https://careers.brightyard.example/graph': { job: JOB },
   'https://hiring.saltmarsh.example/en-us/jobs/job/20570850': { job: JOB, tail: 'A valid driver license is a plus, not a must.', has: ['Basic qualifications\n- 2 years of experience in dispatch', 'Preferred qualifications\n'], not: ['Similar jobs', 'Night loader', 'be kind'] },
-  'https://jobs.quietpear.example/en-us/details/114438158/coordinator': { job: { ...JOB, company: '' }, tail: 'A valid driver license is a plus, not a must.', has: ['Minimum Qualifications'], not: ['Submit Resume', 'About us'] },
+  'https://jobs.quietpear.example/en-us/details/114438158/coordinator': { job: { ...JOB, company: 'Quiet Pear' }, tail: 'A valid driver license is a plus, not a must.', has: ['Minimum Qualifications'], not: ['Submit Resume', 'About us'] },
   'https://jobs.quietpear.example/en-us/search': { view: 'none' },
   'https://www.usajobs.gov/job/800000002': { job: gov, tail: 'A valid driver license is a plus, not a must.', has: ['Duties', 'Conditions of employment'], not: ['How to apply', 'read each application', 'Help\n'] },
   'https://jobs.lever.co/harborpine': { view: 'none' },

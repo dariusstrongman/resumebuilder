@@ -6,7 +6,9 @@ const https = require('https');
 const os = require('os');
 const path = require('path');
 const { boards, sites } = require('./fixtures.cjs');
-const SRC = path.join(__dirname, '../src');
+// the built files, so a test sees what a person gets. BUILT=folder tests another build (another name)
+const SRC = process.env.BUILT || path.join(__dirname, '../../extension-build/unpacked');
+if (!process.env.BUILT) execFileSync(process.platform === 'win32' ? 'py' : 'python3', [path.join(__dirname, '../build.py'), '--quiet'], { stdio: ['ignore', 'ignore', 'inherit'] });
 const SITE = path.join(__dirname, '../..');
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', json: 'application/json' };
 

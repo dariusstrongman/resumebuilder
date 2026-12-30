@@ -94,7 +94,7 @@ function render(result) {
     return show('framed', 'This posting needs its own tab');
   }
   if (result.state === 'check') return showEdit(result, result.why);
-  if (result.closed) $('none-text').textContent = 'We could not read this page. If it was still loading, click the ATSHack icon again. You can also paste the posting.';
+  if (result.closed) $('none-text').textContent = 'We could not read this page. If it was still loading, click the {{NAME}} icon again. You can also paste the posting.';
   show('none', 'No job found on this page');
 }
 

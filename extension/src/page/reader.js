@@ -1,9 +1,9 @@
 // Finds the job posting that is showing on this page right now. It reads the page and changes nothing.
 // Order: schema.org JobPosting data, the job board's own layout, the main text of the page, the text the person selected.
 // The answer has a state: 'found' (sure), 'check' (show it for a fix first) or 'none'.
-globalThis.atshackReader = (() => {
+globalThis.jobReader = (() => {
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'CANVAS', 'VIDEO', 'AUDIO', 'IFRAME', 'OBJECT', 'BUTTON', 'INPUT',
-    'SELECT', 'TEXTAREA', 'NAV', 'FOOTER', 'DIALOG', 'IMG', 'PICTURE', 'HEAD', 'ATSHACK-BUTTON', 'ATSHACK-NOTE']);
+    'SELECT', 'TEXTAREA', 'NAV', 'FOOTER', 'DIALOG', 'IMG', 'PICTURE', 'HEAD', 'TAILOR-BUTTON', 'TAILOR-NOTE']);
   const PARAGRAPH = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'DL', 'TABLE', 'SECTION', 'ARTICLE', 'BLOCKQUOTE', 'PRE', 'HR']);
   const LINE = new Set(['DIV', 'LI', 'TR', 'DT', 'DD', 'MAIN', 'HEADER', 'ASIDE', 'FORM', 'FIGURE', 'FIGCAPTION', 'ADDRESS', 'DETAILS', 'SUMMARY']);
   const MAX_NODES = 40000;
@@ -332,6 +332,8 @@ globalThis.atshackReader = (() => {
   function pageCompany(title) {
     const site = oneLine(document.querySelector('meta[property="og:site_name"]')?.content).replace(/\s*[-|]?\s*(careers?|jobs?)( site| page)?$/i, '');
     if (site) return site;
+    const at = oneLine(document.title.match(/\b(?:careers|jobs|working) (?:at|with) ([^|\u2013\u2014-]{2,60})$/i)?.[1]);   // "Lead - Jobs - Careers at Quiet Pear"
+    if (at) return at;
     const rest = document.title.split(/\s+[|\u2013\u2014@\u00b7-]\s+|\s+at\s+/).map(oneLine).filter((part) => part && !plain(title).includes(plain(part)) && !plain(part).includes(plain(title)));
     return rest.length === 1 ? rest[0].replace(/\s*(careers?|jobs?)$/i, '').slice(0, 80) : '';
   }

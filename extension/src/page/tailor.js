@@ -11,8 +11,8 @@
   // ...and one question at a time
   while (document.querySelector('dialog[open]')) await new Promise((done) => setTimeout(done, 300));
 
-  document.querySelectorAll('atshack-note').forEach((old) => old.remove());
-  const host = document.createElement('atshack-note');
+  document.querySelectorAll('tailor-note').forEach((old) => old.remove());
+  const host = document.createElement('tailor-note');
   host.style.cssText = 'all:initial!important';
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `<style>

@@ -1,4 +1,4 @@
-/* The ATSHack look: navy, amber, warm paper. The values come from the site's design tokens. */
+/* The site look: navy, amber, warm paper. The values come from the site's design tokens. */
 @font-face{font-family:Newsreader;src:url(../fonts/newsreader.woff2) format("woff2");font-weight:300 800}
 @font-face{font-family:Figtree;src:url(../fonts/figtree.woff2) format("woff2");font-weight:300 900}
 :root{
@@ -15,6 +15,8 @@ html,body{margin:0}
 body{width:376px;background:var(--page);color:var(--ink);font:400 15px/1.45 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 header{display:flex;align-items:center;height:52px;padding:0 20px;border-bottom:1px solid var(--line)}
 header img{display:block}
+header>svg{width:26px;height:26px;margin-right:9px}
+.word{font:600 20px/1 Newsreader,Georgia,serif;letter-spacing:-.01em}
 header .dark{display:none}
 @media (prefers-color-scheme:dark){header .light{display:none}header .dark{display:block}}
 main{padding:20px 20px 16px}

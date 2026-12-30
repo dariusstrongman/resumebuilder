@@ -1,20 +1,12 @@
-# Changes the site needs
+# What the extension needs from the site
 
 **The Tailor page needs no change.** The extension fills in `#go-job` the same way a paste does, so the page counts the words and keeps its own draft.
 
-## Before the store review: the privacy page
-
-`/extension-privacy.html` still describes the old extension from May. The store rejects an extension when its privacy page does not match the code. The new text is ready in [`site-privacy.patch`](site-privacy.patch). It changes the middle of that one page. From the repo root:
-
-```
-git apply extension/site-privacy.patch
-```
-
-Then change "Last updated: May 26, 2026" near the top of the page to the day it goes live.
+**The privacy page must change before the store review.** `/extension-privacy.html` still describes the old extension from May, and the store rejects an extension when its privacy page does not match the code. The new page is ready on the branch `extension-privacy-1229`. Put it live just before you submit, with that day as its date.
 
 ## Please keep these names on the Tailor page
 
-The extension uses them. If one changes, the person gets a "Copy posting" button or a less exact cursor position, and nothing is lost.
+If one changes, the person gets a "Copy posting" button or a less exact cursor position, and nothing is lost.
 
 | Name | Used for |
 |---|---|

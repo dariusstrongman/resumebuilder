@@ -1,11 +1,11 @@
 // The optional button on a job site: a small tab on the right edge of the window. It floats, so the page never moves, and it steps
 // aside for Apply and anything else a person can press. It runs only on sites where the person turned it on.
 (() => {
-  document.querySelectorAll('atshack-button').forEach((old) => old.remove());   // left by an older version of the extension
+  document.querySelectorAll('tailor-button').forEach((old) => old.remove());   // left by an older version of the extension
   const alive = () => { try { return !!chrome.runtime?.id; } catch (_) { return false; } };
-  const reader = globalThis.atshackReader;
+  const reader = globalThis.jobReader;
 
-  const host = document.createElement('atshack-button');
+  const host = document.createElement('tailor-button');
   host.style.cssText = 'all:initial!important;position:fixed!important;right:0!important;top:0!important;z-index:2147483000!important;display:none';
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `<style>
@@ -29,9 +29,9 @@
     [hidden]{display:none!important}
   </style>
   <div class="tab" part="tab">
-    <button class="go" type="button" aria-label="Tailor my resume to this job"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0B1F3A"/><g transform="translate(4.17 5.23) scale(.2112)"><path d="M6 94 41 8h18l35 86H74L50 33 26 94Z" fill="#fff"/><path d="M30 64 46 79 99 23" fill="none" stroke="#0B1F3A" stroke-width="22"/><path d="M30 64 46 79 99 23" fill="none" stroke="#FFB547" stroke-width="12"/></g></svg><span class="label">Tailor my resume</span></button>
+    <button class="go" type="button" aria-label="Tailor my resume to this job">{{MARK}}<span class="label">Tailor my resume</span></button>
     <button class="x" type="button" aria-label="Hide this button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 2 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-    <div class="ask" role="group" aria-label="Hide this button" hidden><p>Hide this button on this site? You can turn it back on from the ATSHack icon.</p><div><button class="yes" type="button">Hide</button><button class="no" type="button">Cancel</button></div></div>
+    <div class="ask" role="group" aria-label="Hide this button" hidden><p>Hide this button on this site? You can turn it back on from the {{NAME}} icon.</p><div><button class="yes" type="button">Hide</button><button class="no" type="button">Cancel</button></div></div>
   </div>`;
   const part = (name) => root.querySelector('.' + name);
   const tab = part('tab'), go = part('go'), x = part('x'), ask = part('ask');

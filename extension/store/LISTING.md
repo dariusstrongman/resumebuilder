@@ -1,10 +1,10 @@
 # Store listing
 
-**Name** (36 of 75 characters)
-ATSHack: Tailor Your Resume to a Job
+**Name** (the build checks the 75 character limit)
+{{STORE_NAME}}
 
-**Summary** (from the manifest, 124 of 132 characters)
-Take the job posting you are looking at to ATSHack, add your resume, and get it tailored to that job. $1, no account needed.
+**Summary** (from the manifest, 132 characters at most)
+Take the job posting you are looking at to {{SITE}}, add your resume, and get it tailored to that job. {{PRICE}}, no account needed.
 
 **Category**: Workflow and planning
 **Language**: English (United States)
@@ -16,16 +16,16 @@ Take the job posting you are looking at to ATSHack, add your resume, and get it 
 
 Found a job you want? Skip the copy and paste.
 
-Open the job posting and click the ATSHack icon. You see the job title, the company and the first lines, so you know it is the right job. Press "Tailor my resume" and ATSHack opens with the posting filled in. Add your resume and get it tailored to that job.
+Open the job posting and click the {{NAME}} icon. You see the job title, the company and the first lines, so you know it is the right job. Press "Tailor my resume" and {{SITE}} opens with the posting filled in. Add your resume and get it tailored to that job.
 
 HOW IT WORKS
 1. Open a job posting.
-2. Click the ATSHack icon in your toolbar.
+2. Click the {{NAME}} icon in your toolbar.
 3. Check the job, then press "Tailor my resume".
 4. Add your resume on atshack.com and order there. You get a PDF and a Word file by email.
 
 WHAT IT COSTS
-The extension is free. A tailored resume on atshack.com is $1. A cover letter is $0.50 more, if you want one. You do not need an account.
+The extension is free. A tailored resume on atshack.com is {{PRICE}}. A cover letter is $0.50 more, if you want one. You do not need an account.
 
 GOOD TO KNOW
 - It works on job sites and on company career pages.
@@ -35,11 +35,11 @@ GOOD TO KNOW
 
 YOUR PRIVACY
 - It reads a job page only when you click the icon, or on a job site where you turned on the button.
-- The posting goes to one place: your own ATSHack tab.
+- The posting goes to one place: your own {{SITE}} tab.
 - The posting is held in memory, then deleted.
 - No tracking and no ads in the extension.
 
-ATSHack is not connected to any job site or employer.
+{{NAME}} is not connected to any job site or employer.
 
 ## Pictures
 

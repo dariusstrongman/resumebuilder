@@ -1,8 +1,9 @@
 // Draws the icons from the site's own mark. Run: node extension/make-icons.cjs (needs Playwright)
 const { chromium } = require('playwright');
 const path = require('path');
+const { mark: shape } = require('./brand.json');
 // Small sizes get a heavier check and letter so they stay clear; 128 has the store's 16 px of clear space.
-const mark = (check, gap, radius, scale = 0.2112) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="100%" height="100%" style="display:block"><rect width="32" height="32" rx="${radius}" fill="#0B1F3A"/><g transform="translate(${16 - 52.5 * scale} ${16 - 51 * scale}) scale(${scale})"><mask id="m" maskUnits="userSpaceOnUse" x="-10" y="-10" width="130" height="130"><rect x="-10" y="-10" width="130" height="130" fill="#fff"/><path d="M30 64 46 79 99 23" fill="none" stroke="#000" stroke-width="${gap}"/></mask><path d="M6 94 41 8h18l35 86H74L50 33 26 94Z" fill="#fff" mask="url(#m)"/><path d="M30 64 46 79 99 23" fill="none" stroke="#FFB547" stroke-width="${check}"/></g></svg>`;
+const mark = (check, gap, radius, scale = 0.2112) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="100%" height="100%" style="display:block"><rect width="32" height="32" rx="${radius}" fill="${shape.tile}"/><g transform="translate(${16 - 52.5 * scale} ${16 - 51 * scale}) scale(${scale})"><mask id="m" maskUnits="userSpaceOnUse" x="-10" y="-10" width="130" height="130"><rect x="-10" y="-10" width="130" height="130" fill="#fff"/><path d="${shape.check}" fill="none" stroke="#000" stroke-width="${gap}"/></mask><path d="${shape.letter}" fill="#fff" mask="url(#m)"/><path d="${shape.check}" fill="none" stroke="${shape.accent}" stroke-width="${check}"/></g></svg>`;
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
