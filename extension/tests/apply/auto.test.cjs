@@ -191,10 +191,22 @@ const cases = {
     await again(); await sleep(2500);
     job = await w.settled();
     t.ok(job.state === 'not confirmed' && c.count(id) === 1, 'a look at the same page changes nothing and sends nothing', [job, c.count(id)]);
-    await w.runPage().goto(link('greenhouse', id) + '/confirmation');
+    const run = w.runPage();
+    await run.goto(link('greenhouse', id) + '/confirmation');
     await again(); await sleep(2500);
     job = await w.settled();
-    t.ok(job.state === 'sent' && c.count(id) === 1, 'when the receipt shows later, it is sent after all', [job, c.count(id)]);
+    t.ok(job.state === 'not confirmed', 'the receipt address typed in by hand proves nothing', job);
+    const other = await w.kit.open(link('greenhouse', id));
+    await other.evaluate((to) => { location.href = to; }, link('greenhouse', id) + '/confirmation');
+    await again(); await sleep(2500);
+    job = await w.settled();
+    t.ok(job.state === 'not confirmed', 'nor does it in another tab', job);
+    await other.close();
+    await run.goto(link('greenhouse', id));
+    await run.evaluate((to) => { location.href = to; }, link('greenhouse', id) + '/confirmation');
+    await again(); await sleep(2500);
+    job = await w.settled();
+    t.ok(job.state === 'sent' && c.count(id) === 1, 'when the form itself goes on to the receipt later, it was sent after all', [job, c.count(id)]);
   },
   async 'a page that freezes'(t, w, c) {
     const id = ++n, after = ++n;

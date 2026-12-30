@@ -24,6 +24,8 @@
   const show = (head, text, at) => { title.textContent = head; under.textContent = text; steps.forEach((each, i) => { each.className = i < at ? 'done' : i === at ? 'now' : ''; }); };
   let stopped = false;
   stopButton.addEventListener('click', async () => { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); await say('auto.stop'); });
+  // Stop from the dashboard or from our own page
+  chrome.runtime.onMessage.addListener((message) => { if (message?.type === 'auto.halt' && stopButton.isConnected) { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); } });
   const name = `${job.title}, ${job.company}`;
 
   // ---- proof ----
@@ -53,7 +55,10 @@
   const BLOCK = { signin: 'The page asks you to sign in.', code: 'The page asks for a code. It is in your email.', captcha: 'The page asks if you are a person.' };
   const WIDGET = 'iframe[src*="hcaptcha.com"],iframe[src*="recaptcha"],iframe[src*="challenges.cloudflare.com"],iframe[src*="arkoselabs"]';
   const seen = (el) => { const box = el.getBoundingClientRect(); return el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && box.height > 60 && box.width > 60 && box.top > -500; };
-  const blocked = () => site.stop?.() || ([...document.querySelectorAll(WIDGET)].some((frame) => /challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) && seen(frame)) ? 'captcha' : null);
+  const blocked = () => site.stop?.() || ([...document.querySelectorAll(WIDGET)].some((frame) => (/challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) || /anchor|checkbox/i.test(frame.src) && !/size=invisible/i.test(frame.src)) && seen(frame)) ? 'captcha' : null);
+
+  // the address names another job: a page can turn into one without loading again
+  const elsewhere = () => { const now = site.key?.(new URL(location.href)); return !!(job.key && now && now !== job.key); };
 
   if (job.mode === 'confirm') return confirm(Math.max(job.until, Date.now() + 1500));
 
@@ -69,6 +74,13 @@
     stopHere('You took over', 'Autopilot is paused. Nothing was sent.');
     tell('auto.takeover');
   }, true);
+  // After we stopped, the person may send it themselves. The next run has to know
+  const byHand = (event) => {
+    if (!event.isTrusted || sending || !(over || stopped)) return;
+    const button = site.submit?.(applyFill.formOf() || document.createElement('form'));
+    if (button && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target))) say('auto.byhand');
+  };
+  for (const type of ['submit', 'click']) window.addEventListener(type, byHand, true);
   const limit = (work, ms) => Promise.race([work, wait(ms).then(() => 'slow')]);
   const head = `Autopilot, job ${job.number} of ${job.of}`;
   const me = applyPerson.read(packet.text, packet.profile), answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country });
@@ -84,14 +96,21 @@
       const over = site.ended?.() || '';
       if (over === 'applied') return needs('duplicate', 'You already applied for this job.');
       if (over === 'closed' || site.closed?.()) { stopHere('This job is closed', name); return tell('auto.end', { end: 'failed', code: 'closed-job', why: 'The job is closed.' }); }
+      // a "Next" that was the send button after all. The receipt says so, and the person hears it
+      const proof = (job.pages || turn) && applyProof.read(site, job.form);
+      if (proof) { stopHere('Sent and confirmed', name); return tell('auto.end', { end: 'sent', proof, url: location.origin + location.pathname }); }
       if ((form = applyFill.formOf())) break;
     }
     if (over || stopped) return;
+    if (elsewhere()) return needs('lost', 'The page went to another job.');
+    if (!form && (job.pages || turn)) return needs('gone', 'We pressed "Next" and the form was gone. It may be sent. Check your email or the page.');
     if (!form) return needs('no-form', 'We could not find the form on this page.');
     await wait(500);
 
     // ---- fill in ----
-    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, saved: packet.saved || {} }), 100000);
+    let late = false;
+    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, saved: packet.saved || {}, halted: () => over || stopped || late }), 100000);
+    late = true;
     if (over || stopped) return;
     if (report === 'slow') return needs('slow', 'This page was too slow to fill in.');
     if (report.filled.some((each) => each.key === 'resumeFile')) resumeIn = true;
@@ -102,24 +121,36 @@
     const items = () => applyFill.collect(applyFill.formOf() || form);
     const read = () => items().map((item) => [item.label, applyFill.valueNow(item)]).filter(([, value]) => value);
     const lost = await applyFill.look();
+    if (over || stopped) return;
     if (lost.length) return needs('page-answer', 'The page did not keep an answer.', lost);
-    const plan = read(), ours = new Set(report.filled.map((each) => each.value));
-    const open = report.left.filter((each) => each.required || each.byPage);
-    const later = items().filter((item) => item.required && item.kind !== 'file' && !applyFill.valueNow(item) && !open.some((each) => each.el === item.el));   // questions that came up after an answer
-    const asks = [...open.map((each) => each.label || each.why), ...later.map((item) => item.label)];
+    const plan = read();
+    // per field: our own value under our own question. The same words in another box are somebody else's doing
+    const ours = (item, value) => report.filled.some((each) => /File$/.test(each.key) ? each.value === value && each.el.contains(item.el) : each.value === value && each.label === item.label && (each.el === item.el || !each.el.isConnected));
+    // Everything that is still the person's: left by us, come up after an answer, a promise or a signature, or a control we can't read
+    const file = report.filled.find((each) => each.key === 'resumeFile');
+    const shown = (item) => applyFill.valueNow(item) || item.kind === 'file' && report.filled.some((each) => /File$/.test(each.key) && each.el.contains(item.el) && each.el.textContent.includes(each.value));
+    const openNow = () => {
+      const now = items(), left = now.filter((item) => (item.required || item.pledge) && !shown(item)).map((item) => item.label);
+      if (file && !(file.el.isConnected && file.el.textContent.includes(file.value)) && !now.some((item) => item.kind === 'file' && applyFill.valueNow(item) === file.value) && !(!file.el.isConnected && (applyFill.formOf() || form).textContent.includes(file.value))) left.push(file.label || 'Resume');
+      return [...left, ...applyFill.unread(applyFill.formOf() || form, now)];
+    };
+    const open = report.left.filter((each) => each.required || each.byPage || each.item.pledge && !applyFill.valueNow(each.item));
+    const asks = [...new Set([...open.map((each) => each.label || each.why), ...openNow()])];
     if (asks.length) return needs('question', asks.length === 1 ? 'One question is yours to answer.' : `${asks.length} questions are yours to answer.`, asks);
-    const strange = plan.filter(([, value]) => !ours.has(value)).map(([label]) => label);
+    const strange = items().filter((item) => applyFill.valueNow(item) && !ours(item, applyFill.valueNow(item))).map((item) => item.label);
     if (strange.length) return needs('page-answer', 'The page holds an answer that is not ours.', strange);
     const block = blocked();
     if (block) return needs(block, BLOCK[block]);
-    if (site.done && !site.done(form)) return needs('page-error', site.refused?.() || 'The page is not happy with an answer.');
+    if (elsewhere()) return needs('lost', 'The page went to another job.');
+    const wrong = site.refused?.();
+    if (wrong || site.done && !site.done(form)) return needs('page-error', wrong ? 'The page shows an error: ' + wrong : 'The page is not happy with an answer.');
 
     // ---- a page of several: keep its answers, then "Next" ----
-    const final = site.submit?.(form), forward = !final && site.next?.(form);
+    const pointed = site.submit?.(form), final = applySend.pick(form, pointed), forward = !pointed && site.next?.(form);
     if (forward) {
       const step = site.step?.() || '';
       if (!(await tell('auto.page', { plan, resumeIn }))?.go) return needs('stuck', 'Autopilot could not go on.');
-      if (JSON.stringify(read()) !== JSON.stringify(plan) || !applySend.next(forward)) return needs('no-button', 'We could not press "Next".');
+      if (JSON.stringify(read()) !== JSON.stringify(plan) || openNow().length || !applySend.next(forward)) return needs('no-button', 'We could not press "Next".');
       for (const end = Date.now() + 20000; Date.now() < end && (moves = (site.step?.() || '') === step); await wait(250)) {
         const refused = site.refused?.();
         if (refused) return needs('refused', 'The page did not take it: ' + refused);
@@ -129,17 +160,19 @@
       await wait(700);
       continue;
     }
+    // Chrome would hold this form back without a word, and we would think it was sent
+    if (final && form.matches('form') && !form.noValidate && !final.formNoValidate && form.matches(':invalid')) return needs('page-error', 'The page does not take an answer.', [...form.querySelectorAll('input:invalid,select:invalid,textarea:invalid')].map((el) => items().find((item) => item.el === el)?.label || el.getAttribute('aria-label') || el.name).filter(Boolean));
     if (!final) return needs('no-button', 'We could not find the send button.');
     if (!resumeIn) return needs('resume', 'The resume did not attach.');
 
     // ---- send, once ----
     show(head, name, 2);
     const yes = await tell('auto.ready', { plan, files: { resume: packet.resume.name, letter: packet.letter?.name || '' } });
-    if (over) return;
+    if (over) return yes?.press && tell('auto.end', { end: 'notpressed', code: 'takeover', why: 'You took over on this page. We did not send it.' });
     if (!yes?.press) return stopHere('This one was not sent', yes?.why || 'Autopilot stopped.');
     sending = true;
     clearInterval(alive);
-    if (stopped || JSON.stringify(read()) !== JSON.stringify(plan) || !applySend.send(final, yes.token, yes.expiresAt)) {
+    if (stopped || JSON.stringify(read()) !== JSON.stringify(plan) || openNow().length || elsewhere() || blocked() || !applySend.send(final, yes.token, yes.expiresAt)) {
       stopHere('This one was not sent', name);
       return tell('auto.end', { end: 'notpressed', code: 'changed', why: 'Something changed on the page at the last moment, so we did not send it.' });
     }

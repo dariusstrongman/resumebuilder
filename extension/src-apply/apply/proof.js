@@ -2,20 +2,44 @@
 // the address is the receipt of this job at this company, the site's own tested words are showing, and nothing on the page says otherwise.
 globalThis.applyProof = (() => {
   const NOT = /session (has |have )?(expired|timed out|ended)|sign(ed)? (in|out) (again|to continue)|log ?in to continue|saved as (a )?draft|draft (was |has been )?saved|(finish|complete|continue) your application|application is (incomplete|not complete)|not (been |yet )?(submitted|sent|received|complete)|verify your (e-?mail|identity)|confirm your e-?mail|enter (the|your) code|already (applied|submitted|received)|previously applied|(temporarily )?unavailable|something went wrong|an error|try again|could not (be )?(submit|process|save)|couldn'?t (submit|process|save)|unable to (submit|process)|no longer (open|available|accepting)|(has been|is) (closed|filled)|please (correct|fix|review the)|required field/i;
+  // the same news in other words: a step is left, there was one before, it failed, the site is down, or the sentence only says "once it has been ..."
+  const NOT_EITHER = new RegExp([
+    "(one|another|a) (more|last|final) step|almost (done|there|finished)|(click|follow|use|open) the link|(check|open|go to) your (e-?mail|inbox)[^.]{0,40}\\bto (confirm|verify|activate|complete|finish)|(verify|confirm|activate) your|(pending|awaiting|needs|requires) (e-?mail )?(verification|confirmation|activation)|not (yet )?(verified|confirmed)",
+    "(have|had|you've|we've|we) (already |previously )?(applied|an application|got an application)[^.]{0,60}\\b(before|already|previously|on file|from you)|already (have|got|on file)|duplicate|applied (before|previously)|(second|another) application",
+    "timed? ?out|(log|sign) ?in to\\b|start over|maintenance|\\berror\\b|(submission|application|upload|request)( has| was)? (failed|unsuccessful|rejected|expired|withdrawn|cancell?ed|deleted)|(was|were|is|has|have|did|could|can|do|does)(n'?t| not) (been )?(submit|sen[dt]|receiv|sav|process|complet|deliver|go through|load your)|unsuccessful|withdrawn|\\b(was|is|remains) (a )?draft",
+    "(once|when|after|if|until|unless|before|as soon as|whether) (your |the |an |this )?application (has been|is|was|gets) (submitted|received)|application (submitted|received) ?(\\?|: ?no\\b)"
+  ].join('|'), 'i');
   const shows = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().width > 1;
+
+  // letters that stand on the page, and in another color than what is behind them
+  function readable(el) {
+    const box = el.getBoundingClientRect(), { color, display } = getComputedStyle(el);
+    if (display !== 'contents' && (box.width <= 1 || box.height <= 1 || box.right + scrollX <= 0 || box.bottom + scrollY <= 0 || box.left > Math.max(innerWidth, document.documentElement.scrollWidth))) return false;
+    const clear = (value) => value === 'transparent' || /^rgba\(.*, 0(\.0\d*)?\)$/.test(value);
+    if (clear(color)) return false;
+    for (let at = el; at; at = at.parentElement || at.getRootNode().host) {
+      const { backgroundColor, backgroundImage } = getComputedStyle(at);
+      if (backgroundImage !== 'none') return true;
+      if (!clear(backgroundColor)) return backgroundColor !== color;
+    }
+    return color !== 'rgb(255, 255, 255)';
+  }
 
   // what a person can read, without what is hidden by any means
   function words() {
     let out = '';
     const walk = (node) => {
-      if (node.nodeType === 3) { out += ' ' + node.data; return; }
+      if (node.nodeType === 3) { if (node.data.trim() && readable(node.parentElement || node.getRootNode().host)) out += ' ' + node.data; return; }
       if (node.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|TAILOR-AUTO)$/.test(node.tagName)) return;
       const style = getComputedStyle(node);
-      if (style.display === 'none' || +style.opacity === 0 || style.visibility === 'hidden' || style.fontSize === '0px') return;
-      if (/inset\((50|100)%|rect\(0/.test(style.clipPath + style.clip) || (parseFloat(style.textIndent) || 0) < -500) return;
+      if (style.display === 'none' || +style.opacity < 0.1 || style.visibility === 'hidden' || style.fontSize === '0px') return;
+      if (/inset\((50|100)%|circle\(0|rect\(0/.test(style.clipPath + style.clip) || (parseFloat(style.textIndent) || 0) < -500) return;
       const box = node.getBoundingClientRect();
       if (/absolute|fixed/.test(style.position) && (box.right < 0 || box.bottom + scrollY < 0 || box.width <= 1)) return;
-      for (const child of node.childNodes) walk(child);
+      if (style.overflow !== 'visible' && !/^(inline|contents)$/.test(style.display) && (node.clientWidth <= 1 || node.clientHeight <= 1)) return;
+      if (node.tagName === 'DETAILS' && !node.open) return walk(node.querySelector('summary') || document.createComment(''));
+      if (node.tagName === 'SLOT' && node.assignedNodes().length) { for (const child of node.assignedNodes()) walk(child); return; }
+      for (const child of (node.shadowRoot || node).childNodes) walk(child);   // also inside web components
     };
     if (document.body) walk(document.body);
     return out.replace(/\s+/g, ' ').trim();
@@ -27,7 +51,7 @@ globalThis.applyProof = (() => {
     const key = site.receiptByKey && site.key?.(made), here = key && site.key(new URL(location.href));
     if (location.origin !== made.origin || !((location.pathname + '/').startsWith(base + '/') || (!!key && key === here))) return '';
     const text = words();
-    if (!text || NOT.test(text)) return '';
+    if (!text || NOT.test(text) || NOT_EITHER.test(text.replace(/[\u2018\u2019]/g, "'"))) return '';
     const send = /^\W*(submit|send|apply|save|finish)\b/i;
     if ([...document.querySelectorAll('button,input[type="submit"],[role="button"]')].some((el) => shows(el) && send.test(el.innerText || el.value || el.getAttribute('aria-label') || ''))) return '';
     if (document.querySelector('input[type="file"],input[type="password"]')) return '';
@@ -36,6 +60,8 @@ globalThis.applyProof = (() => {
     return said && (text.includes(said) || text.includes(said.slice(0, 40))) ? text.slice(0, 600) : '';
   }
   // The application is in, but it only counts after the person enters a code. Only a system that is known to do this has site.held
-  const held = (site, form) => site.held && location.hostname === new URL(form).hostname ? String(site.held(words()) || '').slice(0, 300) : '';
-  return { read, held, words };
+  const held = (site, form) => { const here = site.key?.(new URL(location.href)); return site.held && location.hostname === new URL(form).hostname && !(here && here !== site.key(new URL(form))) ? String(site.held(words()) || '').slice(0, 300) : ''; };
+  // this page was opened by the form itself, not by an address somebody typed
+  const cameFrom = (form) => { try { const made = new URL(form), from = new URL(document.referrer); return from.origin === made.origin && from.pathname.startsWith(made.pathname.replace(/\/$/, '')); } catch (_) { return false; } };
+  return { read, held, cameFrom, words };
 })();

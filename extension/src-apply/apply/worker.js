@@ -1,5 +1,5 @@
 import { SITES, siteOf } from './sites.js';
-import { approveToday, pageMessages, pick, sentOf, setAuto, startRun, status, stopRun } from './auto-worker.js';
+import { approveToday, notSentByHand, pageMessages, pick, sentByHand, sentOf, setAuto, startRun, status, stopRun } from './auto-worker.js';
 
 // Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
 // script in that one tab. See HANDOVER-DASHBOARD.md.
@@ -144,14 +144,16 @@ const inside = {
     // the details only go to the page of this very job
     return here && state !== 'pressed' ? { title, company, state, here, text: entry.text, profile: entry.profile, resume: entry.resume, letter: entry.letter } : { title, company, state, here };
   },
-  'apply.pressed': async (_, sender) => (await fromTab(sender)) && change(sender.tab.id, { state: 'pressed' }),
-  'apply.notyet': async (_, sender) => (await fromTab(sender)) && change(sender.tab.id, { state: 'open' }),
+  // Submit was pressed by hand: until the person says "Not yet", Autopilot treats the job as sent
+  'apply.pressed': async (_, sender) => { const entry = await fromTab(sender); if (!entry) return false; await sentByHand(entry); return change(sender.tab.id, { state: 'pressed' }); },
+  'apply.notyet': async (_, sender) => { const entry = await fromTab(sender); if (!entry) return false; await notSentByHand(entry); return change(sender.tab.id, { state: 'open' }); },
   'apply.sent': (_, sender) => inTurn(async () => {
     const entry = await fromTab(sender);
     if (!entry) return { ok: false };
     const { applySent = [] } = await chrome.storage.local.get('applySent');
     await chrome.storage.local.set({ applySent: [...applySent.filter((each) => each.id !== entry.id), { id: entry.id, answer: 'sent', at: Date.now() }].slice(-200) });
     await chrome.storage.session.remove(key(sender.tab.id));
+    await sentByHand(entry);
     return { ok: true };
   })
 };

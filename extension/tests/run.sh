@@ -17,8 +17,10 @@ if [ "$1" = auto ]; then shift; else
   run node apply/score.cjs greenhouse
   run node apply/score.cjs lever
   run node apply/proof.test.cjs
+  run node apply/breaker.test.cjs
   run xvfb-run -a -s "-screen 0 1280x900x24" node apply/flow.test.cjs
 fi
 run node apply/auto.test.cjs "$@"
+[ $# = 0 ] && run node apply/breaker-worker.test.cjs
 log "$([ $bad = 0 ] && echo 'ALL GREEN' || echo 'SOMETHING FAILED')"
 exit $bad

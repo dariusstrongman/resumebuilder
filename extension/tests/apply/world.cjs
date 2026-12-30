@@ -66,6 +66,8 @@ const steps = (url, plan) => {
         if (plan.refuse === step) { form.insertAdjacentHTML('beforeend', '<p class="error">Please check this answer.</p>'); return; }
         sessionStorage.all = JSON.stringify(all);
         const to = order[order.indexOf(step) + 1];
+        if (plan.early === step) return fetch(location.pathname + '/submit', { method: 'POST', body: sessionStorage.all }).then(() => { location.href = location.pathname + (plan.lost ? '/lost' : '/received'); });   // a "Next" that sends
+        if (plan.elsewhere && to === 'more') { location.href = '/job/' + plan.elsewhere; return; }   // the page goes on with another job
         if (to === 'more') location.search = '?step=more'; else setTimeout(show, 400, to);
       });
     };
@@ -91,6 +93,7 @@ class Company {
     if (more) return html(page('Dispatch Coordinator', `<h1>Dispatch Coordinator</h1><div id="root"></div>${tell(more)}<script>window.__form=${JSON.stringify({ shape: plan.shape || shape(more, MORE[more].form), lists }).replace(/</g, '\\u003c')}</script><script>${code[more]}</script>`));
     if (url.hostname === 'steps.example') {
       if (/received$/.test(url.pathname)) return html(page('Received', '<h1>We received your application</h1><p>Harbor Co will be in touch.</p>'));
+      if (/lost$/.test(url.pathname)) return html(page('Harbor Co', '<h1>Harbor Co</h1><p>We move things.</p>'));
       if (/code$/.test(url.pathname)) return html(page('One more step', '<h1>Almost there</h1><p>Enter the code we sent to finish.</p><input>'));
       return html(steps(url, plan));
     }
