@@ -1,7 +1,9 @@
 // Autopilot's answers to the questions only the person can answer. They answered each one themselves, once, in our settings, or for this very
 // job. This only repeats that answer to a question that means exactly the same. Anything turned around, mixed or new comes back empty: ask.
 globalThis.applyAnswers = (() => {
-  const plain = (text) => String(text ?? '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\bu\.? ?s\.?( ?a\.?)?(?=\W|$)/g, 'usa').replace(/\(.*?\)|[*\u2731:?!.()",/]/g, ' ').replace(/\s+/g, ' ').trim();
+  // words in brackets change a question or a choice ("Python" and "Java", "No" and "No (but later)"), so they count. Only these notes don't
+  const NOTE = /\((?:optional|required|e\.? ?g\b|i\.? ?e\b|for example|such as)(?:[^()]|\([^()]*\))*\)/g;
+  const plain = (text) => String(text ?? '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(NOTE, ' ').replace(/\bu\.? ?s\.?( ?a\.?)?(?=\W|$)/g, 'usa').replace(/[*\u2731:?!.()",/]/g, ' ').replace(/\s+/g, ' ').trim();
   // these stop every time, also with an answer saved
   const ALWAYS_STOP = /signature|\bsign\b|\binitials\b|\bcertif(y|ication that)|under penalty|perjury|truthful|true and (complete|correct|accurate)|personally completed|\battest|consent|\bagree\b|acknowledg|arbitration|text messag|\bsms\b|social security|\bssn\b|date of birth|birth ?date|password|\b(ai|chatgpt|automated|a bot|artificial intelligence)\b/i;
   const TURNED = /\b(unable|cannot|can not|not|without|unless|except|never|lack|neither|nor|no longer|other than)\b|n't\b/;
