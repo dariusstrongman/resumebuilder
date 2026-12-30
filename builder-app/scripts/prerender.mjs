@@ -40,7 +40,14 @@ try {
   );
   html = html.replace(
     "</head>",
-    () => `<script src="/builder/route-shell.js"></script></head>`,
+    // the site's own width and type for the first page, after the app's styles (12-29; it was added to the built page by hand)
+    () => `<link rel="stylesheet" href="/assets/builder-shell.css?v=20261229a"><script src="/builder/route-shell.js"></script></head>`,
+  );
+  // The page's facts for search engines, from the same file the page shows (src/landing-copy.ts).
+  const { landingMarkup } = await server.ssrLoadModule("/src/landing-copy.ts");
+  html = html.replace(
+    "</title>",
+    () => `</title>\n    <script type="application/ld+json">${JSON.stringify(landingMarkup).replaceAll("<", "\\u003c")}</script>`,
   );
   // Vite strips comments inside the stamped menubar's <style>, so the built bar drifted from /assets/menubar.html after every
   // bundle (12-15, atshack_state check D). Re-stamp it verbatim from the shared file, then refuse to finish if it still differs.

@@ -1,5 +1,5 @@
 import { ReadingPage } from "./reading-page";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { ResumeData } from "./vendor/schema/resume/data";
 import { journeyPreview } from "./sample-resume";
 import { Preview } from "./preview";
@@ -12,6 +12,7 @@ export function JourneyPreview({
   showSamples = true,
   onPageFill,
   barNote,
+  barLine,
   onPageChoiceChange,
 }: {
   data: ResumeData;
@@ -20,6 +21,8 @@ export function JourneyPreview({
   onPageFill?: (fill: number) => void;
   /** Phone strip: a line that replaces the caption (step 9 blocked-download reason, next to the sticky Download). */
   barNote?: string;
+  /** Phone strip: a calm line with its own link that takes the caption's place. */
+  barLine?: ReactNode;
   onPageChoiceChange?: (choice: PageChoiceValue) => void;
 }) {
   const preview = useMemo(
@@ -84,7 +87,7 @@ export function JourneyPreview({
           </div>
         )}
         <span className={barNote ? "bar-note" : undefined} role={barNote ? "status" : undefined}>
-          {barNote || caption}
+          {barNote || barLine || caption}
         </span>
         <button type="button" onClick={show}>
           Preview

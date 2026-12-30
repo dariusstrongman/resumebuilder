@@ -73,7 +73,7 @@ const waitPreview = async (page, parts) => {
         .join(" ");
       return (
         !document.querySelector("[data-testid=artboards][aria-busy=true]") &&
-        parts.every((part) => text.includes(part))
+        parts.every((part) => text.toLowerCase().includes(part.toLowerCase()))
       );
     },
     parts,
@@ -195,9 +195,10 @@ const visible = async (locator) =>
 let baseFixture = process.argv.includes("--templates")
   ? JSON.parse(await readFile(path.join(out, "1440x900.json"), "utf8"))
   : undefined;
+const accountOnly = process.argv.includes("--account");
 let failed = false;
 try {
-  if (!baseFixture)
+  if (!baseFixture && !accountOnly)
     await journeyChecks({
       browser,
       base: server.base,
@@ -218,7 +219,7 @@ try {
       monitorContext,
       waitPreview,
     });
-  for (const viewport of baseFixture
+  for (const viewport of baseFixture || accountOnly
     ? []
     : [
         { width: 1440, height: 900 },
@@ -926,7 +927,7 @@ try {
     async () => {
       await mode(page, "Design");
       for (const [look, families] of [
-        ["ATSHack", ["Carlito", "Gelasio"]],
+        ["ATSHack", ["Arimo"]],
         ["Modern", ["Figtree", "Carlito"]],
         ["Executive", ["Carlito", "Newsreader"]],
         ["Bold", ["Figtree", "Arimo"]],

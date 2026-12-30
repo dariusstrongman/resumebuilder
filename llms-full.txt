@@ -10815,7 +10815,7 @@ Source: <https://www.atshack.com/tools/>
 
 No sign-up · six are free
 
-No sign-up for any of them. Six are free from start to finish; the Resume Builder is free to use and $1 to download. Use them in the order a search actually goes: check your resume, check the posting, then get ready for the conversation.
+No sign-up for any of them. Six are free from start to finish; the Resume Builder gives you a free PDF in the ATSHack look, and Word or another look for $1. Use them in the order a search actually goes: check your resume, check the posting, then get ready for the conversation.
 
 No accountTwo run right in your browser
 
@@ -10839,7 +10839,7 @@ Start with the Resume Grader if you already have a resume, the Resume Builder if
 
 - Resume-to-Job Check | Your resume and a job posting | What the resume already shows, marked in its own text, what is missing, and a next step for each. Runs in your browser.
 
-- Resume Builder | Your work history | A finished resume. Free to build, $1 to download.
+- Resume Builder | Your work history | A finished resume. The PDF is free in the ATSHack look; Word or another look is $1.
 
 - Behavioral Questions | Nothing | 40+ interview questions, grouped by skill
 
@@ -10853,7 +10853,7 @@ Checked on December 25, 2026.
 
 ##### Are these tools really free?
 
-Six of the seven are free from start to finish. The Resume Builder is free to use, and downloading the finished resume costs $1. No tool needs an account or a card to start.
+Six of the seven are free from start to finish. The Resume Builder is free to use, and the PDF is free in the ATSHack look. The Word file or another look costs $1. No tool needs an account or a card to start.
 
 ##### Which tools keep my text on my own device?
 
@@ -14089,7 +14089,7 @@ We read 11 US postings from 10 employers on December 30, 2026. Most are in tech 
 
 One warning about O*NET. Its page for financial and investment analysts describes valuing companies, advising clients and pricing securities. None of the 11 postings we read is that job. They are budget, forecast and business partner roles. If you copy your wording from a general job description, you may describe the wrong work. The same page gives a 2025 median of $102,740 for the whole group.
 
-Postings read. All on December 30, 2026. A link stops working when the job is filled:
+Postings read. All open on December 30, 2026; filled jobs lose their page:
 
 - Datadog, FP&A Analyst GTM, New York
 
@@ -14313,7 +14313,7 @@ We read 11 US postings from 10 employers on December 30, 2026, from tech compani
 
 The outlook is a reason to show more than password resets. O*NET puts computer user support specialists at a median of $61,860 a year in 2025. It projects a decline in jobs through 2035, with about 39,700 openings a year still expected. Device management, account security and good documentation are the parts of the job that lead to the next one.
 
-Postings we read. All on December 30, 2026. A link stops working when the job is filled:
+Postings we read. We read them on December 30, 2026, and some will close:
 
 - Chime, IT Support Technician, New York
 

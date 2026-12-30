@@ -231,6 +231,25 @@ function joinWrappedLines(lines: string[]) {
   return joined;
 }
 
+/** The label of the one-line list of older jobs that a finished ATSHack resume ends its jobs with. */
+export const earlierJobsLabel = /^(?:earlier|additional|other|previous|prior)\s+(?:work\s+)?experience:\s+(?=\S)/i;
+
+/** "Earlier experience: Clerk, Oakline Grocers (2004 - 2006): note; Cashier, Penrow (2002)" = one job each, word for word. */
+function earlierJobs(line: string): ParsedResume["experience"] {
+  return splitTopLevel(line.replace(earlierJobsLabel, ""), /;/).map((entry) => {
+    const [, head = entry, dates = "", note = ""] =
+      /^(.*?)\s*\(([^()]*\b(?:19|20)\d{2}\b[^()]*)\)\s*(?::\s*(.+))?$/.exec(entry) ?? [];
+    const comma = head.indexOf(",");
+    return {
+      title: (comma < 0 ? head : head.slice(0, comma)).trim(),
+      company: comma < 0 ? "" : head.slice(comma + 1).trim(),
+      location: "",
+      dates: dates.trim(),
+      bullets: note ? [note.trim()] : [],
+    };
+  });
+}
+
 function jobHeader(header: string) {
   const [title, , company = "", , ...location] = header.split(headerSeparator);
   return {
@@ -268,12 +287,14 @@ function educationHeader(
   // Kept verbatim from the row ("Heald College | Hayward, CA"): the import only keeps text that is in the source.
   const at = town && named ? content.indexOf(named) : -1;
   const school = at >= 0 && content.trimEnd().endsWith(town) ? content.slice(at).trim() : named;
+  const study = qualification.slice(degree.length).trim();
   return {
     degree,
     school,
-    field: qualification.slice(degree.length).trim() || afterDegree[0] || "",
+    field: study || afterDegree[0] || "",
     dates: dates || (inlineSchool ? "" : pendingSchool?.dates || ""),
-    details: [],
+    // "B.S. in Statistics, minor in Economics | School | GPA 3.6": what no field holds stays with the degree.
+    details: afterDegree.slice(study ? 0 : 1).filter((part) => /^(?:minor|major|gpa|concentration|specialization|honou?rs|cum laude|magna|summa|dean)\b/i.test(part)),
   };
 }
 
@@ -357,6 +378,12 @@ export function parseResumeText(sourceText: string): ParsedResume {
         if (job && isBulletLine(line)) {
           flushPending();
           job.bullets.push(line.replace(bullet, ""));
+          continue;
+        }
+        if (earlierJobsLabel.test(line)) {
+          flushPending();
+          result.experience.push(...earlierJobs(line));
+          job = undefined;
           continue;
         }
         const { content, dates } = datedLine(line);
