@@ -210,6 +210,7 @@
 
             <!-- PLAN TAB -->
             <div class="acc-panel" id="planView" role="tabpanel" aria-labelledby="tabPlan" tabindex="-1">
+                <header class="page-h"><h1>Plan</h1><p>What you have, what is left and what you pay.</p></header>
                 <div class="acc-problem" role="alert"><p><strong>We could not load your plan.</strong> Nothing has changed on your account. Check your connection and try again.</p><button type="button" class="submit-btn submit-btn--inline submit-btn--light" onclick="location.reload()"><span class="submit-btn__label">Try again</span></button></div>
                 <div class="plan-real">
                 <section class="have" id="packCreditsCard" aria-label="What you have">
@@ -226,7 +227,7 @@
                     <h2 id="pickH"><label for="pickN">How many resumes will you tailor this month?</label></h2>
                     <div class="pick__row"><div class="pick__set"><output id="pickOut" for="pickN">10</output><input type="range" id="pickN" min="1" max="50" step="1" value="10"></div><p class="pick__say" id="pickSay" aria-live="polite"></p></div>
                 </section>
-                <div class="buys">
+                <div class="buys" id="buys">
                     <section class="account-section buy" id="planCard" aria-labelledby="planCardH">
                         <div class="buy__top"><h2 id="planCardH">Pro</h2><span class="buy__tag" id="proBest" hidden>Costs least</span></div>
                         <div id="proSell">
@@ -1001,15 +1002,17 @@
     // Which one costs least for so many a month. The prices are the ones on /pricing.html, without a cover letter for the single ones.
     var pickN = document.getElementById('pickN');
     function paintPick() {
-        var n = +pickN.value, packs_ = Math.ceil(n / 10), one = n, pack = packs_ * 5, pro = 15, least = Math.min(one, pack, pro), spare = packs_ * 10 - n, say;
+        var want = +pickN.value, n = Math.max(0, want - totalCredits), packs_ = Math.ceil(n / 10), one = n, pack = packs_ * 5, pro = 15, least = Math.min(one, pack, pro), spare = packs_ * 10 - n, say;
         var of = '$' + one + ' one at a time, $' + pack + ' with ' + (packs_ === 1 ? 'a 10-pack' : packs_ + ' 10-packs') + ', $15 with Pro.';
-        if (one === least) say = ['Pay $1 each time. ', one === pack ? 'A 10-pack costs the same and leaves you ' + spare + ' credits.' : of];
+        if (!n) say = ['You have enough. ', 'Your ' + totalCredits + (totalCredits === 1 ? ' credit covers' : ' credits cover') + ' that, so there is nothing to buy.'];
+        else if (one === least) say = ['Pay $1 each time. ', one === pack ? 'A 10-pack costs the same and leaves you ' + spare + ' credits.' : of];
         else if (pack === least && pro === least) say = ['Three 10-packs or Pro: $15 either way. ', (spare ? 'Packs leave you ' + spare + (spare === 1 ? ' credit. ' : ' credits. ') : '') + 'Pro also saves every resume here.'];
         else if (pack === least) say = [packs_ === 1 ? 'Take a 10-pack. ' : 'Take ' + packs_ + ' 10-packs. ', of + (spare ? ' Credits left over never expire.' : '')];
         else say = ['Go Pro. ', of];
+        if (n && totalCredits) say[1] = 'For the ' + n + ' your credits don\u2019t cover: ' + say[1];
         var words = document.getElementById('pickSay'), strong = document.createElement('strong'); strong.textContent = say[0]; words.replaceChildren(strong, say[1]);
-        document.getElementById('pickOut').textContent = n; pickN.setAttribute('aria-valuetext', n + (n === 1 ? ' resume' : ' resumes') + ' this month');
-        [['packBest', 'packCard', pack === least && one !== least], ['proBest', 'planCard', pro === least]].forEach(function(b) { var on = b[2] && !document.getElementById('pickPart').hidden; document.getElementById(b[0]).hidden = !on; document.getElementById(b[1]).classList.toggle('is-best', on); });
+        document.getElementById('pickOut').textContent = want; pickN.setAttribute('aria-valuetext', want + (want === 1 ? ' resume' : ' resumes') + ' this month');
+        [['packBest', 'packCard', n > 0 && pack === least && one !== least], ['proBest', 'planCard', n > 0 && pro === least]].forEach(function(b) { var on = b[2] && !document.getElementById('pickPart').hidden; document.getElementById(b[0]).hidden = !on; document.getElementById(b[1]).classList.toggle('is-best', on); });
     }
     pickN.addEventListener('input', paintPick);
 
@@ -1084,7 +1087,7 @@
         var stops = ends && back === renew, each = hasPack ? '1 credit' : '$1', note = '', num, of, when, plan;
         // what you have
         if (isPro) {
-            plan = yearly ? 'Pro, yearly' : 'Pro, monthly'; num = proLeft; of = 'of 50 resumes left to tailor';
+            plan = yearly ? 'Pro, yearly' : 'Pro, monthly'; num = proLeft; of = 'of 50 resumes left';
             when = (proLeft === 50 ? 'None used yet.' : (50 - proLeft) + ' used.') + (stops ? '' : back ? ' You get 50 new ones on ' + back + '.' : ' You get 50 new ones each billing month.');
             if (ends) note = 'You canceled. Pro stays on until ' + (renew || 'your paid time is over') + ', and you won\u2019t be charged again.';
             else if (proLeft === 0) note = 'You used all 50. Until ' + (back || 'your next billing month') + ', each resume takes ' + each + '.';
@@ -1098,7 +1101,7 @@
         var full = isPro ? 50 : packTotalUses, has = (isPro ? proLeft : totalCredits) || 0, bar = $('haveBar'); show('haveBar', isPro || hasPack && !payFailed); bar.setAttribute('aria-valuemax', full); bar.setAttribute('aria-valuenow', has); $('haveFill').style.width = Math.round(has / full * 100) + '%';
         show('payFix', payFailed); show('haveGo', !payFailed); $('haveGo').textContent = 'Tailor my resume' + (isPro && proLeft > 0 ? '' : hasPack ? '\u00a0· 1 credit' : '\u00a0· $1');
         // Pro: what it adds, or its bill
-        var member = isPro || payFailed; show('proSell', !member); show('bill', member); show('pickPart', !member); show('planMore', member); $('planCardH').textContent = member ? 'Your bill' : 'Pro';
+        var member = isPro || payFailed; $('buys').classList.toggle('is-bill', member); show('proSell', !member); show('bill', member); show('pickPart', !member); show('planMore', member); $('planCardH').textContent = member ? 'Your bill' : 'Pro';
         $('planDetail').textContent = yearly ? '$99 a year' : '$15 a month';
         $('billNextL').textContent = payFailed ? 'Open bill' : ends ? 'Pro ends' : 'Next payment'; $('billNext').textContent = payFailed ? 'Waiting for your card' : renew ? (ends ? renew : (yearly ? '$99' : '$15') + ' on ' + renew) : 'See your bill on Stripe';
         $('planMore').textContent = ends ? 'After that, files are deleted 30 days after they were saved. Your saved resumes stay. To keep Pro, turn it back on under Manage billing.' : 'Change your card, get receipts or cancel there.';
@@ -1223,7 +1226,8 @@
                 restore: async function(a) { var b = await store.restore(a.backup, a.links); await jobStore.reload().catch(function() {}); return b; },
                 retry: function() { window.location.reload(); }
             });
-            store.onChange(paintResumes); document.getElementById('retentionNote').hidden = planFailed || !store.total;
+            function sayResumes() { document.getElementById('resumesSay').textContent = store.loaded && !store.total ? 'The ones you make show up here.' : 'Open one to read it, change it or download it again.'; }
+            sayResumes(); store.onChange(sayResumes); store.onChange(paintResumes); document.getElementById('retentionNote').hidden = planFailed || !store.total;
             readTexts(store.rows.map(function(r) { return r.id; })).then(paintResumes, function() {});
         })();
     }
