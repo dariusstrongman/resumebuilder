@@ -40,6 +40,7 @@ globalThis.applyQuestions = (() => {
     let follow = '';
     low = low.replace(/[?.;,]?\s*(?!^)\(?(?<=\S.*)\bif (?:so|yes|you do|applicable|you answered yes|you have|(?:you were |you are )?referred|(?:an )?employee referral|(?:by )?a referral|referral|someone referred you)\b(.*)$/, (all, rest) => { follow = rest || ' '; return ' ?'; });
     if (/\bif not\b|\bif no\b/.test(follow) && !/\btype no\b|\bn\/a\b/.test(follow)) follow += ' BOTH';
+    if (/[?.;]\s+.*\b(are|do|did|have|has|will|would|can|could) you\b/.test(follow)) follow += ' BOTH';   // a new question after "if so, ..."
     return { low: low.trim(), names, follow, raw: String(raw || '').toLowerCase() };
   }
   const wordsOf = (low) => low.replace(/[^\p{L}\p{N}@%$'+/-]+/gu, ' ').split(/[\s/]+/).map((word) => word.replace(/^['-]+|['-]+$|'s$/g, '')).filter(Boolean);
@@ -94,7 +95,7 @@ globalThis.applyQuestions = (() => {
   const ASKED = 'You asked us to ask you every time.';
   const UNSET = (value) => value === undefined || value === null || value === '' || value === 'ask';
 
-  const FUTURE = /\b(future|later|ever|continue|extend|point|anytime|any time|retain)\b/, NOWISH = /\b(now|currently|presently|today|begin|start)\b/;
+  const FUTURE = /\b(future|later|ever|anytime|at (?:any|some) (?:point|time))\b/, NOWISH = /\b(now|currently|presently|today|begin|start)\b/;
   const numbers = (low) => (low.match(/\d+(?:\.\d+)?/g) || []).map(Number);
   const SMALL = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
   const countWords = (low) => low.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b(?=[ -]*(?:\+|or more|years?|days?|weeks?))/g, (word) => SMALL[word]);
@@ -167,9 +168,13 @@ globalThis.applyQuestions = (() => {
         renew renewal transfer transfers permit support assistance case commence petition application benefit based employment-based order begin start remain hire employ type kind some form either qualify country located location where work-visa long-term one another existing requests includes eligibility sometimes called term longer u continuing`),
       read(q, me) {
         if (abroad(q)) return leave('This is about work in another country.');
-        const later = FUTURE.test(q.low), now = NOWISH.test(q.low.replace(/\bcurrent(ly)? (work|employment|status|visa)\b/g, '')) && !later;
-        const value = me.sponsor === 'never' ? 'no' : me.sponsor === 'now' ? 'yes' : later ? 'yes' : now ? 'no' : /\b(will|would) you\b/.test(q.low) ? 'yes' : '';
-        if (q.options.length && q.options.some((option) => !/^(yes|no|y|n|si)$/.test(plainOption(option)))) return { pick: pickWork(me.sponsor, q.options.map(plainOption)) };
+        const later = FUTURE.test(q.low) || (/\b(will|would) you\b/.test(q.low) && /\b(continue|continuing|extend)\b/.test(q.low)), now = NOWISH.test(q.low.replace(/\bcurrent(ly)? (work|employment|status|visa)\b/g, '')) && !later;
+        const value = me.sponsor === 'never' ? 'no' : me.sponsor === 'now' ? 'yes' : later ? 'yes' : now ? 'no' : '';
+        if (q.options.length && q.options.some((option) => !/^(yes|no|y|n|si)$/.test(plainOption(option)))) {
+          const texts = q.options.map(plainOption), pick = pickWork(me.sponsor, texts);
+          // an option that says yes without saying when is only right for "later" when the question itself says "in the future"
+          return pick && me.sponsor === 'later' && !later && workOption(texts[pick[0]]) !== 'later' ? leave('It does not say if it means now or later.') : { pick };
+        }
         if (me.sponsor === 'later' && value === 'no' && /\b(opt|cpt|f-?1)\b/.test(q.raw)) return leave('It counts some student permits as sponsorship.');
         return value ? say(value) : leave('It does not say if it means now or later.');
       } },
@@ -377,7 +382,7 @@ globalThis.applyQuestions = (() => {
         const hybrid = /\bhybrid\b/.test(q.low);
         if (q.options.length && !q.options.every((option) => /^(yes|no|y|n|si)$/.test(plainOption(option)))) return leave('No option fits for sure.');
         if (!have.includes('onsite') && !have.includes('hybrid')) return say('no');
-        if (/\bfulltime\b/.test(q.low) && me.hours !== 'full' && me.hours !== 'either') return me.hours === 'part' ? say('no') : leave(ASKED);
+        if (/\bfulltime\b/.test(q.low) && me.hours !== 'full' && me.hours !== 'either') return leave('It is a full-time job.');
         if (/\b5 ?(days|x)\b/.test(countWords(q.low)) && me.hours !== 'full' && me.hours !== 'either') return leave('Five days a week sounds like full-time.');
         if (/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/.test(q.low) && !(Array.isArray(me.shifts) && me.shifts.includes('days'))) return leave('It names days.');
         if (/\bcommut/.test(q.low) || q.named) return leave('Only you know if you can get there.');
@@ -538,7 +543,7 @@ globalThis.applyQuestions = (() => {
         impairment individual consider live outlined ada yourself medical defined differences visible invisible affect ability participate society equitably voluntary-self-identification disabilitystatus limit limited having`),
       read(q, me) {
         const read = (text) => /^yes\b|^i (have|identify as having) a disability|^i am (a person )?living with/.test(text) ? NOT.test(text.replace(/^yes\b/, '')) ? '' : 'yes' : /^no\b|^i do(n't| not) have a disability|^i am not\b/.test(text) ? 'no' : '';
-        return !q.options.length ? me.disability === 'decline' ? leave('There is no way to decline here.') : say(me.disability) : mean(me.disability, read);
+        return !q.options.length ? me.disability === 'decline' ? leave('There is no way to decline here.') : say(me.disability) : me.disability === 'yes' && /\b(physical|mental|visual|visible|invisible) disabilit/.test(q.low) && !/\bor\b/.test(q.low) ? leave('It asks about one kind of disability.') : mean(me.disability, read);
       } },
     { topic: 'trans', needs: 'trans', self: true, twice: true, core: /\btransgender\b/, not: /\blgbt|\bsupport|\ballies\b|\bgender identity\b/, words: set('identify transgender describe person yourself identification as'),
       read(q, me) { const read = (text) => /^yes$|^yes i (am|identify as) transgender$/.test(text) ? 'yes' : /^no$|^no i (am not|do not identify as) transgender$/.test(text) ? 'no' : ''; return q.options.length ? mean(me.trans, read) : me.trans === 'decline' ? leave('There is no way to decline here.') : say(me.trans); } },
@@ -736,5 +741,17 @@ globalThis.applyQuestions = (() => {
     const because = { setting: rule.needs, value: me[rule.needs] };
     return q.options.length ? { do: 'fill', topic: rule.topic, sure: true, pick: out.pick, because } : { do: 'fill', topic: rule.topic, sure: true, text: out.text, because };
   }
-  return { answer, classify, tidy, topics: [...new Set(RULES.map((rule) => rule.topic))] };
+  // ---- hands-free mode ----
+  // `asked` is one entry per question the engine did not fill in from the resume: { required, sensitive, result } with the result of answer().
+  // An empty list back means it may go on. Anything else is why the person has to come first.
+  const stops = (asked) => asked.filter(({ required, result }) => result.do !== 'fill' && (required || /^(signature|consent)$/.test(result.topic))).map(({ result, ...each }) => ({ ...each, topic: result.topic, why: result.why }));
+
+  // ---- a draft for an open question ----
+  // Names and numbers in a draft that stand in neither the resume nor the posting. One hit and the draft is not shown.
+  function invented(draft, resume, posting) {
+    const known = new Set(wordsOf(plainEnglish(`${resume} ${posting}`).toLowerCase()));
+    const text = plainEnglish(String(draft || '')), names = text.match(/(?<=[\p{L}\p{N},;:] )\p{Lu}[\p{L}\p{N}'&.-]*/gu) || [], counts = text.match(/\d[\d,.]*%?/g) || [];
+    return [...new Set([...names, ...counts].flatMap((each) => wordsOf(each.toLowerCase().replace(/[.,]+$/, ''))))].filter((word) => word !== 'i' && !/^i'/.test(word) && !known.has(word));
+  }
+  return { answer, classify, tidy, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
 })();

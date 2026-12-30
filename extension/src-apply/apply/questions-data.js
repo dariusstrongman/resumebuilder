@@ -1,43 +1,44 @@
 // What the person answers once in their settings, and the plain lists the matcher in questions.js reads. No logic here.
 // Every setting can also hold 'ask' (ask me every time) and, where `decline` is true, 'decline' (prefer not to say). Missing means 'ask'.
 globalThis.applyQuestionData = (() => {
-  // In the order the person is asked. The order comes from the measured set: each next answer is the one that covers the most questions on real forms.
+  // Most useful first, measured with tests/apply/questions/coverage.cjs on 2,810 real forms. Those forms are mostly office and tech jobs: for a
+  // warehouse, shop or nursing job, ask crime, background, drugtest, driver, transport, lift, shifts, hours and certs in the first ten.
   const SETTINGS = [
-    { id: 'sponsor', ask: 'Will you need a company to sponsor a visa for you in the US?', options: { never: 'No, not now and not later', later: 'Not now, but later', now: 'Yes, now' } },
-    { id: 'workUS', ask: 'Are you allowed to work in the US right now, for any employer?', options: { yes: 'Yes', no: 'No' } },
-    { id: 'heard', ask: 'Where do you usually find jobs?', text: true, hint: 'For example Indeed or LinkedIn' },
     { id: 'gender', ask: 'Your gender', options: { man: 'Man', woman: 'Woman', nonbinary: 'Non-binary' }, decline: true },
-    { id: 'veteran', ask: 'Have you served in the US military?', options: { never: 'No', protected: 'Yes, and I am a protected veteran', other: 'Yes, but I am not a protected veteran' }, decline: true },
     { id: 'race', ask: 'Your race or ethnicity', many: true, options: { white: 'White', black: 'Black or African American', hispanic: 'Hispanic or Latino', asian: 'Asian', native: 'American Indian or Alaska Native', pacific: 'Native Hawaiian or Pacific Islander', mena: 'Middle Eastern or North African' }, decline: true },
-    { id: 'disability', ask: 'Do you have a disability, or have you had one?', options: { yes: 'Yes', no: 'No' }, decline: true },
+    { id: 'veteran', ask: 'Have you served in the US military?', options: { never: 'No', protected: 'Yes, and I am a protected veteran', other: 'Yes, but I am not a protected veteran' }, decline: true },
+    { id: 'sponsor', ask: 'Will you need a company to sponsor a visa for you in the US?', options: { never: 'No, not now and not later', later: 'Not now, but later', now: 'Yes, now' } },
+    { id: 'heard', ask: 'Where do you usually find jobs?', text: true, hint: 'For example Indeed or LinkedIn' },
+    { id: 'workUS', ask: 'Are you allowed to work in the US right now, for any employer?', options: { yes: 'Yes', no: 'No' } },
     { id: 'pay', ask: 'What pay do you want?', pay: true, hint: 'An amount, per hour or per year, in US dollars' },
-    { id: 'site', ask: 'Where will you work?', many: true, options: { onsite: 'At the workplace', hybrid: 'Part at home, part at the workplace', remote: 'At home' } },
-    { id: 'skills', ask: 'Your skills, with years for each', years: true },
-    { id: 'relocate', ask: 'Would you move for a job, anywhere in the US?', options: { yes: 'Yes', no: 'No' } },
+    { id: 'disability', ask: 'Do you have a disability, or have you had one?', options: { yes: 'Yes', no: 'No' }, decline: true },
     { id: 'age', ask: 'How old are you?', options: { under18: 'Under 18', '18to20': '18 to 20', '21plus': '21 or older' } },
-    { id: 'certs', ask: 'All your valid work licenses and certificates', certs: true, hint: 'All of them, with the state. We answer No for the ones you leave out' },
-    { id: 'education', ask: 'The highest school or degree you finished', options: { none: 'No diploma yet', highschool: 'High school or GED', associate: 'Associate degree', bachelor: "Bachelor's degree", master: "Master's degree", doctorate: 'Doctorate' } },
-    { id: 'start', ask: 'How soon can you start?', options: { 0: 'Right away', 7: 'In 1 week', 14: 'In 2 weeks', 30: 'In 30 days', 60: 'In 60 days' } },
-    { id: 'driver', ask: "Do you have a valid driver's license?", options: { no: 'No', yes: 'Yes', clean: 'Yes, with no tickets, accidents or suspensions in the last 5 years' } },
-    { id: 'transport', ask: 'Do you have a reliable way to get to work?', options: { no: 'No', other: 'Yes', car: 'Yes, my own insured car' } },
-    { id: 'shifts', ask: 'When can you work?', many: true, options: { days: 'Days', evenings: 'Evenings', nights: 'Nights', weekends: 'Weekends', holidays: 'Holidays', overtime: 'Overtime' } },
-    { id: 'hours', ask: 'Full-time or part-time?', options: { full: 'Full-time', part: 'Part-time', either: 'Either' } },
-    { id: 'languages', ask: 'All languages you speak', languages: true, options: { native: 'Native', fluent: 'Fluent', intermediate: 'Some', basic: 'A little' } },
-    { id: 'status', ask: 'Your status in the US', options: { citizen: 'US citizen', resident: 'Green card holder', refugee: 'Refugee or asylee', other: 'None of these' } },
-    { id: 'travel', ask: 'How much of your time can you travel for work?', options: { 0: 'None', 10: 'Up to 10%', 25: 'Up to 25%', 50: 'Up to 50%', 75: 'Up to 75%', 100: 'All of it' } },
-    { id: 'pronouns', ask: 'Your pronouns', options: { he: 'He/him', she: 'She/her', they: 'They/them' }, decline: true },
     { id: 'orientation', ask: 'Your sexual orientation', options: { straight: 'Straight', gay: 'Gay or lesbian', bisexual: 'Bisexual' }, decline: true },
+    { id: 'site', ask: 'Where will you work?', many: true, options: { onsite: 'At the workplace', hybrid: 'Part at home, part at the workplace', remote: 'At home' } },
+    { id: 'pronouns', ask: 'Your pronouns', options: { he: 'He/him', she: 'She/her', they: 'They/them' }, decline: true },
     { id: 'trans', ask: 'Are you transgender?', options: { yes: 'Yes', no: 'No' }, decline: true },
-    { id: 'lift', ask: 'How much can you lift, in pounds?', options: { 0: 'I should not lift', 25: '25', 50: '50', 75: '75', 100: '100' } },
-    { id: 'stand', ask: 'Can you stand and walk for a whole shift?', options: { yes: 'Yes', no: 'No' } },
-    { id: 'crime', ask: 'Were you ever convicted of a crime, or is a case open against you?', options: { none: 'No, never', has: 'Yes. I answer each question about it myself' } },
-    { id: 'background', ask: 'Is a background check fine with you?', options: { yes: 'Yes', no: 'No' } },
-    { id: 'drugtest', ask: 'Is a drug test fine with you?', options: { yes: 'Yes', no: 'No' } },
-    { id: 'clearance', ask: 'Your active US security clearance', options: { none: 'None, and I never had one', confidential: 'Confidential', secret: 'Secret', topsecret: 'Top Secret' } },
     { id: 'noncompete', ask: 'Are you bound by a non-compete or similar agreement?', options: { none: 'No', has: 'Yes' } },
+    { id: 'status', ask: 'Your status in the US', options: { citizen: 'US citizen', resident: 'Green card holder', refugee: 'Refugee or asylee', other: 'None of these' } },
+    { id: 'start', ask: 'How soon can you start?', options: { 0: 'Right away', 7: 'In 1 week', 14: 'In 2 weeks', 30: 'In 30 days', 60: 'In 60 days' } },
     { id: 'sms', ask: 'May a company text you about your application?', options: { yes: 'Yes', no: 'No' } },
+    { id: 'clearance', ask: 'Your active US security clearance', options: { none: 'None, and I never had one', confidential: 'Confidential', secret: 'Secret', topsecret: 'Top Secret' } },
+    { id: 'relocate', ask: 'Would you move for a job, anywhere in the US?', options: { yes: 'Yes', no: 'No' } },
+    { id: 'education', ask: 'The highest school or degree you finished', options: { none: 'No diploma yet', highschool: 'High school or GED', associate: 'Associate degree', bachelor: "Bachelor's degree", master: "Master's degree", doctorate: 'Doctorate' } },
+    { id: 'languages', ask: 'All languages you speak', languages: true, options: { native: 'Native', fluent: 'Fluent', intermediate: 'Some', basic: 'A little' } },
+    { id: 'certs', ask: 'All your valid work licenses and certificates', certs: true, hint: 'All of them, with the state. We answer No for the ones you leave out' },
+    { id: 'shifts', ask: 'When can you work?', many: true, options: { days: 'Days', evenings: 'Evenings', nights: 'Nights', weekends: 'Weekends', holidays: 'Holidays', overtime: 'Overtime' } },
+    { id: 'contactBoss', ask: 'May they contact the company you work for now?', options: { yes: 'Yes', no: 'No' } },
+    { id: 'driver', ask: "Do you have a valid driver's license?", options: { no: 'No', yes: 'Yes', clean: 'Yes, with no tickets, accidents or suspensions in the last 5 years' } },
+    { id: 'hours', ask: 'Full-time or part-time?', options: { full: 'Full-time', part: 'Part-time', either: 'Either' } },
+    { id: 'transport', ask: 'Do you have a reliable way to get to work?', options: { no: 'No', other: 'Yes', car: 'Yes, my own insured car' } },
+    { id: 'travel', ask: 'How much of your time can you travel for work?', options: { 0: 'None', 10: 'Up to 10%', 25: 'Up to 25%', 50: 'Up to 50%', 75: 'Up to 75%', 100: 'All of it' } },
+    { id: 'background', ask: 'Is a background check fine with you?', options: { yes: 'Yes', no: 'No' } },
     { id: 'employed', ask: 'Do you have a job now?', options: { yes: 'Yes', no: 'No' } },
-    { id: 'contactBoss', ask: 'May they contact the company you work for now?', options: { yes: 'Yes', no: 'No' } }
+    { id: 'crime', ask: 'Were you ever convicted of a crime, or is a case open against you?', options: { none: 'No, never', has: 'Yes. I answer each question about it myself' } },
+    { id: 'lift', ask: 'How much can you lift, in pounds?', options: { 0: 'I should not lift', 25: '25', 50: '50', 75: '75', 100: '100' } },
+    { id: 'drugtest', ask: 'Is a drug test fine with you?', options: { yes: 'Yes', no: 'No' } },
+    { id: 'skills', ask: 'Your skills, with years for each', years: true },
+    { id: 'stand', ask: 'Can you stand and walk for a whole shift?', options: { yes: 'Yes', no: 'No' } }
   ];
   // Asked per company when the application starts, because the true answer changes with each one. Kept with that application, never as a standing answer.
   const PER_COMPANY = [
@@ -83,7 +84,7 @@ globalThis.applyQuestionData = (() => {
     ['como (?:se entero|te enteraste|supo|supiste|escucho|escuchaste) (?:de|sobre|acerca de) (?:este (?:trabajo|empleo|puesto)|esta (?:vacante|posicion|oferta|empresa)|nosotros|@co)', 'How did you hear about this job?'],
     ['cuando (?:puede|puedes|podria|podrias) (?:empezar|comenzar)(?: a trabajar)?', 'When can you start?'],
     ['cual es (?:su|tu) (?:expectativa|pretension|aspiracion) salarial(?: por hora)?', (text) => /por hora/.test(text) ? 'What is your desired hourly pay?' : 'What is your desired pay?'],
-    ['(?:habla|hablas) ' + YOU + '(ingles|espanol|frances)(?: con fluidez| de manera fluida)?', (text, name) => `Are you fluent in ${{ ingles: 'English', espanol: 'Spanish', frances: 'French' }[name]}?`],
+    ['(?:habla|hablas) ' + YOU + '(ingles|espanol|frances)(?: con fluidez| de manera fluida)?', (text, name) => 'Are you fluent in ' + { ingles: 'English', espanol: 'Spanish', frances: 'French' }[name] + '?'],
     ['(?:es|eres) ' + YOU + '(?:un |una )?(?:veterano|veterana|veterano/a)(?: de las fuerzas armadas)?(?: de ' + USA + ')?', 'Are you a veteran?'],
     ['(?:tiene|tienes) ' + YOU + '(?:una |alguna )?discapacidad', 'Do you have a disability?']
   ];
