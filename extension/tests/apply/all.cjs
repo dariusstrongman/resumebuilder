@@ -33,6 +33,7 @@ for (const fault of ['index', 'first', 'pill', 'entry', 'own']) add(`planted mis
 add('questions rules', 'questions/rules.test.cjs'); add('questions score', 'questions/score.cjs');
 for (const file of fs.readdirSync(__dirname).filter((each) => /^one-.*\.test\.cjs$/.test(each))) add(file.replace(/\.test\.cjs$/, ''), file, [], { screen: true });
 for (const n of [1, 2, 3, 4]) add(`unseen ${n}`, 'unseen/score-unseen.cjs', ['--part', `${n}/4`, '--out', path.join(out, `unseen-${n}.json`)], { slow: 9 });
+add('unseen opened', 'unseen/score-unseen.cjs', ['--set', 'opened.json', '--out', path.join(out, 'unseen-opened.json')], { slow: 3 });
 for (const n of [1, 2, 3]) add(`reader boards ${n}`, '../boards.test.cjs', [], { env: { PART: `${n}/3` }, slow: 3 });
 add('reader button', '../button.test.cjs', [], { screen: true }); add('reader handoff', '../handoff.test.cjs'); add('reader resume', '../resume.test.cjs'); add('reader trim', '../trim.test.mjs');
 

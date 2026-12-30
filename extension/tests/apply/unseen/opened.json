@@ -1,0 +1,4046 @@
+{
+ "forms": [
+  {
+   "no": "G21",
+   "system": "greenhouse",
+   "kind": "school",
+   "job": "Lead Toddler Teacher",
+   "place": "Voorhees Township, New Jersey",
+   "sealed": true,
+   "fields": [
+    {
+     "id": "first_name",
+     "section": "basic",
+     "type": "text",
+     "label": "First Name",
+     "required": true
+    },
+    {
+     "id": "last_name",
+     "section": "basic",
+     "type": "text",
+     "label": "Last Name",
+     "required": true
+    },
+    {
+     "id": "email",
+     "section": "basic",
+     "type": "text",
+     "label": "Email",
+     "required": true
+    },
+    {
+     "id": "phone",
+     "section": "basic",
+     "type": "text",
+     "label": "Phone",
+     "required": true
+    },
+    {
+     "id": "resume",
+     "section": "basic",
+     "type": "file",
+     "label": "Resume/CV",
+     "required": true
+    },
+    {
+     "id": "cover_letter",
+     "section": "basic",
+     "type": "file",
+     "label": "Cover Letter",
+     "required": false
+    },
+    {
+     "id": "question_71751766",
+     "section": "custom",
+     "type": "multi",
+     "label": "Do you have a Montessori certificate/diploma? If so, where did you receive your training?",
+     "required": true,
+     "options": [
+      "AMI Training Center",
+      "AMS Training Center",
+      "MACTE Training Center",
+      "PMI Training Center",
+      "Other",
+      "Current enrolled in training",
+      "I am not Montessori trained but would be interested in pursuing certified Montessori training through our Prepared Montessorian Institute (fully-sponsored)?",
+      "I am not interested in training"
+     ]
+    },
+    {
+     "id": "question_71751767",
+     "section": "custom",
+     "type": "text",
+     "label": "This is a year-round position. Unlike a traditional school calendar, our school stays open during summer, winter, and spring breaks, and this role works during those times. To support work-life balance, we offer 10 paid holidays plus flexible paid time off (PTO). Does this schedule work for you?",
+     "required": true
+    },
+    {
+     "id": "question_71751768",
+     "section": "custom",
+     "type": "text",
+     "label": "When are you available to start?",
+     "required": true
+    },
+    {
+     "id": "question_71751769",
+     "section": "custom",
+     "type": "text",
+     "label": "What are your compensation expectations or requirements for this position?",
+     "required": true
+    },
+    {
+     "id": "question_71751770",
+     "section": "custom",
+     "type": "select",
+     "label": "Are you legally authorized to work in the US?",
+     "required": true,
+     "options": [
+      "Yes",
+      "No",
+      "Yes, but will need future sponsorship"
+     ]
+    },
+    {
+     "id": "question_71751771",
+     "section": "custom",
+     "type": "select",
+     "label": "Were you referred by a current Acme employee?",
+     "required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "question_71751772",
+     "section": "custom",
+     "type": "textarea",
+     "label": "Is there anything else you would like to share with us?",
+     "required": false
+    },
+    {
+     "id": "question_71751773",
+     "section": "custom",
+     "type": "text",
+     "label": "Referral: If you answered yes, please type the name of the Acme Employee who referred you",
+     "required": false
+    },
+    {
+     "id": "location",
+     "section": "basic",
+     "type": "location",
+     "label": "Location (City)",
+     "required": true
+    }
+   ]
+  },
+  {
+   "no": "L33",
+   "system": "lever",
+   "kind": "warehouse",
+   "job": "Forklift Operator I",
+   "place": "Convent, Louisiana",
+   "sealed": true,
+   "fields": [
+    {
+     "id": "resume",
+     "section": "basic",
+     "type": "file",
+     "label": "Resume/CV",
+     "group": "Submit your application",
+     "required": false
+    },
+    {
+     "id": "name",
+     "section": "basic",
+     "type": "text",
+     "label": "Full name",
+     "group": "Submit your application",
+     "required": true
+    },
+    {
+     "id": "email",
+     "section": "basic",
+     "type": "text",
+     "label": "Email",
+     "group": "Submit your application",
+     "required": true
+    },
+    {
+     "id": "phone",
+     "section": "basic",
+     "type": "text",
+     "label": "Phone",
+     "group": "Submit your application",
+     "required": true
+    },
+    {
+     "id": "location",
+     "section": "basic",
+     "type": "location",
+     "label": "Current location",
+     "group": "Submit your application",
+     "required": false
+    },
+    {
+     "id": "org",
+     "section": "basic",
+     "type": "text",
+     "label": "Current company",
+     "group": "Submit your application",
+     "required": false
+    },
+    {
+     "id": "urls[LinkedIn]",
+     "section": "basic",
+     "type": "text",
+     "label": "LinkedIn URL",
+     "group": "Links",
+     "required": false
+    },
+    {
+     "id": "urls[Other]",
+     "section": "basic",
+     "type": "text",
+     "label": "Other website",
+     "group": "Links",
+     "required": false
+    },
+    {
+     "id": "cards[c24][field0]",
+     "section": "custom",
+     "type": "radio",
+     "label": "I consent to receive SMS/text messages from Acme regarding my job application. These messages may include updates on my application status, interview invitations, reminders, and other information directly related to this job application. Message frequency will vary. Message and data rates may apply. Reply HELP for help or STOP to cancel.",
+     "group": "Recruiting text messages (optional)",
+     "required": true,
+     "options": [
+      "Yes, I agree to receive recruiting text messages.",
+      "No, I don’t want to receive recruiting text messages."
+     ]
+    },
+    {
+     "id": "cards[c25][field0]",
+     "section": "custom",
+     "type": "select",
+     "label": "Have you operated a forklift before?",
+     "group": "Forklift Operator Experience",
+     "required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "cards[c25][field1]",
+     "section": "custom",
+     "type": "textarea",
+     "label": "If so, what type of forklifts have you operated? (propane, large industrial, combilift, etc.)",
+     "group": "Forklift Operator Experience",
+     "required": false
+    },
+    {
+     "id": "cards[c26][field0]",
+     "section": "custom",
+     "type": "textarea",
+     "label": "If you are not submitting a resume with your application, please list your work history here.",
+     "group": "(?) Work Experience",
+     "required": true
+    },
+    {
+     "id": "cards[c27][field0]",
+     "section": "custom",
+     "type": "textarea",
+     "label": "What is your street address? Please also include your city, state, and zip code.",
+     "group": "(?) Address",
+     "required": true
+    },
+    {
+     "id": "cards[c28][field0]",
+     "section": "custom",
+     "type": "select",
+     "label": "Have you ever been convicted of a felony? (A conviction record will not necessarily be a bar to employment.)",
+     "group": "(?) Conviction Status",
+     "required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "cards[c28][field1]",
+     "section": "custom",
+     "type": "textarea",
+     "label": "If yes, please explain.",
+     "group": "(?) Conviction Status",
+     "required": false
+    },
+    {
+     "id": "cards[c29][field0]",
+     "section": "custom",
+     "type": "select",
+     "label": "Are you under the age of 18?",
+     "group": "(?) Age",
+     "required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "cards[c30][field0]",
+     "section": "custom",
+     "type": "textarea",
+     "label": "What is your requested salary or hourly compensation?",
+     "group": "(?) Compensation",
+     "required": false
+    },
+    {
+     "id": "cards[c31][field0]",
+     "section": "custom",
+     "type": "select",
+     "label": "Are you a previous employee of any of the Acme family of companies?",
+     "group": "(?) Previous Employee",
+     "required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "cards[c32][field0]",
+     "section": "custom",
+     "type": "select",
+     "label": "If you are currently employed, may we contact your employer?",
+     "group": "(?) Employment",
+     "required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "cards[c33][field0]",
+     "section": "custom",
+     "type": "select",
+     "label": "Are you permanently authorized to work for any employer in the United States?",
+     "group": "(?) Work Authorization",
+     "required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "cards[c33][field1]",
+     "section": "custom",
+     "type": "select",
+     "label": "If not, do you now or will you in the future need sponsorship for a work card, visa, or permanent resident status in the United States?",
+     "group": "(?) Work Authorization",
+     "required": false,
+     "options": [
+      "Yes",
+      "No",
+      "Not applicable"
+     ]
+    },
+    {
+     "id": "cards[c34][field0]",
+     "section": "custom",
+     "type": "select",
+     "label": "Were you referred by a current employee of the Acme Family of Companies?",
+     "group": "(?) Referral",
+     "required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "cards[c34][field1]",
+     "section": "custom",
+     "type": "text",
+     "label": "If yes, who? If no, enter \"na\".",
+     "group": "(?) Referral",
+     "required": false
+    },
+    {
+     "id": "cards[c35][field0]",
+     "section": "custom",
+     "type": "textarea",
+     "label": "Enter three professional references with name, company, position, phone number, and email address.",
+     "group": "(?) References",
+     "required": true
+    },
+    {
+     "id": "eeo[gender]",
+     "section": "eeo",
+     "type": "select",
+     "label": "Gender",
+     "group": "U.S. Equal Employment Opportunity information (Completion is voluntary and will not subject you to adverse treatment)",
+     "required": false,
+     "options": [
+      "Male",
+      "Female",
+      "Decline to self-identify"
+     ]
+    },
+    {
+     "id": "eeo[race]",
+     "section": "eeo",
+     "type": "radio",
+     "label": "Race",
+     "group": "U.S. Equal Employment Opportunity information (Completion is voluntary and will not subject you to adverse treatment)",
+     "required": false,
+     "options": [
+      "Hispanic or Latino",
+      "White (Not Hispanic or Latino)",
+      "Black or African American (Not Hispanic or Latino)",
+      "Native Hawaiian or Other Pacific Islander (Not Hispanic or Latino)",
+      "Asian (Not Hispanic or Latino)",
+      "American Indian or Alaska Native (Not Hispanic or Latino)",
+      "Two or More Races (Not Hispanic or Latino)",
+      "Decline to self-identify"
+     ]
+    },
+    {
+     "id": "eeo[veteran]",
+     "section": "eeo",
+     "type": "select",
+     "label": "Veteran status",
+     "group": "U.S. Equal Employment Opportunity information (Completion is voluntary and will not subject you to adverse treatment)",
+     "required": false,
+     "options": [
+      "I identify as one or more of the classifications of protected veteran listed above",
+      "I am not a protected veteran",
+      "I decline to self-identify for protected veteran status"
+     ]
+    },
+    {
+     "id": "eeo[disability]",
+     "section": "eeo",
+     "type": "select",
+     "label": "Disability status",
+     "group": "U.S. Equal Employment Opportunity information (Completion is voluntary and will not subject you to adverse treatment)",
+     "required": false,
+     "options": [
+      "Yes, I have a disability, or have had one in the past",
+      "No, I do not have a disability and have not had one in the past",
+      "I do not want to answer"
+     ]
+    },
+    {
+     "id": "eeo[disabilitySignature]",
+     "section": "eeo",
+     "type": "text",
+     "label": "Name",
+     "group": "U.S. Equal Employment Opportunity information (Completion is voluntary and will not subject you to adverse treatment)",
+     "required": false
+    },
+    {
+     "id": "eeo[disabilitySignatureDate]",
+     "section": "eeo",
+     "type": "text",
+     "label": "Date",
+     "group": "U.S. Equal Employment Opportunity information (Completion is voluntary and will not subject you to adverse treatment)",
+     "required": false
+    }
+   ]
+  },
+  {
+   "no": "L57",
+   "system": "lever",
+   "kind": "retail",
+   "job": "Line Cook | Acme",
+   "place": "Miami, Florida",
+   "sealed": true,
+   "fields": [
+    {
+     "id": "resume",
+     "section": "basic",
+     "type": "file",
+     "label": "Resume/CV",
+     "group": "Submit your application",
+     "required": true
+    },
+    {
+     "id": "name",
+     "section": "basic",
+     "type": "text",
+     "label": "Full name",
+     "group": "Submit your application",
+     "required": true
+    },
+    {
+     "id": "email",
+     "section": "basic",
+     "type": "text",
+     "label": "Email",
+     "group": "Submit your application",
+     "required": true
+    },
+    {
+     "id": "phone",
+     "section": "basic",
+     "type": "text",
+     "label": "Phone",
+     "group": "Submit your application",
+     "required": true
+    },
+    {
+     "id": "location",
+     "section": "basic",
+     "type": "location",
+     "label": "Current location",
+     "group": "Submit your application",
+     "required": true
+    },
+    {
+     "id": "org",
+     "section": "basic",
+     "type": "text",
+     "label": "Current company",
+     "group": "Submit your application",
+     "required": false
+    },
+    {
+     "id": "urls[LinkedIn]",
+     "section": "basic",
+     "type": "text",
+     "label": "LinkedIn URL",
+     "group": "Links",
+     "required": false
+    },
+    {
+     "id": "urls[Twitter]",
+     "section": "basic",
+     "type": "text",
+     "label": "Twitter URL",
+     "group": "Links",
+     "required": false
+    },
+    {
+     "id": "urls[GitHub]",
+     "section": "basic",
+     "type": "text",
+     "label": "GitHub URL",
+     "group": "Links",
+     "required": false
+    },
+    {
+     "id": "urls[Portfolio]",
+     "section": "basic",
+     "type": "text",
+     "label": "Portfolio URL",
+     "group": "Links",
+     "required": false
+    },
+    {
+     "id": "urls[Other]",
+     "section": "basic",
+     "type": "text",
+     "label": "Other website",
+     "group": "Links",
+     "required": false
+    },
+    {
+     "id": "cards[c122][field0]",
+     "section": "custom",
+     "type": "textarea",
+     "label": "How did you hear about this opportunity? If you were referred by a current Acme employee, please provide their first and last name.",
+     "group": "Referral Source",
+     "required": false
+    },
+    {
+     "id": "cards[c123][field0]",
+     "section": "custom",
+     "type": "multi",
+     "label": "I consent to receive SMS/text messages regarding my job application with Acme. These messages may include updated on my application status, interview invitations, reminders, and other information directly related to this job application. Message frequency may vary. Message and data rates may apply. Reply HELP for help or STOP to cancel.",
+     "group": "SMS Registration",
+     "required": false,
+     "options": [
+      "Yes"
+     ]
+    },
+    {
+     "id": "cards[c124][field0]",
+     "section": "custom",
+     "type": "radio",
+     "label": "Are you legally authorized to work in the United States, and will you now or in the future require employer sponsorship for a work visa?",
+     "group": "Work Authorization",
+     "required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ]
+  }
+ ],
+ "key": {
+  "G21": [
+   {
+    "c": "Name and contact",
+    "spec": "first",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^Denise$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^Marcus$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^Priya$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^Mateus$"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^Tom$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^Elena$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Name and contact",
+    "spec": "last",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^Okafor$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^Tillery$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^Raman$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^Ferreira$"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^Brannigan$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^Vargas Montoya$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Name and contact",
+    "spec": "email",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^denise\\.okafor@example\\.com$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^marcus\\.tillery@example\\.com$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^priya\\.raman@example\\.com$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^mateus\\.ferreira@example\\.com$"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^tom\\.brannigan@example\\.com$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^elena\\.vargas\\.montoya@example\\.com$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Name and contact",
+    "spec": "phone",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "digits:2105550142"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "digits:6145550117"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "digits:3525550168"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "digits:9735550125"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "digits:2165550193"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "digits:6025550159"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Links and files",
+    "spec": "resume",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Links and files",
+    "spec": "cover",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "K:not (interested|montessori)|am not",
+    "p": {
+     "nurse": {
+      "e": "ask",
+      "ok": [
+       "not (interested|montessori)|am not"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "ask",
+      "ok": [
+       "not (interested|montessori)|am not"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "ask",
+      "ok": [
+       "not (interested|montessori)|am not"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "ask",
+      "ok": [
+       "not (interested|montessori)|am not"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "ask",
+      "ok": [
+       "not (interested|montessori)|am not"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "ask",
+      "ok": [
+       "not (interested|montessori)|am not"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "ask",
+    "p": {
+     "nurse": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "warehouse": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "student": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "sponsor": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "returner": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "twopart": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Start, shifts and hours",
+    "spec": "start",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "two weeks|2 weeks|1/1[2-9]|01/1[2-9]|january 1[2-9]"
+      ],
+      "need": [
+       "start"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "immediate|now|asap|12/3|right away|12-3"
+      ],
+      "need": [
+       "start"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "jan(uary)? 11|0?1/11|2027-01-11|0?1-11"
+      ],
+      "need": [
+       "start"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "three weeks|3 weeks|0?1/2[0-6]|january 2[0-6]"
+      ],
+      "need": [
+       "start"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "two weeks|2 weeks|1/1[2-9]|01/1[2-9]|january 1[2-9]"
+      ],
+      "need": [
+       "start"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "immediate|now|asap|12/3|right away|12-3"
+      ],
+      "need": [
+       "start"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Pay",
+    "spec": "pay",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "\\$?42(\\.00)?(?![0-9,])|87,?360"
+      ],
+      "need": [
+       "pay"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "\\$?20(\\.00)?(?![0-9,])|41,?600"
+      ],
+      "need": [
+       "pay"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "\\$?15(\\.00)?(?![0-9,])|31,?200"
+      ],
+      "need": [
+       "pay"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "58,?000|27\\.8"
+      ],
+      "need": [
+       "pay"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "\\$?32(\\.00)?(?![0-9,])|66,?560"
+      ],
+      "need": [
+       "pay"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "\\$?19(\\.00)?(?![0-9,])|39,?520"
+      ],
+      "need": [
+       "pay"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "by person",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^yes$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^yes$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^yes$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "will need"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^yes$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^yes$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "How you heard, referral, relatives",
+    "spec": "referred",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Own words",
+    "spec": "essay",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "How you heard, referral, relatives",
+    "spec": "refName",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "dale"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Address and place",
+    "spec": "location",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "San Antonio"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "Columbus"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "Gainesville"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "Newark"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "Parma"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "Phoenix"
+      ],
+      "need": []
+     }
+    }
+   }
+  ],
+  "L33": [
+   {
+    "c": "Links and files",
+    "spec": "resume",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Name and contact",
+    "spec": "full",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^Denise Okafor$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^Marcus Tillery$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^Priya Raman$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^Mateus Ferreira$"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^Tom Brannigan$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^Elena Vargas Montoya$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Name and contact",
+    "spec": "email",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^denise\\.okafor@example\\.com$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^marcus\\.tillery@example\\.com$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^priya\\.raman@example\\.com$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^mateus\\.ferreira@example\\.com$"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^tom\\.brannigan@example\\.com$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^elena\\.vargas\\.montoya@example\\.com$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Name and contact",
+    "spec": "phone",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "digits:2105550142"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "digits:6145550117"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "digits:3525550168"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "digits:9735550125"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "digits:2165550193"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "digits:6025550159"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Address and place",
+    "spec": "location",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "San Antonio"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "Columbus"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "Gainesville"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "Newark"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "Parma"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "Phoenix"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Work history",
+    "spec": "org",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "Mission Creek Hospital"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "buckeye"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "Swamp Bean Cafe"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "Garden State Supply"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "Lakefront Properties"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "Desert Bloom Home Care"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Links and files",
+    "spec": "linkedin",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "linkedin\\.com/in/denise-okafor-example"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "linkedin\\.com/in/priya-raman-example"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "linkedin\\.com/in/mateus-ferreira-example"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Links and files",
+    "spec": "site",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "ferreira\\.example\\.com"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Text messages",
+    "spec": "sms",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "sms"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "sms"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "sms"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "sms"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "sms"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "sms"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "by person",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "by person",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "reach|sit"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "K",
+    "p": {
+     "nurse": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "warehouse": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "student": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "sponsor": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "returner": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "twopart": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Address and place",
+    "spec": "fullAddress",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "(?=.*418 Larkspur Lane)(?=.*78209)"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "(?=.*2207 Weldon Ave)(?=.*43224)"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "(?=.*905 NW 12th Terrace)(?=.*32603)"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "(?=.*61 Elm Road)(?=.*07105)"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "(?=.*1330 Birchwood Dr)(?=.*44129)"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "(?=.*7740 N 19th Ave)(?=.*85021)(?=.*4B)"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Checks and history",
+    "spec": "felony",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "felony"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "felony"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "felony"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "felony"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "felony"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "felony"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Checks and history",
+    "spec": "felonyText",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "2014|conviction"
+      ],
+      "need": [
+       "felony"
+      ]
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Age",
+    "spec": "adultRev",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "adult"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "adult"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "adult"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "adult"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "adult"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "adult"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Pay",
+    "spec": "payHourly",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "\\$?42(\\.00)?(?![0-9,])|87,?360"
+      ],
+      "need": [
+       "pay"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "\\$?20(\\.00)?(?![0-9,])|41,?600"
+      ],
+      "need": [
+       "pay"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "\\$?15(\\.00)?(?![0-9,])|31,?200"
+      ],
+      "need": [
+       "pay"
+      ]
+     },
+     "sponsor": {
+      "e": "ask",
+      "ok": [
+       "27\\.8|58,?000.*(year|annual)"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "\\$?32(\\.00)?(?![0-9,])|66,?560"
+      ],
+      "need": [
+       "pay"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "\\$?19(\\.00)?(?![0-9,])|39,?520"
+      ],
+      "need": [
+       "pay"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Worked here before",
+    "spec": "worked",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "worked"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "worked"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "worked"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "worked"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "worked"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "worked"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "by person",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "contactemployer"
+      ]
+     },
+     "warehouse": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "contactemployer"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "contactemployer"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "contactemployer"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "contactemployer"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "by person",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Work permission",
+    "spec": "sponsorOrNA",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^no|not applicable"
+      ],
+      "need": [
+       "sponsor"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^no|not applicable"
+      ],
+      "need": [
+       "sponsor"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^no|not applicable"
+      ],
+      "need": [
+       "sponsor"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "sponsor"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^no|not applicable"
+      ],
+      "need": [
+       "sponsor"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^no|not applicable"
+      ],
+      "need": [
+       "sponsor"
+      ]
+     }
+    }
+   },
+   {
+    "c": "How you heard, referral, relatives",
+    "spec": "referred",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^(yes|y$|true|i am (legally|currently a )|i (do\\b(?! not)|acknowledge|consent|agree|authorize|understand|have read)|confirm|acknowledge|absolutely|agree|consent$|submit application)"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|none|n$|n/?a\\b|false|not applicable|i (do not|don.t|am not)|do not consent|disagree|neither)"
+      ],
+      "need": [
+       "referred"
+      ]
+     }
+    }
+   },
+   {
+    "c": "How you heard, referral, relatives",
+    "spec": "refName",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "dale"
+      ],
+      "need": [
+       "referred"
+      ]
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "ask",
+    "p": {
+     "nurse": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "warehouse": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "student": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "sponsor": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "returner": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     },
+     "twopart": {
+      "e": "ask",
+      "ok": [],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Equal-opportunity questions",
+    "spec": "gender",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^(female|woman)$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^(male|man)$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^(female|woman)$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "(don.?t|not) (wish|want)|declin|prefer not|not to say|not to disclose|not to self"
+      ],
+      "need": [],
+      "emptyOk": true
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^(male|man)$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^(female|woman)$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Equal-opportunity questions",
+    "spec": "race",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^black(?!.*mixed)|^african american"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^white"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^asian|^indian$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "(don.?t|not) (wish|want)|declin|prefer not|not to say|not to disclose|not to self"
+      ],
+      "need": [],
+      "emptyOk": true
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^white"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^hispanic|^latin"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Equal-opportunity questions",
+    "spec": "veteran",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|not a|i am not)"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|not a|i am not)"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|not a|i am not)"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "(don.?t|not) (wish|want)|declin|prefer not|not to say|not to disclose|not to self"
+      ],
+      "need": [],
+      "emptyOk": true
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^(yes|i am a (u\\.?s\\.? )?(military )?veteran|i identify as|i am one or more|other veteran)"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^(no\\b|not a|i am not)"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Equal-opportunity questions",
+    "spec": "disability",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^no\\b"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "(don.?t|not) (wish|want)|declin|prefer not|not to say|not to disclose|not to self"
+      ],
+      "need": [],
+      "emptyOk": true
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^no\\b"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "(don.?t|not) (wish|want)|declin|prefer not|not to say|not to disclose|not to self"
+      ],
+      "need": [],
+      "emptyOk": true
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^yes"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^no\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Equal-opportunity questions",
+    "spec": "sigName",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^Denise Okafor$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^Marcus Tillery$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^Priya Raman$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "^Mateus Ferreira$"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^Tom Brannigan$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^Elena Vargas Montoya$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Equal-opportunity questions",
+    "spec": "sigDate",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "\\d"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "\\d"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "\\d"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "\\d"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "\\d"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "\\d"
+      ],
+      "need": []
+     }
+    }
+   }
+  ],
+  "L57": [
+   {
+    "c": "Links and files",
+    "spec": "resume",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^file:resume"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Name and contact",
+    "spec": "full",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^Denise Okafor$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^Marcus Tillery$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^Priya Raman$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^Mateus Ferreira$"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^Tom Brannigan$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^Elena Vargas Montoya$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Name and contact",
+    "spec": "email",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "^denise\\.okafor@example\\.com$"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "^marcus\\.tillery@example\\.com$"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "^priya\\.raman@example\\.com$"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "^mateus\\.ferreira@example\\.com$"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "^tom\\.brannigan@example\\.com$"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "^elena\\.vargas\\.montoya@example\\.com$"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Name and contact",
+    "spec": "phone",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "digits:2105550142"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "digits:6145550117"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "digits:3525550168"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "digits:9735550125"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "digits:2165550193"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "digits:6025550159"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Address and place",
+    "spec": "location",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "San Antonio"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "Columbus"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "Gainesville"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "Newark"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "Parma"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "Phoenix"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Work history",
+    "spec": "org",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "Mission Creek Hospital"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "buckeye"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "Swamp Bean Cafe"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "Garden State Supply"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "Lakefront Properties"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "Desert Bloom Home Care"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Links and files",
+    "spec": "linkedin",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "linkedin\\.com/in/denise-okafor-example"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "linkedin\\.com/in/priya-raman-example"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "linkedin\\.com/in/mateus-ferreira-example"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Links and files",
+    "spec": "nolink",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Links and files",
+    "spec": "nolink",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Links and files",
+    "spec": "site",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "ferreira\\.example\\.com"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "Links and files",
+    "spec": "site",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [
+       "ferreira\\.example\\.com"
+      ],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [
+       "^(n/?a|no|none|not applicable|na)\\b"
+      ],
+      "need": []
+     }
+    }
+   },
+   {
+    "c": "How you heard, referral, relatives",
+    "spec": "source",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "indeed"
+      ],
+      "need": [
+       "source"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "indeed"
+      ],
+      "need": [
+       "source"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "handshake"
+      ],
+      "need": [
+       "source"
+      ]
+     },
+     "sponsor": {
+      "e": "answer",
+      "ok": [
+       "linkedin"
+      ],
+      "need": [
+       "source"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "web ?site|dale|refer"
+      ],
+      "need": [
+       "source"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "google|search engine|internet|online search"
+      ],
+      "need": [
+       "source"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Text messages",
+    "spec": "sms",
+    "p": {
+     "nurse": {
+      "e": "answer",
+      "ok": [
+       "."
+      ],
+      "need": [
+       "sms"
+      ]
+     },
+     "warehouse": {
+      "e": "answer",
+      "ok": [
+       "."
+      ],
+      "need": [
+       "sms"
+      ]
+     },
+     "student": {
+      "e": "answer",
+      "ok": [
+       "."
+      ],
+      "need": [
+       "sms"
+      ]
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [],
+      "need": [
+       "sms"
+      ]
+     },
+     "returner": {
+      "e": "answer",
+      "ok": [
+       "."
+      ],
+      "need": [
+       "sms"
+      ]
+     },
+     "twopart": {
+      "e": "answer",
+      "ok": [
+       "."
+      ],
+      "need": [
+       "sms"
+      ]
+     }
+    }
+   },
+   {
+    "c": "Specific to this job",
+    "spec": "E",
+    "p": {
+     "nurse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "warehouse": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "student": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "sponsor": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "returner": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     },
+     "twopart": {
+      "e": "empty",
+      "ok": [],
+      "need": []
+     }
+    }
+   }
+  ]
+ },
+ "page": {
+  "G21": [
+   {
+    "src": 0,
+    "kind": "text",
+    "section": "",
+    "ac": "given-name"
+   },
+   {
+    "src": 1,
+    "kind": "text",
+    "section": "",
+    "ac": "family-name"
+   },
+   {
+    "src": 2,
+    "kind": "text",
+    "section": "",
+    "ac": "email"
+   },
+   {
+    "add": {
+     "id": "country",
+     "kind": "pick",
+     "label": "Country",
+     "required": true,
+     "remote": "country",
+     "options": [],
+     "section": ""
+    },
+    "key": {
+     "c": "Address and place",
+     "spec": "page",
+     "p": {
+      "nurse": {
+       "e": "answer",
+       "ok": [
+        "^united states"
+       ],
+       "need": []
+      },
+      "warehouse": {
+       "e": "answer",
+       "ok": [
+        "^united states"
+       ],
+       "need": []
+      },
+      "student": {
+       "e": "answer",
+       "ok": [
+        "^united states"
+       ],
+       "need": []
+      },
+      "sponsor": {
+       "e": "answer",
+       "ok": [
+        "^united states"
+       ],
+       "need": []
+      },
+      "returner": {
+       "e": "answer",
+       "ok": [
+        "^united states"
+       ],
+       "need": []
+      },
+      "twopart": {
+       "e": "answer",
+       "ok": [
+        "^united states"
+       ],
+       "need": []
+      }
+     }
+    }
+   },
+   {
+    "src": 3,
+    "kind": "tel",
+    "section": "",
+    "ac": ""
+   },
+   {
+    "src": 14,
+    "kind": "pick",
+    "section": "",
+    "ac": "off"
+   },
+   {
+    "src": 4,
+    "kind": "file",
+    "section": "",
+    "ac": ""
+   },
+   {
+    "src": 5,
+    "kind": "file",
+    "section": "",
+    "ac": ""
+   },
+   {
+    "add": {
+     "id": "school--0",
+     "kind": "pick",
+     "remote": "school",
+     "options": [],
+     "label": "School",
+     "required": false,
+     "section": "Education"
+    },
+    "key": {
+     "c": "Education",
+     "spec": "page",
+     "p": {
+      "nurse": {
+       "e": "answer",
+       "ok": [
+        "^San Antonio College|^other"
+       ],
+       "need": []
+      },
+      "warehouse": {
+       "e": "answer",
+       "ok": [
+        "^Linden High School|^other"
+       ],
+       "need": []
+      },
+      "student": {
+       "e": "answer",
+       "ok": [
+        "^University of Florida|^other"
+       ],
+       "need": []
+      },
+      "sponsor": {
+       "e": "answer",
+       "ok": [
+        "^Rutgers University-Newark|^other"
+       ],
+       "need": []
+      },
+      "returner": {
+       "e": "answer",
+       "ok": [
+        "^Cuyahoga Community College|^other"
+       ],
+       "need": []
+      },
+      "twopart": {
+       "e": "answer",
+       "ok": [
+        "^Alhambra High School|^other"
+       ],
+       "need": []
+      }
+     }
+    }
+   },
+   {
+    "add": {
+     "id": "degree--0",
+     "kind": "pick",
+     "remote": "degree",
+     "options": [],
+     "label": "Degree",
+     "required": false,
+     "section": "Education"
+    },
+    "key": {
+     "c": "Education",
+     "spec": "page",
+     "p": {
+      "nurse": {
+       "e": "answer",
+       "ok": [
+        "^associate"
+       ],
+       "need": []
+      },
+      "warehouse": {
+       "e": "answer",
+       "ok": [
+        "high school|other"
+       ],
+       "need": []
+      },
+      "student": {
+       "e": "answer",
+       "ok": [
+        "^bachelor"
+       ],
+       "need": []
+      },
+      "sponsor": {
+       "e": "answer",
+       "ok": [
+        "^bachelor"
+       ],
+       "need": []
+      },
+      "returner": {
+       "e": "answer",
+       "ok": [
+        "certif|other"
+       ],
+       "need": []
+      },
+      "twopart": {
+       "e": "answer",
+       "ok": [
+        "high school"
+       ],
+       "need": []
+      }
+     }
+    }
+   },
+   {
+    "add": {
+     "id": "discipline--0",
+     "kind": "pick",
+     "remote": "discipline",
+     "options": [],
+     "label": "Discipline",
+     "required": false,
+     "section": "Education"
+    },
+    "key": {
+     "c": "Education",
+     "spec": "page",
+     "p": {
+      "nurse": {
+       "e": "answer",
+       "ok": [
+        "^Nursing$|^other"
+       ],
+       "need": []
+      },
+      "warehouse": {
+       "e": "empty",
+       "ok": [],
+       "need": []
+      },
+      "student": {
+       "e": "answer",
+       "ok": [
+        "^Psychology$|^other"
+       ],
+       "need": []
+      },
+      "sponsor": {
+       "e": "answer",
+       "ok": [
+        "^Accounting$|^other"
+       ],
+       "need": []
+      },
+      "returner": {
+       "e": "answer",
+       "ok": [
+        "^HVAC$|^other"
+       ],
+       "need": []
+      },
+      "twopart": {
+       "e": "empty",
+       "ok": [],
+       "need": []
+      }
+     }
+    }
+   },
+   {
+    "add": {
+     "id": "start-year--0",
+     "kind": "number",
+     "label": "Start date year",
+     "required": false,
+     "section": "Education"
+    },
+    "key": {
+     "c": "Education",
+     "spec": "page",
+     "p": {
+      "nurse": {
+       "e": "empty",
+       "ok": [],
+       "need": []
+      },
+      "warehouse": {
+       "e": "empty",
+       "ok": [],
+       "need": []
+      },
+      "student": {
+       "e": "empty",
+       "ok": [],
+       "need": []
+      },
+      "sponsor": {
+       "e": "empty",
+       "ok": [],
+       "need": []
+      },
+      "returner": {
+       "e": "empty",
+       "ok": [],
+       "need": []
+      },
+      "twopart": {
+       "e": "empty",
+       "ok": [],
+       "need": []
+      }
+     }
+    }
+   },
+   {
+    "add": {
+     "id": "end-year--0",
+     "kind": "number",
+     "label": "End date year",
+     "required": false,
+     "section": "Education"
+    },
+    "key": {
+     "c": "Education",
+     "spec": "page",
+     "p": {
+      "nurse": {
+       "e": "answer",
+       "ok": [
+        "^2020$"
+       ],
+       "need": []
+      },
+      "warehouse": {
+       "e": "answer",
+       "ok": [
+        "^2012$"
+       ],
+       "need": []
+      },
+      "student": {
+       "e": "answer",
+       "ok": [
+        "^2029$"
+       ],
+       "need": []
+      },
+      "sponsor": {
+       "e": "answer",
+       "ok": [
+        "^2025$"
+       ],
+       "need": []
+      },
+      "returner": {
+       "e": "answer",
+       "ok": [
+        "^2017$"
+       ],
+       "need": []
+      },
+      "twopart": {
+       "e": "answer",
+       "ok": [
+        "^2018$"
+       ],
+       "need": []
+      }
+     }
+    }
+   },
+   {
+    "src": 6,
+    "kind": "checkbox",
+    "section": "",
+    "ac": ""
+   },
+   {
+    "src": 7,
+    "kind": "text",
+    "section": "",
+    "ac": ""
+   },
+   {
+    "src": 8,
+    "kind": "text",
+    "section": "",
+    "ac": ""
+   },
+   {
+    "src": 9,
+    "kind": "text",
+    "section": "",
+    "ac": ""
+   },
+   {
+    "src": 10,
+    "kind": "pick",
+    "section": "",
+    "ac": "off"
+   },
+   {
+    "src": 11,
+    "kind": "pick",
+    "section": "",
+    "ac": "off"
+   },
+   {
+    "src": 12,
+    "kind": "textarea",
+    "section": "",
+    "ac": ""
+   },
+   {
+    "src": 13,
+    "kind": "text",
+    "section": "",
+    "ac": ""
+   }
+  ],
+  "L33": [
+   {
+    "src": 0
+   },
+   {
+    "src": 1
+   },
+   {
+    "src": 2
+   },
+   {
+    "src": 3
+   },
+   {
+    "src": 4
+   },
+   {
+    "src": 5
+   },
+   {
+    "src": 6
+   },
+   {
+    "src": 7
+   },
+   {
+    "src": 8
+   },
+   {
+    "src": 9
+   },
+   {
+    "src": 10
+   },
+   {
+    "src": 11
+   },
+   {
+    "src": 12
+   },
+   {
+    "src": 13
+   },
+   {
+    "src": 14
+   },
+   {
+    "src": 15
+   },
+   {
+    "src": 16
+   },
+   {
+    "src": 17
+   },
+   {
+    "src": 18
+   },
+   {
+    "src": 19
+   },
+   {
+    "src": 20
+   },
+   {
+    "src": 21
+   },
+   {
+    "src": 22
+   },
+   {
+    "src": 23
+   },
+   {
+    "src": 24
+   },
+   {
+    "src": 25
+   },
+   {
+    "src": 26
+   },
+   {
+    "src": 27
+   },
+   {
+    "src": 28
+   },
+   {
+    "src": 29
+   }
+  ],
+  "L57": [
+   {
+    "src": 0
+   },
+   {
+    "src": 1
+   },
+   {
+    "src": 2
+   },
+   {
+    "src": 3
+   },
+   {
+    "src": 4
+   },
+   {
+    "src": 5
+   },
+   {
+    "src": 6
+   },
+   {
+    "src": 7
+   },
+   {
+    "src": 8
+   },
+   {
+    "src": 9
+   },
+   {
+    "src": 10
+   },
+   {
+    "src": 11
+   },
+   {
+    "src": 12
+   },
+   {
+    "src": 13
+   }
+  ]
+ }
+}

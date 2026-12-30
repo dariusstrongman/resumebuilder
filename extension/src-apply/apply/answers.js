@@ -35,11 +35,13 @@ globalThis.applyAnswers = (() => {
     const what = meaning(item.ask, company);
     // their answers are about the United States. A question that doesn't name the country is only about it when the job is there
     if (what && what !== 'authorized' && country !== 'US' && !/\busa\b/.test(wording(item.ask, company))) return null;
+    // A second choice that starts with yes or no and says more ("Yes, but I will need sponsorship") makes it the person's decision
+    const strict = (answer) => { const want = { text: '', test: () => false, resolve(options) { const said = options.map(plain).filter((option) => /^(yes|no)\b/.test(option)); if (!said.includes(answer) || new Set(said).size !== said.length || said.some((option) => !/^(yes|no)$/.test(option))) return false; want.test = yesNo(answer).test; delete want.resolve; return true; } }; return want; };
     switch (what) {
-      case 'authorized': case 'authorizedThere': return /^(yes|no)$/.test(authorized) ? yesNo(authorized) : null;
-      case 'sponsor': return /^(yes|no)$/.test(sponsor) ? yesNo(sponsor) : null;
-      case 'sponsorPart': return sponsor === 'no' ? yesNo('no') : null;   // "yes" does not say if it is now or later
-      case 'worksWithoutSponsor': return authorized === 'yes' && sponsor === 'no' ? yesNo('yes') : authorized === 'no' ? yesNo('no') : null;   // needs a sponsor, now OR later: that doesn't say if they can work without one today
+      case 'authorized': case 'authorizedThere': return /^(yes|no)$/.test(authorized) ? strict(authorized) : null;
+      case 'sponsor': return /^(yes|no)$/.test(sponsor) ? strict(sponsor) : null;
+      case 'sponsorPart': return sponsor === 'no' ? strict('no') : null;   // "yes" does not say if it is now or later
+      case 'worksWithoutSponsor': return authorized === 'yes' && sponsor === 'no' ? strict('yes') : authorized === 'no' ? strict('no') : null;   // needs a sponsor, now OR later: that doesn't say if they can work without one today
     }
     const self = SELF.find(([, pattern]) => pattern.test(plain(item.ask.replace(/\(optional\)/i, ''))))?.[0];
     const said = self && facts[self];
