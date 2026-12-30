@@ -1152,7 +1152,7 @@
     }
     async function downloadFile(id, format) {
         var d = await getFiles(id), letter = /^letter-/.test(format), pdf = /pdf$/.test(format), b64 = d[(letter ? 'cover_' : 'resume_') + (pdf ? 'pdf' : 'docx') + '_base64'];
-        if (!b64) throw new Error('no file');
+        if (!b64) throw Object.assign(new Error('no file'), { answer: d });
         var names = ATSFileNames.forOrder(d), bytes = Uint8Array.from(atob(b64), function(c) { return c.charCodeAt(0); });
         var a = document.createElement('a'), url = URL.createObjectURL(new Blob([bytes], { type: pdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
         a.href = url; a.download = names[letter ? 'cover_letter' : 'resume'][pdf ? 'pdf' : 'docx']; document.body.append(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
