@@ -2,6 +2,16 @@
 
 December 30, 2026. Branch `cloud/runner-mailbox-1230`. Everything ran on one test machine, against invented companies and with made-up mail. **No real company page was opened, no real mail was sent, every real system is off, and the lock to the fake companies is still in.**
 
+## Merged since then
+
+Branch `apply-runner-merged-1230`: this work plus the phone page from `apply-phone-1230`. There is one card, one gate and one way to press Send.
+
+- **Kept from here:** the never-twice rules, the check of Send inside the database step, agreements word for word, the locks on Hybrid and Auto.
+- **Taken over from the phone page:** "tick all that apply", a value the page put in by itself is asked and not taken as theirs, answers from before (marked, never for shifts, pay or places), place on the card, jobs handed over by the dashboard, reading the lists of more systems. Its own second screen is gone.
+- **New:** the same job under a second id is not opened while the first one still waits with its page open. A "Next" on that page could have sent it, and no gate stands there.
+- **Walk through rebuilt forms of 13 systems with an invented person** (`test/sample.mjs`): through to the end with the card alone were Lever 5 of 5, Hireology 4 of 5, Paycor 3 of 5, Greenhouse 1 of 5, Oracle 1 of 7. All others stop and ask the person to finish on the page itself; none was sent without Send. Reading more of their fields is the next step for the filler, not for the runner.
+- **Memory limit on the server:** 4 GB in place of 8, because the job list runs beside it.
+
 ## Read this first
 
 1. **We could send twice, and now we don't.** On forms with several pages, a "Next" can already send the application. When the runner died right after it, the job was opened again and the company got it twice. I made this happen with the old code. Now such a job ends as "Not confirmed" and is never opened again.

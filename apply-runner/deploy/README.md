@@ -6,7 +6,7 @@ One Oracle server, next to the ATSHack API. Everything here is a test: no port i
 |---|---|
 | `Dockerfile` | two images. `apply-browser`: Chromium and `box.mjs`, nothing of ours. `apply-runner`: the runner, the mailbox and the tests |
 | `launcher.py`, `apply-launcher.service` | starts one browser container per job with fixed limits, and removes it when the job's connection closes. Only it may use Docker; the runner knows its socket file and nothing else |
-| `apply.slice` | all of it together: 2 cores, 8 GB, and behind the API when both want the processor |
+| `apply.slice` | all of it together: 2 cores, 4 GB, and behind the API when both want the processor |
 | `seccomp.json` | Playwright's own list plus `chroot`, so Chromium's own sandbox works without any capability |
 | `server.sh` | `install`, `test`, `in <command>`, `halt`, `go`, `disk`, `stop`, `remove`. `halt` is the stop button for everything |
 | `here.sh` | the same containers on a machine without systemd, for tests |
