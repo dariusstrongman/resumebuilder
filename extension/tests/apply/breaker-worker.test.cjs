@@ -194,6 +194,35 @@ const cases = {
     const job = await w.settled(0, 60000);
     t.ok(c.count(id) === 1 && /^(sent|not confirmed)$/.test(job.state), 'one application, one honest end', [job, c.count(id)]);
   },
+  async 'the worker is killed again and again'(t, w, c) {
+    const id = ++n;
+    c.plan[id] = { wait: 1500 };
+    await w.begin(application('greenhouse', id));
+    for (let i = 0; i < 10; i++) { await sleep(600 + 130 * i); await w.stopWorker(); }
+    const job = await w.settled(0, 100000);
+    t.ok(c.count(id) <= 1 && job.state && job.state !== 'working', 'it still ends', [job, c.count(id)]);
+    t.ok(c.count(id) ? /^(sent|not confirmed)$/.test(job.state) : job.state !== 'sent', 'and says what happened', [job, c.count(id)]);
+  },
+  async 'the extension is updated right after the click'(t, w, c) {
+    const id = ++n;
+    c.plan[id] = { wait: 6000 };
+    let updated;
+    c.onPost = async () => { updated = w.kit.update(); };
+    await w.begin(application('greenhouse', id));
+    while (!updated) await sleep(100);
+    await updated;
+    const job = await w.settled(0, 90000);
+    t.ok(c.count(id) === 1 && /^(sent|not confirmed)$/.test(job.state), 'one application, one honest end', [job, c.count(id)]);
+  },
+  async 'the extension is updated while it fills in'(t, w, c) {
+    const id = ++n;
+    await w.begin(application('greenhouse', id));
+    const tab = await page(w, (url) => url.includes('/jobs/' + id));
+    await tab.waitForFunction(() => window.truth?.()[0]);
+    await w.kit.update();
+    const job = await w.settled(0, 100000);
+    t.ok(!c.count(id) && job.state === 'needs you' && job.why, 'nothing is sent, and it says why', [job, c.count(id)]);
+  },
   async 'switched off in the middle'(t, w, c) {
     const id = ++n;
     await w.begin(application('greenhouse', id));
