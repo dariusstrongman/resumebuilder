@@ -40,6 +40,7 @@ revoke all on schema public from public; grant usage on schema public to feed_ap
 revoke all on all tables in schema public from public, feed_app; revoke all on all functions in schema public from public, feed_app;
 grant execute on all functions in schema public to feed_app;
 grant select on job_feed_settings, job_feed_places, job_feed_jobs to feed_app; grant update (closed_at, checked_at, apply_url) on job_feed_jobs to feed_app;
+do $do$ begin if to_regclass('public.job_feed_jobs_next') is not null then grant select on job_feed_jobs_next to feed_app; grant update (closed_at, checked_at, apply_url) on job_feed_jobs_next to feed_app; end if; end $do$;      -- a list that waits for its swap keeps its rights
 grant select, insert, update, delete on job_feed_prefs, job_feed_days, job_feed_scores, job_feed_seen_people to feed_app;
 commit;
 `;
