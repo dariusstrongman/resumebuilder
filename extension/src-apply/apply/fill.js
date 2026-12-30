@@ -497,7 +497,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const optionsIn = (el, shell) => [...(shell.querySelectorAll('[role="option"]').length ? shell : document).querySelectorAll(`[id^="react-select-${CSS.escape(el.id)}-option"],.select__option`)].filter((option) => shell.contains(option) || option.id.startsWith(`react-select-${el.id}-option`));
   async function choicesOf(item) {
     if (item.options) return item.options.map((each) => Array.isArray(each) ? each[0] : each);
-    if (item.kind === 'select') return [...item.el.options].filter((option) => option.value && !option.disabled).map((option) => oneLine(option.textContent));
+    if (item.kind === 'select') return [...[...item.el.options].filter((option) => option.value && !option.disabled).map((option) => oneLine(option.textContent)), ...(site.besides?.(item) || [])];
     if (item.kind === 'choice') return item.all.map(choiceText);
     let list = site.choices ? await site.choices(item, tools) || [] : [];
     if (!list.length && item.kind === 'pick') list = await peek(item.el);
@@ -524,9 +524,9 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   // a box for one day. The person gets a calendar for it, and the day goes in the way this box writes it
   const DAY = /^(mm?|dd?|yyyy)([/.-])(mm?|dd?|yyyy)\2(mm?|dd?|yyyy)$/i;
   const isDay = (item) => item.kind !== 'file' && (item.el.type === 'date' || DAY.test((item.el.placeholder || '').replace(/\s/g, '')) || !!site.isDay?.(item));
-  const dayOf = (value) => { const text = oneLine(value), iso = text.match(/^(\d{4})-(\d\d?)-(\d\d?)$/), us = text.match(/^(\d\d?)\/(\d\d?)\/(\d{4})$/), [year, month, day] = iso ? iso.slice(1).map(Number) : us ? [us[3], us[1], us[2]].map(Number) : []; return year ? { year, month, day } : null; };
+  const dayOf = (value) => { const text = oneLine(value), iso = text.match(/^(\d{4})-(\d\d?)-(\d\d?)$/), us = text.match(/^(\d\d?)\/(\d\d?)\/(\d{4})$/), part = text.match(/^(\d\d?)\/(\d{4})$/), [year, month, day] = iso ? iso.slice(1).map(Number) : us ? [us[3], us[1], us[2]].map(Number) : part ? [+part[2], +part[1], 0] : []; return year ? { year, month, day } : null; };
   async function choose(el, want, remote, item = {}) {
-    if (picked(el)) return want.test(picked(el));
+    if (picked(el)) return want.test(picked(el)) || !!want.also?.(picked(el));
     const shell = pickShell(el);
     const control = shell?.querySelector('.select__control');
     if (!control) return false;
@@ -566,6 +566,12 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const digits = (value) => value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 
   async function fillOne(item, want, key, me) {
+    const good = await fillOnce(item, want, key, me);
+    if (good || !want.search) return good;
+    const states = globalThis.applyPerson?.STATES || {}, code = Object.keys(states).find((each) => norm(states[each]) === norm(want.text));   // "Washington" typed, and the list only knows "WA"
+    return code ? fillOnce(item, { ...want, text: code }, key, me) : false;
+  }
+  async function fillOnce(item, want, key, me) {
     const { el } = item;
     if (want.resolve) {   // a rule's answer: which of the page's own choices says it
       const options = await offered(item);
@@ -639,9 +645,15 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
         if (accept && !accept.split(',').some((part) => file.name.toLowerCase().endsWith(part.trim()) || part.trim() === file.type)) continue;
         const area = slot.el.closest('[role="group"],.application-question,.field-wrapper') || slot.el.parentElement;
         attach(slot.el, file);
-        const holds = () => { const shown = site.value?.(slot); return shown === undefined ? (slot.el.isConnected && slot.el.files?.[0]?.name === file.name) || area.textContent.includes(file.name) : oneLine(shown) === file.name; };
+        let up = false;   // the system's own file saw it arrive
+        const holds = () => {
+          if (up && (formOf() || form).textContent.includes(file.name)) return true;
+          if (!slot.el.isConnected) { const now = collect(formOf() || form).find((each) => each.kind === 'file' && each.ask === slot.ask); if (now) { const near = now.el.closest('[role="group"],.application-question,.field-wrapper') || now.el.parentElement; return oneLine(valueNow(now)) === file.name || near.textContent.includes(file.name); } }   // the page drew this part anew
+          const shown = site.value?.(slot); return shown === undefined ? (slot.el.isConnected && slot.el.files?.[0]?.name === file.name) || area.textContent.includes(file.name) : oneLine(shown) === file.name;
+        };
         await until(holds, 3000);
         const took = await site.afterAttach?.(area, tools);
+        up = took === true;
         if (took === false || !holds()) report.left.push({ label: slot.label, why: '', open: false, required: slot.required, el: area, item: { ...slot, all: [] }, file: true });   // the page did not take it
         else report.filled.push({ key, label: slot.label, value: file.name, el: area, check: holds });
       }
@@ -815,15 +827,17 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const hit = agreed.find((each) => each.kind === 'own' && each.ask === item.label);
     if (!hit) return null;
     const values = [].concat(hit.said), has = (option) => values.some((value) => norm(value) === norm(option)), when = !hit.many && isDay(item) && dayOf(values[0]);
-    if (when) { const iso = [when.year, when.month, when.day].map((each) => String(each).padStart(2, '0')).join('-'), sameDay = (now) => { const at = dayOf(now); return !!at && at.year === when.year && at.month === when.month && at.day === when.day; }; return { text: iso, values: [iso], when, own: true, test: sameDay }; }
-    if (!hit.many && isSearch(item)) return { text: values[0], values, own: true, search: true, test: sameWords(values[0]) };
+    if (when) { const iso = [when.year, when.month, when.day].map((each) => String(each).padStart(2, '0')).join('-'), sameDay = (now) => { const at = dayOf(now); return !!at && at.year === when.year && at.month === when.month && (at.day === when.day || !at.day); }; return { text: iso, values: [iso], when, own: true, test: sameDay }; }
+    if (!hit.many && isSearch(item)) return { text: values[0], values, own: true, search: true, ...sameWords(values[0]) };
     return { text: hit.many ? values.join(', ') : values[0], values, own: true, test: (option) => norm(option) === norm(values[0]), ...(hit.many ? { many: has, all: (now) => values.map(oneLine).sort((a, b) => b.length - a.length).reduce((rest, value) => rest.includes(value) ? rest.replace(value, '') : rest + '?', oneLine(now)).replace(/[\s,|;]/g, '') === '' } : {}) };
   };
   // a list that only shows something once a place or a school is typed. They type it, and it counts when exactly one row says the same
-  const isSearch = (item) => /^(pick|own)$/.test(item.kind) && !item.options?.length && !item.type?.match(/history|tick|many/) && /\b(city|town|location|state|province|county|country|zip|address|school|college|university|where (do|are) you)\b/i.test(item.ask);
+  const isSearch = (item) => /^(pick|own)$/.test(item.kind) && !item.options?.length && !item.type?.match(/history|tick|many/) && /\b(city|town|location|state|province|county|country|zip|address|school|college|university|employer|company|where (do|are) you)\b/i.test(item.ask);
   const sameWords = (typed) => {
     const states = globalThis.applyPerson?.STATES || {}, parts = (value) => oneLine(value).split(/\s*,\s*/).map((part) => norm(states[part.toUpperCase()] || part).replace(/^(usa?|united states of america)$/, 'united states')), [first, ...rest] = parts(typed);
-    return (option) => { const [head, ...others] = parts(option); return !!first && head === first && rest.every((part) => others.includes(part)); };
+    const fits = (option, more) => { const [head, ...others] = parts(option); return !!first && head === first && (!others.length || more.every((part) => others.includes(part))); };
+    const home = tools.me?.state && !rest.length ? [norm(states[tools.me.state] || tools.me.state)] : rest;   // "Pierce" alone: the one in their own state first, then the only one there is
+    return { test: (option) => fits(option, home), also: (option) => fits(option, rest) };
   };
   const agreedOn = (item, agreed) => { if (!agreed?.length || item.trap || item.kind === 'file') return null; const own = ownAnswer(item, agreed); if (own || !isPromise(item)) return own; const now = promiseOf(item), hit = now && agreed.find((each) => each.text === now.text && each.ask === item.label && each.kind === now.kind); return hit ? hit.kind === 'tick' ? { text: 'Yes', tick: true, test: () => true } : { text: hit.said, own: true, test: (option) => norm(option) === norm(hit.said) } : null; };
 
@@ -862,10 +876,11 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       item.never = what.never;
       if (!tried && fits(answers(item, twice))) continue;
       if (promises && !twice && item.options?.length && (boxes(item) || item.many)) { asks.push({ ask: item.label, note: item.note || '', kind: 'many', options: item.options, max: 0 }); continue; }
-      const search = list && !twice && promises && isSearch(item);
-      if (twice || list && !item.options.length && !search || item.kind === 'choice' && item.all[0].type === 'checkbox' && !pair(item)) { stop(item, twice ? 'same question twice' : !item.options?.length ? 'choices not readable' : 'tick boxes'); continue; }   // one answer would not be enough, or we can't see the choices
+      const day = promises && isDay(item) && (!list || !item.options.length);
+      const search = list && !day && !twice && promises && isSearch(item);
+      if (twice || list && !item.options.length && !search && !day || item.kind === 'choice' && item.all[0].type === 'checkbox' && !pair(item)) { stop(item, twice ? 'same question twice' : !item.options?.length ? 'choices not readable' : 'tick boxes'); continue; }   // one answer would not be enough, or we can't see the choices
       const plain = list ? item.options.map(norm).sort().join() : '';
-      asks.push({ ask: item.label, note: item.note || '', kind: promises && isDay(item) && (!list || !item.options.length) ? 'date' : search ? 'text' : plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0, ...(byPage ? { now: valueNow(item) } : {}) });
+      asks.push({ ask: item.label, note: item.note || '', kind: day ? 'date' : search ? 'text' : plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0, ...(byPage ? { now: valueNow(item) } : {}) });
     }
     for (const label of unread(form, items)) stop({ label, kind: 'unread' }, 'control we do not read');
     return { asks, agrees, stops: stops.filter(Boolean), why };

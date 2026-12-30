@@ -578,7 +578,7 @@ async function run(input, tools, turn = 0) {
     if (mine && complete(field, value)) continue;   // done by the person
     if (!isEmpty(value) && want && !mine && /^(text|long)$/.test(field.kind)) { tools.put($('textarea,input:not([type="hidden"])', field.box), ''); tools.send($('textarea,input:not([type="hidden"])', field.box) || field.box, 'blur', 'focusout'); }   // half a value is worse than none
     const now = find(id) ? read(find(id)) : value;
-    if (/^selfIdentified\w*--disabilityForm/.test(field.code) && !isEmpty(now)) continue;   // the form's own language
+    if (/^selfIdentified\w*--disabilityForm/.test(field.code) && !isEmpty(now)) { if (globalThis.applyFill?.told) report.filled.push({ ...row, el: item.el, key: 'page', value: say(now) }); continue; }   // the form's own language
     const never = tools.decide?.({ el: field.box, kind: field.kind === 'file' ? 'file' : 'select', ask: field.ask, section: field.section, name: '' })?.never || (kindOf(step) === 'private' && field.required ? 'Your own answer' : '');
     if (field.list && want?.text && isEmpty(now)) row.label += ` (${want.text})`;   // which school this entry is for, when the page's list does not have it
     report.left.push({ ...row, el: item.el, why: isEmpty(now) || never ? never : '', open: field.kind === 'long' && !never, byPage: !isEmpty(now) && !mine });
@@ -665,7 +665,7 @@ async function choices(item, tools) {
   return [...new Set(names)];
 }
 async function answer(item, want, tools) {   // their own answer to exactly this question
-  const field = find(item.workday), ok = (now) => typeof now === 'boolean' ? now : want.all ? want.all(say(now)) : want.test(say(now));
+  const field = find(item.workday), ok = (now) => typeof now === 'boolean' ? now : want.all ? want.all(say(now)) : want.test(say(now)) || !!want.also?.(say(now));
   if (!field) return false;
   const parts = want.when && { Month: want.when.month, Day: want.when.day, Year: want.when.year };
   if (/^(date|month|year)$/.test(field.kind) && !parts) return false;
@@ -686,7 +686,7 @@ const formOf = () => { if (stop() || !footer()) return null; const page = $(auto
   step: () => stepName(),
   submit: () => send(),   // null while SEND is off
   next: nextButton,
-  done: () => leave().ok,
+  done: () => globalThis.applyFill?.told && kindOf(stepName()) === 'review' ? !stop() && !errorsNow().length : leave().ok,
   received, stop, start, where, now, leave, send, run,
   isSend: (el) => kindOf(stepName()) === 'review' && !!footer()?.contains(el),
   extra: () => globalThis.applyFill?.told ? questions() : [],

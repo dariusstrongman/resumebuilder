@@ -20,7 +20,8 @@
   };
   // everything the page says around this one box, up to the next question. '' when we can't be sure that it is all of it
   function whole(item) {
-    const list = item.kind !== 'choice' && item.kind !== 'text' && item.type !== 'tick' && (item.el.closest('.select-shell') || item.el), own = new Set(boxes(item));
+    const around = item.kind === 'own' && clean(item.el.innerText).includes(clean(item.label).slice(0, 40));   // the whole question, and not only its list
+    const list = item.kind !== 'choice' && item.kind !== 'text' && item.type !== 'tick' && (item.el.closest('.select-shell') || around && item.el.querySelector('[role="combobox"],[aria-haspopup],button') || item.el), own = new Set(boxes(item));
     const mine = (el) => own.has(el) || !!list && list.contains(el) || item.kind === 'own' && item.el.contains(el), strange = (el) => el.matches(CONTROL) && !mine(el) || [...el.querySelectorAll(CONTROL)].some((each) => !mine(each));
     let at = item.el;
     while (at.parentElement && !/^(FORM|BODY|MAIN)$/.test(at.parentElement.tagName) && !strange(at.parentElement)) at = at.parentElement;
@@ -28,18 +29,18 @@
     if (at !== item.el && at.labels) parts.push(...at.labels);
     for (const label of item.el.labels || []) if (!at.contains(label)) parts.push(label);
     for (let up = at.previousElementSibling; up && !strange(up) && !/^(SCRIPT|STYLE)$/.test(up.tagName); up = up.previousElementSibling) if (!parts.some((each) => up.contains(each))) parts.unshift(up);
-    if (parts.some((part) => part.matches('iframe,object,embed') || part.querySelector('iframe,object,embed'))) return null;   // words we can't read
+    if (parts.some((part) => part.matches('iframe,object,embed') || part.querySelector('iframe,object,embed'))) return { no: 'words in a frame' };   // words we can't read
     const shown = (part) => { let words = part.innerText; for (const each of list ? [list, ...part.querySelectorAll(LIST)] : []) if (each.innerText?.trim()) words = words.replace(each.innerText.trim(), ''); return words; };
     const every = (part) => { let words = ''; const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); for (let at = walk.nextNode(); at; at = walk.nextNode()) if (!at.parentElement.closest('script,style,noscript,option') && !(list && (list.contains(at) || at.parentElement.closest(LIST)))) words += at.data; return words; };
     const text = clean(parts.map(shown).join('\n')), all = clean(parts.map(every).join('\n'));
     const plain = (words) => words.replace(/\s+/g, '').toLowerCase();
-    if (!text || text.length > MOST || plain(all).length > plain(text).length + 20) return null;   // a part is folded away. They have to see it on the page itself
+    if (!text || text.length > MOST || plain(all).length > plain(text).length + 20) return { no: text.length > MOST ? 'too long' : text ? 'a part is folded away' : 'no words' };   // a part is folded away. They have to see it on the page itself
     const links = parts.flatMap((part) => [...(part.matches('a[href]') ? [part] : []), ...part.querySelectorAll('a[href]')]).filter((a) => /^https?:$/.test(a.protocol)).map((a) => ({ text: clean(a.innerText).slice(0, 200) || a.host, href: a.href.slice(0, 1000) }));
     return { text, links: links.slice(0, 10) };
   }
   const read = async (item) => {
     const kind = kindOf(item), said = kind && whole(item);
-    if (!said) return null;
+    if (!said || said.no) { applyFill.unshown = said ? said.no : 'kind ' + item.kind + ' ' + (item.type || ''); return null; }
     const list = kind !== 'pick' ? [] : item.kind === 'choice' ? options(item) : await choicesOf(item);
     return kind === 'pick' && !(list.length > 0 && list.length <= 12) ? null : { ask: item.label, kind, ...said, options: list };
   };
@@ -50,6 +51,7 @@
     const out = await survey(input), items = collect(input.form), stops = [...out.stops, ...(out.agrees || []).map((each) => each.ask)], agreements = [];   // the filler has its own, looser way to read a promise. Here only the strict one counts: no folded text, the same links
     for (const item of items) {
       const said = !valueNow(item) && stops.includes(item.label) && await read(item), at = said ? stops.indexOf(item.label) : -1;
+      if (stops.includes(item.label) && !valueNow(item) && !said) (out.why ||= {})[item.label] = 'agreement not shown, ' + applyFill.unshown;
       if (at >= 0) { stops.splice(at, 1); agreements.push(said); }
     }
     return { ...out, stops, agreements, plan: items.map((item) => [item.label, valueNow(item)]).filter(([, value]) => value) };

@@ -169,7 +169,7 @@
     if (block && JSON.stringify(read()) !== JSON.stringify(plan)) return needs('page-answer', 'Something changed on the page. Please look at it.');
     if (elsewhere()) return needs('lost', 'The page went to another job.');
     const wrong = site.refused?.();
-    if (wrong || site.done && !site.done(form)) return needs('page-error', wrong ? 'The page shows an error: ' + wrong : 'The page is not happy with an answer.');
+    if (wrong || site.done && !site.done(form)) { const { changed = [], open = [], errors = [] } = site.leave && typeof site.leave() === 'object' ? site.leave() : {}; return needs('page-error', wrong ? 'The page shows an error: ' + wrong : 'The page is not happy with an answer.', [...open, ...changed, ...errors]); }
 
     // ---- a page of several: keep its answers, then "Next" ----
     const pointed = sendButton(), final = applySend.pick(form, pointed), forward = !pointed && site.next?.(form);

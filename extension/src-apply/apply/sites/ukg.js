@@ -46,7 +46,7 @@
       return '';
     },
     controls: `ukg-input,ukg-select,${WEEK},${HOURS}`,
-    skip: (el) => /^Referral/.test(el.id) && !el.getClientRects().length || /-decline-checkbox$/.test(el.dataset?.automation || '') && !!el.closest('.form-group')?.querySelector('select')?.value || !!el.parentElement?.closest('ukg-input,ukg-select') || !over()?.contains(el) && !!el.closest('[role="dialog"]') || el.dataset?.automation === 'select-document-checkbox' || el.type === 'file' && !/UploadFile/i.test(el.form?.getAttribute('action') || ''),
+    skip: (el) => /^Referral/.test(el.id) && !el.getClientRects().length || globalThis.applyFill?.told && /-decline-checkbox$/.test(el.dataset?.automation || '') && !!el.closest('.form-group')?.querySelector('select') || !!el.parentElement?.closest('ukg-input,ukg-select') || !over()?.contains(el) && !!el.closest('[role="dialog"]') || el.dataset?.automation === 'select-document-checkbox' || el.type === 'file' && !/UploadFile/i.test(el.form?.getAttribute('action') || ''),
     isWeek: (item) => item.el.matches(WEEK),
     required: (item) => item.kind === 'file' ? true : item.el.matches('ukg-input,ukg-select') && over() ? /^(title|company|name|degree)$/.test(PART.find(([pattern]) => pattern.test(auto(item.el)))?.[1] || '') && !/^license-number/.test(auto(item.el)) : item.el.getAttribute('required') !== null || !!item.el.closest('.form-group')?.querySelector('.control-label.required'),
     fields: (item) => over() || /^Referral/.test(item.name) ? 'none' : { Phone: 'phone', SecondaryPhone: 'none', Country: 'country', AddressLine1: 'street', AddressLine2: 'street2', City: 'city', State: 'state', PostalCode: 'zip', MiddleName: 'middle', FirstName: 'first', FamilyName: 'last' }[item.name],
@@ -58,6 +58,7 @@
     rows: () => [...cards().map((card) => list() === 'job' ? { title: card.slice(0, card.lastIndexOf(', ')), company: card.slice(card.lastIndexOf(', ') + 2) } : list() === 'license' ? { name: card.replace(/\s*#.*$/, ''), number: card.match(/#(.+)$/)?.[1] || '' } : { name: card }), {}],
     options: 'ukg-select,ukg-select-option,.day-btn,input[type="radio"],[data-automation$="-decline-checkbox"]',
     isDay: (item) => item.el.matches('ukg-input') && item.el.getAttribute('type') === 'date',
+    besides: ({ el }) => [words(el.closest('.form-group')?.querySelector('[data-automation$="-decline-checkbox"]')?.closest('label')?.querySelector('span'))].filter(Boolean),   // "I decline" stands beside the list as a box
     choices: ({ el }) => el.matches('ukg-select') ? [...el.querySelectorAll('ukg-select-option')].map((option) => option.getAttribute('label') || '') : [],
     value: (item) => {
       const { el } = item;

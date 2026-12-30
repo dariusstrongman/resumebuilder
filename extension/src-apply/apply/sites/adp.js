@@ -4,7 +4,7 @@
 (() => {
   const words = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
   const button = () => document.querySelector('#ja_sv_cw_next_footer_btn,#submitApplication');
-  const form = () => { let box = button(); while (box && box !== document.body && !box.querySelector('input:not([type="hidden"]),textarea,select,sdf-radio-group')) box = box.parentElement; return box && box !== document.body ? box : null; };
+  const form = () => { let box = button(); while (box && box !== document.body && !box.querySelector('input:not([type="hidden"]),textarea,select,sdf-radio-group')) box = box.parentElement; return box && box !== document.body ? box : button() && [...document.querySelectorAll('h1,h2,h3')].some((head) => /^review\b/i.test(words(head)) && head.getClientRects().length) ? button().closest('main,form,[role="main"]') || button().parentElement : null; };   // the last look has nothing to fill in
   const LIST = 'wfn-dropdown-list', RADIO = 'sdf-radio-group', SELECT = 'sdf-select-simple';
   const listed = (el) => { const now = words((el.shadowRoot || el).querySelector('#selected-label')); return /^(choose|select)\b/i.test(now) ? '' : now; };
   const picked = (el) => words(el.closest('.MDFSelectBox__value-container')?.querySelector('[class*="single-value"]'));
