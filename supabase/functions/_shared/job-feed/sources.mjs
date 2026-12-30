@@ -129,3 +129,21 @@ export function fromStapply(x, { towns, read, known, before = () => null, now = 
   // a copy: the same firm, title and town; or the same title, town and words under another company spelling
   return { id, mark: hash(JSON.stringify(j), 7), ...j, keys: ['id|' + id, firm(company) + '|' + fold(title) + '|' + spot].concat(same.length > 300 ? 'text|' + hash(fold(title) + '|' + spot + '|' + same, 13) : []) };
 }
+
+/** What a person types for a town, as "Town, ST" in the order to try: "aubrey texas", "Aubrey, Tex.", "aubrey tx 76227", "ft worth", "nyc". The words as typed come first, so "Port Washington" stays a town.
+ *  half: the last word may still be unfinished ("aubrey te"), for the suggestions while they type. */
+const SHORT = { nyc: 'New York, NY', dfw: 'Dallas, TX', philly: 'Philadelphia, PA', vegas: 'Las Vegas, NV', sf: 'San Francisco, CA' }, OTHER = { tex: 'TX', calif: 'CA', cali: 'CA', fla: 'FL', penn: 'PA', mass: 'MA', mich: 'MI', minn: 'MN', tenn: 'TN', ariz: 'AZ', colo: 'CO', okla: 'OK', wash: 'WA', wis: 'WI', ill: 'IL', ind: 'IN' };
+export function spots(q, half = false) {
+  const typed = String(q ?? '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80), out = [], put = (x) => { if (x && !out.includes(x)) out.push(x); };
+  if (!typed) return out;
+  const zip = /(?:^|[\s,])(\d{5})(?:-\d{4})?$/.exec(typed); if (zip) put(zip[1]);
+  const t = typed.replace(/[\s,]*\b\d{5}(?:-\d{4})?$/, '').replace(/[\s,]+(?:usa|u\.s\.a?\.?|united states(?: of america)?)$/i, '').replace(/[\s,]+$/, ''), key = (x) => x.toLowerCase().replace(/\./g, '').trim();
+  put(SHORT[key(t)]);
+  const code = (x) => { const k = key(x); if (!k) return []; if (STATES[k.toUpperCase()]) return [k.toUpperCase()]; if (OTHER[k]) return [OTHER[k]]; return Object.keys(STATES).filter((c) => { const n = STATES[c].toLowerCase(); return n === k || (half && n.startsWith(k)); }); };
+  const names = (town) => { const a = [town], more = (re, to) => { if (re.test(town)) to.forEach((w) => a.push(town.replace(re, w))); }; more(/^(?:st\.?|saint) /i, ['St. ', 'Saint ']); more(/^ft\.? /i, ['Fort ']); more(/^mt\.? /i, ['Mount ']); return a; };
+  const [first, second = ''] = t.split(',').map((x) => x.trim()), words = first.split(' '), both = (town, st) => names(town).forEach((n) => put(n + (st ? ', ' + st : '')));
+  if (second) { code(second).forEach((st) => both(first, st)); return out; }
+  both(first, '');
+  for (let n = 1; n <= 3 && n < words.length; n++) code(words.slice(-n).join(' ')).forEach((st) => both(words.slice(0, -n).join(' '), st));
+  return out;
+}
