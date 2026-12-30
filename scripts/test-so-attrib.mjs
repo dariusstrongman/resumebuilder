@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 let fails = 0;
 const ok = (cond, name) => { if (!cond) { fails++; console.log('FAIL ' + name); } };
 
-const SKIP = ['assets/menubar.html', 'email-templates/', 'extension/'];
+const SKIP = ['assets/menubar.html', 'email-templates/', 'extension/', 'order.html'];     // order.html is a private page: no visit counting there (test-order-page.mjs checks that)
 const pages = execSync('git ls-files "*.html"', { cwd: root, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean)
   .filter((f) => !SKIP.some((s) => f.startsWith(s)));
 for (const f of pages) {
@@ -36,7 +36,7 @@ function boot(search, store = {}, now = NOW, { referrer = '', land = '/', naviga
       removeItem: (key) => { delete store[key]; },
     },
     location: new URL(land + search, 'https://www.atshack.com'),
-    document: { referrer, getElementById: (id) => elements[id] ?? null, querySelectorAll: () => [], addEventListener() {} },
+    addEventListener() {}, document: { documentElement: { style: { setProperty() {} }, setAttribute() {}, removeAttribute() {} }, referrer, getElementById: (id) => elements[id] ?? null, querySelectorAll: () => [], addEventListener() {} },
     navigator, URL, URLSearchParams, Date: { now: () => now }, setInterval() {},
     SelfOperate: { existing: true },
     fetch: (url, init) => { calls.push([url, init]); return new Promise(() => {}); },

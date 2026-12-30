@@ -42,7 +42,7 @@ for (const [who, withEmail] of [['code', true], ['code', false], ['pro', true]])
     await page.click('#promoToggle'); await page.fill('#promoCode', 'PACK-TEST-1');
     await page.waitForFunction(() => window.getPromoCode() === 'PACK-TEST-1', null, { timeout: 8000 });
   } else {
-    await page.evaluate(() => { window.RESUMEGO_USER_ID = 'test-user'; window.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'proof', expires_at: 4e9 } } }) } }; proStatus.isPro = true; refreshPriceLabel(); });
+    await page.evaluate(() => { window.RESUMEGO_USER_ID = 'test-user'; window.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'proof', expires_at: 4e9 } } }) } }; proStatus.isPro = true; planState = 'known'; refreshPriceLabel(); });
   }
   await page.locator('[data-main-action]').click();
   const started = await page.waitForSelector('dialog.tailor-progress[open]', { timeout: 6000 }).then(() => true, () => false);

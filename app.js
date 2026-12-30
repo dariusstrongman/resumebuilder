@@ -247,8 +247,35 @@ function proResetText() {
         : 'at the start of your next period';
 }
 
+// PLAN_FIRST (12-29): an order by a signed-in person waits for the plan answer, or a Pro member is asked for $1 and told "You weren't charged"
+// about an order the server ran as Pro. '' = not read yet, 'known', 'failed'.
+var planState = '';
+function savedSignIn() {
+    try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); t = t && (t.currentSession || t); return !!(t && t.access_token); } catch (e) { return false; }
+}
+// an order that is being looked up says so beside the button when no order window is open
+window.addEventListener('atshack:tailor-late', function() {
+    var f = document.getElementById('resumeForm');
+    if (f && !document.querySelector('.tailor-progress[open]')) showTailorError(f, 'Your resume will show here when it finishes.', null, { run: true, focus: false });
+});
+window.addEventListener('atshack:tailor-late-end', function() { var f = document.getElementById('resumeForm'); if (f) showTailorError(f, ''); });
+function planUnknown() { return planState !== 'known'; }
+async function planAnswer() {
+    if (!window.RESUMEGO_USER_ID && !savedSignIn()) return;
+    if (planState === 'failed' && window.RESUMEGO_USER_ID) updateProStatus(window.RESUMEGO_USER_ID);
+    // PLAN_LINE (12-30): nobody looks at a dimmed button without a word. After half a second the button says what it waits for.
+    var label = document.querySelector('[data-main-action] .go__lab:not([hidden]), #submitBtn .submit-btn__label'), said = label && label.textContent, began = Date.now();
+    for (var until = began + 10000; !planState && Date.now() < until;) {
+        await new Promise(function(done) { setTimeout(done, 100); });
+        if (label && Date.now() - began > 500) label.textContent = 'Checking your plan…';
+    }
+    if (label && label.textContent === 'Checking your plan…') label.textContent = said;
+}
+
 async function updateProStatus(userId) {
+    planState = '';
     if (!userId || !window.__sb) {
+        planState = userId ? 'failed' : 'known';
         try { localStorage.removeItem('resumegoProStatus'); } catch(eR) {}
         return;
     }
@@ -259,10 +286,12 @@ async function updateProStatus(userId) {
             .order('created_at', { ascending: false })
             .limit(1)
             .maybeSingle();
-        var sub = subR && subR.data;
+        if (!subR || subR.error) throw new Error('plan not read');
+        var sub = subR.data;
         var isPro = !!(sub && sub.status === 'active' && (sub.plan === 'pro_monthly' || sub.plan === 'pro_yearly'));
         if (!isPro) {
             proStatus.isPro = false;
+            planState = 'known';
             cacheProStatus();
             refreshPriceLabel();
             if (!promoChecking) endPriceHold();
@@ -283,10 +312,11 @@ async function updateProStatus(userId) {
             }
         } catch(ePsf) {}
         proStatus.isPro = true;
+        planState = 'known';
         cacheProStatus();
         refreshPriceLabel();
         endPriceHold();
-    } catch(eFetch) {}
+    } catch(eFetch) { planState = 'failed'; }
 }
 
 document.addEventListener('resumego:auth-ready', function(e) {
@@ -1349,9 +1379,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261229s');
+        var flow = await import('/assets/tailor-flow.js?v=20261230a');
+        if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261229s');
+            var view = await import('/assets/tailor-progress.js?v=20261230a');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
