@@ -87,6 +87,8 @@ export function App({ store }: { store: ResumeStore }) {
     </>
   );
 }
+/** Resumes "New resume" just made: their address is new on purpose, so it is not reported as not found. */
+const fresh = new Set<string>();
 function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
   const [record, setRecord] = useState<SavedResume>();
   const [list, setList] = useState<Awaited<ReturnType<ResumeStore["list"]>>>(
@@ -202,7 +204,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
               data: blankResume(),
             });
             saved = await store.load(resumeId);
-            if (!stopped) setUnknownId(resumeId);
+            if (!stopped && !fresh.has(resumeId)) setUnknownId(resumeId);
           }
           if (!stopped) setRecord(saved!);
         }
@@ -613,7 +615,9 @@ function Workspace({
     try {
       await persist();
       window.ATSAnalytics?.toolStart("builder");
-      location.hash = `/r/${id()}`;
+      const next = id();
+      fresh.add(next);
+      location.hash = `/r/${next}`;
     } catch {
       /* Keep this document open until the save or a backup succeeds. */
     }
