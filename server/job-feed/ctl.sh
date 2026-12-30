@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # "Jobs for you" on the Oracle server. Runs as root, installed to /opt/job-feed/ctl.sh by `install` or `go`; edit it in the repo.
 #   go                                                         everything below in one command, from a checkout: look, install, load, check, open
+#   go --closed                                                the same without the last step: loaded and checked, no address, switch off, no daily run
+#   timer on | off                                             the daily run (setup leaves it as it is; `go` turns it on just before opening)
 #   setup | status | check [people] | refresh [--accept] | back | on | off      the list itself; nothing here is reachable from outside
 #   open | shut                                                the public address, api.atshack.com/job-feed (main session only)
 #   undo                                                       everything out: address, services, list, people's saved searches, files
 # It never touches atshack-api, the watcher, rex-queue or the docker daemon's settings.
 set -euo pipefail
-HERE=/opt/job-feed; ETC=/etc/job-feed; SRV=/srv/job-feed; DISK=/var/lib/job-feed.img; DISK_GB=${DISK_GB:-20}; KEEP_GB=6; DB=job-feed-db; DB_UID=10030
+HERE=/opt/job-feed; ETC=/etc/job-feed; SRV=/srv/job-feed; DISK=/var/lib/job-feed.img; DISK_GB=${DISK_GB:-20}; KEEP_GB=${KEEP_GB:-8}; DB=job-feed-db; DB_UID=10030
 IMAGE=${IMAGE:-postgres:17-bookworm}; NODE_IMAGE=${NODE_IMAGE:-node:22-bookworm-slim}
 LIVE=${LIVE:-/etc/caddy/Caddyfile}; KEPT=${KEPT:-/opt/atshack-api/Caddyfile}; SNIP=${SNIP:-/etc/caddy/job-feed.caddy}; RELOAD=${RELOAD:-systemctl reload caddy}; PROBE=${PROBE:-https://api.atshack.com}
 UNITS="job-feed.service job-feed-db.service job-feed-refresh.service job-feed-refresh.timer"
@@ -28,7 +30,8 @@ install_() {
 }
 # is there room for all of it? Asked before anything is fetched. Once the list's own disk is there, only the server's reserve counts
 room() {
-  local free need=$KEEP_GB; free=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); [ -e $DISK ] || need=$((DISK_GB + 2 + KEEP_GB))
+  local free need=$KEEP_GB; free=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+  if [ -e $DISK ]; then need=$((KEEP_GB + DISK_GB - $(du -BG $DISK | cut -dG -f1))); else need=$((DISK_GB + 2 + KEEP_GB)); fi      # the file may hold less than its full size: the rest is taken by setup
   [ "$free" -ge $need ] || die "NOT ENOUGH ROOM: $free GB free, $need needed. Nothing was changed"
 }
 
@@ -77,9 +80,7 @@ S
   [ "$(sql feed -At -c "select to_regclass('public.job_feed_jobs_next') is not null")" = f ] || echo "note: a half made list is there; the next refresh clears it"
   local s; s=$(mktemp); $HERE/node/bin/node $HERE/app/server/job-feed/schema.mjs > "$s"; { echo 'set role feed_load;'; sed 's/^revoke all on schema public from public; grant usage on schema public to feed_app;$/reset role; revoke all on schema public from public; grant usage on schema public to feed_app; set role feed_load;/' "$s"; } | sql feed; rm -f "$s"
   if [ "$(sql feed -At -c 'select count(*) from job_feed_places')" -lt 60000 ]; then { echo "begin; truncate job_feed_places; copy job_feed_places from stdin with (format csv, header true);"; sed -e '$a\' $HERE/app/supabase/seed/us_places.csv; printf '\\.\ncommit; analyze job_feed_places;\n'; } | sql feed; fi
-  systemctl enable -q job-feed.service job-feed-refresh.timer; systemctl restart job-feed.service
-  # starting the timer also starts a refresh (its "10 minutes after boot" is long over): only once there is a list. The first one is `refresh`, by hand or by `go`
-  [ -z "$(sql feed -At -c 'select loaded_at from job_feed_settings')" ] || systemctl start job-feed-refresh.timer
+  systemctl enable -q job-feed.service; systemctl restart job-feed.service
   for _ in $(seq 30); do health >/dev/null 2>&1 && break; sleep 1; done; health
 }
 database() {
@@ -107,7 +108,7 @@ refresh() {  # waits for the end and shows it
   local ok=0 u=job-feed-refresh.service; case "$(systemctl is-active $u)" in activating|active) [ "$(systemctl show -p SubState --value $u)" = auto-restart ] || die "a refresh is running";; esac
   systemctl stop $u 2>/dev/null || true; systemctl reset-failed $u 2>/dev/null || true
   echo "${1:-run}" | install -m 644 -o job-feed-load -g job-feed-load /dev/stdin $SRV/state/now
-  systemctl start $u || ok=1; cat $SRV/state/refresh.json; echo; [ $ok = 1 ] || systemctl start job-feed-refresh.timer; return $ok
+  systemctl start $u || ok=1; cat $SRV/state/refresh.json; echo; return $ok
 }
 # After a hard stop of Postgres in the middle of a load, the unfinished table's files (up to 3 GB) stay on the disk and no table knows them. Postgres never
 # cleans these. Taken away here: numbered files of this database that no table has, older than 10 minutes, and only while no load is running.
@@ -122,10 +123,27 @@ S
 )
   echo "swept $n left-over files"
 }
+timer() {  # turning it on also starts one run at once, which ends at once when the list is under 12 hours old
+  case "${1:-}" in
+    on) health | grep -q 'list up to date' || die "no good list yet"; systemctl enable -q --now job-feed-refresh.timer; systemctl list-timers job-feed-refresh.timer --no-pager --no-legend;;
+    off) systemctl disable -q --now job-feed-refresh.timer; echo "the daily run is off";;
+    *) die "timer on | timer off";;
+  esac
+}
+# The API goes first: its page is asked every 15 seconds while we load and check. Three times in a row slow or wrong, and our work is stopped, nothing else
+mind() {
+  local bad=0 r; : > "$1"
+  while :; do
+    r=$(curl -s -m 10 -o /dev/null -w '%{http_code} %{time_total}' "$PROBE/docs" || true); echo "$(date +%s) $r" >> "$1"
+    if awk -v m="${MIND_S:-1.0}" '{ exit !($1 == 200 && $2 < m) }' <<< "$r"; then bad=0; else bad=$((bad + 1)); fi
+    if [ $bad -ge 3 ]; then echo "$(date +%s) STOPPED" >> "$1"; echo "ALARM: the API is slow or away ($r): our load is stopped" >&2; systemctl stop job-feed-refresh.service job-feed-check.service 2>/dev/null || true; return; fi
+    sleep 15
+  done
+}
 back() { systemd-run -q --wait --pipe -p User=job-feed-load -p LoadCredential=load:$ETC/load.pass -E PGHOST=$SRV/socket $HERE/node/bin/node $HERE/app/server/job-feed/load.mjs --back; }
 check() {  # the door and the speed with invented people, on 127.0.0.1 only. The switch is on for its minute, then as it was
   local was bad=0; was=$(sql feed -At -c 'select enabled from job_feed_settings'); on >/dev/null
-  systemd-run -q --wait --pipe --collect -p User=job-feed -p Group=job-feed -p LoadCredential=app:$ETC/app.pass -p CPUWeight=25 -p CPUQuota=${CHECK_CPU:-150%} -p MemoryMax=1500M -p Nice=5 -E PGHOST=$SRV/socket $HERE/node/bin/node $HERE/app/server/job-feed/live_check.mjs "${1:-100}" || bad=1
+  systemd-run -q --wait --pipe --collect --unit job-feed-check -p User=job-feed -p Group=job-feed -p LoadCredential=app:$ETC/app.pass -p CPUWeight=25 -p CPUQuota=${CHECK_CPU:-150%} -p MemoryMax=1500M -p Nice=5 -E PGHOST=$SRV/socket $HERE/node/bin/node $HERE/app/server/job-feed/live_check.mjs "${1:-100}" || bad=1
   [ "$was" = t ] || off >/dev/null; return $bad
 }
 status() {
@@ -154,6 +172,7 @@ shut() {
 # Looks first, then installs, loads the list, checks rights and speed, and only when all of that is good opens the address. Stops at the first thing that is not
 # good: until the last step nothing is reachable from outside. It can be started again at any time and goes on where it was.
 go() {
+  local closed=0; case "${1:-}" in --closed) closed=1;; "") ;; *) die "go or go --closed";; esac
   [ "$(id -u)" = 0 ] || die "run it as root"; local c; for c in docker caddy python3 curl systemctl mkfs.ext4 flock; do command -v $c >/dev/null || die "$c is missing"; done
   python3 -c 'import venv, ensurepip' 2>/dev/null || die "python3-venv is missing"; docker info >/dev/null 2>&1 || die "docker does not answer"
   echo "1/6 looking"; room; [ "$(awk '/MemAvailable/ { print int($2 / 1048576) }' /proc/meminfo)" -ge 12 ] || die "less than 12 GB of memory free"
@@ -162,19 +181,21 @@ go() {
   echo "2/6 installing"; [ "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" = $HERE ] || install_
   exec 9>/run/job-feed-go.lock; flock -n 9 || die "it is running already"
   local m=$HERE/app/server/job-feed/measure.mjs n=$HERE/node/bin/node; echo "3/6 the database and the service"; setup
-  EVERY=5 $n $m ask "$PROBE/v1/usage" 60 /run/job-feed-before.csv / $SRV; EVERY=5 $n $m ask "$PROBE/v1/usage" 14400 /run/job-feed-while.csv / $SRV 9>&- & local asker=$!; trap "kill $asker 2>/dev/null" EXIT
+  EVERY=5 $n $m ask "$PROBE/v1/usage" 60 /run/job-feed-before.csv / $SRV; EVERY=5 $n $m ask "$PROBE/v1/usage" 14400 /run/job-feed-while.csv / $SRV 9>&- & local asker=$!; mind /run/job-feed-mind.txt 9>&- & local minder=$!; trap "kill $asker $minder 2>/dev/null" EXIT
   if health | grep -q 'list up to date'; then echo "4/6 the list is there already"; else echo "4/6 the first load, about half an hour or more"; refresh || die "the load did not work, see above. Nothing is open"; fi
   echo "5/6 rights and speed"; check 100 || die "a check failed, see above. Nothing is open"
-  kill $asker 2>/dev/null || true; trap - EXIT; echo "the API before (in ms; 401 is its usual answer without a key):"; $n $m sum /run/job-feed-before.csv; echo "the API while loading and checking:"; $n $m sum /run/job-feed-while.csv
-  echo "6/6 opening"; on; open; echo "LIVE. The way back: $HERE/ctl.sh undo   (only the address: shut)"
+  kill $asker $minder 2>/dev/null || true; trap - EXIT; ! grep -q STOPPED /run/job-feed-mind.txt || die "the API was slow or away while we worked. Nothing is open"
+  echo "the API before (in ms; 401 is its usual answer without a key):"; $n $m sum /run/job-feed-before.csv; echo "the API while loading and checking:"; $n $m sum /run/job-feed-while.csv
+  if [ $closed = 1 ]; then echo "6/6 not opened, as asked: no address, no daily run, switch $(sql feed -At -c "select case when enabled then 'ON' else 'off' end from job_feed_settings")"; return; fi
+  echo "6/6 opening"; timer on; on; open; echo "LIVE. The way back: $HERE/ctl.sh undo   (only the address: shut)"
 }
 api() { curl -s -m 5 -o /dev/null -w '%{http_code}' "$PROBE/v1/usage" || true; }
 undo() {
   shut; systemctl disable -q --now job-feed-refresh.timer job-feed-refresh.service job-feed.service job-feed-db.service 2>/dev/null || true
   docker rm -f $DB >/dev/null 2>&1 || true; systemctl disable -q --now 'srv-job\x2dfeed.mount' 2>/dev/null || true; mountpoint -q $SRV && die "the disk is still in use"
   local u; for u in $UNITS 'srv-job\x2dfeed.mount'; do rm -f "/etc/systemd/system/$u"; done; systemctl daemon-reload; systemctl reset-failed 'job-feed*' 2>/dev/null || true
-  rm -rf $DISK $ETC $SRV; for u in job-feed job-feed-load job-feed-db; do userdel $u 2>/dev/null || true; done; docker image rm "$IMAGE" "$NODE_IMAGE" >/dev/null 2>&1 || true
+  rm -rf $DISK $ETC $SRV; for u in job-feed job-feed-load job-feed-db; do userdel $u 2>/dev/null || true; done; docker image rm "$IMAGE" >/dev/null 2>&1 || true
   rm -rf $HERE; echo "gone: address, services, list, saved searches, files"
 }
 cmd=${1:-}; [ $# -gt 0 ] && shift
-case "$cmd" in install) install_;; go|setup|status|refresh|sweep|back|on|off|open|shut|undo|health|sql|check) "$cmd" "$@";; *) die "go (everything), undo (everything out), setup, status, refresh, back, on, off, open, shut, undo";; esac
+case "$cmd" in install) install_;; go|setup|status|refresh|sweep|back|on|off|open|shut|undo|health|sql|check|timer) "$cmd" "$@";; *) die "go (everything), go --closed, timer, undo (everything out), setup, status, refresh, back, on, off, open, shut, undo";; esac

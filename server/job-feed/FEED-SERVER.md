@@ -22,6 +22,8 @@ bash /root/job-feed-src/server/job-feed/ctl.sh go
 /opt/job-feed/ctl.sh status    how it is
 ```
 
+`ctl.sh go --closed` does the same without the last step: no address, no daily run, switch off. While it works it asks the API's page every 15 seconds and stops itself when that is slow or wrong three times in a row. `ctl.sh timer on` starts the daily run.
+
 ## Measured
 
 **The list** (whole U.S., 30 days, source file of December 30, 14:30 UTC)
@@ -40,7 +42,7 @@ bash /root/job-feed-src/server/job-feed/ctl.sh go
 
 The jobs table is 4.0 GB, 67 MB of it indexes. The database used 0.9 GB of memory after the speed test.
 
-**On your disk:** 20 GB are set aside for the list, plus about 1 GB for the two Docker images. So about 9 of your 30 GB stay free, and the list can never take more. `go` refuses to start below 28 GB free. If that is too tight, use `DISK_GB=16 bash ctl.sh go`. That leaves little room for the list to grow.
+**On your disk:** 20 GB are set aside for the list, plus about 1 GB for the two Docker images. So about 9 of your 30 GB stay free, and the list can never take more. `go` refuses to start below 30 GB free, and a refresh stops when the server has less than 8. If that is too tight, use `DISK_GB=16 bash ctl.sh go`. That leaves little room for the list to grow.
 
 **100 people at once** (same second, different searches in 12 cities, two resumes each, limited to one and a half processors for the service and the same for the database)
 
@@ -94,7 +96,7 @@ The one slow answer came while the big table was written to disk. The database n
 
 **Caddy**, tried here on port 8443 with Caddy 2.6.2: valid, and opening and shutting put back exactly the same Caddyfile. The rest of the API answers as before. With a broken piece, or when the API does not answer after the change, the old file comes back by itself. With the service down, only `/job-feed` answers 502.
 
-**Undo**, tried in the middle of a refresh: done in 6 s. Address, services, users, folders, the 20 GB and the database image were gone, the Caddyfile was the old one and the API answered. It also removes the Node image now, which it left behind in that try.
+**Undo**, tried in the middle of a refresh: done in 6 s. Address, services, users, folders, the 20 GB and the database image were gone, the Caddyfile was the old one and the API answered. The Node image stays: it was on the real server before us.
 
 **`go` from nothing to open**, once more with the finished code: 47 min 50 s, 1,177,159 jobs, every check good, the address open at the end. The neighbour, asked 2,871 times: half in 4.7 ms, 95 of 100 in 7.2 ms, slowest 90 ms, none failed. 100 first lists at once: half in 9.8 s, all in 16 s.
 
@@ -135,7 +137,7 @@ Closed jobs drop out in two ways: a job that left the source's list is gone afte
 
 ## Left to do on the server, in this order
 
-1. **Is there room?** `df -h /` must show 28 GB free, `free -g` 12 GB available. Not enough: nothing is changed, `go` says so.
+1. **Is there room?** `df -h /` must show 30 GB free (20 for the list, 2 for images, 8 that always stay for the API), `free -g` 12 GB available. Not enough: nothing is changed, `go` says so.
 2. **Check Supabase's row rules** in its SQL editor. Every line must show `true`, and `resumes`, `subscriptions` and `profiles` each need a SELECT rule with `auth.uid()`:
    ```sql
    select relname, relrowsecurity from pg_class where relname in ('resumes','subscriptions','profiles') and relnamespace = 'public'::regnamespace;
@@ -145,7 +147,7 @@ Closed jobs drop out in two ways: a job that left the source's list is gone afte
 4. **Run `go`** (top of this page), inside `tmux` so a lost connection does not stop it. Allow one to two hours. At the end it prints the API's times before and while loading. If they got worse, run `ctl.sh undo`.
 5. **Point your watcher** at `https://api.atshack.com/job-feed/health` and let it look for the words `list up to date`. Without this nobody hears the alarm.
 6. **The page is not connected yet.** `account.html` still asks Supabase. In its own release: replace `window.SUPABASE_URL + '/functions/v1/job-feed'` with `'https://api.atshack.com/job-feed'`, and set `window.ATS_JOB_FEED = 1` in `auth-config.js`. Until then no customer sees anything.
-7. **The next day** look at `ctl.sh status`. The refresh starts at 21:40 UTC.
+7. **The next day** look at `ctl.sh status`. The refresh starts at 4:30 AM Central.
 
 Saved searches are only in this database, and there is no backup of them. If the disk is lost, people type their search again.
 
