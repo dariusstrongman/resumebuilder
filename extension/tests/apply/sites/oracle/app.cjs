@@ -19,7 +19,7 @@ const LEVEL = { postalCode: 'GeoElement5', city: 'GeoElement4', region1: 'GeoEle
 
 // what: { token, draft, slowMs, failUpload, applied, codes, unverified, closed, visitor }
 async function serve(page, flow, link, what = {}) {
-  const url = new URL(link), HOST = url.origin, log = { drafts: [], files: [], sent: 0, asked: [], errors: [] };
+  const url = new URL(link), HOST = url.origin, log = { drafts: [], files: [], sent: 0, posts: [], asked: [], errors: [] };
   const settings = JSON.parse(read('settings.json'));
   Object.assign(settings.app, { apiBaseUrl: HOST, uiBaseUrl: '/hcmUI', faHostUrl: '', siteName: 'Harbor Co', siteNumber: 'CX_1', siteCode: 'CX_1', siteURLName: flow.site, cdnUrl: CDN, customHeaders: [], customWidgets: [], customIcons: [], images: {}, footerMode: 0, headerMode: 0,
     siteLang: flow.lang || 'en', languages: [{ code: 'en', label: 'English', direction: 'ltr', fusionCode: 'US' }, { code: 'es', label: 'Español', direction: 'ltr', fusionCode: 'E' }] });
@@ -52,6 +52,7 @@ async function serve(page, flow, link, what = {}) {
     return hits.map((place) => ({ geographyName: place[at], displayName: place[at], geoElement1: 'US', geoElement2: state(place), ...(level > 2 ? { geoElement3: place[2] } : {}), ...(level > 3 ? { geoElement4: place[3] } : {}), ...(level > 4 ? { geoElement5: place[4] } : {}) }))
       .filter((each, i, all) => all.findIndex((other) => JSON.stringify(other) === JSON.stringify(each)) === i);
   };
+  page.on('console', (message) => { if (message.type() === 'error' && !/ERR_|CSS file|Geoloc/.test(message.text())) log.errors.push(message.text().slice(0, 400)); });
   page.on('pageerror', (error) => log.errors.push(String(error.stack || error.message).slice(0, 300)));
   await page.route('**/*', async (route) => {
     const request = route.request(), at = new URL(request.url()), where = decodeURIComponent(at.pathname + at.search), method = request.method();
@@ -64,6 +65,9 @@ async function serve(page, flow, link, what = {}) {
     if (/globalSettings/.test(where)) return json(global);
     if (/translations/.test(where)) return route.fulfill({ contentType: 'application/json', body: read(/language=es/.test(where) ? 'words-es.json' : 'words-en.json') });
     log.asked.push(method + ' ' + where.replace(/.*resources\/latest/, '').slice(0, 160));
+    // Oracle checks a form by asking to save it in a trial mode, and says "good" with an error number and these words
+    if (request.headers()['ora-irc-validation-mode'] === 'Y') return route.fulfill({ status: 400, contentType: 'text/plain', body: what.refuse || 'IRC-Candidate Data Validation Successful (IRC--1) IRC-PII Validation Successful (IRC--1) IRC-Education Validation Successful (IRC--1) IRC-PreviousExp Validation Successful (IRC--1) IRC-Certification Validation Successful (IRC--1) IRC-Candidate Citizenship Validation Successful' });
+    if (/\/page\//.test(where)) return json({ pageCode: 1, sections: [], params: {} });
     if (/ApplyFlows/.test(where)) return items([restFlow]);
     if (/ProfileImportConfigs/.test(where)) return items([{ Provider: 'RESUME_PARSER', ActiveFlag: true }]);
     if (/RequisitionDetails/.test(where)) return what.closed ? items([]) : items([{ Id: flow.number, Title: flow.job, PrimaryLocation: 'Tacoma, WA', PrimaryLocationCountry: what.visitor || 'US', ContentLocale: 'en', ExternalDescriptionStr: 'Work at Harbor Co', requisitionFlexFields: [], secondaryLocations: [], workLocation: [], otherWorkLocations: [], media: [], skills: [] }]);
@@ -71,7 +75,7 @@ async function serve(page, flow, link, what = {}) {
       const sent = JSON.parse(request.postData() || '{}');
       if (what.code && !sent.ShortCode && !sent.shortCode) return json({ accessCode: null, challengeFlag: true, cookieMatchedFlag: true }, 201);
       if (what.code && (sent.ShortCode || sent.shortCode) !== what.code) return route.fulfill({ status: 400, contentType: 'text/plain', body: 'ORA_IRC_INVALID_CODE' });
-      return json({ accessCode: 'ac1', candidateNumber: what.known ? '77' : null, challengeFlag: false, cookieMatchedFlag: true, draftUser: !what.known, consumerResponse: null }, 201);
+      return json({ accessCode: 'ac1', candidateNumber: what.known || sent.ShortCode || sent.shortCode ? '77' : null, challengeFlag: false, cookieMatchedFlag: true, draftUser: !(what.known || sent.ShortCode || sent.shortCode), consumerResponse: null }, 201);
     }
     if (/JobApplicationDrafts.*attachments/.test(where)) {
       if (method === 'POST') { if (what.failUpload) return route.fulfill({ status: 400, contentType: 'text/plain', body: 'ORA_IRC_ATTACHMENT_FAILED' }); const sent = JSON.parse(request.postData()); const made = { APPDraftId: 555, Id: ++id, Category: sent.Category, Type: 'document', Attachment: sent.Attachment, Title: sent.Attachment }; attached.push(made); log.files.push(sent.Category + ' ' + sent.Attachment); return json(made, 201); }
@@ -93,7 +97,9 @@ async function serve(page, flow, link, what = {}) {
     if (/profileContentItems/.test(where)) return items(lists.degrees.map(([ContentItemId, Name]) => ({ ContentItemId, Name })));
     if (/educationInstitutions/.test(where)) { const exact = where.match(/Name='([^']+)'/i)?.[1], like = where.match(/LIKE UPPER\('\*([^*]*)\*'\)/i)?.[1]; return items(lists.schools.map((Name, i) => ({ EstablishmentId: 500 + i, Name })).filter(({ Name }) => (!exact || Name === exact.replace(/\+/g, ' ')) && (!like || Name.toLowerCase().includes(like.replace(/\+/g, ' ').toLowerCase())))); }
     if (/nameTitles/.test(where)) return items(['Mr.', 'Mrs.', 'Ms.', 'Dr.'].map((Meaning) => ({ LookupCode: Meaning.toUpperCase(), Meaning })));
-    if (/JobApplications/.test(where)) { if (method !== 'GET') { log.sent++; return json({ SubmissionId: 1, RequisitionNumber: flow.number }, 201); } return items(what.applied ? [{ SubmissionId: 1, RequisitionNumber: flow.number, IsConfirmed: true, ConfirmedFlag: true, ActiveFlag: true, SubmissionDate: '2026-12-01T10:00:00+00:00' }] : []); }
+    if (/JobApplications/.test(where)) { if (method !== 'GET') { const sent = JSON.parse(request.postData() || '{}'); if (sent.Questionnaires || sent.questionnaires || !log.sent) log.sent++; log.posts.push(sent); return json({ SubmissionId: 1, RequisitionNumber: flow.number, RemainingSubmissions: 2, RemainingSubmission: 2, Remaining: 2, AssessmentFlag: false, hiringJobApplications: [] }, 201); } return items(what.applied ? [{ SubmissionId: 1, RequisitionNumber: flow.number, IsConfirmed: true, ConfirmedFlag: true, ActiveFlag: true, SubmissionDate: '2026-12-01T10:00:00+00:00' }] : []); }
+    if (/CandidateSitePreferences/.test(where)) return json({ CandidateNumber: '77', SiteNumber: 'CX_1', siteTCPreferences: [{ preferredLocations: [], preferredJobFamilies: [], preferredJobFunctions: [] }], sitePreferences: [], preferences: [], items: [], OptInCommunicationFlag: false });
+    if (/recruitingCECandidates\/77\?/.test(where)) return json({ CandidateNumber: '77', DisplayName: 'Invented Person', Email: '', citizenships: [], CandidatePIIData: [] });
     if (/recruitingCECandidates/.test(where) && method !== 'GET') return json({ CandidateNumber: '77' }, 201);
     return items([]);
   });

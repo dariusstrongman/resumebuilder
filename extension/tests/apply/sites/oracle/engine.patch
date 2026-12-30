@@ -104,6 +104,7 @@
      return report;
    }
  
+-  const formOf = () => site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
 +  // once more, just before the person leaves the page: what no longer holds our value goes back on their list
 +  function again(report) {
 +    const lost = report.plan.filter(({ item, want, key }) => !theirs.has(item.el) && !(item.el.isConnected && check(item, want, key)));
@@ -112,7 +113,7 @@
 +    return lost.length;
 +  }
 +
-   const formOf = () => site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
++  const formOf = () => site.step ? site.form() : site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
      .sort((a, b) => b.querySelectorAll('input,select,textarea').length - a.querySelectorAll('input,select,textarea').length)[0] || null;
 -  return { run, collect, decide, formOf, valueNow, norm, write: put, site };
 +  return { run, again, collect, decide, formOf, valueNow, norm, write: put, site };

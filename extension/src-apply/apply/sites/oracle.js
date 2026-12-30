@@ -41,6 +41,8 @@
     if (isPrefix(el)) text = 'Phone country code';
     const part = el.id?.match(/^(month|day|year)-/)?.[1];
     if (part) text += ': ' + part;
+    // Oracle has asked for name and phone in its own block. A second time, among the employer's questions, it is often a reference or a relative
+    if (/^(disqualification-questions|static-questionnaire)$/.test(kind) && /^(?:your )?(?:first|last|full|family|given)? ?name\b|\b(?:phone|mobile)\b/i.test(text)) text += ' (asked again)';
     if (PRIVATE[kind]) text = PRIVATE[kind] + ': ' + text;
     return text + (needed(row) && !isPrefix(el) ? ' *' : '');
   }

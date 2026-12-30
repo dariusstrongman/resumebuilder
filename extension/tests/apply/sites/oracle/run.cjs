@@ -48,10 +48,11 @@ const look = (page, fields) => page.evaluate((fields) => {
 }, fields);
 
 // the test person answers what is still open and needed, as people do: real clicks, real keys
-async function person(page, fields, truth, who) {
-  const signed = await page.evaluate(() => ['firstName', 'lastName'].map((name) => document.querySelector(`.apply-flow-section input[name="${name}"]`)?.value || '').join(' ')).catch(() => '');
-  const rowOf = (field) => page.locator('.apply-flow-section:visible .input-row:visible', { has: page.locator('.input-row__label', { hasText: field.label }) }).filter({ hasNot: page.locator('.input-row') }).first();
-  const choose = async (box, text, exact) => { await box.click(); await box.fill(text); const list = page.locator(`[id="${await box.getAttribute('id')}-listbox"] [role=option]`); await list.filter({ hasText: exact || text }).first().click({ timeout: 6000 }); };
+async function person(page, fields, truth, who, flow) {
+  const sign = () => page.evaluate(() => ['firstName', 'lastName'].map((name) => document.querySelector(`.apply-flow-section input[name="${name}"]`)?.value || '').join(' ')).catch(() => '');
+  const words = (text) => new RegExp('^\\s*' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '\\s*\\*?\\s*$');
+  const rowOf = (field) => page.locator('.apply-flow-section:visible .input-row:visible', { has: page.locator('.input-row__linebreak, .input-row__label-text', { hasText: words(field.label) }) }).filter({ hasNot: page.locator('.input-row') }).first();
+  const choose = async (box, text, exact) => { await box.click(); await box.fill(text); const list = page.locator(`[id="${await box.getAttribute('aria-controls')}"] [role=option]`); await list.filter({ hasText: exact || text }).first().click({ timeout: 6000 }); };
   const place = { robin: ['98402', /98402/], ana: ['62704', /62704/], devon: ['78701', /78701/] }[who];
   for (const [i, field] of fields.entries()) {
     if (truth[i] || !field.required || field.kind === 'tiles') continue;
@@ -59,13 +60,14 @@ async function person(page, fields, truth, who) {
     try {
       if (field.kind === 'file') await page.locator('resume-upload-button input[type=file]').setInputFiles({ name: 'mine.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
       else if (field.kind === 'country') await choose(row.locator('input[role=combobox]'), 'United States', /^United States$/);
+      else if (say) await choose(row.locator('input[role=combobox]'), { city: { robin: 'Tacoma', ana: 'Springfield', devon: 'Austin' }, region2: { robin: 'WA', ana: 'IL', devon: 'TX' } }[field.name][who]);
       else if (field.name === 'postalCode') await choose(row.locator('input[role=combobox]'), place[0], place[1]);
-      else if (say) continue;   // follows from the ZIP code
+      else if (say && !flow.free) continue;   // follows from the ZIP code
       else if (field.kind === 'phone') await row.locator('input[type=tel]').pressSequentially('2125550100');
       else if (field.kind === 'date') { const boxes = row.locator('input[role=combobox]'); await choose(boxes.nth(0), 'March', /^March$/); await choose(boxes.nth(1), '4', /^4$/); await choose(boxes.nth(2), '2027', /^2027$/); }
       else if (field.kind === 'radio' || field.kind === 'checks') await row.locator('label[for]').filter({ hasText: field.options.at(-1) }).last().click();
       else if (/pills/.test(field.kind) || field.kind === 'select') { const pill = row.locator('.cx-select-pill-section', { hasText: field.options.at(-1) }); if (await pill.count()) await pill.first().click(); else await choose(row.locator('input[role=combobox]'), field.options.at(-1)); }
-      else { const box = row.locator('input,textarea').first(); await box.click(); await box.pressSequentially(field.name === 'fullName' ? signed.trim() || 'x' : 'Typed by the person'); await box.blur(); }
+      else { const box = row.locator('input,textarea').first(); await box.click(); await box.pressSequentially(field.name === 'fullName' ? await sign() : 'Typed by the person'); await box.blur(); }
     } catch (error) { throw new Error(`test person at "${field.label}": ${error.message.split('\n')[0]}`); }
   }
 }
@@ -128,7 +130,7 @@ async function one(browser, code, back, flow, who, what = {}) {
       out.steps.push(row);
       if (what.list) console.log(JSON.stringify({ step: step.name, who, report, truth, tiles }, null, 1));
       // the person does the rest, and goes on or sends
-      await person(page, step.fields, truth, who);
+      await person(page, step.fields, truth, who, flow);
       for (const field of step.fields.filter((each) => each.kind === 'tiles' && each.required)) await ownTile(page, field, flow);
       const lost = await page.evaluate(() => applyFill.again?.(window.__report) ?? -1);
       if (lost > 0) out.wrong.push(`${step.name} ${who} ${lost} answers were gone when the page was left`);
@@ -142,11 +144,20 @@ async function one(browser, code, back, flow, who, what = {}) {
       await page.evaluate(() => document.querySelector('[data-test=go]')?.removeAttribute('data-test'));
     }
     // sent: the thank-you words, and what Oracle itself holds
-    if (what.unverified !== undefined) await page.waitForSelector('.pin-code-input').then(() => stopAt('code'));
+    // a new applicant gets a code by mail after sending: "You're almost done" is not yet a yes
+    if (await page.waitForSelector('.apply-flow-summary-pin-code-required .pin-code-input', { timeout: 9000 }).catch(() => null)) {
+      await stopAt('code');
+      if (await page.evaluate(() => applyFill.site.received())) out.wrong.push('received() before the code was given');
+      if (await page.evaluate(() => !!applyFill.formOf())) out.wrong.push('took the code page for the form');
+      await page.waitForTimeout(500);
+      for (let i = 0; i < 6; i++) await page.locator('.pin-code-input__input').nth(i).fill('246810'[i]);
+      await page.locator('.pin-code-verification button[type=submit]').click();
+      out.askedCode = true;
+    }
     const thanks = await page.waitForFunction(() => applyFill.site.received(), null, { timeout: 12000 }).then((hit) => hit.jsonValue()).catch(() => '');
     out.received = thanks;
-    if (!thanks) { out.notes.push('no thank-you seen: ' + page.url().replace(/.*\/sites/, '') + ' ' + (await page.locator('.input-row__validation:visible, .notifications__item-message:visible').allInnerTexts()).join(' / ').slice(0, 200)); }
-    out.held = log.held?.(); out.files = log.files; out.errors = log.errors;
+    if (!thanks) { if (process.env.OUT) await page.screenshot({ path: process.env.OUT + '/end.png' }); out.html = await page.evaluate(() => [...document.querySelectorAll('.notifications, .cx-notifications, notifications, cx-notifications')].map((el) => el.outerHTML.replace(/ data-bind="[^"]*"/g, '')).join('\n').slice(0, 1500)); out.notes.push('no thank-you seen: ' + page.url().replace(/.*\/sites/, '') + ' ' + (await page.locator('.input-row__validation:visible, .notifications__item-message:visible').allInnerTexts()).join(' / ').slice(0, 200)); }
+    out.sent = log.sent; out.posts = log.posts; out.held = log.held?.(); out.files = log.files; out.errors = log.errors; out.asked = log.asked.slice(-14);
     if (out.held) check(out, who);
   } catch (error) { out.failed = error.message.split('\n')[0]; if (process.env.OUT) await page.screenshot({ path: `${process.env.OUT}/fail-${flow.id}-${who}.png`, fullPage: true }).catch(() => {}); }
   await context.close();
