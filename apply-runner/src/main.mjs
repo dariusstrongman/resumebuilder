@@ -7,6 +7,7 @@ import path from 'node:path';
 import { Box } from './box.mjs';
 import { browsers } from './boxes.mjs';
 import { loadEngine } from './engine.mjs';
+import { codes } from './mail-codes.mjs';
 import { phone } from './phone.mjs';
 import { Runner } from './runner.mjs';
 import { Store } from './store.mjs';
@@ -19,7 +20,7 @@ delete env.RUNNER_KEY;   // no child process inherits it
 const switches = JSON.parse(fs.readFileSync(env.RUNNER_SWITCHES || path.join(import.meta.dirname, '../switches.json')));
 const store = new Store(env.RUNNER_DB, box, engine, { switches, lease: num('RUNNER_LEASE', 30000) });
 const runner = new Runner({ store, engine, chromium, local: num('RUNNER_LOCAL', 0), name: env.RUNNER_NAME || undefined, slots: num('RUNNER_SLOTS', 4), perHost: num('RUNNER_PER_HOST', 2), holdMs: num('RUNNER_HOLD', 600000), sandbox: env.RUNNER_SANDBOX !== 'off',
-  temp: env.RUNNER_TEMP || path.join(os.tmpdir(), 'apply-runner'), hooks: { error: (error) => console.error(JSON.stringify({ error: String(error.message).split('\n')[0].slice(0, 200) })) } });
+  temp: env.RUNNER_TEMP || path.join(os.tmpdir(), 'apply-runner'), hooks: { ...(env.RUNNER_MAIL ? { code: codes({ socket: env.RUNNER_MAIL }) } : {}), error: (error) => console.error(JSON.stringify({ error: String(error.message).split('\n')[0].slice(0, 200) })) } });
 const web = await phone({ store, runner, port: num('RUNNER_PORT', 0) });
 runner.start();
 console.log(JSON.stringify({ ready: runner.name, address: web.address }));

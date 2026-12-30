@@ -19,7 +19,7 @@ s = await w.settled(113); t.ok(s.step === 'needs' && s.code === 'honest' && !cou
 s = await w.settled(106); t.ok(s.step === 'failed' && s.code === 'closed-job', 'a closed job: failed', s);
 s = await w.settled(108); t.ok(s.step === 'held' && count(108) === 1 && s.live, 'in, but a code is needed: confirm with employer, and the page is open for it', s);
 s = await w.settled(109); t.ok(s.step === 'needs' && s.code === 'refused' && !count(109), 'the page refuses an answer: needs you', s);
-s = await w.settled(110); t.ok(s.step === 'needs' && s.code === 'gone' && count(110) === 1, 'a "Next" that sent without a word: needs you', s);
+s = await w.settled(110); t.ok(s.step === 'needs' && s.code === 'gone' && count(110) === 1, 'a "Next" that sent without a word: needs you', [count(110), s.job.tries, company.log.filter((each) => /\/110/.test(each.path || each.url)).map((each) => [each.method, each.path || each.url]), s]);
 s = await w.settled(111); t.ok(s.step === 'sent' && count(111) === 1, 'a slow page', s);
 s = await w.settled(112); t.ok(s.step === 'needs' && s.code === 'refused' && count(112) === 1, 'the site did not take it after the click: needs you, no second click', s);
 const agent = company.log.find((each) => /greenhouse/.test(each.host)).agent;
