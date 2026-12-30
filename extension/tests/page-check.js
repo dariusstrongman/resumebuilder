@@ -49,7 +49,13 @@ globalThis.jobCheck = (selector) => {
   const shown = flat(paneText + ' ' + document.title);
   const around = [...new Set(paneText.split('\n').map((line) => line.trim()).filter((line) => line && !known.includes(flat(line))))];
   // the pay and shift lines often stand above the text: read right, only in another box of the same panel
-  result.extra = result.extra.filter((run) => !shown.includes(flat(run)));
+  // the "Job details" block (pay, shift, benefits) is wanted too, so it never makes a LOOK by itself
+  const details = [...document.querySelectorAll('[data-testid="structured-job-summary"]')].map((el) => flat(el.textContent)).join(' ');
+  const everywhere = shown + ' ' + details + ' ' + flat(document.body.innerText);
+  const rawLines = raw.split('\n').filter((line) => flat(line));
+  const unseen = rawLines.filter((line) => !everywhere.includes(flat(line)));
+  const elsewhere = result.extra.length > 0 && !unseen.length;
+  result.extra = result.tooLong ? [] : result.extra.length ? unseen : [];
   const fields = { title: job.title || '', company: job.company || '', place: job.place || '' };
   const notShown = Object.entries(fields).filter(([, value]) => value && !flat(value).split(/;/).every((part) => shown.includes(part))).map(([name]) => name);
   const collapsed = !!pane && [...pane.querySelectorAll('button,a,[role="button"]')].some((el) => /^\W*(show|see|read|view) (more|full.{0,20})\W*$/i.test(el.textContent) && jobReader.seen(el));
@@ -60,6 +66,6 @@ globalThis.jobCheck = (selector) => {
     verdict: good ? 'SAME' : 'LOOK', page: location.hostname + location.pathname.slice(0, 60), popup: job.state === 'found' ? 'shows the job' : job.state === 'check' ? 'asks to check: ' + job.why : 'no job', ms,
     ...fields, notShownOnPage: notShown, wordsOnPage: total, wordsRead: words(raw).length, wordsSent: words(after.text).length,
     missing: cap(result.missing, 15), extra: cap(result.extra, 15), cutOnPurpose: cap(after.cut.map((each) => each.why + ': ' + each.text), 12),
-    aroundTheText: cap(around, 25), moreHiddenBehindAButton: collapsed, ...(result.tooLong ? { note: 'too long to compare' } : {})
+    alsoReadFromJobDetails: elsewhere, aroundTheText: cap(around, 25), moreHiddenBehindAButton: collapsed, ...(result.tooLong ? { note: 'too long to compare' } : {})
   }, null, 1);
 };

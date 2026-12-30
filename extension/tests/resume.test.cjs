@@ -195,6 +195,11 @@ const tests = {
     const check = async () => JSON.parse(await page.evaluate(`(()=>{${script}\n;return jobCheck()})()`));
     let answer = await check();
     t.ok(answer.verdict === 'SAME' && answer.wordsOnPage > 80 && !answer.missing.length && !answer.extra.length, 'a right reading is the same word by word', answer);
+    t.ok(answer.alsoReadFromJobDetails === true, 'the Job details block alone is no LOOK', answer);
+    // the block folds its benefits away, which is still the same block
+    await page.evaluate(() => { document.querySelector('[data-testid="structured-job-summary"]').lastElementChild.style.cssText = 'display:block;height:0;overflow:hidden'; });
+    answer = await check();
+    t.ok(answer.verdict === 'SAME', 'a folded Job details block is no LOOK', answer);
     // the reader is made blind to one line, and made to say one line that isn't there: the check must see both
     answer = JSON.parse(await page.evaluate(`(()=>{${script}\nconst real=jobReader.read();const lines=real.text.split('\\n');const gone=lines.findIndex((l)=>/^- /.test(l));window.gone=lines[gone];lines[gone]='- Juggles seven lemons';globalThis.jobReader={...jobReader,read:()=>({...real,text:lines.join('\\n')})};return jobCheck()})()`));
     const gone = await page.evaluate(() => window.gone);

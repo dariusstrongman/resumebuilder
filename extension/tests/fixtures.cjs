@@ -88,9 +88,21 @@ Object.assign(boards, {
   'https://www.indeed.com/viewjob?jk=new': page(`${JOB.title} - Irving, TX - Indeed.com`, `<header class="top">Indeed</header><div class="wrap">${indeedPane(newJob)}</div>`)
 });
 Object.assign(sites, {
-  'https://www.ziprecruiter.com/jobs-search?search=yard': page('Yard Jobs | ZipRecruiter', `<header class="top">Jobs</header><div class="cols"><div class="list">${cards((i) => '/jobs/y-' + i)}</div><div class="panel" data-testid="right-pane"><div data-testid="job-details-scroll-container"><h2 class="font-bold">${JOB.title}</h2><a href="/co/Harbor/Jobs">Learn more about Harbor &amp; Pine Logistics</a><div><p>Hutchins, TX \u00b7 On-site</p></div><button class="apply">Quick Apply</button><div class="flex flex-col"><h2>Job description</h2><div>${JOB.html}</div></div></div></div></div>`),
+  'https://www.ziprecruiter.com/jobs-search?search=yard': page('Yard Jobs | ZipRecruiter', `<header class="top">Jobs</header><div class="cols"><div class="list">${cards((i) => '/jobs/y-' + i)}</div><div class="panel" data-testid="right-pane"><div data-testid="job-details-scroll-container"><h2 class="font-bold">${JOB.title}</h2><a href="/co/Harbor/Jobs">Learn more about Harbor &amp; Pine Logistics</a><div><p>Hutchins, TX \u2022 On-site</p></div><button class="apply">Quick Apply</button><div class="flex flex-col"><h2>Job description</h2><div>${JOB.html}</div></div></div></div></div>`),
   // Indeed again, with every name gone: the panel itself is still found, and the person is asked to check it
   'https://www.indeed.com/jobs?q=dispatch&vjk=3': page('Dispatch Jobs | Indeed', `<header class="top">Indeed</header><div class="cols"><div class="list">${cards((i) => '/rc/clk?jk=' + i)}</div><div class="panel"><div class="q1"><div class="q2"><h5>${JOB.title}</h5><div>${JOB.company.replace('&', '&amp;')}</div><div>Tacoma, WA</div><button>Apply now</button></div><div class="q3">${JOB.html}</div></div></div></div>`),
   'https://www.unknownboard.example/find?q=dispatch': page('Find work', `<header class="top">Find work</header><div class="cols"><div class="list">${cards((i) => '/openings/' + i)}</div><div class="panel"><div class="q1"><h2>${JOB.title}</h2><p>Tacoma, WA</p><button>Apply</button><div class="q3">${JOB.html}</div></div></div></div>`)
 });
+// Indeed as seen on 2026-12-30: the first company line stands alone, and the city is a plain line that the names don't lead to
+const cityShapes = {
+  button: (job) => `<div data-testid="company-info-metadata"><div><a href="/cmp/x">${job.company.replace('&', '&amp;')}</a><span> \u00b7 </span><span>3.1</span></div></div><button class="city">Irving, TX</button>`,
+  twin: (job) => `<div data-testid="company-info-metadata"><a href="/cmp/x">${job.company.replace('&', '&amp;')}</a></div><section><h6>Irving, TX</h6></section>`,
+  inline: (job) => `<div data-testid="company-info-metadata"><a href="/cmp/x">${job.company.replace('&', '&amp;')}</a><span> \u00b7 </span><span>3.1</span><b style="display:inline-block">Irving, TX</b></div>`,
+  card: (job) => `<div data-testid="company-info-metadata"><a href="/cmp/x">${job.company.replace('&', '&amp;')}</a><span> \u00b7 </span><span>3.1</span></div>`
+};
+for (const [name, shape] of Object.entries(cityShapes)) {
+  const pane = indeedPane(newJob).replace(/<div data-testid="company-info-metadata">.*?<\/div><\/div>/, shape(newJob) + '<div>$68,000 - $76,000 a year - Full-time</div>');
+  const card = `<div class="card"><h2><a data-jk="${name}" href="/rc/clk?jk=${name}"><span>${JOB.title}</span></a></h2><div>${JOB.company.replace('&', '&amp;')}</div><div>${name === 'card' ? 'Irving, TX' : 'Waco, TX'}</div></div>`;
+  boards[`https://www.indeed.com/jobs?q=dispatch&l=x&vjk=${name}`] = page('Dispatch Jobs | Indeed', `<header class="top">Indeed</header><div class="cols"><div class="list">${card}${cards((i) => '/rc/clk?jk=' + i)}</div><div class="panel" id="jobsearch-ViewjobPaneWrapper">${pane}</div></div>`);
+}
 module.exports = { JOB, OTHER, German, Japanese, boards, sites };

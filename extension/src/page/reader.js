@@ -275,14 +275,47 @@ globalThis.jobReader = (() => {
   const cleanName = (name) => name.replace(/^(?:learn more about|(?:view|see|browse|search)(?: all)?(?: open)? jobs (?:at|from|with)|more jobs (?:at|from)|about|at)\s+/i, '').replace(/\s+(?:company )?(?:logo|profile)$/i, '');
 
   // The place often has no name in the page's code: a short line such as "Tacoma, WA \u00b7 On-site" between the title and the text.
+  const PLACE = /^(?:(?:remote|hybrid|on-?site)(?: (?:in|from))? ?)?[\p{L}][\p{L} .'\u2019-]{1,40}, (?:[A-Z]{2}|[A-Z][a-z]{3,20})(?: \d{5})?(?: ?[\u00b7\u2022(|-] ?(?:remote|hybrid|on-?site)\)?)?$|^(?:remote|hybrid)(?: ?[\u00b7\u2022-] ?.{2,40})?$/iu;
   function placeNear(title, text, scope) {
     if (!title || !text) return '';
-    const PLACE = /^(?:(?:remote|hybrid|on-?site)(?: (?:in|from))? ?)?[\p{L}][\p{L} .'\u2019-]{1,40}, (?:[A-Z]{2}|[A-Z][a-z]{3,20})(?: \d{5})?(?: ?[\u00b7\u2022(|-] ?(?:remote|hybrid|on-?site)\)?)?$|^(?:remote|hybrid)(?: ?[\u00b7\u2022-] ?.{2,40})?$/iu;
     for (const element of [...scope.querySelectorAll('p,span,div,li,a,dd')].slice(0, 6000)) {
       if (element.childElementCount > 4 || element.textContent.length > 70) continue;
       if (!(title.compareDocumentPosition(element) & 4) || !(element.compareDocumentPosition(text) & 4) || title.contains(element)) continue;
       const words = oneLine(textOf(element));
       if (PLACE.test(words) && seen(element)) return words;
+    }
+    return '';
+  }
+
+  // The same line, found by what shows instead of by the code: it can sit in a button, or run on after the rating.
+  // Then the card in the list that opened this job, if it has the same title.
+  function placeByLine(title, company, text, scope) {
+    if (!title || !text) return '';
+    const pick = (lines) => {
+      for (const line of lines) {
+        const own = company && line.startsWith(company) ? line.slice(company.length) : line;
+        for (const part of own.split(/\s[\u00b7\u2022|]\s/)) {
+          const words = part.replace(/^[\s\u00b7\u2022|]*(?:\d[.,]\d)?[\s\u2605\u00b7\u2022|]*/, '').trim();
+          if (words && plain(words) !== plain(company) && PLACE.test(words)) return words;
+        }
+      }
+      return '';
+    };
+    const linesOf = (element) => (element?.innerText || '').split('\n').map(oneLine).filter(Boolean);
+    const lines = linesOf(scope === document ? document.body : scope);
+    const from = lines.findIndex((line) => plain(line).startsWith(plain(title)));
+    const start = linesOf(text)[0];
+    const to = lines.findIndex((line, at) => at > from && line === start);
+    const near = from < 0 ? '' : pick(lines.slice(from + 1, Math.min(to < 0 ? Infinity : to, from + 14)));
+    if (near) return near;
+    const id = param('vjk') || param('jk');
+    const link = /^[\w-]+$/.test(id) && [...document.querySelectorAll(`a[data-jk="${id}"],a[href*="jk=${id}"]`)].find((a) => !scope.contains(a) || scope === document);
+    for (let card = link, i = 0; card && card !== document.body && i < 8; card = card.parentElement, i++) {
+      const own = linesOf(card);
+      if (own.length > 25) break;   // grown past the one card
+      if (!own.some((line) => plain(line).startsWith(plain(title)))) continue;
+      const place = pick(own.filter((line) => !plain(line).startsWith(plain(title))));
+      if (place) return place;
     }
     return '';
   }
@@ -296,13 +329,14 @@ globalThis.jobReader = (() => {
     let text = nodes.map((node) => textOf(node, true, site.skip)).join('\n\n');
     // "Harbor Co \u00b7 3.1", then "Tacoma, WA": what is left after ratings and review counts is the company, then the place
     const meta = site.meta && first([site.meta], scope);
-    const facts = meta ? textOf(meta).split(/\n|\s[\u00b7\u2022|/]\s/).map(oneLine).map((part) => part.replace(/\s+\d[.,]\d$/, '')).filter((part) => part && !/^(\d([.,]\d)?( out of .*)?|\(?[\d,.]+k?\+? reviews?\)?)$/i.test(part)) : [];
+    const facts = meta ? textOf(meta).split(/\n|\s[\u00b7\u2022|/]\s/).map(oneLine).map((part) => part.replace(/\s+\d[.,]\d$|^\d[.,]\d\s*(?=\p{L})/u, '')).filter((part) => part && !/^(\d([.,]\d)?( out of .*)?|\(?[\d,.]+k?\+? reviews?\)?)$/i.test(part)) : [];
     if (site.drop) text = text.replace(site.drop, '');
-    return {
-      title: (word(site.title) || site.titleFrom?.() || '').replace(site.tail || /$^/, ''),
-      company: cleanName(word(site.company) || facts[0] || site.companyFrom?.() || ''),
-      place: word(site.place) || facts[1] || placeNear(first(site.title, scope), nodes[0], scope), text
-    };
+    const title = (word(site.title) || site.titleFrom?.() || '').replace(site.tail || /$^/, '');
+    const company = cleanName(word(site.company) || facts[0] || site.companyFrom?.() || '');
+    const sure = PLACE.test(facts[1] || '') ? facts[1] : '';
+    const place = word(site.place) || sure || placeNear(first(site.title, scope), nodes[0], scope) ||
+      (site.many ? placeByLine(title, company, nodes[0], scope) : '') || facts[1] || '';
+    return { title, company, place, text };
   }
 
   // ---- 3. the main text of any page ----
@@ -479,6 +513,9 @@ globalThis.jobReader = (() => {
     return '';
   }
 
+  // "Hutchins, TX \u2022 On-site" is the city. "Remote" on its own stays.
+  const cityOnly = (place) => place.replace(/(\S)\s*(?:[\u00b7\u2022|,\u2013-]\s*(?:on-?\s?site|remote|hybrid|in[- ]person)|\((?:on-?\s?site|remote|hybrid|in[- ]person)\))\s*$/i, '$1');
+
   function read() {
     if (!document.body) return { state: 'none' };
     const site = board();
@@ -535,7 +572,7 @@ globalThis.jobReader = (() => {
     if (!why && !job.title) why = 'title';
     return {
       state: why ? 'check' : 'found', why, from, title: oneLine(job.title).slice(0, 200), company: cleanCompany(oneLine(job.company)),
-      place: oneLine(job.place).slice(0, 140), text: job.text.slice(0, 60000), frame: why ? framed() : ''
+      place: cityOnly(oneLine(job.place)).slice(0, 140), text: job.text.slice(0, 60000), frame: why ? framed() : ''
     };
   }
 
