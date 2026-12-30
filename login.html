@@ -91,7 +91,7 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
-<script src="/assets/need.js?v=20261230a"></script><script src="/assets/friendly-error.js"></script>
+<script src="/assets/need.js?v=20261230zz5"></script><script src="/assets/friendly-error.js"></script>
 <script src="/assets/email-check.js"></script>
 <script src="/assets/safe-next.js"></script>
 <script>
@@ -182,7 +182,7 @@
             failed(signupBtn, res.error, 'signUp', function() { signup.requestSubmit(); });
         } else {
             label.textContent = 'Account created';
-            ATSNeed.say(signupBtn, 'Check your email to confirm your account, then sign in.', { tone: 'ok' });
+            ATSNeed.say(signupBtn, 'Check your email to confirm your account, then sign in.', { tone: 'ok', stay: true });
         }
     });
 
@@ -194,7 +194,7 @@
         var res = await ask(function() { return sb.auth.resetPasswordForEmail(email.value, { redirectTo: window.location.origin + '/reset-password.html' }); });
         forgot.disabled = false; forgot.textContent = 'Forgot password?';
         if (res.error) failed(forgot, res.error, 'resetLink', sendLink);
-        else ATSNeed.say(forgot, 'Reset link sent. Check your email.', { tone: 'ok' });
+        else ATSNeed.say(forgot, 'Reset link sent. Check your email.', { tone: 'ok', stay: true });
     }
     forgot.addEventListener('click', sendLink);
 })();

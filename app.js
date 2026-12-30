@@ -296,10 +296,13 @@ async function updateProStatus(userId) {
             .maybeSingle();
         if (!subR || subR.error) throw new Error('plan not read');
         var sub = subR.data;
-        var isPro = !!(sub && sub.status === 'active' && (sub.plan === 'pro_monthly' || sub.plan === 'pro_yearly'));
+        // a paid period that is over says nothing by itself: Pro can be bought again, and the server asks Stripe on every order
+        var over = !!(sub && sub.current_period_end && Date.parse(sub.current_period_end) < Date.now());
+        var isPro = !!(sub && !over && sub.status === 'active' && (sub.plan === 'pro_monthly' || sub.plan === 'pro_yearly'));
         if (!isPro) {
             proStatus.isPro = false;
-            planState = 'known';
+            // an active row past its period: the server may find it renewed and run the order at once, so the page waits as for a plan it could not read
+            planState = over && sub.status === 'active' ? 'over' : 'known';
             cacheProStatus();
             refreshPriceLabel();
             if (!promoChecking) endPriceHold();
@@ -1386,10 +1389,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261230zz');
+        var flow = await import('/assets/tailor-flow.js?v=20261230zz5');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261230zz');
+            var view = await import('/assets/tailor-progress.js?v=20261230zz5');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
