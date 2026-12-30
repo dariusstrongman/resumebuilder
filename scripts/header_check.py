@@ -1,6 +1,6 @@
 """header_check.py (12-29): the menu bar sits at the same place on every page, signed in or out, on Pro, scrolled, on a dark or light bar.
 
-  py scripts/header_check.py [--base URL] [--pages a,b] [--widths 1440,1024,768,390] [--print] [--workers 6]     exit 1 when anything is more than 1 px off
+  py scripts/header_check.py [--base URL] [--pages a,b] [--widths 1440,1024,768,390,360] [--print] [--workers 6]     exit 1 when anything is more than 1 px off
 Measured: logo, every menu link, the Sign in / Account button, the Tailor button, the phone menu button; their type, and the Tailor button's words
 and colours. The settled bar and the bar in the first painted frame are both compared, so "Sign in" turning into "Account" moves nothing.
 """
@@ -54,7 +54,7 @@ def off(a, b):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--base", default=""); ap.add_argument("--pages", default=""); ap.add_argument("--widths", default="1440,1024,768,390"); ap.add_argument("--states", default="out,in,pro"); ap.add_argument("--print", action="store_true", dest="show"); ap.add_argument("--workers", type=int, default=6); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--base", default=""); ap.add_argument("--pages", default=""); ap.add_argument("--widths", default="1440,1024,768,390,360"); ap.add_argument("--states", default="out,in,pro"); ap.add_argument("--print", action="store_true", dest="show"); ap.add_argument("--workers", type=int, default=6); a = ap.parse_args()
     paths = [x for x in a.pages.split(",") if x] or F.pages(); items = [(p, s, int(w)) for p in paths for w in a.widths.split(",") for s in a.states.split(",")]; base = a.base.rstrip("/") or F.serve()
     rows = []
     with cf.ProcessPoolExecutor(a.workers) as pool:
@@ -76,6 +76,8 @@ def main():
                 d = {k: v for k, v in off(want, r[at]).items() if not (r[0] == '/success.html' and k.startswith('link '))}
                 if d: bad += 1; print("OFF", width, name, r[0], r[1], str({k: v for k, v in list(d.items())[:4]})[:420])
                 elif at == 3 and r[4] and off(r[3], r[4]): bad += 1; print("MOVES AFTER THE FIRST FRAME", width, r[0], r[1], str(off(r[3], r[4]))[:300])
+                gone = [k for k in ("logo", "tailor", "menu", "account") if isinstance(r[at].get(k), list) and (r[at][k][0] < 0 or r[at][k][0] + r[at][k][2] > width)]   # signed in on a phone, "Account" pushed the menu button off the page (12-29)
+                if gone or (width <= 1100 and "menu" not in r[at] and r[0] != "/success.html"): bad += 1; print("OUT OF REACH", width, name, r[0], r[1], gone or "no menu button")
                 if r[at].get("wide"): bad += 1; print("SIDE SCROLL", width, r[0], r[1])
     print(f"header_check: {len(rows)} bars, {bad} problems"); return 1 if bad else 0
 
