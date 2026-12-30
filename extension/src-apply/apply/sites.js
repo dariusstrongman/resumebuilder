@@ -2,7 +2,7 @@ import './sites/index.js';   // written by build.py: one import for every system
 import './switches.js';      // written by build.py from switches.json
 
 export const SITES = Object.values(globalThis.applySites);
-const ENGINE = 'bridge person * more questions-data questions work-wordings answers fill';   // * is the system's own file
+const ENGINE = 'person * more questions-data questions work-wordings answers fill bridge';   // * is the system's own file
 // the scripts for an application page, the same for the panel and for Autopilot
 export const engineFiles = (id, ...more) => [...ENGINE.split(' '), ...more].map((name) => `apply/${name === '*' ? 'sites/' + id : name}.js`);
 // Autopilot sends only where the system's file allows it AND its switch is on
