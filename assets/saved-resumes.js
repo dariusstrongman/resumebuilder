@@ -273,5 +273,643 @@
     return { render: render, deleteIds: deleteIds, askRow: askRow, undoOpen: function () { return !!undo; } };
   }
 
-  global.ATSSavedResumes = { fetchList: fetchList, createStore: createStore, mount: mount, titleOf: titleOf, PREVIEW: PREVIEW };
+  /* ---- which company is this posting from? (12-30)
+     A wrong company on a resume is worse than none, so this answers only when the posting says it plainly. Every place a name can stand
+     (a "Company:" line, "About X", "X is hiring", "Title at X", an equal-opportunity line) gives that name points; the best one
+     wins only with enough points and a clear lead. A posting written for an unnamed client gives nothing. No network, no lists of real firms. */
+  var CAP = "(?:(?:St|Mt|Ft|Dr|Co|Inc|Ltd|Corp|Bros|[A-Z])\\.(?![A-Za-z])|[A-Z0-9\\u00C0-\\u00DE][\\w\\u00C0-\\u024F'\\u2019&\\-]*(?:\\.\\w[\\w\\-]*)*)";
+  var NAME = CAP + "(?:(?: (?:&|and|of|for|the|de|la|y))* (?:& )?" + CAP + "){0,6}";
+  var NAME_IN = '(' + NAME + ')';
+  var ORG = /^(?:inc|llc|llp|ltd|corp|corporation|co|company|companies|group|holdings|partners|partnership|associates|advisory|agency|studio|studios|labs?|laboratories|technologies|technology|software|apps|systems|solutions|services|consulting|capital|financial|bank|union|insurance|mutual|trust|realty|properties|homes|builders|construction|contractors|excavating|roofing|electric|electrical|plumbing|heating|mechanical|manufacturing|fabricators|fabrication|industries|industrial|machine|tool|tools|die|motors|automotive|auto|freight|carriers|logistics|transport|transit|transportation|trucking|courier|couriers|delivery|towing|recovery|shipping|storage|distribution|fulfillment|warehouse|supply|supplies|goods|provisions|foods?|farms?|dairy|grocery|market|markets|bakery|bakehouse|cafe|caf\u00e9|coffee|roasters|kitchen|kitchens|grill|bistro|tavern|pizzeria|restaurant|restaurants|brewing|brewery|catering|hotel|hotels|resort|resorts|inn|hall|outfitters|apparel|footwear|jewelers|boutique|stores?|retail|brands|clinic|clinics|hospital|hospitals|health|healthcare|medical|medicine|dental|dentistry|orthopedics|pediatrics|pharmacy|diagnostics|rehabilitation|rehab|hospice|care|living|veterinary|wellness|fitness|school|schools|academy|college|university|district|institute|learning|education|elementary|preschool|montessori|foundation|museum|library|media|press|publishing|energy|solar|power|utilities|water|networks?|telecom|security|staffing|cooperative|coop|co-op|alliance|network|landscaping|cleaners|cleaning|laundry|salon|spa|pharma|biotech|therapeutics|robotics|analytics|cloud)$/i;
+  // a job title ends in one of these; a name that does is not a company
+  var ROLE = /\b(?:manager|supervisor|engineer|assistant|specialist|coordinator|technician|tech|analyst|developer|director|associate|representative|rep|administrator|officer|consultant|designer|teacher|nurse|driver|drivers|accountant|intern|operator|clerk|lead|leader|cook|chef|baker|barista|bartender|server|host|hostess|cashier|stocker|packer|picker|worker|handler|electrician|plumber|welder|carpenter|roofer|mechanic|receptionist|secretary|bookkeeper|teller|adjuster|processor|preparer|biller|coder|tutor|aide|paraprofessional|caregiver|nanny|therapist|pharmacist|phlebotomist|hygienist|physician|surgeon|attorney|lawyer|paralegal|recruiter|buyer|planner|scheduler|dispatcher|installer|inspector|estimator|architect|scientist|researcher|writer|editor|producer|photographer|guard|janitor|custodian|housekeeper|cleaner|laborer|foreman|superintendent|principal|president|vp|head|executive|tester|programmer|librarian|counselor|advisor|adviser|agent|salesperson|merchandiser|marketer|strategist|trainer|instructor|coach|keeper|holder|journeyman|apprentice|lpn|rn|cna|closer|setter|detailer|groomer|machinist|assembler|fabricator|controller|auditor|underwriter|owner)s?\b/i;
+  var NOT_FIRST = /^(?:our|this|these|those|we|you|your|their|they|it|its|he|she|who|what|why|how|when|where|if|as|at|in|on|to|for|from|with|and|or|but|a|an|all|any|each|every|no|not|one|some|most|many|other|must|will|can|please|apply|about|job|jobs|position|role|title|company|employer|team|department|location|locations|salary|pay|compensation|benefits|perks|requirements|required|preferred|responsibilities|duties|qualifications|skills|experience|education|schedule|shift|shifts|hours|full|full-time|part|part-time|remote|hybrid|onsite|on-site|contract|temporary|permanent|seasonal|weekend|weekends|day|days|night|nights|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|bachelor|bachelor's|master|master's|associate's|ged|phd|now|new|summary|overview|description|details|nice|bonus|equal|eeo|candidate|candidates|applicant|applicants|successful|ideal|strong|good|great|excellent|reports|reporting|starting|start|work|working|join|meet|ability|knowledge|proficiency|familiarity|minimum|note|important|also|here|there|today|everyone|nobody|someone|life|care|quality|safety|customer|customers|clients|client|patients|students|communication|leadership|attendance|travel|training|send|contact|email|call|visit|click|see|learn|read|view|share|save|report|posted|sign|easy|promoted|actively|urgent|urgently|wanted|needed|help|competitive|paid|free|401k|pto|medical|dental|vision|health|insurance|certification|license|cdl|cpr|bls|acls|osha|usa|us|u\.s\.|united|american|english|spanish|bilingual|confidential|anonymous|undisclosed|unknown|n\/a|none|private|various|multiple|tbd|human|general|business|operations|sales|marketing|finance|engineering|product|design|support|success|legal|it|hr|diversity|inclusion|equity|covid|covid-19|state|federal|city|county|local|national|regional|corporate|hiring)$/i;
+  // what people work with, never who they work for
+  var TOOL = /^(?:excel|word|powerpoint|outlook|office|microsoft(?: .*)?|google(?: .*)?|salesforce|hubspot|slack|zoom|jira|confluence|python|java|javascript|typescript|react|angular|node(?:\.js)?|sql|mysql|postgresql|mongodb|aws|azure|gcp|docker|kubernetes|linux|windows|git|github|tableau|power bi|quickbooks|sap|oracle|netsuite|workday|adp|epic|cerner|autocad|solidworks|figma|photoshop|adobe(?: .*)?|shopify|wordpress|zendesk|servicenow|linkedin|indeed|glassdoor|ziprecruiter|facebook|instagram|youtube|twitter|servsafe|toast|xactimate)$/i;
+  var PLACE = /^(?:[A-Z][\w.'\- ]+,\s*)?(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b/;
+  function esc4re(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function words1(s) { return s.replace(/[.,]+$/, '').split(/\s+/); }
+  function companyName(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[*_#]+/g, '').replace(/\s+/g, ' ').trim().replace(/^[\s"\u201C(\-\u2013\u2014:]+|[\s"\u201D),;:!?\-\u2013\u2014]+$/g, '').replace(/['\u2019]s$/i, function (x, at, all) { return /\b(?:lucia|joe|mama|papa)['\u2019]s$/i.test(all) ? x : x; });
+    if (!/\b(?:co|inc|ltd|corp|bros|jr|sr|st|l\.l\.c|u\.s)\.$/i.test(s)) s = s.replace(/\.+$/, '');
+    var w = words1(s), first = w[0] || '', end = w[w.length - 1] || '';
+    s = s.replace(/ (?:IT|HR)$/, ''); w = words1(s); end = w[w.length - 1];
+    if (s.length < 2 || s.length > 60 || w.length > 8 || !/[A-Za-z\u00C0-\u024F]{2}/.test(s) || /[@<>{}[\]|\\$%=]|https?:|www\./i.test(s)) return '';
+    if (/^the$/i.test(first)) { if (w.length < 2 || NOT_FIRST.test(w[1]) && w.length < 4 || ROLE.test(end)) return ''; }
+    else if (NOT_FIRST.test(first)) {     // "General Freight Co." may be a name, "General Manager" and "Sales" may not
+      if (w.length < 2 || !ORG.test(end) || w.every(function (x) { return NOT_FIRST.test(x) || ORG.test(x) || /^(?:&|and|of|the)$/i.test(x); })) return '';
+    }
+    if (/\b(?:department|dept|team|division|unit|engineering|office|committee|apartments)$/i.test(s)) return '';     // a part of a firm, or a building
+    if (TOOL.test(s) || ROLE.test(end) && !(w.length > 2 && ORG.test(end))) return '';
+    if (w.every(function (x) { return ORG.test(x) || /^(?:&|and|of|the)$/i.test(x); })) return '';
+    return s;
+  }
+  /* A company the data already holds: shown when it is a name at all, not a stand-in for one. */
+  function storedCompany(raw) {
+    var s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    if (!s || s.length > 80 || !/[A-Za-z\u00C0-\uFFFF]/.test(s)) return '';
+    return /^(?:n\/?a|none|null|undefined|unknown|unnamed|not (?:specified|stated|provided|given|listed|named|mentioned|disclosed|available|found|sure)|unspecified|undisclosed|confidential|anonymous|various|tbd|(?:the |your |our |a )?(?:company|employer|organi[sz]ation|hiring company|target company|client|team)(?: name)?|company \(?confidential\)?|confidential (?:company|employer|client)|general)\.?$/i.test(s) ? '' : s;
+  }
+  function readCompany(text) {
+    var t = String(text || '').slice(0, 20000).replace(/\r\n?/g, '\n').replace(/[\u00A0\t]+/g, ' ').replace(/\*\*|__/g, '').replace(/^[ ]*[-*\u2022\u25AA\u25CF][ ]+/gm, '- ');
+    var lines = t.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), found = [], m, re;
+    if (!lines.length) return '';
+    function add(raw, points, why) {
+      var name = companyName(raw); if (!name) return;
+      var key = name.toLowerCase().replace(/[^a-z0-9\u00C0-\u024F&]+/g, ' ').trim(), hit = null;
+      found.forEach(function (f) { if (f.key === key) hit = f; });
+      if (!hit) found.push(hit = { key: key, name: name, points: 0, why: {} });
+      if (name !== name.toUpperCase() && hit.name === hit.name.toUpperCase()) hit.name = name;
+      if ((hit.why[why] || 0) < points) { hit.points += points - (hit.why[why] || 0); hit.why[why] = points; }
+    }
+    function each(source, flags, run) { re = new RegExp(source, flags); while ((m = re.exec(t))) { run(m); if (m.index === re.lastIndex) re.lastIndex++; } }
+    var START = '(?:^|[.!?:]\\s+|\\n\\s*|- )', unnamed = /\b(?:our|a|my|the) (?:confidential |direct |end |valued |\w+ )?client(?:,| is| has| seeks| needs| in\b|\u2019s|'s)|\bon behalf of\b|\bconfidential (?:company|employer|client|search)\b|\b(?:we|which) (?:are|is) (?:a |an )?(?:[\w-]+ ){0,3}(?:staffing|recruit(?:ing|ment)) (?:agency|firm|company)\b/i.test(t);
+
+    // "Company: X"
+    each('^(?:-\\s*)?(?:company|company name|employer|employer name|organi[sz]ation|hiring company|hiring organi[sz]ation|business name)\\s*[:\\u2013\\u2014|]\\s*([^\\n]{2,70})$', 'gim', function (x) { add(x[1].split(/\s+[|\u00B7\u2022(]|\s+[\u2013\u2014-]\s+/)[0], 5, 'label'); });
+    if (!unnamed) {
+      each(START + '(?:At )?' + NAME_IN + '(?:,[^,.\\n]{2,60},)? (?:is|are)(?: proud to be| committed to being)? an? (?:[Ee]qual|[Ee]EO|[Aa]ffirmative)', 'g', function (x) { add(x[1], 3, 'equal'); });
+      each(START + NAME_IN + ' (?:provides equal|does not discriminate|participates in E-?Verify|celebrates diversity)', 'g', function (x) { add(x[1], 3, 'equal'); });
+      each('(?:^|[.!?:,]\\s+|\\n\\s*|- )' + NAME_IN + ',?(?: [\\u2013\\u2014-][^\\n.]{3,80}[\\u2013\\u2014-])? (?:is|are) (?:now |currently |actively |urgently |also |still )*(?:hiring|seeking|searching for|looking for|looking to|recruiting|growing|expanding|adding|building|in search of|in need of)\\b', 'g', function (x) { add(x[1], 3, 'hiring'); });
+      each('(?:^|[.!?:,]\\s+|\\n\\s*|- )' + NAME_IN + ', an? [^,.\\n]{4,90}, (?:is (?:hiring|seeking|looking)|seeks|needs|wants)\\b', 'g', function (x) { add(x[1], 3, 'hiring'); });
+      each('(?:^|[.!?:,]\\s+|\\n\\s*|- )' + NAME_IN + '(?: in [A-Z][a-z]+)?,? (?:seeks|needs|wants|has an (?:immediate |exciting )?(?:opening|opportunity))\\b', 'g', function (x) { add(x[1], 3, 'hiring'); });
+      each(START + NAME_IN + '(?: \\([^)\\n]{2,30}\\))? is (?:an? |the |one of |where |on a mission|redefining|transforming|changing|headquartered|based|located|privately|publicly|family)([^.\\n]{0,160})', 'g', function (x) {
+        if (/^\s*(?:plus|must|bonus|requirement|required|preferred|big plus|nice)\b/i.test(x[2])) return;
+        add(x[1], /\b(?:compan(?:y|ies)|provider|leader|firm|shop|store|chain|business|nonprofit|non-profit|hospital|clinic|practice|startup|start-up|manufacturer|maker|agency|organi[sz]ation|school|district|community|distributor|retailer|brand|platform|restaurant|bank|lender|builder|contractor|studio|network|producer|supplier|carrier|operator|team of|farm|bakery|brewery|foundation|employer|owned|headquartered|mission)\b/i.test(x[0]) ? 2 : 1, 'is');   // never enough alone: a customer or a partner is described the same way
+      });
+      each(START + NAME_IN + ' (?:provides|offers|helps|builds|makes|operates|serves|delivers|keeps|runs|designs|manufactures|creates|supplies|ships|sells|brings|owns|has been|was founded|was started|began|started|develops|connects|supports)\\b', 'g', function (x) { add(x[1], 2, 'does'); });
+      each('\\b[Ww]e(?:\\u2019|\')?(?: a)?re ' + NAME_IN + '(?=[,.\\n!]| and we| \\u2013| \\u2014| -)', 'g', function (x) { add(x[1], 3, 'we are'); });
+      each('(?:^|\\n)\\s*(?:#+\\s*)?(?:About|ABOUT|Who is|Why|Life at|Working at|Why work at|Why join|Welcome to) ' + NAME_IN + '\\s*[:?.!]?\\s*(?=\\n|$|:)', 'g', function (x) { add(x[1], 2, 'heading'); });
+      each('\\b(?:[Jj]oin(?:ing)?|[Ww]elcome to|[Cc]areers? (?:at|with)|[Ww]ork(?:ing)? (?:at|for)|[Tt]eam at|[Ll]ife at|[Ww]hy)\\s+' + NAME_IN, 'g', function (x) { add(x[1].replace(/ (?:and|for|of|the)$/, ''), 1, 'join'); });
+      each(START + 'At ' + NAME_IN + ',? (?:we|you|our|your|every|each|safety|people)\\b', 'g', function (x) { add(x[1], 3, 'at'); });
+      each('(?:\\u00A9|\\(c\\)|[Cc]opyright)\\s*(?:\\d{4})?\\s*' + NAME_IN, 'g', function (x) { add(x[1], 2, 'legal'); });
+
+      // the first lines: "Title at Company", "Company - Title", "Title, Company, City"
+      lines.slice(0, 4).forEach(function (line, n) {
+        var head = line.split(/[.!?](?:\s|$)/)[0].length > 12 && !/\b(?:Co|Inc|St|Ltd|Corp)\.$/.test(line.split(/(?:[.!?])(?:\s|$)/)[0] + '.') ? line.split(/[.!?](?:\s|$)/)[0] : line;
+        if (head.length > 150 || /^- /.test(line)) return;
+        var parts = head.split(/\s+[-\u2013\u2014|\u00B7\u2022]+\s+|\s*[|\u00B7\u2022:]\s*|,\s+|\s+\(/), role = parts.findIndex(function (p) { return ROLE.test(p); });
+        parts.forEach(function (p, i) {
+          p = p.trim(); if (i === role || !new RegExp('^(?:The )?' + NAME + '$').test(p) || PLACE.test(p) || ROLE.test(p) && !ORG.test(words1(p).pop())) return;
+          var w = words1(p), org = w.length > 1 && w.some(function (x, k) { return k > 0 && ORG.test(x); });
+          if (/\b(?:shift|unit|department|dept|team|remote|hybrid|time|division|branch|wing|floor|icu|grade|level|tier|center city|metro|area|county|county schools)$/i.test(p)) return;
+          if (/^[A-Z]{2}\b/.test(parts[i + 1] || '') && PLACE.test((parts[i + 1] || '').trim()) && !org) return;   // "Dayton, OH"
+          if (role >= 0) add(p, org ? 3 : 1, 'top'); else if (n < 3 && parts.length < 4) add(p, org ? 2 : 1, 'top');
+        });
+        each2(head, '\\b(?:at|for|by|with|@) ' + NAME_IN, function (x) { if (!ROLE.test(head.slice(0, x.index))) return; var w = words1(x[1]), org = w.length > 1 && ORG.test(w[w.length - 1]); add(x[1], org ? 3 : 1, 'top'); });
+      });
+    }
+    function each2(s, source, run) { var r = new RegExp(source, 'g'), x; while ((x = r.exec(s))) run(x); }
+    if (!found.length) return '';
+    // the same firm written short and long ("Larkspur", "Larkspur Supply Co.") is one firm
+    found.sort(function (a, b) { return b.key.length - a.key.length; });
+    var firms = [];
+    found.forEach(function (f) {
+      var home = null;
+      firms.forEach(function (g) { if (!home && (' ' + g.key + ' ').indexOf(f.key + ' ') === 1) home = g; });
+      if (home) { Object.keys(f.why).forEach(function (w) { if ((home.why[w] || 0) < f.why[w]) { home.points += f.why[w] - (home.why[w] || 0); home.why[w] = f.why[w]; } }); home.short = f; }
+      else firms.push(f);
+    });
+    firms.forEach(function (f) {
+      var short = f.short ? f.short.name : f.name, times = (t.match(new RegExp('(?:^|[^\\w])' + esc4re(short) + '(?![\\w])', 'gi')) || []).length;
+      if (times > 2) f.points += 1;
+      var flat = f.key.replace(/[^a-z0-9]/g, ''); if (flat.length > 4 && new RegExp('(?:@|www\\.|https?://|careers\\.|jobs\\.)[a-z.\\-]*' + flat.slice(0, 14)).test(t.toLowerCase())) f.points += 1;
+    });
+    firms.sort(function (a, b) { return b.points - a.points; });
+    var best = firms[0], next = firms[1];
+    if (best.points < 3 || next && best.points - next.points < 2) return '';
+    var out = best.name;
+    if (out === out.toUpperCase() && /[A-Z]{5}/.test(out)) out = out.toLowerCase().replace(/(^|[\s\-&(])([a-z\u00E0-\u00FE])/g, function (x, a, b) { return a + b.toUpperCase(); });
+    return out;
+  }
+  /* The job title, from a "Job title:" line or a first line that is one. */
+  function readTitle(text) {
+    var t = String(text || '').slice(0, 6000).replace(/\*\*|__/g, ''), m = /^[ \t]*(?:job title|position title|position|title|role)[ \t]*[:\u2013\u2014|][ \t]*([^\n]{3,70})$/im.exec(t), lines = t.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 3), i, k, parts;
+    function clean(p) { p = p.replace(/\s*\([^)]*\)\s*$/, '').replace(/[\s:;,.\-\u2013\u2014]+$/, '').trim(); return p.length > 2 && p.length < 56 && p.split(/\s+/).length < 8 && ROLE.test(p.split(/ (?:to|for|of|at) /)[0].split(/\s+/).slice(-2).join(' ')) && !/[.!?@<>]|\b(?:we|you|our|is|are|the|needed|wanted|seeks?|hiring)\b/i.test(p) ? p : ''; }
+    if (m && (k = clean(m[1]))) return k;
+    for (i = 0; i < lines.length; i++) { if (lines[i].length > 110) break; parts = lines[i].split(/\s+[-\u2013\u2014|\u00B7\u2022]\s+|\s*\|\s*|,\s+|\s+at\s+/); for (k = 0; k < parts.length; k++) if (clean(parts[k])) return clean(parts[k]); }
+    return '';
+  }
+
+  global.ATSSavedResumes = { fetchList: fetchList, createStore: createStore, mount: mount, titleOf: titleOf, PREVIEW: PREVIEW,
+    readCompany: readCompany, readTitle: readTitle, storedCompany: storedCompany };
+})(window);
+
+/* ==================================================================================================================================
+   The dashboard's list of saved resumes and the window that opens one (12-30). It makes no request of its own: the page hands in the rows
+   and the actions, this draws them.
+
+   var list = ATSSavedResumes.mount(host, {
+     resumes,  rows of `resumes`: id, title, target_role, target_company, created_at. Better with tailored_resume_text (or resume_text): the small
+               picture and first lines come from it; cover_letter_text (or has_letter) puts the letter in the menu; posting_text (or job_posting,
+               job_description) helps to read the company; renamed: true | false settles whether the title is the person's own.
+               null = still loading, a quiet placeholder.
+     jobs,     rows of `applications`: id, resume_id, company, role, status, posting_text
+     plan,     'pro_monthly', 'free', ... Leave it out when it is not known: then nothing is said about files.
+     open(id)             -> Promise of { resume_text, cover_letter_text, resume_pdf_base64, cover_pdf_base64 }, the get_resume answer as it is
+     download(id, format) -> Promise. format: 'pdf', 'docx', 'letter-pdf', 'letter-docx'. The page saves the file; a rejection, false or { error } = failed
+     rename(id, name)     -> Promise, same rule
+     remove(ids)          -> Promise of nothing, or createStore().remove()'s answer ({ error, deleted })
+     restore(answer, ids) -> Promise, optional. With it a delete can be undone for 10 seconds; without it the person is asked first.
+     tailorAgain(id), edit(id)
+     failed, retry()      optional: the list did not load
+     heading              optional, 'Your resumes'; '' for none
+   });
+   list.update({ resumes, jobs, plan, ... }) takes any of the same; list.destroy().
+   Needs: ats-tokens.css, saved-resumes.css, paper.css, paper.js. All stored text goes in as text, never as HTML. */
+(function (root) {
+  'use strict';
+  var PAGE = 10, SEARCH_FROM = 8, UNDO = 10000, SLOW = 12000, LIMIT = 60000, KEEP_DAYS = 30, SOON_DAYS = 7, DAY = 86400000, count = 0;
+  var lib = root.ATSSavedResumes;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+  function button(cls, text, act) { var b = el('button', cls, text); b.type = 'button'; if (act) b.dataset.act = act; return b; }
+  function str(v) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : ''; }
+  function fold(v) { return str(v).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function same(v) { return fold(v).replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+  function day(v, time) {
+    var d = new Date(v); if (!v || isNaN(d)) return '';
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + (time ? ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '');
+  }
+  function textOf(r) { var t = r && (r.tailored_resume_text || r.resume_text); return typeof t === 'string' ? t : ''; }
+  function letterOf(r) { return r && typeof r.cover_letter_text === 'string' ? r.cover_letter_text.trim() : ''; }
+  function postingOf(r) { var t = r && (r.posting_text || r.job_posting || r.job_description); return typeof t === 'string' ? t : ''; }
+  function many(n) { return n + (n === 1 ? ' resume' : ' resumes'); }
+  function icon(d) {
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'svr-icon'); p.setAttribute('d', d); s.append(p); return s;
+  }
+  var MORE = 'M5 12h.01M12 12h.01M19 12h.01', CLOSE = 'M6 6l12 12M18 6L6 18', FIND = 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4';
+  function offline() { return root.navigator && navigator.onLine === false; }
+  // a promise from the page: false, { error } and a rejection all mean it did not work
+  function settle(run) {
+    return new Promise(function (ok) { ok(run()); }).then(function (v) { return { ok: v !== false && !(v && v.error), value: v }; }, function (e) { return { ok: false, value: null, error: e }; });
+  }
+
+  /* ---- what a resume is called ---- */
+  var PLAIN = /^(?:(?:my|untitled|tailored|saved|new)\s+)*(?:resume|cv|r\u00e9sum\u00e9)(?:\s*\(?\d+\)?)?$/i;
+  function headline(text) {     // "OPERATIONS MANAGER | LOGISTICS": the line under the name on a finished resume
+    var line = str(text.split(/\r?\n/).map(str).filter(Boolean)[1]).replace(/[*#]/g, '').split(/\s*[|\u00b7\u2022]\s*/)[0];
+    if (!line || line.length > 48 || line !== line.toUpperCase() || !/[A-Z]{3}/.test(line) || /[@\d,]/.test(line) || /^(?:(?:PROFESSIONAL|CAREER|WORK) )?(?:SUMMARY|PROFILE|OBJECTIVE|EXPERIENCE|EDUCATION|SKILLS|CONTACT)\b/.test(line)) return '';
+    return line.toLowerCase().replace(/(^|[\s\-/(&])([a-z\u00e0-\u00fe])/g, function (x, a, b) { return a + b.toUpperCase(); }).replace(/\b(?:Hr|It|Rn|Lpn|Cna|Qa|Ui|Ux|Vp|Cdl|Hvac|Ceo|Cfo)\b/g, function (x) { return x.toUpperCase(); }).replace(/ (?:Of|And|The|For|In|At|To) /g, function (x) { return x.toLowerCase(); });
+  }
+  function describe(r, jobs) {
+    var linked = jobs.filter(function (j) { return j && (j.resume_id === r.id || r.job_id && j.id === r.job_id); }), stored = lib.storedCompany(r.target_company), posting = postingOf(r);
+    var firms = linked.map(function (j) { return same(lib.storedCompany(j.company)); }).filter(function (x, i, all) { return x && all.indexOf(x) === i; });
+    // one saved job, or several at one firm, or the one the resume was made for
+    var job = firms.length <= 1 ? linked[0] : linked.filter(function (j) { return stored && same(j.company) === same(stored); })[0];
+    var company = job ? lib.storedCompany(job.company) : '';
+    if (!posting && job) posting = postingOf(job);
+    if (!company) {
+      var read = posting ? lib.readCompany(posting) : '';
+      company = stored && (!posting || same(posting).indexOf(same(stored)) >= 0) ? stored : read;
+    }
+    var role = str(r.target_role) || str(job && job.role), title = str(r.title), t = same(title), auto = !title || PLAIN.test(title);
+    if (!auto) {     // a title the service made says only what the row already says; anything else is the person's own
+      var roles = [r.target_role].concat(linked.map(function (j) { return j.role; })).map(same).filter(Boolean), names = [r.target_company].concat(linked.map(function (j) { return j.company; })).map(same).filter(Boolean);
+      auto = roles.some(function (a) { return t === a || names.some(function (b) { return t === a + ' at ' + b || t === a + ' ' + b || t === b + ' ' + a; }); });
+      var top = same(textOf(r).split(/\r?\n/).filter(function (l) { return l.trim(); })[0]);
+      if (!auto && top && t === top) auto = true;     // a Builder resume is saved under the person's name, which says nothing about the job
+    }
+    if (r.renamed === true && title) auto = false; else if (r.renamed === false) auto = true;
+    if (!role && posting) role = lib.readTitle(posting);
+    if (!role) role = headline(textOf(r));
+    var when = day(r.created_at), about, main;
+    if (auto) { main = role || (company ? 'Resume for ' + company : when ? 'Resume from ' + when : 'Resume'); about = role ? company : ''; }
+    else { main = title; about = [role, company].filter(function (x) { return x && (' ' + t + ' ').indexOf(' ' + same(x) + ' ') < 0; }).join(' at '); }
+    var used = '';
+    if (linked.length === 1) used = { applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Not selected', ghosted: 'No reply', withdrawn: 'Withdrawn' }[linked[0].status] || '';
+    else if (linked.length > 1) {
+      var n = function (s, w) { var c = linked.filter(function (j) { return j.status === s; }).length; return c ? ' \u00b7 ' + c + ' ' + w + (c > 1 ? 's' : '') : ''; };
+      used = 'Used for ' + linked.length + ' jobs' + n('interview', 'interview') + n('offer', 'offer');
+    }
+    return { main: main, about: about, when: when, used: used, role: role, company: company, own: !auto, full: main + (auto && about ? ' at ' + about : '') };
+  }
+  function firstLines(text) {
+    var lines = text.split(/\r?\n/).map(function (l) { return str(l.replace(/\*\*/g, '').replace(/^\s*[-*\u2022]\s+/, '')); }).filter(Boolean), at = lines.findIndex(function (l) { return /^(?:professional |career )?(?:summary|profile|objective)$/i.test(l); });
+    var line = at >= 0 ? lines[at + 1] : lines.slice(2).filter(function (l) { return l.length > 60 && !/@/.test(l); })[0];
+    return (line || '').slice(0, 220);
+  }
+
+  /* ---- how long the file stays (account.html, privacy.html, pricing.html): a Pro member's files stay; without Pro a file goes 30 days after it
+     was saved; the resume itself stays until the person deletes it, and can still be downloaded. Said only when a file is about to go. ---- */
+  function fileLine(r, plan) {
+    var made = new Date(r.created_at).getTime(); if (!plan || /^pro/i.test(plan) || isNaN(made)) return '';
+    var left = made + KEEP_DAYS * DAY - Date.now(); if (left <= 0 || left > SOON_DAYS * DAY) return '';
+    return 'The stored file is deleted after ' + day(made + KEEP_DAYS * DAY) + '. The resume stays here, and you can still download it.';
+  }
+
+  /* ---- the words in the look of the file: the same centered name, ruled headings and dates at the right (never the old serif page) ---- */
+  function rich(host, text) { text.split(/\*\*/).forEach(function (part, i, all) { if (part) host.append(i % 2 && i < all.length - 1 ? el('b', '', part) : part); }); return host; }
+  function sheet(text, max, letter) {
+    var page = el('div', 'svr-sheet' + (letter ? ' svr-sheet--letter' : '')), lines = text.replace(/\r\n?/g, '\n').split('\n'), n = 0, body = false, skills = false;
+    for (var i = 0; i < lines.length && n < (max || 2000); i++) {
+      var raw = lines[i].replace(/^\s*#{1,6}\s+/, ''), line = raw.trim(); if (!line) continue; n++;
+      var bare = line.replace(/\*\*/g, ''), caps = bare === bare.toUpperCase() && /[A-Z\u00c0-\u00de]{3}/.test(bare), bullet = /^[-*\u2022\u25cf\u25aa]\s+(\S.*)$/.exec(line), parts = raw.split(/\t+/).map(function (x) { return x.trim(); }).filter(Boolean), label;
+      if (letter && !(n === 1 && caps)) { page.append(rich(el('p'), line)); continue; }
+      if (n === 1) { page.append(el('p', 'svr-sheet__name', bare)); continue; }
+      if (!body && n < 6 && !bullet && (caps && /[|\u00b7]/.test(bare) || /@|\||\d{3}/.test(bare) || caps && n === 2 && !/^(?:PROFESSIONAL |CAREER |WORK )?(?:SUMMARY|PROFILE|OBJECTIVE|EXPERIENCE|EDUCATION|SKILLS)\b/.test(bare))) { page.append(el('p', caps ? 'svr-sheet__role' : 'svr-sheet__contact', bare)); continue; }
+      if (caps && !bullet && bare.length < 60 && !/\t/.test(raw)) { page.append(el('h3', 'svr-sheet__head', bare)); body = true; skills = /SKILL|TECHNOLOG|COMPETENC/.test(bare); continue; }
+      body = true;
+      if (bullet) { page.append(rich(el('p', 'svr-sheet__item'), bullet[1])); continue; }
+      if (parts.length === 2) { var row = el('p', 'svr-sheet__job'); row.append(rich(el('span'), parts[0]), el('span', 'svr-sheet__when', parts[1])); page.append(row); continue; }
+      if (skills && (label = /^([^:]{2,40}):\s+(\S.*)$/.exec(bare))) { var pair = el('p', 'svr-sheet__pair'); pair.append(el('span', '', label[1] + ':'), el('span', '', label[2])); page.append(pair); continue; }
+      page.append(rich(el('p'), line));
+    }
+    return page;
+  }
+  function picture(text) {
+    var box = el('span', 'svr-pic'); box.setAttribute('aria-hidden', 'true');
+    if (text.trim()) { var s = sheet(text, 34); box.append(s); }
+    else { var i = 0, blank = el('span', 'svr-pic__blank'); for (; i < 7; i++) blank.append(el('i')); box.append(blank); }
+    return box;
+  }
+
+  /* ---- one menu, used by the rows and the window ---- */
+  function menu(label, items) {
+    var wrap = el('span', 'svr-menu'), b = button('svr-btn svr-btn--icon', '', 'menu'), list = el('span', 'svr-menu__list');
+    b.setAttribute('aria-label', label); b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.append(icon(MORE));
+    list.setAttribute('role', 'menu'); list.hidden = true;
+    items.forEach(function (x) { var i = button('svr-menu__item' + (x[2] ? ' svr-menu__item--bad' : ''), x[1], x[0]); i.setAttribute('role', 'menuitem'); i.tabIndex = -1; if (x[3]) i.dataset.format = x[3]; list.append(i); });
+    wrap.append(b, list); return wrap;
+  }
+
+  function mount(host, given) {
+    var o = {}, k, uid = 'svr' + (++count), dead = false, all = [], rows = {}, limit = PAGE, query = '', picking = false, picked = {}, gone = {}, kept = {}, own = {}, win = null, toast = null, listed = [];
+    for (k in given) o[k] = given[k];
+    var box = el('div', 'svr'), sr = el('p', 'svr-sr'), top = el('div', 'svr-top'), body = el('div', 'svr-body'), tail = el('div', 'svr-tail'), bar = el('div', 'svr-bar'), float = el('div', 'svr-toast');
+    sr.setAttribute('role', 'status'); bar.hidden = true; float.hidden = true; float.setAttribute('role', 'status');
+    box.append(top, body, tail, bar, float, sr);
+    host.append(box);
+    function say(line) { sr.textContent = ''; setTimeout(function () { sr.textContent = line; }, 30); }
+    function can(name) { return typeof o[name] === 'function'; }
+
+    /* the bar on top: stays the same node, so the search field keeps its place and its cursor */
+    var title = el('h2', 'svr-title'), tally = el('span', 'svr-count'), find = el('label', 'svr-find'), field = el('input'), choose = button('svr-link', 'Select', 'pick');
+    field.type = 'search'; field.placeholder = 'Search by job or company'; field.setAttribute('aria-label', 'Search your resumes by job or company'); field.autocomplete = 'off'; field.maxLength = 80;
+    find.append(icon(FIND), field); var names = el('div', 'svr-top__name'); names.append(title, tally); top.append(names, find, choose);
+    field.addEventListener('input', function () { query = field.value; limit = PAGE; draw(); say(listed.length ? many(listed.length) + ' found' : 'Nothing found'); });
+
+    function sorted() {
+      var seen = {}, out = (Array.isArray(o.resumes) ? o.resumes : []).filter(function (r) { if (!r || r.id === undefined || r.id === null || gone[r.id] || seen[r.id]) return false; seen[r.id] = 1; return true; });
+      return out.map(function (r, i) { return [r, new Date(r.created_at).getTime() || 0, i]; }).sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; }).map(function (x) { return x[0]; });
+    }
+    function byId(id) { for (var i = 0; i < all.length; i++) if (all[i].r.id === id) return all[i]; return null; }
+    function prepare() {
+      var jobs = Array.isArray(o.jobs) ? o.jobs : [], keys = {}, list = sorted().map(function (r) { if (own[r.id]) r = Object.assign({}, r, { title: own[r.id].name, renamed: true }); return { r: r, d: describe(r, jobs) }; });
+      function tell(x) { return [x.d.main, x.d.about, x.d.when].join('\n').toLowerCase(); }
+      function twins(change) { keys = {}; list.forEach(function (x) { (keys[tell(x)] = keys[tell(x)] || []).push(x); }); Object.keys(keys).forEach(function (key) { if (keys[key].length > 1) keys[key].forEach(change); }); }
+      twins(function (x) { x.d.when = day(x.r.created_at, true); });                                       // same name, same day: the time tells them apart
+      twins(function (x, i, group) { x.d.when += (x.d.when ? ' \u00b7 ' : '') + 'copy ' + (group.length - i); });   // same minute: a number does
+      list.forEach(function (x) {
+        x.d.first = firstLines(textOf(x.r)); x.d.file = fileLine(x.r, str(o.plan)); x.d.letter = !!(letterOf(x.r) || x.r.has_letter);
+        x.find = fold([x.d.main, x.d.about, x.d.role, x.d.company, x.d.when].join(' '));
+        x.sig = JSON.stringify([x.d, textOf(x.r).length, textOf(x.r).slice(0, 1500), can('restore')]);
+      });
+      all = list;
+      Object.keys(picked).forEach(function (id) { if (!byIdText(id)) delete picked[id]; });
+    }
+    function byIdText(id) { for (var i = 0; i < all.length; i++) if (String(all[i].r.id) === id) return all[i]; return null; }
+
+    /* ---- one row ---- */
+    function actions(x) {
+      var line = el('div', 'svr-acts'), who = x.d.full + ', ' + x.d.when;
+      function add(name, text, spoken, format) { var b = button('svr-link', text, name); if (format) b.dataset.format = format; b.setAttribute('aria-label', spoken + ': ' + who); line.append(b); return b; }
+      if (can('download')) { add('download', 'Download PDF', 'Download PDF', 'pdf'); add('download', 'Word', 'Word, download', 'docx'); }
+      if (can('edit')) { var a = el('a', 'svr-link', 'Edit'); a.href = '/dashboard/edit/?id=' + encodeURIComponent(x.r.id); a.dataset.act = 'edit'; a.setAttribute('aria-label', 'Edit: ' + who); line.append(a); }
+      if (can('rename')) add('rename', 'Rename', 'Rename');
+      return line;
+    }
+    function nameLines(x) {
+      var box = el('span', 'svr-who'), sub = el('span', 'svr-sub');
+      box.append(el('span', 'svr-name', x.d.main));
+      if (x.d.about) sub.append(el('span', 'svr-firm', x.d.about));
+      [/^Resume from /.test(x.d.main) && !x.d.about && x.d.main.slice(12) === x.d.when ? '' : x.d.when, x.d.used].forEach(function (t) { if (t) sub.append(el('span', '', t)); });
+      box.append(sub); return box;
+    }
+    function fill(row, x) {
+      var n = row.node, id = uid + '-' + (++count), open = button('svr-open', null, 'open'), tick = el('label', 'svr-tick'), cb = el('input'), side = el('div', 'svr-side'), note = el('div', 'svr-note');
+      row.sig = x.sig; row.x = x;
+      cb.type = 'checkbox'; cb.checked = !!picked[x.r.id]; cb.setAttribute('aria-label', 'Select ' + x.d.full + ', ' + x.d.when); tick.append(cb);
+      var who = nameLines(x); if (x.d.first) who.append(el('span', 'svr-first', x.d.first));
+      open.append(picture(textOf(x.r)), who); open.setAttribute('aria-label', 'Open ' + x.d.full + ', ' + x.d.when); open.id = id;
+      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--go', 'Tailor it to another job', 'tailor'); go.setAttribute('aria-label', 'Tailor it to another job: ' + x.d.full + ', ' + x.d.when); side.append(go); }
+      var items = []; if (x.d.letter && can('download')) items.push(['download', 'Letter PDF', 0, 'letter-pdf'], ['download', 'Letter Word', 0, 'letter-docx']);
+      if (can('remove')) items.push(['delete', 'Delete', 1]);
+      if (items.length) side.append(menu('More for ' + x.d.full + ', ' + x.d.when, items));
+      note.hidden = true;
+      var foot = el('div', 'svr-foot'); foot.append(actions(x));
+      if (x.d.file) foot.append(el('p', 'svr-file', x.d.file));
+      foot.append(note);
+      n.replaceChildren(tick, open, side, foot);
+      n.setAttribute('aria-labelledby', id);
+    }
+    function rowFor(x) {
+      var row = rows[x.r.id];
+      if (!row) { row = rows[x.r.id] = { id: x.r.id, node: el('li', 'svr-row'), hold: 0, sig: '' }; row.node.__row = row; }
+      if (row.sig !== x.sig) {
+        if (row.hold) row.late = true;       // someone is typing a name here, or a file is on its way: wait until that is over
+        else { var had = row.node.contains(document.activeElement) && document.activeElement, act = had && had.dataset.act, form = had && had.dataset.format; fill(row, x); if (act) { var back = row.node.querySelector('[data-act="' + act + '"]' + (form ? '[data-format="' + form + '"]' : '')); if (back) back.focus({ preventScroll: true }); } }
+      }
+      row.x = x;
+      return row;
+    }
+    function free(row) { row.hold = Math.max(0, row.hold - 1); if (!row.hold && row.late && !dead) { row.late = false; draw(); } }
+
+    /* ---- the whole list ---- */
+    var list = el('ul', 'svr-list'), empty = null, state = '';
+    function show(name, make) { if (state === name) return; state = name; body.replaceChildren(make()); }
+    function firstStep() {
+      var e = el('div', 'svr-empty'), words = el('div'), go = el('a', 'svr-btn svr-btn--main', 'Start with a job posting'); go.href = '/tailor/';
+      words.append(el('h3', '', 'Tailor your first resume'), el('p', '', 'Add your resume and the job posting. You get a PDF and a Word file made for that job.'), go);
+      if (str(o.plan) && !/^pro/i.test(str(o.plan))) words.append(el('p', 'svr-empty__note', '$1 resumes arrive by email. Pro saves them here too.'));
+      e.append(picture(''), words); return e;
+    }
+    function draw() {
+      if (dead) return;
+      var loading = !Array.isArray(o.resumes), broken = !!o.failed;
+      if (!loading && !broken) prepare(); else all = [];
+      var total = Math.max(all.length, (Number(o.total) || 0) - Object.keys(gone).length), q = fold(query).split(' ').filter(Boolean), searchable = all.length >= SEARCH_FROM;
+      if (!searchable && query) { query = ''; field.value = ''; q = []; }
+      title.textContent = o.heading === undefined ? 'Your resumes' : o.heading; title.hidden = !title.textContent;
+      tally.textContent = all.length ? total + ' saved' : ''; tally.hidden = !all.length;
+      find.hidden = !searchable; if (all.length < 2) picking = false;
+      choose.hidden = !can('remove') || all.length < 2; choose.textContent = picking ? 'Done' : 'Select'; choose.setAttribute('aria-pressed', String(picking));
+      top.hidden = title.hidden && tally.hidden && find.hidden && choose.hidden;
+      box.classList.toggle('is-picking', picking);
+      listed = all.filter(function (x) { return q.every(function (w) { return x.find.indexOf(w) >= 0; }); });
+      if (broken) show('broken', function () {
+        var e = el('div', 'svr-empty svr-empty--words'), words = el('div'); e.setAttribute('role', 'alert'); words.append(el('h3', '', 'We could not load your resumes'), el('p', '', 'They are still saved. Check your connection and try again.'));
+        words.append(button('svr-btn svr-btn--main', 'Try again', 'reload')); e.append(words); return e;
+      });
+      else if (loading) show('loading', function () { var e = el('div', 'svr-wait'); e.setAttribute('aria-busy', 'true'); for (var i = 0; i < 3; i++) { var w = el('div', 'svr-row svr-row--wait'); w.append(picture(''), el('i'), el('i')); e.append(w); } e.append(el('span', 'svr-sr', 'Loading your resumes')); return e; });
+      else if (!all.length) show('empty', firstStep);
+      else if (!listed.length) { state = ''; show('none', function () { var e = el('div', 'svr-none'); e.append(el('p', '', 'No resume matches \u201c' + str(query) + '\u201d.'), button('svr-link', 'Clear search', 'clear')); return e; }); }
+      else {
+        show('list', function () { return list; });
+        var shown = q.length ? listed : listed.slice(0, limit), keep = {};
+        shown.forEach(function (x, i) {
+          var row = rowFor(x), n = row.node; keep[x.r.id] = 1;
+          n.classList.toggle('svr-row--new', x === all[0]); n.classList.toggle('is-picked', picking && !!picked[x.r.id]);
+          var cb = n.querySelector('.svr-tick input'); if (cb) cb.checked = !!picked[x.r.id];
+          if (list.children[i] !== n) list.insertBefore(n, list.children[i] || null);
+        });
+        while (list.children.length > shown.length) list.lastElementChild.remove();
+        Object.keys(rows).forEach(function (id) { if (!byIdText(id)) delete rows[id]; });
+      }
+      tail.replaceChildren();
+      if (state === 'list' && !q.length && listed.length > PAGE) tail.append(button('svr-btn', limit < listed.length ? 'Show all ' + listed.length + ' resumes' : 'Show fewer', 'more'));
+      drawBar();
+      if (win) win.refresh();
+    }
+    function pickedIds() { return all.filter(function (x) { return picked[x.r.id]; }).map(function (x) { return x.r.id; }); }
+    function drawBar() {
+      var ids = pickedIds(), pool = listed.length, every = pool > 0 && listed.every(function (x) { return picked[x.r.id]; });
+      bar.hidden = !picking; if (!picking) { bar.replaceChildren(); return; }
+      if (!bar.firstChild) bar.append(el('span', 'svr-bar__n'), button('svr-link', '', 'every'), button('svr-btn svr-btn--bad', '', 'delete-picked'));
+      bar.children[0].textContent = ids.length ? ids.length + ' selected' : 'Choose the resumes to delete';
+      bar.children[1].textContent = every ? 'Clear' : 'Select all ' + pool;
+      bar.children[2].textContent = 'Delete' + (ids.length ? ' ' + ids.length : ''); bar.children[2].disabled = !ids.length;
+    }
+
+    /* ---- things a person does ---- */
+    function noteOn(note, line, again) {
+      note.replaceChildren(); note.hidden = !line; if (!line) { note.removeAttribute('role'); return; }
+      note.setAttribute('role', 'alert'); note.append(el('span', '', line)); if (again) { var b = button('svr-link', 'Try again'); b.onclick = function (e) { e.stopPropagation(); again(); }; note.append(b); }
+    }
+    var KIND = { pdf: 'PDF', docx: 'Word file', 'letter-pdf': 'letter PDF', 'letter-docx': 'letter Word file' };
+    function download(x, format, b, note, row) {
+      if (b.getAttribute('aria-disabled') === 'true') return;
+      var words = b.textContent; b.style.minWidth = b.offsetWidth + 'px'; b.setAttribute('aria-disabled', 'true'); b.classList.add('is-busy'); noteOn(note, ''); if (row) row.hold++;
+      say('Getting your ' + KIND[format]);
+      return settle(function () { return o.download(x.r.id, format); }).then(function (a) {
+        b.removeAttribute('aria-disabled'); b.classList.remove('is-busy'); b.style.minWidth = ''; b.textContent = words;
+        if (dead) return;
+        if (a.ok) say('Your ' + KIND[format] + ' is downloaded');
+        else noteOn(note, (offline() ? 'You\u2019re offline. ' : '') + 'The ' + KIND[format] + ' did not download. Your resume is still saved.', function () { download(x, format, b, note, row); });
+        if (row) free(row);
+      });
+    }
+    // the name turns into a field in its own place; a name that was not saved stays in the field
+    function renameIn(place, x, done) {
+      if (place.querySelector('.svr-rename')) { place.querySelector('input').focus(); return; }
+      var f = el('form', 'svr-rename'), i = el('input'), ok = button('svr-btn svr-btn--navy', 'Save'), no = button('svr-btn', 'Cancel'), note = el('p', 'svr-note'), busy = false;
+      i.type = 'text'; i.maxLength = 120; i.value = x.d.main.slice(0, 120); i.setAttribute('aria-label', 'Name of this resume'); i.autocomplete = 'off'; ok.type = 'submit'; note.hidden = true;
+      f.append(i, ok, no, note); place.classList.add('is-naming'); place.append(f); i.focus(); i.select();
+      function end(changed) { f.remove(); place.classList.remove('is-naming'); done(changed); }
+      no.onclick = function (e) { e.stopPropagation(); if (!busy) end(false); };
+      f.addEventListener('click', function (e) { e.stopPropagation(); });
+      f.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!busy) end(false); } });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); e.stopPropagation(); if (busy) return;
+        var name = str(i.value); if (!name || name === x.d.main) return end(false);
+        busy = true; i.readOnly = true; ok.textContent = 'Saving'; ok.setAttribute('aria-disabled', 'true'); noteOn(note, '');
+        settle(function () { return o.rename(x.r.id, name); }).then(function (a) {
+          busy = false; i.readOnly = false; ok.textContent = 'Save'; ok.removeAttribute('aria-disabled'); if (dead) return;
+          if (a.ok) { own[x.r.id] = { name: name, was: str(x.r.title) }; say('Renamed to ' + name); end(true); return; }
+          noteOn(note, (offline() ? 'You\u2019re offline. ' : '') + 'The new name was not saved. Try again.'); if (f.isConnected) i.focus();
+        });
+      });
+    }
+    function focusRow(id, act) { var row = rows[id], b = row && row.node.querySelector('[data-act="' + (act || 'open') + '"]'); if (b && b.isConnected) b.focus({ preventScroll: true }); }
+
+    /* ---- delete: undo when the page can put it back, else a question first; several at once always ask ---- */
+    function ask(x, ids, then) {
+      var d = el('dialog', 'svr svr-ask'), h = el('h2', '', ids.length > 1 ? 'Delete ' + many(ids.length) + '?' : 'Delete this resume?'), line = el('p'), acts = el('div', 'svr-ask__acts'), no = button('svr-btn', ids.length > 1 ? 'Keep them' : 'Keep it'), yes = button('svr-btn svr-btn--bad', 'Delete' + (ids.length > 1 ? ' ' + ids.length : ''));
+      if (ids.length === 1) { line.append(el('b', '', x.d.full), ', ' + x.d.when + '. '); }
+      line.append(can('restore') ? 'You can undo this for 10 seconds.' : 'This can\u2019t be undone.');
+      h.id = uid + '-ask'; d.setAttribute('aria-labelledby', h.id); acts.append(no, yes); d.append(h, line, acts); document.body.append(d);
+      no.onclick = function () { d.close(); }; yes.onclick = function () { d.returnValue = 'yes'; d.close('yes'); };
+      d.addEventListener('close', function () { var go = d.returnValue === 'yes'; d.remove(); if (go) then(); });
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+      asking = d; d.showModal(); no.focus();
+    }
+    var asking = null;
+    function wantDelete(ids, x) {
+      if (!ids.length) return;
+      var go = function () { if (win) win.close(); remove(ids); };
+      if (ids.length === 1 && can('restore')) go(); else ask(x, ids, go);
+    }
+    function remove(ids) {
+      var after = null; for (var i = 0; i < listed.length; i++) if (ids.indexOf(listed[i].r.id) >= 0) { for (var j = i + 1; j < listed.length && ids.indexOf(listed[j].r.id) >= 0; j++); after = (listed[j] || listed[i - 1] || {}).r; break; }
+      ids.forEach(function (id) { var row = rows[id]; if (row) { row.node.classList.add('is-going'); row.node.inert = true; row.hold++; } });
+      hush(); say('Deleting');
+      return settle(function () { return o.remove(ids.slice()); }).then(function (a) {
+        if (dead) return;
+        var done = a.value && Array.isArray(a.value.deleted) ? ids.filter(function (id) { return a.value.deleted.indexOf(id) >= 0; }) : a.ok ? ids : [], left = ids.filter(function (id) { return done.indexOf(id) < 0; });
+        ids.forEach(function (id) { var row = rows[id]; if (row) { row.node.classList.remove('is-going'); row.node.inert = false; row.hold = Math.max(0, row.hold - 1); } });
+        done.forEach(function (id) { (o.resumes || []).forEach(function (r) { if (r.id === id) kept[id] = r; }); if (byId(id)) kept[id] = kept[id] || byId(id).r; gone[id] = 1; delete picked[id]; });
+        if (!left.length) picking = false;
+        draw();
+        if (after && !left.length) focusRow(after.id);
+        if (left.length) { tell(done.length ? done.length + ' of ' + ids.length + ' were deleted. The rest are still here.' : (offline() ? 'You\u2019re offline. ' : '') + (ids.length > 1 ? 'They were not deleted.' : 'It was not deleted.') + ' Nothing was lost.', 'Try again', function () { remove(left); }); return; }
+        if (can('restore')) tell(done.length > 1 ? many(done.length) + ' deleted' : 'Resume deleted', 'Undo', function () { undo(a.value, done); }, UNDO);
+        else tell(done.length > 1 ? many(done.length) + ' deleted' : 'Resume deleted', '', null, 5000);
+      });
+    }
+    function undo(answer, ids) {
+      tell('Bringing it back', '', null);
+      settle(function () { return o.restore(answer, ids); }).then(function (a) {
+        if (dead) return;
+        if (!a.ok) {
+          var rest = a.value && Array.isArray(a.value.left) && a.value.left.length < ids.length ? a.value.left : null, again = answer;
+          if (rest) { var missing = rest.map(function (r) { return r.id; }); ids.filter(function (id) { return missing.indexOf(id) < 0; }).forEach(back); ids = missing; again = Object.assign({}, answer, { backup: rest }); draw(); }
+          tell((ids.length > 1 ? many(ids.length) + ' did' : 'It did') + ' not come back yet.', 'Try again', function () { undo(again, ids); }); return;
+        }
+        ids.forEach(back); draw(); tell(ids.length > 1 ? many(ids.length) + ' are back' : 'Your resume is back', '', null, 4000); focusRow(ids[0]);
+      });
+    }
+    function back(id) { delete gone[id]; if (kept[id] && !(o.resumes || []).some(function (r) { return r.id === id; })) o.resumes = (o.resumes || []).concat(kept[id]); delete kept[id]; }
+    function hush() { if (toast) { clearTimeout(toast.timer); toast = null; } float.hidden = true; float.replaceChildren(); }
+    // a small note at the bottom of the screen: nothing on the page moves for it, and it waits while someone is on it
+    function tell(line, word, act, ms) {
+      hush(); var t = toast = {}; float.append(el('span', '', line));
+      if (word) { var b = button('svr-toast__btn', word); b.onclick = function () { hush(); act(); }; float.append(b); }
+      if (!ms || word) { var x = button('svr-toast__x', ''); x.setAttribute('aria-label', 'Close'); x.append(icon(CLOSE)); x.onclick = hush; float.append(x); }
+      float.hidden = false;
+      function run() { clearTimeout(t.timer); if (ms) t.timer = setTimeout(function () { if (toast === t) hush(); }, ms); }
+      float.onmouseenter = float.onfocusin = function () { clearTimeout(t.timer); }; float.onmouseleave = float.onfocusout = function () { if (toast === t) run(); };
+      run();
+    }
+
+    /* ---- the window ---- */
+    function openOne(id) {
+      var x = byId(id); if (!x) return; if (win) win.close();
+      var d = el('dialog', 'svr svr-win'), head = el('header', 'svr-win__head'), who = el('div', 'svr-win__who'), h = el('h2', 'svr-win__name'), sub = el('p', 'svr-sub'), close = button('svr-btn svr-btn--icon', ''), tabs = el('div', 'svr-tabs'), papers = el('div', 'svr-win__papers'), side = el('div', 'svr-win__side'), note = el('div', 'svr-note'), file = el('p', 'svr-file');
+      var now = 'resume', turn = 0, details = null, failed = false, parts = {}, timers = [], me, shut = false;
+      h.id = uid + '-win'; d.setAttribute('aria-labelledby', h.id); close.setAttribute('aria-label', 'Close'); close.append(icon(CLOSE)); note.hidden = true;
+      who.append(h, sub); head.append(who); if (can('remove')) head.append(menu('More', [['delete', 'Delete', 1]])); head.append(close);
+      tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Resume and letter');
+      [['resume', 'Resume'], ['letter', 'Cover letter']].forEach(function (p) {
+        var t = button('svr-tab', p[1]), panel = el('div', 'svr-paper'), paper = el('div', 'svr-paper__in'), line = el('div', 'svr-paper__say');
+        t.id = uid + '-t-' + p[0]; panel.id = uid + '-p-' + p[0]; t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', panel.id); panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', t.id); panel.tabIndex = 0; line.hidden = true;
+        t.onclick = function () { pick(p[0]); }; panel.append(line, paper); tabs.append(t); papers.append(panel); parts[p[0]] = { tab: t, panel: panel, paper: paper, line: line, drawn: '' };
+      });
+      tabs.addEventListener('keydown', function (e) { if (/^Arrow(?:Left|Right)$/.test(e.key) && !parts.letter.tab.hidden) { e.preventDefault(); pick(now === 'resume' ? 'letter' : 'resume'); parts[now].tab.focus(); } });
+      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--main', 'Tailor it to another job', 'tailor'); side.append(go); }
+      var acts = actions(x); acts.querySelectorAll('[data-act]').forEach(function (b) { b.className = 'svr-btn'; b.removeAttribute('aria-label'); }); side.append(acts, note, file);
+      d.append(head, tabs, papers, side); document.body.append(d);
+
+      function words() {
+        x = byId(id) || x; h.textContent = x.d.main; sub.replaceChildren(); if (x.d.about) sub.append(el('span', 'svr-firm', x.d.about)); if (x.d.when) sub.append(el('span', '', x.d.when)); if (x.d.used) sub.append(el('span', '', x.d.used));
+        file.textContent = x.d.file; file.hidden = !x.d.file;
+      }
+      function has() { return !!(details && (str(details.cover_letter_text) || details.cover_pdf_base64) || x.d.letter); }
+      function pick(name) {
+        now = name; var both = has(); tabs.classList.toggle('svr-tabs--one', !both); parts.letter.tab.hidden = !both; if (!both) now = 'resume';
+        Object.keys(parts).forEach(function (n) { var on = n === now; parts[n].tab.setAttribute('aria-selected', String(on)); parts[n].tab.tabIndex = on ? 0 : -1; parts[n].panel.hidden = !on; });
+        acts.querySelectorAll('[data-act="download"]').forEach(function (b, i) { b.dataset.format = (now === 'letter' ? 'letter-' : '') + (i ? 'docx' : 'pdf'); b.setAttribute('aria-label', (i ? 'Word: ' : 'Download PDF: ') + (now === 'letter' ? 'cover letter' : 'resume')); });
+        paint(now);
+      }
+      function said(part, line, again) { part.line.hidden = !line; part.line.replaceChildren(); if (line) { part.line.append(el('span', '', line)); if (again) { var b = button('svr-link', 'Try again'); b.onclick = load; part.line.append(b); } } }
+      function paint(name) {
+        var part = parts[name], letter = name === 'letter', pdf = details && details[letter ? 'cover_pdf_base64' : 'resume_pdf_base64'], text = letter ? letterOf(details) || letterOf(x.r) : textOf(details) || textOf(x.r), key = !details && !failed ? 'wait' : pdf ? 'pdf' : 'text';
+        if (part.drawn === key) return; part.drawn = key;
+        function plain(line, again) {
+          said(part, line, again); part.paper.__paperTurn = (part.paper.__paperTurn || 0) + 1;
+          if (text) part.paper.replaceChildren(sheet(text, 0, letter)); else { part.paper.replaceChildren(); said(part, 'This ' + (letter ? 'letter' : 'resume') + ' did not load. It is still saved.', true); }
+          part.paper.dataset.paper = 'words';
+        }
+        if (key === 'wait') { said(part, ''); if (root.ATSPaper) root.ATSPaper.wait(part.paper, { text: '' }); return; }
+        if (key === 'text') return plain(failed ? 'The file did not load, so here is the text.' : 'This is the text of your ' + (letter ? 'letter' : 'resume') + '.', failed);
+        if (!root.ATSPaper) return plain('This is the text of your ' + (letter ? 'letter' : 'resume') + '. The file itself is complete.');
+        var mine = turn; said(part, '');
+        root.ATSPaper.pages(part.paper, { pdf: pdf, text: text, label: letter ? 'Your cover letter' : 'Your resume' }).then(function (a) { if (mine === turn && !shut && !a.ok && text) plain('The preview did not load, so here is the text. The PDF itself is complete.'); });
+      }
+      function load() {
+        var mine = ++turn; details = null; failed = false; parts.resume.drawn = parts.letter.drawn = ''; timers.forEach(clearTimeout); pick(now);
+        if (!can('open')) { details = {}; parts.resume.drawn = ''; pick(now); return; }
+        timers = [setTimeout(function () { if (mine === turn && !details && !failed) said(parts[now], 'Still getting your file.'); }, SLOW), setTimeout(function () { if (mine === turn && !details) end({ ok: false }); }, LIMIT)];
+        function end(a) { if (mine !== turn || shut) return; timers.forEach(clearTimeout); if (a.ok && a.value && typeof a.value === 'object') details = a.value; else failed = !a.ok || !textOf(x.r); if (!details && !failed) details = {}; pick(now); }
+        settle(function () { return o.open(id); }).then(end);
+      }
+      function rename() { d.classList.add('is-naming'); renameIn(who, x, function (changed) { d.classList.remove('is-naming'); if (changed) draw(); var b = acts.querySelector('[data-act="rename"]'); if (b) b.focus(); }); }
+      function bye() {
+        if (shut) return; shut = true; turn++; timers.forEach(clearTimeout); win = null; if (d.open) d.close(); d.remove();
+        document.body.style.overflow = me.over; document.body.style.paddingRight = me.pad; focusRow(id);
+      }
+      d.addEventListener('close', bye);
+      d.addEventListener('cancel', function (e) { if (shutMenus() || who.querySelector('.svr-rename')) e.preventDefault(); });
+      d.addEventListener('mousedown', function (e) { d.__out = e.target === d; });
+      d.addEventListener('click', function (e) {
+        if (e.target === d && d.__out) return bye();
+        var b = e.target.closest('[data-act]'); if (!b || !d.contains(b)) return;
+        act(b.dataset.act, b, e, x, note, null, rename);
+      });
+      close.onclick = bye;
+      me = win = { d: d, id: id, close: bye, refresh: function () { if (!byId(id)) return bye(); words(); }, over: document.body.style.overflow, pad: document.body.style.paddingRight };
+      var gap = root.innerWidth - document.documentElement.clientWidth; document.body.style.overflow = 'hidden'; if (gap > 0) document.body.style.paddingRight = gap + 'px';
+      words(); d.showModal(); close.focus({ preventScroll: true }); load();
+    }
+
+    /* ---- one place for every click ---- */
+    function shutMenus(but) {
+      var any = false; [box, win && win.d].forEach(function (area) { if (area) area.querySelectorAll('.svr-menu__list:not([hidden])').forEach(function (m) { if (m === but) return; m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); any = true; if (m.contains(document.activeElement)) m.previousElementSibling.focus({ preventScroll: true }); }); });
+      return any;
+    }
+    function act(name, b, e, x, note, row, rename) {
+      if (name === 'menu') {
+        var m = b.nextElementSibling; shutMenus(m); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); m.classList.remove('is-up');
+        if (!m.hidden) { if (m.getBoundingClientRect().bottom > root.innerHeight - 8) m.classList.add('is-up'); m.firstElementChild.focus({ preventScroll: true }); } return;
+      }
+      shutMenus();
+      if (name === 'open') openOne(x.r.id);
+      else if (name === 'tailor') o.tailorAgain(x.r.id);
+      else if (name === 'edit') { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); o.edit(x.r.id); }
+      else if (name === 'download') {
+        var from = b; if (b.getAttribute('role') === 'menuitem') { from = b.closest('.svr-menu').querySelector('[data-act="menu"]'); }
+        if (from !== b) { from = Object.assign(el('span'), { textContent: '' }); }     // a letter from the menu: the menu is closed, the note tells how it went
+        download(x, b.dataset.format, from, note, row);
+      }
+      else if (name === 'rename') rename();
+      else if (name === 'delete') wantDelete([x.r.id], x);
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]'), n = e.target.closest('.svr-row'), row = n && n.__row;
+      if (picking && row) {      // in Select, the whole row is the tick box
+        var cb = row.node.querySelector('.svr-tick input'); if (e.target !== cb) { e.preventDefault(); cb.checked = !cb.checked; if (e.target.closest('.svr-tick')) cb.focus({ preventScroll: true }); }
+        if (cb.checked) picked[row.id] = 1; else delete picked[row.id]; row.node.classList.toggle('is-picked', cb.checked); drawBar(); return;
+      }
+      if (!b || !box.contains(b)) return;
+      var name = b.dataset.act;
+      if (row) return act(name, b, e, row.x, row.node.querySelector('.svr-foot > .svr-note'), row, function () {
+        row.hold++; renameIn(row.node, row.x, function (changed) { free(row); if (changed) draw(); focusRow(row.id, 'rename'); });
+      });
+      if (name === 'pick') { picking = !picking; picked = {}; shutMenus(); draw(); choose.focus({ preventScroll: true }); }
+      else if (name === 'every') { var on = !listed.every(function (x) { return picked[x.r.id]; }); picked = {}; if (on) listed.forEach(function (x) { picked[x.r.id] = 1; }); if (on) limit = Math.max(limit, listed.length); draw(); }
+      else if (name === 'delete-picked') { var ids = pickedIds(); wantDelete(ids, byId(ids[0])); }
+      else if (name === 'more') { var all_ = limit < listed.length; limit = all_ ? Infinity : PAGE; draw(); if (!all_) { box.scrollIntoView({ block: 'start', behavior: 'instant' }); } var again = tail.querySelector('button'); if (again) again.focus({ preventScroll: true }); }
+      else if (name === 'clear') { query = field.value = ''; draw(); field.focus(); }
+      else if (name === 'reload' && can('retry')) o.retry(); else if (name === 'reload') root.location.reload();
+    });
+    function away(e) { if (!e.target.closest || !e.target.closest('.svr-menu')) shutMenus(); }
+    function keys(e) {
+      var m = e.target.closest && e.target.closest('.svr-menu');
+      if (e.key === 'Escape') { if (shutMenus()) { e.preventDefault(); e.stopPropagation(); } else if (picking && !win && !(asking && asking.open) && box.contains(e.target)) { picking = false; picked = {}; draw(); choose.focus({ preventScroll: true }); } return; }
+      if (!m || !/^(?:ArrowDown|ArrowUp|Home|End|Tab)$/.test(e.key)) return;
+      var items = [].slice.call(m.querySelectorAll('[role="menuitem"]')), at = items.indexOf(document.activeElement); if (at < 0) return;
+      if (e.key === 'Tab') { shutMenus(); return; }
+      e.preventDefault(); items[e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+    }
+    document.addEventListener('click', away); document.addEventListener('keydown', keys, true);
+
+    draw();
+    return {
+      update: function (more) {
+        if (dead) return; for (var n in more) o[n] = more[n];
+        if (more && more.resumes) {
+          o.failed = !!more.failed;
+          more.resumes.forEach(function (r) { var mine = r && own[r.id]; if (mine && str(r.title) !== mine.name && str(r.title) !== mine.was) delete own[r.id]; });   // renamed again somewhere else
+          Object.keys(gone).forEach(function (id) { if (!kept[id]) delete gone[id]; });
+        }
+        if (state === 'empty') state = ''; draw();
+      },
+      destroy: function () { if (dead) return; if (win) win.close(); dead = true; if (asking) asking.remove(); hush(); document.removeEventListener('click', away); document.removeEventListener('keydown', keys, true); box.remove(); }
+    };
+  }
+
+  var older = lib.mount;     // mount({ store, listEl, ... }): the account page's list as it is today, until the new page is put together
+  lib.mount = function (host, options) { return host && host.nodeType === 1 ? mount(host, options || {}) : older(host); };
+  lib.describe = function (r, jobs) { return describe(r, jobs || []); };
+  lib.fileLine = fileLine;
 })(window);
