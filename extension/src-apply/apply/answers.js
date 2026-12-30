@@ -1,9 +1,14 @@
-// Autopilot's answers to the questions only the person can answer. They answered each one themselves, once, in our settings, or for this very
-// job. This only repeats that answer to a question that means exactly the same. Anything turned around, mixed or new comes back empty: ask.
+// THE question matcher: the panel, Autopilot and every system's own file ask here, and nowhere else. It only repeats what the person answered
+// themselves, for this very job or once in our settings. Anything turned around, mixed or new comes back empty: ask. In this order:
+//   1. their own answer for this job, to the same question word for word
+//   2. work permit and sponsorship: only wordings from the checked list (work-wordings.js), never by rule
+//   3. everything else they answered once: the rules of questions.js, which know every word of a question or leave it
 globalThis.applyAnswers = (() => {
   // words in brackets change a question or a choice ("Python" and "Java", "No" and "No (but later)"), so they count. Only these notes don't
   const NOTE = /\((?:optional|required|e\.? ?g\b|i\.? ?e\b|for example|such as)(?:[^()]|\([^()]*\))*\)/g;
   const plain = (text) => String(text ?? '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(NOTE, ' ').replace(/\bu\.? ?s\.?( ?a\.?)?(?=\W|$)/g, 'usa').replace(/[*\u2731:?!.()",/]/g, ' ').replace(/\s+/g, ' ').trim();
+  // For an answer to one exact question even the examples in brackets count: "(e.g. H-1B)" is part of what the person read when they answered
+  const exact = (text) => plain(String(text ?? '').replace(/\(\s*(optional|required)\s*\)/gi, ' ').replace(/[()]/g, ' '));
   // these stop every time, also with an answer saved
   const ALWAYS_STOP = /signature|\bsign\b|\binitials\b|\bcertif(y|ication that)|under penalty|perjury|truthful|true and (complete|correct|accurate)|personally completed|\battest|consent|\bagree\b|acknowledg|arbitration|text messag|\bsms\b|social security|\bssn\b|date of birth|birth ?date|password|\b(ai|chatgpt|automated|a bot|artificial intelligence)\b/i;
   // ---- work permit and sponsorship: word for word from the checked list (work-wordings.js), and nothing else ----
@@ -55,26 +60,45 @@ globalThis.applyAnswers = (() => {
       case 'authorized': case 'authorizedThere': return /^(yes|no)$/.test(authorized) ? yesNo(authorized) : null;
       case 'sponsor': return /^(yes|no)$/.test(sponsor) ? yesNo(sponsor) : null;
       case 'sponsorPart': return sponsor === 'no' ? yesNo('no') : null;   // "yes" does not say if it is now or later
-      case 'worksWithoutSponsor': return authorized === 'yes' && sponsor === 'no' ? yesNo('yes') : sponsor === 'yes' || authorized === 'no' ? yesNo('no') : null;
+      case 'worksWithoutSponsor': return authorized === 'yes' && sponsor === 'no' ? yesNo('yes') : authorized === 'no' ? yesNo('no') : null;   // needs a sponsor, now OR later: that doesn't say if they can work without one today
     }
     const self = SELF.find(([, pattern]) => pattern.test(plain(item.ask.replace(/\(optional\)/i, ''))))?.[0];
     const said = self && facts[self];
     if (!said || said === 'ask') return null;
     return said === 'decline' ? { text: '', test: (option) => DECLINE.test(plain(option)) } : { text: '', test: (option) => plain(option) === plain(said) };
   }
-  // given: [{ ask, answer }] the person's own words for this job, for exactly this question
-  return {
-    meaning, stops: (item) => ALWAYS_STOP.test(item.ask) || ALWAYS_STOP.test(item.section),
-    maker: ({ given = [], facts = {}, company = '', country = '', state = '', city = '', here = {} }) => (item, twice) => {   // twice: the same words are asked in two places, so one answer can't say which it is for
-      if (item.kind === 'choice' && item.all.length === 1 && item.all[0].type === 'checkbox' && TEXTS.has(wording(item.ask || item.label, company)) && /^(yes|no)$/.test(facts.texts || facts.sms)) return { text: '', tick: (facts.texts || facts.sms) === 'yes', test: () => true };
-      const at = { company, country, state, city, here };
-      if (/\btext|\bsms\b/i.test(item.ask) && !given.some((each) => plain(each.ask) === plain(item.ask))) return twice || item.others ? null : fromSettings(item, facts, at);
-      if (ALWAYS_STOP.test(item.ask) || /signature/i.test(item.section)) return null;
-      const own = given.filter((each) => plain(each.ask) === plain(item.ask));
-      if (own.length) return own.length === 1 && own[0].answer && !twice ? { text: own[0].answer, test: (option) => plain(option) === plain(own[0].answer), own: true } : null;
-      if (item.kind !== 'text' && item.kind !== 'long' && !twice && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');
-      if (item.others || twice) return null;
-      return (item.kind === 'text' || item.kind === 'long' ? null : fromFacts(item, facts, { company, country })) || (meaning(item.ask, company) ? null : fromSettings(item, facts, at));
-    }
-  };
+  const number = (value) => /^[\d,. ]+$/.test(value) ? value.replace(/[, ]/g, '').replace(/\.0+$/, '') : '';
+  // whole: the question holds all of the page's text it is about (Workday puts the notice above a box in it), so a saved yes to a consent is a yes to exactly that
+  const never = (ask, whole) => (whole ? /signature|\bsign here\b|\binitials\b/i : ALWAYS_STOP).test(ask);
+
+  // given: [{ ask, answer, note }] the person's own words for this job, for exactly this question. facts: what they answered once in our settings.
+  // here: what they answered about this one company. Returns match(item, items): what goes in, or null. items: everything on the page, or true when the same words are asked in two places
+  function maker({ given = [], facts = {}, here = {}, company = '', country = '', state = '', city = '' } = {}) {
+    const own = given.map((each) => ({ ask: each.ask ?? each.question ?? '', answer: [].concat(each.answer ?? []).map((value) => String(value).replace(/\s+/g, ' ').trim()).filter(Boolean), note: each.note || '' }));
+    const at = { company, country, state, city, here };
+    const saved = (ask) => { const hits = own.filter((each) => exact(ask) && exact(each.ask) === exact(ask)); return new Set(hits.map((each) => JSON.stringify(each.answer))).size === 1 && hits[0].answer.length ? hits[0] : hits.length ? 'unclear' : null; };
+    const match = (item, others) => {
+      if (item.kind === 'file' || item.type === 'history' || !plain(item.ask || item.label)) return null;
+      const twice = Array.isArray(others) ? others.some((each) => each !== item && each.kind !== 'file' && plain(each.ask) === plain(item.ask)) : !!others;   // one answer can't say which it is for
+      if (!twice && item.kind === 'choice' && item.all.length === 1 && item.all[0].type === 'checkbox' && TEXTS.has(wording(item.ask || item.label, company)) && /^(yes|no)$/.test(facts.texts || facts.sms)) return { text: '', tick: (facts.texts || facts.sms) === 'yes', test: () => true };
+      const mine = never(item.ask) || /signature/i.test(item.section || '') ? null : saved(item.ask);
+      if (/\btext|\bsms\b/i.test(item.ask) && !mine) return twice || item.others ? null : fromSettings(item, facts, at);
+      if (never(item.ask) || /signature/i.test(item.section || '')) return null;
+      if (mine) {
+        if (twice || mine === 'unclear' || item.never && item.note && plain(item.note) !== plain(mine.note)) return null;   // a text under a private question can turn its meaning round
+        const values = mine.answer, equal = (option, value) => plain(option) === plain(value) || !!number(value) && number(String(option).trim()) === number(value);
+        if (values.length > 1 && !item.many || item.options?.length && !values.every((value) => item.options.filter((option) => plain(option) === plain(value)).length === 1)) return null;
+        return { text: values[0], values, own: true, test: (option) => equal(option, values[0]), all: (now) => { const on = now.split(' | '); return on.length === values.length && values.every((value) => on.some((each) => plain(each) === plain(value))); } };
+      }
+      if (item.others || twice || item.never && item.note) return null;
+      const closed = item.kind !== 'text' && item.kind !== 'long';
+      if (closed && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');
+      return (closed ? fromFacts(item, facts, { company, country }) : null) || (meaning(item.ask, company) ? null : fromSettings(item, facts, at));
+    };
+    // for a system's own file that reads its fields itself: the saved words, or null
+    match.saved = (ask, whole) => { const hit = never(ask, whole) ? null : saved(ask); return hit && hit !== 'unclear' ? hit.answer : null; };
+    match.any = own.length > 0 || Object.keys(facts).length > 0 || Object.keys(here).length > 0;
+    return match;
+  }
+  return { meaning, plain, maker, stops: (item) => ALWAYS_STOP.test(item.ask) || ALWAYS_STOP.test(item.section) };
 })();

@@ -80,6 +80,28 @@ Two questions are one only when the words and the choices are the same. Jobs wit
 
 Permission for a site needs a click in the extension's own window, so the first job on each system goes through `apply.start`. `auto.start` answers `permission` until then.
 
+## Line them up: the day's jobs one after the other
+
+The jobs open in one window, filled in as far as we can. The person does what is left on each page and presses Submit. We never do. One job is always prepared ahead in the next tab, never more, because many forms send the resume to the company as soon as it is attached. Autopilot can stay off, and every system in `apply.hello` counts.
+
+| Message | Send | Answer |
+|---|---|---|
+| `lineup.start` | `{ type, v: 1, applications: [...] }`, 1 to 10, in order. Each one is an `application` as above, with `answers` if you have them | `{ ok: true, jobs }`: the window is open. `{ ok: true, step: 'ask' }`: our own window explains and Chrome asks once for all sites, so watch the status. `{ ok: false, reason, id }`: `fields`, `link`, `site`, `resume` (one bad job refuses the whole line, `id` names it), `busy` (a line is open: offer `lineup.focus`), `already` (every one was sent before), `company-limit` (nothing left after two per company), `size` (too much for the browser's memory: send fewer) |
+| `lineup.status` | `{ type, v: 1 }`, every 2 seconds is fine | `{ ok: true, on, jobs: [{ id, step, by, later, left, seconds, now }] }` |
+| `lineup.focus` | `{ type, v: 1 }` | brings the window to the front, or `{ ok: false, reason: 'closed' }` |
+| `lineup.stop` | `{ type, v: 1 }` | `{ ok: true }`. Open pages stay open, nothing more is prepared, and our panel on those pages stops working |
+
+- `step`: `waiting`, `open`, `pressed` (Submit was pressed, no receipt and no answer yet), `sent`, `already` (sent before, so not opened), `company-limit` (two applications to one company in 30 days is the most, so not opened), `closed` (the person closed the tab).
+- `by`, only when sent: `page` (we saw the receipt) or `person` (they said so). Never write "confirmed" for `person`.
+- `left`: how many things are open on the page that is showing. Missing until it is filled in. Later pages of the same form are not counted.
+- After three jobs in a row on one system that were not sent, the line goes on with the other systems first, and our panel says so.
+- `later: true`: put off in our panel. The panel lists these again at the end. `seconds`: how long the page was in front of the person before they pressed Submit.
+- Every sent job also comes through `apply.results`. Move it to Applied from there, then `apply.saved`.
+- `already` jobs don't come through `apply.results` a second time. Show "You already sent this one" and offer the Applied button.
+- The line is forgotten 4 hours after the last activity, and when Chrome closes. Then offer the ones that are not sent again.
+- Questions beforehand are optional: `auto.prepare` with `lineup: true` (works with Autopilot off, on every system whose permission is there), then `auto.questions` and `auto.answer`, then `lineup.start` with the same ids. We add the answers. Never `auto.go`. Only the first page of a form is read, and nothing behind a sign-in.
+- Phenom job links often lead on to another system. When the job page says `externalApply: true`, send its `applyUrl` as `url`. Otherwise the person has to go on without us.
+
 ## Who may send
 
 - Chrome itself only lets `https://www.atshack.com/account*` reach the extension (`externally_connectable` in the manifest). If Jobs moves to another address, tell me: that line has to change.

@@ -1,4 +1,5 @@
-import { sameJob, siteOf } from './sites.js';
+import { engineFiles, SITES, siteOf } from './sites.js';
+import { PER_COMPANY, sameCompany, sentTo } from './gate.js';
 import { load, sentByHand, wasSent } from './auto-worker.js';
 
 // "Line them up": the day's jobs one after the other in one window, each filled in as far as we can. The person does what is theirs and presses
@@ -32,13 +33,24 @@ export const begin = (packets) => inTurn(async () => {
   const first = await openNext(now, made.tabs[0].id);
   if (first) await openNext(now); else chrome.windows.remove(made.id).catch(() => {});
   await save(now);
-  return first ? { ok: true, jobs: now.jobs.length } : { ok: false, reason: 'already' };
+  return first ? { ok: true, jobs: now.jobs.length } : { ok: false, reason: now.jobs.some((job) => job.step === 'company-limit') ? 'company-limit' : 'already' };
 });
+
+// Three in a row on one system that were not sent: the others come first. sent: did this one go out?
+const tired = (now, job) => (now.rest || []).includes(job.site.id);
+function tally(now, job, sent) {
+  now.ends = [...(now.ends || []), { system: job.site.id, sent }].slice(-3);
+  if (now.ends.length < 3 || now.ends.some((each) => each.sent || each.system !== job.site.id) || tired(now, job)) return '';
+  now.rest = [...(now.rest || []), job.site.id];
+  return now.jobs.some((each) => /^(waiting|open)$/.test(each.step) && !each.later && each !== job && !tired(now, each)) ? `Three jobs in a row on ${job.site.name} were not sent. We go on with the other systems first.` : '';
+}
 
 // opens the next waiting job. Without a tab it is made ready in the background
 async function openNext(now, tabId) {
-  for (const job of now.jobs) {
+  for (const job of [...now.jobs.filter((each) => !tired(now, each)), ...now.jobs.filter((each) => tired(now, each))]) {
     if (job.step !== 'waiting') continue;
+    // at most 2 to one company in 30 days, with the ones that are open now
+    if (await sentTo(job.company) + now.jobs.filter((each) => each !== job && each.step === 'open' && sameCompany(each.company, job.company)).length >= PER_COMPANY) { job.step = 'company-limit'; await store.remove(packed(job.id)); continue; }
     if (await wasSent(job.site)) { job.step = 'already'; await store.remove(packed(job.id)); continue; }
     try { job.tab = tabId || (await chrome.tabs.create({ windowId: now.window, url: 'about:blank', active: false })).id; } catch (_) { return null; }   // the window is gone
     chrome.tabs.update(job.tab, { autoDiscardable: false }).catch(() => {});
@@ -50,16 +62,19 @@ async function openNext(now, tabId) {
   }
   return null;
 }
-const count = (now) => ({ sent: now.jobs.filter((job) => job.step === 'sent').length, already: now.jobs.filter((job) => job.step === 'already').length,
+const count = (now) => ({ sent: now.jobs.filter((job) => job.step === 'sent').length, already: now.jobs.filter((job) => job.step === 'already').length, limit: now.jobs.filter((job) => job.step === 'company-limit').length,
   left: now.jobs.filter((job) => OPEN.test(job.step)).map(({ id, title, company }) => ({ id, title, company })) });
 
 // where the person goes after this one: the job that is prepared. When none is left, the page lists the ones they put off
-async function goOn(now, from) {
-  const ready = now.jobs.filter((job) => job !== from && job.step === 'open' && !job.later), to = ready[0];
+async function goOn(now, from, note = '') {
+  const waits = () => now.jobs.filter((job) => job !== from && job.step === 'open' && !job.later).sort((a, b) => tired(now, a) - tired(now, b));
+  if (waits()[0] && tired(now, waits()[0]) && now.jobs.some((job) => job.step === 'waiting' && !tired(now, job))) await openNext(now);
+  const ready = waits(), to = ready[0];
   if (to) await chrome.tabs.update(to.tab, { active: true }).catch(() => {});
+  if (to && note) chrome.tabs.sendMessage(to.tab, { type: 'lineup.note', text: note }).catch(() => {});   // said on the page the person sees now
   if (to && ready.length < 2) await openNext(now);
   await save(now);
-  return { ok: true, next: to ? to.company : '', ...count(now) };
+  return { ok: true, next: to ? to.company : '', note, ...count(now) };
 }
 
 const mine = async (sender) => {
@@ -71,8 +86,11 @@ export const lineupInside = {
   'lineup.claim': (_, sender) => inTurn(async () => {
     const { now, job } = await mine(sender);
     if (!job) return null;
-    const named = siteOf(sender.url)?.key, here = sameJob(sender.url, job.site) || !named && !!job.moving;   // between two steps an address may name no job, but never another one
-    const about = { title: job.title, company: job.company, number: now.jobs.indexOf(job) + 1, of: now.jobs.length, step: job.step, here, form: job.site.form, key: job.site.key };
+    // An address that names no job may still be a page of this application, as long as this tab never went to another job
+    const at = siteOf(sender.url), same = !!at && (at.key === job.site.key || at.key === job.formKey);
+    if (at && same === !!job.lost) { job.lost = !same; await save(now); }
+    const here = same || !at && !job.lost && (!!job.moving || !!SITES.find((each) => each.id === job.site.id)?.inside?.(new URL(sender.url)));
+    const about = { title: job.title, company: job.company, number: now.jobs.indexOf(job) + 1, of: now.jobs.length, step: job.step, here, form: job.formUrl || job.site.form, key: job.formKey || job.site.key };
     const packet = here && job.step === 'open' && await get(packed(job.id));
     if (!packet) return about;
     const auto = await load();
@@ -80,6 +98,15 @@ export const lineupInside = {
   }),
   // "Next" of a form with several pages, pressed by us when nothing on this page is the person's, or by the person
   'lineup.page': (_, sender) => inTurn(async () => { const { now, job } = await mine(sender); if (!job || job.step !== 'open') return false; job.moving = true; await save(now); return true; }),
+  // the job's own page says where its form is, under another number. Only from this job's page, and only to the same system and host
+  'lineup.follow': (message, sender) => inTurn(async () => {
+    const { now, job } = await mine(sender), to = siteOf(String(message.url || ''));
+    if (!job || siteOf(sender.url)?.key !== job.site.key || to?.id !== job.site.id || to.host !== job.site.host || !to.key) return false;
+    Object.assign(job, { formKey: to.key, formUrl: to.form });
+    await save(now);
+    await chrome.tabs.update(sender.tab.id, { url: message.url });
+    return true;
+  }),
   'lineup.left': (message, sender) => inTurn(async () => { const { now, job } = await mine(sender); if (!job) return false; job.left = Math.min(200, Math.max(0, +message.left || 0)); await save(now); return true; }),
   'lineup.pressed': (message, sender) => inTurn(async () => { const { now, job } = await mine(sender); if (!job) return false; Object.assign(job, { step: 'pressed', seconds: Math.min(7200, Math.round(+message.seconds) || 0) }); await sentByHand(job); await save(now); return true; }),
   'lineup.notyet': (_, sender) => inTurn(async () => { const { now, job } = await mine(sender); if (!job || job.step !== 'pressed') return false; job.step = 'open'; await save(now); return true; }),
@@ -92,9 +119,10 @@ export const lineupInside = {
     const { applySent = [] } = await chrome.storage.local.get('applySent');
     await chrome.storage.local.set({ applySent: [...applySent.filter((each) => each.id !== job.id), { id: job.id, answer: 'sent', at: Date.now() }].slice(-200) });
     await store.remove([key(sender.tab.id), packed(job.id)]);
+    tally(now, job, true);
     return goOn(now, job);
   }),
-  'lineup.later': (_, sender) => inTurn(async () => { const { now, job } = await mine(sender); if (!job) return { ok: false }; job.later = true; return goOn(now, job); }),
+  'lineup.later': (_, sender) => inTurn(async () => { const { now, job } = await mine(sender); if (!job) return { ok: false }; const first = !job.later; job.later = true; return goOn(now, job, first ? tally(now, job, false) : ''); }),
   'lineup.show': (message, sender) => inTurn(async () => {
     const now = await line(), job = now?.jobs.find((each) => each.id === message.id && OPEN.test(each.step));
     if (!job || sender.tab?.windowId !== now.window) return false;
@@ -114,13 +142,13 @@ chrome.tabs.onUpdated.addListener(async (tabId, info) => {
   if (info.status !== 'complete') return;
   const now = await line(), id = await get(key(tabId)), job = now?.jobs.find((each) => each.id === id && OPEN.test(each.step));
   if (!job) return;
-  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', `apply/sites/${job.site.id}.js`, 'apply/fill.js', 'apply/work-wordings.js', 'apply/questions-data.js', 'apply/questions.js', 'apply/answers.js', 'apply/proof.js', 'apply/auto-submit.js', 'apply/lineup-page.js'] }).catch(() => {});
+  chrome.scripting.executeScript({ target: { tabId }, files: engineFiles(job.site.id, 'proof', 'auto-submit', 'lineup-page') }).catch(() => {});
 });
 chrome.tabs.onRemoved.addListener((tabId, info) => inTurn(async () => {
   const now = await line(), id = await get(key(tabId)), job = now?.jobs.find((each) => each.id === id);
   if (!job) return;
   await store.remove([key(tabId), packed(job.id)]);
-  if (OPEN.test(job.step)) job.step = 'closed';
+  if (OPEN.test(job.step)) { job.step = 'closed'; if (!job.later) tally(now, job, false); }
   if (!info.isWindowClosing) await openNext(now);
   else for (const each of now.jobs) if (each.step === 'waiting') { each.step = 'closed'; await store.remove(packed(each.id)); }
   await save(now);

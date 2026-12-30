@@ -27,8 +27,9 @@
     .main{width:100%;min-height:44px;padding:8px 14px;border:2px solid #ffb547;border-radius:11px;background:#ffb547;color:#0b1f3a}.main small{font-weight:400;font-size:13px}
     .row{display:flex;justify-content:space-between;gap:12px;margin-top:10px}.row button{padding:4px 0;border:0;background:none;color:#2b4c86;font-weight:400;font-size:14px;text-decoration:underline}
     details{margin-top:12px;border-top:1px solid #e3e7f0;padding-top:8px}summary{cursor:pointer;font-weight:600}dl{margin:6px 0 0;font-size:14px;line-height:19px}dt{margin-top:6px;color:#636c82;font-size:13px}dd{margin:0;overflow-wrap:anywhere}
-    </style><section role="region" aria-label="Your applications"><header><h2 tabindex="-1"></h2><p class="at"></p></header><div class="body"></div><footer aria-live="polite"></footer></section>`;
+    </style><section role="region" aria-label="Your applications"><header><h2 tabindex="-1"></h2><p class="at"></p><p class="note" role="status"></p></header><div class="body"></div><footer aria-live="polite"></footer></section>`;
   const title = root.querySelector('h2'), under = root.querySelector('.at'), body = root.querySelector('.body'), foot = root.querySelector('footer');
+  chrome.runtime.onMessage.addListener((message) => { if (message?.type === 'lineup.note') { root.querySelector('.note').textContent = message.text; if (!host.isConnected) document.body.append(host); } });
   const make = (tag, props = {}, ...inside) => { const el = Object.assign(document.createElement(tag), props); el.append(...inside); return el; };
   const button = (text, act, className = '') => { const el = make('button', { type: 'button', textContent: text, className }); el.addEventListener('click', act); return el; };
   const show = (head, parts = [], acts = []) => { if (!host.isConnected) document.body.append(host); title.textContent = head; under.textContent = `Job ${job.number} of ${job.of}: ${job.title}, ${job.company}`; body.replaceChildren(...parts); foot.replaceChildren(...acts); };
@@ -41,7 +42,7 @@
     if (!now?.ok) return show('That did not work', [text('Mark the job as Applied in your job list.')]);
     ended = true;
     if (now.next) return show(job.step === 'sent' ? 'Sent' : 'Left for later', [text(`Next: ${now.next}. It is open in the next tab.`)]);
-    const sum = `${now.sent} sent${now.already ? `, ${now.already} you had sent before` : ''}.`;
+    const sum = `${now.sent} sent${now.already ? `, ${now.already} you had sent before` : ''}${now.limit ? `, ${now.limit} left out: two applications to the same company in 30 days is the most` : ''}.`;
     show(now.left.length ? 'These are left' : 'That was the last one', [text(sum), make('ul', {}, ...now.left.map((each) => make('li', {}, (() => { const go = button('', () => { ended = false; if (each.id !== job.id) say('lineup.show', { id: each.id }); else list(); }, 'go'); go.append(make('i'), make('span', {}, make('b', { textContent: each.company }), make('span', { textContent: each.title }))); return go; })())))]);
   }
   const sent = async (proof) => { job.step = 'sent'; over(await say('lineup.sent', { proof })); };
@@ -51,8 +52,8 @@
   }
 
   // ---- what only a person does ----
-  const BLOCK = { signin: ['Sign in on this page', 'Your password stays between you and the page. When the form shows, we go on.'], code: ['Enter the code on this page', 'It is in your email or on your phone. We never read it. Then we go on.'], captcha: ['Answer the check on this page', 'When the form shows, we go on.'] };
-  const OVER = { applied: 'You already applied for this job', closed: 'This job is closed', broken: 'The site is not working right now', choice: 'Choose "Apply Manually"', posting: 'Press Apply on this page' };
+  const BLOCK = { signin: ['Sign in on this page', 'Your password stays between you and the page. When the form shows, we go on.'], code: ['Enter the code on this page', 'It is in your email or on your phone. We never read it. Then we go on.'], captcha: ['Answer the check on this page', 'When the form shows, we go on.'], terms: ['Read and answer the notice on this page', 'When the form shows, we go on.'], ...Object.fromEntries(Object.entries(site.asks || {}).map(([name, words]) => [name, [words, 'When the form shows, we go on.']])) };
+  const OVER = { applied: 'You already applied for this job', closed: 'This job is closed', broken: 'The site is not working right now', choice: 'Choose "Apply Manually"', posting: 'Press Apply on this page', byhand: 'Fill in this page yourself' };
   const WIDGET = 'iframe[src*="hcaptcha.com"],iframe[src*="recaptcha"],iframe[src*="challenges.cloudflare.com"]';
   const checkBox = () => [...document.querySelectorAll(WIDGET)].find((el) => { const box = el.getBoundingClientRect(); return /anchor|checkbox|turnstile|cloudflare/i.test(el.src) && !/size=invisible/i.test(el.src) && box.width > 60 && box.height > 40 && el.checkVisibility({ visibilityProperty: true }); });
   const stops = () => { const block = site.stop?.() || null; return block === 'captcha' && applyFill.formOf() ? null : block; };   // a check that stands on the form itself is one more thing on the list
@@ -162,6 +163,10 @@
       const now = site.key?.(new URL(location.href));
       if (now === job.key || job.here) job = await say('lineup.claim') || job;
     }
+    const link = job.packet && !applyFill.formOf() && !site.stop?.() && site.link?.();   // this is the job's page, and its form has an address of its own
+    if (link && await say('lineup.follow', { url: link })) return;
+    const other = job.packet && !applyFill.formOf() && !site.stop?.() && site.handover?.();
+    if (other && !other.here) { if (shown !== 'other') show('This company takes applications on another site', [text('Press Apply on this page. We can not fill in that one yet.')], [make('div', { className: 'row' }, button('I sent it', () => sent('')), later())]); shown = 'other'; continue; }
     const block = stops(), state = !block && OVER[site.ended?.() || site.where?.() || (site.closed?.() ? 'closed' : '')];
     if (block || state) { const head = block || state; if (shown !== head) show(block ? BLOCK[block][0] : state, block ? [text(BLOCK[block][1])] : [], [make('div', { className: 'row' }, later())]); shown = head; report = null; continue; }
     if (!job.packet) { if (++slow === 20) show('Go on to the form', [text('When it shows, we fill it in.')], [make('div', { className: 'row' }, later())]); await wait(500); continue; }
@@ -172,7 +177,7 @@
     show('Filling in', [text('This takes a few seconds.')]);
     await wait(500);
     const { packet } = job, me = applyPerson.read(packet.text, packet.profile);
-    const answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country, state: me.state, city: me.city, here: { ...(packet.facts?.referral ? { referral: packet.facts.referral } : {}), ...(packet.here || {}) } });
+    const answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country, state: me.state, city: me.city, here: { ...(packet.facts?.referral ? { referral: packet.facts.referral } : {}), ...packet.about } });
     report = await applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, saved: packet.saved || {} });
     await wait(600);
     await applyFill.look();

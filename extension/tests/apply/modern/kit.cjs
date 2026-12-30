@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const APPLY = path.join(__dirname, '../../../src-apply/apply');
 const read = (file, or) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : or;
 const site = (id, file) => path.join(__dirname, '../sites', id, file);
-const code = (id) => [fs.readFileSync(APPLY + '/person.js', 'utf8'), fs.readFileSync(`${APPLY}/sites/${id}.js`, 'utf8'), ...['fill', 'answers', 'proof', 'auto-submit'].map((file) => fs.readFileSync(`${APPLY}/${file}.js`, 'utf8'))];
+const code = (id) => require('../engine.cjs').code(id, 'proof', 'auto-submit');
 const bundle = (id) => require('esbuild').buildSync({ entryPoints: [site(id, 'render.jsx')], bundle: true, write: false, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } }).outputFiles[0].text;
 const lists = (id) => ({ ...read(path.join(__dirname, '../lists.json')), ...read(site(id, 'lists.json'), {}) });
 // a rebuilt form under its real-looking address. Nothing leaves the browser

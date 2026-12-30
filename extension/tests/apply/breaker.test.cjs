@@ -8,7 +8,7 @@ const src = (file) => fs.readFileSync(path.join(__dirname, '../../src-apply/appl
 const { robin } = require('./people.cjs');
 const JOB = 'https://job-boards.greenhouse.io/acme/jobs/7001', KEY = '7001';
 const FACTS = { authorized: 'yes', sponsor: 'no', gender: 'decline', race: 'decline', veteran: 'decline', disability: 'decline', hispanic: 'decline' };
-const SCRIPTS = ['person.js', 'sites/greenhouse.js', 'fill.js', 'work-wordings.js', 'answers.js', 'proof.js', 'auto-submit.js', 'auto-page.js'];
+const SCRIPTS = require('./engine.cjs').files('greenhouse', 'proof', 'auto-submit', 'auto-page');
 
 const BASE = '<label for="f">First Name*</label><input id="f" required><label for="l">Last Name*</label><input id="l" required><label for="e">Email*</label><input id="e" type="email" required><label for="p">Phone*</label><input id="p" type="tel" required>' +
   '<div role="group" aria-labelledby="rl" id="rbox"><div id="rl">Resume/CV*</div><input id="r" type="file" required></div>';

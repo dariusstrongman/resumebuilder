@@ -29,7 +29,7 @@ const PAGES = [   // name, address, page, what received / stop / ended must say
   ['job gone', '/404', '<h1>Not found</h1>', '', '', 'closed']
 ];
 (async () => {
-  const browser = await chromium.launch(), code = engine(true);
+  const browser = await chromium.launch(), code = engine();
   for (const [name, at, html, received, stop, ended] of PAGES) {
     const page = await browser.newPage();
     await page.route('**/*', (route) => /hcaptcha/.test(route.request().url()) ? route.fulfill({ contentType: 'text/html', body: 'check' }) : route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><html><body>' + html + '</body></html>' }));

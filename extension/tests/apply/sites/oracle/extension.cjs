@@ -1,11 +1,10 @@
 // The built extension itself, in a real window, on Oracle's own page (ORACLE_APP=folder, see app.cjs; BUILT=folder of the build to test).
-//   xvfb-run -a -s "-screen 0 1280x900x24" node extension.cjs [now|patched]     patched expects a build with engine.patch in it
-process.env.BUILT ||= require('path').join(__dirname, '../../../../../extension-build/unpacked-apply');
+//   xvfb-run -a -s "-screen 0 1280x900x24" node extension.cjs
+process.env.BUILT ||= require('path').join(__dirname, '../../../../../extension-build/unpacked-apply-tests');
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const { start, report, sleep } = require('../../../kit.cjs');
 const app = require('./app.cjs'), flows = require('./flows.cjs'), people = require('../../people.cjs');
-const patched = process.argv[2] !== 'now';
 const { id: EXT } = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../../apply-key.json')));
 const keys = (...names) => execFileSync('python3', [path.join(__dirname, '../../../xkey.py'), ...names]);
 async function panel(page) {
@@ -62,7 +61,7 @@ const holds = (page, name) => page.evaluate((name) => document.querySelector(`.a
     await page.locator('.apply-flow-input-radio:visible', { hasText: 'Yes' }).nth(0).click(); await page.locator('.apply-flow-input-radio:visible', { hasText: 'No' }).last().click();
     for (const [part, value] of [['month', 'March'], ['day', '4'], ['year', '2027']]) { const box = page.locator(`input[id^="${part}-300000103"]`); await box.click(); await box.fill(value); await page.locator(`[id^="${part}-300000103"] [role=option]`, { hasText: new RegExp(`^${value}$`) }).first().click(); }
     await go('[data-qa=applyFlowPaginationNextButton]');
-    if (patched) {
+    {
       now = await until(page, /Warehouse Clerk, Juniper Freight/, 40000);
       const tiles = await page.locator('.apply-flow-profile-item-tile:visible').allInnerTexts();
       t.ok(tiles.length === 3 && tiles.some((each) => /Fern Movers\s+03\/2021 - Present/.test(each)), 'jobs and school are saved one by one', tiles);

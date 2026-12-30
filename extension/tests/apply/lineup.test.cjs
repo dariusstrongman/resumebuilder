@@ -111,7 +111,7 @@ const press = async (page, label) => { const { buttons } = await nodes(page), na
     // ---- the person closes a tab ----
     await three.close(); await sleep(900);
     t.ok(/^sent,open,closed,open$/.test(await steps()), 'a closed tab is closed, not sent', await steps());
-    await press(lever, /^Later/).catch(() => {}); now = await until(lever, /These are left/);
+    await until(lever, /left for you/); await press(lever, /^Later/); now = await until(lever, /These are left/);
     t.ok(/1 sent/.test(now.text) && /Harbor Co 2/.test(now.text) && /Harbor Co 4/.test(now.text) && !/Harbor Co 3 /.test(now.text.split('sent.')[1] || ''), 'at the end it lists what is left', now.text);
     await press(lever, /Harbor Co 2/); await sleep(700);
     t.ok(!(await hidden(two)), 'and opens the one that is picked');
@@ -134,6 +134,25 @@ const press = async (page, label) => { const { buttons } = await nodes(page), na
     await five.goto(GH(777)); await sleep(2500);
     t.ok(!(await five.evaluate(() => document.getElementById('first_name').value)), 'another job in the same tab gets nothing');
     t.ok(posts.length === 2, 'sent in all: only what the person pressed', posts.map((each) => each[0]));
+    await ask({ type: 'lineup.stop' });
+
+    // ---- at most two to one company ----
+    answer = await ask({ type: 'lineup.start', applications: [20, 21, 22].map((n) => ({ ...job(n), company: n === 21 ? 'Same Company, Inc.' : 'Same Company' })) });
+    const twenty = await tab(20); await until(twenty, /left for you/); await until(await tab(21), /left for you/);
+    await press(twenty, /^Later/); await sleep(900);
+    t.ok(/^open,open,company-limit$/.test(await steps()), 'the third job at one company is left out', await steps());
+    await ask({ type: 'lineup.stop' });
+
+    // ---- three in a row on one system that were not sent: others first ----
+    const other = (n) => `https://jobs.lever.co/acme/0b0b0b0b-1111-4222-8333-4444444450${n}`;
+    await ask({ type: 'lineup.start', applications: [job(30), job(31), job(32), job(33), job(34, other(34))] });
+    for (const n of [30, 31, 32]) { const page = await tab(n); await until(page, /left for you/); await press(page, /^Later/); await sleep(700); }
+    let last; for (let i = 0; i < 60 && !(last = kit.context.pages().find((page) => page.url().includes('4450' + 34))); i++) await sleep(150);
+    now = await until(last, /in a row/);
+    t.ok(!(await hidden(last)) && /Three jobs in a row on Greenhouse were not sent\. We go on with the other systems first\./.test(now.text), 'after three in a row it goes on with another system and says so', now.text);
+    await press(last, /^Later/); await sleep(700);
+    t.ok(!(await hidden(await tab(33))), 'and comes back to the rest after', await steps());
+    t.ok(posts.length === 2, 'and still nothing was sent by us', posts.length);
   } catch (error) { t.ok(false, 'it ran to the end', error.stack); }
   await kit.stop(); t.end();
 })();

@@ -18,7 +18,7 @@ const base = { url: shapes['workday-07'].url, flow: ['My Information', 'My Exper
     await page.route('**/*', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body><div id="root"></div></body></html>' }));
     await page.goto(url);
     await page.evaluate((data) => { window.__wd = data; }, { shape: { ...base, ...shape } });
-    for (const each of [pageCode, read(from, 'person.js'), change(read(own, 'sites/workday.js')), read(from, 'fill.js')]) await page.addScriptTag({ content: each });
+    for (const each of [pageCode, ...require('../engine.cjs').files('workday').map((name) => name === 'sites/workday.js' ? change(read(own, name)) : read(from, name))]) await page.addScriptTag({ content: each });
     await page.waitForTimeout(80);
     return page;
   }

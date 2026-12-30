@@ -90,7 +90,7 @@ const no = [['No and Not sure', ['Yes', 'Not sure', 'No'], ''], ['Yes and No', [
       await page.close();
     }
   }
-  const engine = ['person.js', 'sites/greenhouse.js', 'fill.js', 'work-wordings.js', 'answers.js'];
+  const engine = require('./engine.cjs').files('greenhouse');
   const run = (page, facts) => page.evaluate(async ([text, given]) => {
     const report = await applyFill.run({ form: document.querySelector('form'), me: applyPerson.read(text), answers: given && applyAnswers.maker({ facts: given, country: 'US' }) });
     const el = document.getElementById('x');

@@ -1,6 +1,6 @@
 // The real built extension, engine as it is today, on the new systems: job page first, a sign-in on another address and back, one step after the other.
 // Needs a display and python-xlib, like ../flow.test.cjs:  python3 extension/build.py --apply; xvfb-run -a -s "-screen 0 1280x900x24" node flow.test.cjs
-process.env.BUILT ||= require('path').join(__dirname, '../../../../extension-build/unpacked-apply');
+process.env.BUILT ||= require('path').join(__dirname, '../../../../extension-build/unpacked-apply-tests');
 const fs = require('fs'), path = require('path');
 const { start, report, sleep } = require('../../kit.cjs');
 const { execFileSync } = require('child_process');
@@ -76,7 +76,7 @@ const until = async (page, pattern, ms = 15000) => { const end = Date.now() + ms
     await page.evaluate(() => { window.finish(); window.go(); });
     await sleep(4500);
     truth = await page.evaluate(() => window.truth());
-    t.ok(!Object.values(truth).some((value) => value && !/^(Fairlane High School|high school.*)$/i.test(value)) && await page.evaluate(() => window.sent) === 0, 'the next step: today\'s engine leaves jobs and schools to the person, and sends nothing', truth);
+    t.ok(['title', 'companyName'].every((part) => !truth[`experienceData[0].${part}`] || person.text.includes(truth[`experienceData[0].${part}`])) && /^(|Fairlane High School)$/.test(truth['educationData[0].schoolName'] || '') && await page.evaluate(() => window.sent) === 0, 'the next step: jobs and schools only as the resume says them, and nothing is sent', truth);
     await page.goto(`${PH}/apply?jobSeqNo=BSMBSZUSR9999EXTERNALENUS`); await sleep(2500);
     t.ok(await panel(page) === '', 'another job in the same tab gets nothing');
     await page.close();

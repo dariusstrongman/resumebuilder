@@ -1,5 +1,5 @@
 // "Line them up", walked by an invented person with the keyboard only, with the real built extension on rebuilt forms of every system.
-//   xvfb-run -a -s "-screen 0 1280x900x24" node lineup-walk.cjs [system ...] [--forms=5] [--bare]     (--bare: a person who saved no answers)
+//   xvfb-run -a -s "-screen 0 1280x900x24" node lineup-walk.cjs [system ...] [--forms=5] [--bare | --all]     (no answers saved | every setting answered)
 // It counts what is left for the person and turns it into seconds with fixed numbers: 0.3 s a word to read (200 words a minute), 1.35 s to think,
 // 0.28 s a key (the keystroke-level model of Card, Moran and Newell), 60 s for an answer in own words, 10 s to choose a file.
 // It is a model, not a stopwatch on people. Nothing leaves the browser.
@@ -19,6 +19,9 @@ async function panel(page) {
   let out = '';
   const walk = (node, inside) => { if (node.nodeName === 'STYLE') return; const here = inside || node.nodeName === 'TAILOR-LINE'; if (here && node.nodeType === 3) out += ' ' + node.nodeValue; for (const child of [...(node.children || []), ...(node.shadowRoots || [])]) walk(child, here); };
   walk(root, false);
+  page.asked ||= new Map(); page.open = [];   // everything that was on the list, on any page of the form
+  const rows = (node, inside) => { const here = inside || node.nodeName === 'TAILOR-LINE'; const kind = (node.attributes || []).join(' '); if (here && node.nodeName === 'BUTTON' && /\bgo\b/.test(kind) && !/\bdone\b/.test(kind)) { const words = []; const text = (each) => { if (each.nodeType === 3) words.push(each.nodeValue); (each.children || []).forEach(text); }; text(node); if (words.length > 1) { page.asked.set(words[0], words[1]); page.open.push(words.join(' | ')); } } if (node.nodeName === 'DETAILS') return; for (const child of [...(node.children || []), ...(node.shadowRoots || [])]) rows(child, here); };
+  rows(root, false);
   return out.replace(/\s+/g, ' ').trim();
 }
 const until = async (page, pattern, ms = 60000) => { const end = Date.now() + ms; let now = ''; do { now = await panel(page).catch(() => ''); if (pattern.test(now)) return now; await sleep(120); } while (Date.now() < end); return now; };
@@ -34,19 +37,25 @@ const focused = (page) => page.evaluate(() => {
 // a control that is no plain field: click it, type a start if it is a search, click a choice. 1.1 s to point and 0.2 s to click, each time
 async function mouse(page, tries, add) {
   const deep = `(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return el; })()`;
-  const spot = await page.evaluate(`(() => { const box = ${deep}.getBoundingClientRect(); return [box.x + Math.min(box.width / 2, 60), box.y + box.height / 2]; })()`);
-  await page.mouse.click(...spot); add(1.3); await sleep(350);
-  if (await page.evaluate(`${deep}?.tagName === 'INPUT'`)) { await page.keyboard.press('Control+a'); await page.keyboard.type(tries % 2 ? 'Da' : 'a'); add(0.8); await sleep(700); }
-  const choice = await page.evaluate(() => {
-    const all = []; const walk = (root) => { for (const el of root.querySelectorAll('*')) { if (el.matches('[role=option],[role=gridcell],[role=menuitem],[role=listitem],spl-select-option,.select__option,.fab-MenuOption') && el.checkVisibility() && el.getBoundingClientRect().height > 4 && !/^(select|please select|no (options|results)|-+|)$/i.test((el.innerText || '').trim())) all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document);
+  const choice = () => page.evaluate(() => {
+    const all = []; const walk = (root) => { for (const el of root.querySelectorAll('*')) { if (el.matches('[role=option],[role=gridcell],[role=menuitem],[role=listitem],spl-select-option,.select__option') && el.checkVisibility() && el.getBoundingClientRect().height > 4 && !/^(select|please select|choose.*|no (options|results).*|-+|\u2013.*)?$/i.test((el.innerText || el.getAttribute('title') || '').trim())) all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document);
     const el = all[0]; if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const box = el.getBoundingClientRect(); return [box.x + 12, box.y + box.height / 2];
   });
-  if (choice) { await page.mouse.click(...choice); add(1.3 + 1.5); } else { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); }
+  let to = await choice();
+  if (!to) {
+    const spot = await page.evaluate(`(() => { const el = ${deep}; el.scrollIntoView({ block: 'center' }); const box = el.getBoundingClientRect(); return [box.x + Math.min(box.width / 2, 60), box.y + box.height / 2]; })()`);
+    await page.mouse.click(...spot); add(1.3); await sleep(500); to = await choice();
+  }
+  if (!to && await page.evaluate(`${deep}?.tagName === 'INPUT'`)) { await page.keyboard.press('Control+a'); await page.keyboard.type(tries % 2 ? 'Da' : 'a'); add(0.8); await sleep(900); to = await choice(); }
+  if (to) { await page.mouse.click(...to); add(1.3 + 1.5); }
   await sleep(250);
 }
 (async () => {
   const { PEOPLE } = await import('./unseen/people.mjs');
-  const me = handover(PEOPLE.returner, 40), esbuild = require('esbuild');
+  const me = handover(PEOPLE.returner, 40);
+  // --all: every one of our settings is answered, the best case for the person
+  if (args.includes('--all')) { for (const file of ['person', 'questions-data']) require('vm').runInThisContext(fs.readFileSync(path.join(__dirname, '../../src-apply/apply', file + '.js'), 'utf8')); const PICK = { age: '21plus', transport: 'car', crime: 'none', noncompete: 'none', shifts: ['days'], lift: 50, disability: 'no', trans: 'no' }; for (const { id, options, many } of applyQuestionData.SETTINGS) if (me.saved.facts[id] === undefined || me.saved.facts[id] === 'ask') { const keys = options && Object.keys(options); if (PICK[id] !== undefined) me.saved.facts[id] = PICK[id]; else if (keys) me.saved.facts[id] = keys.includes('yes') ? 'yes' : many ? [keys[0]] : keys[0]; } }
+  const esbuild = require('esbuild');
   const code = (id) => (id === 'workday' ? fs.readFileSync(path.join(__dirname, 'workday/page.js'), 'utf8') : esbuild.buildSync({ entryPoints: [path.join(__dirname, 'sites', id, 'render.jsx')], bundle: true, write: false, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } }).outputFiles[0].text).replace(/<\/script/g, '<\\/script');
   const kit = await start({ headless: false, size: [1280, 900] }), rows = [], pages = new Map(), stuck = [];
   // the copies of a wizard go on when their "Next" is pressed and nothing required is empty, as the real ones do
@@ -64,8 +73,10 @@ async function mouse(page, tries, add) {
     for (let i = 0; i < names.length && pick.length < Math.min(most, 10); i += Math.max(1, Math.floor(names.length / most))) { const shape = set[names[i]]; let { url } = shape; if (id === 'phenom') url = url.replace(/^https:\/\/[^/]+/, 'https://jobs.bswhealth.com'); // some copies share one address: every job gets its own number
       if (id === 'greenhouse') url = url.replace(/jobs\/\d+/, 'jobs/' + (5000 + i)); if (id === 'lever') url = url.replace(/\d{4}(\/apply)?$/, String(1000 + i) + '$1'); if (id === 'paylocity') url = url.replace(/\d+$/, String(7100000 + i));
       if (seen.has(url)) continue; seen.add(url); pick.push([names[i], { ...shape, url }]); }
+    require('vm').runInThisContext(fs.readFileSync(path.join(__dirname, '../../src-apply/apply/sites', id + '.js'), 'utf8'));
+    for (const each of pick) { const shape = each[1]; shape.copy = shape.url; shape.url = applySites[id].open(new URL(shape.url)) || shape.url; }
     const bundle = code(id), given = { common: read('sites', id, 'common.json'), lists: { ...read('lists.json'), ...read('sites', id, 'lists.json') }, STATES: 'AL Alabama,AZ Arizona,CA California,FL Florida,GA Georgia,IL Illinois,MD Maryland,NY New York,OH Ohio,OR Oregon,TX Texas,VA Virginia,WA Washington'.split(',').map((each) => ({ value: each.slice(0, 2), label: each.slice(3) })), account: { email: me.profile.email, first: me.profile.firstName, last: me.profile.lastName }, siteGuess: null };
-    for (const [, shape] of pick) pages.set(shape.url, `<!doctype html><html><head><meta charset="utf-8"><title>Apply</title></head><body style="font:16px Arial;max-width:760px;margin:20px auto"><div id="root"></div><script>${id === 'workday' ? 'window.__wd=' + JSON.stringify({ shape }).replace(/</g, '\\u003c') : 'window.__form=' + JSON.stringify({ shape, ...given }).replace(/</g, '\\u003c')};${NEXT}</script><script>${bundle}</script></body></html>`);
+    for (const [, shape] of pick) pages.set(shape.url, `<!doctype html><html><head><meta charset="utf-8"><title>Apply</title></head><body style="font:16px Arial;max-width:760px;margin:20px auto"><div id="root"></div><script>if (location.href === ${JSON.stringify(shape.url)}) history.replaceState(null, '', ${JSON.stringify(shape.copy)});${id === 'workday' ? 'window.__wd=' + JSON.stringify({ shape: { ...shape, url: shape.copy } }).replace(/</g, '\\u003c') : 'window.__form=' + JSON.stringify({ shape: { ...shape, url: shape.copy }, ...given }).replace(/</g, '\\u003c')};${NEXT}</script><script>${bundle}</script></body></html>`);
     const applications = pick.map(([name, shape]) => ({ id: uuid(), url: shape.url, title: name, company: 'Harbor Co ' + name, resume: me.resume, resumeText: me.text, profile: me.profile, country: 'US', here: me.saved.here, answers: BARE ? [] : me.saved.given }));
     const before = new Set(kit.context.pages()), from = Date.now();
     let answer = await ask({ type: 'lineup.start', applications });
@@ -76,7 +87,7 @@ async function mouse(page, tries, add) {
     } else if (!answer.ok) { console.log(id, 'not started', JSON.stringify(answer)); continue; }
     for (const [name] of pick) {
       let page; const { url } = pick.find(([each]) => each === name)[1], base = (link) => link.split('&step=')[0].split('#')[0];
-      for (let i = 0; i < 200 && !page; i++) { page = kit.context.pages().find((each) => !before.has(each) && base(each.url()) === base(url)); if (!page) await sleep(100); }
+      for (let i = 0; i < 200 && !page; i++) { page = kit.context.pages().find((each) => !before.has(each) && [base(url), base(pick.find(([one]) => one === name)[1].copy)].includes(base(each.url()))); if (!page) await sleep(100); }
       const row = { system: id, form: name, items: 0, long: 0, next: 0, seconds: 0, wait: 0, end: '' };
       rows.push(row);
       if (!page) { row.end = 'did not open'; continue; }
@@ -97,13 +108,14 @@ async function mouse(page, tries, add) {
         if (/^Ready/.test(now)) { await key('Alt+n'); const at = await focused(page); if (!/submit|send|apply/i.test(await page.evaluate(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return (el?.innerText || el?.value || '') + el?.type; }))) { row.end = 'no Submit button reached ' + JSON.stringify(at)?.slice(0, 80); break; } add(1.35); await key('Enter'); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit'; continue; }
         if (/^This page is done/.test(now)) { row.next++; add(1.35); await key('Alt+n'); await sleep(900); const was = now; now = await until(page, STOP); if (now === was && ++tries > 3) row.end = 'Next does not go on'; continue; }
         // one thing that is the person's
-        const many = left(now), label = now.replace(/^.*?Harbor Co [\w-]+ /, '').slice(0, 90);
+        const many = left(now), label = (page.open[0] || '').slice(0, 120);
         if (label === same) tries++; else { tries = 0; same = label; }
         if (tries > 4) { row.end = 'stuck: ' + label; const at = await focused(page); stuck.push([name, label, JSON.stringify(at)]); break; }
         await key('Alt+n'); await sleep(120);
         const at = await focused(page), native = at && (at.tag === 'SELECT' || at.tag === 'TEXTAREA' || /^(checkbox|radio|file)$/.test(at.type) || at.tag === 'INPUT' && at.role !== 'combobox' && !at.pop);
         if (!tries) { row.items++; add(1.35 + Math.min(20, (at?.words || '').split(/\s+/).length * 0.3)); }
-        if (!at) { await sleep(300); }
+        if (/not a robot/.test(label)) { add(8); await page.evaluate(() => { let el = document.querySelector('[name="g-recaptcha-response"]'); if (!el) { el = document.createElement('textarea'); el.name = 'g-recaptcha-response'; el.hidden = true; document.querySelector('form').append(el); } el.value = 'passed'; }); }   // the copy has no real check: 8 s is a guess
+        else if (!at) { await sleep(300); }
         else if (tries && !native) await mouse(page, tries, add);
         else if (/^(checkbox)$/.test(at.type) || at.role === 'checkbox') { if (!at.checked || tries) await key('Space'); }
         else if (at.type === 'radio' || at.role === 'radio') { add(tries ? 0 : 1.5); await key(tries % 2 ? 'ArrowDown' : 'Space'); }
@@ -116,7 +128,7 @@ async function mouse(page, tries, add) {
         const end = Date.now() + 2500; do { await sleep(200); now = await panel(page); } while (Date.now() < end && left(now) === many);
         if (!STOP.test(now)) now = await until(page, STOP);
       }
-      row.seconds = Math.round(row.seconds);
+      row.seconds = Math.round(row.seconds); row.list = [...page.asked];
       if (row.end === 'asked') {   // "Yes, I sent it", with the mouse: the panel is ours and always there
         const { root } = await page.cdp.send('DOM.getDocument', { depth: -1, pierce: true }); let yes; const walk = (node, inside) => { const here = inside || node.nodeName === 'TAILOR-LINE'; if (here && node.nodeName === 'BUTTON' && /Yes, I sent/.test(node.children?.[0]?.nodeValue || '')) yes = node.nodeId; for (const child of [...(node.children || []), ...(node.shadowRoots || [])]) walk(child, here); }; walk(root, false);
         const { model } = await page.cdp.send('DOM.getBoxModel', { nodeId: yes }); await page.mouse.click((model.border[0] + model.border[4]) / 2, (model.border[1] + model.border[5]) / 2); await sleep(500);
@@ -132,6 +144,6 @@ async function mouse(page, tries, add) {
   const mid = (list) => list.sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? '';
   console.table([...new Set(rows.map((row) => row.system))].map((id) => { const mine = rows.filter((row) => row.system === id), good = mine.filter((row) => /asked|receipt/.test(row.end)); return { system: id, forms: mine.length, finished: good.length, 'things left (middle)': mid(good.map((row) => row.items)), 'seconds (middle)': mid(good.map((row) => row.seconds)), slowest: Math.max(0, ...good.map((row) => row.seconds)), 'waited (middle)': mid(mine.slice(1).map((row) => row.wait)) }; }));
   for (const each of stuck) console.log('stuck', each.join(' | ').slice(0, 400));
-  if (process.env.OUT) fs.writeFileSync(process.env.OUT + `/walk${BARE ? '-bare' : ''}.json`, JSON.stringify(rows));
+  if (process.env.OUT) fs.writeFileSync(process.env.OUT + `/walk.json`, JSON.stringify(rows));
   await kit.context.close(); process.exit(0);
 })().catch((error) => { console.error(error); process.exit(1); });

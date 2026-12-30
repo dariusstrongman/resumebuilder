@@ -321,6 +321,7 @@
 
   return {
     id: 'oracle', name: 'Oracle',
+    asks: { signin: 'Enter your email on this page first' },
   origins: ['https://*.oraclecloud.com/*'],
     host: /^[\w-]+\.fa(\.[\w-]+)?\.oraclecloud\.com$/,
     open: (url) => { const job = url.pathname.match(JOB); return job ? `${url.origin}${job[1]}/job/${job[2]}/apply/email` : ''; },

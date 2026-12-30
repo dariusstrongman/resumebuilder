@@ -1,4 +1,4 @@
-import { siteOf } from './sites.js';
+import { engineFiles, siteOf } from './sites.js';
 import { active, inTurn, load, packetKey, PRIVATE, save, startRun, wasSent } from './auto-worker.js';
 
 // "Today's questions": reads the forms of the day's jobs first, one after the other in a window that stays behind, and puts everything only the
@@ -68,7 +68,7 @@ chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status !== 'complete') return;
   inTurn(async () => {
     const { prep } = await load(), job = prep?.tab === tabId && prep.jobs.find((each) => each.state === 'reading');
-    if (job) chrome.scripting.executeScript({ target: { tabId }, files: ['person', `sites/${job.site.id}`, 'fill', 'work-wordings', 'questions-data', 'questions', 'answers', 'auto-read'].map((file) => `apply/${file}.js`) }).catch(() => {});
+    if (job) chrome.scripting.executeScript({ target: { tabId }, files: engineFiles(job.site.id, 'auto-read') }).catch(() => {});
   }).catch(() => {});
 });
 chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === 'auto-prep') inTurn(step).catch(() => {}); });
@@ -112,7 +112,7 @@ export async function questions() {
   }
   return {
     ok: true, reading: prep.jobs.filter((job) => /^(waiting|reading)$/.test(job.state)).length,
-    jobs: prep.jobs.map((job) => ({ id: job.id, state: job.state === 'questions' && !openAsks(prep, job).length ? 'ready' : job.state, why: job.why || '', more: !!job.more })),
+    jobs: prep.jobs.map((job) => ({ id: job.id, state: job.state === 'questions' && !openAsks(prep, job).length ? 'ready' : job.state, why: job.why || '', more: !!job.more, alone: job.state !== 'needs you' && !openAsks(prep, job).length && /^(ready|questions)$/.test(job.state) && !!job.site.autopilot && !job.person })),
     questions: [...list.values()].sort((a, b) => b.jobs.length - a.jobs.length)   // first what opens the most jobs
   };
 }

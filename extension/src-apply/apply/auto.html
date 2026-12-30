@@ -6,6 +6,7 @@
 <title>Autopilot</title>
 <link rel="stylesheet" href="../popup/popup.css">
 <link rel="stylesheet" href="auto.css">
+<script src="questions-data.js"></script>
 <script src="auto.js" type="module"></script>
 </head>
 <body>
@@ -15,6 +16,7 @@
 <main>
   <h1>Autopilot</h1>
   <p class="why">When this is on, we fill in and send the applications you approved, one at a time, in a window you can watch. When it is off, you send every application yourself.</p>
+  <p class="why" id="not-yet" hidden><strong>Not ready yet.</strong> No application system is switched on for Autopilot, so you send every application yourself. Your answers below are used when we fill in a form.</p>
   <footer>
     <p><strong id="on-name">Let us send applications for you</strong><span id="on-why"></span></p>
     <button type="button" class="switch" id="on" role="switch" aria-checked="false" aria-labelledby="on-name" aria-describedby="on-why"><i></i></button>

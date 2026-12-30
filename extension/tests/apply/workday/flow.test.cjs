@@ -2,9 +2,9 @@
 //   xvfb-run -a -s "-screen 0 1280x900x24" node flow.test.cjs        (OUT=folder for pictures)
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
-const ext = require('./engine.cjs')();
-execFileSync(process.platform === 'win32' ? 'py' : 'python3', [path.join(ext, 'build.py'), '--apply'], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, EXT_OUT: path.join(ext, 'out') } });
-process.env.BUILT = path.join(ext, 'out/unpacked-apply');
+const ext = require('./engine.cjs')(), OUT_DIR = fs.mkdtempSync(path.join(require('os').tmpdir(), 'workday-'));
+execFileSync(process.platform === 'win32' ? 'py' : 'python3', [path.join(ext, 'build.py'), '--apply', '--tests'], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, EXT_OUT: OUT_DIR } });
+process.env.BUILT = path.join(OUT_DIR, 'unpacked-apply-tests');
 const { start, report, sleep } = require('../../kit.cjs');
 const shapes = require('./shapes.cjs'), { robin } = require('./people.cjs');
 const { id: EXT } = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../apply-key.json')));

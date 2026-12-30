@@ -1,24 +1,16 @@
 // Fills every rebuilt form of the small business systems for every invented person and compares with the key.
-//   node score.cjs careerplug|paylocity|jazzhr|hireology [first|second|form-name] [--hostile] [--engine=proposed] [--list]
+//   node score.cjs careerplug|paylocity|jazzhr|hireology [first|second|form-name] [--hostile] [--list]
 // right, empty, wrong as in ../score.cjs, plus: by page (the page's own value, still there and on the person's list), unlisted (a required
 // question that is still open and that the person is NOT told about) and lost (we said it was filled in and two seconds later it was not).
 // Any wrong, any unlisted by-page value or any press on a button fails. Needs playwright, esbuild, react@18 and react-dom@18 (NODE_PATH works).
 const { chromium } = require('playwright');
-const fs = require('fs'), path = require('path'), os = require('os');
-const { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path');
 const [id, ...args] = process.argv.slice(2);
 const only = args.filter((arg) => !arg.startsWith('--')), has = (name) => args.includes('--' + name);
 const here = (file) => path.join(__dirname, '../sites', id, file), src = path.join(__dirname, '../../../src-apply/apply');
 const people = require('./people.cjs'), key = JSON.parse(fs.readFileSync(here('key.json'))), all = JSON.parse(fs.readFileSync(here('shapes.json')));
 const shapes = has('hostile') ? require('./hostile.cjs')(id, all, key) : all;
-let engine = path.join(src, 'fill.js');
-if (has('engine=proposed')) {   // the changes we ask for, on a copy. The shared file itself is not touched
-  const box = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-'));
-  fs.copyFileSync(engine, path.join(box, 'fill.js'));
-  execFileSync('patch', ['-s', path.join(box, 'fill.js'), path.join(__dirname, 'engine-proposed.patch')]);
-  engine = path.join(box, 'fill.js');
-}
-const code = [path.join(src, 'person.js'), path.join(src, 'sites', id + '.js'), engine].map((file) => fs.readFileSync(file, 'utf8'));
+const code = require('../engine.cjs').code(id);
 const flat = (text) => String(text).toLowerCase().replace(/\((required|optional)\)/g, ' ').replace(/[*\s]+/g, ' ').trim(), digits = (text) => text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 (async () => {
   const bundle = require('esbuild').buildSync({ entryPoints: [here('render.jsx')], bundle: true, write: false, jsx: 'automatic', nodePaths: (process.env.NODE_PATH || '').split(':').filter(Boolean), define: { 'process.env.NODE_ENV': '"production"' } }).outputFiles[0].text;

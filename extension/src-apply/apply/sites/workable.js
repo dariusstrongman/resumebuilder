@@ -125,7 +125,7 @@
             : { School: each.school, 'Field of study': each.field, Degree: DEGREE[each.kind], 'End date': each.open ? '' : date('End date', each.end) };
           for (const [label, value] of Object.entries(plan)) { const field = input(label); if (!field || !value || field.disabled) continue; tools.put(field, value); tools.send(field, 'blur', 'focusout'); wrote.push([label, value]); }
           await tools.wait(200);
-          const good = wrote.every(([label, value]) => input(label)?.value === value) && (!still || input('I currently work here').checked);
+          const good = wrote.every(([label, value]) => input(label)?.value === value) && (!still || !!input('I currently work here')?.checked);
           const before = cards();
           const saved = good && tools.press(save()) && await tools.until(() => cards() !== before && !shown(save()) && cards().includes(head), 2500);
           if (saved) heads.push(head);

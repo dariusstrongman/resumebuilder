@@ -14,6 +14,10 @@ const sameJob = (each, ask) => { const old = parts(each); return old.system === 
 
 export async function knownSent(ask) { const { gate = {} } = await chrome.storage.local.get('gate'); return (gate.claims || []).some((each) => sameJob(each, ask)); }
 
+// how many went to this company in the last 30 days, by any way we know of
+export async function sentTo(company) { const { gate = {} } = await chrome.storage.local.get('gate'); return (gate.claims || []).filter((each) => flat(each.company) === flat(company) && Date.now() - each.at < COMPANY_DAYS * DAY).length; }
+export const sameCompany = (a, b) => flat(a) === flat(b);
+
 // sent another way: by the person's own hand, or by a page that sent on "Next". From then on Autopilot leaves it alone
 export async function noteSent(ask, by) {
   const { gate = {} } = await chrome.storage.local.get('gate');

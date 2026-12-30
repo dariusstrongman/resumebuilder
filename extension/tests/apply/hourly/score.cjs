@@ -1,17 +1,16 @@
 // Fills every rebuilt Phenom, UKG and Apploi form for every invented person, step by step, and compares what the page holds with the answer key.
-//   node score.cjs phenom|ukg|apploi|adp|dayforce [first|second|form-name] [--stock] [--hostile=slow,redraw,revert,labels,extra,typed] [--list] [--json=file]
-// --stock: the engine as it is in src-apply today. Without it: the engine with the changes in engine/changes.cjs, applied in memory.
+//   node score.cjs phenom|ukg|apploi|adp|dayforce [first|second|form-name] [--hostile=slow,redraw,revert,labels,extra,typed] [--list] [--json=file]
 // Needs: npm i playwright esbuild react@18 react-dom@18
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { fill, person: personChange } = require('./engine/changes.cjs');
+
 const id = process.argv[2], flag = (name) => process.argv.find((arg) => arg.startsWith('--' + name))?.split('=')[1];
 const here = (file) => path.join(__dirname, '../sites', id, file), read = (file, or) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : or;
 const shapes = read(here('shapes.json')), key = read(here('key.json')), common = read(here('common.json')), people = require('./people.cjs');
-const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), STOCK = process.argv.includes('--stock'), LIST = process.argv.includes('--list');
+const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), LIST = process.argv.includes('--list');
 const hostile = Object.fromEntries((flag('hostile') || '').split(',').filter(Boolean).map((name) => [name, true]));
 const source = (file) => fs.readFileSync(path.join(__dirname, '../../../src-apply/apply', file), 'utf8');
-const code = STOCK ? [source('person.js'), source(`sites/${id}.js`), source('fill.js')] : [personChange(source('person.js')), source(`sites/${id}.js`), fs.readFileSync(path.join(__dirname, 'engine/more.js'), 'utf8'), fill(source('fill.js'))];
+const code = require('../engine.cjs').code(id);
 const lists = { school: [...read(path.join(__dirname, '../lists.json')).school, 'Willow State University', 'Willow State University of Nursing', 'Fairlane High School'] };
 const STATES = Object.entries({ AL: 'Alabama', AR: 'Arkansas', DC: 'District of Columbia', IL: 'Illinois', KS: 'Kansas', OR: 'Oregon', TX: 'Texas', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia' }).map(([value, label]) => ({ value, label }));
 const flat = (text) => String(text ?? '').toLowerCase().replace(/\s+/g, ' ').trim(), same = (a, b) => flat(a) === flat(b), digits = (text) => String(text).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
@@ -144,7 +143,7 @@ const NAMES = { jobs: /^(title|companyName|employer|company|jobTitle)$/, schools
   const total = rows.reduce((sum, row) => { for (const part of ['pages', 'right', 'empty', 'wrong', 'left', 'page_wrote', 'unlisted']) sum[part] = (sum[part] || 0) + row[part]; return sum; }, {});
   if (!process.argv.includes('--quiet')) { console.table(rows); console.log('empty though the answer was known:', JSON.stringify(misses, null, 1)); }
   for (const note of [...new Set(notes)].slice(0, 60)) console.log(note);
-  console.log(`${id} ${only.join(' ') || 'all'} ${STOCK ? 'engine as it is' : 'engine with the changes'}${flag('hostile') ? ' hostile: ' + flag('hostile') : ''}:`, JSON.stringify(total), 'sent:', sent, `${Math.round((Date.now() - timer) / 1000)} s`);
+  console.log(`${id} ${only.join(' ') || 'all'} ${'engine with the changes'}${flag('hostile') ? ' hostile: ' + flag('hostile') : ''}:`, JSON.stringify(total), 'sent:', sent, `${Math.round((Date.now() - timer) / 1000)} s`);
   if (flag('json')) fs.writeFileSync(flag('json'), JSON.stringify({ rows, total, misses, notes, sent }, null, 1));
   process.exitCode = total.wrong || sent || notes.some((note) => /^(CRASH|PAGE ERROR)/.test(note)) ? 1 : 0;
 })().catch((error) => { console.error(error); process.exit(1); });
