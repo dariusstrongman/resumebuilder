@@ -2,7 +2,7 @@
 //   answer(ctx, user_id, body) -> { status, body }      ctx: { rpc(name, args), check(posting, resume), stillOpen(url, title), clock() }
 // LIMITS LIVE HERE AND IN THE DATABASE, never on the page: a free person gets their few jobs of the day in full and, for the rest, one true number.
 // The employer's text is never sent to be shown: the page gets our short facts, our own list of what it asks for and the link to the posting.
-import { families } from './family.mjs';
+import { closeness, find, levelTier } from './find.mjs';
 import { firm, spots } from './sources.mjs';
 import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
@@ -10,6 +10,7 @@ import { systemAt } from './open.mjs';
 import { easy, lift } from './easy.mjs';
 export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230c', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
+const sought = (title) => { const { families, ...rest } = find(title); return { families, find: rest }; };
 const MILES = [10, 25, 50, 100], bad = (why, status = 400) => ({ status, body: { ok: false, why } });
 const firstOf = async (list, ask, ok = Boolean) => { for (const q of list.slice(0, 8)) { const x = await ask(q); if (x && ok(x)) return x; } return null; };
 const good = (body) => ({ status: 200, body: { ok: true, ...body } });
@@ -38,7 +39,7 @@ const miles = (p, j) => { if (!p || p.lat === null || p.lat === undefined || j.l
 /** Best match first, but a posting loses half its weight in 30 days, and 3 of 3 does not beat 10 of 11. The level of the job counts on top (level.mjs). No date counts as 30 days, few details as a weak match. */
 export const weight = (s, posted, now = Date.now()) => (s && s.total ? (s.have + 1) / (s.total + 3) : .25) * .5 ** ((posted ? Math.max(0, now - Date.parse(posted)) / 86400000 : 30) / 30);
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
-  have: score && score.total ? score.have : null, total: score ? score.total : null, kind: j.kind, shift: j.shift, few: !j.needs || undefined, easy: easy(j) || undefined, ...extra });
+  have: score && score.total ? score.have : null, total: score ? score.total : null, kind: j.kind, shift: j.shift, few: !j.needs || undefined, near: j.near || undefined, easy: easy(j) || undefined, ...extra });
 
 export async function answer(ctx, user, body) {
   const { rpc } = ctx, act = body && body.action;
@@ -78,7 +79,7 @@ export async function answer(ctx, user, body) {
     if (!spot && remote !== 'only') return bad('place');
     const pay = p.pay === null || p.pay === undefined || p.pay === '' ? null : Number(p.pay);
     if (pay !== null && !(pay > 0 && pay < 10000000)) return bad('pay');
-    await rpc('job_feed_save_prefs', { p_user: user, p: { title, families: families(title), place: spot ? (/^\d/.test(spot.name) ? spot.name : spot.name + ', ' + spot.state) : '', lat: spot && spot.lat, lon: spot && spot.lon, state: spot ? spot.state : '',
+    await rpc('job_feed_save_prefs', { p_user: user, p: { title, ...sought(title), place: spot ? (/^\d/.test(spot.name) ? spot.name : spot.name + ', ' + spot.state) : '', lat: spot && spot.lat, lon: spot && spot.lon, state: spot ? spot.state : '',
       miles: MILES.includes(+p.miles) ? +p.miles : 25, pay, pay_unit: p.pay_unit === 'hour' ? 'hour' : 'year', remote } });
     return good({});
   }
@@ -94,10 +95,12 @@ export async function answer(ctx, user, body) {
 
   if (act === 'list') {
     if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro });
+    const looks = find(who.prefs.title); if (who.prefs.find?.v !== looks.v) await rpc('job_feed_save_prefs', { p_user: user, p: { ...who.prefs, ...sought(who.prefs.title) } });      // a search saved before find.mjs knew more
+    const { find: _, ...prefs } = who.prefs;
     const pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL }), s = await scores(pool.jobs), levels = levelsOf(who.prefs.title), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0)), sort = body.sort === 'new' ? 'new' : 'best';
     if (s.left) return good({ checking: s.left });                       // the page asks again; nothing is shown half-checked
-    const base = { prefs: who.prefs, pro: who.pro, total: pool.total, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
-    const order = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels, j.title); return [j, weight(m, j.posted) * fit * lift(j, m, fit)]; }).sort((a, b) => b[1] - a[1] || a[0].id - b[0].id).map((x) => x[0]);
+    const exact = pool.total - (pool.near || 0), base = { prefs, wider: pool.near ? { exact, near: pool.near, text: exact ? `Only ${exact} ${exact === 1 ? 'job has' : 'jobs have'} your title here, so near titles are below.` : 'No job here has your title right now. These are near titles.' } : undefined, pro: who.pro, total: pool.total, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
+    const order = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels, j.title); return [j, weight(m, j.posted) * fit * lift(j, m, fit) * (j.near ? 1 : closeness(looks, j.title)), (j.near ? 10 : 0) + levelTier(looks, j.title)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id).map((x) => x[0]);
     if (who.pro) {
       // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
       const from = page * PAGE, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE), of = s.of;

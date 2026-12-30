@@ -38,7 +38,7 @@ const RULES = [
   ['project-manager', /\b(project|program) manager\b/, /construction/],
   ['construction-manager', /\bconstruction (project )?manager\b|\bsuperintendent\b/, /school/],
   ['electrician', /\belectrician\b/], ['hvac', /\bhvac\b/], ['maintenance-technician', /\bmaintenance (tech\w*|mechanic|worker|associate)\b/],
-  ['teacher', /\bteacher\b/, /assistant|aide|substitute/], ['cook', /\b(line|prep|grill|short order) cook\b|^cook\b/], ['security-guard', /\bsecurity (guard|officer)\b/]
+  ['teacher', /\bteacher\b/, /assistant|aide|substitute/], ['cook', /\b(line|prep|grill|short order) cook\b|^cook\b/], ['security-guard', /\bsecurity (guard|officer)\b/, /information|cyber|systems/]
 ];
 
 /** @returns {string|null} posting: the job's own text, when there is one; it decides the counter jobs. */
