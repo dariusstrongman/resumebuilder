@@ -2,7 +2,7 @@
 // apply-runner/DASHBOARD-CALLS.md says. It opens no company's page and sends nothing; people, companies and texts are invented.
 //   quick: everything is ready at once (tests)     kinds: how one application after the other goes, names of KINDS     S.hold keeps everything where it is
 //   S.fail(method, path) -> 401 | 500     S.refuse(application) -> reason     S.change: the form changed at Send
-const YES = 'Tick these standard boxes for me on every application: that my information is true and complete, and that I accept the company\u2019s privacy notice. I see each one before I press Send.';
+const YES = 'Tick this standard box for me on every application: that my information is true and complete. I see it each time before I press Send.';
 const TRUE = { text: 'I certify that the information in this application is true and complete to the best of my knowledge. I understand that a false statement or an omission may be a reason not to hire me.', kind: 'tick', standing: true };
 const TEXTS = { text: 'By applying you agree that we may contact you by phone, email and text message about this and similar jobs. Message and data rates may apply.', kind: 'tick', links: [{ text: 'Read the privacy notice', url: 'https://jobs.example.com/privacy' }] };
 const PERMIT = { ask: 'Are you authorized to work in the United States?', kind: 'yesno', options: ['Yes', 'No'] }, SPONSOR = { ask: 'Will you now or in the future require sponsorship for a work visa?', kind: 'yesno', options: ['Yes', 'No'] };

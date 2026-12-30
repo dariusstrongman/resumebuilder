@@ -99,7 +99,7 @@
     // ================================================================ Apply
     function readMe() {
       if (meAsk) return meAsk; meState = 'wait';
-      return meAsk = Promise.all([o.calls.me(), o.calls.answers()]).then(function (a) { me = a[0].me || null; yesWords = String(a[0].yesWords || ''); if (/that I have read the company.s privacy notice/.test(yesWords)) yesWords = ''; /* nobody can say that once for every company */ kept = (a[1].answers || []).filter(function (k) { return k && k.ask && typeof k.answer === 'string'; }); meState = 'ok'; }, function (e) { meState = 'bad'; throw e; }).finally(function () { meAsk = null; });
+      return meAsk = Promise.all([o.calls.me(), o.calls.answers()]).then(function (a) { me = a[0].me || null; yesWords = String(a[0].yesWords || ''); kept = (a[1].answers || []).filter(function (k) { return k && k.ask && typeof k.answer === 'string'; }); meState = 'ok'; }, function (e) { meState = 'bad'; throw e; }).finally(function () { meAsk = null; });
     }
     async function press(job) {
       if (signedOut) return o.say(NO.link, null, true);
@@ -126,7 +126,7 @@
         var job = p.job, no, r; for (var i = 0; ; i++) {
         r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, resumeText: p.text, profile: p.profile, approvedAt: Date.now(), mode: 'review', show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed } }, facts());
         if (mine !== p) { if (r.ok) o.calls.remove(p.id).catch(function () {}); return; } no = (r.refused || [])[0] || (r.ok ? null : r);
-        if (!no || no.reason !== 'busy') break; await look(); if (mine !== p) return;         // it has this one already, or is still closing the last try
+        if (!no || !/^(busy|closing)$/.test(no.reason)) break; await look(); if (mine !== p) return;         // it has this one already, or is still closing the last try
         if (i >= 6) { p.why = 'Our server is still closing the last try. Press Try again in a minute.'; break; } await new Promise(function (ok) { setTimeout(ok, 3000); }); if (mine !== p) return; }
         if (!p.why) { if (no) p.why = NO[no.reason] || 'Our server could not take this one. Nothing was sent.'; else { jobs = (r.jobs || []).concat(jobs); mine = null; } }
       } catch (e) { fell(p, e); } paint(); soon();
