@@ -212,7 +212,7 @@
 
     banner.hidden = !carried;
     bar.hidden = !carried || (!carried.resume && !carried.job);
-    if (carried?.source === 'grader') window._checkoutSource = 'grader';
+    if (['grader', 'builder'].includes(carried?.source)) window._checkoutSource = carried.source;
     syncHandoff();
     if (incoming && carried) {
       if (window.getResumeMode() === 'tailor' && !carried.job) job.focus();

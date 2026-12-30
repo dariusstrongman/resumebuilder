@@ -25,6 +25,7 @@ import {
 } from "./readiness";
 import { ConfirmDialog, UndoToast } from "./confirm-dialog";
 import {
+  looksCovered,
   paidSession,
   tailorSession,
   takePayReturn,
@@ -33,10 +34,12 @@ import {
 import { MoreMenu } from "./more-menu";
 import { Landing } from "./landing";
 import { EditorShell } from "./editor-shell";
+import { countDownload, resumeFile } from "./export-file";
 import { SamplePage } from "./look-picker";
 import { blankResume, entriesOf, id, sectionOrder, titleOf } from "./model";
 import { DesignPanel, WritePanel, type Update } from "./editor";
 import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
+import { FREE_LOOK } from "./offer";
 import { Preview } from "./preview";
 import { blockFlashMs, sameBlock, type BlockTarget } from "./block-target";
 import { ImportScreen } from "./import-screen";
@@ -638,29 +641,14 @@ function Workspace({
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
-  async function exportFile(kind: "PDF" | "DOCX" | "JSON") {
+  /** False when the file could not be made. `free` is the free PDF, for the count only. */
+  async function exportFile(kind: "PDF" | "DOCX" | "JSON", free = false) {
     setBusy(kind);
     setMessage("");
     try {
-      if (kind === "PDF") {
-        // Loaded only now, after the pay dialog got its "unlocked" answer from the server.
-        const { resumePdf } = await import("./pdf");
-        download(await resumePdf(data), "pdf");
-      } else if (kind === "DOCX") {
-        const [{ buildDocx }, { resumePdf, pageMapOf, houseOf }] =
-          await Promise.all([import("./vendor/docx"), import("./pdf")]);
-        // The Word file takes its size and page break from the PDF of the same resume.
-        const pdf = await resumePdf(data);
-        download(
-          await buildDocx(
-            data,
-            (sectionId) => titleOf(data, sectionId),
-            undefined,
-            { house: houseOf(pdf), pageMap: pageMapOf(pdf) },
-          ),
-          "docx",
-        );
-      } else
+      if (kind !== "JSON")
+        download(await resumeFile(kind, data), kind.toLowerCase());
+      else
         download(
           new Blob(
             [
@@ -675,13 +663,12 @@ function Workspace({
           "json",
         );
       if (kind !== "JSON")
-        window.ATSAnalytics?.track("download", {
-          tool: "builder",
-          file_extension: kind.toLowerCase(),
-        });
+        countDownload(kind, data.metadata.template, free);
       setMessage(`${kind} downloaded.`);
+      return true;
     } catch (e) {
       setMessage(ATSFriendlyError(e, "download"));
+      return false;
     } finally {
       setBusy("");
     }
@@ -1000,7 +987,12 @@ function Workspace({
             await store.flush?.();
           }}
           onClose={() => setDownloadOpen(false)}
-          onDownload={(kind) => exportFile(kind)}
+          onDownload={exportFile}
+          onUseFreeLook={() =>
+            update((draft) => {
+              draft.metadata.template = FREE_LOOK;
+            }, true)
+          }
         />
       )}
       {confirm === "start" && (
@@ -1103,7 +1095,11 @@ function Workspace({
                 onReveal={onReveal}
               />
             ) : (
-              <DesignPanel data={data} update={update} />
+              <DesignPanel
+                data={data}
+                update={update}
+                price={!looksCovered(initial.id)}
+              />
             )}
           </div>
         </aside>

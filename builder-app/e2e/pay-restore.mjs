@@ -17,6 +17,7 @@ const step = (name, ok, note = "") => console.log(JSON.stringify({ step: name, o
 const { sampleResume } = await import("../src/sample-resume.ts");
 async function seed(page, id, name, who) {
   const data = sampleResume();
+  data.metadata.template = "modern"; // a look whose PDF is not free
   data.basics.name = who;
   await page.evaluate(
     ({ id, name, data }) =>

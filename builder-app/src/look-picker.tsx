@@ -5,6 +5,7 @@ import { builderTemplates, templateLayouts, type Template } from "./vendor/schem
 import { AccentPicker } from "./accent-picker";
 import { sampleResume } from "./sample-resume";
 import { resumePdf } from "./pdf";
+import { lookPrice } from "./offer";
 import { PreviewDialog } from "./preview-dialog";
 import { pdfReader } from "./pdf-reader";
 
@@ -46,7 +47,8 @@ function sampleThumbnail(look: Template, accent: string) {
 }
 
 /** What we can say about a look: only looks that pass test/read-back.test.mjs carry the line, and only one look is recommended. */
-export function LookFacts({ look }: { look: Template }) {
+export function LookFacts({ look, price = true }: { look: Template; price?: boolean }) {
+  const cost = price ? lookPrice(look) : "";
   return (
     <span className="look-facts">
       {templateLayouts[look].atsSafe && (
@@ -57,6 +59,7 @@ export function LookFacts({ look }: { look: Template }) {
           ATS-friendly: one column, real text
         </span>
       )}
+      {cost && <span className="look-price">{cost}</span>}
       {look === "atshack" && <strong className="recommended">Recommended <span>by ATSHack</span></strong>}
     </span>
   );
@@ -119,9 +122,12 @@ export function LookPicker({
   data,
   onChange,
   compact = false,
+  price = true,
 }: {
   data: ResumeData;
   compact?: boolean;
+  /** False once this resume is paid for or covered: then no card names a price. */
+  price?: boolean;
   onChange: (look: Template, accent: string) => void;
 }) {
   const accent = data.metadata.design.colors.primary;
@@ -184,7 +190,7 @@ export function LookPicker({
               )}
             </div>
             <p>{look.description}</p>
-            <LookFacts look={look.id} />
+            <LookFacts look={look.id} price={price} />
             <span className="sample-label">Sample</span>
             <button
               type="button"

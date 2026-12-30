@@ -5,7 +5,7 @@ import {
 } from "@reactive-resume/schema/templates";
 import type { ResumeStore, ResumeListing } from "./store";
 import { SignInNudge } from "./journey";
-import { benefits, questions } from "./landing-copy";
+import { benefits, benefitsTitle, priceNote, questions } from "./landing-copy";
 import { LookFacts, SamplePage } from "./look-picker";
 import { SiteFooter } from "./site-footer";
 import { blankResume, id } from "./model";
@@ -73,9 +73,8 @@ export function Landing({
               )}
             </p>
             <p className="price-note">
-              Single-column, text-based PDF and Word. Free to build.{" "}
-              <span className="nowrap">$1 to download.</span>{" "}
-              <span className="nowrap">No subscription.</span>
+              {priceNote[0]} <span className="nowrap">{priceNote[1]}</span>{" "}
+              <span className="nowrap">{priceNote[2]}</span>
             </p>
           </div>
           <figure className="hero-resume">
@@ -170,7 +169,7 @@ export function Landing({
           </section>
         )}
         <section className="landing-get">
-          <h2>What you get for $1</h2>
+          <h2>{benefitsTitle}</h2>
           <ul>
             {benefits.map(({ title, text }) => (
               <li key={title}>

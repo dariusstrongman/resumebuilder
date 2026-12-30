@@ -25,6 +25,7 @@ import { Children, createContext, Fragment, isValidElement, use } from "react";
 import { entryHeaderOf } from "@reactive-resume/schema/resume/data";
 import { View } from "#react-pdf-renderer";
 import { useRender } from "../../context";
+import { areaBeside } from "../../../../education-line";
 import { HEADING_NODE_PROP } from "../../page-map";
 import { getResumeSectionIcon } from "../../section-icon";
 import { findSection, getResumeSectionTitle } from "../../section-title";
@@ -1324,10 +1325,11 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
 			<SectionItems columns={education.columns}>
 				{items.map((item) => {
 					const roleFirst = leadsWithRole(entry.lead, "education", item);
-					const hasArea = Boolean(item.area.trim());
+					const besideDegree = areaBeside(item.degree, item.area);
+					const hasArea = Boolean(besideDegree);
 					const hasDegree = Boolean(item.degree.trim());
 					const school = { field: "school", value: item.school, website: item.website };
-					const area = { field: "area", value: item.area };
+					const area = { field: "area", value: besideDegree };
 
 					const renderInlineHeader = () => (
 						<InlineItemHeader
@@ -1361,7 +1363,7 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
 					const renderSplitHeader = () => {
                         return <>
                           <View style={composeStyles(splitRowStyle)}>
-                            <ItemTitle field="degree">{[item.degree, item.area].filter(Boolean).join(", ")}</ItemTitle>
+                            <ItemTitle field="degree">{[item.degree, areaBeside(item.degree, item.area)].filter(Boolean).join(", ")}</ItemTitle>
                             <Text semanticField="period" style={composeStyles(alignEndStyle, {color: data.metadata.design.colors.primary, fontWeight: 400})}>{item.period}</Text>
                           </View>
                           <Text semanticField="school">{[item.school, item.location, item.grade].filter(Boolean).join(" · ")}</Text>

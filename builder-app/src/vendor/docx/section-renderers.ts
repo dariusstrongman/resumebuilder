@@ -11,6 +11,7 @@ import { toSafeLink } from "@reactive-resume/utils/link";
 import { htmlToParagraphs } from "./html-to-docx";
 import { isVisibleSummary } from "../pdf/templates/shared/filtering";
 import { skillRows } from "../utils/skill-rows";
+import { areaBeside } from "../../education-line";
 
 type Sections = ResumeData["sections"];
 
@@ -238,7 +239,7 @@ const renderExperience = (section: Sections["experience"], colorHex: string) =>
 
 const renderEducation = (section: Sections["education"], colorHex: string) =>
 	renderEntries(section, colorHex, (item, baseRun) => [
-        titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", item.period, true),
+        titleAndSubtitle([item.degree, areaBeside(item.degree, item.area)].filter(Boolean).join(", "), "", item.period, true),
         ...locationLine([item.school, item.location].filter(Boolean).join(" · ")),
         ...(item.grade
             ? [new Paragraph({ children: [new TextRun({ text: `Grade: ${item.grade}`, ...baseRun })] })]

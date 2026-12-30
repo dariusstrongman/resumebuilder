@@ -11,6 +11,7 @@ import {
 } from "../vendor/pdf/templates/shared/filtering";
 import { getResumeSectionTitle } from "../vendor/pdf/section-title";
 import { skillRows } from "../vendor/utils/skill-rows";
+import { areaBeside } from "../education-line";
 import { textWidth, type HouseLayout } from "./spec";
 
 /** One line of the ATSHack look. The PDF, the preview, the thumbnail and the Word file are all drawn from these. */
@@ -130,7 +131,7 @@ function itemBlocks(type: string, item: Entry): HouseBlock[] {
     case "education":
       return [
         entry(
-          join([item.degree, item.area], ", "),
+          join([item.degree, areaBeside(item.degree, item.area)], ", "),
           join([item.school, item.location, item.grade]),
           item.period,
         ),
