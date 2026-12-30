@@ -31,6 +31,8 @@ const T = [
   ['company only', '**Larkspur Supply Co.** | Dallas\t2022 to Present', ''],
   ['a sentence is not a title', 'Worked with the store manager\n* helped the supervisor', ''],
   ['a bullet is not a title', '* Warehouse Manager of the year', ''],
+  ['the boss is not the person: Supervisor:', '**Team Member** | Tidewater\t2020 to Present\nSupervisor: Dana Lee\n* a', ''],
+  ['the boss is not the person: Reports to:', '**Customer Service** | Tidewater\t2020 to Present\nReports to: Store Manager\n* a', ''],
   ['another language', '**Leiter Einkauf** | Larkspur GmbH\t2020 to Present', '']
 ];
 for (const [name, body, want] of T) same(name, A.latestTitle(cv(body)), want);
@@ -51,6 +53,7 @@ both('neither', { title: 'Tailored resume' }, NONE, 'Come and join a friendly te
 both('only the company is known', { title: 'Tailored resume' }, NURSE, AD, 'Resume for Maple & Main', 'Tailored');
 both('the title finder echoed our own words', { title: 'Resume Cleanup', target_role: 'Resume Cleanup' }, NURSE, null, 'RN Resume', 'General');
 both('the title finder answered with a sentence', { title: 'There is no job title in this posting.', target_role: 'There is no job title in this posting.' }, NURSE, null, 'RN Resume', 'General');
+both('IM is a kind of doctor', { title: 'IM Physician', target_role: 'IM Physician', target_company: 'Acme' }, NURSE, null, 'IM Physician', 'Acme');
 both('a machine word', { title: 'cs_live_a1b2c3d4e5f6' }, NURSE, null, 'RN Resume', 'General');
 both('a typed name wins', { title: 'The one for Dana' }, NURSE, null, 'The one for Dana', '');
 both('typed: "My resume" stays when nothing better is known', { title: 'My resume' }, NURSE, null, 'My resume', '');
