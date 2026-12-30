@@ -2,6 +2,13 @@
 // the address is the receipt of this job at this company, the site's own tested words are showing, and nothing on the page says otherwise.
 globalThis.applyProof = (() => {
   const NOT = /session (has |have )?(expired|timed out|ended)|sign(ed)? (in|out) (again|to continue)|log ?in to continue|saved as (a )?draft|draft (was |has been )?saved|(finish|complete|continue) your application|application is (incomplete|not complete)|not (been |yet )?(submitted|sent|received|complete)|verify your (e-?mail|identity)|confirm your e-?mail|enter (the|your) code|already (applied|submitted|received)|previously applied|(temporarily )?unavailable|something went wrong|an error|try again|could not (be )?(submit|process|save)|couldn'?t (submit|process|save)|unable to (submit|process)|no longer (open|available|accepting)|(has been|is) (closed|filled)|please (correct|fix|review the)|required field/i;
+  // the same news in other words: a step is left, there was one before, it failed, the site is down, or the sentence only says "once it has been ..."
+  const NOT_EITHER = new RegExp([
+    "(one|another|a) (more|last|final) step|almost (done|there|finished)|(click|follow|use|open) the link|(check|open|go to) your (e-?mail|inbox)[^.]{0,40}\\bto (confirm|verify|activate|complete|finish)|(verify|confirm|activate) your|(pending|awaiting|needs|requires) (e-?mail )?(verification|confirmation|activation)|not (yet )?(verified|confirmed)",
+    "(have|had|you've|we've|we) (already |previously )?(applied|an application|got an application)[^.]{0,60}\\b(before|already|previously|on file|from you)|already (have|got|on file)|duplicate|applied (before|previously)|(second|another) application",
+    "timed? ?out|(log|sign) ?in to\\b|start over|maintenance|\\berror\\b|(submission|application|upload|request)( has| was)? (failed|unsuccessful|rejected|expired|withdrawn|cancell?ed|deleted)|(was|were|is|has|have|did|could|can|do|does)(n'?t| not) (been )?(submit|sen[dt]|receiv|sav|process|complet|deliver|go through|load your)|unsuccessful|withdrawn|\\b(was|is|remains) (a )?draft",
+    "(once|when|after|if|until|unless|before|as soon as|whether) (your |the |an |this )?application (has been|is|was|gets) (submitted|received)|application (submitted|received) ?(\\?|: ?no\\b)"
+  ].join('|'), 'i');
   const shows = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().width > 1;
 
   // what a person can read, without what is hidden by any means
@@ -25,7 +32,7 @@ globalThis.applyProof = (() => {
     const made = new URL(form), base = made.pathname.replace(/\/(apply|application)\/?$/, '').replace(/\/$/, '');
     if (location.origin !== made.origin || !(location.pathname + '/').startsWith(base + '/')) return '';   // the receipt of another job or company
     const text = words();
-    if (!text || NOT.test(text)) return '';
+    if (!text || NOT.test(text) || NOT_EITHER.test(text.replace(/[\u2018\u2019]/g, "'"))) return '';
     const send = /^\W*(submit|send|apply|save|finish)\b/i;
     if ([...document.querySelectorAll('button,input[type="submit"],[role="button"]')].some((el) => shows(el) && send.test(el.innerText || el.value || el.getAttribute('aria-label') || ''))) return '';
     if (document.querySelector('input[type="file"],input[type="password"]')) return '';
