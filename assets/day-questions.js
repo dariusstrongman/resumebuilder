@@ -4,6 +4,7 @@
  * var q = ATSDayQuestions.mount({ host, tell, say, name(id), mine(id) is this job the caller's, go(ready) -> Promise of '' or what went wrong (true: the usual words),
  *   stop() "not today" was pressed, no: its words, send(ready) the button's words, left(open, ready) the line above it, alone(n) words before the jobs only the person can finish,
  *   self(jobs) a line about jobs that need nobody, or '', partly: may go on with open questions })   q.read() ask the extension and draw
+ *   q.any() is there a question, or a form still being read
  * Every text from the extension or a job goes in as text, never as HTML. */
 (function (root) {
   'use strict';
@@ -61,7 +62,7 @@
       } catch (e) { going = false; o.say(trouble); }
       progress();
     }
-    return { read: readQuestions };
+    return { read: readQuestions, any: function () { return !!asked && !!(asked.reading || (asked.questions || []).length); } };
   }
   root.ATSDayQuestions = { mount: mount };
 })(window);

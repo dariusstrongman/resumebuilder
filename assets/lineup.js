@@ -81,7 +81,8 @@
       ready = made; keep(made.map(function (x) { return x.id; })); if (!questions) return start();
       asking = true; var a = await o.tell({ type: 'auto.prepare', lineup: true, applications: made }, 15000);
       if (!a || !a.ok) { o.say('The questions could not be read. You answer them on the pages.'); return start(); }
-      view = 'questions'; draw(); await today.read(); if (o.questions.hidden) return start(); var h = o.questions.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); }
+      view = 'questions'; draw(); await today.read();
+      if (!today.any()) { o.say('No questions to answer first. What a form asks, you answer on its page.'); return start(); } var h = o.questions.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); }
     }
     // One job the extension can't take is left out, by name, and the others go. Gives '' or what went wrong.
     async function start() {
