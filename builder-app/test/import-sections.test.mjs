@@ -111,6 +111,21 @@ test("the planted 12-21 upload keeps Education on the device sort", async () => 
   assert.equal(fromAi.other.find((o) => o.heading === "Certifications")?.lines.length, 4);
 });
 
+test("the one-line list of earlier jobs on our own finished resume comes back as jobs, once", () => {
+  const source = ["AVERY SAMPLE", "Dayton, OH | 312-555-0142 | avery@example.test", "", "PROFESSIONAL EXPERIENCE", "Shift Lead | Made Up Freight | Dayton, OH\tJan 2020 - Present", "• Ran an evening team of 14.",
+    "Earlier experience: Statistics Tutor, Learning Center, Made Up University (Aug 2013 - Dec 2014): Tutored 8-12 students weekly; Cashier, Oakline Grocers (2010 - 2012)", "", "EDUCATION", "B.S. in Statistics, minor in Computer Science | Made Up University | GPA 3.6\tDec 2012"].join("\n");
+  const ai = parseResumeText(source);
+  for (const { resume } of [reconcileImport(source, ai), reconcileImport(source, { ...ai, experience: ai.experience.map((job) => ({ ...job })) })]) {
+    assert.deepEqual(resume.experience.map((j) => [j.title, j.company, j.dates, j.bullets]), [
+      ["Shift Lead", "Made Up Freight", "Jan 2020 - Present", ["Ran an evening team of 14."]],
+      ["Statistics Tutor", "Learning Center, Made Up University", "Aug 2013 - Dec 2014", ["Tutored 8-12 students weekly"]],
+      ["Cashier", "Oakline Grocers", "2010 - 2012", []],
+    ]);
+    assert.deepEqual(resume.education[0].details, ["minor in Computer Science", "GPA 3.6"]);
+    assert.deepEqual(resume.other, []);
+  }
+});
+
 test("every source section survives both sort paths, nothing is added", async (t) => {
   const files = await resumes();
   assert.ok(files.length >= 10, "too few resumes to check");
