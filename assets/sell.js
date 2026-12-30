@@ -28,7 +28,8 @@
     button.addEventListener('click', function () {
       button.disabled = true; error.hidden = true; count('click', 'deal');
       Promise.resolve(buy()).catch(function (e) {
-        error.textContent = (e && e.message) || 'Checkout did not open. Nothing was charged. Try again.'; error.hidden = false; button.disabled = false;
+        error.textContent = (e && e.message) || 'Checkout did not open. Nothing was charged. Try again.'; error.hidden = false;
+        if (e && e.over) button.hidden = true; else button.disabled = false;   // ended: nothing left to press
       });
     });
     setTimeout(function () { box.hidden = true; }, Math.min(new Date(offer.until) - new Date(), 2147483000));
@@ -104,7 +105,9 @@
     pro: 'This resume is included. $15 renews each month. Cancel anytime.'
   };
   function draw() {
-    box.hidden = free();
+    var code = !!(window.getPromoCode && window.getPromoCode());
+    box.hidden = free() && !code;                 // Pro covers it: nothing to choose
+    box.toggleAttribute('data-covered', code);    // a code covers it: the cards give way to "Code applied, 9 left"
     var pick = ATSSell.pick() || 'single', letter = form.querySelector('#coverLetter');
     box.querySelector('.buy__note').textContent = NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick];
     form.dataset.pick = pick;
@@ -117,6 +120,7 @@
     box.addEventListener('change', function () { ATSSell.count('click', 'choice', { choice: ATSSell.pick() }); redraw(); });
     form.addEventListener('change', function (e) { if (e.target.id === 'coverLetter') draw(); });
     new MutationObserver(draw).observe(form, { attributes: true, attributeFilter: ['data-free-tailoring'] });
+    document.addEventListener('atshack:promo', draw);
     if (!free()) ATSSell.count('shown', 'choice');
   }
   redraw();

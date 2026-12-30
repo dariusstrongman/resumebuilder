@@ -327,24 +327,6 @@ job.addEventListener('input', () => {
 });
 for (const input of [cv, job, email]) input.addEventListener('input', () => setError(''));
 
-select('[data-builder-go]').addEventListener('click', async (event) => {
-  event.preventDefault();
-  if (busy || importing) return;
-  if (!editor.hidden && !saveText()) return;
-  if (!text) {
-    setError('Add your resume to edit it in the Builder.', select('[data-cv-swap]'));
-    return;
-  }
-  try {
-    await window.ATSHandoff.putBuilder({
-      resumeText: originalFile ? '' : text, file: originalFile, fileName: originalFile?.name || '', at: Date.now()
-    });
-    location.assign('/builder/#/import');
-  } catch (_) {
-    setError('The Builder couldn’t open this resume. Try again.');
-  }
-});
-
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (importing) {
@@ -539,7 +521,8 @@ pages.addEventListener('change', () => {
   lengthNote.show();
 });
 lengthNote.now();
-const code = saved ? saved.promo : query.get('promo');
+// a code from the pack mail's button comes in the address after '#', is taken out of it at once (so-attrib.js), and wins over an older draft
+const code = window.__atsCode || (saved ? saved.promo : query.get('promo'));
 if (saved?.promoOpen || code) {
   promoWrap.hidden = false;
   promoToggle.setAttribute('aria-expanded', 'true');

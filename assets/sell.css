@@ -27,7 +27,19 @@
 .spots--light li{border-color:var(--line-2);color:var(--ink-3)}
 /* how many: the choice at checkout. The dark tile is what is chosen, the amber one saves the most without a plan. */
 .buy{margin:12px 0 0;padding:0;border:0;min-width:0}
-.buy legend{margin:0;padding:0;color:var(--ink);font-size:14px;font-weight:700;line-height:18px}
+.buy__top{display:flex;align-items:center;justify-content:space-between;min-height:20px;color:var(--ink);font-size:14px;font-weight:700;line-height:18px}
+/* quiet on purpose: people with a code come from their mail, where it is filled in for them. The touch area is 44 px, the words stay small. */
+.buy__code{position:relative;padding:0;border:0;background:none;color:var(--ink-3);font:500 12.5px/18px var(--f-text);cursor:pointer}
+.buy__code::after{content:"";position:absolute;inset:-13px -8px}
+.buy__code:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.buy__code:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:3px}
+.buy .promo-row{min-height:0;margin:8px 0 0}
+.buy .promo-row:has(#promoInputWrap[hidden]){display:none}
+.buy .promo-row:has(#promoStatus:not(:empty):not(.is-valid)){margin-bottom:22px}
+.buy:has(#promoInputWrap:not([hidden])) .buy__code{visibility:hidden}
+.buy[data-covered] :is(.buy__top,.buy__row,.buy__note){display:none}
+.scratch-links{margin:0;color:var(--ink-2);font-size:14px;line-height:1.5}
+.scratch-links .quiet-link{padding:0;font-size:14px;font-weight:650}
 .buy__row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.12fr) minmax(0,1.18fr);align-items:stretch;gap:6px;padding-top:15px}
 .buy__o{position:relative;display:grid;align-content:center;justify-items:center;gap:2px;min-height:112px;padding:14px 4px 10px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--card);color:var(--ink);text-align:center;cursor:pointer;transition:border-color .15s ease}
 .buy__o:hover{border-color:var(--kick)}

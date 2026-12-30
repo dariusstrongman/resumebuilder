@@ -6,6 +6,9 @@
    - the menu bar is already in its scrolled look when the page comes back scrolled.
    - ATSFirstFrame.keep(element): called right after a part that scripts fill in (form, dashboard). */
 (function () {
+  // CODE_LINK (12-30): "Use my code" in the pack mail. Read and removed before anything else runs, so the code never reaches analytics or a shared link.
+  var pack = /^#code=(PACK-[A-Z0-9]{4}-[A-Z0-9]{4})$/i.exec(location.hash);
+  if (pack) { window.__atsCode = pack[1].toUpperCase(); try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
   var html = document.documentElement, nav = (typeof performance !== 'undefined' && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
   var again = nav.type === 'reload', here = location.pathname + location.search + location.hash, KEEP = 'ats:keep:', Y = 'ats:y:' + here, MAX = 1500000;
   function store(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
