@@ -1,0 +1,20 @@
+{
+"careerplug-01": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-02": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-03": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-04": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-05": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-06": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "highestEducation", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-07": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-08": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-09": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave"],
+"careerplug-10": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-11": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave"],
+"careerplug-12": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-13": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-14": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-15": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-16": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-17": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "highestEducation", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"careerplug-18": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "letterFile", "recentTitle", "recentCompany", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"]
+}
