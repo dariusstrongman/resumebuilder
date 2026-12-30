@@ -17,7 +17,7 @@ const ask = (message) => new Promise((done) => {
 
 | Message | Send | Answer |
 |---|---|---|
-| `apply.hello` | `{ type, v: 1 }` | `{ ok: true, v: 1, sites: ['greenhouse', 'lever', ...] }`. Only systems that are switched on are in `sites`. `null` means: no extension |
+| `apply.hello` | `{ type, v: 1 }` | `{ ok: true, v: 1, sites: ['greenhouse', 'lever', ...] }`. Only systems that are switched on are in `sites`. `phenomHosts`: the employer addresses with Phenom that we know. Any other Phenom address is refused with `site`. `null` means: no extension |
 | `apply.start` | `{ type, v: 1, application }` | `{ ok: true, id, site, step: 'opened' }`, or `step: 'ask'` when the extension first shows its own small window to ask for that site. Or `{ ok: false, reason }` |
 | `apply.results` | `{ type, v: 1 }` | `{ ok: true, results: [{ id, answer: 'sent', at }] }` |
 | `apply.saved` | `{ type, v: 1, ids: [...] }` | `{ ok: true }`. The extension forgets those results |
@@ -32,7 +32,7 @@ const ask = (message) => new Promise((done) => {
 | `resume` | yes | `{ name: 'Robin-Vale.pdf', type: 'application/pdf', base64: '...' }`, PDF or DOCX, 5 MB at most |
 | `resumeText` | yes | the text of that same resume exactly as stored in `resumes.tailored_resume_text`, with its `**` marks and upright-bar parts |
 | `letter` | no | `{ name, type, base64, text }` |
-| `profile` | no | what the person confirmed on their account: `{ firstName, lastName, email, phone, city, state, country, linkedin, github, website }`, all plain strings. **Send it when you have it.** It beats anything read from the resume text |
+| `profile` | no | what the person confirmed on their account: `{ firstName, lastName, email, phone, city, state, country, street, zip, preferredName, linkedin, github, website }`, all plain strings. **Send it when you have it.** It beats anything read from the resume text |
 
 | `country` | no | `'US'` when the job is in the United States. Without it, a work permit question that doesn't name the country stays with the person |
 | `answers` | no | the person's own words for exactly these questions of this job: `[{ ask, answer }]`, 60 at most. `answer` is text, or a list when several choices may be picked |
@@ -68,6 +68,17 @@ Move a job to **Applied** only on `sent`. Show `confirm with employer` as urgent
 
 New fields in every `application`, needed for Autopilot: `country: 'US'` when the job is in the United States (without it, questions that don't name the country stay with the person), `place` (text) and `match` (0 to 100).
 
+**Today's questions: one list for all jobs, before anything is sent.**
+
+| Message | Send | Answer |
+|---|---|---|
+| `auto.prepare` | `{ type, v: 1, applications: [...] }`, no `approvedAt` needed | `{ ok: true, jobs }`. Reads the forms one by one in a window behind the others. Writes nothing into them, sends nothing |
+| `auto.questions` | `{ type, v: 1 }` | `{ ok: true, reading, jobs: [{ id, state, why, more }], questions: [{ key, ask, kind, options, max, private, jobs: [ids] }] }`. States: `waiting`, `reading`, `ready`, `questions`, `needs you`, `sent already`. `more: true`: the form has more pages, and may ask more on the way |
+| `auto.answer` | `{ type, v: 1, answers: [{ key, answer, keep }] }`. For a list, `answer` is one of `options`, word for word. An empty answer takes one back | `{ ok: true, left }` |
+| `auto.go` | `{ type, v: 1, approvedAt }` | `{ ok: true, jobs }`, or `reason`: `questions`, `nothing`, `busy`, `old` (older than a day, or Chrome was closed: prepare again), `approval` |
+
+Two questions are one only when the words and the choices are the same. Jobs with an open question are left out of `auto.go` and stay in the list.
+
 **Every day, on its own.** The person sets the rules in the extension's own page. Once a day the extension opens `/account.html?autopilot=daily` in a window behind the others. When that address is open and the person is signed in: send `auto.pick`, pick new jobs that fit (not applied yet, at most `limit`), and send `auto.start` with `standing: true` and no `approvedAt`. The answer has `jobs`, `skipped: [{ id, reason }]` (`title`, `place`, `match`, `permission`, `person-only`) and `step: 'approve'` when the person first gets the list to send with one press, which is the normal setting. The extension checks every job against the rules again. No answer within 3 minutes, for example when nobody is signed in: the window closes, and it tries again later, three times a day at most.
 
 **Autopilot is switched off for every system in this build**, so `auto.start` answers `off` or `person-only` for every job.
@@ -75,6 +86,28 @@ New fields in every `application`, needed for Autopilot: `country: 'US'` when th
 `auto.start` can also answer `person-only`: on that system the person always sends it themselves. `auto.status` has `daily: { on, when, waiting, summary: { day, sent, held, unconfirmed, needs, failed, skipped } }`.
 
 Permission for a site needs a click in the extension's own window, so the first job on each system goes through `apply.start`. `auto.start` answers `permission` until then.
+
+## Line them up: the day's jobs one after the other
+
+The jobs open in one window, filled in as far as we can. The person does what is left on each page and presses Submit. We never do. One job is always prepared ahead in the next tab, never more, because many forms send the resume to the company as soon as it is attached. Autopilot can stay off, and every system in `apply.hello` counts.
+
+| Message | Send | Answer |
+|---|---|---|
+| `lineup.start` | `{ type, v: 1, applications: [...] }`, 1 to 10, in order. Each one is an `application` as above, with `answers` if you have them | `{ ok: true, jobs }`: the window is open. `{ ok: true, step: 'ask' }`: our own window explains and Chrome asks once for all sites, so watch the status. `{ ok: false, reason, id }`: `fields`, `link`, `site`, `resume` (one bad job refuses the whole line, `id` names it), `busy` (a line is open: offer `lineup.focus`), `already` (every one was sent before), `company-limit` (nothing left after two per company), `size` (too much for the browser's memory: send fewer) |
+| `lineup.status` | `{ type, v: 1 }`, every 2 seconds is fine | `{ ok: true, on, jobs: [{ id, step, by, later, left, seconds, now }] }` |
+| `lineup.focus` | `{ type, v: 1 }` | brings the window to the front, or `{ ok: false, reason: 'closed' }` |
+| `lineup.stop` | `{ type, v: 1 }` | `{ ok: true }`. Open pages stay open, nothing more is prepared, and our panel on those pages stops working |
+
+- `step`: `waiting`, `open`, `pressed` (Submit was pressed, no receipt and no answer yet), `sent`, `already` (sent before, so not opened), `company-limit` (two applications to one company in 30 days is the most, so not opened), `closed` (the person closed the tab).
+- `by`, only when sent: `page` (we saw the receipt) or `person` (they said so). Never write "confirmed" for `person`.
+- `left`: how many things are open on the page that is showing. Missing until it is filled in. Later pages of the same form are not counted.
+- After three jobs in a row on one system that were not sent, the line goes on with the other systems first, and our panel says so.
+- `later: true`: put off in our panel. The panel lists these again at the end. `seconds`: how long the page was in front of the person before they pressed Submit.
+- Every sent job also comes through `apply.results`. Move it to Applied from there, then `apply.saved`.
+- `already` jobs don't come through `apply.results` a second time. Show "You already sent this one" and offer the Applied button.
+- The line is forgotten 4 hours after the last activity, and when Chrome closes. Then offer the ones that are not sent again.
+- Questions beforehand are optional: `auto.prepare` with `lineup: true` (works with Autopilot off, on every system whose permission is there), then `auto.questions` and `auto.answer`, then `lineup.start` with the same ids. We add the answers. Never `auto.go`. Only the first page of a form is read, and nothing behind a sign-in.
+- Phenom job links often lead on to another system. When the job page says `externalApply: true`, send its `applyUrl` as `url`. Otherwise the person has to go on without us.
 
 ## Who may send
 

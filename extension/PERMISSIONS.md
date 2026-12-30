@@ -45,6 +45,19 @@ Written by `py extension/build.py --apply --permissions`. Systems that are switc
 | `https://careers.truist.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://talent.lowes.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://www.jobs-ups.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://careers.cencora.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://careers.dfwairport.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://careers.drivenbrands.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://careers.flooranddecor.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://careers.honda.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://careers.niagarawater.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://careers.onelineage.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://careers.skechers.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://hdsupply.jobs/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://jobs.advanceautoparts.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://jobs.kuehne-nagel.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://jobs.newbalance.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://workwithus.circlek.com/*` | when used | Open and fill in an application on Phenom. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://jobs.smartrecruiters.com/*` | when used | Open and fill in an application on SmartRecruiters. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://*.successfactors.com/*` | when used | Open and fill in an application on SAP SuccessFactors. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://*.successfactors.eu/*` | when used | Open and fill in an application on SAP SuccessFactors. Asked in our own window when the person starts a job there for the first time, for that one address only |

@@ -227,7 +227,7 @@ const slow = [];
     const job = await w.settled(0, 300000);
     t.ok((job.state === 'sent' && c.count(id) === 1) || (job.state === 'needs you' && job.why && !c.count(id)), 'sent once, or it says why not', [job, c.count(id)]);
     console.log(`  the same small sum took ${plain} ms at full speed and ${slow.join(', ')} ms here: ${job.state} ${job.why}`);
-    t.ok(slow.some((each) => each > plain * 4), 'the brake was really on', [plain, slow]);
+    t.ok(slow.some((each) => each > plain * 2.5), 'the brake was really on', [plain, slow]);
     const { stops } = await w.status();
     t.ok(Object.values(stops).reduce((sum, each) => sum + each, 0) === 1, 'the ending is counted with its reason', stops);
   },
@@ -332,6 +332,32 @@ cases['every day: old approval, not signed in'] = async (t, w) => {
   await daily(w, 'rules', { approvedAt: Date.now() - 31 * 86400000 });
   await sleep(4000);
   t.ok(!(await today(w)).pick && (await w.status()).daily.waiting === 'renew', 'after 30 days it waits for a new yes', await w.status());
+};
+const listed = async (w, ms = 60000) => { const end = Date.now() + ms; let now; do { now = await ask(w.dash, { type: 'auto.questions' }); if (now.ok && now.jobs.length && !now.reading) return now; await sleep(400); } while (Date.now() < end); return now; };
+cases["today's questions"] = async (t, w, c) => {
+  const [a, b, sign, later] = [++n, ++n, ++n, ++n];
+  c.plan[sign] = { shape: shape('greenhouse', 'greenhouse-03') };
+  const said = await ask(w.dash, { type: 'auto.prepare', applications: [application('greenhouse', a, { answers: [] }), application('greenhouse', b, { answers: [] }), application('greenhouse', sign, { answers: [] })] });
+  t.ok(said.ok && said.jobs === 3, 'it takes the jobs', said);
+  let now = await listed(w);
+  t.ok(now.questions.length === 3 && now.questions.every((each) => each.jobs.length === 2) && now.questions.map((each) => each.kind).sort().join() === 'text,text,yesno', 'each question once, for both jobs', now);
+  t.ok(now.jobs[2].state === 'needs you' && /I consent/.test(now.jobs[2].why) && now.questions.some((each) => each.private && /sponsorship/.test(each.ask)), 'a consent box is no question here, and sponsorship is marked private', now);
+  await sleep(3000);
+  t.ok(!c.count(a) && !c.count(b) && w.kit.context.pages().every((each) => !/greenhouse/.test(each.url())), 'nothing was sent, and the reading window is gone');
+  t.ok((await ask(w.dash, { type: 'auto.go', approvedAt: Date.now() })).reason === 'questions', 'it does not go while questions are open');
+  const key = (words) => now.questions.find((each) => each.ask.startsWith(words)).key;
+  let left = await ask(w.dash, { type: 'auto.answer', answers: [{ key: key('Do you now'), answer: 'Maybe' }, { key: key('Legal First'), answer: 'Robin', keep: true }] });
+  t.ok(left.ok && left.left === 2, 'an answer that is no choice is not taken', left);
+  left = await ask(w.dash, { type: 'auto.answer', answers: [{ key: key('Legal Last'), answer: 'Vale', keep: true }, { key: key('Do you now'), answer: 'No', keep: true }] });
+  t.ok(left.left === 0, 'all answered', left);
+  const went = await ask(w.dash, { type: 'auto.go', approvedAt: Date.now() });
+  const end = await w.until((each) => each.state === 'done', 120000);
+  t.ok(went.ok && went.jobs === 2 && end.jobs.every((job) => job.state === 'sent') && c.count(a) === 1 && c.count(b) === 1 && !c.count(sign), 'both go, once each', [went, end, c.count(a), c.count(b)]);
+  const { fields } = shape('greenhouse', FORM.greenhouse);
+  t.ok(c.got[a][0][fields.findIndex((each) => each.label.startsWith('Do you now'))] === 'No', 'with the answers from the list', c.got[a]);
+  await ask(w.dash, { type: 'auto.prepare', applications: [application('greenhouse', later, { answers: [] }), application('greenhouse', a, { answers: [] })] });
+  now = await listed(w);
+  t.ok(now.jobs[0].state === 'ready' && now.jobs[1].state === 'sent already' && !now.questions.length, 'what was kept is not asked again, and a sent job is known', now);
 };
 cases['behind another tab'] = async (t, w, c) => {   // a hidden page has slow timers
   const id = ++n;

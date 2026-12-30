@@ -36,6 +36,7 @@ node extension/tests/trim.test.mjs         # what is left out of a posting and w
 node extension/tests/resume.test.cjs      # the saved resume, very big pages, the page check. OUT=folder saves pictures
 node extension/tests/handoff.test.cjs     # new tab, open tab, drafts, slow page, offline, time limit
 xvfb-run -a -s "-screen 0 1280x900x24" node extension/tests/button.test.cjs    # needs python-xlib
+xvfb-run -a -s "-screen 0 1280x900x24" node extension/tests/apply/lineup-walk.cjs greenhouse   # one line of jobs, walked with the keyboard. Outside run.sh it needs python3-xlib, xvfb and openssl first
 OUT=some/folder node extension/tests/looks.cjs dark                            # pictures of every state
 node extension/tests/live.cjs sites.json  # by hand: a few real public pages, slowly, stops at the first block
 ```

@@ -1,10 +1,11 @@
 // Scores the extension on forms it was never tuned for. Same rebuilt pages, same lists, same calls as ../score.cjs; only the judging is wider,
 // because this key also knows the right answer to the company's own questions.
+//   --set file.json: { forms, key, page } from another file
 //   node score-unseen.cjs [--levels 0,10,20,40] [--only G01,L02] [--part 1/4] [--out file.json]      SEALED_KEY=... scores the sealed forms instead
 //   --set opened.json: the three sealed forms that were wrong, opened by the owner
 // Level 0 is the panel (no saved answers). 10, 20 and 40 are Autopilot with the person's first 10, 20 or 40 saved answers.
 // Needs what ../score.cjs needs. It works on rebuilt pages only and reaches no real site.
-const { chromium } = require('playwright');
+const { chromium } = require.main === module ? require('playwright') : {};
 const fs = require('fs'), path = require('path');
 const arg = (name, or) => { const i = process.argv.indexOf('--' + name); return i < 0 ? or : process.argv[i + 1]; };
 const APPLY = path.join(__dirname, '..');
@@ -17,22 +18,27 @@ function handover(p, level) {
   const a = p.address, text = [`${p.first} ${p.last}`, p.jobs[0].title.toUpperCase(), [`${a.city}, ${a.st}`, p.phone, p.email, p.linkedin.replace(/^https:\/\//, ''), p.website.replace(/^https:\/\//, '')].filter(Boolean).join(' | '), '', 'PROFESSIONAL EXPERIENCE',
     ...p.jobs.flatMap((j) => [`**${j.title}**`, `${j.company} | ${j.city}, ${j.state} | ${when(j.start)} - ${when(j.end)}`, `* ${j.duties}`, '']), 'EDUCATION', ...p.schools.flatMap((s) => [`**${s.degree}${s.field ? ' in ' + s.field : ''}**`, `${s.school} | ${/progress/.test(s.degree) ? 'Expected ' : ''}${s.end}`, '']),
     ...(p.certs.length || p.license ? ['CERTIFICATIONS', [...p.certs, ...(p.license ? [`${p.license.type}, ${p.license.state}`] : [])].join(' | ')] : [])].join('\n');
-  const profile = Object.fromEntries(Object.entries({ firstName: p.first, lastName: p.last, email: p.email, phone: p.phone, city: a.city, state: a.state, country: a.country, linkedin: p.linkedin, website: p.website }).filter(([, v]) => v));
+  const profile = Object.fromEntries(Object.entries({ firstName: p.first, lastName: p.last, email: p.email, phone: p.phone, city: a.city, state: a.state, country: a.country, street: a.street + (a.unit ? ', ' + a.unit : ''), zip: a.zip, preferredName: p.preferred || p.first, linkedin: p.linkedin, website: p.website }).filter(([, v]) => v));
   const resume = { name: `${p.first}-${p.last}.pdf`.replace(/ /g, '-'), type: 'application/pdf', base64: Buffer.from('%PDF-1.4\n% invented\n').toString('base64') };
   if (!level) return { text, profile, resume, letter: null, saved: null };
   const kept = p.saved.slice(0, level), yes = (id) => { const s = kept.find((each) => each.id === id); return s ? (/^yes/i.test(s.a) ? 'yes' : 'no') : 'ask'; };
   const wish = (v) => /wish/.test(v);   // the settings page can hold a gender, Hispanic yes or no, and "prefer not to say"; for the rest it can only ask
   const facts = { authorized: yes('auth'), sponsor: yes('sponsor'), gender: wish(p.eeo.gender) ? 'decline' : p.eeo.gender, hispanic: wish(p.eeo.hispanic) ? 'decline' : p.eeo.hispanic.toLowerCase(), race: wish(p.eeo.race) ? 'decline' : 'ask', veteran: wish(p.eeo.veteran) ? 'decline' : 'ask', disability: wish(p.eeo.disability) ? 'decline' : 'ask' };
-  // the same saved answers as the settings page holds them since the matcher answers by meaning. Only plain ones: free text has no place there
-  const has = (id) => kept.find((each) => each.id === id)?.a || '', truth = (id) => p.saved.find((each) => each.id === id).a, set = (name, value) => { if (value) facts[name] = value; };
-  const simple = (id) => ({ Yes: 'yes', No: 'no' })[has(id)];
-  if (has('adult')) set('age', truth('adult') !== 'Yes' ? 'under18' : truth('adult21') === 'Yes' ? '21plus' : '18to20');
-  set('start', { Immediately: '0', 'Two weeks after an offer': '14' }[has('start')]); set('hours', { 'Full-time': 'full', 'Part-time': 'part' }[has('hours')]);
-  set('driver', simple('license')); set('transport', { yes: 'other', no: 'no' }[simple('transport')]); set('background', simple('background')); set('drugtest', simple('drug')); set('relocate', simple('relocate'));
-  set('texts', simple('sms')); set('noncompete', { no: 'none', yes: 'has' }[simple('noncompete')]); set('contactBoss', simple('contactemployer')); set('travel', has('travel') === 'No' && '0'); set('lift', has('lift') === 'Yes' && '50');
-  const here = { ...(has('worked') === 'No' ? { worked: 'never' } : {}), ...(has('relative') === 'No' ? { relatives: 'no' } : {}), ...(has('referred') === 'No' ? { referral: 'no' } : {}), ...(has('source') ? { heard: has('source') } : {}) };
-  if (has('referred') === 'No') facts.referred = 'no';
-  return { text, profile, resume, letter: null, saved: { given: kept.map(({ q, a: answer }) => ({ ask: q, answer })), facts, here, company: 'Acme', country: 'US', state: a.st, city: a.city } };
+  return { text, profile, resume, letter: null, saved: { given: kept.map(({ q, a: answer }) => ({ ask: q, answer })), ...settings(p, kept, facts), company: 'Acme', country: 'US', state: a.st, city: a.city } };
+}
+// the same saved answers as the settings page holds them (ids of questions-data.js). What doesn't fit a setting for sure stays out
+function settings(p, kept, facts) {
+  const said = (id) => kept.find((each) => each.id === id)?.a || '', plain = (id) => /^(yes|no)$/i.test(said(id)) ? said(id).toLowerCase() : 'ask', all = Object.fromEntries(p.saved.map((each) => [each.id, each.a]));
+  const pay = said('pay').match(/\$([\d,]+) per (hour|year)/), out = { ...facts };
+  delete out.authorized; delete out.texts;
+  Object.assign(out, { workUS: plain('auth'), sponsor: { no: 'never', yes: 'later', ask: 'ask' }[plain('sponsor')], age: said('adult') ? (all.adult21 === 'Yes' ? '21plus' : '18to20') : 'ask', pay: pay ? { amount: +pay[1].replace(/,/g, ''), unit: pay[2] } : 'ask',
+    start: { Immediately: 0, 'Two weeks after an offer': 14 }[said('start')] ?? 'ask', driver: plain('license'), transport: { yes: 'other', no: 'no', ask: 'ask' }[plain('transport')], sms: plain('sms'), relocate: plain('relocate'), lift: said('lift') === 'Yes' ? 50 : 'ask',
+    hours: { 'Full-time': 'full', 'Part-time': 'part', 'Full-time or part-time': 'either' }[said('hours')] || 'ask', noncompete: said('noncompete') === 'No' ? 'none' : 'ask', contactBoss: plain('contactemployer'), travel: said('travel') === 'No' ? 0 : 'ask',
+    education: { 'Associate degree': 'associate', 'High school diploma or GED': 'highschool', "Bachelor's degree": 'bachelor' }[said('education')] || 'ask', site: said('onsite') === 'Yes' ? ['onsite'] : 'ask',
+    veteran: /wish/.test(p.eeo.veteran) ? 'decline' : said('military') === 'No' ? 'never' : 'ask', gender: /wish/.test(p.eeo.gender) ? 'decline' : { Female: 'woman', Male: 'man' }[p.eeo.gender] || 'ask', employed: p.jobs[0].end ? 'no' : 'yes',
+    race: /wish/.test(p.eeo.race) ? 'decline' : { White: ['white'], 'Black or African American': ['black'], Asian: ['asian'] }[p.eeo.race] && p.eeo.hispanic === 'No' ? { White: ['white'], 'Black or African American': ['black'], Asian: ['asian'] }[p.eeo.race] : 'ask', disability: /wish/.test(p.eeo.disability) ? 'decline' : p.eeo.disability === 'No' ? 'no' : 'ask' });
+  const here = { ...(said('source') ? { heard: said('source') } : {}), ...(said('worked') === 'No' ? { worked: 'never' } : {}), ...(said('relative') === 'No' ? { relatives: 'no' } : {}), ...(said('referred') === 'No' ? { referral: 'no' } : {}) };
+  return { facts: out, here };
 }
 // a form as the renderers want it
 function shapeOf(form, page) {
@@ -69,7 +75,7 @@ if (require.main === module) (async () => {
   const bundle = {}, code = {}, guess = {};
   for (const id of ['greenhouse', 'lever']) {
     bundle[id] = require('esbuild').buildSync({ entryPoints: [path.join(APPLY, 'sites', id, 'render.jsx')], bundle: true, write: false, jsx: 'automatic', nodePaths: (process.env.NODE_PATH || '').split(':').filter(Boolean), define: { 'process.env.NODE_ENV': '"production"' } }).outputFiles[0].text;
-    code[id] = require('../engine.cjs').code(id);
+    code[id] = ['person.js', `sites/${id}.js`, 'work-wordings.js', 'questions-data.js', 'questions.js', 'answers.js', 'fill.js'].map((file) => fs.readFileSync(path.join(APPLY, '../../src-apply/apply', file), 'utf8'));
     const g = path.join(APPLY, 'sites', id, 'guess.json'); guess[id] = fs.existsSync(g) ? JSON.parse(fs.readFileSync(g)) : null;
   }
   const work = [], out = [], errors = [];

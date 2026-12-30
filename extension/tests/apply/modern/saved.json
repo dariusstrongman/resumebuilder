@@ -26,7 +26,7 @@
     "answer": "Job board"
    },
    {
-    "ask": "Are you a protected veteran? (definitions)",
+    "ask": "How long have you done this kind of work?",
     "answer": "No"
    },
    {
@@ -34,7 +34,7 @@
     "answer": "Prefer not to answer"
    },
    {
-    "ask": "Have you ever been convicted of a felony or any criminal offense?",
+    "ask": "Would you train a new florist?",
     "answer": "No"
    },
    {
@@ -42,7 +42,7 @@
     "answer": "52000"
    },
    {
-    "ask": "Salary expectation per year",
+    "ask": "Pay you expect for a month",
     "answer": "52000"
    },
    {
@@ -50,7 +50,7 @@
     "answer": "Yes"
    },
    {
-    "ask": "What work set up are you open to?",
+    "ask": "Who should train you?",
     "answer": [
      "Onsite",
      "Hybrid"
@@ -93,7 +93,7 @@
     "answer": "Yes"
    },
    {
-    "ask": "I have attached both a cover letter and resume.",
+    "ask": "I confirm that I filled this in myself.",
     "answer": "Confirmed"
    },
    {

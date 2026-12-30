@@ -3,8 +3,8 @@
 // Terms: a career site is under the employer's own terms, not Phenom's (phenom.com/terms--conditions covers phenom.com only). robots.txt of every
 // site looked at keeps automatic readers out of /apply, so sending by itself stays off.
 (() => {
-  // Only sites that were looked at. Any other company address: the person clicks our icon, which lets us into that one tab (activeTab), and the page itself tells (below)
-  const KNOWN = /^(jobs\.(bswhealth|merck|ssmhealth)\.com|careers\.(bonsecours|cisco|dhl|gehealthcare|gene|justeattakeaway|rtx|truist)\.com|talent\.lowes\.com|www\.jobs-ups\.com)$/;
+  // Only sites whose job page or apply page was looked at (the last 13 on December 30, 2026: it is Phenom's own form there). Any other company address: the person clicks our icon, which lets us into that one tab (activeTab), and the page itself tells (below)
+  const KNOWN = /^(jobs\.(bswhealth|merck|ssmhealth)\.com|careers\.(bonsecours|cisco|dhl|gehealthcare|gene|justeattakeaway|rtx|truist)\.com|talent\.lowes\.com|www\.jobs-ups\.com|careers\.cencora\.com|careers\.dfwairport\.com|careers\.drivenbrands\.com|careers\.flooranddecor\.com|careers\.honda\.com|careers\.niagarawater\.com|careers\.onelineage\.com|careers\.skechers\.com|hdsupply\.jobs|jobs\.advanceautoparts\.com|jobs\.kuehne-nagel\.com|jobs\.newbalance\.com|workwithus\.circlek\.com)$/;
   const code = () => globalThis.document ? [...document.scripts].find((script) => !script.src && /phApp\s*=/.test(script.textContent))?.textContent || '' : '';
   const PATH = /^\/([a-z]{2,6}|global)\/([a-z]{2}(?:-[a-z]{2})?)\/(?:job\/([^/]+)|(?:hvh)?apply(?=$|\/))/i;
   // job 26021052 is BSWHUS26021052EXTERNALENUS in the form's address: both must give the same key
@@ -60,7 +60,7 @@
 
   (globalThis.applySites ||= {}).phenom = {
     id: 'phenom', name: 'Phenom',
-  origins: ['https://jobs.bswhealth.com/*', 'https://jobs.merck.com/*', 'https://jobs.ssmhealth.com/*', 'https://careers.bonsecours.com/*', 'https://careers.cisco.com/*', 'https://careers.dhl.com/*', 'https://careers.gehealthcare.com/*', 'https://careers.gene.com/*', 'https://careers.justeattakeaway.com/*', 'https://careers.rtx.com/*', 'https://careers.truist.com/*', 'https://talent.lowes.com/*', 'https://www.jobs-ups.com/*'],
+  origins: ['https://jobs.bswhealth.com/*', 'https://jobs.merck.com/*', 'https://jobs.ssmhealth.com/*', 'https://careers.bonsecours.com/*', 'https://careers.cisco.com/*', 'https://careers.dhl.com/*', 'https://careers.gehealthcare.com/*', 'https://careers.gene.com/*', 'https://careers.justeattakeaway.com/*', 'https://careers.rtx.com/*', 'https://careers.truist.com/*', 'https://talent.lowes.com/*', 'https://www.jobs-ups.com/*', 'https://careers.cencora.com/*', 'https://careers.dfwairport.com/*', 'https://careers.drivenbrands.com/*', 'https://careers.flooranddecor.com/*', 'https://careers.honda.com/*', 'https://careers.niagarawater.com/*', 'https://careers.onelineage.com/*', 'https://careers.skechers.com/*', 'https://hdsupply.jobs/*', 'https://jobs.advanceautoparts.com/*', 'https://jobs.kuehne-nagel.com/*', 'https://jobs.newbalance.com/*', 'https://workwithus.circlek.com/*'],
     host: { test: (name) => KNOWN.test(name) || /phApp\s*=/.test(code()) || !!globalThis.document?.querySelector('form.rjsf') },
     // the job's own page, never straight to the form: only the page knows who really takes the application
     open: (url) => { const hit = url.pathname.match(PATH); return !hit ? '' : hit[3] ? url.origin + url.pathname : /[?&]jobSeqNo=/.test(url.search) ? url.origin + url.pathname + '?jobSeqNo=' + encodeURIComponent(url.searchParams.get('jobSeqNo')) : ''; },

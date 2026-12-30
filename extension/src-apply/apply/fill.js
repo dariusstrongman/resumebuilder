@@ -54,6 +54,11 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['cityLine', all('(?:current )?location(?: city,? state| city)?|(?:current )?city,? (?:and |& |\\/ ?)?state(?: of residence)?|current city')],
     ['cityLine', /^what city or region are you currently (located|based|living) in$/i],
     ['cityLine', /^(where|what city( and state)?) (do|are) you (currently |presently )?(live|living|located|based|reside|residing)( in)?$/i],
+    ['city', all('city|city of residence')],
+    ['zip', all('(?:home |current )?(?:zip|postal|zip ?\\/? ?postal|postal ?\\/? ?zip)(?: ?code)?')],
+    ['street', all('(?:home |current |street |mailing )?address line 1|street address|home street address|street')],
+    ['wholeAddress', all('(?:full |complete )?(?:home |current |mailing |residential |current residential )?address(?: street,? city,? state,? (?:and )?zip(?: code)?)?')],
+    ['preferred', all('preferred (?:first )?name')],
     ['city', all('city|city of residence|address ?- ?city')],
     ['cityLine', /^please (advise|tell us|state) (which|what) city you (currently |presently )?(live|reside|are located) in$/i],
     ['state', /^(in )?(which|what) (us |u s )?state (do|are) you (currently )?(live|living|located|based|reside|residing)( in)?$/i],
@@ -137,7 +142,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   function must(el, own = new Set([el])) {
     const parts = space(el, own);
     if (el.id) parts.push(...el.getRootNode().querySelectorAll(`label[for="${CSS.escape(el.id)}"]`));
-    return parts.some((part) => [part, ...[...part.querySelectorAll('label,legend,span,p,div')].slice(0, 40)].some((each) => starred(each.innerText) && !NOTE.test(each.parentElement.innerText) || ['::before', '::after'].some((side) => /[*\u2731]/.test(getComputedStyle(each, side).content) && seen(each))));
+    return parts.some((part) => [part, ...[...part.querySelectorAll('label,legend,span,p,div')].slice(0, 40)].some((each) => starred(each.innerText) && !NOTE.test((each.parentElement || each).innerText) || ['::before', '::after'].some((side) => /[*\u2731]/.test(getComputedStyle(each, side).content) && seen(each))));
   }
   // a signature or a promise is the person's, also when the page does not say it is required.
   // An offer the person may leave alone is no promise: news, job alerts, keeping the data for longer
@@ -187,18 +192,54 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       item.label = oneLine(item.ask.replace(/^\s*[*\u2731]\s*|\s*[*\u2731]\s*$/g, '')) || oneLine(space(item.el, new Set(item.all || [item.el])).at(-1).innerText).slice(0, 160);
     }
     around(form, items);
+    blocks(items);
+    if (items.some((item) => /^(home |current )?(zip|postal)\b/.test(norm(item.ask)))) for (const item of items) item.split = true;   // the address stands in parts
     return items;
   }
 
+  // Which job or school a block is about. "Employment History 2" is the second job, "High School" is a high school. The number in the field's own name
+  // counts too, when the system really numbers its blocks. A second block nobody numbered, or a name we don't know, is about nobody we know.
+  const WORKPART = /^(employment(?!( &| -)? ?(status|eligib|author|referr|opportun|type|agreement|verification))|work (experience|history)|experience|(?:previous|prior|current|latest|most recent) (?:employer|employment|job|position)|(?:job|employer|position)(?: history| ?#? ?\d)|position held)/i, SCHOOLPART = /^(education|school|high school|secondary|college|university|graduate|undergraduate|trade|vocational|technical school)/i;
+  const COUNT = { first: 0, second: 1, third: 2, fourth: 3, 1: 0, 2: 1, 3: 2, 4: 3, 5: 4 };
+  function blocks(items) {
+    const met = new Map();
+    for (const item of items) {
+      const kind = WORKPART.test(item.section) ? 'work' : SCHOOLPART.test(item.section) ? 'school' : '';
+      if (!kind) continue;
+      const named = item.name.match(/-(\d+)$/) && !/field\d*\]?$/.test(item.name) ? +item.name.match(/-(\d+)$/)[1] : null;
+      const words = norm(item.section), said = words.match(/\b(first|second|third|fourth)\b|(?:^|\s|#|no\s)([1-5])\b/);
+      const level = kind !== 'school' ? '' : /\bhigh school\b|\bsecondary\b|\bged\b/.test(words) ? 'highschool' : /graduate school|\bpost ?graduate\b|\btrade\b|vocational|technical|\bother\b|additional/.test(words) ? 'unknown' : /college|universit|undergraduate/.test(words) ? 'college' : '';
+      const vague = kind === 'work' && !said && /\b(prior|previous|former|past|other|additional|next)\b/.test(words);
+      const key = kind + '|' + item.section + '|' + norm(item.ask), nth = met.get(key) || 0;
+      met.set(key, nth + 1);
+      const ordinal = said ? COUNT[said[1] || said[2]] : null;
+      item.block = { kind, level, at: named ?? ordinal ?? 0, sure: !vague && level !== 'unknown' && (named !== null || nth === 0) };
+    }
+    // two headings for the same kind of thing without a number: only the first is about the latest job
+    const heads = new Map();
+    for (const item of items) if (item.block && !/\d/.test(item.section) && !/\b(first|second|third|fourth)\b/i.test(item.section) && !item.block.level && !/-\d+$/.test(item.name)) { const list = heads.get(item.block.kind) || []; if (!list.includes(item.head)) list.push(item.head); heads.set(item.block.kind, list); if (list.indexOf(item.head) > 0) item.block.sure = false; }
+  }
+  const HIGHER = ['associate', 'bachelor', 'master', 'mba', 'md', 'jd', 'phd'];
+  // the place in the person's own list, or -1 when it is not sure
+  function placeOf(block, me) {
+    if (!block.sure) return -1;
+    if (block.kind === 'work') return block.at;
+    if (!block.level) return block.at;
+    const fit = me.schools.map((school, i) => [school, i]).filter(([school]) => block.level === 'highschool' ? school.kind === 'highschool' : HIGHER.includes(school.kind));
+    return fit.length === 1 ? fit[0][1] : fit.length && block.at < fit.length && block.at > 0 ? fit[block.at][1] : -1;
+  }
+
   // What the page asks for and this file can't fill in: home-made boxes and lists, a place to draw a signature, fields outside the form's own box
+  const holds = (box, el) => { for (let at = el; at; at = at.parentNode || at.host) if (at === box) return true; return false; };   // also through web components
   function unread(form, items = collect(form)) {
     const known = new Set(items.flatMap((item) => [...(item.all || [item.el]), ...(item.covers || [])])), out = [];
-    const inside = (el) => items.some((item) => item.kind === 'own' && item.el !== el && item.el.contains(el) || (item.covers || []).some((each) => each.contains(el)));   // part of a control the system's own file reads
+    const inside = (el) => items.some((item) => item.kind === 'own' && item.el !== el && holds(item.el, el) || (item.covers || []).some((each) => holds(each, el)));   // part of a control the system's own file reads
     const all = [];
     const walk = (root) => { for (const el of root.querySelectorAll('*')) { all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } };
     walk(form);
     for (const el of form.elements || []) if (!form.contains(el)) all.push(el);
-    const say = (el) => out.push(oneLine(questionOf(el) || el.getAttribute('aria-label') || space(el, new Set([el])).map((each) => each.innerText).join(' ')).slice(0, 160) || 'A question we could not read');
+    out.at = [];   // where each of them stands
+    const say = (el) => out.at.push(el) && out.push(oneLine(questionOf(el) || el.getAttribute('aria-label') || space(el, new Set([el])).map((each) => each.innerText).join(' ')).slice(0, 160) || 'A question we could not read');
     for (const el of all) {
       if (known.has(el) || el.getAttribute('aria-hidden') === 'true' || el.disabled || inside(el) || site.skip?.(el)) continue;
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
@@ -233,14 +274,9 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     // someone else's name and phone: the heading, the frame around it or the name in the code says whose it is
     const code = item.name.replace(/[[\]_.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
     if (item.others || OTHERS.test([item.section, item.group, code].join(' | '))) return {};
-    const inSchool = /^education/i.test(item.section), inWork = /^(employment|work (experience|history)|experience)/i.test(item.section);
-    // which job or school is this? The page's own number in the name, or the heading: "Employment History 2", "Education - High School".
-    // A heading that only says "another one" is not enough to know which
-    const own = item.name.match(/-(\d+)$/), nth = (inSchool || inWork) && !own && item.section.match(/^[a-z ]+?#?\s?(\d{1,2})\b(?! ?(years?|months?))/i);
-    const number = own ? +own[1] : nth ? nth[1] - 1 : 0;
-    const level = inSchool && !own ? /high school|secondary|\bged\b/i.test(item.section) ? 'highschool' : /college|university|graduate|trade|technical|vocational|business school/i.test(item.section) ? 'college' : '' : '';
-    if ((inSchool || inWork) && !own && !nth && /\b(prior|previous|former|past|other|another|additional|second|third|next)\b/i.test(item.section)) return {};
-    item.level = level;
+    const inSchool = item.block?.kind === 'school', inWork = item.block?.kind === 'work';
+    const number = item.block ? placeOf(item.block, tools.me || { schools: [], jobs: [] }) : +(item.name.match(/-(\d+)$/)?.[1] || 0);
+    if (number < 0) return {};   // a job or school we can't name for sure
     // the code can name another site than the question does ("Other website", saved as Stack Overflow)
     const sure = site.fields?.(item);   // this system's own fixed field names
     if (sure) return { key: sure, number: +(item.name.match(/-(\d+)$/)?.[1] || 0) };
@@ -249,7 +285,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     // two clues that disagree: a question about you, stored under a school or a company
     if (!inSchool && !inWork && /\b(school|university|college|employer|company|org)\b/i.test(code) && /^(first|last|full|given|family)? ?name$|phone|e-?mail|^city$|^state$/.test(ask)) return {};
     const hit = (inSchool ? SCHOOL : inWork ? WORK : WORDS).find(([, pattern]) => pattern.test(ask));
-    if (hit) return { key: hit[0], number, ...((inSchool || inWork) && !own ? { block: true } : {}) };
+    if (hit?.[0] === 'wholeAddress' && item.split) return {};   // "Address" beside a zip code box: the street alone, or all of it? Nobody can tell
+    if (hit) return { key: hit[0], number };
     if (item.kind === 'long' || /^(why|how|what|describe|tell|please (describe|explain|tell)|explain|share|in \d+)/i.test(ask) && item.kind === 'text') return { open: item.kind === 'long' };
     return {};
   }
@@ -265,10 +302,14 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const text = (value) => value ? { text: String(value), test: (option) => same(option, value) } : null;
   const degreeOf = (kind) => kind ? { test: (option) => DEGREES[kind].test(norm(option).replace(/-/g, ' ')) } : null;
 
+  const onlyCollege = (item) => /\b(university|college)\b/i.test(item?.ask || '') && !/\b(school|institution)\b/i.test(item.ask);
+  const isCollege = (one) => one.kind ? one.kind !== 'highschool' : /\b(university|college)\b/i.test(one.school || '');
   function valueOf(key, number, me, item) {
     const now = me.jobs.filter((job) => job.current);
     const level = item?.level && me.schools.filter((each) => item.level === 'highschool' ? each.kind === 'highschool' : each.kind && each.kind !== 'highschool');
     const school = level ? level.length === 1 && level[0] : me.schools[number], job = me.jobs[number];
+    // a high school never goes into a box that asks for a university or college
+    if (/^(school|school1)$/.test(key) && onlyCollege(item)) { const one = key === 'school1' ? me.schools.length === 1 && me.schools[0] : school; return one && isCollege(one) ? text(one.school) : null; }
     switch (key) {
       case 'first': return text(me.first);
       case 'last': return text(me.last);
@@ -276,6 +317,11 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       case 'email': case 'emailAgain': return text(me.email);
       case 'phone': return text(me.phone);
       case 'city': return text(me.city);
+      // an address is only complete with all its parts, and those come from the person's own settings
+      case 'zip': return /^\d{5}(-\d{4})?$/.test(me.zip || '') ? text(me.zip) : null;
+      case 'street': return text(me.street);
+      case 'wholeAddress': return me.street && me.zip && me.city && me.state ? text(`${me.street}, ${me.city}, ${me.state} ${me.zip}`) : null;
+      case 'preferred': return text(me.preferred);   // only what they told us. One in six test people goes by another name than the resume says
       case 'cityLine': return me.city && me.state ? { text: `${me.city}, ${me.state}`, test: isMyCity(me) } : null;
       case 'state': return me.state ? { text: me.state, test: (option) => same(option, me.state) || same(option, me.stateName) } : null;
       case 'country': return me.country === 'US' ? { text: 'United States', test: (option) => /^(united states( of america)?|usa?|u s a?)( \+1)?$/.test(norm(option)) } : null;
@@ -406,12 +452,31 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
 
   const pickShell = (el) => el.closest('.select-shell') || el.closest('.select__container') || el.parentElement;
   const picked = (el) => oneLine([...(pickShell(el)?.querySelectorAll('.select__single-value,.select__multi-value') || [])].map((each) => each.textContent).join(', '));
+  // what a list offers: opened, read and closed again. Nothing is chosen
+  async function peek(el) {
+    const shell = pickShell(el), control = shell?.querySelector('.select__control');
+    if (!control || picked(el)) return [];
+    if (el.getAttribute('aria-expanded') !== 'true') press(control);
+    await wait(40);
+    const list = optionsIn(el, shell).map((option) => oneLine(option.textContent));
+    if (el.getAttribute('aria-expanded') === 'true') press(control);
+    el.blur();
+    return list.length > 80 ? [] : list;
+  }
+  const optionsIn = (el, shell) => [...(shell.querySelectorAll('[role="option"]').length ? shell : document).querySelectorAll(`[id^="react-select-${CSS.escape(el.id)}-option"],.select__option`)].filter((option) => shell.contains(option) || option.id.startsWith(`react-select-${el.id}-option`));
+  async function choicesOf(item) {
+    if (item.options) return item.options.map((each) => Array.isArray(each) ? each[0] : each);
+    if (item.kind === 'select') return [...item.el.options].filter((option) => option.value && !option.disabled).map((option) => oneLine(option.textContent));
+    if (item.kind === 'choice') return item.all.map(choiceText);
+    if (item.kind === 'pick') return peek(item.el);
+    return site.choices ? await site.choices(item, tools) || [] : [];
+  }
   async function choose(el, want, remote, item = {}) {
     if (picked(el)) return want.test(picked(el));
     const shell = pickShell(el);
     const control = shell?.querySelector('.select__control');
     if (!control) return false;
-    const options = () => listed(el);
+    const options = () => optionsIn(el, shell);
     if (el.getAttribute('aria-expanded') !== 'true') press(control);
     await wait(40);
     let list = options();
@@ -494,8 +559,9 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
 
   // answers: applyAnswers.maker(...), or only a list [{ ask, answer }]. saved: what else they confirmed (address, licenses, languages, the week)
   async function run(input) {
-    const { resume, letter, saved = {}, halted = () => false } = input;   // halted(): the person pressed Stop or took over. Then not one more field is touched, and their own send is not held up
+    const { resume, letter, halted = () => false } = input;   // halted(): the person pressed Stop or took over. Then not one more field is touched, and their own send is not held up
     let { form, me } = input;
+    const saved = { ...Object.fromEntries(['street', 'zip'].filter((name) => me?.[name]).map((name) => [name, me[name]])), ...input.saved };   // the address is the profile's, unless it was confirmed again
     tools.me = me;
     const answers = tools.match = typeof input.answers === 'function' ? input.answers : globalThis.applyAnswers ? applyAnswers.maker({ given: [...(input.answers || []), ...(saved.answers || [])] }) : () => null;
     const stop = (event) => { if (halted()) return; event.preventDefault(); event.stopImmediatePropagation(); };
@@ -535,14 +601,14 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           if (nameOf(item, true)) met.add(nameOf(item, true));
           if (!item.el.isConnected) again(item);
           const what = item.trap ? {} : decide(item);
-          if (/^(first|last|full|email|emailAgain|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
-          if (what.block) { const spot = [what.key, what.number, item.level].join(); if (used.has(spot)) delete what.key; else used.add(spot); }   // a second block with the same heading: nothing says which job it is
+          if (/^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|preferred|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
           item.never = what.never;
           if (item.kind === 'file' && done.has(what.key)) continue;
           if (item.type === 'history' && site.history) continue;   // comes last, below
           const more = item.kind === 'file' || item.trap ? undefined : globalThis.applyMore?.want(item, what, { me, saved, site });
           let want = more !== undefined ? more : what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null, key = what.key || 'more';
           // what the person answered themselves. For this very job it beats the resume, unless both say the same
+          if (answers.any && !want && /^(select|choice|pick|own)$/.test(item.kind) && !item.trap && !what.never?.match(/signature|consent/i)) item.options = await choicesOf(item);
           const said = item.trap ? null : answers(item, items);
           if (said && !(want?.test && (!said.own || (what.key === 'phone' ? digits(want.text) === digits(said.text) : want.test(said.text))))) {
             want = said;
@@ -640,11 +706,39 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     refind();
     // a required question may only leave the list when the page really took it away, not while it is drawing
     for (let i = 0; i < 6 && report.left.some((each) => each.required && each.item?.el && !each.item.el.isConnected); i++) { await wait(200); refind(); }
-    report.left = report.left.filter((each) => !each.item?.el || each.item.el.isConnected);   // rows the page has taken away
+    report.left = report.left.filter((each) => !each.item?.el || each.item.el.isConnected || each.item.type === 'history');   // rows the page has taken away
     return lost;
+  }
+
+  // Reads what would stay open after everything we know, and changes nothing. A list is opened to see its choices, and closed again.
+  // asks: questions the person can answer beforehand. stops: what only the person can do on the page itself: sign, agree, a file we don't have
+  async function survey({ form, me, answers, letter }) {
+    tools.me = me;
+    const items = collect(form), asks = [], stops = [], used = new Set();
+    for (const item of items) {
+      const what = item.trap ? {} : decide(item);
+      if (used.has(what.key) && /^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|preferred|companyNow|titleNow)$/.test(what.key)) delete what.key; else if (what.key) used.add(what.key);
+      if (!item.required && !(item.pledge && !/^(text|long)$/.test(item.kind))) continue;
+      if (item.kind === 'file') { if (!(what.key === 'resumeFile' || what.key === 'letterFile' && letter)) stops.push(item.label); continue; }
+      if (item.pledge || /signature|consent/i.test(what.never || '') && !/\btext|\bsms\b/i.test(item.ask) || item.kind === 'choice' && item.all.every((el) => el.type === 'checkbox') && item.all.length === 1) {
+        const said = item.pledge ? null : answers(item, false);
+        if (said?.tick === undefined) { stops.push(item.label); continue; }
+      }
+      const list = /^(pick|select|choice|own)$/.test(item.kind), twice = items.some((other) => other !== item && other.kind !== 'file' && same(other.ask, item.ask));
+      if (list) item.options = await choicesOf(item);
+      const fits = (want) => !!want && (want.tick !== undefined || !list || !item.options.length || item.options.filter((option) => want.test?.(option)).length === 1 || item.options.filter((option) => want.also?.(option)).length === 1);
+      if (what.key && fits(valueOf(what.key, what.number || 0, me, item))) continue;
+      item.never = what.never;
+      if (fits(answers(item, twice))) continue;
+      if (twice || list && !item.options.length || item.kind === 'choice' && item.all[0].type === 'checkbox') { stops.push(item.label); continue; }   // one answer would not be enough, or we can't see the choices
+      const plain = list ? item.options.map(norm).sort().join() : '';
+      asks.push({ ask: item.label, kind: plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0 });
+    }
+    stops.push(...unread(form, items));
+    return { asks, stops: stops.filter(Boolean) };
   }
 
   const formOf = () => site.step ? site.form?.() || null : site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
     .sort((a, b) => b.querySelectorAll('input,select,textarea').length - a.querySelectorAll('input,select,textarea').length)[0] || null;
-  return { run, look, collect, unread, decide, formOf, valueNow, norm, write: put, site };
+  return { run, survey, look, collect, unread, decide, formOf, valueNow, norm, write: put, site };
 })();

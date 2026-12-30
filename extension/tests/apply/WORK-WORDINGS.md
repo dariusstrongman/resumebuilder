@@ -1,6 +1,6 @@
 # Work permit and sponsorship: the wordings Autopilot may answer
 
-One wrong answer here is a false statement in someone's name, so Autopilot answers only these 152 wordings, word for word. Everything else goes to the person.
+One wrong answer here is a false statement in someone's name, so Autopilot answers only these 182 wordings, word for word. Everything else goes to the person.
 
 - **Where they come from:** real questions on public job forms, 4569 appearances of 528 questions about these two topics, at about 260 employers. Mostly Greenhouse, so mostly office and tech jobs. Workday and hourly systems have their own wordings, and those are not in here yet.
 - **Share covered:** 2551 of 4569 appearances (56%).
@@ -162,3 +162,9 @@ One wrong answer here is a false statement in someone's name, so Autopilot answe
 | 1 | 56% | needs sponsorship, now or later | Will you now or in the future require sponsorship for employment (e.g. H-1B visa status)? |
 | 1 | 56% | needs sponsorship, now or later | Will you now or in the future require employment visa sponsorship (e.g., H-1B, TN, etc.)? |
 | 1 | 56% | needs sponsorship, now or later | Will you now or in the future require sponsorship for employment status? |
+
+## 30 more, December 30, 2026
+
+From the open half of the second unseen set (`UNSEEN2.md`): 77 questions with only Yes and No that touch the topic. Two readers labelled each one alone. One wrote part of the engine, the other never saw code. 30 of the 77 went in, only where both gave the same clear label. Left out on purpose: notes that change the meaning, another country beside the US, "any form of work authorization", lists of examples with statuses that need no employer sponsor, and proof of papers.
+
+New group `authorizedAny`: "for any employer". It is answered from its own setting. "Are you authorized to work in the United States?" is only answered from "Are you allowed to work in the US now?". When the parts of the person's answers can't all be true, none of these questions is answered.

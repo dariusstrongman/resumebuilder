@@ -28,7 +28,7 @@ What is really inside the extension: the two fonts. Everything else below was re
 |---|---|---|
 | `github.com/Jamalfox85/application-autofiller`, commit `b77840e8aa062c568dfca2a0d5ce19a675e935f7` | none | Read which field names and behavior its author recorded on iCIMS pages |
 | `github.com/berellevy/job_app_filler` | not written down by the helper who read it | Read how Workday's controls behave |
-| `github.com/tmwclaxton/autoapplycv`, commit `efffde98` | PolyForm Noncommercial | Read its saved copies of public employer pages and wrote down the employers' questions (labels, kinds, choices) for the test forms of SmartRecruiters and Workable. No code, and no text a person had typed |
+| `github.com/tmwclaxton/autoapplycv`, commit `efffde98` | PolyForm Noncommercial | Nothing of it is left. We had read its saved copies of public employer pages and written down the employers' questions for the test forms of SmartRecruiters and Workable. On December 30, 2026 those questions were removed and replaced by invented ones (`tests/apply/modern/invent.py`). No code of it was ever used |
 
 ## Only in the tests, never in the extension
 

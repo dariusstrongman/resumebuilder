@@ -3,8 +3,9 @@ const READY = SITES.some(mayAutopilot);
 const $ = (id) => document.getElementById(id);
 const ASK = ['ask', 'Ask me every time'], NO = ['decline', 'Prefer not to say'], YES_NO = [['yes', 'Yes'], ['no', 'No']];
 const FACTS = [
-  ['authorized', 'Are you allowed to work in the United States?', YES_NO],
-  ['sponsor', 'Do you need a company to sponsor a visa, now or later?', YES_NO],
+  ['authorized', 'Are you allowed to work in the United States now?', YES_NO],
+  ['anyEmployer', 'For any employer, or only for your present one?', [['any', 'For any employer'], ['one', 'Only for my present employer']]],
+  ['sponsor', 'Will you need a company to sponsor you, now or later?', YES_NO],
   ['texts', 'May employers text you about your application?', YES_NO],
   ['referred', 'Does someone refer you to the jobs Autopilot picks?', [['no', 'No']]],
   ['gender', 'Gender', [NO, ['Male', 'Male'], ['Female', 'Female']]],

@@ -1,9 +1,17 @@
 // The only wordings about work permit and sponsorship that Autopilot may answer, word for word. "@co" is the employer's name, "usa" any way to
 // write the United States. Real questions from public job forms; two checkers who never saw the code judged each one, and only what both
-// agreed on is here. Everything else, however close, goes to the person. The counts and the full questions: tests/apply/WORK-WORDINGS.md
+// agreed on is here. 30 more came from the second unseen set on December 30: there one of the two readers knew the code. Everything else, however close, goes to the person. The counts and the full questions: tests/apply/WORK-WORDINGS.md
 globalThis.applyWorkWordings = {
+  // Yes means: may legally work in the United States for any employer, not only for the present one
+  authorizedAny: [
+    "are you currently legally authorized to work in the usa for any employer"
+  ],
   // Yes means: may legally work in the United States
   authorized: [
+    "are you eligible to work legally in the usa",
+    "are you legally eligible to be employed in the usa",
+    "are you currently legally authorized to work in the usa y n",
+    "please confirm you are authorized to work in the usa",
     "are you legally authorized to work in the usa",
     "are you authorized to work in the usa",
     "are you currently authorized to work in the usa",
@@ -47,6 +55,29 @@ globalThis.applyWorkWordings = {
   ],
   // Yes means: needs sponsorship now or later
   sponsor: [
+    "2 do you now or will you in the future require immigration sponsorship for work authorization in the usa e g h 1b status",
+    "will you require sponsorship now or in the future to work in the usa",
+    "will you now or in the future require sponsorship for employment visa status",
+    "do you need or will you ever need sponsorship to work in the usa",
+    "do you require sponsorship now or in the future to work in the usa",
+    "do you now or will you ever require the @co to provide visa sponsorship in order for you to legally work in the usa",
+    "do you now or will you in the future require sponsorship to work in the usa",
+    "will you now or in the future require sponsorship for employment authorization",
+    "8 will you now or in the future require sponsorship to work within the usa",
+    "at any point now or in the future will you require immigration related sponsorship from an employer in order to continue working in the usa this includes h 1b tn e 3 opt stem opt extensions o 1 permanent residency green card sponsorship or any other employment based immigration sponsorship",
+    "do you now or will you in the future require our sponsorship for employment based visa status",
+    "will you now or in the future require company immigration sponsorship to gain work authorization",
+    "will you now or in the future require visa sponsorship for employment",
+    "will you now or in the future require sponsorship for employment visa status e g h 1b visa status",
+    "will you now or in the future require employment visa sponsorship",
+    "will you now or in the future require @co to commence sponsor an immigration case in order to employ you for example h 1b or other employment based immigration cases",
+    "will you now or in the future require sponsorship for an employment visa e g h 1b",
+    "would you now or in the future require sponsorship",
+    "do you now or will you in the future require immigration sponsorship for work authorization if hired employment verification will be required per federal law",
+    "will you now or in the future require employment visa sponsorship e g h 1b to work in the usa",
+    "will you now or in the future require sponsorship for an employment visa e g h1 b",
+    "will you require employer sponsorship to continue working in the usa at any time now or in the future including after any period of optional practical training opt stem opt cpt or other temporary work authorization",
+    "will you now or at any time require visa sponsorship to work in the usa",
     "do you now or will you in the future require immigration sponsorship to work at @co",
     "do you now or will you in the future need sponsorship for employment visa status in the country in which you are applying",
     "will you now or in the future require sponsorship for employment in the usa",
@@ -165,6 +196,8 @@ globalThis.applyWorkWordings = {
   ],
   // Yes means: may work in the United States and needs no sponsorship
   worksWithoutSponsor: [
+    "are you currently authorized to work in the usa without current or future visa sponsorship",
+    "are you legally authorized to work in the usa without current or future employer sponsorship",
     "are you authorized to work in the usa without sponsorship",
     "are you authorized to work lawfully in the usa for @co without company sponsorship",
     "are you fully authorized to work in the usa without need for sponsorship now or in the future"

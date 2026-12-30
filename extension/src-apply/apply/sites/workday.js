@@ -182,7 +182,7 @@ const complete = (field, value) => typeof value === 'object' && !Array.isArray(v
 const say = (value) => Array.isArray(value) ? value.join(', ') : value === true ? 'Yes' : value === false ? '' : typeof value === 'object' ? [value.Month, value.Day, value.Year].filter(Boolean).join('/') : value;
 
 // ---- what a field asks for ----
-const IDS = { 'name--legalName--firstName': 'first', 'name--legalName--lastName': 'last', 'emailAddress--emailAddress': 'email', 'country--country': 'country', 'address--city': 'city', 'address--countryCity': 'city', 'address--countryRegion': 'state', 'phoneNumber--phoneNumber': 'phone', 'phoneNumber--countryPhoneCode': 'code',
+const IDS = { 'address--addressLine1': 'street', 'address--postalCode': 'zip', 'name--legalName--firstName': 'first', 'name--legalName--lastName': 'last', 'emailAddress--emailAddress': 'email', 'country--country': 'country', 'address--city': 'city', 'address--countryCity': 'city', 'address--countryRegion': 'state', 'phoneNumber--phoneNumber': 'phone', 'phoneNumber--countryPhoneCode': 'code',
   'skills--skills': 'skills', 'socialNetworkAccounts--linkedInAccount': 'linkedin', 'socialNetworkAccounts--linkedin': 'linkedin' };
 const MARKS = { legalNameSection_firstName: 'first', legalNameSection_lastName: 'last', addressSection_city: 'city', addressSection_countryRegion: 'state', 'phone-number': 'phone', 'country-phone-code': 'code', skills: 'skills' };
 const LABELS = [['first', /^(legal )?(first|given) name(\(s\))?$|^forename$/], ['last', /^(legal )?(last|family) name(\(s\))?$|^surname$/], ['email', /^e-?mail( address)?$/], ['country', /^country( ?\/ ?(region|territory))?$/], ['city', /^city$|^city or town$/], ['state', /^state( ?\/ ?(province|region|territory))?$|^state or province$/],
@@ -274,6 +274,8 @@ function wanted(field, ctx) {
     case 'first': return exact(me.first); case 'last': return exact(me.last); case 'email': return exact(me.email);
     case 'country': return me.country === 'US' ? { text: 'United States of America', ok: (now) => /^(united states( of america)?|usa?)$/.test(canon(now)) } : null;
     case 'city': return field.kind === 'text' ? exact(me.city) : oneOf(me.city);
+    case 'street': return saved || (field.kind === 'text' ? exact(me.street) : null);
+    case 'zip': return saved || (field.kind === 'text' && /^\d{5}(-\d{4})?$/.test(me.zip || '') ? exact(me.zip) : null);
     case 'state': return me.country === 'US' && me.state ? oneOf(me.stateName, me.state) : null;
     case 'code': return me.country === 'US' && isUs(me.phone) ? { text: 'United States of America', deep: true, ok: (now) => /^united states( of america)? \(\+1\)$/.test(canon(now)) } : null;
     case 'phone': { const code = collect().find((each) => meaning(each) === 'code'); return phone(me, code ? say(read(code)).match(/\(\+(\d+)\)/)?.[1] : ''); }

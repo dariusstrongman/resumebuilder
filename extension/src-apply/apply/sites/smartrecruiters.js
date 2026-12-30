@@ -112,6 +112,7 @@
         querySelector: (css) => one(root, css), contains: (el) => { for (let now = el; now; now = now.parentNode || now.host) if (now === root) return true; return false; }, addEventListener: (...args) => root.addEventListener(...args)
       };
     },
+    required: (item) => item.ask === 'Profile photo' ? false : undefined,   // the star beside it belongs to the resume
     question: (el) => {
       if (el.type === 'file') {
         if (up(el, 'oc-avatar')) return 'Profile photo';

@@ -1,4 +1,4 @@
-// The one place in the extension that can press a button on a form, and only Autopilot loads it.
+// The one place in the extension that can press a button on a form, and only Autopilot and the line-up load it. The line-up uses next() and never send().
 globalThis.applySend = globalThis.applySend || (() => {
   const ready = (button) => !!button?.isConnected && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
   const words = (button) => (button.innerText || button.value || button.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();

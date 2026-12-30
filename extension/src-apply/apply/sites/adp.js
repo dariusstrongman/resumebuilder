@@ -18,7 +18,7 @@
     id: 'adp', name: 'ADP Workforce Now',
   origins: ['https://workforcenow.adp.com/*'],
     host: /^workforcenow\.adp\.com$/,
-    open: (url) => { const get = (name) => [...url.searchParams].find(([each]) => each.toLowerCase() === name.toLowerCase())?.[1] || ''; return /^\/mascsr\/(default|applicant)\/mdf\/recruitment\/(recruitment|postLogin)\.html$/i.test(url.pathname) && /^[\w-]+$/.test(get('cid')) && /^\d+$/.test(get('jobId')) ? `${url.origin}/mascsr/default/mdf/recruitment/recruitment.html?cid=${get('cid')}${/^\w+$/.test(get('ccId')) ? `&ccId=${get('ccId')}` : ''}&jobId=${get('jobId')}&lang=en_US` : ''; },
+    open: (url) => { const get = (name) => [...url.searchParams].find(([each]) => each.toLowerCase() === name.toLowerCase())?.[1] || ''; return /^\/mascsr\/(default|applicant)\/mdf\/recruitment\/(recruitment|postLogin)\.html$/i.test(url.pathname) && /^[\w-]+$/.test(get('cid')) && /^\d+(_\d+)?$/.test(get('jobId')) ? `${url.origin}/mascsr/default/mdf/recruitment/recruitment.html?cid=${get('cid')}${/^\w+$/.test(get('ccId')) ? `&ccId=${get('ccId')}` : ''}&jobId=${get('jobId')}&lang=en_US` : ''; },
     key: (url) => { const get = (name) => [...url.searchParams].find(([each]) => each.toLowerCase() === name)?.[1] || ''; return get('cid') && get('jobid') ? `${get('cid')}/${get('jobid')}`.toLowerCase() : ''; },
     form,
     step: () => !form() ? '' : document.getElementById('personalInfomationFirstName') ? 'personal' : document.getElementById('submitApplication') ? 'attest' : document.querySelector('[id^="vsid"]') ? 'selfid' : document.querySelector('[id^="question_"],#commentTextArea,#desiredSalaryId') ? 'questions' : form().querySelector('input[type="file"]') ? 'resume' : 'other',

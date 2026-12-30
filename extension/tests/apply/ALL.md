@@ -1,8 +1,10 @@
 # The job application extension, put together
 
+> **Newest state, December 30, 2026, 7:10 AM Central.** This branch now holds the newest engine from `apply-engine-check-1230`: the block facts for jobs and schools, work permit asked and answered in three parts, 30 more checked wordings, "Line them up" (`HANDOVER-DASHBOARD.md`), a page to start from job links, and the fixes from walking the line-up on 18 systems. All 103 test files pass. The table below is corrected to this version. Where the text below differs from this note, the note is right.
+
 Branch `cloud/apply-all-1230`, December 30, 2026. All invented people and companies. Nothing was sent, no real company's page was opened, nothing was deployed.
 
-**In short: 19 of 22 systems are ready for "You submit" by the rule you set: zero wrong answers in their own tests. Greenhouse and Lever are not. Autopilot is off for all of them. None of the 22 has ever filled in a real application, so "ready" means ready for your own first try, not for customers.**
+**In short: 21 of 22 systems are ready for "You submit" by the rule you set: zero wrong answers in their own tests. Autopilot is off for all of them. None of the 22 has ever filled in a real application, so "ready" means ready for your own first try, not for customers.**
 
 ## The table
 
@@ -13,45 +15,46 @@ Every answer key was scored again on the finished code, 85 of 85 test files pass
 
 | System | Right | Empty | Asked | WRONG | Account needed | Bot check | You submit | Missing for Autopilot, besides your yes |
 |---|---|---|---|---|---|---|---|---|
-| Greenhouse, own forms | 732 | 16 | 1,181 | **0** | No, sometimes a code by email | Hidden | **No** | Sealed form G21 explained |
-| Greenhouse, 52 unseen forms, 40 saved answers | 3,230 | 1,370 | 1,892 | **0 open, 1 sealed** | | | | |
-| Lever, own forms | 796 | 33 | 1,425 | **0** | Not stated | Not stated | **No** | Sealed forms L33 and L57 explained |
-| Lever, 42 unseen forms, 40 saved answers | 2,046 | 1,507 | 1,289 | **0 open, 7 sealed** | | | | |
+| Greenhouse, own forms | 732 | 16 | 1,181 | **0** | No, sometimes a code by email | Hidden | Yes | The second sealed set, a real receipt |
+| Greenhouse, 52 forms of the first unseen set, now open, 40 saved answers | 3,294 | 1,379 | 1,819 | **0** (G21 was the 1: 0 now) | | | | |
+| Lever, own forms | 796 | 33 | 1,425 | **0** | Not stated | Not stated | Yes | The second sealed set, a real receipt |
+| Lever, 42 forms of the first unseen set, now open, 40 saved answers | 2,024 | 1,585 | 1,233 | **0** (L33 and L57 were the 7: 0 now) | | | | |
+| Lever, 108 forms of the second unseen set, now open, 40 saved answers | 818 | 683 | 728 | **0** (3 on its first run, `UNSEEN2.md`) | | | | |
 | Ashby | 316 | 11 | 661 | **0** | Not stated | Hidden score at Submit, may refuse | Yes | Whether Ashby takes it. Thank-you page never seen |
-| SmartRecruiters | 556 | 14 | 807 | **0** | Not stated | **Yes, on the first page** | Yes | The bot check is the person's |
-| Workable | 408 | 3 | 617 | **0** | Not stated | At Submit | Yes | The bot check is the person's |
+| SmartRecruiters, invented questions | 565 | 5 | 807 | **0** | Not stated | **Yes, on the first page** | Yes | The bot check is the person's |
+| Workable, invented questions | 410 | 1 | 617 | **0** | Not stated | At Submit | Yes | The bot check is the person's |
 | BambooHR | 369 | 20 | 571 | **0** | Not stated | **Yes, above Submit** | Yes | The bot check is the person's |
 | CareerPlug | 433 | 3 | 659 | **0** | No | **Yes, every form** | Yes | The bot check is the person's |
 | Paylocity | 858 | 40 | 3,014 | **0** | No | None seen | Yes | A last box only the person may tick |
 | JazzHR | 289 | 8 | 447 | **0** | No | **Yes, every form** | Yes | The bot check is the person's |
 | Hireology | 390 | 38 | 406 | **0** | No | None seen | Yes | A real receipt. **Best first candidate** |
 | Phenom | 1,264 | 27 | 974 | **0** | No. A code at 1 of 11 | None seen, bursts are blocked | Yes | A real receipt. 28% of the jobs looked at go elsewhere |
-| UKG Pro Recruiting | 1,276 | 4 | 823 | **0** | **Yes, per employer** | Some employers | Yes | The account is the person's |
+| UKG Pro Recruiting | 1,271 | 9 | 823 | **0** | **Yes, per employer** | Some employers | Yes | The account is the person's |
 | Apploi | 982 | 4 | 564 | **0** | Short form no, full form by email | On the email page | Yes | The email step |
 | ADP Workforce Now | 157 | 0 | 328 | **0** | **Yes, with a code** | None noted | Yes | Words of the receipt unknown |
-| Dayforce | 1,369 | 13 | 947 | **0** | No | Hidden | Yes | Words of the receipt unknown |
+| Dayforce | 1,368 | 14 | 947 | **0** | No | Hidden | Yes | Words of the receipt unknown |
 | Oracle | 341 | 26 | 719 | **0** | Email, then a code after sending | Some employers | Yes | Terms and signature on every form |
 | Workday | 1,252 | 12 | 976 | **0** | **Yes, per employer** | Possible | Yes | The account. Terms not read |
 | SuccessFactors | 247 | 0 | 232 | **0** | **Yes** | Possible | Yes | The account. Terms not read |
 | Paycor | 221 | 0 | 410 | **0** | No | Possible | Yes | Terms not read, receipt words guessed |
 | Taleo | 239 | 0 | 435 | **0** | **Yes, per employer** | Possible | Yes | The account and a signature page |
-| iCIMS | 279 | 6 | 413 | **0** | **Yes, per employer** | **Yes, at the start** | Yes | The bot check is the person's |
+| iCIMS | 273 | 12 | 413 | **0** | **Yes, per employer** | **Yes, at the start** | Yes | The bot check is the person's |
 | ADP MyJobs | none | none | none | none | Not stated | Not stated | **No** | Its first Apply can already send. Only recognised |
 
 **How far to trust a zero.** For most systems one author wrote the forms, the key and the adapter. Several were rebuilt from other people's notes. Only Greenhouse and Lever were also tested on forms from outside, and that is where the wrong answers showed up. The others have not passed that test, they have not taken it.
 
-**About Greenhouse and Lever.** Before this branch, 30 wrong answers on the open unseen forms and 8 on the sealed ones. The 30 are explained and gone: a second job or school block got the first job's answers. The 8 are sealed, the passphrase is with you, and I could not score them again. All 8 appeared only in runs with saved answers. **The code that uses saved answers is shared by all systems, so the same mistake could be in any of them.**
+**About Greenhouse and Lever.** (Before the newest engine came in. The 8 are now opened, explained and gone.) Before this branch, 30 wrong answers on the open unseen forms and 8 on the sealed ones. The 30 are explained and gone: a second job or school block got the first job's answers. The 8 are sealed, the passphrase is with you, and I could not score them again. All 8 appeared only in runs with saved answers. **The code that uses saved answers is shared by all systems, so the same mistake could be in any of them.**
 
 ## What a person can really use today
 
 - **Customers: nothing.** The extension is not in the store and this branch is not released.
-- **You, on your own computer:** load `extension-build/unpacked-apply` in Chrome (`py extension/build.py --apply` makes it). For a job on one of the 19 systems it opens the form, fills in name, contact, jobs, schools, links and files, repeats the answers you saved, and lists the rest. You check it and press Submit. Greenhouse and Lever links just open as plain pages.
+- **You, on your own computer:** load `extension-build/unpacked-apply` in Chrome (`py extension/build.py --apply` makes it). For a job on one of the 21 systems it opens the form, fills in name, contact, jobs, schools, links and files, repeats the answers you saved, and lists the rest. You check it and press Submit. To start without the dashboard: right-click our icon, Options, "Fill in jobs from links".
 - **Hands-free: nothing.** The switch can't be turned on in this build.
 - With saved answers, 95 of 564 unseen applications (17%) need no question, 89 without. A person answers 5.4 required questions on average instead of 6.8. It saves typing, it does not replace the person.
 
 ## The ten most important open points, in order
 
-1. **Open the sealed forms G21, L33 and L57** (`SEALED_KEY`, `unseen/score-unseen.cjs`). First score all 47 again on this branch. Until the 8 are explained, saved answers are not proven safe on any system.
+1. **Score the sealed half of the second unseen set** (`SEALED_KEY`, `unseen2/`), totals only. It had one wrong answer on the older engine. G21, L33 and L57 are done.
 2. **The first real applications**, your own, with you pressing every button. Hireology or Paycor first: no account. Only that shows if real pages keep what we write.
 3. **A test on unseen forms for the 19 others**, with keys by someone who has not seen the code.
 4. **Where private answers are kept** (record, disability, orientation). Until you decide, the settings page does not ask them. The plain ones stay on the person's computer.
@@ -60,7 +63,7 @@ Every answer key was scored again on the finished code, 85 of 85 test files pass
 7. **The dashboard must send the new fields** (`country`, `answers`, `about`, `saved`, see `HANDOVER-DASHBOARD.md`). Without `country`, many work permit questions stay with the person.
 8. **Links that don't work yet:** SuccessFactors and Phenom on a company's own address, CareerPlug jobs that move to another address, and Apploi's email link, which opens a new tab.
 9. **What the terms say about automatic sending** was not read for Workday, Oracle, SuccessFactors, Paycor, Taleo, iCIMS and Paylocity. Needed before any Autopilot.
-10. **A license question for you.** The questions in some SmartRecruiters and Workable test forms were read from saved pages in `autoapplycv`, which is for noncommercial use only. No code was taken, and nothing of it is in the extension.
+10. **License, done.** The questions read from `autoapplycv` (noncommercial) are out of the SmartRecruiters and Workable test forms, replaced by invented ones. They are still in this branch's older commits, see the note to the owner.
 
 ## What was merged
 

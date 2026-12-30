@@ -55,7 +55,8 @@ globalThis.applyMore = (() => {
     if (!one) return null;
     if (spot.list === 'license') return spot.part === 'name' ? text(one.name) : detail(one, spot.part);
     if (spot.list === 'school') switch (spot.part) {
-      case 'name': return text(one.name);
+      // a high school never goes into a box that asks for a university or college
+      case 'name': return /\b(university|college)\b/i.test(item.ask) && !/\b(school|institution)\b/i.test(item.ask) && (one.kind ? one.kind === 'highschool' : !/\b(university|college)\b/i.test(one.name || '')) ? null : text(one.name);
       case 'field': return text(one.field);
       case 'degree': return one.kind ? { text: DEGREE[one.kind], test: (option) => norm(option) === norm(DEGREE[one.kind]) || LEVEL[one.kind].test(norm(option).replace(/ \+\d+ years$/, '')) } : null;
       case 'end': return one.open ? null : date(one.end);

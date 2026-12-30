@@ -51,7 +51,7 @@ async function until(page, pattern, ms = 30000) { const end = Date.now() + ms; l
       } else {
         const step = turn, words = await until(page, /Filled in\. Check it|Check everything, then submit/);
         await sleep(site.frame ? 5000 : 600);   // a frame that loads again after the resume is filled in once more
-        t.ok(/Filled in\. Check it/.test(words) || turn > 0 && /Check everything, then submit/.test(words), 'step filled in ' + step, words.slice(0, 200));
+        t.ok(/Filled in\. Check it/.test(words) || /Check everything/.test(words) && !(await inside().evaluate(() => /continue|next/i.test(document.querySelector('[data-next]')?.innerText || ''))), 'step filled in ' + step, words.slice(0, 200));
         const { truth, bad } = await inside().evaluate(() => ({ truth: Object.values(window.truth()), bad: window.bad }));
         all.push(...truth); t.ok(!bad, 'pressed nothing that is the person\'s');
         await inside().locator('[data-next]').click();

@@ -202,7 +202,7 @@ const receipts = [
     await page.addScriptTag({ content: src('work-wordings.js') });
     await page.addScriptTag({ content: src('answers.js') });
     for (const [ask, authorized, sponsor, right] of meanings) {
-      const said = await page.evaluate(([question, facts]) => { const want = applyAnswers.maker({ facts, country: 'US' })({ ask: question, section: '', kind: 'select' }); want?.resolve?.(['Yes', 'No']); return want ? ['yes', 'no'].filter((each) => want.test(each)).join() : ''; }, [ask, { authorized, sponsor }]);
+      const said = await page.evaluate(([question, facts]) => { const want = applyAnswers.maker({ facts, country: 'US' })({ ask: question, section: '', kind: 'select', options: ['Yes', 'No'] }); return want ? ['yes', 'no'].filter((each) => want.test(each)).join() : ''; }, [ask, { authorized, sponsor }]);
       t(said === right, `meaning: "${ask}" (allowed ${authorized}, sponsor ${sponsor}) is ${right || 'left open'}`, said);
     }
     await page.context().close();

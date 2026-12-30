@@ -51,7 +51,7 @@ shared/posting.js shared/sites.js shared/trim.js""".split())
 src = os.path.join(HERE, 'src')
 APPLY = '--apply' in sys.argv
 TESTS = '--tests' in sys.argv   # never the build a person gets: it goes to a folder of its own
-APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js apply/answers.js apply/auto.css apply/auto.html apply/auto.js apply/auto-page.js apply/auto-submit.js apply/auto-worker.js apply/daily.js apply/today.html apply/today.js apply/gate.js apply/proof.js apply/work-wordings.js'.split()
+APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js apply/lineup.js apply/lineup-page.js apply/start.html apply/start.js apply/auto-prep.js apply/auto-read.js apply/answers.js apply/auto.css apply/auto.html apply/auto.js apply/auto-page.js apply/auto-submit.js apply/auto-worker.js apply/daily.js apply/today.html apply/today.js apply/gate.js apply/proof.js apply/work-wordings.js'.split()
 APPLY_FILES += ['apply/more.js', 'apply/questions-data.js', 'apply/questions.js']
 # One file per application system, each behind its own switch in src-apply/switches.json. A system that is off is not in the build at all, and Chrome is never asked for its sites
 SYSTEMS, SWITCHES = [], {}
@@ -85,7 +85,7 @@ for name in want:
             if re.search(bad, text): sys.exit(f'Not built. {name} contains {bad}')
         # the two marked lines of touch() in fill.js are the only place for a key
         plain = '\n'.join(l for l in text.split('\n') if 'KEYS-LINE' not in l) if name == 'apply/fill.js' and text.count('KEYS-LINE') == 2 else text
-        # auto-submit.js is the only file that may press a button, and only Autopilot loads it
+        # auto-submit.js is the only file that may press a button, and only Autopilot and the line-up load it
         if name.startswith('apply/') and name != 'apply/auto-submit.js' and re.search(r'\.submit\(|requestSubmit|\.click\(|KeyboardEvent|[\'"]Enter[\'"]', plain):
             sys.exit(f'Not built. {name} has a way to send a form or press a key')
         data = text.encode('utf-8')
@@ -107,6 +107,7 @@ if APPLY:
     files['apply/switches.js'] = ('globalThis.applySwitches = ' + json.dumps({n[12:-3]: {'autopilot': SWITCHES[n[12:-3]]['autopilot']} for n in systems}) + ';\n').encode('utf-8')
     files['apply/THIRD-PARTY.txt'] = open(os.path.join(HERE, 'THIRD-PARTY.md'), 'rb').read().replace(b'\r\n', b'\n')
     whole['externally_connectable'] = add['externally_connectable']
+    whole['options_page'] = 'apply/start.html'   # right-click our icon, Options: fill in jobs from links
     whole['optional_permissions'] = add['optional_permissions']
     whole['key'] = json.load(open(os.path.join(HERE, 'apply-key.json'), encoding='utf-8'))['key']   # a fixed ID for the test build
     whole['version'] = '2.1.0'

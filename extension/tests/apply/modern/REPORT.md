@@ -88,3 +88,7 @@ node run.cjs ashby --mode=slow,redraw,rewrite,odd,lose --who=robin
 node run.cjs workable --break            # has to fail
 node guards.test.cjs
 ```
+
+## The questions of SmartRecruiters and Workable were replaced
+
+December 30, 2026. The first test forms of these two held question texts read from `autoapplycv`, which is for noncommercial use. They are gone from the forms: every company question that is not also in our other test forms was written new (`invent.py`), with the same kind of field. The scores above are from the first forms, the ones in `ALL.md` say which forms they are from.
