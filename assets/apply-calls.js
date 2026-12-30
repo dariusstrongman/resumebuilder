@@ -12,9 +12,11 @@
         if (r.status === 401) throw new Error('signed-out');
         if (r.status >= 500) throw new Error('server');
         if (r.ok && !/json/.test(r.headers.get('Content-Type') || '')) return await r.blob();
+        if (r.status === 404 && method === 'DELETE' && /^jobs/.test(path)) return { ok: true };      // it is gone already
         return await r.json();
       } finally { clearTimeout(t); }
     }
+    async function sure(answer) { var a = await answer; if (!a || a.ok !== true) throw new Error('server'); return a; }       // "Deleted" is only said when it is
     function one(id, part) { return 'jobs/' + encodeURIComponent(id) + (part ? '/' + part : ''); }
     return {
       origin: new URL(o.base, root.location.href).origin,
@@ -24,7 +26,7 @@
       send: function (id, said) { return call('POST', one(id, 'send'), said); },
       answer: function (id, said) { return call('POST', one(id, 'answer'), said); },
       later: function (id) { return call('POST', one(id, 'later')); },
-      remove: async function (id) { var a = await call('DELETE', one(id)); if (a && a.ok === false) throw new Error('server'); return a; },
+      remove: function (id) { return sure(call('DELETE', one(id))); },
       resume: async function (id) { var file = await call('GET', one(id, 'resume')), text = '', b; if (!(file instanceof Blob)) throw new Error('no file'); if (!/pdf/.test(file.type)) return { file: file }; b = new Uint8Array(await file.arrayBuffer()); for (var i = 0; i < b.length; i += 8192) text += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return { pdf: root.btoa(text) }; },
       picture: async function (id) { var b = await call('GET', one(id, 'picture')); if (!(b instanceof Blob)) throw new Error('no file'); return b; },
       copy: function (id) { return call('GET', one(id, 'copy')); },
@@ -32,11 +34,11 @@
       effort: function (id, spent) { return call('POST', one(id, 'effort'), spent); },
       me: function () { return call('GET', 'me'); },
       saveMe: function (me) { return call('PUT', 'me', { me: me }); },
-      dropMe: function () { return call('DELETE', 'me'); },
+      dropMe: function () { return sure(call('DELETE', 'me')); },
       stop: function () { return call('POST', 'stop'); },
       answers: function () { return call('GET', 'answers'); },
       keep: function (list) { return call('PUT', 'answers', { answers: list }); },
-      forget: function (ask) { return call('DELETE', 'answers', ask ? { ask: ask } : { all: true }); }
+      forget: function (ask) { return sure(call('DELETE', 'answers', ask ? { ask: ask } : { all: true })); }
     };
   }
   root.ATSApplyCalls = { make: make };

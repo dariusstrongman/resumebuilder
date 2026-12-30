@@ -53,7 +53,7 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
       if (body.facts) me = { profile: {}, yes: null, ...me, facts: { ...me?.facts, ...body.facts } }; again(j); return ok({ ok: true, job: card(j) });
     }
     if (part === 'send') {
-      if (j.state !== 'check') return ok({ ok: false, reason: 'closed' }); if (S.change) { S.change = false; j.asks.push(LICENSE); again(j); return ok({ ok: false, reason: 'changed', job: card(j) }); } if (body.seen !== j.seen) return ok({ ok: false, reason: 'changed', job: card(j) });
+      if (j.state !== 'check') return ok({ ok: false, reason: 'closed' }); if (S.refuseSend) { const r = S.refuseSend; S.refuseSend = ''; if (r === 'questions') { j.asks.push(PERMIT); again(j); } return ok({ ok: false, reason: r, job: card(j) }); } if (S.late) { S.late = false; j.asks.push(LICENSE); again(j); return ok({ ok: true }); } if (S.change) { S.change = false; j.asks.push(LICENSE); again(j); return ok({ ok: false, reason: 'changed', job: card(j) }); } if (body.seen !== j.seen) return ok({ ok: false, reason: 'changed', job: card(j) });
       if (j.asks.some((q) => !(body.answers[q.ask] || '').length) || j.agrees.some((a) => !body.agreed[a.id])) return ok({ ok: false, reason: 'questions' }); Object.assign(j, { state: 'sending', step: 'attach', sentAt: Date.now(), fileOut: Date.now() }); return ok({ ok: true });
     }
     return ok({}, 404);

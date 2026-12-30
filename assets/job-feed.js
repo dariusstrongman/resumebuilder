@@ -269,7 +269,7 @@
         if (id) { root.scrollTo(0, 0); var h = host.querySelector('.jf-one h2'); if (h) h.focus({ preventScroll: true }); }
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
-      paint: function () { if (!list || editing || !open) return; var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[open], j = d && d.data && list.jobs.filter(function (x) { return x.id === open; })[0]; if (bar && j && d.data.job.state !== 'closed') { var was = bar.contains(document.activeElement); bar.replaceWith(actions(j, d.data, link(d.data.job.url), picked[open] || d.data.best)); if (was) { var f = one.querySelector('.jf-bar button'); if (f) f.focus({ preventScroll: true }); } } },
+      paint: function () { if (!list || editing || !open) return; var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[open], j = d && d.data && list.jobs.filter(function (x) { return x.id === open; })[0]; var url = d && d.data && link(d.data.job.url), have = url && saved(url), ap = o.apply && o.apply(), how = ap && have && ap.stand(have.id), now = !!ap + (how ? how.word : '') + (have ? have.stage : ''); if (bar && bar.dataset.now === now) return; if (bar && j && d.data.job.state !== 'closed') { var was = bar.contains(document.activeElement); bar.replaceWith(bar = actions(j, d.data, url, picked[open] || d.data.best)); bar.dataset.now = now; if (was) { var f = one.querySelector('.jf-bar button'); if (f) f.focus({ preventScroll: true }); } } },
       stale: function () { seen = false; }
     };
   }

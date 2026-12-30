@@ -1321,7 +1321,7 @@
     readTexts([lastResume() && lastResume().id]).catch(function() {});
     var applying = null, applyWaits = [];
     jobsPage = ATSJobsPage.mount({
-        applySlot: function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
+        applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
         store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
