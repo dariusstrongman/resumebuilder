@@ -332,6 +332,7 @@ export class Store {
     const next = { id, title, company, site, limit, match, pay, place, nexted, turning, ...(feed === undefined ? {} : { feed }), ...(fileOut ? { fileOut } : {}), ...(press && !go ? { press } : {}), step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
     const done = this.run("update jobs set step = 'queued', code = '', wait = '', live = '', runner = '', stop = 0, ended_at = null, purge_at = null, tries = 0, packet = ?, state = ?, go = ?, queued_at = ? where id = ? and step = 'needs' and packet is not null",
       this.box.seal(key, 'packet|' + row.id, packet), this.box.seal(key, 'state|' + row.id, next), go && this.box.seal(key, 'go|' + row.id, go), row.queued_at, row.id);
+    if (done.changes) this.track(row, go ? 'send' : 'opened again', { ended: '' });
     return done.changes ? { ok: true } : { ok: false, reason: 'closed' };
   }
   stopAll(person) {

@@ -11,10 +11,10 @@ export const ask = (socket, secret) => new Promise((done, no) => {
   to.on('timeout', () => to.destroy(new Error('slow'))); to.on('error', no); to.end();
 });
 export async function send({ socket, secret, token, url, get = fetch, now = Date.now }) {
-  const { real, ...said } = await ask(socket, secret);
+  const { real, rates, ...said } = await ask(socket, secret);
   if (!real) return 'practice: nothing is sent';
   const body = Buffer.from(JSON.stringify(said)), time = String(now());
-  if (body.length > 16384) throw new Error('too long');
+  if (body.length > 8192) throw new Error('too long');
   const reply = await get(url, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'X-CC-Time': time, 'X-CC-Signature': sign(token, time, body) }, body });
   if (!reply.ok) throw new Error('control center ' + reply.status);
   return 'sent';
