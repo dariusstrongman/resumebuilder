@@ -199,6 +199,8 @@
     return { resume: fit[0].resume, sure: sure };
   }
 
+  /** Now, and never the same moment as the version it replaces. */
+  function stampAfter(old) { var t = Date.now(), was = Date.parse(old || ''); return new Date(t === was ? t + 1 : t).toISOString(); }
   function canUse(isPro) { return WHO_CAN_USE_JOBS === 'everyone' || !!isPro; }
 
   var model = { STAGES: STAGES, REASONS: REASONS, MARK: MARK, MAX_POSTING: MAX_POSTING, labelOf: labelOf, toJob: toJob, toPatch: toPatch, toRow: toRow, dueOf: dueOf, dueList: dueList, nextDue: nextDue,
@@ -248,7 +250,8 @@
         if (!row) throw new Error('gone');
         var patch = toPatch(row, changes, today());
         if (!Object.keys(patch).length) return row;
-        var q = sb.from('applications').update(patch).eq('id', id).eq('user_id', uid);
+        // The live table has no clock of its own (checked 12-30), so every write brings a new stamp: without it an older tab would write over this one.
+        var q = sb.from('applications').update(Object.assign({}, patch, { updated_at: stampAfter(row.updated_at) })).eq('id', id).eq('user_id', uid);
         if (row.updated_at) q = q.eq('updated_at', row.updated_at);   // only over the version we know: another tab's edit is never lost
         var r = await slow(q.select('*').maybeSingle());
         if (r.error) throw r.error;
