@@ -129,14 +129,14 @@ function ways(s, sec) {
   for (const x of all) {
     const g = groups.at(-1), gap = last ? s.slice(last.end, x.at) : '', or = (gap.length < 90 && /\bor\b/i.test(gap)) || /^\s*\/\s*$/.test(gap), next = () => groups.push({ [x.k]: x[x.k] });
     if (g[x.k] === undefined) { if (last && /\bor\b(?!.*\b(?:and|with|plus)\b)[^,;]{0,40}$/i.test(gap) && !/\bor (?:related|equivalent|similar|relevant|other|a related|higher|ged)\b[^,;]*\W*$/i.test(gap)) next(); else if (last && x.k === 'y' && x.d === undefined && /\bor (?:an? )?(?:equivalent|related|relevant|comparable)(?: of| \w+ of)? *(?:at least )?$/i.test(gap)) next(); else g[x.k] = x[x.k]; }
-    else if (x.k === 'd') { if (or && g.y === undefined) g.d = Math.min(g.d, x.d); else if (g.y !== undefined && x.d !== g.d) next(); else if (or) next(); else g.d = Math.max(g.d, x.d); }
+    else if (x.k === 'd') { if (or && g.y === undefined) g.d = Math.min(g.d, x.d); else if (g.y !== undefined && x.d !== g.d) next(); else if (or) next(); else g.d = g.d > 1 && x.d > 1 ? Math.min(g.d, x.d) : Math.max(g.d, x.d); }
     else if (or || (g.d !== undefined && last.k === 'd') || (g.d !== undefined && ds.some((d) => d.d > g.d && d.at > x.end && d.at - x.end < 40 && /\b(?:with|and|w\/|plus)\b/i.test(s.slice(x.end, d.at))))) next(); else g.y = Math.max(g.y, x.y);
     last = x;
   }
   const l = groups.map((g) => [g.y || 0, g.d || 0]);
   // "3 years in a kitchen or culinary degree": a way in that cannot be read as years or a degree. Then nobody is marked down for the others
   const rest = all.reduceRight((t, x) => t.slice(0, x.at) + ' # ' + t.slice(x.end), s); if (/\bor\b(?! equivalent)[^,;.#]{0,45}\b(?:degree|diploma|certificat\w+|apprenticeship|(?:trade|vocational|technical) school|training program|military)\b/i.test(rest) || /\b(?:degree|diploma|certificate|certification|apprenticeship)\b[^,;.#]{0,20}\bor\b\s*(?:at least |a minimum of )?#/i.test(rest)) l.loose = true;
-  if (/\bor\b[^.;]{0,40}\bmilitary (?:service|experience|training|background)|\bmilitary (?:service|experience|training)\b[^.;]{0,20}\bor\b|\band\/or (?:[\w-]+ ){0,4}(?:years?|degree|experience|training|education|certificat\w+|school|\d+)\b|\bexperience,? and\/or\b/i.test(s)) l.loose = true;
+  if (/\bor\b[^.;]{0,40}\bmilitary (?:service|experience|training|background)|\bmilitary (?:service|experience|training)\b[^.;]{0,20}\bor\b|\band\/or (?:[\w-]+ ){0,4}(?:years?|degree|experience|training|education|certificat\w+|school|\d+)\b|\bexperience,? and\/or\b|\bor (?:\w+ ){0,3}(?:extensive|comparable) (?:\w+ ){0,3}experience\b/i.test(s)) l.loose = true;
   if (!ds.length && all.length && marks(s).some((x) => x.d > 1)) l.loose = true;      // a degree stands beside the years, in a way we do not count
   if (all.some((x) => x.k === 'y' && x.y && !x.plain)) l.kind = true;
   return l;
@@ -163,14 +163,14 @@ export function rung(title) {
 const RUNG_YEARS = [0, 0, 1.5, 4, 6, 8];                                   // what such a title usually means when the posting names no years. Only ever a soft gap
 
 export function asksOf(title, posting) {
-  let opt = [[0, 0]], eq = false, clear = false, fld = null, open = false, loose = false, kind = false, pair = null; const lic = new Set(), any = new Set(), spare = new Set(), must = new Set(), soft = new Set(); let refuse = false, noNeed = false;
+  let opt = [[0, 0]], eq = false, clear = false, fld = null, open = false, loose = false, free = false, kind = false, pair = null; const lic = new Set(), any = new Set(), spare = new Set(), must = new Set(), soft = new Set(); let refuse = false, noNeed = false;
   if (/\bany (?:\w+ )?combination\b|\btypical way\b/i.test(String(posting || ''))) loose = true;      // public offices: many ways in
   for (const [sec, raw] of said(posting)) {
     if (/\bno (?:prior |previous |\w+ )?experience (?:is )?(?:required|necessary|needed)|\bno experience\b/i.test(raw)) noNeed = true;
     const s = firmPart(raw); if (s !== raw) for (const l of LIC) if (l[3].test(raw) && !l[3].test(s)) soft.add(l[0]);
     if (!s) continue;
     if ((sec !== 'out' || FIRM.test(s)) && !/\bin some states\b|\bonly if\b|\bsalary\b|\b(?:maximum of|may be (?:fulfilled|met|used|considered as))\b/i.test(s)) {
-      const w = ways(s, sec); if (w.loose) loose = true; if (w.kind) kind = true;
+      const w = ways(s, sec); if (w.loose) { if (w.some((x) => x[0])) loose = true; else free = true; } if (w.kind) kind = true;
       if (w.length && w.some((x) => x[0] || x[1])) { const one = w.length === 1 && w[0][0] && w[0][1] > 1 ? w[0] : null; if (one && pair && (one[1] - pair.w[1]) * (one[0] - pair.w[0]) < 0) { w.push(pair.w); opt = pair.before; } pair = one ? { w: one, before: opt } : pair; opt = least(opt.flatMap((a) => w.map((b) => [Math.max(a[0], b[0]), a[1] > 1 && b[1] > 1 ? Math.min(a[1], b[1]) : Math.max(a[1], b[1])]))); }
       if (EQ.test(s) && (w.some((x) => x[1] > 1) || w.some((x) => x[0]) || /\bdegree|experience\b/i.test(s)) && !(/\bor (?:an? )?equivalent\b/i.test(s) && !/experience|combination|training/i.test(s) && !w.some((x) => x[1] > 1))) eq = true;
       if (w.some((x) => x[1] > 1)) { const m = marks(s).filter((x) => x.d > 1), of = m.length ? s.slice(m[0].at, m.at(-1).end + 170).split(/[.;](?:\s|$)|\d/)[0] : '', f = fieldsIn(of.replace(/\bbachelor['’]?s? of science\b|\bmaster['’]?s? of (?:science|arts)\b|\bbachelor of arts\b/gi, ' ')); if (f.length) { fld = [...new Set([...(fld || []), ...f])]; if (/\b(?:related|relevant|similar|equivalent|other|any|comparable|or experience|quantitative|technical (?:field|discipline)|stem)\b/i.test(of)) open = true; } }
@@ -195,7 +195,7 @@ export function asksOf(title, posting) {
   if (/\b(rn)\s*(?:\/|or)\s*(lpn|lvn)\b|\b(lpn|lvn)\s*(?:\/|or)\s*rn\b/i.test(t)) { lic.delete('rn'); lic.delete('lpn'); lic.add('rn|lpn'); }
   if (noNeed && opt.every((o) => o[0] <= 1)) opt = least(opt.map((o) => [0, o[1]]));
   opt = opt.some((o) => !o[0] && !o[1]) ? [] : opt; const lvl = rung(t);
-  return opt.length || lic.size || clear || (lvl && lvl > 1) ? { ...(opt.length && { opt, ...(loose && { loose: 1 }), ...(kind && opt.some((o) => o[0]) && { kind: 1 }) }), ...(eq && { eq: 1 }), ...(fld && opt.some((o) => o[1] > 1) && { fld, ...((open || eq) && { rel: 1 }) }), ...(lic.size && { lic: [...lic] }), ...(clear && { clear: 1 }), ...(lvl > 1 && { lvl }) } : null;
+  return opt.length || lic.size || clear || (lvl && lvl > 1) ? { ...(opt.length && { opt, ...(loose && { loose: 1 }), ...(free && !loose && { free: 1 }), ...(kind && opt.some((o) => o[0]) && { kind: 1 }) }), ...(eq && { eq: 1 }), ...(fld && opt.some((o) => o[1] > 1) && { fld, ...((open || eq) && { rel: 1 }) }), ...(lic.size && { lic: [...lic] }), ...(clear && { clear: 1 }), ...(lvl > 1 && { lvl }) } : null;
 }
 
 // ---- the person
@@ -315,12 +315,13 @@ export function judge(job, count, p) {
         else mild('years', y >= 3 || most < y / 2 ? .75 : .85, text, label);
       }
       if (d) {
-        const label = h.loose && d > 1 ? 'a degree' : DEGREE[d], text = `Asks for ${label}${h.eq && !h.loose ? ' or matching experience' : ''}${or}.`, have = p.degree ?? 0, stands = h.eq && p.years !== null && p.years >= (d - Math.max(have, 1)) * 2;      // experience may stand in for it
+        const free = h.loose || h.free, or = free ? ', or another way in' : '';      // free: only the degree has another way in, the years stand
+        const label = free && d > 1 ? 'a degree' : DEGREE[d], text = `Asks for ${label}${h.eq && !free ? ' or matching experience' : ''}${or}.`, have = p.degree ?? 0, stands = h.eq && p.years !== null && p.years >= (d - Math.max(have, 1)) * 2;      // experience may stand in for it
         if (have >= d) {
           const f = d > 1 && h.fld && p.studied.length ? h.fld : null, same = f && f.some((x) => p.studied.includes(x)), close = f && !same && f.some((x) => (NEAR_FIELD[x] || []).some((z) => p.studied.includes(z)));      // a higher degree covers a lower one; the field: the same or a near one is fine
           if (!f || same || (close && h.rel)) o.facts.push(['have', label]); else { const of = `Asks for a degree in ${f.slice(0, 2).map((x) => FIELD.find((z) => z[0] === x)[1]).join(' or ')}${h.rel ? ' or a related field' : ''}.`; if (h.rel || close || kin(p, job) >= .55) open(of, label); else mild('degree', .8, of, label); }
         } else if (d === 1) { if (p.degree === null) { /* nothing said about school: nothing to say */ } }
-        else if (h.loose || stands || (p.started && p.started.d >= d)) open(text, label);
+        else if (free || stands || (p.started && p.started.d >= d)) open(text, label);
         else if (p.unread || p.degree === null) { if (d > 2) least(d > 4 ? 45 : d > 3 ? 60 : 75); open(text, label); }
         else if (d >= 4 && !h.eq) hard('degree', d === 5 ? (have === 4 ? 40 : have === 3 ? 25 : 10) : have === 3 ? 40 : 18, text, label);
         else mild('degree', d >= 4 ? .7 : d === 3 && have === 1 && !h.eq ? .7 : .8, text, label);
