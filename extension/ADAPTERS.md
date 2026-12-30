@@ -1,4 +1,4 @@
-> **MERGE JOB: start from `origin/apply-engine-check-1230`** (six helper branches already in, shared engine, private patches gone, all scored). **The breaker's fixes and tests are already in the engine too (merged by hand at 4:20 AM, all its tests pass): don't merge `cloud/apply-breaker-1230` again.** Add only what came later on the other branches, plus the second row, the unseen forms, the link reader, the server side and the questions fixes. Never apply an old `engine.patch` on top. If a file of the engine (`fill.js`, `person.js`, `panel.js`, `worker.js`, `auto-*.js`, `gate.js`, `proof.js`) conflicts, take the one from `origin/apply-proof-1230` and write down what you left out.
+> **Everything is put together on `cloud/apply-all-1230`.** One engine, one question matcher, one switch per system. The state of every system: `tests/apply/ALL.md`. Start new work from there.
 >
 > **Everybody who opens real pages: stop for good at the first "too many requests" (429), block or bot check on a site.** No waiting and trying again.
 
@@ -13,7 +13,9 @@ One system is one file, plus one test folder. You don't edit anything another sy
 
 Need a change in `fill.js`, `person.js`, `worker.js` or `panel.js`? Write down what and why, and hand it to the owner of the engine. Don't edit them on your branch: six systems are being built at once.
 
-`extension/src` is the normal extension. Leave it alone. Try your work with `py extension/build.py --apply` (python3 on Linux). It writes `extension-build/unpacked-apply`, finds your file by itself, and adds your `origins` to what Chrome may ask for.
+`extension/src` is the normal extension. Leave it alone. Try your work with `py extension/build.py --apply` (python3 on Linux). It writes `extension-build/unpacked-apply` and adds your `origins` to what Chrome may ask for.
+
+**Every system has a switch** in `src-apply/switches.json`: `submit` (the person sends), `autopilot` and `why`. The build stops when one is missing. A system that is off is not in the build at all, and Chrome is never asked for its sites. `submit` goes on only with zero wrong answers in the system's own tests, Autopilot only when the owner says so. `build.py --apply --tests` switches everything on, for the tests only, in a folder of its own. After a change of the switches or of `origins`: `build.py --apply --permissions` writes `PERMISSIONS.md`.
 
 ## The rules
 
@@ -63,7 +65,7 @@ Everything below is optional. Leave it out and the engine's own way is used.
 
 ### Hooks for home-made controls (engine of December 30, 4 AM)
 
-The six systems built at night each asked for their own change to the engine. All of it is in the shared engine now, under the names they used. **Private patches (`engine.patch`, `engine-proposed.patch`, `changes.cjs`) are no longer needed: drop them, don't apply them on top.**
+The six systems built at night each asked for their own change to the engine. All of it is in the shared engine now, under the names they used.
 
 | Part | What |
 |---|---|
@@ -75,13 +77,28 @@ The six systems built at night each asked for their own change to the engine. Al
 | `openers` | selector for buttons that only open a list or calendar, for `tools.press` |
 | `taps`, `inner` | selector for small-form buttons, for `tools.tap`; `inner` is the box in which a submit button only saves one entry |
 | `tiles(...)`, `history(...)` | jobs and schools that are added one by one, before or after the other questions. Return `{ filled, left }` |
-| `ended()`, `where()` | `'applied'`, `'closed'`, `'broken'`, `'choice'`, `'posting'`: why there is no form here |
+| `inside(url)` | the address is a page of the same application, though it no longer names the job (after a sign-in). It counts until this tab shows another job |
+| `page()` | the document the receipt stands in, for a form inside a frame |
+| `link()` | on the job's page: the address of its form, when that has a number of its own. The tab goes there, on the same system and host only |
+| `handover()` | `{ here: false }` when the company takes applications on another site. The panel says so |
+| `asks` | own words for a stop, for example `{ signin: 'Enter your email on this page first' }` |
+| `ended()`, `where()` | `'applied'`, `'closed'`, `'broken'`, `'choice'`, `'posting'`, `'byhand'` (the person fills in this page): why there is no form here |
 | `isSend(el)`, `now()` | when one button both saves and sends: is it the sending one now; what the page wants (`{ do: 'fill' }` goes over it again) |
 | `afterAttach` returning `false` | the page did not take the file |
 
 New in `tools`: `tap`, `touch(el, 'list' | 'close' | 'search' | 'up' | 'add' | 'remove')`, `write` (text without telling the page), `decide`, `valueOf`, `degree(kind, option)`, `me`. None of them can press the button that `submit()` or `next()` returns.
 
-The engine now also goes over a page up to five times for questions that appear after an answer, finds fields again after the page redraws them, tries once more what did not hold, waits until the page is calm, and `applyFill.look()` checks every answer again right before a page is left. `person.js` also gives `skills`, and `place`, `notes` (the bullet lines) and `start`/`raw` for jobs and schools. A file `apply/more.js` with `applyMore.want(item, what, { me, saved, site })` is asked first if it is there: `undefined` means "no opinion", `null` means "leave it empty".
+The engine now also goes over a page up to five times for questions that appear after an answer, finds fields again after the page redraws them, tries once more what did not hold, waits until the page is calm, and `applyFill.look()` checks every answer again right before a page is left. `person.js` also gives `skills`, and `place`, `notes` (the bullet lines) and `start`/`raw` for jobs and schools. `more.js` adds the address, licenses, the week and repeated entries.
+
+### Saved answers: one matcher
+
+`answers.js` is the only file that decides if a saved answer fits a question. The panel, Autopilot and every system use it, and `fill.js` asks it for you. **Never compare a question with a saved answer in your own file.** If your file reads its fields itself (`run`), ask `tools.match(item)` or `tools.match.saved(question, true)`. In this order:
+
+1. the person's own answer for this job, to the same question word for word, also the examples in brackets;
+2. work permit and sponsorship: only the wordings in `work-wordings.js`, never by a rule;
+3. what they answered once in our settings, or about this company: the rules in `questions.js`. The answer is chosen from the choices the page really offers.
+
+A question that stands on the page twice, a signature, "I certify" and consent stay with the person.
 
 `tools`: `until(test, ms)`, `wait(ms)`, `press(option)` (list choices only, it refuses buttons and links), `put(el, text)` (works where React or Angular holds the value), `send(el, ...events)`, `seen(el)`, `oneLine`, `norm`, `same`.
 
@@ -104,7 +121,7 @@ The engine now also goes over a page up to five times for questions that appear 
 2. **`shapes.json`**: one entry per form: `{ "acme-01": { "url": "https://...", "from": "first", "job": "...", "fields": [{ "kind", "id", "name", "label", "required", "options", "section" }] } }`. Invent the numbers in `url`. For a form of several pages, make one entry per page. Mark the forms you build against `first`, and the ones you keep away until the end `second`.
 3. **`render.jsx`**: rebuilds a form from its shape with the same markup and the same behavior as the real controls. Report every value through `held` from `../../held.js`. See `greenhouse` (React) and `lever` (plain HTML).
 4. **`key.json`**: the right kind of answer per field, in order: `first, last, full, email, phone, cityState, city, state, country, linkedin, github, website, currentCompany, recentCompany, currentTitle, recentTitle, school, degree, field, highestEducation, schoolEndMonth, schoolEndYear, resumeFile, letterFile` or `leave`. Someone who has not seen the code writes it, from the questions alone.
-5. **Install once** with the fixed versions: `cd extension/tests && npm ci && npx playwright install chromium`. `sh extension/tests/run.sh` runs everything from a fresh clone, `sh extension/tests/run.sh auto` only Autopilot's crash and stop tests.
+5. **Install once** with the fixed versions: `cd extension/tests && npm ci && npx playwright install chromium`. `sh extension/tests/run.sh` runs everything from a fresh clone, several tests at a time (`apply/all.cjs`, about 15 minutes on 4 cores). `node apply/all.cjs acme` runs only what has that word in its name. Take the page scripts from `tests/apply/engine.cjs`, never from a list of your own.
 6. **Score**: `node extension/tests/apply/score.cjs acme`, first with `first`. Then run `second` once and write that number down before you fix anything. It is the honest one.
 
 Your report: right, empty and wrong for `first` and for the first `second` run, which real pages you could not see and why, and what is still a guess.

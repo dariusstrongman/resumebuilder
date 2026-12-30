@@ -237,7 +237,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const walk = (root) => { for (const el of root.querySelectorAll('*')) { all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } };
     walk(form);
     for (const el of form.elements || []) if (!form.contains(el)) all.push(el);
-    const say = (el) => out.push(oneLine(questionOf(el) || el.getAttribute('aria-label') || space(el, new Set([el])).map((each) => each.innerText).join(' ')).slice(0, 160) || 'A question we could not read');
+    out.at = [];   // where each of them stands
+    const say = (el) => out.at.push(el) && out.push(oneLine(questionOf(el) || el.getAttribute('aria-label') || space(el, new Set([el])).map((each) => each.innerText).join(' ')).slice(0, 160) || 'A question we could not read');
     for (const el of all) {
       if (known.has(el) || el.getAttribute('aria-hidden') === 'true' || el.disabled || inside(el) || site.skip?.(el)) continue;
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
@@ -555,7 +556,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   async function run(input) {
     const { resume, letter, halted = () => false } = input;   // halted(): the person pressed Stop or took over. Then not one more field is touched, and their own send is not held up
     let { form, me } = input;
-    const saved = { ...Object.fromEntries(['street', 'zip'].filter((name) => me[name]).map((name) => [name, me[name]])), ...input.saved };   // the address is the profile's, unless it was confirmed again
+    const saved = { ...Object.fromEntries(['street', 'zip'].filter((name) => me?.[name]).map((name) => [name, me[name]])), ...input.saved };   // the address is the profile's, unless it was confirmed again
     tools.me = me;
     const answers = tools.match = typeof input.answers === 'function' ? input.answers : globalThis.applyAnswers ? applyAnswers.maker({ given: [...(input.answers || []), ...(saved.answers || [])] }) : () => null;
     const stop = (event) => { if (halted()) return; event.preventDefault(); event.stopImmediatePropagation(); };
@@ -698,7 +699,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       } else if (!open && item.el.isConnected) report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item, plan: each });
     }
     refind();
-    report.left = report.left.filter((each) => !each.item?.el || each.item.el.isConnected);   // rows the page has taken away
+    report.left = report.left.filter((each) => !each.item?.el || each.item.el.isConnected || each.item.type === 'history');   // rows the page has taken away
     return lost;
   }
 

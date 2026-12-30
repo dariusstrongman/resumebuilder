@@ -62,7 +62,7 @@
 
   let report = null, form = null, rows = [], since = 0, seconds = 0, pressed = false, filling = false, readyShown = false;
   setInterval(() => { if (!document.hidden && !ended) seconds++; }, 1000);
-  const area = (el) => el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el;
+  const area = (el) => el.matches('[data-automation-id^="formField"]') ? el : el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el;
   function goTo(el) {
     const around = area(el);
     around.scrollIntoView({ block: 'center', behavior: 'auto' });   // at once: the next key already belongs to the field
@@ -71,8 +71,11 @@
     setTimeout(() => { around.style.outline = before; }, 2500);
     const target = el.matches('input,select,textarea,button,a,iframe,[tabindex]') ? el : el.querySelector('input:not([type="hidden"]),select,textarea,button,[tabindex]') || el;
     target.focus({ preventScroll: true });
+    // a control that takes no focus: then nothing has it, so no key can land in the field before
+    let at = document.activeElement; while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+    if (at && at !== document.body && at !== target && !around.contains(at) && !target.contains(at)) at.blur?.();
   }
-  const send = () => site.submit?.(form) || applySend.pick(form, null), forward = () => !site.submit?.(form) && site.next?.(form);
+  const send = () => site.submit?.(form) || (site.isSend ? [...document.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')].find((el) => site.isSend(el) && el.checkVisibility()) : null) || null, forward = () => !site.submit?.(form) && site.next?.(form);
   const why = (each) => each.byPage ? 'The page filled this in itself. Check it.' : /sign/i.test(each.why || '') ? 'Sign here yourself.' : each.item?.pledge ? 'Read it. Tick it only if you agree.' : each.item?.kind === 'file' ? 'The page asks for a file we do not have.' : 'Your answer.';
 
   // our own file is on the page: its name shows, or the field holds it
@@ -80,18 +83,20 @@
 
   // what is still the person's right now. A question can come up after an answer, so the page is read anew each time
   function openNow() {
-    const items = applyFill.collect(form), at = (item) => rows.find((row) => row.el === item.el || row.label === item.label);
+    const items = site.run ? [] : applyFill.collect(form), at =   // Workday reads its page itself, and says where each question stands now
+      (item) => rows.find((row) => row.el === item.el || row.label === item.label);
     for (const each of report.left) if ((each.required || each.byPage || each.item?.pledge) && !at(each)) rows.push({ ...each, label: each.label || each.why });
     for (const item of items) if ((item.required || item.pledge) && !applyFill.valueNow(item) && !at(item) && !report.filled.some((each) => each.el === item.el || /File$/.test(each.key) && (each.el.contains(item.el) || each.label === item.label))) rows.push({ label: item.label, el: item.el, item });
-    for (const row of rows) { const now = items.find((item) => item.el === row.el) || (!row.el.isConnected && items.find((item) => item.label === row.label)); if (now) Object.assign(row, { el: now.el, item: now }); row.gone = !row.el.isConnected; row.done = row.byPage ? !!row.looked : !!applyFill.valueNow(row.item) || row.item?.kind === 'file' && attached(); }
+    for (const row of rows) if (site.run) { row.el = row.item?.el || row.el; row.gone = !row.el.isConnected; row.done = row.byPage ? !!row.looked : !!applyFill.valueNow(row.item); }
+    else { const now = items.find((item) => item.el === row.el) || (!row.el.isConnected && items.find((item) => item.label === row.label)); if (now) Object.assign(row, { el: now.el, item: now }); row.gone = !row.el.isConnected; row.done = row.byPage ? !!row.looked : !!applyFill.valueNow(row.item) || row.item?.kind === 'file' && attached(); }
     const keep = rows.widget;
     rows = rows.filter((row) => !row.gone);
     rows.widget = keep?.isConnected ? keep : null;   // it stays on the list, ticked, after it is answered
     const order = (a, b) => a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1;
     rows.sort(order);
-    const strange = applyFill.unread(form, items).filter((label) => !rows.some((row) => row.label === label) && !(/\b(file|resume|cv|attach)/i.test(label) && attached())), widget = checkBox() || (site.stop?.() === 'captcha' && (document.querySelector('.g-recaptcha,.h-captcha,.cf-turnstile,[id*="recaptcha"]') || form)) || rows.widget;
+    const unread = site.run ? Object.assign([...(site.leave?.().open || [])], { at: [] }) : applyFill.unread(form, items), strange = unread.map((label, i) => ({ label, el: unread.at[i] || form, unread: true, done: false })).filter(({ label, el }) => !el.readOnly && area(el).checkVisibility({ visibilityProperty: true }) && !rows.some((row) => row.label === label) && !(/\b(file|resume|cv|attach)/i.test(label) && attached())), widget = checkBox() || (site.stop?.() === 'captcha' && (document.querySelector('.g-recaptcha,.h-captcha,.cf-turnstile,[id*="recaptcha"]') || form)) || rows.widget;
     rows.widget = widget;
-    return [...rows, ...strange.map((label) => ({ label, el: form, unread: true, done: false })), ...(widget ? [{ label: 'The "I am not a robot" check', el: widget, done: checked(), check: true }] : [])];
+    return [...rows, ...strange, ...(widget ? [{ label: 'The "I am not a robot" check', el: widget, done: checked(), check: true }] : [])];
   }
   const drawn = () => all.map((each) => each.label + each.done).join('\n') + !!forward();
   let all = [], last = '', told = -1;
@@ -131,7 +136,7 @@
   document.addEventListener('keydown', (event) => { if (event.isTrusted && event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyN' && !ended) { event.preventDefault(); event.stopImmediatePropagation(); step(); } }, true);
   const byHand = async (event) => {
     if (!event.isTrusted || pressed || ended || !form) return;
-    const button = site.submit?.(applyFill.formOf() || form) || applySend.pick(form, null);
+    const button = site.submit?.(applyFill.formOf() || form);
     const hit = site.isSend ? event.type === 'click' && site.isSend(event.target) : button && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target));
     if (!hit) return;
     // Chrome holds a form back when something required is empty: that was no send

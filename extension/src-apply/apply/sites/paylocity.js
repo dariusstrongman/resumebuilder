@@ -71,9 +71,13 @@ const entries = new Map();   // the resume reader of the page may have put anoth
     if (key) { item.name = `${at.kind}-${at.number}`; item.section = at.kind; }   // the engine reads which one it is from the last number
     return key;
   },
-  value: ({ el }) => el.classList.contains('rw-dropdownlist') ? line(el.querySelector('.rw-input')).replace(/^-+$/, '') : el.closest('.pcty-input-select-full-container') ? shown(el) : undefined,
+  value: ({ el }) => /-address-1$/.test(el.id) ? el.value : el.classList.contains('rw-dropdownlist') ? line(el.querySelector('.rw-input')).replace(/^-+$/, '') : el.closest('.pcty-input-select-full-container') ? shown(el) : undefined,
   fill: async (item, want, key, { until, wait, press, put, oneLine }) => {
     const { el } = item;
+    if (el.id === 'public-site-address-address-1') {   // a box with suggestions that can lose letters while it loads: put in, looked at, once more
+      for (let turn = 0; turn < 3 && el.value !== want.text; turn++) { put(el, want.text); await wait(350); }
+      return el.value === want.text;
+    }
     const at = block(el.id);
     if (at) {
       const name = at.kind + at.number;

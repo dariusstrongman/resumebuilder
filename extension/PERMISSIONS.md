@@ -16,7 +16,6 @@ Written by `py extension/build.py --apply --permissions`. Systems that are switc
 | `https://www.ziprecruiter.com/*` | when used | Show the Tailor button on this job board. Asked when the person switches it on |
 | `https://www.dice.com/*` | when used | Show the Tailor button on this job board. Asked when the person switches it on |
 | `https://workforcenow.adp.com/*` | when used | Open and fill in an application on ADP Workforce Now. Asked in our own window when the person starts a job there for the first time, for that one address only |
-| `https://myjobs.adp.com/*` | when used | Open and fill in an application on ADP MyJobs. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://apply-jobs.apploi.com/*` | when used | Open and fill in an application on Apploi. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://jobs.ashbyhq.com/*` | when used | Open and fill in an application on Ashby. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://*.bamboohr.com/*` | when used | Open and fill in an application on BambooHR. Asked in our own window when the person starts a job there for the first time, for that one address only |

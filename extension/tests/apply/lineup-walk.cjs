@@ -43,16 +43,18 @@ async function mouse(page, tries, add) {
   });
   let to = await choice();
   if (!to) {
-    const spot = await page.evaluate(`(() => { const el = ${deep}; el.scrollIntoView({ block: 'center' }); const box = el.getBoundingClientRect(); return [box.x + Math.min(box.width / 2, 60), box.y + box.height / 2]; })()`);
+    const spot = await page.evaluate(`(() => { const frame = [...document.querySelectorAll('*')].find((one) => /3px solid/.test(one.style.outline)); let el = ${deep}; if (frame && !frame.contains(el)) el = frame.querySelector('input:not([type="hidden"]),select,button,[role="combobox"],[id]:not(label)') || frame; el.scrollIntoView({ block: 'center' }); const box = el.getBoundingClientRect(); return [box.x + Math.min(box.width / 2, 60), box.y + box.height / 2]; })()`);
     await page.mouse.click(...spot); add(1.3); await sleep(500); to = await choice();
   }
   if (!to && await page.evaluate(`${deep}?.tagName === 'INPUT'`)) { await page.keyboard.press('Control+a'); await page.keyboard.type(tries % 2 ? 'Da' : 'a'); add(0.8); await sleep(900); to = await choice(); }
   if (to) { await page.mouse.click(...to); add(1.3 + 1.5); }
+  await sleep(250); to = page.tree && await choice(); if (to) { await page.mouse.click(...to); add(1.3 + 1.5); }   // Workday's lists have two levels
   await sleep(250);
 }
 (async () => {
   const { PEOPLE } = await import('./unseen/people.mjs');
   const me = handover(PEOPLE.returner, 40);
+  Object.assign(me.profile, { street: PEOPLE.returner.address.street, zip: PEOPLE.returner.address.zip });   // a profile that is filled in, as the dashboard asks for it
   // --all: every one of our settings is answered, the best case for the person
   if (args.includes('--all')) { for (const file of ['person', 'questions-data']) require('vm').runInThisContext(fs.readFileSync(path.join(__dirname, '../../src-apply/apply', file + '.js'), 'utf8')); const PICK = { age: '21plus', transport: 'car', crime: 'none', noncompete: 'none', shifts: ['days'], lift: 50, disability: 'no', trans: 'no' }; for (const { id, options, many } of applyQuestionData.SETTINGS) if (me.saved.facts[id] === undefined || me.saved.facts[id] === 'ask') { const keys = options && Object.keys(options); if (PICK[id] !== undefined) me.saved.facts[id] = PICK[id]; else if (keys) me.saved.facts[id] = keys.includes('yes') ? 'yes' : many ? [keys[0]] : keys[0]; } }
   const esbuild = require('esbuild');
@@ -70,13 +72,15 @@ async function mouse(page, tries, add) {
   for (const id of only.length ? only : ALL) {
     const shapes = id === 'workday' ? require('./workday/shapes.cjs') : read('sites', id, 'shapes.json'), names = Object.keys(shapes.shapes || shapes), set = shapes.shapes || shapes;
     const seen = new Set(), pick = [];
-    for (let i = 0; i < names.length && pick.length < Math.min(most, 10); i += Math.max(1, Math.floor(names.length / most))) { const shape = set[names[i]]; let { url } = shape; if (id === 'phenom') url = url.replace(/^https:\/\/[^/]+/, 'https://jobs.bswhealth.com'); // some copies share one address: every job gets its own number
+    const jobs = [...new Set(names.map((name) => /^(oracle|paylocity|smartrecruiters)$/.test(id) ? name.replace(id === 'paylocity' ? /-\d+$/ : /-(p\d+|profile|questions)$/, '') : name))], chosen = jobs.filter((_, i) => i % Math.max(1, Math.floor(jobs.length / most)) === 0).slice(0, most);
+    const whole = names.filter((name) => chosen.some((job) => name === job || /^(oracle|paylocity|smartrecruiters)$/.test(id) && name.startsWith(job + '-')));
+    for (let i = 0; i < whole.length && pick.length < 10; i++) { const shape = set[whole[i]]; let { url } = shape; if (id === 'phenom') url = url.replace(/^https:\/\/[^/]+/, 'https://jobs.bswhealth.com'); // some copies share one address: every job gets its own number
       if (id === 'greenhouse') url = url.replace(/jobs\/\d+/, 'jobs/' + (5000 + i)); if (id === 'lever') url = url.replace(/\d{4}(\/apply)?$/, String(1000 + i) + '$1'); if (id === 'paylocity') url = url.replace(/\d+$/, String(7100000 + i));
-      if (seen.has(url)) continue; seen.add(url); pick.push([names[i], { ...shape, url }]); }
+      if (seen.has(url)) continue; seen.add(url); pick.push([whole[i], { ...shape, url }]); }
     require('vm').runInThisContext(fs.readFileSync(path.join(__dirname, '../../src-apply/apply/sites', id + '.js'), 'utf8'));
     for (const each of pick) { const shape = each[1]; shape.copy = shape.url; shape.url = applySites[id].open(new URL(shape.url)) || shape.url; }
     const bundle = code(id), given = { common: read('sites', id, 'common.json'), lists: { ...read('lists.json'), ...read('sites', id, 'lists.json') }, STATES: 'AL Alabama,AZ Arizona,CA California,FL Florida,GA Georgia,IL Illinois,MD Maryland,NY New York,OH Ohio,OR Oregon,TX Texas,VA Virginia,WA Washington'.split(',').map((each) => ({ value: each.slice(0, 2), label: each.slice(3) })), account: { email: me.profile.email, first: me.profile.firstName, last: me.profile.lastName }, siteGuess: null };
-    for (const [, shape] of pick) pages.set(shape.url, `<!doctype html><html><head><meta charset="utf-8"><title>Apply</title></head><body style="font:16px Arial;max-width:760px;margin:20px auto"><div id="root"></div><script>if (location.href === ${JSON.stringify(shape.url)}) history.replaceState(null, '', ${JSON.stringify(shape.copy)});${id === 'workday' ? 'window.__wd=' + JSON.stringify({ shape: { ...shape, url: shape.copy } }).replace(/</g, '\\u003c') : 'window.__form=' + JSON.stringify({ shape: { ...shape, url: shape.copy }, ...given }).replace(/</g, '\\u003c')};${NEXT}</script><script>${bundle}</script></body></html>`);
+    for (const [, shape] of pick) pages.set(shape.url, `<!doctype html><html><head><meta charset="utf-8"><title>Apply</title></head><body style="font:16px Arial;max-width:760px;margin:20px auto"><div id="root"></div><script>if (location.href === ${JSON.stringify(shape.url)}) history.replaceState(null, '', ${JSON.stringify(shape.copy)});${id === 'workday' ? 'window.__wd=' + JSON.stringify({ shape: { ...shape, url: shape.copy, signin: '' } }).replace(/</g, '\\u003c') : 'window.__form=' + JSON.stringify({ shape: { ...shape, url: shape.copy }, ...given }).replace(/</g, '\\u003c')};${NEXT}</script><script>${bundle}</script></body></html>`);
     const applications = pick.map(([name, shape]) => ({ id: uuid(), url: shape.url, title: name, company: 'Harbor Co ' + name, resume: me.resume, resumeText: me.text, profile: me.profile, country: 'US', here: me.saved.here, answers: BARE ? [] : me.saved.given }));
     const before = new Set(kit.context.pages()), from = Date.now();
     let answer = await ask({ type: 'lineup.start', applications });
@@ -88,6 +92,7 @@ async function mouse(page, tries, add) {
     for (const [name] of pick) {
       let page; const { url } = pick.find(([each]) => each === name)[1], base = (link) => link.split('&step=')[0].split('#')[0];
       for (let i = 0; i < 200 && !page; i++) { page = kit.context.pages().find((each) => !before.has(each) && [base(url), base(pick.find(([one]) => one === name)[1].copy)].includes(base(each.url()))); if (!page) await sleep(100); }
+      if (page) page.tree = id === 'workday';
       const row = { system: id, form: name, items: 0, long: 0, next: 0, seconds: 0, wait: 0, end: '' };
       rows.push(row);
       if (!page) { row.end = 'did not open'; continue; }
@@ -105,15 +110,17 @@ async function mouse(page, tries, add) {
         else if (/^(Sent |These are left|That was the last)/.test(now)) row.end = 'receipt';
         else if (!/^\d+ left|^This page is done|^Ready/.test(now)) row.end = now.slice(0, 60);
         if (row.end) break;
-        if (/^Ready/.test(now)) { await key('Alt+n'); const at = await focused(page); if (!/submit|send|apply/i.test(await page.evaluate(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return (el?.innerText || el?.value || '') + el?.type; }))) { row.end = 'no Submit button reached ' + JSON.stringify(at)?.slice(0, 80); break; } add(1.35); await key('Enter'); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit'; continue; }
-        if (/^This page is done/.test(now)) { row.next++; add(1.35); await key('Alt+n'); await sleep(900); const was = now; now = await until(page, STOP); if (now === was && ++tries > 3) row.end = 'Next does not go on'; continue; }
+        if (/^Ready/.test(now)) { await key('Alt+n'); const at = await focused(page); if (!/submit|send|apply/i.test(await page.evaluate(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return (el?.innerText || el?.value || '') + el?.type; }))) { const spot = await page.evaluate(() => { const frame = [...document.querySelectorAll('*')].find((el) => /3px solid/.test(el.style.outline)); const el = frame && ([frame, ...frame.querySelectorAll('*')].reverse().find((each) => /^(submit|send|apply)/i.test((each.innerText || '').trim()))); if (!el) return null; const box = el.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; }); if (!spot) { row.end = 'no Submit button reached ' + JSON.stringify(at)?.slice(0, 80); break; } add(1.35 + 1.3); await page.mouse.click(...spot); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit'; continue; } add(1.35); await key('Enter'); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit'; continue; }
+        if (/^This page is done/.test(now)) { row.next++; add(1.35); await key('Alt+n'); await sleep(900); const was = now; now = await until(page, STOP); if (now === was && ++tries > 1) row.end = /^(oracle|paylocity|smartrecruiters)$/.test(id) ? 'page done' : 'Next does not go on'; continue; }
         // one thing that is the person's
         const many = left(now), label = (page.open[0] || '').slice(0, 120);
         if (label === same) tries++; else { tries = 0; same = label; }
+        // a control of the copy that neither keys nor clicks move, such as a month picker: the copy fills in what is required itself. Counted as 8 s and listed
+        if (tries === 4 && await page.evaluate(() => typeof window.finish === 'function')) { await page.evaluate(() => window.finish()); row.helped = [...(row.helped || []), label]; add(8); await sleep(900); now = await until(page, STOP); if ((page.open[0] || '').slice(0, 120) !== label) continue; }
         if (tries > 4) { row.end = 'stuck: ' + label; const at = await focused(page); stuck.push([name, label, JSON.stringify(at), page.frame]); break; }
         await key('Alt+n'); await sleep(120);
         page.frame = await page.evaluate(() => [...document.querySelectorAll('*')].find((el) => /3px solid/.test(el.style.outline))?.outerHTML.slice(0, 700) || 'no frame').catch(() => '');
-        const at = await focused(page), native = at && (at.tag === 'SELECT' || at.tag === 'TEXTAREA' || /^(checkbox|radio|file)$/.test(at.type) || at.tag === 'INPUT' && at.role !== 'combobox' && !at.pop);
+        const at = await focused(page) || { tag: 'DIV', type: '', role: '', pop: '', words: '' }, native = (at.tag === 'SELECT' || at.tag === 'TEXTAREA' || /^(checkbox|radio|file)$/.test(at.type) || at.tag === 'INPUT' && at.role !== 'combobox' && !at.pop);
         if (!tries) { row.items++; add(1.35 + Math.min(20, (at?.words || '').split(/\s+/).length * 0.3)); }
         if (/not a robot/.test(label)) { add(8); await page.evaluate(() => { let el = document.querySelector('[name="g-recaptcha-response"]'); if (!el) { el = document.createElement('textarea'); el.name = 'g-recaptcha-response'; el.hidden = true; document.querySelector('form').append(el); } el.value = 'passed'; }); }   // the copy has no real check: 8 s is a guess
         else if (!at) { await sleep(300); }
@@ -124,7 +131,7 @@ async function mouse(page, tries, add) {
         else if (at.tag === 'SELECT') { add(tries ? 0 : 2.4); await key('ArrowDown'); }
         else if (at.role === 'combobox' || at.pop || at.tag === 'BUTTON' || at.tag === 'DIV' || at.tag === 'SPL-SELECT') { add(tries ? 0 : 2.4); if (tries === 1) await key('Space'); await key(tries === 2 ? 'Enter' : 'ArrowDown'); await sleep(350); if (tries !== 3) await key('ArrowDown'); await sleep(80); await key('Enter'); }
         else if (at.tag === 'TEXTAREA') { row.long++; if (!tries) add(60); await page.keyboard.type('I like this work and I live close by.'); }
-        else if (at.tag === 'INPUT') { const words = at.type === 'date' ? '01042027' : at.date ? (/dd/i.test(at.hint) ? '01/04/2027' : /to\b/i.test(at.words) ? '05/2020' : '02/2018') : at.type === 'number' || /year|number|how many|salary|pay|\$/i.test(at.words) ? '20' : at.type === 'email' ? me.profile.email : at.type === 'tel' ? '2145550142' : 'Robin Vale'; await page.keyboard.type(words.slice(0, at.max > 0 ? at.max : 60)); add(words.length * 0.28); if (tries) await key('Tab'); }
+        else if (at.tag === 'INPUT') { const words = at.type === 'date' ? '01042027' : at.date ? (/dd/i.test(at.hint) ? '01/04/2027' : /to\b/i.test(at.words) ? '05/2020' : '02/2018') : at.type === 'number' || /year|number|how many|salary|pay|\$/i.test(at.words) ? '20' : /address|street/i.test(at.words + label) ? '2114 Oram St' : at.type === 'email' ? me.profile.email : at.type === 'tel' ? '2145550142' : 'Robin Vale'; await page.keyboard.type(words.slice(0, at.max > 0 ? at.max : 60)); add(words.length * 0.28); if (tries) await key('Tab'); }
         else { await key('Space'); }
         const end = Date.now() + 2500; do { await sleep(200); now = await panel(page); } while (Date.now() < end && left(now) === many);
         if (!STOP.test(now)) now = await until(page, STOP);
@@ -143,7 +150,7 @@ async function mouse(page, tries, add) {
     await sleep(700);
   }
   const mid = (list) => list.sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? '';
-  console.table([...new Set(rows.map((row) => row.system))].map((id) => { const mine = rows.filter((row) => row.system === id), good = mine.filter((row) => /asked|receipt/.test(row.end)); return { system: id, forms: mine.length, finished: good.length, 'things left (middle)': mid(good.map((row) => row.items)), 'seconds (middle)': mid(good.map((row) => row.seconds)), slowest: Math.max(0, ...good.map((row) => row.seconds)), 'waited (middle)': mid(mine.slice(1).map((row) => row.wait)) }; }));
+  console.table([...new Set(rows.map((row) => row.system))].map((id) => { const mine = rows.filter((row) => row.system === id), good = mine.filter((row) => /asked|receipt|page done/.test(row.end)); return { system: id, forms: mine.length, finished: good.length, 'things left (middle)': mid(good.map((row) => row.items)), 'seconds (middle)': mid(good.map((row) => row.seconds)), slowest: Math.max(0, ...good.map((row) => row.seconds)), 'waited (middle)': mid(mine.slice(1).map((row) => row.wait)) }; }));
   for (const each of stuck) console.log('stuck', each.join(' | ').slice(0, 1100));
   if (process.env.OUT) fs.writeFileSync(process.env.OUT + `/walk.json`, JSON.stringify(rows));
   await kit.context.close(); process.exit(0);

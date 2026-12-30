@@ -90,9 +90,9 @@ globalThis.applyAnswers = (() => {
         if (values.length > 1 && !item.many || item.options?.length && !values.every((value) => item.options.filter((option) => plain(option) === plain(value)).length === 1)) return null;
         return { text: values[0], values, own: true, test: (option) => equal(option, values[0]), all: (now) => { const on = now.split(' | '); return on.length === values.length && values.every((value) => on.some((each) => plain(each) === plain(value))); } };
       }
-      if (item.others || twice || item.never && item.note) return null;
       const closed = item.kind !== 'text' && item.kind !== 'long';
-      if (closed && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');
+      if (!twice && closed && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');   // before the next line: the word "referred" alone looks like somebody else's field
+      if (item.others || twice || item.never && item.note) return null;
       return (closed ? fromFacts(item, facts, { company, country }) : null) || (meaning(item.ask, company) ? null : fromSettings(item, facts, at));
     };
     // for a system's own file that reads its fields itself: the saved words, or null
