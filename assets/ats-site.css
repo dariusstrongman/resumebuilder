@@ -1124,7 +1124,7 @@ table.stack-table,.prose table.stack-table{display:block;overflow:visible;border
 .prose .gb-grid:has(>:nth-child(4):last-child),.prose .gb-grid:has(>:nth-child(8):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
 .prose .gb-note+p{margin-top:14px}
 .gb-faq+p{margin-top:26px}.gb-faq>h2:first-child{margin-top:52px}
-.chips li span b{white-space:nowrap}
+@media (min-width:400px){.chips li span b{white-space:nowrap}}
 @media (max-width:640px){.chips li>span{display:inline}.chips li span span{display:inline;margin-left:6px}.close h2{max-width:none}}
 @media (max-width:640px){.others .dot{display:none}.others a{display:block;margin-top:6px}
 .prose .gb-tl-stops{display:none}.gb-tl-line{display:grid!important;grid-template-columns:1fr!important;gap:8px;height:auto!important}.gb-tl-line .gb-mk{grid-column:1!important;position:static!important;width:auto}.gb-tl-line .gb-mk b{white-space:normal}.prose .gb-tl-line .gb-mk b::before{font-weight:500}.prose .gb-mk[style*="column:1"] b::before{content:"Start: "}.prose .gb-mk[style*="column:2"] b::before{content:"Build: "}.prose .gb-mk[style*="column:3"] b::before{content:"Download: "}.prose .gb-mk[style*="column:4"] b::before{content:"After: "}}
