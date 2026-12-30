@@ -1,0 +1,1630 @@
+{
+ "layouts": {
+  "one-column": "One column",
+  "dates-right": "Dates at the right margin",
+  "two-columns": "Two columns",
+  "table": "Table",
+  "text-boxes": "Text boxes",
+  "header-footer": "Contact details in header and footer",
+  "icons": "Icons beside contact details",
+  "icon-links": "Icons only, with the details in the link",
+  "skill-bars": "Skill bars",
+  "headings": "Unusual headings"
+ },
+ "people": [
+  {
+   "id": "p01",
+   "name": "Renata Muñoz-Ibáñez",
+   "head": "Registered Nurse, Medical-Surgical and Telemetry",
+   "city": "San Antonio, TX",
+   "phone": "(210) 555-0142",
+   "email": "renata.munoz@example.com",
+   "web": "renatamunoz.example",
+   "font": "Carlito",
+   "date": "long",
+   "summary": "Bilingual registered nurse with nine years on busy hospital floors. Calm with new graduates, families and full units.",
+   "jobs": [
+    {
+     "title": "Charge Nurse, Medical-Surgical and Telemetry Step-Down Unit",
+     "employer": "Mission Bend Regional Hospital",
+     "city": "San Antonio, TX",
+     "dates": "March 2021 – Present",
+     "bullets": [
+      "Lead 11 nurses and aides on a 32-bed night unit.",
+      "Cut late medication scans from 9% to 3% in one year.",
+      "Teach the unit class on reading telemetry strips."
+     ]
+    },
+    {
+     "title": "Staff Nurse, Telemetry",
+     "employer": "Loma Verde Medical Center",
+     "city": "Austin, TX",
+     "dates": "June 2018 – February 2021",
+     "bullets": [
+      "Cared for five to six cardiac patients per shift.",
+      "Trained 14 new nurses on the bedside charting system."
+     ]
+    },
+    {
+     "title": "Patient Care Technician",
+     "employer": "Loma Verde Medical Center",
+     "city": "Austin, TX",
+     "dates": "January 2016 – May 2018",
+     "bullets": [
+      "Took vital signs and drew blood for 20 patients a day."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Bachelor of Science in Nursing",
+     "Hill Country State College",
+     "2018"
+    ]
+   ],
+   "lic": [
+    "Registered Nurse, Texas, License 0001427, expires 08/2028",
+    "Advanced Cardiovascular Life Support (ACLS), expires 05/2027"
+   ],
+   "skills": [
+    [
+     "Telemetry monitoring",
+     "Expert"
+    ],
+    [
+     "IV therapy",
+     "Expert"
+    ],
+    [
+     "Wound care",
+     "Advanced"
+    ],
+    [
+     "Spanish",
+     "Fluent"
+    ],
+    [
+     "Discharge planning",
+     "Intermediate"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Renata Muñoz-Ibáñez",
+    "Registered Nurse, Medical-Surgical and Telemetry",
+    "San Antonio, TX",
+    "(210) 555-0142",
+    "renata.munoz@example.com",
+    "renatamunoz.example",
+    "SUMMARY",
+    "Bilingual registered nurse with nine years on busy hospital floors. Calm with new graduates, families and full units.",
+    "WORK EXPERIENCE",
+    "Charge Nurse, Medical-Surgical and Telemetry Step-Down Unit",
+    "March 2021 – Present",
+    "Mission Bend Regional Hospital",
+    "San Antonio, TX",
+    "Lead 11 nurses and aides on a 32-bed night unit.",
+    "Cut late medication scans from 9% to 3% in one year.",
+    "Teach the unit class on reading telemetry strips.",
+    "Staff Nurse, Telemetry",
+    "June 2018 – February 2021",
+    "Loma Verde Medical Center",
+    "Austin, TX",
+    "Cared for five to six cardiac patients per shift.",
+    "Trained 14 new nurses on the bedside charting system.",
+    "Patient Care Technician",
+    "January 2016 – May 2018",
+    "Loma Verde Medical Center",
+    "Austin, TX",
+    "Took vital signs and drew blood for 20 patients a day.",
+    "EDUCATION",
+    "Bachelor of Science in Nursing",
+    "Hill Country State College",
+    "2018",
+    "LICENSES AND CERTIFICATIONS",
+    "Registered Nurse, Texas, License 0001427, expires 08/2028",
+    "Advanced Cardiovascular Life Support (ACLS), expires 05/2027",
+    "SKILLS",
+    "Telemetry monitoring Expert",
+    "IV therapy Expert",
+    "Wound care Advanced",
+    "Spanish Fluent",
+    "Discharge planning Intermediate"
+   ]
+  },
+  {
+   "id": "p02",
+   "name": "Søren Kjærgaard",
+   "head": "Journeyman Electrician, Commercial and Industrial",
+   "city": "Duluth, MN",
+   "phone": "218-555-0117",
+   "email": "s.kjaergaard@example.com",
+   "web": "kjaergaard-electric.example",
+   "font": "Liberation Sans",
+   "date": "slash0",
+   "summary": "Licensed electrician with 12 years in schools, clinics and food plants. Reads prints well and leaves panels clean.",
+   "jobs": [
+    {
+     "title": "Journeyman Electrician",
+     "employer": "Northshore Power & Controls",
+     "city": "Duluth, MN",
+     "dates": "04/2019 - Present",
+     "bullets": [
+      "Run conduit and wire motor controls for plants up to 480 volts.",
+      "Lead a four-person crew on school remodels.",
+      "Passed 38 of 38 city inspections since 2021."
+     ]
+    },
+    {
+     "title": "Apprentice Electrician, Second Through Fourth Year",
+     "employer": "Iron Range Wiring Co.",
+     "city": "Hibbing, MN",
+     "dates": "05/2015 - 03/2019",
+     "bullets": [
+      "Pulled wire and set boxes in 60 new homes.",
+      "Kept the tool room stocked and tagged."
+     ]
+    },
+    {
+     "title": "Warehouse Associate",
+     "employer": "Lakehead Building Supply",
+     "city": "Duluth, MN",
+     "dates": "06/2013 - 04/2015",
+     "bullets": [
+      "Picked and loaded 90 orders a day by forklift."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Electrical Construction Diploma",
+     "Twin Ports Technical College",
+     "2015"
+    ]
+   ],
+   "lic": [
+    "Journeyman Electrician, Minnesota, License 0002211",
+    "OSHA 30-Hour Construction, 2022"
+   ],
+   "skills": [
+    [
+     "Conduit bending",
+     "Expert"
+    ],
+    [
+     "Motor controls",
+     "Advanced"
+    ],
+    [
+     "Blueprint reading",
+     "Advanced"
+    ],
+    [
+     "PLC troubleshooting",
+     "Intermediate"
+    ],
+    [
+     "Forklift",
+     "Certified"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Søren Kjærgaard",
+    "Journeyman Electrician, Commercial and Industrial",
+    "Duluth, MN",
+    "218-555-0117",
+    "s.kjaergaard@example.com",
+    "kjaergaard-electric.example",
+    "SUMMARY",
+    "Licensed electrician with 12 years in schools, clinics and food plants. Reads prints well and leaves panels clean.",
+    "WORK EXPERIENCE",
+    "Journeyman Electrician",
+    "04/2019 - Present",
+    "Northshore Power & Controls",
+    "Duluth, MN",
+    "Run conduit and wire motor controls for plants up to 480 volts.",
+    "Lead a four-person crew on school remodels.",
+    "Passed 38 of 38 city inspections since 2021.",
+    "Apprentice Electrician, Second Through Fourth Year",
+    "05/2015 - 03/2019",
+    "Iron Range Wiring Co.",
+    "Hibbing, MN",
+    "Pulled wire and set boxes in 60 new homes.",
+    "Kept the tool room stocked and tagged.",
+    "Warehouse Associate",
+    "06/2013 - 04/2015",
+    "Lakehead Building Supply",
+    "Duluth, MN",
+    "Picked and loaded 90 orders a day by forklift.",
+    "EDUCATION",
+    "Electrical Construction Diploma",
+    "Twin Ports Technical College",
+    "2015",
+    "LICENSES AND CERTIFICATIONS",
+    "Journeyman Electrician, Minnesota, License 0002211",
+    "OSHA 30-Hour Construction, 2022",
+    "SKILLS",
+    "Conduit bending Expert",
+    "Motor controls Advanced",
+    "Blueprint reading Advanced",
+    "PLC troubleshooting Intermediate",
+    "Forklift Certified"
+   ]
+  },
+  {
+   "id": "p03",
+   "name": "Zoë Achterberg",
+   "head": "High School Science Teacher",
+   "city": "Grand Rapids, MI",
+   "phone": "616.555.0163",
+   "email": "zoe.achterberg@example.org",
+   "web": "msachterberg.example",
+   "font": "Carlito",
+   "date": "short_to",
+   "summary": "Chemistry and biology teacher who runs hands-on labs on a small budget.",
+   "jobs": [
+    {
+     "title": "Chemistry and Biology Teacher",
+     "employer": "Riverbend High School",
+     "city": "Grand Rapids, MI",
+     "dates": "Aug 2020 to Present",
+     "bullets": [
+      "Teach five classes of 28 students, grades 10 to 12.",
+      "Raised the state science pass rate from 61% to 74%.",
+      "Won $6,200 in grants for lab equipment."
+     ]
+    },
+    {
+     "title": "Long-Term Substitute Teacher, Integrated Science and Special Education Inclusion",
+     "employer": "Oak Hollow Middle School",
+     "city": "Holland, MI",
+     "dates": "Jan 2019 to Jun 2020",
+     "bullets": [
+      "Planned and taught daily lessons for 130 students.",
+      "Wrote progress notes for 12 individual education plans."
+     ]
+    },
+    {
+     "title": "Lab Assistant",
+     "employer": "Lakeview State University",
+     "city": "Allendale, MI",
+     "dates": "Sep 2017 to Dec 2018",
+     "bullets": [
+      "Mixed solutions and set up benches for nine weekly labs."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Bachelor of Science, Biology Education",
+     "Lakeview State University",
+     "2018"
+    ]
+   ],
+   "lic": [
+    "Michigan Standard Teaching Certificate, Secondary Science, License 0003098"
+   ],
+   "skills": [
+    [
+     "Lesson planning",
+     "Expert"
+    ],
+    [
+     "Classroom management",
+     "Advanced"
+    ],
+    [
+     "Google Classroom",
+     "Expert"
+    ],
+    [
+     "Lab safety",
+     "Advanced"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Zoë Achterberg",
+    "High School Science Teacher",
+    "Grand Rapids, MI",
+    "616.555.0163",
+    "zoe.achterberg@example.org",
+    "msachterberg.example",
+    "SUMMARY",
+    "Chemistry and biology teacher who runs hands-on labs on a small budget.",
+    "WORK EXPERIENCE",
+    "Chemistry and Biology Teacher",
+    "Aug 2020 to Present",
+    "Riverbend High School",
+    "Grand Rapids, MI",
+    "Teach five classes of 28 students, grades 10 to 12.",
+    "Raised the state science pass rate from 61% to 74%.",
+    "Won $6,200 in grants for lab equipment.",
+    "Long-Term Substitute Teacher, Integrated Science and Special Education Inclusion",
+    "Jan 2019 to Jun 2020",
+    "Oak Hollow Middle School",
+    "Holland, MI",
+    "Planned and taught daily lessons for 130 students.",
+    "Wrote progress notes for 12 individual education plans.",
+    "Lab Assistant",
+    "Sep 2017 to Dec 2018",
+    "Lakeview State University",
+    "Allendale, MI",
+    "Mixed solutions and set up benches for nine weekly labs.",
+    "EDUCATION",
+    "Bachelor of Science, Biology Education",
+    "Lakeview State University",
+    "2018",
+    "LICENSES AND CERTIFICATIONS",
+    "Michigan Standard Teaching Certificate, Secondary Science, License 0003098",
+    "SKILLS",
+    "Lesson planning Expert",
+    "Classroom management Advanced",
+    "Google Classroom Expert",
+    "Lab safety Advanced"
+   ]
+  },
+  {
+   "id": "p04",
+   "name": "Nguyễn Thị Hạnh",
+   "head": "Bookkeeper, Restaurants and Small Retail",
+   "city": "Garden Grove, CA",
+   "phone": "(714) 555-0129",
+   "email": "hanh.nguyen@example.net",
+   "web": "hanhbooks.example",
+   "font": "Liberation Sans",
+   "date": "year",
+   "summary": "Full-charge bookkeeper for 15 years. Closes the month in four days and answers questions in plain words.",
+   "jobs": [
+    {
+     "title": "Full-Charge Bookkeeper",
+     "employer": "Golden Lotus Restaurant Group",
+     "city": "Westminster, CA",
+     "dates": "2017 – Present",
+     "bullets": [
+      "Keep books for seven restaurants with $9.4 million in sales.",
+      "Moved payroll for 160 people to a new system with no missed checks."
+     ]
+    },
+    {
+     "title": "Accounts Payable Clerk",
+     "employer": "Harbor Street Imports",
+     "city": "Long Beach, CA",
+     "dates": "2012 – 2017",
+     "bullets": [
+      "Paid 400 vendor bills a month.",
+      "Found $31,000 in double payments in one review."
+     ]
+    },
+    {
+     "title": "Office Assistant",
+     "employer": "Tran Family Dental",
+     "city": "Garden Grove, CA",
+     "dates": "2009 – 2012",
+     "bullets": [
+      "Answered phones and balanced the cash drawer every day."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Associate of Science, Accounting",
+     "Bolsa Community College",
+     "2011"
+    ]
+   ],
+   "lic": [
+    "Certified Bookkeeper, Certificate 0004410, 2016"
+   ],
+   "skills": [
+    [
+     "QuickBooks",
+     "Expert"
+    ],
+    [
+     "Payroll",
+     "Expert"
+    ],
+    [
+     "Excel",
+     "Advanced"
+    ],
+    [
+     "Sales tax filing",
+     "Advanced"
+    ],
+    [
+     "Vietnamese",
+     "Native"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Nguyễn Thị Hạnh",
+    "Bookkeeper, Restaurants and Small Retail",
+    "Garden Grove, CA",
+    "(714) 555-0129",
+    "hanh.nguyen@example.net",
+    "hanhbooks.example",
+    "SUMMARY",
+    "Full-charge bookkeeper for 15 years. Closes the month in four days and answers questions in plain words.",
+    "WORK EXPERIENCE",
+    "Full-Charge Bookkeeper",
+    "2017 – Present",
+    "Golden Lotus Restaurant Group",
+    "Westminster, CA",
+    "Keep books for seven restaurants with $9.4 million in sales.",
+    "Moved payroll for 160 people to a new system with no missed checks.",
+    "Accounts Payable Clerk",
+    "2012 – 2017",
+    "Harbor Street Imports",
+    "Long Beach, CA",
+    "Paid 400 vendor bills a month.",
+    "Found $31,000 in double payments in one review.",
+    "Office Assistant",
+    "2009 – 2012",
+    "Tran Family Dental",
+    "Garden Grove, CA",
+    "Answered phones and balanced the cash drawer every day.",
+    "EDUCATION",
+    "Associate of Science, Accounting",
+    "Bolsa Community College",
+    "2011",
+    "LICENSES AND CERTIFICATIONS",
+    "Certified Bookkeeper, Certificate 0004410, 2016",
+    "SKILLS",
+    "QuickBooks Expert",
+    "Payroll Expert",
+    "Excel Advanced",
+    "Sales tax filing Advanced",
+    "Vietnamese Native"
+   ]
+  },
+  {
+   "id": "p05",
+   "name": "Marcus Bellwether",
+   "head": "CDL-A Truck Driver, Tanker and Hazmat",
+   "city": "Tulsa, OK",
+   "phone": "+1 918 555 0188",
+   "email": "mbellwether@example.com",
+   "web": "bellwetherhauls.example",
+   "font": "Carlito",
+   "date": "iso",
+   "summary": "Class A driver with 1.1 million miles and no preventable accidents.",
+   "jobs": [
+    {
+     "title": "Tanker Driver, Hazardous Materials",
+     "employer": "Red Fork Fuel Transport",
+     "city": "Tulsa, OK",
+     "dates": "2018-10 – Present",
+     "bullets": [
+      "Haul fuel to 45 stations across three states.",
+      "Hold a clean record through 22 roadside inspections.",
+      "Coach new drivers on loading rack safety."
+     ]
+    },
+    {
+     "title": "Over-the-Road Driver",
+     "employer": "Prairie Line Freight",
+     "city": "Wichita, KS",
+     "dates": "2014-03 – 2018-09",
+     "bullets": [
+      "Drove 2,600 miles a week in a 53-foot dry van.",
+      "Delivered on time on 98% of loads."
+     ]
+    },
+    {
+     "title": "Diesel Shop Helper",
+     "employer": "Bellamy Truck Repair",
+     "city": "Tulsa, OK",
+     "dates": "2012-05 – 2014-02",
+     "bullets": [
+      "Changed oil, tires and brakes on 15 trucks a week."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "High School Diploma",
+     "Osage Trail High School",
+     "2011"
+    ]
+   ],
+   "lic": [
+    "Commercial Driver License, Class A, Oklahoma, endorsements H, N and T",
+    "TWIC card, expires 11/2027"
+   ],
+   "skills": [
+    [
+     "Tanker loading",
+     "Expert"
+    ],
+    [
+     "Electronic logs",
+     "Advanced"
+    ],
+    [
+     "Pre-trip inspection",
+     "Expert"
+    ],
+    [
+     "Route planning",
+     "Advanced"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Marcus Bellwether",
+    "CDL-A Truck Driver, Tanker and Hazmat",
+    "Tulsa, OK",
+    "+1 918 555 0188",
+    "mbellwether@example.com",
+    "bellwetherhauls.example",
+    "SUMMARY",
+    "Class A driver with 1.1 million miles and no preventable accidents.",
+    "WORK EXPERIENCE",
+    "Tanker Driver, Hazardous Materials",
+    "2018-10 – Present",
+    "Red Fork Fuel Transport",
+    "Tulsa, OK",
+    "Haul fuel to 45 stations across three states.",
+    "Hold a clean record through 22 roadside inspections.",
+    "Coach new drivers on loading rack safety.",
+    "Over-the-Road Driver",
+    "2014-03 – 2018-09",
+    "Prairie Line Freight",
+    "Wichita, KS",
+    "Drove 2,600 miles a week in a 53-foot dry van.",
+    "Delivered on time on 98% of loads.",
+    "Diesel Shop Helper",
+    "2012-05 – 2014-02",
+    "Bellamy Truck Repair",
+    "Tulsa, OK",
+    "Changed oil, tires and brakes on 15 trucks a week.",
+    "EDUCATION",
+    "High School Diploma",
+    "Osage Trail High School",
+    "2011",
+    "LICENSES AND CERTIFICATIONS",
+    "Commercial Driver License, Class A, Oklahoma, endorsements H, N and T",
+    "TWIC card, expires 11/2027",
+    "SKILLS",
+    "Tanker loading Expert",
+    "Electronic logs Advanced",
+    "Pre-trip inspection Expert",
+    "Route planning Advanced"
+   ]
+  },
+  {
+   "id": "p06",
+   "name": "François Lefèvre-Oduya",
+   "head": "Executive Chef",
+   "city": "New Orleans, LA",
+   "phone": "504 555 0175",
+   "email": "chef.lefevre@example.com",
+   "web": "lefevrecooks.example",
+   "font": "Liberation Sans",
+   "date": "dot",
+   "summary": "Chef with 16 years in hotel and neighborhood kitchens. Steady on food cost, kind on the line.",
+   "jobs": [
+    {
+     "title": "Executive Chef",
+     "employer": "The Magnolia Arms Hotel",
+     "city": "New Orleans, LA",
+     "dates": "Sep. 2019 – Present",
+     "bullets": [
+      "Run three kitchens and a staff of 42.",
+      "Brought food cost from 36% to 29%.",
+      "Write a new menu four times a year."
+     ]
+    },
+    {
+     "title": "Sous Chef and Crêpe Station Lead",
+     "employer": "Café Étoile du Bayou",
+     "city": "Lafayette, LA",
+     "dates": "May 2014 – Aug. 2019",
+     "bullets": [
+      "Led dinner service for 180 covers a night.",
+      "Cut food waste by a third with a daily prep list."
+     ]
+    },
+    {
+     "title": "Line Cook",
+     "employer": "Dockside Oyster House",
+     "city": "Biloxi, MS",
+     "dates": "Jan. 2010 – Apr. 2014",
+     "bullets": [
+      "Worked grill and fry stations five nights a week."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Diploma in Culinary Arts",
+     "Gulf Coast Culinary Institute",
+     "2009"
+    ]
+   ],
+   "lic": [
+    "ServSafe Food Protection Manager, Certificate 0006077, expires 03/2029"
+   ],
+   "skills": [
+    [
+     "Menu costing",
+     "Expert"
+    ],
+    [
+     "Pâtisserie",
+     "Intermediate"
+    ],
+    [
+     "Inventory",
+     "Advanced"
+    ],
+    [
+     "French",
+     "Fluent"
+    ],
+    [
+     "Banquets",
+     "Expert"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "François Lefèvre-Oduya",
+    "Executive Chef",
+    "New Orleans, LA",
+    "504 555 0175",
+    "chef.lefevre@example.com",
+    "lefevrecooks.example",
+    "SUMMARY",
+    "Chef with 16 years in hotel and neighborhood kitchens. Steady on food cost, kind on the line.",
+    "WORK EXPERIENCE",
+    "Executive Chef",
+    "Sep. 2019 – Present",
+    "The Magnolia Arms Hotel",
+    "New Orleans, LA",
+    "Run three kitchens and a staff of 42.",
+    "Brought food cost from 36% to 29%.",
+    "Write a new menu four times a year.",
+    "Sous Chef and Crêpe Station Lead",
+    "May 2014 – Aug. 2019",
+    "Café Étoile du Bayou",
+    "Lafayette, LA",
+    "Led dinner service for 180 covers a night.",
+    "Cut food waste by a third with a daily prep list.",
+    "Line Cook",
+    "Jan. 2010 – Apr. 2014",
+    "Dockside Oyster House",
+    "Biloxi, MS",
+    "Worked grill and fry stations five nights a week.",
+    "EDUCATION",
+    "Diploma in Culinary Arts",
+    "Gulf Coast Culinary Institute",
+    "2009",
+    "LICENSES AND CERTIFICATIONS",
+    "ServSafe Food Protection Manager, Certificate 0006077, expires 03/2029",
+    "SKILLS",
+    "Menu costing Expert",
+    "Pâtisserie Intermediate",
+    "Inventory Advanced",
+    "French Fluent",
+    "Banquets Expert"
+   ]
+  },
+  {
+   "id": "p07",
+   "name": "Łukasz Wiśniewski-Hart",
+   "head": "Senior Software Engineer, Payments",
+   "city": "Chicago, IL",
+   "phone": "312-555-0136",
+   "email": "lukasz.hart@example.com",
+   "web": "lukaszhart.example",
+   "font": "Carlito",
+   "date": "apos",
+   "summary": "Backend engineer who likes boring, reliable systems. Ten years with Python, Go and PostgreSQL.",
+   "jobs": [
+    {
+     "title": "Senior Software Engineer, Payments Platform and Reliability",
+     "employer": "Ledgerleaf",
+     "city": "Chicago, IL",
+     "dates": "Nov ’21 – Now",
+     "bullets": [
+      "Own a payments service that handles 4 million charges a month.",
+      "Cut failed payouts by 62% with safer retries.",
+      "Mentor three engineers."
+     ]
+    },
+    {
+     "title": "Software Engineer II",
+     "employer": "Parcelwise",
+     "city": "Remote",
+     "dates": "Feb ’18 – Oct ’21",
+     "bullets": [
+      "Built the label service in Go and PostgreSQL.",
+      "Moved 30 jobs from cron to a queue with no downtime."
+     ]
+    },
+    {
+     "title": "Junior Developer",
+     "employer": "Brightfin Studio",
+     "city": "Milwaukee, WI",
+     "dates": "Jun ’15 – Jan ’18",
+     "bullets": [
+      "Wrote Django pages and tests for 11 client sites."
+     ]
+    },
+    {
+     "title": "Help Desk Intern",
+     "employer": "Kettle Moraine College",
+     "city": "Milwaukee, WI",
+     "dates": "Sep ’14 – May ’15",
+     "bullets": [
+      "Closed about 25 support tickets a week."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Bachelor of Science, Computer Science",
+     "Kettle Moraine College",
+     "2015"
+    ]
+   ],
+   "lic": [
+    "Certified Kubernetes Administrator, 2023"
+   ],
+   "skills": [
+    [
+     "Python",
+     "Expert"
+    ],
+    [
+     "Go",
+     "Advanced"
+    ],
+    [
+     "PostgreSQL",
+     "Expert"
+    ],
+    [
+     "Kubernetes",
+     "Intermediate"
+    ],
+    [
+     "C++",
+     "Beginner"
+    ],
+    [
+     "Polish",
+     "Native"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Łukasz Wiśniewski-Hart",
+    "Senior Software Engineer, Payments",
+    "Chicago, IL",
+    "312-555-0136",
+    "lukasz.hart@example.com",
+    "lukaszhart.example",
+    "SUMMARY",
+    "Backend engineer who likes boring, reliable systems. Ten years with Python, Go and PostgreSQL.",
+    "WORK EXPERIENCE",
+    "Senior Software Engineer, Payments Platform and Reliability",
+    "Nov ’21 – Now",
+    "Ledgerleaf",
+    "Chicago, IL",
+    "Own a payments service that handles 4 million charges a month.",
+    "Cut failed payouts by 62% with safer retries.",
+    "Mentor three engineers.",
+    "Software Engineer II",
+    "Feb ’18 – Oct ’21",
+    "Parcelwise",
+    "Remote",
+    "Built the label service in Go and PostgreSQL.",
+    "Moved 30 jobs from cron to a queue with no downtime.",
+    "Junior Developer",
+    "Jun ’15 – Jan ’18",
+    "Brightfin Studio",
+    "Milwaukee, WI",
+    "Wrote Django pages and tests for 11 client sites.",
+    "Help Desk Intern",
+    "Sep ’14 – May ’15",
+    "Kettle Moraine College",
+    "Milwaukee, WI",
+    "Closed about 25 support tickets a week.",
+    "EDUCATION",
+    "Bachelor of Science, Computer Science",
+    "Kettle Moraine College",
+    "2015",
+    "LICENSES AND CERTIFICATIONS",
+    "Certified Kubernetes Administrator, 2023",
+    "SKILLS",
+    "Python Expert",
+    "Go Advanced",
+    "PostgreSQL Expert",
+    "Kubernetes Intermediate",
+    "C++ Beginner",
+    "Polish Native"
+   ]
+  },
+  {
+   "id": "p08",
+   "name": "Siobhán O’Dowd",
+   "head": "Registered Dental Hygienist",
+   "city": "Boston, MA",
+   "phone": "(617) 555-0154",
+   "email": "siobhan.odowd@example.com",
+   "web": "odowdrdh.example",
+   "font": "Liberation Sans",
+   "date": "slash",
+   "summary": "Dental hygienist with eight years in family and children’s practices.",
+   "jobs": [
+    {
+     "title": "Registered Dental Hygienist",
+     "employer": "Beacon Family Dentistry",
+     "city": "Boston, MA",
+     "dates": "2/2020–Current",
+     "bullets": [
+      "See eight to ten patients a day for cleanings and X-rays.",
+      "Raised six-month recall visits from 58% to 71%."
+     ]
+    },
+    {
+     "title": "Dental Hygienist, Pediatric and Special Needs Patients",
+     "employer": "Harborlight Children’s Dental",
+     "city": "Quincy, MA",
+     "dates": "8/2017–1/2020",
+     "bullets": [
+      "Taught brushing to 900 children in school visits.",
+      "Charted in Dentrix and took digital X-rays."
+     ]
+    },
+    {
+     "title": "Dental Assistant",
+     "employer": "Neponset Dental Care",
+     "city": "Dorchester, MA",
+     "dates": "10/2014–7/2017",
+     "bullets": [
+      "Set up trays and helped two dentists chairside."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Associate of Science, Dental Hygiene",
+     "Bay Colony Community College",
+     "2017"
+    ]
+   ],
+   "lic": [
+    "Dental Hygienist, Massachusetts, License 0008123",
+    "Local Anesthesia Permit, Massachusetts, 2018"
+   ],
+   "skills": [
+    [
+     "Dentrix",
+     "Expert"
+    ],
+    [
+     "Digital X-rays",
+     "Advanced"
+    ],
+    [
+     "Patient education",
+     "Expert"
+    ],
+    [
+     "Irish Gaelic",
+     "Intermediate"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Siobhán O’Dowd",
+    "Registered Dental Hygienist",
+    "Boston, MA",
+    "(617) 555-0154",
+    "siobhan.odowd@example.com",
+    "odowdrdh.example",
+    "SUMMARY",
+    "Dental hygienist with eight years in family and children’s practices.",
+    "WORK EXPERIENCE",
+    "Registered Dental Hygienist",
+    "2/2020–Current",
+    "Beacon Family Dentistry",
+    "Boston, MA",
+    "See eight to ten patients a day for cleanings and X-rays.",
+    "Raised six-month recall visits from 58% to 71%.",
+    "Dental Hygienist, Pediatric and Special Needs Patients",
+    "8/2017–1/2020",
+    "Harborlight Children’s Dental",
+    "Quincy, MA",
+    "Taught brushing to 900 children in school visits.",
+    "Charted in Dentrix and took digital X-rays.",
+    "Dental Assistant",
+    "10/2014–7/2017",
+    "Neponset Dental Care",
+    "Dorchester, MA",
+    "Set up trays and helped two dentists chairside.",
+    "EDUCATION",
+    "Associate of Science, Dental Hygiene",
+    "Bay Colony Community College",
+    "2017",
+    "LICENSES AND CERTIFICATIONS",
+    "Dental Hygienist, Massachusetts, License 0008123",
+    "Local Anesthesia Permit, Massachusetts, 2018",
+    "SKILLS",
+    "Dentrix Expert",
+    "Digital X-rays Advanced",
+    "Patient education Expert",
+    "Irish Gaelic Intermediate"
+   ]
+  },
+  {
+   "id": "p09",
+   "name": "Thandiwe Mokoena-Price",
+   "head": "Distribution Center Operations Supervisor",
+   "city": "Memphis, TN",
+   "phone": "901-555-0191",
+   "email": "thandiwe.price@example.com",
+   "web": "tmprice.example",
+   "font": "Carlito",
+   "date": "caps",
+   "summary": "Warehouse supervisor who grew from picker to running a 60-person shift.",
+   "jobs": [
+    {
+     "title": "Distribution Center Operations Supervisor, Second Shift Outbound and Returns",
+     "employer": "Bluff City Fulfillment",
+     "city": "Memphis, TN",
+     "dates": "JAN 2022 — PRESENT",
+     "bullets": [
+      "Run a 60-person shift that ships 18,000 boxes a night.",
+      "Cut injuries from 11 to 4 in a year.",
+      "Hired and trained 35 people for peak season."
+     ]
+    },
+    {
+     "title": "Inventory Control Lead",
+     "employer": "Delta Ridge Logistics",
+     "city": "Olive Branch, MS",
+     "dates": "JUL 2018 — DEC 2021",
+     "bullets": [
+      "Raised count accuracy from 96.1% to 99.4%.",
+      "Ran cycle counts on 12,000 bins."
+     ]
+    },
+    {
+     "title": "Order Picker",
+     "employer": "Delta Ridge Logistics",
+     "city": "Olive Branch, MS",
+     "dates": "MAR 2016 — JUN 2018",
+     "bullets": [
+      "Picked 140 lines an hour with a scanner."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Certificate in Supply Chain Management",
+     "Mid-South Community College",
+     "2020"
+    ]
+   ],
+   "lic": [
+    "Lean Six Sigma Yellow Belt, 2021",
+    "Forklift Operator, Classes I and IV, renewed 02/2026"
+   ],
+   "skills": [
+    [
+     "SAP EWM",
+     "Advanced"
+    ],
+    [
+     "Shift scheduling",
+     "Expert"
+    ],
+    [
+     "Safety training",
+     "Advanced"
+    ],
+    [
+     "Excel",
+     "Intermediate"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Thandiwe Mokoena-Price",
+    "Distribution Center Operations Supervisor",
+    "Memphis, TN",
+    "901-555-0191",
+    "thandiwe.price@example.com",
+    "tmprice.example",
+    "SUMMARY",
+    "Warehouse supervisor who grew from picker to running a 60-person shift.",
+    "WORK EXPERIENCE",
+    "Distribution Center Operations Supervisor, Second Shift Outbound and Returns",
+    "JAN 2022 — PRESENT",
+    "Bluff City Fulfillment",
+    "Memphis, TN",
+    "Run a 60-person shift that ships 18,000 boxes a night.",
+    "Cut injuries from 11 to 4 in a year.",
+    "Hired and trained 35 people for peak season.",
+    "Inventory Control Lead",
+    "JUL 2018 — DEC 2021",
+    "Delta Ridge Logistics",
+    "Olive Branch, MS",
+    "Raised count accuracy from 96.1% to 99.4%.",
+    "Ran cycle counts on 12,000 bins.",
+    "Order Picker",
+    "MAR 2016 — JUN 2018",
+    "Delta Ridge Logistics",
+    "Olive Branch, MS",
+    "Picked 140 lines an hour with a scanner.",
+    "EDUCATION",
+    "Certificate in Supply Chain Management",
+    "Mid-South Community College",
+    "2020",
+    "LICENSES AND CERTIFICATIONS",
+    "Lean Six Sigma Yellow Belt, 2021",
+    "Forklift Operator, Classes I and IV, renewed 02/2026",
+    "SKILLS",
+    "SAP EWM Advanced",
+    "Shift scheduling Expert",
+    "Safety training Advanced",
+    "Excel Intermediate"
+   ]
+  },
+  {
+   "id": "p10",
+   "name": "José Ángel Peña",
+   "head": "HVAC Service Technician",
+   "city": "Phoenix, AZ",
+   "phone": "602.555.0108",
+   "email": "jose.pena@example.com",
+   "web": "penahvac.example",
+   "font": "Liberation Sans",
+   "date": "season",
+   "summary": "Service tech for homes and small stores. Good at finding the real problem the first time.",
+   "jobs": [
+    {
+     "title": "Lead HVAC Service Technician",
+     "employer": "Saguaro Air & Heat",
+     "city": "Phoenix, AZ",
+     "dates": "Spring 2020 – Present",
+     "bullets": [
+      "Handle six to eight service calls a day in peak summer.",
+      "Hold a 4.9 rating over 700 customer reviews.",
+      "Train two helpers a year."
+     ]
+    },
+    {
+     "title": "Installer",
+     "employer": "Copper State Mechanical",
+     "city": "Mesa, AZ",
+     "dates": "Fall 2016 – Winter 2020",
+     "bullets": [
+      "Installed 220 split systems and heat pumps.",
+      "Brazed, pulled vacuum and charged lines to spec."
+     ]
+    },
+    {
+     "title": "Maintenance Helper",
+     "employer": "Palo Brea Apartments",
+     "city": "Tempe, AZ",
+     "dates": "Summer 2014 – Summer 2016",
+     "bullets": [
+      "Changed filters and fixed leaks in 310 units."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "HVAC-R Certificate",
+     "Valley Trades Institute",
+     "2016"
+    ]
+   ],
+   "lic": [
+    "EPA Section 608 Universal, Certificate 0010334",
+    "NATE Certified, Air Conditioning Service, 2021"
+   ],
+   "skills": [
+    [
+     "Heat pumps",
+     "Expert"
+    ],
+    [
+     "Refrigerant recovery",
+     "Expert"
+    ],
+    [
+     "Electrical diagnosis",
+     "Advanced"
+    ],
+    [
+     "Customer service",
+     "Advanced"
+    ],
+    [
+     "Spanish",
+     "Native"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "José Ángel Peña",
+    "HVAC Service Technician",
+    "Phoenix, AZ",
+    "602.555.0108",
+    "jose.pena@example.com",
+    "penahvac.example",
+    "SUMMARY",
+    "Service tech for homes and small stores. Good at finding the real problem the first time.",
+    "WORK EXPERIENCE",
+    "Lead HVAC Service Technician",
+    "Spring 2020 – Present",
+    "Saguaro Air & Heat",
+    "Phoenix, AZ",
+    "Handle six to eight service calls a day in peak summer.",
+    "Hold a 4.9 rating over 700 customer reviews.",
+    "Train two helpers a year.",
+    "Installer",
+    "Fall 2016 – Winter 2020",
+    "Copper State Mechanical",
+    "Mesa, AZ",
+    "Installed 220 split systems and heat pumps.",
+    "Brazed, pulled vacuum and charged lines to spec.",
+    "Maintenance Helper",
+    "Summer 2014 – Summer 2016",
+    "Palo Brea Apartments",
+    "Tempe, AZ",
+    "Changed filters and fixed leaks in 310 units.",
+    "EDUCATION",
+    "HVAC-R Certificate",
+    "Valley Trades Institute",
+    "2016",
+    "LICENSES AND CERTIFICATIONS",
+    "EPA Section 608 Universal, Certificate 0010334",
+    "NATE Certified, Air Conditioning Service, 2021",
+    "SKILLS",
+    "Heat pumps Expert",
+    "Refrigerant recovery Expert",
+    "Electrical diagnosis Advanced",
+    "Customer service Advanced",
+    "Spanish Native"
+   ]
+  },
+  {
+   "id": "p11",
+   "name": "Priya Raghunathan-Cole",
+   "head": "Senior Litigation Paralegal",
+   "city": "Raleigh, NC",
+   "phone": "(919) 555-0121",
+   "email": "priya.cole@example.org",
+   "web": "priyacole.example",
+   "font": "Carlito",
+   "date": "eu",
+   "summary": "Litigation paralegal with 11 years in civil cases, from intake through trial.",
+   "jobs": [
+    {
+     "title": "Senior Litigation Paralegal and E-Discovery Coordinator",
+     "employer": "Whitlock Tan & Avery LLP",
+     "city": "Raleigh, NC",
+     "dates": "05.2019 – Present",
+     "bullets": [
+      "Manage documents for 25 open cases.",
+      "Prepared exhibits for nine jury trials.",
+      "Set up a review process that saved 300 hours a year."
+     ]
+    },
+    {
+     "title": "Paralegal",
+     "employer": "Dunmore Legal Group",
+     "city": "Durham, NC",
+     "dates": "02.2015 – 04.2019",
+     "bullets": [
+      "Drafted discovery requests and filed in state and federal court.",
+      "Kept the calendar for four attorneys."
+     ]
+    },
+    {
+     "title": "Legal Receptionist",
+     "employer": "Dunmore Legal Group",
+     "city": "Durham, NC",
+     "dates": "08.2013 – 01.2015",
+     "bullets": [
+      "Took 70 calls a day and opened new client files."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Bachelor of Arts, Political Science",
+     "Piedmont Hills University",
+     "2013"
+    ]
+   ],
+   "lic": [
+    "North Carolina Certified Paralegal, Certificate 0011902",
+    "Notary Public, North Carolina, expires 10/2028"
+   ],
+   "skills": [
+    [
+     "Relativity",
+     "Advanced"
+    ],
+    [
+     "Legal research",
+     "Expert"
+    ],
+    [
+     "Trial preparation",
+     "Expert"
+    ],
+    [
+     "Tamil",
+     "Fluent"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Priya Raghunathan-Cole",
+    "Senior Litigation Paralegal",
+    "Raleigh, NC",
+    "(919) 555-0121",
+    "priya.cole@example.org",
+    "priyacole.example",
+    "SUMMARY",
+    "Litigation paralegal with 11 years in civil cases, from intake through trial.",
+    "WORK EXPERIENCE",
+    "Senior Litigation Paralegal and E-Discovery Coordinator",
+    "05.2019 – Present",
+    "Whitlock Tan & Avery LLP",
+    "Raleigh, NC",
+    "Manage documents for 25 open cases.",
+    "Prepared exhibits for nine jury trials.",
+    "Set up a review process that saved 300 hours a year.",
+    "Paralegal",
+    "02.2015 – 04.2019",
+    "Dunmore Legal Group",
+    "Durham, NC",
+    "Drafted discovery requests and filed in state and federal court.",
+    "Kept the calendar for four attorneys.",
+    "Legal Receptionist",
+    "08.2013 – 01.2015",
+    "Dunmore Legal Group",
+    "Durham, NC",
+    "Took 70 calls a day and opened new client files.",
+    "EDUCATION",
+    "Bachelor of Arts, Political Science",
+    "Piedmont Hills University",
+    "2013",
+    "LICENSES AND CERTIFICATIONS",
+    "North Carolina Certified Paralegal, Certificate 0011902",
+    "Notary Public, North Carolina, expires 10/2028",
+    "SKILLS",
+    "Relativity Advanced",
+    "Legal research Expert",
+    "Trial preparation Expert",
+    "Tamil Fluent"
+   ]
+  },
+  {
+   "id": "p12",
+   "name": "Björk Hallgrímsdóttir-Lee",
+   "head": "Customer Support Team Manager",
+   "city": "Portland, OR",
+   "phone": "503-555-0170",
+   "email": "bjork.lee@example.com",
+   "web": "bjorklee.example",
+   "font": "Liberation Sans",
+   "date": "long_current",
+   "summary": "Support manager for software and online stores. Builds teams that answer fast and write clearly.",
+   "jobs": [
+    {
+     "title": "Customer Support Team Manager",
+     "employer": "Fernwood Outfitters",
+     "city": "Portland, OR",
+     "dates": "June 2021 - Current",
+     "bullets": [
+      "Lead 14 agents on chat, email and phone.",
+      "Cut first reply time from nine hours to two.",
+      "Kept yearly turnover at 12%."
+     ]
+    },
+    {
+     "title": "Senior Support Specialist, Billing and Escalations",
+     "employer": "Tidepool Software",
+     "city": "Seattle, WA",
+     "dates": "April 2017 - May 2021",
+     "bullets": [
+      "Solved 45 billing cases a day with a 96% satisfaction score.",
+      "Wrote 80 help articles."
+     ]
+    },
+    {
+     "title": "Barista and Shift Lead",
+     "employer": "Quiet Owl Coffee",
+     "city": "Portland, OR",
+     "dates": "May 2014 - March 2017",
+     "bullets": [
+      "Opened the store and trained nine new baristas."
+     ]
+    },
+    {
+     "title": "Front Desk Clerk",
+     "employer": "Rose Quarter Inn",
+     "city": "Portland, OR",
+     "dates": "September 2012 - April 2014",
+     "bullets": [
+      "Checked in up to 60 guests a night."
+     ]
+    }
+   ],
+   "edu": [
+    [
+     "Bachelor of Arts, Communication",
+     "Willamette Falls College",
+     "2014"
+    ]
+   ],
+   "lic": [
+    "HDI Support Center Manager, Certificate 0012556, 2022"
+   ],
+   "skills": [
+    [
+     "Zendesk",
+     "Expert"
+    ],
+    [
+     "Coaching",
+     "Expert"
+    ],
+    [
+     "Workforce scheduling",
+     "Advanced"
+    ],
+    [
+     "SQL",
+     "Beginner"
+    ],
+    [
+     "Icelandic",
+     "Native"
+    ]
+   ],
+   "headings": {
+    "one-column": {
+     "summary": "SUMMARY",
+     "jobs": "WORK EXPERIENCE",
+     "edu": "EDUCATION",
+     "lic": "LICENSES AND CERTIFICATIONS",
+     "skills": "SKILLS"
+    },
+    "headings": {
+     "summary": "A BIT ABOUT ME",
+     "jobs": "WHERE I MADE A DIFFERENCE",
+     "edu": "WHERE I LEARNED",
+     "lic": "PAPERS I EARNED",
+     "skills": "MY TOOLBOX"
+    }
+   },
+   "text": [
+    "Björk Hallgrímsdóttir-Lee",
+    "Customer Support Team Manager",
+    "Portland, OR",
+    "503-555-0170",
+    "bjork.lee@example.com",
+    "bjorklee.example",
+    "SUMMARY",
+    "Support manager for software and online stores. Builds teams that answer fast and write clearly.",
+    "WORK EXPERIENCE",
+    "Customer Support Team Manager",
+    "June 2021 - Current",
+    "Fernwood Outfitters",
+    "Portland, OR",
+    "Lead 14 agents on chat, email and phone.",
+    "Cut first reply time from nine hours to two.",
+    "Kept yearly turnover at 12%.",
+    "Senior Support Specialist, Billing and Escalations",
+    "April 2017 - May 2021",
+    "Tidepool Software",
+    "Seattle, WA",
+    "Solved 45 billing cases a day with a 96% satisfaction score.",
+    "Wrote 80 help articles.",
+    "Barista and Shift Lead",
+    "May 2014 - March 2017",
+    "Quiet Owl Coffee",
+    "Portland, OR",
+    "Opened the store and trained nine new baristas.",
+    "Front Desk Clerk",
+    "September 2012 - April 2014",
+    "Rose Quarter Inn",
+    "Portland, OR",
+    "Checked in up to 60 guests a night.",
+    "EDUCATION",
+    "Bachelor of Arts, Communication",
+    "Willamette Falls College",
+    "2014",
+    "LICENSES AND CERTIFICATIONS",
+    "HDI Support Center Manager, Certificate 0012556, 2022",
+    "SKILLS",
+    "Zendesk Expert",
+    "Coaching Expert",
+    "Workforce scheduling Advanced",
+    "SQL Beginner",
+    "Icelandic Native"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2617 @@
+reader,kind,layout,person,words,lost,lost_strict,jobs,whole,dated,email,phone,web,name,contact_twice,sections,heads,sects
+Apache Tika,browser-pdf,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p01,191,0,0,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p02,167,0,0,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p03,169,0,0,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p04,151,0,0,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p05,167,4,4,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p06,161,3,3,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p07,166,0,0,4,4,4,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p08,152,0,0,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p09,169,0,0,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p10,155,0,0,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p11,155,0,0,3,3,3,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+Apache Tika,browser-pdf,icon-links,p12,170,0,0,4,4,4,1,1,1,1,1,5,5,5
+Apache Tika,browser-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,browser-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p01,191,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p02,167,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p03,169,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p04,151,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p05,167,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p06,161,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p07,166,2,2,4,4,4,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p08,152,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p09,169,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p10,155,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p11,155,2,2,3,3,3,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,docx,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+Apache Tika,docx,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+Apache Tika,docx,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,docx,text-boxes,p12,170,2,2,4,4,4,1,1,1,0,0,5,5,5
+Apache Tika,docx,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,scan,scan,p01,191,191,191,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p02,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p03,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p04,151,151,151,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p05,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p06,161,161,161,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p07,166,166,166,4,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p08,152,152,152,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p09,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p10,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p11,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+Apache Tika,scan,scan,p12,170,170,170,4,0,0,0,0,0,0,0,5,0,0
+Apache Tika,word-pdf,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p02,167,0,0,3,3,3,1,1,0,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+Apache Tika,word-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+Apache Tika,word-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Apache Tika,word-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p01,191,21,21,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p01,191,46,46,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p02,167,19,19,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p02,167,40,40,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p03,169,18,18,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p03,169,36,36,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p04,151,20,20,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p04,151,33,33,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p05,167,20,20,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p05,167,44,44,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p06,161,17,17,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p06,161,36,36,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p07,166,18,18,4,4,4,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p07,166,31,31,4,4,4,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p08,152,17,17,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p08,152,37,37,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p09,169,18,18,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p09,169,41,41,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p10,155,17,17,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p10,155,41,41,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p11,155,17,17,3,3,3,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p11,155,38,38,3,3,3,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+LibreOffice,docx,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,header-footer,p12,170,18,18,4,4,4,0,0,0,0,0,5,5,5
+LibreOffice,docx,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+LibreOffice,docx,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+LibreOffice,docx,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+LibreOffice,docx,text-boxes,p12,170,33,33,4,4,4,0,0,0,1,0,5,3,3
+LibreOffice,docx,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p01,191,21,21,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p02,167,19,19,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p03,169,18,18,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p04,151,20,20,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p05,167,20,20,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p06,161,17,17,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p07,166,18,18,4,4,4,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p08,152,17,17,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p09,169,18,18,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p10,155,17,17,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p11,155,17,17,3,3,3,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Mammoth,docx,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,header-footer,p12,170,18,18,4,4,4,0,0,0,0,0,5,5,5
+Mammoth,docx,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+Mammoth,docx,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+Mammoth,docx,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Mammoth,docx,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+PDFium,browser-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+PDFium,browser-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,browser-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,scan,scan,p01,191,191,191,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p02,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p03,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p04,151,151,151,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p05,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p06,161,161,161,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p07,166,166,166,4,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p08,152,152,152,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p09,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p10,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p11,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+PDFium,scan,scan,p12,170,170,170,4,0,0,0,0,0,0,0,5,0,0
+PDFium,word-pdf,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p02,167,0,0,3,3,3,1,1,0,1,0,5,5,5
+PDFium,word-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PDFium,word-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+PDFium,word-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+PDFium,word-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PDFium,word-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p01,191,21,21,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p01,191,46,46,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p02,167,19,19,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p02,167,40,40,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p03,169,18,18,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p03,169,36,36,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p04,151,20,20,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p04,151,33,33,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p05,167,20,20,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p05,167,44,44,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p06,161,17,17,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p06,161,36,36,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p07,166,18,18,4,4,4,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p07,166,31,31,4,4,4,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p08,152,17,17,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p08,152,37,37,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p09,169,18,18,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p09,169,41,41,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p10,155,17,17,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p10,155,41,41,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p11,155,17,17,3,3,3,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p11,155,38,38,3,3,3,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Pandoc,docx,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,header-footer,p12,170,18,18,4,4,4,0,0,0,0,0,5,5,5
+Pandoc,docx,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+Pandoc,docx,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+Pandoc,docx,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Pandoc,docx,text-boxes,p12,170,33,33,4,4,4,0,0,0,1,0,5,3,3
+Pandoc,docx,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p01,191,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p02,167,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,browser-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p03,169,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p04,151,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,browser-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p05,167,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p06,161,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,browser-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p07,166,0,0,4,4,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p08,152,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,browser-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p09,169,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p10,155,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,browser-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p11,155,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,dates-right,p12,170,0,0,4,4,0,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+Poppler,browser-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+Poppler,browser-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,browser-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,4
+Poppler,browser-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,scan,scan,p01,191,191,191,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p02,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p03,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p04,151,151,151,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p05,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p06,161,161,161,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p07,166,166,166,4,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p08,152,152,152,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p09,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p10,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p11,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+Poppler,scan,scan,p12,170,170,170,4,0,0,0,0,0,0,0,5,0,0
+Poppler,word-pdf,dates-right,p01,191,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p01,191,2,2,3,2,2,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,2
+Poppler,word-pdf,dates-right,p02,167,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p02,167,0,0,3,3,3,1,1,0,1,0,5,5,5
+Poppler,word-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,2
+Poppler,word-pdf,dates-right,p03,169,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,dates-right,p04,151,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,2
+Poppler,word-pdf,dates-right,p05,167,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,dates-right,p06,161,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,2
+Poppler,word-pdf,dates-right,p07,166,0,0,4,4,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,2
+Poppler,word-pdf,dates-right,p08,152,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,dates-right,p09,169,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,dates-right,p10,155,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,2
+Poppler,word-pdf,dates-right,p11,155,0,0,3,3,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,4
+Poppler,word-pdf,dates-right,p12,170,0,0,4,4,0,1,1,1,1,0,5,5,5
+Poppler,word-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+Poppler,word-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+Poppler,word-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Poppler,word-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,4
+Poppler,word-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,2
+PyMuPDF,browser-pdf,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+PyMuPDF,browser-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+PyMuPDF,browser-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,browser-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,scan,scan,p01,191,191,191,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p02,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p03,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p04,151,151,151,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p05,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p06,161,161,161,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p07,166,166,166,4,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p08,152,152,152,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p09,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p10,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p11,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,scan,scan,p12,170,170,170,4,0,0,0,0,0,0,0,5,0,0
+PyMuPDF,word-pdf,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p02,167,0,0,3,3,3,1,1,0,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+PyMuPDF,word-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+PyMuPDF,word-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+PyMuPDF,word-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+Tesseract,scan,scan,p01,191,3,3,3,3,3,1,1,1,0,0,5,5,5
+Tesseract,scan,scan,p02,167,4,4,3,3,3,1,1,1,0,0,5,5,5
+Tesseract,scan,scan,p03,169,1,1,3,3,3,1,1,1,0,0,5,5,5
+Tesseract,scan,scan,p04,151,3,3,3,3,3,1,1,1,0,0,5,5,5
+Tesseract,scan,scan,p05,167,2,2,3,2,3,1,1,1,1,0,5,5,5
+Tesseract,scan,scan,p06,161,7,7,3,2,3,1,1,1,0,0,5,5,5
+Tesseract,scan,scan,p07,166,5,5,4,4,2,1,1,1,0,0,5,5,5
+Tesseract,scan,scan,p08,152,1,1,3,3,3,1,1,1,0,0,5,5,5
+Tesseract,scan,scan,p09,169,5,5,3,2,3,1,1,1,1,0,5,5,5
+Tesseract,scan,scan,p10,155,2,2,3,3,3,1,1,1,0,0,5,5,5
+Tesseract,scan,scan,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+Tesseract,scan,scan,p12,170,2,2,4,4,4,1,1,1,0,0,5,5,5
+docx2python,docx,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p06,161,3,3,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2python,docx,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+docx2python,docx,icon-links,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2python,docx,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,1,5,5,5
+docx2python,docx,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+docx2txt,docx,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+docx2txt,docx,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+docx2txt,docx,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+docx2txt,docx,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,1,5,5,5
+docx2txt,docx,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+pdf.js,browser-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+pdf.js,browser-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,browser-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,scan,scan,p01,191,191,191,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p02,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p03,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p04,151,151,151,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p05,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p06,161,161,161,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p07,166,166,166,4,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p08,152,152,152,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p09,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p10,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p11,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+pdf.js,scan,scan,p12,170,170,170,4,0,0,0,0,0,0,0,5,0,0
+pdf.js,word-pdf,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p02,167,0,0,3,3,3,1,1,0,1,0,5,5,5
+pdf.js,word-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+pdf.js,word-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+pdf.js,word-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdf.js,word-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p01,191,0,3,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,header-footer,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p01,200,0,3,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p01,191,12,15,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p01,191,5,8,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p01,191,0,3,3,2,2,1,1,1,1,0,5,5,1
+pdfminer.six,browser-pdf,text-boxes,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p02,167,0,0,3,3,1,1,1,1,1,0,5,5,4
+pdfminer.six,browser-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p02,167,0,0,3,2,2,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p02,167,0,0,3,2,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p03,169,0,2,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,header-footer,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p03,178,0,2,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p03,169,12,14,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p03,169,4,6,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p03,169,0,2,3,2,3,1,1,1,1,0,5,5,2
+pdfminer.six,browser-pdf,text-boxes,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p04,151,0,0,3,3,0,1,1,1,1,0,5,5,4
+pdfminer.six,browser-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p04,151,0,0,3,3,1,1,1,1,1,0,5,5,3
+pdfminer.six,browser-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p04,151,0,0,3,2,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p05,167,0,0,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p05,167,0,0,3,2,3,1,1,1,1,0,5,5,2
+pdfminer.six,browser-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p06,161,0,0,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,3
+pdfminer.six,browser-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p07,166,0,1,4,4,0,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,header-footer,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p07,175,0,1,4,4,4,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p07,166,11,12,4,4,4,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p07,166,6,7,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p07,166,0,1,4,3,2,1,1,1,1,0,5,5,1
+pdfminer.six,browser-pdf,text-boxes,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p08,152,0,0,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p08,152,0,0,3,3,0,1,1,1,1,0,5,5,2
+pdfminer.six,browser-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p09,169,0,3,3,3,1,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,header-footer,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p09,178,0,3,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p09,169,11,14,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p09,169,4,7,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p09,169,0,3,3,2,2,1,1,1,1,0,5,5,2
+pdfminer.six,browser-pdf,text-boxes,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p10,155,0,0,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p10,155,0,0,3,2,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p11,155,0,4,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,header-footer,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p11,164,0,4,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p11,155,11,15,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p11,155,4,8,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p11,155,0,4,3,2,3,1,1,1,1,0,5,5,2
+pdfminer.six,browser-pdf,text-boxes,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,dates-right,p12,170,0,0,4,4,0,1,1,1,1,0,5,5,4
+pdfminer.six,browser-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+pdfminer.six,browser-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+pdfminer.six,browser-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,3
+pdfminer.six,browser-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,browser-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,scan,scan,p01,191,191,191,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p02,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p03,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p04,151,151,151,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p05,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p06,161,161,161,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p07,166,166,166,4,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p08,152,152,152,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p09,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p10,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p11,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,scan,scan,p12,170,170,170,4,0,0,0,0,0,0,0,5,0,0
+pdfminer.six,word-pdf,dates-right,p01,191,0,0,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p01,191,0,0,3,3,0,1,1,1,1,0,5,5,1
+pdfminer.six,word-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p02,167,0,0,3,3,1,1,1,1,1,0,5,5,4
+pdfminer.six,word-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p02,167,0,0,3,3,3,1,1,0,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p02,167,0,0,3,3,0,1,1,1,1,0,5,5,1
+pdfminer.six,word-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p03,169,0,0,3,3,0,1,1,1,1,0,5,5,4
+pdfminer.six,word-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p03,169,0,0,3,3,0,1,1,1,1,0,5,5,1
+pdfminer.six,word-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p04,151,0,0,3,3,0,1,1,1,1,0,5,5,4
+pdfminer.six,word-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p04,151,0,0,3,3,0,1,1,1,1,0,5,5,3
+pdfminer.six,word-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p05,167,0,0,3,3,0,1,1,1,1,0,5,5,4
+pdfminer.six,word-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p05,167,0,0,3,3,0,1,1,1,1,0,5,5,2
+pdfminer.six,word-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p06,161,0,0,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p06,161,0,0,3,3,0,1,1,1,1,0,5,5,1
+pdfminer.six,word-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p07,166,0,0,4,3,0,1,1,1,1,0,5,5,4
+pdfminer.six,word-pdf,header-footer,p07,166,0,0,4,3,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p07,175,0,0,4,3,4,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p07,166,11,11,4,3,4,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p07,166,0,0,4,3,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p07,166,0,0,4,3,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p07,166,6,6,4,3,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p07,166,0,0,4,4,0,1,1,1,1,0,5,5,3
+pdfminer.six,word-pdf,text-boxes,p07,166,0,0,4,3,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p07,166,0,0,4,3,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p08,152,0,0,3,3,0,1,1,1,1,0,5,5,4
+pdfminer.six,word-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p08,152,0,0,3,3,1,1,1,1,1,0,5,5,1
+pdfminer.six,word-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p09,169,0,0,3,3,1,1,1,1,1,0,5,5,4
+pdfminer.six,word-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p09,169,0,0,3,3,0,1,1,1,1,0,5,5,1
+pdfminer.six,word-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p10,155,0,0,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p10,155,0,0,3,3,0,1,1,1,1,0,5,5,2
+pdfminer.six,word-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p11,155,0,0,3,3,0,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p11,155,0,0,3,3,0,1,1,1,1,0,5,5,1
+pdfminer.six,word-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,dates-right,p12,170,0,0,4,4,0,1,1,1,1,0,5,5,4
+pdfminer.six,word-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+pdfminer.six,word-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+pdfminer.six,word-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,table,p12,170,0,0,4,4,1,1,1,1,1,0,5,5,1
+pdfminer.six,word-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pdfminer.six,word-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p01,200,0,3,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p01,191,12,15,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p01,191,5,8,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p01,191,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p03,178,0,2,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p03,169,12,14,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p03,169,4,6,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p03,169,0,2,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p07,175,0,1,4,4,4,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p07,166,11,12,4,4,4,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p07,166,6,7,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p07,166,0,1,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p09,178,0,3,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p09,169,11,14,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p09,169,4,7,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p09,169,0,3,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p11,164,0,4,3,3,3,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p11,155,11,15,3,3,3,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p11,155,4,8,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p11,155,0,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+pypdf,browser-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+pypdf,browser-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,browser-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,scan,scan,p01,191,191,191,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p02,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p03,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p04,151,151,151,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p05,167,167,167,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p06,161,161,161,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p07,166,166,166,4,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p08,152,152,152,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p09,169,169,169,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p10,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p11,155,155,155,3,0,0,0,0,0,0,0,5,0,0
+pypdf,scan,scan,p12,170,170,170,4,0,0,0,0,0,0,0,5,0,0
+pypdf,word-pdf,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p02,167,0,0,3,3,3,1,1,0,1,0,5,5,5
+pypdf,word-pdf,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+pypdf,word-pdf,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,header-footer,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+pypdf,word-pdf,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+pypdf,word-pdf,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,table,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,text-boxes,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+pypdf,word-pdf,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p01,191,21,21,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p01,200,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p01,191,12,12,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p01,191,5,5,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p01,191,182,182,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p01,191,46,46,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p01,191,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p02,167,19,19,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p02,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p02,167,12,12,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p02,167,5,5,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p02,167,160,160,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p02,167,40,40,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p02,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p03,169,18,18,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p03,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p03,169,12,12,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p03,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p03,169,163,163,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p03,169,36,36,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p03,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p04,151,20,20,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p04,160,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p04,151,12,12,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p04,151,5,5,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p04,151,143,143,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p04,151,33,33,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p04,151,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p05,167,20,20,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p05,176,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p05,167,11,11,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p05,167,4,4,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p05,167,158,158,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p05,167,44,44,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p05,167,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p06,161,17,17,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p06,170,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p06,161,12,12,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p06,161,5,5,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p06,161,156,156,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p06,161,36,36,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p06,161,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p07,166,18,18,4,4,4,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p07,175,0,0,4,4,4,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p07,166,11,11,4,4,4,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p07,166,6,6,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,table,p07,166,159,159,4,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p07,166,31,31,4,4,4,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p07,166,0,0,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p08,152,17,17,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p08,161,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p08,152,11,11,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p08,152,4,4,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p08,152,146,146,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p08,152,37,37,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p08,152,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p09,169,18,18,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p09,178,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p09,169,11,11,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p09,169,4,4,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p09,169,162,162,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p09,169,41,41,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p09,169,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p10,155,17,17,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p10,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p10,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p10,155,5,5,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p10,155,149,149,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p10,155,41,41,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p10,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p11,155,17,17,3,3,3,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p11,164,0,0,3,3,3,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p11,155,11,11,3,3,3,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p11,155,4,4,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,table,p11,155,149,149,3,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p11,155,38,38,3,3,3,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p11,155,0,0,3,3,3,1,1,1,1,0,5,5,5
+python-docx,docx,dates-right,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,header-footer,p12,170,18,18,4,4,4,0,0,0,0,0,5,5,5
+python-docx,docx,headings,p12,179,0,0,4,4,4,1,1,1,1,0,5,0,0
+python-docx,docx,icon-links,p12,170,11,11,4,4,4,0,0,0,1,0,5,5,5
+python-docx,docx,icons,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,one-column,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,skill-bars,p12,170,5,5,4,4,4,1,1,1,1,0,5,5,5
+python-docx,docx,table,p12,170,163,163,4,0,0,0,0,0,1,0,5,0,0
+python-docx,docx,text-boxes,p12,170,33,33,4,4,4,0,0,0,1,0,5,3,3
+python-docx,docx,two-columns,p12,170,0,0,4,4,4,1,1,1,1,0,5,5,5

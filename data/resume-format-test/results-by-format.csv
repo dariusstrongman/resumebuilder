@@ -1,0 +1,250 @@
+format,file,reader,words_on_resumes,words_lost,jobs,jobs_in_one_piece,jobs_with_right_dates,readings,email_found,phone_found,website_found,full_name_with_accents,sections,headings_found,headings_followed_by_own_text
+One column,Word file,all readers,13811,0,266,266,266,84,84,84,84,84,420,420,420
+One column,Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,Word file,docx2python,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,Word file,docx2txt,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,Word file,LibreOffice,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,Word file,Mammoth,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,Word file,Pandoc,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,Word file,python-docx,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF saved from the Word file,all readers,13811,0,266,265,266,84,84,84,84,84,420,420,420
+One column,PDF saved from the Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF saved from the Word file,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF saved from the Word file,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF saved from the Word file,pdfminer.six,1973,0,38,37,38,12,12,12,12,12,60,60,60
+One column,PDF saved from the Word file,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF saved from the Word file,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF saved from the Word file,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF printed from a browser,all readers,13811,0,266,266,266,84,84,84,84,84,420,420,420
+One column,PDF printed from a browser,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF printed from a browser,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF printed from a browser,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF printed from a browser,pdfminer.six,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF printed from a browser,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF printed from a browser,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+One column,PDF printed from a browser,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,Word file,all readers,13811,0,266,266,266,84,84,84,84,84,420,420,420
+Two columns,Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,Word file,docx2python,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,Word file,docx2txt,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,Word file,LibreOffice,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,Word file,Mammoth,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,Word file,Pandoc,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,Word file,python-docx,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF saved from the Word file,all readers,13811,0,266,265,266,84,84,84,84,84,420,420,397
+Two columns,PDF saved from the Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF saved from the Word file,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF saved from the Word file,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF saved from the Word file,pdfminer.six,1973,0,38,37,38,12,12,12,12,12,60,60,60
+Two columns,PDF saved from the Word file,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,37
+Two columns,PDF saved from the Word file,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF saved from the Word file,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF printed from a browser,all readers,13811,0,266,263,266,84,84,84,84,84,420,420,420
+Two columns,PDF printed from a browser,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF printed from a browser,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF printed from a browser,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF printed from a browser,pdfminer.six,1973,0,38,35,38,12,12,12,12,12,60,60,60
+Two columns,PDF printed from a browser,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF printed from a browser,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Two columns,PDF printed from a browser,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,Word file,all readers,13811,1890,266,228,228,84,72,72,72,84,420,360,360
+Table,Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,Word file,docx2python,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,Word file,docx2txt,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,Word file,LibreOffice,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,Word file,Mammoth,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,Word file,Pandoc,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,Word file,python-docx,1973,1890,38,0,0,12,0,0,0,12,60,0,0
+Table,PDF saved from the Word file,all readers,13811,2,266,265,229,84,84,84,84,84,420,420,378
+Table,PDF saved from the Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF saved from the Word file,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF saved from the Word file,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF saved from the Word file,pdfminer.six,1973,0,38,38,2,12,12,12,12,12,60,60,18
+Table,PDF saved from the Word file,Poppler,1973,2,38,37,37,12,12,12,12,12,60,60,60
+Table,PDF saved from the Word file,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF saved from the Word file,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF printed from a browser,all readers,13811,0,266,259,256,84,84,84,84,84,420,420,391
+Table,PDF printed from a browser,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF printed from a browser,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF printed from a browser,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF printed from a browser,pdfminer.six,1973,0,38,31,28,12,12,12,12,12,60,60,31
+Table,PDF printed from a browser,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF printed from a browser,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Table,PDF printed from a browser,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,Word file,all readers,13811,1392,266,266,266,84,48,48,48,72,420,348,348
+Text boxes,Word file,Apache Tika,1973,24,38,38,38,12,12,12,12,0,60,60,60
+Text boxes,Word file,docx2python,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,Word file,docx2txt,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,Word file,LibreOffice,1973,456,38,38,38,12,0,0,0,12,60,36,36
+Text boxes,Word file,Mammoth,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,Word file,Pandoc,1973,456,38,38,38,12,0,0,0,12,60,36,36
+Text boxes,Word file,python-docx,1973,456,38,38,38,12,0,0,0,12,60,36,36
+Text boxes,PDF saved from the Word file,all readers,13811,0,266,265,266,84,84,84,84,84,420,420,408
+Text boxes,PDF saved from the Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF saved from the Word file,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF saved from the Word file,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF saved from the Word file,pdfminer.six,1973,0,38,37,38,12,12,12,12,12,60,60,60
+Text boxes,PDF saved from the Word file,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,48
+Text boxes,PDF saved from the Word file,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF saved from the Word file,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF printed from a browser,all readers,13811,0,266,266,266,84,84,84,84,84,420,420,414
+Text boxes,PDF printed from a browser,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF printed from a browser,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF printed from a browser,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF printed from a browser,pdfminer.six,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF printed from a browser,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,54
+Text boxes,PDF printed from a browser,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Text boxes,PDF printed from a browser,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,Word file,all readers,13811,880,266,266,266,84,36,36,36,36,420,420,420
+Contact details in header and footer,Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,Word file,docx2python,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,Word file,docx2txt,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,Word file,LibreOffice,1973,220,38,38,38,12,0,0,0,0,60,60,60
+Contact details in header and footer,Word file,Mammoth,1973,220,38,38,38,12,0,0,0,0,60,60,60
+Contact details in header and footer,Word file,Pandoc,1973,220,38,38,38,12,0,0,0,0,60,60,60
+Contact details in header and footer,Word file,python-docx,1973,220,38,38,38,12,0,0,0,0,60,60,60
+Contact details in header and footer,PDF saved from the Word file,all readers,13811,0,266,265,266,84,84,84,84,84,420,420,420
+Contact details in header and footer,PDF saved from the Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF saved from the Word file,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF saved from the Word file,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF saved from the Word file,pdfminer.six,1973,0,38,37,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF saved from the Word file,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF saved from the Word file,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF saved from the Word file,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF printed from a browser,all readers,13811,0,266,266,266,84,84,84,84,84,420,420,420
+Contact details in header and footer,PDF printed from a browser,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF printed from a browser,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF printed from a browser,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF printed from a browser,pdfminer.six,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF printed from a browser,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF printed from a browser,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Contact details in header and footer,PDF printed from a browser,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,Word file,all readers,13811,0,266,266,266,84,84,84,84,84,420,420,420
+Dates at the right margin,Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,Word file,docx2python,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,Word file,docx2txt,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,Word file,LibreOffice,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,Word file,Mammoth,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,Word file,Pandoc,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,Word file,python-docx,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF saved from the Word file,all readers,13811,0,266,265,192,84,84,84,84,84,420,420,412
+Dates at the right margin,PDF saved from the Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF saved from the Word file,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF saved from the Word file,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF saved from the Word file,pdfminer.six,1973,0,38,37,2,12,12,12,12,12,60,60,52
+Dates at the right margin,PDF saved from the Word file,Poppler,1973,0,38,38,0,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF saved from the Word file,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF saved from the Word file,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF printed from a browser,all readers,13811,0,266,266,192,84,84,84,84,84,420,420,417
+Dates at the right margin,PDF printed from a browser,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF printed from a browser,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF printed from a browser,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF printed from a browser,pdfminer.six,1973,0,38,38,2,12,12,12,12,12,60,60,57
+Dates at the right margin,PDF printed from a browser,Poppler,1973,0,38,38,0,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF printed from a browser,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Dates at the right margin,PDF printed from a browser,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,Word file,all readers,13811,0,266,266,266,84,84,84,84,84,420,420,420
+Icons beside contact details,Word file,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,Word file,docx2python,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,Word file,docx2txt,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,Word file,LibreOffice,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,Word file,Mammoth,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,Word file,Pandoc,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,Word file,python-docx,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,PDF saved from the Word file,all readers,13811,0,266,265,266,84,84,84,77,84,420,420,420
+Icons beside contact details,PDF saved from the Word file,Apache Tika,1973,0,38,38,38,12,12,12,11,12,60,60,60
+Icons beside contact details,PDF saved from the Word file,pdf.js,1973,0,38,38,38,12,12,12,11,12,60,60,60
+Icons beside contact details,PDF saved from the Word file,PDFium,1973,0,38,38,38,12,12,12,11,12,60,60,60
+Icons beside contact details,PDF saved from the Word file,pdfminer.six,1973,0,38,37,38,12,12,12,11,12,60,60,60
+Icons beside contact details,PDF saved from the Word file,Poppler,1973,0,38,38,38,12,12,12,11,12,60,60,60
+Icons beside contact details,PDF saved from the Word file,PyMuPDF,1973,0,38,38,38,12,12,12,11,12,60,60,60
+Icons beside contact details,PDF saved from the Word file,pypdf,1973,0,38,38,38,12,12,12,11,12,60,60,60
+Icons beside contact details,PDF printed from a browser,all readers,13811,0,266,266,266,84,84,84,84,84,420,420,420
+Icons beside contact details,PDF printed from a browser,Apache Tika,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,PDF printed from a browser,pdf.js,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,PDF printed from a browser,PDFium,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,PDF printed from a browser,pdfminer.six,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,PDF printed from a browser,Poppler,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,PDF printed from a browser,PyMuPDF,1973,0,38,38,38,12,12,12,12,12,60,60,60
+Icons beside contact details,PDF printed from a browser,pypdf,1973,0,38,38,38,12,12,12,12,12,60,60,60
+"Icons only, with the details in the link",Word file,all readers,13811,829,266,266,266,84,12,12,12,84,420,420,420
+"Icons only, with the details in the link",Word file,Apache Tika,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",Word file,docx2python,1973,7,38,38,38,12,12,12,12,12,60,60,60
+"Icons only, with the details in the link",Word file,docx2txt,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",Word file,LibreOffice,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",Word file,Mammoth,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",Word file,Pandoc,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",Word file,python-docx,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF saved from the Word file,all readers,13811,959,266,265,266,84,0,0,0,84,420,420,420
+"Icons only, with the details in the link",PDF saved from the Word file,Apache Tika,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF saved from the Word file,pdf.js,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF saved from the Word file,PDFium,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF saved from the Word file,pdfminer.six,1973,137,38,37,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF saved from the Word file,Poppler,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF saved from the Word file,PyMuPDF,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF saved from the Word file,pypdf,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF printed from a browser,all readers,13811,829,266,266,266,84,12,12,12,84,420,420,420
+"Icons only, with the details in the link",PDF printed from a browser,Apache Tika,1973,7,38,38,38,12,12,12,12,12,60,60,60
+"Icons only, with the details in the link",PDF printed from a browser,pdf.js,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF printed from a browser,PDFium,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF printed from a browser,pdfminer.six,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF printed from a browser,Poppler,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF printed from a browser,PyMuPDF,1973,137,38,38,38,12,0,0,0,12,60,60,60
+"Icons only, with the details in the link",PDF printed from a browser,pypdf,1973,137,38,38,38,12,0,0,0,12,60,60,60
+Skill bars,Word file,all readers,13811,392,266,266,266,84,84,84,84,84,420,420,420
+Skill bars,Word file,Apache Tika,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,Word file,docx2python,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,Word file,docx2txt,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,Word file,LibreOffice,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,Word file,Mammoth,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,Word file,Pandoc,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,Word file,python-docx,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF saved from the Word file,all readers,13811,392,266,265,266,84,84,84,84,84,420,420,420
+Skill bars,PDF saved from the Word file,Apache Tika,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF saved from the Word file,pdf.js,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF saved from the Word file,PDFium,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF saved from the Word file,pdfminer.six,1973,56,38,37,38,12,12,12,12,12,60,60,60
+Skill bars,PDF saved from the Word file,Poppler,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF saved from the Word file,PyMuPDF,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF saved from the Word file,pypdf,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF printed from a browser,all readers,13811,392,266,266,266,84,84,84,84,84,420,420,420
+Skill bars,PDF printed from a browser,Apache Tika,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF printed from a browser,pdf.js,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF printed from a browser,PDFium,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF printed from a browser,pdfminer.six,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF printed from a browser,Poppler,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF printed from a browser,PyMuPDF,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Skill bars,PDF printed from a browser,pypdf,1973,56,38,38,38,12,12,12,12,12,60,60,60
+Unusual headings,Word file,all readers,14567,0,266,266,266,84,84,84,84,84,420,0,0
+Unusual headings,Word file,Apache Tika,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,Word file,docx2python,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,Word file,docx2txt,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,Word file,LibreOffice,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,Word file,Mammoth,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,Word file,Pandoc,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,Word file,python-docx,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF saved from the Word file,all readers,14567,0,266,265,266,84,84,84,84,84,420,0,0
+Unusual headings,PDF saved from the Word file,Apache Tika,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF saved from the Word file,pdf.js,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF saved from the Word file,PDFium,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF saved from the Word file,pdfminer.six,2081,0,38,37,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF saved from the Word file,Poppler,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF saved from the Word file,PyMuPDF,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF saved from the Word file,pypdf,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF printed from a browser,all readers,14567,0,266,266,266,84,84,84,84,84,420,0,0
+Unusual headings,PDF printed from a browser,Apache Tika,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF printed from a browser,pdf.js,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF printed from a browser,PDFium,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF printed from a browser,pdfminer.six,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF printed from a browser,Poppler,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF printed from a browser,PyMuPDF,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Unusual headings,PDF printed from a browser,pypdf,2081,0,38,38,38,12,12,12,12,12,60,0,0
+Picture-only scan,Picture-only PDF,all readers,15784,13846,304,35,36,96,12,12,12,3,480,60,60
+Picture-only scan,Picture-only PDF,Apache Tika,1973,1973,38,0,0,12,0,0,0,0,60,0,0
+Picture-only scan,Picture-only PDF,pdf.js,1973,1973,38,0,0,12,0,0,0,0,60,0,0
+Picture-only scan,Picture-only PDF,PDFium,1973,1973,38,0,0,12,0,0,0,0,60,0,0
+Picture-only scan,Picture-only PDF,pdfminer.six,1973,1973,38,0,0,12,0,0,0,0,60,0,0
+Picture-only scan,Picture-only PDF,Poppler,1973,1973,38,0,0,12,0,0,0,0,60,0,0
+Picture-only scan,Picture-only PDF,PyMuPDF,1973,1973,38,0,0,12,0,0,0,0,60,0,0
+Picture-only scan,Picture-only PDF,pypdf,1973,1973,38,0,0,12,0,0,0,0,60,0,0
+Picture-only scan,Picture-only PDF,Tesseract,1973,35,38,35,36,12,12,12,12,3,60,60,60
