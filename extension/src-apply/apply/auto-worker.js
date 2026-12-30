@@ -66,6 +66,10 @@ async function before(job) {
   if (last?.pressed === false) return 'We stopped this one just before sending it, and it was not sent. Please finish it yourself.';
   return 'We pressed the button for this one before and saw no confirmation. Check your email or the page. We will not send it again.';
 }
+// why the rest of a run waits
+const pause = (run, code) => Object.assign(run, { state: 'paused', paused: code });
+const WAITS = { closed: 'Chrome or the Autopilot window was closed.', takeover: 'Autopilot is paused, because you took over.', daily: WHY.daily, 'no-server': WHY['no-server'], off: 'Autopilot was switched off.' };
+const waits = (run) => (WAITS[run.paused] || 'Autopilot is paused.') + ' Start this one again from your job list.';
 function finish(job, step, code, more = {}) {
   Object.assign(job, { step, code, why: WHY[code] || '', endedAt: now(), nonce: '', ...more });
 }
@@ -87,8 +91,9 @@ export const startRun = (jobs, limit) => inTurn(() => begin(jobs, limit));
 async function begin(jobs, limit) {
   const auto = await load();
   if (!auto.on) return { ok: false, reason: 'off' };
-  if (auto.run && auto.run.state !== 'done' && auto.run.state !== 'stopped') return { ok: false, reason: 'busy' };
+  if (auto.run && !/^(done|stopped|paused)$/.test(auto.run.state)) return { ok: false, reason: 'busy' };
   if (active(auto)) return { ok: false, reason: 'busy' };
+  const old = auto.run?.state === 'paused' ? auto.run : null;   // nothing goes on by itself after a pause, so a new start takes its place
   const list = [];
   for (const packet of jobs) {   // all may go, or nothing is kept
     const site = siteOf(packet.url);
@@ -106,8 +111,12 @@ async function begin(jobs, limit) {
   const window_ = await chrome.windows.create({ url: 'about:blank', type: 'normal', focused: true, width: 1200, height: 860 });
   const [tab] = window_.tabs;
   chrome.tabs.update(tab.id, { autoDiscardable: false }).catch(() => {});
+  const left = old ? old.jobs.filter((job) => job.step === 'queued') : [];
+  for (const job of left) finish(job, 'needs', 'waited', { why: waits(old) });
   auto.run = { id: crypto.randomUUID(), state: 'running', tab: tab.id, window: window_.id, at: now(), limit: most, jobs: list };
   await save(auto);
+  for (const job of left) await record(job);
+  if (old) await forget(old.jobs.filter((job) => !list.some((each) => each.id === job.id)));
   await chrome.alarms.create('auto', { periodInMinutes: 0.5 });
   await next();
   return { ok: true, jobs: list.length };
@@ -158,7 +167,7 @@ async function open(auto, job) {
   if (job.tries >= TRIES) { await end(auto, job, 'needs', 'stuck'); return next(); }
   Object.assign(job, { step: 'opening', tries: job.tries + 1, nonce: crypto.randomUUID(), at: now(), startedAt: job.startedAt || now(), pages: 0, moving: false, resumeIn: false, earlier: [] });
   await save(auto);
-  try { await chrome.tabs.update(auto.run.tab, { url: job.site.form }); } catch (_) { auto.run.state = 'paused'; job.step = 'queued'; job.tries--; await save(auto); }
+  try { await chrome.tabs.update(auto.run.tab, { url: job.site.form }); } catch (_) { pause(auto.run, 'closed'); job.step = 'queued'; job.tries--; await save(auto); }
 }
 // never awaited: Chrome answers only when that script is finished, and the script itself waits for its turn here
 function inject(tabId, job) {
@@ -231,7 +240,7 @@ export const pageMessages = {
       ]);
     } catch (_) { yes = { ok: false, reason: 'no-server' }; }
     if (!yes?.ok) {
-      if (/^(daily|no-server|off)$/.test(yes?.reason)) auto.run.state = 'paused';
+      if (/^(daily|no-server|off)$/.test(yes?.reason)) pause(auto.run, yes.reason);
       await end(auto, job, 'needs', WHY[yes?.reason] ? yes.reason : 'off', { gate: yes?.reason, ...(yes?.reason === 'duplicate' ? { why: await before(job) } : {}) });
       soon();
       return { press: false, why: job.why };
@@ -280,7 +289,7 @@ export const pageMessages = {
   'auto.takeover': (message, sender) => inTurn(async () => {
     const { auto, job } = await current(message, sender);
     if (!job || job.step === 'SUBMITTING') return;
-    auto.run.state = 'paused';
+    pause(auto.run, 'takeover');
     await end(auto, job, 'needs', 'takeover');
   })
 };
@@ -326,7 +335,7 @@ async function check(started) {
   if (job?.step === 'SUBMITTING') {
     // never again. Either the page still proves it, or it stays open for the person to look at
     if (!tab || started || now() - job.clickedAt > CONFIRM_MS + 15000) {
-      if (started || !tab) run.state = 'paused';
+      if (started || !tab) pause(run, 'closed');
       await unconfirmed(auto, job, 'cut');
       return started || !tab ? undefined : next();
     }
@@ -335,7 +344,7 @@ async function check(started) {
   }
   if (!tab || started) {   // Chrome was closed, or the window is gone: wait for the person
     if (job) Object.assign(job, { step: 'queued', nonce: '', startedAt: 0 });
-    if (run.state === 'running') run.state = 'paused';
+    if (run.state === 'running') pause(run, 'closed');
     return save(auto);
   }
   if (run.state !== 'running') return;
@@ -361,5 +370,5 @@ export async function status() {
   const STATE = { sent: 'sent', held: 'confirm with employer', unconfirmed: 'not confirmed', needs: 'needs you', failed: 'failed', queued: 'waiting' };
   const stops = {};
   for (const each of autoLog) { const name = [each.system, STATE[each.step], each.code].filter(Boolean).join(' / '); stops[name] = (stops[name] || 0) + 1; }
-  return { ok: true, on: !!on, state: run?.state || 'none', stops, jobs: (run?.jobs || []).map(({ id, step, code, why, endedAt, asks }) => ({ id, state: STATE[step] || 'working', reason: code || '', why: why || '', at: endedAt || 0, asks: asks || [] })) };
+  return { ok: true, on: !!on, state: run?.state || 'none', stops, jobs: (run?.jobs || []).map(({ id, step, code, why, endedAt, asks }) => ({ id, state: STATE[step] || 'working', reason: code || (step === 'queued' && run.state === 'paused' ? 'paused' : ''), why: why || (step === 'queued' && run.state === 'paused' ? waits(run) : ''), at: endedAt || 0, asks: asks || [] })) };
 }

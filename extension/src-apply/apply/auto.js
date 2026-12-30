@@ -18,7 +18,7 @@ const change = async (more) => { await chrome.runtime.sendMessage({ type: 'auto.
 function paint() {
   $('on').setAttribute('aria-checked', String(!!auto.on));
   $('on-why').textContent = auto.on ? 'On. We send only the jobs you approve and start.' : 'Off. You send every application yourself.';
-  $('stop').hidden = auto.run?.state !== 'running';
+  $('stop').hidden = !/^(running|paused)$/.test(auto.run?.state);
 }
 paint();
 $('on').addEventListener('click', async () => { const on = !auto.on; if (!on) await chrome.runtime.sendMessage({ type: 'auto.halt' }); await change({ on }); say(on ? 'Autopilot is on' : 'Autopilot is off'); });
