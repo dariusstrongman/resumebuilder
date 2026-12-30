@@ -74,6 +74,7 @@
         jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state]; }); if (Array.isArray(a.sites)) sites = a.sites; trouble = ''; signedOut = false; missed = 0; loaded = true;
         jobs.forEach(function (x) { if (busy[x.id] === 'send' && x.state !== 'check') delete busy[x.id]; if (mine && mine.id === x.id) mine = null; if (x.state === 'sent') book(x); });
       } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
+      if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
       paint(); var going = moving() || Object.keys(busy).length;
       if (!document.hidden && !signedOut && (missed ? missed < 20 : going)) timer = setTimeout(look, missed ? Math.min(60000, EVERY * missed) : EVERY);
     }
@@ -145,7 +146,7 @@
     }
     function slot(node, j) { if (!takes(j.url)) return; var z = { node: node, j: j, use: '' }; slots.push(z); fillSlot(z); }
     function fillSlot(z) {
-      var s = stand(z.j.id), j = o.store.get(z.j.id) || z.j; z.node.replaceChildren(); z.node.className = 'ap-slot'; if (s) return void add(z.node, el('span', 'ap__state ap__state--' + s.kind, s.word), button('jf-second', s.kind === 'you' ? 'Finish it' : 'Look at it', function () { open(z.j.id); }));
+      var s = stand(z.j.id), j = o.store.get(z.j.id) || z.j, k = (s ? s.word : '') + '|' + j.stage; if (z.key === k && z.node.firstChild) return; z.key = k; z.node.replaceChildren(); z.node.className = 'ap-slot'; if (s) return void add(z.node, el('span', 'ap__state ap__state--' + s.kind, s.word), button('jf-second', s.kind === 'you' ? 'Finish it' : 'Look at it', function () { open(z.j.id); }));
       if (j.stage !== 'saved') return; var list = o.resumes(), pick; z.use = z.use || (list.some(function (r) { return r.id === j.resumeId; }) ? j.resumeId : o.best()); if (!z.use) return;
       if (list.length > 1) { pick = el('select'); pick.setAttribute('aria-label', 'Resume to send'); list.forEach(function (r) { var q = el('option', '', r.name); q.value = r.id; pick.append(q); }); pick.value = z.use; pick.addEventListener('change', function () { z.use = pick.value; }); }
       add(z.node, pick, button('btn btn--main ap-slot__go', 'Apply for me', async function (b) { b.disabled = true; await press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: z.use }); b.disabled = false; }), el('p', '', 'We fill in the company\u2019s form for you.'));
@@ -217,7 +218,7 @@
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
     function page(top, note) {
-      var x = card(now), p = !x && mine && mine.id === now ? mine : null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s, left.length ? (left[0].q || left[0].a).ask || left[0].a.text : '', p ? p.need.length : '', x ? x.step : '', x && s !== 'ask' ? x.seen : '', x ? x.live : '', x ? x.copy : '', p ? p.why : '', loaded, trouble].join('|'), same = o.view.dataset.key === key && !note; if (same && !top) return;
+      var x = card(now), p = !x && mine && mine.id === now ? mine : null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s, left.length ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : '', p ? p.need.length : '', x ? x.step : '', x && s !== 'ask' ? x.seen : '', x ? x.live : '', x ? x.copy : '', p ? p.why : '', loaded, trouble].join('|'), same = o.view.dataset.key === key && !note; if (same && !top) return;
       var y_ = root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check|') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
       var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
       var facts = el('p', 'ck__facts', [j.title, /^(ask|who)$/.test(s) && j.company].filter(Boolean).join(', ')); function words(t) { h.textContent = t; }
@@ -231,7 +232,7 @@
         add(c, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); c.append(el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
         var going = s === 'sending'; words(going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
-        add(c, h, facts, steps((x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', going ? 'This takes up to a minute.' : 'This takes about a minute. You can leave this page, it goes on without you.'), acts);
+        add(c, h, facts, steps((x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', going ? 'This takes up to a minute.' : 'This takes about a minute. You can leave this page. Nothing is sent before you press Send.'), acts);
       } else if (s === 'refused') {
         words('It did not start'); add(c, h, facts, el('p', '', p.why), add(acts, button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Back', function () { mine = null; paint(); leave(); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
       } else if (s === 'check') foot = check(x, c, h, note);
