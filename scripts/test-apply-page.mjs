@@ -64,6 +64,10 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
   await part('stop after send', { kinds: ['plain'] }, async (h) => {
     const { t, S } = h; await green(h); await h.press('Apply for me', '.jf-bar'); await h.h1('Ready to send'); S.hold = true; await h.press('Send'); await h.press('Stop'); await wait(700); const said = await t.js("document.body.innerText"); ok(N + 'never "Nothing was sent" after Send in the message', /Stop came after Send/.test(said) && !/Stopped\. Nothing/.test(said));
   });
+  await part('stop with the resume out', { kinds: ['full'] }, async (h) => {
+    const { t, S } = h; await green(h); S.hold = true; await h.press('Apply for me', '.jf-bar'); await t.until("document.querySelector('#applyHost .ap-steps')"); for (let i = 0; i < 100 && !S.jobs.size; i++) await wait(50); await wait(300); [...S.jobs.values()][0].fileOut = Date.now(); await h.press('Stop'); await h.h1('You stopped this one'); await wait(300);
+    const said = await t.js('document.body.innerText'); ok(N + 'it says the company may have the file, never "Nothing was sent"', (said.match(/may already have your resume file/g) || []).length === 2 && !/Nothing was sent/.test(said), said.slice(0, 700)); await h.shot('file-out');
+  });
   await part('changed after send', { kinds: ['plain'] }, async (h) => {
     const { t, S } = h; await green(h); await h.press('Apply for me', '.jf-bar'); await h.h1('Ready to send'); S.late = true; await h.press('Send'); await h.h1('Do you have a valid driver license?'); await h.shot('changed'); ok(N + 'the page says why', /form changed/.test(await h.view())); await h.press('Yes'); await h.h1('Ready to send'); await wait(300); await h.press('Send'); await t.until("/^Sent to /.test(document.querySelector('#applyHost h1').textContent)", 9000);
   });
