@@ -12,10 +12,10 @@ const PLAIN_NAMES = { resume: { pdf: 'Resume.pdf', docx: 'Resume.docx' }, cover_
 export function addDownloads(container, result, tool) {
   const names = extra(() => window.ATSFileNames.forOrder(result), PLAIN_NAMES);
   const files = [
-    ['resume_pdf_base64', 'application/pdf', names.resume.pdf, 'Download PDF'],
-    ['resume_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.resume.docx, 'Download Word'],
-    ['cover_pdf_base64', 'application/pdf', names.cover_letter.pdf, 'Cover letter PDF'],
-    ['cover_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.cover_letter.docx, 'Cover letter Word']
+    ['resume_pdf_base64', 'application/pdf', names.resume.pdf, 'Download resume PDF'],
+    ['resume_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.resume.docx, 'Download resume Word'],
+    ['cover_pdf_base64', 'application/pdf', names.cover_letter.pdf, 'Download letter PDF'],
+    ['cover_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.cover_letter.docx, 'Download letter Word']
   ];
   for (const [key, mime, filename, label] of files) {
     if (!result[key]) continue;
@@ -202,7 +202,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (paste) acts.paste = paste;
       if (ticket) acts.check = async (button) => {
         button.textContent = 'Checking…';
-        const { checkOrder } = await import('./tailor-flow.js?v=20261230h');
+        const { checkOrder } = await import('./tailor-flow.js?v=20261230zz5');
         const answer = await checkOrder(ticket);
         if (answer?.resume_text) { window.showTailorFailure(form, null); this.done(answer); } else this.fail(form, answer, paste);
       };
@@ -216,7 +216,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       const all = { ...acts };
       if (!all.retry) all.retry = () => { close(); form.requestSubmit(form.querySelector('[data-pay]')); };
       for (const name of Object.keys(acts)) all[name] = (button) => { if (name !== 'check') close(); acts[name](button); };
-      window.ATSFail.show(select('.tp-fail'), info, all);
+      window.ATSFail.show(select('.tp-fail'), info, all, { close: false });
       dismiss.hidden = false;
       dismiss.textContent = 'Back to my resume';
       window.showTailorFailure(form, info, acts, { focus: false });

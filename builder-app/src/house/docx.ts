@@ -1,3 +1,4 @@
+import { fileDetails } from "../file-details";
 import {
   AlignmentType,
   BorderStyle,
@@ -183,7 +184,7 @@ export function houseDocument(
   // Word sets the same lines a touch taller: full pages may use the bottom edge every printer can print (as the live file does).
   const full = (pageMap?.pages ?? []).some((page) => (page.contentBounds?.bottom ?? 0) / page.height >= 0.9);
   return new Document({
-    title: "Resume",
+    ...fileDetails(data.basics.name),
     styles: { default: { document: { run: { font: house.font, size: Math.round(a.body * 2) } } } },
     sections: [
       {

@@ -1,5 +1,5 @@
 /* assets/from-dash.js (12-30): someone who came from the dashboard keeps the dashboard's bar.
-   Loaded right before the website's menu on the few pages the dashboard still sends people to (Tailor, its result page, the grader, the Builder, Help, Plans, the
+   Asked for only when the dashboard's note is in this tab (one line in the page looks), so a visitor of the website never loads it. It stands right before the website's menu on the few pages the dashboard still sends people to (Tailor, its result page, the grader, the Builder, Help, Plans, the
    small print, the API page). The dashboard notes on leaving where the person was (account.html, 'atshack:from-dash', only in this tab, gone after sign-out).
    With that note the website's menu is replaced, before the first paint, by the dashboard's tabs and one button back to that very place.
    Without it nothing happens. */

@@ -80,6 +80,9 @@
         'That does not look like a pack code (PACK-XXXX-XXXX).',
         'That code could not be added. Check it, or it may already be on an account.',
         'Too many attempts. Try again in an hour.',
+        'We\u2019re refilling. Resumes are back later this morning. Nothing was charged.',
+        'We\u2019re refilling. Resumes are back soon. Nothing was charged.',
+        'This offer has ended. The 10-pack is $5 on the pricing page.',
         'Please sign in again, then add the code.',
         'Could not add the code right now. Try again in a moment.',
         'Could not check your codes. Try again in a moment.',
@@ -142,5 +145,12 @@
             Object.prototype.hasOwnProperty.call(auth, fields.code)) return auth[fields.code];
         if (Object.prototype.hasOwnProperty.call(fallbacks, context)) return fit(fallbacks[context], kind);
         return 'Something went wrong. Please try again.';
+    };
+    // Can pressing again help? Only where our words say so: a lost connection, a busy server, a page that did not open. Never for a plain fact
+    // ("You already have Pro"), a limit, or something the person has to change first (12-30).
+    root.ATSFriendlyError.retry = function (words) {
+        words = String(words || '');
+        if (/in an hour|tomorrow|check it and|stronger password|already|choose |paste |sign in/i.test(words)) return false;
+        return /try (?:downloading )?again|check your connection|did(?:n.t| not) open/i.test(words);
     };
 })(globalThis);

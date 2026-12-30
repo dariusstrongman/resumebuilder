@@ -15,5 +15,13 @@ def pages(path):
 
 readers = {"pdf": {"mupdf": pages, "pypdf": lambda p: "\n".join(page.extract_text() for page in pypdf.PdfReader(p).pages)},
            "docx": {"mupdf": pages, "python-docx": word_text}}
+def details(path):
+    if path.endswith(".pdf"):
+        with pymupdf.open(path) as doc: return {"title": doc.metadata["title"], "author": doc.metadata["author"], "all": json.dumps(doc.metadata)}
+    p = docx.Document(path).core_properties
+    return {"title": p.title, "author": p.author, "year": p.created.year, "all": " ".join(map(str, (p.last_modified_by, p.comments, p.subject, p.keywords)))}
+
 sys.stdout.reconfigure(encoding="utf-8")
+if sys.argv[1] == "--details":
+    print(json.dumps({p: details(p) for p in sys.argv[2:]})); sys.exit()
 print(json.dumps({p: {name: read(p) for name, read in readers[p.rsplit(".", 1)[1]].items()} for p in sys.argv[1:]}))

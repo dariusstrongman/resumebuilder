@@ -29,7 +29,7 @@ const page = readFileSync(join(ROOT, 'order.html'), 'utf8').replace(/\r\n/g, '\n
   for (const f of ['sitemap.xml', 'sitemap-pages.xml', 'sitemap_index.xml', 'llms.txt', 'llms-full.txt', 'feed.xml', 'scripts/page_dates.json']) ok('not in ' + f, !readFileSync(join(ROOT, f), 'utf8').includes('order.html'));
   const said = page.replace(/<!--[\s\S]*?-->|<(script|style)[\s\S]*?<\/\1>/g, '') + readFileSync(join(ROOT, 'assets/order.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
   ok('no em dash in the words', !said.includes('\u2014'));
-  const tailor = readFileSync(join(ROOT, 'tailor/index.html'), 'utf8'), cut = (t, a, b) => t.slice(t.indexOf(a), t.indexOf(b));
+  const tailor = readFileSync(join(ROOT, 'tailor/index.html'), 'utf8').replace(/\r\n/g, '\n'), cut = (t, a, b) => t.slice(t.indexOf(a), t.indexOf(b));
   ok('the shared header and footer, unchanged', cut(page, '<!-- ats-menubar:start', '<!-- ats-menubar:end') === cut(tailor, '<!-- ats-menubar:start', '<!-- ats-menubar:end') && cut(page, '<footer', '</footer>') === cut(tailor, '<footer', '</footer>'));
 }
 
@@ -218,6 +218,21 @@ run('header', async () => {
     // every other page still draws with the reader it had
     if (w === 1440 && !signedIn) { await other.p.evaluate((pdf) => { const d = document.createElement('div'); d.style.width = '600px'; document.body.append(d); window.ATSPaper.pages(d, { pdf }); }, b64('one-page.pdf')); await other.p.waitForTimeout(300); ok('other pages load the same preview reader as before', other.seen.some((r) => r.url === 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js')); }
     await other.ctx.close();
+  }
+});
+// the page right after paying (success.html) when the order gives no resume: "Try again" stands only where it can help
+run('after paying', async () => {
+  const cases = [
+    ['the files are gone', 'This resume was already delivered and the original copy is no longer stored. Check your inbox for the file we sent you, or start a new tailor at www.atshack.com.', /couldn’t show your resume/, /Check your inbox for the file we sent you/, false],
+    ['the writer failed', 'The resume could not be verified.', /couldn’t finish your resume/, /order is saved, and you won’t be charged again/, true],
+    ['not paid yet', 'Payment not completed', /couldn’t confirm a payment/, /isn’t complete yet/, true]];
+  for (const w of [390, 1440]) for (const [name, error, title, words, again] of cases) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } }), p = await ctx.newPage(), h = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: h }) : /resume-tailor/.test(r.request().url()) ? r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify({ error }) }) : r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: '{}' }));
+    await p.goto(B + '/success.html?session_id=cs_test_abcdefghijkl'); await p.waitForFunction(() => getComputedStyle(document.getElementById('error')).display !== 'none', null, { timeout: 60000 });
+    const box = await p.locator('#error').innerText(), shown = await p.locator('#errorCheckBtn').isVisible();
+    ok(`${w} after paying, ${name}: heading and words`, title.test(box) && words.test(box), box); ok(`${w} after paying, ${name}: ${again ? '"Try again" is there' : 'no "Try again" and no check button'}`, again ? /Try again/.test(await p.locator('#errorCheckBtn').innerText()) && shown : !/Try again/i.test(box) && !shown, box);
+    if (SHOTS) await p.screenshot({ path: join(SHOTS, `${w}_after_${name.replace(/ /g, '_')}.png`) }); await ctx.close();
   }
 });
 await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, async () => { while (jobs.length) await jobs.shift()(); }));
