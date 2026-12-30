@@ -38,6 +38,13 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
     if (what === 'status') return ok({ ok: true, on: !S.off, ...(S.only !== undefined ? { only: S.only } : {}) });
     if (what === 'me') { if (method === 'PUT') { if (body.me.yes && body.me.yes.words !== YES) return ok({ ok: false }, 400); me = body.me; return ok({ ok: true }); } if (method === 'DELETE') { me = null; kept.clear(); jobs.clear(); return ok({ ok: true }); } return ok({ me, yesWords: YES }); }
     if (what === 'answers') { if (method === 'PUT') body.answers.forEach((k) => kept.set(k.ask, k)); if (method === 'DELETE') { if (body.all) kept.clear(); else kept.delete(body.ask); } return ok(method === 'GET' ? { answers: [...kept.values()] } : { ok: true }); }
+    if (what === 'replies') {      // "Did they get back to you?": S.news is a Map of id -> job, or missing on a server that does not know it yet
+      if (!S.news) return ok({}, 404); const r = id && S.news.get(id); if (method === 'GET') return ok({ ok: true, jobs: [...S.news.values()].sort((a, b) => b.ask - a.ask).map(({ back, asked, ...x }) => x) });
+      if (method === 'POST' && !id) { if (!S.news.has(body.id)) S.news.set(body.id, { id: body.id, title: body.title, company: body.company, place: body.place, sentAt: body.appliedAt, by: 'person', status: '', statusBy: '', statusAt: '', reason: '', ask: false, undo: false }); return ok({ ok: true, job: S.news.get(body.id) }); }
+      if (!r) return ok({}, 404); if (method === 'DELETE') { S.news.delete(id); return ok({ ok: true }); }
+      if (body.undo) Object.assign(r, r.back || {}, { undo: false, back: null }); else if (r.status !== body.status) { r.back = { status: r.status, ask: r.ask }; Object.assign(r, { status: body.status, statusBy: 'person', ask: false, undo: true }); }
+      const { back, asked, ...x } = r; return ok({ ok: true, job: { ...x, again: body.status === 'nothing' && !r.third } });
+    }
     if (what === 'stop') { for (const j of jobs.values()) if (['queued', 'working', 'sending'].includes(j.state)) Object.assign(j, { state: 'needs you', code: 'stopped', why: '' }); return ok({ ok: true }); }
     if (method === 'GET' && !id) return ok({ jobs: [...jobs.values()].reverse().map(card), sites: ['greenhouse'], quick: [], today: { sent: 0, limit: 3 }, tailors: false, modes: ['review'] });
     if (method === 'POST' && !id) {

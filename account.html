@@ -1373,9 +1373,9 @@
     var jobStore = ATSJobs.createStore({ sb: sb, user: user, rows: jobsR && jobsR.rows, error: jobsR && jobsR.error });
     function lastResume() { return store.rows[0] || null; }
     readTexts([lastResume() && lastResume().id]).catch(function() {});
-    var applying = null, applyWaits = [];
+    var applying = null, applyWaits = [], replies = null, replyWaits = [];
     jobsPage = ATSJobsPage.mount({
-        applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
+        applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); if (replies) replies.slot(node, job); else replyWaits.push([node, job]); },
         store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
@@ -1411,6 +1411,11 @@
                 },
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             applyWaits.forEach(function(w) { if (w[0].isConnected) applying.slot(w[0], w[1]); }); applyWaits = []; if (jobFeed && jobFeed.paint) jobFeed.paint();
+            // "Any news on these?" (assets/replies.js). It shows nothing while the server does not know the calls, and Apply does not wait for it
+            Promise.all([part('script', '/assets/replies.js?v=1230a'), part('link', '/assets/replies.css?v=1230a')]).then(function() {
+                replies = ATSReplies.mount({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; }, store: jobStore, say: say, stand: applying.stand, before: document.getElementById('todayPart') });
+                replyWaits.forEach(function(w) { if (w[0].isConnected) replies.slot(w[0], w[1]); }); replyWaits = [];
+            }).catch(function() {});
         } catch (e) { applying = null; }
     })();
 

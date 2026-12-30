@@ -1,0 +1,7 @@
+/* replies.css (12-30): "Any news on these?" on top of My jobs, and "I got a reply" on one job (assets/replies.js). The rows use the look of Today (account.css). */
+.rp>p{margin:4px 0 0;color:var(--ink-2)}
+.rp__sub{color:var(--ink-2);font-size:15.5px;overflow-wrap:anywhere}
+.rp__done{font-weight:600}.rp__bad{color:var(--bad,#A11C1C)}
+.rp .due__acts{align-items:center}
+.rp-slot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}.rp-slot:empty{display:none}.rp-slot p{margin:0;color:var(--ink-2)}
+@media (max-width:640px){.rp .job-btn{padding-left:6px;padding-right:6px}.rp-slot .job-btn{flex:1 1 40%}}
