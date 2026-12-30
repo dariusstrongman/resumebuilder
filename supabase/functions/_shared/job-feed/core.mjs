@@ -10,7 +10,7 @@ import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
 import { easy, lift } from './easy.mjs';
 import { isPaper, judge, personOf } from './hard.mjs';
-export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230f', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
+export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230g', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
 const sought = (title, mine) => { const { families, ...rest } = find(title, { mine }); return { families, find: rest }; }, flat = (o) => JSON.stringify(o, Object.keys(o || {}).sort());
 /** One plain line under the search: what was added, and how a slip was read. '' when there is nothing to say. */
@@ -66,7 +66,7 @@ export const weight = (s, posted, now = Date.now()) => (s && s.total ? (s.have +
 /** How near a title is to the one they look for, 0 to 1: a part of the number. */
 export const wanted = (looks, j) => Math.max(closeness(looks, j.title), .8 * nearness(looks, j.title));
 /** Best match: the number on the card decides, and what misses a hard requirement stands under what fits. Then a little for what the number cannot know: how old the posting is, how near the title is to the typed one, the level they typed, one easy to apply to. */
-export const rank = (m, j, fit, looks, now = Date.now()) => (m && m.pct ? m.pct : 40) - (m && m.gaps && m.gaps.length ? (m.gaps[0].kind === 'level' ? 5 : 15) : m && m.low ? 15 : 0) - 6 * (1 - .5 ** ((j.posted ? Math.max(0, now - Date.parse(j.posted)) / 86400000 : 30) / 15)) - [0, 2, 8][levelTier(looks, j.title)] - 15 * (1 - fit) + (looks.remote && j.remote ? 10 : 0) + (lift(j, m, fit) > 1 ? 2 : 0);
+export const rank = (m, j, fit, looks, now = Date.now()) => (m && m.pct ? m.pct : 40) - (m && m.low ? 15 : m && m.gaps && m.gaps.length ? 5 : 0) - 6 * (1 - .5 ** ((j.posted ? Math.max(0, now - Date.parse(j.posted)) / 86400000 : 30) / 15)) - [0, 2, 8][levelTier(looks, j.title)] - 15 * (1 - fit) + (looks.remote && j.remote ? 10 : 0) + (lift(j, m, fit) > 1 ? 2 : 0);
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
   have: score && score.total ? score.have : null, total: score ? score.total : null, pct: score ? score.pct : null, gaps: score && score.gaps.length ? score.gaps : undefined, unsure: score && score.unsure.length ? score.unsure : undefined, over: (score && score.over) || undefined, kind: j.kind, shift: j.shift, few: !j.needs || undefined, near: j.step % 2 === 0 || undefined, easy: easy(j) || undefined, ...extra });
 
