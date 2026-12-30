@@ -156,8 +156,8 @@ export async function answer(ctx, user, body) {
     const sorted = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels(j), j.title); return [j, rank(m, j, fit, looks), j.step, !!(m && (m.low || m.miss)) || !!(j.hard && j.hard.sr), rank(m, { ...j, posted: null }, fit, looks)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id), mixed = mix(sorted, looks, (x) => x[2], (x) => x[0].title), order = (from_ === 'all' ? turns(mixed) : mixed).map((x) => x[0]);
     if (who.pro) {
       // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
-      const from = page * PAGE, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE), of = s.of;
-      if (jobs.length < PAGE && pool.total > pool.jobs.length) { const older = (await rpc('job_feed_pool', { p_user: user, p_max: PAGE - jobs.length, p_skip: Math.max(from, pool.jobs.length), ...which(where) })).jobs, theirs = await scores(older); of = new Map([...of, ...theirs.of]); jobs = jobs.concat(older); }
+      const PAGE_ = ctx.page || PAGE, from = page * PAGE_, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE_), of = s.of;
+      if (jobs.length < PAGE_ && pool.total > pool.jobs.length) { const older = (await rpc('job_feed_pool', { p_user: user, p_max: PAGE_ - jobs.length, p_skip: Math.max(from, pool.jobs.length), ...which(where) })).jobs, theirs = await scores(older); of = new Map([...of, ...theirs.of]); jobs = jobs.concat(older); }
       return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { url: j.apply_url || j.url, ...away(j), level: levelSays(levels(j), j.title) || undefined })), more: Math.max(0, pool.total - from - jobs.length) });
     }
     // free: the first of the same order, picked once a day

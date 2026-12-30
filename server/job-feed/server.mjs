@@ -1,5 +1,6 @@
 // server.mjs (12-30): the door of "Jobs for you" on our own server. Caddy passes https://api.atshack.com/job-feed here over a local socket.
 //   POST /job-feed          the same questions and answers as the Supabase function (core.mjs), plus {action:'forget'}
+//   POST /search            only when INSIDE names a second local socket, and only there: our own Autopilot (inside.mjs)
 //   GET  /job-feed/health   for the watcher: two plain lines, nothing about people
 // This thread checks the sign-in and the limits; worker.mjs threads do the counting. Logged: a code and a time. Never a person, a search, a token or a resume.
 import { createHash } from 'node:crypto';
@@ -9,6 +10,7 @@ import { Worker } from 'node:worker_threads';
 import { address, limiter } from './limits.mjs';
 import { supabase } from './person.mjs';
 import { says } from './health.mjs';
+import { BYTES, gate, read } from './inside.mjs';
 import pg from 'pg';
 
 const env = process.env, need = (k) => env[k] || (console.error('missing ' + k), process.exit(2)), HOME = 'https://www.atshack.com', LISTEN = need('LISTEN');
@@ -76,4 +78,19 @@ const server = createServer({ requestTimeout: 15000, headersTimeout: 10000, keep
 server.maxConnections = 1000;
 if (LISTEN.startsWith('/')) { if (existsSync(LISTEN)) unlinkSync(LISTEN); server.listen(LISTEN, () => { chmodSync(LISTEN, 0o666); note('listening'); }); }
 else server.listen(+LISTEN.split(':')[1], LISTEN.split(':')[0], () => note('listening'));
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { server.close(() => process.exit(0)); server.closeIdleConnections(); setTimeout(() => process.exit(0), 8000).unref(); });
+// ---- the second door, for our own Autopilot: a socket in a folder that only one group may enter. Caddy is not in that group and the path above does not know "/search"
+const within = env.INSIDE ? createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (q, s) => {
+  const say = (status, body, more) => { if (!s.headersSent) { s.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...more }); s.end(JSON.stringify(body)); } if (!q.complete) q.resume(); }; let pass = {};
+  try {
+    if (q.url !== '/search') return say(404, { ok: false, why: 'path' }); if (q.method !== 'POST') return say(405, { ok: false, why: 'method' });
+    const parts = []; let size = 0; for await (const c of q) { size += c.length; if (size > BYTES) return say(413, { ok: false, why: 'size' }, { Connection: 'close' }); parts.push(c); }
+    let b; try { b = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { return say(400, { ok: false, why: 'body' }); }
+    const ask = read(b); if (ask.why) return say(400, { ok: false, why: ask.why });
+    pass = doors.in(b.person); if (!pass.out) return say(429, { ok: false, why: 'busy' }, { 'Retry-After': String(pass.wait) });
+    if (wait.size >= LIMIT.all / 2) return say(503, { ok: false, why: 'busy' }, { 'Retry-After': '5' });      // the people on the page go first
+    const r = await work({ inside: ask }); if (r.code) note('inside failed ' + r.code); return say(r.status, r.body);
+  } catch (e) { if (e.code !== 'ECONNRESET') note('inside failed ' + String(e.code || e.name).slice(0, 40)); return say(500, { ok: false, why: 'server' }); }
+  finally { pass.out?.(); }
+}) : null, doors = gate();
+if (within) { within.maxConnections = 20; if (!env.INSIDE.startsWith('/') || env.INSIDE === LISTEN) { console.error('INSIDE must be its own local socket'); process.exit(2); } if (existsSync(env.INSIDE)) unlinkSync(env.INSIDE); within.on('error', (e) => note('inside door failed ' + e.code)); within.listen(env.INSIDE, () => { chmodSync(env.INSIDE, 0o660); note('inside door open'); }); }
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { within?.close(); within?.closeIdleConnections(); server.close(() => process.exit(0)); server.closeIdleConnections(); setTimeout(() => process.exit(0), 8000).unref(); });
