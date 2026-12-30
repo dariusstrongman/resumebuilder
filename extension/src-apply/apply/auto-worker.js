@@ -57,6 +57,15 @@ const WHY = {
   cut: 'Autopilot was cut off while this one was being sent. Check your email or the page. We will not send it again.',
   noproof: 'The page showed no confirmation. Check your email or the page. We will not send it again.'
 };
+// "duplicate" says what is known about the first time, and no more than that
+async function before(job) {
+  const { autoLog = [] } = await chrome.storage.local.get('autoLog'), { gate = {} } = await chrome.storage.local.get('gate');
+  const last = autoLog.findLast((each) => each.system === job.site.id && each.site.key === job.site.key && each.code !== 'duplicate');
+  if (/^(sent|held)$/.test(last?.step)) return WHY.duplicate;
+  if ((gate.claims || []).some((each) => each.by === 'person' && each.key.startsWith(job.site.id + '|') && each.key.endsWith('|' + job.site.key))) return 'You sent this one yourself, or pressed Submit on it.';
+  if (last?.pressed === false) return 'We stopped this one just before sending it, and it was not sent. Please finish it yourself.';
+  return 'We pressed the button for this one before and saw no confirmation. Check your email or the page. We will not send it again.';
+}
 function finish(job, step, code, more = {}) {
   Object.assign(job, { step, code, why: WHY[code] || '', endedAt: now(), nonce: '', ...more });
 }
@@ -211,7 +220,7 @@ export const pageMessages = {
     } catch (_) { yes = { ok: false, reason: 'no-server' }; }
     if (!yes?.ok) {
       if (/^(daily|no-server|off)$/.test(yes?.reason)) auto.run.state = 'paused';
-      await end(auto, job, 'needs', WHY[yes?.reason] ? yes.reason : 'off', { gate: yes?.reason });
+      await end(auto, job, 'needs', WHY[yes?.reason] ? yes.reason : 'off', { gate: yes?.reason, ...(yes?.reason === 'duplicate' ? { why: await before(job) } : {}) });
       soon();
       return { press: false, why: job.why };
     }
