@@ -74,6 +74,7 @@
         jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state]; }); if (Array.isArray(a.sites)) sites = a.sites; trouble = ''; signedOut = false; missed = 0; loaded = true;
         jobs.forEach(function (x) { if (busy[x.id] === 'send' && x.state !== 'check') delete busy[x.id]; if (mine && mine.id === x.id) mine = null; if (x.state === 'sent') book(x); });
       } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
+      if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
       paint(); var going = moving() || Object.keys(busy).length;
       if (!document.hidden && !signedOut && (missed ? missed < 20 : going)) timer = setTimeout(look, missed ? Math.min(60000, EVERY * missed) : EVERY);
     }
@@ -99,9 +100,10 @@
       if (signedOut) return o.say(NO.link, null, true);
       var m = moving(); if (m && !todo(m).length) return o.say('We do one at a time. ' + name(m) + ' is still on its way.', [['Look at it', function () { open(m.id); }]]);
       // the one-time setup, before the first application only. It calls next() after saving, or for "Skip for now"; without it Apply starts right away
-      if (o.setup && !skipped) { try { if (meState !== 'ok') await readMe(); } catch (e) { return start(job); } if (!(me && me.approved)) return o.setup({ job: job, me: me, yesWords: yesWords, about: function () { return Promise.resolve(o.text(job.resume)).then(about); }, save: async function (next) { var a = await o.calls.saveMe(next); if (!a.ok) throw new Error('server'); me = next; form = null; }, next: function () { skipped = true; return start(job); } }); }
+      if (o.setup && !skipped) { try { if (meState !== 'ok') await readMe(); } catch (e) { return start(job); } if (!(me && me.approved)) return o.setup(forSetup(job.resume, { job: job, next: function () { skipped = true; return start(job); } })); }
       return start(job);
     }
+    function forSetup(resume, more) { return Object.assign({ me: me, yesWords: yesWords, about: function () { return Promise.resolve(resume ? o.text(resume) : '').then(about); }, save: async function (next) { var a = await o.calls.saveMe(next); if (!a.ok) throw new Error('server'); me = next; form = null; if (view === 'answers') answers(); } }, more); }
     // it starts right after the press. The resume and the account say who applies; only what is in neither is asked first
     async function start(job) {
       var id; try { id = job.id || await job.row(); } catch (e) { return o.say('That did not work. Nothing was sent. Try again.', null, true); }
@@ -144,7 +146,7 @@
     }
     function slot(node, j) { if (!takes(j.url)) return; var z = { node: node, j: j, use: '' }; slots.push(z); fillSlot(z); }
     function fillSlot(z) {
-      var s = stand(z.j.id), j = o.store.get(z.j.id) || z.j; z.node.replaceChildren(); z.node.className = 'ap-slot'; if (s) return void add(z.node, el('span', 'ap__state ap__state--' + s.kind, s.word), button('jf-second', s.kind === 'you' ? 'Finish it' : 'Look at it', function () { open(z.j.id); }));
+      var s = stand(z.j.id), j = o.store.get(z.j.id) || z.j, k = (s ? s.word : '') + '|' + j.stage; if (z.key === k && z.node.firstChild) return; z.key = k; z.node.replaceChildren(); z.node.className = 'ap-slot'; if (s) return void add(z.node, el('span', 'ap__state ap__state--' + s.kind, s.word), button('jf-second', s.kind === 'you' ? 'Finish it' : 'Look at it', function () { open(z.j.id); }));
       if (j.stage !== 'saved') return; var list = o.resumes(), pick; z.use = z.use || (list.some(function (r) { return r.id === j.resumeId; }) ? j.resumeId : o.best()); if (!z.use) return;
       if (list.length > 1) { pick = el('select'); pick.setAttribute('aria-label', 'Resume to send'); list.forEach(function (r) { var q = el('option', '', r.name); q.value = r.id; pick.append(q); }); pick.value = z.use; pick.addEventListener('change', function () { z.use = pick.value; }); }
       add(z.node, pick, button('btn btn--main ap-slot__go', 'Apply for me', async function (b) { b.disabled = true; await press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: z.use }); b.disabled = false; }), el('p', '', 'We fill in the company\u2019s form for you.'));
@@ -198,13 +200,13 @@
     // the answer stays with the application on our server. Without the server it stays here and goes along with Send
     function answered(x, what, key) {
       var d = draft(x); d.done[key] = 1; shown = ''; paint();
-      if (what.remember) known(what); waits++; chain = chain.then(function () { return o.calls.answer(x.id, what); }).then(function (r) { if (!r.ok) throw new Error('server'); if (r.job) { d.seen = r.job.seen; if (now === x.id) o.view.dataset.seen = r.job.seen; } if (r.job && r.job.id === x.id) { jobs = jobs.map(function (z) { return z.id === x.id ? r.job : z; }); } if (what.remember) meState = ''; }).catch(function (e) { if (lost(e)) o.say('No connection. Your answer is kept on this page and goes along when you press Send.'); }).then(function () { waits--; paint(); soon(); });
+      if (what.remember) { var f_ = known(what); if (f_) { what.facts = f_; me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts, f_); } } waits++; chain = chain.then(function () { return o.calls.answer(x.id, what); }).then(function (r) { if (!r.ok) throw new Error('server'); if (r.job) { d.seen = r.job.seen; if (now === x.id) o.view.dataset.seen = r.job.seen; } if (r.job && r.job.id === x.id) { jobs = jobs.map(function (z) { return z.id === x.id ? r.job : z; }); } if (what.remember) meState = ''; }).catch(function (e) { if (lost(e)) o.say('No connection. Your answer is kept on this page and goes along when you press Send.'); }).then(function () { waits--; paint(); soon(); });
     }
     // two answers every form asks for in its own words: kept as what they mean, so the next form does not ask again. Only when the words leave no doubt
     function known(w) {
       var t = String(w.ask), yes = w.answer === 'Yes', no = w.answer === 'No', f = null, us = /\b(in the (U\.?S\.?A?\.?|United States))(?=\W|$)/i.test(t);
       if ((yes || no) && us && /\b(authori[sz]ed|allowed|eligible) to (legally |lawfully )?work\b/i.test(t) && !/sponsor|without|not\b/i.test(t)) f = { workUS: yes ? 'yes' : 'no' }; if (no && /sponsor/i.test(t) && /\bnow or in the future\b/i.test(t) && !/without|not\b/i.test(t)) f = { sponsor: 'never' };
-      if (f) { me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts, f); o.calls.saveMe(me).catch(function () {}); }
+      return f;
     }
     function askNow(x, c, h) {
       var t = todo(x)[0], d = draft(x);
@@ -216,10 +218,10 @@
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
     function page(top, note) {
-      var x = card(now), p = !x && mine && mine.id === now ? mine : null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s, left.length ? (left[0].q || left[0].a).ask || left[0].a.text : '', p ? p.need.length : '', x ? x.step : '', x ? x.seen : '', x ? x.live : '', x ? x.copy : '', p ? p.why : '', loaded, trouble].join('|'), same = o.view.dataset.key === key && !note; if (same && !top) return;
+      var x = card(now), p = !x && mine && mine.id === now ? mine : null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s, left.length ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : '', p ? p.need.length : '', x ? x.step : '', x && s !== 'ask' ? x.seen : '', x ? x.live : '', x ? x.copy : '', p ? p.why : '', loaded, trouble].join('|'), same = o.view.dataset.key === key && !note; if (same && !top) return;
       var y_ = root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check|') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
       var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
-      var facts = el('p', 'ck__facts', [j.title, j.company].filter(Boolean).join(', ')); function words(t) { h.textContent = t; }
+      var facts = el('p', 'ck__facts', [j.title, /^(ask|who)$/.test(s) && j.company].filter(Boolean).join(', ')); function words(t) { h.textContent = t; }
       if (!s) {
         words(loaded ? 'This application is not here any more' : trouble ? 'This did not load' : 'One moment'); add(c, h, el('p', '', loaded ? 'You can look it up in My jobs.' : trouble || 'Looking up your application.')); if (trouble && !signedOut) acts.append(button('submit-btn', 'Try again', look)); if (signedOut) { var a = el('a', 'submit-btn submit-btn--inline', 'Sign in'); a.href = '/login.html'; acts.append(a); } add(c, acts);
       } else if (s === 'who') {
@@ -230,7 +232,7 @@
         add(c, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); c.append(el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
         var going = s === 'sending'; words(going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
-        add(c, h, facts, steps((x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', going ? 'This takes up to a minute.' : 'This takes about a minute. You can leave this page, it goes on without you.'), acts);
+        add(c, h, facts, steps((x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', going ? 'This takes up to a minute.' : 'This takes about a minute. You can leave this page. Nothing is sent before you press Send.'), acts);
       } else if (s === 'refused') {
         words('It did not start'); add(c, h, facts, el('p', '', p.why), add(acts, button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Back', function () { mine = null; paint(); leave(); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
       } else if (s === 'check') foot = check(x, c, h, note);
@@ -289,6 +291,7 @@
       var ck = el('div', 'ck'), c = el('section', 'ck__card'), h = el('h1', '', 'My answers'); h.tabIndex = -1; ck.append(c); c.append(h);
       function put(foot) { o.view.dataset.key = ''; add(ck, foot); o.view.replaceChildren(bar('My answers'), ck); if (top) h.focus({ preventScroll: true }); }
       if (meState !== 'ok') { c.append(el('p', 'ck__facts', meState === 'bad' ? 'Your answers did not load.' : 'Loading your answers.')); if (meState === 'bad') c.append(button('jf-second', 'Try again', function () { meState = ''; answers(); })); put(); if (meState === '' || meState === 'wait') { if (meState === '') readMe().catch(function () {}).then(function () { if (view === 'answers') answers(top); }); } return; }
+      if (o.setup) { c.append(el('p', 'ck__facts', 'We use these for every company\u2019s form.'), button('submit-btn ap-agree', me ? 'Change your setup answers' : 'Set up your answers', function () { o.setup(forSetup(o.best(), { edit: true })); })); rest(); return put(); }
       if (!form) {
         form = { profile: Object.assign({}, me && me.profile), facts: facts(), yes: me ? me.yes : null, dirty: false };
         c.append(el('p', 'ck__facts', 'Loading your answers.')); put(); var id = o.best(), f_ = form; Promise.resolve(id ? o.text(id) : '').catch(function () { return ''; }).then(function (t) { if (form !== f_) return; form.profile = Object.assign(about(t), form.profile); if (view === 'answers') answers(top); }); return;
@@ -306,8 +309,11 @@
       var own = el('fieldset', 'ap__q'), now_ = PRIVATE.some(function (k) { return f.facts[k] === 'ask'; }) ? 'ask' : 'decline'; PRIVATE.forEach(function (k) { f.facts[k] = now_; });
       add(own, el('legend', '', 'Race, gender, disability and veteran status'), el('small', '', 'Companies may ask, and you never have to say.'), choice('meown', { decline: 'Decline to answer', ask: 'Ask me each time' }, now_, function (v) { PRIVATE.forEach(function (k) { f.facts[k] = v; }); f.dirty = true; count(); })); add(c, el('h2', '', 'Private questions'), own);
       if (yesWords) { var box = el('div', 'ck__agree'), text = el('p', 'ck__text', yesWords), l = el('label', 'ck__tick'), i = el('input'); text.id = 'meYes'; i.type = 'checkbox'; i.checked = !!f.yes; i.setAttribute('aria-describedby', 'meYes'); i.addEventListener('change', function () { f.yes = i.checked ? { words: yesWords, at: Date.now() } : null; f.dirty = true; count(); }); add(c, el('h2', '', 'Standard boxes'), add(box, text, add(l, i, el('span', '', 'Yes, do this for me'))), el('p', 'ck__empty', 'Leave it off and we ask you each time.')); }
+      rest();
+      function rest() {
       if (kept.length) { c.append(el('h2', '', 'Answers you kept')); kept.forEach(function (k, at) { var r = el('div', 'ap-kept'), del = button('jf-plain', 'Delete', async function () { del.disabled = true; try { await o.calls.forget(k.ask); kept.splice(at, 1); answers(); o.say('Deleted.'); } catch (e) { del.disabled = false; o.say('Not deleted. Check your connection and try again.', null, true); } }); del.setAttribute('aria-label', 'Delete the answer to: ' + k.ask); c.append(add(r, add(el('div'), el('span', '', k.ask), el('b', '', k.answer)), del)); }); }
       if (me || kept.length) { var sure = el('div', 'ck__sure'), all = button('jf-plain', 'Delete everything here', function () { sure.replaceChildren(el('b', '', 'Delete all your answers and applications on our server?'), button('jf-second', 'Yes, delete', async function (b) { b.disabled = true; try { await o.calls.dropMe(); me = null; kept = []; form = null; jobs = []; paint(); leave(); o.say('Deleted. My jobs stays as it is.'); } catch (e) { b.disabled = false; o.say('Not deleted. Check your connection and try again.', null, true); } }), button('jf-plain', 'Keep it', function () { sure.replaceChildren(all); all.focus(); })); sure.querySelector('button').focus(); }); c.append(add(sure, all)); }
+      }
       var foot = el('div', 'ck__foot'), said_ = el('p', 'ap__left'), save = button('submit-btn', 'Save', done, 'save'); said_.setAttribute('role', 'status');
       function open_() { return [].filter.call(c.querySelectorAll('[data-need=email],[data-need=phone]'), function (z) { var v = f.profile[z.dataset.need] || ''; return v && !(z.dataset.need === 'email' ? /^\S+@\S+\.\S{2,}$/.test(v) : v.replace(/\D/g, '').length >= 10); }); }
       function count() { var k = open_().length, t = k ? 'One answer looks incomplete' : f.dirty ? 'Not saved yet' : me ? 'Saved' : ''; if (said_.textContent !== t) said_.textContent = t; save.classList.toggle('is-off', !!k); }
