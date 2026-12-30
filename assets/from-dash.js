@@ -29,7 +29,9 @@
   nav.setAttribute('aria-label', 'Your account'); TABS.forEach(function (t) { nav.appendChild(link('#' + t[0], t[1])); });
   back.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   words.textContent = 'Back to ' + name; back.appendChild(words); back.title = 'Back to ' + name;
-  box.appendChild(logo); box.appendChild(nav); box.appendChild(back); bar.appendChild(box); here.parentNode.insertBefore(bar, here.nextSibling);
+  box.appendChild(logo); box.appendChild(nav); box.appendChild(back); bar.appendChild(box); 
+  if (here.parentNode === document.head) document.write(bar.outerHTML);      // a page without a <body> tag of its own: written out, the bar opens the body
+  else here.parentNode.insertBefore(bar, here.nextSibling);
   // the page's own "Go to dashboard" links lead to the same place
   document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('main a[href="/account.html"]'), function (a) { a.href = page + from.back; }); });
 })();
