@@ -49,7 +49,7 @@ module.exports = [
     ['Job Application Questions', [ask(['pills', 'Will you now or in the future require sponsorship for employment visa status?', YN], ['pills', 'Can you perform the essential functions of the job with or without reasonable accommodation?', YN], ['select', 'What is your highest level of education?', ['High School Diploma or GED', "Associate's Degree", "Bachelor's Degree", "Master's Degree", 'Doctorate']], ['textarea', 'What is your current job title?'], ['textarea', 'Who is your current employer?'], ['textarea', 'Desired hourly rate']) ]],
     ['Experience', [work(true)]],
     ['More About You', [docs(), veteran]]]),
-  flow('oracle-03', 'first', { like: 'beauty stores', job: 'Beauty Advisor', number: '96094', site: 'CX_4001', onePage: true }, [
+  flow('oracle-03', 'first', { like: 'beauty stores', job: 'Beauty Advisor', number: '96094', site: 'CX_4001', onePage: true, codes: false }, [
     ['Personal Info', [contact(['title']), address('short')]],
     ['Job Application Questions', [ask(['textarea', 'Current company', null, false], ['textarea', 'LinkedIn profile URL', null, false], ['textarea', 'Name of the Harbor Co employee who referred you', null, false], ['pills', 'Do you have reliable transportation?', YN], ['multipills', 'Which days can you work?', ['Weekdays', 'Weekends']])]],
     ['Experience', [school(true), work(true)]],
@@ -59,7 +59,7 @@ module.exports = [
     ['Job Application Questions', [ask(['radio', 'I am unable to provide proof that I may work in this country', YN], ['select', 'Which state do you live in?', ['California', 'Illinois', 'Texas', 'Washington', 'West Virginia']], ['checks', 'I can work these days', ['Monday', 'Tuesday', 'Wednesday', 'Saturday', 'Sunday']], ['textarea', 'City of the store you want to work in'])]],
     ['Experience', [work(false)]],
     ['More About You', [docs(false), disability]]]),
-  flow('oracle-05', 'first', { like: 'grocery stores', job: 'Floral Manager', number: '807425', site: 'CX_1001', onePage: true, sms: true }, [
+  flow('oracle-05', 'first', { like: 'grocery stores', job: 'Floral Manager', number: '807425', site: 'CX_1001', onePage: true, sms: true, free: true }, [
     ['Personal Info', [contact(), address('county')]],
     ['Job Application Questions', [ask(['radio', 'Have you been convicted of a felony in the last seven years?', YN], ['textarea', 'Emergency contact name'], ['textarea', 'Emergency contact phone number'], ['textarea', 'Most recent employer', null, false], ['textarea', 'Most recent job title', null, false], ['radio', 'Are you willing to take a drug test?', YN], ['radio', 'By selecting Yes I certify that my answers are true', ['Yes', 'No']])]],
     ['Experience', [school(false), work(false, { kind: 'text', name: 'supervisorName', label: 'Supervisor Name', required: true })]],
@@ -88,7 +88,7 @@ module.exports = [
     ['Job Application Questions', [ask(['pills', 'Do you NOT need a visa to work in the United States?', YN], ['textarea', 'Present employer', null, false], ['textarea', 'Reason for leaving your last employer', null, false], ['select', 'State', ['Illinois', 'Texas', 'Virginia', 'Washington']], ['textarea', 'Your name as it appears on your license'])]],
     ['Experience', [work(false), school(true)]],
     ['More About You', [docs(), race, disability, veteran]]]),
-  flow('oracle-11', 'second', { like: 'hospitals', job: 'Case Manager', number: '45748', site: 'harbor-careers', onePage: false, sms: true }, [
+  flow('oracle-11', 'second', { like: 'hospitals', job: 'Case Manager', number: '45748', site: 'harbor-careers', onePage: false, sms: true, codes: false }, [
     ['Personal Info', [contact(['middle']), address('full')]],
     ['Work and Education History', [work(true), school(true), licenses(false)]],
     ['More About You', [docs(), misc('References')]],

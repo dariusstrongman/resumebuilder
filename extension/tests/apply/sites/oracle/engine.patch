@@ -1,0 +1,145 @@
+--- a/extension/src-apply/apply/fill.js
++++ b/extension/src-apply/apply/fill.js
+@@ -1,7 +1,7 @@
+ // Fills in an application form with what we know for sure, and lists the rest for the person.
+ // It works from a short list of questions it may answer. Everything else stays empty, whatever it says.
+ // It has no way to send the form: it never clicks a button or a link, never presses a key, and while it works a send is stopped.
+-globalThis.applyFill = (() => {
++globalThis.applyFill ||= (() => {   // the page's address changes without a reload: our script comes again and must not forget what the person typed
+   const { MONTHS } = applyPerson;
+   const site = Object.values(globalThis.applySites || {}).find((each) => each.host.test(location.hostname)) || {};   // what is special on this system
+   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+@@ -91,7 +91,8 @@
+     const items = [];
+     const groups = new Map();
+     let section = '', home = null;
+-    for (const el of form.querySelectorAll(HEADING + ',input,select,textarea')) {
++    for (const el of form.querySelectorAll([HEADING, 'input,select,textarea', site.controls].filter(Boolean).join())) {
++      if (site.controls && el.matches(site.controls)) { if (seen(el)) items.push({ el, kind: 'own', ask: questionOf(el), section, name: el.id || '' }); continue; }   // an answer that is not an input field
+       if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) { section = oneLine(el.textContent).slice(0, 160); home = el.closest('[class*="education--container"],[class*="employment--container"]'); continue; }
+       if (home && !home.contains(el)) { home = null; section = ''; }   // the school block ends, the company's own questions go on
+       const type = el.type;
+@@ -129,6 +130,7 @@
+       return {};
+     }
+     if (item.kind === 'choice') return {};
++    if (item.kind === 'own' && item.el.getAttribute('role') !== 'radiogroup') return {};
+     if (/reference|emergency|referr|supervisor|manager|spouse|parent|guardian|relative|next of kin/i.test(item.section)) return {};   // someone else's name and phone
+     const inSchool = /^education/i.test(item.section), inWork = /^(employment|work (experience|history)|experience)/i.test(item.section);
+     const number = +(item.name.match(/-(\d+)$/)?.[1] || 0);
+@@ -216,6 +218,12 @@
+     for (const type of ['mousedown', 'mouseup', 'click']) area.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, view: window }));
+     return true;
+   }
++  // the few buttons a system names in `taps`: an answer drawn as a button, "Add" and "Save" of a small form. Never one that sends or goes on
++  function tap(el) {
++    if (!el || !site.taps || !el.matches(site.taps) || el.disabled || !seen(el) || el.type === 'submit' && !el.closest('.profile-item-footer') || el === site.submit?.(document) || el === site.next?.(document)) return false;
++    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
++    return true;
++  }
+   function attach(el, file) {
+     const bytes = Uint8Array.from(atob(file.base64), (char) => char.charCodeAt(0));
+     const box = new DataTransfer();
+@@ -288,12 +296,12 @@
+     return key === 'phone' ? digits(now) === digits(want.text) : want.test(now) || !!want.also?.(now);
+   }
+ 
+-  const tools = { until, wait, press, put, send, seen, oneLine, norm, same };
++  const tools = { until, wait, press, tap, put, send, seen, oneLine, norm, same, degree: (kind, option) => !!DEGREES[kind]?.test(norm(option).replace(/-/g, ' ')) };
+ 
+   async function run({ form, me, resume, letter }) {
+     const stop = (event) => { event.preventDefault(); event.stopImmediatePropagation(); };
+     window.addEventListener('submit', stop, true);
+-    const report = { filled: [], left: [] };
++    const report = { filled: [], left: [], plan: [] };
+     try {
+       let items = collect(form);
+       // Files first: some forms read the resume themselves and write in the other fields
+@@ -307,13 +315,19 @@
+         attach(slot.el, file);
+         await until(() => slot.el.files?.[0]?.name === file.name || area.textContent.includes(file.name), 3000);
+         if ((slot.el.isConnected && slot.el.files?.[0]?.name === file.name) || area.textContent.includes(file.name)) { slot.sent = true; report.filled.push({ key, label: slot.label, value: file.name, el: area }); }
+-        await site.afterAttach?.(area, tools);
++        if (await site.afterAttach?.(area, tools) === false && slot.sent) { report.filled.pop(); report.left.push({ label: slot.label, why: '', open: false, required: slot.required, el: area, item: { ...slot, all: [] } }); }   // the page did not take the file
+       }
+       const done = new Set(report.filled.map((each) => each.key));
+-      items = collect(form);
+-      const plan = [];
++      if (site.tiles) { const more = await site.tiles({ form, me, tools, files: [resume?.name, letter?.name] }); report.filled.push(...more.filled); report.left.push(...more.left); }   // jobs and schools that are saved one by one
++      const plan = [], met = new Set();
+       const used = new Set();   // a second "Phone" further down is usually someone else's
++      // an answer can bring new fields (another country, a follow-up question): look again until there are none, four times at most
++      for (let turn = 0; turn < 4; turn++) {
++      items = collect(form).filter((item) => !met.has(item.el));
++      if (!items.length) break;
+       for (const item of items) {
++        if (!item.el.isConnected) continue;
++        met.add(item.el); item.all?.forEach((el) => met.add(el));
+         const what = decide(item);
+         if (/^(first|last|full|email|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
+         if (done.has(what.key) && item.kind === 'file') continue;
+@@ -322,16 +336,18 @@
+         if (want && !theirs.has(item.el) && !(now && check(item, want, what.key))) {
+           const good = await fillOne(item, want, what.key, me).catch(() => false);
+           if (good) { plan.push({ item, want, key: what.key }); continue; }
+-          if (item.kind !== 'pick' && item.kind !== 'select' && !theirs.has(item.el) && valueNow(item) === want.text) put(item.el, '');
++          if (item.kind !== 'pick' && item.kind !== 'select' && item.kind !== 'own' && !theirs.has(item.el) && valueNow(item) === want.text) put(item.el, '');
+         } else if (want && now) { plan.push({ item, want, key: what.key }); continue; }
+         report.left.push({ label: item.label, why: what.never || '', open: !!what.open, required: item.required, el: item.el, item, byPage: !!valueNow(item) && !theirs.has(item.el) });
+       }
++      }
++      report.left = report.left.filter((each) => !each.item?.el || each.item.el.isConnected);   // rows the page has replaced
+       // read it all back once the page has settled: a field that did not keep its value is the person's
+       await wait(700);
+       for (const { item, want, key } of plan) {
+         if (item.el.isConnected && !check(item, want, key) && !theirs.has(item.el)) await fillOne(item, want, key, me).catch(() => false);
+-        if (item.el.isConnected && check(item, want, key)) report.filled.push({ key, label: item.label, value: valueNow(item), el: item.el });
+-        else report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item });
++        if (item.el.isConnected && check(item, want, key)) { report.filled.push({ key, label: item.label, value: valueNow(item), el: item.el }); report.plan.push({ item, want, key }); }
++        else if (item.el.isConnected) report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item });
+       }
+     } finally {
+       window.removeEventListener('submit', stop, true);
+@@ -339,7 +355,15 @@
+     return report;
+   }
+ 
++  // once more, just before the person leaves the page: what no longer holds our value goes back on their list
++  function again(report) {
++    const lost = report.plan.filter(({ item, want, key }) => !theirs.has(item.el) && !(item.el.isConnected && check(item, want, key)));
++    for (const { item } of lost) { report.filled = report.filled.filter((each) => each.el !== item.el); if (item.el.isConnected) report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item }); }
++    report.plan = report.plan.filter((each) => !lost.includes(each));
++    return lost.length;
++  }
++
+   const formOf = () => site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
+     .sort((a, b) => b.querySelectorAll('input,select,textarea').length - a.querySelectorAll('input,select,textarea').length)[0] || null;
+-  return { run, collect, decide, formOf, valueNow, norm, write: put, site };
++  return { run, again, collect, decide, formOf, valueNow, norm, write: put, site };
+ })();
+--- a/extension/src-apply/apply/panel.js
++++ b/extension/src-apply/apply/panel.js
+@@ -107,9 +107,11 @@
+   if (!job.here) return host.remove();
+   show('Filling in your application', make('p', { textContent: 'This takes a few seconds. Please wait before you type.' }));
+   const { site } = applyFill;
+-  const BLOCK = { signin: 'Sign in on this page first', code: 'Enter the code on this page first', captcha: 'Answer the check on this page first' };
++  const BLOCK = { signin: 'Sign in on this page first', code: 'Enter the code on this page first', captcha: 'Answer the check on this page first', applied: 'You already applied for this job', closed: 'This job is closed' };
+   let form = null;
+   for (let i = 0; !(form = applyFill.formOf()); i++) {
++    const end = site.ended?.();
++    if (end) return show(BLOCK[end], make('p', { textContent: name }));
+     const block = site.stop?.();   // the person's own account and checks are theirs. We wait and go on after
+     if (block) show(BLOCK[block], make('p', { textContent: 'We never see or fill in passwords or codes. When the form shows, we go on.' }));
+     else if (i > 40 && !site.step) break;
+@@ -137,4 +139,10 @@
+   const pressed = (event) => { if (event.isTrusted) { say('apply.pressed'); setTimeout(askSent, 2500); } };
+   form.addEventListener('submit', pressed, true);
+   form.addEventListener('click', (event) => { if (event.target.closest?.('button[type="submit"],input[type="submit"],#btn-submit')) pressed(event); }, true);
++  // a send button outside the form, and the last look at our answers before a page is left
++  document.addEventListener('click', (event) => {
++    const send = site.submit?.(form), next = site.next?.(form);
++    if (report && (next?.contains(event.target) || send?.contains(event.target)) && applyFill.again(report)) list();
++    if (send && !form.contains(send) && send.contains(event.target)) pressed(event);
++  }, true);
+ })();
