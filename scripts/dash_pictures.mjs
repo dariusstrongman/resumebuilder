@@ -5,7 +5,7 @@ import { STATES } from './dash_states.mjs';
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, dir = process.argv[2]; mkdirSync(dir, { recursive: true });
 const e = await engine(arg('--browser', 'chromium')); let bad = 0;
 for (const width of arg('--width', '390,768,1440').split(',').map(Number)) for (const [id, s] of Object.entries(STATES)) {
-  const w = await world(structuredClone({ ...s, fail: null })); w.fail = s.fail || null; const t = await e.tab(width);
+  const w = await world(structuredClone({ ...s, fail: null, feed: null })); w.fail = s.fail || null; w.feed = s.feed || null; const t = await e.tab(width);
   try {
     for (const tab of arg('--tabs', 'jobs,resumes,plan,settings').split(',')) {
       await t.go('about:blank'); await t.go(w.url + '/account.html#' + tab); await t.ready(); await new Promise((r) => setTimeout(r, 250));

@@ -14,11 +14,17 @@
 
 /* which one costs least */
 .pick{padding:24px 28px 26px}.dash .pick h2,.dash .buy h2{margin:0;font:600 24px/1.25 var(--f-disp)}.pick__row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px 48px;margin-top:14px}
-.pick__set{display:flex;align-items:center;gap:16px}.pick__set output{flex:none;min-width:2ch;font:600 34px/1 var(--f-disp);font-variant-numeric:tabular-nums lining-nums;text-align:right}.dash .pick__set input[type=range]{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--field);cursor:pointer}
+.pick__set{display:flex;align-items:center;gap:16px}.pick__set output{flex:none;min-width:2ch;font:600 34px/1 var(--f-disp);font-variant-numeric:tabular-nums lining-nums;text-align:right}.pick__line{flex:1;min-width:0}
+.dash .pick__set input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;border-radius:99px;background:none;box-shadow:none;cursor:pointer;--fill:calc(22px + (100% - 44px)*var(--at,.18))}
+.dash .pick__set input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--field) var(--fill),var(--line-2) var(--fill))}
+.dash .pick__set input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-18px;border:0;border-radius:50%;background:radial-gradient(circle,#fff 0 6px,var(--field) 6.6px 15px,rgba(11,31,58,0) 15.7px);box-shadow:none}
+.dash .pick__set input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--field) var(--fill),var(--line-2) var(--fill))}
+.dash .pick__set input[type=range]::-moz-range-thumb{width:44px;height:44px;border:0;border-radius:50%;background:radial-gradient(circle,#fff 0 6px,var(--field) 6.6px 15px,rgba(11,31,58,0) 15.7px)}
+.pick__marks{position:relative;height:22px;color:var(--ink-3);font-size:14.5px;font-variant-numeric:tabular-nums}.pick__marks span{position:absolute;top:0;left:calc(22px + (100% - 44px)*var(--at));transform:translateX(-50%)}
 .pick__say{min-height:3em;margin:0;font-size:17px;line-height:1.5}.pick__say strong{display:block}
 
 /* the two things you can buy, or for Pro the bill and the codes */
-.buys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.buy{display:flex;flex-direction:column;align-items:flex-start;padding:26px 28px 28px}.buy.is-best{border-color:var(--field);box-shadow:inset 0 0 0 1px var(--field)}
+.buys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.buy{display:flex;flex-direction:column;align-items:flex-start;padding:26px 28px 28px}.buy.is-best{border-color:var(--field);box-shadow:inset 0 0 0 1px var(--field)}.dash .buy.is-best :is(#planCta,#buyPackBtn){background:var(--field);border-color:var(--field);color:#fff}.dash .buy.is-best :is(#planCta,#buyPackBtn):hover{background:var(--field2)}
 .buy__top{display:flex;align-items:center;gap:12px;min-height:30px}.buy__tag{padding:5px 11px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font-weight:700;font-size:14px}.buy__tag[hidden]{display:none}
 .buy__price{margin:10px 0 0;font-size:16.5px;color:var(--ink-2)}.buy__price strong{margin-right:6px;font:600 30px/1.2 var(--f-disp);color:var(--ink)}.buy__price [hidden]{display:none}
 .buy__list{display:grid;gap:9px;margin:16px 0 0;padding:0;list-style:none;line-height:1.45}.buy__list li{position:relative;padding-left:28px}.buy__list li::before{content:"";position:absolute;left:4px;top:.28em;width:6px;height:11px;border:solid var(--ok);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
@@ -28,7 +34,7 @@
 .code{width:100%;margin-top:14px;padding-top:18px;border-top:1px solid var(--line)}.code label{display:block;margin-bottom:6px;font-weight:600}.code__row{display:flex;gap:10px}.code__row input{flex:1 1 0;min-width:0}.code__msg{margin:8px 0 0;color:var(--ink-2);font-size:15px}.code__msg.is-err{color:var(--bad);font-weight:600}
 
 /* Pro: the bill in one line of facts, the codes in one line under it */
-.buys.is-bill{grid-template-columns:minmax(0,1fr)}.is-bill .buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 32px;align-items:center}.is-bill .buy__do{grid-column:2;grid-row:1/3;margin:0;padding:0}.is-bill .bill{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.is-bill .bill div{display:block;padding:0;border:0}.is-bill .bill dt{font-size:15.5px}.is-bill .bill dd{margin-top:3px;font-size:19px}
+.buys.is-bill{grid-template-columns:minmax(0,1fr)}.is-bill .buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 32px;align-items:center}.is-bill .buy__do{grid-column:2;grid-row:1/3;margin:0;padding:0}.is-bill .bill{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.is-bill .bill div{display:block;padding:0;border:0}.is-bill .bill dt{font-size:15.5px}.is-bill .bill dd{margin-top:3px;font-size:19px}
 .is-bill .buy__top{grid-column:1}.is-bill .buy__p{grid-column:1/-1;margin-top:14px}.is-bill .buy__price{grid-column:1;margin-top:4px}.is-bill .buy__price strong{font-size:22px}.is-bill #packCard .buy__p{margin-top:2px}.is-bill .code{grid-column:1/-1;margin-top:20px}.is-bill .buy__do{align-self:start}
 
 /* Settings: what it is about on the left, the thing itself on the right */
@@ -46,7 +52,7 @@
 .is-loading .have{min-height:232px}.is-loading .buys,.is-loading .pick,.is-loading #planTrust{display:none}.is-loading #planView,.is-loading #settingsView{min-height:100vh}.is-loading .set~.set{visibility:hidden}
 
 @media (max-width:900px){.set{grid-template-columns:minmax(0,1fr);padding:22px 0}.have{grid-template-columns:minmax(0,1fr)}.have__do{flex-direction:row;flex-wrap:wrap}.pick__row{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:760px){.buys{grid-template-columns:minmax(0,1fr)}.is-bill .buy{display:flex;align-items:flex-start}.is-bill .buy__do{align-self:stretch;margin-top:0;padding-top:20px}.is-bill .buy__do{order:3}.is-bill .code{order:4}.is-bill .bill{grid-template-columns:minmax(0,1fr);gap:0;margin-top:14px;padding-top:4px}.is-bill .bill div{display:grid;grid-template-columns:120px minmax(0,1fr);padding:11px 0;border-top:1px solid var(--line)}.is-bill .bill div:first-child{border-top:0}.is-bill .bill dd{margin:0;font-size:17px}.plan-real{gap:14px}}
+@media (max-width:760px){.buys{grid-template-columns:minmax(0,1fr)}.buy.is-best{order:-1}.is-bill .buy{display:flex;align-items:flex-start}.is-bill .buy__do{align-self:stretch;margin-top:0;padding-top:20px}.is-bill .buy__do{order:3}.is-bill .code{order:4}.is-bill .bill{grid-template-columns:minmax(0,1fr);gap:0;margin-top:14px;padding-top:4px}.is-bill .bill div{display:grid;grid-template-columns:120px minmax(0,1fr);padding:11px 0;border-top:1px solid var(--line)}.is-bill .bill div:first-child{border-top:0}.is-bill .bill dd{margin:0;font-size:17px}.plan-real{gap:14px}}
 @media (max-width:640px){.dash .page-h h1{font-size:30px;line-height:38px}.page-h,.set__t{padding:0 4px}.have{padding:22px 20px 22px}.have__big strong{font-size:58px}.have__big.is-words strong{font-size:30px}.have__do .btn{flex:1 1 100%}.pick,.buy{padding:20px 18px 22px}.buy__do{width:100%}.buy__do .submit-btn{flex:1 1 100%}.set__c{padding:4px 18px}.bill div{grid-template-columns:108px minmax(0,1fr)}.set .api-part summary{padding:14px 18px}
   .line--stack{flex-wrap:wrap}.line--stack>div{flex:1 1 100%}.fold__row,.code__row{flex-wrap:wrap}.fold__row input,.code__row input{flex:1 1 100%}.fold__row .submit-btn,.code__row .submit-btn,.gone__do>*{flex:1 1 100%}}
 
@@ -58,3 +64,7 @@
 @media (max-width:640px){.step--next .btn{width:100%}#resumesView .svr-empty{padding:26px 20px;gap:20px}#resumesView .svr-empty .svr-pic{width:92px;height:119px}}
 #resumesView .resumes-section:has(.svr-empty) .svr-top{display:none}
 .dash .acc-panel a.btn.btn--main{color:var(--act-ink)}.dash .acc-panel a.btn.btn--bad{color:#fff}
+/* a brand-new person: the first step is the page, adding a job by hand waits under it, and nothing is sold yet */
+.jobs-home.is-new .steps{order:-1}.jobs-home.is-new #proLine{display:none}.jobs-home.is-new .add{border-color:transparent;background:none;box-shadow:none}.dash .jobs-home.is-new .add h2{font:600 16px/48px var(--f-text);letter-spacing:0;color:var(--ink-2)}
+.jobs-home.is-new .step--next{padding:30px 28px!important}.jobs-home.is-new .step--next .step__text strong{font-size:28px}
+@media (max-width:640px){.jobs-home.is-new .step--next{padding:22px 18px!important}.jobs-home.is-new .step--next .step__text strong{font-size:24px}}

@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/assets/dash.css?v=20261230zz5">
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=20261230t">
-    <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230b">
+    <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230c">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230o">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
@@ -225,7 +225,7 @@
                 </section>
                 <section class="account-section pick" id="pickPart" aria-labelledby="pickH" hidden>
                     <h2 id="pickH"><label for="pickN">How many resumes will you tailor this month?</label></h2>
-                    <div class="pick__row"><div class="pick__set"><output id="pickOut" for="pickN">10</output><input type="range" id="pickN" min="1" max="50" step="1" value="10"></div><p class="pick__say" id="pickSay" aria-live="polite"></p></div>
+                    <div class="pick__row"><div class="pick__set"><output id="pickOut" for="pickN">10</output><div class="pick__line"><input type="range" id="pickN" min="1" max="50" step="1" value="10"><div class="pick__marks" aria-hidden="true"><span style="--at:0">1</span><span style="--at:.1837">10</span><span style="--at:1">50</span></div></div></div><p class="pick__say" id="pickSay" aria-live="polite"></p></div>
                 </section>
                 <div class="buys" id="buys">
                     <section class="account-section buy" id="planCard" aria-labelledby="planCardH">
@@ -234,7 +234,7 @@
                             <p class="buy__price"><strong>$15</strong>a month, or $99 a year</p>
                             <ul class="buy__list"><li>50 tailored resumes a month, with a cover letter for each</li><li>Every resume saved here, ready to edit or send again</li><li>One list for all your jobs, with a reminder to follow up</li></ul>
                         </div>
-                        <dl class="bill" id="bill" hidden><div><dt>You pay</dt><dd id="planDetail"></dd></div><div><dt id="billNextL">Next payment</dt><dd id="billNext"></dd></div><div><dt>Receipts, card</dt><dd>On Stripe’s secure page</dd></div></dl>
+                        <dl class="bill" id="bill" hidden><div><dt>You pay</dt><dd id="planDetail"></dd></div><div><dt id="billNextL">Next payment</dt><dd id="billNext"></dd></div></dl>
                         <p class="buy__p" id="planMore" hidden></p>
                         <div class="buy__do"><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="planCta">Upgrade to Pro</button></div>
                     </section>
@@ -276,7 +276,7 @@
                 <section class="set" id="setJobs" aria-labelledby="setJobsH" hidden>
                     <div class="set__t"><h2 id="setJobsH">Finding jobs</h2><p>What we look for, and what we fill in for you.</p></div>
                     <div class="set__c">
-                        <div class="line line--stack" id="setFeed" hidden><div><b>Your job search</b><p>Job title, place and distance for Jobs for you. Press “Change or clear” there.</p></div><a class="submit-btn submit-btn--inline submit-btn--light" href="#feed">Open Jobs for you</a></div>
+                        <div class="line line--stack" id="setFeed" hidden><div><b>Your job search</b><p id="setFeedSay" role="status">Loading your search.</p></div><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="setFeedGo">Change my search</button></div>
                         <div class="line line--stack" id="setApply" hidden><div><b>Your answers for applications</b><p>Contact details and the questions companies ask, like when you can start.</p></div><a class="submit-btn submit-btn--inline submit-btn--light" href="#answers">Open my answers</a></div>
                     </div>
                 </section>
@@ -284,7 +284,7 @@
                     <div class="set__t"><h2 id="setSecH">Signing in</h2><p>The email and password for this account.</p></div>
                     <div class="set__c">
                         <div class="line"><div><b>Email</b><p id="userEmail">--</p></div></div>
-                        <div class="line"><div><b>Password</b><p>At least 8 characters.</p></div><button type="button" id="changePasswordBtn" class="submit-btn submit-btn--inline submit-btn--light" aria-expanded="false" aria-controls="pwForm"><span class="submit-btn__label">Change password</span></button></div>
+                        <div class="line"><div><b>Password</b><p id="pwDone" role="status" hidden></p></div><button type="button" id="changePasswordBtn" class="submit-btn submit-btn--inline submit-btn--light" aria-expanded="false" aria-controls="pwForm"><span class="submit-btn__label">Change password</span></button></div>
                         <form class="fold" id="pwForm" hidden><input type="text" autocomplete="username" id="pwUser" hidden><label for="pwNew">New password</label><div class="fold__row"><input type="password" id="pwNew" class="email-input" autocomplete="new-password" aria-describedby="pwMsg"><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="pwShow" aria-pressed="false">Show</button><button type="submit" class="submit-btn submit-btn--inline submit-btn--light" id="pwSave">Save password</button></div><p class="fold__msg" id="pwMsg" role="status">Use at least 8 characters.</p></form>
                     </div>
                 </section>
@@ -292,8 +292,8 @@
                     <div class="set__t"><h2 id="setDataH">Your data</h2><p>Your resume text and postings are never used to train an AI model. <a href="/privacy.html">Privacy policy</a></p></div>
                     <div class="set__c">
                         <div class="line line--stack"><div><b>Your files</b><p>Download or delete any resume, one by one.</p></div><a class="submit-btn submit-btn--inline submit-btn--light" href="#resumes">Open my resumes</a></div>
-                        <div class="line line--stack"><div><b>Delete my account</b><p>Erases everything. You can read what that means first.</p></div><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="goneOpen" aria-expanded="false" aria-controls="gonePart">Delete my account</button></div>
-                        <div class="gone" id="gonePart" hidden><p id="goneQ" tabindex="-1">Do you want everything erased for good?</p><ul><li>Your resumes, cover letters and jobs are erased, and nobody can bring them back.</li><li id="goneCredits" hidden></li><li id="gonePro" hidden></li><li>We do it by hand, within 30 days of your email.</li></ul><div class="gone__do"><a class="btn btn--bad" id="goneSend">Write the email</a><button type="button" class="submit-btn submit-btn--light" id="goneNo">Keep my account</button></div><small>No email opens? Write to contact@atshack.com from <span id="goneFrom"></span> with the subject “delete account”.</small></div>
+                        <div class="line line--stack"><div><b>Delete my account</b><p>Your account and what you saved in it. See what goes and what stays first.</p></div><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="goneOpen" aria-expanded="false" aria-controls="gonePart">Delete my account</button></div>
+                        <div class="gone" id="gonePart" hidden><p id="goneQ" tabindex="-1">Do you want your account deleted for good?</p><ul><li>Your sign-in, resumes, cover letters and jobs are deleted. Nobody can bring them back.</li><li id="goneFeed" hidden></li><li id="goneCredits" hidden></li><li id="gonePro" hidden></li><li>What stays: the record of your payments, with your email, for about 12 months. We need it for accounting and refunds.</li><li>Nothing is deleted until you send the email. A person then does it within 30 days.</li></ul><div class="gone__do"><a class="btn btn--bad" id="goneSend">Write the email</a><button type="button" class="submit-btn submit-btn--light" id="goneNo">Keep my account</button></div><small>No email opens? Write to contact@atshack.com from <span id="goneFrom"></span> with the subject “delete account”.</small></div>
                     </div>
                 </section>
                 <!-- the API, for people who build things: closed until asked for, open when an address (#api, ?view=api) leads here. Filled by /assets/account-api.js -->
@@ -823,10 +823,12 @@
         // Chosen accounts only, by the marks our server alone can write (app_metadata)
         var marks = user.app_metadata || {}, feedOn = !!window.ATS_JOB_FEED && marks.job_feed === true, applyOn = !!window.ATS_APPLY && marks.apply === true;
         document.getElementById('setJobs').hidden = !feedOn && !applyOn; document.getElementById('setFeed').hidden = !feedOn; document.getElementById('setApply').hidden = !applyOn;
+        var extra = [feedOn && 'job search', applyOn && 'answers for applications'].filter(Boolean).join(' and ');
         // Delete my account: what goes, then the email. People do it by hand, so nothing here deletes anything.
         var open = document.getElementById('goneOpen'), part = document.getElementById('gonePart');
         document.getElementById('goneFrom').textContent = user.email || 'your email';
-        document.getElementById('goneSend').href = 'mailto:contact@atshack.com?subject=' + encodeURIComponent('delete account') + '&body=' + encodeURIComponent('Please delete my ATSHack account and everything in it.\n\nMy account email: ' + (user.email || ''));
+        document.getElementById('goneSend').href = 'mailto:contact@atshack.com?subject=' + encodeURIComponent('delete account') + '&body=' + encodeURIComponent('Please delete my ATSHack account and everything saved in it' + (extra ? ', including my ' + extra : '') + '.\n\nMy account email: ' + (user.email || ''));
+        document.getElementById('goneFeed').hidden = !extra; document.getElementById('goneFeed').textContent = 'Your ' + extra + ' ' + (feedOn && !applyOn ? 'is' : 'are') + ' deleted too.';
         function gone(on) { part.hidden = !on; open.setAttribute('aria-expanded', String(on)); if (on) { part.scrollIntoView({ block: 'nearest' }); document.getElementById('goneQ').focus({ preventScroll: true }); } else open.focus(); }
         open.addEventListener('click', function() { gone(part.hidden); }); document.getElementById('goneNo').addEventListener('click', function() { gone(false); });
     })();
@@ -1013,6 +1015,7 @@
         var words = document.getElementById('pickSay'), strong = document.createElement('strong'); strong.textContent = say[0]; words.replaceChildren(strong, say[1]);
         document.getElementById('pickOut').textContent = want; pickN.setAttribute('aria-valuetext', want + (want === 1 ? ' resume' : ' resumes') + ' this month');
         [['packBest', 'packCard', n > 0 && pack === least && one !== least], ['proBest', 'planCard', n > 0 && pro === least]].forEach(function(b) { var on = b[2] && !document.getElementById('pickPart').hidden; document.getElementById(b[0]).hidden = !on; document.getElementById(b[1]).classList.toggle('is-best', on); });
+        pickN.style.setProperty('--at', (want - 1) / 49);
     }
     pickN.addEventListener('input', paintPick);
 
@@ -1084,14 +1087,14 @@
             var from = new Date(getCapWindowStart(sub.current_period_start, sub.plan)), next = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, new Date(sub.current_period_start).getUTCDate(), from.getUTCHours(), from.getUTCMinutes()));
             if (next < new Date(sub.current_period_end)) back = fmtDate(next);
         }
-        var stops = ends && back === renew, each = hasPack ? '1 credit' : '$1', note = '', num, of, when, plan;
+        var soon = back ? back.replace(/, \d{4}$/, '') : 'your next billing month', stops = ends && back === renew, each = hasPack ? '1 credit' : '$1', note = '', num, of, when, plan;
         // what you have
         if (isPro) {
             plan = yearly ? 'Pro, yearly' : 'Pro, monthly'; num = proLeft; of = 'of 50 resumes left';
             when = (proLeft === 50 ? 'None used yet.' : (50 - proLeft) + ' used.') + (stops ? '' : back ? ' You get 50 new ones on ' + back + '.' : ' You get 50 new ones each billing month.');
             if (ends) note = 'You canceled. Pro stays on until ' + (renew || 'your paid time is over') + ', and you won\u2019t be charged again.';
-            else if (proLeft === 0) note = 'You used all 50. Until ' + (back || 'your next billing month') + ', each resume takes ' + each + '.';
-            else if (proLeft <= 5) note = proLeft + ' left' + (back ? ' until ' + back : '') + '. After that, each resume takes ' + each + '.';
+            else if (proLeft === 0) note = 'You used all 50. Until ' + soon + ', each extra resume is ' + each + '.';
+            else if (proLeft <= 5) note = proLeft + ' left. If you use ' + (proLeft === 1 ? 'it' : 'them') + ' up before ' + soon + ', each extra resume is ' + each + '.';
         } else if (payFailed) {
             plan = 'Pro, paused'; num = 'Your last payment didn\u2019t go through'; of = ''; when = 'Update your card and pay the open bill on Stripe\u2019s page. Pro comes back once it is paid.' + (hasPack ? ' Your ' + totalCredits + ' 10-pack credits still work.' : '');
         } else if (hasPack) { plan = packName; num = totalCredits; of = 'of ' + packTotalUses + ' credits left'; when = 'One credit is one tailored resume, with a cover letter if you want one. Credits never expire.'; }
@@ -1104,7 +1107,7 @@
         var member = isPro || payFailed; $('buys').classList.toggle('is-bill', member); show('proSell', !member); show('bill', member); show('pickPart', !member); show('planMore', member); $('planCardH').textContent = member ? 'Your bill' : 'Pro';
         $('planDetail').textContent = ends ? 'Nothing more' : yearly ? '$99 a year' : '$15 a month';
         $('billNextL').textContent = payFailed ? 'Open bill' : ends ? 'Pro ends' : 'Next payment'; $('billNext').textContent = payFailed ? 'Waiting for your card' : renew ? (ends ? renew : (yearly ? '$99' : '$15') + ' on ' + renew) : 'See your bill on Stripe';
-        $('planMore').textContent = ends ? 'After that, files are deleted 30 days after they were saved. Your saved resumes stay. To keep Pro, turn it back on under Manage billing.' : 'Change your card, get receipts or cancel there.';
+        $('planMore').textContent = ends ? 'After that, files are deleted 30 days after they were saved. Your saved resumes stay. To keep Pro, press Manage billing and turn it back on.' : 'Manage billing opens Stripe\u2019s secure page. Change your card, get receipts or cancel there.';
         planCta.textContent = member ? 'Manage billing' : 'Upgrade to Pro';
         // 10-packs
         show('packHave', hasPack); show('packSell', !hasPack && !member); show('buyPackBtn', !member); show('packCreditsView', hasPack); show('packDetail', hasPack || member);
@@ -1286,6 +1289,24 @@
     // ── GETTING STARTED ───────────────────────────────────────────────────
     // Real state only. Graded: the grader notes it on the account when a signed-in person gets a score (assets/grade-who.js). Tailored: a finished
     // order, or a saved resume made for a job. Letter: a saved cover letter. When a read failed the list stays away: unknown is not "not done".
+    // The person's job search, for the first steps and for Settings. The job server has it; it is asked only for a chosen account (askSearch is set under JOBS FOR YOU).
+    var searchNow = null, searchAsked = false, askSearch = null;
+    function searchWords(p) {
+        var pay = p.pay ? ', $' + (+p.pay).toLocaleString('en-US') + (p.pay_unit === 'hour' ? ' an hour' : ' a year') + ' or more' : '';
+        return p.title + (p.remote === 'only' ? ', remote only' : p.place ? ', within ' + p.miles + ' miles of ' + p.place + (p.remote === 'also' ? ', and remote jobs' : '') : '') + pay;
+    }
+    async function readSearch() {
+        searchAsked = true; var say = document.getElementById('setFeedSay'), go = document.getElementById('setFeedGo'), r = null;
+        try { for (var i = 0; i < 20 && askSearch; i++) { r = await askSearch({ action: 'list', sort: 'best' }); if (!r.checking) break; } } catch (e) { r = null; }
+        if (!r || !r.ok) { say.textContent = 'We could not load your search. It is still saved.'; return; }
+        searchNow = r.prefs || {}; say.textContent = searchNow.title ? searchWords(searchNow) : 'You have no search yet.'; go.textContent = searchNow.title ? 'Change my search' : 'Start my search';
+        if (searchNow.title && stepsOn() && jobsPage) jobsPage.draw();
+    }
+    document.getElementById('setFeedGo').addEventListener('click', function() {
+        var change = !searchNow || !!searchNow.title, tries = 0; window.location.hash = '#feed';
+        if (change) (function look() { var b = document.querySelector('#feedView .jf-change'); if (window.ATSDashTabs.name() !== 'feed') { if (tries++ < 10) setTimeout(look, 50); return; } if (b && b.getClientRects().length) return b.click(); if (tries++ < 200) setTimeout(look, 50); })();
+    });
+    document.addEventListener('atshack:tab', function(e) { if (e.detail === 'settings' && askSearch) readSearch(); });
     function stepsOff() {
         try { if (localStorage.getItem('atsStepsOff') === user.id) return true; } catch (e) {}
         return !!(user.user_metadata && user.user_metadata.dash_steps_off);
@@ -1303,15 +1324,18 @@
     // In the place of the list, until there is a job, every step is done, or the person hides them.
     function stepsOn() { return store.loaded && !totalSessionsR.error && !lettersR.error && !builderR.error && !stepsOff() && !jobStore.jobs().length && !jobStore.failed && !(planFailed && !isPro); }
     function paintSteps() {
-        var part = document.getElementById('stepsPart'), on = stepsOn(), done = on && stepsDone();
-        if (on && done.grade && done.tailor && done.letter) { setStepsOff(true); on = false; }
-        part.hidden = !on;
+        var part = document.getElementById('stepsPart'), on = stepsOn(), done = on && stepsDone(), chosen = !!window.ATS_JOB_FEED && !!user.app_metadata && user.app_metadata.job_feed === true;
+        if (on) done.feed = !!(searchNow && searchNow.title); if (on && chosen && !searchAsked) readSearch();
+        if (on && done.grade && done.tailor && (chosen ? done.feed : done.letter)) { setStepsOff(true); on = false; }
+        part.hidden = !on; document.getElementById('jobsHome').classList.toggle('is-new', on);
         if (!on) return;
         var steps = [
             ['grade', 'Grade your resume', 'Free. See your score and what to fix first.', '/resume-grader.html', 'Grade it'],
             ['tailor', 'Tailor it to a job', 'Add the posting and your resume. You get a PDF and a Word file for that job.', '/tailor/', 'Tailor my resume'],
             ['letter', 'Add a cover letter', isPro ? 'Turn it on when you tailor. It is part of Pro.' : totalCredits > 0 ? 'Turn it on when you tailor. It is included with your code.' : 'Turn it on when you tailor. It adds $0.50.', '', '']
-        ], next = steps.filter(function(s) { return !done[s[0]]; })[0];
+        ];
+        if (chosen) steps = [['feed', 'Find jobs that fit you', 'Say which job you want and where. We show you the open ones.', '#feed', 'Find jobs']].concat(steps.slice(0, 2));
+        var next = steps.filter(function(s) { return !done[s[0]]; })[0];
         document.getElementById('stepsList').innerHTML = steps.map(function(s, i) {
             var ok = done[s[0]];
             return '<li class="step' + (ok ? ' step--done' : s === next ? ' step--next' : '') + '" data-step="' + s[0] + '"><span class="step__mark" aria-hidden="true">' + (ok ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>' : i + 1) + '</span>'
@@ -1372,6 +1396,7 @@
             try { return await (await fetch(window.ATS_JOB_FEED, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body), signal: stop.signal })).json(); }
             catch (e) { throw late ? Object.assign(new Error('slow'), { why: 'slow' }) : e; } finally { clearTimeout(clock); }
         }
+        askSearch = ask; if (stepsOn() && !searchAsked || window.ATSDashTabs.name() === 'settings') readSearch();
         function on(yes, total) {
             try { if (yes) localStorage.setItem('atsJobFeed', user.id); else localStorage.removeItem('atsJobFeed'); } catch (e) {}
             if (yes) root.setAttribute('data-feed', ''); else root.removeAttribute('data-feed');
@@ -1450,7 +1475,7 @@
             e.preventDefault(); if (field.value.length < 8) { say('That is too short. Use at least 8 characters.', true); return field.focus(); }
             go.disabled = true; go.textContent = 'Saving'; var res; try { res = await sb.auth.updateUser({ password: field.value }); } catch (x) { res = { error: x }; } go.disabled = false; go.textContent = 'Save password';
             if (res.error) return say(ATSFriendlyError(res.error, 'password'), true);
-            set(false); open.closest('.line').querySelector('p').textContent = 'Changed. Use the new one next time you sign in.';
+            set(false); var done = document.getElementById('pwDone'); done.hidden = false; done.textContent = 'Changed. Use the new one next time you sign in.';
         });
     })();
 
