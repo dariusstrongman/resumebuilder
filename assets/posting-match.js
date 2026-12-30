@@ -424,7 +424,7 @@
 
   /** What a posting asks for: {skills: [{word, label, count, level}], words: [{word, count}]}. level: required, preferred or mentioned. */
   function read(posting) {
-    var section = 'mentioned', skills = {}, words = {}, asks = {}, askLines = {}, own = [];
+    var none = Object.create, section = 'mentioned', skills = none(null), words = none(null), asks = none(null), askLines = none(null), own = [];
     // The company and place are named in the opening lines: never a skill.
     var all = lines(posting), opening = flat(all.slice(0, 2).join(' '));
     all.forEach(function (line, at) {
@@ -1044,6 +1044,8 @@
     return r;
   }
 
+  // Postings hold every word there is: "constructor" is not a name in these lists (12-30, a real posting stopped the check).
+  [SHORTHAND, PAST, ROOTS, LABEL, TALK, NEIGHBORS, BY_FORM, WORDS].forEach(function (d) { Object.setPrototypeOf(d, null); });
   root.ATSPosting = { read: read, check: check };
   if (!root.document) return;
 

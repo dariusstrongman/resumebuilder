@@ -1,0 +1,49 @@
+// 2_trim.mjs (12-30): the raw daily read -> the rows we keep. Drops copies (also under a second company spelling), jobs without a place, and all
+// posting text except the lines the match reads. Work already done for an unchanged posting is taken from yesterday's result.
+//   node scripts/job_feed/2_trim.mjs [--dir .job-feed] [--state TX]      writes DIR/jobs.ndjson and prints the counts
+import { createReadStream, createWriteStream, existsSync, readFileSync, renameSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import '../../supabase/functions/_shared/job-feed/stub.mjs';
+import vm from 'node:vm';
+import { STATES, fromStapply } from '../../supabase/functions/_shared/job-feed/sources.mjs';
+import { GROUPS } from '../../supabase/functions/_shared/job-feed/family.mjs';
+
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, DIR = arg('--dir', '.job-feed'), STATE = arg('--state', '');
+const at = (p) => fileURLToPath(new URL('../../' + p, import.meta.url));
+vm.runInThisContext(readFileSync(at('assets/posting-match.js'), 'utf8'));
+export function townsFrom(csv) {
+  const m = new Map();
+  for (const l of csv.split('\n').slice(1)) { const [name, state, lat, lon] = l.split(','); if (state) m.set(name.toLowerCase() + '|' + state, [/^\d/.test(name) ? '' : name, +lat, +lon]); }
+  return m;
+}
+const towns = townsFrom(readFileSync(at('supabase/seed/us_places.csv'), 'utf8')), known = new Map(), started = Date.now();
+// Direct company systems first, so that the copy we keep is the employer's own; newest first within each.
+const rows = spawn('python', ['-c', `
+import duckdb,sys,json
+sys.stdout.reconfigure(encoding='utf-8')
+c=duckdb.connect(); c.execute("SET enable_progress_bar=false; SET memory_limit='2GB'; SET threads=2; SET preserve_insertion_order=false; SET TimeZone='UTC'; SET temp_directory='${DIR}/tmp'")
+r=c.execute("SELECT global_id,title,company,ats_type,location,is_remote,salary_min,salary_max,salary_currency,salary_period,strftime(posted,'%Y-%m-%dT%H:%M:%SZ') posted,strftime(deadline,'%Y-%m-%dT%H:%M:%SZ') deadline,apply_url,url,body FROM read_parquet('${DIR}/raw/*.parquet')${STATE ? ` WHERE regexp_matches(location,'\\\\b(${STATE}|${STATES[STATE]})\\\\b') OR is_remote` : ''}")
+n=[d[0] for d in r.description]
+while True:
+    b=r.fetchmany(2000)
+    if not b: break
+    for x in b: print(json.dumps({k:(None if v!=v else v) for k,v in zip(n,x)}))
+`], { stdio: ['ignore', 'pipe', 'inherit'] });
+
+const n = { read: 0, dropped: 0, copies: 0, kept: 0, noDate: 0, pay: 0, needsBytes: 0, noNeeds: 0 }, best = new Map(), out = createWriteStream(DIR + '/jobs.part'), groups = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, 0])), groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((f) => [f, g])));
+let read = globalThis.ATSPosting.read, saved = null;
+if (existsSync(DIR + '/jobs.ndjson') && !process.argv.includes('--fresh')) for await (const l of createInterface({ input: createReadStream(DIR + '/jobs.ndjson') })) { const j = JSON.parse(l); known.set(j.id, [j.size, j.needs]); }
+for await (const line of createInterface({ input: rows.stdout })) {
+  const x = JSON.parse(line); n.read++;
+  if (n.read % 100000 === 0) console.log(n.read.toLocaleString('en-US'), 'read,', n.kept.toLocaleString('en-US'), 'kept,', Math.round((Date.now() - started) / 1000), 's');
+  const j = fromStapply(x, { towns, read: (t) => read(t), needs: (id) => { const k = known.get(id); return k && k[0] === (x.body || '').length ? k[1] : null; } });
+  if (!j) { n.dropped++; continue; }
+  if (j.keys.some((k) => best.has(k))) { n.copies++; for (const k of j.keys) best.set(k, 1); continue; }
+  for (const k of j.keys) best.set(k, 1);
+  delete j.keys; j.size = (x.body || '').length; n.kept++; if (!j.posted) n.noDate++; if (j.pay_unit) n.pay++; n.needsBytes += j.needs.length; if (!j.needs) n.noNeeds++; if (groupOf[j.family]) groups[groupOf[j.family]]++;
+  if (!out.write(JSON.stringify(j) + '\n')) await new Promise((r) => out.once('drain', r));
+}
+await new Promise((r) => out.end(r)); renameSync(DIR + '/jobs.part', DIR + '/jobs.ndjson');
+console.log(JSON.stringify({ ...n, needsBytesEach: Math.round(n.needsBytes / n.kept), groups, seconds: Math.round((Date.now() - started) / 1000) }));

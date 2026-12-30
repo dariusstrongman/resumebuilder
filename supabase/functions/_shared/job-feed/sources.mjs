@@ -1,0 +1,96 @@
+// sources.mjs (12-30): every job source ends in ONE shape, so another source is one more adapter here and nothing else changes.
+//   { id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs }  + keys (only for finding copies)
+// Source today: the free daily Stapply dataset (CC0 for their part; the posting text belongs to the employers, so only the lines the match reads
+// are kept, for our own counting, and never shown). Never LinkedIn, Indeed, ZipRecruiter or Glassdoor.
+import { createHash } from 'node:crypto';
+import { family } from './family.mjs';
+
+export const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', PR: 'Puerto Rico', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
+const CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v.toLowerCase(), k]));
+const NEVER = /(^|\.)(linkedin|indeed|ziprecruiter|glassdoor)\.[a-z.]+$/i;
+const UNIT = { YEAR: 'year', YEARLY: 'year', ANNUAL: 'year', HOUR: 'hour', HOURLY: 'hour', DAY: 'day', WEEK: 'week', MONTH: 'month' };
+const FAIR = { hour: [7, 500], day: [50, 4000], week: [200, 20000], month: [800, 80000], year: [12000, 1500000] };   // outside: a typing mistake or a placeholder
+
+const str = (v) => (typeof v === 'string' ? v.replace(/[\s\u200b\ufeff]+/g, ' ').trim() : '');
+const hash = (s, digits) => parseInt(createHash('sha1').update(s).digest('hex').slice(0, digits), 16);
+function link(v) { try { const u = new URL(v); if (u.protocol === 'http:') u.protocol = 'https:'; return u.protocol === 'https:' && !u.username && !u.port && u.hostname.includes('.') && !/^[\d.]+$/.test(u.hostname) && !NEVER.test(u.hostname) ? u.href : ''; } catch { return ''; } }
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** "Advance Auto Parts, Inc." and "Advance Auto Parts" are one company. */
+export const firm = (s) => fold(s).replace(/^the /, '').replace(/( (inc|incorporated|llc|llp|lp|ltd|limited|corp|corporation|co|company|plc|pllc|pc|na|usa|us))+$/, '').replace(/ /g, '');
+
+const PLAIN = new Set('home health center store plant office remote field hospital medical north south east west central downtown airport campus main street park lake hills valley union industry commerce enterprise liberty republic university school college'.split(' '));   // also names of towns
+/** "Dallas, TX, US", "US-TX-Dallas", "Dallas, Texas, United States", "TX - Dallas - 123 Main St" -> { city, state }. towns: Map "dallas|TX" -> [name, lat, lon] */
+export function placeOf(text, towns) {
+  const parts = str(text).split(/\s*(?:[;|]|\bor\b)\s*/)[0].replace(/\b(united states( of america)?|usa|u\.s\.a?\.?)(?!\w)/gi, ' ').replace(/\([^)]*\)/g, ' ').replace(/^[\s,-]+/, '').replace(/^us[ -]+([a-z]{2})[ -]+/i, '$1-').split(/\s*[,/]\s*|\s+-+\s+|(?<=^us)-|(?<=^[a-z]{2})-|-(?=[a-z]{2}$)|(?<=^us-[a-z]{2})-/i).map((p) => p.trim()).filter(Boolean);
+  if (/^us$/i.test(parts[0] || '')) parts.shift();
+  let state = '', at = -1;
+  for (let i = parts.length - 1; i >= 0 && !state; i--) {
+    const p = parts[i].replace(/\s*\d{5}(-\d{4})?$/, ''), code = /^[A-Z]{2}$/i.test(p) && STATES[p.toUpperCase()] ? p.toUpperCase() : CODE[p.toLowerCase()];
+    if (code && !(parts.length > 1 && i === 0 && /^(new york|washington)$/i.test(p) && parts.slice(1).some((q) => STATES[q.toUpperCase()] || CODE[q.toLowerCase()]))) { state = code; at = i; }
+  }
+  if (!state) { const m = /^(.+?)[ ]([A-Z]{2})(?: \d{5})?$/.exec(parts[parts.length - 1] || ''); if (m && STATES[m[2]]) { state = m[2]; parts[parts.length - 1] = m[1]; } }
+  if (!state) return { city: '', state: '', lat: null, lon: null };
+  for (let i = 0; i < parts.length; i++) {
+    if (i === at) continue;
+    const name = parts[i].replace(/^(city of|greater|downtown|metro) /i, '').replace(/ (metro(politan)?( area)?|area|city|county)$/i, '');
+    const t = towns.get(name.toLowerCase() + '|' + state) || towns.get(parts[i].toLowerCase() + '|' + state);
+    if (t) return { city: t[0], state, lat: t[1], lon: t[2] };
+  }
+  // "Largo-382SS", "Cardinal Health Portland": the longest run of words that is a town of that state
+  for (let i = 0; i < parts.length; i++) if (i !== at) { const w = parts[i].split(/[\s-]+/); for (let n = Math.min(3, w.length); n; n--) for (let k = 0; k + n <= w.length; k++) { const q = w.slice(k, k + n).join(' ').toLowerCase(), t = q.length > 3 && !PLAIN.has(q) && towns.get(q + '|' + state); if (t) return { city: t[0], state, lat: t[1], lon: t[2] }; } }
+  const zip = /\b(\d{5})(-\d{4})?\b/.exec(text), z = zip && towns.get(zip[1] + '|' + state);
+  return { city: '', state, lat: z ? z[1] : null, lon: z ? z[2] : null };
+}
+
+// ---- what a posting asks for. Real postings mix it with pay, benefits, the company's story and legal text; the match must never read those.
+const H_REQ = /\b(requirements?|qualifications?|required|must[- ]haves?|you(['’]ll)? (have|bring|need)|what (you|we)(['’]ll| will)? ?(['’]re|are)? ?(need|bring|have|looking for|require)|who you are|skills|experience|education|about you|ideal candidate|eligibility|licens\w+|certifications?)\b/i;
+const H_PREF = /\b(preferred|nice[- ]to[- ]haves?|bonus points|desired|a plus|pluses|good to have|assets?)\b/i;
+const H_DUTY = /\b(responsibilit\w+|duties|what you(['’]ll| will)? ?(do|be doing|own)|job (summary|description|overview|purpose)|position (summary|overview|purpose)|the role|your role|role overview|overview|essential functions|day[- ]to[- ]day|in this role|key functions|how you will)\b/i;
+const H_OUT = /\b(benefits?|perks|we offer|offers?|compensation|salary|pay|wages?|rewards|about (us|the (company|team|firm|organization)|our)|who we are|why (join|work|you|us)|our (company|mission|values|culture|story|commitment|team|promise)|mission|equal|eeo|diversity|inclusion|accommodations?|how to apply|apply|application|additional information|disclaimers?|notices?|legal|privacy|locations?|schedule|hours|shifts?|work(ing)? (environment|conditions)|environment|physical (demands|requirements)|travel|background check|next steps|contact|job (type|details|info\w*)|posting|date|company|culture|what(['’]s| is) in it)\b/i;
+const L_OUT = /\b(401 ?\(?k|403 ?\(?b|dental|vision (insurance|plan|coverage)|medical,|paid (time off|holidays?|vacation|sick|parental)|\bpto\b|tuition|reimbursement|employee discounts?|life insurance|health insurance|bonus(es)?|equal[- ]opportunity|equal employment|protected (veteran|status|class)|sexual orientation|gender identity|reasonable accommodations?|e-verify|race, colou?r|regardless of|privacy (policy|notice)|recruitment (fraud|agencies)|third[- ]party (agenc|recruit)|pay (range|rate|transparency)|salary range|base (pay|salary)|per (hour|year|week)|\$\d|apply (now|today|online)|click|https?:|www\.|visa sponsorship|founded in|headquarter\w*|fortune \d+|years in business|family[- ]owned|our (mission|values|culture|customers|clients|people|employees)|great place to work|award)\b/i;
+/** Markdown and HTML leftovers out, bullets as bullets. */
+export const tidy = (v) => String(v || '').replace(/\r\n?/g, '\n').replace(/<\s*(br|\/p|\/li|\/div|\/h\d)[^>]*>/gi, '\n').replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\\([^\w\s])/g, '$1')
+  .split('\n').map((l) => l.replace(/^\s*(?:[*+•·▪●○◦-]|\d+[.)])\s+/, '• ').replace(/\*\*|__|`/g, '').replace(/^(?:• )?#+\s*/, '').replace(/(^|\s)[*_](?=\S)|(?<=\S)[*_](?=\s|$)/g, '$1').replace(/[^\S\n]+/g, ' ').trim()).join('\n');
+
+/** The lines that say what the job asks for, under plain headings the match understands. read: ATSPosting.read */
+export function needsOf(body, read) {
+  if (String(body || '').length < 80) return '';
+  const part = { req: [], pref: [], duty: [], open: [] }; let now = 'open';
+  for (const raw of tidy(body).split('\n')) {
+    let l = raw; if (!l) continue;
+    const bullet = l.startsWith('• '), lead = !bullet && /^([^:]{3,60}):\s*(\S.*)?$/.exec(l), head = !bullet && l.length < 75 && (lead ? lead[1] : !/[.,;!]$/.test(l) && l.split(' ').length <= 9 ? l : '');
+    if (head) {
+      const to = H_PREF.test(head) ? 'pref' : H_REQ.test(head) && !/^(benefits|physical)/i.test(head) ? 'req' : H_DUTY.test(head) ? 'duty' : H_OUT.test(head) ? '' : null;
+      if (to !== null) { now = to; l = lead && lead[2] ? lead[2] : ''; if (!l) continue; }
+      else if (now === 'open' || !now) continue;                       // a title, a town, a slogan
+    }
+    if (!now || L_OUT.test(l)) continue;
+    part[/\b(preferred|a plus|nice to have|desired)\b/i.test(l) && now === 'req' ? 'pref' : now].push(l.slice(0, 600));
+  }
+  const text = (names) => names.filter((k) => part[k].length).map((k) => ({ req: 'Requirements\n', pref: 'Preferred\n', duty: 'Responsibilities\n', open: '' })[k] + part[k].join('\n')).join('\n');
+  const enough = (t) => { if (!t) return false; const r = read(t); return r.skills.length + r.asks.length >= 5; };
+  // the first of these that names five things: what is asked for, then the duties too, then everything that was not left out
+  const picks = [['req', 'pref'], ['req', 'pref', 'duty'], ['req', 'pref', 'duty', 'open']], got = picks.map(text), best = got.find(enough) || got[2];
+  if (!best) return '';
+  const r = read(best), want = [...r.skills.map((x) => x.line), ...r.asks.map((x) => r.askLines[x.toLowerCase()].text)].map(squeeze).filter(Boolean);
+  // drop the lines nothing was read from
+  return best.split('\n').filter((l) => /^(Requirements|Preferred|Responsibilities)$/.test(l) || want.some((w) => squeeze(l).includes(w))).join('\n').slice(0, 5000);
+}
+const squeeze = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/** One row of the Stapply dataset. null: not good enough to show. */
+export function fromStapply(x, { towns, read, needs: before = () => null, now = Date.now() }) {
+  const title = str(x.title).slice(0, 160), company = str(x.company).slice(0, 120), url = link(x.apply_url) || link(x.url);
+  if (title.length < 3 || !/[a-z]/i.test(title) || !company || !url || !x.global_id) return null;
+  const at = placeOf(x.location, towns), remote = x.is_remote === true || /\bremote\b/i.test(x.location || '');
+  if (at.lat === null && !remote) return null;                                   // no place we can measure a distance to
+  const posted = x.posted && +new Date(x.posted) <= now + 86400000 ? new Date(x.posted).toISOString().slice(0, 10) : null;
+  if (x.deadline && +new Date(x.deadline) < now) return null;
+  let unit = UNIT[str(x.salary_period).toUpperCase()] || null, min = +x.salary_min || null, max = +x.salary_max || null; const ok = (v) => v === null || (v >= FAIR[unit][0] && v <= FAIR[unit][1]);
+  if (!unit || (x.salary_currency && x.salary_currency !== 'USD') || (!min && !max) || !ok(min) || !ok(max)) unit = min = max = null;
+  if (min && max && min > max) [min, max] = [max, min];
+  const id = hash(x.global_id, 13), needs = before(id) ?? needsOf(x.body, read), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: family(title, x.body || ''), system: str(x.ats_type), url, posted, needs };
+  const spot = at.city + '|' + at.state, same = squeeze(String(x.body || '').slice(0, 1500));
+  // a copy: the same firm, title and town; or the same title, town and words under another company spelling
+  return { id, mark: hash(JSON.stringify(j), 7), ...j, keys: [firm(company) + '|' + fold(title) + '|' + spot].concat(same.length > 300 ? 'text|' + hash(fold(title) + '|' + spot + '|' + same, 13) : []) };
+}
