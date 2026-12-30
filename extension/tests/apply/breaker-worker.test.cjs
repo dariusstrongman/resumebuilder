@@ -106,10 +106,11 @@ const cases = {
     const tab = await page(w, (url) => url.includes('/jobs/' + id));
     await tab.waitForFunction(() => window.truth?.()[0]);
     await ask(w.dash, { type: 'auto.stop' });
+    await sleep(400);   // what was typed before Stop still shows up in the form's own code
     const before = await tab.evaluate(() => window.truth().filter(Boolean).length);
     await sleep(5000);
     const after = await tab.evaluate(() => window.truth().filter(Boolean).length);
-    t.ok(after <= before + 1 && !c.count(id), 'nothing more is written after Stop', [before, after]);
+    t.ok(after === before && !c.count(id), 'nothing more is written after Stop', [before, after]);
     t.ok(!(await packets(w)).length, 'and the resume is forgotten', await packets(w));
   },
   async 'a run that does not start leaves nothing behind'(t, w) {
