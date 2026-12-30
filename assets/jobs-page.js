@@ -195,8 +195,9 @@
       return Object.assign({}, j, { resume: r ? { id: r.id, title: o.nameOf(r).main, created_at: r.created_at, text: t, pdf: pdfs[r.id] && pdfs[r.id].resume_pdf_base64 } : null, letter: r && o.hasLetter(r.id) ? { text: o.letter(r.id) || '', pdf: pdfs[r.id] && pdfs[r.id].cover_pdf_base64 } : null });
     }
     // the real pages of the resume, the same file the download gives. Until they are here, and when they cannot come, the page shows the words.
-    var pdfs = {};
-    function pages(rid) { if (!rid || pdfs[rid] || !o.files) return; o.files(rid).then(function (d) { pdfs[rid] = d; refreshJob(); }, function () {}); }
+    // Asked once for each resume in a visit, also when it fails: then the words stay, without a message.
+    var pdfs = {}, askedFor = {};
+    function pages(rid) { if (!rid || askedFor[rid] || !o.files) return; askedFor[rid] = true; o.files(rid).then(function (d) { pdfs[rid] = d; refreshJob(); }, function () {}); }
     function latest() { var r = o.lastResume(); return r ? o.text(r.id) : ''; }
     function drawMatch(r, j) {
       if (j.posting.trim().length < 100) { if (r.box) { r.box.destroy(); r.box = null; } if (r.match.dataset.none !== j.stage) { r.match.dataset.none = j.stage; r.match.replaceChildren(el('span', 'jr__nomatch', j.stage === 'closed' ? '' : 'Add the posting to see your match')); } return; }

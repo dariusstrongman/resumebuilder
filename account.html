@@ -413,10 +413,10 @@
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230a"></script>
-<script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
+<script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/made-files.js?v=20261230x"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
 <script src="/assets/saved-resumes.js?v=20261230w"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
-<script src="/assets/jobs-page.js?v=20261230w"></script>
+<script src="/assets/jobs-page.js?v=20261230x"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script src="auth-config.js"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -439,6 +439,7 @@
         document.getElementById('dashboard').classList.add('is-stuck');
         return;
     }
+    ATSMadeFiles.only(user ? user.id : '');   // files kept in this tab belong to this person, or go: also when the sign-in has expired
     if (!user) {
         window.location.href = '/login.html' + (wantsApi || wantsCancel ? '?next=' + encodeURIComponent('/account.html?view=' + (wantsApi ? 'api' : 'cancel')) : '');
         return;
@@ -1099,14 +1100,21 @@
     }
     function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: r.id in builderNames && (r.title || '').trim() === String(builderNames[r.id] || '').trim() ? false : undefined }); }
 
-    // The files are made fresh each time: a stored link stops working after 30 days (12-29).
+    // The files are made by our server (a stored link stops working after 30 days, 12-29). Made once: two askers share one request, and this tab keeps
+    // them until it closes, as long as the resume's words stay the same (assets/made-files.js).
     var filesOf = {};
-    async function getFiles(id) {
-        if (filesOf[id]) return filesOf[id];
+    function getFiles(id) {
+        return filesOf[id] = filesOf[id] || makeFiles(id).catch(function(e) { delete filesOf[id]; throw e; });
+    }
+    async function makeFiles(id) {
+        await readTexts([id]).catch(function() {});
+        var said = (words[id] || '') + '\u0000' + (letterWords[id] || ''), kept = words[id] ? ATSMadeFiles.get(user.id, id, said) : null;
+        if (kept) return kept;
         var r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: id, with_files: true, access_token: await packToken() }) });
         var d = await r.json();
         if (!d || d.error) throw d && d.error || new Error('no file');
-        return filesOf[id] = d;
+        if (words[id] && d.resume_pdf_base64 && d.resume_docx_base64) ATSMadeFiles.put(user.id, id, said, d);
+        return d;
     }
     async function downloadFile(id, format) {
         var d = await getFiles(id), letter = /^letter-/.test(format), pdf = /pdf$/.test(format), b64 = d[(letter ? 'cover_' : 'resume_') + (pdf ? 'pdf' : 'docx') + '_base64'];
