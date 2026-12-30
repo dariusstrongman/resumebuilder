@@ -9,7 +9,7 @@ const id = process.argv[2], flag = (name) => process.argv.find((arg) => arg.star
 const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), LIST = process.argv.includes('--list');
 const modes = flag('mode') || ['plain'], whos = flag('who') || Object.keys(people);
 const shapes = read(site(id, 'shapes.json')), key = read(site(id, 'key.json')), all = lists(id), scripts = code(id), js = bundle(id);
-if (process.argv.includes('--break')) scripts[2] = scripts[2].replace("case 'last': return text(me.last)", "case 'last': return text(me.first)").replace('case \'email\':', 'case \'email\': return text(\'wrong@example.com\'); case \'email2\':');
+if (process.argv.includes('--break')) { const at = scripts.findIndex((text) => text.includes("case 'last': return text(me.last)")); if (at < 0) throw new Error('the mistake was not placed'); scripts[at] = scripts[at].replace("case 'last': return text(me.last)", "case 'last': return text(me.first)").replace('case \'email\':', 'case \'email\': return text(\'wrong@example.com\'); case \'email2\':'); }
 const flat = (text) => String(text).toLowerCase().replace(/\s+/g, ' ').replace(/^[\s*]+|[\s*]+$/g, '').trim(), same = (a, b) => flat(a) === flat(b);
 const digits = (text) => text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 const WRONG = { first: 'Dispatch', last: 'Coordinator', full: 'Dispatch Coordinator', email: 'wrong@example.com' };   // what a site's own resume reader typically makes of a headline

@@ -26,6 +26,10 @@ for (const id of ['taleo', 'paycor', 'icims', 'successfactors', 'adpmyjobs']) ad
 add('second pages', 'second-row/pages.test.cjs', [], { slow: 3 });
 add('score greenhouse', 'score.cjs', ['greenhouse'], { slow: 4 }); add('score lever', 'score.cjs', ['lever'], { slow: 4 });
 add('look-alikes', 'proof.test.cjs'); add('breaker', 'breaker.test.cjs', [], { slow: 5 }); add('flow', 'flow.test.cjs', [], { screen: true, slow: 3 });
+// mistakes put in on purpose: each of these has to fail, or its score proves nothing
+for (const id of ['ashby', 'smartrecruiters', 'workable', 'bamboohr']) add(`planted mistake ${id}`, 'modern/run.cjs', [id, 'first', '--break', '--who=robin'], { fails: true });
+for (const [id, fault] of [['taleo', 'order'], ['paycor', 'part'], ['icims', 'gate'], ['icims', 'proof'], ['successfactors', 'send']]) add(`planted mistake ${id} ${fault}`, 'second-row/score.cjs', [id, '--fault=' + fault], { fails: true, slow: 3 });
+for (const fault of ['index', 'first', 'pill', 'entry', 'own']) add(`planted mistake workday ${fault}`, 'workday/score.cjs', ['--break=' + fault, `--part=${fault === 'pill' ? 2 : 1}/2`], { fails: true, slow: 3 });
 add('questions rules', 'questions/rules.test.cjs'); add('questions score', 'questions/score.cjs');
 for (const file of fs.readdirSync(__dirname).filter((each) => /^one-.*\.test\.cjs$/.test(each))) add(file.replace(/\.test\.cjs$/, ''), file, [], { screen: true });
 for (const n of [1, 2, 3, 4]) add(`unseen ${n}`, 'unseen/score-unseen.cjs', ['--part', `${n}/4`, '--out', path.join(out, `unseen-${n}.json`)], { slow: 9 });
@@ -44,7 +48,7 @@ const one = (each) => new Promise((done) => {
   const child = spawn(bin, params, { env: { ...process.env, ...each.env }, stdio: ['ignore', 'pipe', 'pipe'], detached: true }), text = [];
   child.stdout.on('data', (part) => text.push(part)); child.stderr.on('data', (part) => text.push(part));
   const late = setTimeout(() => { text.push(Buffer.from('\nSTOPPED: over the time limit\n')); try { process.kill(-child.pid, 'SIGKILL'); } catch (_) { /* gone already */ } }, 15 * 60000);
-  child.on('close', (code) => { clearTimeout(late); fs.writeFileSync(log, Buffer.concat(text)); rows.push({ test: each.name, ok: code === 0, seconds: Math.round((Date.now() - start) / 1000) }); console.log(`${code === 0 ? 'ok  ' : 'FAIL'} ${each.name} (${rows.at(-1).seconds} s)`); done(); });
+  child.on('close', (code) => { clearTimeout(late); const noticed = /WRONG|wrong|problems/.test(Buffer.concat(text)) && !/was not placed|not placed|ReferenceError|SyntaxError/.test(Buffer.concat(text)); if (each.fails) code = code === 1 && noticed ? 0 : 1; fs.writeFileSync(log, Buffer.concat(text)); rows.push({ test: each.name, ok: code === 0, seconds: Math.round((Date.now() - start) / 1000) }); console.log(`${code === 0 ? 'ok  ' : 'FAIL'} ${each.name} (${rows.at(-1).seconds} s)`); done(); });
 });
 (async () => {
   await Promise.all(Array.from({ length: jobs }, async () => { while (work.length) await one(work.shift()); }));
