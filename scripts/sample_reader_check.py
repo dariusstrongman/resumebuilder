@@ -58,6 +58,14 @@ def main():
                     at = {round(vis.first.bounding_box()["y"], 1) for _ in range(6) if pg.wait_for_timeout(200) is None}
                     if len(at) > 1:
                         fails.append(f"{f} {w}: the hero button keeps moving, {sorted(at)}")
+                off = pg.evaluate('''() => {const im=document.querySelector('.hp-a img');if(!im)return [];const b=im.getBoundingClientRect();
+                  return [...document.querySelectorAll('.hy-m')].map(m=>{const r=m.getBoundingClientRect();return Math.max(Math.abs((r.top-b.top)/b.height*100-parseFloat(m.style.top)),
+                   Math.abs((r.left-b.left)/b.width*100-parseFloat(m.style.left)))}).filter(d=>d>.4)}''')
+                if off:
+                    fails.append(f"{f} {w}: {len(off)} yellow marks on the hero resume are off their word")
+                look = pg.evaluate("[...document.querySelectorAll('main .doc .doc__n')].filter(e=>e.offsetParent).map(e=>getComputedStyle(e).fontFamily).filter(x=>!x.startsWith('Arial'))")
+                if look:
+                    fails.append(f"{f} {w}: a resume on the page is in the old look ({look[0][:30]})")
                 done = set()
                 for i in range(pg.locator("[data-enlarge]").count()):
                     btn = pg.locator("[data-enlarge]").nth(i)

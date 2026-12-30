@@ -315,7 +315,9 @@ def rewrite(page, doc, by_id, old_after, facts, ver, roles):
         now = f"{esc(after[:k.start()])}<mark>{esc(k.group(0))}</mark>{esc(after[k.end():])}"
         t = re.sub(r"<mark>.*?</mark>", lambda _: f"<mark>{esc(term)}</mark>", m.group(0), count=1)
         first = r.name.split()[0]
-        t = re.sub(r'(<span class="k"[^>]*>)[^<]*(\u2019s posting| wrote)(</span>)', lambda k: k.group(1) + first + k.group(2) + k.group(3), t)
+        t = re.sub(r'(<span class="k"[^>]*>)[^<]*(\u2019s posting</span>)', lambda k: k.group(1) + first + k.group(2), t)
+        t = re.sub(r'(<span class="k"[^>]*>)[^<]*( wrote</span>\s*<span class="(was|now)">)',  # the person wrote the old line, we wrote the new one
+                   lambda k: k.group(1) + (first if k.group(3) == "was" else "ATSHack") + k.group(2), t)
         t = re.sub(r'<span class="was">.*?</span>', lambda _: f'<span class="was">{esc(facts[r.id]["before"])}</span>', t, flags=re.S)
         return re.sub(r'<span class="now">.*?</span>', lambda _: f'<span class="now">{now}</span>', t, flags=re.S)
     doc = re.sub(r'<div class="lrow" [^>]*data-sample=.*?(?=<div class="lrow)', row, doc, flags=re.S)
@@ -334,7 +336,10 @@ def rewrite(page, doc, by_id, old_after, facts, ver, roles):
         first = re.sub(r"[^A-Za-z]+", "-", b.name.split(",")[0]).strip("-")
         doc, v = re.subn(r"(<span class=\"step-preview__attachment\">)[^<]*(\.(?:pdf|docx)</span>)", rf"\g<1>{first}-Resume\2", doc)
         doc = re.sub(r"(Your tailored resume is ready\. )[^\u2019]*(\u2019s PDF)", rf"\g<1>{b.name}\2", doc)
-        doc, h = re.subn(r'(?:<i class="hy-m"[^>]*></i>)+', lambda _: by_id[HERO_ID].hero_marks, doc)
+        # the marks are placed in % of the whole page, so they sit in a box of the page's shape: the hero shows only its top
+        doc, h = re.subn(r'(?:<span class="hy-pg">)?(?:<i class="hy-m"[^>]*></i>)+(?:</span>)?', lambda _: f'<span class="hy-pg">{by_id[HERO_ID].hero_marks}</span>', doc)
+        doc = re.sub(r'<figure class="crop">', '<figure class="crop rdr">', doc)
+        doc = re.sub(r"(/assets/sample-reader\.css)(?:\?v=\w+)?", rf"\1?v={ver}", doc)
         if (n, k, j, v, h) != (1, 1, 1, 2, 1):
             sys.exit(f"index.html: crop {n}, inbox {k}, inbox label {j}, attachments {v}, hero marks {h}; expected 1 1 1 2 1")
     doc = re.sub(r"(samples/hero/[\w-]+\.(?:webp|pdf|docx))(?:\?v=\w+)?", rf"\1?v={ver}", doc)

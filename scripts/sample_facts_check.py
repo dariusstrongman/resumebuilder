@@ -247,6 +247,18 @@ for f in sorted((ROOT / "samples/original").glob("*.pdf")):
 if not seen_tpl or not seen_count:
     fails.append(f"found {seen_tpl} tailored pages and {seen_count} term counts on the site, the check is not reading the pages")
 
+# 6b. home, before and after lines: the person wrote the old line, ATSHack wrote the new one
+rows = re.findall(r'<div class="lrow" [^>]*data-sample=.*?(?=<div class="lrow|</section>)', idx, re.S)
+if not rows:
+    fails.append("index.html: no before and after rows found, the check is not reading the page")
+for r in rows:
+    f = re.search(r"samples/([a-z-]+)\.pdf", r).group(1)
+    tpl = (ROOT / "samples/reader" / f"{f}.txt").read_text(encoding="utf-8")
+    first = re.search(r'data-name="([^" ,]+)', tpl).group(1)
+    said = re.findall(r'<span class="k"[^>]*>([^<]*) wrote</span>\s*<span class="(was|now)">', r)
+    if sorted(said, key=lambda x: x[1], reverse=True) != [(first, "was"), ("ATSHack", "now")]:
+        fails.append(f"index.html: the {f} row says {said}; expected {first} wrote the old line and ATSHack the new one")
+
 # 7. separators: every "|" inside a pop-up must be <i class="sep">|&nbsp;</i>, glued to the item after it, so no separator
 #    can end a wrapped line (scripts/sample_reader_check.py proves it in a browser).
 for f in sorted((ROOT / "samples/reader").glob("*.txt")):
