@@ -206,6 +206,9 @@ body {
   opacity: 0.45;
   cursor: default;
 }
+:where(#root) button[data-blocked] {
+  opacity: 0.45;
+}
 @media (hover: hover) {
   :where(#root) button:disabled:hover {
     background: var(--card);
@@ -224,7 +227,9 @@ body {
     color: var(--act-ink);
   }
 }
-.primary:disabled {
+.primary:disabled,
+.primary[data-blocked],
+.primary[data-blocked]:hover {
   background: var(--line);
   border-color: var(--line-2);
   color: var(--ink-2);
@@ -1145,6 +1150,16 @@ body {
   border-bottom: var(--bx-hair) solid var(--line);
   font-size: var(--bx-t-sm);
   line-height: var(--bx-l-sm);
+}
+/* Download pressed too early: what is missing stands out beside the button. */
+#workspace-download-reason.is-pressed,
+.download-note.is-pressed,
+.readiness-inline.is-pressed {
+  padding: var(--bx-2) var(--bx-3);
+  border-radius: var(--bx-2);
+  background: #f7e3df;
+  color: #7e2a1e;
+  font-weight: 650;
 }
 .startup {
   padding: var(--bx-7) var(--bx-gutter);

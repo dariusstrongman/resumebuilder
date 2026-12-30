@@ -23,11 +23,13 @@
   function span(seconds) { return seconds < 90 ? seconds + ' second' + (seconds === 1 ? '' : 's') : Math.ceil(seconds / 60) + ' minutes'; }
 
   // ---- the one request. Resolves to { data } or { code, after }; the HTTP status is never looked at.
-  function ask(ms) {
+  // daily totals only: the call carries one word, never the link, and nothing waits for it
+  function tally(what) { try { fetch(ASK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'order_count', what: what }), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(function () {}); } catch (_) {} }
+  function ask(ms, first) {
     var stop = new AbortController(), over = setTimeout(function () { stop.abort(); }, ms || LIMIT);
     calls.push(stop);
     return fetch(ASK, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'order_page', token: link.token(now) }),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'order_page', token: link.token(now), again: !first }),
       credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error', signal: stop.signal
     }).then(function (r) { return r.json(); }).then(function (a) {
       if (a && a.ok === true && a.order && typeof a.order === 'object' && a.resume && typeof a.resume === 'object') return { data: a };
@@ -56,6 +58,7 @@
       if (bytes) {
         b = el('a', 'tp-button' + (group === 'resume' && kind === 'pdf' ? ' order__main' : ''), 'Download ' + KIND[kind]);
         b.href = URL.createObjectURL(new Blob([bytes], { type: MIME[kind] })); urls.push(b.href); b.download = names[group][kind];
+        b.addEventListener('click', function () { tally('download'); });
       } else {
         missing.push(KIND[kind]);
         b = el('button', 'tp-button order__again', 'Try ' + KIND[kind] + ' again'); b.type = 'button';
@@ -207,12 +210,41 @@
     stop({ cause: off ? 'offline' : 'down', act: 'retry', title: off ? 'You’re offline.' : 'We couldn’t load your files.', line: off ? 'Connect to the internet and try again.' : 'This is a problem on our side or with the connection. Try again in a minute.' },
       { retry: function () { asked = true; begin(); } }, [['Keep this page open. Your link still works after a refresh.'], WRITE()]);
   }
+  // ---- 9 more for $4, asked beside the files. Those two calls go to the shop, which keeps a record of a failed call, so they carry only the
+  // sha256 of the link's token: it finds the order and can't open it. No answer in time = no offer, never an error.
+  function shop(body, ms) {
+    var stop = new AbortController(), over = setTimeout(function () { stop.abort(); }, ms); calls.push(stop);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(link.token(now))).then(function (sum) {
+      body.deal_order = Array.from(new Uint8Array(sum), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      return fetch('https://n8n.stromation.com/webhook/resume-tailor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    }).then(function (r) { return r.json(); }).finally(function () { clearTimeout(over); });
+  }
+  function offer() { return Promise.resolve().then(function () { return shop({ mode: 'pack_status' }, 15000); }).then(function (a) { return a && a.deal || null; }).catch(function () { return null; }); }
+  function buy() {
+    tally('offer_pressed');
+    return shop({ mode: 'buy_pack' }, LIMIT).catch(function () { throw new Error(''); }).then(function (a) {
+      if (a && a.payment_url) { location.assign(a.payment_url); return new Promise(function () {}); }   // the button stays off until the page leaves
+      if (a && a.deal_over) { $('orderDeal').hidden = true; title.focus({ preventScroll: true }); say('This offer has ended. Your files are still here.'); return; }
+      throw new Error('');
+    });
+  }
+  function deal(answer) {
+    var box = $('orderDeal');
+    if (!answer || !root.ATSSell || state !== 'ready' || !root.ATSSell.deal(box, answer, buy)) return;
+    box.classList.add('is-new'); tally('offer_shown');
+  }
   function load() {
     state = 'loading';
     say('Getting your files. This takes a few seconds.');
     later(SLOW, function () { if (state === 'loading') say('This is taking a bit longer. Please keep this page open.'); });
     var mine = turn;
-    ask().then(function (a) { if (mine !== turn) return; if (a.data) show(a.data); else problem(a); });
+    var sale = offer(), soon = Promise.race([sale, new Promise(function (r) { setTimeout(r, 1200); })]);
+    ask(0, true).then(function (a) {
+      if (mine !== turn) return;
+      if (!a.data) return problem(a);
+      // the offer gets a moment to arrive with the files, so nothing slides down later
+      soon.then(function () { if (mine !== turn) return; show(a.data); sale.then(function (d) { if (mine === turn) deal(d); }); });
+    });
   }
   // back to the first frame: nothing of an earlier order stays on screen or in memory
   function clear() {
@@ -221,6 +253,7 @@
     title.textContent = 'Your order';
     var row = $('orderResume').querySelector('.order__row'); row.replaceChildren(soon('Download PDF'), soon('Download Word'));
     $('orderResume').querySelector('.order__note').hidden = true;
+    $('orderDeal').hidden = true; $('orderDeal').replaceChildren();
     $('orderLetter').hidden = true; $('letterStage').hidden = true; $('letterPaper').replaceChildren(); ghosts();
     $('orderAbout').classList.remove('is-new'); $('orderStage').classList.remove('is-new');
     if (wait) wait.stop();

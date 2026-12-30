@@ -6,6 +6,24 @@
    - the menu bar is already in its scrolled look when the page comes back scrolled.
    - ATSFirstFrame.keep(element): called right after a part that scripts fill in (form, dashboard). */
 (function () {
+  // CODE_LINK (12-30): "Use my code" in the pack mail. Read and removed before anything else runs, so the code never reaches analytics or a shared link.
+  var pack = /^#code=(PACK-[A-Z0-9]{4}-[A-Z0-9]{4})$/i.exec(location.hash);
+  if (pack) { window.__atsCode = pack[1].toUpperCase(); try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
+  // OURS (12-30): our own visits and our test browsers are not counted. Open any page once with #ours to mark a browser, #notours to undo it.
+  try {
+    if (/^#(not)?ours$/.test(location.hash)) { if (location.hash === '#ours') localStorage.setItem('ats:ours', '1'); else localStorage.removeItem('ats:ours'); history.replaceState(history.state, '', location.pathname + location.search); }
+    window.__atsOurs = navigator.webdriver === true || localStorage.getItem('ats:ours') === '1' || !/(^|\.)atshack\.com$/.test(location.hostname);
+  } catch (e) { window.__atsOurs = navigator.webdriver === true; }
+  if (window.__atsOurs) window['ga-disable-G-RW4Z3ETF5P'] = window['ga-disable-AW-18121492223'] = true;
+  // CLEAN_ADDRESS (12-30): Google Analytics gets the page without private parts. Only the campaign marks stay; emails, keys, codes and # parts never go out.
+  try {
+    var asked = window.__atsQuery = new URLSearchParams(location.search), sent = new URLSearchParams(), from = '';
+    window.__atsHref = location.search;
+    asked.forEach(function (v, k) { if (/^(utm_[a-z]+|gclid|gbraid|wbraid|fbclid|msclkid|ttclid|srsltid)$/.test(k) && !/@|%40/.test(v)) sent.append(k, v.slice(0, 200)); });
+    try { from = document.referrer ? new URL(document.referrer) : ''; from = !from ? '' : /(^|\.)(atshack\.com|stripe\.com)$/.test(from.hostname) ? 'https://www.atshack.com' + (/stripe/.test(from.hostname) ? '/' : from.pathname) : from.origin + '/'; } catch (e) { from = ''; }
+    window.dataLayer = window.dataLayer || [];
+    (function () { window.dataLayer.push(arguments); })('set', { page_location: location.origin + location.pathname + (String(sent) ? '?' + sent : ''), page_referrer: from });
+  } catch (e) {}
   var html = document.documentElement, nav = (typeof performance !== 'undefined' && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
   var again = nav.type === 'reload', here = location.pathname + location.search + location.hash, KEEP = 'ats:keep:', Y = 'ats:y:' + here, MAX = 1500000;
   function store(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -37,7 +55,7 @@
       else if (f.tagName === 'TEXTAREA') t.textContent = (f.value[0] === '\n' ? '\n' : '') + f.value;
       else if (f.type !== 'password' && f.type !== 'file') t.setAttribute('value', f.value);
     }
-    copy.querySelectorAll('script,dialog,.toast').forEach(function (n) { n.remove(); });
+    copy.querySelectorAll('script,dialog,.toast,#whyLeft').forEach(function (n) { n.remove(); });
     copy.querySelectorAll('[data-never-kept]').forEach(function (n) { n.textContent = ''; });       // an API key that is shown once stays out of storage
     copy.querySelectorAll('[data-fail]').forEach(function (n) { n.hidden = true; });          // a message about something that went wrong is not kept
     copy.querySelectorAll('[aria-invalid]').forEach(function (n) { n.removeAttribute('aria-invalid'); });
@@ -230,8 +248,20 @@
         if (nb !== init.body) init = Object.assign({}, init, { body: nb });
       }
     } catch (e) {}
-    return arguments.length > 1 ? orig.call(window, input, init) : orig.call(window, input);
+    var going = arguments.length > 1 ? orig.call(window, input, init) : orig.call(window, input);
+    try {   // PATH (12-30): checkout and delivery calls tell path.js how they went. It reads a copy; the page's own answer is untouched.
+      var b = init && typeof init.body === 'string' && isN8n(url) ? JSON.parse(init.body) : null;
+      if (b && ((CHECKOUT_MODES[b.mode] && !b.promo_code) || CHECKOUT_ACTIONS[b.action] || /^fulfill(_pack|_subscription)?$/.test(b.mode || ''))) {
+        var heard = going.then(function (r) { return r.clone().json(); });
+        heard.catch(function () {});
+        if (window.ATSPath) window.ATSPath.pay(b, heard); else (window.__atsPay = window.__atsPay || []).push([b, heard]);
+      }
+    } catch (e) {}
+    return going;
   };
   wrapped.__soAttrib = true;
   window.fetch = wrapped;
+  window.ATSStep = function () { (window.__atsSteps = window.__atsSteps || []).push(arguments); };   // path.js takes over and reads what waited
+  var later = function () { var s = document.createElement('script'); s.async = true; s.src = '/assets/path.js?v=20261230a'; document.head.append(s); };
+  if (document.readyState === 'complete') later(); else addEventListener('load', later);
 })();

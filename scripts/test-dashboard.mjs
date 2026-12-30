@@ -85,6 +85,12 @@ async function walk(E, width) {
   const tests = [], phone = width < 600;
   const test = (name, seed, f, o = {}) => { if (!ONLY || name.includes(ONLY)) tests.push([name, seed, f, o]); };
 
+  // the live table stamps nothing by itself (12-30): the page brings the stamp, or an older tab writes over a newer one without a word
+  test('two tabs, one job', { t: { ...NAME, ...PRO, applications: [job(1, { notes: 'Before' })] } }, async (t, w, n) => {
+    const got = await t.js(`(async () => { const sb = supabase.createClient(), r = await sb.from('applications').select('*').eq('user_id', 'u-1'), open = () => ATSJobs.createStore({ sb, user: { id: 'u-1' }, rows: JSON.parse(JSON.stringify(r.data)) }), one = open(), two = open(), old = open();
+      await one.save('j-001', { notes: 'Typed in tab one' }); await two.save('j-001', { follow_up: '2027-01-09' }); try { await old.save('j-001', { notes: 'Typed in tab three' }); } catch (e) { return e.message; } return 'written'; })()`);
+    const row = saved(w, 'j-001'); ok(n + 'the notes of the first tab stay, the date of the second is added', /Typed in tab one/.test(row.notes) && /2027-01-09/.test(JSON.stringify(row)), row); same(n + 'words over newer words are refused, never lost in silence', got, 'changed');
+  });
   test('new account', { t: NAME, user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, created_at: new Date().toISOString() } }, async (t, w, n) => {
     ok(n + 'Jobs is the first tab, the three steps stand where the list will be, no empty box', (await t.text('[role=tab][aria-selected=true]')) === 'My jobs' && (await t.js("document.querySelectorAll('.step').length")) === 3 && !(await t.seen('#listPart')) && !(await t.seen('#lastPart')) && !(await t.seen('#findPart')) && !(await t.seen('#todayPart')));
     ok(n + 'greeted as new, nothing shown as done, nothing opened by itself', /^Welcome,\s+Riley/.test(await t.text('#welcomeTitle')) && !(await t.seen('.step--done')) && !(await t.js("!!document.querySelector('dialog[open], .modal:not([hidden])')")));
@@ -209,7 +215,7 @@ async function walk(E, width) {
   });
   test('tabs and old addresses', pro({ applications: many() }), async (t, w, n) => {
     same(n + 'four tabs', await t.js("[...document.querySelectorAll('[role=tab]')].filter((e) => e.getClientRects().length).map((e) => e.innerText)"), ['My jobs', 'Resumes', 'Plan', 'Settings']);
-    await t.go(w.url + '/account.html?view=api'); await t.ready(); await t.until("document.getElementById('apiPart').open"); await pause(200); ok(n + '?view=api lands on the API in Settings', await t.js("document.documentElement.dataset.tab === 'settings' && location.hash === '#api' && document.getElementById('apiPart').getBoundingClientRect().top < innerHeight - 60"));
+    await t.go(w.url + '/account.html?view=api'); await t.ready(); await t.until("document.getElementById('apiPart').open && scrollY > 0", 3000).catch(() => {}); ok(n + '?view=api lands on the API in Settings', await t.js("document.documentElement.dataset.tab === 'settings' && location.hash === '#api' && document.getElementById('apiPart').getBoundingClientRect().top < innerHeight - 60"));
     await t.click('#tabPlan'); await pause(120); ok(n + 'Plan: the plan, the code form, no second place in Settings', await t.seen('#planView') && await t.seen('#claimCode') && (await t.js("document.querySelectorAll('#settingsView #claimCode, #settingsView [id*=Billing]').length")) === 0); await t.js('history.back()'); await pause(200); same(n + 'Back returns to Settings', await t.js('document.documentElement.dataset.tab'), 'settings');
     await t.go(w.url + '/account.html#dashboard'); await t.ready(); same(n + 'the old #dashboard is Jobs', await t.js('document.documentElement.dataset.tab'), 'jobs');
   });

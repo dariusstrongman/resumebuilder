@@ -3,7 +3,7 @@
    Rule for loading: the band, the tabs and every card outline are there on the first paint and never move; words appear once. */
 
 /* the page paints the white bar and the paper even before the markup is in */
-html{--bar:68px;background:linear-gradient(#fff 0,#fff var(--bar),var(--paper) var(--bar)) no-repeat,var(--paper)}
+html{scroll-padding-top:calc(var(--bar) + 16px);--bar:68px;background:linear-gradient(#fff 0,#fff var(--bar),var(--paper) var(--bar)) no-repeat,var(--paper)}
 @media (max-width:900px){html{--bar:104px}}
 body.dash--account{background:none}
 #dashboard{scroll-margin-top:200vh} /* #dashboard is a tab, not a place to scroll to */

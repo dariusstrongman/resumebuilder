@@ -56,6 +56,7 @@
         feedback.hidden = true;
         message.textContent = '';
         input.removeAttribute('aria-invalid');
+        input.classList.remove('is-missing');
         const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
         const remaining = ids.filter((id) => id !== feedback.id);
         if (remaining.length) input.setAttribute('aria-describedby', remaining.join(' '));
@@ -78,7 +79,11 @@
     const ids = new Set((input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
     ids.add(feedback.id);
     input.setAttribute('aria-describedby', [...ids].join(' '));
+    input.classList.add('is-missing');   // the red outline of need.js, where the page has it
     input.focus();
+    // the label above it and the words below it are on screen too, clear of the header and of a phone's bottom bar
+    const at = input.getBoundingClientRect();
+    if (at.top < 110 || at.bottom > innerHeight - 160) input.scrollIntoView({ block: 'center' });
     return false;
   }
 

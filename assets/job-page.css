@@ -171,7 +171,7 @@
   .jp__paper--letter .jp__desk.is-cut { height: 230px; }
   .jp__paper .jp__desk.is-short { padding-bottom: 16px; }
   .jp__add .btn { width: 100%; }
-  .jp__bar { gap: 0; }
+  .jp__bar { flex-wrap: nowrap; gap: 0; }
   .jp__leave { flex-wrap: nowrap; gap: 0 8px; font-size: 13.5px; letter-spacing: -.015em; white-space: nowrap; }
   .jp__leave .jp__again { letter-spacing: -.01em; }
   .jp__suretext { flex: 1 0 100%; }

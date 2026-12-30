@@ -102,7 +102,7 @@
       left.forEach(function (r) { delete back[r.id]; });
       try {
         for (i = 0; i < (links || []).length; i++) {
-          if (back[links[i].resume_id]) await sb.from('applications').update({ resume_id: links[i].resume_id }).eq('id', links[i].id).eq('user_id', user.id);
+          if (back[links[i].resume_id]) await sb.from('applications').update({ resume_id: links[i].resume_id, updated_at: new Date().toISOString() }).eq('id', links[i].id).eq('user_id', user.id);
         }
       } catch (e) {}
       try { await s.refresh(); } catch (e) { stale = true; }

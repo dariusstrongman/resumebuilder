@@ -205,7 +205,7 @@ els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
 els.forEach(function(e){io.observe(e)});})();</script>
-<script>
+<script src="/assets/need.js?v=20261230a"></script><script>
 function toggleFaq(btn){ btn.parentElement.classList.toggle('open'); }
 
 (function(){
@@ -264,7 +264,8 @@ function toggleFaq(btn){ btn.parentElement.classList.toggle('open'); }
 
     btn.addEventListener('click', function(){
         var lines = input.value.split('\n').map(function(l){return l.trim();}).filter(Boolean);
-        if (!lines.length){ results.innerHTML = '<p class="rba-hint">Paste at least one bullet point above.</p>'; overall.style.display='none'; return; }
+        ATSNeed.clear(btn.parentNode);
+        if (!lines.length){ results.innerHTML = ''; overall.style.display='none'; ATSNeed.say(btn.parentNode, 'Paste at least one bullet point first.', { fields: [input], filled: function(){ return !!input.value.trim(); } }); return; }
         var html = '', total = 0, weak = 0;
         lines.forEach(function(line){
             var r = analyze(line);

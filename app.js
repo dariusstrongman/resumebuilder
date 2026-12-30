@@ -96,6 +96,7 @@ function switchGraderTab(tab) {
     if (target) { target.classList.add('active'); target.setAttribute('aria-pressed', 'true'); }
     document.getElementById('graderUploadTab').style.display = tab === 'upload' ? 'block' : 'none';
     document.getElementById('graderPasteTab').style.display = tab === 'paste' ? 'block' : 'none';
+    if (window.ATSNeed && document.getElementById('graderBtn')) ATSNeed.clear(document.getElementById('graderBtn')); // the other way in: its own message, if any
 }
 
 // Mobile menu
@@ -136,11 +137,14 @@ function applyModeUI() {
     if (jobField) jobField.style.display = cleanup ? 'none' : '';
     // NO_SHIFT: the cover-letter row stays the same size in both modes (the pay button would jump); only its note changes.
     var coverNote = coverLetterWrap && coverLetterWrap.querySelector('[data-cover-note]');
-    if (coverNote) coverNote.textContent = cleanup ? 'A general letter for your line of work' : coverNoteTailor;
+    if (coverNote) coverNote.textContent = cleanup ? 'Written for your line of work. Ready at the same time.' : coverNoteTailor;
+    // LETTER_FACT: the study is about letters written for one job, so it stands only beside a tailored order
+    var coverFact = coverLetterWrap && coverLetterWrap.querySelector('[data-fact]');
+    if (coverFact && coverNote) { coverFact.hidden = cleanup || !coverFact.dataset.ready; coverNote.hidden = !coverFact.hidden; }
     if (formCardLabel) formCardLabel.textContent = cleanup ? 'CLEAN UP A RESUME' : 'TAILOR A RESUME';
     if (formCardStep)  formCardStep.textContent  = cleanup ? '2 STEPS · 60 SECONDS' : '3 STEPS · 60 SECONDS';
     var submitBtnLabel = document.querySelector('#submitBtn .submit-btn__label');
-    if (submitBtnLabel) submitBtnLabel.textContent = cleanup ? 'Clean up my resume' : 'Tailor my resume';
+    if (submitBtnLabel) submitBtnLabel.textContent = (window.ATSSell && ATSSell.label && ATSSell.label(cleanup)) || (cleanup ? 'Clean up my resume' : 'Tailor my resume');
     if (typeof refreshPriceLabel === 'function') refreshPriceLabel();
     syncTailorPosting();
 }
@@ -156,6 +160,8 @@ function isProUnderCap() { return proStatus.isPro && proStatus.periodUsed < proS
 function currentPriceLabel() {
     if (getPromoCode()) return 'Free with code';
     if (isProUnderCap()) return 'Free with Pro';
+    var chosen = window.ATSSell && ATSSell.price && ATSSell.price();   // a pack or Pro picked at checkout, letter included
+    if (chosen) return chosen;
     return coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
 }
 // FIRST_FRAME: a refresh opens on the price it had ("Free with Pro", "Free with code"). It stays until the plan or the code has been read
@@ -176,7 +182,7 @@ function refreshPriceLabel() {
     if (tailorForm) tailorForm.toggleAttribute('data-free-tailoring', free);
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
-        coverPrice.textContent = code ? 'Free with code' : (free ? 'included' : '+$0.50');
+        coverPrice.textContent = code ? 'Free with code' : (free || (window.ATSSell && ATSSell.price && ATSSell.price()) ? 'included' : '+$0.50');
     }
     // SAME_WORDS: nothing goes to a checkout for a code or a Pro run, so the Stripe line goes while the price says free
     var payNote = document.querySelector('.pay-bar-note');
@@ -434,8 +440,8 @@ function getPromoCode() {
                 if (response.ok && result && result.valid === true) {
                     validatedPromoCode = code;
                     var left = result.uses_remaining;
-                    var message = code + ' applied';
-                    if (left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
+                    var message = workspace ? 'Code applied' + (left != null ? ', ' + left + ' left' : '') : code + ' applied';
+                    if (!workspace && left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
                     setUI(message, true);
                 } else {
                     setUI(result?.reason === 'try_again' ? ATSFriendlyError('', 'codeCheck') : 'Code not found', false, true);
@@ -581,8 +587,9 @@ function handleFile(file) {
 
     function handleGraderFile(file) {
         var problem = graderFileProblem(file);
-        if (problem) { toast(problem, 'error'); return; }
+        if (problem) { if (window.ATSNeed) ATSNeed.say(document.getElementById('graderBtn'), problem, { fields: [{ box: zone, focus: input }], filled: function() { return graderMode === 'paste' || !!graderFile; } }); else toast(problem, 'error'); return; }
         graderFile = file;
+        if (window.ATSNeed) ATSNeed.clear(document.getElementById('graderBtn'));
         nameEl.textContent = file.name;
         def.style.display = 'none';
         done.style.display = 'flex';
@@ -641,16 +648,27 @@ function showGraderRefusal(data) {
     graderFailed(/job|posting/i.test(String(data.not_resume)) ? 'That looks like a job posting, not a resume.' : 'That does not look like a resume.');
     track('grader_not_resume', { kind: displayText(data.not_resume) });
 }
+// Nothing in it yet: the line stands at the button, the empty box is outlined and gets the cursor (need.js)
+function graderNeed(words) {
+    var btn = document.getElementById('graderBtn'), text = document.getElementById('graderResumeText'), paste = graderMode === 'paste';
+    if (!window.ATSNeed) { graderNote(words); return; }
+    ATSNeed.say(btn, words, {
+        fields: [paste ? text : { box: document.getElementById('graderUploadZone'), focus: document.getElementById('graderFileInput') }],
+        filled: function() { return graderMode === 'paste' ? text.value.trim().length >= 50 : !!graderFile; }
+    });
+}
 function gradeResume() {
     graderNote('');
     var btn = document.getElementById('graderBtn');
+    if (window.ATSNeed) ATSNeed.clear(btn);
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span>Reading&hellip;';
 
     function submit(text) {
         if (!text || text.length < 50) {
             resetGraderBtn();
-            graderNote('Paste or upload a resume (at least 50 characters).');
+            if (graderMode === 'paste') graderNeed(text ? 'That is too short to grade. Paste your whole resume.' : 'Paste your resume first.');
+            else graderNote('Paste or upload a resume (at least 50 characters).');
             return;
         }
         if (text.length > MAX_GRADE_CHARS) {
@@ -670,7 +688,7 @@ function gradeResume() {
         var gradeCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         var gradeTimer = setTimeout(function() { if (gradeCtl) gradeCtl.abort(); }, 90000);
         // a signed-in person has their own daily count (assets/grade-who.js)
-        import('/assets/grade-who.js?v=20261230s').then(function(m) { return m.gradeWho(); }).catch(function() { return {}; }).then(function(who) {
+        import('/assets/grade-who.js?v=20261230v').then(function(m) { return m.gradeWho(); }).catch(function() { return {}; }).then(function(who) {
             return fetch(WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -685,7 +703,7 @@ function gradeResume() {
             if (data && data.not_resume) { showGraderRefusal(data); return; }
             if (data && data.error) { graderFailed(data.error); return; }
             renderGraderResult(data);
-            if (data && data.score !== null && data.score !== '' && isFinite(Number(data.score))) import('/assets/grade-who.js?v=20261230s').then(function(m) { return m.noteGrade(); }).catch(function() {});
+            if (data && data.score !== null && data.score !== '' && isFinite(Number(data.score))) import('/assets/grade-who.js?v=20261230v').then(function(m) { return m.noteGrade(); }).catch(function() {});
         })
         .catch(function(error) {
             clearTimeout(gradeTimer);
@@ -698,7 +716,7 @@ function gradeResume() {
     } else {
         if (!graderFile) {
             resetGraderBtn();
-            graderNote('Paste or upload a resume first.');
+            graderNeed('Choose your resume file first.');
             return;
         }
         extractTextFromFile(graderFile).then(submit).catch(function(err) {
@@ -970,6 +988,11 @@ function graderReport(grade) {
     else delete out.fix;
     return out;
 }
+// The report did not go out: said at the button, with a way to try again
+function reportFailed(btn, error) {
+    if (!window.ATSNeed) { toast(ATSFriendlyError(error, 'email'), 'error'); return; }
+    ATSNeed.say(btn, ATSFriendlyError(error, 'email').replace(/(\.? (Please )?try again| and try again)\.$/i, '.') + ' ', { retry: function() { sendGraderReport(); } });
+}
 function sendGraderReport(e) {
     if (e && e.preventDefault) e.preventDefault();
     var capture = document.getElementById('graderEmailCapture');
@@ -977,6 +1000,7 @@ function sendGraderReport(e) {
     var btn = document.getElementById('graderEmailBtn');
     if (!capture || !input || !btn) return;
 
+    if (window.ATSNeed) ATSNeed.clear(btn);
     if (!window.ATSEmail.validateField(input)) return;
     var email = input.value;
 
@@ -1011,7 +1035,7 @@ function sendGraderReport(e) {
         if (!res.ok || !data || data.ok !== true || data.error) {
             btn.disabled = false;
             if (label && prevLabel) label.textContent = prevLabel;
-            toast(ATSFriendlyError(data && data.error, 'email'), 'error');
+            reportFailed(btn, data && data.error);
             track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
             return;
         }
@@ -1034,7 +1058,7 @@ function sendGraderReport(e) {
     .catch(function(error) {
         btn.disabled = false;
         if (label && prevLabel) label.textContent = prevLabel;
-        toast(ATSFriendlyError(error, 'email'), 'error');
+        reportFailed(btn, error);
         track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
     });
 }
@@ -1360,17 +1384,17 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261230a');
+        var flow = await import('/assets/tailor-flow.js?v=20261230h');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261230a');
+            var view = await import('/assets/tailor-progress.js?v=20261230h');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
         if (resp?.payment_url) {
             progress?.close();
             if (resp.pro_cap_reached) {
-                var amt = data.include_cover_letter ? '$1.50' : '$1.00';
+                var amt = data.buy === 'pack' ? '$5.00 (10 resumes)' : data.include_cover_letter ? '$1.50' : '$1.00';
                 var ok = confirm(
                     "You've used your 50 monthly Pro tailorings. Resets " + proResetText() + ".\n\n" +
                     "Continue with this one for " + amt + "? You can also buy a 10-pack code for $5 from the Pricing page."
@@ -1448,6 +1472,7 @@ function showMaintenanceBanner() {
     });
     // Generic catch: any button with type=submit inside a form
     Array.prototype.forEach.call(document.querySelectorAll('form button[type="submit"], form button:not([type])'), function(el) {
+        if (el.closest('#generate')?.querySelector('[data-buy]')) return;   // the Tailor page's button stays alive and says at the button what is wrong, with "Try again"
         el.disabled = true; el.style.opacity = '0.55'; el.style.cursor = 'not-allowed';
     });
 }
@@ -1488,72 +1513,7 @@ function checkBackendHealth(again) {
 
 document.addEventListener('DOMContentLoaded', function() {
     checkBackendHealth();
-    var packBtn = document.getElementById('buyPackBtn');
-    var proBtn = document.getElementById('goProBtn');
-
-    // signed-in members send their access token with a pack purchase so the pack is saved on the account (verified server-side; no token = a code-only pack)
-    function tokenFresh(t) { try { var p = JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return !!p.exp && p.exp * 1000 > Date.now() + 60000; } catch (e) { return false; } }
-    function packToken() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); return (t && (t.access_token || (t.currentSession && t.currentSession.access_token))) || ''; } catch (e) { return ''; } }
-
-    function startCheckout(btn, body, anonRedirect) {
-        var origHTML = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = '<span class="submit-btn__label">Redirecting…</span>';
-        fetch(WEBHOOK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-        })
-        .then(function(r) { return r.json(); })
-        .then(function(resp) {
-            if (resp.payment_url) {
-                window.ATSAnalytics?.track('begin_checkout', {
-                    tool: body.mode === 'buy_pack' ? 'pack' : 'pro', plan: body.plan, source: 'home'
-                });
-                window.location.href = resp.payment_url;
-            } else {
-                toast(ATSFriendlyError(resp?.error, 'pay'), 'error');
-                btn.disabled = false;
-                btn.innerHTML = origHTML;
-            }
-        })
-        .catch(function(error) {
-            toast(ATSFriendlyError(error, 'pay'), 'error');
-            btn.disabled = false;
-            btn.innerHTML = origHTML;
-        });
-    }
-
-    if (packBtn) {
-        packBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            // Stripe Checkout collects the email itself. No upfront prompt needed.
-            startCheckout(packBtn, { mode: 'buy_pack', access_token: packToken() });
-        });
-    }
-
-    if (proBtn) {
-        proBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            var plan = (proBtn.dataset.plan === 'pro_yearly') ? 'pro_yearly' : 'pro_monthly';
-            if (!window.RESUMEGO_USER_ID) {
-                // Carry the chosen plan through login inside `next` so
-                // account.html can auto-fire checkout on arrival.
-                window.location.href = '/login.html?next=' + encodeURIComponent('/account.html?intent=' + plan);
-                return;
-            }
-            // an expired stored sign-in would be refused (401): account.html refreshes it and starts this checkout itself
-            if (!tokenFresh(packToken())) { window.location.href = '/account.html?intent=' + plan; return; }
-            startCheckout(proBtn, {
-                mode: 'create_subscription',
-                plan: plan,
-                user_id: window.RESUMEGO_USER_ID,
-                user_email: window.RESUMEGO_USER_EMAIL,
-                site_url: window.location.origin,
-                access_token: packToken()
-            });
-        });
-    }
+    // the pack and Pro buttons: assets/buy.js
 });
 
 function showResult(data) {

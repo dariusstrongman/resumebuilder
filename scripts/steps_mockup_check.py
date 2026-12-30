@@ -100,7 +100,7 @@ def check(page, sample_id, product):
     passed = True
     for region, allowed, required in (
             ("workspace", workspace, {posting}),
-            ("checkout", product["action-card"] | {t.removesuffix(" +$0.50") for t in product["action-card"]}, {"Add a cover letter", "+$0.50", "Tailor my resume \u00b7 $1.00"}),
+            ("checkout", product["action-card"] | {t.removesuffix(" +$0.50") for t in product["action-card"]}, {"Add a matching cover letter", "+$0.50", "Tailor my resume \u00b7 $1.00"}),
             ("inbox", email , {f"{name.split()[0]}, your resume is ready", "Download your files"})):
         labels = {t for t in examples[region] if not re.search(r"one-page resume: " + re.escape(name), t, re.I)}
         for label in sorted(labels - allowed):

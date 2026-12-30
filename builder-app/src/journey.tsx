@@ -350,6 +350,25 @@ export function Journey({
     if (journey.step === 6 && skill.trim()) addSkills();
     if (await save()) setJourney((j) => ({ ...j, step }));
   };
+  // Download pressed too early: the reason lights up and is read out; a missing name or email opens its step with the cursor in the box.
+  const [blockedPress, setBlockedPress] = useState(0);
+  const downloadBlocked = async (missing: string[]) => {
+    setBlockedPress((n) => n + 1);
+    const field = missing.includes("your name")
+      ? "name"
+      : missing.includes("email or phone")
+        ? "email"
+        : "";
+    if (!field) return;
+    await move(2);
+    setTimeout(
+      () =>
+        document
+          .querySelector<HTMLElement>(`.journey-main [data-basic="${field}"]`)
+          ?.focus(),
+      60,
+    );
+  };
   const job = jobs[journey.jobIndex];
   const school = education[journey.educationIndex];
   const bulletJob = jobs[journey.bulletIndex];
@@ -839,6 +858,7 @@ export function Journey({
                     error={hasName ? undefined : "Add your name so employers know who this is"}
                   >
                     <input
+                      data-basic="name"
                       autoComplete="name"
                       value={data.basics.name}
                       onChange={(e) =>
@@ -865,6 +885,7 @@ export function Journey({
                     hint={contactHint("email", data.basics.email)}
                   >
                     <input
+                      data-basic="email"
                       inputMode="email"
                       autoComplete="email"
                       value={data.basics.email}
@@ -1473,8 +1494,10 @@ export function Journey({
                   <div className="review-actions">
                     {downloadReason && (
                       <p
+                        key={blockedPress}
                         id="review-download-reason"
-                        className="readiness-inline"
+                        className={`readiness-inline${blockedPress ? " is-pressed" : ""}`}
+                        role={blockedPress ? "alert" : undefined}
                       >
                         {downloadReason}
                       </p>
@@ -1496,6 +1519,7 @@ export function Journey({
                           : "review-download"
                       }
                       describedBy="review-download-reason"
+                      onBlocked={downloadBlocked}
                       onOpen={async () => {
                         if (covered || !pdfIsFree(look))
                           return openDownload("PDF");
@@ -1512,6 +1536,7 @@ export function Journey({
                         label="Word, $1"
                         className="review-word"
                         describedBy="review-download-reason"
+                        onBlocked={downloadBlocked}
                         onOpen={() => openDownload("DOCX")}
                       />
                     )}

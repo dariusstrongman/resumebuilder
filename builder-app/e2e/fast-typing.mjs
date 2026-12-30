@@ -54,6 +54,14 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.getByText("Warehouse Supervisor: 3 bullets complete").waitFor();
   const saved = await page.evaluate((id) => JSON.parse(localStorage.getItem("atshack.builder." + id)).data.sections.experience.items[0].description, id);
   say2("an older draft: every line is a bullet and no word is lost", saved === "<ul><li><p>Ran the late shift</p></li><li><p>Trained &amp; led 4</p></li><li><p>Fixed late loads</p></li></ul>", saved);
+  // the same older draft in a browser whose storage is full: it opens, mended on the screen
+  await page.goto(server.base + "/favicon.svg");
+  await page.evaluate((id) => { const key = "atshack.builder." + id, r = JSON.parse(localStorage.getItem(key)); delete r.journey.bulletsSplit; r.data.sections.experience.items[0].description = "<ul><li><p>Ran the late shift</p></li></ul><p>Trained 4 people</p><p>Fixed late loads</p>"; localStorage.setItem(key, JSON.stringify(r)); }, id);
+  await context.addInitScript(() => { if (sessionStorage.getItem("full") !== "no") { const put = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (this === localStorage && k.startsWith("atshack.builder")) throw new DOMException("full", "QuotaExceededError"); return put.call(this, k, v); }; } });
+  await page.goto(draft);
+  await page.getByText("Warehouse Supervisor: 3 bullets complete").waitFor();
+  say2("storage full: the older draft still opens", (await page.getByText("Unable to open").count()) === 0);
+  await page.goto(server.base + "/favicon.svg"); await page.evaluate(() => sessionStorage.setItem("full", "no")); await page.goto(draft); await page.getByText("Warehouse Supervisor: 3 bullets complete").waitFor();
   await page.getByRole("button", { name: "Open full builder", exact: true }).and(page.locator(":visible")).first().click();
   await page.waitForURL(/#\/r\//);
   if (width === 1440) await typed("full builder", field("Full name"));

@@ -145,3 +145,5 @@
 /* the tools are paused: said on every page with a grader (it had no style here, so nobody saw it) */
 .maintenance-banner{position:fixed;bottom:24px;left:50%;z-index:300;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;background:var(--field);color:#fff;border-radius:12px;padding:13px 18px;font:500 15px/1.45 var(--f-text);box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
 .maintenance-banner:not(.show){visibility:hidden}
+/* PRESS_SAYS: the line about an empty box stands clear of the box outline */
+.grader-input .need,.grader-email-form .need{margin-top:12px}

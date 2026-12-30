@@ -155,21 +155,35 @@ export function WritePanel({
       // A whole-section click (Summary) should land in the writing box, not the heading field above it.
       const field = target.itemId
         ? block.querySelector<HTMLElement>(editableField)
-        : (block.querySelector<HTMLElement>("textarea:enabled") ??
+        : (((target.field &&
+            block.querySelector<HTMLElement>(
+              `[data-basic="${target.field}"]`,
+            )) ||
+            block.querySelector<HTMLElement>("textarea:enabled")) ??
           block.querySelector<HTMLElement>(editableField));
       const panel = block.closest(".panel-scroll");
       // A tall block can already span the panel while its first field is offscreen.
       const scrollTarget =
-        field && panel && block.offsetHeight > panel.clientHeight
+        field &&
+        (target.field || (panel && block.offsetHeight > panel.clientHeight))
           ? field
           : block;
       scrollTarget.scrollIntoView({
-        block: "nearest",
+        block: target.field ? "center" : "nearest",
         behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "auto"
           : "smooth",
       });
       field?.focus({ preventScroll: true });
+      if (target.field && field) {
+        // Marked as the missing one until something is typed in it.
+        field.setAttribute("aria-invalid", "true");
+        field.addEventListener(
+          "input",
+          () => field.removeAttribute("aria-invalid"),
+          { once: true },
+        );
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [target]);
@@ -355,6 +369,7 @@ function Basics({ data, update }: { data: ResumeData; update: Update }) {
             }
           >
             <input
+              data-basic={field}
               autoComplete={field === "name" ? "name" : "off"}
               value={data.basics[field]}
               onChange={(e) =>
