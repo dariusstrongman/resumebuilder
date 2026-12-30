@@ -1,6 +1,6 @@
 // 2_trim.mjs (12-30): the raw daily read -> the rows we keep. Drops copies (also under a second company spelling), jobs without a place, and all
 // posting text except the lines the match reads. Work already done for an unchanged posting is taken from yesterday's result.
-//   node scripts/job_feed/2_trim.mjs [--dir .job-feed] [--state TX] [--parts 4]      writes DIR/jobs.ndjson and prints the counts
+//   node scripts/job_feed/2_trim.mjs [--dir .job-feed] [--state TX] [--days 30] [--parts 4]      writes DIR/jobs.ndjson and prints the counts
 // --parts: that many processes, each with its own share of the titles, so copies of a job always meet in the same share.
 import { createReadStream, createWriteStream, existsSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
 import { createInterface } from 'node:readline';
@@ -11,7 +11,7 @@ import vm from 'node:vm';
 import { STATES, fromStapply } from '../../supabase/functions/_shared/job-feed/sources.mjs';
 import { GROUPS } from '../../supabase/functions/_shared/job-feed/family.mjs';
 
-const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, DIR = arg('--dir', '.job-feed'), STATE = arg('--state', ''), PARTS = +arg('--parts', 1), PART = arg('--part', '');
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, DIR = arg('--dir', '.job-feed'), STATE = arg('--state', ''), PARTS = +arg('--parts', 1), PART = arg('--part', ''), DAYS = +arg('--days', 0);
 if (PARTS > 1 && PART === '') await all();
 const at = (p) => fileURLToPath(new URL('../../' + p, import.meta.url));
 vm.runInThisContext(readFileSync(at('assets/posting-match.js'), 'utf8'));
@@ -26,7 +26,7 @@ const rows = spawn('python', ['-c', `
 import duckdb,sys,json
 sys.stdout.reconfigure(encoding='utf-8')
 c=duckdb.connect(); c.execute("SET enable_progress_bar=false; SET memory_limit='1500MB'; SET threads=2; SET preserve_insertion_order=false; SET TimeZone='UTC'; SET temp_directory='${DIR}/tmp${PART}'")
-r=c.execute("SELECT * REPLACE (strftime(posted,'%Y-%m-%dT%H:%M:%SZ') AS posted, strftime(deadline,'%Y-%m-%dT%H:%M:%SZ') AS deadline) FROM read_parquet('${DIR}/raw/*.parquet', union_by_name=true)${` WHERE hash(lower(title)) % ${PARTS} = ${PART || 0}`}${STATE ? ` AND (regexp_matches(location,'\\\\b(${STATE}|${STATES[STATE]})\\\\b') OR is_remote)` : ''}")
+r=c.execute("SELECT * REPLACE (strftime(posted,'%Y-%m-%dT%H:%M:%SZ') AS posted, strftime(deadline,'%Y-%m-%dT%H:%M:%SZ') AS deadline) FROM read_parquet('${DIR}/raw/*.parquet', union_by_name=true)${` WHERE hash(lower(title)) % ${PARTS} = ${PART || 0}`}${DAYS ? ` AND (posted IS NULL OR posted > now() - INTERVAL ${DAYS} DAY)` : ''}${STATE ? ` AND (regexp_matches(location,'\\\\b(${STATE}|${STATES[STATE]})\\\\b') OR is_remote)` : ''}")
 n=[d[0] for d in r.description]
 while True:
     b=r.fetchmany(2000)

@@ -77,6 +77,12 @@ same('the daily load: changed rows and dropped rows', [await d.rpc('job_feed_put
   day([...many.slice(10), job(5001, { posted: null })].map((j) => (j.id === 20 ? { ...j, mark: 777, title: 'New title' } : j))); same('one new, one changed, ten gone', await sync(file, send, quiet), { today: 1491, changed: 2, removed: 10 });
   day(many.slice(0, 500)); let e = ''; sent.length = 0; try { await sync(file, send, quiet); } catch (x) { e = x.message; } ok('a third of yesterday: stop, nothing is touched', /^STOP/.test(e) && !sent.some((x) => x !== 'marks') && (await d.sql('select count(*)::int n from job_feed_jobs'))[0].n === 1491, [e, sent]); unlinkSync(file);
 }
+{ // the undo, and in again: nothing of ours is left behind, nothing older is touched
+  const names = () => d.sql("select relname n from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'i') union select proname from pg_proc where pronamespace = 'public'::regnamespace order by 1").then((r) => r.map((x) => x.n)), all = await names(), older = all.filter((n) => !n.startsWith('job_feed'));
+  await d.db.exec(readFileSync(at('migrations/job_feed.sql'), 'utf8')); same('running it twice changes nothing', [await names(), (await d.sql('select enabled from job_feed_settings'))[0].enabled], [all, true]);
+  await d.db.exec(readFileSync(at('migrations/job_feed_undo.sql'), 'utf8')); same('the undo leaves only what was there before', [await names(), (await d.sql('select count(*)::int n from resumes'))[0].n], [older, 3]);
+  await d.db.exec(readFileSync(at('migrations/job_feed.sql'), 'utf8')); same('and in again, switched off', [await names(), (await d.sql('select enabled from job_feed_settings'))[0].enabled], [all, false]);
+}
 await d.close();
 
 // ---- still open? answers from invented pages
