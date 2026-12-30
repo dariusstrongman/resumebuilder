@@ -41,7 +41,7 @@
       for (const el of form.querySelectorAll('input[type="radio"],input[type="checkbox"]')) { if (el.closest('[data-fabric-component="Select"]')) continue; const id = el.name || el.id; if (groups.has(id)) groups.get(id).push(el); else groups.set(id, [el]); }
       for (const [name, all] of groups) {
         const box = all[0].type === 'checkbox', words = ask(all[0]);
-        out.push({ el: all[0].closest('fieldset,[role="radiogroup"],label') || all[0], ask: words, name, required: star(words), type: box ? 'tick' : 'one', inputs: () => [...form.querySelectorAll(`[name="${CSS.escape(name)}"]`)].filter((el) => el.type === all[0].type), options: box ? ['Confirmed'] : all.map((el) => line(el.closest('label'))), covers: all });
+        out.push({ el: all[0].closest(box ? 'label' : 'fieldset,[role="radiogroup"]') || all[0].parentElement, ask: words, name, required: star(words), type: box ? 'tick' : 'one', inputs: () => [...form.querySelectorAll(`[name="${CSS.escape(name)}"]`)].filter((el) => el.type === all[0].type), options: box ? ['Confirmed'] : all.map((el) => line(el.closest('label'))), covers: all });
       }
       return out;
     },

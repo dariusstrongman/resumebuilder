@@ -65,7 +65,7 @@ const MODES = { plain: {}, slow: { slow: 900, late: 1200 }, redraw: { redraw: [9
         const right = { ...person.right, highestEducation: [...(person.right.highestEducation || []), ...(who === 'robin' ? ['College - Bachelor of Arts'] : who === 'devon' ? ['College - Master of Business Administration'] : [])] };
         const want = kind === 'leave' ? null : right[kind]?.length ? right[kind] : null;
         if (!value) { if (want) miss(kind, field.label); else sum.yours++; if (field.required && !listed && !field.hidden) quiet.push(`${tag} [${field.label}]`); return; }
-        if (field.preset === value || (field.name === 'address' && value === 'Paris, France')) { sum['page wrote, on the list']++; if (!want && !out.left.some((each) => each.byPage && flat(each.label).startsWith(flat(field.label)))) quiet.push(`${tag} [${field.label}] written by the page, not on the list`); return; }
+        if ((field.preset === value && !(want || []).some((each) => same(each, value))) || (field.name === 'address' && value === 'Paris, France')) { sum['page wrote, on the list']++; if (!want && !out.left.some((each) => each.byPage && flat(each.label).startsWith(flat(field.label)))) quiet.push(`${tag} [${field.label}] written by the page, not on the list`); return; }
         const ok = want && (kind === 'phone' ? want.some((each) => digits(each) === digits(value)) : want.some((each) => same(each, value))) || (kind === 'city' && person.right.cityState.some((each) => same(each, value)) && ['city', 'Location'].includes(field.kind));
         if (ok) sum.right++; else bad(`[${field.label}] (${kind}) got ${JSON.stringify(value)}`);
       });

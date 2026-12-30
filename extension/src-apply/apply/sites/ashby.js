@@ -77,7 +77,7 @@
       if (item.kind === 'pick') return item.el.getAttribute('aria-expanded') === 'true' ? '' : item.el.value.trim();   // typed is not chosen
       if (item.el.matches?.(A + 'input-date')) { const day = item.el.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/); return day ? `${day[3]}-${day[1]}-${day[2]}` : item.el.value.trim(); }
     },
-    options: `[role="option"],${RADIO}-option label,${CHECKS}-option label`,
+    options: `[role="option"],${RADIO}-option label,${CHECKS}-option label,input[id$="-isCurrent"]`,
     buttons: `${YESNO}-option,${A}input-education-add,${A}input-education-add button`,
     fill: async (item, want, key, tools) => {
       const { press, until, put, send, wait } = tools;
@@ -132,7 +132,7 @@
         text('major', school.field);
         const now = new Date(), still = school.open && (!school.end || school.end.year > now.getFullYear() || (school.end.year === now.getFullYear() && school.end.month > now.getMonth() + 1));
         const student = part(root, 'isCurrent');
-        if (still && student && !student.checked) { tools.press(student.closest('label')); await tools.wait(60); if (student.checked) wrote.push('Still a student'); }
+        if (still && student && !student.checked) { tools.press(student); await tools.wait(60); if (student.checked) wrote.push('Still a student'); }
         const [month, year] = part(root, 'endDate')?.querySelectorAll('select') || [];
         if (!school.open && school.end?.month && month && year) { tools.put(month, String(school.end.month)); tools.put(year, String(school.end.year)); wrote.push(`${school.end.month}/${school.end.year}`); }   // a year alone is not a date here
         report.filled.push({ key: 'school', label: item.ask, value: wrote.join(', '), el: root, check: () => tools.norm(search.value) === tools.norm(wrote[0]) });

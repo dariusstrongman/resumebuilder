@@ -83,7 +83,7 @@ function Page() {
   const send = (event) => { event.preventDefault(); window.sent++; setTimeout(() => { const how = window.__outcome || 'sent'; if (how === 'sent') history.replaceState(null, '', location.pathname + '?success'); setEnd(how); }, 200); };
   if (end === 'sent') return <main role="main"><h2>Thank you!</h2><p>Your application has been submitted successfully.</p></main>;
   if (end === 'blank') return <main role="main"><h2>Thank you for your interest</h2><p>This job is no longer available.</p></main>;
-  return <main role="main"><form data-ui="application-form" key={draw} onSubmit={send}><div data-ui="autofill-button"><button type="button">Import resume from</button></div>
+  return <main role="main"><form data-ui="application-form" noValidate key={draw} onSubmit={send}><div data-ui="autofill-button"><button type="button">Import resume from</button></div>
     {sections.map(({ name, list }, n) => <section key={n} data-ui="section"><div><h2>{name}</h2></div><div data-ui="section-fields">{list.map(([field, i]) => { const Part = PART[field.kind] || Line; return <React.Fragment key={i}><Part field={field} i={i} />{field.name === 'address' && ['city', 'postcode', 'country'].map((hidden) => <div key={hidden} style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}><label><input id={hidden} aria-hidden="true" tabIndex="-1" name={hidden} type="text" defaultValue="" /></label></div>)}</React.Fragment>; })}</div></section>)}
     <div id="turnstile-container-1" hidden={end !== 'check'} style={{ width: 300, height: 65 }}>Verify you are human</div>{end === 'fix' && <div role="alert">There are some issues with your application</div>}<button data-ui="apply-button" type="submit">Submit application</button></form></main>;
 }
