@@ -235,9 +235,12 @@
     else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
   });
   var saveTimer = null;
+  function whoIsIn() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t = t && (t.currentSession || t); return t && t.user && t.user.id || ''; } catch (e) { return ''; } }
+  // the words on this computer, only while their owner is signed in: after a sign-out in another tab nothing is written down any more
+  function keepDraft() { if (!S.session || !S.session.user || whoIsIn() !== S.session.user.id) return; try { localStorage.setItem('atshack_edit_draft_' + (S.id || 'new'), JSON.stringify({ text: RC.resumeToText(S.d), at: Date.now() })); } catch (e) {} }
   function touch(typing) {
     S.dirty = true; S.exp = null; setState('dirty', 'Unsaved');
-    clearTimeout(saveTimer); saveTimer = setTimeout(function () { try { localStorage.setItem('atshack_edit_draft_' + (S.id || 'new'), JSON.stringify({ text: RC.resumeToText(S.d), at: Date.now() })); } catch (e) {} }, 800);
+    clearTimeout(saveTimer); saveTimer = setTimeout(keepDraft, 800);
     if (typing && doc) { clearTimeout(touch._f); touch._f = setTimeout(fit, 300); }
     scheduleGrade();
   }
@@ -355,7 +358,7 @@
       if (RC.resumeToText(RC.cleanData(S.d).data) !== text || S.pref !== pref) setState('dirty', 'Unsaved');      // typed on while it was saving: those words are not saved yet
       else { clean_(); setState('saved', 'Saved'); toast('Saved.'); }
       if (window.parent !== window) window.parent.postMessage({ ats: 'resume-saved', id: S.id }, location.origin);
-    } catch (e) { setState('err', 'Not saved'); toast('Could not save. Your edits are kept in this browser.', 'err'); }
+    } catch (e) { keepDraft(); setState('err', 'Not saved'); toast('Could not save. Your edits are kept in this browser.', 'err'); }
     S.saving = false; $('btnSave').disabled = false;
   }
   function clean_() { S.dirty = false; clearTimeout(saveTimer); try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} }      // and no late draft: it would come back over newer words

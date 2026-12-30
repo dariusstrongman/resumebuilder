@@ -51,6 +51,8 @@
     root.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.ats === 'resume-saved' && typeof e.data.id === 'string') o.changed(e.data.id); });
     root.addEventListener('beforeunload', function (e) { if (open && dirty()) { e.preventDefault(); e.returnValue = ''; } });
     route();
+    // signing out: true when there are unsaved words, and then it asks and goes on by itself (assets/account-menu.js)
+    root.ATSDashView.hold = function (go) { if (!open || !dirty()) return false; question(go); return true; };
     return { isOpen: function () { return !!open; } };
   }
   root.ATSDashView = { mount: mount, isView: function () { return RE.test(location.hash); } };
