@@ -123,7 +123,12 @@ export const stopRun = () => inTurn(async () => {
   return { ok: true, finishing: !!active(auto) };   // one that is being sent can't be called back
 });
 // the switch and the saved answers, from our own page only
-export const setAuto = ({ on, facts }) => inTurn(async () => {
+// Limits and skipped companies go through here too: the notes of sent jobs are in the same record, and two writers could lose one
+export const setAuto = ({ on, facts, limit, skip }) => inTurn(async () => {
+  if (limit || skip) {
+    const { gate = {} } = await chrome.storage.local.get('gate');
+    await chrome.storage.local.set({ gate: { ...gate, ...(limit ? { limit } : {}), ...(skip ? { switches: { ...gate.switches, companies: skip } } : {}) } });
+  }
   const auto = await load();
   if (typeof on === 'boolean') auto.on = on;
   if (facts) { auto.facts = { ...auto.facts, ...facts }; auto.factsAt = now(); }

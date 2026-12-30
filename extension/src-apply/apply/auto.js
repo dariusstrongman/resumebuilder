@@ -33,8 +33,7 @@ for (const [name, ask, options] of FACTS) {
   $('facts').append(label);
 }
 $('limit').value = gate.limit || 10;
-const saveGate = async (more) => { const { gate: old = {} } = await chrome.storage.local.get('gate'); await chrome.storage.local.set({ gate: { ...old, ...more } }); };
-$('limit').addEventListener('change', () => { $('limit').value = Math.min(25, Math.max(1, Math.round(+$('limit').value) || 10)); saveGate({ limit: +$('limit').value }); });
+$('limit').addEventListener('change', () => { $('limit').value = Math.min(25, Math.max(1, Math.round(+$('limit').value) || 10)); change({ limit: +$('limit').value }); });
 $('skip').value = (gate.switches?.companies || []).join('\n');
-$('skip').addEventListener('change', async () => { const { gate: old = {} } = await chrome.storage.local.get('gate'); saveGate({ switches: { ...old.switches, companies: $('skip').value.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 200) } }); });
+$('skip').addEventListener('change', () => change({ skip: $('skip').value.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 200) }));
 chrome.storage.onChanged.addListener((all) => { if (all.auto) { auto = all.auto.newValue || {}; paint(); } });
