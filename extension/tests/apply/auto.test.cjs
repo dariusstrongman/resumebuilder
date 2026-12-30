@@ -156,6 +156,46 @@ const cases = {
     const off = await w.begin(application('greenhouse', ++n));
     t.ok(off.ok === false && off.reason === 'off', 'off means off', off);
   },
+  async 'a form of several pages'(t, w, c) {
+    let id = ++n;
+    await w.begin(application('steps', id, { answers: [] }));
+    let job = await w.settled(0, 90000);
+    const got = Object.fromEntries(c.got[id]?.[0] || []);
+    t.ok(job.state === 'sent' && c.count(id) === 1, 'four pages, sent once', [job, c.count(id)]);
+    t.ok(got['Full name*'] === 'Robin Vale' && got['Resume*'] === 'Robin-Vale.pdf' && got['Are you legally authorized to work in the United States?*'] === 'Yes' && got['Will you now or in the future require sponsorship?*'] === 'No' && /robin-vale-demo/.test(got['LinkedIn profile']), 'with the answers of every page', got);
+    const { autoLog } = await w.store(() => chrome.storage.local.get('autoLog'));
+    t.ok(autoLog.at(-1).plan.length === 8, 'the kept copy has every page', autoLog.at(-1).plan);
+    await w.until((now) => now.state === 'done', 8000);
+    id = ++n; c.plan[id] = { extra: true };
+    await w.begin(application('steps', id, { answers: [] }));
+    job = await w.settled(0, 90000);
+    t.ok(job.state === 'needs you' && job.asks[0] === 'What is your favorite forklift?' && !c.count(id), 'a new question on page two stops it there', job);
+    await w.until((now) => now.state === 'done', 8000);
+    id = ++n; c.plan[id] = { refuse: 'questions' };
+    await w.begin(application('steps', id, { answers: [] }));
+    job = await w.settled(0, 90000);
+    t.ok(job.state === 'needs you' && job.reason === 'refused' && !c.count(id), 'a page that does not take an answer stops it', job);
+    await w.until((now) => now.state === 'done', 8000);
+    id = ++n; c.plan[id] = { go: 'code' };
+    await w.begin(application('steps', id, { answers: [] }));
+    job = await w.settled(0, 90000);
+    t.ok(job.state === 'confirm with employer' && c.count(id) === 1, 'in, but the person still has to enter a code: its own state', [job, c.count(id)]);
+  },
+  async 'the proof comes late'(t, w, c) {
+    const id = ++n;
+    c.plan[id] = { go: 'nothing' };
+    await w.begin(application('greenhouse', id));
+    let job = await w.settled(0, 100000);
+    t.ok(job.state === 'not confirmed' && c.count(id) === 1, 'first not confirmed', job);
+    const again = () => w.store((name) => chrome.alarms.create(name, { when: Date.now() + 300 }), 'auto-look:0:' + uuid(id));
+    await again(); await sleep(2500);
+    job = await w.settled();
+    t.ok(job.state === 'not confirmed' && c.count(id) === 1, 'a look at the same page changes nothing and sends nothing', [job, c.count(id)]);
+    await w.runPage().goto(link('greenhouse', id) + '/confirmation');
+    await again(); await sleep(2500);
+    job = await w.settled();
+    t.ok(job.state === 'sent' && c.count(id) === 1, 'when the receipt shows later, it is sent after all', [job, c.count(id)]);
+  },
   async 'a page that freezes'(t, w, c) {
     const id = ++n, after = ++n;
     c.plan[id] = { freeze: true };

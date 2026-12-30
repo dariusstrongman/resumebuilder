@@ -7,7 +7,10 @@ require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'pyt
 const COPY = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-build-'));
 fs.cpSync(BUILD, COPY, { recursive: true });
 const manifest = JSON.parse(fs.readFileSync(COPY + '/manifest.json'));
-manifest.host_permissions.push('https://job-boards.greenhouse.io/*', 'https://jobs.lever.co/*');
+manifest.host_permissions.push('https://job-boards.greenhouse.io/*', 'https://jobs.lever.co/*', 'https://steps.example/*');
+// one invented system with a form of several pages, only in this copy
+fs.copyFileSync(path.join(__dirname, 'steps.site.js'), COPY + '/apply/sites/steps.js');
+fs.appendFileSync(COPY + '/apply/sites/index.js', "import './steps.js';\n");
 fs.writeFileSync(COPY + '/manifest.json', JSON.stringify(manifest));
 process.env.BUILT = COPY;
 const { start, report, sleep } = require('../kit.cjs');
@@ -27,12 +30,40 @@ button.btn,button.postings-btn{margin-top:20px;padding:12px 22px;border:0;border
 const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${css}</style></head><body>
 <div class="flag">Test copy of an application form. Invented company, invented person. Nothing leaves this computer.</div><main>${body}</main></body></html>`;
 
+// contact -> questions (same page) -> more (a new load) -> review -> sent
+const steps = (url, plan) => {
+  const at = url.searchParams.get('step') || 'contact';
+  const parts = {
+    contact: '<label for="n">Full name*</label><input id="n" name="name" required><label for="e">Email*</label><input id="e" type="email" required><label for="p">Phone*</label><input id="p" type="tel" required><label for="r">Resume*</label><input id="r" type="file" required>',
+    questions: '<label for="a">Are you legally authorized to work in the United States?*</label><select id="a" required><option value="">Choose</option><option>Yes</option><option>No</option></select><label for="s">Will you now or in the future require sponsorship?*</label><select id="s" required><option value="">Choose</option><option>Yes</option><option>No</option></select>' + (plan.extra ? '<label for="x">What is your favorite forklift?*</label><input id="x" required>' : ''),
+    more: '<label for="l">LinkedIn profile</label><input id="l"><label for="w">Website</label><input id="w">',
+    review: '<p>Please check your application.</p>'
+  };
+  return page('Steps', `<h1>Dispatch Coordinator</h1><div id="root"></div><script>
+    const parts = ${JSON.stringify(parts)}, order = ['contact', 'questions', 'more', 'review'], plan = ${JSON.stringify(plan)};
+    const show = (step) => {
+      document.getElementById('root').innerHTML = '<form data-step="' + step + '">' + parts[step] + (step === 'review' ? '<button type="submit" id="final">Submit application</button>' : '<button type="button" id="next">Save and continue</button>') + '</form>';
+      const form = document.querySelector('form');
+      form.addEventListener('submit', async (event) => { event.preventDefault(); const reply = await fetch(location.pathname + '/submit', { method: 'POST', body: sessionStorage.all || '[]' }).then((each) => each.json()); location.href = location.pathname + (reply.go === 'code' ? '/code' : '/received'); });
+      const next = document.getElementById('next');
+      if (next) next.addEventListener('click', () => {
+        const all = JSON.parse(sessionStorage.all || '[]');
+        for (const el of form.querySelectorAll('input,select')) all.push([el.labels[0].textContent, el.type === 'file' ? el.files[0]?.name || '' : el.value]);
+        if (plan.refuse === step) { form.insertAdjacentHTML('beforeend', '<p class="error">Please check this answer.</p>'); return; }
+        sessionStorage.all = JSON.stringify(all);
+        const to = order[order.indexOf(step) + 1];
+        if (to === 'more') location.search = '?step=more'; else setTimeout(show, 400, to);
+      });
+    };
+    show(${JSON.stringify(at)});</script>`);
+};
+
 class Company {
   constructor() { this.got = {}; this.plan = {}; this.onPost = null; }
   count(job) { return this.got[job]?.length || 0; }
   async serve(route) {
     const url = new URL(route.request().url()), site = /lever/.test(url.hostname) ? 'lever' : 'greenhouse';
-    const job = url.pathname.match(/jobs\/(\d+)|\/([0-9a-f-]{36})/)?.slice(1).find(Boolean), plan = this.plan[job] || {};
+    const job = url.pathname.match(/jobs?\/(\d+)|\/([0-9a-f-]{36})/)?.slice(1).find(Boolean), plan = this.plan[job] || {};
     if (route.request().method() === 'POST') {
       (this.got[job] ||= []).push(JSON.parse(route.request().postData()));
       if (this.onPost) { const act = this.onPost; this.onPost = null; await act(); }
@@ -43,6 +74,11 @@ class Company {
     if (/oops$/.test(url.pathname)) return html(page('Error', '<h1>Something went wrong</h1><p>Please try again later. Thank you for applying.</p>'), 500);
     if (plan.freeze) return html(page('Frozen', '<h1>Dispatch Coordinator</h1><script>addEventListener("load", () => setTimeout(() => { for (;;); }, 50))</script>'));
     if (plan.closed) return html(page('Closed', '<h1>The job you are looking for is no longer open.</h1>'));
+    if (url.hostname === 'steps.example') {
+      if (/received$/.test(url.pathname)) return html(page('Received', '<h1>We received your application</h1><p>Harbor Co will be in touch.</p>'));
+      if (/code$/.test(url.pathname)) return html(page('One more step', '<h1>Almost there</h1><p>Enter the code we sent to finish.</p><input>'));
+      return html(steps(url, plan));
+    }
     const thanks = plan.thanksUrl || (site === 'lever' ? url.pathname.replace(/\/apply$/, '/thanks') : url.pathname + '/confirmation');
     const form = JSON.stringify({ shape: plan.shape || shape(site, FORM[site]), lists, receiver: true, thanks }).replace(/</g, '\\u003c');
     return html(page('Dispatch Coordinator', `<h1>Dispatch Coordinator</h1><p>Harbor Co, Tacoma, WA</p><div id="root"></div><script>window.__form=${form}</script><script>${code[site]}</script>`));
@@ -65,7 +101,7 @@ for (const field of shape('lever', FORM.lever).fields) {
   if (field.required && field.kind === 'radio' && !/authori|sponsor|petition/i.test(field.label)) ANSWERS.lever.push({ ask: field.label, answer: field.options[0][0] });
 }
 for (const field of shape('lever', FORM.lever).fields) if (/petition/.test(field.label)) ANSWERS.lever.push({ ask: field.label, answer: 'No' });   // worded for the person, so the person answers it
-const link = (site, n) => site === 'lever' ? `https://jobs.lever.co/acme/${uuid(n)}` : `https://job-boards.greenhouse.io/acme/jobs/${n}`;
+const link = (site, n) => site === 'steps' ? `https://steps.example/job/${n}` : site === 'lever' ? `https://jobs.lever.co/acme/${uuid(n)}` : `https://job-boards.greenhouse.io/acme/jobs/${n}`;
 const application = (site, n, more = {}) => ({
   id: uuid(n), url: link(site, n), title: 'Dispatch Coordinator', company: 'Harbor Co ' + n, resume: people.robin.resume, resumeText: people.robin.text, letter: people.robin.letter, answers: ANSWERS[site], approvedAt: Date.now(), ...more
 });
@@ -76,7 +112,7 @@ class World {
   constructor(company) { this.company = company; this.profile = fs.mkdtempSync(path.join(os.tmpdir(), 'chrome-')); }
   async open({ on = true, video } = {}) {
     this.kit = await start({ headless: !video, size: [1280, 900], profile: this.profile });
-    await this.kit.context.route((url) => /^(job-boards\.greenhouse\.io|jobs\.lever\.co)$/.test(url.hostname), (route) => this.company.serve(route));
+    await this.kit.context.route((url) => /^(job-boards\.greenhouse\.io|jobs\.lever\.co|steps\.example)$/.test(url.hostname), (route) => this.company.serve(route));
     this.dash = await this.kit.open('https://www.atshack.com/account.html');
     if (on) await this.store((facts) => chrome.storage.local.get('auto').then(({ auto = {} }) => chrome.storage.local.set({ auto: { ...auto, on: true, facts } })), FACTS);
     return this;
@@ -96,7 +132,7 @@ class World {
     const { targetInfos } = await this.kit.cdp.send('Target.getTargets', { filter: [{}] });
     for (const each of targetInfos.filter((one) => one.type === 'service_worker')) await this.kit.cdp.send('Target.closeTarget', { targetId: each.targetId }).catch(() => {});
   }
-  runPage() { return this.kit.context.pages().filter((each) => /greenhouse|lever/.test(each.url())).at(-1); }
+  runPage() { return this.kit.context.pages().filter((each) => /greenhouse|lever|steps/.test(each.url())).at(-1); }
   shut() { return this.kit.stop().catch(() => {}); }
 }
 module.exports = { Company, World, application, uuid, link, ask, shape, FORM, ANSWERS, people, report, sleep };

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Every extension test, from a fresh clone, with fixed versions:   sh extension/tests/run.sh          (all)
-#                                                                  sh extension/tests/run.sh auto     (Autopilot's crash and stop tests only)
+#                                                                  sh extension/tests/run.sh auto     (Autopilot's crash and stop tests only; add case names to pick some)
 # Linux with python3, node 20 or newer, sudo for Chromium's own system packages. Nothing is sent to any real site.
 cd "$(dirname "$0")" || exit 1
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/node_modules/.browsers"
@@ -13,12 +13,12 @@ fi
 bad=0
 run() { log "$*"; timeout -s KILL "${LIMIT:-1500}" "$@" || bad=1; }
 export LIMIT
-[ "$1" = auto ] || {
+if [ "$1" = auto ]; then shift; else
   run node apply/score.cjs greenhouse
   run node apply/score.cjs lever
   run node apply/proof.test.cjs
   run xvfb-run -a -s "-screen 0 1280x900x24" node apply/flow.test.cjs
-}
-run node apply/auto.test.cjs
+fi
+run node apply/auto.test.cjs "$@"
 log "$([ $bad = 0 ] && echo 'ALL GREEN' || echo 'SOMETHING FAILED')"
 exit $bad
