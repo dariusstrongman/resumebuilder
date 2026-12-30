@@ -159,6 +159,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
 
   // ---- the person's own saved answers: [{ question, answer, note }] ----
   // Only word for word the same question, asked once on the page. "Do you need a visa?" never answers "Can you work without a visa?"
+  // a question that stands on the page twice can be about two things, and a text under a private one can turn its meaning round
+  const plainly = (item, items) => items.filter((each) => same(each.ask, item.ask)).length === 1 && !(item.note && NEVER.some(([, pattern]) => pattern.test(item.ask)));
   const plainNumber = (value) => /^[\d,. ]+$/.test(value) ? value.replace(/[, ]/g, '').replace(/\.0+$/, '') : '';
   function savedFor(item, items, answers) {
     if (item.kind === 'file' || item.type === 'history' || !norm(item.ask)) return null;
@@ -427,13 +429,20 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           if (item.type === 'history' && site.history) continue;   // comes last, below
           const more = item.kind === 'file' ? undefined : globalThis.applyMore?.want(item, what, { me, saved, site });
           let want = more !== undefined ? more : what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null, key = what.key || 'more';
-          const said = item.kind === 'file' ? null : Array.isArray(answers) ? savedFor(item, items, answers) : !want && answers ? answers(item) : null;
+          const said = item.kind === 'file' ? null : Array.isArray(answers) ? savedFor(item, items, answers) : !want && answers && plainly(item, items) ? answers(item) : null;
           if (said) { want = said; key = 'answer'; }
+          // want.clear(now): the page's own reader wrote something that is known to be wrong. It goes, also when we have nothing better
+          const undo = async () => {
+            if (!want?.clear || theirs.has(item.el) || !valueNow(item) || !want.clear(valueNow(item))) return;
+            if (want.off) await site.fill?.(item, want, '', tools); else if (/^(text|long)$/.test(item.kind)) put(item.el, '');
+          };
+          if (want && !want.test) { await undo(); want = null; }
           const now = valueNow(item);
           if (want && !theirs.has(item.el) && !(now && check(item, want, key))) {
             let good = await fillOne(item, want, key, me).catch(() => false);
             if (!item.el.isConnected) { again(item); good = item.el.isConnected && (check(item, want, key) || await fillOne(item, want, key, me).catch(() => false)); }
             if (good) { plan.push({ item, want, key }); continue; }
+            await undo();
             if (/^(text|long)$/.test(item.kind) && !theirs.has(item.el) && valueNow(item) === want.text) put(item.el, '');
             failed.push({ item, want, key });
           } else if (want && now) { plan.push({ item, want, key }); continue; }
