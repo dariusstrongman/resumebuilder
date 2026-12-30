@@ -3,7 +3,7 @@
 // LIMITS LIVE HERE AND IN THE DATABASE, never on the page: a free person gets their few jobs of the day in full and, for the rest, one true number.
 // The employer's text is never sent to be shown: the page gets our short facts, our own list of what it asks for and the link to the posting.
 import { families } from './family.mjs';
-export const POOL = 60, RESUMES = 5, WORK_MS = 900, ENGINE = '1230c', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
+export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230c', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
 const MILES = [10, 25, 50, 100], bad = (why, status = 400) => ({ status, body: { ok: false, why } });
 const good = (body) => ({ status: 200, body: { ok: true, ...body } });
@@ -17,8 +17,22 @@ export function result(check, needs, resume) {
 function asks(check, needs) { const r = check(needs, ''); return r.skills.map((s) => s.label).concat(r.conds.filter((c) => !c.form).map((c) => c.label)); }
 
 const best = (list) => list.slice().sort((a, b) => b.have / (b.total || 1) - a.have / (a.total || 1))[0];   // the newest resume wins a tie
-const row = (j, score, extra) => ({ id: j.id, title: j.title, company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
-  have: score && score.total ? score.have : null, total: score ? score.total : null, ...extra });
+/** A title as a person would write it: no store numbers, no shouting. Only for reading: matching, saving and applying use the original. */
+export function readable(title) {
+  let t = title.replace(/\s+/g, ' ').trim();
+  t = t.replace(/^\s*(?:#?\d{3,}|[A-Z]{1,4}-?\d{3,})\s*[-–:|]?\s+(?=\p{L})/u, '').replace(/[\s,(–|-]*\b(?:store|location|branch|unit|site|req(?:uisition)?|job)?\s*(?:#|no\.?|id)?\s*:?\s*\d{4,}\)?\s*$/i, '').replace(/[\s,(–|-]*\bstore\s*#?\s*\d+\)?\s*$/i, '').replace(/[\s,(–|-]*#\s*\d+\)?\s*$/, '');
+  const letters = t.replace(/[^\p{L}]/gu, '');
+  if (letters.length > 5 && letters === letters.toUpperCase()) {
+    const small = /^(and|or|of|the|for|to|in|at|a|an|with|on)$/i, state = /^(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)$/, known = /^(RN|LPN|LVN|CNA|PRN|CDL|HVAC|IT|ICU|ER|PT|HR|CSR|II|III|IV|VP|QA|QC|FT|USA)$/;
+    t = t.replace(/[\p{L}'’]+/gu, (w, at) => (known.test(w) || (state.test(w) && /,\s*$/.test(t.slice(0, at))) ? w : at && small.test(w) ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()));
+  }
+  return t.length >= 3 ? t : title;
+}
+const miles = (p, j) => { if (!p || p.lat === null || p.lat === undefined || j.lat === null) return null; const r = Math.PI / 180, a = Math.sin(p.lat * r) * Math.sin(j.lat * r) + Math.cos(p.lat * r) * Math.cos(j.lat * r) * Math.cos((j.lon - p.lon) * r); return Math.round(3959 * Math.acos(Math.min(1, a))); };
+/** Best match first, but a posting loses half its weight in 30 days, and 3 of 3 does not beat 10 of 11. No date counts as 30 days, few details as a weak match. */
+export const weight = (s, posted, now = Date.now()) => (s && s.total ? (s.have + 1) / (s.total + 3) : .25) * .5 ** ((posted ? Math.max(0, now - Date.parse(posted)) / 86400000 : 30) / 30);
+const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
+  have: score && score.total ? score.have : null, total: score ? score.total : null, kind: j.kind, shift: j.shift, few: !j.needs || undefined, ...extra });
 
 export async function answer(ctx, user, body) {
   const { rpc } = ctx, act = body && body.action;
@@ -60,14 +74,18 @@ export async function answer(ctx, user, body) {
 
   if (act === 'list') {
     if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro });
-    const pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL }), s = await scores(pool.jobs);
+    const pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL }), s = await scores(pool.jobs), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0)), sort = body.sort === 'new' ? 'new' : 'best';
     if (s.left) return good({ checking: s.left });                       // the page asks again; nothing is shown half-checked
     const base = { prefs: who.prefs, pro: who.pro, total: pool.total, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
-    if (who.pro) return good({ ...base, jobs: pool.jobs.map((j) => row(j, s.of.get(j.id))), more: pool.total - pool.jobs.length });
-    // free: the best matched of the newest jobs, picked once a day
-    const rank = (j) => { const m = s.of.get(j.id); return m && m.total >= 3 ? m.have / m.total : m && m.total ? 0 : -1; };
-    const order = pool.jobs.map((j, i) => [j.id, rank(j), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map((x) => x[0]);
-    const ids = await rpc('job_feed_take', { p_user: user, p_best: order, p_cap: who.free_per_day }), today = await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: ids }), theirs = await scores(today);
+    const order = pool.jobs.map((j) => [j, weight(s.of.get(j.id), j.posted)]).sort((a, b) => b[1] - a[1] || a[0].id - b[0].id).map((x) => x[0]);
+    if (who.pro) {
+      // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
+      const from = page * PAGE, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE), of = s.of;
+      if (jobs.length < PAGE && pool.total > pool.jobs.length) { const older = (await rpc('job_feed_pool', { p_user: user, p_max: PAGE - jobs.length, p_skip: Math.max(from, pool.jobs.length) })).jobs, theirs = await scores(older); of = new Map([...of, ...theirs.of]); jobs = jobs.concat(older); }
+      return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id))), more: Math.max(0, pool.total - from - jobs.length) });
+    }
+    // free: the first of the same order, picked once a day
+    const ids = await rpc('job_feed_take', { p_user: user, p_best: order.map((j) => j.id), p_cap: who.free_per_day }), today = await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: ids }), theirs = await scores(today);
     return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), j.fits ? {} : { other: true })), more: pool.total - today.filter((j) => j.fits).length, free: who.free_per_day });
   }
 
@@ -75,8 +93,8 @@ export async function answer(ctx, user, body) {
     const id = Number(body.id); if (!Number.isSafeInteger(id)) return bad('job');
     if (!who.pro && !(await rpc('job_feed_today', { p_user: user })).includes(id)) return bad('limit', 403);
     const j = await rpc('job_feed_job', { p_id: id }); if (!j) return bad('gone', 404);
-    // needs: for the match in My jobs, so its count is the same. lines: for the Tailor order. Asked for only when the person presses a button.
-    if (act === 'needs') return good({ needs: j.needs, lines: [j.title + ' at ' + j.company, j.lines || j.needs].filter(Boolean).join('\n\n') });
+    // needs: for the match in My jobs, so its count is the same. posting: the employer's text, for the Tailor order. Asked for only when the person presses a button.
+    if (act === 'needs') return good({ needs: j.needs, posting: [j.title + ' at ' + j.company + (j.city ? ', ' + j.city + ', ' + j.state : ''), j.posting || j.needs].filter(Boolean).join('\n\n') });
     if (act === 'check') {                                                // one other resume, picked by hand
       if (!uuid(body.resume)) return bad('resume');
       const r = await rpc('job_feed_resume', { p_user: user, p_id: body.resume }); if (!r) return bad('resume', 404);
@@ -86,7 +104,7 @@ export async function answer(ctx, user, body) {
     let state = j.closed_at ? 'closed' : 'open';
     if (!j.closed_at && !(j.checked_at && Date.now() - Date.parse(j.checked_at) < CHECKED_FOR)) { state = await ctx.stillOpen(j.url, j.title); if (state !== 'unknown') await rpc('job_feed_seen', { p_id: id, p_open: state === 'open' }); }
     const matches = resumes.map((r) => ({ resume: r.id, ...result(ctx.check, j.needs, r.text) })), top = best(matches.map((m) => ({ resume: m.resume, have: m.have.length, total: m.total })));
-    return good({ job: { ...row(j, null), url: j.url, system: j.system, state }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
+    return good({ job: { ...row(j, null), original: j.title, url: j.url, system: j.system, state, miles: miles(who.prefs, j) }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
   }
   return bad('action');
 }

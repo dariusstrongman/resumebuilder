@@ -34,7 +34,7 @@ while True:
     for x in b: print(json.dumps({k:(None if v!=v else v) for k,v in zip(n,x)}))
 `], { stdio: ['ignore', 'pipe', 'inherit'] });
 
-const HOW = 3;   // raise it when needsOf, linesOf, family or posting-match.js changes: every posting is then read again
+const HOW = 4;   // raise it when needsOf, linesOf, family or posting-match.js changes: every posting is then read again
 const n = { read: 0, dropped: 0, copies: 0, kept: 0, noDate: 0, pay: 0, needsBytes: 0, noNeeds: 0 }, best = new Map(), out = createWriteStream(DIR + '/' + NAME + '.part'), groups = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, 0])), groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((f) => [f, g])));
 const read = globalThis.ATSPosting.read;
 if (existsSync(DIR + '/jobs.ndjson') && !process.argv.includes('--fresh')) for await (const l of createInterface({ input: createReadStream(DIR + '/jobs.ndjson') })) { const j = JSON.parse(l); known.set(j.id, { size: j.size, how: j.how, needs: j.needs, family: j.family }); }

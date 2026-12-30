@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   var EXTENSION = root.ATS_EXTENSION || { id: 'haeklaodfpkehjncgkjifleknfaladpc', page: '' };   // page: its Chrome Web Store address. Until it has one, the tab does not promise filled-in applications.
-  var PRO = 'Go Pro, $15 a month', PHONE = '(max-width:900px)', FIRST = 12, WRONG = {
+  var PRO = 'Go Pro, $15 a month', PHONE = '(max-width:900px)', WRONG = {
     title: 'Type the job title you want, like "store manager".', place: 'We could not find that place. Type a U.S. city and state, like "Dallas, TX", or a ZIP code.', pay: 'Type the pay as a number, or leave it empty.' };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.append(arguments[i]); return p; }
@@ -44,7 +44,7 @@
   }
 
   function mount(o) {
-    var host = o.host, list = null, open = 0, jobs = {}, all = false, editing = false, turn = 0, seen = false, fills = null, picked = {}, sent = {}, note = {}, top = 0, wide = root.matchMedia(PHONE);
+    var host = o.host, list = null, open = 0, jobs = {}, sort = 'best', adding = false, editing = false, turn = 0, seen = false, fills = null, picked = {}, sent = {}, note = {}, top = 0, wide = root.matchMedia(PHONE);
     var head = el('div', 'jf-head'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, body, live);
     var phone = function () { return wide.matches; }, promise = function () { return !!(fills || EXTENSION.page); };   // may we say that applications are filled in?
 
@@ -70,7 +70,7 @@
       head.replaceChildren(el('h1', '', 'Jobs for you'), el('p', '', 'Looking for jobs that fit')); body.replaceChildren(bones());
       try {
         for (var go = 0; ; go++) {
-          var r = await ask({ action: 'list' }); if (mine !== turn) return;
+          var r = await ask({ action: 'list', sort: sort }); if (mine !== turn) return;
           if (!r.checking) break;
           if (go > 30) throw new Error('slow');
           head.lastChild.textContent = 'Checking ' + many(r.checking, 'job') + ' against your resume';
@@ -79,6 +79,15 @@
         list = r; editing = false; jobs = {}; o.on(true, r.total); draw();
       } catch (e) { if (mine === turn) broken(e); }
       finally { if (mine === turn) body.removeAttribute('aria-busy'); }
+    }
+
+    async function more(btn) {      // the next page, under the last job
+      if (adding) return; adding = true; btn.disabled = true; btn.textContent = 'Loading'; var had = list.jobs.length, mine = turn;
+      try {
+        for (var go = 0, r; go < 30; go++) { r = await ask({ action: 'list', sort: sort, page: (list.page || 0) + 1 }); if (!r.checking) break; }
+        if (mine !== turn || r.checking) return; var here = {}; list.jobs.forEach(function (j) { here[j.id] = 1; });
+        list.page = r.page; list.more = r.more; list.jobs = list.jobs.concat(r.jobs.filter(function (j) { return !here[j.id]; })); draw(); var next = host.querySelectorAll('.jf-job')[had]; if (next) next.focus({ preventScroll: true });
+      } catch (e) { btn.disabled = false; btn.textContent = 'Not loaded. Try again'; } finally { adding = false; }
     }
 
     // ================================================================ what they look for
@@ -113,7 +122,7 @@
         go.disabled = true; go.textContent = 'Saving';
         try {
           await ask({ action: 'save', prefs: { title: get.title.value, place: place.value, miles: +get.miles.value, pay: m ? m[1] * (m[2] ? 1000 : 1) : null, pay_unit: get.pay_unit.value, remote: get.remote.value } });
-          open = 0; all = false; editing = false; live.textContent = 'Saved.'; load();
+          open = 0; editing = false; live.textContent = 'Saved.'; load();
         } catch (x) { go.disabled = false; go.textContent = had ? 'Save and show jobs' : 'Show my jobs'; if (WRONG[x.why]) wrong(x.why); else { oops.textContent = 'Not saved. Check your connection and try again.'; oops.hidden = false; } }
       });
       body.replaceChildren(f); if (had) get.title.focus();
@@ -133,7 +142,7 @@
     }
     function matched(j) {
       if (sent[j.id]) return el('span', 'jf-m jf-m--yes', 'Applied');
-      if (j.have === null || j.have === undefined) return null;
+      if (j.have === null || j.have === undefined) return j.few ? el('span', 'jf-m jf-m--few', 'Few details in this posting') : null;
       return el('span', 'jf-m' + (j.have / j.total >= .75 ? ' jf-m--yes' : ''), j.have + ' of ' + j.total + ' matched');
     }
     function rowOf(j) {
@@ -144,7 +153,7 @@
     function draw() {
       if (!list || editing) return;
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title');
-      add(wrap, el('h1', '', l.total ? many(l.total, 'job') + ' for you' : 'No jobs fit yet'), l.total && el('p', '', l.resumes.length ? 'Newest first, each checked against your resume' : 'Newest first. Add a resume to see how you match'));
+      add(wrap, el('h1', '', l.total ? many(l.total, 'job') + ' for you' : 'No jobs fit yet'), l.total && el('p', '', l.resumes.length ? 'Each one checked against your resume' : 'Add a resume to see how you match'));
       head.replaceChildren(wrap, chips(p));
       if (!shown.length) {
         body.replaceChildren(box('Nothing fits this search today', 'The list is new every morning. A wider area or a shorter job title finds more.', [wider(p, 'submit-btn submit-btn--inline'), p.remote === 'no' && button('jf-second', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('jf-second', 'Change my search', function () { form(p); })])); return;
@@ -152,10 +161,13 @@
       if (!shown.some(function (j) { return j.id === open; })) open = phone() ? 0 : shown[0].id;
       var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), side = el('div', 'jf-side'), card = el('div', 'jf-card jf-list'), one = el('section', 'jf-card jf-one'); one.setAttribute('aria-label', 'The job you picked');
       if (!l.resumes.length) { var a = el('a', 'jf-second', 'Add my resume'); a.href = '/tailor/'; side.append(add(el('div', 'jf-card jf-few'), el('b', '', 'No saved resume yet'), el('p', '', 'Save one and every job here shows what you already have for it.'), a)); }
-      shown.slice(0, all ? shown.length : FIRST).forEach(function (j) { card.append(rowOf(j)); });
-      if (!all && shown.length > FIRST) card.append(button('jf-more', 'Show ' + (shown.length - FIRST) + ' more', function () { all = true; draw(); var r = host.querySelectorAll('.jf-job')[FIRST]; if (r) r.focus(); }));
-      else if (l.pro && l.more > 0) card.append(el('p', 'jf-end', n(l.more) + ' older jobs fit too. Narrow your search to see them here.'));
-      if (!l.pro && l.more > 0) card.append(add(el('div', 'jf-lock'), el('b', '', n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), el('p', '', promise() ? 'See them all, with applications filled in for you.' : 'Free shows ' + l.free + ' a day. Pro shows the newest ' + (l.total > 60 ? '60.' : 'ones all at once.')), button('submit-btn', PRO, o.plan)));
+      if (l.pro && l.resumes.length) {
+        var pickS = el('div', 'jf-sort'); pickS.setAttribute('role', 'group'); pickS.setAttribute('aria-label', 'Sort the jobs');
+        [['best', 'Best match'], ['new', 'Newest']].forEach(function (x) { var b = button('', x[1], function () { if (sort === x[0]) return; sort = x[0]; open = 0; load().then(function () { var q = host.querySelector('.jf-sort [aria-pressed=true]'); if (q) q.focus(); }); }); b.setAttribute('aria-pressed', String(sort === x[0])); pickS.append(b); }); card.append(pickS);
+      }
+      shown.forEach(function (j) { card.append(rowOf(j)); });
+      if (l.pro && l.more > 0) card.append(button('jf-more', 'Show more (' + n(l.more) + ' left)', function () { more(this); }));
+      if (!l.pro && l.more > 0) card.append(add(el('div', 'jf-lock'), el('b', '', n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), el('p', '', promise() ? 'See them all, with applications filled in for you.' : 'Free shows ' + l.free + ' a day. Pro shows them all.'), button('submit-btn', PRO, o.plan)));
       else if (l.total <= 3) card.append(add(el('div', 'jf-few'), el('b', '', 'Only ' + many(l.total, 'job') + (l.total === 1 ? ' fits' : ' fit') + ' right now'), el('p', '', 'The list is new every morning.'), wider(p, 'jf-second')));
       side.append(card); add(g, side, one); body.replaceChildren(g); if (open) detail(one, open);
     }
@@ -174,7 +186,7 @@
     }
     function detail(one, id) {
       var j = list.jobs.filter(function (x) { return x.id === id; })[0]; if (!j) return;
-      var h = el('h2', '', j.title), d = jobs[id], facts = el('ul', 'jf-facts'); h.tabIndex = -1;
+      var h = el('h2', '', j.title), d = jobs[id], facts = el('ul', 'jf-top'); h.tabIndex = -1;
       [[j.company, where(j)].filter(Boolean).join(', '), pay(j) || 'Pay not listed', posted(j.posted)].forEach(function (x) { facts.append(el('li', '', x)); });
       one.replaceChildren(); if (phone()) one.append(button('jf-back', 'All jobs', function () { root.location.hash = '#feed'; })); add(one, h, facts);
       if (d && d.data) return whole(one, j, d.data);
@@ -192,8 +204,8 @@
       if (closed) one.append(add(el('div', 'jf-closed'), el('b', '', 'This job has closed'), el('p', '', 'The company took it down since this morning.' + (list.pro ? '' : ' It does not count as one of your free jobs.')), button('jf-second', 'Show my list again', function () { root.location.hash = '#feed'; open = 0; load(); })));
       if (m && m.total) add(left, tags('On your resume', m.have, 'jf-tags--yes'), tags('Not clear on your resume', m.near, 'jf-tags--near'), tags('Not on your resume', m.miss, 'jf-tags--no'));
       else if (!m && r.asks && r.asks.length) left.append(tags('What this job asks for', r.asks, ''));
-      else left.append(el('p', '', 'The posting names nothing we can check. Read it on the company\u2019s page.'));
-      if (url) left.append(add(el('p', 'jf-read'), out('', 'Read the full posting', url), el('span', '', ' on the company\u2019s page')));
+      else left.append(add(el('div', 'jf-tags'), el('h3', '', 'Few details in this posting'), el('p', '', 'It names no skills, licenses or years we can check. Read it on the company\u2019s page before you decide.')));
+      left.append(short(r, m)); if (url) left.append(add(el('p', 'jf-read'), out('', 'Read the full posting', url), el('span', '', ' on the company\u2019s page')));
       if (m) {
         var s = el('select'), l = el('label', '', r.matches.length > 1 && use === r.best ? 'Best resume for this job' : 'Resume for this job'); s.id = 'jfResume'; l.htmlFor = s.id;
         o.resumes().forEach(function (x) { var got = r.matches.filter(function (q) { return q.resume === x.id; })[0], p = el('option', '', o.nameOf(x) + (got && got.total ? ' (' + got.have.length + ' of ' + got.total + ')' : '')); p.value = x.id; s.append(p); });
@@ -203,6 +215,11 @@
       if (m) add(split, left, right); else { split.className = 'jf-split jf-split--one'; add(split, left); } one.append(split);
       if (!closed) one.append(actions(j, r, url, use));
     }
+    function short(r, m) {      // plain facts, never the employer's sentences
+      var d = el('dl', 'jf-facts'), all = m ? m.have.concat(m.near, m.miss) : r.asks || [], years = all.filter(function (x) { return /\b(year|yr)s?\b/i.test(x); })[0], paper = all.filter(function (x) { return /licen[sc]e|certifi/i.test(x); })[0], q = r.job;
+      [['Hours', q.kind], ['Shift', q.shift], ['Experience', years && years.charAt(0).toUpperCase() + years.slice(1)], ['License', paper], ['Distance', q.remote ? 'Remote' : q.miles === null || q.miles === undefined ? '' : q.miles < 1 ? 'Under a mile' : 'About ' + many(q.miles, 'mile') + ' from ' + list.prefs.place]].forEach(function (x) { if (x[1]) d.append(add(el('div'), el('dt', '', x[0]), el('dd', '', x[1]))); });
+      return d.childNodes.length ? d : '';
+    }
     async function swap(one, j, r, to) {
       if (!r.matches.some(function (m) { return m.resume === to; })) {
         var s = one.querySelector('select'), c = one.querySelector('.jf-count'); s.disabled = true; if (c) c.textContent = 'Checking this resume';
@@ -210,9 +227,9 @@
       }
       picked[j.id] = to; if (open === j.id) { detail(host.querySelector('.jf-one'), j.id); var q = host.querySelector('#jfResume'); if (q) q.focus(); }
     }
-    function paper(id) {        // a small look at the resume they picked, from its saved words
-      var p = el('div', 'jf-paper'); p.setAttribute('aria-hidden', 'true');
-      Promise.resolve(o.text(id)).then(function (t) { String(t || '').split('\n').slice(0, 60).forEach(function (x) { x = x.replace(/\*\*/g, '').replace(/^#+\s*/, '').trim(); if (x) p.append(el('div', !p.childNodes.length ? 'jf-p1' : x.length < 40 && x === x.toUpperCase() ? 'jf-p2' : '', x)); }); if (!p.childNodes.length) p.remove(); }, function () { p.remove(); });
+    function paper(id) {        // the resume they picked, in the look its file has (assets/paper.js), sharp at any size: it is text, scaled down
+      var p = el('div', 'jf-paper'), sheet = el('div', 'jf-sheet'); p.append(sheet); p.setAttribute('aria-hidden', 'true');
+      Promise.resolve(o.text(id)).then(function (t) { if (!String(t || '').trim()) return p.remove(); root.ATSPaper.wait(sheet, { text: String(t).replace(/\*\*/g, '') }).stop(); }, function () { p.remove(); });
       return p;
     }
 
@@ -224,7 +241,7 @@
       var have = saved(url); if (have) return have.id;
       if (jobs[j.id].row) return jobs[j.id].row;
       var words = await needs(j), id = o.store.newId(); if (saved(url)) return saved(url).id;
-      await o.store.add(id, { title: j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: resume || '' }); jobs[j.id].row = id; return id;
+      await o.store.add(id, { title: jobs[j.id].data.job.original || j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: resume || '' }); jobs[j.id].row = id; return id;
     }
     async function applied(j, url, resume) {
       try { var id = await keep(j, url, resume), row = o.store.get(id); if (row && row.stage === 'saved') await o.store.save(id, { stage: 'applied' }); sent[j.id] = true; delete note[j.id]; draw(); o.say('Good luck. It is in My jobs now.'); }
@@ -235,12 +252,13 @@
       if (sent[j.id] || (have && have.stage !== 'saved')) { var a = el('a', 'jf-second', 'See it in My jobs'); a.href = have ? '#job/' + encodeURIComponent(have.id) : '#jobs'; return add(bar, add(main, el('b', 'jf-done', have && have.stage !== 'applied' && have.stage !== 'saved' ? 'You have this job in My jobs.' : 'You applied for this job.'), a)); }
       function tailorB(cls, words) { return button(cls, words, async function () {
         var b = this; b.disabled = true; b.textContent = 'Opening';
-        try { if (pro && o.store) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), posting: (await needs(j)).lines, resume: resume || undefined }); } else await o.tailor({ posting: (await needs(j)).lines, resume: resume || undefined }); } catch (e) { o.say('That did not work. Try again.'); }
+        try { if (pro && o.store) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), posting: (await needs(j)).posting, resume: resume || undefined }); } else await o.tailor({ posting: (await needs(j)).posting, resume: resume || undefined }); } catch (e) { o.say('That did not work. Try again.'); }
         b.disabled = false; b.textContent = words;
       }); }
       if (!url) add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()));
       else if (!pro) { add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()), out('jf-second', 'Open the application', url)); if (promise()) under.append(el('p', 'jf-small', 'Pro fills it in for you.')); }
       else { var b = button('submit-btn', 'Apply', function () { apply(b, under, j, r, url, resume); }); add(main, b, tailorB('jf-second', 'Tailor it to this job first' + o.price()), el('span', 'jf-small', o.cost())); }
+      if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'Check it\u2019s still open: we could not tell from here.'));
       add(bar, main, under); if (note[j.id]) after(under, j, url, resume); return bar;
     }
     async function apply(b, under, j, r, url, resume) {
@@ -248,7 +266,7 @@
         b.disabled = true; b.textContent = 'Filling it in'; var answer = null;
         try {
           // resumeText goes exactly as it is stored: the extension reads work history and schools from its marks
-          var id = await keep(j, url, resume), f = await o.files(resume), names = o.names(f), a = { id: id, url: url, title: j.title, company: j.company, resume: { name: names.resume.pdf, type: 'application/pdf', base64: f.resume_pdf_base64 }, resumeText: await o.text(resume), profile: o.profile() };
+          var id = await keep(j, url, resume), f = await o.files(resume), names = o.names(f), a = { id: id, url: url, title: r.job.original || j.title, company: j.company, resume: { name: names.resume.pdf, type: 'application/pdf', base64: f.resume_pdf_base64 }, resumeText: await o.text(resume), profile: o.profile() };
           if (f.cover_pdf_base64) a.letter = { name: names.cover_letter.pdf, type: 'application/pdf', base64: f.cover_pdf_base64, text: f.cover_letter_text || '' };
           answer = await tell({ type: 'apply.start', application: a }, 4000);
         } catch (e) {}

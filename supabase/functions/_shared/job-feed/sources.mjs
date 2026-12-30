@@ -54,11 +54,15 @@ const L_OUT = /\b(401 ?\(?k|403 ?\(?b|dental|vision (insurance|plan|coverage)|me
 export const tidy = (v) => String(v || '').replace(/\r\n?/g, '\n').replace(/<\s*(br|\/p|\/li|\/div|\/h\d)[^>]*>/gi, '\n').replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\\([^\w\s])/g, '$1')
   .split('\n').map((l) => l.replace(/^\s*(?:[*+•·▪●○◦-]|\d+[.)])\s+/, '• ').replace(/\*\*|__|`/g, '').replace(/^(?:• )?#+\s*/, '').replace(/(^|\s)[*_](?=\S)|(?<=\S)[*_](?=\s|$)/g, '$1').replace(/[^\S\n]+/g, ' ').trim()).join('\n');
 
+// Many postings arrive as one long paragraph, headings and all: back to one thought a line, with the headings on their own.
+const INLINE = /(?:^|(?<=[.!?:;)•] ?)|(?<=[a-z0-9)] ))((?:(?:Minimum|Preferred|Essential|Required|Basic|Key|Job|Position|Desired|Additional|Physical|Work|Primary|Major|Core|Your|Our|Knowledge,?|Education|Experience|and|&|\/) ){0,4}(?:Requirements|Qualifications|Responsibilities|Skills|Benefits|Duties|Functions|Education|Certifications|Perks|Compensation|Overview|Summary|Demands|Environment|Abilities))(?:\s*[:.-]\s*|\s+(?=[A-Z0-9•]))/g;
+export const unfold = (text) => text.split('\n').map((l) => (l.length < 260 ? l : l.replace(INLINE, (m, h) => '\n' + h.trim() + ':\n').replace(/\s+[•·▪]\s+/g, '\n• ').replace(/([a-z0-9)%][.;!?])\s+(?=[A-Z0-9“"])/g, '$1\n'))).join('\n');
+
 /** The lines that say what the job asks for, under plain headings the match understands. read: ATSPosting.read */
 export function linesOf(body, read) {
   if (String(body || '').length < 80) return '';
   const part = { req: [], pref: [], duty: [], open: [] }; let now = 'open';
-  for (const raw of tidy(body).split('\n')) {
+  for (const raw of unfold(tidy(body)).split('\n')) {
     let l = raw; if (!l) continue;
     const bullet = l.startsWith('• '), lead = !bullet && /^([^:]{3,60}):\s*(\S.*)?$/.exec(l), head = !bullet && l.length < 75 && (lead ? lead[1] : !/[.,;!]$/.test(l) && l.split(' ').length <= 9 ? l : '');
     if (head) {
