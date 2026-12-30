@@ -1,3 +1,4 @@
+import { paperTitle } from "../../file-details";
 import type { ResumeRenderOptions } from "./context";
 import type { LayoutPage, ResumeData, Typography } from "@reactive-resume/schema/resume/data";
 import type { Template } from "@reactive-resume/schema/templates";
@@ -64,7 +65,7 @@ export const ResumeDocument = ({ data, template, renderOptions }: ResumeDocument
 		>
 			<RenderProvider data={resumeData} template={template} renderOptions={renderOptions}>
 				<Document
-					title={resumeData.basics.name}
+					title={paperTitle(resumeData.basics.name)}
 					author={resumeData.basics.name}
 					creator={resumeData.basics.name}
 					subject={resumeData.basics.headline}
