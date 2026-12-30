@@ -131,7 +131,7 @@
 
     function count() {
       var all = items(f), open_ = all.filter(function (i) { return !i.done; }), p = Math.floor((all.length - open_.length) / all.length * 100);
-      pct.textContent = p + '% ready'; fill.style.width = p + '%'; bar.setAttribute('aria-valuenow', p); var was = left.querySelector('details'), wide = was && was.open;
+      pct.textContent = p + '% of the common answers ready'; fill.style.width = p + '%'; bar.setAttribute('aria-valuenow', p); var was = left.querySelector('details'), wide = was && was.open;
       if (!open_.length) { left.replaceChildren(el('p', '', 'Everything companies commonly ask is here. A question of their own comes up while you apply.')); return; }
       var det = el('details'), ul = el('ul'); det.open = !!wide; add(det, el('summary', '', open_.length + ' left: ' + open_.slice(0, 3).map(function (i) { return i.name; }).join(', ') + (open_.length > 3 ? ' and ' + (open_.length - 3) + ' more' : '')), ul);
       open_.forEach(function (i) { add(ul, add(el('li'), button('jf-plain', i.name, function () { det.open = false; jump(i.key); }))); }); left.replaceChildren(det);
