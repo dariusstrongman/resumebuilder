@@ -1,7 +1,7 @@
 const pendingPrefix = 'atshack:workspace:';
 const maxAge = 2 * 60 * 60 * 1000;
 
-export function buildTailorBody({ resume, job, cover, pages, email, promo }) {
+export function buildTailorBody({ resume, job, cover, pages, email, promo, jobId }) {
   const body = {
     resume,
     job_posting: job,
@@ -13,6 +13,7 @@ export function buildTailorBody({ resume, job, cover, pages, email, promo }) {
   };
   if (window.RESUMEGO_USER_ID) body.user_id = window.RESUMEGO_USER_ID;
   if (promo) body.promo_code = promo;
+  if (jobId && body.user_id) body.job_id = jobId;   // JOB_LINK: the saved job this order was started from; the server checks whose it is
   return body;
 }
 
@@ -265,7 +266,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230h');
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230zz');
         progress = showWorkspaceProgress(body, true, { file: inputMethod === 'upload' ? window.uploadedFile : null });
       }
       const result = await requestTailoring(body);
@@ -281,7 +282,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230h');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230zz');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);

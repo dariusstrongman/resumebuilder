@@ -114,7 +114,8 @@ for (const { id: look } of builderTemplates)
     }
   }
 const local = fileURLToPath(new URL("../local-builds/python/", import.meta.url));
-const run = spawnSync(process.platform === "win32" ? "python" : "python3", [fileURLToPath(new URL("read_back.py", import.meta.url)), ...files.map((f) => f.file)], { encoding: "utf8", maxBuffer: 1 << 26, env: { ...process.env, PYTHONPATH: local, PYTHONIOENCODING: "utf-8" } });
+const python = (args) => [process.platform === "win32" ? "python" : "python3", [fileURLToPath(new URL("read_back.py", import.meta.url)), ...args], { encoding: "utf8", maxBuffer: 1 << 26, env: { ...process.env, PYTHONPATH: local, PYTHONIOENCODING: "utf-8" } }];
+const run = spawnSync(...python(files.map((f) => f.file)));
 const texts = run.status === 0 ? JSON.parse(run.stdout) : null;
 
 test("the two readers ran (python with e2e/requirements.txt)", () => assert.ok(texts, run.stderr || String(run.error)));
@@ -124,6 +125,17 @@ for (const { look, who, kind, file, data, pages } of files)
     assert.equal(Object.keys(texts[file]).length, 2);
     for (const [reader, text] of Object.entries(texts[file])) assert.deepEqual(problems(data, text), [], reader);
   });
+
+test("the file details name the person and the paper, and no tool", () => {
+  const seen = spawnSync(...python(["--details", ...files.map((f) => f.file)]));
+  const details = JSON.parse(seen.stdout);
+  for (const { file, kind, data } of files) {
+    const { title, author, year, all } = details[file];
+    assert.deepEqual([title, author], [`${data.basics.name} Resume`, data.basics.name], file);
+    if (kind === "docx") assert.equal(year, new Date().getUTCFullYear());
+    assert.doesNotMatch(all, /un-named|python|office|atshack|reactive/i, file);
+  }
+});
 
 test("the check itself catches a lost word, a swapped order, a cut phone number and an icon letter", () => {
   const { data, file } = files.find((f) => f.look === "bold" && f.who === "short" && f.kind === "pdf"), text = texts[file].mupdf;
