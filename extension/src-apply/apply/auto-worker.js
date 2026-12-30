@@ -2,29 +2,81 @@ import { siteOf } from './sites.js';
 import { claimSubmit, HARD_DAILY } from './gate.js';
 
 // Autopilot: one visible window, one job at a time. Every step is on disk before it happens, because this worker can stop at any moment.
-// The one rule above all: once a job says SUBMITTING, nothing here ever sends it again.
-//   queued -> opening -> filling -> SUBMITTING -> sent | unconfirmed | needs | failed
-const STALL_MS = 75000, CONFIRM_MS = 60000, TRIES = 2;
+// Two rules above all. Once a job says SUBMITTING, nothing here ever sends it again. And no job stays "working" without an end.
+//   queued -> opening -> filling -> SUBMITTING -> sent | held | unconfirmed | needs | failed
+const STALL_MS = 60000;           // no sign of life from the page
+const CONFIRM_MS = 60000;         // how long a thank-you page may take
+const JOB_MS = 4 * 60000;         // a one-page form, from opening to the send button
+const PAGE_MS = 3 * 60000;        // more time for every further page
+const TURN_MS = 20000;            // no single piece of work here may hold up the rest longer than this
+const TRIES = 2;
+const LOOKS = [2, 15, 120, 24 * 60];   // minutes after "not confirmed": look again, read only
 const now = () => Date.now();
+
+// One at a time. A piece of work that never answers loses its turn, so a stuck one can't freeze everything behind it.
 let line = Promise.resolve();
-const inTurn = (work) => { const run = line.then(work, work); line = run.catch(() => {}); return run; };
+function inTurn(work) {
+  const run = line.then(work, work);
+  line = Promise.race([run.catch(() => {}), new Promise((done) => setTimeout(done, TURN_MS))]);
+  return run;
+}
 const load = async () => (await chrome.storage.local.get('auto')).auto || { on: false };
-const save = (auto) => chrome.storage.local.set({ auto });
+// whoever lost their turn may wake up later with an old copy. An old copy is never written
+async function save(auto) {
+  if (((await load()).rev || 0) !== (auto.rev || 0)) throw new Error('old copy');
+  auto.rev = (auto.rev || 0) + 1;
+  await chrome.storage.local.set({ auto });
+}
 const packetKey = (id) => 'auto-packet:' + id;
 export const hash = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 // Chrome's storage puts the names in an object in its own order, so the order is fixed here
 const answersKey = (packet) => JSON.stringify([(packet.given || []).map(({ ask, answer }) => [ask, answer]), packet.text, Object.entries(packet.profile || {}).sort(([a], [b]) => a < b ? -1 : 1)]);
 
-const DONE = new Set(['sent', 'unconfirmed', 'needs', 'failed']);
+const DONE = new Set(['sent', 'held', 'unconfirmed', 'needs', 'failed']);
 const active = (auto) => auto.run?.jobs.find((job) => !DONE.has(job.step) && job.step !== 'queued');
 
-// ---- start, stop, pause ----
-// jobs: [{ id, url, title, company, resume, letter, text, profile, given, approvedAt }], checked by worker.js. The person pressed Start on exactly these.
+// ---- every way a job can end, in the person's words ----
+const WHY = {
+  stopped: 'You stopped Autopilot before this one was sent.',
+  takeover: 'You took over on this page.',
+  slow: 'The page took too long. Please finish this one yourself.',
+  stuck: 'The page did not work with us. Please finish this one yourself.',
+  restarted: 'The page kept starting over.',
+  closed: 'Chrome was closed. Start this one again from your job list.',
+  lost: 'The page went somewhere else.',
+  duplicate: 'You already applied to this job.',
+  daily: 'Your limit for today is reached.',
+  'company-limit': 'You applied to this company twice in the last 30 days.',
+  'no-server': 'We could not check with {{SITE}}, so nothing was sent.',
+  approval: 'The answers changed after you approved them.',
+  off: 'Autopilot is switched off for this one.',
+  held: 'We held this one back, because the last one on this system was not confirmed.',
+  cut: 'Autopilot was cut off while this one was being sent. Check your email or the page. We will not send it again.',
+  noproof: 'The page showed no confirmation. Check your email or the page. We will not send it again.'
+};
+function finish(job, step, code, more = {}) {
+  Object.assign(job, { step, code, why: WHY[code] || '', endedAt: now(), nonce: '', ...more });
+}
+// The person's own record, on this computer only. Every job that ends is in it, with its reason, so the stops can be counted.
+async function record(job) {
+  const { autoLog = [] } = await chrome.storage.local.get('autoLog');
+  const { nonce, at, ...rest } = job;
+  await chrome.storage.local.set({ autoLog: [...autoLog, { ...rest, system: job.site.id, loggedAt: now() }].slice(-500) });
+}
+async function end(auto, job, step, code, more) {
+  finish(job, step, code, more);
+  await save(auto);
+  await record(job);
+}
+
+// ---- start, stop ----
+// jobs: checked by worker.js. The person pressed Start on exactly these answers and files.
 export const startRun = (jobs, limit) => inTurn(() => begin(jobs, limit));
 async function begin(jobs, limit) {
   const auto = await load();
   if (!auto.on) return { ok: false, reason: 'off' };
   if (auto.run && auto.run.state !== 'done' && auto.run.state !== 'stopped') return { ok: false, reason: 'busy' };
+  if (active(auto)) return { ok: false, reason: 'busy' };
   const list = [];
   for (const packet of jobs) {
     const site = siteOf(packet.url);
@@ -33,25 +85,34 @@ async function begin(jobs, limit) {
     list.push({ id: packet.id, title: packet.title, company: packet.company, site, step: 'queued', tries: 0, approved: { at: packet.approvedAt, answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64) } });
   }
   const { gate = {} } = await chrome.storage.local.get('gate');
-  await chrome.storage.local.set({ gate: { ...gate, limit: Math.min(Math.max(1, limit || 10), HARD_DAILY) } });
+  await chrome.storage.local.set({ gate: { ...gate, limit: Math.min(Math.max(1, limit || gate.limit || 10), HARD_DAILY) } });
   const window_ = await chrome.windows.create({ url: 'about:blank', type: 'normal', focused: true, width: 1200, height: 860 });
   const [tab] = window_.tabs;
-  await chrome.tabs.update(tab.id, { autoDiscardable: false });
-  await save({ ...auto, run: { id: crypto.randomUUID(), state: 'running', tab: tab.id, window: window_.id, at: now(), jobs: list } });
+  chrome.tabs.update(tab.id, { autoDiscardable: false }).catch(() => {});
+  auto.run = { id: crypto.randomUUID(), state: 'running', tab: tab.id, window: window_.id, at: now(), jobs: list };
+  await save(auto);
   await chrome.alarms.create('auto', { periodInMinutes: 0.5 });
   await next();
   return { ok: true, jobs: list.length };
 }
-export const stopRun = (state = 'stopped') => inTurn(async () => {
+export const stopRun = () => inTurn(async () => {
   const auto = await load();
   if (!auto.run || auto.run.state === 'done') return { ok: true };
-  auto.run.state = state;
-  for (const job of auto.run.jobs) if (state === 'stopped' && (job.step === 'queued' || job.step === 'opening' || job.step === 'filling')) finish(job, 'needs', 'You stopped Autopilot before this one was sent.');
+  auto.run.state = 'stopped';
+  const ended = auto.run.jobs.filter((job) => /^(queued|opening|filling)$/.test(job.step));
+  for (const job of ended) finish(job, 'needs', 'stopped');
   await save(auto);
+  for (const job of ended) await record(job);
   return { ok: true, finishing: !!active(auto) };   // one that is being sent can't be called back
 });
-
-function finish(job, step, why, more = {}) { Object.assign(job, { step, why, endedAt: now(), nonce: '', ...more }); }
+// the switch and the saved answers, from our own page only
+export const setAuto = ({ on, facts }) => inTurn(async () => {
+  const auto = await load();
+  if (typeof on === 'boolean') auto.on = on;
+  if (facts) { auto.facts = { ...auto.facts, ...facts }; auto.factsAt = now(); }
+  await save(auto);
+  return { ok: true };
+});
 
 // ---- the steps ----
 async function next() {
@@ -59,22 +120,18 @@ async function next() {
   const { run } = auto;
   if (!run || run.state !== 'running' || active(auto)) return;
   const job = run.jobs.find((each) => each.step === 'queued');
-  if (!job) {
-    run.state = 'done';
-    await save(auto);
-    await chrome.alarms.clear('auto');
-    await chrome.storage.session.remove(run.jobs.map((each) => packetKey(each.id)));
-    return;
-  }
-  await open(auto, job);
+  if (job) return open(auto, job);
+  run.state = 'done';
+  await save(auto);
+  await chrome.alarms.clear('auto');
+  await chrome.storage.session.remove(run.jobs.map((each) => packetKey(each.id)));
 }
 async function open(auto, job) {
-  if (job.tries >= TRIES) { finish(job, 'needs', 'The page did not work with us. Please finish this one yourself.'); await save(auto); return next(); }
-  Object.assign(job, { step: 'opening', tries: job.tries + 1, nonce: crypto.randomUUID(), at: now() });
+  if (job.tries >= TRIES) { await end(auto, job, 'needs', 'stuck'); return next(); }
+  Object.assign(job, { step: 'opening', tries: job.tries + 1, nonce: crypto.randomUUID(), at: now(), startedAt: job.startedAt || now(), pages: 0, moving: false, resumeIn: false, earlier: [] });
   await save(auto);
   try { await chrome.tabs.update(auto.run.tab, { url: job.site.form }); } catch (_) { auto.run.state = 'paused'; job.step = 'queued'; job.tries--; await save(auto); }
 }
-
 // never awaited: Chrome answers only when that script is finished, and the script itself waits for its turn here
 function inject(tabId, job) {
   chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', `apply/sites/${job.site.id}.js`, 'apply/fill.js', 'apply/answers.js', 'apply/proof.js', 'apply/auto-submit.js', 'apply/auto-page.js'] }).catch(() => {});
@@ -93,43 +150,62 @@ async function current(message, sender) {
   if (!job || sender.tab?.id !== auto.run.tab || sender.frameId !== 0 || message.nonce !== job.nonce) return {};
   return { auto, job };
 }
+const soon = () => setTimeout(() => inTurn(next), 2500);
 export const pageMessages = {
   'auto.claim': (_, sender) => inTurn(async () => {
     const auto = await load(), job = active(auto);
-    if (!job || sender.tab?.id !== auto.run.tab || sender.frameId !== 0 || new URL(sender.url).hostname !== job.site.host) return null;
+    if (!job || sender.tab?.id !== auto.run.tab || sender.frameId !== 0) return null;
+    const url = new URL(sender.url);
+    if (url.hostname !== job.site.host) return null;
     const place = { title: job.title, company: job.company, form: job.site.form, nonce: job.nonce, number: auto.run.jobs.indexOf(job) + 1, of: auto.run.jobs.length };
     if (job.step === 'SUBMITTING') return { ...place, mode: 'confirm', until: job.clickedAt + CONFIRM_MS };
     if (auto.run.state !== 'running') return null;
-    if (siteOf(sender.url)?.key !== job.site.key) return { ...place, mode: 'lost' };
-    const packet = (await chrome.storage.session.get(packetKey(job.id)))[packetKey(job.id)];
-    if (!packet) { finish(job, 'needs', 'Chrome was closed. Start this one again from your job list.'); await save(auto); await next(); return null; }
+    const { [packetKey(job.id)]: packet } = await chrome.storage.session.get(packetKey(job.id));
+    if (!packet) { await end(auto, job, 'needs', 'closed'); soon(); return null; }
+    const moving = job.moving;   // the next page of the same form
+    if (!moving && siteOf(sender.url)?.key !== job.site.key) return { ...place, mode: 'lost' };
     // a page that loads again while it was being filled in starts over from an empty form
-    if (job.step === 'filling') { if (job.tries >= TRIES) { finish(job, 'needs', 'The page kept starting over.'); await save(auto); await next(); return null; } job.tries++; job.nonce = place.nonce = crypto.randomUUID(); }
-    Object.assign(job, { step: 'filling', at: now() });
+    if (job.step === 'filling' && !moving) {
+      if (job.tries >= TRIES) { await end(auto, job, 'needs', 'restarted'); soon(); return null; }
+      Object.assign(job, { tries: job.tries + 1, pages: 0, resumeIn: false, earlier: [], nonce: crypto.randomUUID() });
+      place.nonce = job.nonce;
+    }
+    Object.assign(job, { step: 'filling', at: now(), moving: false });
     await save(auto);
-    const { facts = {} } = auto;
-    return { ...place, mode: 'fill', packet: { ...packet, facts } };
+    return { ...place, mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts: auto.facts || {} } };
   }),
   'auto.alive': (message, sender) => inTurn(async () => { const { auto, job } = await current(message, sender); if (job) { job.at = now(); await save(auto); } }),
+  // one page of several is filled in and read back. Its answers are kept, and only then may the page press "Next"
+  'auto.page': (message, sender) => inTurn(async () => {
+    const { auto, job } = await current(message, sender);
+    if (!job || job.step !== 'filling' || auto.run.state !== 'running' || (job.pages || 0) >= 15) return { go: false };
+    Object.assign(job, { pages: (job.pages || 0) + 1, moving: true, resumeIn: !!message.resumeIn, at: now(), earlier: [...(job.earlier || []).slice(-400), ...message.plan] });
+    await save(auto);
+    return { go: true };
+  }),
+  'auto.here': (message, sender) => inTurn(async () => { const { auto, job } = await current(message, sender); if (job) { Object.assign(job, { moving: false, at: now() }); await save(auto); } }),
   // everything is filled in and read back. Ask the gate, write SUBMITTING to disk, and only then let the page press
   'auto.ready': (message, sender) => inTurn(async () => {
     const { auto, job } = await current(message, sender);
     if (!job || job.step !== 'filling' || auto.run.state !== 'running') return { press: false };
-    const packet = (await chrome.storage.session.get(packetKey(job.id)))[packetKey(job.id)];
+    const { [packetKey(job.id)]: packet } = await chrome.storage.session.get(packetKey(job.id));
+    const plan = [...(job.earlier || []), ...message.plan];
     let yes;
     try {
-      yes = await claimSubmit({ v: 1, job: job.id, system: job.site.id, company: job.company, jobKey: job.site.key, url: job.site.form, plan: await hash(JSON.stringify(message.plan)),
-        answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64), versions: { extension: chrome.runtime.getManifest().version } });
+      yes = await Promise.race([
+        claimSubmit({ v: 1, job: job.id, system: job.site.id, company: job.company, jobKey: job.site.key, url: job.site.form, plan: await hash(JSON.stringify(plan)),
+          answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64), versions: { extension: chrome.runtime.getManifest().version } }),
+        new Promise((_, no) => setTimeout(no, 10000, new Error('no answer')))
+      ]);
     } catch (_) { yes = { ok: false, reason: 'no-server' }; }
     if (!yes?.ok) {
-      const WHY = { duplicate: 'You already applied to this job.', daily: 'Your limit for today is reached.', 'company-limit': 'You applied to this company twice in the last 30 days.', 'no-server': 'We could not check with {{SITE}}, so nothing was sent.', approval: 'The answers changed after you approved them.' };
-      finish(job, 'needs', WHY[yes?.reason] || 'Autopilot is switched off for this one.', { reason: yes?.reason });
-      if (['daily', 'no-server', 'off'].includes(yes?.reason)) auto.run.state = 'paused';
-      await save(auto);
-      await next();
+      if (/^(daily|no-server|off)$/.test(yes?.reason)) auto.run.state = 'paused';
+      await end(auto, job, 'needs', WHY[yes?.reason] ? yes.reason : 'off', { gate: yes?.reason });
+      soon();
       return { press: false, why: job.why };
     }
-    Object.assign(job, { step: 'SUBMITTING', clickedAt: now(), plan: message.plan, files: message.files });
+    Object.assign(job, { step: 'SUBMITTING', clickedAt: now(), plan, files: message.files });
+    delete job.earlier;
     await save(auto);
     const kept = active(await load());   // read back from disk: no record, no click
     if (kept?.step !== 'SUBMITTING' || kept.nonce !== job.nonce) return { press: false };
@@ -138,36 +214,63 @@ export const pageMessages = {
   'auto.end': (message, sender) => inTurn(async () => {
     const { auto, job } = await current(message, sender);
     if (!job) return null;
-    const after = job.step === 'SUBMITTING';
+    const after = job.step === 'SUBMITTING', code = String(message.code || '').slice(0, 40);
+    const more = { why: String(message.why || WHY[code] || '').slice(0, 400), asks: (message.asks || []).slice(0, 40) };
     // before the click: needs or failed. After it: only proof makes it sent, and only the site's own clear refusal makes it "needs you"
-    if (message.end === 'sent' ? !after || !message.proof : after ? !['unconfirmed', 'refused', 'notpressed'].includes(message.end) : !['needs', 'failed'].includes(message.end)) return null;
-    if (message.end === 'sent' && siteOf(sender.url)?.key !== job.site.key) return null;   // the receipt of another job
-    if (message.end === 'sent') finish(job, 'sent', '', { proof: message.proof, proofUrl: message.url });
-    else finish(job, message.end === 'refused' || message.end === 'notpressed' ? 'needs' : message.end, String(message.why || '').slice(0, 400), { asks: (message.asks || []).slice(0, 40), pressed: after && message.end !== 'notpressed' });
-    if (message.end === 'unconfirmed') auto.run.off = [...(auto.run.off || []), job.site.id];
-    await record(job);
-    // a result we could not confirm holds back the other jobs on that system until the person has looked
-    if (message.end === 'unconfirmed') for (const each of auto.run.jobs) if (each.step === 'queued' && each.site.id === job.site.id) finish(each, 'needs', 'We held this one back, because the last one on this system was not confirmed.');
-    await save(auto);
+    if (!after) {
+      if (!/^(needs|failed)$/.test(message.end)) return null;
+      await end(auto, job, message.end, code, more);
+    } else if (message.end === 'sent' || message.end === 'held') {
+      if (!message.proof || siteOf(sender.url)?.key !== job.site.key && !message.sameForm) return null;   // the receipt of another job
+      await end(auto, job, message.end, message.end === 'held' ? 'employer' : '', { ...more, proof: message.proof, proofUrl: message.url });
+    } else if (message.end === 'refused' || message.end === 'notpressed') {
+      await end(auto, job, 'needs', code, { ...more, pressed: message.end === 'refused' });
+    } else if (message.end === 'unconfirmed') await unconfirmed(auto, job, 'noproof');
+    else return null;
+    soon();
     return { ok: true };
-  }).then(async (answer) => { if (answer) setTimeout(() => inTurn(next), 2500); return answer; }),
-  'auto.stop': (_, sender) => load().then((auto) => sender.tab?.id === auto.run?.tab && stopRun()),
+  }),
+  'auto.stop': async (_, sender) => sender.tab?.id === (await load()).run?.tab && stopRun(),
   'auto.takeover': (message, sender) => inTurn(async () => {
     const { auto, job } = await current(message, sender);
     if (!job || job.step === 'SUBMITTING') return;
-    finish(job, 'needs', 'You took over on this page.');
     auto.run.state = 'paused';
-    await save(auto);
+    await end(auto, job, 'needs', 'takeover');
   })
 };
-// the person's own record of what went out. On this computer only
-async function record(job) {
+
+// We pressed, and saw no proof. It is never sent again. The other jobs on that system wait until the person has looked.
+async function unconfirmed(auto, job, code) {
+  finish(job, 'unconfirmed', code);
+  const back = auto.run.jobs.filter((each) => each.step === 'queued' && each.site.id === job.site.id);
+  for (const each of back) finish(each, 'needs', 'held');
+  await save(auto);
+  await record(job);
+  for (const each of back) await record(each);
+  await chrome.alarms.create('auto-look:0:' + job.id, { delayInMinutes: LOOKS[0] });
+}
+// Look again, and only look: if a page of this very job is open and now shows the receipt, it was sent after all.
+async function look(name) {
+  const [, turn, id] = name.match(/^auto-look:(\d+):(.+)$/) || [];
+  const auto = await load();
+  const job = auto.run?.jobs.find((each) => each.id === id && each.step === 'unconfirmed');
   const { autoLog = [] } = await chrome.storage.local.get('autoLog');
-  const { nonce, tries, at, ...rest } = job;
-  await chrome.storage.local.set({ autoLog: [...autoLog, { ...rest, loggedAt: now() }].slice(-500) });
+  const kept = job || autoLog.findLast((each) => each.id === id && each.step === 'unconfirmed');
+  if (!kept) return;
+  for (const tab of await chrome.tabs.query({ url: kept.site.origin })) {
+    if (siteOf(tab.url)?.key !== kept.site.key) continue;
+    const target = { tabId: tab.id };
+    const seen = await chrome.scripting.executeScript({ target, files: [`apply/sites/${kept.site.id}.js`, 'apply/proof.js'] })
+      .then(() => chrome.scripting.executeScript({ target, func: (system, form) => applyProof.read(applySites[system], form), args: [kept.site.id, kept.site.form] })).catch(() => []);
+    const proof = seen[0]?.result;
+    if (!proof) continue;
+    if (job) { finish(job, 'sent', 'late', { proof, proofUrl: tab.url }); await save(auto); }
+    return record({ ...kept, step: 'sent', code: 'late', why: '', proof, proofUrl: tab.url });
+  }
+  if (LOOKS[+turn + 1]) await chrome.alarms.create(`auto-look:${+turn + 1}:${id}`, { delayInMinutes: LOOKS[+turn + 1] - LOOKS[+turn] });
 }
 
-// ---- after a stop of any kind ----
+// ---- the watch: after a stop of any kind, and for anything that takes too long ----
 async function check(started) {
   const auto = await load();
   const { run } = auto;
@@ -177,30 +280,40 @@ async function check(started) {
   if (job?.step === 'SUBMITTING') {
     // never again. Either the page still proves it, or it stays open for the person to look at
     if (!tab || started || now() - job.clickedAt > CONFIRM_MS + 15000) {
-      finish(job, 'unconfirmed', 'Autopilot was cut off while this one was being sent. Check your email or the page. We will not send it again.');
-      await record(job);
       if (started || !tab) run.state = 'paused';
-      await save(auto);
-    } else if (tab.status === 'complete') inject(run.tab, job);
-    return started || !tab ? undefined : next();
+      await unconfirmed(auto, job, 'cut');
+      return started || !tab ? undefined : next();
+    }
+    if (tab.status === 'complete') inject(run.tab, job);
+    return;
   }
   if (!tab || started) {   // Chrome was closed, or the window is gone: wait for the person
-    if (job) { job.step = 'queued'; job.nonce = ''; }
+    if (job) Object.assign(job, { step: 'queued', nonce: '', startedAt: 0 });
     if (run.state === 'running') run.state = 'paused';
     return save(auto);
   }
   if (run.state !== 'running') return;
   if (!job) return next();
+  if (now() - job.startedAt > JOB_MS + (job.pages || 0) * PAGE_MS) { await end(auto, job, 'needs', 'slow'); return next(); }
   if (now() - job.at > STALL_MS) return open(auto, job);
 }
-chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === 'auto') inTurn(() => check(false)); });
-chrome.runtime.onStartup.addListener(() => inTurn(() => check(true)));
-chrome.runtime.onInstalled.addListener(() => inTurn(() => check(false)));
-chrome.tabs.onRemoved.addListener((tabId) => inTurn(async () => { if ((await load()).run?.tab === tabId) await check(false); }));
+const watch = (started) => inTurn(() => check(started)).catch(() => {});
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === 'auto') watch(false);
+  if (alarm.name.startsWith('auto-look:')) inTurn(() => look(alarm.name)).catch(() => {});
+});
+chrome.runtime.onStartup.addListener(() => watch(true));
+chrome.runtime.onInstalled.addListener(() => watch(false));
+chrome.tabs.onRemoved.addListener((tabId) => inTurn(async () => { if ((await load()).run?.tab === tabId) await check(false); }).catch(() => {}));
 
-// what the dashboard and our own page may see: no answers, no resume
+// What the dashboard and our own page may see: no answers, no resume. "stops" counts every ending and its reason.
+let looked = 0;
 export async function status() {
   const { on, run } = await load();
-  const STATE = { sent: 'sent', unconfirmed: 'not confirmed', needs: 'needs you', failed: 'failed', queued: 'waiting' };
-  return { ok: true, on: !!on, state: run?.state || 'none', jobs: (run?.jobs || []).map(({ id, step, why, endedAt, asks }) => ({ id, state: STATE[step] || 'working', why: why || '', at: endedAt || 0, asks: asks || [] })) };
+  if (run?.state === 'running' && now() - looked > 15000) { looked = now(); watch(false); }   // a second watch, in case the alarm is late
+  const { autoLog = [] } = await chrome.storage.local.get('autoLog');
+  const STATE = { sent: 'sent', held: 'confirm with employer', unconfirmed: 'not confirmed', needs: 'needs you', failed: 'failed', queued: 'waiting' };
+  const stops = {};
+  for (const each of autoLog) { const name = [each.system, STATE[each.step], each.code].filter(Boolean).join(' / '); stops[name] = (stops[name] || 0) + 1; }
+  return { ok: true, on: !!on, state: run?.state || 'none', stops, jobs: (run?.jobs || []).map(({ id, step, code, why, endedAt, asks }) => ({ id, state: STATE[step] || 'working', reason: code || '', why: why || '', at: endedAt || 0, asks: asks || [] })) };
 }

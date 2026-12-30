@@ -156,6 +156,24 @@ const cases = {
     const off = await w.begin(application('greenhouse', ++n));
     t.ok(off.ok === false && off.reason === 'off', 'off means off', off);
   },
+  async 'a page that freezes'(t, w, c) {
+    const id = ++n, after = ++n;
+    c.plan[id] = { freeze: true };
+    await w.begin(application('greenhouse', id), application('lever', after));
+    const now = await w.until(settle, 420000);
+    t.ok(now.jobs[0].state === 'needs you' && /^(slow|stuck)$/.test(now.jobs[0].reason) && now.jobs[0].why && !c.count(id), 'it ends, with a reason, and nothing was sent', now.jobs[0]);
+    t.ok(now.jobs[1].state === 'sent' && c.count(uuid(after)) === 1, 'and the next job goes on', now.jobs[1]);
+  },
+  async 'a slow computer'(t, w, c) {
+    const id = ++n;
+    w.kit.context.on('page', async (page) => { const cdp = await w.kit.context.newCDPSession(page).catch(() => null); await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 12 }).catch(() => {}); });
+    await w.begin(application('greenhouse', id));
+    const job = await w.settled(0, 300000);
+    t.ok((job.state === 'sent' && c.count(id) === 1) || (job.state === 'needs you' && job.why && !c.count(id)), 'sent once, or it says why not', [job, c.count(id)]);
+    console.log(`  12 times slower: ${job.state} ${job.why}`);
+    const { stops } = await w.status();
+    t.ok(Object.values(stops).reduce((sum, each) => sum + each, 0) === 1, 'the ending is counted with its reason', stops);
+  },
   async 'stop, take over, limits'(t, w, c) {
     let id = ++n;
     await w.begin(application('greenhouse', id), application('greenhouse', ++n));
@@ -204,4 +222,5 @@ const cases = {
     await world.shut();
   }
   t.end();
+  process.exit();   // a killed Chrome leaves its helpers waiting
 })();

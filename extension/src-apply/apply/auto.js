@@ -13,8 +13,8 @@ const load = async () => (await chrome.storage.local.get('auto')).auto || { on: 
 let auto = await load();
 const { gate = {} } = await chrome.storage.local.get('gate');
 const say = (text) => { $('live').textContent = text; };
-// one change at a time, on top of what is on disk, so a running job is never written over
-const change = async (more) => { auto = { ...(await load()), ...more }; await chrome.storage.local.set({ auto }); paint(); };
+// the worker writes it down, so a running job is never written over
+const change = async (more) => { await chrome.runtime.sendMessage({ type: 'auto.set', ...more }); auto = await load(); paint(); };
 function paint() {
   $('on').setAttribute('aria-checked', String(!!auto.on));
   $('on-why').textContent = auto.on ? 'On. We send only the jobs you approve and start.' : 'Off. You send every application yourself.';
@@ -27,7 +27,7 @@ for (const [name, ask, options] of FACTS) {
   const select = Object.assign(document.createElement('select'), { id: 'fact-' + name });
   for (const [value, text] of [ASK, ...options]) select.append(new Option(text, value));
   select.value = auto.facts?.[name] || 'ask';
-  select.addEventListener('change', () => change({ facts: { ...auto.facts, [name]: select.value }, factsAt: Date.now() }));
+  select.addEventListener('change', () => change({ facts: { [name]: select.value } }));
   const label = document.createElement('label');
   label.append(ask, select);
   $('facts').append(label);

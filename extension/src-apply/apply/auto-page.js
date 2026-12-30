@@ -35,67 +35,110 @@
         show('Sent and confirmed', name, 4);
         return tell('auto.end', { end: 'sent', proof, url: location.origin + location.pathname });
       }
+      // in, but the employer waits for a code the person gets by email or text
+      const held = applyProof.held(site, job.form);
+      if (held) { show('Confirm with the employer', held, -1); return tell('auto.end', { end: 'held', proof: held, why: held, sameForm: true, url: location.origin + location.pathname }); }
       const block = blocked();
-      if (block) { show('This one needs you', BLOCK[block], -1); return tell('auto.end', { end: 'refused', why: BLOCK[block] }); }
+      if (block) { show('This one needs you', BLOCK[block], -1); return tell('auto.end', { end: 'refused', code: block, why: BLOCK[block] }); }
       const refused = site.refused?.();
-      if (refused) { show('This one needs you', refused, -1); return tell('auto.end', { end: 'refused', why: 'The page did not take it: ' + refused }); }
+      if (refused) { show('This one needs you', refused, -1); return tell('auto.end', { end: 'refused', code: 'refused', why: 'The page did not take it: ' + refused }); }
       await wait(400);
     }
     show('Not confirmed', 'Check your email or this page. We will not send it again.', -1);
-    return tell('auto.end', { end: 'unconfirmed', why: 'The page showed no confirmation. Check your email or the page. We will not send it again.' });
+    return tell('auto.end', { end: 'unconfirmed' });
   }
 
   // ---- things only a person does ----
   const BLOCK = { signin: 'The page asks you to sign in.', code: 'The page asks for a code. It is in your email.', captcha: 'The page asks if you are a person.' };
-  const seen = (el) => !!el && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().height > 60 && el.getBoundingClientRect().width > 60 && el.getBoundingClientRect().top > -500;
-  const blocked = () => site.stop?.() || ([...document.querySelectorAll('iframe[src*="hcaptcha.com"],iframe[src*="recaptcha"],iframe[src*="challenges.cloudflare.com"],iframe[src*="arkoselabs"]')].some((frame) => /challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) && seen(frame)) ? 'captcha' : null);
-  const needs = async (why, asks) => { show('This one needs you', why, -1); await tell('auto.end', { end: 'needs', why, asks }); };
+  const WIDGET = 'iframe[src*="hcaptcha.com"],iframe[src*="recaptcha"],iframe[src*="challenges.cloudflare.com"],iframe[src*="arkoselabs"]';
+  const seen = (el) => { const box = el.getBoundingClientRect(); return el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && box.height > 60 && box.width > 60 && box.top > -500; };
+  const blocked = () => site.stop?.() || ([...document.querySelectorAll(WIDGET)].some((frame) => /challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) && seen(frame)) ? 'captcha' : null);
 
   if (job.mode === 'confirm') return confirm(Math.max(job.until, Date.now() + 1500));
-  if (job.mode === 'lost') return needs('The page went somewhere else.');
 
-  const { packet } = job;
+  let over = false, sending = false, moves = false;   // over: this page's work is done, whoever ended it
   const alive = setInterval(() => tell('auto.alive'), 15000);
+  const stopHere = (head, text) => { over = true; clearInterval(alive); show(head, text, -1); };
+  const needs = (code, why, asks) => { stopHere('This one needs you', why); return tell('auto.end', { end: 'needs', code, why, asks }); };
+  if (job.mode === 'lost') return needs('lost', 'The page went somewhere else.');
+  const { packet } = job;
   // the person's own hand on the page always wins
-  let taken = false, sending = false;
-  for (const type of ['keydown', 'mousedown']) document.addEventListener(type, (event) => { if (event.isTrusted && !sending && !taken && event.target !== host) { taken = true; clearInterval(alive); show('You took over', 'Autopilot is paused. Nothing was sent.', -1); tell('auto.takeover'); } }, true);
+  for (const type of ['keydown', 'mousedown']) document.addEventListener(type, (event) => {
+    if (!event.isTrusted || sending || over || event.target === host) return;
+    stopHere('You took over', 'Autopilot is paused. Nothing was sent.');
+    tell('auto.takeover');
+  }, true);
+  const limit = (work, ms) => Promise.race([work, wait(ms).then(() => 'slow')]);
+  const head = `Autopilot, job ${job.number} of ${job.of}`;
+  const me = applyPerson.read(packet.text, packet.profile), answers = applyAnswers.maker({ given: packet.given, facts: packet.facts });
+  let resumeIn = !!job.resumeIn;
 
-  show(`Autopilot, job ${job.number} of ${job.of}`, name, 0);
-  let form = null;
-  for (let i = 0; i < 60 && !(form = applyFill.formOf()); i++) {
+  for (let turn = 0; turn < 15 && !over && !stopped; turn++) {
+    // ---- find the form, or what is in its place ----
+    show(head, name, 0);
+    let form = null;
+    for (const end = Date.now() + 20000; Date.now() < end && !over && !stopped; await wait(250)) {
+      const block = blocked();
+      if (block) return needs(block, BLOCK[block]);
+      if (site.closed?.()) { stopHere('This job is closed', name); return tell('auto.end', { end: 'failed', code: 'closed-job', why: 'The job is closed.' }); }
+      if ((form = applyFill.formOf())) break;
+    }
+    if (over || stopped) return;
+    if (!form) return needs('no-form', 'We could not find the form on this page.');
+    await wait(500);
+
+    // ---- fill in ----
+    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers }), 100000);
+    if (over || stopped) return;
+    if (report === 'slow') return needs('slow', 'This page was too slow to fill in.');
+    if (report.filled.some((each) => each.key === 'resumeFile')) resumeIn = true;
+
+    // ---- read everything back. One doubt is enough to leave it to the person ----
+    show(head, name, 1);
+    await wait(900);
+    const items = () => applyFill.collect(applyFill.formOf() || form);
+    const read = () => items().map((item) => [item.label, applyFill.valueNow(item)]).filter(([, value]) => value);
+    const plan = read(), ours = new Set(report.filled.map((each) => each.value));
+    const open = report.left.filter((each) => each.required || each.byPage);
+    const later = items().filter((item) => item.required && item.kind !== 'file' && !applyFill.valueNow(item) && !open.some((each) => each.el === item.el));   // questions that came up after an answer
+    const asks = [...open.map((each) => each.label || each.why), ...later.map((item) => item.label)];
+    if (asks.length) return needs('question', asks.length === 1 ? 'One question is yours to answer.' : `${asks.length} questions are yours to answer.`, asks);
+    const strange = plan.filter(([, value]) => !ours.has(value)).map(([label]) => label);
+    if (strange.length) return needs('page-answer', 'The page holds an answer that is not ours.', strange);
     const block = blocked();
-    if (block) return needs(BLOCK[block]);
-    if (site.closed?.()) { clearInterval(alive); show('This job is closed', name, -1); return tell('auto.end', { end: 'failed', why: 'The job is closed.' }); }
-    await wait(250);
+    if (block) return needs(block, BLOCK[block]);
+    if (site.done && !site.done(form)) return needs('page-error', site.refused?.() || 'The page is not happy with an answer.');
+
+    // ---- a page of several: keep its answers, then "Next" ----
+    const final = site.submit?.(form), forward = !final && site.next?.(form);
+    if (forward) {
+      const step = site.step?.() || '';
+      if (!(await tell('auto.page', { plan, resumeIn }))?.go) return needs('stuck', 'Autopilot could not go on.');
+      if (JSON.stringify(read()) !== JSON.stringify(plan) || !applySend.next(forward)) return needs('no-button', 'We could not press "Next".');
+      for (const end = Date.now() + 20000; Date.now() < end && (moves = (site.step?.() || '') === step); await wait(250)) {
+        const refused = site.refused?.();
+        if (refused) return needs('refused', 'The page did not take it: ' + refused);
+      }
+      if (moves) return needs('stuck', 'The page did not go on to the next step.');
+      await tell('auto.here');   // the same page object went on, no new load
+      await wait(700);
+      continue;
+    }
+    if (!final) return needs('no-button', 'We could not find the send button.');
+    if (!resumeIn) return needs('resume', 'The resume did not attach.');
+
+    // ---- send, once ----
+    show(head, name, 2);
+    const yes = await tell('auto.ready', { plan, files: { resume: packet.resume.name, letter: packet.letter?.name || '' } });
+    if (over) return;
+    if (!yes?.press) return stopHere('This one was not sent', yes?.why || 'Autopilot stopped.');
+    sending = true;
+    clearInterval(alive);
+    if (stopped || JSON.stringify(read()) !== JSON.stringify(plan) || !applySend.send(final, yes.token, yes.expiresAt)) {
+      stopHere('This one was not sent', name);
+      return tell('auto.end', { end: 'notpressed', code: 'changed', why: 'Something changed on the page at the last moment, so we did not send it.' });
+    }
+    return confirm(yes.until);
   }
-  if (!form) { clearInterval(alive); return needs('We could not find the form on this page.'); }
-  await wait(500);
-  const report = await applyFill.run({ form, me: applyPerson.read(packet.text, packet.profile), resume: packet.resume, letter: packet.letter, answers: applyAnswers.maker({ given: packet.given, facts: packet.facts }) });
-  clearInterval(alive);
-  if (taken || stopped) return;
-
-  // ---- read everything back. One doubt is enough to leave it to the person ----
-  show(`Autopilot, job ${job.number} of ${job.of}`, name, 1);
-  await wait(900);
-  const read = () => applyFill.collect(applyFill.formOf() || form).map((item) => [item.label, applyFill.valueNow(item)]).filter(([, value]) => value);
-  const plan = read();
-  const open = report.left.filter((each) => each.required || each.byPage || each.item && applyAnswers.stops(each.item) && each.required);
-  const later = applyFill.collect(applyFill.formOf() || form).filter((item) => item.required && item.kind !== 'file' && !applyFill.valueNow(item) && !open.some((each) => each.el === item.el));   // questions that came up after an answer
-  const asks = [...open.map((each) => each.label || each.why), ...later.map((item) => item.label)];
-  const ours = new Set(report.filled.map((each) => each.value));
-  if (asks.length) return needs(asks.length === 1 ? 'One question is yours to answer.' : `${asks.length} questions are yours to answer.`, asks);
-  if (!report.filled.some((each) => each.key === 'resumeFile')) return needs('The resume did not attach.');
-  if (plan.some(([, value]) => !ours.has(value))) return needs('The page holds an answer that is not ours.', plan.filter(([, value]) => !ours.has(value)).map(([label]) => label));
-  const block = blocked();
-  if (block) return needs(BLOCK[block]);
-  const button = site.submit?.(form);
-  if (!button) return needs('We could not find the send button.');
-
-  show(`Autopilot, job ${job.number} of ${job.of}`, name, 2);
-  const yes = await tell('auto.ready', { plan, files: { resume: packet.resume.name, letter: packet.letter?.name || '' } });
-  if (!yes?.press) return show('This one was not sent', yes?.why || 'Autopilot stopped.', -1);
-  sending = true;
-  const same = JSON.stringify(read()) === JSON.stringify(plan);
-  if (taken || stopped || !same || !applySend(button, yes.token, yes.expiresAt)) { show('This one was not sent', name, -1); return tell('auto.end', { end: 'notpressed', why: 'Something changed on the page at the last moment, so we did not send it.' }); }
-  return confirm(yes.until);
+  if (!over && !stopped) return needs('stuck', 'This form has more pages than we expect.');
 })();

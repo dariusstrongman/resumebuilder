@@ -1,6 +1,8 @@
 // An invented company with a server that counts every application it gets, and a Chrome that can be killed. Used by auto.test.cjs.
 const fs = require('fs'), os = require('os'), path = require('path');
+// always built from the source that is here, so an old build can never be what is tested
 const BUILD = path.join(__dirname, '../../../extension-build/unpacked-apply');
+require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [path.join(__dirname, '../../build.py'), '--apply'], { stdio: ['ignore', 'ignore', 'inherit'] });
 // the permission question has its own test (flow.test.cjs). Here the two systems are allowed from the start, in a copy of the build
 const COPY = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-build-'));
 fs.cpSync(BUILD, COPY, { recursive: true });
@@ -39,6 +41,7 @@ class Company {
     const html = (body, status = 200) => route.fulfill({ status, contentType: 'text/html; charset=utf-8', body }).catch(() => {});
     if (/\/(confirmation|thanks)$/.test(url.pathname)) return html(page('Thank you for applying', plan.thanks || '<h1>Thank you for applying!</h1><p>Your application has been received by Harbor Co. We will be in touch.</p>'));
     if (/oops$/.test(url.pathname)) return html(page('Error', '<h1>Something went wrong</h1><p>Please try again later. Thank you for applying.</p>'), 500);
+    if (plan.freeze) return html(page('Frozen', '<h1>Dispatch Coordinator</h1><script>addEventListener("load", () => setTimeout(() => { for (;;); }, 50))</script>'));
     if (plan.closed) return html(page('Closed', '<h1>The job you are looking for is no longer open.</h1>'));
     const thanks = plan.thanksUrl || (site === 'lever' ? url.pathname.replace(/\/apply$/, '/thanks') : url.pathname + '/confirmation');
     const form = JSON.stringify({ shape: plan.shape || shape(site, FORM[site]), lists, receiver: true, thanks }).replace(/</g, '\\u003c');

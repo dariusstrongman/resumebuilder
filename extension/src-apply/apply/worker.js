@@ -1,5 +1,5 @@
 import { SITES, siteOf } from './sites.js';
-import { pageMessages, startRun, status, stopRun } from './auto-worker.js';
+import { pageMessages, setAuto, startRun, status, stopRun } from './auto-worker.js';
 
 // Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
 // script in that one tab. See HANDOVER-DASHBOARD.md.
@@ -118,6 +118,7 @@ const isAsk = (sender) => sender.url === chrome.runtime.getURL('apply/ask.html')
 const inside = {
   ...pageMessages,
   'auto.halt': (_, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && stopRun(),
+  'auto.set': (message, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && setAuto(message),
   'apply.ask': async (_, sender) => { if (!isAsk(sender)) return null; const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask'); return entry ? { title: entry.title, company: entry.company, site: entry.site, file: entry.resume.name, letter: entry.letter?.name || '' } : null; },
   'apply.answer': (message, sender) => isAsk(sender) && inTurn(async () => {
     const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask');
