@@ -36,7 +36,7 @@ function client() {
     updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => { localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
   } }) };
   const real = window.fetch;
-  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).includes('/functions/v1/job-feed') ? real('/__feed', o) : real(u, o);
+  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : real(u, o);
   try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
@@ -87,7 +87,7 @@ export async function world(seed = {}) {
       return send('application/json', JSON.stringify(db(body)));
     }
     if (path === '/__feed') {   // "Jobs for you": w.feed answers like the server function; without it the function is simply not there
-      let raw = ''; for await (const c of q) raw += c; const a = w.feed ? await w.feed(JSON.parse(raw || '{}'), w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
+      let raw = ''; for await (const c of q) raw += c; const said = JSON.parse(raw || '{}'); w.asked = (w.asked || []).concat({ ...said, bearer: q.headers.authorization || '' }); const a = w.feed ? await w.feed(said, w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
     }
     if (path === '/__health') return send('application/json', JSON.stringify(w.resting ? { ok: true, resting: true, message: w.resting } : { ok: true }));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
@@ -120,7 +120,7 @@ async function viaPlaywright(type) {
   return { name: type.name() + ' ' + b.version(), close: () => b.close(), async tab(width) {
     const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: 2 }), p = await c.newPage();
     await c.route('**/*', (r) => (/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(r.request().url()) ? r.continue() : r.abort()));
-    return shared({ width, slow: async (x) => (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: x }), go: (u) => p.goto(u), reload: () => p.reload(), js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: async (s, v) => { await p.locator(s).first().fill(v); }, pick: (s, v) => p.locator(s).first().selectOption(v), key: (k) => p.keyboard.press(k), shot: (f, full) => p.screenshot({ path: f, fullPage: !!full }), close: () => c.close() });
+    return shared({ width, slow: async (x) => (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: x }), go: (u) => p.goto(u), reload: () => p.reload(), hover: (s) => p.locator(s).first().hover({ timeout: 6000 }), press: async (s) => { const r = await p.locator(s).first().boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); }, js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: async (s, v) => { await p.locator(s).first().fill(v); }, pick: (s, v) => p.locator(s).first().selectOption(v), key: (k) => p.keyboard.press(k), shot: (f, full) => p.screenshot({ path: f, fullPage: !!full }), close: () => c.close() });
   } };
 }
 async function viaDriver(lane) {
