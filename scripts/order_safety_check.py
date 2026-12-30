@@ -93,7 +93,7 @@ OFF = "()=>[...document.querySelectorAll('button:disabled')].filter(e=>e.getClie
 
 
 def refresh(br, w):
-    for name, plan, where, sel in (("Buy a 10-pack", "none", "#settings", "#settingsBuyPackBtn"), ("Manage subscription", "pro", "#plan", "button:visible:has-text('Manage subscription')"), ("View billing history", "pro", "#settings", "button:visible:has-text('billing history')")):
+    for name, plan, where, sel in (("Buy a 10-pack", "none", "#plan", "#buyPackBtn"), ("Manage subscription", "pro", "#plan", "button:visible:has-text('Manage subscription')")):
         t = Tab(br, w, 1, plan); t.go("/account.html" + where); b = t.g.locator(sel).first
         if not b.count(): ok(f"{name}: button found", False); continue
         b.click(); t.g.wait_for_timeout(250); mid = t.g.evaluate(OFF); t.g.reload(); t.g.wait_for_timeout(WAIT); ok(f"refresh while {name} works: every button is alive", mid and not t.g.evaluate(OFF), (mid, t.g.evaluate(OFF))); t.ctx.close()

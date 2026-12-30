@@ -65,6 +65,7 @@
     // ================================================================ what needs doing today
     var todayPart = $('todayPart'), todayList = $('todayList'), asks = [];
     function dueWords(j, d, brief) {
+      if (brief && d.kind === 'interview' && j.stage === 'interview') return d.days ? 'Tomorrow' : 'Today';
       if (d.kind === 'interview') { var t = !brief && j.interview_at.length > 10 ? ' at ' + M.moment(j.interview_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ') : ''; return (d.days ? 'Interview tomorrow' : 'Interview today') + t; }
       if (d.kind === 'thank') return 'Send a thank-you note';
       return d.days ? 'Follow up, ' + (d.days === -1 ? '1 day' : -d.days + ' days') + ' late' : 'Follow up today';
@@ -149,7 +150,7 @@
     });
     (function () {
       var d = null; try { d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (d && d.user !== uid) { sessionStorage.removeItem(DRAFT); d = null; } } catch (e) {}
-      if (d && !box.value) { box.value = d.text; tIn.value = d.title; cIn.value = d.company; mine = d.mine || mine; if (d.sent) form.elements.sent.value = d.sent; }
+      if (d && (!box.value || box.value === box.defaultValue)) { box.value = d.text; tIn.value = d.title; cIn.value = d.company; mine = d.mine || mine; if (d.sent) form.elements.sent.value = d.sent; }
       readBox();
     })();
 
@@ -191,7 +192,7 @@
     function latest() { var r = o.lastResume(); return r ? o.text(r.id) : ''; }
     function drawMatch(r, j) {
       if (j.posting.trim().length < 100) { if (r.box) { r.box.destroy(); r.box = null; } if (r.match.dataset.none !== j.stage) { r.match.dataset.none = j.stage; r.match.replaceChildren(el('span', 'jr__nomatch', j.stage === 'closed' ? '' : 'Add the posting to see your match')); } return; }
-      if (!matchOn) { if (!r.box && !r.match.firstChild) r.match.append(el('span', 'jr__nomatch', '')); return; }
+      if (!matchOn) { delete r.match.dataset.none; if (!r.box) r.match.replaceChildren(); return; }
       if (r.box) return r.box.update(matchJob(j), { resumeText: latest(), small: true });
       delete r.match.dataset.none; r.match.replaceChildren(); r.box = root.ATSJobMatch.mount(r.match, matchJob(j), { resumeText: latest(), small: true });
     }
@@ -212,7 +213,8 @@
       noneEl.hidden = !!hits.length; if (!hits.length) $('jobsNoneWords').textContent = 'No job matches \u201c' + query + '\u201d' + (filter === 'all' ? '' : ' in ' + M.labelOf(M.STAGES, filter)) + '. ';
       moreBtn.hidden = hits.length <= FEW; moreBtn.textContent = all ? 'Show fewer' : 'Show all ' + hits.length + ' jobs'; moreBtn.setAttribute('aria-expanded', String(all));
     }
-    [['all', 'All']].concat(M.STAGES).forEach(function (s) { var b = button('stage-chip', s[1] + ' ', function () { filter = s[0]; all = false; drawList(); }); b.dataset.stage = s[0]; b.append(el('b', '', '0')); chips.append(b); });
+    chips.replaceChildren(); listEl.replaceChildren();      // a refresh starts from the last frame (so-attrib.js), so what was drawn then goes
+    [['all', 'All']].concat(M.STAGES).forEach(function (s) { var b = button('stage-chip', s[1] + ' ', function () { filter = s[0]; all = false; drawList(); }); b.dataset.stage = s[0]; b.setAttribute('data-off-at-rest', ''); b.append(el('b', '', '0')); chips.append(b); });
     findIn.addEventListener('input', function () { query = findIn.value; all = false; drawList(); });
     $('jobsShowAll').addEventListener('click', function () { query = findIn.value = ''; filter = 'all'; drawList(); findIn.focus(); });
     moreBtn.addEventListener('click', function () { all = !all; drawList(); if (!all) listPart.scrollIntoView({ block: 'start', behavior: 'instant' }); });
