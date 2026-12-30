@@ -38,7 +38,7 @@ export const WHY = {
 export const PRIVATE = /gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|disab|accommodat|health|medical|religio|\bage\b|birth|convict|criminal|felon|arrest|sponsor|visa|citizen|authori[sz]ed to work|eligible to work/i;
 export const hash = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 // Chrome's storage puts the names in an object in its own order, so the order is fixed here
-export const answersKey = (packet) => JSON.stringify([(packet.given || []).map(({ ask, answer }) => [ask, answer]), packet.text, Object.entries(packet.profile || {}).sort(([a], [b]) => a < b ? -1 : 1)]);
+export const answersKey = (packet) => JSON.stringify([(packet.given || []).map(({ ask, answer }) => [ask, answer]), ...(packet.agreed?.length ? [packet.agreed] : []), packet.text, Object.entries(packet.profile || {}).sort(([a], [b]) => a < b ? -1 : 1)]);
 export const approvalOf = async (packet, at) => ({ at, answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64) });
 
 export function finish(job, step, code, more = {}) {

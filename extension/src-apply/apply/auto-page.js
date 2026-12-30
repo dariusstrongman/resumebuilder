@@ -123,7 +123,7 @@
 
     // ---- fill in ----
     let late = false;
-    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, saved: packet.saved || {}, halted: () => over || stopped || late }), 100000);
+    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, agreed: packet.agreed, saved: packet.saved || {}, halted: () => over || stopped || late }), 100000);
     late = true;
     if (over || stopped) return;
     if (report === 'slow') return needs('slow', 'This page was too slow to fill in.');
@@ -151,10 +151,14 @@
     const open = report.left.filter((each) => each.required || each.byPage || each.item.pledge && !applyFill.valueNow(each.item));
     const asks = [...new Set([...open.map((each) => each.label || each.why), ...openNow()])];
     // detail: the kind and the choices of every open question, for a page where the person answers them away from the form
-    if (asks.length && job.detail) await tell('auto.detail', await applyFill.survey({ form: applyFill.formOf() || form, me, answers, letter: packet.letter }).catch(() => ({ asks: [], stops: asks })));
+    if (asks.length && job.detail) await tell('auto.detail', { rows: plan, ...await applyFill.survey({ form: applyFill.formOf() || form, me, answers, letter: packet.letter, promises: !!job.check, agreed: packet.agreed, left: new Set(open.map((each) => each.el)), kept: new Set(open.filter((each) => each.byPage).map((each) => each.el)) }).catch(() => ({ asks: [], stops: asks })) });
     if (asks.length) return needs('question', asks.length === 1 ? 'One question is yours to answer.' : `${asks.length} questions are yours to answer.`, asks);
     const strange = items().filter((item) => applyFill.valueNow(item) && !ours(item, applyFill.valueNow(item))).map((item) => item.label);
     if (strange.length) return needs('page-answer', 'The page holds an answer that is not ours.', strange);
+    // check: the person looks at every answer before it is sent. The first time round it ends here, and only a page they have seen in full goes on
+    // some systems' own files leave the button to the person. Here the person has pressed Send already, on the check screen
+    const sendButton = () => site.submit?.(form) || (job.check && site.isSend ? [...document.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')].find((el) => site.isSend(el) && el.checkVisibility()) : null) || null;
+    if (job.check && sendButton() && !(await tell('auto.seen', { plan }))?.ok) return stopHere('Ready to check', name);
     const block = blocked();
     if (block && !(await personDoes(block))) return needs(block, BLOCK[block]);
     if (block && JSON.stringify(read()) !== JSON.stringify(plan)) return needs('page-answer', 'Something changed on the page. Please look at it.');
@@ -163,7 +167,7 @@
     if (wrong || site.done && !site.done(form)) return needs('page-error', wrong ? 'The page shows an error: ' + wrong : 'The page is not happy with an answer.');
 
     // ---- a page of several: keep its answers, then "Next" ----
-    const pointed = site.submit?.(form), final = applySend.pick(form, pointed), forward = !pointed && site.next?.(form);
+    const pointed = sendButton(), final = applySend.pick(form, pointed), forward = !pointed && site.next?.(form);
     if (forward) {
       const step = site.step?.() || '';
       if (!(await tell('auto.page', { plan, resumeIn }))?.go) return needs('stuck', 'Autopilot could not go on.');

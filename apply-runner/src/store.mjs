@@ -65,6 +65,7 @@ export class Store {
 
   // ---- jobs ----
   switchOf(system, host) { return this.get('select state, why from switches where name = ?', 'host:' + this.box.mark('', host)) || this.get('select state, why from switches where name = ?', system) || { state: 'off', why: '' }; }
+  open() { return this.all("select name from switches where state = 'on' and name not like 'host:%'").map(({ name }) => name); }
   setSwitch(name, state, why) { this.run('insert into switches values (?, ?, ?, ?) on conflict (name) do update set state = excluded.state, why = excluded.why, at = excluded.at', name, state, why, this.now()); }
   // raw: the application as the dashboard hands it to the extension (HANDOVER-DASHBOARD.md), with "approvedAt" and the standing answers in "facts"
   async add(person, raw, { facts = {}, limit = 0 } = {}) {
@@ -75,7 +76,7 @@ export class Store {
     if (state !== 'on') return { ok: false, reason: state === 'chrome' ? 'chrome-only' : 'server-off' };
     const { key, wrapped } = this.box.newJob(person, packet.id);
     const job = { id: packet.id, title: packet.title, company: packet.company, site, step: 'queued', code: '', tries: 0, limit, approved: await this.engine.approvalOf(packet, raw.approvedAt),
-      ...(Number.isFinite(raw.match) ? { match: raw.match } : {}), ...(typeof raw.pay === 'string' && raw.pay.trim() ? { pay: raw.pay.trim().slice(0, 100) } : {}) };
+      ...(Number.isFinite(raw.match) ? { match: raw.match } : {}), ...Object.fromEntries([['pay', raw.pay ?? raw.show?.pay], ['place', raw.show?.place]].filter(([, text]) => typeof text === 'string' && text.trim()).map(([name, text]) => [name, text.trim().slice(0, 100)])) };
     delete packet.site;
     try {
       this.run('insert into jobs (id, person, system, host, step, wrapped, packet, state, queued_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)', packet.id, person, site.id, this.box.mark('', site.host), 'queued', wrapped,
@@ -147,6 +148,11 @@ export class Store {
     const { engine, box } = this, mark = (text) => text && box.mark(row.person, text);
     return !!this.get('select 1 from claims where person = ? and key = ?', row.person, engine.keyOf({ system: job.site.id, jobKey: mark(job.site.key), place: mark(engine.placeOf(job.site)) }));
   }
+  // The same job under another id, with its page open right now and waiting for the person. Its "Next" may already have sent it, or may still do so, and no gate stands there
+  twin({ job, row }) {
+    const same = ({ job: other }) => other.site.id === job.site.id && other.site.key === job.site.key && this.engine.placeOf(other.site) === this.engine.placeOf(job.site);
+    return this.all(`select * from jobs where person = ? and system = ? and id != ? and step in ${LIVE}`, row.person, row.system, row.id).some((each) => same(this.read(each)));
+  }
   // sent by the person's own hand in the live view, or by a "Next" that sent
   note(held, by) {
     const { engine, box } = this, { job, row } = held, mark = (text) => text && box.mark(row.person, text);
@@ -203,22 +209,26 @@ export class Store {
     const held = this.one(id, person), packet = held?.packet(), card = held && this.cardOf(held);
     if (!packet || held.row.wait !== 'review' || held.row.go || !/^(needs|filling)$/.test(held.row.step)) return { ok: false, reason: 'closed' };
     if (seal !== card.seal) return { ok: false, reason: 'changed' };
-    const given = card.asks.map(({ ask, options, max }) => { const said = String(answers?.[ask] ?? '').trim().slice(0, max || 5000); return { ask, answer: options.length && !options.includes(said) ? '' : said }; });
+    const given = card.asks.map(({ ask, kind, options, max }) => {
+      if (kind === 'many') { const on = Array.isArray(answers?.[ask]) ? answers[ask] : []; return { ask, many: true, answer: on.length && on.every((each) => options.includes(each)) ? options.filter((each) => on.includes(each)) : '' }; }
+      const said = String(answers?.[ask] ?? '').trim().slice(0, max || 5000); return { ask, answer: options.length && !options.includes(said) ? '' : said };
+    });
     const signed = card.agreements.map((each, i) => { const said = agreed?.[i]; return { ...each, answer: each.kind === 'tick' ? said === true : each.kind === 'pick' ? each.options.find((option) => option === said) || '' : String(said ?? '').trim().slice(0, 200) }; });
     const left = [...given, ...signed].filter(({ answer }) => !answer).map(({ ask }) => ask);
     if (left.length) return { ok: false, reason: 'questions', left };
-    const go = { at: this.now(), shown: [...card.plan, ...given.map(({ ask, answer }) => [ask, answer]), ...signed.filter(({ kind }) => kind !== 'tick').map(({ ask, answer }) => [ask, answer])], agreed: [...(packet.agreed || []), ...signed].filter(({ kind }) => kind === 'tick').map(({ ask }) => ask) };
+    const go = { at: this.now(), shown: [...card.plan.filter(([ask]) => !given.some((each) => each.ask === ask)), ...given.map(({ ask, answer }) => [ask, answer]), ...signed.filter(({ kind }) => kind !== 'tick').map(({ ask, answer }) => [ask, answer])], agreed: [...(packet.agreed || []), ...signed].filter(({ kind }) => kind === 'tick').map(({ ask }) => ask) };
     // the page is still open and only waits for this
     if (held.row.step === 'filling') return { ok: this.run("update jobs set go = ? where id = ? and step = 'filling' and wait = 'review' and go is null", this.box.seal(held.key, 'go|' + id, go), id).changes === 1 };
-    packet.given = [...packet.given.filter((each) => !given.some(({ ask }) => ask === each.ask)), ...given];
-    packet.agreed = [...(packet.agreed || []).filter((each) => !signed.some(({ ask, text }) => ask === each.ask && text === each.text)), ...signed];
+    packet.given = [...packet.given.filter((each) => !given.some(({ ask }) => ask === each.ask)), ...given.map(({ ask, answer }) => ({ ask, answer: [].concat(answer).join(', ') }))];
+    // kind "own": their answer to exactly this question, given while they looked at it. It also counts where a saved answer would not
+    packet.agreed = [...(packet.agreed || []).filter((each) => each.kind === 'own' ? !given.some(({ ask }) => ask === each.ask) : !signed.some(({ ask, text }) => ask === each.ask && text === each.text)), ...signed, ...given.map(({ ask, answer, many }) => ({ ask, kind: 'own', said: answer, ...(many ? { many } : {}) }))];
     return this.again(held, packet, go);
   }
   // the page is opened again, for something the person does on it
   reopen(person, id) { const held = this.one(id, person), packet = held?.packet(); return packet && held.row.step === 'needs' && held.row.wait === 'live' && !held.row.live ? this.again(held, packet) : { ok: false, reason: 'closed' }; }
   async again({ row, key, job }, packet, go = null) {
-    const { id, title, company, site, limit, match, pay, nexted, turning } = job;
-    const next = { id, title, company, site, limit, match, pay, nexted, turning, step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
+    const { id, title, company, site, limit, match, pay, place, nexted, turning } = job;
+    const next = { id, title, company, site, limit, match, pay, place, nexted, turning, step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
     const done = this.run("update jobs set step = 'queued', code = '', wait = '', live = '', runner = '', stop = 0, ended_at = null, purge_at = null, tries = 0, packet = ?, state = ?, go = ?, queued_at = ? where id = ? and step = 'needs' and packet is not null",
       this.box.seal(key, 'packet|' + row.id, packet), this.box.seal(key, 'state|' + row.id, next), go && this.box.seal(key, 'go|' + row.id, go), row.queued_at, row.id);
     return done.changes ? { ok: true } : { ok: false, reason: 'closed' };

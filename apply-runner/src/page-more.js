@@ -36,7 +36,7 @@
   const same = (a, b) => a.ask === b.ask && a.kind === b.kind && a.text === b.text && where(a) === where(b) && JSON.stringify(a.options) === JSON.stringify(b.options);
 
   applyFill.survey = async (input) => {
-    const out = await survey(input), items = collect(input.form), stops = [...out.stops], agreements = [];
+    const out = await survey(input), items = collect(input.form), stops = [...out.stops, ...(out.agrees || []).map((each) => each.ask)], agreements = [];   // the filler has its own, looser way to read a promise. Here only the strict one counts: no folded text, the same links
     for (const item of items) {
       const said = !valueNow(item) && read(item), at = said ? stops.indexOf(item.label) : -1;
       if (at >= 0) { stops.splice(at, 1); agreements.push(said); }

@@ -85,6 +85,7 @@ class Session {
       this.packet = this.held.packet();
       if (!this.packet) return this.end('needs', 'broken');
       if (this.store.known(this.held)) return this.end('needs', 'duplicate');
+      if (this.store.twin(this.held)) return this.end('needs', 'twin');
       for (;;) {
         this.engine.begin(job);
         this.save();
@@ -176,7 +177,7 @@ class Session {
     const { executionContextId } = await this.cdp.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: WORLD });
     if (this.world === executionContextId && !fresh) return;
     this.world = executionContextId;
-    for (const expression of [BRIDGE + (fresh ? 'delete globalThis.applyAuto;' : '') + `globalThis.applyAgreed = ${JSON.stringify(this.packet?.agreed || [])};`, ...this.engine.scripts(this.job.site.id)]) await this.cdp.send('Runtime.evaluate', { contextId: executionContextId, expression });
+    for (const expression of [BRIDGE + (fresh ? 'delete globalThis.applyAuto;' : '') + `globalThis.applyAgreed = ${JSON.stringify((this.packet?.agreed || []).filter((each) => each.kind !== 'own'))};`, ...this.engine.scripts(this.job.site.id)]) await this.cdp.send('Runtime.evaluate', { contextId: executionContextId, expression });
   }
   async heard(payload, world) {
     let n, message;
@@ -199,6 +200,7 @@ class Session {
       if (step === 'needs' && code !== 'gone') return this.unconfirmed('turned');
     }
     const { card } = this;
+    if (code === 'question' && card && !card.asks.length && !card.agreements.length && !card.stops.length) card.stops = (more?.asks || []).slice(0, 40);   // the page did not take an answer, and nobody can say more from here
     this.engine.finish(job, step, code, more);
     if (WHY[code] && !more?.why) job.why = WHY[code];
     delete job.earlier; delete job.card;
@@ -318,19 +320,20 @@ const PAGE = {
     if (engine.DONE.has(job.step) && job.by !== 'person' || new URL(this.link).hostname !== job.site.host) return null;
     if (job.turning) job.moving = true;   // whatever loads now is what came after our "Next", never a fresh start
     else if (job.step === 'filling' && !job.moving && !this.store.mayRestart(job)) { this.turned(); return null; }
-    const place = () => ({ title: job.title, company: job.company, form: job.site.form, key: job.site.key, pages: job.pages || 0, nonce: job.nonce, number: 1, of: 1, quiet: true, detail: true });
+    const place = () => ({ title: job.title, company: job.company, form: job.site.form, key: job.site.key, pages: job.pages || 0, nonce: job.nonce, number: 1, of: 1, quiet: true, detail: true, check: true });   // check: the person looks at everything first, so what is open is read in full
     const may = engine.arrive(job, this.link);
     if (may.end) { this.end('needs', may.end); return null; }
     if (may.mode !== 'fill') return { ...place(), ...may };
     if (this.holding) { await this.release(); job.code = ''; }   // a sign-in that brought a new page
     this.save();
-    const { facts, ...packet } = this.packet;
-    return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts } };
+    const { facts, agreed = [], ...packet } = this.packet;   // only their answers go to the filler. Ticks and signatures are page-more.js's, word for word
+    return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts, agreed: agreed.filter((each) => each.kind === 'own') } };
   },
   async 'auto.alive'(message) { if (this.mine(message)) this.job.at = Date.now(); },
   async 'auto.page'(message) { if (!this.mine(message) || !this.engine.turnPage(this.job, message)) return { go: false }; Object.assign(this.job, { turning: true, nexted: true }); this.save(); await this.runner.hooks.turning?.(this); return { go: true }; },
   async 'auto.form'() { if (this.job.turning && this.job.step === 'filling') { this.job.turning = false; this.save(); } },   // page-more.js: the form goes on
   async 'auto.here'(message) { if (this.mine(message)) { Object.assign(this.job, { moving: false, at: Date.now() }); this.save(); } },
+  async 'auto.seen'() { return { ok: true }; },   // the filler asks before the send button if they have seen it all. That is decided in one place only: the gate, right below
   async 'auto.ready'(message) {
     const { job, runner } = this, ready = () => this.inTurn(async () => {
       if (!this.mine(message) || job.step !== 'filling') return { press: false };
@@ -351,11 +354,11 @@ const PAGE = {
   },
   async 'auto.detail'(message) {
     // Some questions stop every time, whatever was answered before. The person does those on the page itself. "I filled this in myself" is one of them: we did, and a tick from here would not be true
-    const { given, agreed = [] } = this.packet, told = new Set(given.map((each) => each.ask)), asks = message.asks || [], again = asks.filter((each) => told.has(each.ask)).map((each) => each.ask);
+    const { agreed = [] } = this.packet, told = new Set(agreed.filter((each) => each.kind === 'own').map((each) => each.ask)), asks = message.asks || [], again = asks.filter((each) => told.has(each.ask)).map((each) => each.ask);
     const ticked = (each) => asksAboutUs(each.ask) || asksAboutUs(each.text) || agreed.some((one) => one.ask === each.ask && one.text === each.text), agreements = message.agreements || [];
     const short = (text, most = 300) => String(text).slice(0, most);
-    this.card = { plan: [...(this.job.earlier || []), ...(message.plan || [])].map(([ask, value]) => [String(ask), String(value)]).slice(0, 400),
-      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, kind, options, max }) => ({ ask: short(ask, 2000), kind, options: (options || []).slice(0, 80).map((each) => short(each)), max: max > 0 ? max : 0 })),
+    this.card = { plan: [...(this.job.earlier || []), ...(message.plan || message.rows || [])].map(([ask, value]) => [String(ask), String(value)]).slice(0, 400),
+      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, kind, options, max, now }) => ({ ...(now ? { now: short(now, 2000) } : {}), ask: short(ask, 2000), kind, options: (options || []).slice(0, 80).map((each) => short(each)), max: max > 0 ? max : 0 })),
       agreements: agreements.filter((each) => !ticked(each)).slice(0, 20),
       stops: [...again, ...agreements.filter(ticked).map((each) => each.ask), ...(message.stops || [])].slice(0, 40).map((each) => short(each)) };
   },

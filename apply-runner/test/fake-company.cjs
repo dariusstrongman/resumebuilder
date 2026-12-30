@@ -46,6 +46,8 @@ async function start() {
     if (url.pathname === '/robots.txt') return company.robots ? say(company.robots, 200, { 'Content-Type': 'text/plain' }) : say('', 404);
     if (url.hostname.endsWith('hcaptcha.com')) return say('<button style="font:16px Arial;padding:18px" onclick="parent.postMessage(\'person\', \'*\')">I am a person</button>');
     if (url.pathname === '/favicon.ico') return say('', 404);
+    const copy = company.copy?.(url);   // the rebuilt forms of every system, for sample.mjs
+    if (copy) return say(copy);
     const job = url.pathname.match(/\/(?:job|jobs|harborco1|acme)\/([0-9a-f-]+)/)?.[1], plan = { ...company.all, ...company.plan[job] };
     if (request.method === 'GET' && plan.slow) await wait(plan.slow);
     if (plan.status) return say(html('No', '<h1>Too many requests</h1>'), plan.status);

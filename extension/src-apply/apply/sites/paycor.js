@@ -67,6 +67,7 @@
     fields: (item) => { const row = rows().find((each) => each.el === item.el); return row ? /start|end/.test(row.part) ? 'none' : KEYS[row.part] || 'none' : other(item); },
     isSend: (el) => !!el.closest?.('.gnewtonSubmitBtn'),
     options: '.gnewtonYes,.gnewtonNo',
+    choices: (item) => item.el.matches(ASKED) ? [...item.el.querySelectorAll('.gnewtonYes,.gnewtonNo')].map(words) : [],
     value: ({ el, kind }) => {
       if (el.matches(ASKED)) return { true: 'Yes', false: 'No' }[hidden(el)?.value] || '';
       if (kind === 'file' && el.id === 'uploadResumeInput') return document.querySelector('[name="ajaxResumeFilename"]')?.value || '';

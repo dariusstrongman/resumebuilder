@@ -11,9 +11,9 @@ export const alone = (mode, match) => mode === 'auto' || mode === 'hybrid' && Nu
 // One question more, or one other answer, and it goes back to them. Each pair counts once, so two boxes with the same words need two
 export function covered(go, plan) {
   if (!go) return false;
-  const left = go.shown.map((pair) => JSON.stringify(pair));
+  const left = go.shown.map(([ask, value]) => [ask, [].concat(Array.isArray(value) ? [value.join(', '), value.join(' | ')] : value)]);   // several ticks: pages write them one way or the other
   for (const [ask, value] of plan) {
-    const at = left.indexOf(JSON.stringify([ask, value]));
+    const at = left.findIndex(([name, values]) => name === ask && values.includes(value));
     if (at >= 0) left.splice(at, 1); else if (!go.agreed?.includes(ask)) return false;   // a box they ticked: page-more.js only ticks it under the very same text
   }
   return true;

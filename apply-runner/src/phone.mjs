@@ -9,7 +9,7 @@ import { asksAboutUs } from './rules-server.mjs';
 const WEB = path.join(import.meta.dirname, '../web'), FILES = { '/': ['index.html', 'text/html'], '/phone.js': ['phone.js', 'text/javascript'], '/phone.css': ['phone.css', 'text/css'] };
 const HEAD = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" };
-const body = (request) => new Promise((done, no) => { let text = ''; request.on('data', (part) => { text += part; if (text.length > 65536) { no(new Error('size')); request.destroy(); } }); request.on('end', () => { try { done(text ? JSON.parse(text) : {}); } catch (error) { no(error); } }); request.on('error', no); });
+const body = (request, most = 65536) => new Promise((done, no) => { let text = ''; request.on('data', (part) => { text += part; if (text.length > most) { no(new Error('size')); request.destroy(); } }); request.on('end', () => { try { done(text ? JSON.parse(text) : {}); } catch (error) { no(error); } }); request.on('error', no); });
 
 // mail: what the mailbox could not pass on to this person (mail-codes.mjs), or nothing
 export function phone({ store, runner, port = 0, mail = async () => [] }) {
@@ -17,7 +17,7 @@ export function phone({ store, runner, port = 0, mail = async () => [] }) {
   const reply = (response, status, value) => response.writeHead(status, { ...HEAD, 'Content-Type': 'application/json' }).end(JSON.stringify(value));
   const card = ({ row, job }) => ({ id: row.id, title: job.title, company: job.company, site: job.site.name, state: row.wait && row.step !== 'held' ? 'needs you' : store.engine.STATE[row.step] || 'working', wait: row.wait, code: row.code, live: !!row.live,
     pressed: row.step === 'SUBMITTING', why: job.why || '', proof: row.step === 'sent' ? job.proof || '' : '', at: row.ended_at || row.queued_at, until: row.purge_at || 0,
-    pay: job.pay || '', match: job.match ?? null, sending: row.go !== null && row.step !== 'sent', ...(row.wait === 'review' && !row.go ? { card: review(row, job) } : {}) });
+    pay: job.pay || '', place: job.place || '', match: job.match ?? null, sending: row.go !== null && row.step !== 'sent', ...(row.wait === 'review' && !row.go ? { card: review(row, job) } : {}) });
   // everything the person decides about, in one piece
   const review = (row, job) => { const card = store.cardOf({ row, job }), { resume, letter } = store.read(row).packet() || {}; return { ...card, asks: card.asks.map((each) => ({ ...each, aboutUs: asksAboutUs(each.ask) })), resume: resume?.name || '', letter: letter?.name || '' }; };
   const server = http.createServer(async (request, response) => {
@@ -28,7 +28,14 @@ export function phone({ store, runner, port = 0, mail = async () => [] }) {
       const from = request.headers['x-runner'] ? Buffer.from(String(request.headers['x-runner']), 'hex') : null, inside = from?.length === pass.length && timingSafeEqual(from, pass);
       const person = inside ? String(request.headers['x-person']) : store.who((request.headers.authorization || '').replace(/^Bearer /, ''));
       if (!person) return reply(response, 401, { reason: 'link' });
-      if (request.method === 'GET' && what === 'jobs' && !id) return reply(response, 200, { mode: store.mode(person), modes: Object.entries(store.modes).map(([id, { open }]) => ({ id, open: open === true })), halted: store.halted, mail: await mail(person).catch(() => []), jobs: store.all('select * from jobs where person = ? order by queued_at desc, rowid desc limit 100', person).map((row) => card(store.read(row))) });
+      if (request.method === 'GET' && what === 'jobs' && !id) return reply(response, 200, { sites: store.open(), mode: store.mode(person), modes: Object.entries(store.modes).map(([id, { open }]) => ({ id, open: open === true })), halted: store.halted, mail: await mail(person).catch(() => []), jobs: store.all('select * from jobs where person = ? order by queued_at desc, rowid desc limit 100', person).map((row) => card(store.read(row))) });
+      // The jobs they picked, from their own dashboard. Each one is looked at by itself: a bad one does not hold up the others
+      if (request.method === 'POST' && what === 'jobs' && !id) {
+        const said = await body(request, 60e6), refused = [], taken = [], facts = said.facts && typeof said.facts === 'object' && !Array.isArray(said.facts) ? said.facts : {};
+        if (!Array.isArray(said.applications) || !said.applications.length || said.applications.length > 25) return reply(response, 400, { ok: false, reason: 'fields' });
+        for (const each of said.applications) { const got = await store.add(person, each, { facts }).catch(() => ({ reason: 'fields' })); if (got.ok) taken.push(got.id); else refused.push({ id: String(each?.id || ''), reason: got.reason }); }
+        return reply(response, 200, { ok: taken.length > 0, jobs: taken.map((each) => card(store.one(each, person))), refused });
+      }
       if (request.method === 'POST' && what === 'mode') return reply(response, 200, { ok: store.setMode(person, (await body(request)).mode) });
       if (request.method === 'DELETE' && what === 'me') {
         for (const each of runner?.sessions.values() || []) if (each.held.row.person === person) await each.drop('forget');

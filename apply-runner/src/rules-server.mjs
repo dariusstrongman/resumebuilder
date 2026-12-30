@@ -18,6 +18,7 @@ export const WHY = {
   turned: 'We pressed "Next" and then lost the page. It may have been sent. Check your email. We will not open it again.',
   once: 'This form can only be opened once by us, and it still needs something from you. Finish it in Chrome with our extension.',
   review: 'Everything is filled in. Look at it and press Send.',
+  twin: 'The same job is already open in another application of yours. We only go on with that one.',
   off: 'Sending is stopped for everybody right now. Nothing was sent.',
   broken: 'We could not read this one any more. Start it again from your job list.',
   sign: 'Something on this form is only yours to sign or agree to. Do it on the page, then press Submit there yourself.',
