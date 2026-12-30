@@ -2,6 +2,7 @@
    Desktop: the "Account" link (#navAuthLink) opens a small menu: Dashboard, Settings, Sign out (#logoutBtnNav).
    Phone menu: under "Account" (.pm__signin) it adds Settings and Sign out (#logoutBtnNavPhone).
    Sign out = the same Supabase auth.signOut() the dashboard uses, then home. Signed out visitors see nothing new.
+   Words that are not saved are never dropped without a word: job changes get one more try, and what is left is asked about once, before the sign-out.
    Pages: <script src="/assets/account-menu.js" defer></script> after the nav (added to every page by script);
    menubar.js calls window.ATSAccountMenu.init() after it injects the bar. Idempotent. */
 (function () {
@@ -32,7 +33,15 @@
       '.acct::after{content:"";position:absolute;top:100%;right:0;width:200px;height:10px}' +
       '.pm__acct{grid-column:1/-1;display:flex;gap:8px}' +
       '.pm__acct a,.pm__acct button{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1.5px solid var(--line-2,#D5DCE7);' +
-      'background:#fff;color:var(--ink,#141A2C)!important;font:600 15px/1 var(--f-text,"Figtree",system-ui,sans-serif);text-decoration:none!important;cursor:pointer}';
+      'background:#fff;color:var(--ink,#141A2C)!important;font:600 15px/1 var(--f-text,"Figtree",system-ui,sans-serif);text-decoration:none!important;cursor:pointer}' +
+      '.acct-ask{box-sizing:border-box;width:min(440px,calc(100vw - 32px));margin:auto;padding:24px;border:0;border-radius:var(--r-lg,16px);background:#fff;color:var(--ink,#141A2C);box-shadow:0 24px 70px rgba(11,31,58,.3);text-align:left}' +
+      '.acct-ask::backdrop{background:rgba(11,31,58,.55)}' +
+      '.acct-ask h2{margin:0;color:var(--ink,#141A2C);font:600 23px/1.25 var(--f-disp,Newsreader,Georgia,serif)}' +
+      '.acct-ask p{margin:8px 0 22px;color:var(--ink-2,#4A546B);font:400 16px/1.5 var(--f-text,"Figtree",system-ui,sans-serif)}' +
+      '.acct-ask div{display:flex;justify-content:flex-end;gap:10px}' +
+      '.acct-ask button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line-2,#D5DCE7);border-radius:10px;background:#fff;color:var(--ink,#141A2C);font:700 14.5px/1.2 var(--f-text,"Figtree",system-ui,sans-serif);cursor:pointer}' +
+      '.acct-ask button:hover{border-color:var(--field,#0B1F3A)}.acct-ask button:focus-visible{outline:3px solid #4C7DF0;outline-offset:2px}' +
+      '.acct-ask .acct-ask__out,.acct-ask .acct-ask__out:hover{border-color:var(--bad,#9B3A26);background:var(--bad,#9B3A26);color:#fff}';
     document.head.appendChild(s);
   }
   function load(src) {
@@ -40,11 +49,49 @@
       var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
     });
   }
+  function read(box, k) { try { return JSON.parse(box.getItem(k) || 'null'); } catch (e) { return null; } }
+  // What signing out would delete, in words; '' when there is nothing. open: the resume in the dashboard's editor, which asks by itself when it is the only thing.
+  function unsaved(jobs, open) {
+    var me = read(localStorage, KEY), what = [], resume = false; me = me && (me.currentSession || me); me = me && me.user && me.user.id;
+    function mine(d) { return d && !(d.user && me && d.user !== me); }
+    try { resume = Object.keys(localStorage).some(function (k) { if (!/^atshack_edit_draft_/.test(k) || open && k === 'atshack_edit_draft_' + open) return false; var d = read(localStorage, k); return !d || !!d.text; }); } catch (e) {}
+    var left = read(sessionStorage, 'atsJobsUnsaved'), add = read(sessionStorage, 'atsAddJob');
+    var job = !!(jobs && jobs.unsaved()) || !!(mine(left) && left.jobs && Object.keys(left.jobs).length), half = !!(mine(add) && [add.text, add.title, add.company].some(function (v) { return String(v || '').trim(); }));
+    if (open && (resume || job || half)) resume = true;
+    if (resume) what.push('resume edits'); if (job) what.push('job changes');
+    if (!what.length) return half ? 'You have a half-added job in this browser. Signing out deletes it.' : '';
+    return 'You have unsaved ' + what.join(half ? ', ' : ' and ') + (half ? ' and a half-added job' : '') + ' in this browser. Signing out deletes them.';
+  }
+  // the one question: true = sign out. Esc and a press beside it mean Stay.
+  function ask(words, by) {
+    css();
+    return new Promise(function (done) {
+      var d = document.createElement('dialog'), h = document.createElement('h2'), p = document.createElement('p'), acts = document.createElement('div'), stay = document.createElement('button'), go = document.createElement('button');
+      d.className = 'acct-ask'; h.id = 'acctAskTitle'; p.id = 'acctAskWords'; d.setAttribute('aria-labelledby', h.id); d.setAttribute('aria-describedby', p.id);
+      h.textContent = 'Sign out?'; p.textContent = words; stay.type = go.type = 'button'; stay.textContent = 'Stay'; go.textContent = 'Sign out'; go.className = 'acct-ask__out';
+      acts.append(stay, go); d.append(h, p, acts); document.body.append(d);
+      stay.onclick = function () { d.close(); }; go.onclick = function () { d.close('out'); };
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+      d.addEventListener('close', function () {
+        var out = d.returnValue === 'out'; d.remove();
+        if (!out) { var to = [by, document.getElementById('navAuthLink')].filter(function (b) { return b && b.getClientRects().length; })[0]; if (to) to.focus({ preventScroll: true }); }      // the menu closed meanwhile: back to its button
+        done(out);
+      });
+      d.showModal(); stay.focus();
+    });
+  }
   async function signOut(e) {
-    if (e) e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     if (signingOut) return;
-    if (window.ATSDashView && ATSDashView.hold && ATSDashView.hold(function () { signOut(); })) return;      // unsaved words in the editor: signed out, they could not be saved any more
     signingOut = true;
+    var by = e && e.currentTarget, jobs = window.ATSJobsPage && ATSJobsPage.leaving, view = window.ATSDashView, open = function () { return view && view.editing ? view.editing() : ''; };
+    try {
+      if (jobs && jobs.unsaved()) { var was = by && by.textContent; if (by) by.textContent = 'Saving'; try { await jobs.settle(); } finally { if (by) by.textContent = was; } }
+      var words = unsaved(jobs, open());
+      if (!words && view && view.hold && view.hold(function () { signOut(); })) { signingOut = false; return; }      // only the open editor has unsaved words: it offers to save them
+      if (words && !(await ask(words, by))) { signingOut = false; return; }
+      if (jobs) jobs.quit(); if (open()) view.forget();      // from here on nothing of it is written down again
+    } catch (e0) { signingOut = false; throw e0; }
     try {
       var sb = window.__atsSb || window.__sb;
       if (!sb) {
