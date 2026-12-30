@@ -562,17 +562,18 @@
     // The API section's address is ?view=api: sign-in and email links use the #hash for themselves. On the page it becomes #api.
     var viewParams = new URLSearchParams(window.location.search);
     var wantsApi = window.location.hash === '#api' || viewParams.get('view') === 'api';
+    var wantsCancel = viewParams.get('view') === 'cancel';   // the link in the yearly renewal notice: straight to the cancel step
     if (!user && userRes && userRes.error && userRes.error.name === 'AuthRetryableFetchError') {  // no connection is not "signed out"
         clearTimeout(window.ATSDashSlow);
         document.getElementById('dashboard').classList.add('is-stuck');
         return;
     }
     if (!user) {
-        window.location.href = '/login.html' + (wantsApi ? '?next=' + encodeURIComponent('/account.html?view=api') : '');
+        window.location.href = '/login.html' + (wantsApi || wantsCancel ? '?next=' + encodeURIComponent('/account.html?view=' + (wantsApi ? 'api' : 'cancel')) : '');
         return;
     }
     var apiPaid = wantsApi && viewParams.get('paid') === '1';
-    if (viewParams.get('view') === 'api') window.history.replaceState({}, '', '/account.html' + window.ATSDashTabs.hash());
+    if (viewParams.get('view') === 'api' || wantsCancel) window.history.replaceState({}, '', '/account.html' + window.ATSDashTabs.hash());
 
     window.__atsAuthUser = user;
     document.dispatchEvent(new CustomEvent('resumego:auth-ready', { detail: { user: user } }));
@@ -1183,14 +1184,14 @@
         startPlanCheckout(c ? c.value : 'pro_monthly', this);
     });
 
-    async function openPortal(btn) {
+    async function openPortal(btn, flow) {
         var lab = btn.querySelector('.submit-btn__label') || btn, orig = lab.textContent;
         btn.disabled = true; lab.textContent = 'Loading…';
         try {
             var r2 = await fetch(WEBHOOK, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'customer_portal', user_id: user.id, site_url: window.location.origin, access_token: await packToken() })
+                body: JSON.stringify({ mode: 'customer_portal', flow: flow, user_id: user.id, site_url: window.location.origin, access_token: await packToken() })
             });
             var d2 = await r2.json();
             if (d2.portal_url) { window.location.href = d2.portal_url; return; }
@@ -1228,6 +1229,7 @@
     });
     document.getElementById('settingsPlanBtn').addEventListener('click', function() { if (isPro) openPortal(this); else openPlan(this); });
     document.getElementById('billingHistoryBtn').addEventListener('click', function() { openPortal(this); });
+    if (wantsCancel && isPro && !sub.cancel_at_period_end) openPortal(planCta, 'cancel');
     document.getElementById('settingsClaimForm').addEventListener('submit', async function(ev) {
         ev.preventDefault();
         var btn = document.getElementById('claimPackBtn'), msg = document.getElementById('claimMsg'), code = (document.getElementById('claimCode').value || '').trim();
@@ -1322,7 +1324,7 @@
         document.getElementById('packCreditsView').hidden = !hasPack;
         // plan card
         document.getElementById('planValue').textContent = isPro ? 'Pro' : (hasPack ? packName : 'Free');
-        document.getElementById('planDetail').textContent = isPro ? price + (renew ? ' · Renews ' + renew : '')
+        document.getElementById('planDetail').textContent = isPro ? price + (renew ? (sub.cancel_at_period_end ? ' · Ends ' : ' · Renews ') + renew : '')
             : (hasPack ? 'Pay as you go with a 10-pack code' : 'Pay as you go · $1 per tailoring');
         planCta.textContent = isPro ? 'Manage subscription' : 'Upgrade to Pro';
         planCta.classList.toggle('account-card__cta--quiet', isPro || hasPack);
@@ -1339,7 +1341,7 @@
             : isPro ? 'Pro · ' + proLeft + ' of 50 left' + (renew ? ' · Resets ' + renew : '') + (hasPack ? ' · ' + packLeft : '')
             : hasPack ? packName + ' · ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Free plan · $1 per tailoring';
         // settings > plan & billing
-        document.getElementById('settingsPlan').textContent = isPro ? 'Pro · ' + price + (renew ? ' · Next payment ' + renew : '')
+        document.getElementById('settingsPlan').textContent = isPro ? 'Pro · ' + price + (renew ? (sub.cancel_at_period_end ? ' · Canceled, ends ' : ' · Next payment ') + renew : '')
             : (hasPack ? packName + ' · pay as you go' : 'Free · pay as you go, $1 per tailoring');
         document.getElementById('settingsPlanBtn').querySelector('.submit-btn__label').textContent = isPro ? 'Manage subscription' : 'Upgrade to Pro';
         document.getElementById('settingsCreditsRow').hidden = isPro && !hasPack;
