@@ -282,7 +282,7 @@ export class Store {
     const gone = this.run('delete from jobs where purge_at < ?', this.now()).changes;
     this.run('delete from events where at < ?', this.now() - KEEP_MS);
     this.step(() => { this.fold('at < ?', this.now() - DAYS * DAY); this.replies.fold('sent_at < ?', this.now() - KEEP); });
-    this.run('delete from presses where sent_at is null and got_at < ?', this.now() - KEEP_MS - DAY);
+    this.run('delete from presses where sent_at is null and got_at < ? or got_at < ?', this.now() - KEEP_MS - DAY, this.now() - KEEP);
     if (gone) this.db.exec('pragma wal_checkpoint(truncate)');
     return gone;
   }
@@ -347,6 +347,16 @@ export class Store {
         this.engine.finish(held.job, 'needs', 'stopped');
         this.write('stop', held);
       }
+    });
+  }
+  // "Remove this application" from the list of what they applied to: everything that names it, in one step. What is still open or on its way out is not touched.
+  // Only the bare count stays, and the mark that keeps us from sending the same job twice
+  removeSent(person, id) {
+    return this.step(() => {
+      if (this.get(`select 1 from jobs where id = ? and person = ? and step in ${LIVE}`, id, person)) return false;
+      const gone = this.replies.remove(person, id); if (!gone) return false;
+      if (this.run("delete from jobs where id = ? and person = ? and step in ('sent','unconfirmed','held')", id, person).changes) this.fold('job = ?', this.box.mark(person, 'effort|' + id));
+      this.run('delete from presses where job = ? and person = ?', id, person); return true;
     });
   }
   remove(person, id) {
