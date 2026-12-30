@@ -1,3 +1,7 @@
+> **MERGE JOB: start from `origin/apply-engine-check-1230`** (six helper branches already in, shared engine, private patches gone, all scored). Add only what came later on those branches, plus the breaker, the second row and the questions fixes. Never apply an old `engine.patch` on top. If a file of the engine (`fill.js`, `person.js`, `panel.js`, `worker.js`, `auto-*.js`, `gate.js`, `proof.js`) conflicts, take the one from `origin/apply-proof-1230` and write down what you left out.
+>
+> **Everybody who opens real pages: stop for good at the first "too many requests" (429), block or bot check on a site.** No waiting and trying again.
+
 # Add one application system
 
 One system is one file, plus one test folder. You don't edit anything another system uses.
