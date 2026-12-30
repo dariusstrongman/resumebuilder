@@ -10,16 +10,26 @@ globalThis.applyAnswers = (() => {
   const ELSEWHERE = /\b(canada|canadian|mexico|poland|germany|france|spain|italy|ireland|netherlands|portugal|sweden|finland|india|australia|singapore|japan|brazil|israel|uk|united kingdom|england|eu|european|europe|emea|apac)\b/;
   const HERE = /\b(usa|united states)\b/;
 
+  // The question has to be about the person and ask it straight: "are you ... to work", "will you now or in the future need ...".
+  // Finding the words somewhere is not enough: "is your spouse authorized", "free of any need for sponsorship"
+  const TIME = "(?:(?:now|currently|presently|or|and|also|will|would|do|you|in|the|at|any|time|point|later|future) )*";
+  const NEED = new RegExp(`^(?:in order [\\w' -]{5,90} )?(?:do|will|would) you ${TIME}(?:require|need) `);
+  const MAY = /^(?:if the (?:position|job|role) (?:you are applying for )?is in the (?:usa|united states) )?are you (?:currently |now |presently )?(?:legally |lawfully )?(?:work )?(?:authori[sz]ed|eligible|able|unable) to /;
+  const LIMITED = /\b(only|temporar\w*|limited|present|until|expir\w*|restrict\w*|part[- ]time|years?|months?)\b/;
+  // "sponsorship or a relocation payment" asks two things. After "or" only more of the same may follow
+  const mixed = (text) => text.replace(/^in order .*? (?=(?:do|will|would) you )/, '').split(/ (?:or|and\/or) /).slice(1).some((part) => !/^(in|at|will|would|later|other|any|another|maintain|continue|extend|transfer|employ\w*)\b|sponsor|visa|immigra|\bwork\b|status|permit|future|\b[a-z]{1,2}-\d/.test(part.split(' ').slice(0, 7).join(' ')));
+
   // the exact meaning of a question, or ''
   function meaning(ask) {
     const text = plain(ask);
     if (ELSEWHERE.test(text)) return '';
-    const sponsor = /\bsponsor(ship|ed)?\b/.test(text);
-    if (/\bunable to work\b.*\bwithout\b.*\bsponsor/.test(text)) return (text.match(new RegExp(TURNED, 'g')) || []).length === 2 ? 'needsSponsor' : '';
-    if (/\b(authori[sz]ed|eligible|able) to (lawfully |legally )?work\b.*\bwithout\b.*\bsponsor/.test(text)) return (text.match(new RegExp(TURNED, 'g')) || []).length === 1 ? 'worksWithoutSponsor' : '';
+    const sponsor = /\bsponsor(ship|ed)?\b/.test(text), may = MAY.test(text);
+    if (!may && !NEED.test(text)) return '';
+    if (may && /\bunable to work\b.*\bwithout\b.*\bsponsor/.test(text)) return (text.match(new RegExp(TURNED, 'g')) || []).length === 2 ? 'needsSponsor' : '';
+    if (may && /\b(authori[sz]ed|eligible|able) to (lawfully |legally )?work\b.*\bwithout\b.*\bsponsor/.test(text)) return (text.match(new RegExp(TURNED, 'g')) || []).length === 1 ? 'worksWithoutSponsor' : '';
     if (TURNED.test(text)) return '';
-    if (sponsor && /\b(require|need)\b/.test(text) && !/\bcitizen|permanent resident|\bopt\b do you\b/.test(text)) return /\bfuture\b|\blater\b|\bany (point|time)\b/.test(text) && /\bnow\b|\bcurrently\b/.test(text) ? 'sponsor' : 'sponsorPart';
-    if (!sponsor && !/\bvisa\b|citizen|unrestricted/.test(text) && HERE.test(text) && /\b(authori[sz]ed|eligible) to (lawfully |legally )?work\b|\b(legally|lawfully) (work )?(authori[sz]ed|eligible) to work\b|\bauthori[sz]ed to work (lawfully|legally)\b|\beligible to work legally\b/.test(text)) return 'authorized';
+    if (sponsor && !may && !mixed(text) && !/\bcitizen|permanent resident|\bopt\b do you\b/.test(text)) return /\bfuture\b|\blater\b|\bany (point|time)\b/.test(text) && /\bnow\b|\bcurrently\b/.test(text) ? 'sponsor' : 'sponsorPart';
+    if (may && !sponsor && !LIMITED.test(text) && !/\bvisa\b|citizen|unrestricted/.test(text) && HERE.test(text) && /\b(authori[sz]ed|eligible) to (lawfully |legally )?work\b|\b(legally|lawfully) (work )?(authori[sz]ed|eligible) to work\b|\bauthori[sz]ed to work (lawfully|legally)\b|\beligible to work legally\b/.test(text)) return 'authorized';
     return '';
   }
   const SELF = [['gender', /^(gender|what is your gender|i identify my gender as|gender identity)$/], ['race', /^(race|ethnicity|race and ethnicity|race ethnicity|race or ethnicity|what is your race or ethnicity)$/], ['hispanic', /^are you hispanic (or )?latino$|^are you hispanic latino$/],
