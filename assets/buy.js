@@ -47,7 +47,7 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-buy],#buyPackBtn,#goProBtn');
-    if (!b || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!b || b.dataset.member || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); buy(b);
   });
   // back from Stripe: the browser shows the page as it was left, so the button is put back
