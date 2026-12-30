@@ -77,3 +77,14 @@ Your report: right, empty and wrong for `first` and for the first `second` run, 
 ## Autopilot
 
 Being built in the engine. Your part is `submit`, `next`, `done`, `received` and `stop`. Test `received()` on a rebuilt thank-you page, an error page ("please fix"), a page that says the job is closed, and a bot check. Only the first may say yes.
+
+## Read this first: atsfill (MIT)
+
+`github.com/shbernal/atsfill` has notes, code and local test pages for about 40 hiring systems, watched on live postings through November 2026. For your system read, in this order: `docs/adapters/<id>.md`, `tests/pages/<id>/`, `src/atsfill/adapters/<id>.py`, `tests/test_<id>.py`. It covers workday, oracle, successfactors, smartrecruiters, workable, ashby, bamboohr, paylocity, jazzhr, hireology, paycor, phenom, ukg, taleo, dayforce, adp, adpmyjobs, eightfold, greenhouse, lever and more. Not covered: CareerPlug, Paycom, iCIMS (hCaptcha at the form), Apploi.
+
+- Take: field ids, page order, public question lists, control quirks, "received" signs, the read-back checks, and the test pages as extra local forms. It is Python driving its own browser; ours runs inside the person's Chrome, so port the knowledge, not the browser code.
+- Keep the MIT notice: when code or a test page is copied, add its copyright line in `extension/THIRD-PARTY.md` with the file and commit.
+- Don't take: its disguised browser (Camoufox), anything that avoids bot checks, making accounts, generating or storing passwords, reading mail for codes. In ours the person does those steps.
+- Its notes are strong evidence, not proof. Its run history shows only a few recent passes and none visible for Workday, Oracle or Paylocity. Write your own answer key, then test against its pages as an unseen set where you can.
+- ADP MyJobs: pressing Apply can send at once. Never press it without the submit gate.
+- Workday: Save and Continue is also the Submit button on the Review page. The gate must sit in front of it there.
