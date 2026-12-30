@@ -1,0 +1,24 @@
+{
+ "about": "Written by hand from the invented resumes in people.cjs. An empty date means the resume gives no month: a date with a made-up month is wrong. A list with several texts means any of them is right; an empty value in our form is never wrong, only empty.",
+ "robin": {
+  "jobs": [
+   { "title": ["Dispatch Coordinator"], "company": ["Fern Movers"], "start": ["03/2021"], "end": [], "current": true },
+   { "title": ["Warehouse Clerk"], "company": ["Juniper Freight"], "start": ["06/2018"], "end": ["02/2021"], "current": false }
+  ],
+  "schools": [{ "school": ["University of Washington"], "degree": ["Bachelor's degree", "B.A.", "Bachelor of Arts"], "field": ["Business Administration"], "start": [], "end": [], "current": false }]
+ },
+ "ana": {
+  "jobs": [
+   { "title": ["Certified Nursing Assistant"], "company": ["Lakeside Care Home"], "start": ["01/2022"], "end": [], "current": true },
+   { "title": ["Home Health Aide"], "company": ["Kindred Hands"], "start": [], "end": [], "current": true }
+  ],
+  "schools": [{ "school": ["Prairie Oak College"], "degree": ["Associate's degree", "Associate of Science"], "field": ["Nursing"], "start": [], "end": ["05/2027"], "current": true }]
+ },
+ "devon": {
+  "jobs": [{ "title": ["Operations Lead"], "company": ["Copper Kettle Foods"], "start": ["02/2017"], "end": ["08/2024"], "current": false }],
+  "schools": [
+   { "school": ["University of Texas at Austin"], "degree": ["Master of Business Administration", "MBA"], "field": [], "start": [], "end": [], "current": false },
+   { "school": ["Texas State University"], "degree": ["Bachelor's degree", "Bachelor of Science"], "field": ["Economics"], "start": [], "end": [], "current": false }
+  ]
+ }
+}

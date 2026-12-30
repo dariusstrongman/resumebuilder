@@ -1,0 +1,216 @@
+--- a/extension/src-apply/apply/fill.js
++++ b/extension/src-apply/apply/fill.js
+@@ -107,7 +107,12 @@
+       }
+       items.push({ el, kind: type === 'file' ? 'file' : isPick(el) ? 'pick' : el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'long' : 'text', ask, section, name: el.name || el.id });
+     }
++    // controls only this system has: its own yes/no buttons, lists and boxes. They stand in for the inputs hidden behind them
++    const extra = site.extra?.(form) || [], hidden = new Set(extra.flatMap((each) => each.covers || []));
++    for (let i = items.length - 1; i >= 0; i--) if (hidden.has(items[i].el)) items.splice(i, 1);
++    items.push(...extra.filter((each) => !each.drop).map((each) => ({ kind: 'own', section: '', name: '', ask: '', ...each })));
+     for (const item of items) {
++      if (item.kind === 'own') { item.label = oneLine(item.ask.replace(/\s*[*\u2731]\s*$/, '')); continue; }
+       const box = item.el.closest('.application-question,fieldset,[role="group"],.field-wrapper');
+       item.required = item.el.required || item.el.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$/.test(item.ask) || box?.getAttribute('aria-required') === 'true' ||
+         !!item.el.parentElement?.closest('.required-field');
+@@ -143,6 +148,21 @@
+     return {};
+   }
+ 
++  // ---- the person's own saved answers ----
++  // Only word for word the same question, asked once on the page. "Do you need a visa?" never answers "Can you work without a visa?"
++  const plainNumber = (value) => /^[\d,. ]+$/.test(value) ? value.replace(/[, ]/g, '').replace(/\.0+$/, '') : '';
++  function savedFor(item, items, answers) {
++    if (item.kind === 'file' || item.type === 'history' || !norm(item.ask)) return null;
++    const hits = answers.filter((each) => same(each.question, item.ask));
++    if (hits.length !== 1 || items.filter((each) => same(each.ask, item.ask)).length !== 1) return null;
++    const personal = NEVER.some(([, pattern]) => pattern.test(item.ask));
++    if (personal && item.note && !same(hits[0].note, item.note)) return null;   // a text under the question can turn its meaning round
++    const values = [].concat(hits[0].answer).map(oneLine).filter(Boolean);
++    if (!values.length || (values.length > 1 && !item.many)) return null;
++    if (item.options && !values.every((value) => item.options.filter((option) => same(option, value)).length === 1)) return null;
++    return { text: values[0], values, test: (option) => same(option, values[0]) || (!!plainNumber(values[0]) && plainNumber(oneLine(option)) === plainNumber(values[0])), all: (now) => { const on = now.split(' | '); return on.length === values.length && values.every((value) => on.some((each) => same(each, value))); } };
++  }
++
+   // ---- what goes in ----
+   const DEGREES = {
+     phd: /^(ph ?d|doctor of philosophy( ph ?d)?|doctorate|doctoral degree|doctorate degree)$/, md: /^(m ?d|doctor of medicine( m ?d)?)$/, jd: /^(j ?d|juris doctor( j ?d)?)$/,
+@@ -204,18 +224,24 @@
+   };
+ 
+   // ---- the only four ways it touches the page ----
+-  const send = (el, ...types) => types.forEach((type) => el.dispatchEvent(new Event(type, { bubbles: true })));
++  const send = (el, ...types) => types.forEach((type) => el.dispatchEvent(new Event(type, { bubbles: true, composed: true })));   // composed: also out of a web component
+   function put(el, value) {   // as typing does, also where a page's own code holds the value
+     const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement;
+     Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, value);
+     send(el, 'input', 'change');
+   }
+-  function press(el) {   // a list or one of its options, never a button or a link
+-    const area = el.closest(['.select__control', '[role="option"]', site.options].filter(Boolean).join());
+-    if (!area || el.closest('button,a,input[type="submit"]')) return false;
+-    for (const type of ['mousedown', 'mouseup', 'click']) area.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, view: window }));
++  const upTo = (el, css) => { for (let now = el; now; now = now.parentElement || now.getRootNode()?.host) if (now.matches?.(css)) return now; return null; };
++  const goesOn = (el) => [site.submit?.(site.form?.()), site.next?.(site.form?.())].some((button) => button && (button === el || button.contains(el) || el.contains(button)));
++  function press(el) {   // a list or one of its options, or a button the system's own file names as an answer. Never the one that sends or goes on
++    if (goesOn(el)) return false;
++    const button = upTo(el, 'button,a,input[type="submit"]');
++    const area = button ? (site.buttons && buttonNamed(button) ? button : null) : upTo(el, ['.select__control', '[role="option"]', site.options].filter(Boolean).join());
++    if (!area) return false;
++    for (const type of ['mousedown', 'mouseup', 'click']) area.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, button: 0, view: window }));
+     return true;
+   }
++  // "[data-test=add] button": the button may stand inside a web component, so each part is looked for on the way up
++  const buttonNamed = (button) => site.buttons.split(',').some((css) => { const parts = css.trim().split(' '); let at = button; if (!at.matches(parts.pop())) return false; while (parts.length) { at = upTo(at.parentElement || at.getRootNode()?.host, parts.pop()); if (!at) return false; } return true; });
+   function attach(el, file) {
+     const bytes = Uint8Array.from(atob(file.base64), (char) => char.charCodeAt(0));
+     const box = new DataTransfer();
+@@ -257,7 +283,8 @@
+ 
+   // What a person did themselves is never changed.
+   const theirs = new WeakSet();
+-  for (const type of ['input', 'change']) document.addEventListener(type, (event) => { if (event.isTrusted && event.target?.nodeType === 1) theirs.add(event.target); }, true);
++  for (const type of ['input', 'change']) document.addEventListener(type, (event) => { const el = event.composedPath()[0]; if (event.isTrusted && el?.nodeType === 1) theirs.add(el); }, true);
++  document.addEventListener('click', (event) => { if (event.isTrusted) for (const el of event.composedPath()) { if (el === document.body || el.querySelector?.('input[type="file"]')) break; if (el.nodeType === 1) theirs.add(el); } }, true);
+ 
+   const valueNow = (item) => site.value?.(item) ?? (item.kind === 'pick' ? picked(item.el) : item.kind === 'select' ? oneLine(item.el.selectedOptions[0]?.value ? item.el.selectedOptions[0].textContent : '') :
+     item.kind === 'choice' ? item.all.filter((el) => el.checked).map((el) => oneLine(el.closest('label')?.textContent || el.value)).join(', ') : item.kind === 'file' ? [...item.el.files].map((file) => file.name).join(', ') : item.el.value.trim());
+@@ -285,12 +312,15 @@
+   function check(item, want, key) {
+     const now = valueNow(item);
+     if (!now) return false;
++    if (want.all) return item.many ? want.all(now) : want.test(now);
+     return key === 'phone' ? digits(now) === digits(want.text) : want.test(now) || !!want.also?.(now);
+   }
+ 
+   const tools = { until, wait, press, put, send, seen, oneLine, norm, same };
++  let last = null;   // what was filled in on the page showing now, for the look before it is left
+ 
+-  async function run({ form, me, resume, letter }) {
++  async function run({ form, me, resume, letter, answers = [] }) {
++    tools.me = me;
+     const stop = (event) => { event.preventDefault(); event.stopImmediatePropagation(); };
+     window.addEventListener('submit', stop, true);
+     const report = { filled: [], left: [] };
+@@ -305,41 +335,102 @@
+         if (accept && !accept.split(',').some((part) => file.name.toLowerCase().endsWith(part.trim()) || part.trim() === file.type)) continue;
+         const area = slot.el.closest('[role="group"],.application-question,.field-wrapper') || slot.el.parentElement;
+         attach(slot.el, file);
+-        await until(() => slot.el.files?.[0]?.name === file.name || area.textContent.includes(file.name), 3000);
+-        if ((slot.el.isConnected && slot.el.files?.[0]?.name === file.name) || area.textContent.includes(file.name)) { slot.sent = true; report.filled.push({ key, label: slot.label, value: file.name, el: area }); }
++        const holds = () => { const shown = site.value?.(slot); return shown === undefined ? (slot.el.isConnected && slot.el.files?.[0]?.name === file.name) || area.textContent.includes(file.name) : oneLine(shown) === file.name; };
++        await until(holds, 3000);
+         await site.afterAttach?.(area, tools);
++        if (holds()) { slot.sent = true; report.filled.push({ key, label: slot.label, value: file.name, el: area, check: holds }); }
+       }
+       const done = new Set(report.filled.map((each) => each.key));
++      const plan = [], used = new Set();   // a second "Phone" further down is usually someone else's
++      const met = new Set(), met2 = nameAsk;
++      const again = (item) => { form = site.form?.() || form; const hits = collect(form).filter((each) => met2(each) === met2(item)); if (hits.length === 1) Object.assign(item, hits[0]); };   // the page drew its fields anew
++      for (let pass = 0; pass < 5; pass++) {   // an answer can bring up another question
++      form = site.form?.() || form;
+       items = collect(form);
+-      const plan = [];
+-      const used = new Set();   // a second "Phone" further down is usually someone else's
+-      for (const item of items) {
++      const fresh = items.filter((item) => !met.has(met2(item)));
++      if (!fresh.length) break;
++      for (const item of fresh) {
++        met.add(met2(item));
++        if (!item.el.isConnected) again(item);
+         const what = decide(item);
+-        if (/^(first|last|full|email|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
++        if (/^(first|last|full|email|emailAgain|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
+         if (done.has(what.key) && item.kind === 'file') continue;
+-        const want = what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null;
++        if (item.type === 'history' && site.history) continue;   // comes last, below
++        const own = savedFor(item, items, answers);
++        const want = own || (what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null), key = own ? 'saved' : what.key;
+         const now = valueNow(item);
+-        if (want && !theirs.has(item.el) && !(now && check(item, want, what.key))) {
+-          const good = await fillOne(item, want, what.key, me).catch(() => false);
+-          if (good) { plan.push({ item, want, key: what.key }); continue; }
+-          if (item.kind !== 'pick' && item.kind !== 'select' && !theirs.has(item.el) && valueNow(item) === want.text) put(item.el, '');
+-        } else if (want && now) { plan.push({ item, want, key: what.key }); continue; }
++        if (want && !theirs.has(item.el) && !(now && check(item, want, key))) {
++          let good = await fillOne(item, want, key, me).catch(() => false);
++          if (!item.el.isConnected) { again(item); good = check(item, want, key) || await fillOne(item, want, key, me).catch(() => false); }
++          if (good) { plan.push({ item, want, key }); continue; }
++          if (!['pick', 'select', 'own'].includes(item.kind) && !theirs.has(item.el) && valueNow(item) === want.text) put(item.el, '');
++        } else if (want && now) { plan.push({ item, want, key }); continue; }
+         report.left.push({ label: item.label, why: what.never || '', open: !!what.open, required: item.required, el: item.el, item, byPage: !!valueNow(item) && !theirs.has(item.el) });
+       }
+-      // read it all back once the page has settled: a field that did not keep its value is the person's
+-      await wait(700);
+-      for (const { item, want, key } of plan) {
+-        if (item.el.isConnected && !check(item, want, key) && !theirs.has(item.el)) await fillOne(item, want, key, me).catch(() => false);
+-        if (item.el.isConnected && check(item, want, key)) report.filled.push({ key, label: item.label, value: valueNow(item), el: item.el });
+-        else report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item });
++      await wait(150);
+       }
++      // read it all back once the page has settled: a field that did not keep its value is the person's
++      if (site.history) { const more = await site.history({ form, me, tools }); report.filled.push(...more.filled); report.left.push(...more.left.map((each) => ({ why: '', open: false, item: { el: each.el, kind: 'own', type: 'history' }, ...each }))); }
++      await quiet(site.form?.() || form);
++      last = { form, me, plan, report };
++      await look();
+     } finally {
+       window.removeEventListener('submit', stop, true);
+     }
+     return report;
+   }
++  // the same question after the page drew itself anew. A number the page hands out by itself, such as "element_12", is no name
++  const nameAsk = (item) => (/element[-_]?\d+$|^:r|^\d+$/.test(item.name) ? '' : item.name) + '|' + item.ask;
++  // nothing on the page changes for a moment, or five seconds are over
++  async function quiet(form) {
++    const all = () => collect(form).map(valueNow).join('\n');
++    for (let before = all(), same = 0, i = 0; same < 2 && i < 12; i++) { await wait(400); const now = all(); same = now === before ? same + 1 : 0; before = now; }
++  }
++  // Compares every field with what belongs in it, puts right what the page changed, and moves what does not hold to the person's list.
++  // Runs after filling, and again right before the page is left. Returns what did not hold.
++  async function look() {
++    const { me, plan, report } = last, lost = [], form = last.form = site.form?.() || last.form;
++    const redo = [...plan.map(({ item }) => item), ...report.left].some((each) => !each.el.isConnected) ? collect(form) : [];   // the page drew its fields anew
++    for (const each of report.left) if (redo.length && !each.el.isConnected) { const again = redo.filter((item) => item.label === each.label); if (again.length === 1) Object.assign(each, { el: again[0].el, item: again[0] }); }
++    for (const each of plan) if (!each.item.el.isConnected) { const again = redo.filter((item) => nameAsk(item) === nameAsk(each.item)); if (again.length === 1) each.item = again[0]; }
++    const holds = ({ item, want, key }) => item.el.isConnected && check(item, want, key);
++    let wrong = plan.filter((each) => !holds(each) && !theirs.has(each.item.el));
++    for (const each of wrong) if (each.item.el.isConnected) await fillOne(each.item, each.want, each.key, me).catch(() => false);
++    if (wrong.length) await wait(500);
++    for (const row of [...report.filled]) if (row.plan || row.check) { const good = row.plan ? holds(row.plan) : row.check(); if (!good) { report.filled.splice(report.filled.indexOf(row), 1); lost.push(row); if (!row.plan) report.left.push({ label: row.label, why: '', open: false, required: true, el: row.el, item: { el: row.el, kind: 'own', type: 'history' } }); } }
++    for (const each of plan) {
++      const { item, key } = each, row = report.filled.find((one) => one.plan === each), open = report.left.find((one) => one.plan === each);
++      if (holds(each)) { if (!row) report.filled.push({ key, label: item.label, value: valueNow(item), el: item.el, plan: each }); if (open) report.left.splice(report.left.indexOf(open), 1); }
++      else if (!open) report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item, plan: each });
++    }
++    return lost.map((row) => row.label);
++  }
++
++  // ---- what the page says after a send ----
++  function outcome() {
++    const stop = site.stop?.(), no = site.refused?.(), yes = site.received?.();
++    if (stop) return { state: 'person', words: stop };
++    if (no) return { state: 'refused', words: no };   // a page can say both. Then it is not sent
++    return yes ? { state: 'received', words: yes } : { state: 'open', words: '' };
++  }
++
++  // ---- sending. OFF. Nothing in the extension turns it on ----
++  const MAY_SEND = false;
++  async function send_({ allow = MAY_SEND } = {}) {
++    if (allow !== true) return { state: 'off', words: '' };
++    const block = site.stop?.();
++    if (block) return { state: 'person', words: block };
++    if (!last || (await look()).length) return { state: 'person', words: 'A field changed' };
++    const open = collect(last.form).filter((item) => item.required && !valueNow(item));
++    if (open.length) return { state: 'person', words: 'Open: ' + open.map((item) => item.label).join('; ') };
++    const button = site.submit?.(last.form);
++    if (!button || button.disabled) return { state: 'person', words: 'No button' };
++    for (const type of ['mousedown', 'mouseup', 'click']) button.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, button: 0, view: window }));
++    await until(() => outcome().state !== 'open', 20000);
++    return outcome();
++  }
+ 
+   const formOf = () => site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
+     .sort((a, b) => b.querySelectorAll('input,select,textarea').length - a.querySelectorAll('input,select,textarea').length)[0] || null;
+-  return { run, collect, decide, formOf, valueNow, norm, write: put, site };
++  return { run, look, outcome, send: send_, collect, decide, formOf, valueNow, norm, write: put, site };
+ })();
