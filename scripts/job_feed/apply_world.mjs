@@ -22,7 +22,7 @@ export async function applyWorld(o = {}) {
   gone.clear(); await db.sql('update job_feed_jobs set closed_at = null, checked_at = null');
   const p = PEOPLE.pro; await db.person(p); await db.ask(p.id, { action: 'save', prefs: p.search }); const stub = o.stub || applyStub(o); stub.pdf = readFileSync(at('tests/papers/one-page.pdf'));
   const t = tables(p); t.user.app_metadata = { job_feed: true, ...(o.unmarked ? {} : { apply: true }) }; if (o.seed) o.seed(t);
-  const w = await world({ ...t, port: o.port, inject: '<script>Object.defineProperty(window, "ATS_APPLY", { value: "/__apply" })</script>' + (o.inject || ''), apply: (...a) => stub.answer(...a), feed: o.feed ? (b) => o.feed(b, (x) => db.ask(p.id, x)) : (b) => db.ask(p.id, b) });
+  const w = await world({ ...t, port: o.port, inject: '<script>Object.defineProperty(window, "ATS_APPLY", { value: "/__apply" });window.ATSPaperBase = "/assets/vendor/pdfjs-3.11.174/"</script>' + (o.inject || ''), apply: (...a) => stub.answer(...a), feed: o.feed ? (b) => o.feed(b, (x) => db.ask(p.id, x)) : (b) => db.ask(p.id, b) });
   return Object.assign(w, { stub, gone, page: w.url + '/account.html#feed' });
 }
 export const shut = async () => { if (db) await db.close(); db = null; };
