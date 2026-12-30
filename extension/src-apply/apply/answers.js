@@ -103,10 +103,10 @@ globalThis.applyAnswers = (() => {
         if (values.length > 1 && !item.many || item.options && !values.every((value) => item.options.filter((option) => plain(option) === plain(value)).length === 1)) return null;
         return { text: values[0], values, own: true, test: (option) => equal(option, values[0]), all: (now) => { const on = now.split(' | '); return on.length === values.length && values.every((value) => on.some((each) => plain(each) === plain(value))); } };
       }
-      if (item.others || item.never && item.note || /signature/i.test(item.section || '')) return null;
       const closed = item.kind !== 'text' && item.kind !== 'long';
+      if (closed && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');   // before the next line: the word "referred" alone looks like somebody else's field
+      if (item.others || item.never && item.note || /signature/i.test(item.section || '')) return null;
       if (closed && !ALWAYS_STOP.test(item.ask)) {
-        if (facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');
         const fact = fromFacts(item, facts, { company, country });
         if (fact) return fact;
       }
