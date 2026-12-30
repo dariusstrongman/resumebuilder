@@ -1156,8 +1156,8 @@
     }
     // Leaving for one of the few pages outside: they show the dashboard's bar and a way back to this very place (assets/from-dash.js).
     window.addEventListener('pagehide', function() {
-        try { if (!localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')) return;      // signed out: nothing about the last job stays in this tab
-            var h = window.location.hash; if (/^#edit\//.test(h)) h = '#resumes'; sessionStorage.setItem('atshack:from-dash', JSON.stringify({ back: h, name: placeName(), y: Math.round(window.scrollY), feed: document.documentElement.hasAttribute('data-feed'), at: Date.now() })); } catch (e) {}
+        try { if (!localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')) return sessionStorage.removeItem('atshack:from-dash');      // signed out, also in another tab: nothing about the last job stays in this one
+            var h = window.location.hash, ed = /^#edit\//.test(h); if (ed) h = '#resumes'; sessionStorage.setItem('atshack:from-dash', JSON.stringify({ user: user.id, back: h, name: ed ? 'your resumes' : placeName(), y: Math.round(window.scrollY), feed: document.documentElement.hasAttribute('data-feed'), at: Date.now() })); } catch (e) {}
     });
 
     // saved in the editor: its words and files are read anew, everywhere it is shown
@@ -1366,7 +1366,7 @@
     revealDashboard();
     jobsPage.route();
     // back from one of the pages outside: the list stands where it was left
-    try { var was = JSON.parse(sessionStorage.getItem('atshack:from-dash') || 'null'); if (was && was.y > 0 && was.back === window.location.hash && !/^#job/.test(was.back) && Date.now() - was.at < 6 * 3600000 && !window.scrollY) window.scrollTo({ top: was.y, left: 0, behavior: 'instant' }); } catch (e) {}
+    try { var was = JSON.parse(sessionStorage.getItem('atshack:from-dash') || 'null'); if (was && was.user === user.id && was.y > 0 && was.back === window.location.hash && !/^#job/.test(was.back) && Date.now() - was.at < 6 * 3600000 && !window.scrollY) window.scrollTo({ top: was.y, left: 0, behavior: 'instant' }); } catch (e) {}
     ATSDashView.mount({ host: document.getElementById('viewHost'), back: function() { var h = window.location.hash; return backTo || (/^#edit\//.test(h) ? 'your resumes' : placeName()); }, changed: resumeEdited });
     performance.mark('jobs-shown');
     if (window.ATSDashTabs.name() === 'resumes') makeResumes();

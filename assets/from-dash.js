@@ -10,6 +10,8 @@
     from = JSON.parse(sessionStorage.getItem('atshack:from-dash') || 'null');
     var s = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null');
     if (!from || typeof from.back !== 'string' || !/^#[\w/%.~-]*$|^$/.test(from.back) || Date.now() - from.at > 6 * 3600000 || !(s && (s.access_token || s.currentSession))) from = null;
+    var me = s && (s.user || s.currentSession && s.currentSession.user);
+    if (from && !(me && me.id === from.user)) { from = null; sessionStorage.removeItem('atshack:from-dash'); }      // another member's note: a job's name is private
   } catch (e) { from = null; }
   if (!from || !here) return;
   var page = '/account.html', name = String(from.name || 'your dashboard').slice(0, 60), TABS = [['jobs', 'My jobs'], ['resumes', 'Resumes'], ['plan', 'Plan'], ['settings', 'Settings']];
