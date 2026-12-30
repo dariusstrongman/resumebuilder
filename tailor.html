@@ -399,15 +399,10 @@ dialog.dlg::backdrop{background:rgba(8,18,36,.72)}
 @media (prefers-reduced-motion:no-preference){
   .rv{opacity:0;translate:0 16px}
   .rv.in{opacity:1;translate:0 0;transition:opacity .45s ease var(--rvd,0ms),translate .5s cubic-bezier(.2,.7,.2,1) var(--rvd,0ms)}
-  .phead__vis{animation:tFloat 10s ease-in-out 1.2s infinite}
   /* the showpiece: the landing hero assembles itself once, then breathes */
-  .hero .chip--post{animation:tFloat 9s ease-in-out 1.6s infinite}
-  .hero .chip--count{animation:tFloat 11s ease-in-out 2s infinite reverse}
-  .hero .chip--files{animation:tFloat 10s ease-in-out 2.3s infinite}
   @keyframes tUp{from{opacity:0;translate:0 14px}}
   @keyframes tVis{from{opacity:0;translate:0 26px;scale:.985}}
   @keyframes tPop{from{opacity:0;translate:0 10px;scale:.92}}
-  @keyframes tFloat{50%{translate:0 -5px}}
   @keyframes tHl{from{background-size:0% 100%}}
 }
 
