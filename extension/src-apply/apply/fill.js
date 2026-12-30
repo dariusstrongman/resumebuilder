@@ -396,7 +396,8 @@ globalThis.applyFill = (() => {
 
   const tools = { until, wait, press, put, send, seen, oneLine, norm, same };
 
-  async function run({ form, me, resume, letter, answers }) {
+  // halted(): the person pressed Stop or took over. Then not one more field is touched, and their own send is not held up
+  async function run({ form, me, resume, letter, answers, halted = () => false }) {
     const stop = (event) => { event.preventDefault(); event.stopImmediatePropagation(); };
     window.addEventListener('submit', stop, true);
     const report = { filled: [], left: [] };
@@ -405,7 +406,7 @@ globalThis.applyFill = (() => {
       // Files first: some forms read the resume themselves and write in the other fields
       for (const [key, file] of [['resumeFile', resume], ['letterFile', letter]]) {
         const slots = items.filter((item) => decide(item).key === key);
-        if (!file || slots.length !== 1 || theirs.has(slots[0].el) || slots[0].el.files.length) continue;
+        if (halted() || !file || slots.length !== 1 || theirs.has(slots[0].el) || slots[0].el.files.length) continue;
         const [slot] = slots;
         const accept = (slot.el.accept || '').toLowerCase();
         if (accept && !accept.split(',').some((part) => file.name.toLowerCase().endsWith(part.trim()) || part.trim() === file.type)) continue;
@@ -420,6 +421,7 @@ globalThis.applyFill = (() => {
       const plan = [];
       const used = new Set();   // a second "Phone" further down is usually someone else's
       for (const item of items) {
+        if (halted()) return report;
         const what = item.trap ? {} : decide(item);
         if (/^(first|last|full|email|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
         if (done.has(what.key) && item.kind === 'file') continue;
@@ -442,6 +444,7 @@ globalThis.applyFill = (() => {
       // read it all back once the page has settled: a field that did not keep its value is the person's
       await wait(700);
       for (const { item, want, key } of plan) {
+        if (halted()) return report;
         if (item.el.isConnected && !check(item, want, key) && !theirs.has(item.el)) await fillOne(item, want, key, me).catch(() => false);
         if (item.el.isConnected && check(item, want, key)) report.filled.push({ key, label: item.label, value: valueNow(item), el: item.el });
         else report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item });
