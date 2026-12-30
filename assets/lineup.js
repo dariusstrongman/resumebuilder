@@ -15,7 +15,7 @@
   function n(count, one) { return count + ' ' + one + (count === 1 ? '' : 's'); }
 
   function mount(o) {
-    var there = null, view = 'offer', choices = [], towns = false, left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, since = 0, WAIT = 180000, shown = '', wide = root.matchMedia('(min-width:900px)');
+    var there = null, view = 'offer', choices = [], towns = false, left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, since = 0, why = '', WAIT = 180000, shown = '', wide = root.matchMedia('(min-width:900px)');
     try { var kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); if (kept && Array.isArray(kept.ids) && Date.now() - kept.at < 86400000) ids = kept.ids.filter(function (x) { return typeof x === 'string'; }).slice(0, MOST); } catch (e) {}
     function keep(list) { ids = list; try { if (list.length) localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), ids: list })); else localStorage.removeItem(KEEP); } catch (e) {} }
     function row(id) { return o.store.get(id); }
@@ -39,6 +39,7 @@
       else if (view === 'offer') offer(d); else if (view === 'reading') add.apply(null, [d].concat(head('Picking your best jobs', 'This takes a few seconds.'))); else if (view === 'pick') pick(d);
       else if (view === 'making') add.apply(null, [d].concat(head('Getting your files ready', 'The first application opens in a moment.')));
       else if (view === 'ask') add.apply(null, [d].concat(head('Answer the small ATSHack window to go on', 'Chrome asks once whether we may fill in these companies\u2019 forms.'), [add(el('div', 'jf-acts'), button('jf-second', 'Go back', function () { asking = false; refused('Nothing was opened. Your picks are still here.'); }))])); else running(d);
+      if (view !== 'pick' && view !== 'offer') why = ''; else if (why && there) { var note = el('p', 'ln__why', why); note.setAttribute('role', 'status'); d.prepend(note); }      // stays until the next step, not only for a moment
       var now = view + d.innerHTML; if (now === shown && c.firstChild && view !== 'pick') return; shown = now;      // the same again: leave the buttons, someone may be pressing one
       c.replaceChildren(d); if (had) { var again = c.querySelector('[data-key="' + had + '"]'); if (again) again.focus(); }
     }
@@ -102,7 +103,7 @@
     }
 
     // Chrome's question was closed or answered with no: back to where the person was, with what they can do
-    function refused(say) { view = choices.length ? 'pick' : 'offer'; since = 0; draw(); see(); o.say(say); }
+    function refused(say) { view = choices.length ? 'pick' : 'offer'; since = 0; why = say; draw(); see(); }
 
     // ================================================================ how the line stands
     function words(x) {
