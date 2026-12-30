@@ -165,7 +165,7 @@ export const pageMessages = {
     if (!job || sender.tab?.id !== auto.run.tab || sender.frameId !== 0) return null;
     const url = new URL(sender.url);
     if (url.hostname !== job.site.host) return null;
-    const place = { title: job.title, company: job.company, form: job.site.form, key: job.site.key, nonce: job.nonce, number: auto.run.jobs.indexOf(job) + 1, of: auto.run.jobs.length };
+    const place = { title: job.title, company: job.company, form: job.site.form, key: job.site.key, pages: job.pages || 0, nonce: job.nonce, number: auto.run.jobs.indexOf(job) + 1, of: auto.run.jobs.length };
     if (job.step === 'SUBMITTING') return { ...place, mode: 'confirm', until: job.clickedAt + CONFIRM_MS };
     if (auto.run.state !== 'running') return null;
     const { [packetKey(job.id)]: packet } = await chrome.storage.session.get(packetKey(job.id));
@@ -228,6 +228,14 @@ export const pageMessages = {
     const more = { why: String(message.why || WHY[code] || '').slice(0, 400), asks: (message.asks || []).slice(0, 40) };
     // before the click: needs or failed. After it: only proof makes it sent, and only the site's own clear refusal makes it "needs you"
     if (!after) {
+      // "Next" was the send button. With the receipt of this job it is sent, without one nobody knows: either way never again
+      if (job.pages && message.end === 'sent' && message.proof && siteOf(sender.url)?.key === job.site.key) {
+        await note(job, 'next');
+        await end(auto, job, 'sent', 'early', { ...more, why: '', plan: job.earlier, proof: message.proof, proofUrl: message.url });
+        soon();
+        return { ok: true };
+      }
+      if (job.pages && code === 'gone') await note(job, 'next');
       if (!/^(needs|failed)$/.test(message.end)) return null;
       await end(auto, job, message.end, code, more);
     } else if (message.end === 'sent' || message.end === 'held') {

@@ -93,10 +93,14 @@
       const block = blocked();
       if (block) return needs(block, BLOCK[block]);
       if (site.closed?.()) { stopHere('This job is closed', name); return tell('auto.end', { end: 'failed', code: 'closed-job', why: 'The job is closed.' }); }
+      // a "Next" that was the send button after all. The receipt says so, and the person hears it
+      const proof = (job.pages || turn) && applyProof.read(site, job.form);
+      if (proof) { stopHere('Sent and confirmed', name); return tell('auto.end', { end: 'sent', proof, url: location.origin + location.pathname }); }
       if ((form = applyFill.formOf())) break;
     }
     if (over || stopped) return;
     if (elsewhere()) return needs('lost', 'The page went to another job.');
+    if (!form && (job.pages || turn)) return needs('gone', 'We pressed "Next" and the form was gone. It may be sent. Check your email or the page.');
     if (!form) return needs('no-form', 'We could not find the form on this page.');
     await wait(500);
 
