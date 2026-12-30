@@ -238,3 +238,6 @@ html.pm-open{overflow:hidden}
 .pm__body .mega__grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.nav2,.nav2 *{transition:none !important;animation:none !important}}
 #atsMenubarMount{display:block;height:78px}
+/* PHONE_MENU_REACHABLE (12-29): the inline rule that shows "Account" once signed in (an id selector) beat the rule that hides it on small screens and
+   pushed the menu button off the page. "Account" is inside the menu there. */
+@media (max-width:1100px){.nav2 .nav2__act #navAuthLink{display:none}}
