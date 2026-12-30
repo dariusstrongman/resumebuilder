@@ -52,6 +52,8 @@ const steps = (url, plan) => {
         if (plan.refuse === step) { form.insertAdjacentHTML('beforeend', '<p class="error">Please check this answer.</p>'); return; }
         sessionStorage.all = JSON.stringify(all);
         const to = order[order.indexOf(step) + 1];
+        if (plan.early === step) return fetch(location.pathname + '/submit', { method: 'POST', body: sessionStorage.all }).then(() => { location.href = location.pathname + '/received'; });   // a "Next" that sends
+        if (plan.elsewhere && to === 'more') { location.href = '/job/' + plan.elsewhere; return; }   // the page goes on with another job
         if (to === 'more') location.search = '?step=more'; else setTimeout(show, 400, to);
       });
     };
