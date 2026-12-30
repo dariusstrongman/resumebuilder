@@ -108,3 +108,12 @@ test('a 20,000 character paste is read quickly', () => {
     assert.ok(performance.now() - t0 < 1500, `${Math.round(performance.now() - t0)} ms`);
   }
 });
+
+// Kept from the old keyword tool's tests (G-14, G-15).
+test('accents stay whole; "R&D" is not R; plain "go" is not Go', () => {
+  const es = read('Buscamos gestión de proyectos y comunicación. La gestión del equipo y la comunicación importan.').words.map((w) => w.word);
+  assert.ok(es.includes('gestión') && es.includes('comunicación') && !es.includes('gesti'));
+  const all = (t) => read(t).skills.map((s) => s.word);
+  assert.ok(!all('Requirements: lead the R&D group and plan the research budget.').includes('r'));
+  assert.ok(!all('Requirements: go to market strategy and go live with the new launch plan.').includes('go'));
+});
