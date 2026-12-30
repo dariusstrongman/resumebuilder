@@ -91,7 +91,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       const text = title.textContent.length < 200 ? oneLine(title.textContent) : '';
       if (!text || text.length > 70 || /[.?!]$/.test(text) || !OTHERS.test(text) || title.closest('label,a,button,[role="option"]') || title.querySelector('input,select,textarea,label')) continue;
       let box = title;
-      while (box !== form && !box.querySelector('input,select,textarea')) box = box.parentElement;
+      while (box && box !== form && !box.querySelector('input,select,textarea')) box = box.parentElement;
+      if (!box) continue;   // inside a web component
       const after = (el, than) => !!(than.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
       for (const item of items) if (box.contains(item.el) && after(item.el, title) && !(item.head && item.head !== title && after(item.head, title) && !title.contains(item.head))) item.others = true;   // up to the next heading
     }
