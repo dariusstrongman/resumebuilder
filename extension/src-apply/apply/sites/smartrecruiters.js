@@ -200,7 +200,7 @@
       const report = { filled: [], left: [] };
       for (const [name, plan] of Object.entries(HISTORY)) {
         const section = main().querySelector(plan.css), entries = () => all(section, `${plan.css}-entry`);
-        const title = plan.what === 'experience' ? 'Experience' : 'Education';
+        const title = plan.what === 'experience' ? 'Experience' : 'Education', heads = [];
         if (!section || !shown(section)) continue;
         const skip = (label) => report.left.push({ label, required: marked(section), el: section });
         if (entries().length) { report.left.push({ label: title, required: marked(section), el: section, byPage: true }); continue; }   // made by the page from the file, or by the person
@@ -233,16 +233,19 @@
           const button = (what) => one(form.querySelector(`[data-test="${plan.what}-${what}"]`) || document.createElement('i'), 'button');
           const before = entries().length;
           const saved = !wrong && button('save') && tools.press(button('save')) && await tools.until(() => !editor() && entries().length === before + 1, 3000);
-          if (saved && entries().some((card) => line(card).includes(head))) report.filled.push({ label: title, check: () => [...document.querySelectorAll(`${plan.css}-entry`)].some((card) => line(card).includes(head)) });
+          if (saved && entries().some((card) => line(card).includes(head))) heads.push(head);
           else { if (editor() && button('cancel')) { tools.press(button('cancel')); await tools.until(() => !editor(), 1500); } skip(`${title}: ${head}`); }   // an open small form would hold up the page
         }
+        const now = () => [...document.querySelectorAll(`${plan.css}-entry`)].map(line).join('; '), value = now();
+        if (heads.length) report.filled.push({ key: 'history', label: title, value, el: section, check: () => now() === value && heads.every((head) => value.includes(head)) });
       }
       return report;
     },
     step: () => asks() ? 'questions' : about() ? 'profile' : '',
     next: () => footer('next'),
     submit: () => footer('submit'),
-    done: () => { const root = main(); return !!root && !all(root, '[aria-invalid="true"]').some(shown); },
+    // no required question of our own kinds is open. Also holds Autopilot back on an engine that does not know extra()
+    done: () => { const own = applySites.smartrecruiters, form = own.form(); return !!form && own.extra(form).every((each) => each.drop || !each.required || !!own.value({ kind: 'own', ...each })) && !all(main(), '[aria-invalid="true"]').some(shown); },
     // its own address and its own element, and no form left
     received: () => {
       const done = document.querySelector('oc-success-page,[data-test="success-page"]');

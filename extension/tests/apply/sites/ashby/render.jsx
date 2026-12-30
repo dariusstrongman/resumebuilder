@@ -83,7 +83,7 @@ function Schools({ field, i }) {
     {has('startDate') && <When id={field.name + '-startDate'} value={each.start} onChange={(start) => change(n, { start })} />}
     {has('endDate') && <><When id={field.name + '-endDate'} value={each.end} onChange={(end) => change(n, { end })} /><label htmlFor={field.name + '-isCurrent' + n}><span><input type="checkbox" id={field.name + '-isCurrent'} checked={!!each.current} onChange={(event) => change(n, { current: event.target.checked })} /></span>Still Student?</label></>}</div>;
   if (!edu.isRepeatable) return one(list[0], 0);
-  return <div><div>{list.map((each, n) => <div key={n} className={P + 'input-education-entry'}><button type="button" className={P + 'input-education-entry-delete'}>Delete</button>{one(each, n)}</div>)}</div><button type="button" className={P + 'input-education-add'} onClick={() => set([...list, {}])}>+ Add Education</button></div>;
+  return <div><div>{list.map((each, n) => <div key={n} className={P + 'input-education-entry'}><button type="button" className={P + 'input-education-entry-delete'}>Delete</button>{one(each, n)}</div>)}</div><button className={P + 'input-education-add'} onClick={() => set([...list, {}])}>+ Add Education</button></div>;
 }
 function Texting() {
   return <div className={P + 'texting-consent-description'}><p>Check <strong>Yes</strong> or <strong>No</strong> to receive text messages.</p><ul><li><p>SMS</p><div>{['given', 'notGiven'].map((v) => <label key={v}><input type="radio" name="smsConsent" value={v} onChange={() => window.touched.push('sms consent')} />{v === 'given' ? 'Yes' : 'No'} - consent</label>)}</div></li></ul></div>;
