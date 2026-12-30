@@ -186,7 +186,15 @@
     if (!$('orderLetter').hidden) fresh('orderAbout');
     if (Math.abs($('orderStage').getBoundingClientRect().top - at) > 1) { fresh('orderStage'); if (data.letter_status === 'ready' && data.letter) sheet('letter'); }
     sheet('resume');
+    if (root.ATSOrderView) root.ATSOrderView.start({ token: function () { return link.token(now); }, updated: updated, wanted: flag('see') });
   }
+  // "Update my files" (order-view.js) brings the redrawn resume: page, PDF and Word change together
+  function updated(a) {
+    data.resume = a.resume; data.file_names = a.file_names; data.order.updated_at = a.updated_at;
+    facts(); files($('orderResume'), data.resume, 'resume'); sheet('resume');
+  }
+  // left by the finished result this page was opened from: open on the changes; the order was made a moment ago
+  function flag(name) { try { var k = 'atshack:order:' + name, v = sessionStorage.getItem(k); if (name === 'see') sessionStorage.removeItem(k); return v; } catch (_) { return null; } }
   function stop(info, acts, tips) {
     state = 'failed'; grid.hidden = true; failed.hidden = false; $('orderTips').hidden = false;
     info.ref = root.ATSFail.read('').ref;
@@ -195,6 +203,8 @@
   }
   var EMAIL = ['Use the button in your newest order email.'], WRITE = function () { return ['Write to ', mail(), '. Your order number or the email you ordered with helps us find it.']; };
   function problem(a) {
+    // the page of an order made a moment ago is stored right after its files were shown
+    if (a.code === 'not_found' && link.token(now) && Date.now() - Number(flag('new')) < 180000) { say('Your order was just finished. Its page opens in a few seconds.'); return later(5000, load); }
     if (a.code === 'not_found') return stop({ cause: 'unknown', title: 'We couldn’t find this order.', line: 'The link may be cut off or out of date. Open it again from your order email.' }, {}, [EMAIL, ['If you copied the link, copy all of it.'], WRITE()]);
     if (a.code === 'expired') return stop({ cause: 'unknown', title: 'This link has expired.', line: 'Email us and we’ll help you get your files.' }, {}, [['Look for the PDF and Word files in your order email.'], WRITE()]);
     if (a.code === 'none') return stop({ cause: 'unknown', title: 'Open this page from your email.', line: 'Your order email has a “Download your files” button. It opens your resume here, with no sign-in.' }, {}, [['Search your inbox for ATSHack.'], ['Look in the spam folder too.'], WRITE()]);
@@ -221,6 +231,7 @@
     title.textContent = 'Your order';
     var row = $('orderResume').querySelector('.order__row'); row.replaceChildren(soon('Download PDF'), soon('Download Word'));
     $('orderResume').querySelector('.order__note').hidden = true;
+    if (root.ATSOrderView) root.ATSOrderView.clear();
     $('orderLetter').hidden = true; $('letterStage').hidden = true; $('letterPaper').replaceChildren(); ghosts();
     $('orderAbout').classList.remove('is-new'); $('orderStage').classList.remove('is-new');
     if (wait) wait.stop();

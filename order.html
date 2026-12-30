@@ -23,7 +23,7 @@ window.ATSOrderLink.take(-1)})()</script>
 <link rel="stylesheet" href="/assets/tailor-workspace.css?v=20261230a">
 <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261230a">
 <link rel="stylesheet" href="/assets/paper.css?v=20261230a">
-<link rel="stylesheet" href="/assets/order.css?v=20261230a">
+<link rel="stylesheet" href="/assets/order.css?v=20261230c">
 </head>
 <body>
 <a class="sr" href="#main">Skip to content</a>
@@ -48,6 +48,8 @@ window.ATSOrderLink.take(-1)})()</script>
         <h2 id="orderResumeName">Resume</h2>
         <div class="order__row"></div>
         <p class="order__note" role="status" hidden></p>
+        <div id="orderLate" class="order__late" role="status" hidden><span></span><button type="button">Update my files</button></div>
+        <button type="button" id="orderSee" class="tp-button order__see" hidden>See what changed</button>
       </section>
       <section id="orderLetter" class="order__files" aria-labelledby="orderLetterName" hidden>
         <h2 id="orderLetterName">Cover letter</h2>
@@ -60,8 +62,13 @@ window.ATSOrderLink.take(-1)})()</script>
       </div>
     </section>
     <section id="orderStage" class="order__stage" aria-label="Preview">
+      <div id="orderTabs" class="order__tabs" role="tablist" aria-label="Your resume or what changed" hidden><button type="button" role="tab" id="orderTabResume" aria-controls="orderSheets" aria-selected="true">Your resume</button><button type="button" role="tab" id="orderTabChanges" aria-controls="orderChanges" aria-selected="false" tabindex="-1">What changed <b></b></button></div>
+      <div id="orderSheets" role="tabpanel" aria-labelledby="orderTabResume">
       <div id="orderPaper" class="order__sheet"></div>
       <div id="letterStage" hidden><h2>Cover letter</h2><div id="letterPaper" class="order__sheet"></div></div>
+      </div>
+      <div id="orderChanges" class="order__changes" role="tabpanel" aria-labelledby="orderTabChanges" hidden></div>
+      <div id="orderBar" class="chgbar" role="status" hidden><p></p><button type="button" class="chgbar__drop">Start over</button><button type="button" class="chgbar__go">Update my files</button></div>
     </section>
   </div>
   <div id="orderFail" class="order__fail" hidden>
@@ -69,7 +76,7 @@ window.ATSOrderLink.take(-1)})()</script>
     <div id="orderFailBox" hidden></div>
     <section id="orderTips" class="order__tips" aria-labelledby="orderTipsName"><h2 id="orderTipsName">What you can do</h2><ul></ul></section>
   </div>
-  <script src="/assets/dates.js"></script><script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="/assets/order.js?v=20261230b"></script><i id="painted" hidden></i>
+  <script src="/assets/dates.js"></script><script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="/assets/order-view.js?v=20261230c"></script><script src="/assets/order.js?v=20261230c"></script><i id="painted" hidden></i>
 </main>
 <footer class="foot"><div class="wrap"><div class="foot__grid">
 <div><a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo src="/assets/brand/logo-light.svg" alt="ATSHack" width="153" height="30"></a>
