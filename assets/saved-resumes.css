@@ -215,6 +215,7 @@
   .svr-row .svr-pic .svr-sheet{transform:scale(.0662)}
   .svr-row .svr-pic__blank{gap:5px;padding:10px 8px}
   .svr-who{min-height:70px;padding-bottom:0}
+  .svr-row .svr-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}   /* the whole name: in the window, in Rename, and in the row's own label */
   .svr-sub > .svr-firm{flex:0 0 100%}
   .svr-first{-webkit-line-clamp:2}
   .svr-side{display:contents}

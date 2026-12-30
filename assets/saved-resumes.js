@@ -846,7 +846,7 @@
       if (ids.length === 1 && can('restore')) go(); else ask(x, ids, go);
     }
     function remove(ids) {
-      var after = null; for (var i = 0; i < listed.length; i++) if (ids.indexOf(listed[i].r.id) >= 0) { for (var j = i + 1; j < listed.length && ids.indexOf(listed[j].r.id) >= 0; j++); after = (listed[j] || listed[i - 1] || {}).r; break; }
+      var first = byId(ids[0]), one = first ? first.d.main : 'Resume', after = null; for (var i = 0; i < listed.length; i++) if (ids.indexOf(listed[i].r.id) >= 0) { for (var j = i + 1; j < listed.length && ids.indexOf(listed[j].r.id) >= 0; j++); after = (listed[j] || listed[i - 1] || {}).r; break; }
       ids.forEach(function (id) { var row = rows[id]; if (row) { row.node.classList.add('is-going'); row.node.inert = true; row.hold++; } });
       hush(); say('Deleting');
       return settle(function () { return o.remove(ids.slice()); }).then(function (a) {
@@ -858,27 +858,33 @@
         draw();
         if (after && !left.length) focusRow(after.id);
         if (left.length) { tell(done.length ? done.length + ' of ' + ids.length + ' were deleted. The rest are still here.' : (offline() ? 'You\u2019re offline. ' : '') + (ids.length > 1 ? 'They were not deleted.' : 'It was not deleted.') + ' Nothing was lost.', 'Try again', function () { remove(left); }); return; }
-        if (can('restore')) tell(done.length > 1 ? many(done.length) + ' deleted' : 'Resume deleted', 'Undo', function () { undo(a.value, done); }, UNDO);
-        else tell(done.length > 1 ? many(done.length) + ' deleted' : 'Resume deleted', '', null, 5000);
+        if (can('restore')) tell(done.length > 1 ? many(done.length) + ' deleted' : [one, ' deleted'], 'Undo', function () { undo(a.value, done, one); }, UNDO);
+        else tell(done.length > 1 ? many(done.length) + ' deleted' : [one, ' deleted'], '', null, 5000);
       });
     }
-    function undo(answer, ids) {
+    function undo(answer, ids, one) {
       tell('Bringing it back', '', null);
       settle(function () { return o.restore(answer, ids); }).then(function (a) {
         if (dead) return;
         if (!a.ok) {
           var rest = a.value && Array.isArray(a.value.left) && a.value.left.length < ids.length ? a.value.left : null, again = answer;
           if (rest) { var missing = rest.map(function (r) { return r.id; }); ids.filter(function (id) { return missing.indexOf(id) < 0; }).forEach(back); ids = missing; again = Object.assign({}, answer, { backup: rest }); draw(); }
-          tell((ids.length > 1 ? many(ids.length) + ' did' : 'It did') + ' not come back yet.', 'Try again', function () { undo(again, ids); }); return;
+          tell((ids.length > 1 ? many(ids.length) + ' did' : 'It did') + ' not come back yet.', 'Try again', function () { undo(again, ids, one); }); return;
         }
-        ids.forEach(back); draw(); tell(ids.length > 1 ? many(ids.length) + ' are back' : 'Your resume is back', '', null, 4000); focusRow(ids[0]);
+        ids.forEach(back); draw(); tell(ids.length > 1 ? many(ids.length) + ' are back' : [one, ' is back'], '', null, 4000); focusRow(ids[0]);
       });
     }
     function back(id) { delete gone[id]; if (kept[id] && !(o.resumes || []).some(function (r) { return r.id === id; })) o.resumes = (o.resumes || []).concat(kept[id]); delete kept[id]; }
     function hush() { if (toast) { clearTimeout(toast.timer); toast = null; } float.hidden = true; float.replaceChildren(); }
     // a small note at the bottom of the screen: nothing on the page moves for it, and it waits while someone is on it
+    // [name, words]: a very long name is cut on the screen only, a screen reader gets all of it
+    function said(line) {
+      if (typeof line === 'string') return el('span', '', line);
+      var name = line[0]; if (name.length <= 60) return el('span', '', name + line[1]);
+      var s = el('span'), seen = el('span', '', name.slice(0, 57).replace(/\s+\S*$/, '') + '\u2026' + line[1]); seen.setAttribute('aria-hidden', 'true'); s.append(seen, el('span', 'svr-sr', name + line[1])); return s;
+    }
     function tell(line, word, act, ms) {
-      hush(); var t = toast = {}; float.append(el('span', '', line));
+      hush(); var t = toast = {}; float.append(said(line));
       if (word) { var b = button('svr-toast__btn', word); b.onclick = function () { hush(); act(); }; float.append(b); }
       if (!ms || word) { var x = button('svr-toast__x', ''); x.setAttribute('aria-label', 'Close'); x.append(icon(CLOSE)); x.onclick = hush; float.append(x); }
       float.hidden = false;
