@@ -415,7 +415,7 @@ export const resumeFontRequests = (data: ResumeData) => [
 		data.metadata.typography,
 		data.metadata.page.locale as Locale,
 		resumeContentScripts(data),
-		["atshack", "executive"].includes(data.metadata.template) || resumeUsesItalic(data),
+		data.metadata.template === "executive" || resumeUsesItalic(data),
  ).fonts,
  ...(data.metadata.template === "modern" ? [{ family: "Carlito", weight: 400, italic: false, src: "/builder/fonts/carlito-400.ttf" }] : []),
  ...(data.metadata.template === "bold" ? [{ family: "Arimo", weight: 400, italic: false, src: "/builder/fonts/arimo-400.ttf" }] : []),

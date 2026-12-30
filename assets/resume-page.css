@@ -1,0 +1,30 @@
+/* A sample resume as page text, in the look of the page the resume engine prints (1pt = 1.333px): Arial, centred caps name, ruled
+   headings, dates on the right, skills in two columns. Put class rpage around a .doc. */
+.rpage i.sep{font-style:normal;white-space:nowrap}.rpage i.sep--lead{display:none}
+.rpage .doc{background:#fff;color:#202020;font:400 14px/17.7px Arial,"Liberation Sans",Helvetica,sans-serif;text-align:left;letter-spacing:0;padding:52px 68px 64px;border-radius:0}
+.rpage .doc p,.rpage .doc ul,.rpage .doc li{margin:0;font-size:14px}
+.rpage .doc__top{text-align:center;border:0;padding:0;margin:0}
+.rpage .doc__top .doc__n{font:700 31.3px/36px Arial,"Liberation Sans",Helvetica,sans-serif;letter-spacing:0;color:#202020;margin:0}
+.rpage .doc__top .doc__h{font:700 13.3px/17px Arial,"Liberation Sans",Helvetica,sans-serif;letter-spacing:0;color:#202020;margin:4px 0 0}
+.rpage .doc__top .doc__c{font-size:12.7px;line-height:16px;color:#484848;margin:4px 0 0}
+.rpage .doc__top i{font-style:normal;color:inherit;margin:0}
+.rpage .doc h5{font:700 14.7px/17px Arial,"Liberation Sans",Helvetica,sans-serif;letter-spacing:0;color:#202020;text-transform:uppercase;border:0;border-bottom:1px solid #D1D1D1;margin:21px 0 6px;padding:0 0 1px}
+.rpage .doc .doc__r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:7px 0 2px;font-weight:700}
+.rpage .doc h5+.doc__r{margin-top:0}
+.rpage .doc .doc__r>b{font-weight:700}
+.rpage .doc .doc__r b span{font-size:13.3px!important;color:#484848!important}
+.rpage .doc .doc__r>span{font-weight:700;font-size:13.3px;color:#484848;white-space:nowrap}
+.rpage .doc .doc__r i.sep{font-weight:400;color:#484848}
+.rpage .doc .doc__w{color:#484848;font-size:13.3px;margin:0 0 2px}
+.rpage .doc ul{list-style:none;padding:0}
+.rpage .doc li{position:relative;padding-left:15.6px;margin:0 0 2.7px}
+.rpage .doc li::before{content:"\2022";position:absolute;left:0}
+.rpage .doc .doc__k{display:grid;grid-template-columns:var(--k,28%) minmax(0,1fr)!important;column-gap:0!important;margin:0 0 2.7px}
+.rpage .doc .doc__k span:first-child{color:#484848!important}
+.rpage .doc ul+p{margin-top:7px}
+@media (max-width:640px){
+  .rpage .doc{padding:24px 18px 32px}
+  .rpage .doc__top .doc__n{font-size:25px;line-height:30px}
+  .rpage .doc .doc__r{flex-wrap:wrap;gap:0 10px}
+  .rpage .doc .doc__k{grid-template-columns:36% minmax(0,1fr)!important;column-gap:8px!important}
+}

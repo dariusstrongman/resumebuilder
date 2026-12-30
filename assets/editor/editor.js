@@ -11,9 +11,12 @@
   var CFG = Object.assign({ exportUrl: 'https://n8n.stromation.com/webhook/resume-editor-export-v2', gradeUrl: 'https://n8n.stromation.com/webhook/resume-tailor', gradeDebounceMs: 3500, gradeMinGapMs: 8000, gradeMaxPerVisit: 12 }, window.EDITOR_CFG || {});
   var $ = function (id) { return document.getElementById(id); };
   var qs = new URLSearchParams(location.search);
-  var GAP = 24, PITCH = 1056 + GAP, TOP = 72, BOTTOM = 984, CONTENT_H = 912;
-  var S = { d: null, id: qs.get('id') || '', title: 'Resume', pref: 1, idx: 2, pages: 1, fill: 0, fitState: 'ok', fitNotes: [], dirty: false, saving: false, hist: [], redo: [], sel: null, sb: null, session: null, score: null, firstScore: null, gradedText: '', gradeN: 0, lastGradeAt: 0, gradeTimer: null, exporting: false, exp: null, fixes: [], demo: qs.get('demo') === '1', lastSnap: '', scale: 1 };
-  var frame = $('edFrame'), doc = null, editing = null, sheetRef = null;
+  var GAP = 24, PAGE = 1056, PITCH = PAGE + GAP, PT = 96 / 72;
+  function size() { return RC.sizeAt(S.idx); }
+  var S = { d: null, id: qs.get('id') || '', title: 'Resume', pref: 1, idx: 4, air: 0, pages: 1, fill: 0, fitState: 'ok', fitNotes: [], dirty: false, saving: false, hist: [], redo: [], sel: null, sb: null, session: null, score: null, firstScore: null, gradedText: '', gradeN: 0, lastGradeAt: 0, gradeTimer: null, exporting: false, exp: null, fixes: [], demo: qs.get('demo') === '1', lastSnap: '', scale: 1 };
+  var frame = $('edFrame'), doc = null,
+    // pages are tried out here, out of sight, so the page in view never jumps while a size is chosen
+    probe = (function () { var f = document.createElement('iframe'); f.title = ''; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:816px;height:1080px;border:0;visibility:hidden;pointer-events:none'; document.body.appendChild(f); return f; })(), editing = null, sheetRef = null;
   var mobile = function () { return window.innerWidth < 768; };
 
   /* ---------- small helpers ---------- */
@@ -23,13 +26,15 @@
   function plain(d) { return RC.plainText(d); }
   function esc(s) { return RC.esc(s); }
   function clean(d) { return RC.cleanData(d).data; }
-  var DEMO = { name: 'Jordan Alvarez', headline: 'CUSTOMER SUCCESS MANAGER | ONBOARDING | RETENTION', contact: ['Denver, CO', '303-555-0142', 'jordan.alvarez@example.com', 'linkedin.com/in/jordan-alvarez-demo'], summary: 'Customer success manager who runs onboarding for mid-size software accounts and keeps renewals on track.', certifications: [{ name: 'Certified Customer Success Manager', issuer: 'Success Academy', date: '2022' }], competencies: ['Account onboarding', 'Renewal forecasting', 'Zendesk', 'Salesforce', 'Churn analysis', 'Customer training'], experience: [{ title: 'Customer Success Manager', company: 'Brightline Software', location: 'Denver, CO', dates: 'Mar 2021 - Present', bullets: ['Onboard about 30 new accounts a quarter, from kickoff call to first report', 'Raised renewals on a 60 account book from 84% to 91% by adding a 90 day check-in call', 'Wrote the help-center guides used by the whole support team', 'Run weekly calls with account owners to review usage and open tickets'] }, { title: 'Support Specialist', company: 'Northpeak Telecom', location: 'Aurora, CO', dates: 'Jun 2018 - Feb 2021', bullets: ['Resolved about 40 chat and phone tickets a day with a 96% satisfaction score', 'Trained 6 new hires on the ticket system and escalation steps', 'Tracked repeat issues in a shared sheet that led to 3 fixes in the billing flow'] }], education: [{ degree: 'B.A. Communication', school: 'Colorado State University', dates: '2018', details: '' }], additional: [] };
+  var DEMO = { name: 'Jordan Alvarez', headline: 'CUSTOMER SUCCESS MANAGER | ONBOARDING | RETENTION', contact: ['Denver, CO', '303-555-0142', 'jordan.alvarez@example.com', 'linkedin.com/in/jordan-alvarez-demo'], summary: 'Customer success manager who runs onboarding for mid-size software accounts and keeps renewals on track.', certifications: [{ name: 'Certified Customer Success Manager, Success Academy (2022)' }], competencies: ['Customer Success: Account Onboarding, Renewal Forecasting, Churn Analysis, Customer Training', 'Tools: Zendesk, Salesforce'], experience: [{ title: 'Customer Success Manager', company: 'Brightline Software', location: 'Denver, CO', dates: 'Mar 2021 - Present', bullets: ['Onboard about 30 new accounts a quarter, from kickoff call to first report', 'Raised renewals on a 60 account book from 84% to 91% by adding a 90 day check-in call', 'Wrote the help-center guides used by the whole support team', 'Run weekly calls with account owners to review usage and open tickets'] }, { title: 'Support Specialist', company: 'Northpeak Telecom', location: 'Aurora, CO', dates: 'Jun 2018 - Feb 2021', bullets: ['Resolved about 40 chat and phone tickets a day with a 96% satisfaction score', 'Trained 6 new hires on the ticket system and escalation steps', 'Tracked repeat issues in a shared sheet that led to 3 fixes in the billing flow'] }], education: [{ degree: 'B.A. Communication', school: 'Colorado State University', dates: '2018', details: '' }], additional: [], notes: [], achievements: [] };
 
   /* ---------- load ---------- */
   function setGate(html) { document.body.classList.add('ed-gated'); var g = $('edGate'); g.innerHTML = html; g.hidden = false; $('edPaper').style.display = 'none'; $('edBar').style.display = 'none'; ['btnSave', 'btnWord', 'btnPdf', 'pg1', 'pg2'].forEach(function (i) { $(i).disabled = true; $(i).setAttribute('data-off-at-rest', ''); }); }
   async function boot() {
     if (!RC) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
-    await new Promise(function (res) { frame.addEventListener('load', res, { once: true }); frame.srcdoc = baseDoc(); });
+    // sizes and gaps of the finished resume: one file for the PDF, the Word file, the resume builder and this page
+    try { var spec = await fetch('/assets/editor/look-spec.json'); if (!spec.ok) throw new Error('look'); RC.setLook(await spec.json()); } catch (e) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
+    await Promise.all([frame, probe].map(function (f) { return new Promise(function (res) { f.addEventListener('load', res, { once: true }); f.srcdoc = baseDoc(); }); }));
     doc = frame.contentDocument; bindDoc();
     if (window.supabase && window.SUPABASE_URL) { S.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY); try { var r = await S.sb.auth.getSession(); S.session = r && r.data && r.data.session; } catch (e) {} }
     var draft = null; try { draft = JSON.parse(localStorage.getItem('atshack_edit_draft_' + (S.id || 'new')) || 'null'); } catch (e) {}
@@ -45,17 +50,17 @@
   }
   function finishBoot() {
     $('edName').textContent = S.title; document.title = 'Edit ' + S.title + ' | ATSHack';
-    S.pref = RC.pageWant(null, RC.yearsOf(S.d)); if (qs.get('pages') === '2' || qs.get('pages') === '1') S.pref = +qs.get('pages');
+    S.pref = RC.pageWant(S.saved, RC.yearsOf(S.d)); if (qs.get('pages') === '2' || qs.get('pages') === '1') S.pref = +qs.get('pages');
     S.lastSnap = JSON.stringify(S.d);
     render(); updatePrefUi(); setState(S.dirty ? 'dirty' : 'saved', S.dirty ? 'Unsaved' : 'Saved');
     if (S.demo) $('scoreSub').textContent = 'Sample mode: made-up resume, nothing is saved.';
   }
   async function openRow(draft) {
     var row = null;
-    try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
+    try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text, page_pref').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
     if (!row || !row.tailored_resume_text) { setGate('<h1 class="is-err">We could not open that resume</h1><p>It may have been deleted, or it belongs to another account.</p><a class="btn" href="/account.html">Back to dashboard</a>'); return false; }
     S.title = (row.title || row.target_role || 'Resume') + (row.target_company ? ' at ' + row.target_company : '');
-    S.d = clean(RC.textToResume(row.tailored_resume_text));
+    S.saved = row.page_pref; S.d = clean(RC.textToResume(row.tailored_resume_text));
     if (draft && draft.text && draft.text !== RC.resumeToText(S.d)) { S.d = clean(RC.textToResume(draft.text)); S.dirty = true; toast('Restored your unsaved edits from this browser.'); }
     return true;
   }
@@ -70,22 +75,17 @@
 
   /* ---------- the preview document (same CSS as the PDF) ---------- */
   function baseDoc() {
-    var extra = 'html{background:repeating-linear-gradient(to bottom,#fff 0,#fff 1056px,#dfe4ee 1056px,#dfe4ee ' + PITCH + 'px)}body{width:816px;padding:72px 72px 0;margin:0;background:transparent!important}'
-      + 'body,.headline,.contact,h2,p,li,.role,.org,.sub,.cert,.sk{font-family:Arial,"Liberation Sans",Helvetica,sans-serif!important}h1{font-family:Georgia,"Times New Roman",serif!important}'
-      + '[data-ref]{cursor:text;border-radius:2px}@media (hover:hover){[data-ref]:hover{background:rgba(0,0,0,.055)}}[data-ref]:focus,[data-ref].sel{outline:2px solid #2B4C86;outline-offset:2px;background:rgba(43,76,134,.1)}body{text-rendering:geometricPrecision!important}.over{opacity:.5}.over.sel,.over:focus{opacity:1}#pgmark{position:absolute;left:0;right:0;border-top:2px dashed #d64545;height:0;z-index:5;pointer-events:none}#pgmark b{position:absolute;right:72px;top:6px;font:600 10px Arial,sans-serif;color:#d64545;background:#fff;padding:0 4px;text-transform:uppercase;letter-spacing:.06em}';
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><style id="core">' + RC.CSS + '</style><style id="lay"></style><style id="ed">' + extra + '</style></head><body class="layout"></body></html>';
+    var extra = 'html{background:repeating-linear-gradient(to bottom,#fff 0,#fff ' + PAGE + 'px,#dfe4ee ' + PAGE + 'px,#dfe4ee ' + PITCH + 'px)}body{background:transparent!important}'
+      + '[data-ref]{cursor:text;border-radius:2px}@media (hover:hover){[data-ref]:hover{background:rgba(0,0,0,.055)}}[data-ref]:focus,[data-ref].sel{outline:2px solid #2B4C86;outline-offset:2px;background:rgba(43,76,134,.1)}body{text-rendering:geometricPrecision}.over{opacity:.5}.over.sel,.over:focus{opacity:1}#pgmark{position:absolute;left:0;right:0;border-top:2px dashed #d64545;height:0;z-index:5;pointer-events:none}#pgmark b{position:absolute;right:72px;top:6px;font:600 10px Arial,sans-serif;color:#d64545;background:#fff;padding:0 4px;text-transform:uppercase;letter-spacing:.06em}';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><style id="lay"></style><style id="ed">' + extra + '</style></head><body class="layout"></body></html>';
   }
   function renderDoc() {
-    var L = RC.docModel(S.d, 'resume'), refs = RC.docRefs(S.d);
-    doc.body.innerHTML = RC.resumeHtml(L);
-    // tag each line element, in document order, with the field it edits (the template markup itself comes from the engine, untouched)
-    var els = [].slice.call(doc.body.querySelectorAll('h1,.headline,.contact,h2,p,.cert,.role,.org,li,.sub'));
-    if (els.length !== refs.length) { console.error('editor: template and line list disagree', els.length, refs.length); S.broken = true; return; }
-    els.forEach(function (el, i) {
-      if (/^h:/.test(refs[i])) return;
-      el.setAttribute('data-ref', refs[i]); el.setAttribute('contenteditable', 'plaintext-only'); if (el.contentEditable !== 'plaintext-only') el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'true');
-    });
+    doc.getElementById('lay').textContent = RC.layoutCss(S.idx, S.air);
+    doc.body.innerHTML = RC.resumeHtml(S.d, S.idx); S.shape = shapeOf(doc.body);
+    doc.querySelectorAll('[data-ref]').forEach(function (el) { el.setAttribute('contenteditable', 'plaintext-only'); if (el.contentEditable !== 'plaintext-only') el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'true'); });
   }
+  // which lines there are and how they stand, without their words: only a change here needs the page drawn again
+  function shapeOf(body) { return [].map.call(body.querySelectorAll('.ln,[data-ref]'), function (e) { return e.className + '|' + (e.dataset.ref || ''); }).join(); }
   // phone taps land on tiny lines: take the closest line within about 16 screen px
   function nearEl(e) {
     var best = null, bd = 1e9, tol = 16 / (S.scale || 1), y = e.clientY;
@@ -127,53 +127,84 @@
   function addFix(f) { S.fixes.unshift(f); S.fixes = S.fixes.slice(0, 6); $('fixList').innerHTML = S.fixes.map(function (x) { return '<li>' + esc(x.where) + ': a dash or semicolon became a comma.</li>'; }).join(''); $('cardFixes').hidden = false; }
 
   /* ---------- fit: choose the layout, then split into pages the way the PDF will ---------- */
-  function paginate() {
-    var els = [].slice.call(doc.querySelectorAll('.headline,.contact,h2,p,.cert,.role,.org,.sub,li')), win = doc.defaultView;
-    els.forEach(function (e) { e.style.paddingTop = ''; });
-    var y = function (e) { var r = e.getBoundingClientRect(); return { t: r.top + win.pageYOffset, b: r.bottom + win.pageYOffset }; };
-    var keepNext = function (e) { return e.tagName === 'H2' || e.classList.contains('role') || e.classList.contains('org'); };
-    for (var i = 0; i < els.length; i++) {
-      var e = els[i], a = y(e), page = Math.max(0, Math.floor((a.t + 1) / PITCH)), j = i;
-      while (keepNext(els[j]) && j + 1 < els.length && j - i < 2) j++;
-      var end = y(els[j]), limit = page * PITCH + BOTTOM;
-      if (end.b > limit + 0.5) { var target = (page + 1) * PITCH + TOP; e.style.paddingTop = Math.max(0, target - a.t) + 'px'; }
-    }
-    var last = els.length ? y(els[els.length - 1]).b : TOP, pages = Math.max(1, Math.floor((last - 1) / PITCH) + 1), lastFill = Math.max(0, (last - ((pages - 1) * PITCH + TOP)) / CONTENT_H);
-    doc.body.style.height = (pages * PITCH - GAP) + 'px';
-    return { pages: pages, fill: lastFill, h: pages * PITCH - GAP };
+  // the renderer's page rule: a heading stays with its first entry and a job stands whole on one page, unless it is very long
+  function units(body) {
+    var out = [], long = RC.look().longJob + 1;
+    body.querySelectorAll('.top,.sec').forEach(function (sec) {
+      if (sec.className === 'top') { out.push([sec, sec]); return; }
+      var head = sec.querySelector('.h');
+      sec.querySelectorAll('.grp,.rows').forEach(function (g, n) {
+        var ls = g.querySelectorAll('.ln'), first = n ? ls[0] : head, last = ls[ls.length - 1];
+        if (ls.length <= long) { out.push([first, last]); return; }
+        out.push([first, ls[2]]); for (var i = 3; i < ls.length - 2; i++) out.push([ls[i], ls[i]]); out.push([ls[ls.length - 2], last]);
+      });
+    });
+    return out;
   }
-  function setLayout(i) { doc.getElementById('lay').textContent = RC.layoutCss(i); S.idx = i; }
+  function paginate(d, a) {
+    var body = d.body, win = d.defaultView, off = win.pageYOffset, all = units(body), fills = [];
+    all.forEach(function (u) { u[0].style.paddingTop = ''; });
+    all.forEach(function (u) {
+      var top = u[0].getBoundingClientRect().top + off, end = u[1].getBoundingClientRect().bottom + off, page = Math.max(0, Math.floor((top + 1) / PITCH));
+      if (end > page * PITCH + PAGE - a.bottom * PT + 0.5 && top > page * PITCH + a.top * PT + 1) { page += 1; var push = page * PITCH + a.top * PT - top; u[0].style.paddingTop = push + 'px'; end += push; }
+      page = Math.max(page, Math.floor((end - 1) / PITCH)); fills[page] = (end - page * PITCH) / PAGE;
+    });
+    for (var i = 0; i < fills.length; i++) fills[i] = fills[i] || 0;
+    return { pages: Math.max(1, fills.length), fills: fills, h: Math.max(1, fills.length) * PITCH - GAP };
+  }
+  function tryPage(index, air) {
+    var d = probe.contentDocument; d.getElementById('lay').textContent = RC.layoutCss(index, air); d.body.innerHTML = RC.resumeHtml(S.d, index);
+    var m = paginate(d, RC.sizeAt(index)); m.index = index; m.air = air || 0; return m;
+  }
+  // the size the renderer picks (the same rule as the resume builder, builder-app/src/house/fit.ts)
+  function choose(want) {
+    var spec = RC.look(), all = spec.layouts, long = all.map(function (_, i) { return RC.longHeads(S.d, i); }), least = Math.min.apply(null, long.filter(function (_, i) { return all[i].body >= 10.5; }));
+    var sizes = all.map(function (_, i) { return i; }).filter(function (i) { return long[i] <= least; });
+    var airiest = function (pages) { var low = 0, high = sizes.length - 1; while (low < high) { var mid = (low + high) >> 1; if (tryPage(sizes[mid]).pages <= pages) high = mid; else low = mid + 1; } return tryPage(sizes[low]); };
+    if (want === 1) return onePage(least, long) || airiest(1);
+    var normal = tryPage(spec.start); if (normal.pages > 2) return airiest(2);
+    if (normal.pages === 1 || normal.fills[1] < 0.15) { var one = onePage(least, long) || airiest(1); if (one.pages === 1 && RC.sizeAt(one.index).body >= 10) return one; }
+    var cost = function (m) { return m.pages !== 2 ? Infinity : 0.13 * Math.abs(m.index - spec.start) + 4 * Math.max(0, spec.fullPage - m.fills[0]) + 4 * Math.max(0, spec.realPage - m.fills[1]); };
+    var best = normal, price = cost(normal);
+    [1, -1, 2, -2, 3, -3].some(function (step) { if (price <= 0.13 * Math.abs(step)) return true; var m = tryPage(spec.start + step), c = cost(m); if (c < price) { best = m; price = c; } return false; });
+    if (price < Infinity && best.fills[0] < spec.fullPage) for (var air of [2, 1.2, 0.6]) { var open = tryPage(best.index, air); if (open.pages === 2 && open.fills[0] > best.fills[0] && open.fills[0] <= 0.957 && Math.abs(open.fills[1] - best.fills[1]) < 0.25) return open; }
+    return best;
+  }
+  // one page: the size that fills it best, a little open when the text is short
+  function onePage(least, long) {
+    var rule = RC.look().onePage, sizes = rule.sizes.filter(function (i) { return long[i] <= least; }), best = null, price = null;
+    sizes.forEach(function (i) { var m = tryPage(i); if (m.pages > 1) return; var f = m.fills[0], c = (f >= rule.low && f <= rule.high ? 0 : 1) + Math.abs(f - rule.target); if (best === null || c < price) { best = m; price = c; } });
+    if (!best || RC.sizeAt(best.index).body < 10) return null;
+    if (best.fills[0] < 0.8 && (RC.sizeAt(best.index).body >= 13 || best.index === sizes[0]) && RC.longHeads(S.d, 100) <= least)
+      for (var i = 0; i < rule.roomy.length; i++) { var m = tryPage(100 + i); if (m.pages === 1 && m.fills[0] <= 0.9) return m; }
+    return best;
+  }
   function fit() {
-    // the engine's own fit loop (same start rung, same rules), measured on this preview instead of on the PDF
-    var L = RC.LAYOUTS.length, last = L - 1, want = S.pref, notes = [], m, state = 'ok', n, spill = L, seen = {};
-    var idx = RC.estStart(RC.docModel(S.d, 'resume'), want);
-    for (n = 0; n < 16; n++) {
-      setLayout(idx); m = paginate(); var key = want + ':' + idx;
-      if (want === 1) {
-        if (m.pages > 1) { spill = Math.min(spill, idx); if (idx < last) { idx++; continue; } state = 'bad'; break; }
-        if (m.fill < RC.FILL_MIN_1) { if (idx > 0 && idx - 1 < spill && !seen[want + ':' + (idx - 1)]) { seen[key] = 1; idx--; continue; } if (!(spill < L && idx > 0)) state = 'thin'; }
-        break;
-      }
-      if (m.pages === 1) { want = 1; spill = L; seen = {}; notes.push('There is not enough content for 2 balanced pages, so this is one full page.'); continue; }
-      if (m.pages > 2) { if (idx < last) { idx++; continue; } state = 'bad'; break; }
-      if (m.fill < RC.FILL_MIN_P2) { if (idx > 0) { idx--; continue; } want = 1; spill = L; seen = {}; notes.push('Page 2 would be under 40% full, so this is one full page.'); continue; }
-      break;
-    }
+    var lim = S.pref === 2 ? 2 : 1, m = choose(lim), notes = [], state = m.pages > lim ? 'bad' : m.pages === 1 && m.fills[0] < 0.7 ? 'thin' : 'ok';
+    var resized = S.idx !== m.index, tried; S.idx = m.index; S.air = m.air; tried = probeAt(m);
+    if (shapeOf(tried.body) !== S.shape || (resized && !editing)) { var at = editing && editing.dataset.ref, caret = at ? caretIn(editing) : 0; renderDoc(); if (at && !mobile()) focusAt(at, caret); if (S.sel) markSel(); }
+    else { doc.getElementById('lay').textContent = RC.layoutCss(S.idx, S.air); var labs = tried.querySelectorAll('.lab'); doc.querySelectorAll('.lab').forEach(function (e, i) { if (labs[i]) e.style.width = labs[i].style.width; }); }
+    m = paginate(doc, size()); m.fill = m.fills[m.pages - 1];
+    if (lim === 2 && m.pages === 1) notes.push('There is not enough content for 2 balanced pages, so this is one full page.');
+    doc.body.style.height = (m.h - (size().top * PT)) + 'px';
     S.pages = m.pages; S.fill = m.fill; S.fitState = state; S.fitNotes = notes; S.snap = (S.pref === 2 && m.pages === 1 && state !== 'bad'); updatePrefUi();
     var line, tone, sub, lim = S.pref === 2 ? 2 : 1, pct = Math.min(100, Math.round(m.fill * 100));
-    if (state === 'bad') { setLayout(4); m = paginate(); var LH = RC.LAYOUTS[4].body * RC.LAYOUTS[4].lh * 1.3333, lines = Math.max(1, Math.round(((m.pages - lim - 1) + m.fill) * CONTENT_H / LH)); line = 'Over ' + lim + (lim === 1 ? ' page' : ' pages') + ' by about ' + lines + ' line' + (lines === 1 ? '' : 's'); tone = 'bad'; sub = 'Cut a bullet or a line' + (S.pref === 1 ? ', or choose 2 pages' : '') + '. We never trim your words for you.'; pct = 100; }
+    if (state === 'bad') { var lines = Math.max(1, Math.round(((m.pages - lim - 1) * PAGE + m.fill * PAGE - size().top * PT) / (size().line * PT))); line = 'Over ' + lim + (lim === 1 ? ' page' : ' pages') + ' by about ' + lines + ' line' + (lines === 1 ? '' : 's'); tone = 'bad'; sub = 'Cut a bullet or a line' + (S.pref === 1 ? ', or choose 2 pages' : '') + '. We never trim your words for you.'; pct = 100; }
     else if (state === 'thin') { line = '1 page, ' + pct + '% full'; tone = 'warn'; sub = 'Room for more real detail: tools, certifications, duties.'; }
     else { line = m.pages + (m.pages === 1 ? ' page' : ' pages') + ', ' + (m.pages === 2 ? 'page 2 is ' : '') + pct + '% full'; tone = 'ok'; sub = notes.join(' ') || (m.pages === 2 ? 'Balanced across both pages.' : 'Fits on one page.'); if (m.pages === 2) pct = Math.round(m.fill * 100); }
     $('fitLine').textContent = line; $('fitLine').dataset.tone = tone; $('fitSub').textContent = sub; $('fitFill').style.width = pct + '%'; $('cardFit').title = 'Preview estimate. The file is checked on the real page when you download.';
     $('chipFit').textContent = line; markOver(state === 'bad' ? lim : 0);
     sizeFrame(m.h);
   }
+  function probeAt(m) { var d = probe.contentDocument; d.body.innerHTML = RC.resumeHtml(S.d, m.index); return d; }
+  function caretIn(el) { try { var sel = doc.defaultView.getSelection(), g = sel.getRangeAt(0).cloneRange(); g.selectNodeContents(el); g.setEnd(sel.focusNode, sel.focusOffset); return g.toString().length; } catch (e) { return -1; } }
+  function focusAt(ref, at) { focusRef(ref); if (at < 0) return; var el = doc.querySelector('[data-ref="' + ref + '"]'), node = el && el.firstChild; if (!node || node.nodeType !== 3) return; var g = doc.createRange(), sel = doc.defaultView.getSelection(); g.setStart(node, Math.min(at, node.length)); g.collapse(true); sel.removeAllRanges(); sel.addRange(g); }
   // too long: draw where the page really ends and dim what spills past it
   function markOver(lim) {
     var old = doc.getElementById('pgmark'); if (old) old.remove(); doc.querySelectorAll('.over').forEach(function (e) { e.classList.remove('over'); });
-    if (!lim) return; var edge = (lim - 1) * PITCH + BOTTOM, win = doc.defaultView;
+    if (!lim) return; var edge = (lim - 1) * PITCH + PAGE - size().bottom * PT, win = doc.defaultView;
     var mk = doc.createElement('div'); mk.id = 'pgmark'; mk.style.top = (edge + 6) + 'px'; mk.innerHTML = '<b>Page ' + lim + ' ends here</b>'; doc.body.appendChild(mk);
-    doc.querySelectorAll('.headline,.contact,h2,p,.cert,.role,.org,.sub,li').forEach(function (e) { if (e.getBoundingClientRect().top + win.pageYOffset >= edge) e.classList.add('over'); });
+    doc.querySelectorAll('.ln').forEach(function (e) { if (e.getBoundingClientRect().bottom + win.pageYOffset > edge) e.classList.add('over'); });
   }
   function sizeFrame(h) {
     // phone: the empty side margins are cropped on screen only (text wraps exactly as in the file), so the writing is bigger
@@ -188,7 +219,7 @@
   }
   placeUndo(); window.addEventListener('resize', placeUndo);
   $('btnZoom').onclick = function () { S.read = !S.read; $('btnZoom').textContent = S.read ? 'Fit page' : 'Zoom in'; if (S.frameH) sizeFrame(S.frameH); };
-  function render() { renderDoc(); if (S.broken) { setGate('<h1 class="is-err">The editor needs an update</h1><p>The resume template changed. Please reload; if this stays, contact us.</p>'); return; } fit(); if (S.sel) markSel(); syncBar(); updateUndo(); }
+  function render() { renderDoc(); fit(); if (S.sel) markSel(); syncBar(); updateUndo(); }
   window.addEventListener('resize', function () { if (doc && S.frameH) sizeFrame(S.frameH); });
 
   /* ---------- history, dirty, autosave ---------- */
@@ -216,18 +247,21 @@
   function parts(ref) { return ref.split(':'); }
   function labelFor(ref) {
     var p = parts(ref), d = S.d;
-    if (ref === 'name') return 'Name'; if (ref === 'headline') return 'Headline'; if (ref === 'contact') return 'Contact line'; if (ref === 'summary') return 'Summary'; if (ref === 'skills') return 'Skills (separate with |)';
-    if (p[0] === 'job') return p[2] === 'title' ? 'Job title' : p[2] === 'org' ? 'Employer, city, dates (separate with |)' : 'Bullet ' + (+p[3] + 1) + ' of ' + d.experience[+p[1]].bullets.length;
+    if (ref === 'name') return 'Name'; if (ref === 'headline') return 'Headline'; if (ref === 'contact') return 'Contact line'; if (ref === 'summary') return 'Summary'; if (ref === 'certs') return 'Certifications (separate with ;)'; if (ref === 'earlier') return 'Earlier jobs (separate with ;)';
+    if (p[0] === 'skill') return p[2] === 'label' ? 'Name of this skills row' : 'Skills (separate with commas)';
+    if (p[0] === 'job') return p[2] === 'title' ? 'Job title' : p[2] === 'org' ? 'Employer and city (separate with |)' : p[2] === 'dates' ? 'Dates' : 'Bullet ' + (+p[3] + 1) + ' of ' + d.experience[+p[1]].bullets.length;
     if (p[0] === 'add') return 'Bullet ' + (+p[3] + 1) + ' in ' + d.additional[+p[1]].heading; if (p[0] === 'addh') return 'Section heading';
-    if (p[0] === 'cert') return 'Certification (name | issuer | date)'; if (p[0] === 'edu') return p[2] === 'degree' ? 'Degree' : p[2] === 'org' ? 'School | year' : 'Education details';
+    if (p[0] === 'edu') return p[2] === 'degree' ? 'Degree' : p[2] === 'org' ? 'School and place (separate with |)' : 'Dates';
+    if (p[0] === 'note') return 'Education details'; if (p[0] === 'ach') return 'Achievement';
     return '';
   }
   function safeLabel(ref) { try { return labelFor(ref); } catch (e) { return ''; } }
   function actionsFor(ref) {
     var p = parts(ref), d = S.d, A = [], add = function (t, fn, o) { A.push({ t: t, fn: fn, danger: o && o.danger, off: o && o.off }); };
     if ((p[0] === 'job' || p[0] === 'add') && p[2] === 'b') { var L = listOf(ref), k = +p[3]; add('Move up', function () { moveBullet(ref, -1); }, { off: k === 0 }); add('Move down', function () { moveBullet(ref, 1); }, { off: k === L.length - 1 }); add('Add bullet below', function () { addBulletAfter(ref); }); add('Delete bullet', function () { delBullet(ref); }, { danger: true }); }
-    else if (p[0] === 'job') { var ji = +p[1]; add('Move job up', function () { moveItem('experience', ji, -1, 'job:%:title'); }, { off: ji === 0 }); add('Move job down', function () { moveItem('experience', ji, 1, 'job:%:title'); }, { off: ji === d.experience.length - 1 }); add('Add bullet', function () { addBulletAfter('job:' + ji + ':b:' + (d.experience[ji].bullets.length - 1)); }); add('Delete job', function () { delItem('experience', ji); }, { danger: true }); }
-    else if (p[0] === 'cert') { var ci = +p[1]; add('Move up', function () { moveItem('certifications', ci, -1, 'cert:%'); }, { off: ci === 0 }); add('Move down', function () { moveItem('certifications', ci, 1, 'cert:%'); }, { off: ci === d.certifications.length - 1 }); add('Delete', function () { delItem('certifications', ci); }, { danger: true }); }
+    else if (p[0] === 'job') { var ji = +p[1], near = function (dir) { for (var n = ji + dir; d.experience[n]; n += dir) if (d.experience[n].section === d.experience[ji].section) return n; return -1; }; add('Move job up', function () { swapItem('experience', ji, near(-1), 'job:%:title'); }, { off: near(-1) < 0 }); add('Move job down', function () { swapItem('experience', ji, near(1), 'job:%:title'); }, { off: near(1) < 0 }); add('Add bullet', function () { addBulletAfter('job:' + ji + ':b:' + (d.experience[ji].bullets.length - 1)); }); add('Delete job', function () { delItem('experience', ji); }, { danger: true }); }
+    else if (p[0] === 'skill') { var ci = +p[1]; add('Move up', function () { moveItem('competencies', ci, -1, 'skill:%:items'); }, { off: ci === 0 }); add('Move down', function () { moveItem('competencies', ci, 1, 'skill:%:items'); }, { off: ci === d.competencies.length - 1 }); add('Add row below', function () { structural(function () { d.competencies.splice(ci + 1, 0, 'New row: New skill'); }, 'skill:' + (ci + 1) + ':items', true); }); add('Delete row', function () { delItem('competencies', ci); }, { danger: true }); }
+    else if (p[0] === 'note' || p[0] === 'ach') { var key = p[0] === 'note' ? 'notes' : 'achievements', ni = +p[1]; add('Delete', function () { delItem(key, ni); }, { danger: true }); }
     else if (p[0] === 'edu') { var ei = +p[1]; add('Move up', function () { moveItem('education', ei, -1, 'edu:%:degree'); }, { off: ei === 0 }); add('Move down', function () { moveItem('education', ei, 1, 'edu:%:degree'); }, { off: ei === d.education.length - 1 }); add('Delete', function () { delItem('education', ei); }, { danger: true }); }
     return A;
   }
@@ -251,7 +285,8 @@
   function moveBullet(ref, dir) { var L = listOf(ref), k = +parts(ref)[3], n = k + dir; if (n < 0 || n >= L.length) return; structural(function () { var t = L[k]; L[k] = L[n]; L[n] = t; }, withIdx(ref, n)); }
   function addBulletAfter(ref) { var L = listOf(ref); if (L.length >= 20) { toast('That section already has 20 bullets. Remove one to add another.'); return; } var at = +parts(ref)[3] + 1; structural(function () { L.splice(at, 0, PLACE); }, withIdx(ref, at), true); }
   function delBullet(ref) { var L = listOf(ref), k = +parts(ref)[3], nxt = L.length > 1 ? withIdx(ref, Math.max(0, k - 1)) : null; structural(function () { L.splice(k, 1); }, nxt); if (!nxt) { S.sel = null; syncBar(); closeSheet(); } }
-  function moveItem(key, i, dir, tmpl) { var L = S.d[key], n = i + dir; if (n < 0 || n >= L.length) return; structural(function () { var t = L[i]; L[i] = L[n]; L[n] = t; }, tmpl.replace('%', n)); }
+  function moveItem(key, i, dir, tmpl) { swapItem(key, i, i + dir, tmpl); }
+  function swapItem(key, i, n, tmpl) { var L = S.d[key]; if (n < 0 || n >= L.length) return; structural(function () { var t = L[i]; L[i] = L[n]; L[n] = t; }, tmpl.replace('%', n)); }
   function delItem(key, i) { structural(function () { S.d[key].splice(i, 1); }, null); S.sel = null; syncBar(); closeSheet(); }
 
   /* ---------- phone: bottom sheet ---------- */
@@ -313,7 +348,7 @@
     if (S.saving) return; S.saving = true; setState('dirty', 'Saving...'); $('btnSave').disabled = true;
     S.d = RC.cleanData(S.d).data; var text = RC.resumeToText(S.d);
     try {
-      var q = await S.sb.from('resumes').update({ tailored_resume_text: text }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
+      var q = await S.sb.from('resumes').update({ tailored_resume_text: text, page_pref: S.pref }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
       if (q.error || !q.data || !q.data.length) throw q.error || new Error('not saved');
       S.dirty = false; try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} setState('saved', 'Saved'); toast('Saved.');
     } catch (e) { setState('err', 'Not saved'); toast('Could not save. Your edits are kept in this browser.', 'err'); }
@@ -327,7 +362,7 @@
     var key = JSON.stringify([S.d, S.pref]); if (S.exp && S.exp.key === key) return S.exp.res;
     S.d = RC.cleanData(S.d).data; key = JSON.stringify([S.d, S.pref]);
     var headers = { 'Content-Type': 'application/json' }; if (S.session) headers.Authorization = 'Bearer ' + S.session.access_token;
-    var resp = await fetch(CFG.exportUrl, { method: 'POST', headers: headers, body: JSON.stringify({ resume_json: S.d, page_pref: S.pref }) });
+    var resp = await fetch(CFG.exportUrl, { method: 'POST', headers: headers, body: JSON.stringify({ resume_text: RC.resumeToText(S.d), resume_json: S.d, page_pref: S.pref }) });
     var j = await resp.json().catch(function () { return {}; });
     if (!resp.ok || !j.ok) { var e = new Error(j.error || 'Download failed'); e.code = j.error_code; throw e; }
     S.exp = { key: key, res: j }; return j;

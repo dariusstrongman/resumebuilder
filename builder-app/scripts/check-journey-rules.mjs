@@ -24,11 +24,13 @@ function checkNavigation(source) {
   assert.equal(forward.length, 1, "F5 needs one main forward button");
   assert.match(forward[0], /type="submit"\s+className="primary"[^>]*>\s*\{nextJob\s*\?\s*"Next job"\s*:\s*"Next"\}\s*$/, "F5 forward labels must be Next or Next job");
   assert.match(source, /const nextJob = journey\.step === 4 && journey\.bulletIndex < jobs\.length - 1;/, "F5 Next job is limited to the bullets step with more jobs");
-  assert.match(source, /const stepOrder = journeyStepOrder\(jobs\.length\);\s*const visibleStep = stepOrder\.indexOf\(journey\.step\) \+ 1;\s*const nextStep = stepOrder\[visibleStep\];\s*const previousStep = stepOrder\[visibleStep - 2\];/, "F5 must use the visible step order in both directions");
+  assert.match(source, /const stepOrder = journeyStepOrder\(jobs\.length\);\s*const position = stepOrder\.indexOf\(journey\.step\);\s*const nextStep = stepOrder\[position \+ 1\];\s*const previousStep = stepOrder\[position - 1\];/, "F5 must use the visible step order for Next and Back");
   assert.match(nav, /void move\(previousStep\)/, "F5 Back must use the previous visible step");
   assert.match(source, /onSubmit=\{[\s\S]*?void move\(nextStep\)/, "F5 Next must use the next visible step");
   assert.match(source, /Step \{visibleStep\} of \{stepTotal\}/, "F5 must count visible steps");
-  assert.match(source, /const stepTotal = journey\.step <= 3 \? journeyStepOrder\(1\)\.length : stepOrder\.length;/, "B-013 the step total must not change while a job is added");
+  assert.match(source, /const visibleStep = journeyStepNumber\(journey\.step\);\s*const stepTotal = JOURNEY_STEPS;/, "B-013 the step total must be the same with and without work history");
+  assert.match(source, /\{jobs\.length \? "Add another job" : "Add a job"\}/, "the first job is not 'another' job");
+  assert.match(source, /text: "No work history yet",\s*step: 3,\s*complete: false,\s*optional: true/, "skipped work history must show on the review step");
   assert.match(source, /const canSkip =[^;]+&&\s*!stepHasData;/, "F5 must hide Skip when the step has data");
   assert.equal(buttons.filter((button) => /Skip this step/.test(button)).length, 1, "F5 needs one Skip button");
   assert.match(nav, /\{canSkip && \(\s*<button\b[\s\S]*?Skip this step\s*<\/button>/, "F5 must guard the Skip button");

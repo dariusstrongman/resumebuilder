@@ -151,7 +151,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (result.cover_letter_delayed && !result.cover_pdf_base64) {
         const delayed = document.createElement('p');
         delayed.className = 'tp-checks';
-        delayed.textContent = 'Your cover letter is delayed. We are still working on it and will email it to you. If it has not arrived in an hour, write to contact@atshack.com.';
+        delayed.textContent = 'Your cover letter is taking a little longer. You don’t need to do anything. We’ll email it to you as soon as it’s done.';
         more.prepend(delayed);
       }
       const list = select('.tp-checks ul');
@@ -202,7 +202,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (paste) acts.paste = paste;
       if (ticket) acts.check = async (button) => {
         button.textContent = 'Checking…';
-        const { checkOrder } = await import('./tailor-flow.js?v=20261230a');
+        const { checkOrder } = await import('./tailor-flow.js?v=20261230h');
         const answer = await checkOrder(ticket);
         if (answer?.resume_text) { window.showTailorFailure(form, null); this.done(answer); } else this.fail(form, answer, paste);
       };

@@ -1,0 +1,29 @@
+AVERY SAMPLE
+SENIOR SOFTWARE ENGINEER
+Dayton, OH | 312-555-0142 | avery@example.test
+
+
+PROFESSIONAL SUMMARY
+Senior Software Engineer with 4 years of hands-on work. Known for clear notes, steady work and training new people.
+
+PROFESSIONAL EXPERIENCE
+**Senior Software Engineer** | Corrigan Group | Boise, ID	Sep 2025 - Present
+* Installed new team members and passed open items to the manager every Friday.
+* Repaired new team members using a shared calendar.
+* Tested work tickets and passed open items to the manager every Friday.
+* Sorted the front counter for about 40 people a day.
+**Software Engineer** | Penrow Services | Dayton, OH	Jun 2024 - Oct 2025
+* Recorded the weekly shift plan with a team of 6.
+* Repaired work tickets and kept the records ready for the yearly audit without a single missing page.
+* Planned safety checks and cut delays by 12%.
+**Junior Developer** | Halden Partners | Tulsa, OK	Sep 2022 - Oct 2024
+* Repaired client files so that the next shift could start on time.
+* Installed new team members using a shared calendar.
+
+SKILLS
+Languages: Python, Go, TypeScript, SQL
+Cloud: AWS (EC2, S3, Lambda), Terraform, Kubernetes
+Practices: Code Review, CI/CD, On-Call
+
+EDUCATION
+**Associate Degree in Applied Studies** | Made Up College	2008

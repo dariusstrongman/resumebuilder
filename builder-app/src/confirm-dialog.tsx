@@ -1,3 +1,4 @@
+import { pressedOutside } from "./outside-click";
 import { useEffect, useRef, type ReactNode } from "react";
 
 /** A modal that says exactly what will happen. Cancel is focused first so Enter never confirms by accident. */
@@ -31,6 +32,9 @@ export function ConfirmDialog({
       ref={dialog}
       className="download-dialog confirm-dialog"
       aria-labelledby="confirm-heading"
+      onMouseDown={(e) => {
+        if (!busy && pressedOutside(e)) onCancel();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         if (!busy) onCancel();

@@ -22,10 +22,6 @@
 .demo__export-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
 .demo__export-head a{font-size:14px;font-weight:700;color:var(--field);white-space:nowrap}
 .demo__resume{scroll-margin-top:100px;height:440px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:#fff;border:1px solid var(--line);border-radius:10px}
-.demo__resume .doc{font:400 16px/1.5 var(--f-text);padding:24px;box-shadow:none;border:0;overflow-wrap:anywhere}
-.demo__resume .doc__n{font-size:25px}
-.demo__resume .doc__h,.demo__resume .doc__c,.demo__resume .doc h5,.demo__resume .doc__r,.demo__resume .doc__r span{font-size:14px}
-.demo__resume .doc__r{flex-wrap:wrap}
 .demo__resume mark.is-active{background:var(--field);color:#fff;outline:2px solid var(--act);outline-offset:2px}
 .demo__comparison{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .demo__comparison>div{padding:24px 28px}
@@ -37,24 +33,24 @@
 .demo select:focus-visible,.demo button:focus-visible,.demo__resume:focus-visible{outline:3px solid var(--act);outline-offset:3px}
 .demo [hidden]{display:none}
 /* Three matching static views, using the same content and frame. */
-.step .look{flex:1}
+
 /* Equal cards keep the first text-link baseline aligned, including wrapped link rows. */
-.step .step__files{margin:auto 0 22px;min-height:2lh;padding-top:14px;box-sizing:content-box}
+
 @media(min-width:981px){
- .steps{align-items:stretch}
- .step{display:flex;flex-direction:column}
- .step h3{min-height:2lh}
- .step>p:not(.step__n):not(.step__files){min-height:3lh}
+
+
+
+
 }
-.step .lk-post--real{max-height:none;font-size:14px;line-height:1.5}
-.step .lk-post--real::after{display:none}
-.step .lk-k,.step .lk-note,.step .lk-file,.step .lk-in,.step .lk-opt strong,.step .lk-opt span,.step .lk-tabs,.step .lk-count,.step .lk-terms span{font-size:14px}
-.step .lk-file small{font-size:13px}
+
+
+
+
 @media(max-width:760px){
  .demo__choose{display:block}.demo__choose label{display:block;margin-bottom:8px}.demo select{width:100%}
  .demo__card,.demo__comparison{grid-template-columns:1fr}
  .demo__posting,.demo__export{padding:20px}.demo__export{border-left:0;border-top:1px solid var(--line)}
- .demo__resume{height:380px}.demo__resume .doc{padding:18px}
+ .demo__resume{height:380px}
  .demo__comparison>div{padding:20px}.demo__comparison>div+div{border-left:0;border-top:1px solid var(--line)}
  .demo__cta{padding:20px;flex-direction:column;align-items:stretch}.demo__cta .btn{justify-content:center}
 }
@@ -81,8 +77,8 @@
 @media(max-width:640px){
  .gal__bar .filters{flex:0 0 calc(100% + 32px);min-width:0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 64px),transparent)}
 }
-.crop__doc{position:relative}
-.crop__doc::after{content:"";position:absolute;inset:auto 0 0;height:40px;background:linear-gradient(to bottom,transparent,var(--deep));pointer-events:none;border-radius:0 0 10px 10px}
+
+
 
 /* r7: document emphasis never moves the shared caption baselines. */
 .gal figure.card{transform:none;translate:none;opacity:1}
@@ -123,13 +119,6 @@
 .demo__terms--missing>li{border:1px solid #CCD3DE;background:#F6F7FB;color:#4A546B;border-radius:7px;padding:8px 11px;font:500 14px/1.3 var(--f-text)}
 .demo__document{padding:24px;font:400 16px/1.5 var(--f-text);overflow-wrap:anywhere}
 .demo__document p{margin:0 0 10px}
-.demo__document .rz-name{font:600 26px/1.2 var(--f-disp)}
-.demo__document .rz-contact{font-size:13px;color:var(--ink-2)}
-.demo__document .rz-contact span{margin-right:5px}
-.demo__document .rz-h{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:20px}
-.demo__document .rz-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;font-size:14px}
-.demo__document .rz-co{font-size:14px;color:var(--ink-2)}
-.demo__document .rz-roles{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
 .demo__document ul{padding-left:20px;margin:10px 0 18px}
 .demo__document li{margin:0 0 8px}
 .demo__document mark{background:var(--hi);color:inherit;border-radius:3px;padding:0}
@@ -166,3 +155,9 @@
  .thread .msg--featured{padding:16px}
  .thread .msg--featured .msg__b p{font-size:17px}
 }
+
+/* the live resume: the engine's page (resume-page.css). A mark adds colour only, never width, so nothing moves while you type. */
+.demo__resume .rpage .doc{padding:30px 34px 34px}.demo__resume .rpage .doc .doc__k{grid-template-columns:126px minmax(0,1fr)!important}
+.demo__resume mark{background:#FFE2A8;color:inherit;padding:0;margin:0;border-radius:2px;font:inherit;letter-spacing:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.demo__tag{font:600 14px/1.3 var(--f-text);color:var(--ink-2)}
+@media (max-width:640px){.demo__resume .rpage .doc{padding:22px 16px 26px}.demo__resume .rpage .doc .doc__k{grid-template-columns:38% minmax(0,1fr)!important}}
