@@ -59,7 +59,6 @@
     try { localStorage.removeItem('atsPlan'); } catch (e3) {}
     // a shared computer: resumes, drafts and results this tab still holds go with the sign-out
     try { Object.keys(sessionStorage).forEach(function (k) { if (/^(atshack[:-]|resumegoPromo|ats:keep:)/.test(k)) sessionStorage.removeItem(k); }); } catch (e4) {}
-    try { if (window.indexedDB) await new Promise(function (done) { var r = indexedDB.deleteDatabase('atshack-files'); r.onsuccess = r.onerror = r.onblocked = done; setTimeout(done, 800); }); } catch (e5) {}   // the files kept by assets/made-files.js
     window.location.href = '/';
   }
   function close(menu, link) { if (menu && !menu.hidden) { menu.hidden = true; link.setAttribute('aria-expanded', 'false'); } }

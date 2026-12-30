@@ -439,6 +439,7 @@
         document.getElementById('dashboard').classList.add('is-stuck');
         return;
     }
+    ATSMadeFiles.only(user ? user.id : '');   // files kept in this tab belong to this person, or go: also when the sign-in has expired
     if (!user) {
         window.location.href = '/login.html' + (wantsApi || wantsCancel ? '?next=' + encodeURIComponent('/account.html?view=' + (wantsApi ? 'api' : 'cancel')) : '');
         return;
@@ -1099,15 +1100,15 @@
     }
     function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: r.id in builderNames && (r.title || '').trim() === String(builderNames[r.id] || '').trim() ? false : undefined }); }
 
-    // The files are made by our server (a stored link stops working after 30 days, 12-29). Made once: two askers share one request, and this browser
-    // keeps them for a week as long as the resume's words stay the same (assets/made-files.js).
+    // The files are made by our server (a stored link stops working after 30 days, 12-29). Made once: two askers share one request, and this tab keeps
+    // them until it closes, as long as the resume's words stay the same (assets/made-files.js).
     var filesOf = {};
     function getFiles(id) {
         return filesOf[id] = filesOf[id] || makeFiles(id).catch(function(e) { delete filesOf[id]; throw e; });
     }
     async function makeFiles(id) {
         await readTexts([id]).catch(function() {});
-        var said = (words[id] || '') + '\u0000' + (letterWords[id] || ''), kept = words[id] ? await ATSMadeFiles.get(user.id, id, said) : null;
+        var said = (words[id] || '') + '\u0000' + (letterWords[id] || ''), kept = words[id] ? ATSMadeFiles.get(user.id, id, said) : null;
         if (kept) return kept;
         var r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: id, with_files: true, access_token: await packToken() }) });
         var d = await r.json();
@@ -1376,5 +1377,5 @@
     });
 })();
 </script>
-<script src="/assets/account-menu.js?v=20261230x" defer></script></body>
+<script src="/assets/account-menu.js?v=1228" defer></script></body>
 </html>
