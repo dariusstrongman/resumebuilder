@@ -26,6 +26,7 @@ function Late({ field, children }) { const [there, show] = useState(!field.late)
 
 function Picker({ field }) {
   const [open, show] = useState(false), [year, turn] = useState(2026), [first, page_] = useState(2017), [month, go] = useState(11);
+  useEffect(() => { if (!open) return; const out = (event) => { if (!event.target.closest?.('.react-datepicker')) show(false); }; document.addEventListener('mousedown', out); return () => document.removeEventListener('mousedown', out); }, [open]);
   const lists_ = number % 3 !== 0;   // two renderings seen: the years in a list, or a year with arrows
   const choose = (text) => { set(field.id, text); show(false); };
   const arrows = (by, step) => <><button type="button" className="react-datepicker__navigation react-datepicker__navigation--previous" onClick={() => by(-step)}>Previous Year</button><button type="button" className="react-datepicker__navigation react-datepicker__navigation--next" onClick={() => by(step)}>Next Year</button></>;
