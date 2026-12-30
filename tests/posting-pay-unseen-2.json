@@ -1,0 +1,762 @@
+[
+ {
+  "id": "f001",
+  "about": "USD suffix",
+  "text": "Machine Learning Engineer\nLocation: Pittsburgh, PA (3 days on site)\n\nAnnual Base Pay Range\n$172,000 - $214,000 USD\n\nZellomar uses large models to predict failures in elevators. We have raised $28M to date, and customers save an average of $40,000 a year per building.",
+  "pay": {
+   "low": 172000,
+   "high": 214000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f002",
+  "about": "federal style",
+  "text": "Program Specialist\nDepartment: Agricultural Outreach Bureau\nSalary: $74,441 - $96,770 per year\nPay scale & grade: GS 11\nRelocation expenses reimbursed: No\n\nSummary\nAdministers conservation grants of $25,000 to $400,000 to producers. Student loan repayment of up to $10,000 per year may be offered.",
+  "pay": {
+   "low": 74441,
+   "high": 96770,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f003",
+  "about": "lunch/meal and parking amounts near pay",
+  "text": "Hospital Unit Clerk\n\nPay and perks\nParking: $15 a week, deducted from pay\nMeals: $6 credit each shift\nUniforms: $120 a year\n\nAnswer phones, enter orders and direct visitors on a 28-bed unit. Hourly pay based on years of service.",
+  "pay": null
+ },
+ {
+  "id": "f004",
+  "about": "prior wage loss, injured workers",
+  "text": "Vocational Case Manager\n\nTypical client: injured at work, was making $1,150 a week, now receiving about $766 a week in wage replacement. You help that person find suitable work. CRC preferred. Salary: negotiable.",
+  "pay": null
+ },
+ {
+  "id": "f005",
+  "about": "per mile",
+  "text": "OTR Company Driver\n$0.62 per mile, all miles, loaded or empty\nAverage 2,600 miles a week. 2024 or newer tractors. Out two weeks, home three days. Detention $20 an hour after two hours.",
+  "pay": null
+ },
+ {
+  "id": "f006",
+  "about": "salary survey quote",
+  "text": "Civil Engineer (PE)\n\nA state society survey puts the median salary for a licensed engineer at $112,000 per year. Ask us how we compare. We think you will like the answer. Projects include bridges, culverts and a $19M interchange.",
+  "pay": null
+ },
+ {
+  "id": "f007",
+  "about": "pay in the closing lines",
+  "text": "Groundskeeper\n\nOur 36-hole public course needs a groundskeeper from April through November. You'll mow greens, rake bunkers and repair irrigation. Greens fees are $45 weekdays and $62 weekends, but employees play free after 2 pm. Experience with reel mowers is great but we can teach you. Must be up early. We start at 5:30. Pays $18.75 an hour. Apply in the pro shop.",
+  "pay": {
+   "low": 18.75,
+   "high": 18.75,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f008",
+  "about": "salary replaced by software",
+  "text": "Implementation Specialist\n\nOur software replaces work that costs a typical clinic $52,000 a year in salary. You will set it up, train the staff and stay on the line until it works. Travel about 25%. Remote otherwise.",
+  "pay": null
+ },
+ {
+  "id": "f009",
+  "about": "state minimum wage mention",
+  "text": "Labor Standards Outreach Worker\n\nMany workers don't know that the minimum wage here is $15.50 per hour, or that overtime is time and a half. You will tell them, at churches, job sites and food banks. Union position; wages follow the collective agreement. Spanish or Vietnamese required.",
+  "pay": null
+ },
+ {
+  "id": "f010",
+  "about": "Greenhouse range, funding and stipend nearby",
+  "text": "Senior Backend Engineer\nRemote (US)\n\nAbout Tallowbit\nWe build scheduling software for independent clinics. We closed a $42 million Series B last spring and now process more than $300M in patient payments a year.\n\nWhat you'll do\n- Own our booking service in Go\n- Mentor two mid-level engineers\n\nCompensation\nThe base salary range for this role is $165,000 - $195,000, plus equity. We also offer a $1,500 home office stipend and $100 per month toward internet.",
+  "pay": {
+   "low": 165000,
+   "high": 195000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f011",
+  "about": "range with 'to' and commas, big budget",
+  "text": "Director of Development\nFernhollow Land Trust\n\nThe Director leads a $6 million capital campaign and a portfolio of 90 donors giving $1,000 to $50,000 each.\n\nHiring range: $105,000 to $118,000 annually\nBenefits: employer-paid medical premiums (worth about $9,600 a year), 403(b) with 5% contribution",
+  "pay": {
+   "low": 105000,
+   "high": 118000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f012",
+  "about": "Indeed layout, sign-on bonus beside",
+  "text": "Warehouse Associate - 2nd Shift\nCorvane Supply - Dayton, OH\n$19.50 - $22.00 an hour - Full-time\n\nJob details\nPay\n$19.50 - $22.00 an hour\nJob type\nFull-time\n\nFull job description\nPick, pack and stage outbound orders. $1,000 sign-on bonus, half after 30 days and half after 90. Boot reimbursement up to $150 a year.\n\nBenefits: 401(k), dental, paid time off",
+  "pay": {
+   "low": 19.5,
+   "high": 22,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f013",
+  "about": "equipment rates under Rate heading",
+  "text": "Rental Counter Associate\n\nRates\nSkid steer: $310 per day\nMini excavator: $75 per hour\nTrencher: $48 per hour\n\nYou will quote these all day, so be comfortable with numbers and with contractors in a hurry. Full-time, Saturdays rotate. Apply in store.",
+  "pay": null
+ },
+ {
+  "id": "f014",
+  "about": "commission included",
+  "text": "Tire & Service Advisor\n\nMake $75,000+ a year between hourly pay and commission! Friendly shop, no Sundays. You'll write tickets, explain repairs and call customers when the car is ready. ASE a plus.",
+  "pay": null
+ },
+ {
+  "id": "f015",
+  "about": "Lever style, slash year",
+  "text": "Customer Success Manager\nRemote - US / Full-time\n\nYou'll look after 40 accounts, most between $15,000 and $60,000 in annual contract value.\n\nNice to have: experience with Gainsight.\n\nSalary: $75,000–$90,000/year\nPerks: $600 annual wellness money, 16 weeks parental leave",
+  "pay": {
+   "low": 75000,
+   "high": 90000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f016",
+  "about": "payroll volume heading",
+  "text": "Payroll Specialist\n\nPayroll: $1.2 million biweekly\nHeadcount: 640\nStates: 7\nSystem: ADP Workforce Now\n\nYou will process hourly and salaried pay, garnishments and off-cycle checks. Three years of multi-state experience required.",
+  "pay": null
+ },
+ {
+  "id": "f017",
+  "about": "hourly range, mileage",
+  "text": "Home Care Aide (Lancaster area)\nWe match you with clients close to home.\n• $16.00-$18.50/hour, paid weekly\n• $0.55 per mile between clients\n• $300 thank-you after your first 200 hours\nNo certification needed; we train you for free.",
+  "pay": {
+   "low": 16,
+   "high": 18.5,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f018",
+  "about": "average local pay",
+  "text": "Electrician (Journeyman)\n\nThe average electrician pay in Boise is $31.40 per hour. We think our people are better than average and we pay them that way. Come in, meet the crew, and we'll talk numbers. Steady commercial work, no layoffs in 11 years.",
+  "pay": null
+ },
+ {
+  "id": "f019",
+  "about": "per visit",
+  "text": "Physical Therapist, Home Health (PRN)\n\nRates: $75 per routine visit, $110 per start of care, $95 per recertification\nSet your own schedule. Mileage paid. Must have an active state license and one year of experience.",
+  "pay": null
+ },
+ {
+  "id": "f020",
+  "about": "per class",
+  "text": "Group Fitness Instructor\nCompensation: $38 per class\nSpin, barre and strength formats. Free membership (worth $79 a month). Early mornings and Saturdays are where we need help most.",
+  "pay": null
+ },
+ {
+  "id": "f021",
+  "about": "back pay settlement experience",
+  "text": "Employment Paralegal\n\nOur firm won $1,350,000 in back pay for warehouse workers last year, or about $9,000 per worker in unpaid wages. You will interview clients, calculate damages in Excel and prepare exhibits. Salary commensurate with experience.",
+  "pay": null
+ },
+ {
+  "id": "f022",
+  "about": "Workday style, long decimals",
+  "text": "Job Requisition ID: R-20418\nTime Type: Full time\nLocation: Harlow Medical Pavilion, Tulsa OK\n\nJob Summary: The Patient Access Representative greets and registers patients, verifies insurance and collects co-pays (typically $20 to $75 per visit).\n\nPay Range: $17.8500 - $24.1000 Hourly\n\nTuition assistance is available up to $5,250.00 per calendar year.",
+  "pay": {
+   "low": 17.85,
+   "high": 24.1,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f023",
+  "about": "unemployment claims",
+  "text": "Claims Examiner\n\nDecide unemployment claims for a state contractor. Weekly benefits run from $68 to $604 a week based on past wages, and you'll need to explain that math to people who are having a hard time. Six weeks of paid classroom training. Pay grade 14.",
+  "pay": null
+ },
+ {
+  "id": "f024",
+  "about": "paid biweekly but unit yearly",
+  "text": "Human Resources Generalist\nOrlin County Library System\n\nSalary Range: $59,200 - $66,500 per year, paid biweekly\nBilingual (Spanish) differential: $1,040 per year\n\nServes 210 employees at nine branches. Handles leave, onboarding and the $75,000 staff training fund.",
+  "pay": {
+   "low": 59200,
+   "high": 66500,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f025",
+  "about": "client billing beside true pay",
+  "text": "Bookkeeper, Remote\n\nWe are a small accounting firm serving dental offices. Clients pay us $450 to $900 a month, and each bookkeeper handles about 18 of them.\n\nWhat we pay: $29 an hour, W-2, 30 to 35 hours a week. After a year you're eligible for our retirement match.",
+  "pay": {
+   "low": 29,
+   "high": 29,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f026",
+  "about": "pay equity study",
+  "text": "Compensation Analyst\n\nA recent pay equity study found a gap of $4,300 a year between men and women in the same salary grade, and we've committed to closing it. You'll run regressions, advise managers and maintain our pay bands. Hybrid, two days a week in Hartford.",
+  "pay": null
+ },
+ {
+  "id": "f027",
+  "about": "weekly pay",
+  "text": "Travel RN - Med/Surg\nAssignment: 13 weeks, nights, 3x12\nLocation: Bismarck, ND\nWeekly pay: $2,150 - $2,300\n\nCompact license accepted. Completion bonus of $500. Referral reward $750 for each nurse who finishes an assignment.",
+  "pay": {
+   "low": 2150,
+   "high": 2300,
+   "unit": "week"
+  }
+ },
+ {
+  "id": "f028",
+  "about": "abbreviated 'hr' en dash",
+  "text": "BARISTAS – Two locations downtown, same pay at both\n$17–$19/hr plus tips\nOur drinks run $4 to $7 and our regulars are generous. Mornings start at 5:15. Free pound of beans every month (worth $18).",
+  "pay": {
+   "low": 17,
+   "high": 19,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f029",
+  "about": "no dollar signs",
+  "text": "Position: Front Desk Agent\nProperty: The Quillhaven Inn\nRate of pay: 17.00 per hour\nShift: 3 pm to 11 pm, weekends required\n\nCheck guests in, post charges, answer phones. Room rates run from $139 to $229 per night and you will be expected to quote them correctly. Team members stay at sister properties for $49 a night.",
+  "pay": {
+   "low": 17,
+   "high": 17,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f030",
+  "about": "tuition debt repayment looks yearly",
+  "text": "Family Physician, Rural Health Center\n\nUp to $50,000 a year toward your student loans, for as long as three years, through the state program. Four-day week, no hospital call, strong nursing team. Income guarantee details are shared after a site visit.",
+  "pay": null
+ },
+ {
+  "id": "f031",
+  "about": "two locations differ",
+  "text": "Phlebotomist\nOpenings in two cities\n\nPortland, OR: $23.50 - $28.00 per hour\nSpokane, WA: $21.00 - $25.25 per hour\n\nMobile draws at long-term care facilities. One year of experience. Company car provided.",
+  "pay": null
+ },
+ {
+  "id": "f032",
+  "about": "NYC only",
+  "text": "Account Supervisor\nOffices: New York, Chicago, Atlanta\n\nNew York City applicants only: base salary of $95,000 - $110,000. Ranges in our other offices are set to the local market.\n\nLead three consumer accounts and a team of four.",
+  "pay": null
+ },
+ {
+  "id": "f033",
+  "about": "manager's salary under Salary heading",
+  "text": "Executive Assistant to the City Manager\n\nSalary\nThe City Manager's salary of $214,000 is set by Council and is public record. Compensation for the Executive Assistant is negotiated through the Clerical Association and will be posted when the agreement is ratified.\n\nDuties\nCalendar, travel, agenda packets.",
+  "pay": null
+ },
+ {
+  "id": "f034",
+  "about": "tuition per year",
+  "text": "Admissions Counselor\n\nTuition is $38,900 a year and families will ask you why. You'll read applications, host campus visits and spend about seven weeks each fall on the road. Employees and their children attend at no charge. Salary is competitive with peer colleges.",
+  "pay": null
+ },
+ {
+  "id": "f035",
+  "about": "exemption threshold",
+  "text": "HR Compliance Specialist\n\nYou'll audit whether employees paid a salary under $58,500 a year are correctly classified, and recommend changes. Strong grasp of FLSA rules needed. Hybrid schedule. We do not post pay but will share it in the first call.",
+  "pay": null
+ },
+ {
+  "id": "f036",
+  "about": "other company's pay, competitor",
+  "text": "Warehouse Selector\n\nThe big warehouse down the road is paying $23 an hour. We can't promise you the same thing, but we can promise you'll be home by 3:30, know your boss's name and never work a holiday. Stop in and ask what we can do.",
+  "pay": null
+ },
+ {
+  "id": "f037",
+  "about": "levels differ",
+  "text": "Welder (all skill levels)\n\nPay:\nWelder I - $21/hr\nWelder II - $25/hr\nWelder III - $30/hr\nYou'll take a weld test at the interview, and the result decides your level. MIG and flux core, structural steel.",
+  "pay": null
+ },
+ {
+  "id": "f038",
+  "about": "franchise owner income testimonials",
+  "text": "Assistant Franchise Consultant\n\nOur franchise owners take home an average of $132,000 a year. You'll be the person who answers when they call: opening checklists, vendor questions, local marketing. Some travel. Pay and benefits package offered to the selected candidate.",
+  "pay": null
+ },
+ {
+  "id": "f039",
+  "about": "bonus without word bonus",
+  "text": "Registered Nurse, Dialysis\n\nJoin us by June 30 and get $10,000 on top of your pay: half with your first check and half after a year. Patients come three times a week, so you'll get to know them. No nights. No Sundays. Our recruiters will review pay with you by phone.",
+  "pay": null
+ },
+ {
+  "id": "f040",
+  "about": "camp weekly single",
+  "text": "Head Counselor, Lake Wennick Day Camp\nJune 15 to August 21\n\nPay is $825 per week, lunch included. Families pay $410 a week per camper, so expectations are high! You will lead 12 counselors, plan rainy-day activities and call parents when needed. CPR certification required; we reimburse the $80 class fee.",
+  "pay": {
+   "low": 825,
+   "high": 825,
+   "unit": "week"
+  }
+ },
+ {
+  "id": "f041",
+  "about": "Indeed from",
+  "text": "Dental Assistant\nBrightmere Dental Care - Mesa, AZ 85201\nFrom $23 an hour\n\nPay: From $23.00 per hour\n\nExpected hours: 32 – 36 per week\n\nBenefits:\n* Dental care for you and one family member\n* Uniform allowance of $200\n* License renewal paid\n\nWork Location: In person",
+  "pay": {
+   "low": 23,
+   "high": null,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f042",
+  "about": "savings claimed per year",
+  "text": "Procurement Analyst\n\nThe last person in this seat saved us $240,000 a year, which more than covered their pay. We'd like you to do the same with freight. Excel, contracts, curiosity. Base salary will depend on background.",
+  "pay": null
+ },
+ {
+  "id": "f043",
+  "about": "penalty sentence, true wage first",
+  "text": "Flagger / Traffic Control\n$24.15 per hour\nMust have a valid flagger card (we'll pay the $65 fee if yours has lapsed). Fines for speeding through a work zone in this state are $1,000, so take your post seriously. Company truck for crew leads.",
+  "pay": {
+   "low": 24.15,
+   "high": 24.15,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f044",
+  "about": "rent and housing",
+  "text": "Ranch Hand, live-in\n\nHouse on the property is available for $400 a month, taken out of your pay. Work includes fencing, feeding and calving in spring. Must be able to ride. Wage to be discussed when you visit.",
+  "pay": null
+ },
+ {
+  "id": "f045",
+  "about": "starting salary with later raise",
+  "text": "Police Records Technician\nCity of Ostrander\n\nStarting salary: $46,800 annually\nEmployees who complete probation receive a $500 lump sum. The City contributes $1,000 a year to a health savings account.\n\nWork involves filing reports, responding to records requests ($0.25 per page copy fee) and entering warrants.",
+  "pay": {
+   "low": 46800,
+   "high": null,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f046",
+  "about": "reversed heading, no unit word but annual",
+  "text": "Assistant Principal\nDunmere Unified School District\n\nContract: 210 days\nAnnual salary: $98,750 to $117,400 (placement by years of experience)\nStipend for doctorate: $1,800 per year\n\nDuties\nSupervise attendance, discipline and testing; evaluate up to 22 teachers; oversee a site budget of $640,000.",
+  "pay": {
+   "low": 98750,
+   "high": 117400,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f047",
+  "about": "revenue per year",
+  "text": "Sales Operations Analyst\n\nAt $94,000,000 a year in revenue and growing, Dravenport Packaging needs someone who can tidy up our CRM. Build dashboards, manage territories, support 22 reps. Compensation: base plus bonus, commensurate with experience.",
+  "pay": null
+ },
+ {
+  "id": "f048",
+  "about": "City HR, steps",
+  "text": "CITY OF WESTBRANCH\ninvites applications for the position of\nBuilding Inspector II\n\nSALARY: $68,412.00 - $87,315.00 Annually\nOPENING DATE: 03/04/26\nCLOSING DATE: Continuous\n\nDEFINITION\nUnder general supervision, inspects residential and commercial construction, including projects valued at more than $5,000,000.\n\nSPECIAL REQUIREMENTS\nMust obtain ICC certification within 12 months. The City pays a $1,200 annual certification incentive.",
+  "pay": {
+   "low": 68412,
+   "high": 87315,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f049",
+  "about": "on-call pay only",
+  "text": "Biomedical Equipment Technician\n\nOn-call rate: $4.50 per hour\nRotation: one week in six\nTerritory: three hospitals and 14 clinics\n\nRepair and calibrate infusion pumps, monitors and defibrillators. Associate degree or military training. We offer a competitive wage and a company vehicle.",
+  "pay": null
+ },
+ {
+  "id": "f050",
+  "about": "salary budget managed",
+  "text": "Nurse Manager, Emergency Department\n\nYou will be responsible for a salary budget of $8,700,000 a year and roughly 85 FTEs. Overtime last year was $612,000 and the CNO wants it lower. BSN required, MSN preferred. Excellent pay and benefits.",
+  "pay": null
+ },
+ {
+  "id": "f051",
+  "about": "pay after promotion",
+  "text": "Shift Lead Trainee\n\nFinish the 16-week program and you will be promoted to Shift Lead, where the pay is $24.50 an hour. While in training you'll rotate through register, stock and receiving. Trainee pay will be explained at the hiring event.",
+  "pay": null
+ },
+ {
+  "id": "f052",
+  "about": "freelancer invoices",
+  "text": "Managing Editor\n\nYou'll commission 12 features a month from freelancers, who invoice us at $60 to $85 an hour. You approve the invoices, keep the calendar and write headlines. This is a staff job with health insurance. Please include your salary requirement.",
+  "pay": null
+ },
+ {
+  "id": "f053",
+  "about": "prize money",
+  "text": "Rodeo Office Secretary (seasonal)\n\nHandle entries, draw stock and pay out winners. Last summer we paid $186,000 in prize money, with a top check of $7,400. You must be accurate with cash and calm with cowboys. Work begins May 1 and ends Labor Day.",
+  "pay": null
+ },
+ {
+  "id": "f054",
+  "about": "maximum yearly",
+  "text": "Facilities Supervisor. Full time, exempt.\nWe can go up to $72,000 a year for the right person. The supervisor oversees three custodians and one maintenance tech, manages vendor contracts of about $180,000, and carries the on-call phone every fourth week for an additional $100.",
+  "pay": {
+   "low": null,
+   "high": 72000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f055",
+  "about": "caregiver family pays agency",
+  "text": "Caregiver Scheduler\n\nFamilies pay $36 an hour for care, and they want to know who is coming. You match caregivers to shifts, fill call-outs and keep everybody calm. Office job, 8 to 5, with a rotating weekend phone. Pay rate discussed at interview.",
+  "pay": null
+ },
+ {
+  "id": "f056",
+  "about": "client bill rate",
+  "text": "Associate Consultant\n\nOur clients pay $185 an hour for this position's time, and they expect polished work in return. You will build models, sit in on interviews and draft slides. We offer a competitive salary and full benefits, discussed at the first interview.",
+  "pay": null
+ },
+ {
+  "id": "f057",
+  "about": "table-like layout",
+  "text": "Position Title | Water Treatment Operator\nDivision | Utilities\nFLSA | Non-exempt\nHourly Range | $26.38 - $35.61\nStandby | $3.00 per hour\nCertificate required | Grade II\n\nOperates a 12 MGD surface water plant, collects samples and records chemical usage.",
+  "pay": {
+   "low": 26.38,
+   "high": 35.61,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f058",
+  "about": "shifts differ",
+  "text": "Certified Nursing Assistant\n\nDays $18.00/hr\nEvenings $19.50/hr\nNights $21.00/hr\n\n30-bed skilled nursing unit, 1:8 ratio. Active CNA certification required. Tell us which shift you want when you apply.",
+  "pay": null
+ },
+ {
+  "id": "f059",
+  "about": "total compensation",
+  "text": "Staff Software Engineer, Payments\n\nTotal compensation for this role ranges from $310,000 to $390,000 per year, including base salary, target bonus and equity. The mix depends on level and your preferences.\n\nYou'll set direction for our ledger and reconciliation systems.",
+  "pay": null
+ },
+ {
+  "id": "f060",
+  "about": "ambiguous amount no unit, two figures conflicting",
+  "text": "Assistant Store Manager\nPay: $19.00 - $21.00 per hour\n\nOpen and close, train cashiers, handle deposits. Weekend availability is a must.\n\nThe hourly range for this position is $20.50 to $23.75 per hour.",
+  "pay": null
+ },
+ {
+  "id": "f061",
+  "about": "wages of supervised staff",
+  "text": "Kitchen Manager - Bellweather Diner\n\nYou'll hire and schedule 14 cooks at $18 to $22 an hour and keep labor under 30%. You'll order food, run inventory and handle the health inspector. Pay is based on experience, so tell us what you need.",
+  "pay": null
+ },
+ {
+  "id": "f062",
+  "about": "grant funds salaries",
+  "text": "Research Coordinator (grant funded)\n\nThis position is supported by a three-year grant that provides $310,000 for salaries and fringe across the project team. The coordinator recruits participants, keeps IRB files and schedules visits. Appointment is renewable each year if funding continues.",
+  "pay": null
+ },
+ {
+  "id": "f063",
+  "about": "pay in words: minimum",
+  "text": "Lead Teacher, Infant Room\n\nLittle Thistle Learning Center charges families $1,480 a month and puts most of it back into staff. The minimum pay for this position is $20 per hour; candidates with a CDA or associate degree are offered more. Paid planning time and half-price child care.",
+  "pay": {
+   "low": 20,
+   "high": null,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f064",
+  "about": "lawn crew text-like",
+  "text": "crew member, lawn & snow\npaying $20 an hour cash or check?? no - payroll check every friday, taxes taken out, all legit. $20 an hour to start whether or not you have experience. need a license and a ride to the shop. gas in the mowers is on us. text for interview",
+  "pay": {
+   "low": 20,
+   "high": 20,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f065",
+  "about": "foreign currency",
+  "text": "Bilingual Support Specialist\nWorking from our Toronto office for a US parent company\n\nSalary: CAD $58,000 - $64,000 per year\nRelocation from the United States considered. French required.",
+  "pay": null
+ },
+ {
+  "id": "f066",
+  "about": "no less than wording",
+  "text": "Union Carpenter Apprentice Coordinator\n\nThe Coordinator schedules classes and jobsite visits for roughly 140 apprentices. Apprentices begin at $22.40 an hour and move up every 1,000 hours.\n\nThe Coordinator's own salary will be no less than $78,000 a year, with health coverage through the trust fund.",
+  "pay": {
+   "low": 78000,
+   "high": null,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f067",
+  "about": "severance / damages in lawyer role, hourly fee",
+  "text": "Associate Attorney, Family Law\n\nOur hourly rate is $295 for associates and $425 for partners, with a $5,000 retainer. You'll carry about 35 files and be in court twice a week. Billable goal of 1,500 hours. Salary and origination credit are open to discussion.",
+  "pay": null
+ },
+ {
+  "id": "f068",
+  "about": "K low only",
+  "text": "We need an Estimator. Commercial roofing, jobs from $50K to $3M. Salary starts at $85K, truck allowance $500 a month, and full family medical. You must be able to read plans and get on a roof. Our last estimator retired after 19 years, which tells you something.",
+  "pay": {
+   "low": 85000,
+   "high": null,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f069",
+  "about": "minimum / maximum on separate lines",
+  "text": "Data Analyst III\nReq #88127 | Regular | Exempt\n\nMinimum Salary\n$84,300.00\nMaximum Salary\n$121,900.00\nPay Basis\nYearly\n\nThe analyst supports reporting on a $2.1 billion loan portfolio using SQL and Tableau.",
+  "pay": {
+   "low": 84300,
+   "high": 121900,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f070",
+  "about": "recruiter prose, K range",
+  "text": "My client, a family-owned HVAC distributor doing roughly $80M in revenue, is replacing a retiring Controller. You would run a team of four and report to the owner. Base salary for this one is $115K to $130K depending on experience, and there's an annual bonus that has paid around $12K the last three years. On site in Grand Rapids. Message me for a confidential chat.",
+  "pay": {
+   "low": 115000,
+   "high": 130000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f071",
+  "about": "student stipend for others",
+  "text": "Internship Program Coordinator\n\nEach summer we place 60 high school students in paid internships at $17 per hour. The coordinator recruits host companies, runs orientation and approves timesheets. Year-round, full-time. Salary based on the nonprofit's pay scale.",
+  "pay": null
+ },
+ {
+  "id": "f072",
+  "about": "licensing exam pay increase",
+  "text": "Water Meter Technician\n\nPass the Class B exam and your pay goes up $1.75 an hour. Pass Class A and it goes up another $2.25. The Town covers books and test fees. The starting wage is listed in the union contract, available at Town Hall.",
+  "pay": null
+ },
+ {
+  "id": "f073",
+  "about": "reimbursement rate heading",
+  "text": "Direct Support Professional - Host Home\n\nState reimbursement: $27.12 per hour of service\nAgency: Marrowgate Supports\nRatio: 1:1\n\nThe state pays the agency at the rate above. Staff wages are set by the agency and depend on training completed. Must pass a background check.",
+  "pay": null
+ },
+ {
+  "id": "f074",
+  "about": "per day",
+  "text": "Substitute Teacher\nPay: $145 per day, $160 per day for long-term assignments\nBachelor's degree in any field and a clear background check. Accept jobs from your phone each morning.",
+  "pay": null
+ },
+ {
+  "id": "f075",
+  "about": "DOE after range",
+  "text": "Veterinary Technician (LVT)\nCompensation: $25.00 - $31.00 per hour DOE\nContinuing education: $1,000 per year\nPet care discount: 40%\n\nOur four-doctor hospital sees dogs, cats and pocket pets. LVTs place catheters, monitor anesthesia and teach assistants, who earn $18 to $21.",
+  "pay": {
+   "low": 25,
+   "high": 31,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f076",
+  "about": "low k shorthand",
+  "text": "Hiring: Marketing Coordinator (Nashville, hybrid)\n$52-58k base\nReports to VP Marketing. You'll run email, events and a $200k paid media budget. Bachelor's or equivalent experience. No agencies please.",
+  "pay": {
+   "low": 52000,
+   "high": 58000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f077",
+  "about": "tips included",
+  "text": "Server - Riverfront seafood house\n\nOur servers average $32 to $40 an hour with tips. Dinner only, closed Mondays. Must know wine or want to. Bring a resume Tuesday to Thursday before 4.",
+  "pay": null
+ },
+ {
+  "id": "f078",
+  "about": "referral reward under Pay heading-ish",
+  "text": "Cable Technician\n\nEarn $1,500! Refer a friend who gets hired and stays 90 days, and we add it to your paycheck. Techs install and repair service at homes. Truck, tools and uniforms supplied. Weekly pay, direct deposit.",
+  "pay": null
+ },
+ {
+  "id": "f079",
+  "about": "penalties per hour",
+  "text": "Elevator Compliance Coordinator\n\nWhen a car is down past the deadline, the penalty rate is $250 per hour, so quick dispatch matters. You will schedule inspections, close out violations and talk with building managers. Salary DOE, full benefits, downtown office.",
+  "pay": null
+ },
+ {
+  "id": "f080",
+  "about": "OTE",
+  "text": "Account Executive, Mid-Market\n\nClose new business with regional banks. Average deal is $45K.\n\nCompensation: $180,000 OTE (50/50 split), uncapped, with accelerators after quota.\nQuota: $1.1M a year",
+  "pay": null
+ },
+ {
+  "id": "f081",
+  "about": "short heading differential",
+  "text": "Overnight Stocker\n\nShift premium: $2.00 per hour\nHours: 10 pm - 6:30 am\nDays: Sunday to Thursday\n\nUnload trucks, stock shelves, leave the aisles clean. Base pay varies by experience.",
+  "pay": null
+ },
+ {
+  "id": "f082",
+  "about": "monthly live-on role",
+  "text": "Resident Manager - 64 unit apartment community\n\nCollect rents ($1,150 to $1,600 a month per unit), show vacancies, coordinate turns.\n\nSalary: $3,200 per month\nOne-bedroom apartment provided at no charge. Must live on site.",
+  "pay": {
+   "low": 3200,
+   "high": 3200,
+   "unit": "month"
+  }
+ },
+ {
+  "id": "f083",
+  "about": "plus sign",
+  "text": "Now Hiring: Class A CDL Yard Driver\n$27+/hr, home every night\n\nMove trailers between our two Joliet lots. No touch freight. Clean MVR required. $3,000 safe-driving award each December. We pay for your DOT physical (a $110 value).",
+  "pay": {
+   "low": 27,
+   "high": null,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f084",
+  "about": "salary cap sports",
+  "text": "Basketball Operations Assistant\n\nYou will track player contracts against a team salary cap of $1,500,000 and flag any salary over $90,000 to the general manager. Long hours in season, including travel. Local candidates preferred. Send a resume and a short scouting report.",
+  "pay": null
+ },
+ {
+  "id": "f085",
+  "about": "training pay only",
+  "text": "School Bus Driver\n\nTraining pay: $16.00 per hour\nWe train you for your CDL with passenger and school bus endorsements, usually in four to six weeks. Once you are licensed you move to the driver wage in the union contract. Split shifts, summers off.",
+  "pay": null
+ },
+ {
+  "id": "f086",
+  "about": "monthly, county",
+  "text": "County of Alderpoint\nDEPUTY CLERK I\nSalary: $3,874.00 - $4,709.00 Monthly\nJob Type: Full-Time Regular\nDepartment: Clerk of the Court\n\nDeputy Clerks accept filings, collect fines and fees, and balance a cash drawer of up to $2,000 daily. Bilingual employees who pass the County exam receive an extra $75 per month.",
+  "pay": {
+   "low": 3874,
+   "high": 4709,
+   "unit": "month"
+  }
+ },
+ {
+  "id": "f087",
+  "about": "Craigslist single rate",
+  "text": "Line cook needed ASAP (Eastside)\n\ncompensation: $21/hr\nemployment type: full-time\n\nBusy brunch spot, about $30k a week in sales, looking for somebody who can hold down the egg station. Free meal every shift. Come by between 2 and 4 with a resume, ask for the kitchen manager.",
+  "pay": {
+   "low": 21,
+   "high": 21,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f088",
+  "about": "pay to salary word last",
+  "text": "Staff Accountant wanted for a growing plumbing contractor. QuickBooks, job costing, month-end close, certified payroll on public jobs (payroll runs about $95,000 every two weeks). $64,000 salary, paid holidays, company phone. Monday to Friday, 8 to 4:30.",
+  "pay": {
+   "low": 64000,
+   "high": 64000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f089",
+  "about": "short heading on starting pay for others",
+  "text": "Recruiter - Light Industrial\n\nWhat you'll fill:\nForklift, $20.00/hr\nAssembly, $18.25/hr\nSanitation, $17.50/hr\n\nWhat you'll need: thick skin, a car, bilingual a plus.\nWhat you'll get: base pay, uncapped commission, lunch on Fridays.",
+  "pay": null
+ },
+ {
+  "id": "f090",
+  "about": "starting at",
+  "text": "Join our team at Pinefield Senior Living!\n\nDietary Aide, part-time evenings\nStarting at $16.25/hour\n\nYou'll set tables, serve meals and help with dish. Perks include shift meals, $250 referral rewards and scholarships of up to $2,000 a year for nursing students.",
+  "pay": {
+   "low": 16.25,
+   "high": null,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f091",
+  "about": "hourly and yearly both",
+  "text": "Legal Secretary\nPay: $28.85 per hour / $60,000 per year\n37.5 or 40 hours a week depending on the practice group\n\nSupport three litigators with filings, calendars and correspondence. Firm of 25 attorneys in Omaha.",
+  "pay": null
+ },
+ {
+  "id": "f092",
+  "about": "sister role's pay",
+  "text": "Pharmacy Clerk\n\nWe're also hiring pharmacy technicians at $22-$26 per hour; see the separate listing. The clerk rings up customers, files hard copies and keeps the waiting area neat. No license needed for the clerk job. Pay: competitive.",
+  "pay": null
+ },
+ {
+  "id": "f093",
+  "about": "legal transparency sentence",
+  "text": "Product Designer, Growth\n\nYou'll partner with PMs on onboarding, pricing pages and checkout (we moved average order value from $48 to $61 last year).\n\nIn accordance with applicable law, the expected annual base salary for this position is between $128,000 and $156,000. Actual pay depends on skills and experience. This role is also eligible for a 10% bonus target and an annual learning budget of $2,000.",
+  "pay": {
+   "low": 128000,
+   "high": 156000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f094",
+  "about": "pay only for one state",
+  "text": "Technical Writer, Remote US\n\nDocument our APIs and keep the changelog honest.\n\nFor candidates residing in Colorado, the salary range is $88,000 to $104,000 per year. Compensation for other locations varies and will be discussed with your recruiter.",
+  "pay": null
+ },
+ {
+  "id": "f095",
+  "about": "single salary",
+  "text": "Executive Director, Larkmoor Community Theatre\n\nLarkmoor is a 280-seat nonprofit house with an annual budget of $1.4 million and six year-round staff. The Executive Director leads fundraising (our annual fund brings in about $350,000), board relations and operations.\n\nThe salary for this position is $92,000. Benefits include health insurance and three weeks of vacation.\n\nTo apply, send a letter and resume by April 15.",
+  "pay": {
+   "low": 92000,
+   "high": 92000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "f096",
+  "about": "up to, hourly",
+  "text": "CNC Machinist\nPrecision shop in Rockford is hiring a day-shift machinist.\nPay: Up to $34.00 per hour\nSchedule: Mon-Thu 10s, overtime optional\n- 3+ years on Haas or Mazak\n- Own basic hand tools ($300 annual tool allowance)\n- Read prints and hold tenths",
+  "pay": {
+   "low": null,
+   "high": 34,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f097",
+  "about": "pay for overtime cases, wages of clients",
+  "text": "Job Coach, Supported Employment\n\nThe people you coach earn between $14 and $17 an hour at grocery stores, laundries and hotels. You help them get there on time and do well. Our own pay is reviewed yearly and depends on your education and experience.",
+  "pay": null
+ },
+ {
+  "id": "f098",
+  "about": "employer benefit amount",
+  "text": "Program Assistant, Kestrel Youth Services\n\nCompensation and Benefits\nWe contribute $780 per month toward your health premium and $2,400 a year to your retirement account. 15 vacation days, 11 holidays, and a week off in December.\n\nTo apply, email a resume and three references.",
+  "pay": null
+ },
+ {
+  "id": "f099",
+  "about": "pay after predecessor-like history",
+  "text": "Office Manager, small law firm\n\nLast year we paid this position $24 an hour. We've raised it: the job now pays $27.50 an hour, 40 hours a week. You'll handle billing (we invoice at $325 an hour), scheduling and vendor calls. Two attorneys, one paralegal, one friendly dog.",
+  "pay": {
+   "low": 27.5,
+   "high": 27.5,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "f100",
+  "about": "predecessor's salary",
+  "text": "Development Manager, Hollin Arts Center\n\nThe previous manager's salary was $71,000 a year. The board is reviewing what the position should pay now that the duties include events, and we will share a figure with finalists.",
+  "pay": null
+ }
+]

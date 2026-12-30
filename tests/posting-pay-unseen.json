@@ -1,0 +1,722 @@
+[
+ {
+  "id": "u01",
+  "about": "pay the same everywhere despite several places",
+  "text": "Pharmacy Technician (3 openings: Akron, Canton, Massillon)\n\nAll three stores pay the same: $19.25 - $23.00 per hour.\n\nWe're an independent pharmacy group that has been around since 1961. You'll fill, count, run the register and call insurers. Certified techs only, or certified within 6 months; we pay the $129 exam fee.",
+  "pay": {
+   "low": 19.25,
+   "high": 23,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u02",
+  "about": "Compensation: from; revenue",
+  "text": "Office Manager, small law firm, Spokane\n\nCompensation: From $58,000 a year\n\nTwo attorneys, one paralegal, and you. You'd handle billing (about $80,000 a month goes out), trust account reconciliation, and front desk coverage at lunch. Clio experience is a big help. Paid parking downtown, worth $165 a month.",
+  "pay": {
+   "low": 58000,
+   "high": null,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u03",
+  "about": "annualized hiring range vs none; reports pay grade code",
+  "text": "Oakhaven State University\nAssistant Director of Admissions\nClassification: Professional 0450 / Level 3\nAdvertised Salary Range: $59,000.00 - $64,500.00\nFTE: 1.0\nPosition Number: 00072210\n\nPlans recruitment travel (budget of $48,000), reads 900 applications each cycle, and coordinates two visit days. Bachelor's required, master's preferred. Some nights and weekends.",
+  "pay": {
+   "low": 59000,
+   "high": 64500,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u04",
+  "about": "heading then amount next line; sign-on bonus",
+  "text": "Dental Hygienist\nMarlowick Family Dentistry - Toledo, OH\nFull-time\n\nPay\n$38.00 - $44.50 an hour\n\nJob type\nFull-time\n\nBenefits\nDental insurance\n401(k) matching up to $2,500 per year\n$3,000 sign-on bonus after 90 days\n\nFull job description\nWe are a two-doctor practice looking for a hygienist who likes to take time with patients. Digital x-ray and Eaglesoft experience preferred.\nOhio license required.",
+  "pay": {
+   "low": 38,
+   "high": 44.5,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u05",
+  "about": "part-time vs full-time rates differ",
+  "text": "Pharmacist, Independent Retail\nFull-time (36 hrs): $62.00 per hour with benefits\nPart-time (under 24 hrs): $66.00 per hour, no benefits\n\nWe fill about 220 scripts a day with two techs on at all times. No drive-through. Closed Sundays. Annual sales of $9M.\nState license in good standing and immunization certificate.",
+  "pay": null
+ },
+ {
+  "id": "u06",
+  "about": "no pay; 'competitive'; revenue and 401k",
+  "text": "Regional Sales Manager\nThornmere Packaging\n\nThornmere is a $480 million packaging company with plants in six states.\n\nYou will lead 8 reps with a combined quota of $32M.\n\nWe offer\n- Competitive base salary and bonus\n- Company car\n- 401(k) with a match up to $8,000\n\nApply with a resume by October 15.",
+  "pay": null
+ },
+ {
+  "id": "u07",
+  "about": "amount in title; liability numbers",
+  "text": "Welder/Fabricator $27-$33/hr (Wichita)\n\nShop makes hoppers and conveyors for grain elevators. MIG mostly, some TIG on stainless. Read prints, run a brake, pass a 3G test on day one.\nWe're 14 guys and nobody has quit since 2021.\nHealth insurance costs you $42 per week for single coverage.\nText a picture of your work.",
+  "pay": {
+   "low": 27,
+   "high": 33,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u08",
+  "about": "LinkedIn slash style K/yr",
+  "text": "Civil Engineer, PE\nOxmere Consultants · Columbus, OH (On-site)\n$98K/yr - $125K/yr · Full-time · Mid-Senior level\n\nAbout the job\nYou'll lead stormwater design for municipal clients with construction budgets from $500K to $20M. Seal drawings, manage two EITs, and attend the occasional evening council meeting.\n\nRequirements\nPE in Ohio or ability to get it by comity in 6 months\nCivil 3D, HydroCAD",
+  "pay": {
+   "low": 98000,
+   "high": 125000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u09",
+  "about": "per annum wording; dollars spelled USD prefix",
+  "text": "Research Scientist, Protein Biochemistry\nHalvenbrook Therapeutics, Durham NC\n\nHalvenbrook is advancing two programs toward the clinic, backed by $110 million from leading investors.\n\nYou will design purification strategies, characterize constructs by SEC-MALS and mass spec, and mentor one associate. PhD with 2+ years or MS with 7+.\n\nPay range: USD 118,000 to USD 142,000 per annum.\nRelocation assistance of up to USD 10,000 is available.",
+  "pay": {
+   "low": 118000,
+   "high": 142000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u10",
+  "about": "NYC only range",
+  "text": "Associate Editor, Food\nRemote or New York\n\nWrite, assign and edit eight stories a week. Freelance budget: $6,000 a month.\n\nFor candidates based in New York City, the salary range is $72,000 to $80,000 per year.\n\nSend three clips.",
+  "pay": null
+ },
+ {
+  "id": "u11",
+  "about": "per visit pay",
+  "text": "Home Health Physical Therapist, PRN\n$80 - $95 per visit; start of care $120 per visit\nChoose your own schedule. Territory is the north side of San Antonio.\nTexas PT license, 1 year of experience, own car.\nMileage paid at $0.60.",
+  "pay": null
+ },
+ {
+  "id": "u12",
+  "about": "not to exceed; union dues",
+  "text": "School Bus Aide\nStonecroft Central Schools\nCivil service: non-competitive\nWork year: 10 months, 5 hours per day\nPay rate: Not to exceed $19.10/hour\nUnion dues: $11.40 per pay period\nAssist students with disabilities boarding and riding. Fingerprint clearance needed ($102.25, reimbursed).",
+  "pay": {
+   "low": null,
+   "high": 19.1,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u13",
+  "about": "k range with one k; revenue and funding",
+  "text": "Senior Product Designer (Remote, US)\n\nAbout Quillbarrow\nQuillbarrow makes scheduling software for independent veterinary clinics. We closed a $42M Series B last spring and passed $18M in ARR in August.\n\nWhat you'll do\n• Own the design of our intake flow end to end\n• Run weekly research sessions with clinic staff\n• Partner with 6 engineers and 1 PM\n\nWhat you bring\n• 5+ years designing web products\n• A portfolio that shows how you think\n\nCompensation\nThe base salary range for this role is $145-165K, plus equity. You'll also get a $1,500 home office budget and $100/month for internet.",
+  "pay": {
+   "low": 145000,
+   "high": 165000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u14",
+  "about": "bare salary heading, no amount; job code numbers",
+  "text": "Position: Electrician, Facilities\nReq ID: 78000\nBuilding: 45000 Science Drive\nSalary Range:\nCommensurate with experience\nDepartment: Plant Operations\nReports to: Manager, Trades\nHours: 6:30 - 3:00\nLife insurance: $50,000 at no cost\nVoltage: up to 13,800 V\nJourneyman license required.",
+  "pay": null
+ },
+ {
+  "id": "u15",
+  "about": "range without second dollar sign; date looks like range",
+  "text": "Seasonal Park Ranger Aide\nSeason: May 15 - September 30\nCompensation: $18.50 - 21.25 hourly\nUniforms provided; $150 boot reimbursement\nCampsite fees you will collect: $20 - $35 a night\nMust be 18 with a valid license. Bear safety training is given the first week.",
+  "pay": {
+   "low": 18.5,
+   "high": 21.25,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u16",
+  "about": "similar jobs list only",
+  "text": "Physical Therapist Assistant\nOutpatient clinic, Fargo, ND\nFull-time\n\nTreat 12-14 patients a day under the direction of a PT. PTA license needed. New grads welcome.\n\nPeople also viewed\nPhysical Therapist Assistant, Skylark Rehab: $29 - $35 an hour\nRehab Aide, Prairie Loom Therapy: $17 an hour\nOccupational Therapy Assistant, Skylark Rehab: $30 - $36 an hour",
+  "pay": null
+ },
+ {
+  "id": "u17",
+  "about": "nonbreaking spaces, en dash",
+  "text": "Speech Language Pathologist (CCC-SLP)\nPine Tarn Rehabilitation\nHourly range: $46.25 – $58.75 per hour\nCEU allowance: $750 annually\nProductivity expectation 80%. Two buildings, 12 miles apart, mileage paid at the IRS rate.",
+  "pay": {
+   "low": 46.25,
+   "high": 58.75,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u18",
+  "about": "minimum wage notice only",
+  "text": "Cashier / Stocker\nPumpkinvine Market\n\nPart-time, 15-25 hours a week. Ring up customers, stock shelves, sweep. Must be 16 or older.\n\nWage: discussed at interview\n\nPosted as required by law: The minimum wage in this city is $16.90 per hour as of January 1, 2026.",
+  "pay": null
+ },
+ {
+  "id": "u19",
+  "about": "no dollar sign amounts",
+  "text": "HVAC Service Tech\nPay: 28 - 36 per hour DOE\nCompany van and gas card\nTool allowance 600 per year\nEPA 608 required, 3 yrs minimum residential\nTruck stock worth 8,000 is your responsibility",
+  "pay": {
+   "low": 28,
+   "high": 36,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u20",
+  "about": "daily rate contract",
+  "text": "Contract Video Editor, 6 weeks\nDay rate: $550/day (10 hours)\nProject budget: $180,000\nPremiere, After Effects, and calm. Work from our Burbank edit bays. Kit fee $75/day if you bring your own system.",
+  "pay": null
+ },
+ {
+  "id": "u21",
+  "about": "benefits value inflates; no salary",
+  "text": "Police Officer (Lateral)\nCity of Gannet Rock\n\nLATERAL INCENTIVE: $25,000\nEducation incentive: $200 - $400 per month\nUniform allowance: $1,250 per year\nCity-paid health insurance valued at $21,600 a year\n\nSalary per the current bargaining agreement, posted on the city website.\n\nTwo years of patrol experience and a current POST certificate.\nTesting date: 09/12/2026",
+  "pay": null
+ },
+ {
+  "id": "u22",
+  "about": "per day pay",
+  "text": "Substitute Teacher\nRavenglass Public Schools\n\nRate: $165 per day; $190 per day after 20 days in the same assignment\nHalf days are paid at half the rate.\nBachelor's degree in any field. Fingerprints ($55) at your cost.\nSubs choose jobs through our online system.",
+  "pay": null
+ },
+ {
+  "id": "u23",
+  "about": "maximum wording",
+  "text": "Forklift Operator, freezer warehouse. We supply gear rated to -20. Four tens, Tuesday to Friday. Pay goes as high as $24.50 per hour depending on experience. Perfect attendance earns a $300 gift card each quarter. Apply in person, 1900 Kettleson Pkwy, Dock 6.",
+  "pay": {
+   "low": null,
+   "high": 24.5,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u24",
+  "about": "weekly travel-like range; no housing; unit wk",
+  "text": "Live-in Nanny, two children (3 and 6)\n$1,400-1,600/wk on the books\nPrivate room and bath. Five days, weekends off.\nUse of family car. Swim and CPR required.\nWe also give two weeks paid vacation and a $100 a month phone contribution.\nReferences and background check. Agency fee is ours, not yours.",
+  "pay": {
+   "low": 1400,
+   "high": 1600,
+   "unit": "week"
+  }
+ },
+ {
+  "id": "u25",
+  "about": "decimals and /Yr. government; monthly insurance cap",
+  "text": "CITY OF HARNLEY FALLS\ninvites applications for the position of:\nBuilding Inspector II\n\nSALARY: $68,411.20 - $91,852.80 /Yr.\nOPENING DATE: 03/02/2026\nCLOSING DATE: 03/27/2026 05:00 PM\n\nTHE POSITION\nUnder general supervision, performs inspections of residential and commercial structures for compliance with adopted codes.\n\nESSENTIAL FUNCTIONS\nInspects footings, framing, and final construction. Issues correction notices. Reviews permits for projects valued up to $5,000,000.\n\nMINIMUM QUALIFICATIONS\nHigh school diploma or GED and four years of experience in the building trades.\nICC certification within 12 months of hire.\n\nBENEFITS\nThe City pays up to $1,480 per month toward medical, dental and vision premiums.\nEleven paid holidays.",
+  "pay": {
+   "low": 68411.2,
+   "high": 91852.8,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u26",
+  "about": "day and night shifts pay differently",
+  "text": "Machine Operator - Nettleford Plastics\n1st shift: $20.00/hr\n2nd shift: $21.50/hr\n3rd shift: $22.75/hr\nAll shifts are hiring. 8 hour shifts, overtime after 40.\n$750 bonus after 60 days.\nRun and clean injection presses, check parts, keep your area safe.",
+  "pay": null
+ },
+ {
+  "id": "u27",
+  "about": "per mile pay plus weekly average",
+  "text": "OTR Truck Driver, Class A\n$0.62 per mile, all miles\nDetention $20/hour after the first two hours\nAverage driver runs 2,400 miles a week\n$6,000 sign-on paid over 6 months\nPet friendly, no-forced dispatch, home every 14 days",
+  "pay": null
+ },
+ {
+  "id": "u28",
+  "about": "pay given only for Colorado",
+  "text": "Customer Success Manager (Remote - US)\n\nFoldersnap helps property managers handle paperwork. You'd own 45 accounts worth $3.5M in renewals.\n\nRequirements: 3+ years in customer success at a software company.\n\nColorado applicants: the base salary range for this role in Colorado is $78,000 - $96,000. Pay in other locations will differ.",
+  "pay": null
+ },
+ {
+  "id": "u29",
+  "about": "tips included in hourly amount",
+  "text": "Servers wanted - Bramblecourt Grill\n\nOur servers make $30-$45/hr with tips!\n\nNights and weekends, fast pace, pooled house. Entrees run $22 to $48. TABC card required. Interviews Tuesday and Wednesday 2-4pm.",
+  "pay": null
+ },
+ {
+  "id": "u30",
+  "about": "internship stipend vs housing; pay not said",
+  "text": "Summer Marine Education Intern\n\nDates: June 1 - August 21, 2026\nHousing: shared cabin (valued at $1,800)\nFood stipend: $75 per week\nTravel: up to $400\n\nLead tide pool walks, feed the touch tank animals, clean the touch tank. Camp costs families $525 a week, so parents have high hopes.\nCollege credit available.",
+  "pay": null
+ },
+ {
+  "id": "u31",
+  "about": "pounds",
+  "text": "Partnerships Lead (London office, reports to Chicago)\nSalary: £58,000 – £66,000 per year\nOur US headquarters is hiring this role for our new London team. You'll manage partners worth $5 million in yearly bookings. Right to work in the UK is needed. Two trips to Chicago a year.",
+  "pay": null
+ },
+ {
+  "id": "u32",
+  "about": "minimum wage notice alongside stated pay",
+  "text": "Dishwasher, evenings\n$18 an hour, plus a meal every shift\n4:30 to close, about 11\nClosed Sundays and Mondays\n\nNotice: The state minimum wage is $15.00 per hour. We are an equal opportunity employer.",
+  "pay": {
+   "low": 18,
+   "high": 18,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u33",
+  "about": "similar jobs list with other pay",
+  "text": "Bookkeeper\nTansley & Orde Plumbing Supply, Macon, GA\n$26 - $30 an hour - Part-time\n\nQuickBooks Desktop, payables, receivables, sales tax for two states. About 24 hours a week.\n\nSimilar jobs\nAccounting Clerk - Brackwell Foods - $19 - $22 an hour\nStaff Accountant - Upper Linden Partners - $61,000 - $70,000 a year\nController - Dunmarsh Group - $125,000 a year",
+  "pay": {
+   "low": 26,
+   "high": 30,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u34",
+  "about": "base unstated; OTE with quota in heading",
+  "text": "Enterprise Account Executive\nLocation: Chicago or remote\n\nCompensation\n$260,000 on-target earnings (50/50 split)\n\nQuota\n$1.3M new ARR\n\nYou'll sell to CFOs at companies with $1B+ in revenue. Seven years of full-cycle selling. Four of our nine AEs beat plan last year.",
+  "pay": null
+ },
+ {
+  "id": "u35",
+  "about": "amount after many lines, wordy; street number",
+  "text": "Groundskeeper\nSaltern Hill Memorial Park\n18500 Old Quarry Road\n\nOur groundskeepers care for 70 acres of lawn, trees and markers. The work is outdoors in all weather and asks for tact around grieving families.\n\nYou will mow, trim, plant, set up for services and keep the equipment running. Most of our mowers are zero-turn and cost $14,000 each, so we train carefully.\n\nA valid driver license is needed. No experience is needed.\n\nHours are 7 to 3:30, Monday to Friday.\nWe pay nineteen-fifty ($19.50) an hour to start, reviewed at 90 days.",
+  "pay": {
+   "low": 19.5,
+   "high": null,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u36",
+  "about": "lowercase k both sides; quota for others",
+  "text": "Marketing Operations Manager\n\nHi, we're Lumenvetch. 80 people, profitable, $22m revenue.\n\nYou'd run HubSpot and Salesforce, manage a paid media budget of $400k a quarter and build the reports the sales team lives by.\n\n$95k-$112k + 401k w/ 4% match\n\nRemote anywhere in the US, core hours 11-3 Eastern.",
+  "pay": {
+   "low": 95000,
+   "high": 112000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u37",
+  "about": "starting at; tuition; customer prices",
+  "text": "Barista - Copperlark Coffee, Boise ID\n\nStarting at $15.50 per hour. Free drinks on shift.\n\nWe're a small shop (our pour overs are $6 and worth it) and we need someone for mornings, 5:30am to 11:30am, Thursday through Monday. You should be able to lift 40 lbs and stay friendly before sunrise.\n\nAfter six months you can use our $1,200 a year education fund.\n\nTo apply: bring a resume to the counter after 1pm.",
+  "pay": {
+   "low": 15.5,
+   "high": null,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u38",
+  "about": "tip-free hourly; customer price near rate",
+  "text": "Dog Groomer's Assistant\n\nYou'll bathe, dry and brush 8-10 dogs a day. A full groom here is $85 to $140, but this is a flat hourly job at $17/hour, no commission and we don't take tips.\n\nSaturdays are a must. Bites happen; we have good insurance.",
+  "pay": {
+   "low": 17,
+   "high": 17,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u39",
+  "about": "old-year range vs. new range ambiguous",
+  "text": "Library Associate\nSalary: $44,000 - $49,000\nHours: 37.5 per week\n\nHelp patrons, run story time and manage holds. Bachelor's degree preferred.\n\nCompensation information\nThe pay range for this position is $47,500 - $53,200 annually.\n\nApplications close 11/30/2026.",
+  "pay": null
+ },
+ {
+  "id": "u40",
+  "about": "three locations with different pay",
+  "text": "Store Manager\nOpenings in three markets:\nSeattle, WA: $78,000 - $88,000\nBoise, ID: $62,000 - $70,000\nSpokane, WA: $66,000 - $74,000\n\nYou'll run a store with $4M in yearly sales, hire a team of 15 and work one weekend day.",
+  "pay": null
+ },
+ {
+  "id": "u41",
+  "about": "California vs. other states ranges",
+  "text": "Benefits Analyst - Remote\n\nJoin a 12-person HR team that serves 5,200 employees.\n\nPay\nCalifornia, New York and Washington: $84,000 - $101,000 per year\nAll other states: $73,000 - $89,000 per year\n\nRequires 3 years in benefits and good knowledge of ERISA and COBRA. Open enrollment is busy, so no vacations in November.",
+  "pay": null
+ },
+ {
+  "id": "u42",
+  "about": "shift differential alongside one base",
+  "text": "CNA - Nights\nWrenhaven Care Center\n\nBase rate: $20.75/hour\nShift differential: additional $2.50/hour nights, $1.75/hour weekends\nSign-on: $1,500\n\n12-hour shifts, 7p-7a, every other weekend. 1:9 ratio on the memory wing.\nCurrent state certification and TB test required.",
+  "pay": {
+   "low": 20.75,
+   "high": 20.75,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u43",
+  "about": "weekly gross with taxed hourly plus stipend, travel nurse",
+  "text": "Travel RN - Med Surg - 13 weeks - Duluth, MN\n$2,310/week total package\nIncludes $1,190 weekly tax-free housing and meals\nTaxable rate $31.11/hr\nStart 1/18, nights, 3x12\nCompletion bonus $500\nCompact license accepted",
+  "pay": null
+ },
+ {
+  "id": "u44",
+  "about": "monthly single, craigslist",
+  "text": "On-site apartment caretaker wanted, 24 units\nSalary $2,800/month plus free 1BR apartment (rents for $1,350)\nLight repairs, snow, showings, trash day\nMust be handy and get along with people\nNo smokers please. Background check required",
+  "pay": {
+   "low": 2800,
+   "high": 2800,
+   "unit": "month"
+  }
+ },
+ {
+  "id": "u45",
+  "about": "levels I/II/III with different pay",
+  "text": "County of Lindenmarsh\nSocial Worker I/II/III\n\nSocial Worker I: $27.14 - $33.01 hourly\nSocial Worker II: $29.90 - $36.35 hourly\nSocial Worker III: $32.96 - $40.07 hourly\n\nThe level offered depends on education and experience. Social Worker III requires an MSW.\nMileage is paid. Bilingual pay of $50 per pay period.\nApply by 5:00 PM on 2/20/2026.",
+  "pay": null
+ },
+ {
+  "id": "u46",
+  "about": "same range repeated in rounded k form",
+  "text": "Title: Data Engineer II\nSalary: $120k - $140k\n\nKestrelmoor Logistics moves $2B of freight a year and the data team sits between ops and finance.\n\nStack: Snowflake, dbt, Airflow, Python.\n\nWhat we offer\nBase pay of $120,000 to $140,000, 20 days PTO, and a $2,000 learning budget.",
+  "pay": {
+   "low": 120000,
+   "high": 140000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u47",
+  "about": "sign-on bonus and differentials only",
+  "text": "Registered Nurse - ICU\nMarsh Lantern Medical Center\n\nUp to $20,000 sign-on bonus for experienced RNs!\nNight differential $5.50/hour\nWeekend differential $4.00/hour\nCharge pay $2.00/hour\nUp to $5,250 per year in tuition help\n\n24-bed mixed ICU, 1:2 ratio, Magnet designated.\nBLS and ACLS. Two years of critical care.\nPay is based on years of experience.",
+  "pay": null
+ },
+ {
+  "id": "u48",
+  "about": "stipend for coach only",
+  "text": "Volunteer Assistant Coach, Girls Volleyball\nHollowbridge High School\n\nThis is a volunteer position. A season stipend of $1,500 may be offered to help with costs. The booster club raises about $12,000 a year.\n\nSeason: August 10 - November 7. Practices daily 3:15 to 5:30.\nConcussion and first aid certificates needed.",
+  "pay": null
+ },
+ {
+  "id": "u49",
+  "about": "k with decimals",
+  "text": "Registrar | Birdlace Museum of Craft\n\nStatus: Full time, exempt\nSalary: $57.5K–$63K\nCollection insured value: $88M\n\nThe registrar manages loans, couriers and condition reports for about 14 exhibitions over two years. We host 90,000 visitors a year. TMS experience required. MA in museum studies or 4 years of equal experience.",
+  "pay": {
+   "low": 57500,
+   "high": 63000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u50",
+  "about": "per class pay",
+  "text": "Yoga instructor for a neighborhood studio, Asheville. We need someone for Tuesday and Thursday 6pm and Saturday 9am. Pay is $45 per class plus $3 for each student over ten. Drop-ins are $20 and memberships are $119 a month. RYT-200 and your own liability insurance please.",
+  "pay": null
+ },
+ {
+  "id": "u51",
+  "about": "sales price and savings; '$100K' dreams no base",
+  "text": "Solar Consultant - $100K+ POTENTIAL FIRST YEAR!!!\n\nAre you coachable? Are you hungry? Our top closers cleared $250,000 last year.\nSet your own hours. Homeowners save $1,400 a year on average, so it sells itself.\nPaid training. Must have a smartphone and reliable car.\nText SOLAR to schedule a group interview.",
+  "pay": null
+ },
+ {
+  "id": "u52",
+  "about": "pay per hour with bi-weekly pay dates",
+  "text": "Front Desk Agent\nThe Pellingham Inn\nHourly pay: $16.75\nPay frequency: Bi-weekly\nEmployee room rate: $49 per night\nShifts: 7a-3p and 3p-11p, same pay for both\nGreet guests, handle cash up to $1,000, answer phones.",
+  "pay": {
+   "low": 16.75,
+   "high": 16.75,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u53",
+  "about": "payroll processed amounts",
+  "text": "Payroll Specialist\n\nProcess bi-weekly payroll of $1.8 million for 640 hourly and salaried employees in 9 states. Handle garnishments, retro pay and W-2s. Answer questions from employees who make anywhere from $17 an hour to $240,000 a year, with equal patience.\n\nADP Workforce Now needed. FPC a plus.\nOn site in Grand Rapids three days a week.",
+  "pay": null
+ },
+ {
+  "id": "u54",
+  "about": "hiring manager's budget wording; ESOP",
+  "text": "Controller at a 60-person employee-owned machine shop. We've budgeted $115,000 to $130,000 for base salary, and the ESOP contribution has run about 12% of pay on top of that. You'd own the close, the line of credit ($3 million, rarely drawn) and an audit in March. The person leaving is retiring after 22 years and will overlap with you for two months.\n\nMust have: job costing, 7+ years, patience with an old ERP.\nNice to have: CPA.",
+  "pay": {
+   "low": 115000,
+   "high": 130000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u55",
+  "about": "company-wide pay span, not this job's",
+  "text": "Merchandiser\n\nAt Larkspur Beverage, our jobs pay anywhere from $17 an hour to $150,000 a year, and we promote from within: half of our managers began in the warehouse.\n\nAs a merchandiser you'll stock displays at 10 stores a day. You need a car, a phone, and to be up early.\n\nMileage reimbursed. $500 referral bonus.",
+  "pay": null
+ },
+ {
+  "id": "u56",
+  "about": "school annual salary with contract days, stipend",
+  "text": "Elderbrook Unified School District\nAssistant Principal, Middle School\n\nContract: 215 days\nSalary: $104,560\nDoctoral stipend: $2,000 per year\nDistrict enrollment: 11,400\nGeneral fund budget: $162,000,000\n\nThe assistant principal oversees student conduct, attendance, and evaluation of roughly 22 teachers. Administrative credential required at time of application. Three current letters of recommendation.\nInterviews the week of June 8.",
+  "pay": {
+   "low": 104560,
+   "high": 104560,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u57",
+  "about": "base stated separately from OTE",
+  "text": "Account Executive, Mid-Market\nBexwater Software - Denver, CO\n\nThe territory: Mountain West, 200-1,000 employee companies, average deal $35K.\n\nBase salary: $80,000 - $90,000\nCommission is uncapped and paid monthly on top of base.\n\nWhat we look for\n- 3 years closing B2B software\n- Track record against a $750K+ annual quota\n- Comfortable on the phone",
+  "pay": {
+   "low": 80000,
+   "high": 90000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u58",
+  "about": "budget and grant sized like a salary",
+  "text": "Development Director\nChildren's theater, Madison, WI\n\nYou'd raise $65,000 - $85,000 a year in individual gifts, renew a $40,000 state arts grant and run one gala. We have a staff of five and a budget of $720,000.\n\nPlease include your salary needs in your cover letter.",
+  "pay": null
+ },
+ {
+  "id": "u59",
+  "about": "total compensation only",
+  "text": "Engineering Manager, Payments\n\nTotal compensation for this role is $310,000 - $390,000, made up of salary, stock and bonus.\n\nYou'll manage 7 engineers and be on the hook for a system that moves $4M an hour. We're in Palo Alto on Tuesdays, Wednesdays and Thursdays.\n\n8+ years building software, 3+ managing the people who do.",
+  "pay": null
+ },
+ {
+  "id": "u60",
+  "about": "greater-than wording 'at least'",
+  "text": "We're hiring an electrician (journeyman) for a crew that does mostly schools and clinics. You'll make at least $41 an hour, more with foreman experience. Per diem of $60 when we work out of town, which is maybe three weeks a year. Bring your card and hand tools, we have the rest. Our bonding capacity is $15 million so there's steady work through 2028.",
+  "pay": {
+   "low": 41,
+   "high": null,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u61",
+  "about": "one-sided Up to; referral bonus",
+  "text": "CDL A DRIVERS - HOME DAILY\nUp to $32/hr!!\nTanker endorsement a plus. No touch freight. 2022 or newer Freightliners.\n$1,000 referral bonus for every driver you bring us.\nCall the yard at 4410 Spindle Rd. between 7am and 4pm, ask for dispatch",
+  "pay": {
+   "low": null,
+   "high": 32,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u62",
+  "about": "tables pasted as tab text",
+  "text": "Job Details\nTitle\tCustodian, Night\nLocation\tBirchmere Elementary\nHours\t3:00 PM - 11:30 PM\nDays per year\t260\nStarting Pay\t$17.85 per hour\nPosting closes\tMay 8, 2026\nBond project\t$38,500,000 (new building opens August)\n\nCleans classrooms, restrooms and gym. Boiler license a plus or willing to get one within a year; the district pays the $90 test fee.",
+  "pay": {
+   "low": 17.85,
+   "high": null,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u63",
+  "about": "commission included yearly",
+  "text": "Roofing Sales Rep\n\nEARN $90,000 - $180,000 A YEAR\n100% commission, paid weekly\n\nWe knock doors after hail storms, meet with adjusters and sign jobs. Average job is $16,500. Leads provided for your first month. Must have a truck, a ladder and thick skin.",
+  "pay": null
+ },
+ {
+  "id": "u64",
+  "about": "training pay then different regular pay",
+  "text": "Call Center Rep\nWork from home after training\n\n$16.00/hr during training (4 weeks)\n$18.50/hr after training\n\nAnswer billing questions for a water utility with 300,000 customers. Quiet room and wired internet needed. $50 monthly internet credit.",
+  "pay": null
+ },
+ {
+  "id": "u65",
+  "about": "no money at all",
+  "text": "Church Organist\nSundays, 9:30 and 11, and choir practice on Wednesday nights\nTwo-manual pipe organ, rebuilt in 2009\nPaid position, four weeks off per year\nPlease send a recording of one hymn and one prelude",
+  "pay": null
+ },
+ {
+  "id": "u66",
+  "about": "commission plus salary total in range",
+  "text": "Personal Trainer at a busy independent gym. Full-time trainers here take home $55,000 to $75,000 a year including commission on package sales. Sessions sell for $70 to $95 an hour. We want a current NASM or ACE cert and some evidence that you like people. Free membership for you and one other person.",
+  "pay": null
+ },
+ {
+  "id": "u67",
+  "about": "asks past expectations to be ignored; old rate",
+  "text": "Lead Preschool Teacher\n\nWe just raised our rates! What used to be $17 an hour is now $20 - $23 an hour for lead teachers.\n\nClover Nook is a 60-child center with a big yard and a full-time cook. Your own children attend at half price (regular tuition is $1,150 a month).\n\nYou need a CDA or higher and 12 months in a licensed classroom.",
+  "pay": {
+   "low": 20,
+   "high": 23,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u68",
+  "about": "range with /yr on the end only; retention bonus",
+  "text": "RN Case Manager - Home Health\nMeadowquill Home Care\nTulsa, OK\n\n*** $5,000 sign on bonus - $2,500 at 90 days, $2,500 at one year ***\n\nSalary: $78,000-$88,000/yr\nSchedule: Monday-Friday, on-call every sixth weekend\n\nYou will manage a caseload of about 25 patients, complete OASIS assessments and work closely with therapy.\nRequirements:\nActive Oklahoma RN license\nOne year of home health\nReliable car, mileage paid",
+  "pay": {
+   "low": 78000,
+   "high": 88000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u69",
+  "about": "first year average earnings with tips and gratuities",
+  "text": "Move Crew Member. We load, drive and unload for families all around Raleigh. Our movers average $23 to $29 an hour once tips are counted, and the good ones do better in summer. You must lift 75 pounds, pass a drug screen and be nice to people having a hard day. A two bedroom move costs about $900.",
+  "pay": null
+ },
+ {
+  "id": "u70",
+  "about": "hourly and salary options for the same job",
+  "text": "Dental Office Lead. We're flexible about how you're paid: $30 - $35 an hour if you'd rather be hourly, or $65,000 - $72,000 a year if you'd rather be salaried. You'd handle the schedule, insurance claims and the morning huddle. Dentrix experience needed. Four day week, Monday to Thursday, 7 to 5.",
+  "pay": null
+ },
+ {
+  "id": "u71",
+  "about": "pay differs by certification step",
+  "text": "EMT / Paramedic\nThree Forks Ambulance\n\nEMT-B $19.40/hr\nAEMT $22.10/hr\nParamedic $28.75/hr\n\n24/72 schedule. About 9 calls per shift. New station opened last year ($3.1M).",
+  "pay": null
+ },
+ {
+  "id": "u72",
+  "about": "en dash no spaces with trailing k",
+  "text": "Project Manager, Commercial Interiors\nLocation: Nashville\nComp: 105–130k base\nTruck allowance: $700 a month\nProjects: $1–12M, mostly medical office\nBonus: discretionary; last year averaged $9k\n\nYou'll take jobs from award to punch list. Five years as a PM for a GC. Procore. Good with cranky architects.",
+  "pay": {
+   "low": 105000,
+   "high": 130000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u73",
+  "about": "between X and Y in a paragraph; client assets",
+  "text": "We are looking for an experienced paraplanner to join our nine-person firm in Overland Park. You'll support two lead advisors who together look after about $310 million for 140 households, preparing plans in eMoney, running meeting prep and following up on open items. We expect to pay between $62,000 and $74,000 a year depending on how much planning work you have done. We close at noon on Fridays in the summer, put 4% into your 401(k) whether or not you contribute, and pay CFP exam fees (about $1,000) for anyone who wants to sit. If this sounds like you, send a resume and a short note about a plan you were proud of.",
+  "pay": {
+   "low": 62000,
+   "high": 74000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u74",
+  "about": "hourly and yearly equivalents",
+  "text": "Administrative Assistant II\nGorsefield Community College\n\nPay: $23.56 per hour ($49,005 annually)\nFull-time, 40 hours per week, 12 months\n\nSupports the dean and 30 faculty members. Tracks a $210,000 supply budget.\nAssociate's degree and two years of office work.\nSearch closes when 50 applications are in.",
+  "pay": null
+ },
+ {
+  "id": "u75",
+  "about": "Canadian dollars",
+  "text": "Technical Writer\nRemote (Vancouver, BC or US Pacific time zone)\n\nSalary: CAD $88,000 - $104,000\n\nYou will write API guides for developers who are in a hurry. Benefits include 4 weeks of vacation and a $1,000 health spending account.",
+  "pay": null
+ },
+ {
+  "id": "u76",
+  "about": "weekly salary, single; day count",
+  "text": "Line Cook needed for busy lunch place downtown. Mon-Fri only, off by 4, no nights ever. $950 a week, paid every Friday by check. Must know grill and fryer. Our average ticket is $14 so it's volume, not fancy plating. Come by 212 Orrin St after 2:30 and ask for the kitchen manager.",
+  "pay": {
+   "low": 950,
+   "high": 950,
+   "unit": "week"
+  }
+ },
+ {
+  "id": "u77",
+  "about": "plus sign after amount; age and count numbers",
+  "text": "Warehouse Associate - 2nd shift\n$19+/hr | Weekly pay | Overtime available\n\nPick, pack and load for a 350,000 sq ft distribution center in Joliet.\n- 18 or older\n- Stand 10 hours\n- Steel toes required ($125 yearly boot voucher)",
+  "pay": {
+   "low": 19,
+   "high": null,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u78",
+  "about": "minimum/maximum pasted on separate lines",
+  "text": "POSITION DETAILS\nPosition Title:\nLab Coordinator, Chemistry\nDepartment:\nPhysical Sciences\nPay Rate Type:\nSalaried, 12 month\nMinimum Salary:\n$47,500\nMaximum Salary:\n$55,250\nPosting Number:\nS202600418\nPosition Summary:\nOrders supplies within a $60,000 annual budget, prepares solutions, and supervises 10 student workers.\nTuition remission available to employees after one semester (value up to $9,800).",
+  "pay": {
+   "low": 47500,
+   "high": 55250,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u79",
+  "about": "client billing rates only",
+  "text": "Senior Consultant, Forensic Accounting\n\nOur consultants bill clients at $275 to $350 per hour and are expected to reach 1,500 billable hours a year. The practice brought in $14 million last year.\n\nYou will trace funds, write reports and, now and then, testify. CPA required, CFE preferred.\n\nSalary depends on experience and will be talked through in the first call.",
+  "pay": null
+ },
+ {
+  "id": "u80",
+  "about": "single exact hourly amount among grant money",
+  "text": "Position: Outreach Coordinator (part time, 25 hrs/week)\nOrganization: Tall Reed Food Network\n\nWe distribute $1.4 million of groceries a year to families across three counties. This position is funded by a $75,000 grant through June 30, 2027, with renewal expected.\n\nRate of pay: $24.00 per hour\n\nDuties include recruiting pantry partners, driving the van and keeping our partner list up to date. Bilingual English/Spanish strongly preferred.",
+  "pay": {
+   "low": 24,
+   "high": 24,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u81",
+  "about": "lead and assistant roles in one ad pay differently",
+  "text": "Now hiring at Juniper Sprout Learning Center!\nLead Teacher - $21-$24/hr\nAssistant Teacher - $16-$18/hr\nCook - $19/hr\n\nPaid holidays, free lunch, half-price child care. Email your resume and tell us which job you want.",
+  "pay": null
+ },
+ {
+  "id": "u82",
+  "about": "OTE only",
+  "text": "Business Development Representative\nGlasswren | Austin, TX | Hybrid\n\n$85,000 - $95,000 OTE, uncapped\n\nYou'll book meetings for our account executives. Expect 60 calls a day, and expect to get good at it. Most BDRs are promoted in 14 months.\n\n- 1 year of outbound experience, or a job where you got told no a lot\n- Salesforce and Outreach",
+  "pay": null
+ },
+ {
+  "id": "u83",
+  "about": "monthly pay range; government grade",
+  "text": "Fairmoor County Sheriff's Office\nRecords Technician\nRange 21\n$4,212 - $5,389 Monthly\nOpen until filled; first review April 14\nNon-exempt, represented\nEnters warrants and protection orders, releases records, and collects fees ($15 for fingerprint cards, $25 for reports).\nMust pass a background check. Probation is 12 months.\nCounty contributes $1,350/month to health insurance.",
+  "pay": {
+   "low": 4212,
+   "high": 5389,
+   "unit": "month"
+  }
+ },
+ {
+  "id": "u84",
+  "about": "portfolio managed; fees",
+  "text": "Portfolio Manager, Multifamily\n\nBellwether Lane Residential manages $1.2 billion in apartments. You'd look after a $95,000,000 portfolio of seven properties with rents from $1,100 to $2,900 a month.\n\nYou bring\n• 6 years in property management\n• Yardi\n• CPM or working toward it\n\nYou get\n• Base plus yearly bonus\n• $600 monthly car allowance",
+  "pay": null
+ },
+ {
+  "id": "u85",
+  "about": "em dash, USD suffix",
+  "text": "Staff Site Reliability Engineer\nFernhollow Systems | Remote - United States\n\nAbout the role\nYou'll be the fourth SRE on a team that keeps a payments platform up. We process $900M a month for small merchants.\n\nRequirements\n- Kubernetes, Terraform, Go\n- On-call one week in five\n\nPay Transparency\n$188,000 — $232,000 USD\n\nWe cover 100% of employee premiums and match 401(k) contributions up to $6,000.",
+  "pay": {
+   "low": 188000,
+   "high": 232000,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u86",
+  "about": "Workday legal paragraph; bonus percent",
+  "text": "Job Title: Financial Analyst III\nLocation: Charlotte, NC (Hybrid)\nRequisition: R-0048812\nTime type: Full time\n\nVantrose Industrial is a $3.2 billion manufacturer of flow control products with 9,000 employees.\n\nResponsibilities: Prepare monthly forecasts for a business unit with $260 million in annual sales; own the capital budget model; present variances to plant leadership.\n\nQualifications: Bachelor's degree in finance or accounting; 5 years of experience; advanced Excel.\n\nThe annual base salary for this position ranges from $82,300.00 to $118,700.00. Actual pay will depend on skills, experience and internal equity. This role is also eligible for an annual incentive with a target of 10%.",
+  "pay": {
+   "low": 82300,
+   "high": 118700,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "u87",
+  "about": "piece rate",
+  "text": "Vineyard harvest crew, late August to early October. Pay is by the bin, $140 per half-ton bin split among the crew. Start at 5 am. Bring gloves, we have shears and water. Free camping on the property. Our bottles sell for $38 so handle fruit gently!",
+  "pay": null
+ },
+ {
+  "id": "u88",
+  "about": "geographic zones, Greenhouse",
+  "text": "Senior Software Engineer, Billing\n\nWe're Ambergate, and we make invoices less painful. 140 people, $60M raised.\n\nWhat you'll do: own our ledger service, written in Kotlin.\n\nZone 1 (SF Bay Area, NYC)\n$185,000 — $215,000 USD\nZone 2 (Seattle, LA, Boston)\n$170,000 — $198,000 USD\nZone 3 (all other US)\n$155,000 — $180,000 USD",
+  "pay": null
+ },
+ {
+  "id": "u89",
+  "about": "Indeed footer Pay: From; attachments",
+  "text": "Veterinary Technician\nWe're a four doctor small animal hospital and we need a credentialed tech who can place catheters in their sleep. Rotating Saturdays. Uniform allowance $250. CE budget $800 plus three paid CE days.\n\nJob Type: Full-time\n\nPay: $21.00 - $27.00 per hour\n\nExpected hours: 36 – 40 per week\n\nBenefits:\n401(k)\nEmployee discount\nHealth insurance\n\nWork Location: In person",
+  "pay": {
+   "low": 21,
+   "high": 27,
+   "unit": "hour"
+  }
+ },
+ {
+  "id": "u90",
+  "about": "salary with bonus sentence before it",
+  "text": "Plant Maintenance Supervisor\nBonus potential up to $12,000 a year on top of salary.\nRelocation up to $7,500.\nSalary: $92,500 to $104,000 per year.\nLocation: Decatur, AL. 1st shift, some weekend shutdown work.\nYou'll lead 11 mechanics and 3 electricians and own a $2.4M spare parts inventory.\nRequires PLC troubleshooting, five years in food or chemical manufacturing, and two years leading people.",
+  "pay": {
+   "low": 92500,
+   "high": 104000,
+   "unit": "year"
+  }
+ }
+]

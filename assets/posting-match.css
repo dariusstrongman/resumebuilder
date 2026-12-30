@@ -57,3 +57,4 @@
 .jm ul.jm-own li{margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
 .jm ul.jm-own li::before{content:none}
 .jm-out>:last-child{margin-bottom:0}
+.jm .jm-sub--led{margin-top:20px}

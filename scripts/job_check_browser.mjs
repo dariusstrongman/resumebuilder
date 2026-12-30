@@ -70,7 +70,7 @@ async function visit(name, w, h) {
     return { head: out.querySelector('h3').textContent, rows: rows.length, steps: rows.filter((x) => (x.querySelector('.jm-st') || {}).textContent?.length > 20).length, resume: out.querySelector('.jm-res').textContent, marks: out.querySelectorAll('.jm-res mark').length, hidden: hidden.length, fields: out.querySelectorAll('input').length,
       wide: document.documentElement.scrollWidth > innerWidth, small: [...document.querySelectorAll('.jm button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 43.5).map((b) => b.textContent), text: out.innerText };
   });
-  ok(/^Your resume shows \d+ of the \d+ things/.test(r.head), t + r.head);
+  ok(/^This job asks for \d+ things\. Your resume shows (\d+|none)/.test(r.head), t + r.head);
   ok(r.rows > 0 && r.rows === r.steps, t + `a next step on each of ${r.rows} rows`);
   ok(r.resume === resume && r.marks > 3, t + `the whole resume is shown, ${r.marks} marks`);
   ok(!r.hidden && !r.fields, t + 'nothing blurred, cut off or behind a form ' + r.hidden);
@@ -80,7 +80,7 @@ async function visit(name, w, h) {
   ok(await page.evaluate(() => document.activeElement.matches('.jm-res mark')), t + 'a found skill leads to its words in the resume');
   await page.waitForTimeout(300);
   const inside = await page.evaluate(() => window.__out);
-  await page.locator('.jm-next .btn').click();
+  await page.locator('.sl-gap .btn').click();
   await page.waitForURL('**/tailor/'); await page.waitForTimeout(900);
   const there = await page.evaluate(() => [...document.querySelectorAll('textarea')].map((x) => x.value).join('\n') + document.body.innerText);
   ok(/Quillhaven/.test(there) && /Wrenfield/.test(there), t + 'both texts arrive on the Tailor page');

@@ -1216,8 +1216,11 @@
         var all = r.skills.concat(r.conds.filter(function (c) { return !c.form; })), either = all.filter(function (s) { return s.or; });
         var count = all.filter(function (s) { return !s.or; }).sort(function (a, b) { return rank[a.level] - rank[b.level]; }), of = function (v) { return count.filter(function (s) { return s.status === v; }); };
         var have = of('have'), near = of('near'), miss = of('miss'), form = r.conds.filter(function (c) { return c.form; });
-        out.append(el('h3', 'jm-sum', count.length ? 'Your resume shows ' + have.length + ' of the ' + count.length + (count.length === 1 ? ' thing' : ' things') + ' we found in this posting' : none));
-        out.append(el('p', 'jm-sub', (count.length ? near.length + (near.length === 1 ? ' is' : ' are') + ' not clear and ' + miss.length + (miss.length === 1 ? ' is' : ' are') + ' missing. We counted the skills, licenses, schooling and years we could name in the posting. ' : '') + 'It is a word check for you, not a score. No employer sees it.'));
+        // GAP_OFFER: the numbers and the one offer lead (assets/gap-offer.js). The full list stays free and open below. Switched off or not loaded: as before.
+        var led = !!root.ATSGapOffer && root.ATSGapOffer.mount(out, { asks: count.length, have: have.length, near: near.length, must: miss.filter(function (s) { return s.level === 'required'; }).length, page: page, go: tailor });
+        var thin = led && count.length < 4;
+        if (!led) out.append(el('h3', 'jm-sum', count.length ? 'Your resume shows ' + have.length + ' of the ' + count.length + (count.length === 1 ? ' thing' : ' things') + ' we found in this posting' : none));
+        out.append(el('p', 'jm-sub' + (led ? ' jm-sub--led' : ''), (thin ? (count.length ? 'What we could name is below. ' : none + ' ') : count.length ? (!led || near.length && miss.length ? near.length + (near.length === 1 ? ' is' : ' are') + ' not clear and ' + miss.length + (miss.length === 1 ? ' is' : ' are') + ' missing. ' : near.length || miss.length ? (near.length || miss.length) + (near.length + miss.length === 1 ? ' is ' : ' are ') + (near.length ? 'not clear. ' : 'missing. ') : '') + 'We counted the skills, licenses, schooling and years we could name in the posting. ' : '') + 'It is a word check for you, not a score. No employer sees it.'));
         if (miss.length) group('Missing from your resume').append(rows(r, miss));
         if (near.length) group('Not clear on your resume').append(rows(r, near));
         if (have.length) group('Already on your resume', 'Choose one to see where it stands.').append(found(r, have));
@@ -1227,7 +1230,7 @@
           g.append(ul);
         }
         if (form.length) group('Be ready to answer', 'These rarely go on a resume. The application or the interview may ask.').append(pills(form.map(function (c) { return { label: c.label }; })));
-        offer(r);
+        if (!led) offer(r);
         marked(r, all.concat(form));
         own(r);
         if (n < 4) listed('Words the posting repeats', r.words);
