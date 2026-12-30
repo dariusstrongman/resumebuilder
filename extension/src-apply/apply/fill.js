@@ -10,6 +10,18 @@ globalThis.applyFill = (() => {
   const same = (a, b) => norm(a) === norm(b) && !!norm(a);
   const seen = (el) => !!el && el.isConnected && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true }));
 
+  // Can a person see and reach this box? A box that is pushed away, see-through or cut to nothing is a trap or a leak, never a question
+  function open(el) {
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
+    const box = el.getBoundingClientRect();
+    if (box.width <= 2 || box.height <= 2 || box.right + scrollX <= 0 || box.bottom + scrollY <= 0 || box.left > Math.max(innerWidth, document.documentElement.scrollWidth)) return false;
+    for (let at = el; at && at !== document.body; at = at.parentElement) {
+      const style = getComputedStyle(at);
+      if (+style.opacity < 0.1 || /inset\((50|100)%|circle\(0|rect\(0/.test(style.clipPath + style.clip) || at !== el && style.overflow !== 'visible' && (at.clientWidth <= 2 || at.clientHeight <= 2) && style.display !== 'inline' && style.display !== 'contents') return false;
+    }
+    return true;
+  }
+
   // ---- never ours to answer. Looked for in the question, the name in the code and the heading above it ----
   const NEVER = [
     ['Your signature', /signature|\bsign (here|below|your)|initials|certif(y|ication that)|today'?s date|attest|electronic(ally)? sign/i],
@@ -119,6 +131,8 @@ globalThis.applyFill = (() => {
       const type = el.type;
       if (/^(hidden|submit|button|image|reset|search|password)$/.test(type) || el.getAttribute('aria-hidden') === 'true' || el.disabled || el.readOnly) continue;
       if (type !== 'file' && type !== 'checkbox' && type !== 'radio' && !isPick(el) && !seen(el)) continue;
+      const trap = !/^(file|checkbox|radio)$/.test(type) && !isPick(el) && !open(el);
+      if (trap && !el.required && el.getAttribute('aria-required') !== 'true') continue;
       const ask = questionOf(el);
       if (type === 'checkbox' || type === 'radio') {
         const key = el.name || ask || el.id;
@@ -127,7 +141,7 @@ globalThis.applyFill = (() => {
         items.push(groups.get(key));
         continue;
       }
-      items.push({ el, kind: type === 'file' ? 'file' : isPick(el) ? 'pick' : el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'long' : 'text', ask, section, head, name: el.name || el.id });
+      items.push({ el, kind: type === 'file' ? 'file' : isPick(el) ? 'pick' : el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'long' : 'text', ask, section, head, trap, name: el.name || el.id });
     }
     for (const item of items) {
       const frame = item.el.closest('fieldset,[role="group"]');
@@ -357,12 +371,12 @@ globalThis.applyFill = (() => {
       const plan = [];
       const used = new Set();   // a second "Phone" further down is usually someone else's
       for (const item of items) {
-        const what = decide(item);
+        const what = item.trap ? {} : decide(item);
         if (/^(first|last|full|email|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
         if (done.has(what.key) && item.kind === 'file') continue;
         let want = what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null;
         // Autopilot only: what the person answered themselves. For this very job it beats the resume, unless both say the same
-        const own = answers && item.kind !== 'file' ? answers(item, items.some((other) => other !== item && other.kind !== 'file' && same(other.ask, item.ask))) : null;
+        const own = answers && item.kind !== 'file' && !item.trap ? answers(item, items.some((other) => other !== item && other.kind !== 'file' && same(other.ask, item.ask))) : null;
         if (own && !(want && (!own.own || (what.key === 'phone' ? digits(want.text) === digits(own.text) : want.test(own.text))))) {
           want = own;
           if (what.key === 'email') me = { ...me, email: own.text };   // "repeat your email" further down
