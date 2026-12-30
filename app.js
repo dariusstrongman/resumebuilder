@@ -1463,6 +1463,7 @@ function showMaintenanceBanner() {
     });
     // Generic catch: any button with type=submit inside a form
     Array.prototype.forEach.call(document.querySelectorAll('form button[type="submit"], form button:not([type])'), function(el) {
+        if (el.closest('#generate')?.querySelector('[data-buy]')) return;   // the Tailor page's button stays alive and says at the button what is wrong, with "Try again"
         el.disabled = true; el.style.opacity = '0.55'; el.style.cursor = 'not-allowed';
     });
 }

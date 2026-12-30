@@ -38,7 +38,7 @@
 .buy .promo-row:has(#promoStatus:not(:empty):not(.is-valid)){margin-bottom:22px}
 .buy:has(#promoInputWrap:not([hidden])) .buy__code{visibility:hidden}
 .buy[data-covered] :is(.buy__top,.buy__row,.buy__note){display:none}
-.scratch-links{margin:0;color:var(--ink-2);font-size:14px;line-height:1.5}
+.scratch-links{margin:12px 0 0!important;color:var(--ink-2);font-size:14px;line-height:1.5}
 .scratch-links .quiet-link{padding:0;font-size:14px;font-weight:650}
 .buy__row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.12fr) minmax(0,1.18fr);align-items:stretch;gap:6px;padding-top:15px}
 .buy__o{position:relative;display:grid;align-content:center;justify-items:center;gap:2px;min-height:112px;padding:14px 4px 10px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--card);color:var(--ink);text-align:center;cursor:pointer;transition:border-color .15s ease}
@@ -58,6 +58,8 @@
 .buy__back{padding:0;border:0;background:none;color:var(--kick);font:650 13px/1.4 var(--f-text);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .buy__note{margin:6px 0 0;color:var(--ink-2);font-size:13px;line-height:1.4}
 .buy__get{display:flex;flex-wrap:wrap;gap:3px 16px;margin:10px 0 0;padding:0;list-style:none;color:var(--ink);font-size:13.5px;line-height:1.35}
+[data-free-tailoring] .buy__get{display:none}
+.is-missing [aria-invalid=true]{outline:none!important}
 .buy__get li{display:grid;grid-template-columns:16px auto;gap:7px}
 .buy__get li::before{content:"";width:14px;height:8px;margin-top:3px;border:solid var(--ok);border-width:0 0 2.2px 2.2px;transform:rotate(-45deg) scale(.8)}
 [data-pick=pro] [data-once]{display:none}
@@ -65,7 +67,13 @@
 .fact-line{display:block}
 .fact-line a{color:var(--kick);white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
 /* the room under "Resume length" is only there while it says something */
-.go__row{margin-top:10px}
+.go__row{flex-wrap:wrap;margin-top:10px}
+/* the button says what it does while it works */
+.go__btn{position:relative}
+.go__btn[data-work]{cursor:progress;opacity:1}
+.go__btn[data-work]>*{visibility:hidden}
+.go__btn[data-work]::before{content:attr(data-work);position:absolute;inset:0;z-index:1;display:grid;place-items:center}
+.offer__btn+.need,.offer .need{margin:0}
 .go__slot:not(:has(.fail:not([hidden]))){min-height:0}
 .go__slot:not(:has([data-advice-text]:not(:empty),.fail:not([hidden]))){margin:0}
 .go__slot:not(:has([data-advice-text]:not(:empty))) .go__advice{display:none}
@@ -80,3 +88,5 @@
 .next-job .btn{justify-self:start}
 .next-job .next-job__err{color:var(--bad);font-weight:600}
 @media (max-width:640px){.next-job .btn{width:100%}}
+/* the maintenance note never lies over the pay button */
+@media (max-width:600px){.maintenance-banner{bottom:calc(var(--pay-bar-height,74px) + var(--pay-bar-inset,0px) + 8px)}}

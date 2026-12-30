@@ -36,19 +36,7 @@
     box.hidden = false; count('shown', 'deal');
     return true;
   }
-  /* Pro needs an account: signed in goes to Stripe, everyone else signs in first and the account page opens the checkout */
-  async function startPro(source) {
-    var saved = null, plan = 'pro_monthly';
-    try { saved = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); saved = saved && (saved.currentSession || saved); } catch (e) {}
-    if (!saved || !saved.access_token) return location.assign('/login.html?next=' + encodeURIComponent('/account.html?intent=' + plan));
-    if (!saved.user || !saved.user.id || !(saved.expires_at * 1000 > Date.now() + 30000)) return location.assign('/account.html?intent=' + plan);
-    var res = await fetch('https://n8n.stromation.com/webhook/resume-tailor', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'create_subscription', plan: plan, user_id: saved.user.id, user_email: saved.user.email, site_url: location.origin, access_token: saved.access_token }) });
-    var out = await res.json().catch(function () { return {}; });
-    if (!out.payment_url) throw new Error(out.error || 'Checkout did not open. Nothing was charged. Try again.');
-    if (window.ATSAnalytics) ATSAnalytics.track('begin_checkout', { tool: 'pro', plan: plan, source: source || 'checkout_choice' });
-    location.assign(out.payment_url);
-  }
+  function startPro(source) { return ATSPro.start('pro_monthly', { email: window._userEmail || '', source: source }); }
   /* third: this person's third single in 7 days, as the server counted it. Pro first, the pack beside it. One offer on the page. */
   function third(box, offer, buyPack) {
     if (!box || !ON.third || !offer || !(offer.bought >= 3)) return false;
@@ -77,6 +65,8 @@
    Single stays chosen until the person taps another one, and a choice is carried one step only: a reload starts at single again. */
 (function () {
   var CARRY = 'atshack:buy';
+  // without a resume and a posting the 10-pack is sold on its own: the code comes by email and on the page
+  function alone() { return !!box && !form.hasAttribute('data-ready'); }
   var LABEL = { pack: ['Tailor this + 9 more', 'Clean up this + 9 more', '$5.00'], pro: ['Start Pro', 'Start Pro', '$15 a month'] };
   var form = document.querySelector('form[data-go]') || document.getElementById('resumeForm');
   if (!form) return;
@@ -88,7 +78,7 @@
   /* null while a code or a plan already covers this order: then nobody is asked how many to buy */
   ATSSell.pick = function () { return free() ? null : box ? box.querySelector('input:checked').value : carried || 'single'; };
   ATSSell.price = function () { var p = ATSSell.pick(); return LABEL[p] ? LABEL[p][2] : ''; };
-  ATSSell.label = function (cleanup) { var p = ATSSell.pick(); return LABEL[p] ? LABEL[p][cleanup ? 1 : 0] : ''; };
+  ATSSell.label = function (cleanup) { var p = ATSSell.pick(); return p === 'pack' && alone() ? 'Buy 10 resumes' : LABEL[p] ? LABEL[p][cleanup ? 1 : 0] : ''; };
   ATSSell.carry = function () { try { if (ATSSell.pick() === 'pack') sessionStorage.setItem(CARRY, 'pack'); else sessionStorage.removeItem(CARRY); } catch (e) {} };
   if (!box) {   // the checkout page: what was chosen, and one press back to a single
     var line = document.createElement('p'), back = document.createElement('button');
@@ -102,14 +92,15 @@
     single: '',
     letter: 'With the letter that is $1.50. All 10 with letters are $5.',
     pack: 'This resume is the first of your 10. The code for the rest never expires.',
-    pro: 'This resume is included. $15 renews each month. Cancel anytime.'
+    alone: 'Your code comes right after you pay, by email and on the page. It never expires.',
+    pro: 'No resume needed yet. $15 renews each month. Cancel anytime.'
   };
   function draw() {
     var code = !!(window.getPromoCode && window.getPromoCode());
     box.hidden = free() && !code;                 // Pro covers it: nothing to choose
     box.toggleAttribute('data-covered', code);    // a code covers it: the cards give way to "Code applied, 9 left"
     var pick = ATSSell.pick() || 'single', letter = form.querySelector('#coverLetter');
-    box.querySelector('.buy__note').textContent = NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick];
+    box.querySelector('.buy__note').textContent = NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick === 'pack' && alone() ? 'alone' : pick];
     form.dataset.pick = pick;
     form.querySelectorAll('[data-lab]').forEach(function (lab) {
       if (!lab.dataset.plain) lab.dataset.plain = lab.textContent;
@@ -119,7 +110,7 @@
   if (box) {
     box.addEventListener('change', function () { ATSSell.count('click', 'choice', { choice: ATSSell.pick() }); redraw(); });
     form.addEventListener('change', function (e) { if (e.target.id === 'coverLetter') draw(); });
-    new MutationObserver(draw).observe(form, { attributes: true, attributeFilter: ['data-free-tailoring'] });
+    new MutationObserver(draw).observe(form, { attributes: true, attributeFilter: ['data-free-tailoring', 'data-ready'] });
     document.addEventListener('atshack:promo', draw);
     if (!free()) ATSSell.count('shown', 'choice');
   }
