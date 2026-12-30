@@ -44,5 +44,5 @@ el('picture').draggable = false;
 el('type').addEventListener('submit', (event) => { event.preventDefault(); const { value } = el('text'); el('text').value = ''; if (value) input({ kind: 'text', text: value }); });
 for (const button of document.querySelectorAll('[data-key]')) button.addEventListener('click', () => input({ kind: 'key', key: button.dataset.key }));
 el('close').addEventListener('click', leave);
-el('done').addEventListener('click', async () => { const said = await ask('POST', 'done'); if (said.ok) leave(); else el('note').textContent = 'The page still waits for something. Look at it once more.'; });
+el('done').addEventListener('click', async () => { el('done').disabled = true; const said = await Promise.race([ask('POST', 'done'), sleep(6000).then(() => ({ status: 0 }))]); el('done').disabled = false; if (said.ok || said.status === 409 || said.status === 401) leave(); else if (!said.status) el('note').textContent = 'No connection. Press it once more.'; else el('note').textContent = 'The page still waits for something. Look at it once more.'; });
 open();

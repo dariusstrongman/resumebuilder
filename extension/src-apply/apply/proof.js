@@ -26,11 +26,11 @@ globalThis.applyProof = (() => {
   }
 
   // what a person can read, without what is hidden by any means
-  function words(page = document) {
+  function words(page = document, aside = '') {   // aside: what the system's own file knows as an offer beside the message
     let out = '';
     const walk = (node) => {
       if (node.nodeType === 3) { if (node.data.trim() && readable(node.parentElement || node.getRootNode().host)) out += ' ' + node.data; return; }
-      if (node.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|TAILOR-AUTO|TAILOR-LINE)$/.test(node.tagName)) return;
+      if (node.nodeType !== 1 || aside && node.matches(aside) || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|TAILOR-AUTO|TAILOR-LINE)$/.test(node.tagName)) return;
       const style = getComputedStyle(node);
       if (style.display === 'none' || +style.opacity < 0.1 || style.visibility === 'hidden' || style.fontSize === '0px') return;
       if (/inset\((50|100)%|circle\(0|rect\(0/.test(style.clipPath + style.clip) || (parseFloat(style.textIndent) || 0) < -500) return;
@@ -52,14 +52,16 @@ globalThis.applyProof = (() => {
     const url = new URL(location.href), mine = site.key?.(made), other = site.key?.(url), page = site.page?.() || document;
     if (location.origin !== made.origin || mine && other && other !== mine) return '';   // another job, whatever the rest says
     if (!((url.pathname + '/').startsWith(base + '/') || !!mine && mine === other && (site.receiptByKey || site.inside) || site.inside?.(url))) return '';
-    const text = words(page);
-    if (!text || NOT.test(text) || NOT_EITHER.test(text.replace(/[\u2018\u2019]/g, "'"))) return '';
+    const all = words(page), text = words(page, site.aside);
+    // what is offered after the news is no step that is left: "Sign in to keep tabs on your application", "If you have already applied before, ..."
+    const news = text.replace(/\b(sign|log) ?in to (keep (tabs|track)|track|follow|view|see|check|manage|get|stay)\b[^.!?]*/gi, (each) => /finish|complet|continue|submit|confirm|verif/i.test(each) ? each : ' ').replace(/\bif you(?: have|'ve|\u2019ve| had)?(?: already| previously)? (?:applied|submitted)\b[^.!?]*/gi, ' ');
+    if (!text || NOT.test(news) || NOT_EITHER.test(news.replace(/[\u2018\u2019]/g, "'"))) return '';
     const send = /^\W*(submit|send|apply|save|finish)\b/i;
     if ([...page.querySelectorAll('button,input[type="submit"],[role="button"]')].some((el) => shows(el) && send.test(el.innerText || el.value || el.getAttribute('aria-label') || ''))) return '';
     if (page.querySelector('input[type="file"],input[type="password"]')) return '';
     // the words the system's file found have to be words a person can read
-    const said = String(site.received?.(text) || '').replace(/\s+/g, ' ').trim();
-    return said && (text.includes(said) || text.includes(said.slice(0, 40))) ? text.slice(0, 600) : '';
+    const said = String(site.received?.(news) || '').replace(/\s+/g, ' ').trim();
+    return said && (all.includes(said) || all.includes(said.slice(0, 40))) ? text.slice(0, 600) : '';
   }
   // The application is in, but it only counts after the person enters a code. Only a system that is known to do this has site.held
   const held = (site, form) => { const here = site.key?.(new URL(location.href)); return site.held && location.hostname === new URL(form).hostname && !(here && here !== site.key(new URL(form))) ? String(site.held(words()) || '').slice(0, 300) : ''; };

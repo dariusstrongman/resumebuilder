@@ -87,7 +87,7 @@ class Company {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ go: plan.go || 'thanks', wait: plan.wait || 0 }) }).catch(() => {});
     }
     const html = (body, status = 200) => route.fulfill({ status, contentType: 'text/html; charset=utf-8', body }).catch(() => {});
-    if (/\/(confirmation|thanks)$/.test(url.pathname)) return html(page('Thank you for applying', plan.thanks || '<h1>Thank you for applying!</h1><p>Your application has been received by Harbor Co. We will be in touch.</p>'));
+    if (/\/(confirmation|thanks)$/.test(url.pathname)) return html(page('Thank you for applying', plan.thanks || (/greenhouse/.test(url.hostname) ? require('./thanks.cjs').greenhouse : /lever/.test(url.hostname) ? require('./thanks.cjs').lever : '') || '<h1>Thank you for applying!</h1><p>Your application has been received by Harbor Co. We will be in touch.</p>'));
     if (/oops$/.test(url.pathname)) return html(page('Error', '<h1>Something went wrong</h1><p>Please try again later. Thank you for applying.</p>'), 500);
     if (plan.freeze) return html(page('Frozen', '<h1>Dispatch Coordinator</h1><script>addEventListener("load", () => setTimeout(() => { for (;;); }, 50))</script>'));
     if (plan.closed) return html(page('Closed', '<h1>The job you are looking for is no longer open.</h1>'));

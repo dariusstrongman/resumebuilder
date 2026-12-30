@@ -35,6 +35,17 @@ For the site side. Base address: `https://api.atshack.com/apply` (`window.ATS_AP
 
 Pictures and files need the sign-in too: fetch them and show a `blob:` address, never a plain `<img src>`.
 
+## The company emailed a code
+
+After Send some companies ask for a code from the person's own mailbox. The card then has `state: "confirm with employer"`, `code: "emailed"`, `live: true`, `why`, `codeTill` (until when the company's page stays open, in ms), `codeTries` (wrong ones so far), `codeSentTo`, `codeKind: { length, letters }` (read from the page), `codeFrom` (a sender its page names, or `""`), `codeSays` (the company's words after a code it did not take), `codeNew` (how many new codes were asked for), `codeAgain` (one more may be asked for, 3 at most).
+
+| Call | Answer |
+|---|---|
+| `POST jobs/:id/code` | `{ code }`, typed by the person -> `{ ok: true }` at once, state `checking`. `{ ok: false, reason }`: `fields`, `busy` (one is being tried), `late`, `closed` |
+| `POST jobs/:id/again` | while it waits: "Send me a new code". Greenhouse has no button for that, so the same application is submitted afresh; only the newest code works. After `canAgain: true`: "Start again", with the same answers and Send -> `{ ok }` |
+
+Then: `sent`; or `confirm with employer` with one more in `codeTries`; or `not confirmed` after 75 seconds at most, never sent again. No code entered in time, or a crash while it waited: `needs you`, code `nocode`, `canAgain`: the company does not have it, proven (its page still asked, or no code ever went in). The code is passed on, never kept. The live view stays as the second way.
+
 ## Did they get back to you?
 
 One question per application, one tap. Needs no mail, no DNS and no setting. Nobody is written to: it only stands in the dashboard.
@@ -42,7 +53,7 @@ One question per application, one tap. Needs no mail, no DNS and no setting. Nob
 | Call | Answer |
 |---|---|
 | `GET replies` | `{ ok, jobs: [{ id, title, company, place, sentAt, by, status, statusBy, statusAt, reason, ask, again, undo }] }`. `ask: true` first, the longest waiting on top |
-| `POST replies/:id` | `{ status: "interview" \| "no" \| "nothing" \| "offer" }` or `{ undo: true }` -> `{ ok, job }`. Works at any time, also before we ask |
+| `POST replies/:id` | `{ status: "interview" \| "question" \| "no" \| "nothing" \| "offer" }` or `{ undo: true }` -> `{ ok, job }`. Works at any time, also before we ask |
 | `POST replies` | `{ id: "<uuid>", title, company, place, appliedAt }`: the person marked a job as applied themselves (`appliedAt` in milliseconds, a number) -> `{ ok, job }` |
 | `DELETE replies/:id` | removes this application, whatever it is doing: it is stopped first (up to 12 seconds), then the job, its files, the press and this line go -> `{ ok: true, sent, file }`. `reason: "gone"`: nothing was here (any more). `sent: "yes"` or `"maybe"`: Send went through before, **removing it here does not take it back at the company: say so**. `file: true`: the company may already have the resume file. `{ ok: false, reason: "closing" }`: it is still stopping and goes by itself; say so and leave it in the list. A job once sent is never sent again, also after it was removed |
 

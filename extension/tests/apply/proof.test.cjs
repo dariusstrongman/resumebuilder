@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const report = require('./tally.cjs');
 const src = (file) => fs.readFileSync(path.join(__dirname, '../../src-apply/apply', file), 'utf8');
-const people = require('./people.cjs');
+const people = require('./people.cjs'), THANKS = require('./thanks.cjs');
 const JOB = { greenhouse: 'https://job-boards.greenhouse.io/acme/jobs/7001', lever: 'https://jobs.lever.co/acme/0b0b0b0b-1111-4222-8333-444444444444/apply' };
 const DONE = { greenhouse: 'https://job-boards.greenhouse.io/acme/jobs/7001/confirmation', lever: 'https://jobs.lever.co/acme/0b0b0b0b-1111-4222-8333-444444444444/thanks' };
 const OK = '<h1>Thank you for applying</h1><p>Your application has been received.</p>';
@@ -11,6 +11,15 @@ const OK = '<h1>Thank you for applying</h1><p>Your application has been received
 // [name, page, address (or the real receipt address), is it proof]
 const pages = [
   ['the real thank-you page', OK, '', true],
+  ['Greenhouse as it really is, with "Sign in to keep tabs on your application"', THANKS.greenhouse, '', true],
+  ['Lever as it really is, with its words about AI', THANKS.lever, '', true],
+  ['an offer to track it, without a box of its own', OK + '<p>Sign in to track your application and get updates.</p>', '', true],
+  ['words for others: "If you have already applied"', OK + '<p>If you have already applied before, we will look at both.</p>', '', true],
+  ['the real page around a sign-in wall', THANKS.greenhouse.replace(/Your application has been received[^<]*/, 'Please sign in to complete your application.')],
+  ['a wall that names the thanks', '<h1>Sign in to continue</h1><p>Thank you for applying. Sign in to submit your application.</p>'],
+  ['the real page, with the sign-in form in it', THANKS.greenhouse + '<form><input type="email"><input type="password"><button>Sign in</button></form>'],
+  ['the real page that says it failed', THANKS.greenhouse.replace(/Your application has been received[^<]*/, 'Your application was not submitted.')],
+  ['received only in an "if"', '<h1>Dispatch Coordinator</h1><p>If you applied and your application has been received, sign in to view it.</p>'],
   ['with a survey under it', OK + '<h2>How was it?</h2><label>Score<input type="number"></label><button>Next</button>', '', true],
   ['with a survey that failed', OK + '<section><h2>Optional survey</h2><p>The survey did not load.</p></section>', '', true],
   ['session expired', '<h1>Your session has expired</h1><p>Thank you for applying. Sign in again to continue.</p>'],
