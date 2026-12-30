@@ -234,7 +234,7 @@
       }
       if (step) {
         g = el('div', 'jmx-next');
-        g.append(el('p', 'jmx-kick', 'Next step'), el('p', 'jmx-step', step.title), el('p', '', step.text));
+        g.append(el('p', 'jmx-kick', 'Look at this first'), el('p', 'jmx-step', step.title), el('p', '', step.text));
         host.append(g);
       }
       var cols = el('div', 'jmx-cols'), left = el('div'), right = el('div');

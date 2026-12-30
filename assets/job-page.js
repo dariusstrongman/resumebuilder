@@ -7,7 +7,11 @@
      tailor(job)               the main button while there is no tailored resume
      openResume(id, format)    format: 'pdf', 'word', 'edit', and for the letter 'letter-pdf', 'letter-word', 'letter-edit', 'letter-add'
      remove(job)            -> Promise. When it resolves the page calls back(), unless the host has already destroyed it.
+     edit(job)                 optional: an "Edit details" button beside the posting's link (title, company, link, posting, resume)
      back()                    show the list again and call page.destroy()
+   More options: price ('' or ', $1'), said after the main button; reasons [[key, words]], asked when a job is closed; thanks: true asks whether the
+   thank-you note is sent (job.thanked, a day); addLetter: false and editLetter: false take away what the site cannot do yet; quietPosting: true leaves
+   out the posting's card when there is no text, because the match asks for it.
    page.update(job)            newer data for the SAME job. What the person has changed and not saved yet always wins. Another job: destroy, mount.
    page.destroy()              sends what is still unsaved, empties the host, and puts the list back at the place it was scrolled to.
    Show the host, call mount(), then hide the list: that way its place can be read and the title gets the focus. Mount points: [data-job-match] and [data-job-emails]; update() never touches them.
@@ -15,7 +19,7 @@
    This file never calls the network. All stored text goes in as text, never as HTML. */
 (function (root) {
   var STAGES = [['saved', 'Saved'], ['applied', 'Applied'], ['interview', 'Interview'], ['offer', 'Offer'], ['closed', 'Closed']];
-  var KEYS = ['stage', 'follow_up', 'interview_at', 'notes'], TYPING = 700, SLOW = 4000, GIVE_UP = 30000, serial = 0, place = null;
+  var KEYS = ['stage', 'reason', 'thanked', 'follow_up', 'interview_at', 'notes'], TYPING = 700, SLOW = 4000, GIVE_UP = 30000, serial = 0, place = null;
   var ICON = {
     back: 'M15 5l-7 7 7 7', out: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', down: 'M12 4v11M7 11l5 5 5-5M5 20h14',
     file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4', pen: 'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z', plus: 'M12 5v14M5 12h14', go: 'M5 12h14M13 6l6 6-6 6', fold: 'M6 9l6 6 6-6'
@@ -44,6 +48,7 @@
     if (d.getFullYear() !== new Date().getFullYear() && Math.abs(away(d)) > 120) o.year = 'numeric';
     return d.toLocaleDateString('en-US', o);
   }
+  function dayEnd(v) { var d = dayOf(v); return d ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) : 0; }
   function days(n) { return n === 1 ? '1 day' : n + ' days'; }
   function clock(v) { return /^\d{4}-\d\d-\d\d$/.test(v) ? '' : ' at ' + moment(v).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' '); }
   function local(v) { var d = moment(v); if (!d) return ''; function p(n) { return (n < 10 ? '0' : '') + n; } return root.ATSDate.format(d) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
@@ -57,7 +62,8 @@
     if (job.stage === 'interview') {
       if (!i) return { now: 'Interview stage. No date added yet.', next: 'Add your interview date.', more: 'Then this page shows how long you have.' };
       var at = clock(job.interview_at), past = at ? i < new Date() : w < 0;
-      if (past) return { now: 'Interviewed ' + (w === 0 ? 'today' : w === -1 ? 'yesterday' : say(i)) + '.', next: 'Send a thank-you note.', more: n !== null && n < 0 ? 'Your follow-up is ' + days(-n) + ' late too.' : f ? 'Then follow up ' + (n === 0 ? 'today' : say(f)) + ' if you have not heard back.' : 'Then pick a day to follow up.', tone: n !== null && n < 0 ? 'late' : '' };
+      if (past && job.thanked && i <= dayEnd(job.thanked)) return { now: 'Interviewed ' + (w === 0 ? 'today' : w === -1 ? 'yesterday' : say(i)) + '. Thank-you note sent.', next: !f ? 'Pick a day to follow up.' : n < 0 ? 'Follow up now.' : n === 0 ? 'Send a short follow-up note.' : 'Nothing to do until ' + (n === 1 ? 'tomorrow' : say(f)) + '.', more: f ? n > 0 ? 'If they write first, move the stage above.' : 'Ask where they are with the role.' : 'About a week after the interview works well.', offer: !f, tone: n !== null && n < 0 ? 'late' : n === 0 ? 'soon' : '' };
+      if (past) return { thank: true, now: 'Interviewed ' + (w === 0 ? 'today' : w === -1 ? 'yesterday' : say(i)) + '.', next: 'Send a thank-you note.', more: n !== null && n < 0 ? 'Your follow-up is ' + days(-n) + ' late too.' : f ? 'Then follow up ' + (n === 0 ? 'today' : say(f)) + ' if you have not heard back.' : 'Then pick a day to follow up.', tone: n !== null && n < 0 ? 'late' : '' };
       return { now: 'Interview ' + (w === 0 ? 'today' : w === 1 ? 'tomorrow' : say(i, true)) + at + '.', next: w <= 1 ? 'Get ready for your interview.' : 'You have ' + days(w) + ' to prepare.', more: has ? 'Read your resume and the posting once more.' : 'Read the posting once more and note your questions.', tone: w <= 1 ? 'soon' : '' };
     }
     if (job.stage === 'applied') {
@@ -118,10 +124,11 @@
     page.setAttribute('aria-labelledby', id + 'title'); title.id = id + 'title'; title.tabIndex = -1;
     var bar = el('div', 'jp__bar'), backBtn = button('jp__back', 'All jobs', 'back'), leave = el('div', 'jp__leave'); leave.setAttribute('role', 'status'); bar.append(backBtn, leave);
     var who = el('span', 'jp__who'), out = el('a', 'jp__out'); out.target = '_blank'; out.rel = 'noopener noreferrer'; out.append(icon('out'), el('span', '', 'View posting')); facts.append(who, out);
+    var change = button('jp__change', 'Edit details', 'pen'); if (o.edit) { facts.append(change); on(change, 'click', function () { o.edit(Object.assign({}, job)); }); }
     var stages = el('fieldset', 'jp__stages'), legend = el('legend', 'jp__hide', 'Stage'), radios = {}, row = el('div', 'jp__row'); stages.append(legend, row);
     STAGES.forEach(function (s) {
       var l = el('label', 'jp__stage'), r = el('input'); r.type = 'radio'; r.name = id + 'stage'; r.value = s[0]; radios[s[0]] = r; l.append(r, el('span', '', s[1])); row.append(l);
-      on(r, 'change', function () { if (r.checked) { put('stage', s[0], 300); draw(); } });
+      on(r, 'change', function () { if (r.checked) { put('stage', s[0], 300); if (o.reasons && job.reason) put('reason', '', 300); draw(); } });
     });
     var stand = el('p', 'jp__stand'), standWords = el('span'), stageSay = saying('jp__say--stage'); stand.append(el('i', 'jp__dot'), standWords);
     var under = el('div', 'jp__under'); under.append(stand, stageSay.box); top.append(title, facts, stages, under);
@@ -139,10 +146,13 @@
     docs.append(ask, resume.box, letter.box, add);
 
     var next = el('section', 'jp__card jp__next'), nextLine = el('p', 'jp__do'), nextMore = el('p', 'jp__text'), dateSay = saying();
-    var meet = dateField('Interview', 'datetime-local', 'interview_at'), follow = dateField('Follow-up date', 'date', 'follow_up'), quick = button('jp__quick', '');
+    var meet = dateField('Interview', 'datetime-local', 'interview_at'), follow = dateField('Follow-up date', 'date', 'follow_up'), quick = button('jp__quick', ''), sent = button('jp__quick jp__sent', 'I sent it'), why = el('div', 'jp__field'), whyPick = el('select', 'jp__input'), whyName = el('label', 'jp__label', 'How it ended');
+    whyName.htmlFor = whyPick.id = id + 'reason'; why.append(whyName, whyPick); (o.reasons || []).forEach(function (r) { var x = el('option', '', r[1]); x.value = r[0]; whyPick.append(x); });
+    on(whyPick, 'change', function () { put('reason', whyPick.value); });
+    on(sent, 'click', function () { put('thanked', root.ATSDate.format(new Date())); draw(); title.focus({ preventScroll: true }); });
     on(quick, 'click', function () { var d = root.ATSDate.format(inAWeek()); put('follow_up', d); follow.input.value = d; draw(); follow.input.focus({ preventScroll: true }); });
     follow.box.append(quick);
-    next.append(el('h2', 'jp__kick', 'Next step'), nextLine, nextMore, meet.box, follow.box, dateSay.box);
+    next.append(el('h2', 'jp__kick', 'Next step'), nextLine, nextMore, sent, why, meet.box, follow.box, dateSay.box);
 
     var notes = el('section', 'jp__card jp__notes'), notesHead = el('div', 'jp__head'), notesLabel = el('label', 'jp__h', 'Notes'), area = el('textarea', 'jp__area'), notesSay = saying();
     notesLabel.htmlFor = area.id = id + 'notes'; area.rows = 5; area.placeholder = 'Names, pay, questions to ask'; notesHead.append(notesLabel, notesSay.box); notes.append(notesHead, area);
@@ -190,7 +200,7 @@
     function show() {
       tell(notesSay, ['notes'], 'Saved', words(job.notes) ? 'Saved' : 'Saves as you type');
       tell(stageSay, ['stage'], 'Moved to ' + STAGES.filter(function (s) { return s[0] === job.stage; })[0][1], '');
-      tell(dateSay, ['follow_up', 'interview_at'], 'Date saved', '');
+      tell(dateSay, ['follow_up', 'interview_at', 'reason', 'thanked'], 'Saved', '');
       if (leave.firstChild && !some(waiting) && !sending) leave.replaceChildren();
     }
 
@@ -212,7 +222,7 @@
       var box = el('section', 'jp__card jp__paper jp__paper--' + kind), head = el('div', 'jp__paperhead'), h = el('h2', 'jp__h', name), sub = el('p', 'jp__sub'), acts = el('div', 'jp__acts'), note = el('p', 'jp__note');
       var pdf = button('btn ' + (pre ? 'btn--out' : 'btn--main') + ' jp__small', 'Download PDF', 'down'), word = button('btn btn--out jp__small', 'Word', 'file'), edit = button('btn btn--out jp__small', 'Edit', 'pen');
       var desk = el('div', 'jp__desk is-cut'), sheet = el('div', 'jp__sheet'), hint = el('p', 'jp__hint', 'These are the words. The PDF has the final layout.'), more = button('jp__more', pre ? 'Show the whole letter' : 'Show the whole resume', 'fold'), last = null, what = pre ? 'cover letter' : 'resume';
-      word.setAttribute('aria-label', 'Word, ' + what); edit.setAttribute('aria-label', 'Edit, ' + what); pdf.setAttribute('aria-label', 'Download PDF, ' + what);
+      word.setAttribute('aria-label', 'Word, ' + what); edit.setAttribute('aria-label', 'Edit, ' + what); edit.hidden = !!pre && o.editLetter === false; pdf.setAttribute('aria-label', 'Download PDF, ' + what);
       desk.id = id + kind; more.setAttribute('aria-controls', desk.id); more.setAttribute('aria-expanded', 'false'); note.setAttribute('role', 'status');
       var ht = el('div'); ht.append(h, sub); acts.append(pdf, word, edit); head.append(ht, acts); desk.append(hint, sheet, more); box.append(head, note, desk);
       [[pdf, 'pdf'], [word, 'word'], [edit, 'edit']].forEach(function (x) { on(x[0], 'click', function () { act(x[0], note, function () { return o.openResume(job.resume ? job.resume.id : null, pre + x[1]); }); }); });
@@ -261,16 +271,16 @@
       if (!STAGES.some(function (s) { return s[0] === job.stage; })) job.stage = 'saved';
       var name = words(job.title), where = [words(job.company), words(job.place)].filter(Boolean), url = link(job.url), s = standing(job), has = !!job.resume, posting = words(job.posting);
       page.dataset.stage = job.stage; set(title, name || 'Untitled job'); title.classList.toggle('is-long', name.length > 70); if (name.length > 160) title.title = name; else title.removeAttribute('title');
-      set(who, where.join(' \u00b7 ')); who.hidden = !where.length; out.hidden = !url; if (url) out.href = url; else out.removeAttribute('href'); facts.hidden = !url && !where.length;
+      set(who, where.join(' \u00b7 ')); who.hidden = !where.length; out.hidden = !url; if (url) out.href = url; else out.removeAttribute('href'); facts.hidden = !url && !where.length && !o.edit;
       radios[job.stage].checked = true;
       set(standWords, s.now); stand.dataset.tone = s.tone || ''; set(nextLine, s.next); set(nextMore, s.more); next.dataset.tone = s.tone || '';
-      ask.hidden = has; set(askBtn.firstChild, 'Tailor my resume for this job' + (o.plan === 'pro' ? '' : ', $1')); askBtn.classList.toggle('btn--main', job.stage !== 'closed'); askBtn.classList.toggle('btn--out', job.stage === 'closed');
+      ask.hidden = has; set(askBtn.firstChild, 'Tailor my resume for this job' + (o.price !== undefined ? o.price : o.plan === 'pro' ? '' : ', $1')); askBtn.classList.toggle('btn--main', job.stage !== 'closed'); askBtn.classList.toggle('btn--out', job.stage === 'closed');
       set(askText, 'Your own experience, in the words this posting uses. You get a PDF and a Word file.');
       if (!has && !askPic.firstChild) root.ATSPaper.wait(askPic, { text: '' }).stop();
-      resume.fill(job.resume); letter.fill(job.letter && (words(job.letter.text) || job.letter.pdf) ? job.letter : null); add.hidden = !has || !letter.box.hidden;
-      meet.box.hidden = job.stage !== 'interview'; meet.fill(typing); follow.fill(typing); quick.hidden = !s.offer; set(quick.lastChild, 'Use ' + say(inAWeek(), true));
+      resume.fill(job.resume); letter.fill(job.letter && (words(job.letter.text) || job.letter.pdf) ? job.letter : null); add.hidden = !has || !letter.box.hidden || o.addLetter === false;
+      meet.box.hidden = job.stage !== 'interview'; meet.fill(typing); follow.fill(typing); sent.hidden = !(s.thank && o.thanks); why.hidden = !(o.reasons && job.stage === 'closed'); if (whyPick.value !== (job.reason || '')) whyPick.value = job.reason || ''; follow.box.hidden = !!o.reasons && job.stage === 'closed'; quick.hidden = !s.offer; set(quick.lastChild, 'Use ' + say(inAWeek(), true));
       if (area.value !== (job.notes || '') && !('notes' in waiting)) { area.value = job.notes || ''; if (page.isConnected) grow(); }
-      fold.hidden = !posting; none.hidden = !!posting; set(postText, posting); set(sum.children[1], fold.open ? 'Hide' : 'Show'); shut.hidden = posting.length < 1500;
+      fold.hidden = !posting; none.hidden = !!posting; post.hidden = !posting && !!o.quietPosting; set(postText, posting); set(sum.children[1], fold.open ? 'Hide' : 'Show'); shut.hidden = posting.length < 1500;
       show();
     }
 

@@ -910,6 +910,7 @@
 
     draw();
     return {
+      open: openOne,        // the window for one resume, for a button elsewhere on the page
       update: function (more) {
         if (dead) return; for (var n in more) o[n] = more[n];
         if (more && more.resumes) {

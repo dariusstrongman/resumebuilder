@@ -1,7 +1,8 @@
 // dashboard_world.mjs: a copy of the site with an invented account behind it, and one small browser driver for Chromium and WebKit.
 // Used by scripts/test-dashboard.mjs. Nothing leaves this computer: the Supabase library, the order server and every outside address are answered here.
 // The mock keeps each table's rows on this side, filters them by the signed-in person like the real row rules do, and enforces the status rule of
-// migrations/applications.sql, so a write the real table would refuse is refused here too.
+// migrations/applications.sql, so a write the real table would refuse is refused here too. columns: true is the table after proposed.sql;
+// everyone: true serves assets/jobs.js with its switch the other way.
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -47,7 +48,10 @@ export async function world(seed = {}) {
     const mine = (r) => (q.table === 'profiles' ? r.id : r.user_id) === w.user.id;
     const get = (r, c) => c.split('->').reduce((o, k) => (o == null ? o : o[k.replace(/^>/, '')]), r);
     const hit = (r) => mine(r) && q.f.every(([k, c, v, x]) => { const a = get(r, c); return k === 'eq' ? a === v : k === 'neq' ? a != null && a !== v : k === 'gt' ? a > v : k === 'gte' ? a >= v : k === 'in' ? v.includes(a) : k === 'like' ? String(a || '').startsWith(v.replace('%', '')) : !(v === 'is' && a == x); });
-    const T = w.t[q.table], bad = (r) => (q.table === 'applications' && !['applied', 'interview', 'offer', 'rejected', 'ghosted', 'withdrawn'].includes(r.status) ? { code: '23514', message: 'violates check constraint' } : r.applied_at === null ? { code: '23502', message: 'null value' } : !mine(r) ? { code: '42501', message: 'row-level security' } : null);
+    const NEW = ['posting_text', 'interview_at', 'closed_reason', 'thanked_on'], unknown = q.table === 'applications' && !w.columns && NEW.some((c) => (q.cols || '').includes(c) || [].concat(q.v || []).some((v) => c in v));
+    if (unknown) return { data: null, count: null, error: { code: '42703', message: 'column does not exist' } };
+    if (q.table === 'applications' && w.columns) for (const r of w.t.applications.concat(q.act === 'insert' ? q.v : [])) for (const c of NEW) if (!(c in r)) r[c] = null;
+    const T = w.t[q.table], bad = (r) => (q.table === 'applications' && !['applied', 'interview', 'offer', 'rejected', 'ghosted', 'withdrawn'].concat(w.columns ? ['saved', 'closed'] : []).includes(r.status) ? { code: '23514', message: 'violates check constraint' } : r.applied_at === null ? { code: '23502', message: 'null value' } : !mine(r) ? { code: '42501', message: 'row-level security' } : null);
     const cols = (r) => { if (!q.cols || q.cols === '*') return { ...r }; const o = {}; q.cols.split(',').map((c) => c.trim()).forEach((c) => { const [as, src] = c.includes(':') ? c.split(':') : [c, c]; o[as] = get(r, src) ?? null; }); return o; };
     let out;
     if (q.act === 'select') {
@@ -65,7 +69,7 @@ export async function world(seed = {}) {
     const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); s.end(body); };
     if (path === '/__db' || path === '/__order') {
       let raw = ''; for await (const c of q) raw += c; const body = JSON.parse(raw || '{}'); w.log.push({ path, ...body });
-      if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'B', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === w.user.id); const pdf = readFileSync(join(ROOT, 'tests/papers/one-page.pdf')).toString('base64'); return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, resume_pdf_base64: pdf, resume_docx_base64: 'UEsDBA==' } : { ok: true })); }
+      if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'B', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === w.user.id); const pdf = readFileSync(join(ROOT, 'tests/papers/one-page.pdf')).toString('base64'); return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, resume_pdf_base64: pdf, resume_docx_base64: 'UEsDBA==', ...(r.cover_letter_text ? { cover_pdf_base64: pdf, cover_docx_base64: 'UEsDBA==' } : {}) } : { ok: true })); }
       const d = w.delay && w.delay(body); if (d) await wait(d);
       if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
       if (body.auth === 'user') return send('application/json', JSON.stringify({ user: w.user }));
@@ -74,6 +78,7 @@ export async function world(seed = {}) {
     }
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
     let f = join(ROOT, normalize(path)); if (f.endsWith('/')) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
+    if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
     send(TYPES['.html'], readFileSync(f, 'utf8').replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
   });

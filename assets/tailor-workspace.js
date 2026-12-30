@@ -591,7 +591,7 @@ function chooseIncoming(checked, graded, saved) {
     setError('That resume is over 50,000 characters. Paste a shorter version.', cv);
     return;
   }
-  const posting = incoming.source === 'tools' && typeof incoming.job === 'string' ? incoming.job.trim() : '';
+  const posting = (incoming.source === 'tools' || incoming.source === 'account') && typeof incoming.job === 'string' ? incoming.job.trim() : '';
   if (!value && !fileOnly && !posting) return;
   const graded = incoming.source === 'grader';
 
