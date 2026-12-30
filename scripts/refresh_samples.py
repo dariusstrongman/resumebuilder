@@ -359,6 +359,19 @@ def sample_text(r):
             + "</div><!--/sample-text-->")
 
 
+READ = 1280  # shown at most 640 px wide
+
+
+def told(r):
+    """The picture in one or two sentences: who, and the jobs. Not the whole resume."""
+    jobs, at = [], ""
+    for row in r.rows:
+        at = row[1] if row[0] == "h" else at
+        if row[0] == "entry" and at == "PROFESSIONAL EXPERIENCE":
+            jobs.append(row[1].split(" | ")[0] + (f", {row[3]}" if row[3] else ""))
+    return f"Sample resume of {r.name}, a made-up person: {r.headline}. Jobs: " + "; ".join(jobs) + "."
+
+
 def role_page(page, doc, roles):
     """The example on a role or field guide (picture and words), and its small picture on the examples page."""
     for own, r in roles.items():
@@ -367,10 +380,14 @@ def role_page(page, doc, roles):
         doc, n = re.subn(r'<figure class="pimg"><img src="/samples/%s\.webp.*?</figure>' % re.escape(r.id), lambda _: (
             f'<figure class="pimg"><img src="/samples/{r.id}.webp" width="{W}" height="{H}" fetchpriority="high" decoding="sync" '
             f'alt="One-page resume: {attr(r.name)}, {attr(r.headline)}"><figcaption class="pimg__tag">Sample resume</figcaption></figure>'), doc, flags=re.S)
+        if r.picture_only:  # the job pages of 12-30: the example is a picture at reading size in the text, and nowhere as words
+            doc, n = re.subn(r'<figure class="pimg pimg--read"><img src="/samples/%s-read\.webp.*?</figure>' % re.escape(r.id), lambda _: (
+                f'<figure class="pimg pimg--read"><img src="/samples/{r.id}-read.webp" width="{READ}" height="{round(READ * 11 / 8.5)}" loading="lazy" decoding="async" '
+                f'alt="{attr(told(r))}"><figcaption class="pimg__tag">Sample resume</figcaption></figure>'), doc, flags=re.S)
         if n != 1:
             sys.exit(f"{page}: {n} example pictures, expected 1")
         doc = re.sub(r"<!--sample-text-->.*?<!--/sample-text-->", "", doc, flags=re.S)
-        if r.words_on_page:  # the guide already prints the whole example as text
+        if r.picture_only:
             continue
         at = doc.index("<details", doc.index("<article"))
         heads = [m.start() for m in re.finditer(r'(?:<p class="kicker">[^<]*</p>\s*)?<h2', doc) if doc.index("<article") < m.start() < at]
@@ -441,9 +458,9 @@ def main():
     roles = {}
     for entry in json.loads((src / "role.json").read_text(encoding="utf-8")):
         r = roles[entry["page"]] = Resume(src, {**entry, "job": entry["role"], "terms": []})
-        r.words_on_page = entry.get("words_on_page", False)
+        r.picture_only = entry.get("words_on_page", False)
         r.guide = re.sub(r" \(.*\)$", "", entry["role"])
-        draw(r.id, r.pdf, [(".webp", W)] + ([("-thumb.webp", 240)] if shown(r.id + "-thumb.webp") else []))
+        draw(r.id, r.pdf, [(x, w) for x, w in ((".webp", W), ("-thumb.webp", 240), ("-read.webp", READ)) if shown(r.id + x)])
     hero = by_id[HERO_ID]
     hero.hero_marks = hero_marks(hero)
     pair, room = {"before": PRIV / "original" / f"{HERO_ID}.pdf", "after": hero.pdf}, hero_shows() - .01

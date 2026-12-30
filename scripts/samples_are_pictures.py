@@ -92,6 +92,11 @@ def main():
                     bad.append(f"{f}: a sample on it can still be opened, or its wording says so; run with --write")
         for m in OPENS.finditer(re.sub(r"<style.*?</style>", "", raw, flags=re.S)):
             bad.append(f"{f}: '{m.group(0)[:60]}' opens a full sample")
+    # the look and the rule for the job pages: no whole resume as text there (their example is a picture)
+    for f in sorted((ROOT / "resume-examples").glob("*.html")):
+        t = f.read_text(encoding="utf-8")
+        if "pimg--read" in t and re.search(r'class="(?:gb-sh-n|rz-name)"', t):
+            bad.append(f"{f.name}: a whole sample resume is on the page as text")
     tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "samples", "scripts"], cwd=ROOT, capture_output=True, text=True).stdout.split()
     for f in tracked:
         if (ROOT / f).exists() and (f.startswith("samples/") and not f.endswith((".webp", ".png")) or f.endswith(("sample_facts.json", "sample_originals.json"))):
@@ -100,7 +105,7 @@ def main():
     for f in sorted((ROOT / "samples").rglob("*.webp")):
         w = Image.open(f).width
         n = f.relative_to(ROOT / "samples").as_posix()
-        top = 1536 if n.startswith("hero/person") else 1275 if n.startswith("hero/") else 240 if n.startswith("role/") and n.endswith("-thumb.webp") else W
+        top = 1536 if n.startswith("hero/person") else 1275 if n.startswith("hero/") else 240 if n.startswith("role/") and n.endswith("-thumb.webp") else 1280 if n.endswith("-read.webp") else W
         if w > top:
             bad.append(f"samples/{n}: {w} px wide, shown at most {top // 2} px wide")
     print("\n".join("FAIL " + b for b in bad[:60]))

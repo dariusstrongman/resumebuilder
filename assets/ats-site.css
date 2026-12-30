@@ -474,6 +474,8 @@ button.btn{border:0;cursor:pointer}
 .pimg{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
 .pimg img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 24px 48px -28px rgba(11,31,58,.45)}
 .pimg figcaption{margin:0}.pimg img{max-width:420px}
+/* a sample at reading size inside a page */
+.prose .pimg--read{margin:18px 0 30px;align-items:flex-start}.pimg--read img{max-width:640px}
 /* samples are pictures: a label, nothing to press (scripts/samples_are_pictures.py) */
 .pimg__tag{font:600 14px/1.3 var(--f-text);color:var(--ink-2)}.phead .pimg__tag,.close .pimg__tag{color:#C2CCDD}
 .pimg__more{font:700 15px var(--f-text);background:none;border:0;padding:6px 2px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--act);text-decoration-thickness:2px;text-underline-offset:4px;min-height:32px}
