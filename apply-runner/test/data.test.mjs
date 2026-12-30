@@ -11,6 +11,11 @@ w.person('ann', { skip: ['Secret Employer'] }); w.person('bob');
 await w.add('ann', 'greenhouse', 401); company.plan[402] = { one: true, ask: 'What is your favorite forklift?' }; await w.add('bob', 'steps', 402);
 const WORDS = ['Robin', 'Vale', 'Tacoma', 'robin.vale', 'Harbor', 'Dispatch', 'greenhouse.io', 'forklift', 'Secret Employer', 'JVBERi', 'Thank you'];
 t.ok(!WORDS.some((word) => disk().includes(word)), 'before the run: no name, link, answer or file can be read on the disk', WORDS.filter((word) => disk().includes(word)));
+// companies they never want to hear about them: refused at the door, nothing is opened, nothing is kept
+const never = async (names, company, extra = {}) => (await w.add('bob', 'greenhouse', 490, { company, ...extra }, { facts: { neverApply: names } })).reason;
+t.ok(await never(['Harbor Foods'], 'Harbor Foods, LLC') === 'never-apply' && await never(['the harbor'], 'Harbor Foods') === 'never-apply' && await never(['Harbor Foods Inc.'], 'HARBOR') === 'never-apply', 'a company they ruled out is refused, however it is written');
+t.ok((await w.add('ann', 'greenhouse', 490, { company: 'Secret Employer' })).reason === 'never-apply', 'also one from their account');
+t.ok(!store.get("select 1 from jobs where id = ?", uuid(490)), 'and no job was made');
 await w.runner(); const s = await w.settled(401), q = await w.settled(402);
 t.ok(s.step === 'sent' && q.wait === 'review', 'both ran', [s, q]);
 t.ok(!WORDS.some((word) => disk().includes(word)), 'after the run neither, with the proof and the open question in there', WORDS.filter((word) => disk().includes(word)));

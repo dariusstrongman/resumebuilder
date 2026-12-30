@@ -347,10 +347,10 @@ globalThis.applyQuestions = (() => {
         return say([...need].every((name) => have.includes(name)) ? 'yes' : 'no');
       } },
     { topic: 'shift', needs: 'shifts',
-      core: /\b(weekends?|holidays?|overtime|nights?|overnights?|evenings?|day shifts?|mornings?|(1st|2nd|3rd|first|second|third) shift|shifts?)\b/,
+      core: /\b(weekends?|saturdays?|sundays?|holidays?|overtime|nights?|overnights?|evenings?|day shifts?|mornings?|(1st|2nd|3rd|first|second|third) shift|shifts?)\b/,
       not: /\bmonday\b|\btuesday\b|\bwednesday\b|\bthursday\b|\bfriday\b|\bgraduat|\btravel|\bseason\b|\bif\b|\boffice\b|\blist\b|\bhours\b|\bnot\b|\bprefer|\bper\b|\bworked\b|\bthanksgiving\b|\bdo you like\b|\bstay|\bleast\b|\bstore\b|\bwhich\b(?!.*shift)/,
       numbers: /\b(1st|2nd|3rd)\b/,
-      words: set('weekend weekends holiday holidays overtime night nights overnight overnights evening evenings morning mornings day days shift shifts work working availability schedule needed required requires require 1st 2nd 3rd first second third late early flexible occasional occasionally based business needs may including these scheduling saturday saturdays sunday sundays interested'),
+      words: set('weekend weekends holiday holidays overtime night nights overnight overnights evening evenings morning mornings day days shift shifts work working availability schedule needed required requires require 1st 2nd 3rd first second third late early flexible occasional occasionally based business needs may including these scheduling saturday saturdays sunday sundays interested asked'),
       read(q, me) {
         const have = me.shifts;
         if (!Array.isArray(have)) return leave(ASKED);
@@ -364,6 +364,7 @@ globalThis.applyQuestions = (() => {
         }
         if (/\bwhat\b|\bwhich\b|\bpreferred\b/.test(q.low)) return leave('Only you know which you like best.');
         const asked = KINDS_OF_SHIFT.filter(([name, pattern]) => pattern.test(q.low.replace(/\bdays\/times\b/g, ''))).map(([name]) => name);
+        if (!asked.includes('weekends') && /\b(satur|sun)days?\b/.test(q.low)) { if (!have.includes('weekends')) return leave('One day of a weekend may still be fine.'); asked.push('weekends'); }
         if (!asked.length || /\bflexible\b|\brotat/.test(q.low)) return leave('It does not say which shifts.');
         const can = asked.filter((name) => have.includes(name));
         if (can.length === asked.length) return say('yes');
@@ -503,7 +504,8 @@ globalThis.applyQuestions = (() => {
       } },
     { topic: 'employed', needs: 'employed', core: /^(are you )?(currently |presently |now )?(employed|working)( now| currently| right now)? ?\??$|^do you (currently |now )?have a job( now)? ?\??$/, words: set('employed working right'),
       read: (q, me) => say(me.employed) },
-    { topic: 'employed', needs: 'contactBoss', core: /\b(may|can) we contact (your )?(current|present) employer\b/, not: /\bprevious|\bpast|\bif\b/, words: set('contact may'), read: (q, me) => say(me.contactBoss) },
+    { topic: 'employed', needs: 'contactBoss', core: /\b(may|can|could) we contact (your |the )?(current|present) employer\b|\b(authorize|permit|allow) us to contact your (current|present) employer\b|\bcontact your (current|present) employer\b/, not: /\bprevious|\bpast|\bprior\b|\bif\b|\bnot\b|\breason\b|\bwhen\b|\bformer\b/, words: set('contact may authorize permit allow regarding employment current present employer reference okay ok mind'),
+      read: (q, me) => /\bmind\b/.test(q.low) ? leave('It is turned round.') : me.employed === 'no' ? leave('You said you have no job now.') : say(me.contactBoss) },
     { topic: 'noncompete', needs: 'noncompete',
       core: /\bnoncompete\b|\bnonsolicit\b|\brestrictive covenants?\b/, not: /\bwilling\b|\bagree to\b|\bif\b|\bexperience\b|\blitigat|\bwhat\b|\bdescribe\b/,
       words: set(`effect accepting offer prevents prohibits working prohibit non-disclosure includes noncompete nonsolicit nondisclosure confidentiality restrictive covenant covenants agreement agreements restriction restrictions similar other another bound subject signed under party active existing current former previous prior past employer employers third entered into

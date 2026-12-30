@@ -32,37 +32,39 @@ The engine keeps no answers. The site stores them; only the member may read, cha
 | # | Key | Question | Answers | Asked | Resume | After this one |
 |---:|---|---|---|---:|---|---|
 | 1 | `workUS` | Are you allowed to work in the US now? | `yes` Yes, `no` No | 54 | never | 0% / 8.9 |
-| 2 | `sponsor` | Will you need a company to sponsor you, now or later? | `never` No, not now and not later, `later` Not now, but later, `now` Yes, now | 58 | never | 2% / 8.6 |
-| 3 | `anyEmployer` | For any employer, or only for your present one? | `any` For any employer, `one` Only for my present employer | 3 | never | 2% / 8.6 |
-| 4 | `age` | How old are you? | `under18` Under 18, `18to20` 18 to 20, `21plus` 21 or older | 38 | never | 2% / 8.2 |
-| 5 | `pay` | What pay do you want? | an amount, per hour or year | 43 | never | 3% / 7.9 |
-| 6 | `shifts` | When can you work? | several of: `days` Days, `evenings` Evenings, `nights` Nights, `weekends` Weekends, `holidays` Holidays, `overtime` Overtime | 25 | never | 4% / 7.8 |
-| 7 | `hours` | Full-time or part-time? | `full` Full-time, `part` Part-time, `either` Either | 9 | never | 4% / 7.8 |
-| 8 | `start` | How soon can you start? | `0` Right away, `7` In 1 week, `14` In 2 weeks, `30` In 30 days, `60` In 60 days | 14 | never | 4% / 7.7 |
-| 9 | `sms` | May a company text you about your application? | `yes` Yes, `no` No | 20 | never | 5% / 7.6 |
-| 10 | `transport` | Do you have a reliable way to get to work? | `no` No, `other` Yes, `car` Yes, my own insured car | 9 | never | 5% / 7.6 |
-| 11 | `driver` | Do you have a valid driver's license? | `no` No, `yes` Yes, `clean` Yes, with no tickets, accidents or suspensions in the last 5 years | 9 | never | 5% / 7.5 |
-| 12 | `relocate` | Would you move for a job, anywhere in the US? | `yes` Yes, `no` No | 9 | never | 5% / 7.5 |
-| 13 | `site` | Where will you work? | several of: `onsite` At the workplace, `hybrid` Part at home, part at the workplace, `remote` At home | 15 | never | 5% / 7.5 |
-| 14 | `certs` | All your valid work licenses and certificates | a list with states | 19 | may suggest | 5% / 7.5 |
+| 2 | `sponsor` | Will you need a company to sponsor you, now or later? | `never` No, not now and not later, `later` Not now, but later, `now` Yes, now | 58 | never | 2% / 8.5 |
+| 3 | `anyEmployer` | For any employer, or only for your present one? | `any` For any employer, `one` Only for my present employer | 3 | never | 2% / 8.5 |
+| 4 | `age` | How old are you? | `under18` Under 18, `18to20` 18 to 20, `21plus` 21 or older | 38 | never | 2% / 8.0 |
+| 5 | `pay` | What pay do you want? | an amount, per hour or year | 43 | never | 3% / 7.8 |
+| 6 | `shifts` | When can you work? | several of: `days` Days, `evenings` Evenings, `nights` Nights, `weekends` Weekends, `holidays` Holidays, `overtime` Overtime | 25 | never | 4% / 7.7 |
+| 7 | `hours` | Full-time or part-time? | `full` Full-time, `part` Part-time, `either` Either | 9 | never | 4% / 7.6 |
+| 8 | `start` | How soon can you start? | `0` Right away, `7` In 1 week, `14` In 2 weeks, `30` In 30 days, `60` In 60 days | 14 | never | 4% / 7.5 |
+| 9 | `sms` | May a company text you about your application? | `yes` Yes, `no` No | 20 | never | 5% / 7.5 |
+| 10 | `transport` | Do you have a reliable way to get to work? | `no` No, `other` Yes, `car` Yes, my own insured car | 9 | never | 5% / 7.4 |
+| 11 | `driver` | Do you have a valid driver's license? | `no` No, `yes` Yes, `clean` Yes, with no tickets, accidents or suspensions in the last 5 years | 9 | never | 5% / 7.4 |
+| 12 | `relocate` | Would you move for a job, anywhere in the US? | `yes` Yes, `no` No | 9 | never | 5% / 7.4 |
+| 13 | `site` | Where will you work? | several of: `onsite` At the workplace, `hybrid` Part at home, part at the workplace, `remote` At home | 15 | never | 5% / 7.3 |
+| 14 | `certs` | All your valid work licenses and certificates | a list with states | 19 | may suggest | 5% / 7.3 |
 | 15 | `skills` | Your skills, with years for each | a list with years | 26 | may suggest | 5% / 7.3 |
 | 16 | `lift` | How much can you lift, in pounds? | `0` I should not lift, `25` 25, `50` 50, `75` 75, `100` 100 | 8 | never | 5% / 7.3 |
 | 17 | `stand` | Can you stand and walk for a whole shift? | `yes` Yes, `no` No | 19 | never | 5% / 7.3 |
 | 18 | `education` | The highest school or degree you finished | `none` No diploma yet, `highschool` High school or GED, `associate` Associate degree, `bachelor` Bachelor's degree, `master` Master's degree, `doctorate` Doctorate | 11 | may suggest | 5% / 7.3 |
-| 19 | `employed` | Do you have a job now? | `yes` Yes, `no` No | 4 | may suggest | 5% / 7.3 |
-| 20 | `contactBoss` | May they contact the company you work for now? | `yes` Yes, `no` No | 1 | never | 5% / 7.3 |
-| 21 | `leaving` | Why did you leave each job? | one line for each job | 2 | never | 5% / 7.3 |
-| 22 | `noncompete` | Are you bound by a non-compete or similar agreement? | `none` No, `has` Yes | 6 | never | 5% / 7.3 |
-| 23 | `background` | Is a background check fine with you? | `yes` Yes, `no` No | 19 | never | 5% / 7.3 |
-| 24 | `drugtest` | Is a drug test fine with you? | `yes` Yes, `no` No | 11 | never | 5% / 7.3 |
-| 25 | `travel` | How much of your time can you travel for work? | `0` None, `10` Up to 10%, `25` Up to 25%, `50` Up to 50%, `75` Up to 75%, `100` All of it | 9 | never | 5% / 7.3 |
-| 26 | `languages` | All languages you speak | a list with a level each | 9 | may suggest | 5% / 7.3 |
-| 27 | `crime` | Were you ever convicted of a crime, or is a case open against you? | `none` No, never, `has` Yes. I answer each question about it myself | 13 | never | 5% / 7.3 |
-| 28 | `status` | Your status in the US | `citizen` US citizen, `resident` Green card holder, `refugee` Refugee or asylee, `other` None of these | 8 | never | 6% / 7.3 |
-| 29 | `clearance` | Your active US security clearance | `none` None, and I never had one, `confidential` Confidential, `secret` Secret, `topsecret` Top Secret | 2 | never | 6% / 7.3 |
-| 30 | `neverApply` | Companies we never apply to | a list of names | 0 | never | 6% / 7.3 |
+| 19 | `employed` | Do you have a job now? | `yes` Yes, `no` No | 4 | may suggest | 5% / 7.1 |
+| 20 | `contactBoss` | May they contact the company you work for now? | `yes` Yes, `no` No | 1 | never | 5% / 7.1 |
+| 21 | `leaving` | Why did you leave each job? | one line for each job | 2 | never | 5% / 7.1 |
+| 22 | `noncompete` | Are you bound by a non-compete or similar agreement? | `none` No, `has` Yes | 6 | never | 5% / 7.1 |
+| 23 | `background` | Is a background check fine with you? | `yes` Yes, `no` No | 19 | never | 5% / 7.1 |
+| 24 | `drugtest` | Is a drug test fine with you? | `yes` Yes, `no` No | 11 | never | 5% / 7.1 |
+| 25 | `travel` | How much of your time can you travel for work? | `0` None, `10` Up to 10%, `25` Up to 25%, `50` Up to 50%, `75` Up to 75%, `100` All of it | 9 | never | 5% / 7.1 |
+| 26 | `languages` | All languages you speak | a list with a level each | 9 | may suggest | 5% / 7.1 |
+| 27 | `crime` | Were you ever convicted of a crime, or is a case open against you? | `none` No, never, `has` Yes. I answer each question about it myself | 13 | never | 5% / 7.1 |
+| 28 | `status` | Your status in the US | `citizen` US citizen, `resident` Green card holder, `refugee` Refugee or asylee, `other` None of these | 8 | never | 6% / 7.1 |
+| 29 | `clearance` | Your active US security clearance | `none` None, and I never had one, `confidential` Confidential, `secret` Secret, `topsecret` Top Secret | 2 | never | 6% / 7.1 |
+| 30 | `neverApply` | Companies we never apply to | a list of names | 0 | never | 6% / 7.1 |
 
-`neverApply` is no question on forms. It stops a job before its page is opened.
+`neverApply` is no question on forms. It stops a job before its page is opened. `POST /api/jobs` then lists the job under `refused` with the reason `never-apply`. Part of a name is enough: "Harbor" also stops "Harbor Foods LLC".
+
+`leaving` answers "Reason for leaving" inside the entry of exactly that job, never for the job they still have.
 
 ## What "ready" may honestly say
 

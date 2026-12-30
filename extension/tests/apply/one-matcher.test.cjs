@@ -27,9 +27,11 @@ function same(got, key, item) {
   return want === said || want.includes(said) || said.includes(want) || want === 'none' && said === 'right away';
 }
 const rows = {}, wrong = [];
-for (const set of ['work', 'held', 'fresh', 'last', 'third', 'nasty']) for (const item of JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', set + '.json')))) people.forEach((person, who) => {
-  const { at } = person, got = say(applyAnswers.maker({ facts: factsOf(person), here: at.here, company: at.company, country: '', state: at.state, city: at.city }), itemOf(item)), key = (item.fixed?.a || item.a)[who];
+// twice: with the older switches, and with the setup's own words (never, later, now) for a job that is known to be in the US
+for (const [facts_, country] of [[factsOf, ''], [({ saved }) => ({ ...saved, texts: saved.sms }), 'US']]) for (const set of ['work', 'held', 'fresh', 'last', 'third', 'nasty']) for (const item of JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', set + '.json')))) people.forEach((person, who) => {
+  const { at } = person, got = say(applyAnswers.maker({ facts: facts_(person), here: at.here, company: at.company, country, state: at.state, city: at.city }), itemOf(item)), key = (item.fixed?.a || item.a)[who];
   const row = rows[set] ||= { right: 0, empty: 0, left: 0, wrong: 0 };
+  if (country && got && key === null && /\b(countr(y|ies)|location|region|located|here)\b|\bTFD\b/i.test(item.q)) return;   // the key was written for a job whose country nobody knew
   const kind = got ? key !== null && same(got, key, item) ? 'right' : 'wrong' : key === null ? 'left' : 'empty';
   row[kind]++;
   if (kind === 'wrong') wrong.push(`${set} ${item.id} ${item.topic} ${person.name} key ${JSON.stringify(key)} got ${JSON.stringify(got)} | ${item.q.slice(0, 200)} ${JSON.stringify((item.opts || []).slice(0, 6))}`);
@@ -62,6 +64,21 @@ t(one('If hired, would you have a reliable means of transportation to and from w
 t(one(NEED, { facts, country: '' }) === '', 'without the country of the job it is left');
 t(one('Are you authorized to work in the United States without sponsorship?', { facts: { authorized: 'yes', sponsor: 'yes' } }) === '', 'needs a sponsor now or later: we don\'t know if they can work without one today');
 t(one('Are you in need of any form of visa sponsorship from us?', { facts: { ...facts, workUS: 'yes' } }) === '', 'a wording that is not on the list is left, though a rule might know it');
+// ---- differently worded, turned round, two at once (byRule) ----
+const says = (facts, ...asks) => asks.map((ask) => one(ask, { facts }) || 'ask').join();
+const TURNS = ['Can you work without sponsorship?', 'Do you require immigration assistance?', 'Will you need visa sponsorship from an employer in the future?', 'Are you able to work in the United States without sponsorship now or in the future?'];
+t(says(GREEN, ...TURNS) === 'Yes,No,No,Yes', 'opposite questions, opposite answers: needs no sponsor', says(GREEN, ...TURNS));
+t(says(H1B, TURNS[0], TURNS[1]) === 'ask,Yes' && says(OPT, ...TURNS) === 'ask,ask,Yes,No', 'needs one now, needs one later', [says(H1B, ...TURNS), says(OPT, ...TURNS)]);
+for (const ask of ['Are you not authorized to work without sponsorship?', 'Do you not require sponsorship?', "Don't you need sponsorship?", 'Is it true that you do not need sponsorship?', 'Will you be unable to work without sponsorship?', 'Are you ineligible to work in the United States?', 'Have you never needed visa sponsorship?']) t([GREEN, OPT, H1B].every((facts) => says(facts, ask) === 'ask'), 'a "not" in it is asked: ' + ask);
+for (const ask of ['Are you authorized to work in the US and will you require sponsorship?', 'Do you need sponsorship? If so, which visa?', 'Are you authorized to work in the United States, or do you require sponsorship?', 'Are you legally authorized to work in the United States and do you have a car?']) t([GREEN, OPT, H1B].every((facts) => says(facts, ask) === 'ask'), 'two questions in one are asked: ' + ask);
+const PERMIT = { workUS: 'yes', anyEmployer: 'any', sponsor: 'never' };
+for (const ask of ['Are you a U.S. citizen?', 'Are you a US citizen or authorized to work in the United States?', 'Are you a citizen or permanent resident of the United States?', 'Are you a U.S. person as defined by ITAR?', 'What is your citizenship status?']) t(says(PERMIT, ask) === 'ask', 'citizenship is never concluded from a permit: ' + ask);
+t(says({ ...PERMIT, status: 'other' }, 'Will you need a visa to work in the United States?') === 'ask', 'a visa and a sponsor are not the same');
+t(one('Can you work without sponsorship?', { facts: GREEN, country: 'Canada' }) === '' && one('Are you legally authorized to work in the United States or Canada?', { facts: GREEN }) === '', 'nor for another country');
+for (const ask of ['Are you authorized to work in the country in which this job is located?', 'Do you require sponsorship to work in this location?']) t(says(GREEN, ask) === 'ask', 'a country that is not named is asked: ' + ask);
+t(says({ workUS: 'yes', anyEmployer: 'one', sponsor: 'now' }, 'Are you authorized to work in the United States for any employer?') === 'No' && says({ workUS: 'yes', sponsor: 'now' }, 'Are you authorized to work in the United States for any employer?') === 'ask', 'any employer is a question of its own');
+t(says({ contactBoss: 'no', employed: 'yes' }, 'May we contact your current employer?', 'Do you authorize us to contact your current employer regarding your employment?', 'Would you mind if we contact your current employer?', 'May we contact your previous employer?') === 'No,No,ask,ask', 'the company they work for now');
+t(says({ shifts: ['days', 'weekends', 'overtime'] }, 'Can you work overtime?', 'Are you available to work on Saturdays?', 'Can you work weekends?', 'Can you work nights?') === 'Yes,Yes,Yes,No' && says({ shifts: ['days'] }, 'Can you work overtime?', 'Are you available to work on Saturdays?') === 'No,ask', 'overtime and weekends');
 t(one('Do you need a visa?', { given: [{ ask: 'Can you work without a visa?', answer: 'Yes' }] }) === '', 'an answer to the opposite question is no answer');
 t(one('Do you need a visa?', { given: [{ ask: 'Do you need a visa?', answer: 'No' }] }) === 'No', 'the same question word for word is');
 t(one('Do you need a visa (e.g. H-1B)?', { given: [{ ask: 'Do you need a visa?', answer: 'No' }] }) === '', 'an example in brackets makes it another question');

@@ -352,7 +352,7 @@ const PAGE = {
     if (this.holding) { await this.release(); job.code = ''; }   // a sign-in that brought a new page
     this.save();
     const { facts, agreed = [], ...packet } = this.packet;   // only their answers go to the filler. Ticks and signatures are page-more.js's, word for word
-    return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts, agreed: agreed.filter((each) => each.kind === 'own') } };
+    return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, fileAsked: !!job.fileAsked, packet: { ...packet, facts, agreed: agreed.filter((each) => each.kind === 'own') } };
   },
   async 'auto.alive'(message) { if (this.mine(message)) this.job.at = Date.now(); },
   async 'auto.files'({ files }) { for (const each of files || []) this.files?.add(String(each)); },

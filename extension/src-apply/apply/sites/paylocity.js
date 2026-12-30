@@ -57,6 +57,7 @@ const entries = new Map();   // the resume reader of the page may have put anoth
     if (el.id === 'useAttachedResumeToFillOutApplication') return ' ';
     const group = el.closest('.form-group');
     let text = line(document.querySelector(`[data-automation-id="${CSS.escape(el.id)}-label-span"]`)) || (/^(radio|checkbox)$/.test(el.type) ? line(group?.querySelector('p')) || line(el.closest('.radio')?.querySelector('[data-automation-id$="-label-span"]')) || line(document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) : line(group?.querySelector('label')));
+    if (/^ethnicityOptions\b/i.test(text)) text = 'Ethnicity';   // some companies leave the page's own name for it standing there
     const at = block(el.id);
     const star = !!el.closest('.form-required') || (el.required && !/\(optional\)/.test(text)) || (/^(multiQuestionAnswer|screener-question)/.test(el.id) && required(text)) || /^(acknowledgements\.|applyAck)/.test(el.id);
     if (at) text = `${at.kind} ${at.number + 1}: ${text}`;   // so a boss's name or a job's city is never taken for the person's
@@ -70,6 +71,22 @@ const entries = new Map();   // the resume reader of the page may have put anoth
     const key = at?.kind === 'Work history' ? { companyName: 'jobCompany', position: 'jobTitle', startDate: 'jobStart', endDate: 'jobEnd' }[name] : at?.kind === 'Education' ? { name: 'school', areaOfStudy: 'major' }[name] : undefined;
     if (key) { item.name = `${at.kind}-${at.number}`; item.section = at.kind; }   // the engine reads which one it is from the last number
     return key;
+  },
+  // their searching list shows nothing until two letters are typed. The states are known; the ethnicity list is the government's, so its first letters are too
+  listed: ({ el }) => /-us-state$|^ethnicityOptions/.test(el.id) && !!el.closest('.pcty-input-select-full-container'),
+  choices: async ({ el }, { put, wait }) => {
+    if (!el.closest('.pcty-input-select-full-container') || shown(el)) return [];
+    const found = new Set(), rows = () => [...document.querySelectorAll(`[id^="${CSS.escape(el.id)}-select-row-"]`)];
+    el.focus();
+    if (/-us-state$/.test(el.id)) {   // written out or as two letters: Washington tells, and all of them follow
+      put(el, 'wa'); await wait(700);
+      const long = rows().some((row) => /^washington$/i.test(line(row))), short = rows().some((row) => /^wa$/i.test(line(row)));
+      put(el, ''); el.blur(); await wait(100);
+      return long ? Object.values(applyPerson.STATES) : short ? Object.keys(applyPerson.STATES) : [];
+    }
+    for (const two of ['hi', 'no', 'wh', 'bl', 'as', 'am', 'na', 'tw', 'i ', 'de', 'pr', 'ch']) { put(el, two); await wait(420); for (const row of rows()) found.add(line(row)); }
+    put(el, ''); el.blur(); await wait(100);
+    return found.size > 1 ? [...found] : [];
   },
   value: ({ el }) => /-address-1$/.test(el.id) ? el.value : el.classList.contains('rw-dropdownlist') ? line(el.querySelector('.rw-input')).replace(/^-+$/, '') : el.closest('.pcty-input-select-full-container') ? shown(el) : undefined,
   fill: async (item, want, key, { until, wait, press, put, oneLine }) => {

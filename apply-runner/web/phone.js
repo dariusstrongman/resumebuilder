@@ -32,10 +32,12 @@ function question(each, id, done, first = '') {
 }
 // the company's own words, all of them, and a tick that nobody sets but the person
 function agreement(each, id, done) {
-  const box = make('section', { className: 'agree' }, make('h3', { textContent: each.kind === 'sign' ? 'Your signature' : 'Only you can agree to this' }), make('div', { className: 'words', tabIndex: 0, textContent: each.text }));
+  const box = make('section', { className: 'agree' }, make('h3', { textContent: /^(sign|day)$/.test(each.kind) ? 'Your signature' : 'Only you can agree to this' }), make('div', { className: 'words', tabIndex: 0, textContent: each.text }));
   for (const link of each.links) box.append(make('a', { href: link.href, target: '_blank', rel: 'noopener noreferrer', textContent: `Read: ${link.text} (${new URL(link.href).host})` }));
   if (each.kind === 'tick') { const tick = make('input', { type: 'checkbox', id }); tick.addEventListener('change', () => done(tick.checked)); box.append(make('label', { className: 'pick' }, tick, make('span', { textContent: 'I have read this and I agree' }))); }
+  else if (each.kind === 'pick' && each.options.length > 8) { const list = make('select', { id }, make('option', { value: '', textContent: 'Choose' }), ...each.options.map((option) => make('option', { value: option, textContent: option }))); list.addEventListener('input', () => done(list.value)); box.append(make('label', { htmlFor: id, textContent: 'Your choice' }), list); }
   else if (each.kind === 'pick') box.append(bigChoice(make('legend', { textContent: 'Your choice' }), each.options, done));
+  else if (each.kind === 'day') { const line = make('input', { type: 'date', id }); line.addEventListener('input', () => done(line.value)); box.append(make('label', { htmlFor: id, textContent: `${each.ask}: pick the day` }), line); }
   else { const line = make('input', { type: 'text', id, autocomplete: 'off' }); line.addEventListener('input', () => done(line.value.trim())); box.append(make('label', { htmlFor: id, textContent: 'Type your full name to sign' }), line); }
   return box;
 }

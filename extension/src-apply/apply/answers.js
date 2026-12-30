@@ -1,7 +1,7 @@
 // THE question matcher: the panel, Autopilot and every system's own file ask here, and nowhere else. It only repeats what the person answered
 // themselves, for this very job or once in our settings. Anything turned around, mixed or new comes back empty: ask. In this order:
 //   1. their own answer for this job, to the same question word for word
-//   2. work permit and sponsorship: only wordings from the checked list (work-wordings.js), never by rule
+//   2. work permit and sponsorship: the checked wordings (work-wordings.js), then plain yes-or-no questions of which every word is known (byRule)
 //   3. everything else they answered once: the rules of questions.js, which know every word of a question or leave it
 globalThis.applyAnswers = (() => {
   // words in brackets change a question or a choice ("Python" and "Java", "No" and "No (but later)"), so they count. Only these notes don't
@@ -94,14 +94,34 @@ globalThis.applyAnswers = (() => {
     const text = options[said.indexOf(true)];
     return { text, test: (option) => plain(option) === plain(text) };
   }
-  function fromFacts(item, facts, { company, country }) {
+  // Differently worded and turned round: "Can you work without sponsorship?", "Do you require immigration assistance?". questions.js has to know every
+  // word of it, and these never pass: anything about citizenship (a permit to work says nothing about it), a "not" of any kind, two questions in one
+  const CITIZEN = /\bcitizen|\bnational(s|ity)?\b|\bresident\b|\bgreen card\b|\bclearance\b|\bitar\b|\bexport\b/;
+  const TURNED = /\bnot?\b|n't\b|\bnever\b|\bunable\b|\bunless\b|\bexcept\b|\bother than\b|\bneither\b|\bnor\b|\binelig|\bunauth|\brefus|\bden(y|ied)\b|\bfree of\b/;
+  function byRule(item, facts, at) {
+    const low = wording(item.ask, at.company), yes = (item.options || []).map(plain).sort().join() === 'no,yes';
+    if (!yes || !globalThis.applyQuestions || at.country !== 'US' && !/\busa\b/.test(low)) return null;
+    if (!/\busa\b/.test(low) && /\b(countr(y|ies)|locat\w*|region|here|there|place|state|province|abroad)\b/.test(low)) return null;   // "where this job is": the page may be about another country than we were told
+    if (CITIZEN.test(low) || TURNED.test(low) || (item.ask.match(/\?/g) || []).length > 1 || /\b(and|or|also|if|so)\b.*\b(do|does|will|would|are|is|can|could|have) you\b/.test(low)) return null;
+    if (/\b(authorized|eligible|permitted|entitled|allowed|right)\b.*\b(and|or)\b.*\b(sponsor\w*|visa|immigration)\b/.test(low) && !/\bwithout\b/.test(low)) return null;
+    if ((item.ask.match(/\b[A-Z]{2,6}\b/g) || []).some((word) => !/^(US|USA|OPT|CPT|STEM|TN|EAD|VISA|YES|NO|NOW|OR|AND|THE|WORK|DO|YOU|ARE)$/.test(word) && !String(at.company || '').includes(word))) return null;   // letters we do not know
+    const { now, any, sponsor } = permit(facts);
+    if (!now || !sponsor || !/\byou\b/.test(low)) return null;   // "Work authorization" alone is a heading
+    if (/\b(any|all|every) (?:\w+ )?(employers?|company|companies)\b/.test(low) && any !== 'yes') return any === 'no' && now === 'yes' ? yesNo('no') : null;
+    if (/\bvisa\b/.test(low) && !/sponsor|support|assist|immigration/.test(low) && !/^(citizen|resident)$/.test(facts.status)) return null;   // one may need a visa and no sponsor
+    const when = facts.sponsor === 'no' ? 'never' : facts.sponsor;   // an older "yes" does not say if it means now or later
+    if (!/^(never|later|now)$/.test(when)) return null;
+    const said = applyQuestions.answer({ ask: item.ask, options: item.options, many: false, kind: item.kind }, { ...facts, sponsor: when, workUS: now }, at);
+    return said.do === 'fill' && /^(permit|sponsor)$/.test(said.topic) && said.pick?.length === 1 ? { ...yesNo(plain(item.options[said.pick[0]])), topic: said.topic } : null;
+  }
+  function fromFacts(item, facts, { company, country, ...more }) {
     const { now: authorized, any, sponsor } = permit(facts);
     const what = meaning(item.ask, company);
     if (item.kind === 'text' || item.kind === 'long') return what ? inWords(what, facts, { company, country }, item) : null;
     // their answers are about the United States. A question that doesn't name the country is only about it when the job is there
     // the choices have to be a plain Yes and No. An option that says more ("Yes, but I will need sponsorship") makes it the person's decision
     if (what && (item.options || []).map(plain).sort().join() !== 'no,yes') return fromStatements(item, facts, { company, country });
-    if (!what && /authori[sz]|eligib|sponsor|\bvisa\b/i.test(item.ask)) return fromStatements(item, facts, { company, country });
+    if (!what && /authori[sz]|eligib|sponsor|\bvisa\b|immigration|\bright to work\b|\b(allowed|permitted|entitled|able) to (legally |lawfully )?work\b/i.test(item.ask)) return byRule(item, facts, { ...more, company, country }) || fromStatements(item, facts, { company, country });
     if (what && what !== 'authorized' && country !== 'US' && !/\busa\b/.test(wording(item.ask, company))) return null;
     switch (what) {
       case 'authorized': case 'authorizedThere': return /^(yes|no)$/.test(authorized) ? yesNo(authorized) : null;
@@ -142,7 +162,7 @@ globalThis.applyAnswers = (() => {
       const closed = item.kind !== 'text' && item.kind !== 'long';
       if (!twice && closed && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');   // before the next line: the word "referred" alone looks like somebody else's field
       if (item.others || twice || item.never && item.note) return null;
-      return fromFacts(item, facts, { company, country }) || (meaning(item.ask, company) ? null : fromSettings(item, facts, at));
+      return fromFacts(item, facts, at) || (meaning(item.ask, company) ? null : fromSettings(item, facts, at));
     };
     // for a system's own file that reads its fields itself: the saved words, or null
     match.saved = (ask, whole) => { const hit = never(ask, whole) ? null : saved(ask); return hit && hit !== 'unclear' ? hit.answer : null; };

@@ -78,6 +78,7 @@
   let over = false, sending = false, moves = false;   // over: this page's work is done, whoever ended it
   const alive = setInterval(() => tell('auto.alive'), 15000);
   const stopHere = (head, text) => { over = true; clearInterval(alive); show(head, text, -1); };
+  globalThis.applyAutoBroke = () => over || stopped || sending ? null : needs('stuck', 'Autopilot could not go on with this page.');
   const needs = (code, why, asks) => { stopHere('This one needs you', why); return tell('auto.end', { end: 'needs', code, why, asks }); };
   if (job.mode === 'lost') return needs('lost', 'The page went somewhere else.');
   const { packet } = job;
@@ -97,8 +98,9 @@
   const limit = (work, ms) => Promise.race([work, wait(ms).then(() => 'slow')]);
   const head = `Autopilot, job ${job.number} of ${job.of}`;
   const me = applyPerson.read(packet.text, packet.profile), known = () => applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country, state: me.state, city: me.city, here: { ...(packet.facts?.referral ? { referral: packet.facts.referral } : {}), ...(packet.here || {}) } });
+  if (Array.isArray(packet.facts?.leaving)) me.leaving = packet.facts.leaving;
   if (job.check) applyFill.told = true;   // questions with the same words get a name of their own
-  let answers = known(), resumeIn = !!job.resumeIn;
+  let answers = known(), resumeIn = !!job.resumeIn, fileAsked = !!job.fileAsked;
 
   for (let turn = 0; turn < 30 && !over && !stopped; turn++) {
     // ---- find the form, or what is in its place ----
@@ -129,6 +131,7 @@
     if (over || stopped) return;
     if (report === 'slow') return needs('slow', 'This page was too slow to fill in.');
     if (report.filled.some((each) => each.key === 'resumeFile')) resumeIn = true;
+    if (document.querySelector('input[type="file"]') || applyFill.collect(applyFill.formOf() || form).some((item) => item.kind === 'file')) fileAsked = true;
 
     // ---- read everything back. One doubt is enough to leave it to the person ----
     show(head, name, 1);
@@ -154,7 +157,10 @@
     // some systems' own files leave the button to the person. Here the person has pressed Send already, on the check screen
     const sendButton = () => site.submit?.(form) || (job.check && site.isSend ? [...document.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')].find((el) => site.isSend(el) && el.checkVisibility()) : null) || null;
     // detail: the kind and the choices of every open question, for a page where the person answers them away from the form
-    if (asks.length && job.detail) await tell('auto.detail', { rows: plan, more: !sendButton() && !!site.next?.(form), ...await applyFill.survey({ form: applyFill.formOf() || form, me, answers, letter: packet.letter, promises: !!job.check, agreed: packet.agreed, left: new Set(open.map((each) => each.el)), kept: new Set(open.filter((each) => each.byPage).map((each) => each.el)) }).catch(() => ({ asks: [], stops: asks })) });
+    const detail = asks.length && job.detail && await applyFill.survey({ form: applyFill.formOf() || form, me, answers, letter: packet.letter, promises: !!job.check, agreed: packet.agreed, left: new Set(open.map((each) => each.el)), kept: new Set(open.filter((each) => each.byPage).map((each) => each.el)) }).catch((error) => ({ asks: [], stops: asks, why: Object.fromEntries(asks.map((each) => [each, 'could not be read: ' + error.message])) }));
+    // a job or a school that did not go in: what its small form still has to know, or, if nobody can say it from here, that it is theirs
+    if (detail) for (const each of open.filter(({ item }) => item?.kind === 'tile')) if (each.needs) detail.asks.push(...each.needs); else if (!detail.stops.includes(each.label)) detail.stops.push(each.label);
+    if (detail) await tell('auto.detail', { rows: plan, more: !sendButton() && !!site.next?.(form), ...detail });
     // the person answers away from the form while this very page stays open. Then the same page is filled in once more, with their answers
     const told = asks.length && job.check && await tell('auto.answers');
     if (over || stopped) return;
@@ -175,7 +181,7 @@
     const pointed = sendButton(), final = applySend.pick(form, pointed), forward = !pointed && site.next?.(form);
     if (forward) {
       const step = site.step?.() || '';
-      if (!(await tell('auto.page', { plan, resumeIn }))?.go) return needs('stuck', 'Autopilot could not go on.');
+      if (!(await tell('auto.page', { plan, resumeIn, fileAsked }))?.go) return needs('stuck', 'Autopilot could not go on.');
       const last = openNow(), moved = read().filter(([ask, value]) => !plan.some((each) => each[0] === ask && each[1] === value)).map(([ask]) => ask);
       if (JSON.stringify(read()) !== JSON.stringify(plan) || last.length || !applySend.next(forward)) return needs('no-button', 'We could not press "Next".', [...last, ...moved]);
       for (const end = Date.now() + 20000; Date.now() < end && (moves = (site.step?.() || '') === step); await wait(250)) {
@@ -188,9 +194,10 @@
       continue;
     }
     // Chrome would hold this form back without a word, and we would think it was sent
-    if (final && form.matches('form') && !form.noValidate && !final.formNoValidate && form.matches(':invalid')) return needs('page-error', 'The page does not take an answer.', [...form.querySelectorAll('input:invalid,select:invalid,textarea:invalid')].map((el) => items().find((item) => item.el === el)?.label || el.getAttribute('aria-label') || el.name).filter(Boolean));
+    if (final && form.matches?.('form') && !form.noValidate && !final.formNoValidate && form.matches(':invalid')) return needs('page-error', 'The page does not take an answer.', [...form.querySelectorAll('input:invalid,select:invalid,textarea:invalid')].map((el) => items().find((item) => item.el === el)?.label || el.getAttribute('aria-label') || el.name).filter(Boolean));
     if (!final) return needs('no-button', 'We could not find the send button.');
-    if (!resumeIn) return needs('resume', 'The resume did not attach.');
+    // a few forms never ask for a file on any page. Where the person sees every answer before it goes, that is fine
+    if (!resumeIn && (!job.check || fileAsked || /\b(resume|cv|curriculum vitae)\b/i.test((applyFill.formOf() || form).textContent || ''))) return needs('resume', 'The resume did not attach.');
 
     // ---- send, once ----
     show(head, name, 2);
@@ -206,4 +213,4 @@
     return confirm(yes.until);
   }
   if (!over && !stopped) return needs('stuck', 'This form has more pages than we expect.');
-})();
+})().catch(() => globalThis.applyAutoBroke?.());   // a page we did not expect. It is the person's, and not left hanging

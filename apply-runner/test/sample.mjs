@@ -63,7 +63,7 @@ function person(detail, title) {   // one look at one screen
     else if (each.kind === 'date') { answers[each.ask] = /^(job|school|education|work)/i.test(each.ask) ? '2024-06-03' : '2027-01-04'; s += 5; }
     else { const said = /county/i.test(each.ask) ? 'Pierce' : /state/i.test(each.ask) ? 'Washington' : /city|location/i.test(each.ask) ? 'Tacoma, WA' : /date|when/i.test(each.ask) ? '01/04/2027' : /how many|years|number|salary|pay|\$/i.test(each.ask) ? '5' : 'Robin Vale'; answers[each.ask] = each.max ? said.slice(0, each.max) : said; s += 1.3 + 0.3 * said.length; }
   }
-  detail.agreements.forEach((each, i) => { const read = 0.3 * words(each.text); vow += read; s += read + 1.35 + 1.3; agreed[i] = each.kind === 'tick' ? true : each.kind === 'pick' ? each.options.find((option) => /agree|accept|yes|acknowledge/i.test(option) && !/not/i.test(option)) || each.options[0] : 'Robin Vale'; if (each.kind === 'sign') s += 3; });
+  detail.agreements.forEach((each, i) => { const read = 0.3 * words(each.text); vow += read; s += read + 1.35 + 1.3; agreed[i] = each.kind === 'tick' ? true : each.kind === 'pick' ? each.options.find((option) => /agree|accept|yes|acknowledge/i.test(option) && !/not/i.test(option)) || each.options[0] : each.kind === 'day' ? new Date().toLocaleDateString('en-CA') : 'Robin Vale'; if (each.kind === 'sign') s += 3; });
   return { s, vow, answers, agreed: detail.agreements.map((_, i) => agreed[i]) };
 }
 async function walk(id, name, form) {
@@ -73,9 +73,10 @@ async function walk(id, name, form) {
   if (!said.ok) return { ...row, end: 'not taken: ' + said.reason };
   for (let turn = 0; turn < 8; turn++) {
     const from = Date.now(), held = await until(() => { const now = w.store.one(key); return now && (now.row.wait && !now.row.go || w.engine.DONE.has(now.row.step)) && !(now.row.wait === 'live' && now.row.live) && now; }, 200000);
-    if (!held) return { ...row, end: 'too slow' };
+    if (!held) { const now = w.store.one(key); return { ...row, end: 'too slow', why: JSON.stringify([now.row.step, now.row.wait, !!now.row.go, now.job.code, now.job.pages, now.job.tries]) + await snap(key) }; }
     if (!turn) row.ready = Math.round((Date.now() - from) / 100) / 10;
     const { row: at, job } = held;
+    if (process.env.DEBUG && at.wait !== 'review') console.log(name, await snap(key));
     if (at.wait !== 'review') return { ...row, pressed: pressed.has(`${id}-${name}`), end: at.step + (at.code ? ' ' + at.code : ''), why: job.why, list: job.asks, causes: causes.get(key) };
     const { card } = job, look = person(card, job.title); row.screens++; row.seconds += look.s; row.vow += look.vow; row.asks.push(...card.asks.map(({ ask, kind, options, now }) => ({ ask, kind, options: options.slice(0, 8), byPage: !!now }))); row.agrees += card.agreements.length;
     if (process.env.DEBUG) console.log(name, JSON.stringify([card.asks, look.answers, card.stops]).slice(0, 1800));
@@ -84,8 +85,9 @@ async function walk(id, name, form) {
   }
   return { ...row, end: 'again and again', list: w.store.one(key).job.card?.asks.map(({ ask }) => ask) };
 }
+const snap = async (key) => { for (const one of w.runners.flatMap((each) => [...each.runner.sessions.values()])) if (one.job.id === key) return String(await one.ask("JSON.stringify([applyFill.report && applyFill.report.left.map((e) => e.label), document.body.innerText.slice(-500)])").catch((e) => e.message)); return ''; };
 const causes = new Map();
-await w.runner({ mostWaiting: 12, hooks: { detail: ({ job }, { why = {}, stops = [] }) => { const at = causes.get(job.id) || {}; causes.set(job.id, at); for (const each of stops) at[each] = why[each] || 'agreement we cannot show in full'; } } });
+await w.runner({ mostWaiting: 12, hooks: { detail: ({ job, ...rest }, { why = {}, stops = [] }) => { if (process.env.DEBUG) snap(job.id).then((now) => console.log('snap', job.id, now.slice(0, 1500))); const at = causes.get(job.id) || {}; causes.set(job.id, at); for (const each of stops) at[each] = why[each] || 'agreement we cannot show in full'; } } });
 const rows = [];
 for (const id of systems) {
   vm.runInThisContext(fs.readFileSync(path.join(SRC, 'sites', id + '.js'), 'utf8'));

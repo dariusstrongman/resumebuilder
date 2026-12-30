@@ -44,7 +44,7 @@ export const approvalOf = async (packet, at) => ({ at, answers: await hash(answe
 export function finish(job, step, code, more = {}) {
   Object.assign(job, { step, code, why: WHY[code] || '', endedAt: now(), nonce: '', ...more });
 }
-export const begin = (job) => Object.assign(job, { step: 'opening', tries: (job.tries || 0) + 1, nonce: crypto.randomUUID(), at: now(), startedAt: job.startedAt || now(), pages: 0, moving: false, resumeIn: false, earlier: [] });
+export const begin = (job) => Object.assign(job, { step: 'opening', tries: (job.tries || 0) + 1, nonce: crypto.randomUUID(), at: now(), startedAt: job.startedAt || now(), pages: 0, moving: false, resumeIn: false, fileAsked: false, earlier: [] });
 // too long: the whole job, or no sign of life
 export const tooSlow = (job) => now() - job.startedAt > JOB_MS + (job.pages || 0) * PAGE_MS;
 export const jammed = (job) => now() - job.at > STALL_MS;
@@ -59,7 +59,7 @@ export function arrive(job, link) {
   // a page that loads again while it was being filled in starts over from an empty form
   if (job.step === 'filling' && !moving) {
     if (job.tries >= TRIES) return { end: 'restarted' };
-    Object.assign(job, { tries: job.tries + 1, pages: 0, resumeIn: false, earlier: [], nonce: crypto.randomUUID() });
+    Object.assign(job, { tries: job.tries + 1, pages: 0, resumeIn: false, fileAsked: false, earlier: [], nonce: crypto.randomUUID() });
   }
   Object.assign(job, { step: 'filling', at: now(), moving: false });
   return { mode: 'fill' };
@@ -67,7 +67,7 @@ export function arrive(job, link) {
 // One page of several is filled in and read back. Its answers are kept, and only then may the page press "Next"
 export function turnPage(job, message) {
   if (job.step !== 'filling' || (job.pages || 0) >= MOST_PAGES) return false;
-  Object.assign(job, { pages: (job.pages || 0) + 1, moving: true, resumeIn: !!message.resumeIn, at: now(), earlier: [...(job.earlier || []).slice(-400), ...message.plan] });
+  Object.assign(job, { pages: (job.pages || 0) + 1, moving: true, resumeIn: !!message.resumeIn, fileAsked: !!(job.fileAsked || message.fileAsked), at: now(), earlier: [...(job.earlier || []).slice(-400), ...message.plan] });
   return true;
 }
 // what the gate is asked with

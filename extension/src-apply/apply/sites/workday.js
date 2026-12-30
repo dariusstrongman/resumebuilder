@@ -574,7 +574,7 @@ async function run(input, tools, turn = 0) {
       if (!names.length || others.length) report.left.push({ ...row, el: item.el, why: '', open: false, byPage: others.length > 0 && !mine });
       continue;
     }
-    if (want?.ok(value) && !mine) { report.filled.push({ ...row, el: item.el, key: meaning(field) || 'saved', value: value === false ? 'No' : say(value) }); plan.set(id, { label: shown, ok: want.ok }); if (field.kind === 'file' && value.some((name) => !want.names.includes(name))) report.left.push({ ...row, el: item.el, why: '', open: false, byPage: true }); continue; }
+    if (want?.ok(value) && !mine) { report.filled.push({ ...row, el: item.el, key: field.kind === 'file' && value.includes(input.resume?.name) ? 'resumeFile' : meaning(field) || 'saved', value: value === false ? 'No' : say(value) }); plan.set(id, { label: shown, ok: want.ok }); if (field.kind === 'file' && value.some((name) => !want.names.includes(name))) report.left.push({ ...row, el: item.el, why: '', open: false, byPage: true }); continue; }
     if (mine && complete(field, value)) continue;   // done by the person
     if (!isEmpty(value) && want && !mine && /^(text|long)$/.test(field.kind)) { tools.put($('textarea,input:not([type="hidden"])', field.box), ''); tools.send($('textarea,input:not([type="hidden"])', field.box) || field.box, 'blur', 'focusout'); }   // half a value is worse than none
     const now = find(id) ? read(find(id)) : value;

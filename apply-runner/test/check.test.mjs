@@ -83,6 +83,19 @@ try {
   t.ok(s.wait === 'live' && twin.code === 'twin' && opened() === was, 'the second one is not opened: the first may still press a "Next" that sends', [s.code, twin, was, opened()]);
   await until(() => runner.sessions.get(uuid(613))?.page, 5000); await runner.sessions.get(uuid(613)).page.frameLocator('iframe').locator('button').click(); await until(() => w.state(613).wait === 'review', 30000); await w.send(613);
   t.ok(await sent(613), 'the first one goes on and is sent once', w.state(613));
+
+  // ---- a question on the second page: that page can't be opened again, so it stays open while they answer, and is sent from there ----
+  const TWO = `const last = document.getElementById('final'), next = document.createElement('button'); next.type = 'button'; next.id = 'next'; next.textContent = 'Save and continue'; last.replaceWith(next);
+    next.onclick = () => { for (const el of [...form.children]) el.style.display = 'none'; form.dataset.step = 'two'; form.insertAdjacentHTML('beforeend', '<label for="w">What made you pick this shop?*</label><input id="w" required><label for="d">First day you could start at this shop*</label><input id="d" type="date" required>'); form.append(last); };`;
+  const was_ = w.store.systems.steps; w.store.systems.steps = { ...was_, restart: false };   // the way it is on real systems: a "Next" may have been the send button
+  s = await start(614, { script: TWO }); await shows(614); await shot('6-second-page');
+  t.ok(s.wait === 'review' && s.step === 'filling' && card(614).asks.map(({ kind }) => kind).join() === 'text,date' && !count(614), 'the second page asks on the card, and stays open', [s, card(614)]);
+  const loads = () => company.log.filter((each) => each.path === '/job/614').length, before = loads();
+  await page.locator('#deck input[type=text]').fill('It is close to home'); await page.locator('#deck input[type=date]').fill('2027-01-11'); await press();
+  t.ok(await sent(614) && got(614).includes('It is close to home') && got(614).includes('2027-01-11') && loads() === before, 'their words go in on that very page, and it is sent once', [w.state(614), got(614), before, loads()]); w.store.systems.steps = was_;
+
+  // ---- companies they ruled out ----
+  t.ok((await w.store.add(who, application('steps', 615, { company: 'Harbor Foods LLC' }), { facts: { neverApply: ['harbor foods'] } })).reason === 'never-apply' && !w.job(615), 'a company they never want is refused before anything is opened');
   t.ok(!w.errors.length, 'no errors', w.errors);
 } catch (error) { t.ok(false, String(error.stack || error), w.errors); await shot('fail'); }
 await browser.close(); await w.shut();

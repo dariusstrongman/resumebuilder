@@ -77,7 +77,7 @@
       if (state) return city.split(',')[0] + ', ' + state;
       return whole && placeParts(whole)[0].toLowerCase() === city.split(',')[0].toLowerCase() ? placeParts(whole)[0] + ', ' + placeParts(whole).at(-1) : city;
     }
-    if (isBox(el)) return line(el.value);
+    if (isBox(el)) { const now = line(el.value), whole = chosen.get(el); return now && whole && placeParts(whole)[0].toLowerCase() === now.toLowerCase() ? whole : now; }   // "Pierce, WA" was chosen, the box shows "Pierce"
     if (item.kind === 'choice' && el.classList.contains('input-row__hidden-control')) return item.all.filter((each) => each.checked).map((each) => line(document.querySelector(`label[for="${CSS.escape(each.id)}"]`)?.textContent || each.closest('label')?.textContent)).join(', ');
     return undefined;
   }
@@ -136,7 +136,15 @@
   async function fill(item, want, key, tools) {
     const { el } = item, now = value(item) ?? el.value?.trim();
     // What stands there already is from the person, or from their own earlier application. Only Oracle's guess of the country may be corrected
-    if (now) {
+    // the page's own "Pierce" and their "Pierce, WA" are the same when the list knows only one Pierce. Another one is chosen anew, because they said so
+    if (now && want.own && isBox(el) && !isCity(el) && !isPrefix(el) && !want.test(now)) {
+      el.focus(); if (!optionsOf(el).length) tools.press(el);
+      await settled(el, tools, 5000);
+      const rows = [...new Set(optionsOf(el).map((each) => line(each.textContent)))].filter((row) => placeParts(row)[0].toLowerCase() === now.toLowerCase());
+      el.blur(); tools.send(el, 'blur', 'focusout'); await tools.wait(150);
+      if (rows.length === 1 && want.test(rows[0]) && line(el.value).toLowerCase() === now.toLowerCase()) { chosen.set(el, rows[0]); return true; }
+      tools.put(el, ''); await tools.wait(150);
+    } else if (now) {
       const guess = key === 'country' && isBox(el) && !all('.address-form input', country(el)).some((each) => each !== el && each.value.trim());
       if (!guess) return false;
     }
@@ -172,7 +180,19 @@
       await tools.until(() => !before.isConnected, 1500);
       await tools.until(() => first('.address-form .input-row') && !first('.skeleton, .cx-select--loading'), 10000);
     }
+    if (text && placeParts(text).length > 1) chosen.set(el, text);
     return !!text;
+  }
+
+  async function choices(item, tools) {
+    const { el } = item;
+    if (isPills(el)) { item.many = el.getAttribute('role') !== 'radiogroup'; return all('.cx-select-pill-section', el).filter((each) => !each.disabled).map((each) => line((each.querySelector('.cx-select-pill-name') || each).textContent)); }
+    if (!isBox(el) || isPrefix(el) || isCity(el) || el.value || el.readOnly || el.disabled) return [];
+    el.focus();
+    if (!optionsOf(el).length) tools.press(el);
+    const whole = await settled(el, tools, 5000) === 'ready', out = optionsOf(el).map((each) => line(each.textContent));
+    el.blur(); tools.send(el, 'blur', 'focusout'); await tools.wait(150);
+    return whole ? out : [];
   }
 
   // ---- jobs and schools: one small form each, saved one by one ----
@@ -227,14 +247,30 @@
   const filledIn = (row) => all('input:not([type=hidden]), textarea', row).filter((el) => !el.closest('[aria-hidden="true"]') && el.getAttribute('aria-hidden') !== 'true').every((el) => el.type === 'checkbox' || el.type === 'radio' ? all('input', row).some((each) => each.checked) : el.value.trim());
   // Needs tools.tap from the engine (see REPORT.md). Without it the tiles are the person's
   const sent = new Set();   // names of the files we attached on this visit
-  async function tiles({ form, me, tools }) {
+  async function tiles({ form, me, tools, agreed = [] }) {
     const report = { filled: [], left: [] };
+    // what a needed line of such a small form still has to know. The person says it on their card, and the next time round it goes in
+    const theirs = (ask) => { const said = agreed.find((each) => each.kind === 'own' && each.ask === ask)?.said; return typeof said === 'string' ? said : ''; };
+    const asWords = (one) => one.toLowerCase().replace(/\s+/g, ' ').trim();
+    async function theirRow(row, said) {
+      const el = row.querySelector('input:not([type=hidden]), textarea'), day = applyFill.dayOf(said);
+      if (row.querySelector('[id^="month-"]')) return !!day && month(row, day, tools);
+      return isBox(el) ? !!(await pick(el, (option) => asWords(option) === asWords(said), tools)) : /^(checkbox|radio)$/.test(el?.type) ? false : typeIn(el, said, tools);
+    }
+    async function rowAsk(row, ask) {
+      const el = row.querySelector('input:not([type=hidden]), textarea');
+      if (row.querySelector('[id^="month-"]')) return { ask, kind: 'date', options: [], max: 0 };
+      if (!el || /^(checkbox|radio)$/.test(el.type)) return null;
+      if (!isBox(el)) return { ask, kind: 'text', options: [], max: el.maxLength > 0 ? el.maxLength : 0 };
+      const options = await choices({ el }, tools);
+      return options.length && options.length <= 300 ? { ask, kind: 'choice', options, max: 0 } : null;
+    }
     for (const block of all('.apply-flow-block--tile-profile-items, .apply-flow-block--unique-tile-profile-items, .apply-flow-block--skill, .apply-flow-block--work-and-education-timeline', form).filter(shows)) {
       const title = line(block.querySelector('.apply-flow-block__title')?.textContent) || 'Entries';
       const required = !!block.querySelector('.apply-flow-block__title--required');
       const add = () => first('.apply-flow-profile-item-tile__new-tile', block);
       const type = add()?.dataset.qa?.match(/^add(\d+)$/)?.[1];
-      const forPerson = (what, must, holds) => report.left.push({ label: what, why: '', open: false, required: must, el: add() || block, item: { el: add() || block, kind: 'tile', all: [], holds } });
+      const forPerson = (what, must, holds, needs) => report.left.push({ ...(needs?.length ? { needs } : {}), label: what, why: '', open: false, required: must, el: add() || block, item: { el: add() || block, kind: 'tile', all: [], holds } });
       const entries = type === WORK ? me.jobs : type === EDUCATION ? me.schools : null;
       if (!entries?.length || !tools.tap) { if (!tilesOf(block).length) forPerson(title, required, () => tilesOf(block).map((each) => line(each.textContent)).join('; ')); continue; }
       if (openForm(block)) continue;   // the person is in it
@@ -245,14 +281,19 @@
         const name = type === WORK ? `${entry.title}, ${entry.company}` : [entry.kind && entry.field || '', entry.school].filter(Boolean).join(', ');
         const has = () => tilesOf(block).some((tile) => { const text = line(tile.textContent).toLowerCase(); return (type === WORK ? [entry.title, entry.company] : [entry.school]).every((each) => text.includes(line(each).toLowerCase())); });
         const count = tilesOf(block).length;
-        let note = '';
+        let note = '', needs = [];
         let good = !!add() && tools.tap(add()) && !!await tools.until(() => openForm(block)?.querySelector('.input-row'), 6000);
         if (good) {
           await tools.until(() => !first('.skeleton, .cx-select--loading', block), 5000);
           await tools.wait(200);
           const rows = () => all('.input-row', openForm(block)).filter((row) => !row.querySelector('.input-row') && shows(row));
           const mine = [];
-          for (const row of rows()) { const done = await fillRow(row, type, entry, tools).catch(() => false); if (done) mine.push([row, all('input, textarea', row).map((el) => el.type === 'checkbox' ? el.checked : el.value).join('|')]); else if (done === false) good = good && !needed(row) && !row.querySelector('[type="checkbox"]'); }   // "Current job" left open would tell Oracle no
+          for (const row of rows()) {
+            const ask = `${title}: ${name}: ${labelOf(row)}`, said = theirs(ask);
+            let done = await (said ? theirRow(row, said) : fillRow(row, type, entry, tools)).catch(() => false);
+            if (!done && applyFill.told && labelOf(row) && needed(row) && !filledIn(row)) { const one = said ? null : await rowAsk(row, ask); needs.push(one); done = false; }
+            if (done) mine.push([row, all('input, textarea', row).map((el) => el.type === 'checkbox' ? el.checked : el.value).join('|')]); else if (done === false) good = good && !needed(row) && !row.querySelector('[type="checkbox"]');
+          }   // "Current job" left open would tell Oracle no
           const graduated = rows().find((row) => /^graduatedFlag$/.test(nameOf(row.querySelector('input') || row)));
           note = graduated && !entry.open && !filledIn(graduated) ? `${title}: ${name}. Tick "${labelOf(graduated) || line(graduated.textContent)}" if you finished` : '';
           await tools.wait(300);
@@ -267,7 +308,7 @@
           }
           if (!good && openForm(block)) { tools.tap(first('.cancel-btn', block)); await tools.until(() => !openForm(block), 3000); }
         }
-        if (good) { if (note) forPerson(note, false, () => ''); saved++; report.filled.push({ key: 'tile', label: title, value: name, el: block }); } else forPerson(`${title}: ${name}`, required && !saved, () => has() ? name : '');
+        if (good) { if (note) forPerson(note, false, () => ''); saved++; report.filled.push({ key: 'tile', label: title, value: name, el: block }); } else forPerson(`${title}: ${name}`, required && !saved, () => has() ? name : '', needs.every(Boolean) ? needs : []);
       }
     }
     // a file from an earlier application stays until the person takes it away
@@ -340,16 +381,7 @@
     form, stop, ended, received, question, fields, value, fill, tiles,
     step: () => { const parts = sections(); return !parts.length || !form() ? '' : parts.length > 1 ? 'one page' : 'page ' + parts[0].dataset.sectionNumber; },
     slot: (name) => OTHER.test(String(name).replace(/-\d+$/, '')) || OTHER.test(name) ? name : '',
-    choices: async (item, tools) => {
-      const { el } = item;
-      if (isPills(el)) { item.many = el.getAttribute('role') !== 'radiogroup'; return all('.cx-select-pill-section', el).filter((each) => !each.disabled).map((each) => line((each.querySelector('.cx-select-pill-name') || each).textContent)); }
-      if (!isBox(el) || isPrefix(el) || isCity(el) || el.value || el.readOnly || el.disabled) return [];
-      el.focus();
-      if (!optionsOf(el).length) tools.press(el);
-      const whole = await settled(el, tools, 5000) === 'ready', out = optionsOf(el).map((each) => line(each.textContent));
-      el.blur(); tools.send(el, 'blur', 'focusout'); await tools.wait(150);
-      return whole ? out : [];
-    },
+    choices,
     options: '[role="option"], [role="gridcell"], input.cx-select-input, input[role="combobox"], .profile-item-content label.apply-flow-input-checkbox',
     inner: '.profile-item-footer',   // "Save" in here keeps one job or school, it does not send
     leave: (item) => item.kind === 'own' && item.el.getAttribute('role') !== 'radiogroup',
