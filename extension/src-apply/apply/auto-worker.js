@@ -1,4 +1,4 @@
-import { siteOf } from './sites.js';
+import { SITES, siteOf } from './sites.js';
 import { claimSubmit, HARD_DAILY } from './gate.js';
 
 // Autopilot: one visible window, one job at a time. Every step is on disk before it happens, because this worker can stop at any moment.
@@ -27,6 +27,8 @@ async function save(auto) {
   auto.rev = (auto.rev || 0) + 1;
   await chrome.storage.local.set({ auto });
 }
+// the company's own address on systems that give each company one
+const placeOf = (site) => SITES.find((each) => each.id === site.id)?.origins.some((origin) => origin.includes('*.')) ? site.host : '';
 const packetKey = (id) => 'auto-packet:' + id;
 export const hash = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 // Chrome's storage puts the names in an object in its own order, so the order is fixed here
@@ -199,7 +201,7 @@ export const pageMessages = {
     let yes;
     try {
       yes = await Promise.race([
-        claimSubmit({ v: 1, job: job.id, system: job.site.id, company: job.company, jobKey: job.site.key, url: job.site.form, plan: await hash(JSON.stringify(plan)),
+        claimSubmit({ v: 1, job: job.id, system: job.site.id, company: job.company, jobKey: job.site.key, place: placeOf(job.site), url: job.site.form, plan: await hash(JSON.stringify(plan)),
           answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64), versions: { extension: chrome.runtime.getManifest().version } }),
         new Promise((_, no) => setTimeout(no, 10000, new Error('no answer')))
       ]);
