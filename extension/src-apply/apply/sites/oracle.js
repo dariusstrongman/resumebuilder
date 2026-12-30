@@ -323,6 +323,8 @@
     step: () => { const parts = sections(); return !parts.length || !form() ? '' : parts.length > 1 ? 'one page' : 'page ' + parts[0].dataset.sectionNumber; },
     slot: (name) => OTHER.test(String(name).replace(/-\d+$/, '')) || OTHER.test(name) ? name : '',
     options: '[role="option"], [role="gridcell"], input.cx-select-input, input[role="combobox"], .profile-item-content label.apply-flow-input-checkbox',
+    inner: '.profile-item-footer',   // "Save" in here keeps one job or school, it does not send
+    leave: (item) => item.kind === 'own' && item.el.getAttribute('role') !== 'radiogroup',
     controls: 'ul.cx-select-pills-container',   // answers that are not input fields
     taps: '.cx-select-pill-section, .apply-flow-profile-item-tile__new-tile, .profile-item-footer .save-btn, .profile-item-footer .cancel-btn',   // the only buttons the engine may press for us
     // the file goes up at once, and the box is made anew. Fields clicked or typed meanwhile can be lost

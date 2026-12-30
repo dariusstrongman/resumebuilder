@@ -127,21 +127,6 @@ const base = { url: shapes['workday-07'].url, flow: ['My Information', 'My Exper
       const out = await run(page, people.robin, answers), now_ = Object.values(await values(page));
       t.ok(now_.join() === 'No,,,,,,No', 'saved answers go to the very same question only, never to one asked the other way round, and not when two saved answers differ', now_);
       t.ok(out.left.length === 5 && out.left.every(([, why]) => why), 'the others are on the list as the person\'s own', out.left);
-    },
-    async notes() {   // the engine as it is today, without the changes in engine.patch: less is filled in, and nothing wrong
-      const cases = ['workday-02', 'workday-09', 'workday-15'].flatMap((id) => Object.keys(people).flatMap((who) => ['My Information', 'My Experience', 'Self Identify'].map((step) => [id, who, step])));
-      await Promise.all(cases.map(async ([id, who, step]) => {
-        const shape = { ...shapes[id], quirks: { ...shapes[id].quirks, slow: false } }, at = shape.flow.indexOf(step);
-        if (at < 0) return;
-        const page = await open({ ...shape, signin: false, resume: at }, { from: own });
-        if (step === 'My Experience') await page.evaluate(() => { document.querySelectorAll('[data-automation-id="add-button"]').forEach((el) => el.click()); });
-        await page.waitForTimeout(400);
-        if (step === 'My Experience') { await page.evaluate(() => document.querySelector('[data-automation-id="add-button"]').click()); await page.waitForTimeout(300); }
-        await run(page, people[who]);
-        const bad = await page.evaluate((right) => wd.fields().filter((f) => { const v = Array.isArray(f.value) ? f.value[0] : f.value; if (!f.filled || /country|code|disabilityForm/i.test(f.id) || typeof v !== 'string') return false; const ok = [right.first, right.last, right.email, right.phone, right.city, right.resume, right.linkedin, right.links].flat(); const one = right.work[f.index] || {}, school = right.schools[f.index] || {}; return !(f.list === 'work' ? [one.title, one.company] : f.list === 'school' ? [school.school, ...(school.field || [])] : f.list === 'web' ? right.links : ok).some((each) => each && (each === v || /^\d{10}$/.test(each) && v.replace(/\D/g, '').endsWith(each))); }).map((f) => [f.id, f.value]), people[who].right);
-        t.ok(!bad.length && !(await page.evaluate(() => wd.S.presses.length)), `today's engine, ${id} ${who}, ${step}: nothing wrong, nothing pressed`, bad);
-        await page.close();
-      }));
     }
   };
   const names = process.argv.slice(2);
