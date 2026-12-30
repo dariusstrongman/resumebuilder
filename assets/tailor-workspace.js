@@ -439,6 +439,7 @@ form.addEventListener('submit', async (event) => {
   const releaseLater = () => setTimeout(() => { busy = false; button.disabled = false; }, 20000);
   try {
     // a code or a Pro plan runs here (an empty email is fine for them); everyone else pays on the checkout page
+    if (!code) await window.planAnswer?.();
     if (!code && !window.isProUnderCap()) {
       await window.ATSHandoff.putTailor(data);
       location.assign('/tailor.html#from-home');

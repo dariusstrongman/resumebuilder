@@ -56,7 +56,7 @@ def fill(g, path, who="code", resume=None, cleanup=False, cover=False):
     else: g.click('[data-tab="paste"]'); g.fill("#resumeText", resume); cleanup or g.fill("#jobText", JOB)
     g.fill("#userEmail", "pat@example.com")
     if cover: g.check("#coverLetter", force=True)
-    if who == "Pro": g.evaluate("()=>{proStatus.isPro=true;window.RESUMEGO_USER_ID='00000000-0000-4000-8000-000000000000';%s}" % SB)
+    if who == "Pro": g.evaluate("()=>{proStatus.isPro=true;planState='known';window.RESUMEGO_USER_ID='00000000-0000-4000-8000-000000000000';%s}" % SB)
     if who == "code": g.click("#promoToggle"); g.fill("#promoCode", "PACK-TEST-0001"); g.wait_for_timeout(900)
 def press(g): g.locator("[data-pay]:visible").first.click()
 
