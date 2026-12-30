@@ -40,7 +40,7 @@
           d.setAttribute('data-shape', ''); if (s.pro) d.setAttribute('data-pro', '');
           var n = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }, gone = [];
           if (!s.h.today && s.due && s.due <= n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate())) s.h.today = innerWidth < 640 ? 190 : 146;   // something came due since the last visit
-          for (var k in s.h) { if (s.h[k] > 0) d.style.setProperty('--h-' + k, (s.h[k] | 0) + 'px'); else gone.push(k); }
+          for (var k in s.h) { if (s.h[k] > 0) d.style.setProperty('--h-' + k, (+s.h[k] || 0) + 'px'); else gone.push(k); }
           d.setAttribute('data-gone', gone.join(' '));
         }
       } catch (e) {}
@@ -302,7 +302,7 @@
                 <details class="account-section api-part" id="apiPart">
                     <summary><h2 class="settings-card__h">API</h2><span class="api-part__what">Use ATSHack from your own app</span><svg class="ji" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
                     <p class="api-note" id="apiNote" role="status"></p>
-                    <div class="api-body" id="apiBody"><div class="api-wait"><div class="account-section sk-api" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i><i class="sk sk--btn"></i></div><p class="api-wait__msg" id="apiWaitMsg" role="status"></p></div></div>
+                    <div class="api-body" id="apiBody" data-never-kept><div class="api-wait"><div class="account-section sk-api" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i><i class="sk sk--btn"></i></div><p class="api-wait__msg" id="apiWaitMsg" role="status"></p></div></div>
                 </details>
             </div>
             </div>
@@ -473,6 +473,7 @@
         document.addEventListener('atshack:tab', sync);
         window.addEventListener('hashchange', land);
         window.ATSDashLandApi = land;
+        if (part.open) sync();   // a refresh starts from the last frame
         land();
     })();
 
@@ -564,7 +565,9 @@
         q.builder = quietly(sb.from('resumes').select('id, name:builder_json->data->basics->>name').eq('user_id', uid).not('builder_json', 'is', null).limit(500));
         // The jobs are read only for a person who can use them (the switch is at the top of assets/jobs.js). Pro counts over the billing period.
         function jobs() { return quietly(ATSJobs.readAll(sb, uid).then(function(rows) { return { rows: rows }; })); }
-        q.jobs = ATSJobs.canUse(false) ? jobs() : q.sub.then(function(r) { return !r || r.error || !ATSJobs.canUse(proOf(r.data)) ? null : jobs(); }, function() { return null; });
+        // Someone who was Pro on the last visit does not wait for the plan's answer first; without that plan the answer is dropped unread.
+        var ahead = ATSJobs.canUse(false) || document.documentElement.hasAttribute('data-pro') ? jobs() : null;
+        q.jobs = ATSJobs.canUse(false) ? ahead : q.sub.then(function(r) { return !r || r.error || !ATSJobs.canUse(proOf(r.data)) ? null : ahead || jobs(); }, function() { return null; });
         q.used = q.sub.then(function(r) {
             var row = r && r.data, from = proOf(row) && getCapWindowStart(row.current_period_start, row.plan);
             return from ? sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', uid).like('stripe_session_id', 'PRO:%').gte('created_at', from) : { count: 0 };
@@ -1135,7 +1138,7 @@
     }
     function paintResumes() {
         if (jobsPage) jobsPage.refresh();
-        if (resumeList) { resumeList.update({ resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks() }); document.getElementById('retentionNote').hidden = planFailed || !store.total; }
+        if (resumeList) { resumeList.update({ resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), failed: !store.loaded }); document.getElementById('retentionNote').hidden = planFailed || !store.total; }
     }
     document.addEventListener('atshack:tab', function(e) { if (e.detail === 'resumes') makeResumes(); });
     async function showResume(id) { window.location.hash = '#resumes'; await makeResumes(); resumeList.open(id); }
@@ -1263,13 +1266,14 @@
         requestAnimationFrame(function() {
             if (document.getElementById('dashboard').classList.contains('is-loading') || window.ATSDashTabs.name() !== 'jobs' || !jobsPage.plain()) return;
             var h = {};
-            document.querySelectorAll('[data-part]').forEach(function(p) { h[p.dataset.part] = Math.round(p.getBoundingClientRect().height); });
+            document.querySelectorAll('[data-part]').forEach(function(p) { h[p.dataset.part] = Math.round(p.getBoundingClientRect().height * 100) / 100; });
             rememberShape({ v: 2, w: window.innerWidth, h: h, due: ATSJobs.model.nextDue(jobStore.jobs(), ATSDate.today()) });
         });
     }
     document.addEventListener('atshack:tab', keepHeights);
     revealDashboard();
     jobsPage.route();
+    performance.mark('jobs-shown');
     if (window.ATSDashTabs.name() === 'resumes') makeResumes();
     window.ATSDashLandApi();
     bringResumesHome();

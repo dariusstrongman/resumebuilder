@@ -87,7 +87,7 @@
     if (p.follow_up_at !== undefined || !meta.Date || columns) {   // an interview day in the old place moves to its own
       if (meta.Date && p.follow_up_at === undefined) p.follow_up_at = null;
       delete meta.Date;
-      if (columns) { delete meta.Interview; if (!sameMoment(row.interview_at, j.interview_at)) p.interview_at = j.interview_at || null; } else if (j.interview_at) meta.Interview = j.interview_at; else delete meta.Interview;
+      if (columns) { delete meta.Interview; if (!sameMoment(row.interview_at, j.interview_at)) p.interview_at = j.interview_at ? /^.{10}$/.test(j.interview_at) ? new Date(j.interview_at + 'T12:00').toISOString() : j.interview_at : null; } else if (j.interview_at) meta.Interview = j.interview_at; else delete meta.Interview;
     }
     if (columns) { delete meta.Thanked; if (day(row.thanked_on) !== (j.thanked || '')) p.thanked_on = j.thanked || null; } else if (j.thanked) meta.Thanked = j.thanked; else delete meta.Thanked;
     if (j.title !== old.title) p.role = j.title || null;
@@ -102,7 +102,7 @@
   function sameMoment(a, b) { return (a || '') === (b || '') || (!!a && !!b && +new Date(a) === +new Date(b)); }
   function toRow(fields, today, columns) {
     var blank = { status: 'applied', applied_at: today, notes: null };
-    return Object.assign({ company: null, role: null, follow_up_at: null, source_url: null, resume_id: null }, blank, toPatch(blank, fields, today, !!columns));
+    return Object.assign({ company: null, role: null, follow_up_at: null, source_url: null, resume_id: null }, blank, toPatch(blank, Object.assign({ was: '' }, fields), today, !!columns));
   }
 
   function moment(v) { return !v ? null : /^\d{4}-\d\d-\d\d$/.test(v) ? root.ATSDate.parse(v) : new Date(v); }

@@ -35,6 +35,7 @@ function client() {
   } }) };
   const real = window.fetch;
   window.fetch = (u, o) => String(u).includes('n8n.') ? real('/__order', o) : real(u, o);
+  try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
@@ -80,7 +81,7 @@ export async function world(seed = {}) {
     let f = join(ROOT, normalize(path)); if (f.endsWith('/')) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
     if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
-    send(TYPES['.html'], readFileSync(f, 'utf8').replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
+    send(TYPES['.html'], readFileSync(f, 'utf8').replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user.id)};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   w.url = 'http://127.0.0.1:' + server.address().port; w.close = () => { server.closeAllConnections(); server.close(); };
@@ -97,7 +98,7 @@ export async function engine(name, lane = 0) {   // lane: WebKitGTK runs one win
   throw new Error(name + ' is not installed here');
 }
 const shared = (t) => Object.assign(t, {
-  async until(code, ms = 8000) { const end = Date.now() + ms; for (;;) { let v; try { v = await t.js(code); } catch (e) { v = false; } if (v) return v; if (Date.now() > end) throw new Error('never true: ' + code.slice(0, 200)); await wait(40); } },
+  async until(code, ms = 6000) { const end = Date.now() + ms; for (;;) { let v; try { v = await t.js(code); } catch (e) { v = false; } if (v) return v; if (Date.now() > end) throw new Error('never true: ' + code.slice(0, 200)); await wait(40); } },
   async ready() { await t.until("document.getElementById('dashboard') && !document.getElementById('dashboard').classList.contains('is-loading')"); await wait(80); },
   text: (sel) => t.js(`(document.querySelector(${JSON.stringify(sel)}) || {}).innerText || ''`),
   seen: (sel) => t.js(`!!(document.querySelector(${JSON.stringify(sel)}) || { getClientRects: () => [] }).getClientRects().length`)
@@ -107,7 +108,7 @@ async function viaPlaywright(type) {
   return { name: type.name() + ' ' + b.version(), close: () => b.close(), async tab(width) {
     const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: 2 }), p = await c.newPage();
     await c.route('**/*', (r) => (/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(r.request().url()) ? r.continue() : r.abort()));
-    return shared({ width, go: (u) => p.goto(u), js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: async (s, v) => { await p.locator(s).first().fill(v); }, pick: (s, v) => p.locator(s).first().selectOption(v), key: (k) => p.keyboard.press(k), shot: (f, full) => p.screenshot({ path: f, fullPage: !!full }), close: () => c.close() });
+    return shared({ width, slow: async (x) => (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: x }), go: (u) => p.goto(u), reload: () => p.reload(), js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: async (s, v) => { await p.locator(s).first().fill(v); }, pick: (s, v) => p.locator(s).first().selectOption(v), key: (k) => p.keyboard.press(k), shot: (f, full) => p.screenshot({ path: f, fullPage: !!full }), close: () => c.close() });
   } };
 }
 async function viaDriver(lane) {
@@ -125,7 +126,7 @@ async function viaDriver(lane) {
     let bw = width, bh = tall; for (let i = 0; i < 4; i++) { await call('POST', S + '/window/rect', { width: bw, height: bh }); await wait(120); const [iw, ih] = await js('[innerWidth, innerHeight]'); if (iw === width && ih === tall) break; bw += width - iw; bh += tall - ih; }
     const el = async (s) => { for (let i = 0; ; i++) { try { return Object.values(await call('POST', S + '/element', { using: 'css selector', value: s }))[0]; } catch (e) { if (i > 40) throw e; await wait(100); } } };
     const mid = (s) => js(`(() => { const e = document.querySelector(${JSON.stringify(s)}); e.scrollIntoView({ block: 'center', behavior: 'instant' }); })()`);
-    const t = shared({ width, js, go: (u) => call('POST', S + '/url', { url: u }), async click(s) { const e = await el(s); await mid(s); await call('POST', `${S}/element/${e}/click`, {}); },
+    const t = shared({ width, js, go: (u) => call('POST', S + '/url', { url: u }), reload: () => call('POST', S + '/refresh', {}), async click(s) { const e = await el(s); await mid(s); await call('POST', `${S}/element/${e}/click`, {}); },
       async type(s, v) { const e = await el(s); await mid(s); await js(`(() => { const e = document.querySelector(${JSON.stringify(s)}); e.focus(); if (e.type === 'date') e.value = ${JSON.stringify(v)}; else e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); })()`); if (v && !(await js(`document.querySelector(${JSON.stringify(s)}).type === 'date'`))) await call('POST', `${S}/element/${await el(s)}/value`, { text: v }); },
       pick: (s, v) => js(`(() => { const e = document.querySelector(${JSON.stringify(s)}); e.focus(); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); })()`),
       key: (k) => call('POST', S + '/actions', { actions: [{ type: 'key', id: 'k', actions: [{ type: 'keyDown', value: KEY[k] || k }, { type: 'keyUp', value: KEY[k] || k }] }] }), shot: async (f) => writeFileSync(f, Buffer.from(await call('GET', S + '/screenshot'), 'base64')), close: () => call('DELETE', S).catch(() => {}) });
