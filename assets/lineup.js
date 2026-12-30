@@ -15,7 +15,7 @@
   function n(count, one) { return count + ' ' + one + (count === 1 ? '' : 's'); }
 
   function mount(o) {
-    var there = null, view = 'offer', choices = [], towns = false, left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, since = 0, why = '', WAIT = 180000, shown = '', wide = root.matchMedia('(min-width:900px)');
+    var there = null, view = 'offer', choices = [], towns = false, left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, since = 0, attempt = 0, why = '', WAIT = 180000, shown = '', wide = root.matchMedia('(min-width:900px)');
     try { var kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); if (kept && Array.isArray(kept.ids) && Date.now() - kept.at < 86400000) ids = kept.ids.filter(function (x) { return typeof x === 'string'; }).slice(0, MOST); } catch (e) {}
     function keep(list) { ids = list; try { if (list.length) localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), ids: list })); else localStorage.removeItem(KEEP); } catch (e) {} }
     function row(id) { return o.store.get(id); }
@@ -83,15 +83,15 @@
       asking = true; var a = await o.tell({ type: 'auto.prepare', lineup: true, applications: made }, 15000);
       if (!a || !a.ok) { o.say('The questions could not be read. You answer them on the pages.'); return start(); }
       if (a.step === 'ask') {        // Chrome asks for the sites first; the reading starts after the yes. No answer in a minute: the line, without questions
-        view = 'ask'; draw(); var yes = false; for (var t = 0; t < WAIT / 1500 && !yes && view === 'ask'; t++) { await new Promise(function (r) { setTimeout(r, 1500); }); var q = await o.tell({ type: 'auto.questions' }, 3000); yes = !!(q && q.ok && (q.jobs || []).some(function (x) { return ids.indexOf(x.id) >= 0; })); }
-        if (view !== 'ask') return; if (!yes) { asking = false; return refused('The questions were not read. Open the first job and answer on its page.'); }
+        view = 'ask'; draw(); var mine = ++attempt, yes = false; for (var t = 0; t < WAIT / 1500 && !yes && mine === attempt; t++) { await new Promise(function (r) { setTimeout(r, 1500); }); var q = await o.tell({ type: 'auto.questions' }, 3000); yes = !!(q && q.ok && (q.jobs || []).some(function (x) { return ids.indexOf(x.id) >= 0; })); }
+        if (mine !== attempt) return; if (!yes) { asking = false; return refused('The questions were not read. Open the first job and answer on its page.'); }
       }
       view = 'questions'; draw(); await today.read();
       if (!today.any()) { o.say('No questions to answer first. What a form asks, you answer on its page.'); return start(); } var h = o.questions.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); }
     }
     // One job the extension can't take is left out, by name, and the others go. Gives '' or what went wrong.
     async function start() {
-      asking = false; o.questions.hidden = true; o.questions.replaceChildren(); view = 'making'; draw(); var list = (ready || []).slice(), out = [], a = null;
+      asking = false; attempt++; o.questions.hidden = true; o.questions.replaceChildren(); view = 'making'; draw(); var list = (ready || []).slice(), out = [], a = null;
       while (list.length) {
         a = await o.tell({ type: 'lineup.start', applications: list }, 15000); if (a && a.ok) break;
         var bad = a && a.id && list.filter(function (x) { return x.id === a.id; })[0]; if (!bad) break; out.push(bad); list = list.filter(function (x) { return x !== bad; });
@@ -103,7 +103,7 @@
     }
 
     // Chrome's question was closed or answered with no: back to where the person was, with what they can do
-    function refused(say) { view = choices.length ? 'pick' : 'offer'; since = 0; why = say; draw(); see(); }
+    function refused(say) { attempt++; view = choices.length ? 'pick' : 'offer'; since = 0; why = say; draw(); see(); }
 
     // ================================================================ how the line stands
     function words(x) {
