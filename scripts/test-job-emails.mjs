@@ -39,7 +39,7 @@ for (const [jn, j] of Object.entries(JOBS)) for (const e of T.emails) for (const
   ok(id + ': fits a mailto', M.mailto(f.subject, f.body).whole || jn !== 'usual', M.mailto(f.subject, f.body).url.length);
 }
 {
-  const src = readFileSync(join(ROOT, 'assets/job-emails-texts.js'), 'utf8') + readFileSync(join(ROOT, 'assets/job-emails.js'), 'utf8'), said = T.emails.map((e) => [e.label, e.when, e.subject, ...e.body].join('\n')).join('\n');
+  const src = readFileSync(join(ROOT, 'assets/job-emails-texts.js'), 'utf8') + readFileSync(join(ROOT, 'assets/job-emails.js'), 'utf8'), said = T.emails.map((e) => [e.label, e.gets || '', e.when, e.subject, ...e.body].join('\n')).join('\n');
   ok('no em dash anywhere', !/\u2014|&mdash;/.test(src + readFileSync(join(ROOT, 'assets/job-emails.css'), 'utf8')));
   const stiff = /hope this (email|finds)|to whom|dear (sir|hiring)|i am writing to|sorry to bother|just checking in|touch base|circle back|esteemed|thrilled|perfect fit|passionate|at your earliest|please find|kindly|regards|\bAI\b|guarantee|!/i;
   ok('nothing stiff, begging or shouted', !stiff.test(said), stiff.exec(said));
@@ -57,6 +57,7 @@ for (const [jn, j] of Object.entries(JOBS)) for (const e of T.emails) for (const
   same('mailto, a long text', [M.mailto('S', 'x'.repeat(3000)).whole, M.mailto('S', 'x'.repeat(3000)).url], [false, 'mailto:?subject=S']);
   same('free: one full email in each stage', Object.keys(STAGE_COUNTS).map((s) => M.listFor({ stage: s }, 'free', NOW).filter((x) => x.full).length), [1, 1, 1, 1, 1]);
 }
+for (const s of Object.keys(STAGE_COUNTS)) for (const at of [null, '2027-01-12', '2026-12-20']) for (const x of M.listFor({ stage: s, interview_at: at }, 'free', NOW)) if (!x.full) ok(`${x.email.id}: says what it does while it is locked`, x.email.gets && x.email.gets.length <= 70, x.email.gets);
 const textChecks = count;
 
 // ---------------------------------------------------------------- one driver, two engines (the same way as the dashboard's own test)
@@ -186,7 +187,8 @@ async function walk(name, width, lane) {
     await t.click('.je-acts .btn:nth-child(3)'); same(at + 'a long text: the app opens with the subject only', await js('mails.pop()'), 'mailto:?subject=Mine'); ok(at + 'and the person is told what to do', /too long|copied the text/.test(await bar()), await bar());
     await t.click('.je-reset'); await until(js, 'saves.length === 1'); same(at + 'save hears about it once', await js('saves.map((c) => [c.job_id, c.email_id, c.subject, c.body])'), [['j-1', 'closed-thanks', null, null]]);
     await start({ stage: 'offer' }, { plan: 'free' }); await saw('free');
-    same(at + 'free: one full email, the others by name only', await js(`[document.querySelectorAll('button.je-pick').length, document.querySelectorAll('.je-pick--pro').length, txt('.je-more').trim(), $('.je').textContent.includes('happy to get the news'), $('.je').textContent.includes('Is there room')]`), [1, 3, 'Pro includes all of these emails. See Pro', true, false]);
+    same(at + 'free: one full email, the others as a title, a lock and what they get', await js(`[document.querySelectorAll('button.je-pick').length, document.querySelectorAll('.je-lock svg').length, [...document.querySelectorAll('.je-lock b')].map((n) => n.textContent), [...document.querySelectorAll('.je-lock p')].every((n) => n.textContent.length > 20), txt('.je-more').trim(), $('.je').textContent.includes('happy to get the news')]`), [1, 3, ['Ask about pay', 'Accept', 'Decline'], true, 'Pro opens all of these. See Pro, $15 a month', true]);
+    ok(at + 'free: no text of a locked email is on the page', await js(`!/Is there room|Just so we have|\\[the pay|decided not to|a great person/i.test($('.je').innerHTML)`));
     await t.click('.je-more .je-link'); same(at + 'See Pro asks the host', await js('ups'), 1);
     await start({ stage: 'closed' }, { plan: 'free' }); same(at + 'free: no Pro line when nothing is held back', await js(`$('.je-more').getClientRects().length`), 0);
     await js('box.destroy(); box.destroy(); box.update({}); true'); same(at + 'destroy leaves nothing', await js(`$('#host').childNodes.length`), 0);
@@ -200,7 +202,7 @@ async function walk(name, width, lane) {
   } catch (e) { ok(at + 'the walk finished', false, String(e && e.stack || e)); } finally { await b.close(); }
 }
 const pairs = ['chromium', 'webkit'].filter((n) => !arg('--browser') || n === arg('--browser')).flatMap((n) => [390, 1440].filter((w) => !arg('--width') || w === +arg('--width')).map((w) => [n, w]));
-await Promise.all(pairs.map(([n, w], i) => walk(n, w, i)));
+await Promise.all(pairs.map(([n, w]) => walk(n, w, w === 390 ? 0 : 1)));   // a lane of its own for each width, also when the parts are started one by one
 server.close();
 console.log(`${count - bad} of ${count} checks pass (${textChecks} on the texts, the rest in ${pairs.map((p) => p.join(' ')).join(', ')})`);
 process.exit(bad ? 1 : 0);

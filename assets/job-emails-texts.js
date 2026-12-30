@@ -5,6 +5,7 @@
  *   {the_role} {title} {company} {day} {met} {day_time} {name}    see fill() in job-emails.js
  *   [their first name]   a blank only the person can fill. It is highlighted, and Copy asks before it leaves with one still empty.
  *   <<company:with||without>>   "with" when the job has a company, "without" when it does not. Also works for title, day and met. Cannot be nested.
+ *   gets                 one line on what the email does, shown with its title while it is locked. Only emails that can be locked need it.
  * Rules: never state anything about the person, the talk or the company that the job record does not say. Leave a blank for it instead.
  * The first email of a stage shows first, except in Interview, where the date decides (bestOf in job-emails.js).
  */
@@ -29,6 +30,7 @@
           'If someone else is handling this one, could you point me their way?',
           'Thanks,\n{name}'] },
       { id: 'saved-insider', stage: 'saved', label: 'To someone who works there',
+        gets: 'Two small questions that tell you what the job is really like.',
         when: 'Send it to someone who does similar work there. Two small questions are easy to answer.',
         subject: '<<company:What is it like at {company}?||What is it like where you work?>>',
         body: [
@@ -47,6 +49,7 @@
           'Do you know when you expect to start interviews? If you need anything else from me before then, I\'m happy to send it.',
           'Thanks,\n{name}'] },
       { id: 'applied-second', stage: 'applied', label: 'Second, shorter',
+        gets: 'A short second note that is easy to answer.',
         when: 'Send it about a week after the first, as a reply to it. Then let it rest.',
         subject: '<<title:Still interested in the {title} role||Still interested in the role>>',
         body: [
@@ -56,6 +59,7 @@
           'Thanks,\n{name}'] },
 
       { id: 'interview-thanks', stage: 'interview', label: 'Thank you',
+        gets: 'A thank you that brings up something you talked about.',
         when: 'Send it the same day or the next. Met several people? Give each one their own detail.',
         subject: '<<title:Thank you for the {title} interview||Thank you for the interview>>',
         body: [
@@ -64,6 +68,7 @@
           'If references or anything else would help you decide, just ask.',
           'Best,\n{name}'] },
       { id: 'interview-confirm', stage: 'interview', label: 'Confirm the time',
+        gets: 'One note that settles the day and the time.',
         when: 'Send it as a reply to their invitation. Check the day and time before you send it.',
         subject: '<<day:Confirming our interview on {day}||Confirming our interview>>',
         body: [
@@ -72,6 +77,7 @@
           'Is there anything you\'d like me to bring or prepare? If something changes that day, the quickest way to reach me is [your phone number].',
           'Thanks,\n{name}'] },
       { id: 'interview-move', stage: 'interview', label: 'Move the time',
+        gets: 'A polite way to ask for another time.',
         when: 'Send it as soon as you know. You don\u2019t have to explain why.',
         subject: '<<day:Could we move our interview on {day}?||Could we move our interview?>>',
         body: [
@@ -81,6 +87,7 @@
           'I\'m still very interested, and I\'m sorry for the extra scheduling.',
           'Thank you,\n{name}'] },
       { id: 'interview-checkin', stage: 'interview', label: 'Check in',
+        gets: 'A calm way to ask where things stand.',
         when: 'Send it once the day they gave you has passed, or after about a week of silence.',
         subject: '<<title:Checking in on the {title} role||Checking in after our interview>>',
         body: [
@@ -98,6 +105,7 @@
           'I\'d like to read everything through carefully before I answer. Could I get back to you by [the day you will answer]? If you need to know sooner, tell me and we\'ll work it out.',
           'Thank you again,\n{name}'] },
       { id: 'offer-pay', stage: 'offer', label: 'Ask about pay',
+        gets: 'The words to ask for more pay without sounding pushy.',
         when: 'Send it before you say yes. One number and one honest reason are enough.',
         subject: 'A question about the offer',
         body: [
@@ -107,6 +115,7 @@
           'If the pay is set, I\'d still like to talk about the rest of the offer, such as time off or the start date.',
           'Thanks,\n{name}'] },
       { id: 'offer-accept', stage: 'offer', label: 'Accept',
+        gets: 'A clear yes, with the details to confirm.',
         when: 'Send it once you have the offer in writing and you are happy with it.',
         subject: '<<title:Yes to the {title} role||Yes to your offer>>',
         body: [
@@ -116,6 +125,7 @@
           'What do you need from me before the first day?',
           'Looking forward to it,\n{name}'] },
       { id: 'offer-decline', stage: 'offer', label: 'Decline',
+        gets: 'A kind no that keeps the door open.',
         when: 'Send it as soon as you are sure. You don\u2019t have to give a reason.',
         subject: '<<title:Your offer for the {title} role||Your offer>>',
         body: [

@@ -100,6 +100,10 @@
   // ---------------------------------------------------------------- the page
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function button(cls, text, f) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; }
+  function lock() {
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z'); s.appendChild(p); return s;
+  }
   function words(list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
 
   // what a person sees in the box, as plain text
@@ -164,7 +168,7 @@
     Object.keys(opts.saved || {}).forEach(function (id) { var s = opts.saved[id]; if (s && typeof s.body === 'string') edits[id] = { subject: line(s.subject), body: s.body }; });
 
     // the frame is built once; only its texts change
-    var box = el('section', 'je'), head = el('h3', 'je-h'), list = el('div', 'je-list'), more = el('p', 'je-more'), sheet = el('div', 'je-sheet');
+    var box = el('section', 'je'), head = el('h3', 'je-h'), list = el('div', 'je-list'), locks = el('ul', 'je-locks'), more = el('p', 'je-more'), sheet = el('div', 'je-sheet');
     var when = el('p', 'je-when'), subject = el('div', 'je-subject'), body = el('div', 'je-body'), bar = el('div', 'je-bar'), acts = el('div', 'je-acts'), live = el('p', 'je-off');
     list.setAttribute('role', 'group'); live.setAttribute('role', 'status'); body.setAttribute('aria-multiline', 'true');
     head.id = 'je-' + Math.random().toString(36).slice(2, 9); box.setAttribute('aria-labelledby', head.id); list.setAttribute('aria-labelledby', head.id);
@@ -180,8 +184,8 @@
     top.appendChild(when); top.appendChild(reset);
     [copyBody, copySubject, openMail].forEach(function (b) { acts.appendChild(b); });
     [top, row, body, bar, acts].forEach(function (n) { sheet.appendChild(n); });
-    var side = el('div', 'je-side'); side.appendChild(list); side.appendChild(more);
-    [head, side, sheet, live].forEach(function (n) { box.appendChild(n); });
+    var side = el('div', 'je-side'); side.appendChild(list);
+    [head, side, sheet, locks, more, live].forEach(function (n) { box.appendChild(n); });
     host.textContent = ''; host.appendChild(box);
 
     function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); }
@@ -272,20 +276,22 @@
     function render() {
       var stage = stageOf(job), now = clock(), items = listFor(job, opts.plan, now).map(function (x) {
         var t = fill(x.email, job, opts.name, now);
-        return { id: x.email.id, label: x.email.label, when: x.email.when, full: x.full, subject: t.subject, body: t.body, labels: labelsIn(t.body) };
+        return { id: x.email.id, label: x.email.label, gets: x.email.gets || '', when: x.email.when, full: x.full, subject: t.subject, body: t.body, labels: labelsIn(t.body) };
       });
       var k = JSON.stringify([job.id, stage, items]);
       if (k === key) return;   // nothing a reader would notice: leave the caret where it is
       key = k; head.textContent = texts().stages[stage] || '';
       var mine = items.filter(function (i) { return i.id === picked && i.full; })[0] || items.filter(function (i) { return i.full; })[0];
-      list.textContent = '';
+      list.textContent = ''; locks.textContent = '';
       items.forEach(function (i) {
         if (i.full) { var b = button('je-pick', i.label, function () { picked = i.id; if (shown.id !== i.id) show(i); }); b.dataset.email = i.id; list.appendChild(b); }
-        else list.appendChild(el('span', 'je-pick je-pick--pro', i.label)).appendChild(el('small', '', 'Pro'));
+        else {   // the title, a lock, and what it does; never its text
+          var row = el('li', 'je-lock'), words = el('div'); row.appendChild(lock()); words.appendChild(el('b', '', i.label)); words.appendChild(el('span', 'je-off', ', in Pro')); words.appendChild(el('p', '', i.gets)); row.appendChild(words); locks.appendChild(row);
+        }
       });
       var locked = items.some(function (i) { return !i.full; });
-      more.textContent = ''; more.hidden = !locked;
-      if (locked) { more.appendChild(document.createTextNode('Pro includes all of these emails. ')); if (typeof opts.upgrade === 'function') more.appendChild(button('je-link', 'See Pro', function () { opts.upgrade(); })); }
+      more.textContent = ''; more.hidden = locks.hidden = !locked;
+      if (locked) { more.appendChild(document.createTextNode('Pro opens all of these. ')); if (typeof opts.upgrade === 'function') more.appendChild(button('je-link', 'See Pro, $15 a month', function () { opts.upgrade(); })); }
       sheet.hidden = !mine;
       if (!mine) return;
       var on = shown && shown.id === mine.id && body.contains(document.activeElement), kept = edits[mine.id];
