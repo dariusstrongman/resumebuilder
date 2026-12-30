@@ -4,6 +4,7 @@ import {
   normalizeTypedDates,
   splitJourneyDateRange,
 } from "./edit-dates";
+import { splitBullet } from "./bullet-lines";
 import {
   bulletStarters,
   hasBlanks,
@@ -96,6 +97,7 @@ const initialJourney: JourneyState = {
   jobIndex: 0,
   educationIndex: 0,
   bulletIndex: 0,
+  bulletsSplit: true,
 };
 /** Step 9 order: missing required items, then complete ones, then optional ones not set. */
 function rank(item: { complete: boolean; optional?: boolean }) {
@@ -457,6 +459,7 @@ export function Journey({
       );
     });
   // Keep empty bullet rows as editable local form state without inserting any suggested text.
+  const bulletFocus = useRef<{ row: number; at: number }>(undefined);
   const [bulletLines, setBulletLines] = useState<string[]>(
     bullets.length ? bullets : [""],
   );
@@ -742,7 +745,9 @@ export function Journey({
                   journey.inferredExperience
                     ? "Picked from the dates on your resume. Change it if it is wrong."
                     : "This helps put the most useful sections first.",
-                  "Every look uses a single column. You can change it later.",
+                  FREE_PDF.on && !covered
+                    ? "The ATSHack look downloads as a free PDF. The others are $1. You can change it later."
+                    : "Every look uses a single column. You can change it later.",
                   "Add the details you want to share on your resume.",
                   "Start with your most recent job. Add only the details you want to include.",
                   "Use your own words for each job.",
@@ -1062,9 +1067,27 @@ export function Journey({
                           <textarea
                             rows={3}
                             value={line}
+                            enterKeyHint="next"
+                            ref={(node) => {
+                              // Enter made this row: the cursor goes where the words went
+                              const go = bulletFocus.current;
+                              if (!node || go?.row !== i) return;
+                              bulletFocus.current = undefined;
+                              node.focus();
+                              node.setSelectionRange(go.at, go.at);
+                            }}
                             onChange={(e) => {
+                              const typed = splitBullet(
+                                e.target.value,
+                                e.target.selectionStart,
+                              );
                               const next = [...bulletLines];
-                              next[i] = e.target.value;
+                              next.splice(i, 1, ...typed.lines);
+                              if (typed.lines.length > 1)
+                                bulletFocus.current = {
+                                  row: i + typed.row,
+                                  at: typed.at,
+                                };
                               setBulletLines(next);
                               putBullets(next);
                             }}

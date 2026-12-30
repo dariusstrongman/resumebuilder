@@ -13,6 +13,8 @@ export type JourneyState = {
   bulletIndex: number;
   lookChosen?: boolean;
   jobDateInputs?: Record<string, [start: string, end: string]>;
+  /** Every line of a bullet is its own bullet (since 12-30). Missing: an older draft that is mended once when it opens. */
+  bulletsSplit?: boolean;
   complete?: boolean;
   source?: "import";
   sortedOnDevice?: boolean;

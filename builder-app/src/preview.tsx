@@ -86,11 +86,21 @@ export function Preview({
     task: ReturnType<typeof getDocument>;
     pageMap?: PageMap;
     data: ResumeData;
+    options?: ResumeRenderOptions;
     pages: DrawnPage[];
   }>();
   const doc = rendered?.doc;
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState<{
+    data: ResumeData;
+    options?: ResumeRenderOptions;
+    message: string;
+  }>();
+  // Worked out, not set by an effect: an update after every key never got its turn while keys came without a pause, and React
+  // stopped the page after 50 of them (error #185) and lost a letter.
+  const isNow = (made?: { data: ResumeData; options?: ResumeRenderOptions }) =>
+    made?.data === data && made.options === options;
+  const error = isNow(failed) ? failed!.message : "";
+  const loading = !error && !isNow(rendered);
   const [zoom, setZoom] = useState<number | "fit" | "whole">("fit");
   const [width, setWidth] = useState(600);
   const [height, setHeight] = useState(600);
@@ -136,8 +146,6 @@ export function Preview({
     let loaded: PDFDocumentProxy | undefined;
     let task: ReturnType<typeof getDocument> | undefined;
     let published = false;
-    setLoading(true);
-    setError("");
     const announce = setTimeout(() => setSlow(true), QUIET_MS);
     const timer = setTimeout(
       async () => {
@@ -164,14 +172,17 @@ export function Preview({
             return;
           }
           published = true;
-          setRendered({ doc, task, pageMap: pageMapOf(blob), data, pages });
-          setLoading(false);
+          setRendered({ doc, task, pageMap: pageMapOf(blob), data, options, pages });
+          setFailed(undefined);
           setSlow(false);
           clearTimeout(announce);
         } catch (e) {
           if (!cancelled) {
-            setError(ATSFriendlyError(e, "preview"));
-            setLoading(false);
+            setFailed({
+              data,
+              options,
+              message: ATSFriendlyError(e, "preview"),
+            });
             setSlow(false);
             clearTimeout(announce);
           }
@@ -319,7 +330,7 @@ export function Preview({
       {error && (
         <div role="alert" className="error">
           {error}{" "}
-          <button type="button" onClick={() => setRetry((n) => n + 1)}>
+          <button type="button" onClick={() => { setFailed(undefined); setRetry((n) => n + 1); }}>
             Retry preview
           </button>
         </div>

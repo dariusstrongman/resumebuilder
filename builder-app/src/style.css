@@ -1916,6 +1916,12 @@ body {
   color: var(--ink);
   font-weight: 700;
 }
+.look-facts .look-price[data-free] {
+  padding: var(--bx-1) var(--bx-2);
+  border-radius: var(--bx-r-pill);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
 .look-facts svg {
   width: var(--bx-4);
   height: var(--bx-4);

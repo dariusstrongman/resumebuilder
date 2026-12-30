@@ -37,6 +37,7 @@ import { EditorShell } from "./editor-shell";
 import { countDownload, resumeFile } from "./export-file";
 import { SamplePage } from "./look-picker";
 import { blankResume, entriesOf, id, sectionOrder, titleOf } from "./model";
+import { mendBullets } from "./bullet-lines";
 import { DesignPanel, WritePanel, type Update } from "./editor";
 import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
 import { FREE_LOOK } from "./offer";
@@ -90,6 +91,23 @@ export function App({ store }: { store: ResumeStore }) {
     </>
   );
 }
+/** A draft from before 12-30 whose bullets hold line breaks: each line becomes its own bullet, once, and no text is lost. */
+async function mended(store: ResumeStore, saved: SavedResume | null) {
+  if (!saved?.journey || saved.journey.bulletsSplit) return saved;
+  const data = structuredClone(saved.data);
+  let changed = false;
+  for (const job of data.sections.experience.items) {
+    const html = mendBullets(job.description);
+    if (html !== job.description) changed = true;
+    job.description = html;
+  }
+  if (!changed) return saved;
+  await store.save(saved.id, {
+    data,
+    journey: { ...saved.journey, bulletsSplit: true },
+  });
+  return (await store.load(saved.id)) ?? saved;
+}
 /** Resumes "New resume" just made: their address is new on purpose, so it is not reported as not found. */
 const fresh = new Set<string>();
 function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
@@ -118,6 +136,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
           jobIndex: 0,
           educationIndex: 0,
           bulletIndex: 0,
+          bulletsSplit: true,
           lookChosen: true,
         },
       });
@@ -177,6 +196,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
               jobIndex: 0,
               educationIndex: 0,
               bulletIndex: 0,
+              bulletsSplit: true,
             },
           });
           if (stopped) return;
@@ -185,7 +205,8 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
           location.replace(`#/start/${newId}`);
           return;
         }
-        if (!stopped) setRecord(saved!);
+        const opened = await mended(store, saved);
+        if (!stopped) setRecord(opened!);
       } else if (match || route === "#/") {
         const resumeId = match?.[1] || resumes.find((r) => !r.editorUrl)?.id;
         if (route === "#/" && resumeId) {
@@ -209,6 +230,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
             saved = await store.load(resumeId);
             if (!stopped && !fresh.has(resumeId)) setUnknownId(resumeId);
           }
+          saved = await mended(store, saved);
           if (!stopped) setRecord(saved!);
         }
       } else setRecord(undefined);
@@ -724,6 +746,7 @@ function Workspace({
             jobIndex: 0,
             educationIndex: 0,
             bulletIndex: 0,
+            bulletsSplit: true,
           },
         });
       }

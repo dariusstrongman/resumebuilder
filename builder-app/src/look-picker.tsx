@@ -5,7 +5,7 @@ import { builderTemplates, templateLayouts, type Template } from "./vendor/schem
 import { AccentPicker } from "./accent-picker";
 import { sampleResume } from "./sample-resume";
 import { resumePdf } from "./pdf";
-import { lookPrice } from "./offer";
+import { lookPrice, pdfIsFree } from "./offer";
 import { PreviewDialog } from "./preview-dialog";
 import { pdfReader } from "./pdf-reader";
 
@@ -59,7 +59,7 @@ export function LookFacts({ look, price = true }: { look: Template; price?: bool
           ATS-friendly: one column, real text
         </span>
       )}
-      {cost && <span className="look-price">{cost}</span>}
+      {cost && <span className="look-price" data-free={pdfIsFree(look) || undefined}>{cost}</span>}
       {look === "atshack" && <strong className="recommended">Recommended <span>by ATSHack</span></strong>}
     </span>
   );
