@@ -16,7 +16,7 @@ Nothing is switched on. `switches.json` says "Chrome only" for all 22 systems.
 |---|---|---|
 | **First candidate** | Greenhouse | One page, no account, and we know what its receipt looks like from two open projects. Against it: it uses reCAPTCHA, and its account agreement forbids robots (from a search result; I did not open the page). Whether that covers a guest who applies is question 1 for the lawyer |
 | **Next, each with one thing to solve** | Hireology | Nobody has seen its real receipt |
-| | Lever | One wrong answer in our tests is unexplained. It is off in the extension too |
+| | Lever | One page, no account, and its receipt is read in open projects like Greenhouse's. Its terms and its bot checks still have to be looked at |
 | | Paylocity | Every form ends with an acknowledgement only the person may tick, so they press Submit in the live view |
 | **Chrome: they check for bots** | Ashby, Workable, SmartRecruiters, BambooHR, JazzHR, CareerPlug, Dayforce, Apploi | A server looks like what these checks are made to stop. We don't go around them |
 | **Chrome: an account or a code** | Workday, SuccessFactors, Taleo, iCIMS, UKG, Oracle, ADP | The password or code would pass through our server |

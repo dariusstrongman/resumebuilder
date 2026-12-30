@@ -1,6 +1,6 @@
 {
   "greenhouse": { "server": "chrome", "why": "First candidate: one page, no account, receipt known from two open projects. But its account agreement speaks against robots and it uses reCAPTCHA. Goes on after a lawyer's or Greenhouse's yes" },
-  "lever": { "server": "chrome", "why": "Off in the extension too: one unexplained wrong answer in the sealed test forms" },
+  "lever": { "server": "chrome", "why": "One page, no account, receipt known from open projects. Its terms and bot checks have to be looked at first" },
   "hireology": { "server": "chrome", "why": "One page, no account, no bot check seen. Can go on once a person has seen its real receipt" },
   "paylocity": { "server": "chrome", "why": "Every form ends with an acknowledgement only the person may tick, so there is nothing to send alone. Live view later" },
   "workable": { "server": "chrome", "why": "Marks applications made by tools and checks for bots. We were already turned away from its live pages" },
