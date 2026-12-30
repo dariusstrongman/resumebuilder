@@ -151,7 +151,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (result.cover_letter_delayed && !result.cover_pdf_base64) {
         const delayed = document.createElement('p');
         delayed.className = 'tp-checks';
-        delayed.textContent = 'Your cover letter is delayed. We are still working on it and will email it to you. If it has not arrived in an hour, write to contact@atshack.com.';
+        delayed.textContent = 'Your cover letter is taking a little longer. You don’t need to do anything. We’ll email it to you as soon as it’s done.';
         more.prepend(delayed);
       }
       const list = select('.tp-checks ul');

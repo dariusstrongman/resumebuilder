@@ -1,12 +1,11 @@
 import { ATSFriendlyError } from "./friendly-error";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   getDocument,
-  GlobalWorkerOptions,
   TextLayer,
   type PDFDocumentProxy,
 } from "pdfjs-dist";
-import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
+import { pdfReader } from "./pdf-reader";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { pageMapOf, resumePdf } from "./pdf";
 import {
@@ -23,7 +22,40 @@ import { PageChoice } from "./page-choice-control";
 import { pageChoiceNote, type PageChoiceValue } from "./page-choice";
 import type { ResumeRenderOptions } from "./vendor/pdf/context";
 import type { PageMap, PageMapNode } from "./vendor/pdf/page-map";
-GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
+/** A page drawn out of sight. The visible page takes it over in one step, so nothing flashes while it is drawn. */
+type DrawnPage = { canvas: HTMLCanvasElement; layer: HTMLDivElement; text: string; fill: number; width: number };
+
+async function drawPage(doc: PDFDocumentProxy, pageNumber: number, width: number): Promise<DrawnPage> {
+  const page = await doc.getPage(pageNumber);
+  const viewport = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(viewport.width * ratio);
+  canvas.height = Math.round(viewport.height * ratio);
+  const [content] = await Promise.all([
+    page.getTextContent(),
+    page.render({ canvas, viewport, transform: [ratio, 0, 0, ratio, 0, 0] }).promise,
+  ]);
+  const layer = document.createElement("div");
+  layer.style.setProperty("--scale-factor", String(viewport.scale));
+  layer.style.setProperty("--total-scale-factor", String(viewport.scale));
+  await new TextLayer({ container: layer, textContentSource: content, viewport }).render();
+  const words = content.items.filter((item) => "str" in item && item.str.trim());
+  const bottom = Math.min(
+    page.view[3],
+    ...words.map((item) => ("transform" in item ? item.transform[5] : page.view[3])),
+  );
+  return {
+    canvas,
+    layer,
+    width,
+    text: content.items.map((item) => ("str" in item ? item.str : "")).join(" "),
+    fill: words.length ? (page.view[3] - bottom) / (page.view[3] - page.view[1]) : 0,
+  };
+}
+
+/** Work shorter than this is not announced: a word that comes and goes reads as a fault. */
+const QUIET_MS = 400;
 
 export function Preview({
   data,
@@ -54,10 +86,21 @@ export function Preview({
     task: ReturnType<typeof getDocument>;
     pageMap?: PageMap;
     data: ResumeData;
+    options?: ResumeRenderOptions;
+    pages: DrawnPage[];
   }>();
   const doc = rendered?.doc;
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState<{
+    data: ResumeData;
+    options?: ResumeRenderOptions;
+    message: string;
+  }>();
+  // Worked out, not set by an effect: an update after every key never got its turn while keys came without a pause, and React
+  // stopped the page after 50 of them (error #185) and lost a letter.
+  const isNow = (made?: { data: ResumeData; options?: ResumeRenderOptions }) =>
+    made?.data === data && made.options === options;
+  const error = isNow(failed) ? failed!.message : "";
+  const loading = !error && !isNow(rendered);
   const [zoom, setZoom] = useState<number | "fit" | "whole">("fit");
   const [width, setWidth] = useState(600);
   const [height, setHeight] = useState(600);
@@ -73,6 +116,9 @@ export function Preview({
           zoom === "whole" ? height / pageHeight : 1,
         );
   const [retry, setRetry] = useState(0);
+  const [slow, setSlow] = useState(false);
+  const wide = useRef(0);
+  wide.current = pageWidth * scale;
   useEffect(
     () => () => {
       if (rendered) void rendered.task.destroy();
@@ -100,8 +146,7 @@ export function Preview({
     let loaded: PDFDocumentProxy | undefined;
     let task: ReturnType<typeof getDocument> | undefined;
     let published = false;
-    setLoading(true);
-    setError("");
+    const announce = setTimeout(() => setSlow(true), QUIET_MS);
     const timer = setTimeout(
       async () => {
         try {
@@ -110,19 +155,36 @@ export function Preview({
           task = getDocument({
             data: new Uint8Array(await blob.arrayBuffer()),
             disableFontFace: true,
+            worker: pdfReader(),
           });
           loaded = await task.promise;
           if (cancelled) {
             await task.destroy();
             return;
           }
+          const doc = loaded,
+            width = wide.current;
+          const pages = await Promise.all(
+            Array.from({ length: doc.numPages }, (_, i) => drawPage(doc, i + 1, width)),
+          );
+          if (cancelled) {
+            await task.destroy();
+            return;
+          }
           published = true;
-          setRendered({ doc: loaded, task, pageMap: pageMapOf(blob), data });
-          setLoading(false);
+          setRendered({ doc, task, pageMap: pageMapOf(blob), data, options, pages });
+          setFailed(undefined);
+          setSlow(false);
+          clearTimeout(announce);
         } catch (e) {
           if (!cancelled) {
-            setError(ATSFriendlyError(e, "preview"));
-            setLoading(false);
+            setFailed({
+              data,
+              options,
+              message: ATSFriendlyError(e, "preview"),
+            });
+            setSlow(false);
+            clearTimeout(announce);
           }
         }
       },
@@ -131,19 +193,22 @@ export function Preview({
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      clearTimeout(announce);
       if (task && !published) void task.destroy();
     };
   }, [data, options, retry]);
   const choice = data.pageChoice === 2 ? 2 : 1;
+  // The note belongs to the page that is shown, so it stays while the next one is drawn and changes with it.
+  const shownChoice = (rendered?.data ?? data).pageChoice === 2 ? 2 : 1;
   const body = (rendered?.data ?? data).metadata.typography.body;
   const overLines = overflowLines(
     rendered?.pageMap,
-    choice,
+    shownChoice,
     body.fontSize * body.lineHeight,
   );
   const choiceNote =
-    onPageChoiceChange && !loading && !error && doc
-      ? pageChoiceNote(choice, doc.numPages, overLines)
+    onPageChoiceChange && !error && doc
+      ? pageChoiceNote(shownChoice, doc.numPages, overLines)
       : "";
   const highlighted =
     highlight && rendered?.pageMap
@@ -210,11 +275,11 @@ export function Preview({
     <section className="preview-panel" aria-label="Resume preview">
       <div className="preview-toolbar">
         <div className="preview-toolbar-start">
-          <span role="status" aria-live="polite" data-testid="preview-status">
+          <span className="preview-status" role="status" aria-live="polite" data-testid="preview-status">
             {error
               ? "Preview failed"
-              : loading
-                ? "Updating preview..."
+              : slow || (loading && !doc)
+                ? "Updating..."
                 : doc
                   ? `${doc.numPages} page${doc.numPages === 1 ? "" : "s"} · ${data.metadata.page.format === "letter" ? "Letter" : "A4"}`
                   : ""}
@@ -265,7 +330,7 @@ export function Preview({
       {error && (
         <div role="alert" className="error">
           {error}{" "}
-          <button type="button" onClick={() => setRetry((n) => n + 1)}>
+          <button type="button" onClick={() => { setFailed(undefined); setRetry((n) => n + 1); }}>
             Retry preview
           </button>
         </div>
@@ -325,8 +390,9 @@ export function Preview({
         {doc &&
           Array.from({ length: doc.numPages }, (_, i) => (
             <PdfPage
-              key={`${doc.fingerprints[0]}-${i}`}
+              key={i}
               doc={doc}
+              drawn={rendered?.pages[i]}
               pageNumber={i + 1}
               width={pageWidth * scale}
               onPageFill={i === 0 ? onPageFill : undefined}
@@ -349,6 +415,7 @@ export function Preview({
 
 function PdfPage({
   doc,
+  drawn,
   pageNumber,
   width,
   onPageFill,
@@ -360,6 +427,7 @@ function PdfPage({
   onSelectBlock,
 }: {
   doc: PDFDocumentProxy;
+  drawn?: DrawnPage;
   pageNumber: number;
   width: number;
   onPageFill?: (fill: number) => void;
@@ -372,80 +440,40 @@ function PdfPage({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({
+  // The size follows the zoom at once and never waits for the drawing.
+  const size = {
     width,
-    height: width * (page ? page.height / page.width : 1.414),
-  });
-  const [text, setText] = useState("");
+    height: width * (page ? page.height / page.width : 1.2941),
+  };
+  const show = (next: DrawnPage) => {
+    const element = canvas.current;
+    if (!element || !layer.current) return;
+    element.width = next.canvas.width;
+    element.height = next.canvas.height;
+    element.getContext("2d")?.drawImage(next.canvas, 0, 0);
+    layer.current.replaceChildren(...[...next.layer.childNodes].map((node) => node.cloneNode(true)));
+    layer.current.style.cssText = next.layer.style.cssText;
+    onPageFill?.(next.fill);
+  };
+  useLayoutEffect(() => {
+    if (drawn) show(drawn);
+  }, [drawn]);
   useEffect(() => {
+    // Zoom: the shown page is scaled right away, then replaced by a sharp one.
+    if (!drawn || Math.abs(drawn.width - width) < 0.5) return;
     let cancelled = false;
-    let task:
-      | ReturnType<Awaited<ReturnType<PDFDocumentProxy["getPage"]>>["render"]>
-      | undefined;
-    let textLayer: TextLayer | undefined;
-    async function draw() {
-      const page = await doc.getPage(pageNumber);
-      if (cancelled || !canvas.current || !layer.current) return;
-      const viewport = page.getViewport({
-        scale: width / page.getViewport({ scale: 1 }).width,
+    drawPage(doc, pageNumber, width)
+      .then((next) => {
+        if (!cancelled) show(next);
+      })
+      .catch((e) => {
+        if (!cancelled)
+          console.error("PDF page failed", e instanceof Error ? e.message : String(e));
       });
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      const element = canvas.current;
-      element.width = Math.round(viewport.width * ratio);
-      element.height = Math.round(viewport.height * ratio);
-      setSize({ width: viewport.width, height: viewport.height });
-      task = page.render({
-        canvas: element,
-        viewport,
-        transform: [ratio, 0, 0, ratio, 0, 0],
-      });
-      await task.promise;
-      if (cancelled) return;
-      const content = await page.getTextContent();
-      if (cancelled) return;
-      const textItems = content.items.filter(
-        (item) => "str" in item && item.str.trim(),
-      );
-      const bottom = Math.min(
-        page.view[3],
-        ...textItems.map((item) =>
-          "transform" in item ? item.transform[5] : page.view[3],
-        ),
-      );
-      onPageFill?.(
-        textItems.length
-          ? (page.view[3] - bottom) / (page.view[3] - page.view[1])
-          : 0,
-      );
-      setText(
-        content.items.map((item) => ("str" in item ? item.str : "")).join(" "),
-      );
-      layer.current.replaceChildren();
-      layer.current.style.setProperty("--scale-factor", String(viewport.scale));
-      layer.current.style.setProperty(
-        "--total-scale-factor",
-        String(viewport.scale),
-      );
-      textLayer = new TextLayer({
-        container: layer.current,
-        textContentSource: content,
-        viewport,
-      });
-      await textLayer.render();
-    }
-    draw().catch((e) => {
-      if (!cancelled)
-        console.error(
-          "PDF page failed",
-          e instanceof Error ? e.message : String(e),
-        );
-    });
     return () => {
       cancelled = true;
-      task?.cancel();
-      textLayer?.cancel();
     };
-  }, [doc, pageNumber, width, onPageFill]);
+  }, [doc, drawn, pageNumber, width]);
   const scaleX = page ? size.width / page.width : 1;
   const scaleY = page ? size.height / page.height : 1;
   const box = ({ x, y, width, height }: PageMapNode) => ({
@@ -508,7 +536,7 @@ function PdfPage({
           );
         })}
       <figcaption className="sr-only" data-testid="preview-text">
-        {text}
+        {drawn?.text ?? ""}
       </figcaption>
     </figure>
   );

@@ -905,8 +905,11 @@ function Roles({
 export function DesignPanel({
   data,
   update,
+  price,
 }: {
   data: ResumeData;
+  /** Whether the looks name their price: not on a resume that is already paid for. */
+  price: boolean;
   update: Update;
 }) {
   const page = data.metadata.page;
@@ -918,6 +921,7 @@ export function DesignPanel({
       <div className="design-look-picker">
         <LookPicker
           compact
+          price={price}
           data={data}
           onChange={(look, accent) =>
             update((draft) => {

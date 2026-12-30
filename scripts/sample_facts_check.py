@@ -205,7 +205,7 @@ for p in pages:
     if p.startswith(("builder/", "builder-app/", "extension/")) or not p.endswith(".html"):
         continue
     raw = (ROOT / p).read_text(encoding="utf-8", errors="replace")
-    for m in re.finditer(r'<img[^>]*src="/?samples/((?:role/)?[a-z-]+?)(?:-thumb)?\.webp[^>]*alt="([^"]+)"', raw):
+    for m in re.finditer(r'<img[^>]*src="/?samples/((?:role/)?[a-z-]+?)(?:-thumb|-read)?\.webp[^>]*alt="([^"]+)"', raw):
         if m.group(1) in NAMES and NAMES[m.group(1)] not in html.unescape(m.group(2)):
             fails.append(f"{p}: the picture of {NAMES[m.group(1)]} is described as '{m.group(2)[:60]}'")
         seen_pics += 1
@@ -223,7 +223,7 @@ for e in IN + ROLE:
     if squash(pdf_text(pdf)).replace("-", "") != word.replace("-", ""):
         fails.append(f"{pdf.name}: the Word file does not say the same words")
 for e in ROLE:
-    for bad in not_a_picture(SRC / f"{e['id']}.pdf", ROOT / "samples" / f"{e['id']}.webp", ROOT / "samples" / f"{e['id']}-thumb.webp"):
+    for bad in not_a_picture(SRC / f"{e['id']}.pdf", ROOT / "samples" / f"{e['id']}.webp", ROOT / "samples" / f"{e['id']}-thumb.webp", ROOT / "samples" / f"{e['id']}-read.webp"):
         fails.append(f"samples/role/{bad} is not a picture of its PDF")
 for side, pdf, words_of in (("before", PRIV / "hero/before.pdf", PRIV / "original/junior-data-analyst.pdf"), ("after", PRIV / "hero/after.pdf", SRC / "junior-data-analyst.pdf")):
     if squash(pdf_text(pdf)).replace("-", "") != squash(pdf_text(words_of)).replace("-", ""):

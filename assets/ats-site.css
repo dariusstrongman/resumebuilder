@@ -352,7 +352,8 @@ a:hover .go-line .go,.go-line:hover .go{transform:translateX(4px)}
 .prose table{width:100%;border-collapse:separate;border-spacing:0;margin:26px 0;font-size:15.5px;line-height:1.45;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block;overflow-x:auto}
 /* phones: a table that is wider than the screen says so. scripts/table_hint.py marks those tables (t-wide) and checks the list. */
 @media (max-width:640px){.prose table{font-size:14.5px}.prose table th,.prose table td{padding:10px 11px}
-.prose table.t-wide::before{content:"Swipe sideways to see the whole table \2192";display:block;position:sticky;left:0;width:calc(100vw - 50px);max-width:100%;box-sizing:border-box;padding:9px 11px;font:600 13px/1.3 var(--f-text);color:var(--field);background:var(--tint);border-bottom:1px solid var(--line)}}
+.prose table.t-wide::before{content:"Swipe sideways to see the whole table \2192";display:block;position:sticky;left:0;width:calc(100vw - 50px);max-width:100%;box-sizing:border-box;padding:9px 11px;font:600 13px/1.3 var(--f-text);color:var(--field);background:var(--tint);border-bottom:1px solid var(--line)}
+.prose table.t-wide caption{position:sticky;left:0;display:block;width:calc(100vw - 50px);box-sizing:border-box;padding:9px 11px;text-align:left;font-size:14px;line-height:1.4}}
 .prose th,.prose td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 /* 12-02 sweep [reflow]: on desktop a table fills the column (the block form is only for phone scrolling), names never break */
 @media (min-width:981px){.prose table{display:table}}.prose th[scope=row]{min-width:8.5em}
@@ -473,6 +474,8 @@ button.btn{border:0;cursor:pointer}
 .pimg{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
 .pimg img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 24px 48px -28px rgba(11,31,58,.45)}
 .pimg figcaption{margin:0}.pimg img{max-width:420px}
+/* a sample at reading size inside a page */
+.prose .pimg--read{margin:18px 0 30px;align-items:flex-start}.pimg--read img{max-width:640px}
 /* samples are pictures: a label, nothing to press (scripts/samples_are_pictures.py) */
 .pimg__tag{font:600 14px/1.3 var(--f-text);color:var(--ink-2)}.phead .pimg__tag,.close .pimg__tag{color:#C2CCDD}
 .pimg__more{font:700 15px var(--f-text);background:none;border:0;padding:6px 2px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--act);text-decoration-thickness:2px;text-underline-offset:4px;min-height:32px}

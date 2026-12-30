@@ -167,10 +167,10 @@ try {
             assert.equal(bullets[wrapIndex], wholeBullet);
             assert.deepEqual(bullets, firstJobBullets);
           });
-          await check(label + " site bar action has a transparent background", async () => {
+          await check(label + " site bar action is the site's orange button", async () => {
             const cta = page.locator(".nav2__cta");
             assert(await cta.isVisible());
-            assert.equal(await cta.evaluate((node) => getComputedStyle(node).backgroundColor), "rgba(0, 0, 0, 0)");
+            assert.equal(await cta.evaluate((node) => getComputedStyle(node).backgroundColor), "rgb(255, 181, 71)");
           });
 
           const stepTwo = await check(

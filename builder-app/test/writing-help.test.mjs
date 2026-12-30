@@ -1,11 +1,12 @@
+import "../e2e/source-loader.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
+const {
   bulletStarters,
   hasBlanks,
   resumeSkillEvidence,
   suggestedSkills,
-} from "../src/writing-help.ts";
+} = await import("../src/writing-help.ts");
 
 test("Nadia's accessibility work does not establish code review or version control", () => {
   const groups = suggestedSkills("Accessibility Engineer", [
@@ -17,7 +18,7 @@ test("Nadia's accessibility work does not establish code review or version contr
   ]);
   assert.deepEqual(
     new Set(groups.fromResume),
-    new Set(["Testing", "Accessibility", "Playwright"]),
+    new Set(["Testing", "Regression testing", "Accessibility", "Playwright"]),
   );
   assert(groups.commonForRole.includes("Code review"));
   assert(groups.commonForRole.includes("Version control"));
@@ -37,6 +38,25 @@ test("Owen's filing experience leaves office suggestions unconfirmed", () => {
     "Written communication",
   ])
     assert(groups.commonForRole.includes(skill));
+});
+
+test("common jobs get their own skills, a lead also gets scheduling, an unknown title gets no list", () => {
+  const forTitle = (title) => suggestedSkills(title, []).commonForRole;
+  const warehouse = forTitle("Warehouse Supervisor");
+  for (const skill of ["Forklift operation", "Warehouse management systems (WMS)", "Cycle counts", "OSHA 10", "Shift scheduling"])
+    assert(warehouse.includes(skill), skill);
+  assert(!forTitle("Warehouse Associate").includes("Shift scheduling"));
+  for (const [title, skill] of [
+    ["Registered Nurse", "Medication administration"], ["CNA", "Vital signs"], ["Line Cook", "Food safety"],
+    ["Cashier", "Cash handling"], ["CDL Truck Driver", "Vehicle inspections"], ["Electrician Apprentice", "Conduit bending"],
+    ["HVAC Technician", "Refrigerant handling"], ["Customer Service Representative", "CRM software"],
+    ["Project Manager", "Risk management"], ["Server", "Table service"], ["Server Administrator", "Linux"],
+    ["Mechanical Engineer", "SolidWorks"], ["Auto Mechanic", "Brake repair"], ["Medical Receptionist", "Patient intake"],
+    ["IT Support Specialist", "Active Directory"], ["5th Grade Teacher", "Lesson planning"], ["Security Guard", "Patrols"],
+  ])
+    assert(forTitle(title).includes(skill), `${title}: ${forTitle(title)}`);
+  for (const title of ["", "Police Officer", "Chairperson", "Astronaut", "Volunteer"])
+    assert.deepEqual(forTitle(title), [], title);
 });
 
 test("matches whole phrases across case and inflection, with no cross-field or placeholder matches", () => {

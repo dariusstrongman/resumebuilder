@@ -41,7 +41,9 @@ MEASURE = r"""async () => {
       if (s.overflowY !== 'visible' && s.overflowY !== 'auto' && s.overflowY !== 'scroll') { if (b.bottom < bottom - .5) { bottom = b.bottom; by = e.className || e.tagName; } top = Math.max(top, b.top); }
     }
     const L = read(img); if (!L.length) continue;
-    const seen = (bottom - r.top) / r.height, eps = .6 / r.height;
+    let seen = (bottom - r.top) / r.height, eps = .6 / r.height;
+    const cs = getComputedStyle(img), whole = r.width * img.naturalHeight / img.naturalWidth;  // object-fit: cover cuts the picture inside its own box
+    if (cs.objectFit === 'cover' && whole > r.height + 1) { const off = parseFloat(cs.objectPosition.split(' ')[1]) / 100 || 0; seen = ((whole - r.height) * off + Math.min(bottom, r.bottom) - r.top) / whole; eps = .6 / whole; by = by || 'object-fit'; }
     const lost = L.filter(l => l[1] > seen + eps).length, half = L.some(l => l[0] < seen - eps && l[1] > seen + eps);
     if (lost) out.push({src: img.currentSrc.replace(/.*samples/, 'samples').replace(/\?.*/, ''), by, lost, half, fine: img.offsetWidth <= 160 && own <= seen * 100 + .5, seen: Math.round(seen * 1000) / 10,
       last: Math.round(L[L.length - 1][1] * 1000) / 10});
