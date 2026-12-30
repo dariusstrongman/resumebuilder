@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { report } = require('../../kit.cjs');
 const source = (id) => fs.readFileSync(path.join(__dirname, '../../../src-apply/apply/sites', id + '.js'), 'utf8');
-const ids = ['phenom', 'ukg', 'apploi'];
+const ids = ['phenom', 'ukg', 'apploi', 'adp', 'dayforce'];
 const plain = vm.createContext({ URL, URLSearchParams, decodeURIComponent, encodeURIComponent });
 for (const id of ids) vm.runInContext(source(id), plain);
 const sites = vm.runInContext('applySites', plain);
@@ -26,6 +26,10 @@ const U = '10000000-0000-4000-8000-000000000001', B = '00000000-0000-4000-8000-0
   t.ok(at('ukg', `https://harborco.rec.pro.ukg.net/HAR1001HBCO/JobBoard/${B}/OpportunityDetail?opportunityId=${U}`)[0].endsWith(`/OpportunityApply?opportunityId=${U}`) && at('ukg', `https://recruiting.ultipro.com/HAR1001HBCO/JobBoard/${B}`)[0] === '', 'UKG: opens the form, and a job board is no job');
   t.ok(at('ukg', 'https://recruiting.ultipro.com.evil.example/') === null, 'UKG: a look-alike is not UKG');
   t.ok(at('apploi', 'https://jobs.apploi.com/view/1841712?_=1')[0] === 'https://apply-jobs.apploi.com/job/1841712' && at('apploi', 'https://apply-jobs.apploi.com/job/1841712/day-shift')[1] === '1841712' && at('apploi', 'https://jobs.apploi.com/profile/x')[0] === '', 'Apploi: both addresses lead to one job');
+  const AD = 'https://workforcenow.adp.com/mascsr';
+  same('ADP: public and signed-in address', 'adp', AD + '/default/mdf/recruitment/recruitment.html?cid=ab-1&ccId=19000101_000001&jobId=501&lang=en_US', AD + '/applicant/mdf/recruitment/postLogin.html?cid=ab-1&ccId=19000101_000001&lang=en_US&jobId=501', 'ab-1/501');
+  t.ok(at('adp', AD + '/default/mdf/recruitment/recruitment.html?cid=ab-2&jobId=501')[1] === 'ab-2/501' && at('adp', AD + '/default/mdf/recruitment/recruitment.html?cid=ab-1')[0] === '', 'ADP: the same number at another employer is another job, and a career center is no job');
+  same('Dayforce: posting and form, language or not', 'dayforce', 'https://jobs.dayforcehcm.com/en-US/harborco/CANDIDATEPORTAL/jobs/1001', 'https://jobs.dayforcehcm.com/harborco/CANDIDATEPORTAL/jobs/1001/apply/manualApplication?applicationSource=Manual', 'harborco/candidateportal/1001');
   for (const id of ids) t.ok(sites[id].autopilot === false, id + ': sending by itself is off');
 
   const browser = await chromium.launch();
@@ -66,7 +70,10 @@ const U = '10000000-0000-4000-8000-000000000001', B = '00000000-0000-4000-8000-0
     ['ukg', `${UA}?opportunityId=${U}`, `<div id="OpportunityApply"><input id="City"><div class="cf-turnstile">${check}</div><ukg-button data-automation="btn-submit">Submit</ukg-button></div>`, 'captcha', true, 'a bot check beside the form'],
     ['apploi', AP + '/job/1', `<form><h2>Apply Now</h2><input type="email"><input type="password"><button type="submit">Continue to Apply</button></form>${check}`, 'signin', false, 'the email page'],
     ['apploi', AP + '/job/1', '<h2>Check Your Email</h2><p>A login link was sent to x</p>', 'code', false, 'the link in the mail'],
-    ['apploi', AP + '/job/1', upload, null, true, 'the open form']
+    ['apploi', AP + '/job/1', upload, null, true, 'the open form'],
+    ['adp', AD + '/default/mdf/recruitment/recruitment.html?cid=a&jobId=1', '<h1>Sign In</h1><input id="guestEmail"><button>Continue</button>', 'signin', false, 'the sign-in'],
+    ['adp', AD + '/default/mdf/recruitment/recruitment.html?cid=a&jobId=1', '<div class="otpDialogContent"><input type="radio"></div>', 'code', false, 'the code'],
+    ['dayforce', 'https://jobs.dayforcehcm.com/en-US/h/s/jobs/1/apply/manualApplication', '<main><input id="jobPostingApplication_personalInfo_email"><button test-id="application-next-step">Next</button></main><div class="ant-modal-wrap"><p>Privacy Policy</p><input type="checkbox"><button>Save</button></div>', null, false, 'the privacy policy is the person\'s, we wait']
   ];
   for (const [id, url, html, stop, form, name] of stops) { out = await on(id, url, html, '(site) => [site.stop(), !!site.form()]'); t.ok(out[0] === stop && out[1] === form, `${id}: ${name}`, out); }
   const T = '/us/en/applythankyou?jobSeqNo=X', PH = 'https://careers.bonsecours.com';
@@ -84,6 +91,8 @@ const U = '10000000-0000-4000-8000-000000000001', B = '00000000-0000-4000-8000-0
     ['apploi', AP + '/submission-confirmation', '<h2>Application Submitted</h2><p>Thanks for applying!</p>', false, 'the same page opened by anyone, without a job'],
     ['apploi', AP + '/jobs/harbor?applied=day%20shift', '<p>Application Submitted for day shift</p>', true, 'back on the employer\'s page'],
     ['apploi', AP + '/job/1', '<h2>Already Applied</h2><p>You have already submitted an application for <b>x</b>.</p>', false, 'an older application'],
+    ['adp', AD + '/applicant/mdf/recruitment/postLogin.html', '<h1>Thank you for applying</h1>', false, 'never seen, so never a yes'],
+    ['dayforce', 'https://jobs.dayforcehcm.com/en-US/h/s/jobs/1/apply', '<h1>Thank you for applying</h1>', false, 'never seen, so never a yes'],
     ['apploi', AP + '/job/1', upload + "<p>Couldn't Submit Application. Please Try Again</p>", false, 'an error']
   ];
   for (const [id, url, html, yes, name] of ends) { out = await on(id, url, html, '(site) => !!site.received()'); t.ok(out === yes, `${id}: ${name}`, out); }
@@ -95,6 +104,10 @@ const U = '10000000-0000-4000-8000-000000000001', B = '00000000-0000-4000-8000-0
   t.ok(out[0] === null && out[1] === 'submit' && out[2] === true, 'Phenom: on the last step there is no next', out);
   out = await on('ukg', `${UA}?opportunityId=${U}`, '<div id="OpportunityApply"><input required value="x"><ukg-button data-automation="btn-submit">Submit</ukg-button></div><div id="edit-license-modal"><ukg-input data-automation="license-number-input">.</ukg-input></div>', '(site) => [site.submit(), site.form().id, site.step()]');
   t.ok(out[0] === null && out[1] === 'edit-license-modal' && /^edit-license-modal\/0$/.test(out[2]), 'UKG: no send while an editor is open, and the editor is the form', out);
+  out = await on('dayforce', 'https://jobs.dayforcehcm.com/en-US/h/s/jobs/1/apply', '<main><input id="jobPostingApplication_userAcknowledged" type="checkbox"><button test-id="application-next-step">Submit</button></main>', '(site) => [site.next(), !!site.submit()]');
+  t.ok(out[0] === null && out[1], 'Dayforce: the same button is no "Next" once it says Submit', out);
+  out = await on('adp', AD + '/applicant/mdf/recruitment/postLogin.html', '<div><input id="electronicSignature"><button id="submitApplication">Submit</button></div>', '(site) => [site.next(), site.submit().id]');
+  t.ok(out[0] === null && out[1] === 'submitApplication', 'ADP: on the last step there is no next', out);
   for (const id of ids) t.ok(!/\.click\(|\.submit\(|requestSubmit|KeyboardEvent|\bfetch\(|localStorage|\.cookie/.test(source(id)), id + ': has no way to send, to press a key or to read what is stored');
   await browser.close();
   t.end();

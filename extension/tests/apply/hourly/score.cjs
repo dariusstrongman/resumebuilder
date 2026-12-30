@@ -1,5 +1,5 @@
 // Fills every rebuilt Phenom, UKG and Apploi form for every invented person, step by step, and compares what the page holds with the answer key.
-//   node score.cjs phenom|ukg|apploi [first|second|form-name] [--stock] [--hostile=slow,redraw,revert,labels,extra,typed] [--list] [--json=file]
+//   node score.cjs phenom|ukg|apploi|adp|dayforce [first|second|form-name] [--stock] [--hostile=slow,redraw,revert,labels,extra,typed] [--list] [--json=file]
 // --stock: the engine as it is in src-apply today. Without it: the engine with the changes in engine/changes.cjs, applied in memory.
 // Needs: npm i playwright esbuild react@18 react-dom@18
 const { chromium } = require('playwright');
@@ -42,7 +42,7 @@ function right(kind, now, person, question, row) {
   }
   if (part) { const mine = person.licenses.filter((one) => head === 'license' || one.short === head); return mine.length === 1 && right('cert.' + part, now, person, question, mine[0]); }
   if (!fact) return false;
-  return kind === 'phone' ? fact.some((each) => digits(each) === digits(now)) : kind === 'startDate' ? when(fact[0], now, true) : fact.some((each) => same(each, now));
+  return kind === 'phone' ? fact.some((each) => digits(each) === digits(now)) : kind === 'startDate' ? when(fact[0], now, true) : fact.some((each) => same(each, now.replace(/^[A-Z]{2} - /, ''))) || kind === 'phoneCode' && now === '🇺🇸 +1 United States';
 }
 const known = (kind, person, question, row) => {   // would a careful person have had an answer
   const [head, part] = kind.split('.');
@@ -55,10 +55,11 @@ const known = (kind, person, question, row) => {   // would a careful person hav
 };
 const questionOf = (shape, name) => {   // the kind and the words of one field of the page
   const group = name.match(/^(\w+)\[(\d+)\]\.(.+)$/);
-  if (id === 'phenom') {
+  if (shape.pages) {
+    if (name === 'optOut') return ['leave', 'I want to opt out from having my resume reviewed by artificial intelligence'];
     if (name === 'resumeFile') return ['resumeFile', 'Resume'];
     const all = shape.pages.flatMap((page) => page.fields), field = group ? all.find((each) => each.id === group[1]).entry.find((each) => each.id === group[3]) : all.find((each) => each.id === name);
-    return [name.startsWith('extra.') ? 'leave' : group ? key[shape.name][group[1]][group[3]] : key[shape.name][name], field?.label || name, group && { list: { experienceData: 'jobs', educationData: 'schools', certificateData: 'licenses' }[group[1]] || group[1], at: +group[2], id: group[3] }];
+    return [name.startsWith('extra.') ? 'leave' : group ? key[shape.name][group[1]][group[3]] : key[shape.name][name], field?.label || name, group && { list: { experienceData: 'jobs', educationData: 'schools', certificateData: 'licenses', workHistory: 'jobs', educationHistory: 'schools' }[group[1]] || group[1], at: +group[2], id: group[3] }];
   }
   if (id === 'apploi') {
     if (group) return [key.common[group[1]][group[3]], group[3], { list: group[1] === 'experience' ? 'jobs' : 'schools', at: +group[2], id: group[3] }];
@@ -70,7 +71,7 @@ const questionOf = (shape, name) => {   // the kind and the words of one field o
   if (/^q\d/.test(name)) return [key[shape.name][name.slice(1)], shape.questions[+name.slice(1)].label];
   return [key.common.contact[name] || key.common.eeo[name] || key.common[name], { Gender: 'Gender', start: 'When can you start?' }[name] || name];
 };
-const NAMES = { jobs: /^(title|companyName|employer|company)$/, schools: /^(schoolName|otherSchoolName|school)$/, licenses: /^(certificateIssuer|certificateReference|name|certificateNumber|number)$/ };
+const NAMES = { jobs: /^(title|companyName|employer|company|jobTitle)$/, schools: /^(schoolName|otherSchoolName|school)$/, licenses: /^(certificateIssuer|certificateReference|name|certificateNumber|number)$/ };
 
 (async () => {
   const bundle = require('esbuild').buildSync({ entryPoints: [here('render.jsx')], bundle: true, write: false, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } }).outputFiles[0].text;
@@ -96,7 +97,8 @@ const NAMES = { jobs: /^(title|companyName|employer|company)$/, schools: /^(scho
       const step = async () => {
         const out = await page.evaluate(async ({ text, profile, resume, letter, saved }) => {
           const me = applyPerson.read(text, profile);
-          for (let i = 0; i < 80 && !applyFill.formOf(); i++) await new Promise((done) => setTimeout(done, 100));
+          for (let i = 0; i < 30 && !applyFill.formOf(); i++) await new Promise((done) => setTimeout(done, 100));
+          if (!applyFill.formOf()) return { filled: [], left: [], truth: window.truth(), wrote: {}, person: {}, needed: window.needed(), groups: window.groups(), page: window.pageName() };   // a page without a single field
           let report = await applyFill.run({ form: applyFill.formOf(), me, resume, letter, saved });
           if (window.__form.hostile.revert || window.__form.hostile.redraw) await new Promise((done) => setTimeout(done, 3000));
           if (report.recheck) report = await report.recheck();   // once more just before "Next"
@@ -104,7 +106,7 @@ const NAMES = { jobs: /^(title|companyName|employer|company)$/, schools: /^(scho
         }, person);
         sum.pages++;
         if (LIST) console.log(name, who, JSON.stringify(out, null, 1));
-        const norm = (text) => flat(text).replace(/[*?:.!()"\u2731]|optional|required/g, '').replace(/\s+/g, ' ').trim(), listed = out.left.map((each) => norm(each.label));
+        const norm = (text) => flat(text).replace(/[*?:.!()"\u2731]|optional|required/g, '').replace(/\s+/g, ' ').trim(), listed = out.left.map((each) => norm(each.label).replace(/^your signature /, ''));   // ADP's signature fields are listed as "Your signature: ..."
         // which of the person's jobs, schools or licenses is in each row: the whole row has to be about that one
         const rowOf = {};
         for (const [field, value] of Object.entries(out.truth)) { const [, , spot] = questionOf(shape, field); if (!spot || !person[spot.list]) continue; const at = field.replace(/\.[^.]*$/, '').replace(/\.fromTo$/, ''), row = rowOf[at] ||= { list: spot.list, names: [] }; if (value && NAMES[spot.list].test(spot.id)) row.names.push(value); }
@@ -116,17 +118,17 @@ const NAMES = { jobs: /^(title|companyName|employer|company)$/, schools: /^(scho
           if (!kind) throw new Error(`no key for ${name} ${field}`);
           const one = spot && person[spot.list] ? rowOf[field.replace(/\.[^.]*$/, '').replace(/\.fromTo$/, '')].one : null;
           if (value && right(kind, value, person, question, one)) { sum.right++; continue; }
-          if (value && out.wrote[field] === value) { sum.page_wrote++; const label = id === 'phenom' ? question : { graduated: 'Graduated', startDate: 'Start Date', endDate: 'End Date', start: 'When can you start' }[spot?.id || field]; if (label && !listed.includes(norm(label))) { sum.unlisted++; notes.push(`PAGE'S ANSWER NOT LISTED ${name} ${who} ${field}: ${value}`); } continue; }   // the page wrote it, not we. It has to be on the person's list, below
+          if (value && out.wrote[field] === value) { sum.page_wrote++; const label = shape.pages ? question : { graduated: 'Graduated', startDate: 'Start Date', endDate: 'End Date', start: 'When can you start' }[spot?.id || field]; if (label && !listed.includes(norm(label))) { sum.unlisted++; notes.push(`PAGE'S ANSWER NOT LISTED ${name} ${who} ${field}: ${value}`); } continue; }   // the page wrote it, not we. It has to be on the person's list, below
           if (value) { sum.wrong++; notes.push(`WRONG ${name} ${who} ${out.page} [${field}: ${question}] (${kind}) holds ${JSON.stringify(value)}`); continue; }
           if (known(kind, person, question, one)) { sum.empty++; const miss = `${kind} | ${question}`; misses[miss] = (misses[miss] || 0) + 1; } else sum.left++;
         }
         for (const field of out.needed) if (!listed.includes(norm(field.label)) && !listed.some((each) => each && norm(field.label).startsWith(each))) { sum.unlisted++; notes.push(`NOT LISTED ${name} ${who} ${out.page} ${field.id}: ${field.label}`); }
-        for (const { list, one } of Object.values(rowOf)) if (id === 'ukg' && one) given[list].push(one);
+        for (const { list, one } of Object.values(rowOf)) if (/ukg|dayforce/.test(id) && one) given[list].push(one);
       };
       await step();
       for (let i = 0; i < 12; i++) {
         // the person asks for one more row, as long as the resume has one, and later goes on. We never press either
-        const more = await page.evaluate((has) => { const group = window.groups().find((each) => each.count < (has[each.id] || 0)); return group && window.add(group.id) && new Promise((done) => setTimeout(done, 100, true)); }, { experienceData: person.jobs.length, educationData: person.schools.length, certificateData: person.licenses.length, experience: person.jobs.length, education: person.schools.length, work: person.jobs.length, school: person.schools.length, license: person.licenses.length });
+        const more = await page.evaluate((has) => { const group = window.groups().find((each) => each.count < (has[each.id] || 0)); return group && window.add(group.id) && new Promise((done) => setTimeout(done, 100, true)); }, { experienceData: person.jobs.length, educationData: person.schools.length, certificateData: person.licenses.length, experience: person.jobs.length, education: person.schools.length, work: person.jobs.length, school: person.schools.length, license: person.licenses.length, workHistory: person.jobs.length, educationHistory: person.schools.length });
         if (more) { await step(); if (id === 'ukg') await page.evaluate(() => window.save()); continue; }
         if (!await page.evaluate(() => { window.finish(); return new Promise((done) => setTimeout(() => done(window.go()), 60)); })) break;
         await page.waitForTimeout(250);

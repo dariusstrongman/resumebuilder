@@ -99,7 +99,7 @@ globalThis.applyMore = (() => {
     const ask = what.key || (item.kind === 'choice' || item.kind === 'long' ? '' : ASKS.find(([, pattern]) => pattern.test(norm(item.ask).replace(/ ?- ?/g, ' ')))?.[0]);
     if (/^(street|street2|zip|middle)$/.test(ask || '')) return text(saved[ask]);
     if (ask === 'startDate') return saved.startDate ? date(parts(saved.startDate)) : null;
-    if (ask === 'phoneCode') return me.country === 'US' && String(me.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '').length === 10 ? { text: 'United States (+1)', test: (option) => /^(united states( of america)?|usa?) \+?1$/.test(norm(option)) } : null;
+    if (ask === 'phoneCode') return me.country === 'US' && String(me.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '').length === 10 ? { text: 'United States (+1)', test: (option) => /^(united states( of america)?|usa?) \+?1$|^\u{1F1FA}\u{1F1F8} \+1( united states)?$/u.test(norm(option)) } : null;
     return item.kind === 'choice' ? undefined : license(item.ask, saved);
   }
   return { want, norm, parts };
