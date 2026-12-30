@@ -15,7 +15,7 @@
   function n(count, one) { return count + ' ' + one + (count === 1 ? '' : 's'); }
 
   function mount(o) {
-    var there = null, view = 'offer', choices = [], left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, wide = root.matchMedia('(min-width:900px)');
+    var there = null, view = 'offer', choices = [], left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, shown = '', wide = root.matchMedia('(min-width:900px)');
     try { var kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); if (kept && Array.isArray(kept.ids) && Date.now() - kept.at < 86400000) ids = kept.ids.filter(function (x) { return typeof x === 'string'; }).slice(0, MOST); } catch (e) {}
     function keep(list) { ids = list; try { if (list.length) localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), ids: list })); else localStorage.removeItem(KEEP); } catch (e) {} }
     function row(id) { return o.store.get(id); }
@@ -32,18 +32,19 @@
     function head(title, words) { return [el('h2', '', title), words ? el('p', 'ln__lead', words) : null]; }
     function see() { var b = o.host.getBoundingClientRect(); if (b.top < 70) root.scrollBy(0, b.top - 90); }      // a long list gave way to a short one: keep the card in sight
     function draw() {
-      var c = o.host, had = c.contains(document.activeElement) && document.activeElement.dataset.key; c.hidden = view === 'questions' || !wide.matches || (!there && !(there === false && o.page)); if (c.hidden) { c.replaceChildren(); return; }
+      var c = o.host, had = c.contains(document.activeElement) && document.activeElement.dataset.key; c.hidden = view === 'questions' || !wide.matches || (!there && !(there === false && o.page)); if (c.hidden) { c.replaceChildren(); shown = ''; return; }
       var d = el('section', 'ln'); d.setAttribute('aria-label', 'Line up my jobs');
       if (!there) add.apply(null, [d].concat(head('Apply to your ' + MOST + ' best jobs in one go', 'With our Chrome extension, each application opens filled in. You check it and press Submit.'), [add(el('div', 'jf-acts'), link('Get the extension', o.page))]));
       else if (view === 'offer') offer(d); else if (view === 'reading') add.apply(null, [d].concat(head('Picking your best jobs', 'This takes a few seconds.'))); else if (view === 'pick') pick(d);
       else if (view === 'making') add.apply(null, [d].concat(head('Getting your files ready', 'The first application opens in a moment.')));
       else if (view === 'ask') add.apply(null, [d].concat(head('Answer the small ATSHack window to go on', 'Chrome asks once whether we may fill in these companies\u2019 forms.'))); else running(d);
+      var now = view + d.innerHTML; if (now === shown && c.firstChild && view !== 'pick') return; shown = now;      // the same again: leave the buttons, someone may be pressing one
       c.replaceChildren(d); if (had) { var again = c.querySelector('[data-key="' + had + '"]'); if (again) again.focus(); }
     }
     function link(words, url) { var a = el('a', 'jf-second', words); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
     function offer(d) {
       var more = rest(); add.apply(null, [d].concat(head('Apply to your ' + MOST + ' best jobs in one go', 'Each application opens filled in, one after the other. You check it, sign where it asks, and press Submit. We never press it for you.')));
-      add(d, add(el('div', 'jf-acts'), more.length ? button('submit-btn', 'Line up the ' + (more.length === 1 ? 'one' : more.length) + ' left from last time', function () { again(more); }) : null, button(more.length ? 'jf-second' : 'submit-btn', 'Pick my ' + MOST, read)));
+      add(d, add(el('div', 'jf-acts'), more.length ? button('submit-btn', 'Line up the ' + (more.length === 1 ? 'one' : more.length) + ' left from last time', function () { again(rest()); }) : null, button(more.length ? 'jf-second' : 'submit-btn', 'Pick my ' + MOST, read)));
     }
     async function read() {
       view = 'reading'; draw(); try { choices = await o.feed.choices(MOST); } catch (e) { view = 'offer'; draw(); return o.say('Your jobs did not load. Try again.'); }
@@ -70,7 +71,7 @@
       go(made, questions);
     }
     async function again(list) {
-      view = 'making'; draw(); var made = [];
+      if (view === 'making' || !list.length) return; view = 'making'; draw(); var made = [];
       for (var i = 0; i < list.length; i++) { var j = row(list[i]); try { made.push(await o.packet({ id: j.id, url: j.url, title: j.title, company: j.company }, j.resumeId, { place: '', match: 0 })); } catch (e) {} }
       if (!made.length) { view = 'offer'; draw(); return o.say('Your files could not be made just now. Nothing was opened. Try again.'); } go(made, false);
     }
@@ -103,8 +104,8 @@
       var jobs = last && last.jobs || [], sent = jobs.filter(function (x) { return x.step === 'sent' || x.step === 'already'; }).length, ul = el('ol', 'ln__list'), over = last && !last.on, more = rest();
       add.apply(null, [d].concat(head(over ? (sent ? n(sent, 'application') + ' sent' : 'Nothing was sent') : sent + ' of ' + jobs.length + ' sent', over ? (more.length ? n(more.length, 'job') + ' left. They are in My jobs.' : 'All done for today.') : 'The applications are in the other window. This list follows along.')));
       jobs.forEach(function (x) { var j = row(x.id); if (j) ul.append(add(el('li', 'ln__row' + (x.now ? ' is-now' : '')), add(el('span', 'ln__what'), el('b', '', j.title || 'Job'), el('span', '', j.company || '')), el('span', 'ln__state ln__state--' + (x.step === 'sent' || x.step === 'already' ? 'done' : x.now ? 'now' : 'wait'), words(x)))); });
-      var focus = button('submit-btn', 'Go to the open application', async function () { var a = await o.tell({ type: 'lineup.focus' }); if (!a || !a.ok) { o.say('That window is closed.'); look(); } }), stop = button('jf-second', 'Stop here', async function (b) { b.disabled = true; await o.tell({ type: 'lineup.stop' }, 4000); o.say('Stopped. Pages that are open stay open.'); await look(); view = 'offer'; draw(); }); focus.dataset.key = 'focus'; stop.dataset.key = 'stop';
-      add(d, over ? add(el('div', 'jf-acts'), more.length ? button('submit-btn', 'Line up the rest', function () { again(more); }) : null, button('jf-plain', 'Done', function () { if (!rest().length) keep([]); view = 'offer'; last = null; draw(); })) : add(el('div', 'jf-acts'), focus, stop), ul);
+      var focus = button('submit-btn', 'Go to the open application', async function () { var a = await o.tell({ type: 'lineup.focus' }); if (!a || !a.ok) { o.say('That window is closed.'); look(); } }), stop = button('jf-second', 'Stop here', async function (b) { b.disabled = true; shown = ''; await o.tell({ type: 'lineup.stop' }, 4000); o.say('Stopped. Pages that are open stay open.'); await look(); view = 'offer'; draw(); }); focus.dataset.key = 'focus'; stop.dataset.key = 'stop';
+      add(d, over ? add(el('div', 'jf-acts'), more.length ? button('submit-btn', 'Line up the rest', function () { again(rest()); }) : null, button('jf-plain', 'Done', function () { if (!rest().length) keep([]); view = 'offer'; last = null; draw(); })) : add(el('div', 'jf-acts'), focus, stop), ul);
     }
     async function look() {
       clearTimeout(timer); if (!wide.matches) { draw(); return; }
