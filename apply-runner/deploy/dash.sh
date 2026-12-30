@@ -12,6 +12,7 @@ DATA=/srv/apply-dash; ETC=/etc/apply-dash; RUN=/run/apply-runner
 free=$(df -BM --output=avail / | tail -1 | tr -dc 0-9)
 container() {   # $1: yes or no
   docker rm -f apply-dash >/dev/null 2>&1
+  [ "$1" = yes ] && rm -f "$DATA/practice.db" "$DATA/practice.db-wal" "$DATA/practice.db-shm"   # what was tried in practice does not stay
   docker run -d --name apply-dash --restart=no --network=none --read-only --tmpfs /tmp:rw,size=300m,mode=1777 --tmpfs /app/extension-build:rw,size=60m,mode=1777 --cgroup-parent=apply.slice --memory=900m --memory-swap=900m --cpus=1 --pids-limit=200 \
     --cap-drop=ALL --security-opt=no-new-privileges --user "$(id -u):$(id -g)" --label=apply-dash --log-opt max-size=5m --log-opt max-file=2 -e HOME=/tmp \
     -v $RUN/launch:/launch:ro -v $RUN/company:/company -v $DATA:/data -v $ETC/run:/secret:ro -v /opt/apply-dash/run:/door -v /opt/apply-dash/stop:/stop:ro \

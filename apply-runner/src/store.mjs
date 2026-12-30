@@ -174,9 +174,9 @@ export class Store {
       if (card) this.run('update efforts set asked = ?, known = ? where job = ? and asked is null', card.asks.length + card.agreements.filter(({ standing }) => !standing).length + (card.stops || []).length, card.plan.length, job);   // the first card: what we did not know, and what we did
     } catch (_) { /* a number less */ }
   }
-  // a record that goes leaves a bare count: the day, the system, how it ended
+  // a record that goes leaves a bare count: the day, the system, how it ended. One without steps is from before we kept them: nobody knows how it ended, so it counts as nothing
   fold(where, ...values) {
-    for (const { at, system, ended, why } of this.all('select at, system, ended, why from efforts where ' + where, ...values)) this.run('insert into tallies values (?, ?, ?, ?, 1) on conflict (day, system, ended, why) do update set n = n + 1', dayOf(at), system, ended || 'waiting', why);
+    for (const { at, system, ended, why } of this.all('select at, system, ended, why from efforts where steps != \'[]\' and ' + where, ...values)) this.run('insert into tallies values (?, ?, ?, ?, 1) on conflict (day, system, ended, why) do update set n = n + 1', dayOf(at), system, ended || 'waiting', why);
     return this.run('delete from efforts where ' + where, ...values).changes;
   }
   // how the filled-in form looked, for the person. Locked like the rest, and gone with the job

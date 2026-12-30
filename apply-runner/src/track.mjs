@@ -32,9 +32,10 @@ export function costOf({ cpu = 0, mb = 0, open = 0 }) {
 }
 
 // ---- the numbers: counts and averages only ----
-export const dayOf = (at) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(at);
+const CENTRAL = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
+export const dayOf = (at) => CENTRAL.format(at);
 export function numbers(store, { days = 14, now = store.now() } = {}) {
-  const from = dayOf(now - (days - 1) * DAY * 1000), rows = store.all('select * from efforts').map((row) => ({ ...row, day: dayOf(row.at) })), gone = store.all("select * from tallies where system != 'replies'");
+  const from = dayOf(now - (days - 1) * DAY * 1000), rows = store.all("select * from efforts where steps != '[]'").map((row) => ({ ...row, day: dayOf(row.at) })), gone = store.all("select * from tallies where system != 'replies'");
   const all = [...rows.map((row) => ({ day: row.day, system: row.system, ended: row.ended || 'waiting', why: row.why, n: 1, row })), ...gone].filter(({ day }) => day >= from);
   const count = (list, name) => list.reduce((sums, each) => { const key = each[name] || ''; if (key) sums[key] = (sums[key] || 0) + each.n; return sums; }, {}), ofRows = (list) => list.flatMap(({ row }) => row ? [row] : []);
   const mean = (list, name) => list.length ? Math.round(list.reduce((sum, row) => sum + row[name], 0) / list.length * 10) / 10 : null;

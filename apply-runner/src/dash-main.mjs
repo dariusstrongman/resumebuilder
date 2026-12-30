@@ -16,6 +16,9 @@ const fake = real ? null : createRequire(import.meta.url)('../test/fake-company.
 const engine = await loadEngine(path.resolve(env.RUNNER_ENGINE || path.join(import.meta.dirname, '../../extension-build/unpacked-apply')));
 const secret = fs.readFileSync(env.RUNNER_SECRET, 'utf8').trim(), box = new Box(fs.readFileSync(env.RUNNER_KEY_FILE, 'utf8').trim());
 const store = new Store(env.RUNNER_DB, box, engine, { switches: Object.fromEntries(systems.map((id) => [id, { server: 'on', why: 'one job at a time, only for chosen members (door.mjs)' }])), modes: { review: { open: true } }, stopFile: env.RUNNER_STOP || '' });
+// practice and real jobs each have their own file. "Delete everything" empties both, and what is past its time goes from both
+const other = path.join(path.dirname(env.RUNNER_DB), path.basename(env.RUNNER_DB) === 'practice.db' ? 'queue.db' : 'practice.db'), beside = fs.existsSync(other) ? new Store(other, box, engine) : null;
+if (beside) { const sweep = () => { try { beside.purge(); } catch (error) { console.error(JSON.stringify({ error: 'the other file: ' + String(error.message).slice(0, 80) })); } }; sweep(); setInterval(sweep, 3600000).unref(); }
 const ways = new Map();
 if (!real) {   // the door brings the way as for a real job, by the same code; only who picks up at its end is this one. It says what it got, for the public check
   company.onArrive = (which, count, body) => console.log(JSON.stringify({ arrived: which, count, ...(fake.SHIFT(which) ? { shift: JSON.stringify(body).match(/Any shift[^"]*/)?.[0] || null } : {}) }));
@@ -24,7 +27,7 @@ if (!real) {   // the door brings the way as for a real job, by the same code; o
 }
 const runner = new Runner({ store, engine, chromium: browsers(), ways: (id) => ways.get(id) || null, trust: real ? false : 'fake', name: 'dash', slots: 1, perHost: 1, mostWaiting: 2, holdMs: 15 * 60000, temp: env.RUNNER_TEMP || '/tmp/apply-runner', robots: true,
   hooks: { error: (error) => console.error(JSON.stringify({ error: String(error.message).split('\n')[0].replace(/https?:\S+/g, 'address').slice(0, 160) })) } });
-const web = dashboard({ store, runner, secret, ways, systems, real });
+const web = dashboard({ store, beside, runner, secret, ways, systems, real });
 fs.rmSync(env.RUNNER_SOCKET, { force: true });
 await web.listen(env.RUNNER_SOCKET); fs.chmodSync(env.RUNNER_SOCKET, 0o666);
 runner.start();

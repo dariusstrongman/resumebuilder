@@ -17,7 +17,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const KIND = { tick: 'tick', pick: 'choice', sign: 'sign' }, STATE = { waiting: 'queued' };
 
 // ways: the open ways to real jobs by job id, filled from what the door says. null: against the fake company only
-export function dashboard({ store, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, site = 'https://www.atshack.com' }) {
+export function dashboard({ store, beside = null, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, site = 'https://www.atshack.com' }) {
   const tickets = new Map(), pass = Buffer.from(secret);
   if (pass.length < 32) throw new Error('The secret between the door and the runner is too short');
   runner.address ||= 'here';   // a page that waits for its person is marked with where it is open. There is only one place
@@ -77,7 +77,7 @@ export function dashboard({ store, runner, secret, ways = null, systems = ['gree
       const person = String(request.headers['x-person'] || '');
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(person)) return reply(401, {});
       store.person(person, { limit, mode: 'review' });
-      if (what === 'me' && method === 'DELETE') { for (const each of [...runner.sessions.values()]) if (each.held.row.person === person) await each.drop('forget'); for (const [key, each] of tickets) if (each.person === person) tickets.delete(key); store.forget(person); return reply(200, { ok: true }); }
+      if (what === 'me' && method === 'DELETE') { for (const each of [...runner.sessions.values()]) if (each.held.row.person === person) await each.drop('forget'); for (const [key, each] of tickets) if (each.person === person) tickets.delete(key); beside?.forget(person); store.forget(person); return reply(200, { ok: true }); }
       if (what === 'answers') {
         const kept = store.kept(person);
         if (method === 'GET') return reply(200, { answers: kept.answers || [] });
