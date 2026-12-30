@@ -93,7 +93,7 @@
       if (item.kind === 'own') return false;
       if (item.kind === 'select') {
         const none = el.closest('.form-group')?.querySelector('[data-automation$="-decline-checkbox"]');
-        if (none && want.told && want.test(words(none.closest('label')?.querySelector('span')))) { if (!none.checked) press(none); await wait(40); return none.checked; }
+        if (none && want.own && want.test(words(none.closest('label')?.querySelector('span')))) { if (!none.checked) press(none); await wait(40); return none.checked; }
         if (item.name !== 'Country') return undefined;
         const hits = [...el.options].filter((option) => option.value && want.test(option.textContent));
         if (hits.length !== 1) return false;

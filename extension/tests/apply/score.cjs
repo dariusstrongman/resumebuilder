@@ -9,7 +9,7 @@ const read = (file, or) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file
 const shapes = read(here('shapes.json')), key = read(here('key.json')), people = require('./people.cjs');
 const lists = { ...read(path.join(__dirname, 'lists.json')), ...read(here('lists.json'), {}) }, siteGuess = read(here('guess.json'), null);
 const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), LIST = process.argv.includes('--list');
-const code = ['person.js', `sites/${id}.js`, 'fill.js'].map((file) => fs.readFileSync(path.join(__dirname, '../../src-apply/apply', file), 'utf8'));
+const code = require('./engine.cjs').code(id);
 const same = (a, b) => a.toLowerCase().replace(/\s+/g, ' ').trim() === b.toLowerCase().replace(/\s+/g, ' ').trim();
 const digits = (text) => text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 (async () => {

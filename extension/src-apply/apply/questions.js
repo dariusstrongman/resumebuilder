@@ -279,14 +279,14 @@ globalThis.applyQuestions = (() => {
       read(q, me) {
         if (me.driver === 'no') return say('no');
         if (/\brecord\b/.test(q.low) && me.driver !== 'clean') return leave('Your answers do not say if your record is clean.');
-        if (/\b(vehicle|car|transportation)\b/.test(q.low)) return UNSET(me.transport) ? leave(ASKED) : me.transport === 'no' ? say('no') : me.transport === 'car' ? say('yes') : /transportation/.test(q.low) ? say('yes') : leave('It asks for your own car.');
+        if (/\b(vehicle|car|transportation)\b/.test(q.low)) return UNSET(me.transport) ? leave(ASKED) : me.transport === 'car' ? say('yes') : /\b(vehicle|car)\b/.test(q.low) ? leave('It asks for your own car.') : say(me.transport === 'no' ? 'no' : 'yes');   // no way to work does not say there is no car
         return say('yes');
       } },
     { topic: 'transport', needs: 'transport', names: true,
       core: /\breliable (?:means of |form of |method of |source of )?(transportation|vehicle|transport|car)\b/,
       not: /\bdriverlicense\b|\bclients?\b|\bcommute to\b|\bif\b|\bshift\b/,
       words: set('hired reliable means form method source transportation transport vehicle car work located facility accessible public not purposes employment every day insured own each scheduled'),
-      read: (q, me) => /\b(own|vehicle|car|insured)\b/.test(q.low) && me.transport === 'other' ? leave('It asks for your own car.') : /\bnot\b/.test(q.low.replace(/that is not accessible by public transportation/, '')) ? leave('It has a "not" in it.') : say(me.transport === 'no' ? 'no' : 'yes') },
+      read: (q, me) => /\b(own|vehicle|car|insured)\b/.test(q.low) && me.transport !== 'car' ? leave('It asks for your own car.') : /\bnot\b/.test(q.low.replace(/that is not accessible by public transportation/, '')) ? leave('It has a "not" in it.') : say(me.transport === 'no' ? 'no' : 'yes') },
     { topic: 'lift', needs: 'lift', numbers: /\b\d+/,
       core: /\blift(ing)?\b.*\b\d+ ?(\+ ?)?(lb|lbs|pounds|kg|kilograms)\b|\blong periods\b|\b(stand|walk)\b/, need: /\b(lift|lifting|stand|standing|walk|walking)\b/,
       not: /\bassistance\b|\bclimb|\bunloading\b|\bper\b|\bup to 1?\d(-\d+)? hours|\bwithout (accom|reason)|\blimit|\brestrict|\bprevent|\bstandard|\bif\b|\brefrigerat|\bcold\b|\bwarm\b/,
@@ -492,8 +492,7 @@ globalThis.applyQuestions = (() => {
         const whole = texts.flatMap((text, i) => text.replace(/\.com$/, '').trim() === want ? [i] : []);
         const hits = whole.length ? whole : texts.flatMap((text, i) => name.test(text) && !/\bnot\b|\bother than\b|\brecruiter\b|\bmessage\b|\bcompany post\b/.test(text) ? [i] : []);
         if (hits.length || texts.some((text) => text.includes(want) || /job (board|site|search|aggregator)|third-party|career platform|search engine|online/.test(text))) return { pick: hits.length === 1 ? hits : null, okFollow: true };
-        const other = texts.flatMap((text, i) => /^other\b(?!.*(event|school|referral|social|media))/.test(text.trim()) ? [i] : []);
-        return { pick: other.length === 1 ? other : null, okFollow: true };
+        return leave('Your answer is not on their list.');   // "Other" is only right when nothing on the list says it in other words, and that we can't tell
       } },
     { topic: 'employed', needs: 'employed', core: /^(are you )?(currently |presently |now )?(employed|working)( now| currently| right now)? ?\??$|^do you (currently |now )?have a job( now)? ?\??$/, words: set('employed working right'),
       read: (q, me) => say(me.employed) },

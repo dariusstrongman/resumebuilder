@@ -9,7 +9,7 @@ const args = process.argv.slice(2), flag = (name) => args.find((arg) => arg.star
 const names = args.filter((arg) => !arg.startsWith('--')), SPEED = flag('real') ? 1 : 6;
 const [part, parts] = (flag('part') || '1/1').split('/').map(Number);
 const ext = require('./engine.cjs')();
-const code = ['person.js', 'sites/workday.js', 'fill.js'].map((file) => fs.readFileSync(path.join(ext, 'src-apply/apply', file), 'utf8'));
+const code = require('../engine.cjs').code('workday');
 const FAULTS = {   // node score.cjs --break=index : each has to end in problems, or the score proves nothing
   index: ["const mine = ctx.map[field.list]?.get(field.entry);", "const mine = [...ctx.map[field.list]?.values() || []][0];"], first: ["case 'first': return exact(me.first);", "case 'first': return exact(me.full);"], option: ["const hit = (want.best && only(rows, want.best)) || only(rows, want.ok);", "const hit = rows[0];"],
   pill: ["for (const name of wrong()) await dropPill(id, name, tools);", ""], entry: ["map.set(fresh, one);", "if (list !== 'school') map.set(fresh, one);"], own: ["canon(each?.ask) === canon(field.ask)", "canon(each?.ask).split(' ').at(-1) === canon(field.ask).split(' ').at(-1)"], again: ["for (let i = 0; i < 4 && here(); i++) {", "for (let i = 0; i < 0; i++) {", "!ok(read(field))) changed.push(label)", "false) changed.push(label)"]

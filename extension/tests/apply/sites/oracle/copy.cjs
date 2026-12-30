@@ -8,7 +8,7 @@ const NASTY = { plain: {}, slow: { slow: 4 }, upload: { failUpload: true }, refu
 (async () => {
   const bundle = require('esbuild').buildSync({ entryPoints: [path.join(__dirname, 'render.jsx')], bundle: true, write: false }).outputFiles[0].text;
   const browser = await chromium.launch(), code = engine(), work = [], sum = {}, wrongs = [];
-  for (const [name, shape] of Object.entries(shapes)) if (!only.length || only.includes(name) || only.includes(shape.from)) for (const who of Object.keys(people)) for (const nasty of Object.keys(NASTY).filter((each) => (!args.some((arg) => arg in NASTY) || args.includes(each)) && (each === 'plain' || who === 'robin' && patched))) work.push([name, shape, who, nasty]);
+  for (const [name, shape] of Object.entries(shapes)) if (!only.length || only.includes(name) || only.includes(shape.from)) for (const who of Object.keys(people)) for (const nasty of Object.keys(NASTY).filter((each) => (!args.some((arg) => arg in NASTY) || args.includes(each)) && (each === 'plain' || who === 'robin'))) work.push([name, shape, who, nasty]);
   await Promise.all(Array.from({ length: +process.env.JOBS || 6 }, async () => { while (work.length) {
     const [name, shape, who, nasty] = work.shift(), me = people[who], page = await browser.newPage(), row = sum[`${nasty} ${shape.from}`] ||= { pages: 0, right: 0, empty: 0, wrong: 0, left: 0, tiles: 0, tilesEmpty: 0 };
     await page.route('**/*', (route) => route.request().url() === shape.url ? route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><body><div id="root"></div></body></html>' }) : route.abort());

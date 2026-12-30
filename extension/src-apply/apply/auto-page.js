@@ -83,7 +83,7 @@
   for (const type of ['submit', 'click']) window.addEventListener(type, byHand, true);
   const limit = (work, ms) => Promise.race([work, wait(ms).then(() => 'slow')]);
   const head = `Autopilot, job ${job.number} of ${job.of}`;
-  const me = applyPerson.read(packet.text, packet.profile), answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country });
+  const me = applyPerson.read(packet.text, packet.profile), answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, here: packet.about, company: packet.company, country: packet.country, state: me.state, city: me.city });
   let resumeIn = !!job.resumeIn;
 
   for (let turn = 0; turn < 15 && !over && !stopped; turn++) {

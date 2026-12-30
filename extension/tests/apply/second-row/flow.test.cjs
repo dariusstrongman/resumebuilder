@@ -5,11 +5,11 @@ const engine = require('./engine.cjs'), id = process.argv[2] || 'taleo', EXT = p
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'second-row-'));
 fs.cpSync(EXT, dir + '/extension', { recursive: true, filter: (from) => !/^[\\/]tests([\\/]|$)/.test(from.slice(EXT.length)) });
 for (const file of engine.files) fs.writeFileSync(`${dir}/extension/src-apply/apply/${file}`, engine.read(file));
-execFileSync('python3', [dir + '/extension/build.py', '--apply'], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, EXT_OUT: dir + '/out' } });
-const manifest = JSON.parse(fs.readFileSync(dir + '/out/unpacked-apply/manifest.json'));
+execFileSync('python3', [dir + '/extension/build.py', '--apply', '--tests'], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, EXT_OUT: dir + '/out' } });
+const manifest = JSON.parse(fs.readFileSync(dir + '/out/unpacked-apply-tests/manifest.json'));
 manifest.host_permissions = [...(manifest.host_permissions || []), 'https://*.taleo.net/*', 'https://*.icims.com/*', 'https://recruitingbypaycor.com/*', 'https://*.successfactors.com/*', 'https://myjobs.adp.com/*'];
-fs.writeFileSync(dir + '/out/unpacked-apply/manifest.json', JSON.stringify(manifest));
-process.env.BUILT = dir + '/out/unpacked-apply';
+fs.writeFileSync(dir + '/out/unpacked-apply-tests/manifest.json', JSON.stringify(manifest));
+process.env.BUILT = dir + '/out/unpacked-apply-tests';
 const { start, report, sleep } = require('../../kit.cjs');
 const { robin } = require('./people.cjs'), { id: ID } = JSON.parse(fs.readFileSync(EXT + '/apply-key.json'));
 const NAME = { taleo: 'taleo-04', icims: 'icims-01', paycor: 'paycor-02', successfactors: 'successfactors-01' }[id];

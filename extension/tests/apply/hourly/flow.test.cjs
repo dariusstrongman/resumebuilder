@@ -1,6 +1,6 @@
 // The real built extension, engine as it is today, on the new systems: job page first, a sign-in on another address and back, one step after the other.
 // Needs a display and python-xlib, like ../flow.test.cjs:  python3 extension/build.py --apply; xvfb-run -a -s "-screen 0 1280x900x24" node flow.test.cjs
-process.env.BUILT ||= require('path').join(__dirname, '../../../../extension-build/unpacked-apply');
+process.env.BUILT ||= require('path').join(__dirname, '../../../../extension-build/unpacked-apply-tests');
 const fs = require('fs'), path = require('path');
 const { start, report, sleep } = require('../../kit.cjs');
 const { execFileSync } = require('child_process');

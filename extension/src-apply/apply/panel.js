@@ -96,10 +96,18 @@
       make('dl', {}, ...report.filled.flatMap((each) => [make('dt', { textContent: each.label }), make('dd', { textContent: each.value })])));
     const sent = make('button', { className: 'sent', type: 'button', textContent: 'I sent it' });
     sent.addEventListener('click', askSent);
-    show('Filled in. Check it, then submit.', make('p', { textContent: name }),
+    const middle = !!site.next?.(form);   // a page of several: the person goes on, nothing is sent yet
+    show(middle ? 'Filled in. Check it, then go on.' : 'Filled in. Check it, then submit.', make('p', { textContent: name }),
       ...(must.length ? [make('h3', { textContent: `You answer ${must.length} required ${must.length === 1 ? 'question' : 'questions'}` }), lines(must)] : [make('p', { textContent: 'Every required question has an answer.' })]),
       ...(can.length ? [make('details', {}, make('summary', { textContent: `${can.length} optional, left for you` }), lines(can))] : []), done, sent);
+    aside(site.next?.(form) || site.submit?.(form));
     tick();
+  }
+  // the page's own button is never under our panel: then the panel stands on the left
+  function aside(button) {
+    box.style.left = box.style.right = '';
+    const a = box.getBoundingClientRect(), b = button?.getBoundingClientRect();
+    if (b?.width && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) { box.style.right = 'auto'; box.style.left = '20px'; }
   }
   function tick() { for (const [each, button] of rows) button.classList.toggle('done', !each.byPage && !!applyFill.valueNow(each.item)); }
 
@@ -107,7 +115,7 @@
   if (!job.here) return host.remove();
   show('Filling in your application', make('p', { textContent: 'This takes a few seconds. Please wait before you type.' }));
   const { site } = applyFill;
-  const BLOCK = { signin: 'Sign in on this page first', code: 'Enter the code on this page first', captcha: 'Answer the check on this page first' };
+  const BLOCK = { signin: 'Sign in on this page first', code: 'Enter the code on this page first', captcha: 'Answer the check on this page first', terms: 'Read and answer the notice on this page first', ...site.asks };
   const OVER = { applied: 'You already applied for this job', closed: 'This job is closed', broken: 'The site is not working right now', choice: 'Choose "Apply Manually"', posting: 'Press Apply on this page', byhand: 'Fill in this page yourself' };
   let form = null, shown = '';
   for (let i = 0; !(form = applyFill.formOf()); i++) {
@@ -117,13 +125,22 @@
     else if (over) { if (shown !== over) show(over, make('p', { textContent: name })); if (site.ended?.()) return; }
     else if (i > 40 && !site.step) break;
     else if (i > 40) i = 0;
+    const next = !block && site.link?.();   // this is the job's page, and its form has an address of its own
+    if (next && await say('apply.follow', { url: next })) return;
+    const other = !block && site.handover?.();
+    if (other && !other.here) return show('This company takes applications on another site', make('p', { textContent: `${name}. Press Apply on this page. Then mark the job as Applied in your job list.` }));
     shown = block || over || '';
     await new Promise((done) => setTimeout(done, 250));
   }
   if (!form) return show('We could not find the form', make('p', { textContent: 'Apply on the page as usual. Then mark the job as Applied in your job list.' }));
   await new Promise((done) => setTimeout(done, 500));   // let the page finish building its own fields
   const me = applyPerson.read(job.text, job.profile);
-  const fill = async () => { report = await applyFill.run({ form, me, resume: job.resume, letter: job.letter, answers: job.answers || [], saved: job.saved || {} }); list(); };
+  const answers = applyAnswers.maker({ given: job.answers, facts: job.facts, here: job.about, company: job.company, country: job.country, state: me.state, city: me.city });
+  const fill = async () => {
+    report = await applyFill.run({ form, me, resume: job.resume, letter: job.letter, answers, saved: job.saved || {} });
+    if (site.isSend && !report.filled.length && !report.left.length) return show('Check everything, then submit', make('p', { textContent: 'Read the whole page. Only you send it.' }));   // the last page of a form in steps
+    list();
+  };
   await fill();
   title.focus({ preventScroll: true });
   // a form of several pages: each new page is filled in once, when the person gets there

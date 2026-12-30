@@ -36,7 +36,7 @@ const work = suites.filter((each) => !only.length || only.some((word) => each.na
 if (args.includes('--list')) { console.log(work.map((each) => each.name).join('\n')); process.exit(); }
 fs.mkdirSync(out, { recursive: true });
 const py = process.platform === 'win32' ? 'py' : 'python3', build = path.join(__dirname, '../../build.py');
-for (const more of [['--quiet'], ['--apply']]) execFileSync(py, [build, ...more], { stdio: ['ignore', 'ignore', 'inherit'] });   // once, so that no two tests build at the same moment
+for (const more of [['--quiet'], ['--apply'], ['--apply', '--tests']]) execFileSync(py, [build, ...more], { stdio: ['ignore', 'ignore', 'inherit'] });   // once, so that no two tests build at the same moment
 const began = Date.now(), rows = [];
 const one = (each) => new Promise((done) => {
   const file = path.join(__dirname, each.file), start = Date.now(), log = path.join(out, each.name.replace(/\W+/g, '-') + '.log');

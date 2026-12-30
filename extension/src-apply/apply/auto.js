@@ -1,3 +1,5 @@
+import { mayAutopilot, SITES } from './sites.js';
+const READY = SITES.some(mayAutopilot);
 const $ = (id) => document.getElementById(id);
 const ASK = ['ask', 'Ask me every time'], NO = ['decline', 'Prefer not to say'], YES_NO = [['yes', 'Yes'], ['no', 'No']];
 const FACTS = [
@@ -9,7 +11,10 @@ const FACTS = [
   ['hispanic', 'Are you Hispanic or Latino?', [NO, ...YES_NO]],
   ['race', 'Race', [NO]],
   ['veteran', 'Protected veteran', [NO]],
-  ['disability', 'Disability', [NO]]
+  ['disability', 'Disability', [NO]],
+  // the rest of what questions.js can answer from one choice. Private ones (record, orientation and so on) are not asked here yet: where they are kept has to be decided first
+  ...['age', 'start', 'hours', 'driver', 'transport', 'relocate', 'travel', 'background', 'drugtest', 'lift', 'stand', 'noncompete', 'clearance', 'contactBoss']
+    .map((id) => applyQuestionData.SETTINGS.find((each) => each.id === id)).map(({ id, ask, options }) => [id, ask, Object.entries(options)])
 ];
 const load = async () => (await chrome.storage.local.get('auto')).auto || { on: false };
 let auto = await load();
@@ -23,6 +28,8 @@ function paint() {
   $('stop').hidden = !/^(running|paused)$/.test(auto.run?.state);
 }
 paint();
+$('not-yet').hidden = READY;
+for (const id of ['on', 'daily-on']) $(id).disabled = !READY;
 $('on').addEventListener('click', async () => { const on = !auto.on; if (!on) await chrome.runtime.sendMessage({ type: 'auto.halt' }); await change({ on }); say(on ? 'Autopilot is on' : 'Autopilot is off'); });
 $('stop').addEventListener('click', async () => { await chrome.runtime.sendMessage({ type: 'auto.halt' }); auto = await load(); paint(); say('Stopped'); });
 for (const [name, ask, options] of FACTS) {

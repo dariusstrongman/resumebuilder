@@ -54,7 +54,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['cityLine', all('(?:current )?location(?: city,? state| city)?|(?:current )?city,? (?:and |& |\\/ ?)?state(?: of residence)?|current city')],
     ['cityLine', /^what city or region are you currently (located|based|living) in$/i],
     ['cityLine', /^(where|what city( and state)?) (do|are) you (currently |presently )?(live|living|located|based|reside|residing)( in)?$/i],
-    ['city', all('city|city of residence')],
+    ['city', all('city|city of residence|address ?- ?city')],
+    ['cityLine', /^please (advise|tell us|state) (which|what) city you (currently |presently )?(live|reside|are located) in$/i],
     ['state', /^(in )?(which|what) (us |u s )?state (do|are) you (currently )?(live|living|located|based|reside|residing)( in)?$/i],
     ['state', all('state|state ?\\/ ?province|state or province|state of residence')],
     ['country', all('(?:current )?country(?: of residence)?|country\\/region')],
@@ -69,7 +70,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['titleLast', all(`(?:${NOW} ?(?:or|\\/|,)? ?${LAST}|${LAST}|${LAST} ?(?:or|\\/) ?${NOW}) ${JOB}`)],
     ['highest', /^(education )?(what is (the|your) )?highest (level of |degree of )?(education|degree)( level)?( you have)?( completed| achieved| obtained| attained| earned)?$/i],
     ['school1', /^(what|which) (university|college|school|college or university) did you (last )?attend$/i],
-    ['major', all('major|major field of study|field of study|what was your major(?: field of study)?|course of study')]
+    ['degree1', all('degree')],
+    ['major', all('major|major field of study|field of study|discipline ?\\/ ?field of study|what was your major(?: field of study)?|course of study')]
   ];
   const SCHOOL = [['school', all('school|school name|university|college|school or university|institution')], ['degree', all('degree|degree type')], ['major', all('discipline|major|field of study')],
     ['schoolEndMonth', /^(end date month|graduation month)$/i], ['schoolEndYear', /^(end date year|graduation year|year of graduation)$/i]];
@@ -221,10 +223,10 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const never = NEVER.find(([, pattern]) => pattern.test(context));
     if (never) return { never: never[0] };
     // "LinkedIn Profile (please write N/A if you do not have one)": the note in brackets is not part of the question
-    const ask = norm(item.ask.replace(/\((?:please|if|n\/a|optional|e\.?g)[^)]*\)/gi, ' '));
+    const ask = norm(item.ask.replace(/\((?:please|if|n\/a|optional|e\.?g)[^)]*\)/gi, ' ').replace(/,? if (available|applicable|any)\s*[*.]?\s*$/i, ''));
     if (item.kind === 'file') {
       if (/^(attach )?(your )?(resume|cv|resume ?\/ ?cv|cv ?\/ ?resume|resume or cv)$/.test(ask)) return { key: 'resumeFile' };
-      if (/^(attach )?(your )?(cover letter|letter of interest)$/.test(ask)) return { key: 'letterFile' };
+      if (/^(please )?(attach |upload )?(a |your )?(cover letter|letter of interest)$/.test(ask)) return { key: 'letterFile' };
       return {};
     }
     if (item.kind === 'choice' || site.leave?.(item)) return {};
@@ -232,7 +234,13 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const code = item.name.replace(/[[\]_.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
     if (item.others || OTHERS.test([item.section, item.group, code].join(' | '))) return {};
     const inSchool = /^education/i.test(item.section), inWork = /^(employment|work (experience|history)|experience)/i.test(item.section);
-    const number = +(item.name.match(/-(\d+)$/)?.[1] || 0);
+    // which job or school is this? The page's own number in the name, or the heading: "Employment History 2", "Education - High School".
+    // A heading that only says "another one" is not enough to know which
+    const own = item.name.match(/-(\d+)$/), nth = (inSchool || inWork) && !own && item.section.match(/^[a-z ]+?#?\s?(\d{1,2})\b(?! ?(years?|months?))/i);
+    const number = own ? +own[1] : nth ? nth[1] - 1 : 0;
+    const level = inSchool && !own ? /high school|secondary|\bged\b/i.test(item.section) ? 'highschool' : /college|university|graduate|trade|technical|vocational|business school/i.test(item.section) ? 'college' : '' : '';
+    if ((inSchool || inWork) && !own && !nth && /\b(prior|previous|former|past|other|another|additional|second|third|next)\b/i.test(item.section)) return {};
+    item.level = level;
     // the code can name another site than the question does ("Other website", saved as Stack Overflow)
     const sure = site.fields?.(item);   // this system's own fixed field names
     if (sure) return { key: sure, number: +(item.name.match(/-(\d+)$/)?.[1] || 0) };
@@ -241,27 +249,9 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     // two clues that disagree: a question about you, stored under a school or a company
     if (!inSchool && !inWork && /\b(school|university|college|employer|company|org)\b/i.test(code) && /^(first|last|full|given|family)? ?name$|phone|e-?mail|^city$|^state$/.test(ask)) return {};
     const hit = (inSchool ? SCHOOL : inWork ? WORK : WORDS).find(([, pattern]) => pattern.test(ask));
-    if (hit) return { key: hit[0], number };
+    if (hit) return { key: hit[0], number, ...((inSchool || inWork) && !own ? { block: true } : {}) };
     if (item.kind === 'long' || /^(why|how|what|describe|tell|please (describe|explain|tell)|explain|share|in \d+)/i.test(ask) && item.kind === 'text') return { open: item.kind === 'long' };
     return {};
-  }
-
-  // ---- the person's own saved answers: [{ question, answer, note }] ----
-  // Only word for word the same question, asked once on the page. "Do you need a visa?" never answers "Can you work without a visa?"
-  // a question that stands on the page twice can be about two things, and a text under a private one can turn its meaning round
-  const plainly = (item, items) => items.filter((each) => same(each.ask, item.ask)).length === 1 && !(item.note && NEVER.some(([, pattern]) => pattern.test(item.ask)));
-  const plainNumber = (value) => /^[\d,. ]+$/.test(value) ? value.replace(/[, ]/g, '').replace(/\.0+$/, '') : '';
-  function savedFor(item, items, answers) {
-    if (item.kind === 'file' || item.type === 'history' || !norm(item.ask)) return null;
-    const hits = answers.filter((each) => same(each.question ?? each.ask, item.ask));
-    if (hits.length !== 1 || items.filter((each) => same(each.ask, item.ask)).length !== 1) return null;
-    const personal = NEVER.some(([, pattern]) => pattern.test(item.ask));
-    if (personal && item.note && !same(hits[0].note, item.note)) return null;   // a text under the question can turn its meaning round
-    const values = [].concat(hits[0].answer).map(oneLine).filter(Boolean);
-    if (!values.length || (values.length > 1 && !item.many)) return null;
-    if (item.options && !values.every((value) => item.options.filter((option) => same(option, value)).length === 1)) return null;
-    return { text: values[0], values, test: (option) => same(option, values[0]) || (!!plainNumber(values[0]) && plainNumber(oneLine(option)) === plainNumber(values[0])),
-      all: (now) => { const on = now.split(' | '); return on.length === values.length && values.every((value) => on.some((each) => same(each, value))); } };
   }
 
   // ---- what goes in ----
@@ -277,7 +267,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
 
   function valueOf(key, number, me, item) {
     const now = me.jobs.filter((job) => job.current);
-    const school = me.schools[number], job = me.jobs[number];
+    const level = item?.level && me.schools.filter((each) => item.level === 'highschool' ? each.kind === 'highschool' : each.kind && each.kind !== 'highschool');
+    const school = level ? level.length === 1 && level[0] : me.schools[number], job = me.jobs[number];
     switch (key) {
       case 'first': return text(me.first);
       case 'last': return text(me.last);
@@ -305,6 +296,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       case 'school1': return me.schools.length === 1 ? text(me.schools[0].school) : null;
       case 'school': return text(school?.school);
       case 'degree': return degreeOf(school?.kind);
+      case 'degree1': return me.schools.length === 1 && !me.schools[0].open && !/^(text|long)$/.test(item.kind) ? degreeOf(me.schools[0].kind) : null;
       case 'schoolEndMonth': return school?.end?.month && !school.open ? text(MONTHS[school.end.month - 1]) : null;
       case 'schoolEndYear': return school?.end && !school.open ? text(school.end.year) : null;
       case 'jobCompany': return text(job?.company);
@@ -395,6 +387,23 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     return test();
   }
 
+  const listed = (el) => { const shell = pickShell(el); return [...(shell.querySelectorAll('[role="option"]').length ? shell : document).querySelectorAll(`[id^="react-select-${CSS.escape(el.id)}-option"],.select__option`)].filter((option) => shell.contains(option) || option.id.startsWith(`react-select-${el.id}-option`)); };
+  // the choices a question offers, for an answer that depends on them. null: we can't see them all
+  async function offered(item) {
+    const { el, kind } = item;
+    if (item.options) return item.options.map(oneLine);
+    if (kind === 'text' || kind === 'long') return [];
+    if (kind === 'select') return [...el.options].filter((option) => option.value && !option.disabled).map((option) => oneLine(option.textContent));
+    if (kind === 'choice') return item.all.map(choiceText);
+    if (kind !== 'pick' || picked(el)) return null;
+    const control = pickShell(el)?.querySelector('.select__control');
+    if (!control) return null;
+    if (el.getAttribute('aria-expanded') !== 'true') press(control);
+    const list = await until(() => { const now = listed(el); return now.length ? now : null; }, 1500) || [];
+    return list.length && list.length <= 60 ? list.map((option) => oneLine(option.textContent)) : null;
+  }
+  const shut = (el) => { if (el.getAttribute('aria-expanded') === 'true') press(pickShell(el)?.querySelector('.select__control')); el.blur(); };
+
   const pickShell = (el) => el.closest('.select-shell') || el.closest('.select__container') || el.parentElement;
   const picked = (el) => oneLine([...(pickShell(el)?.querySelectorAll('.select__single-value,.select__multi-value') || [])].map((each) => each.textContent).join(', '));
   async function choose(el, want, remote, item = {}) {
@@ -402,7 +411,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const shell = pickShell(el);
     const control = shell?.querySelector('.select__control');
     if (!control) return false;
-    const options = () => [...(shell.querySelectorAll('[role="option"]').length ? shell : document).querySelectorAll(`[id^="react-select-${CSS.escape(el.id)}-option"],.select__option`)].filter((option) => shell.contains(option) || option.id.startsWith(`react-select-${el.id}-option`));
+    const options = () => listed(el);
     if (el.getAttribute('aria-expanded') !== 'true') press(control);
     await wait(40);
     let list = options();
@@ -439,6 +448,10 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
 
   async function fillOne(item, want, key, me) {
     const { el } = item;
+    if (want.resolve) {   // a rule's answer: which of the page's own choices says it
+      const options = await offered(item);
+      if (!options || !want.resolve(options)) { if (item.kind === 'pick') shut(el); return false; }
+    }
     if (site.fill) { const done = await site.fill(item, want, key, tools); if (done !== undefined) return done; }   // a control only this system has
     if (item.kind === 'own') return false;
     if (item.kind === 'choice' && want.tick !== undefined) {   // one box the person decided about in their own settings, on or off
@@ -479,11 +492,12 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const tools = { until, wait, press, tap, touch, put, write, send, seen, oneLine, norm, same, decide, valueOf, degree: (kind, option) => !!DEGREES[kind]?.test(norm(option).replace(/-/g, ' ')) };
   let last = null;   // what was filled in on the page showing now, for the look before it is left
 
-  // answers: the person's own, as a function (Autopilot) or a list [{ question, answer }]. saved: what else they confirmed, for a system's own file
+  // answers: applyAnswers.maker(...), or only a list [{ ask, answer }]. saved: what else they confirmed (address, licenses, languages, the week)
   async function run(input) {
-    const { resume, letter, answers, saved = {}, halted = () => false } = input;   // halted(): the person pressed Stop or took over. Then not one more field is touched, and their own send is not held up
+    const { resume, letter, saved = {}, halted = () => false } = input;   // halted(): the person pressed Stop or took over. Then not one more field is touched, and their own send is not held up
     let { form, me } = input;
     tools.me = me;
+    const answers = tools.match = typeof input.answers === 'function' ? input.answers : globalThis.applyAnswers ? applyAnswers.maker({ given: [...(input.answers || []), ...(saved.answers || [])] }) : () => null;
     const stop = (event) => { if (halted()) return; event.preventDefault(); event.stopImmediatePropagation(); };
     window.addEventListener('submit', stop, true);
     const report = { filled: [], left: [], plan: [] };
@@ -522,14 +536,15 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           if (!item.el.isConnected) again(item);
           const what = item.trap ? {} : decide(item);
           if (/^(first|last|full|email|emailAgain|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
+          if (what.block) { const spot = [what.key, what.number, item.level].join(); if (used.has(spot)) delete what.key; else used.add(spot); }   // a second block with the same heading: nothing says which job it is
+          item.never = what.never;
           if (item.kind === 'file' && done.has(what.key)) continue;
           if (item.type === 'history' && site.history) continue;   // comes last, below
           const more = item.kind === 'file' || item.trap ? undefined : globalThis.applyMore?.want(item, what, { me, saved, site });
           let want = more !== undefined ? more : what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null, key = what.key || 'more';
           // what the person answered themselves. For this very job it beats the resume, unless both say the same
-          const twice = items.some((other) => other !== item && other.kind !== 'file' && same(other.ask, item.ask));
-          const said = item.kind === 'file' || item.trap || !answers ? null : Array.isArray(answers) ? savedFor(item, items, answers) : plainly(item, items) ? answers(item, twice) : null;
-          if (said && !(want?.test && (said.own === undefined && !Array.isArray(answers) || (what.key === 'phone' ? digits(want.text) === digits(said.text) : want.test(said.text))))) {
+          const said = item.trap ? null : answers(item, items);
+          if (said && !(want?.test && (!said.own || (what.key === 'phone' ? digits(want.text) === digits(said.text) : want.test(said.text))))) {
             want = said;
             if (what.key === 'email') tools.me = me = { ...me, email: said.text };   // "repeat your email" further down
             if (!/^(email|phone)$/.test(what.key || '')) key = 'answer';
@@ -597,7 +612,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       const now = collect(formOf() || form);
       for (const each of plan) if (gone(each)) { const hits = now.filter((item) => nameOf(item) === nameOf(each.item)); if (hits.length === 1) each.item = Object.assign(hits[0], each.item.shown ? { shown: each.item.shown } : {}); }
       const taken = new Set([...plan, ...report.left].filter((each) => !gone(each)).map((each) => (each.item || each).el));
-      for (const each of report.left) if (gone(each)) { const hit = now.find((item) => item.label === each.label && !taken.has(item.el)); if (hit) { taken.add(hit.el); Object.assign(each, { el: hit.el, item: hit }); } }
+      for (const each of report.left) if (gone(each)) { const hit = now.find((item) => same(item.label, each.label) && !taken.has(item.el)); if (hit) { taken.add(hit.el); Object.assign(each, { el: hit.el, item: hit }); } }
     };
     refind();
     const holds = ({ item, want, key }) => item.el.isConnected && check(item, want, key);

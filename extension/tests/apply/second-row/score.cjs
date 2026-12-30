@@ -9,7 +9,7 @@ const id = process.argv[2], flag = (name) => { const hit = process.argv.find((ar
 const shapes = require(`../sites/${id}/shapes.cjs`), site = require(`../sites/${id}/page.js`);
 const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), opts = Object.fromEntries(String(flag('hostile') || '').split(',').filter(Boolean).map((name) => [name, true]));
 const EXE = process.env.CHROME || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
-const code = ['person.js', `sites/${id}.js`, 'fill.js', 'answers.js', 'proof.js'].map(engine.read);
+const code = require('../engine.cjs').code(id, 'proof');
 const FAULTS = {   // --fault=NAME: a mistake put in on purpose. The run has to notice each one
   part: ['paycor', 'at: met[name], part', 'at: 0, part'], gate: ['icims', 'gate() || checks() ? null : body()', 'body()'],
   send: ['successfactors', 'const SEND = false', 'const SEND = true'], order: ['taleo', 'at: +entry(el.id)[1]', 'at: 1 - entry(el.id)[1]'], proof: ['icims', "!body() && !gate() && !!doc() && words(doc().body).match(/(your )?application", "words(doc()?.body).match(/plans routes|(your )?application"]

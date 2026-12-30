@@ -1,4 +1,5 @@
-import { SITES, siteOf } from './sites.js';
+import { engineFiles, SITES, siteOf } from './sites.js';
+import './questions-data.js';
 import { approveToday, notSentByHand, pageMessages, pick, sentByHand, sentOf, setAuto, startRun, status, stopRun } from './auto-worker.js';
 
 // Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
@@ -20,8 +21,23 @@ function file(value) {
   return { name: value.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-'), type: value.type, base64: value.base64 };
 }
 
-// the person's own answers for one job: [{ ask, answer }], word for word
-const givenOf = (list) => Array.isArray(list) && list.length <= 60 && list.every((each) => words(each?.ask, 1000) && words(each?.answer, 5000)) ? list.map(({ ask, answer }) => ({ ask, answer })) : null;
+// the person's own answers for one job: [{ ask, answer }], word for word. Several choices come as a list
+const answerOf = (value) => words(value, 5000) || Array.isArray(value) && value.length > 0 && value.length <= 40 && value.every((each) => words(each, 1000));
+const givenOf = (list) => Array.isArray(list) && list.length <= 60 && list.every((each) => words(each?.ask, 2000) && answerOf(each?.answer)) ? list.map(({ ask, answer }) => ({ ask, answer })) : null;
+// what they answered about this one company, only the choices we know
+const aboutOf = (raw) => Object.fromEntries(applyQuestionData.PER_COMPANY.filter(({ id, options }) => options ? Object.hasOwn(options, raw?.[id]) : words(raw?.[id], 100)).map(({ id }) => [id, raw[id]]));
+// what they confirmed on their account beyond the profile. Anything of another shape is dropped
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const pickWords = (raw, names) => Object.fromEntries(names.filter((name) => words(raw?.[name], 200)).map((name) => [name, raw[name].trim()]));
+const rowsOf = (list, names) => Array.isArray(list) ? list.slice(0, 20).map((each) => pickWords(each, names)).filter((each) => each.name) : [];
+function savedOf(raw) {
+  const out = { ...pickWords(raw, ['middle', 'street', 'street2', 'zip']), ...(/^\d{4}-\d\d-\d\d$/.test(raw?.startDate) ? { startDate: raw.startDate } : {}) };
+  out.licenses = rowsOf(raw?.licenses, ['name', 'short', 'number', 'state', 'issued', 'expires']);
+  out.languages = rowsOf(raw?.languages, ['name']).map((each) => { const { fluent, levels } = raw.languages.find(({ name }) => name?.trim() === each.name); return { ...each, ...(typeof fluent === 'boolean' ? { fluent } : {}), levels: pickWords(levels, Object.keys(levels || {}).slice(0, 10)) }; });
+  const week = DAYS.filter((day) => raw?.availability?.[day]).map((day) => { const { all, from, to } = raw.availability[day]; return [day, all === true ? { all } : { from, to }]; }).filter(([, day]) => day.all || words(day.from, 20) && words(day.to, 20));
+  if (week.length) out.availability = Object.fromEntries(week);
+  return out;
+}
 async function startAuto(message, sender) {
   const alone = message.standing === true;   // Autopilot started by itself: the approval is the one for the rules, checked in begin()
   const list = Array.isArray(message.applications) ? message.applications : [];
@@ -45,7 +61,9 @@ function packetOf(raw) {
   const site = siteOf(raw.url);
   if (!site) return { reason: /^https:/.test(raw.url) ? 'site' : 'link' };
   const profile = Object.fromEntries(PROFILE.filter((name) => words(raw.profile?.[name], 200)).map((name) => [name, raw.profile[name].trim()]));
-  return { id: raw.id, url: raw.url, site, title: raw.title.trim(), company: raw.company.trim(), resume, letter: file(raw.letter), text: raw.resumeText, profile, country: raw.country === 'US' ? 'US' : '' };
+  const given = givenOf(raw.answers || []);
+  if (!given) return { reason: 'fields' };
+  return { given, about: aboutOf(raw.about), saved: savedOf(raw.saved), id: raw.id, url: raw.url, site, title: raw.title.trim(), company: raw.company.trim(), resume, letter: file(raw.letter), text: raw.resumeText, profile, country: raw.country === 'US' ? 'US' : '' };
 }
 async function start(raw) {
   const packet = packetOf(raw);
@@ -140,12 +158,20 @@ const inside = {
     const entry = await fromTab(sender);
     if (!entry) return null;
     // An address that names no job may still be a page of this application (inside), as long as this tab never went to another job
-    const at = siteOf(sender.url), same = at?.key === entry.site.key;
+    const at = siteOf(sender.url), same = !!at && (at.key === entry.site.key || at.key === entry.formKey);
     if (at && same === !!entry.lost) await change(sender.tab.id, { lost: !same });
     const here = same || !at && !entry.lost && !!SITES.find((each) => each.id === entry.site.id)?.inside?.(new URL(sender.url));
     const { title, company, state } = entry;
+    const { auto = {} } = await chrome.storage.local.get('auto');
     // the details only go to the page of this very job
-    return here && state !== 'pressed' ? { title, company, state, here, text: entry.text, profile: entry.profile, resume: entry.resume, letter: entry.letter } : { title, company, state, here };
+    return here && state !== 'pressed' ? { title, company, state, here, country: entry.country, answers: entry.given, facts: auto.facts || {}, about: entry.about, saved: entry.saved, text: entry.text, profile: entry.profile, resume: entry.resume, letter: entry.letter } : { title, company, state, here };
+  },
+  // The job's own page says where its form is, under another number (SmartRecruiters). Only from this job's page, and only to the same system and host
+  'apply.follow': async (message, sender) => {
+    const entry = await fromTab(sender), to = siteOf(String(message.url || ''));
+    if (!entry || siteOf(sender.url)?.key !== entry.site.key || to?.id !== entry.site.id || to.host !== entry.site.host || !to.key || !await change(sender.tab.id, { formKey: to.key })) return false;
+    await chrome.tabs.update(sender.tab.id, { url: message.url });
+    return true;
   },
   // Submit was pressed by hand: until the person says "Not yet", Autopilot treats the job as sent
   'apply.pressed': async (_, sender) => { const entry = await fromTab(sender); if (!entry) return false; await sentByHand(entry); return change(sender.tab.id, { state: 'pressed' }); },
@@ -171,7 +197,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info) => {
   if (info.status !== 'complete') return;
   const entry = await entryOf(tabId);
   if (!entry) return;
-  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', `apply/sites/${entry.site.id}.js`, 'apply/fill.js', 'apply/panel.js'] }).catch(() => {});
+  chrome.scripting.executeScript({ target: { tabId }, files: engineFiles(entry.site.id, 'panel') }).catch(() => {});
 });
 chrome.tabs.onRemoved.addListener((tabId) => { chrome.storage.session.remove(key(tabId)); chrome.alarms.clear(key(tabId)); });
 chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name.startsWith('apply:')) dropOld(); });

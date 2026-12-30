@@ -2,8 +2,8 @@
 // Chrome's own permission question is answered with real key presses, so it needs a display: xvfb-run -a -s "-screen 0 1280x900x24" node flow.test.cjs
 // The dashboard page and the company pages are local copies under their real addresses. Nothing leaves the browser.
 if (!process.env.BUILT) {   // always built from the source that is here
-  process.env.BUILT = require('path').join(__dirname, '../../../extension-build/unpacked-apply');
-  require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [require('path').join(__dirname, '../../build.py'), '--apply'], { stdio: ['ignore', 'ignore', 'inherit'] });
+  process.env.BUILT = require('path').join(__dirname, '../../../extension-build/unpacked-apply-tests');
+  require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [require('path').join(__dirname, '../../build.py'), '--apply', '--tests'], { stdio: ['ignore', 'ignore', 'inherit'] });
 }
 const fs = require('fs'), path = require('path');
 const { start, report, sleep } = require('../kit.cjs');

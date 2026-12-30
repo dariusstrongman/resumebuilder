@@ -1,6 +1,6 @@
 // The built extension itself, in a real window, on Oracle's own page (ORACLE_APP=folder, see app.cjs; BUILT=folder of the build to test).
 //   xvfb-run -a -s "-screen 0 1280x900x24" node extension.cjs
-process.env.BUILT ||= require('path').join(__dirname, '../../../../../extension-build/unpacked-apply');
+process.env.BUILT ||= require('path').join(__dirname, '../../../../../extension-build/unpacked-apply-tests');
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const { start, report, sleep } = require('../../../kit.cjs');

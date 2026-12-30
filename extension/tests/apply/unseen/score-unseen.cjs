@@ -22,7 +22,16 @@ function handover(p, level) {
   const kept = p.saved.slice(0, level), yes = (id) => { const s = kept.find((each) => each.id === id); return s ? (/^yes/i.test(s.a) ? 'yes' : 'no') : 'ask'; };
   const wish = (v) => /wish/.test(v);   // the settings page can hold a gender, Hispanic yes or no, and "prefer not to say"; for the rest it can only ask
   const facts = { authorized: yes('auth'), sponsor: yes('sponsor'), gender: wish(p.eeo.gender) ? 'decline' : p.eeo.gender, hispanic: wish(p.eeo.hispanic) ? 'decline' : p.eeo.hispanic.toLowerCase(), race: wish(p.eeo.race) ? 'decline' : 'ask', veteran: wish(p.eeo.veteran) ? 'decline' : 'ask', disability: wish(p.eeo.disability) ? 'decline' : 'ask' };
-  return { text, profile, resume, letter: null, saved: { given: kept.map(({ q, a: answer }) => ({ ask: q, answer })), facts } };
+  // the same saved answers as the settings page holds them since the matcher answers by meaning. Only plain ones: free text has no place there
+  const has = (id) => kept.find((each) => each.id === id)?.a || '', truth = (id) => p.saved.find((each) => each.id === id).a, set = (name, value) => { if (value) facts[name] = value; };
+  const simple = (id) => ({ Yes: 'yes', No: 'no' })[has(id)];
+  if (has('adult')) set('age', truth('adult') !== 'Yes' ? 'under18' : truth('adult21') === 'Yes' ? '21plus' : '18to20');
+  set('start', { Immediately: '0', 'Two weeks after an offer': '14' }[has('start')]); set('hours', { 'Full-time': 'full', 'Part-time': 'part' }[has('hours')]);
+  set('driver', simple('license')); set('transport', { yes: 'other', no: 'no' }[simple('transport')]); set('background', simple('background')); set('drugtest', simple('drug')); set('relocate', simple('relocate'));
+  set('texts', simple('sms')); set('noncompete', { no: 'none', yes: 'has' }[simple('noncompete')]); set('contactBoss', simple('contactemployer')); set('travel', has('travel') === 'No' && '0'); set('lift', has('lift') === 'Yes' && '50');
+  const here = { ...(has('worked') === 'No' ? { worked: 'never' } : {}), ...(has('relative') === 'No' ? { relatives: 'no' } : {}), ...(has('referred') === 'No' ? { referral: 'no' } : {}), ...(has('source') ? { heard: has('source') } : {}) };
+  if (has('referred') === 'No') facts.referred = 'no';
+  return { text, profile, resume, letter: null, saved: { given: kept.map(({ q, a: answer }) => ({ ask: q, answer })), facts, here, company: 'Acme', country: 'US', state: a.st, city: a.city } };
 }
 // a form as the renderers want it
 function shapeOf(form, page) {
@@ -59,7 +68,7 @@ if (require.main === module) (async () => {
   const bundle = {}, code = {}, guess = {};
   for (const id of ['greenhouse', 'lever']) {
     bundle[id] = require('esbuild').buildSync({ entryPoints: [path.join(APPLY, 'sites', id, 'render.jsx')], bundle: true, write: false, jsx: 'automatic', nodePaths: (process.env.NODE_PATH || '').split(':').filter(Boolean), define: { 'process.env.NODE_ENV': '"production"' } }).outputFiles[0].text;
-    code[id] = ['person.js', `sites/${id}.js`, 'answers.js', 'fill.js'].map((file) => fs.readFileSync(path.join(APPLY, '../../src-apply/apply', file), 'utf8'));
+    code[id] = require('../engine.cjs').code(id);
     const g = path.join(APPLY, 'sites', id, 'guess.json'); guess[id] = fs.existsSync(g) ? JSON.parse(fs.readFileSync(g)) : null;
   }
   const work = [], out = [], errors = [];

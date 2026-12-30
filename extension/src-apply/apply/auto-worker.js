@@ -1,4 +1,4 @@
-import { sameJob, SITES, siteOf } from './sites.js';
+import { engineFiles, mayAutopilot, sameJob, SITES, siteOf } from './sites.js';
 import { claimSubmit, dropNote, HARD_DAILY, noteSent } from './gate.js';
 import { cleanRules, dayOf, due, inside } from './daily.js';
 
@@ -192,6 +192,7 @@ export const setAuto = ({ on, facts, daily, limit, skip }) => inTurn(async () =>
     await chrome.storage.local.set({ gate: { ...gate, ...(limit ? { limit } : {}), ...(skip ? { switches: { ...gate.switches, companies: skip } } : {}) } });
   }
   const auto = await load();
+  if (on === true && !SITES.some(mayAutopilot)) return { ok: false, reason: 'person-only' };   // not one system is switched on for it
   if (typeof on === 'boolean') auto.on = on;
   // new or changed rules are a new yes: the date of the approval goes with them
   if (daily) auto.daily = { ...auto.daily, ...cleanRules(daily), on: !!daily.on, approvedAt: now(), tries: 0, tryAt: 0 };
@@ -278,7 +279,7 @@ async function open(auto, job) {
 }
 // never awaited: Chrome answers only when that script is finished, and the script itself waits for its turn here
 function inject(tabId, job) {
-  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', `apply/sites/${job.site.id}.js`, 'apply/fill.js', 'apply/work-wordings.js', 'apply/answers.js', 'apply/proof.js', 'apply/auto-submit.js', 'apply/auto-page.js'] }).catch(() => {});
+  chrome.scripting.executeScript({ target: { tabId }, files: engineFiles(job.site.id, 'proof', 'auto-submit', 'auto-page') }).catch(() => {});
 }
 chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status !== 'complete') return;

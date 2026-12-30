@@ -1,0 +1,109 @@
+{
+  "manifest_version": 3,
+  "name": "ATSHack: Tailor Your Resume to a Job",
+  "short_name": "ATSHack",
+  "version": "2.1.0",
+  "description": "Take the job posting you are looking at to ATSHack, add your resume, and get it tailored to that job. $1, no account needed.",
+  "homepage_url": "https://www.atshack.com/tailor/",
+  "minimum_chrome_version": "127",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Tailor my resume to this job",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://www.atshack.com/tailor/*"
+  ],
+  "optional_host_permissions": [
+    "https://www.linkedin.com/*",
+    "https://*.indeed.com/*",
+    "https://*.glassdoor.com/*",
+    "https://www.ziprecruiter.com/*",
+    "https://www.dice.com/*",
+    "https://workforcenow.adp.com/*",
+    "https://myjobs.adp.com/*",
+    "https://apply-jobs.apploi.com/*",
+    "https://jobs.ashbyhq.com/*",
+    "https://*.bamboohr.com/*",
+    "https://*.careerplug.com/*",
+    "https://jobs.dayforcehcm.com/*",
+    "https://job-boards.greenhouse.io/*",
+    "https://boards.greenhouse.io/*",
+    "https://job-boards.eu.greenhouse.io/*",
+    "https://careers.hireology.com/*",
+    "https://*.icims.com/*",
+    "https://*.applytojob.com/*",
+    "https://jobs.lever.co/*",
+    "https://jobs.eu.lever.co/*",
+    "https://*.oraclecloud.com/*",
+    "https://recruitingbypaycor.com/*",
+    "https://recruiting.paylocity.com/*",
+    "https://jobs.bswhealth.com/*",
+    "https://jobs.merck.com/*",
+    "https://jobs.ssmhealth.com/*",
+    "https://careers.bonsecours.com/*",
+    "https://careers.cisco.com/*",
+    "https://careers.dhl.com/*",
+    "https://careers.gehealthcare.com/*",
+    "https://careers.gene.com/*",
+    "https://careers.justeattakeaway.com/*",
+    "https://careers.rtx.com/*",
+    "https://careers.truist.com/*",
+    "https://talent.lowes.com/*",
+    "https://www.jobs-ups.com/*",
+    "https://jobs.smartrecruiters.com/*",
+    "https://*.successfactors.com/*",
+    "https://*.successfactors.eu/*",
+    "https://*.sapsf.com/*",
+    "https://*.sapsf.eu/*",
+    "https://*.ns2cloud.com/*",
+    "https://*.taleo.net/*",
+    "https://recruiting.ultipro.com/*",
+    "https://recruiting2.ultipro.com/*",
+    "https://recruiting.ultipro.ca/*",
+    "https://*.rec.pro.ukg.net/*",
+    "https://apply.workable.com/*",
+    "https://*.myworkdayjobs.com/*",
+    "https://*.myworkdaysite.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.atshack.com/tailor/*"
+      ],
+      "js": [
+        "page/tailor.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://www.atshack.com/account*"
+    ]
+  },
+  "optional_permissions": [
+    "notifications"
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnQ3mVRXt9CvQMUs1f4sSn9eJ43eFtM7xA8xeVfY0XFCD61IqmlcYcrRliKsJzP6E0D7/HG08oq4padgKs2SHMgDMYv1q9iPWkyI2ghrqwuLfIVXtVkXI82yO9wYBsEYamuauJ8Tt/kxloXpAdk3sKvCOfRFBaBPdMspDjIZCtzuseIWWJuBoHHTzzuZaIzxdXLPUGEtAiebQ5ustqjH7NqB6VzN4uzdjlHQiZB0mz6eRPOqcYmYjCrLOyAhAJet/Epc6rjQPPpX28DPi0duhUY62xPUzRlLdULf7o4mF8ytlI7eCaCqDcL20SgxlLYtWthSPg+T6dpi+ZZfgyBxaswIDAQAB"
+}

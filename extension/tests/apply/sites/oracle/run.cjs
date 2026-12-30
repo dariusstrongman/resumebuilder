@@ -11,7 +11,7 @@ const same = (a, b) => String(a).toLowerCase().replace(/\s+/g, ' ').trim() === S
 const digits = (text) => String(text).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 
 // what Oracle needed is in the shared engine now
-const engine = () => ['person.js', 'sites/oracle.js', 'fill.js'].map((name) => fs.readFileSync(path.join(SRC, name), 'utf8'));
+const engine = () => require('../../engine.cjs').code('oracle');
 
 // what the page shows for a field, read by the test itself and not by our code
 const look = (page, fields) => page.evaluate((fields) => {

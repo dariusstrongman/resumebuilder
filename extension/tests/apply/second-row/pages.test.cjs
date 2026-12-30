@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const engine = require('./engine.cjs'), t = require('../tally.cjs')('second row pages'), people = require('./people.cjs');
 const EXE = process.env.CHROME || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
-const code = (id) => ['person.js', `sites/${id}.js`, 'fill.js', 'answers.js', 'proof.js'].map(engine.read);
+const code = (id) => require('../engine.cjs').code(id, 'proof');
 
 // ---- links: [link, the page we open, or ''] ----
 const P = 'https://recruitingbypaycor.com/career/', T = 'https://harborco.taleo.net/careersection/', I = 'https://careers-harborco.icims.com/jobs/', F = 'https://career4.successfactors.com/career', M = 'https://myjobs.adp.com/harborco/cx/';

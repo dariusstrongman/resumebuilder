@@ -3,7 +3,7 @@
 const { MORE, Company, World, application, uuid, link, ask, shape, FORM, ANSWERS, people, report, sleep } = require('./world.cjs');
 const settle = (now) => now.jobs.every((job) => !['waiting', 'working'].includes(job.state));
 const finished = (w) => w.store(() => chrome.storage.local.get('auto').then(({ auto }) => { auto.run.state = 'done'; return chrome.storage.local.set({ auto }); }));
-const FILES = ['person', 'sites/greenhouse', 'fill', 'answers', 'proof', 'auto-submit', 'auto-page'].map((file) => `apply/${file}.js`);
+const FILES = require('./engine.cjs').files('greenhouse', 'proof', 'auto-submit', 'auto-page').map((file) => 'apply/' + file);
 let n = 1000;
 
 const cases = {

@@ -1,0 +1,30 @@
+body{width:auto}
+header,main{max-width:620px;margin:0 auto}
+main{padding-bottom:48px}
+main footer{margin:18px 0;padding:14px 16px;border:1px solid var(--line-2);border-radius:14px}
+h2{margin:28px 0 4px;font:600 21px/26px Newsreader,Georgia,serif}
+.how{margin:0;padding:0 0 0 18px;color:var(--ink-2)}
+.how li{margin:0 0 6px;text-wrap:pretty}
+#facts label{display:grid;grid-template-columns:1fr 210px;gap:16px;align-items:center;margin:0;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);font-size:15px}
+select{width:100%;height:40px;padding:0 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--page);color:var(--ink);font:400 14px/20px Figtree,system-ui,sans-serif}
+#limit{width:120px}
+#skip,#titles,#places{height:84px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two select,.two input{margin-top:6px}
+.yes{margin-top:16px;padding:16px;border:1px solid var(--line-2);border-radius:14px}
+.yes p{margin:0 0 10px;color:var(--ink-2);text-wrap:pretty}
+.yes strong{color:var(--ink)}
+[hidden]{display:none!important}
+#stop{margin:0 0 18px}
+@media (max-width:480px){#facts label{grid-template-columns:1fr;gap:6px}}
+.jobs{margin:0 0 18px;padding:0;list-style:none;border-top:1px solid var(--line)}
+.jobs li{border-bottom:1px solid var(--line)}
+.jobs label{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;margin:0;padding:12px 0;color:var(--ink);font-size:15px;cursor:pointer}
+.jobs input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--on)}
+.jobs b{display:block}
+.jobs span span{display:block;color:var(--ink-2);font-weight:400}
+.main:disabled{opacity:.55;cursor:default}
+.pick{margin:0 0 12px;padding:0;border:0}
+.pick legend{margin:0 0 6px;padding:0;color:var(--ink-2);font-size:13px;font-weight:600}
+.pick label{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;margin:0;padding:8px 0;color:var(--ink);font-size:15px;font-weight:400}
+.pick input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--on)}

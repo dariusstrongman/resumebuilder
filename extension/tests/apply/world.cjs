@@ -1,8 +1,8 @@
 // An invented company with a server that counts every application it gets, and a Chrome that can be killed. Used by auto.test.cjs.
 const fs = require('fs'), os = require('os'), path = require('path');
 // always built from the source that is here, so an old build can never be what is tested
-const BUILD = path.join(__dirname, '../../../extension-build/unpacked-apply');
-require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [path.join(__dirname, '../../build.py'), '--apply'], { stdio: ['ignore', 'ignore', 'inherit'] });
+const BUILD = path.join(__dirname, '../../../extension-build/unpacked-apply-tests');
+require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [path.join(__dirname, '../../build.py'), '--apply', '--tests'], { stdio: ['ignore', 'ignore', 'inherit'] });
 // the permission question has its own test (flow.test.cjs). Here the two systems are allowed from the start, in a copy of the build
 const COPY = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-build-'));
 fs.cpSync(BUILD, COPY, { recursive: true });
@@ -11,6 +11,7 @@ manifest.host_permissions.push('https://careers.hireology.com/*', 'https://job-b
 // one invented system with a form of several pages, only in this copy
 fs.copyFileSync(path.join(__dirname, 'steps.site.js'), COPY + '/apply/sites/steps.js');
 fs.appendFileSync(COPY + '/apply/sites/index.js', "import './steps.js';\n");
+fs.appendFileSync(COPY + '/apply/switches.js', 'applySwitches.steps = { autopilot: true };\n');
 fs.writeFileSync(COPY + '/manifest.json', JSON.stringify(manifest));
 process.env.BUILT = COPY;
 const { start, report, sleep } = require('../kit.cjs');

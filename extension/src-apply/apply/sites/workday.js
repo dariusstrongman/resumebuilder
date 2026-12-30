@@ -223,9 +223,9 @@ function savedFor(field, ctx) {
   if (field.list || !field.label || /reference|emergency/i.test(field.section)) return null;
   if (/^selfIdentified\w*--(name|employeeId|dateSignedOn)/.test(field.code) || (kindOf(ctx.step) === 'private' && /^(name|date|today's date|signature|employee id.*)$/.test(canon(field.label)))) return null;   // a signature
   if (field.kind === 'box' && !field.notice) return null;   // a lone tick with nothing that says what it means
-  const hits = ctx.answers.filter((each) => canon(each?.ask) === canon(field.ask)), values = new Set(hits.map((each) => JSON.stringify(each.answer)));
-  if (values.size !== 1) return null;
-  const { answer } = hits[0];
+  const all = ctx.tools.match.saved(field.ask, true);   // the one matcher. The notice above a box is part of its question here
+  if (!all) return null;
+  const answer = all.length > 1 ? all : all[0];
   if (Array.isArray(answer)) return field.kind === 'boxes' && answer.length ? { all: answer, ok: (now) => now.length === answer.length && answer.every((each) => now.some((other) => canon(other) === canon(each))) } : null;
   if (typeof answer !== 'string' || !tidy(answer)) return null;
   if (field.kind === 'box') return canon(answer) === 'yes' ? tick(true) : null;
@@ -264,8 +264,9 @@ function wanted(field, ctx) {
     const as = { text: 'text', long: 'long', list: 'select', prompt: 'pick' }[field.kind];
     if (!as) return null;
     const item = { el: field.box, kind: as, ask: field.label, section: '', name: '' }, what = ctx.tools.decide(item);   // the engine's own short list of questions, and its list of what is never ours
-    const want = what.key && !/File$/.test(what.key) ? ctx.tools.valueOf(what.key, 0, me, item) : null;
-    if (!want) return null;
+    let want = what.key && !/File$/.test(what.key) ? ctx.tools.valueOf(what.key, 0, me, item) : null;
+    if (!want && !field.notice) want = ctx.tools.match({ ...item, never: what.never });   // what they answered once in our settings
+    if (!want || want.resolve) return null;   // a rule needs all choices, and this page shows them only when a list is open
     return as === 'text' || as === 'long' ? (what.key === 'phone' ? phone(me, '1') : /linkedin|github|website/.test(what.key) ? link(want.text) : exact(want.text)) : { text: want.text || '', best: (now) => want.test(tidy(now)), ok: (now) => want.test(tidy(now)) || !!want.also?.(tidy(now)) };
   }
   if (step !== 'info' && step !== 'experience') return null;
@@ -525,7 +526,7 @@ async function run(input, tools, turn = 0) {
   if (kindOf(step) === 'review') { where(); return report; }
   const errors = errorsNow().join(' | ');
   if (errors) accepted.set(errors, (accepted.get(errors) || 0) + 1);   // seen, and gone through again below. The same one a third time is the person's
-  const ctx = { me, resume, letter, step, tools, answers: Array.isArray(saved.answers) ? saved.answers : [], map: {}, missing: [], files: new Map() };
+  const ctx = { me, resume, letter, step, tools, map: {}, missing: [], files: new Map() };
   const here = () => stepName() === step && !stop();
   const nowhere = new Set(), tries = new Map();
   if (kindOf(step) === 'experience') {
