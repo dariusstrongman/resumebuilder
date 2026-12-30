@@ -607,7 +607,7 @@ Where it falls short: you need an account, and pack credits run out after one to
 
 ### 3. Teal: free builder and job tracker
 
-Teal combines a resume builder, a job tracker and a Chrome extension. The free plan covers unlimited resumes and job tracking. Teal+ removes the AI limits for $13 a week, $29 every 30 days, $79 every 90 days or $179 a year (as of Dec 30, 2026).
+Teal combines a resume builder, a job tracker and a Chrome extension. The free plan covers unlimited resumes and job tracking. Teal+ removes the AI limits for $13 a week, $29 every 30 days, $79 every 90 days or $179 a year (yearly price checked December 29, 2026; the others December 30).
 
 Where it falls short: the free AI credits run out quickly, and the free plan shows only the top 5 matched keywords. You need an account.
 
@@ -901,7 +901,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -1071,7 +1071,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - Keywords that get interviews
 
@@ -1163,7 +1163,7 @@ Related
 
 - Free ATS resume grader
 
-- Free keyword extractor
+- Resume-to-Job Check
 
 - How ATS systems actually work
 
@@ -1211,7 +1211,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -1263,7 +1263,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -1319,7 +1319,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -1451,7 +1451,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -1507,7 +1507,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -1723,7 +1723,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -1803,7 +1803,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -1863,7 +1863,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -1919,7 +1919,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -2045,7 +2045,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -2093,7 +2093,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -2299,7 +2299,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -2441,7 +2441,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -2557,7 +2557,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -2615,7 +2615,7 @@ Related
 
 - Free ATS resume grader
 
-- JD keyword extractor
+- Resume-to-Job Check
 
 - What is an ATS?
 
@@ -3621,7 +3621,7 @@ Each term belongs where a reader can see you use it: once in Skills, and again i
 
 - Bilingual Skills, naming both languages
 
-Not sure which terms a posting stresses? The free Keyword Extractor lists them from the pasted posting and runs in your browser.
+Not sure which terms a posting stresses? The free Resume-to-Job Check lists them from the pasted posting and runs in your browser.
 
 Bullets
 
@@ -4635,7 +4635,7 @@ Use the O*NET Military Crosswalk, published by the U.S. Department of Labor. Che
 
 #### Fill the numbers from your records
 
-The free Keyword Extractor pulls the terms out of a pasted posting if you want a quick list for step 3.
+The free Resume-to-Job Check pulls the terms out of a pasted posting if you want a quick list for step 3.
 
 Rank and title
 
@@ -5507,7 +5507,7 @@ No match
 
 ### What if no example matches my job?
 
-Use the closest role guide for its layout and take the keywords from your own posting. The free Keyword Extractor lists the terms in a posting, and the tailoring guide shows how to place them. To see where your own resume stands, the free grader needs no sign-up and takes a PDF or Word file up to 5 MB, or pasted text, five times a day.
+Use the closest role guide for its layout and take the keywords from your own posting. The free Resume-to-Job Check lists the terms in a posting, and the tailoring guide shows how to place them. To see where your own resume stands, the free grader needs no sign-up and takes a PDF or Word file up to 5 MB, or pasted text, five times a day.
 
 Free tool
 
@@ -6451,7 +6451,7 @@ No. Name the automation platform, the CRM, your analytics tool and the two ad pl
 
 ##### Which keywords from a marketing posting should I copy?
 
-Paste the posting into the free Keyword Extractor, then check each term against your resume. Use only the terms that are true for you.
+Paste the posting into the free Resume-to-Job Check, then check each term against your resume. Use only the terms that are true for you.
 
 ##### Does ATSHack handle product marketing manager roles too?
 
@@ -6715,7 +6715,7 @@ Limits
 
 ### When does this keyword advice not apply?
 
-Read the posting first and let it win over any list, ours included. A product marketing manager, technical program manager or growth marketing posting uses a different term set, so mirror the terms it names. A referral or a direct note to the hiring manager skips the keyword screen, but the resume still gets read afterwards, so the bullets still need numbers. The Keyword Extractor lists the terms in a posting, and the tailoring guide shows how to match them without stretching the truth. For agile vocabulary, see the Agile skills page.
+Read the posting first and let it win over any list, ours included. A product marketing manager, technical program manager or growth marketing posting uses a different term set, so mirror the terms it names. A referral or a direct note to the hiring manager skips the keyword screen, but the resume still gets read afterwards, so the bullets still need numbers. The Resume-to-Job Check lists the terms in a posting, and the tailoring guide shows how to match them without stretching the truth. For agile vocabulary, see the Agile skills page.
 
 ### Hannah Lee’s Product Manager resume, in words
 
@@ -7127,7 +7127,7 @@ Yes. Keep your real title, lead with your sales against the team and your rank, 
 
 ##### How do I pull the sales keywords out of a posting?
 
-Paste the posting into the free Keyword Extractor, then keep the terms that are true for you. The tailoring guide shows what to do next.
+Paste the posting into the free Resume-to-Job Check, then keep the terms that are true for you. The tailoring guide shows what to do next.
 
 ##### Does ATSHack handle SDR and BDR resumes too?
 
@@ -7185,7 +7185,7 @@ Each keyword below sits in the place a screen is most likely to look for it. Nin
 
 - Docker Skills block
 
-GraphQL, CI/CD, Git and system design are common in postings but are not on Nina's resume, so she does not list them. Add a keyword only after you have used it, and put it in a bullet, not only in the Skills block. Use the Keyword Extractor to pull the exact terms from your posting.
+GraphQL, CI/CD, Git and system design are common in postings but are not on Nina's resume, so she does not list them. Add a keyword only after you have used it, and put it in a bullet, not only in the Skills block. Use the Resume-to-Job Check to pull the exact terms from your posting.
 
 Posting to resume
 
@@ -8585,7 +8585,7 @@ No. A certification is a separate line. The Salesforce guide and the project man
 
 ##### Where do I start if the posting names several of these skills?
 
-Open the guide for the first skill the posting names, then paste the posting into the Keyword Extractor to see every word it scans for.
+Open the guide for the first skill the posting names, then paste the posting into the Resume-to-Job Check to see every word it scans for.
 
 Your resume, for this posting.
 
@@ -10625,7 +10625,7 @@ Use the posting's own grade and subject words wherever they match your record. L
 
 - Coach, club sponsor an Activities line with student counts
 
-To pull the exact words out of a posting, paste it into the free Keyword Extractor. It runs in your browser and uploads nothing.
+To pull the exact words out of a posting, paste it into the free Resume-to-Job Check. It runs in your browser and uploads nothing.
 
 Student results
 
@@ -11897,7 +11897,7 @@ Teal is a job-search platform with a resume builder and a job tracker. Its free 
 
 ### How much does Teal cost?
 
-Teal is free to start. Teal+ costs $13 every 7 days, $29 every 30 days, $79 every 90 days or $179 a year (as of Dec 30, 2026). The free plan includes unlimited resumes and job tracking, with a small number of AI credits: 5 for resume bullets, 2 for summaries and 2 for cover letters.
+Teal is free to start. Teal+ costs $13 every 7 days, $29 every 30 days, $79 every 90 days or $179 a year (yearly price checked December 29, 2026; the others December 30). The free plan includes unlimited resumes and job tracking, with a small number of AI credits: 5 for resume bullets, 2 for summaries and 2 for cover letters.
 
 - Plan | Price | AI writing
 
@@ -11913,7 +11913,7 @@ Teal is free to start. Teal+ costs $13 every 7 days, $29 every 30 days, $79 ever
 
 - ATSHack, one resume | $1 once | One resume rewritten for one posting
 
-Source: Teal’s pricing page, checked December 30, 2026. That page lists the weekly, 30-day and 90-day prices. We saw the $179 yearly price inside a free Teal account on December 29, 2026, so look for it after you sign in. Prices change, so confirm before you pay.
+Source: Teal’s pricing page, checked December 30, 2026. That page lists the weekly, 30-day and 90-day prices. The $179 yearly price is shown inside a free Teal account, checked December 29, 2026, so look for it after you sign in. Prices change, so confirm before you pay.
 
 ### Is the Teal resume builder free?
 
@@ -11921,7 +11921,7 @@ Yes. You can create unlimited resumes and track unlimited jobs on the free plan.
 
 #### What does the free plan keep hidden?
 
-Most of the keyword match. Teal’s pricing page says the free plan shows the top 5 keywords for a job. In a free account on December 29, 2026, we saw 5 of 15 matched skills. The other 10 stayed hidden until you upgrade.
+Most of the keyword match. Teal’s pricing page says the free plan shows the top 5 keywords for a job. In a free account we saw 5 of 15 matched skills (checked December 29, 2026). The other 10 stayed hidden until you upgrade.
 
 If you only want the full list of skills in a posting, our Resume-to-Job Check shows it free with no sign up. Upplai also shows its full score free, with 200 scans a month and a free account (checked December 30, 2026).
 
@@ -11987,7 +11987,7 @@ Hover or focus a Teal feature to see ATSHack’s honest counterpart. Taken from 
 
 ### Pricing: pay per resume or pay for a period
 
-Teal+ is $29 every 30 days or $179 a year (as of Dec 30, 2026) for unlimited AI tools and a tracker. ATSHack is $1 per resume, or $5 for ten. For one or two openings, paying per resume costs less. If you apply daily and want everything in one dashboard, Teal may suit you better.
+Teal+ is $29 every 30 days or $179 a year (yearly price checked December 29, 2026; the others December 30) for unlimited AI tools and a tracker. ATSHack is $1 per resume, or $5 for ten. For one or two openings, paying per resume costs less. If you apply daily and want everything in one dashboard, Teal may suit you better.
 
 ATSHack Pro is $99 a year or $15 a month, with a tracker, up to 50 tailored resumes a month and a cover letter with each. Teal+ costs more but covers more: a full builder, a Chrome extension and LinkedIn tools.
 
@@ -12763,7 +12763,7 @@ Related
 
 - Tailor a resume to a posting
 
-- Free keyword extractor
+- Resume-to-Job Check
 
 - Follow-up email examples
 
@@ -12881,7 +12881,7 @@ Some of this has been true for a while. It may still be new to you if you last a
 
 - Forms take time. New York’s labor department says to plan on 45 minutes to an hour for an online application. Keep your job dates and references in one file so you can copy them.
 
-- Fake job texts are a known scam. The Federal Trade Commission says to ignore unexpected texts about jobs and never pay to get one.
+- Fake job texts are a known scam. The FBI says to be careful with job offers you did not ask for and never send money to an employer.
 
 ### What matters less than you think
 
@@ -12958,54 +12958,6 @@ Invented posting. The one term her resume does not have is Workday, so it is not
 ### Sample administrative assistant resume for a college facilities office
 
 Sample resume. This person is invented. The college, her employers and every count are made up too.
-
-Renata Kowalski
-
-Administrative Assistant
-
-Toledo, OH | 419-555-0142 | renata.kowalski@example.com
-
-Summary
-
-Administrative assistant with 7 years in utility and supply offices. Supports 3 managers, matches about 90 vendor invoices a month to purchase orders, and takes safety committee minutes. Ohio notary public.
-
-Experience
-
-Swan Creek Utility District, Toledo, OH
-
-- Enter purchase requisitions in Munis and match about 90 vendor invoices a month to purchase orders before they go to accounts payable.
-
-- Keep Outlook calendars for 3 managers, about 15 meetings a week, and book the room and send the agenda for each.
-
-- Answer the department’s shared inbox, about 40 emails a day, and send repair requests to the right crew the same day.
-
-- Take minutes for the monthly safety committee and send them out, usually within 2 business days.
-
-- Moved 6 years of paper contracts into SharePoint with one naming rule, so staff no longer go to the basement for files.
-
-- Serve as the office notary, mostly for easement forms and contractor affidavits.
-
-Harborview Dental Supply, Perrysburg, OH
-
-- Entered about 50 customer orders a day in QuickBooks.
-
-- Answered a 6-line phone and greeted about 20 visitors a day.
-
-- Ordered supplies on a $600 monthly budget and changed toner vendors, which cut the monthly bill by about $90.
-
-Skills
-
-Office systems: Outlook, SharePoint, Munis, QuickBooks, Word (mail merge), Excel (pivot tables, XLOOKUP)
-
-Office work: Purchase requisitions, invoice matching, calendars, meeting minutes, multi-line phones
-
-Notary: Notary public, State of Ohio, commission expires May 2029
-
-Typing: 68 net words per minute, tested Nov 2026
-
-Education
-
-Glass City Technical College, Toledo, OH
 
 ### What each part of Renata’s resume is doing
 
@@ -13177,55 +13129,7 @@ This employer is invented. The resume below answers this posting.
 
 ### The sample: one cashier, one grocery posting
 
-The posting at the top asks for WIC, EBT, a clean drawer count and weekend work. This resume puts those four in view before the first job title.
-
-Sample resume. This person is invented.
-
-Tamika Boyd
-
-Cashier
-
-Dayton, OH | 937-555-0142 | tamika.boyd@example.com
-
-Summary
-
-Grocery cashier on full-service, express and self-checkout lanes since June 2023. Takes cash, coupons, EBT and WIC. Drawer within $2 on nearly every count this year. Can work evenings, weekends and holidays.
-
-Experience
-
-Miller's Fresh Market, Dayton, OH
-
-- Ring up about 150 customers on an 8-hour Saturday shift, on full-service and express lanes.
-
-- Count the drawer at the start and end of each shift; within $2 on nearly every count this year.
-
-- Take cash, cards, checks, coupons, EBT and WIC.
-
-- Watch 6 self-checkout machines, clear errors and help customers finish.
-
-- Check ID for beer, wine and tobacco.
-
-- Handle returns and rain checks at the service desk.
-
-- Showed 5 new cashiers how to use produce codes and ring up WIC.
-
-- Clean the lane and restock bags and the candy rack.
-
-Corner Grill Burgers, Dayton, OH
-
-- Took counter and drive-thru orders and handled cash and cards.
-
-- Counted the till with the shift lead at close.
-
-- Cleaned the dining room and stocked cups and sauces.
-
-Education
-
-Stonecreek High School, Dayton, OH
-
-Skills
-
-Cash register, POS, produce codes (PLU), WIC, EBT, returns, bagging, customer service
+The posting at the top asks for WIC, EBT, a clean drawer count and weekend work. This resume puts those four in view before the first job title. This person is invented.
 
 Use your own facts and numbers. If your store never showed you a number, leave it out.
 
@@ -13455,50 +13359,6 @@ Naomi wants to leave a managed security provider for one company's own team. The
 
 Sample resume. This person is invented.
 
-Naomi Feldt
-
-Cybersecurity Analyst | CySA+ | SC-200
-
-Raleigh, NC | 919-555-0164 | naomi.feldt@example.com
-
-Professional Summary
-
-SOC analyst who moved up from systems administration. Investigates escalated alerts in Microsoft Sentinel and Defender for Endpoint for 14 client networks and led 31 confirmed incidents in 2026. Seeking a Cybersecurity Analyst role on an in-house team.
-
-Professional Experience
-
-- Investigate about 30 escalated alerts a week in Microsoft Sentinel and Defender for Endpoint across 14 client networks.
-
-- Led 31 confirmed incidents in 2026, mostly phishing and stolen session tokens: isolated hosts, revoked sessions, kept evidence and wrote the client timeline.
-
-- Wrote the incident response playbook for compromised accounts; median time to contain went from 70 minutes to 25.
-
-- Tuned 23 KQL detection rules and mapped each to MITRE ATT&CK. One impossible-travel rule went from about 60 false positives a week to 9.
-
-- Triaged about 45 alerts a shift on a rotation that included nights, and escalated with a scope, a timeline and a next step.
-
-- Worked a reported phishing queue of about 120 messages a week: checked headers and links, pulled copies from other mailboxes and blocked senders.
-
-- Wrote a PowerShell script that gathers a user's recent sign-ins, saving about 10 minutes per account alert.
-
-- Patched 60 Windows servers and 340 workstations every month and tracked each exception.
-
-- Ran monthly Nessus vulnerability scans; closed 118 of 130 critical and high findings within 30 days and logged an owner and date for the other 12.
-
-- Rolled out MFA to 340 staff in 10 weeks.
-
-Certifications
-
-Skills
-
-Detection and response: Microsoft Sentinel, Defender for Endpoint, KQL, incident response, phishing analysis, MITRE ATT&CK
-
-Vulnerability work: Nessus, patching, exception tracking
-
-Systems: Windows Server, Entra ID, PowerShell, TCP/IP, DNS
-
-Education
-
 The posting (invented)
 
 Cybersecurity Analyst
@@ -13605,31 +13465,31 @@ What employers ask for
 
 O*NET leans more toward a degree. For information security analysts, 53% of the people it surveyed said a new hire needs a bachelor's degree, 23% said a certificate taken after one, and 13% said an associate degree. It lists a 2025 median pay of $129,180. That figure covers all levels. Dragos lists $68,000 for its associate analyst.
 
-The 12 postings, SOC first, then vulnerability, then compliance. Links die when jobs fill:
+The 12 postings, SOC first, then vulnerability, then compliance. All read on December 30, 2026. A link stops working when the job is filled:
 
-- SpaceX, Security Analyst (Threat Detection), Palo Alto, CA, posted Nov 24
+- SpaceX, Security Analyst (Threat Detection), Palo Alto, CA
 
-- SpaceX, Sr. Security Analyst, Redmond, WA, posted Sep 21
+- SpaceX, Sr. Security Analyst, Redmond, WA
 
-- Vast, Information Security Analyst, Long Beach, CA, posted Nov 10
+- Vast, Information Security Analyst, Long Beach, CA
 
-- Dragos, Associate OT Security Analyst, US remote, posted Dec 14
+- Dragos, Associate OT Security Analyst, US remote
 
-- Dragos, Staff OT Security Analyst, US, posted Dec 8
+- Dragos, Staff OT Security Analyst, US
 
-- WINTrio, SOC Analyst, US remote, federal clients, posted Jul 7
+- WINTrio, SOC Analyst, US remote, federal clients
 
-- SpaceX, Security Analyst (Vulnerability Management), Starbase, TX, posted Dec 9
+- SpaceX, Security Analyst (Vulnerability Management), Starbase, TX
 
-- Amazon, Vulnerability Management Analyst, Herndon, VA, posted Oct 27
+- Amazon, Vulnerability Management Analyst, Herndon, VA
 
-- Everpure (Pure Storage), Security Analyst, Compliance, Lehi, UT, posted Nov 16
+- Everpure (Pure Storage), Security Analyst, Compliance, Lehi, UT
 
-- Betterment, Sr. Information Security Analyst, New York, posted Sep 30
+- Betterment, Sr. Information Security Analyst, New York
 
-- SpaceX, Sr. Security Analyst, Third Party Risk, New York, posted Nov 30
+- SpaceX, Sr. Security Analyst, Third Party Risk, New York
 
-- Lambda, Senior Security GRC Analyst, San Francisco, posted Dec 21
+- Lambda, Senior Security GRC Analyst, San Francisco
 
 Certifications and terms
 
@@ -13716,56 +13576,6 @@ The full sample
 Ruben went from apprentice electrician to cabling to the data hall. The resume answers the invented posting below it.
 
 Sample resume. This person is invented.
-
-Ruben Castellano
-
-Data Center Technician | CompTIA Network+
-
-Columbus, OH | 614-555-0137 | ruben.castellano@example.com
-
-Professional Summary
-
-Data center technician with 6 years of hands-on work: electrical first, then structured cabling, now break/fix in a colocation site. Works 620 cabinets across 2 data halls and takes on-call. Seeking a Data Center Technician role in New Albany.
-
-Professional Experience
-
-- Close about 25 tickets a week in Jira across 2 data halls and 620 cabinets: drive, DIMM, power supply and optic swaps, cable traces and customer remote hands.
-
-- On servers we manage for customers, confirm the failed part with iDRAC, iLO and the Linux command line (ipmitool, smartctl, dmesg) before opening the chassis.
-
-- Racked, cabled and labeled 84 servers and 12 top-of-rack switches for one customer move-in with a crew of 3, in 11 days, with no failed links at handoff.
-
-- Clean and scope fiber, read light levels with a power meter and swap optics before calling the network team; layer 1 escalations fell from about 9 a month to 3.
-
-- Run the RMA shelf: log, ship and match serial numbers on about 15 parts a month, with no late-return charges in 2026.
-
-- Wrote 6 standard operating procedures, including optic cleaning and hot-swap drives. On call 1 week in 4 with a 30-minute arrival time.
-
-- Pulled, terminated and tested Cat6A and fiber in 9 buildings, 3 of them live data halls.
-
-- Certified about 2,600 copper links with a Fluke DSX tester; 98% passed on the first test.
-
-- Built overhead ladder tray and MPO trunk runs, labeled both ends and turned in as-built drawings.
-
-- Led 2 helpers on night cutovers.
-
-- Ran conduit and pulled branch circuits on 4 commercial builds under a journeyman electrician.
-
-- Applied lockout/tagout before panel work and kept the material count for a crew of 6.
-
-Skills
-
-Hardware: rack and stack, drive, DIMM, power supply and optic swaps, RMA, inventory, iDRAC, iLO
-
-Cabling: Cat6A, single-mode and OM4 fiber, MPO, Fluke DSX tester, fiber scope, power meter
-
-Systems: Linux command line (ipmitool, smartctl, dmesg), Jira
-
-Safety: lockout/tagout, server lift, 50 lb lifts
-
-Certifications
-
-Education
 
 The posting (invented)
 
@@ -13867,31 +13677,31 @@ We read 12 US postings from 7 employers on December 30, 2026. Five are from Spac
 
 Only two of the 12 mention a college degree, and both treat it as preferred. The government job database does not help much here. Searching O*NET for "data center technician" gives no page with that name. The nearest useful one is computer network support specialists, which leans toward routers and software. Use the posting for your wording.
 
-The postings we read (they come down when filled):
+The postings we read (on December 30, 2026; a link stops working when the job is filled):
 
-- CoreWeave, Data Center Technician, Cincinnati, OH, posted Dec 23
+- CoreWeave, Data Center Technician, Cincinnati, OH
 
-- Nebius, Associate Data Center Technician, Minnesota, posted Oct 21
+- Nebius, Associate Data Center Technician, Minnesota
 
-- Nebius, Data Center Technician, Kansas City, MO, posted Sep 17
+- Nebius, Data Center Technician, Kansas City, MO
 
-- SpaceX, Data Center Technician, Bastrop, TX, posted Dec 29
+- SpaceX, Data Center Technician, Bastrop, TX
 
-- SpaceX, Data Center Operations Technician, Memphis, TN, posted Nov 30
+- SpaceX, Data Center Operations Technician, Memphis, TN
 
-- SpaceX, Data Center Operations Technician, nights, Atlanta, GA, posted Dec 8
+- SpaceX, Data Center Operations Technician, nights, Atlanta, GA
 
-- SpaceX, Data Center Facilities Technician, Hawthorne, CA, posted Dec 28
+- SpaceX, Data Center Facilities Technician, Hawthorne, CA
 
-- SpaceX, Data Center Fiber Technician, Starbase, TX, posted Dec 7
+- SpaceX, Data Center Fiber Technician, Starbase, TX
 
-- Crusoe, Data Center Hardware Technician, Springfield, OH, posted Sep 22
+- Crusoe, Data Center Hardware Technician, Springfield, OH
 
-- Lambda, Data Center Operations System Engineer, Kansas City, MO, posted Sep 21
+- Lambda, Data Center Operations System Engineer, Kansas City, MO
 
-- Cloudflare, Data Center Operations Engineer, US sites, posted Nov 10
+- Cloudflare, Data Center Operations Engineer, US sites
 
-- Amazon, Data Center Operations Technician, Floydada, TX, posted Dec 29
+- Amazon, Data Center Operations Technician, Floydada, TX
 
 Certifications and terms
 
@@ -13947,7 +13757,7 @@ Mistakes
 
 ##### Can I get a data center technician job with no data center experience?
 
-Yes, some postings are open to it. CoreWeave's December 2026 posting accepts coursework in hardware, and Amazon's asks for one year of server hardware troubleshooting or data center operations. Lead with hands-on hardware, cabling or electrical work.
+Yes, some postings are open to it. CoreWeave's posting, read December 30, 2026, accepts coursework in hardware, and Amazon's asks for one year of server hardware troubleshooting or data center operations. Lead with hands-on hardware, cabling or electrical work.
 
 ##### Do I need a degree to work in a data center?
 
@@ -13984,60 +13794,6 @@ Invented posting. She has built board books in OnBoard, not Diligent, so Diligen
 ### Sample executive assistant resume: COO support to the CEO’s office
 
 Sample resume. This person is invented. No company, deal or dollar figure in it is real.
-
-Simone Achterberg
-
-Executive Assistant | CAP
-
-St. Paul, MN | 612-555-0142 | simone.achterberg@example.com
-
-Summary
-
-Executive assistant with 6 years supporting a COO and General Counsel and 10 years in office support overall. Owns two calendars across 4 time zones, the quarterly board book, and minutes for the board and audit committee.
-
-Experience
-
-Ridgeway Cold Storage, St. Paul, MN (11 warehouses)
-
-- Own two calendars across 4 time zones, about 45 meetings a week, and hold two work blocks a week for each leader that no one books over.
-
-- Build the quarterly board book in OnBoard from 7 department heads and send it 7 days ahead, on time for the last 12 meetings.
-
-- Take minutes for 4 board and 4 audit committee meetings a year, with a draft to the General Counsel in 3 business days.
-
-- Plan about 30 trips a year, including about 5 with international travel, covering visas, cars and a backup flight.
-
-- Handled calendars and documents for a 2023 acquisition that 6 people in the company knew about before it was announced, and kept it confidential.
-
-- Track action items from the weekly meeting of 9 leaders and send the open list every Friday.
-
-- Submit monthly expense reports in SAP Concur; cleared a 4-month backlog in the first 6 weeks.
-
-- Run the annual leadership offsite for 24 people; finished $2,100 under a $38,000 budget in 2025.
-
-Pell & Orchard Insurance Services, Minneapolis, MN
-
-- Supported the VP of Finance and a team of 14 with calendars, travel and expenses.
-
-- Scheduled month-end close meetings and followed up on late numbers from 6 offices.
-
-Pell & Orchard Insurance Services, Minneapolis, MN
-
-- Ran the front desk and phones for an office of 80 people.
-
-- Took over booking for 5 conference rooms and was promoted after a year.
-
-Skills
-
-Executive support: Calendars, international travel, board books, minutes, action items, offsites, expense reports
-
-Software: Outlook, SAP Concur, OnBoard, PowerPoint, Excel, Word, Teams, Zoom
-
-Certification: Certified Administrative Professional (CAP), IAAP, earned Oct 2021, current through Oct 2027
-
-Education
-
-Lake Agassiz State University, Moorhead, MN
 
 ### What Simone kept, cut and left unsaid
 
@@ -14225,48 +13981,6 @@ Camille moved from accounting into FP&A, which is financial planning and analysi
 
 Sample resume. This person is invented.
 
-Camille Arceneaux
-
-Financial Analyst | FP&A
-
-Nashville, TN | 615-555-0173 | camille.arceneaux@example.com
-
-Professional Summary
-
-Financial analyst with 4 years in corporate finance and accounting. Owns the monthly forecast for $28M in operating expense and brought the average forecast miss down from 6.1% to 2.4%. Builds in Excel, SQL and Power BI. Seeking a Financial Analyst role in FP&A.
-
-Professional Experience
-
-- Own the monthly forecast and budget vs. actual review for 6 departments and $28M in annual operating expense; the average monthly miss fell from 6.1% in 2024 to 2.4% in 2026.
-
-- Traced a $310K freight overrun in Q1 2026 mostly to a fuel surcharge billed twice; the carrier credited $212K.
-
-- Built an Excel model of warehouse labor, driven by cases per hour, that compared overtime with a second shift. Leaders added the shift and overtime fell from $96K to $61K a month.
-
-- Replaced 9 Excel tabs with one Power BI report fed by SQL queries on NetSuite data; monthly reporting takes 1 day instead of 3.
-
-- Keep the headcount plan for 164 positions with HR: start dates, open roles and raises.
-
-- Present results and next-quarter risks to 6 department heads each month.
-
-- Prepared 22 reconciliations and about 35 journal entries at each month-end; helped cut the close from 8 business days to 6.
-
-- Wrote the monthly explanation for every P&L line that moved more than $10K and 5%.
-
-- Loaded actuals into Adaptive Planning for the first annual budget built there and fixed 140 account mapping errors.
-
-Education
-
-Certifications
-
-Skills
-
-Modeling and planning: Excel (XLOOKUP, SUMIFS, Power Query, scenario models), Adaptive Planning, rolling forecast, headcount planning
-
-Data and reporting: SQL, Power BI, NetSuite, PowerPoint
-
-Accounting: month-end close, accruals, variance analysis, GAAP
-
 The posting (invented)
 
 Financial Analyst, FP&A
@@ -14375,29 +14089,29 @@ We read 11 US postings from 10 employers on December 30, 2026. Most are in tech 
 
 One warning about O*NET. Its page for financial and investment analysts describes valuing companies, advising clients and pricing securities. None of the 11 postings we read is that job. They are budget, forecast and business partner roles. If you copy your wording from a general job description, you may describe the wrong work. The same page gives a 2025 median of $102,740 for the whole group.
 
-Postings read. Some will be gone when you click:
+Postings read. All on December 30, 2026. A link stops working when the job is filled:
 
-- Datadog, FP&A Analyst GTM, New York, posted Oct 22
+- Datadog, FP&A Analyst GTM, New York
 
-- Anduril, Financial Analyst, Corporate Finance, Costa Mesa, CA, posted Jul 27
+- Anduril, Financial Analyst, Corporate Finance, Costa Mesa, CA
 
-- Anduril, Financial Analyst II, Production, Costa Mesa, CA, posted Dec 18
+- Anduril, Financial Analyst II, Production, Costa Mesa, CA
 
-- SpaceX, Financial Analyst, Hawthorne, CA, posted Oct 26
+- SpaceX, Financial Analyst, Hawthorne, CA
 
-- Cohere Health, Financial Analyst, Commercial, US remote, posted Dec 7
+- Cohere Health, Financial Analyst, Commercial, US remote
 
-- Zoox, Financial Analyst, Foster City, CA, posted Dec 22
+- Zoox, Financial Analyst, Foster City, CA
 
-- Discord, Strategic Finance Analyst, San Francisco Bay Area, posted Nov 10
+- Discord, Strategic Finance Analyst, San Francisco Bay Area
 
-- MongoDB, Senior Financial Analyst, Austin, New York or Palo Alto, posted Dec 8
+- MongoDB, Senior Financial Analyst, Austin, New York or Palo Alto
 
-- Okta, Senior Financial Analyst, San Francisco, posted Dec 3
+- Okta, Senior Financial Analyst, San Francisco
 
-- Amazon, Financial Analyst, Central Finance, Irving, TX, posted Dec 15
+- Amazon, Financial Analyst, Central Finance, Irving, TX
 
-- Capital One, Principal Financial Analyst, McLean, VA, posted Dec 21
+- Capital One, Principal Financial Analyst, McLean, VA
 
 Certifications and terms
 
@@ -14486,52 +14200,6 @@ The full sample
 Paige works the phones at a managed services company and wants an in-house job. The posting that this resume answers comes right after it.
 
 Sample resume. This person is invented.
-
-Paige Whitcomb
-
-IT Support Specialist | CompTIA A+
-
-Grand Rapids, MI | 616-555-0118 | paige.whitcomb@example.com
-
-Professional Summary
-
-IT support technician with CompTIA A+ and 2 years on a managed services help desk, plus 2 years in a college computer lab. Handles about 90 tickets a week across Windows 11, Microsoft 365 and Entra ID, and solves 74% on the first contact. Seeking an IT Support Specialist role.
-
-Certifications
-
-Professional Experience
-
-- Resolve about 90 tickets a week in ConnectWise for 31 client companies by phone, chat and remote session: sign-in, Outlook, VPN, printers and Wi-Fi.
-
-- Solve 74% of tickets on the first contact, with a 4.8 out of 5 rating from 610 user surveys in 2026.
-
-- Set up 140 new hires in 2026: Entra ID account, Microsoft 365 license, groups, MFA and a tested laptop before day one.
-
-- Close accounts the same day someone leaves: block sign-in, end sessions, convert the mailbox and log the returned laptop.
-
-- Enrolled 85 Windows 11 laptops with Intune and Autopilot; hands-on setup went from 2 hours to 35 minutes each.
-
-- Wrote 18 knowledge base articles. The one on moving MFA to a new phone cut those calls from about 25 a month to 10.
-
-- Set up and test Teams conference rooms at 4 client offices during on-site visits.
-
-- Kept 64 lab PCs and 5 printers working across 3 rooms and reimaged the PCs between terms.
-
-- Helped about 20 students a shift with logins, file recovery and Office.
-
-- Set up phones and moved data for about 12 customers a shift.
-
-- Explained backups and passwords in plain words to customers who were upset about lost photos.
-
-Skills
-
-Systems: Windows 11, macOS, iOS, Microsoft 365, Entra ID, Intune, Autopilot, MFA
-
-Tickets and remote: ConnectWise, remote support, knowledge base articles
-
-Hardware and network: laptop repair and imaging, printers, Wi-Fi, VPN, DNS and DHCP basics, conference rooms
-
-Education
 
 The posting (invented)
 
@@ -14645,27 +14313,27 @@ We read 11 US postings from 10 employers on December 30, 2026, from tech compani
 
 The outlook is a reason to show more than password resets. O*NET puts computer user support specialists at a median of $61,860 a year in 2025. It projects a decline in jobs through 2035, with about 39,700 openings a year still expected. Device management, account security and good documentation are the parts of the job that lead to the next one.
 
-Postings we read. They come down once filled:
+Postings we read. All on December 30, 2026. A link stops working when the job is filled:
 
-- Chime, IT Support Technician, New York, posted Dec 17
+- Chime, IT Support Technician, New York
 
-- Vast, IT Support Specialist II, Long Beach, CA, posted Oct 16
+- Vast, IT Support Specialist II, Long Beach, CA
 
-- SpaceX, IT Support Technician, Westminster, MD, posted Dec 11
+- SpaceX, IT Support Technician, Westminster, MD
 
-- SpaceX, IT Support Technician (Help Desk), Hawthorne, CA, posted Nov 20
+- SpaceX, IT Support Technician (Help Desk), Hawthorne, CA
 
-- Expel, IT Support Specialist, Herndon, VA, posted Oct 7
+- Expel, IT Support Specialist, Herndon, VA
 
-- Axon, IT Support Technician III, Scottsdale, AZ, posted Nov 5
+- Axon, IT Support Technician III, Scottsdale, AZ
 
-- Axios, Part-Time IT Support Specialist, Arlington, VA, posted Dec 7
+- Axios, Part-Time IT Support Specialist, Arlington, VA
 
-- Stripe, IT Support Engineer, New York, posted Oct 14
+- Stripe, IT Support Engineer, New York
 
-- Amazon, IT Support Engineer I, Tallahassee, FL, posted Dec 2
+- Amazon, IT Support Engineer I, Tallahassee, FL
 
-- Huntington Bank, IT Support Specialist, Executive IT Support, Detroit, posted Nov 23
+- Huntington Bank, IT Support Specialist, Executive IT Support, Detroit
 
 - Hudson Regional Hospital, IT Support Specialist Service Desk, read on a job board, posted Nov 19, closed Dec 3
 
@@ -14758,60 +14426,6 @@ Invented posting. She has not done prior authorizations, so the resume does not 
 ### Sample medical assistant resume, two years after certification
 
 Sample resume. This person is invented. The clinics, the school and the patient counts are invented as well.
-
-Danielle Okoro
-
-Certified Medical Assistant, CMA (AAMA)
-
-Fort Wayne, IN | 260-555-0142 | danielle.okoro@example.com
-
-Summary
-
-Certified medical assistant with 2 years in a family practice. Rooms 20 to 24 patients a day and gives vaccines, draws blood, and runs EKGs and CLIA-waived tests. Charts in athenaOne, with Epic from an externship.
-
-Certifications
-
-CMA (AAMA), American Association of Medical Assistants, earned Jul 2024, expires Jul 2029
-
-BLS Provider, American Heart Association, expires May 2028
-
-Experience
-
-Maple Run Pediatrics and Family Care, New Haven, IN
-
-- Room patients for one family physician, 20 to 24 a day: vital signs, reason for visit, medications and allergies in athenaOne.
-
-- Give about 45 vaccines and injections a week (IM and subcutaneous), checking the order, patient, lot number and expiration date, and record vaccines in CHIRP.
-
-- Do blood draws for about 8 patients a day and label tubes before the patient leaves the chair.
-
-- Run 12-lead EKGs and CLIA-waived tests (strep, flu, A1c, urine dip), and log daily controls.
-
-- Log vaccine fridge and freezer temperatures twice a day; moved stock to the backup fridge in a 2025 power outage with no doses lost.
-
-- Pull the chart and last visit for refill requests and send them to the physician the same day.
-
-Linwood Street Community Clinic, Fort Wayne, IN
-
-- Roomed patients and charted in Epic during a 180-hour externship.
-
-- Completed 30 blood draws and 25 injections with a nurse observing.
-
-Homestead Market, Fort Wayne, IN
-
-- Ran evening shifts with 6 cashiers and trained new hires.
-
-- Counted the safe every night.
-
-Education
-
-Summit City Career College, Fort Wayne, IN
-
-Skills
-
-Clinical: Vital signs, IM and subcutaneous injections, vaccines, blood draws, 12-lead EKGs, CLIA-waived tests
-
-Records: athenaOne, Epic (externship), CHIRP
 
 ### Why a clinic manager can read Danielle’s resume quickly
 
@@ -15001,54 +14615,6 @@ Invented posting. He does not speak Spanish, so the resume does not mention it. 
 
 Sample resume. This person is invented. The law office, the hotel, the clinic and the call counts are made up too.
 
-Tobias Reed
-
-Receptionist
-
-Boise, ID | 208-555-0142 | tobias.reed@example.com
-
-Summary
-
-Front desk agent with 5 years at a 112-room hotel and a veterinary clinic. Handles about 90 calls a shift on a multi-line phone, books conference rooms in Outlook, and keeps guest details confidential.
-
-Experience
-
-Cottonwood Flats Hotel, Boise, ID
-
-- Answer a 4-line phone, about 90 calls a shift, and transfer calls to rooms, housekeeping or the manager.
-
-- Check in about 60 guests on a busy evening.
-
-- Keep guest details confidential: never tell a caller who is staying at the hotel or in which room.
-
-- Book 2 conference rooms in Outlook and order coffee and lunch for groups of up to 30.
-
-- Sign for FedEx, UPS and courier packages, log each one and get a signature at pickup.
-
-- Count a $300 cash drawer at the start and end of each shift, never off by more than $5 in the last 12 months.
-
-- Train new agents on phones and check-in, 5 so far.
-
-Bench Street Veterinary Clinic, Boise, ID
-
-- Booked about 35 appointments a day for 3 veterinarians in ezyVet.
-
-- Checked in clients, took payments and got emergencies to a room right away.
-
-- Started day-before reminder calls; no-shows went from about 6 a week to about 3.
-
-Skills
-
-Phones and front desk: Multi-line phone, call transfer, guest check-in, package log, cash drawer
-
-Software: Outlook calendar, OPERA Cloud, ezyVet, Word, Excel (basic)
-
-Typing: 52 words per minute
-
-Education
-
-Table Rock High School, Boise, ID
-
 ### How a hotel resume was turned toward a law office
 
 - Calls come first. The posting opens with phones and 18 attorneys. Ninety calls a shift tells the office manager he will not freeze when three lines light up.
@@ -15217,57 +14783,7 @@ This employer is invented. The resume below answers this posting.
 
 ### A server's resume, written for one dinner house
 
-Elena works at a busy Tex-Mex place and wants a smaller dinner room with a wine list. Its posting is at the top. Notice that the old restaurant is described in one short phrase, so a manager who has never been there can picture the floor.
-
-Sample resume. This person is invented.
-
-Elena Vargas
-
-Server
-
-San Antonio, TX | 210-555-0142 | elena.vargas@example.com
-
-Summary
-
-Full-service server since April 2023, with a 5-table section on weekend nights. $31 check average against a house average of $27. English and Spanish. Free every Friday and Saturday night.
-
-Certificates
-
-- TABC Seller/Server certificate, expires Mar 2028
-
-- Texas food handler certificate, expires Apr 2027
-
-Experience
-
-Casa Olmo Kitchen, San Antonio, TX (full-service Tex-Mex, 170 seats)
-
-- Run a 5-table section on weekend nights and 6 tables on weekdays; about 70 guests on a busy Friday.
-
-- Averaged $31 a guest over the last 6 months; the house average is $27.
-
-- Ask every table about allergies, put them on the ticket and tell the kitchen.
-
-- Enter orders and split checks on Toast handhelds.
-
-- Sell margaritas, wine and beer. Card guests, and stop service and get the manager when needed.
-
-- Worked private parties of up to 40 people with one other server.
-
-- Trained 6 new servers and share opening and closing side work.
-
-Blue Heron Diner, San Antonio, TX
-
-- Seated guests and ran the wait list at Sunday brunch, with waits up to 45 minutes.
-
-- Cleared and reset tables, and ran food when servers were behind.
-
-Education
-
-Mission Ridge High School, San Antonio, TX
-
-Skills
-
-Toast POS, wine and cocktails, suggestive selling, allergy notes, cash out, English and Spanish
+Elena works at a busy Tex-Mex place and wants a smaller dinner room with a wine list. Its posting is at the top. Notice that the old restaurant is described in one short phrase, so a manager who has never been there can picture the floor. This person is invented.
 
 Use the numbers from your own reports. If the manager will not share them, use tables and guests, which you can count yourself.
 
@@ -15483,55 +14999,7 @@ This employer is invented. The resume below answers this posting.
 
 ### The sample: a regional driver now running food routes
 
-The posting at the top is for a home-daily food route. Dale already does that work, so the license block and the current job do nearly all the talking.
-
-Sample resume. This person is invented.
-
-Dale Hutchins
-
-CDL-A Driver | Tanker (N) and Doubles/Triples (T)
-
-Indianapolis, IN | 317-555-0142 | dale.hutchins@example.com
-
-License and Safety
-
-- Class A CDL, Indiana, expires Aug 2028. N and T endorsements. No restrictions; tested in a 10-speed manual.
-
-- DOT medical card good through Sep 2027. Registered in the FMCSA Clearinghouse.
-
-- No preventable accidents and no moving violations since starting in 2019.
-
-- 4 roadside inspections at current job, none out of service.
-
-- Over 7 years and about 550,000 tractor-trailer miles.
-
-Experience
-
-Crossfield Food Service, Indianapolis, IN
-
-- Drive a day cab and 48-foot refrigerated trailer with 3 temperature zones; home daily.
-
-- Make 12 to 16 stops a day in Indiana and western Ohio, about 1,100 miles a week.
-
-- Unload up to 700 cases a day with a hand truck and ramp.
-
-- Do pre-trip and post-trip inspections every day, write up defects and keep ELD logs.
-
-- Check temperatures at loading and at the stop, get the bill of lading signed, and settle returns and shorts with the customer.
-
-- Took 3 new drivers on ride-along training.
-
-Halvorsen Freight Lines, Fort Wayne, IN
-
-- Pulled a 53-foot dry van through 7 Midwest states, out 5 days at a time, about 2,300 miles a week.
-
-- Handled drop and hook and live unloads; slid tandems and scaled loads.
-
-- Backed into tight docks and city stops at night.
-
-Training
-
-Wabash Ridge Truck Driving School, Fort Wayne, IN
+The posting at the top is for a home-daily food route. Dale already does that work, so the license block and the current job do nearly all the talking. This person is invented.
 
 There is no summary and no skills list. Everything a skills list would say is already in the license block or beside a truck.
 
@@ -15711,7 +15179,7 @@ You do not need to. List what a carrier can look up: your accidents and your roa
 
 ### What was opened, on December 30, 2026
 
-O*NET 53-3032.00, the federal rules linked above in 49 CFR parts 380, 382, 383 and 391, FMCSA's screening flyer, the training registry and Clearinghouse home pages, and these postings.
+O*NET 53-3032.00, the federal rules linked above in 49 CFR parts 380, 382, 383 and 391, the screening program's home page, the training registry and Clearinghouse home pages, and these postings.
 
 - Blue Line Distribution, Anaheim, CA
 
@@ -15773,59 +15241,7 @@ This employer is invented. The resume below answers this posting.
 
 ### One selector's resume, aimed at a reach truck job
 
-The posting at the top wants someone who can put away and refill on a reach truck, not only pick. Luis spends most nights selecting, so the resume brings his two reach truck shifts a week up where they can be seen.
-
-Sample resume. This person is invented.
-
-Luis Ortega
-
-Order Selector | Reach Truck Operator
-
-Joliet, IL | 815-555-0142 | luis.ortega@example.com
-
-Summary
-
-Warehouse worker with grocery distribution and fulfillment experience since May 2021. Picks 165 cases an hour against a standard of 150 and runs a stand-up reach truck about 2 shifts a week. Looking for 2nd shift. OK with overtime.
-
-Equipment and Training
-
-- Stand-up reach truck: trained and evaluated at Prairie Line Foods, Feb 2025
-
-- Rider pallet jack: trained at Prairie Line Foods, Mar 2023; evaluated again Mar 2026
-
-- Also used: electric pallet jack, RF scanner, voice headset, WMS
-
-Experience
-
-Prairie Line Foods distribution center, Joliet, IL
-
-- Pick dry and cooler grocery orders by voice headset on a rider pallet jack, averaging 165 cases an hour against a standard of 150.
-
-- Held mispicks to about 1 per 1,000 cases over the last two quarters.
-
-- Put away pallets and refill pick slots on a stand-up reach truck about 2 shifts a week.
-
-- Build and wrap pallets with heavy cases on the bottom, then stage them by dock door and stop order.
-
-- Check the jack or reach truck before every shift and tag it out if something is wrong.
-
-- Trained 4 new selectors on voice picking and pallet building.
-
-Kestrel Fulfillment, Romeoville, IL
-
-- Unloaded 2 to 3 trailers a shift by hand and with an electric pallet jack.
-
-- Received freight against the PO with an RF scanner and wrote up shorts and damages.
-
-- Did cycle counts every week in the WMS.
-
-Education
-
-Desmond Park High School, Joliet, IL
-
-Languages
-
-English and Spanish
+The posting at the top wants someone who can put away and refill on a reach truck, not only pick. Luis spends most nights selecting, so the resume brings his two reach truck shifts a week up where they can be seen. This person is invented.
 
 These numbers belong to this invented person. Your building's standard may be half this or double it.
 

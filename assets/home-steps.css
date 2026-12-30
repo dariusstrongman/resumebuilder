@@ -36,8 +36,8 @@
   .sv--pay .tp__cover small{font-size:13.5px}
   .sv--pay .tp__pay{font-size:17.5px;padding:21px 4px}
 }
-@media (max-width:1330px){.sv{--h:462px}}
-@media (641px <= width <= 1240px){
+@media (max-width:1400px){.sv{--h:462px}}
+@media (641px <= width <= 1350px){
   #how .steps{grid-template-columns:1fr;grid-auto-rows:auto}
   #how .step{position:relative;justify-content:center;min-height:506px;box-sizing:border-box;padding:22px 424px 22px 28px}
   #how .step .sv{position:absolute;top:22px;right:22px;width:372px;margin:0}
