@@ -1,0 +1,17 @@
+{
+ "id": "cybersecurity-analyst",
+ "name": "Naomi Feldt",
+ "resume": "Naomi Feldt\nRaleigh, North Carolina / (919) 555-0164 / naomi.feldt@example.com\n\nPROFILE\nMotivated cyber security professional, used to be a sysadmin, now in a SOC. Want to work in house for one company instead of many clients.\n\nEXPERIENCE\n\nSable Point Security (managed security provider), Raleigh NC\n\nSOC Analyst II, July 2025 - present\n- I get the escalated alerts, about 30 a week, in Microsoft Sentinel and Defender for Endpoint. We watch 14 client networks\n- lead on 31 confirmed incidents in 2026. Mostly phishing and stolen session tokens. Isolate the host, revoke sessions, keep evidence, write the timeline for the client\n- made the incident response playbook for compromised accounts, median time to contain was 70 min, now 25\n- tuned 23 detection rules (KQL), mapped them all to MITRE ATT&CK. the impossible travel rule was giving us around 60 false positives a week, now 9\n\nSOC Analyst I, April 2024 - June 2025\n- triage, about 45 alerts a shift, rotating shifts including nights. escalated with scope, timeline and next step\n- reported phishing queue ~120 messages a week, checked headers and links, pulled copies out of other mailboxes, blocked senders\n- wrote a PowerShell script that gets a users recent sign-ins, saves about 10 minutes per account alert\n\nPiedmont Grain Cooperative, Greensboro NC\nSystems Administrator, 07/2021 to 03/2024\n- monthly patching: 60 Windows servers, 340 workstations, tracked exceptions\n- vulnerability scans every month with Nessus. 130 critical and high findings, 118 closed inside 30 days, other 12 had an owner and a date\n- MFA rollout, 340 staff, took 10 weeks\n\nCERTIFICATIONS\nCySA+ (CompTIA) Aug 2025, Security+ Mar 2024, SC-200 Microsoft Security Operations Analyst Associate Nov 2025 (renewed Nov 2026)\n\nEDUCATION\nHaw River State University, BS Information Systems, May 2021\n\nSKILLS\nSentinel, Defender for Endpoint, KQL, Nessus, PowerShell, Windows Server, Entra ID, TCP/IP, DNS, incident response, phishing analysis, MITRE ATT&CK, patching, exception tracking, attention to detail, works well under pressure\n",
+ "job": "Cybersecurity Analyst\nLongleaf Community Credit Union, Raleigh, NC\n\nMonitor and investigate alerts in Microsoft Sentinel and Defender for Endpoint. Lead incident response for phishing and account compromise, write KQL detections mapped to MITRE ATT&CK, and automate triage with PowerShell. Track vulnerability findings to closure with IT and report open risk each month, using the NIST Cybersecurity Framework.\n2 to 4 years in a SOC or security role. Security+, CySA+ or SC-200 preferred. On-call one week in five.",
+ "terms": [
+  "Microsoft Sentinel",
+  "Defender for Endpoint",
+  "incident response",
+  "phishing",
+  "KQL",
+  "MITRE ATT&CK",
+  "PowerShell",
+  "vulnerability",
+  "NIST Cybersecurity Framework"
+ ]
+}
