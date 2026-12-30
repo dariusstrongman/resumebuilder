@@ -3,8 +3,12 @@
 
 import json
 import re
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from private_samples import PRIV  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,13 +108,13 @@ def main():
         print("FAIL: Expected the three home previews and their three tailor source panels.")
         return 1
 
-    sample = sample_from("scripts/sample_facts.json")
-    person = sample_from("scripts/sample_originals.json")
+    sample = sample_from(PRIV / "sample_facts.json")
+    person = sample_from(PRIV / "sample_originals.json")
     word_count = len(sample["posting"].split())
     count = len(sample["matched"])
     filename = f"{SAMPLE_ID}.pdf"
     upload = {filename, sample["posting"]}
-    resume_bytes = (ROOT / "samples" / "original" / filename).stat().st_size
+    resume_bytes = (PRIV / "original" / filename).stat().st_size
     resume_size = f"{(resume_bytes + 512) // 1024} KB"
     # The tailor reveals this control once a resume has been loaded.
     loaded_controls = PreviewCopy(
@@ -120,7 +124,7 @@ def main():
     if "0 words" in product["posting-pane"]:
         suffix = "word" if word_count == 1 else "words"
         upload.add(f"{word_count} {suffix}")
-    attachments = {f"{person['name'].replace(' ', '-')}-tailored.{ext}" for ext in ("pdf", "docx")}
+    attachments = {f"{person['name'].replace(' ', '-')}-Resume.{ext}" for ext in ("pdf", "docx")}
     delivery = attachments | set(sample["matched"]) | {f"{count} of {len(sample['terms'])}"}
     email_path = "email-templates/tailored-resume-reference.txt"
     email_copy = {line for line in (ROOT / email_path).read_text(encoding="utf-8").splitlines()
