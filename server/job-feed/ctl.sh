@@ -165,7 +165,7 @@ go() {
   EVERY=5 $n $m ask "$PROBE/v1/usage" 60 /run/job-feed-before.csv / $SRV; EVERY=5 $n $m ask "$PROBE/v1/usage" 14400 /run/job-feed-while.csv / $SRV 9>&- & local asker=$!; trap "kill $asker 2>/dev/null" EXIT
   if health | grep -q 'list up to date'; then echo "4/6 the list is there already"; else echo "4/6 the first load, about half an hour or more"; refresh || die "the load did not work, see above. Nothing is open"; fi
   echo "5/6 rights and speed"; check 100 || die "a check failed, see above. Nothing is open"
-  kill $asker 2>/dev/null || true; trap - EXIT; echo "the API before:"; $n $m sum /run/job-feed-before.csv; echo "the API while loading and checking:"; $n $m sum /run/job-feed-while.csv
+  kill $asker 2>/dev/null || true; trap - EXIT; echo "the API before (in ms; 401 is its usual answer without a key):"; $n $m sum /run/job-feed-before.csv; echo "the API while loading and checking:"; $n $m sum /run/job-feed-while.csv
   echo "6/6 opening"; on; open; echo "LIVE. The way back: $HERE/ctl.sh undo   (only the address: shut)"
 }
 api() { curl -s -m 5 -o /dev/null -w '%{http_code}' "$PROBE/v1/usage" || true; }

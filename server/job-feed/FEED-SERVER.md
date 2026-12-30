@@ -50,7 +50,7 @@ The jobs table is 4.0 GB, 67 MB of it indexes. The database used 0.9 GB of memor
 | The list again | 2.5 s | 3.2 s | 3.3 s | 0 |
 | One job each | 0.2 s | 0.26 s | | 0 |
 
-One person alone: 0.64 s for a first list of 194 jobs, 0.18 s for the list again. **The 11 to 18 seconds are slow, and only happen when 100 people open their very first list in the same moment.** After that the counts are remembered.
+One person alone: 0.64 s for a first list of 194 jobs, 0.18 s for the list again. **The 10 to 19 seconds are slow, and only happen when 100 people open their very first list in the same moment.** After that the counts are remembered.
 
 **The neighbour**: a small service on the same machine, asked every second, which counts a little and writes a file to disk each time
 
@@ -63,7 +63,7 @@ One person alone: 0.64 s for a first list of 194 jobs, 0.18 s for the list again
 | 100 people at once | 4.8 ms | 6.2 ms | 6.5 ms | 0 of 30 |
 | The next refresh, all of it | 4.4 ms | 7.6 ms | 52 ms | 0 of 1,227 |
 
-The one slow answer came while the big table was written to disk. The database now writes in small steps, and the next refresh had 52 ms at most.
+The one slow answer came while the big table was written to disk. The database now writes in small steps, and the two loads after that had 52 and 90 ms at most.
 
 ## The rules, tested
 
@@ -96,7 +96,7 @@ The one slow answer came while the big table was written to disk. The database n
 
 **Undo**, tried in the middle of a refresh: done in 6 s. Address, services, users, folders, the 20 GB and the database image were gone, the Caddyfile was the old one and the API answered. It also removes the Node image now, which it left behind in that try.
 
-@@GO@@
+**`go` from nothing to open**, once more with the finished code: 47 min 50 s, 1,177,159 jobs, every check good, the address open at the end. The neighbour, asked 2,871 times: half in 4.7 ms, 95 of 100 in 7.2 ms, slowest 90 ms, none failed. 100 first lists at once: half in 9.8 s, all in 16 s.
 
 ## Easy jobs first
 

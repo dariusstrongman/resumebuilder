@@ -18,5 +18,5 @@ if (what === 'neighbour') {
   }
 } else if (what === 'sum') {
   const [head, ...rows] = readFileSync(a, 'utf8').trim().split('\n').map((l) => l.split(',')), r = rows.filter((x) => (!b || +x[0] >= +b) && (!c || +x[0] <= +c)), ms = r.map((x) => +x[1]).sort((x, y) => x - y), p = (q) => ms[Math.min(ms.length - 1, Math.floor(ms.length * q))];
-  console.log(JSON.stringify({ asked: r.length, half: p(.5), p95: p(.95), p99: p(.99), slowest: ms.at(-1), not_200: r.filter((x) => x[2] !== '200').length, mem_free_least_mb: Math.min(...r.map((x) => +x[3])), disk_most_mb: Object.fromEntries(head.slice(4).map((d, i) => [d, Math.max(...r.map((x) => +x[4 + i]))])) }));
+  console.log(JSON.stringify({ asked: r.length, half: p(.5), p95: p(.95), p99: p(.99), slowest: ms.at(-1), answers: r.reduce((o, x) => { o[x[2]] = (o[x[2]] || 0) + 1; return o; }, {}), mem_free_least_mb: Math.min(...r.map((x) => +x[3])), disk_most_mb: Object.fromEntries(head.slice(4).map((d, i) => [d, Math.max(...r.map((x) => +x[4 + i]))])) }));
 } else { console.error('neighbour | ask | sum'); process.exit(2); }
