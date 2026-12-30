@@ -11,9 +11,9 @@ for (const width of arg('--width', '390,768,1440').split(',').map(Number)) {
     const N = `${e.name.split(' ')[0]} ${width} ${id} ${tab}: `, w = await world(structuredClone({ ...STATES[id], fail: null })); w.fail = STATES[id].fail || null; const t = await e.tab(width);
     const seen = (words) => t.js(`document.querySelector('html[data-tab] #${tab}View').innerText.includes(${JSON.stringify(words)})`), says = async (...l) => { for (const x of l) ok(N + 'says ' + x, await seen(x), await t.text(`#${tab}View`)); }, not = async (...l) => { for (const x of l) ok(N + 'does not say ' + x, !(await seen(x))); };
     try {
-      await t.go(w.url + '/account.html#' + tab); await t.ready(); await f({ t, w, N, says, not });
+      await t.go(w.url + '/account.html#' + tab); await t.ready(); await pause(150); ok(N + 'nothing jumps while it loads', await t.js('window.__cls') < .05, await t.js('window.__cls')); await f({ t, w, N, says, not });
       ok(N + 'one amber button at most', await t.js(`[...document.querySelectorAll('#${tab}View .btn--main, #${tab}View .svr-btn--main, #${tab}View .job-btn--main')].filter((x) => x.getClientRects().length).length`) <= 1);
-      ok(N + 'nothing wider than the screen', await t.js('document.documentElement.scrollWidth <= innerWidth + 1')); ok(N + 'no script errors', !(await t.js('window.__errs.length')), await t.js('window.__errs')); ok(N + 'nothing jumps', await t.js('window.__cls') < .05, await t.js('window.__cls'));
+      ok(N + 'nothing wider than the screen', await t.js('document.documentElement.scrollWidth <= innerWidth + 1')); ok(N + 'no script errors', !(await t.js('window.__errs.length')), await t.js('window.__errs'));
     } catch (x) { ok(N + 'walk', false, x.message); }
     await t.close(); w.close();
   }
@@ -32,7 +32,7 @@ for (const width of arg('--width', '390,768,1440').split(',').map(Number)) {
   await at('pro-limit', 'plan', async ({ says }) => says('2 left until ' + end('pro-limit') + '. After that, each resume takes $1.'));
   await at('pro-out', 'plan', async ({ says }) => says('You used all 50. Until ' + end('pro-out') + ', each resume takes $1.', 'Tailor my resume\u00a0\u00b7 $1'));
   await at('pro-yearly', 'plan', async ({ t, N, says }) => { await says('Pro, yearly', '$99 a year', '$99 on ' + end('pro-yearly')); const m = /new ones on (.+?\d{4})/.exec(await t.text('#haveWhen')); ok(N + 'the 50 come back within a month', m && Date.parse(m[1]) - Date.now() < 32 * 864e5, m && m[1]); });
-  await at('pro-cancelled', 'plan', async ({ says, not }) => { await says('You canceled. Pro stays on until ' + end('pro-cancelled'), 'Pro ends', 'deleted 30 days after'); await not('Next payment', 'new ones on', 'Upgrade'); });
+  await at('pro-cancelled', 'plan', async ({ says, not }) => { await says('You canceled. Pro stays on until ' + end('pro-cancelled'), 'Nothing more', 'Pro ends', 'deleted 30 days after'); await not('Next payment', 'new ones on', 'Upgrade'); });
   await at('pay-failed', 'plan', async ({ t, w, N, says, not }) => { await says('go through', 'Fix my payment', 'Waiting for your card'); await not('Upgrade to Pro', 'Buy a', 'Tailor my resume'); await t.js("document.getElementById('payFix').click()"); await pause(300); ok(N + 'the fix opens billing, no new order', portal(w) === 1 && orders(w) === 1); });
   await at('not-loaded', 'plan', async ({ says, not }) => { await says('We could not load your plan', 'Try again'); await not('Pay as you go', 'Upgrade'); });
   await at('long-names', 'plan', async ({ says }) => says('43'));

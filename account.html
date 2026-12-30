@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/assets/dash.css?v=20261230zz5">
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=20261230t">
-    <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230a">
+    <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230b">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230o">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
@@ -1102,7 +1102,7 @@
         show('payFix', payFailed); show('haveGo', !payFailed); $('haveGo').textContent = 'Tailor my resume' + (isPro && proLeft > 0 ? '' : hasPack ? '\u00a0· 1 credit' : '\u00a0· $1');
         // Pro: what it adds, or its bill
         var member = isPro || payFailed; $('buys').classList.toggle('is-bill', member); show('proSell', !member); show('bill', member); show('pickPart', !member); show('planMore', member); $('planCardH').textContent = member ? 'Your bill' : 'Pro';
-        $('planDetail').textContent = yearly ? '$99 a year' : '$15 a month';
+        $('planDetail').textContent = ends ? 'Nothing more' : yearly ? '$99 a year' : '$15 a month';
         $('billNextL').textContent = payFailed ? 'Open bill' : ends ? 'Pro ends' : 'Next payment'; $('billNext').textContent = payFailed ? 'Waiting for your card' : renew ? (ends ? renew : (yearly ? '$99' : '$15') + ' on ' + renew) : 'See your bill on Stripe';
         $('planMore').textContent = ends ? 'After that, files are deleted 30 days after they were saved. Your saved resumes stay. To keep Pro, turn it back on under Manage billing.' : 'Change your card, get receipts or cancel there.';
         planCta.textContent = member ? 'Manage billing' : 'Upgrade to Pro';
