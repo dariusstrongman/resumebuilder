@@ -36,7 +36,8 @@ const entries = new Map();   // the resume reader of the page may have put anoth
   id: 'paylocity', name: 'Paylocity',
   origins: ['https://recruiting.paylocity.com/*'],
   host: /^recruiting\.paylocity\.com$/,
-  autopilot: false,
+  autopilot: false,   // every form we looked at ends with "I have read and accept the above acknowledgement", which only the person may tick
+  receipt: 'seen', receiptByKey: true,   // /Jobs/Success/<job>: seen after a real send
   open: (url) => { const id = url.pathname.match(/^\/recruiting\/jobs\/(?:details|apply)\/(\d+)/i)?.[1]; return id ? `${url.origin}/Recruiting/Jobs/Apply/${id}` : ''; },
   key: (url) => url.pathname.match(/^\/recruiting\/jobs\/(?:details|apply|success)\/(\d+)/i)?.[1] || '',
   form: () => document.querySelector('[data-automation-id="btnNext"], [data-automation-id="btnSubmit"]')?.closest('#app') || null,

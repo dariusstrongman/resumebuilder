@@ -50,7 +50,6 @@ src = os.path.join(HERE, 'src')
 APPLY = '--apply' in sys.argv
 APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js apply/answers.js apply/auto.css apply/auto.html apply/auto.js apply/auto-page.js apply/auto-submit.js apply/auto-worker.js apply/daily.js apply/today.html apply/today.js apply/gate.js apply/proof.js apply/work-wordings.js'.split()
 if APPLY: APPLY_FILES += ['apply/sites/' + f for f in sorted(os.listdir(src + '-apply/apply/sites')) if f.endswith('.js')]   # one file per application system
-if APPLY: APPLY_FILES += ['apply/questions-data.js', 'apply/questions.js']   # answers application questions from the person's saved answers
 have = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/') for d, _, fs in os.walk(src) for f in fs)
 if have != WANT:
     sys.exit(f'Not built. Extra files: {sorted(set(have) - set(WANT))}. Missing files: {sorted(set(WANT) - set(have))}')
@@ -67,6 +66,7 @@ for name in want:
         left = re.findall(r'(?i)(?<!www\.)atshack(?!\.com|:tailor:)', text)
         if left: sys.exit(f'Not built. {name} spells the name itself. Use {{{{NAME}}}} or {{{{SITE}}}}.')
         text = fill(text, name)
+        if name.startswith('apply/'): text = text.replace('src="logo-', 'src="../popup/logo-')
         for bad in (r'\beval\(', r'new Function', r'\bfetch\(', r'XMLHttpRequest', r'sendBeacon', r'WebSocket', r'<script[^>]+src="http', r'import\(', r'console\.log', '\u2014'):
             if re.search(bad, text): sys.exit(f'Not built. {name} contains {bad}')
         # the two marked lines of touch() in fill.js are the only place for a key
