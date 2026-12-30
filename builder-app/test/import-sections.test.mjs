@@ -58,8 +58,10 @@ async function resumes() {
   for (const f of ["joined-headings.txt", "import-audit.txt", "import-c.txt", "import-a.pdf", "import-b.docx"])
     files.push(path.join(fixtures, f));
   for (const f of await readdir(path.join(fixtures, "okafor"))) files.push(path.join(fixtures, "okafor", f));
-  const samples = path.resolve(fixtures, "../../../samples");
-  for (const f of await readdir(samples)) if (/\.docx$/.test(f)) files.push(path.join(samples, f));
+  // Finished resumes of made-up people, as our own engine writes them: customers upload those too. (Until 12-30 this read the
+  // site's sample files; the site only keeps pictures of them now.)
+  const finished = path.join(fixtures, "finished");
+  for (const f of await readdir(finished)) files.push(path.join(finished, f));
   const real = process.env.ATSHACK_REAL_DIR;
   if (real) for (const f of await readdir(real)) if (/\.(txt|docx|pdf)$/i.test(f)) files.push(path.join(real, f));
   return files;
