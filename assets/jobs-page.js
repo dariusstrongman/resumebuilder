@@ -5,7 +5,7 @@
  *
  * ATSJobsPage.mount(o): o = { store, open: may this person use the tracker, trouble: '' | 'plan' | 'jobs', pro, profile(), resumes(), lastResume(),
  *   text(id) -> the words of a saved resume or '', hasLetter(id), letter(id), nameOf(r), price() -> '' | ', $1' | ', 1 credit', cost() a line,
- *   leave(id) -> Promise, before a job is removed: what our apply server holds about it is gone. It fails when it is not,
+ *   leave(id) -> Promise of { sent: 'yes' | 'maybe' | '', file }, before a job is removed: what our apply server holds about it is gone. It fails when it is not,
  *   files(id) -> Promise of a resume's made files, tailor({ job, posting, resume }), show(id) opens a resume, download(id, format), edit(id), plan(), fmtDate, say(text, actions), steps() }
  * All stored text is set as text, never as HTML. */
 (function (root) {
@@ -61,10 +61,10 @@
     // Where our apply server holds a line about the job (o.leave), that goes first, and the job stays in sight until it is really gone there.
     var going = {};
     async function remove(id) {
-      var job = store.get(id); if (!job || going[id]) return; var name = M.nameOf(job);
+      var job = store.get(id); if (!job || going[id]) return; var name = M.nameOf(job), went = null;
       if (o.leave) {
-        going[id] = true; var slow = setTimeout(function () { o.say('Removing ' + name + '.'); }, 700);
-        try { await o.leave(id); } catch (e) { var del = openId === id && jobHost.querySelector('.jp__del'); if (del) del.disabled = false; return o.say(name + ' was not removed. ' + (e.message === 'open' ? 'We are still working on this application. You can remove it when it is finished.' : root.ATSFriendlyError(e, 'delete')), e.message === 'open' ? [] : ways(e, function () { remove(id); }), true); }
+        going[id] = true; var slow = setTimeout(function () { o.say('Removing ' + name + '\u2026', [], true); }, 700);
+        try { went = await o.leave(id); } catch (e) { var del = openId === id && jobHost.querySelector('.jp__del'); if (del) del.disabled = false; return o.say(name + ' was not removed. ' + (e.message === 'closing' ? 'Its application is still stopping. Try again in a minute.' : root.ATSFriendlyError(e, 'delete')), ways(e, function () { remove(id); }), true); }
         finally { clearTimeout(slow); delete going[id]; }
         if (!store.get(id)) return;
       }
@@ -72,7 +72,7 @@
       store.drop(id).catch(function (e) { if (!store.isLeaving(id)) o.say(name + ' was not removed. ' + root.ATSFriendlyError(e, 'delete'), ways(e, function () { remove(id); }), true); });
       if (openId === id) back();
       setTimeout(function () { var f = document.activeElement; if (!f || f === document.body || f.getAttribute('role') === 'tab') focusNear(at); }, 120);
-      o.say(name + ' is removed.', [['Undo', function () { putBack(id, name); }]]);
+      o.say(name + ' is removed' + (went && went.sent === 'yes' ? ' from your list. The company already has your application. That can\u2019t be taken back.' : went && went.sent ? ' from your list. The company may already have your application. That can\u2019t be taken back.' : went && went.file ? '. The application was not sent. The company may already have your resume file.' : '.'), [['Undo', function () { putBack(id, name); }]]);
     }
     function putBack(id, name) {
       store.undrop(id).catch(function (e) { o.say(name + ' did not come back yet. ' + trouble(e), ways(e, function () { putBack(id, name); }), true); });

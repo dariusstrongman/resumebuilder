@@ -16,10 +16,10 @@
 
     // the server's answer, or { missing: true } when it does not know the call or the job
     async function call(method, path, body, last) {
-      var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 15000);
+      var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, last ? 25000 : 15000);      // a delete waits until a running application has stopped
       try {
         var r = await fetch(o.base + '/replies' + (path ? '/' + encodeURIComponent(path) : ''), { method: method, keepalive: !!last, signal: stop.signal, headers: Object.assign({ Authorization: 'Bearer ' + await o.token() }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
-        if (r.status === 404) return { missing: true }; var a = r.ok ? await r.json() : null; if (a && a.ok === false && a.reason === 'gone') return { missing: true }; if (!a || a.ok !== true) throw new Error(a && a.reason === 'open' ? 'open' : 'server'); return a;
+        if (r.status === 404) return { missing: true }; var a = r.ok ? await r.json() : null; if (a && a.ok === false && a.reason === 'gone') return { missing: true }; if (!a || a.ok !== true) throw new Error(a && a.reason === 'closing' ? 'closing' : 'server'); return a;
       } finally { clearTimeout(t); }
     }
     function put(r) { if (r && typeof r.id === 'string') news[r.id] = r; }
@@ -69,12 +69,12 @@
     async function leave(id) {
       if (off) return; note(id, true); for (var k = 0; k < 160 && (telling[id] || busy[id]); k++) await new Promise(function (y) { setTimeout(y, 100); });      // an answer still on its way may not come after the delete
       telling[id] = true;
-      try { await call('DELETE', id, undefined, true); delete news[id]; delete was[id]; back[id] = true; note(id, false); }
+      try { var a = await call('DELETE', id, undefined, true); delete news[id]; delete was[id]; back[id] = true; note(id, false); return a; }
       catch (e) { if (Date.now() - closing > 5000) note(id, false); throw e; }      // the person is told, and the job stays. A closing tab is no answer: the note stays too
       finally { delete telling[id]; }
     }
     async function finish(id) {
-      try { await call('DELETE', id); delete news[id]; note(id, false); if (store.get(id)) await store.drop(id); } catch (e) {}
+      try { await call('DELETE', id, undefined, true); delete news[id]; note(id, false); if (store.get(id)) await store.drop(id); } catch (e) {}
     }
     function later(id, ms) { clearTimeout(wait[id]); wait[id] = setTimeout(function () { delete wait[id]; tell(id); }, quick || ms); }
     async function tell(id) {

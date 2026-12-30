@@ -1377,9 +1377,8 @@
     jobsPage = ATSJobsPage.mount({
         leave: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && async function(id) {
             var r; try { r = await repliesReady; } catch (e) {      // Apply did not load with this page: the delete goes straight to the server, so "Try again" works as soon as it is back
-                var s = await sb.auth.getSession(), stop = new AbortController(), t = setTimeout(function() { stop.abort(); }, 15000);
-                try { var a = await fetch(window.ATS_APPLY + '/replies/' + encodeURIComponent(id), { method: 'DELETE', signal: stop.signal, headers: { Authorization: 'Bearer ' + (s.data && s.data.session && s.data.session.access_token || '') } }), b = a.ok ? await a.json() : {}; if (a.status !== 404 && b.ok !== true && b.reason !== 'gone') throw new Error(b.reason === 'open' ? 'open' : 'server'); } finally { clearTimeout(t); }
-                return;
+                var s = await sb.auth.getSession(), stop = new AbortController(), t = setTimeout(function() { stop.abort(); }, 25000);
+                try { var a = await fetch(window.ATS_APPLY + '/replies/' + encodeURIComponent(id), { method: 'DELETE', signal: stop.signal, headers: { Authorization: 'Bearer ' + (s.data && s.data.session && s.data.session.access_token || '') } }), b = a.ok ? await a.json() : {}; if (a.status !== 404 && b.ok !== true && b.reason !== 'gone') throw new Error(b.reason === 'closing' ? 'closing' : 'server'); return b; } finally { clearTimeout(t); }
             }
             if (r) await r.leave(id);
         },
