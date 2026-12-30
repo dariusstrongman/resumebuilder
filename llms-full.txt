@@ -777,10 +777,6 @@ Gaps happen. Layoffs, health, family, travel. Here is how to address them honest
 
 Recruiters don't read resumes. They scan. Here is exactly where their eyes go and what makes them stop.
 
-#### Why Sending the Same Resume to Every Job is Costing You Interviews
-
-88% of employers say their ATS filters out qualified candidates. Learn why sending generic resumes costs you interviews and how to fix it.
-
 ### Reading about resumes won't get you hired. A better resume will.
 
 Upload yours, paste the job posting, download a tailored PDF. 60 seconds. $1.
@@ -2783,31 +2779,13 @@ Source: <https://www.atshack.com/federal-resume.html>
 
 Civilian resume tools format federal applicants wrong. They strip the hours per week, the supervisor contact when an announcement asks for it, the series codes, and the KSAs that HR specialists are scoring against. They cut detailed work history that federal applicants need to demonstrate qualifications. We don't.
 
-Monica Delgado
-
-Arlington, VA·(703) 555-0126·monica.delgado@example.com
-
-U.S. citizen·Highest grade held: GS-11·Public Trust
-
-Work Experience
-
-- Analyzed program performance data for 14 field offices and wrote the quarterly findings brief that senior leadership used to set staffing priorities.
-
-- Managed a $2.4M annual budget tracking sheet, reconciled it against 11 obligation reports a month and flagged 3 variances before year-end.
-
-- Drafted policy guidance on case-processing standards, adopted by all 14 offices after a 90-day pilot in 2 of them.
-
-- Trained 20 staff on the new case-tracking system and wrote the 12-page desk guide still in use.
-
-- Briefed the Deputy Director each quarter on 6 performance measures and the corrective actions behind them.
-
 The duty block
 
 ### The duty block, field by field.
 
 Every position carries the same fields. This is the layout we keep for each role; the content comes from your own resume. Some announcements still ask for the supervisor and “may we contact?”; we keep them when your resume has them.
 
-GS-0343-11 Program Analyst · Jun 2019 – Present GS-0343-09 Management Analyst · Aug 2016 – May 2019 Duty block
+GS-0343-11 · Program Analyst · Jun 2019 – Present
 
 Program Analyst, Regional Benefits Office
 
@@ -2904,6 +2882,30 @@ ATSHack mirrors the announcement's language where it truthfully fits your work. 
 #### Clearance and code references
 
 USAJOBS, Monster Government Solutions, and the various agency-specific portals (DoD CHRA, VA, USDA, DHS) tend to read resumes the same way: plain formatting, standard headers, no graphics. Our output is built for all of them: we generate a single-column PDF that USAJOBS's resume builder can usually read cleanly.
+
+### Monica Delgado’s Program Analyst resume, in words
+
+Monica Delgado is made up. Program Analyst, GS-0343-11 | Public Trust.
+
+Professional Experience
+
+Regional Benefits Office, Arlington, VA
+
+- 40 hours per week; Salary: $96,500 per year; Series 0343, Management and Program Analysis; Supervisor: Pat Hendricks, (703) 555-0100; May we contact: Yes.
+
+- Analyzed program performance data for 14 field offices and wrote the quarterly findings brief that senior leadership used to set staffing priorities.
+
+- Managed a $2.4M annual budget tracking sheet, reconciled it against 11 obligation reports a month and flagged 3 variances before year-end.
+
+- Drafted policy guidance on case-processing standards, adopted by all 14 offices after a 90-day pilot in 2 of them.
+
+- Trained 20 staff on the new case-tracking system and wrote the 12-page desk guide still in use.
+
+- Briefed the Deputy Director each quarter on 6 performance measures and the corrective actions behind them.
+
+Skills
+
+Federal Details: U.S. citizen, Highest grade held: GS-11, Public Trust
 
 ### Questions
 
@@ -3477,32 +3479,6 @@ Source: <https://www.atshack.com/healthcare-resume.html>
 
 A healthcare resume for a non-nursing role leads with the credential the posting names, such as CMA (AAMA), CCMA, CPT, CPhT or CPC, each with its issuer and expiration. Next come the systems you chart or bill in, written by name, then bullets that carry your daily patient, specimen, prescription or claim volume.
 
-Brianna Castillo
-
-LVN, CNA, BLS, ACLS
-
-Houston, TX·(713) 555-0138·brianna.castillo@example.com
-
-Texas LVN License #000000 · exp. 09/2027 · CNA #000000
-
-Experience
-
-- Support 25 to 30 patients a shift, recording vitals and history in the Epic EMR before the provider sees them.
-
-- Start IVs, draw labs and give medications under physician orders; zero medication errors in 2024.
-
-- Follow HIPAA rules on every chart and release-of-information request.
-
-- Precept 2 new CNAs each quarter on the ER floor.
-
-- Cared for 8 to 10 patients a shift, charted vitals in the EMR and reported changes to the RN.
-
-Education and Certifications
-
-Skills
-
-EMR: Epic, athenahealth · ER, Med-Surg, Patient Intake, IV Starts, Phlebotomy, Bilingual: English and Spanish
-
 Credentials
 
 ### Which credential goes first on a non-nursing healthcare resume?
@@ -3663,6 +3639,44 @@ It covers medical assistants, phlebotomists, nursing assistants, coders, billers
 
 ATSHack rewords and reorders what is already on your resume to match the posting you paste: credential line first, system names spelled as the posting spells them, volume figures at the front of each bullet. It never adds a credential, a system or a duty. Tailoring costs $1 per resume and returns a PDF and a Word file. For the full method, see how to tailor a resume to a job description.
 
+### Brianna Castillo’s Licensed Vocational Nurse resume, in words
+
+Brianna Castillo is made up. Licensed Vocational Nurse | BLS, ACLS.
+
+Professional Experience
+
+Houston, TX
+
+- Support 25 to 30 patients a shift, recording vitals and history in the Epic EMR before the provider sees them.
+
+- Start IVs, draw labs and give medications under physician orders; zero medication errors in 2024.
+
+- Follow HIPAA rules on every chart and release-of-information request.
+
+- Precept 2 new CNAs each quarter on the ER floor.
+
+Houston, TX
+
+- Cared for 8 to 10 patients a shift, charted vitals in the EMR and reported changes to the RN.
+
+Skills & Certifications
+
+Clinical: ER, Med-Surg, Patient Intake, IV Starts, Phlebotomy
+
+EMR: Epic, athenahealth
+
+Languages: English and Spanish (bilingual)
+
+Licenses: Texas LVN License, exp. 09/2027
+
+CNA
+
+Certifications: BLS, ACLS and CPR, American Heart Association, 2027
+
+Education
+
+Harbor Career Institute
+
 ### Healthcare resume questions
 
 ##### Which credential goes first on a medical assistant resume?
@@ -3809,7 +3823,7 @@ Your file, your data.
 
 ##### What happens to my data?
 
-On the $1 path, your resume is kept for 7 days so you can download it again, then deleted. Pro saves your tailored resumes to your dashboard so you can rename, download or delete them later. We do not sell data and do not run ad targeting. Full details are in the Privacy Policy.
+On the $1 path, your resume is kept for 7 days so you can download it again, then deleted. Pro saves your tailored resumes to your dashboard so you can rename, download or delete them later. We do not sell data and do not run ad targeting. Full details are in the Privacy Policy. A resume you grade free is not kept. Every time limit, in one list.
 
 ##### Is my resume used to train AI models?
 
@@ -3877,7 +3891,7 @@ Tailoring rewrites your lines to match the posting you paste. The facts stay the
 
 Length
 
-One sheet is the default, and what most recruiters prefer.
+One page is the default and suits most people. With a long career, we recommend two.
 
 Cover letter
 
@@ -4655,28 +4669,6 @@ Source: <https://www.atshack.com/nursing-resume.html>
 
 Hospitals hire through applicant systems such as Workday and iCIMS, and which one depends on the employer. Most resume tools were built for software jobs and don't know what to do with your BLS expiration date, your clinical rotations, or your charge nurse experience. We format nursing credentials and EHR keywords the way a recruiter actually reads them.
 
-Summary
-
-Med-surg registered nurse with 5 years on a 32-bed unit, charge nurse on weekends, charting in Epic. Strong in discharge teaching and new-graduate precepting.
-
-Experience
-
-- Care for 5 to 6 patients per shift; chart in Epic and give a full handoff report at every shift change.
-
-- Serve as charge nurse on weekend shifts, assigning up to 8 nurses and 2 techs.
-
-- Led a fall-prevention rounding routine; unit falls dropped from 8 to 6 per quarter within a year.
-
-- Precepted 3 new graduate nurses through their first 12 weeks.
-
-- Monitored 4 to 5 telemetry patients per shift and escalated rhythm changes to the rapid response team.
-
-Education and Certifications
-
-Skills
-
-EHR: Epic, Cerner · Med-Surg, Telemetry, Charge Nurse, Patient Education, Discharge Planning
-
 Credentials, each with its date
 
 ### Your license and credentials, in a block a recruiter can scan.
@@ -4685,11 +4677,11 @@ Each credential lives in one place, with its date. Nothing is repeated across th
 
 - Credential | Issuer | Date | The line on the resume | Where it sits
 
-- RN license | Texas Board of Nursing | exp. 03/2028 | RN License #000000 | Top of the sheet, under your name
+- RN license | Texas Board of Nursing | exp. 03/2028 | RN License, Texas Board of Nursing | Skills and Certifications
 
-- BLS | American Heart Association | exp. 06/2027 | BLS, American Heart Association | Education and Certifications
+- BLS | American Heart Association | exp. 06/2027 | BLS, American Heart Association | Skills and Certifications
 
-- ACLS | American Heart Association | exp. 09/2027 | ACLS, American Heart Association | Education and Certifications
+- ACLS | American Heart Association | exp. 09/2027 | ACLS, American Heart Association | Skills and Certifications
 
 - BSN | Lone Pine State University | no date | BSN, Lone Pine State University, 2018 | Education
 
@@ -4730,6 +4722,44 @@ No duplicating the same cert across three places. Each one lives in its own sect
 - 05 BLS / ACLS expiration dropped | Hospitals require current certification to interview. “BLS Certified” with no date can't be checked as current, so recruiters may pass you over. Keep the expiration date.
 
 Hospital systems use a mix of Workday, iCIMS, Lever, Greenhouse, Taleo and Oracle Health's recruiting software, depending on the employer. Our output is a single-column PDF that these systems can usually read cleanly. No tables, no graphics, no skills bars that recruiters can't read. We will not add NCLEX dates, certifications, or floor experience that isn't in your source resume. Hospital HR verifies credentials before extending offers.
+
+### Dana Whitfield’s Registered Nurse resume, in words
+
+Dana Whitfield is made up. Registered Nurse, Medical-Surgical | Charge Nurse.
+
+Professional Summary
+
+Med-surg registered nurse with 5 years on a 32-bed unit, charge nurse on weekends, charting in Epic. Strong in discharge teaching and new-graduate precepting.
+
+Professional Experience
+
+Fort Worth, TX
+
+- Care for 5 to 6 patients per shift; chart in Epic and give a full handoff report at every shift change.
+
+- Serve as charge nurse on weekend shifts, assigning up to 8 nurses and 2 techs.
+
+- Led a fall-prevention rounding routine; unit falls dropped from 8 to 6 per quarter within a year.
+
+- Precepted 3 new graduate nurses through their first 12 weeks.
+
+Fort Worth, TX
+
+- Monitored 4 to 5 telemetry patients per shift and escalated rhythm changes to the rapid response team.
+
+Skills & Certifications
+
+Clinical: Med-Surg, Telemetry, Charge Nurse, Patient Education, Discharge Planning
+
+EHR: Epic, Cerner
+
+Licenses: RN License, Texas Board of Nursing, exp. 03/2028
+
+Certifications: BLS, American Heart Association, exp. 06/2027; ACLS, American Heart Association, exp. 09/2027
+
+Education
+
+Lone Pine State University
 
 ### Questions
 
@@ -5235,13 +5265,13 @@ Source: <https://www.atshack.com/resume-examples/>
 
 8 exported samples · 12 role guides
 
-Pick the resume example that matches the job you are applying for. Open a role guide for its keywords and where each one goes, a field page when your work has rules of its own, or a sample PDF to see a finished page. Every person shown is made up.
+Pick the resume example that matches the job you are applying for. Open a role guide for its keywords and where each one goes, or a field page when your work has rules of its own. The sample pictures show what a finished page looks like. Every person shown is made up.
 
-Every person is a sampleOpen any PDF
+Every person is a sampleReal exported pages
 
 ### 8 people, 8 postings, one clean format.
 
-Each is the actual exported PDF: the same single-column page the systems read. Click one to open it.
+Each picture is a real exported page: the same single column the systems read.
 
 ### 12 role guides, each on a real first page.
 
@@ -5335,9 +5365,9 @@ The table shows three terms each example carries and where the guide places them
 
 Two kinds of example
 
-### What is the difference between a sample PDF and a role guide?
+### What is the difference between a sample resume and a role guide?
 
-- Sample PDF A whole exported resume for a made-up person, tailored to one made-up posting. Use it to see the finished page, the order of sections and the length.
+- Sample resume A picture of a finished page for a made-up person, tailored to one made-up posting. Use it to see the order of sections and the length.
 
 - Role guide A first page for one role, with the keywords to carry and where each one goes. Use it to plan which terms to lead with.
 
@@ -5382,28 +5412,6 @@ Add your resume, paste the posting, and the PDF and Word file reach your inbox i
 Source: <https://www.atshack.com/resume-examples/accountant.html>
 
 Accountant resumes are scored on the systems (NetSuite, QuickBooks, Sage, SAP), the certifications (CPA, CMA), the close cycle (monthly, quarterly, year-end), and the size of the books managed. Workday and iCIMS at large CPA firms often search this closely. The GAAP, IFRS, SOX keywords belong in a Skills block, not buried in bullets.
-
-Priya Nair
-
-Minneapolis, MN·(612) 555-0143·priya.nair@example.com·linkedin.com/in/priya-nair-example
-
-Experience
-
-- Owned the monthly close for a $42M revenue SaaS company in NetSuite; reduced close cycle from 9 business days to 5.
-
-- Reconciled 60+ GL accounts monthly with zero material adjustments over 14 consecutive months.
-
-- Led the SOX 404 controls testing for the revenue cycle; remediated 3 deficiencies and passed the external audit with no findings.
-
-- Migrated AP processing from QuickBooks Desktop to NetSuite + Bill.com; cut invoice processing time from 12 minutes to 90 seconds per invoice.
-
-- Prepared 45 balance sheet reconciliations each month and cut late journal entries from 11 to 2 per close.
-
-Education and Certifications
-
-Skills
-
-GAAP, IFRS, SOX, CPA, CMA, NetSuite, QuickBooks, SAP
 
 Top keywords, placed
 
@@ -5457,6 +5465,36 @@ Paste your bullets and see which ones are weak, and why.
 
 Accountant resumes often hide systems experience inside bullets ("managed AP through our ERP"). Move the literal system name (NetSuite, QuickBooks, SAP) into a Skills section AND use it in bullets. ATS parsers are case-sensitive on some certification strings (CPA vs C.P.A.) so use the recruiter's preferred spelling.
 
+### Priya Nair’s Accountant resume, in words
+
+Priya Nair is made up. Accountant | Certified Public Accountant (CPA).
+
+Professional Experience
+
+Harbor & Pine Software, Minneapolis, MN
+
+- Owned the monthly close for a $42M revenue SaaS company in NetSuite; reduced close cycle from 9 business days to 5.
+
+- Reconciled 60+ GL accounts monthly with zero material adjustments over 14 consecutive months.
+
+- Led the SOX 404 controls testing for the revenue cycle; remediated 3 deficiencies and passed the external audit with no findings.
+
+- Migrated AP processing from QuickBooks Desktop to NetSuite + Bill.com; cut invoice processing time from 12 minutes to 90 seconds per invoice.
+
+Midway Wholesale Foods, St. Paul, MN
+
+- Prepared 45 balance sheet reconciliations each month and cut late journal entries from 11 to 2 per close.
+
+Skills & Certifications
+
+Accounting: GAAP, IFRS, SOX, NetSuite, QuickBooks, SAP
+
+Certifications: Certified Public Accountant (CPA), 2022; Certified Management Accountant (CMA), Institute of Management Accountants, 2023
+
+Education
+
+Great Plains State University
+
 ### Questions
 
 ##### Should I list every GAAP/IFRS section I know?
@@ -5490,32 +5528,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/business-analyst.html>
 
 Business analyst resumes get scored on process improvement, requirements gathering, stakeholder mapping, and the data-and-tooling side (SQL, BI, JIRA, process modeling). The hardest part: BA roles look very different at a SaaS company versus a bank versus a hospital, so the same source resume needs different emphasis depending on the posting. ATSHack reorders the emphasis automatically.
-
-Terrence Bellamy
-
-Chicago, IL·(312) 555-0127·terrence.bellamy@example.com·linkedin.com/in/terrence-bellamy-example
-
-SQL · Power BI · Tableau · JIRA · Visio · BPMN
-
-CBAP #000000, valid through 2027
-
-Experience
-
-- Gathered requirements from 28 stakeholders across 4 business units for a CRM consolidation; produced 220 user stories shipped across 6 releases.
-
-- Modeled current-state and future-state processes in Visio for a finance close-cycle redesign; cut close from 9 days to 5.5 days.
-
-- Wrote 90+ SQL queries against the data warehouse for ad-hoc business questions; built 12 self-serve Power BI dashboards used weekly by ops leadership.
-
-- Facilitated weekly steering committees with VP-level sponsors across IT and operations; drove a $2.4M annual savings initiative end-to-end.
-
-- Documented 40 current-state processes in Visio and BPMN; two redesigns cut claim-intake handling time by 18%.
-
-Education and Certifications
-
-Skills
-
-requirements gathering, process improvement, stakeholder management, SQL, Tableau, Power BI, JIRA, Confluence
 
 Top keywords, placed
 
@@ -5564,6 +5576,38 @@ Paste your bullets and see which ones are weak, and why.
 ### Common ATS pitfalls for business analyst resumes
 
 BA resumes often read like a list of methods, such as requirements gathering, process mapping and stakeholder interviews, without naming the business problem solved. Recruiters and hiring managers want to see the outcome: "cut close cycle from 9 to 5.5 days", not just the method.
+
+### Terrence Bellamy’s Business Analyst resume, in words
+
+Terrence Bellamy is made up. Business Analyst | CBAP.
+
+Professional Experience
+
+Pinecrest Financial Services, Chicago, IL
+
+- Gathered requirements from 28 stakeholders across 4 business units for a CRM consolidation; produced 220 user stories shipped across 6 releases.
+
+- Modeled current-state and future-state processes in Visio for a finance close-cycle redesign; cut close from 9 days to 5.5 days.
+
+- Wrote 90+ SQL queries against the data warehouse for ad-hoc business questions; built 12 self-serve Power BI dashboards used weekly by ops leadership.
+
+- Facilitated weekly steering committees with VP-level sponsors across IT and operations; drove a $2.4M annual savings initiative end-to-end.
+
+Lakeshore Insurance Group, Chicago, IL
+
+- Documented 40 current-state processes in Visio and BPMN; two redesigns cut claim-intake handling time by 18%.
+
+Skills & Certifications
+
+Analysis: Requirements Gathering, Process Improvement, Stakeholder Management, BPMN
+
+Tools: SQL, Tableau, Power BI, JIRA, Confluence, Visio
+
+Certifications: CBAP, IIBA, exp. 2027; Six Sigma Green Belt, 2020
+
+Education
+
+Great Lakes University
 
 ### Questions
 
@@ -5725,26 +5769,6 @@ Source: <https://www.atshack.com/resume-examples/data-analyst.html>
 
 A data analyst resume works best when it names the tools in the posting (SQL, Python, Tableau or Power BI) and attaches a business number to each one. Put tool names in a Skills line and in the bullets that used them. Hours saved, dollars moved or rows cleaned say more than a list of duties, so give your main bullets a number you can back up.
 
-Wei Zhang
-
-Seattle, WA·(206) 555-0139·wei.zhang@example.com·linkedin.com/in/wei-zhang-example
-
-Experience
-
-- Wrote 200+ production SQL queries against a 4TB Snowflake warehouse; reduced finance team's manual reporting time by 18 hours per week.
-
-- Built a Tableau dashboard tracking customer churn across 12 cohorts; identified a 6-point retention lift opportunity that drove a $1.4M ARR change.
-
-- Owned the A/B test pipeline for the marketing team; ran 36 tests in 12 months with 22% statistically-significant winners shipped to production.
-
-- Migrated 9 legacy Excel reports to Power BI with row-level security, replacing weekly email decks with self-serve dashboards used by 80+ stakeholders.
-
-Education and Certifications
-
-Skills
-
-SQL, Python, R, Tableau, Power BI, Looker, Excel, pandas
-
 Keywords, placed
 
 ### Which data analyst resume keywords matter, and where does each one go?
@@ -5887,6 +5911,34 @@ Mistakes
 
 When this advice does not fit: a posting for a research or machine learning role weights papers, statistics and modeling above dashboards. Match that posting's words first, and use the table above only for the layout.
 
+### Wei Zhang’s Data Analyst resume, in words
+
+Wei Zhang is made up. Data Analyst.
+
+Professional Experience
+
+Nimbus Row Analytics, Seattle, WA
+
+- Wrote 200+ production SQL queries against a 4TB Snowflake warehouse; reduced finance team's manual reporting time by 18 hours per week.
+
+- Built a Tableau dashboard tracking customer churn across 12 cohorts; identified a 6-point retention lift opportunity that drove a $1.4M ARR change.
+
+- Owned the A/B test pipeline for the marketing team; ran 36 tests in 12 months with 22% statistically-significant winners shipped to production.
+
+- Migrated 9 legacy Excel reports to Power BI with row-level security, replacing weekly email decks with self-serve dashboards used by 80+ stakeholders.
+
+Skills
+
+Data: SQL, Python, R, pandas, Excel
+
+Dashboards: Tableau, Power BI, Looker
+
+Education
+
+Cascade Peaks University
+
+Cascade Peaks University
+
 ### Questions
 
 ##### Do I list SQL once, or once per database?
@@ -5928,28 +5980,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/hr-manager.html>
 
 HR manager resumes get scored on lifecycle scope (recruiting, onboarding, performance, benefits, comp, ER), HRIS/ATS systems (Workday, BambooHR, Greenhouse, Lever, ADP), compliance keywords (FLSA, ADA, FMLA, Title VII, HIPAA), and headcount managed. The trick: HR roles vary enormously between a 50-person startup and a 5,000-person enterprise, so the same source resume needs different emphasis depending on the posting.
-
-Denise Okafor
-
-Atlanta, GA·(404) 555-0172·denise.okafor@example.com·linkedin.com/in/denise-okafor-example
-
-Experience
-
-- Owned HR for a 220-person SaaS company; managed full lifecycle from offer to offboarding across 3 US states and 2 international entities.
-
-- Reduced annualized voluntary turnover from 18% to 9% via a redesigned manager-training program and a 6-week onboarding curriculum.
-
-- Migrated HRIS from BambooHR to Workday in 5 months; managed vendor selection, data migration, and change management for 180 employees.
-
-- Led the annual comp cycle ($14M payroll); built market benchmarks against Pave data and rolled out 92 merit increases without a single escalation.
-
-- Ran onboarding for 140 new hires a year and cut time-to-fill for clinical roles from 52 to 38 days.
-
-Education and Certifications
-
-Skills
-
-HRIS, Workday, BambooHR, ADP, Greenhouse, Lever, FLSA, ADA
 
 Top keywords, placed
 
@@ -6005,6 +6035,40 @@ Paste your bullets and see which ones are weak, and why.
 
 HR resumes often list compliance areas ("FLSA, ADA, FMLA") without showing them in action. Pair each compliance keyword with a verb ("investigated 12 ER cases under Title VII," "administered FMLA leave for 28 employees over 14 months"). ATS parsers reward both the keyword presence and the sentence-level context.
 
+### Denise Okafor’s HR Manager resume, in words
+
+Denise Okafor is made up. HR Manager | SHRM-CP.
+
+linkedin.com/in/denise-okafor-example
+
+Professional Experience
+
+Cedar Hollow Cloud, Atlanta, GA
+
+- Owned HR for a 220-person SaaS company; managed full lifecycle from offer to offboarding across 3 US states and 2 international entities.
+
+- Reduced annualized voluntary turnover from 18% to 9% via a redesigned manager-training program and a 6-week onboarding curriculum.
+
+- Migrated HRIS from BambooHR to Workday in 5 months; managed vendor selection, data migration, and change management for 180 employees.
+
+- Led the annual comp cycle ($14M payroll); built market benchmarks against Pave data and rolled out 92 merit increases without a single escalation.
+
+Peachtree Health Partners, Atlanta, GA
+
+- Ran onboarding for 140 new hires a year and cut time-to-fill for clinical roles from 52 to 38 days.
+
+Skills & Certifications
+
+HR Systems: HRIS, Workday, BambooHR, ADP, Greenhouse, Lever
+
+Compliance: FLSA, ADA
+
+Certifications: SHRM-CP, Society for Human Resource Management, 2019
+
+Education
+
+Magnolia State University
+
 ### Questions
 
 ##### Do I need PHR or SHRM-CP for an HR manager role?
@@ -6038,28 +6102,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/marketing-manager.html>
 
 A strong marketing manager resume names the channel, the budget or audience, and the result in every bullet. Sofia Alvarez (example applicant, made up) does that in five bullets: a $3.2M paid-media budget, organic traffic from 4k to 92k visits, a lifecycle program, a rebrand and a $600K search budget.
-
-Sofia Alvarez
-
-Miami, FL·(305) 555-0156·sofia.alvarez@example.com·linkedin.com/in/sofia-alvarez-example
-
-Experience
-
-- Owned a $3.2M annual paid-media budget across Google, Meta, and LinkedIn; lowered blended CAC from $480 to $310 over 9 months.
-
-- Launched a content marketing program from zero; published 80 SEO-optimized articles and grew organic traffic from 4k to 92k monthly visits in 14 months.
-
-- Built and ran a 12-touch lifecycle email program in HubSpot; lifted trial-to-paid conversion 31% and reduced churn 14 points YoY.
-
-- Led the rebrand and new website launch for a Series B SaaS; coordinated agency, design, and product across a 5-month engagement.
-
-- Managed a $600K annual paid-search budget and raised return on ad spend from 2.1 to 3.4.
-
-Education and Certifications
-
-Skills
-
-SEO, SEM, Google Ads, Meta Ads, HubSpot, Marketo, Salesforce, content marketing
 
 The example, line by line
 
@@ -6233,6 +6275,36 @@ Limits
 
 Sofia works in-house at a software company and mixes paid, content and lifecycle. An agency marketer should name client types and the channels run for them. A brand or consumer-goods marketer should lead with launches, retail partners and brand measures. A first marketing job has fewer numbers, and the guide for a resume with little experience covers that case. A director resume needs team size and budget first. In every case ATSHack only rewords and reorders what your resume already says, and it never adds experience.
 
+### Sofia Alvarez’s Marketing Manager resume, in words
+
+Sofia Alvarez is made up. Marketing Manager.
+
+Professional Experience
+
+Oakmere Cloud, Miami, FL
+
+- Owned a $3.2M annual paid-media budget across Google, Meta, and LinkedIn; lowered blended CAC from $480 to $310 over 9 months.
+
+- Launched a content marketing program from zero; published 80 SEO-optimized articles and grew organic traffic from 4k to 92k monthly visits in 14 months.
+
+- Built and ran a 12-touch lifecycle email program in HubSpot; lifted trial-to-paid conversion 31% and reduced churn 14 points YoY.
+
+- Led the rebrand and new website launch for a Series B SaaS; coordinated agency, design, and product across a 5-month engagement.
+
+Bayfront Outfitters, Miami, FL
+
+- Managed a $600K annual paid-search budget and raised return on ad spend from 2.1 to 3.4.
+
+Skills
+
+Channels: SEO, SEM, Google Ads, Meta Ads, Content Marketing
+
+Tools: HubSpot, Marketo, Salesforce
+
+Education
+
+Tamiami State University
+
 ### Marketing manager resume questions
 
 ##### Should a marketing manager resume have a summary?
@@ -6270,28 +6342,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/operations-manager.html>
 
 Operations manager resumes are scored on what was owned (cost, throughput, headcount, regions, sites, P&L), the systems used to manage it (ERP, WMS, OMS, Lean tools), and the quantified improvements made. The trap: "managed operations" is the kind of phrase that scans for nothing. Replace every generic verb with a number: heads, dollars, hours, percent, units.
-
-Tom Hartigan
-
-Columbus, OH·(614) 555-0181·tom.hartigan@example.com·linkedin.com/in/tom-hartigan-example
-
-Experience
-
-- Owned the $14M P&L for a 3-shift distribution center; cut COGS 7% via a vendor-renegotiation initiative and a Kaizen-driven labor-routing redesign.
-
-- Led a 78-person operations team across 2 sites; reduced overtime spend 22% while lifting on-time shipment rate from 91% to 98%.
-
-- Implemented 5S across 12 work cells; cut average pick time from 4.2 minutes to 1.8 minutes and reduced safety incidents 40%.
-
-- Replaced spreadsheet-based inventory tracking with NetSuite WMS; reduced stockouts 64% and shrink 31% over 9 months.
-
-- Ran a 24-person shift moving 9,000 cases a day and cut mis-picks 35%.
-
-Education and Certifications
-
-Skills
-
-P&L, Lean, Six Sigma, process improvement, supply chain, inventory management, ERP, WMS
 
 Top keywords, placed
 
@@ -6341,6 +6391,38 @@ Paste your bullets and see which ones are weak, and why.
 
 Ops resumes typically describe activities ("managed operations, oversaw warehouse, led teams") without quantifying scope. Add a one-line Scope statement on every role: "Scope: $14M P&L, 78 FTEs, 2 sites, 3 shifts." Recruiters scan for that line and ATS parsers index it as a structured block.
 
+### Tom Hartigan’s Operations Manager resume, in words
+
+Tom Hartigan is made up. Operations Manager.
+
+linkedin.com/in/tom-hartigan-example
+
+Professional Experience
+
+Calloway Distribution, Columbus, OH
+
+- Owned the $14M P&L for a 3-shift distribution center; cut COGS 7% via a vendor-renegotiation initiative and a Kaizen-driven labor-routing redesign.
+
+- Led a 78-person operations team across 2 sites; reduced overtime spend 22% while lifting on-time shipment rate from 91% to 98%.
+
+- Implemented 5S across 12 work cells; cut average pick time from 4.2 minutes to 1.8 minutes and reduced safety incidents 40%.
+
+- Replaced spreadsheet-based inventory tracking with NetSuite WMS; reduced stockouts 64% and shrink 31% over 9 months.
+
+Buckeye Freight Lines, Columbus, OH
+
+- Ran a 24-person shift moving 9,000 cases a day and cut mis-picks 35%.
+
+Skills
+
+Operations: P&L, Lean, Six Sigma, Process Improvement, Supply Chain, Inventory Management
+
+Systems: ERP, WMS
+
+Education
+
+Heartland State University
+
 ### Questions
 
 ##### What if I don't have P&L responsibility yet?
@@ -6374,30 +6456,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/product-manager.html>
 
 A product manager resume passes a screen when its keywords sit inside bullets that name a metric that moved: activation, retention, revenue or adoption. Put the posting's exact terms, such as roadmap, product strategy, user research and A/B testing, in a Skills block, then prove each one in a bullet with a number.
-
-Hannah Lee
-
-Denver, CO·(303) 555-0149·hannah.lee@example.com·linkedin.com/in/hannah-lee-example
-
-Product strategy · Roadmap · User research · A/B testing
-
-Experience
-
-- Owned the product strategy for a B2B SaaS payments product with $42M ARR; shipped 14 features in 12 months that lifted activation by 22%.
-
-- Ran 6 user research studies per quarter; surfaced a workflow gap that became a $6M ARR feature line shipped in 4 sprints.
-
-- Defined and tracked North Star metric (weekly active teams) across a 38-engineer org; aligned roadmap to lift WAT 38% YoY.
-
-- Partnered with engineering, design, sales, and CS to launch a major API refactor; coordinated migration for 240 enterprise accounts with zero churn.
-
-- Owned the onboarding flow for a 9,000-account product; 5 experiments in 2 quarters raised week-one activation from 31% to 39% and NPS from 31 to 42.
-
-Education and Certifications
-
-Skills
-
-roadmap, user research, product strategy, stakeholder management, A/B testing, user stories, OKRs, JIRA
 
 Keywords by level
 
@@ -6529,6 +6587,38 @@ Limits
 
 Read the posting first and let it win over any list, ours included. A product marketing manager, technical program manager or growth marketing posting uses a different term set, so mirror the terms it names. A referral or a direct note to the hiring manager skips the keyword screen, but the resume still gets read afterwards, so the bullets still need numbers. The Keyword Extractor lists the terms in a posting, and the tailoring guide shows how to match them without stretching the truth. For agile vocabulary, see the Agile skills page.
 
+### Hannah Lee’s Product Manager resume, in words
+
+Hannah Lee is made up. Product Manager.
+
+Professional Experience
+
+Quillfield Payments, Denver, CO
+
+- Owned the product strategy for a B2B SaaS payments product with $42M ARR; shipped 14 features in 12 months that lifted activation by 22%.
+
+- Ran 6 user research studies per quarter; surfaced a workflow gap that became a $6M ARR feature line shipped in 4 sprints.
+
+- Defined and tracked North Star metric (weekly active teams) across a 38-engineer org; aligned roadmap to lift WAT 38% YoY.
+
+- Partnered with engineering, design, sales, and CS to launch a major API refactor; coordinated migration for 240 enterprise accounts with zero churn.
+
+Brightmill Labs, Boulder, CO
+
+- Owned the onboarding flow for a 9,000-account product; 5 experiments in 2 quarters raised week-one activation from 31% to 39% and NPS from 31 to 42.
+
+Skills & Certifications
+
+Product: Roadmap, User Research, Product Strategy, Stakeholder Management, A/B Testing, User Stories, OKRs
+
+Tools: JIRA
+
+Certifications: Pragmatic Product Certificate, 2021
+
+Education
+
+Front Range University
+
 ### Questions
 
 ##### How many keywords should a product manager resume have?
@@ -6566,32 +6656,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/project-manager.html>
 
 A project manager resume gets read for three things: the size of what you delivered (budget, headcount, timeline), the methodology you ran (Agile, Waterfall, hybrid, PMP), and the verifiable outcomes. Workday and iCIMS scans pick up PMP, CSM, and PMI-ACP as literal strings, so they belong in a Certifications block at the top.
-
-Omar Haddad
-
-Charlotte, NC·(704) 555-0133·omar.haddad@example.com·linkedin.com/in/omar-haddad-example
-
-PMP · PMI-ACP · CSM
-
-PMP #0000000, valid through 2028
-
-Experience
-
-- Delivered a 14-month, $4.2M ERP migration on schedule and 6% under budget; coordinated 5 vendors and a 22-person internal team across 3 time zones.
-
-- Replaced quarterly waterfall releases with 2-week Scrum sprints across 4 squads (28 engineers), cutting time-to-production from 90 days to 11 days.
-
-- Owned the risk register for a portfolio of 9 concurrent projects; surfaced a critical dependency 6 weeks before slip, saving an estimated $480k in penalty fees.
-
-- Ran weekly status with VP-level stakeholders; reduced unplanned escalations by 60% through a standardized RAID log and async daily updates.
-
-- Ran 6 projects of $150K to $900K from kickoff to close, tracking scope, schedule and budget in MS Project and weekly RAID reviews.
-
-Education and Certifications
-
-Skills
-
-PMP, Agile, Scrum, Waterfall, Kanban, JIRA, Confluence, MS Project
 
 Top keywords, placed
 
@@ -6641,6 +6705,40 @@ Paste your bullets and see which ones are weak, and why.
 
 PM resumes typically fail in two ways: they list the methodology ("Agile/Scrum") without showing the methodology in action, and they describe involvement ("coordinated stakeholders") without naming the actual stakeholders' levels (VP, C-suite, director). Both signals matter to recruiters and both are scored by ATS that look for matching seniority language.
 
+### Victor Salgado’s Project Manager resume, in words
+
+Victor Salgado is made up. Project Manager | PMP.
+
+linkedin.com/in/victor-salgado-example
+
+Professional Experience
+
+Stonebridge Group, Charlotte, NC
+
+- Delivered a 14-month, $4.2M ERP migration on schedule and 6% under budget; coordinated 5 vendors and a 22-person internal team across 3 time zones.
+
+- Replaced quarterly waterfall releases with 2-week Scrum sprints across 4 squads (28 engineers), cutting time-to-production from 90 days to 11 days.
+
+- Owned the risk register for a portfolio of 9 concurrent projects; surfaced a critical dependency 6 weeks before slip, saving an estimated $480k in penalty fees.
+
+- Ran weekly status with VP-level stakeholders; reduced unplanned escalations by 60% through a standardized RAID log and async daily updates.
+
+Ridgeway Logistics, Charlotte, NC
+
+- Ran 6 projects of $150K to $900K from kickoff to close, tracking scope, schedule and budget in MS Project and weekly RAID reviews.
+
+Skills & Certifications
+
+Methods: Agile, Scrum, Waterfall, Kanban
+
+Tools: JIRA, Confluence, MS Project
+
+Certifications: PMP, Project Management Institute, exp. 2028; PMI-ACP; Certified ScrumMaster (CSM), exp. 2027
+
+Education
+
+Piedmont State University
+
 ### Questions
 
 ##### Should I list PMP if it's expired?
@@ -6674,28 +6772,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/sales-representative.html>
 
 A sales representative resume example works when it shows the number, the pipeline and the tools in plain terms. Brent Marchetti (example applicant, made up) leads with a $1.4M ARR quota and 142% attainment, then shows a self-sourced pipeline and a promotion from a BDR job. Pick your kind of rep first, then your keywords.
-
-Brent Marchetti
-
-San Diego, CA·(619) 555-0166·brent.marchetti@example.com·linkedin.com/in/brent-marchetti-example
-
-Experience
-
-- Quota: $1.4M ARR; attainment 142% in FY24, 118% in FY23. Top deal: $340k 3-year MSA with a Fortune 500 customer.
-
-- Built a self-sourced pipeline from a cold territory; closed 14 net-new logos in 11 months ($2.1M ARR) without inbound leads.
-
-- Ran MEDDPICC qualification on every opportunity over $50k; reduced average sales cycle from 84 to 51 days.
-
-- Mentored 3 SDRs to AE; all 3 hit ramp and 2 finished first year over quota.
-
-- Booked 28 qualified meetings a month against a target of 20 and was promoted after 6 quarters.
-
-Education and Certifications
-
-Skills
-
-quota, Salesforce, Outreach, Salesloft, MEDDIC, MEDDPICC, Challenger, BANT
 
 Pick your lane
 
@@ -6875,6 +6951,36 @@ Limits
 
 This page helps you choose a lane and your keywords. If you carry a quota, the posting says Account Executive and you want your figures moved to the front of each bullet, the sales resume page is the better fit. Brent's example sells to businesses on a recurring-revenue quota, so a pharmaceutical or industrial rep should expect different terms and a different Education line. ATSHack only rewords and reorders what your resume already says. It never adds a quota, a tool or an award.
 
+### Brent Marchetti’s Sales Representative resume, in words
+
+Brent Marchetti is made up. Sales Representative.
+
+Professional Experience
+
+Marlowe Networks, San Diego, CA
+
+- Quota: $1.4M ARR; attainment 142% in FY24, 118% in FY23. Top deal: $340k 3-year MSA with a Fortune 500 customer.
+
+- Built a self-sourced pipeline from a cold territory; closed 14 net-new logos in 11 months ($2.1M ARR) without inbound leads.
+
+- Ran MEDDPICC qualification on every opportunity over $50k; reduced average sales cycle from 84 to 51 days.
+
+- Mentored 3 SDRs to AE; all 3 hit ramp and 2 finished first year over quota.
+
+Coastline Cloud, San Diego, CA
+
+- Booked 28 qualified meetings a month against a target of 20 and was promoted after 6 quarters.
+
+Skills
+
+Sales Methods: Quota, MEDDIC, MEDDPICC, Challenger, BANT
+
+Tools: Salesforce, Outreach, Salesloft
+
+Education
+
+Pacific Dunes University
+
 ### Sales representative resume questions
 
 ##### What if my company never shared a quota with me?
@@ -6912,28 +7018,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/software-engineer.html>
 
 A software engineer resume works when it is one column, lists every language and framework in a Skills block, and backs the important ones with a bullet that says what you built and what changed. The parser reads the block, the recruiter matches it to the posting, and the engineer on your interview loop reads the bullets.
-
-Nina Petrov
-
-Raleigh, NC·(919) 555-0124·nina.petrov@example.com·linkedin.com/in/nina-petrov-example
-
-Experience
-
-- Built and shipped a Node.js/Postgres event-tracking pipeline handling 4M events/day, reducing query latency from 800ms to 120ms.
-
-- Migrated a monolithic Django app to 6 FastAPI microservices on Kubernetes, cutting deploy time from 22 minutes to 90 seconds.
-
-- Owned the React + TypeScript checkout flow used by 200k MAU; A/B tested copy and form layout for a 14% conversion lift.
-
-- Wrote and reviewed 600+ pull requests across 4 services; reduced production incident rate by 38% over two quarters.
-
-- Built REST endpoints for a 30K-user mobile app and cut p95 latency from 1.2 seconds to 400ms.
-
-Education and Certifications
-
-Skills
-
-Python, JavaScript, TypeScript, React, Node.js, AWS, Docker, Kubernetes
 
 Keywords, placed
 
@@ -7091,6 +7175,36 @@ Honest limits
 
 A matched resume gets you past the keyword screen. It does not replace the coding interview, a referral, or the experience a posting asks for. If a posting needs five years of Go and you have none, adding the word Go does not make you a match, and ATSHack will not add it. It only rewords and reorders what is already on your resume. Roles that start with a take-home or an online assessment test the work itself, so the resume matters less there than the code you submit. To tailor one resume to one posting, see how tailoring works.
 
+### Nina Petrov’s Software Engineer resume, in words
+
+Nina Petrov is made up. Software Engineer.
+
+Professional Experience
+
+Tidewell Systems, Raleigh, NC
+
+- Built and shipped a Node.js/Postgres event-tracking pipeline handling 4M events/day, reducing query latency from 800ms to 120ms.
+
+- Migrated a monolithic Django app to 6 FastAPI microservices on Kubernetes, cutting deploy time from 22 minutes to 90 seconds.
+
+- Owned the React + TypeScript checkout flow used by 200k MAU; A/B tested copy and form layout for a 14% conversion lift.
+
+- Wrote and reviewed 600+ pull requests across 4 services; reduced production incident rate by 38% over two quarters.
+
+Brightwater Labs, Raleigh, NC
+
+- Built REST endpoints for a 30K-user mobile app and cut p95 latency from 1.2 seconds to 400ms.
+
+Skills
+
+Languages: Python, JavaScript, TypeScript
+
+Frameworks and Cloud: React, Node.js, AWS, Docker, Kubernetes
+
+Education
+
+Cape Fear State University
+
 ### Questions
 
 ##### Do I need to list every language on my resume?
@@ -7128,28 +7242,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/ux-designer.html>
 
 UX designer resumes get scored on tools (Figma, Sketch, design systems), shipped products, and research. The risk for designers is that bullets read like a process diary: "conducted user research, ideated solutions, iterated wireframes", without naming the actual product or the actual outcome. The bullet that wins names the product, the user, the metric, and the stakeholder.
-
-Ben Carter
-
-Portland, OR·(503) 555-0158·ben.carter@example.com·linkedin.com/in/ben-carter-example
-
-Experience
-
-- Owned the design of a checkout flow for a $48M GMV e-commerce platform; A/B tested copy, button hierarchy, and field count for a 12% conversion lift.
-
-- Built and maintained a 240-component Figma design system used by 18 designers and 60 engineers across 7 product squads.
-
-- Ran 9 usability studies with 6 to 8 participants each; identified the top 3 friction points in the onboarding flow that drove a 22% activation lift.
-
-- Led accessibility remediation across 14 web flows to WCAG 2.1 AA; reduced reported accessibility tickets 78%.
-
-- Redesigned the account settings flow; related support tickets dropped 41%.
-
-Education and Certifications
-
-Skills
-
-Figma, Sketch, design systems, user research, usability testing, prototyping, wireframing, accessibility
 
 Top keywords, placed
 
@@ -7198,6 +7290,38 @@ Paste your bullets and see which ones are weak, and why.
 ### Common ATS pitfalls for ux designer resumes
 
 UX resumes fail when they describe deliverables ("created wireframes, ran research, made prototypes") without naming the user or the product. Every bullet should answer "what shipped, who used it, what changed." If the project never shipped, frame it as research that informed a decision. Even unfinished work has measurable outcomes if you frame it as influence.
+
+### Ben Carter’s UX Designer resume, in words
+
+Ben Carter is made up. UX Designer.
+
+Professional Experience
+
+Fernhill Commerce, Portland, OR
+
+- Owned the design of a checkout flow for a $48M GMV e-commerce platform; A/B tested copy, button hierarchy, and field count for a 12% conversion lift.
+
+- Built and maintained a 240-component Figma design system used by 18 designers and 60 engineers across 7 product squads.
+
+- Ran 9 usability studies with 6 to 8 participants each; identified the top 3 friction points in the onboarding flow that drove a 22% activation lift.
+
+- Led accessibility remediation across 14 web flows to WCAG 2.1 AA; reduced reported accessibility tickets 78%.
+
+Willamette Goods Co., Portland, OR
+
+- Redesigned the account settings flow; related support tickets dropped 41%.
+
+Skills
+
+Design: Design Systems, Prototyping, Wireframing, Accessibility
+
+Research: User Research, Usability Testing
+
+Tools: Figma, Sketch
+
+Education
+
+Cascade Arts College
 
 ### Questions
 
@@ -7333,7 +7457,7 @@ No. A high score means the resume is clear and easy to read. It does not know th
 
 ##### Do you keep my resume?
 
-No, not after grading. If a grade fails, that run is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most. We keep your email address and score until you ask us to delete them.
+No, not after grading. A failed grade is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most. We keep your email address and score until you ask us to delete them.
 
 Your resume, for this posting.
 
@@ -7443,39 +7567,11 @@ Source: <https://www.atshack.com/sales-resume.html>
 
 Sales hiring runs on two things: your numbers and your keyword match. Recruiters want quota attainment, deal size, and ramp time up top, and the ATS scans for the CRM, methodology, and segment the posting names. Generic tools bury your metrics and miss the keywords. ATSHack surfaces both, using only the numbers already on your resume.
 
-Derek Hollis
-
-Dallas, TX·(214) 555-0165·derek.hollis@example.com
-
-Summary
-
-Mid-market and SMB SaaS account executive: 126% of quota in 2024, $38K average deal, 62-day sales cycle. CRM: Salesforce, Outreach and Gong; MEDDIC and SPIN qualified.
-
-Experience
-
-- Closed $1.2M in new ARR in 2024 against a $950K quota (126% attainment), the top result on a team of 8.
-
-- Ran a pipeline of 60 open opportunities in Salesforce and kept forecast accuracy within 10%.
-
-- Built outbound sequences in Outreach that booked 14 first meetings a month.
-
-- Mentored 2 new reps through their first quarter; both reached quota by month 5.
-
-- Booked 22 qualified meetings a month against a target of 18 for 6 straight quarters; promoted to Account Executive.
-
-Education
-
-Skills
-
-SaaS Sales, Salesforce, Outreach, Gong, MEDDIC, Outbound Prospecting, Forecasting, Discovery, Negotiation
-
 Number first
 
 ### The numbers a sales recruiter reads first.
 
-Each line below is moved to the front of its bullet, using only the figures already on your resume. Press a row to move that figure.
-
-Move every figure to the front
+Each line below is moved to the front of its bullet, using only the figures already on your resume.
 
 - Quota attainment The number up front, with the quota it was measured against.
 
@@ -7556,6 +7652,40 @@ Titles follow the same rule: “Account Executive, Mid-Market” when that is th
 #### Generic titles
 
 Tech and SaaS sales orgs run Greenhouse and Lever; larger enterprises use Workday or iCIMS. They scan for quota language, CRM tools, and methodology keywords. Single-column, standard-header output that Greenhouse, Lever, Workday, and other systems can usually read cleanly, leading with the numbers a sales recruiter wants to see. We will not invent quota numbers, deal sizes, or President's Club awards that are not on your source resume.
+
+### Derek Hollis’s Account Executive resume, in words
+
+Derek Hollis is made up. Account Executive, Mid-Market.
+
+Professional Summary
+
+Mid-market and SMB SaaS account executive: 126% of quota in 2024, $38K average deal, 62-day sales cycle. CRM: Salesforce, Outreach and Gong; MEDDIC and SPIN qualified.
+
+Professional Experience
+
+Dallas, TX
+
+- Closed $1.2M in new ARR in 2024 against a $950K quota (126% attainment), the top result on a team of 8.
+
+- Ran a pipeline of 60 open opportunities in Salesforce and kept forecast accuracy within 10%.
+
+- Built outbound sequences in Outreach that booked 14 first meetings a month.
+
+- Mentored 2 new reps through their first quarter; both reached quota by month 5.
+
+Larkfield Software, Dallas, TX
+
+- Booked 22 qualified meetings a month against a target of 18 for 6 straight quarters; promoted to Account Executive.
+
+Skills
+
+Sales: SaaS Sales, MEDDIC, Outbound Prospecting, Forecasting, Discovery, Negotiation
+
+Tools: Salesforce, Outreach, Gong
+
+Education
+
+Red River State University
 
 ### Questions
 
@@ -8513,9 +8643,9 @@ Before and after
 
 ### What do weak and strong AWS bullets look like?
 
-Example applicant (made up): Omar Haddad, an engineer on an order-management product. The numbers are invented for this example, so swap in yours. Where you have none, a plain true line beats a guessed figure.
+Example applicant (made up): Rafael Medina, an engineer on an order-management product. The numbers are invented for this example, so swap in yours. Where you have none, a plain true line beats a guessed figure.
 
-Omar Haddad, weak lines and stronger lines
+Rafael Medina, weak lines and stronger lines
 
 - Used AWS for hosting.S3 and CloudFront hosting for the marketing site, deployed from GitHub Actions on every merge.
 
@@ -10305,32 +10435,6 @@ Source: <https://www.atshack.com/teacher-resume.html>
 
 A teacher resume opens with the certificate: state, type, grade band, subject and any endorsement, marked issued, pending or expected with a month. Next come classroom bullets with class size and a result, then the grade and subject words from the district posting. A first-year teacher writes student teaching as teaching experience.
 
-Sam Rivera
-
-Texas Teaching Certificate · Core Subjects EC-6 (291) · ESL Supplemental
-
-Austin, TX·(512) 555-0152·sam.rivera@example.com
-
-Certificate #000000 · valid through 08/2030
-
-Experience
-
-- Teach a class of 24 third graders in all core subjects, with differentiated instruction for 6 students on IEP and 504 plans.
-
-- Raised the class’s average reading assessment score by 18 points over one school year.
-
-- Use formative assessment every week to regroup students for small-group work.
-
-- Lead the grade-level team in planning each unit; run PBIS recognition for 3 classrooms.
-
-- Taught 12 math lessons to a class of 22 and supported 3 students in a pull-out reading group.
-
-Education and Licensure
-
-Skills
-
-Elementary Education, Differentiated Instruction, Formative Assessment, Classroom Management, Google Classroom, MTSS, Frontline (Applitrack)
-
 Certificate line
 
 ### How do I write the certification line on a teacher resume?
@@ -10501,6 +10605,38 @@ Paste the bullets and see which ones lack a number or open with a weak phrase. I
 
 You paste your resume and the district posting. ATSHack rewords and reorders what is already on your resume toward that posting: the certificate line first, the posting's grade and subject words where they match your record, class numbers at the front of each bullet. It never adds a certification, an endorsement or a classroom year you do not have. Each tailored resume costs $1 and arrives as a PDF plus a Word file. The resume grader is free if you want a score first, and this guide walks through tailoring by hand.
 
+### Sam Rivera’s Third Grade Teacher resume, in words
+
+Sam Rivera is made up. Third Grade Teacher | Texas Teaching Certificate.
+
+Professional Experience
+
+Willow Creek Elementary (Grade 3, all core subjects), Austin, TX
+
+- Teach a class of 24 third graders in all core subjects, with differentiated instruction for 6 students on IEP and 504 plans.
+
+- Raised the class's average reading assessment score by 18 points over one school year.
+
+- Use formative assessment every week to regroup students for small-group work.
+
+- Lead the grade-level team in planning each unit; run PBIS recognition for 3 classrooms.
+
+Pecan Ridge Elementary, Round Rock, TX
+
+- Taught 12 math lessons to a class of 22 and supported 3 students in a pull-out reading group.
+
+Skills & Certifications
+
+Teaching: Elementary Education, Differentiated Instruction, Formative Assessment, Classroom Management, MTSS
+
+Systems: Google Classroom, Frontline (Applitrack)
+
+Certifications: Texas Teaching Certificate, Core Subjects EC-6 (291), exp. 08/2030; ESL Supplemental Certification, 2020; CPR and First Aid, 2027
+
+Education
+
+Brazos Valley University
+
 ### Teacher resume questions
 
 ##### What goes on a teacher resume?
@@ -10537,27 +10673,23 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 ---
 
-## Seven free tools for the job hunt.
+## Seven tools for the job hunt.
 
 Source: <https://www.atshack.com/tools/>
 
-Free · no sign-up
+No sign-up · six are free
 
-No sign-up for any of them. Use them in the order a search actually goes: check your resume, check the posting, then get ready for the conversation.
+No sign-up for any of them. Six are free from start to finish; the Resume Builder is free to use and $1 to download. Use them in the order a search actually goes: check your resume, check the posting, then get ready for the conversation.
 
 No accountTwo run right in your browser
 
-### Check your resume
+### Check your resume and the job
 
-Before you apply anywhere.
+Before you apply anywhere. Or read what a free ATS checker can tell you.
 
-### Check the job
+### Write and prepare
 
-When you find a posting. Or read what a free ATS checker can tell you.
-
-### Prepare
-
-Once the replies start.
+No resume yet, or the replies are starting.
 
 ### Which free tool should you start with?
 
@@ -10615,34 +10747,6 @@ Source: <https://www.atshack.com/trades-resume.html>
 
 Office-job resume tools were built for software roles. They drop your OSHA hours, your NCCER, your union ticket numbers, and your equipment list. Superintendents and union halls read resumes differently than tech recruiters do. We format yours the way they actually look at them.
 
-Luis Navarro
-
-Journeyman Electrician · OSHA 30 · NCCER Level 4
-
-El Paso, TX·(915) 555-0117·luis.navarro@example.com
-
-TX Journeyman Electrician License #000000 · IBEW Local 000
-
-Certifications
-
-OSHA 30-Hour card · NCCER Electrical Level 4 · First Aid and CPR (exp. 2027) · Scissor lift and manlift card
-
-Experience
-
-- Install and service commercial wiring for new tenant build-outs of up to 20,000 sq ft: branch circuits, panel feeds and grounding per NEC 250.
-
-- Read blueprints and work to NEC code on every job; passed all 40+ inspections first time.
-
-- Lead a crew of 3 apprentices on each site and sign off their daily work logs.
-
-- Bend EMT and rigid conduit up to 2 inches and run pull schedules for 400-amp services.
-
-- Logged 8,000 on-the-job hours and 576 classroom hours; wired 60 residential and light-commercial jobs.
-
-Equipment
-
-Scissor lift, manlift, conduit bender (1/2 to 2 in.), Fluke multimeter and megohmmeter, hammer drill
-
 Tickets and equipment
 
 ### Every ticket in one block a foreman can read.
@@ -10660,8 +10764,6 @@ Before: as the sample resume has them
 - Work from a scissor lift and manlift on tenant ceilings, lift card on file.
 
 The ticket block
-
-Group my tickets
 
 - OSHA 30-Hour card Completion card, no date
 
@@ -10708,6 +10810,36 @@ Four revisions a trades resume needs, marked the way a plan set marks them.
 - Apprentice or journeyman level missing The same resume reads differently if you're a 4th-year apprentice vs. a journeyman. Your level, and any union local number, sits next to your title where superintendents look for it.
 
 Trades hiring runs through Roadtechs, ConstructionJobs, Tradesmen International, IBEW local job boards, Indeed Construction, ZipRecruiter Skilled Trades, and the applicant systems large contractors use. Our single-column PDF is a layout these can usually read cleanly. No tables, no graphics. We will not invent OSHA hours, NCCER credentials, or equipment certifications.
+
+### Luis Navarro’s Journeyman Electrician resume, in words
+
+Luis Navarro is made up. Journeyman Electrician | OSHA 30, NCCER Level 4.
+
+Professional Experience
+
+Granite Fork Electric, El Paso, TX
+
+- Install and service commercial wiring for new tenant build-outs of up to 20,000 sq ft: branch circuits, panel feeds and grounding per NEC 250.
+
+- Read blueprints and work to NEC code on every job; passed all 40+ inspections first time.
+
+- Lead a crew of 3 apprentices on each site and sign off their daily work logs.
+
+- Bend EMT and rigid conduit up to 2 inches and run pull schedules for 400-amp services.
+
+Desert Line Electrical, El Paso, TX
+
+- Logged 8,000 on-the-job hours and 576 classroom hours; wired 60 residential and light-commercial jobs.
+
+Skills & Certifications
+
+Equipment: Scissor lift, manlift, conduit bender (1/2 to 2 in.), Fluke multimeter and megohmmeter, hammer drill
+
+Licenses: TX Journeyman Electrician License
+
+IBEW member
+
+Certifications: OSHA 30-Hour card; NCCER Electrical Level 4; First Aid and CPR (exp. 2027); Scissor lift and manlift card
 
 ### Questions
 
