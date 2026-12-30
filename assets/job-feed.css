@@ -77,3 +77,18 @@
   .dash .jf-head h1{font-size:28px}.jf-one,.jf-form{padding:20px 18px}.dash .jf-one h2{font-size:26px}
   .jf-bar .submit-btn,.jf-bar .jf-second,.jf-form .submit-btn{width:100%}
 }
+
+/* Autopilot (assets/autopilot.js), off */
+.jf-how:empty{display:none}
+.ap{margin:0;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ap legend{float:left;grid-column:1/-1;margin-bottom:2px;padding:0;font:700 16px/1.3 var(--f-text)}
+.ap__pick{display:flex;gap:12px;padding:13px 14px;border:1.5px solid var(--line-2);border-radius:var(--r-md);cursor:pointer}.ap__pick:has(:checked){border-color:var(--field);background:var(--tint)}.ap__pick:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.dash .ap__pick input{flex:none;width:19px;height:19px;min-height:0;margin:2px 0 0;accent-color:var(--field)}
+.ap__pick b,.ap__pick small{display:block}.ap__pick small{margin-top:1px;color:var(--ink-2);font-size:14px;line-height:1.45}
+.ap__now{grid-column:1/-1;padding-top:6px}.ap__now p{margin:2px 0 10px;color:var(--ink-2);font-size:15px}
+.ap-needs h2{margin:0}.ap__list{margin:10px 0 0;padding:0;list-style:none}.ap__item{padding:16px 0;border-top:1px solid var(--line)}.ap__item p{margin:4px 0 10px;color:var(--ink-2);overflow-wrap:anywhere}.ap__item>b{margin-right:10px}
+.ap__state{display:inline-block;padding:3px 9px;border-radius:7px;background:var(--tint);font-weight:600;font-size:13.5px}.ap__state--now{background:var(--bad-soft);color:var(--bad)}
+.jr__auto{display:block;min-height:0;margin-top:2px;padding:0;text-align:left;font-size:13.5px}
+.ap__dlg{width:min(640px,94vw);max-height:88vh;padding:24px 26px;border:0;border-radius:18px;color:var(--ink)}.ap__dlg::backdrop{background:rgba(11,31,58,.6)}.ap__dlg header{display:flex;justify-content:space-between;align-items:center;gap:12px}.ap__dlg h2{margin:0}
+.ap__sent{margin:14px 0 0}.ap__sent div{padding:10px 0;border-top:1px solid var(--line)}.ap__sent dt{color:var(--ink-2);font-size:14px}.ap__sent dd{margin:2px 0 0;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:640px){.ap{grid-template-columns:minmax(0,1fr)}}

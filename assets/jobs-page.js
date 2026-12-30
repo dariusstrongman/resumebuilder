@@ -179,6 +179,9 @@
       r.title.textContent = j.title || (j.company ? 'Job at ' + j.company : 'Untitled job'); r.co.textContent = j.title ? j.company : ''; r.co.hidden = !r.co.textContent;
       r.node.className = 'jr jr--' + j.stage; r.stage.textContent = M.labelOf(M.STAGES, j.stage);
       r.when.textContent = d ? dueWords(j, d, true) : when(j); r.when.classList.toggle('is-due', !!d);
+      // Autopilot (assets/autopilot.js, off): how it really stands, and what was sent
+      var auto = o.auto && o.auto() ? o.auto().stateOf(j.id) : null, said = r.stand.querySelector('.jr__auto'); if (said) said.remove();
+      if (auto) { said = /^(sent|confirm|not confirmed)/.test(auto.state) ? button('jr__auto jobs-more', auto.words + '. See what we sent', function () { o.auto().showSent(j.id); }) : el('span', 'jr__auto', auto.words); r.stand.append(said); }
       if (r.kind !== kind) {
         var had = r.act.contains(document.activeElement), b;
         if (tailor) b = button('job-btn jr__btn', 'Tailor my resume' + o.price(), function () { hold(b, function () { return o.tailor({ job: store.get(j.id) }); }); });

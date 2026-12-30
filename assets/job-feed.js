@@ -45,7 +45,7 @@
 
   function mount(o) {
     var host = o.host, list = null, open = 0, jobs = {}, sort = 'best', adding = false, editing = false, turn = 0, seen = false, fills = null, picked = {}, sent = {}, note = {}, top = 0, wide = root.matchMedia(PHONE);
-    var head = el('div', 'jf-head'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, body, live);
+    var head = el('div', 'jf-head'), how = el('div', 'jf-how'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, how, body, live);
     var phone = function () { return wide.matches; }, promise = function () { return !!(fills || EXTENSION.page); };   // may we say that applications are filled in?
 
     async function ask(body) {
@@ -257,19 +257,28 @@
       }); }
       if (!url) add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()));
       else if (!pro) { add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()), out('jf-second', 'Open the application', url)); if (promise()) under.append(el('p', 'jf-small', 'Pro fills it in for you.')); }
-      else { var b = button('submit-btn', 'Apply', function () { apply(b, under, j, r, url, resume); }); add(main, b, tailorB('jf-second', 'Tailor it to this job first' + o.price()), el('span', 'jf-small', o.cost())); }
+      else { var b = button('submit-btn', o.auto && o.auto() && resume && o.store ? 'Approve and send' : 'Apply', function () { apply(b, under, j, r, url, resume); }); if (note[j.id] === 'auto') { b.disabled = true; b.textContent = 'Approved'; } add(main, b, tailorB('jf-second', 'Tailor it to this job first' + o.price()), el('span', 'jf-small', o.cost())); }
       if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'Check it\u2019s still open: we could not tell from here.'));
       add(bar, main, under); if (note[j.id]) after(under, j, url, resume); return bar;
     }
+    // One application for the extension. resumeText goes exactly as it is stored: the extension reads work history and schools from its marks.
+    async function packet(job, resume, more) {
+      var f = await o.files(resume), names = o.names(f), a = Object.assign({ id: job.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: { name: names.resume.pdf, type: 'application/pdf', base64: f.resume_pdf_base64 }, resumeText: await o.text(resume), profile: o.profile() }, more);
+      if (f.cover_pdf_base64) a.letter = { name: names.cover_letter.pdf, type: 'application/pdf', base64: f.cover_pdf_base64, text: f.cover_letter_text || '' };
+      return a;
+    }
+    async function forJob(j, r, url, resume) {
+      var m = r.matches.filter(function (x) { return x.resume === resume; })[0];
+      return packet({ id: await keep(j, url, resume), url: url, title: r.job.original || j.title, company: j.company }, resume, { place: where(j), match: m && m.total ? Math.round(100 * m.have.length / m.total) : 0 });
+    }
     async function apply(b, under, j, r, url, resume) {
+      if (o.auto && o.auto() && resume && o.store) {       // Autopilot, switched on by the person: this press is their yes for this one job
+        b.disabled = true; b.textContent = 'Approving'; var sentOff = false; try { sentOff = await o.auto().send(await forJob(j, r, url, resume)); } catch (e) { o.say('That did not work. Nothing was sent.'); }
+        b.disabled = sentOff; b.textContent = sentOff ? 'Approved' : 'Approve and send'; if (sentOff) { note[j.id] = 'auto'; after(under, j, url, resume); } return;
+      }
       if (canFill(r) && resume && o.store) {
         b.disabled = true; b.textContent = 'Filling it in'; var answer = null;
-        try {
-          // resumeText goes exactly as it is stored: the extension reads work history and schools from its marks
-          var id = await keep(j, url, resume), f = await o.files(resume), names = o.names(f), a = { id: id, url: url, title: r.job.original || j.title, company: j.company, resume: { name: names.resume.pdf, type: 'application/pdf', base64: f.resume_pdf_base64 }, resumeText: await o.text(resume), profile: o.profile() };
-          if (f.cover_pdf_base64) a.letter = { name: names.cover_letter.pdf, type: 'application/pdf', base64: f.cover_pdf_base64, text: f.cover_letter_text || '' };
-          answer = await tell({ type: 'apply.start', application: a }, 4000);
-        } catch (e) {}
+        try { answer = await tell({ type: 'apply.start', application: await forJob(j, r, url, resume) }, 4000); } catch (e) {}
         b.disabled = false; b.textContent = 'Apply'; note[j.id] = answer && answer.ok ? (answer.step === 'ask' ? 'ask' : 'filled') : 'link';
         if (note[j.id] === 'link') root.open(url, '_blank', 'noopener'); after(under, j, url, resume); return;
       }
@@ -278,7 +287,8 @@
     }
     function after(under, j, url, resume) {
       var how = note[j.id], d = el('div', 'jf-after');
-      if (how === 'filled' || how === 'ask') add(d, el('b', '', how === 'ask' ? 'Answer the small ATSHack window to go on' : 'The application is open and filled in'), el('p', '', 'Check every answer, then send it on the company\u2019s page. Nothing is sent until you press their button.'));
+      if (how === 'auto') add(d, el('b', '', 'Approved'), el('p', '', 'Autopilot sends it in its own window. It counts as sent only when the company\u2019s page confirms it. You can follow it in My jobs.'));
+      else if (how === 'filled' || how === 'ask') add(d, el('b', '', how === 'ask' ? 'Answer the small ATSHack window to go on' : 'The application is open and filled in'), el('p', '', 'Check every answer, then send it on the company\u2019s page. Nothing is sent until you press their button.'));
       else {
         add(d, el('b', '', how === 'link' ? 'We could not fill this one in' : 'The application is in a new tab'), add(el('p', '', o.store ? 'Send it there, then tell us here. ' : 'Send it there. '), out('', 'Open it again', url)));
         if (o.store) d.append(add(el('div', 'jf-acts'), button('jf-second', 'Yes, I applied', async function () { var b = this; b.disabled = true; if (await applied(j, url, resume) === false) b.disabled = false; }), button('jf-plain', 'Not yet', function () { delete note[j.id]; d.remove(); })));
@@ -307,8 +317,22 @@
         if (id) { root.scrollTo(0, 0); var h = host.querySelector('.jf-one h2'); if (h) h.focus({ preventScroll: true }); }
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
-      stale: function () { seen = false; }
+      stale: function () { seen = false; },
+      // for assets/autopilot.js: where the choice stands, one application, and the day's jobs inside the person's own rules
+      choice: how, packet: packet, redraw: function () { if (list && !editing) draw(); },
+      day: async function (rules, limit) {
+        for (var go = 0, r; go < 30; go++) { r = await ask({ action: 'list', sort: 'best' }); if (!r.checking) break; }
+        var plain = function (t) { return ' ' + String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; }, out = [];
+        for (var i = 0; r.pro && i < (r.jobs || []).length && out.length < limit; i++) {
+          var j = r.jobs[i], match = j.total ? Math.round(100 * j.have / j.total) : 0; if (match < (rules.lowest || 0) || (rules.skip || []).some(function (x) { return x && plain(j.company).indexOf(plain(x)) >= 0; })) continue;
+          var d; try { d = await ask({ action: 'job', id: j.id }); } catch (e) { continue; } var url = link(d.job.url), title = plain(d.job.original || j.title); if (!url || !d.best || d.job.state === 'closed' || saved(url)) continue;
+          if (rules.titles && rules.titles.length && !rules.titles.some(function (x) { return plain(x).trim().split(' ').every(function (w) { return title.indexOf(' ' + w + ' ') >= 0; }); })) continue;
+          if (rules.places && rules.places.length && !rules.places.some(function (x) { return plain(where(j)).indexOf(plain(x)) >= 0; })) continue;
+          jobs[j.id] = jobs[j.id] || { data: d }; try { out.push(await forJob(j, d, url, d.best)); } catch (e) {}
+        }
+        return out;
+      }
     };
   }
-  root.ATSJobFeed = { mount: mount };
+  root.ATSJobFeed = { mount: mount, tell: tell, extension: EXTENSION };
 })(window);

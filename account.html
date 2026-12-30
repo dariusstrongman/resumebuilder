@@ -1254,7 +1254,9 @@
     var jobStore = ATSJobs.createStore({ sb: sb, user: user, rows: jobsR && jobsR.rows, error: jobsR && jobsR.error });
     function lastResume() { return store.rows[0] || null; }
     readTexts([lastResume() && lastResume().id]).catch(function() {});
+    var autopilot = null;
     jobsPage = ATSJobsPage.mount({
+        auto: function() { return autopilot; },
         store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
@@ -1293,8 +1295,15 @@
             store: canUse && !jobStore.failed ? jobStore : null,
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },
             cost: function() { return isPro && proLeft > 0 && !planFailed ? proLeft + ' of 50 left this month' : ''; },
-            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say
+            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, auto: function() { return autopilot && autopilot.on() ? autopilot : null; }
         });
+        // Autopilot (assets/autopilot.js): off until window.ATS_AUTOPILOT is set in the head of this page. Then the choice, "Needs you" and what was sent appear.
+        if (window.ATS_AUTOPILOT && isPro && canUse && !jobStore.failed) try {
+            await new Promise(function(yes, no) { var j = document.createElement('script'); j.src = '/assets/autopilot.js?v=1230a'; j.onload = yes; j.onerror = no; document.head.append(j); });
+            var needs = document.createElement('section'); needs.className = 'account-section part ap-needs'; needs.hidden = true; document.getElementById('jobsHome').prepend(needs);
+            autopilot = ATSAutopilot.mount({ choice: feed.choice, needs: needs, store: jobStore, tell: ATSJobFeed.tell, packet: feed.packet, day: feed.day, nameOf: ATSJobs.model.nameOf, page: ATSJobFeed.extension.page, say: say, fmtDate: fmtDate, onChange: function() { feed.redraw(); jobsPage.draw(); } });
+            if (new URLSearchParams(window.location.search).get('autopilot') === 'daily') autopilot.look().then(function() { autopilot.daily(); });
+        } catch (eAuto) { autopilot = null; }
         on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
         open();
