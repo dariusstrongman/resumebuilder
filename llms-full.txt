@@ -4035,7 +4035,7 @@ Free, as often as you like. The check runs in your browser, so neither text is s
 
 ### How do you extract keywords from a job description?
 
-Paste the full posting into the first box and click Check the posting. You get the skills it names, split into required, preferred and also mentioned, plus the words it repeats. Add your resume in the second box and each skill is marked as already there, close in other words, or not found.
+Paste the full posting into the first box and click Check the posting. You get the skills it names, split into required, preferred and also mentioned, then a short line for years, lifting, shifts and licenses, and its requirements in its own words. Add your resume in the second box and each skill is marked as already there, close in other words, or not found.
 
 #### An example
 
@@ -4071,7 +4071,7 @@ Read the posting twice. On the first pass, underline every noun under “require
 
 ### How does the extractor work?
 
-It looks for about 500 skills, tools, certificates and job tasks by name, from patient care and forklift to payroll and Python. A skill counts as required when it sits under a heading such as “Requirements” or in a sentence with “must” or “required”. It counts as preferred when the posting says “preferred”, “nice to have” or “a plus”. It also knows common short forms, so AWS on the posting matches Amazon Web Services on your resume.
+It looks for about 1,600 skills, tools and job tasks by name, from patient care and forklift to payroll and Python. It also picks out full certificate names, such as CompTIA Network+, and short duties such as “schedule meetings”. A skill counts as required when it sits under a heading such as “Requirements” or in a sentence with “must” or “required”. It counts as preferred when the posting says “preferred”, “nice to have” or “a plus”. It also knows common short forms, so AWS on the posting matches Amazon Web Services on your resume.
 
 Both texts stay in your browser while you check. If you go on to Tailor my resume, they are carried to our order page in your own browser and sent to us only when you order.
 
@@ -4089,7 +4089,7 @@ The full method is in how to tailor your resume to a job description.
 
 ### What can’t it tell you?
 
-It only knows the names on its list, so read the requirements yourself for anything specific to your field. It compares words, not how good your experience is. The count is not a score, and no employer sees it. To check the writing and headings, use the free resume grader, which scores your resume from 0 to 100 with no sign up.
+It misses some. When we tried it on 20 made-up postings it had not seen before, it found a little over half of the skills a careful reader marked. That is why the result also shows the requirements word for word. Read those yourself, above all for anything specific to your field. It compares words, not how good your experience is. The count is not a score, and no employer sees it. To check the writing and headings, use the free resume grader, which scores your resume from 0 to 100 with no sign up.
 
 ### Is this job real? Check before you tailor
 
