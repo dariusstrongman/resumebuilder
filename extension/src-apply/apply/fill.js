@@ -95,7 +95,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       item.others = OTHERS.test(item.section) || names.some((name) => name && !same(name, item.ask) && OTHERS.test(name));
     }
     for (const title of form.querySelectorAll('p,div,span,strong,b,h1,h2,h3,h4,h5,h6,legend,[role="heading"]')) {
-      const text = title.textContent.length < 200 ? oneLine(title.textContent) : '';
+      const text = title.textContent.length < 200 ? (site.heading || String)(oneLine(title.textContent)) : '';
       if (!text || text.length > 70 || /[.?!]$/.test(text) || !OTHERS.test(text) || title.closest('label,a,button,[role="option"]') || title.querySelector('input,select,textarea,label')) continue;
       let box = title;
       while (box && box !== form && !box.querySelector('input,select,textarea')) box = box.parentElement;
@@ -699,6 +699,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       } else if (!open && item.el.isConnected) report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item, plan: each });
     }
     refind();
+    // a required question may only leave the list when the page really took it away, not while it is drawing
+    for (let i = 0; i < 6 && report.left.some((each) => each.required && each.item?.el && !each.item.el.isConnected); i++) { await wait(200); refind(); }
     report.left = report.left.filter((each) => !each.item?.el || each.item.el.isConnected || each.item.type === 'history');   // rows the page has taken away
     return lost;
   }
