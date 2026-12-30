@@ -144,7 +144,7 @@
                 <div class="pack-code-meta"><span id="packUses">10</span> uses remaining</div>
                 <button type="button" class="submit-btn submit-btn--inline" id="packCopyBtn"><span class="submit-btn__label">Copy code</span></button>
             </div>
-            <p class="success-sub" style="margin-top:1.5rem;">On the <a href="/tailor/?promo=1">tailor page</a>, choose <em>Have a 10-pack code?</em> and paste your code. One use per resume.</p>
+            <p class="success-sub" style="margin-top:1.5rem;">The button below fills your code in for you. One use per resume.</p>
             <div class="success-buttons">
                 <a href="/tailor/" class="submit-btn submit-btn--inline">
                     <span class="submit-btn__label">Tailor my first resume</span>
@@ -430,7 +430,8 @@
         }
         wireUpsell();
         // ONE_OFFER: 9 more for $4 while this order's deal runs; Pro stands there only when there is no deal
-        dealAnswer.then(function(answer) {
+        // a code order opened again is drawn before dealAnswer exists: it never has a deal
+        (dealAnswer || Promise.resolve(null)).then(function(answer) {
             var box = document.getElementById('dealOffer');
             if (window.ATSSell && answer && (ATSSell.third(box, answer.pro, buyPack) || ATSSell.deal(box, answer.deal, buyDeal))) document.getElementById('successUpsell').hidden = true;
         });
@@ -566,6 +567,8 @@
         document.getElementById('loading').style.display = 'none';
         document.getElementById('pack').style.display = 'flex';
         document.getElementById('packCode').textContent = data.code;
+        // the code rides behind '#': it is filled in on the Tailor page and taken out of the address there
+        if (/^PACK-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(data.code || '')) document.querySelector('#pack a.submit-btn').href = '/tailor/#code=' + data.code;
         if (typeof data.uses_remaining === 'number') {
             document.getElementById('packUses').textContent = data.uses_remaining;
         }

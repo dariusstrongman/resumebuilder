@@ -1044,6 +1044,8 @@
     return r;
   }
 
+  // Postings hold every word there is: "constructor" is not a name in these lists (12-30, a real posting stopped the check).
+  [SHORTHAND, PAST, ROOTS, LABEL, TALK, NEIGHBORS, BY_FORM, WORDS].forEach(function (d) { Object.setPrototypeOf(d, null); });
   root.ATSPosting = { read: read, check: check };
   if (!root.document) return;
 

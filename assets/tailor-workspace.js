@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230d';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230d';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230h';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230h';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -101,6 +101,8 @@ function working(words) {
 }
 // the 10-pack is sold with this order when the order is there, and on its own when it is not (sell.js writes the button)
 function syncReady() {
+  if (resumeThere()) window.ATSStep?.('resume');
+  if (postingLength() >= 50) window.ATSStep?.('job');
   form.toggleAttribute('data-ready', resumeThere() && (window.getResumeMode() === 'cleanup' || postingLength() >= 50));
   need.check(button);
 }
@@ -712,6 +714,15 @@ if (query.get('pro') === '1') {
     window.ATSAnalytics?.trackPurchase(paid, 'pro', yearly ? 99 : 15, yearly ? 'resumego_pro_yearly' : 'resumego_pro_monthly', 'ATSHack Pro');
     for (let wait = 0; wait < 40 && !window.RESUMEGO_USER_ID; wait++) await new Promise((resolve) => setTimeout(resolve, 250));
     if (window.RESUMEGO_USER_ID) await window.updateProStatus(window.RESUMEGO_USER_ID);
+    // said only when this browser really is on Pro: a phone can come back from Stripe signed out, or in another account
+    if (!window.isProUnderCap()) {
+      const line = need.say(button, 'Your Pro plan is active. Use it with the email you signed up with. ', { tone: 'ok' });
+      const link = document.createElement('a');
+      link.href = '/login.html?next=/tailor/';
+      link.textContent = 'Sign in';
+      link.style.color = 'inherit';
+      return void line.append(link);
+    }
     const lacks = missing();
     need.say(button, lacks.length ? 'You’re on Pro. Paste your first job.' : 'You’re on Pro. This one is included.', { tone: 'ok', filled: () => busy });
     if (lacks.length) lacks[lacks.length - 1].focus.focus({ preventScroll: false });
