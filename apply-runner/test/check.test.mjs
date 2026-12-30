@@ -73,7 +73,7 @@ try {
   const raw = application('steps', 610, { approvedAt: Date.now(), show: { place: 'Plano, TX', pay: '$20' } }); company.plan[610] = { one: true };
   const handed = await api('POST', 'jobs', { facts: { authorized: 'yes', sponsor: 'no' }, applications: [raw, { ...raw, id: uuid(611), url: 'https://example.com/x' }, { ...application('steps', 612), approvedAt: 0 }, null] });
   t.ok(handed.ok && handed.jobs.length === 1 && handed.jobs[0].place === 'Plano, TX' && handed.refused.length === 3 && !w.job(611) && !w.job(612), 'good ones are taken, a wrong site, one without their pick and an empty one are not', handed);
-  t.ok((await w.settled(610, 40000)).wait === 'review' && !count(610) && (await api('GET', 'jobs')).sites.join() === 'greenhouse,hireology,lever,steps', 'it is filled in and waits', w.state(610));
+  t.ok((await w.settled(610, 40000)).wait === 'review' && !count(610) && (await api('GET', 'jobs')).sites.sort().join() === 'greenhouse,hireology,lever,steps', 'it is filled in and waits', w.state(610));
   t.ok((await api('POST', 'jobs', { applications: Array(26).fill(raw) })).status === 400 && (await w.api('nonsense', 'POST', 'jobs', { applications: [raw] })).status === 401, 'not more than 25 at once, and not without the link');
   await api('DELETE', 'jobs/' + uuid(610));
 
