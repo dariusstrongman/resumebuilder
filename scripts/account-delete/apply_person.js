@@ -7,13 +7,20 @@ const person = "@PERSON@", gone = "@DELETE@";
     const status = await new Promise((yes, no) => http.request({ socketPath: env.RUNNER_SOCKET, method: 'DELETE', path: '/me', timeout: 60000, headers: { 'x-door': fs.readFileSync(env.RUNNER_SECRET, 'utf8').trim(), 'x-person': person } }, (r) => { r.resume(); r.on('end', () => yes(r.statusCode)); }).on('timeout', function () { this.destroy(new Error('slow')); }).on('error', no).end());
     if (status !== 200) process.exit(4);
   }
-  const db = new DatabaseSync(env.RUNNER_DB, { readOnly: true }), count = (sql, id) => db.prepare(sql).get(id).n, out = {};
-  const known = { people: 'id', jobs: 'person', claims: 'person', presses: 'person', kept: 'person', efforts: 'person', shots: '', switches: '', events: '' };
-  for (const { name } of db.prepare("select name from sqlite_master where type = 'table' and name not like 'sqlite_%'").all()) {
-    if (!(name in known)) process.exit(5);   // a new table: decide first whether there is a person in it
-    if (known[name]) out[name] = count(`select count(*) n from ${name} where ${known[name]} = ?`, name === 'efforts' ? box.mark(person, 'effort') : person);
+  // the queue in use, and the practice queue beside it, which "delete me" does not reach: what is left there is reported. Any other database, the mailbox for one, stops this
+  const path = require('node:path'), dir = path.dirname(env.RUNNER_DB), live = path.basename(env.RUNNER_DB), files = fs.readdirSync(dir).filter((f) => /\.(db|sqlite)$/.test(f)), out = {}, now = { sending: 0, page: 0, others: 0 };
+  if (!files.includes(live) || files.some((f) => f !== live && f !== 'practice.db')) process.exit(5);
+  const known = { people: 'id', jobs: 'person', claims: 'person', presses: 'person', kept: 'person', applied: 'person', efforts: 'person', shots: '', switches: '', events: '', tallies: '' };
+  for (const file of files) {
+    const db = new DatabaseSync(path.join(dir, file), { readOnly: true }), count = (sql, ...ids) => db.prepare(sql).get(...ids).n, as = (name) => (file === live ? '' : 'practice ') + name;
+    const there = db.prepare("select name from sqlite_master where type = 'table' and name not like 'sqlite_%'").all().map((t) => t.name);
+    if (there.some((name) => !(name in known))) process.exit(5);   // a new table: decide first whether there is a person in it
+    for (const name of there) if (known[name]) out[as(name)] = count(`select count(*) n from ${name} where ${known[name]} = ?`, name === 'efforts' ? box.mark(person, 'effort') : person);
+    if (there.includes('shots')) out[as('shots')] = count('select count(*) n from shots where job in (select id from jobs where person = ?)', person);
+    if (file !== live) continue;
+    now.sending = count("select count(*) n from jobs where person = ? and step = 'SUBMITTING'", person);
+    now.page = count("select count(*) n from jobs where person = ? and (live != '' or wait = 'live')", person);
+    now.others = count("select count(*) n from jobs where person != ? and (step in ('opening', 'filling', 'SUBMITTING') or live != '')", person);
   }
-  out.shots = count('select count(*) n from shots where job in (select id from jobs where person = ?)', person);
-  out['being sent now'] = count("select count(*) n from jobs where person = ? and step = 'SUBMITTING'", person);
-  console.log(JSON.stringify(out));
+  console.log(JSON.stringify({ ...out, now }));
 })().catch(() => process.exit(3));
