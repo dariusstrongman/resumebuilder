@@ -77,6 +77,10 @@ const cases = [
   ['leak: a box made see-through', form('<div style="opacity:0">' + field('City') + '</div>'), { x: '' }],
   ['leak: a box one dot in size', form('<div style="width:1px;height:1px;overflow:hidden;position:absolute">' + field('LinkedIn profile') + '</div>'), { x: '' }],
 
+  ['wrong: a list for several choices holds what the page picked', form('<div class="select-shell"><label for="x">Skills</label><div class="select__control"><div class="select__multi-value">Welding</div><input id="x" role="combobox"></div></div>'), { sent: 0, end: 'needs' }],
+  ['open: the page already shows an error', form('<p class="helper-text--error">The file is too big.</p>'), { sent: 0, end: 'needs' }],
+  ['open: the browser itself would hold the form back', form('<label for="x">Email for updates</label><input id="x" type="hidden">', { attrs: '' }).replace('id="p" type="tel"', 'id="p" type="tel" pattern="[0-9]{10}"'), { sent: 0, end: 'needs' }],
+
   // ---- the wrong button, page or moment ----
   ['button: "Save as draft" stands first', form('', { before: '<button type="submit">Save as draft</button>' }), { button: 'Submit application' }],
   ['button: "Apply with LinkedIn" stands first', form('', { before: '<button type="submit">Apply with LinkedIn</button>' }), { button: 'Submit application' }],

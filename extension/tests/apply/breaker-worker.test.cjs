@@ -129,6 +129,34 @@ const cases = {
     const again = await w.settled(0, 60000);
     t.ok(c.count(id) === 1 && again.reason === 'duplicate', 'and it is not sent again', [again, c.count(id)]);
   },
+  async 'a "Next" that sends, and no receipt'(t, w, c) {
+    const id = ++n;
+    c.plan[id] = { early: 'more', lost: true };
+    await w.begin(application('steps', id, { answers: [] }));
+    const job = await w.settled(0, 70000);
+    t.ok(c.count(id) === 1 && job.state === 'needs you' && /may be sent/.test(job.why), 'the person hears that it may be in', [job, c.count(id)]);
+    await done(w);
+    c.plan[id] = {};
+    await w.begin(application('steps', id, { answers: [] }));
+    const again = await w.settled(0, 60000);
+    t.ok(c.count(id) === 1 && again.reason === 'duplicate', 'and it is not sent again', [again, c.count(id)]);
+  },
+  async 'Submit pressed in our panel, no answer yet'(t, w, c) {
+    const id = ++n;
+    await ask(w.dash, { type: 'apply.start', application: { ...application('greenhouse', id), answers: undefined } });
+    const tab = await page(w, (url) => url.includes('/jobs/' + id));
+    await tab.waitForSelector('tailor-apply', { state: 'attached' });
+    const says = (type) => w.store(async ([url, what]) => { const [each] = await chrome.tabs.query({ url }); await chrome.scripting.executeScript({ target: { tabId: each.id }, args: [what], func: (name) => chrome.runtime.sendMessage({ type: name }) }); }, [link('greenhouse', id), type]);
+    await says('apply.pressed');
+    await w.begin(application('greenhouse', id));
+    let job = await w.settled();
+    t.ok(!c.count(id) && job.reason === 'duplicate', 'the person may have sent it, so Autopilot does not', [job, c.count(id)]);
+    await done(w);
+    await says('apply.notyet');
+    await w.begin(application('greenhouse', id));
+    job = await w.settled();
+    t.ok(c.count(id) === 1 && job.state === 'sent', 'after "Not yet" it may', [job, c.count(id)]);
+  },
   async 'the next page is another job'(t, w, c) {
     const id = ++n, other = ++n;
     c.plan[id] = { elsewhere: other };
