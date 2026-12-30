@@ -112,6 +112,7 @@ class Session {
   // one browser, from the start to its end
   async attempt() {
     const { job, runner } = this;
+    this.world = null;   // a number from the last browser. A new one counts from the start again, and the same number would look as if our scripts were in already
     const temp = fs.mkdtempSync(path.join(runner.folder, 'job-'));
     this.temp = temp;
     const ended = new Promise((done) => { this.leave = done; });
@@ -137,7 +138,7 @@ class Session {
       await cdp.send('Runtime.addBinding', { name: 'applySay', executionContextName: WORLD });
       cdp.on('Runtime.bindingCalled', ({ name, payload, executionContextId }) => { if (name === 'applySay' && executionContextId === this.world) this.heard(payload, executionContextId); });
       page.on('load', () => { this.inject().catch(() => {}); });
-      job.at = Date.now();
+      job.at = job.startedAt = Date.now();   // the time a page may take starts with the page, not while we wait for a browser
       this.opened = true;
       page.goto(job.site.form, { waitUntil: 'commit', timeout: 60000 }).catch(() => {});
       this.clock = setInterval(() => this.watch(), 1000);

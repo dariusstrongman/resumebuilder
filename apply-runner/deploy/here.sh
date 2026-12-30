@@ -11,7 +11,7 @@ case "$1" in
     for c in cpu memory pids; do [ -d /sys/fs/cgroup/$c ] && mkdir -p /sys/fs/cgroup/$c/apply.slice; done
     [ -d /sys/fs/cgroup/cpu ] && echo 200000 > /sys/fs/cgroup/cpu/apply.slice/cpu.cfs_quota_us && echo 8589934592 > /sys/fs/cgroup/memory/apply.slice/memory.limit_in_bytes && echo 2500 > /sys/fs/cgroup/pids/apply.slice/pids.max
     launcher; sleep 2; tail -1 "$RUN/launcher.log" ;;
-  in) shift; exec docker run --rm --network=none --cgroup-parent=apply.slice --memory=2g --memory-swap=2g --cpus=2 --pids-limit=600 --cap-drop=ALL --security-opt=no-new-privileges --label=apply-runner ${HERE_EXTRA:-} \
+  in) shift; exec docker run --rm --network=none --cgroup-parent=apply.slice --memory=2g --memory-swap=2g --cpus=2 --pids-limit=600 --cap-drop=ALL --security-opt=no-new-privileges --label=apply-runner --tmpfs=/small:rw,size=60m,mode=1777 \
         -v "$RUN/launch:/launch:ro" -v "$RUN/company:/company" -e RUNNER_LAUNCHER=/launch/launch.sock -e RUNNER_COMPANIES=/company apply-runner "$@" ;;
   kill-launcher) pkill -KILL -f 'apply-runner/deploy/launcher.py$' ;;
   down) rm -f "$RUN/up"; pkill -TERM -f 'apply-runner/deploy/launcher.py$'; sleep 1; docker ps -aq --filter label=apply-runner | xargs -r docker rm -f >/dev/null; docker ps -aq --filter label=apply-box | xargs -r docker rm -f >/dev/null ;;

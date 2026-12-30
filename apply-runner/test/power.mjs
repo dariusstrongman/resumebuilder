@@ -11,9 +11,9 @@ const start = () => new Promise((done) => { runner = spawn(process.execPath, [pa
 for (let n = 0; n < JOBS; n++) { w.person('p' + n); await w.add('p' + n, systems[n % 4], 1000 + n); }
 const left = () => w.store.db.prepare("select count(*) n from jobs where step in ('queued','opening','filling','SUBMITTING')").get().n;
 await start();
-for (let kill = 1; kill <= KILLS; kill++) { await until(() => left() <= JOBS - Math.floor(JOBS * kill / (KILLS + 1)), 300000); await sleep(Math.random() * 2000); runner.kill('SIGKILL'); await sleep(1500); await start(); }
-await until(() => !left(), 300000); runner.kill(); await sleep(1500);
+for (let kill = 1; kill <= KILLS; kill++) { await until(() => left() <= JOBS - Math.floor(JOBS * kill / (KILLS + 1)), JOBS * 6000); await sleep(Math.random() * 2000); runner.kill('SIGKILL'); await sleep(1500); await start(); }
+await until(() => !left(), Math.max(300000, JOBS * 9000)); runner.kill(); await sleep(1500);
 const ends = {}, wrong = [];
 for (let n = 0; n < JOBS; n++) { const { step, code, job } = w.state(1000 + n), got = company.count(systems[n % 4] === 'lever' ? uuid(1000 + n) : 1000 + n), key = `${step}${code ? ' ' + code : ''}, company got ${got}`; ends[key] = (ends[key] || 0) + 1; if (got > 1 || step === 'sent' && got !== 1 || step === 'queued' || code === 'stuck' && job.tries < 2) wrong.push([n, step, code, got, job.tries]); }
-console.log(JSON.stringify({ jobs: JOBS, killed: KILLS, seconds: Math.round((Date.now() - began) / 1000), ends, wrong }));
+console.log(JSON.stringify({ jobs: JOBS, killed: KILLS, seconds: Math.round((Date.now() - began) / 1000), ends, sentTwice: wrong.filter(([, , , got]) => got > 1).length, handedBack: Object.entries(ends).filter(([key]) => /^needs/.test(key)).reduce((sum, [, n]) => sum + n, 0), wrong: wrong.length, first: wrong.slice(0, 10) }));
 process.exit(wrong.length ? 1 : 0);
