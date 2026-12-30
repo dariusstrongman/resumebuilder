@@ -1,0 +1,54 @@
+# How the dashboard hands a job to the extension
+
+For the helper who builds Jobs. Branch `apply-proof-1230`. **Version 1.** Not in the store yet, so this only works in a Chrome that has `extension-build/unpacked-apply` loaded.
+
+The page always starts the talk, through Chrome's own channel (`externally_connectable`). There is no script of ours in the dashboard, and nothing goes through a server.
+
+```js
+const EXTENSION_ID = 'haeklaodfpkehjncgkjifleknfaladpc';   // the test build. The store gives its own ID later, so keep it in one place
+const ask = (message) => new Promise((done) => {
+  if (!window.chrome?.runtime?.sendMessage) return done(null);          // not Chrome, or no extension that listens to this site
+  const timer = setTimeout(done, 1500, null);
+  chrome.runtime.sendMessage(EXTENSION_ID, message, (answer) => { void chrome.runtime.lastError; clearTimeout(timer); done(answer || null); });
+});
+```
+
+## The four messages
+
+| Message | Send | Answer |
+|---|---|---|
+| `apply.hello` | `{ type, v: 1 }` | `{ ok: true, v: 1, sites: ['greenhouse', 'lever', ...] }`. `null` means: no extension |
+| `apply.start` | `{ type, v: 1, application }` | `{ ok: true, id, site, step: 'opened' }`, or `step: 'ask'` when the extension first shows its own small window to ask for that site. Or `{ ok: false, reason }` |
+| `apply.results` | `{ type, v: 1 }` | `{ ok: true, results: [{ id, answer: 'sent', at }] }` |
+| `apply.saved` | `{ type, v: 1, ids: [...] }` | `{ ok: true }`. The extension forgets those results |
+
+`application`:
+
+| Field | Needed | What |
+|---|---|---|
+| `id` | yes | the row's id in `applications` (a uuid) |
+| `url` | yes | the job's own link or its application link, https |
+| `title`, `company` | yes | shown in the panel |
+| `resume` | yes | `{ name: 'Robin-Vale.pdf', type: 'application/pdf', base64: '...' }`, PDF or DOCX, 5 MB at most |
+| `resumeText` | yes | the plain text of that same resume |
+| `letter` | no | `{ name, type, base64, text }` |
+| `profile` | no | what the person confirmed on their account: `{ firstName, lastName, email, phone, city, state, country, linkedin, github, website }`, all plain strings. **Send it when you have it.** It beats anything read from the resume text |
+
+`reason`: `'site'` (we don't fill in that site), `'resume'` (missing, wrong type or too big), `'link'`, `'fields'`, `'version'`. For every one of them, open the plain link.
+
+## The Apply button
+
+1. On load: `apply.hello`. Then `apply.results`; move each `sent` job to **Applied** with the page's own save, and after the save worked send `apply.saved`. Do the same whenever the page becomes visible again (`visibilitychange`), because the person answers in another tab.
+2. On click with the extension: `apply.start`. If the answer is not `ok`, open `url` in a new tab.
+3. On click without it: open `url` in a new tab and offer the extension.
+
+Move a job to Applied only on a `sent` result or the person's own click. The extension reports `sent` only after the person answers **Yes** to "Did you send it?" It never guesses, and **No** sends nothing back.
+
+## Who may send
+
+- Chrome itself only lets `https://www.atshack.com/account*` reach the extension (`externally_connectable` in the manifest). If Jobs moves to another address, tell me: that line has to change.
+- The extension checks again: the origin is exactly `https://www.atshack.com`, it is the top page and not a frame, the type is one of the four, and every field has the right type and length.
+- Job sites and other extensions can't send any of these.
+- The answers hold no resume and no personal data, only job ids.
+
+The resume and the profile are held in the browser's memory until the application tab closes, 2 hours at most, and are never written to disk by this path.
