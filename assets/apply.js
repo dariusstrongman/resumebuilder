@@ -300,7 +300,7 @@
       o.say((x.company || 'The company') + ' emailed you a code. Your application waits for it.', [['Type the code', function () { open(x.id); }]], true);
     }
     function minutes(x) { var ms = x.codeTill - Date.now(); return !(x.codeTill > 0) ? '' : ms <= 0 ? 'Time is up. We are checking where it stands.' : ms < 60000 ? 'Less than a minute left' : 'About ' + n(Math.min(20, Math.round(ms / 60000)), 'minute') + ' left'; }
-    // a code pressed right before a refresh may not have arrived: it stands in the box again, with a word about it
+    // a code pressed right before a refresh may not have arrived (Safari drops the request, which is no answer). Until the server has answered it stands in the box again, with a word about it
     var HELD = 'atshack:code:';
     function heldCode(x) { try { var k = JSON.parse(root.sessionStorage.getItem(HELD + x.id) || 'null'); if (k && k.tries === (x.codeTries || 0)) return { text: k.text, tries: k.tries, note: 'We could not tell if the code arrived. Press the button again.' }; } catch (e) {} return null; }
     function holdCode(id, k) { try { if (k) root.sessionStorage.setItem(HELD + id, JSON.stringify({ text: k.text, tries: k.tries })); else root.sessionStorage.removeItem(HELD + id); } catch (e) {} }
@@ -321,9 +321,9 @@
       var k = codes[x.id], v = i.value.trim(), why = ''; if (busy[x.id]) return;
       if (v.replace(/[\s-]/g, '').length < 3) { bad.textContent = 'Type the code from the email first.'; bad.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
       k.text = v; k.note = ''; holdCode(x.id, k); busy[x.id] = 'code'; paint();
-      try { var a = await o.calls.code(x.id, { code: v }); if (!a.ok && a.reason !== 'busy') why = REFUSED[a.reason] || 'That did not work. Try again.'; }
+      try { var a = await o.calls.code(x.id, { code: v }); holdCode(x.id, null); if (!a.ok && a.reason !== 'busy') why = REFUSED[a.reason] || 'That did not work. Try again.'; }
       catch (e) { why = /signed-out/.test(e.message) ? NO.link : 'We could not tell if the code arrived. If this page still asks for it, press the button again.'; }
-      if (asking) await asking; k.note = why; await look(); holdCode(x.id, null); delete busy[x.id]; paint(); soon(1000);
+      if (asking) await asking; k.note = why; await look(); delete busy[x.id]; paint(); soon(1000);
     }
     async function newCode(b, x) {
       b.disabled = true; b.textContent = 'Asking'; var ok = false; try { ok = (await o.calls.code(x.id, { again: true })).ok === true; } catch (e) {}
