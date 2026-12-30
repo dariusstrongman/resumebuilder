@@ -1175,6 +1175,37 @@ body {
   flex: 1;
   max-width: var(--bx-cta-max);
 }
+/* the newest saved resume, beside the button that starts a new one. route-shell.js keeps its room free before the list is read. */
+.continue-now {
+  height: var(--bx-ctl-md);
+  margin: calc(-1 * var(--bx-2)) 0 var(--bx-2);
+}
+.continue-now:empty {
+  display: none;
+}
+[data-drafts] .continue-now:empty {
+  display: block;
+}
+.continue-now a {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: 100%;
+  white-space: pre;
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+  text-decoration: none;
+  color: var(--field);
+}
+.continue-now strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-underline-offset: var(--bx-underline);
+}
+.continue-now span {
+  flex: none;
+}
 .import-start {
   border: var(--bx-hair) solid var(--field);
 }
@@ -1234,6 +1265,50 @@ body {
 }
 .landing-looks-heading {
   margin-bottom: var(--bx-5);
+}
+.landing-get,
+.landing-questions {
+  margin-top: var(--bx-8);
+}
+.landing-get ul,
+.landing-questions > div {
+  display: grid;
+  gap: var(--bx-5) var(--bx-6);
+  margin: var(--bx-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-get ul {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.landing-questions > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: var(--bx-5);
+}
+.landing-get h3,
+.landing-questions h3 {
+  margin: 0 0 var(--bx-1);
+  font-size: var(--bx-t-md);
+  line-height: var(--bx-l-md);
+}
+.landing-get p,
+.landing-questions p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.landing-noscript {
+  margin-top: var(--bx-6);
+}
+@media (max-width: 1199px) {
+  .landing-get ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .landing-get ul,
+  .landing-questions > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .landing-looks-heading:has(+ .landing-looks-note) {
   margin-bottom: var(--bx-1);

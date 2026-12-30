@@ -21,7 +21,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await facts.first().waitFor();
     await page.waitForTimeout(2500);
     say(`${place}: the line stands on 4 looks, the badge on one @${width}`, (await card.locator(".ats-line").count()) === 4 && (await card.locator(".recommended").count()) === 1);
-    const rects = () => card.locator("*").evaluateAll((all) => all.map((n) => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }).join(" "));
+    const rects = () => card.locator("*").evaluateAll((all) => all.map((n) => { const r = n.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map(Math.round).join(); }).join(" "));
     await facts.first().scrollIntoViewIfNeeded();
     const before = await rects();
     await facts.first().hover();

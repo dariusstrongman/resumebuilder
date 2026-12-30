@@ -5,12 +5,19 @@ import {
 } from "@reactive-resume/schema/templates";
 import type { ResumeStore, ResumeListing } from "./store";
 import { SignInNudge } from "./journey";
+import { benefits, questions } from "./landing-copy";
 import { LookFacts, SamplePage } from "./look-picker";
 import { SiteFooter } from "./site-footer";
 import { blankResume, id } from "./model";
 
 /** The landing page. Rendered at build time into builder/index.html (scripts/prerender.mjs) so the very first paint already has
  * its final layout, and again by the app with the real saved-resume list. */
+const hrefOf = (r: ResumeListing) =>
+  r.editorUrl ||
+  (r.journey && !r.journey.complete && r.journey.source !== "import" ? `#/start/${r.id}` : `#/r/${r.id}`);
+const editedOn = (r: ResumeListing) =>
+  new Date(r.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
 export function Landing({
   list,
   looks,
@@ -57,6 +64,14 @@ export function Landing({
                 Upload my resume
               </a>
             </div>
+            <p className="continue-now">
+              {list[0] && (
+                <a href={hrefOf(list[0])}>
+                  <span>{"Continue: "}</span><strong>{continueNames.get(list[0].id)}</strong>
+                  <span>, edited {editedOn(list[0])}</span>
+                </a>
+              )}
+            </p>
             <p className="price-note">
               Single-column, text-based PDF and Word. Free to build.{" "}
               <span className="nowrap">$1 to download.</span>{" "}
@@ -119,24 +134,14 @@ export function Landing({
                     <a
                       className="continue-row"
                       aria-label={`${label}${r.editorUrl ? ", open in the editor" : ""}`}
-                      href={
-                        r.editorUrl ||
-                        (r.journey &&
-                        !r.journey.complete &&
-                        r.journey.source !== "import"
-                          ? `#/start/${r.id}`
-                          : `#/r/${r.id}`)
-                      }
+                      href={hrefOf(r)}
                     >
                       <span className="continue-thumb" aria-hidden="true" />
                       <span className="continue-text">
                         <strong>{label}</strong>
                         <span>
                           {looks[r.id] || "Saved resume"} · edited{" "}
-                          {new Date(r.updatedAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                          })}
+                          {editedOn(r)}
                         </span>
                       </span>
                       <span className="continue-open">Open</span>
@@ -154,20 +159,8 @@ export function Landing({
               {list.length > 0 && (
                 <button
                   type="button"
-                  onClick={async () => {
-                    const newId = id();
-                    await store.save(newId, {
-                      name: "My resume",
-                      data: blankResume(),
-                      journey: {
-                        step: 0,
-                        experience: "",
-                        jobIndex: 0,
-                        educationIndex: 0,
-                        bulletIndex: 0,
-                      },
-                    });
-                    location.hash = `/start/${newId}`;
+                  onClick={() => {
+                    location.hash = "/start";
                   }}
                 >
                   Start a new one
@@ -176,6 +169,38 @@ export function Landing({
             </div>
           </section>
         )}
+        <section className="landing-get">
+          <h2>What you get for $1</h2>
+          <ul>
+            {benefits.map(({ title, text }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="landing-questions">
+          <h2>Questions about the resume builder</h2>
+          <div>
+            {questions.map(({ q, a }) => (
+              <div key={q} className="faq-item">
+                <h3 className="faq-q">{q}</h3>
+                <p className="faq-a">{a}</p>
+              </div>
+            ))}
+          </div>
+          <p>
+            Want your resume rewritten for one job posting? <a href="/tailor/">Tailor it for $1</a>. Or{" "}
+            <a href="/resume-grader.html">check it for free</a>, see <a href="/sample-resume.html">sample resumes</a>, or
+            read <a href="/ats.html">what an ATS is</a>.
+          </p>
+        </section>
+        <noscript>
+          <p className="landing-noscript">
+            The builder itself needs JavaScript. Turn it on in your browser to write your resume here.
+          </p>
+        </noscript>
         <section className="landing-closing">
           <h2>Put your experience on the page.</h2>
           <p>Start fresh or bring the resume you already have.</p>
