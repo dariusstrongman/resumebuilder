@@ -25,7 +25,7 @@ for (const id of ['taleo', 'paycor', 'icims', 'successfactors']) { add(`second s
 for (const id of ['taleo', 'paycor', 'icims', 'successfactors', 'adpmyjobs']) add(`second flow ${id}`, 'second-row/flow.test.cjs', [id], { slow: 4 });
 add('second pages', 'second-row/pages.test.cjs', [], { slow: 3 });
 add('score greenhouse', 'score.cjs', ['greenhouse'], { slow: 4 }); add('score lever', 'score.cjs', ['lever'], { slow: 4 });
-add('look-alikes', 'proof.test.cjs'); add('breaker', 'breaker.test.cjs', [], { slow: 5 }); add('flow', 'flow.test.cjs', [], { screen: true, slow: 3 });
+add('look-alikes', 'proof.test.cjs'); add('breaker', 'breaker.test.cjs', [], { slow: 5 }); add('fields nobody can see', 'hidden-fields.test.cjs', [], { slow: 5 }); add('flow', 'flow.test.cjs', [], { screen: true, slow: 3 });
 // mistakes put in on purpose: each of these has to fail, or its score proves nothing
 for (const id of ['ashby', 'smartrecruiters', 'workable', 'bamboohr']) add(`planted mistake ${id}`, 'modern/run.cjs', [id, 'first', '--break', '--who=robin'], { fails: true });
 for (const [id, fault] of [['taleo', 'order'], ['paycor', 'part'], ['icims', 'gate'], ['icims', 'proof'], ['successfactors', 'send']]) add(`planted mistake ${id} ${fault}`, 'second-row/score.cjs', [id, '--fault=' + fault], { fails: true, slow: 3 });

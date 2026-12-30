@@ -15,6 +15,7 @@ const WORLD = 'apply', LOCK = 'https://way-out.invalid/runner-lock';
 // The browser gets no proxy and no key from us. A proxy in the environment beats --no-proxy-server on some machines, and then it would leave this one
 const bare = (temp) => ({ ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/proxy|runner|key|token|secret/i.test(name))), TMPDIR: temp, HOME: temp });
 // our bridge (see extension/src-apply/apply/bridge.js). It lives in a world of its own next to the page: the page's scripts can't see or call it
+const TRAPS = ['says leave blank', 'hidden from readers', 'hidden', 'see-through', 'tiny', 'cut off', 'off the page', 'covered'];   // fill.js, trapOf
 const BRIDGE = `globalThis.applyBridge = (() => { let n = 0; const open = new Map(), ears = [];
   return { say: (message) => new Promise((done) => { open.set(++n, done); applySay(JSON.stringify({ n, message })); }), hear: (work) => { ears.push(work); },
     answer: (at, value) => { open.get(at)?.(value); open.delete(at); }, tell: (message) => { for (const work of ears) work(message); } }; })();`;
@@ -512,6 +513,7 @@ const PAGE = {
   },
   async 'auto.alive'(message) { if (this.mine(message)) this.job.at = Date.now(); },
   async 'auto.files'({ files }) { for (const each of files || []) this.files?.add(String(each)); },
+  async 'auto.hidden'({ traps }) { const n = new Map(); for (const each of Array.isArray(traps) ? traps.slice(0, 200) : []) if (TRAPS.includes(each)) n.set(each, (n.get(each) || 0) + 1); if (n.size) this.store.effort(this.held.row.person, this.job.id, { stop: 'left:' + [...n].map(([why, count]) => `${count}-${why.replace(/ /g, '-')}`).join(',') }); },   // fields nobody can see, left as they were
   async 'auto.page'(message) { if (this.mine(message) && this.job.press) this.looks[this.job.pages || 0] = await this.look(); if (!this.mine(message) || !this.engine.turnPage(this.job, message)) return { go: false }; Object.assign(this.job, { turning: true, nexted: true }); this.save(); await this.runner.hooks.turning?.(this); return { go: true }; },
   async 'auto.form'() { if (this.job.turning && this.job.step === 'filling') { this.job.turning = false; this.save(); } },   // page-more.js: the form goes on
   async 'auto.here'(message) { if (this.mine(message)) { Object.assign(this.job, { moving: false, at: Date.now() }); this.save(); } },
