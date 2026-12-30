@@ -64,8 +64,40 @@ async function postTailor(body, timeoutMs = ORDER_TIMEOUT_MS) {
   return { response, result };
 }
 
-async function pickUpLate(ticket, started) {
-  window.dispatchEvent(new CustomEvent('atshack:tailor-late'));
+// ONE_ORDER (12-29): the last order of this tab, so a retry never makes a second one: while it is not known how it ended, the same order
+// asks for that answer first. (The server also answers the same order sent again within 5 minutes with the first result.)
+const orderKey = 'atshack:tailor:order';
+function sumOf(body) {
+  const text = [body.resume, body.job_posting, !!body.include_cover_letter, body.page_pref, body.promo_code || ''].join('\u0001');
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = (h * 33 ^ text.charCodeAt(i)) | 0;
+  return text.length + '.' + (h >>> 0);
+}
+function readOrder() { try { return JSON.parse(sessionStorage.getItem(orderKey)); } catch (_) { return null; } }
+function noteOrder(value) { try { sessionStorage.setItem(orderKey, JSON.stringify(value)); } catch (_) {} }
+async function askOnce(ticket) {
+  try {
+    const { response, result } = await postTailor({ mode: 'tailor_result', result_ticket: ticket }, CHECK_TIMEOUT_MS);
+    const answer = Array.isArray(result) ? result[0] : result;
+    return response.ok && answer && !answer.pending ? answer : null;
+  } catch (_) { return null; }
+}
+// the "Check again" button: one more minute of asking for an order that was never confirmed
+export async function checkOrder(ticket) {
+  const started = Date.now();
+  do {
+    const answer = await askOnce(ticket);
+    if (answer) return answer.resume_text ? answer : { error: answer.error };
+    await new Promise((resolve) => setTimeout(resolve, LATE_POLL_MS));
+  } while (Date.now() - started < 60000);
+  return { error: LATE_GIVE_UP_MESSAGE, ticket };
+}
+
+async function pickUpLate(ticket, started, lost = false) {
+  try { return await waitForLate(ticket, started, lost); } finally { window.dispatchEvent(new CustomEvent('atshack:tailor-late-end')); }
+}
+async function waitForLate(ticket, started, lost) {
+  window.dispatchEvent(new CustomEvent('atshack:tailor-late', { detail: { lost } }));
   while (Date.now() - started < LATE_GIVE_UP_MS) {
     await new Promise((resolve) => setTimeout(resolve, LATE_POLL_MS));
     try {
@@ -74,7 +106,14 @@ async function pickUpLate(ticket, started) {
       if (response.ok && answer && !answer.pending) return answer.resume_text ? answer : { error: answer.error };
     } catch (_) { /* keep checking until the give-up time */ }
   }
-  return { error: LATE_GIVE_UP_MESSAGE };
+  return { error: LATE_GIVE_UP_MESSAGE, ticket };
+}
+
+// GAP_REPORT: a Tailor order made with a code or Pro keeps its ticket, so the results page can ask for the gap report afterwards.
+// The server's copy under the ticket goes away by itself after 30 minutes.
+function keepGapTicket(result, body, ticket) {
+  if (ticket && result?.resume_text && !result.ats_report && body.job_posting) result.gap = { ticket, job: body.job_posting };
+  return result;
 }
 
 // SIGN_IN_PROOF (12-29): the server only trusts a verified sign-in, never the user id alone. Every order leaves through here, so no page can
@@ -96,26 +135,47 @@ async function signInToken() {
 
 export async function requestTailoring(order) {
   let body = order;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw Object.assign(new Error('offline'), { sent: false });
   if (body.user_id && !body.access_token) {
     const token = await signInToken();
     if (!token) return { error: SIGN_IN_AGAIN };
     body = { ...body, access_token: token };
   }
   const started = Date.now();
+  const key = sumOf(body), before = readOrder();
+  // The same order again (a refresh, a second press) while it is not known how it ended. The server keeps an answer for 30 minutes.
+  if (before?.open && before.key === key && started - before.at < 30 * 60 * 1000) {
+    let answer = await askOnce(before.ticket);
+    // REATTACH: it can still be running, so this page waits for that one instead of sending a second
+    if (!answer && started - before.at < LATE_GIVE_UP_MS) {
+      markRun(true);
+      try { answer = await pickUpLate(before.ticket, before.at); } finally { markRun(false); }
+      if (answer.error === LATE_GIVE_UP_MESSAGE) return answer;
+    }
+    if (answer) noteOrder({ ...before, open: false });
+    if (answer?.resume_text) return keepGapTicket(answer, body, before.ticket);
+    if (answer && started - before.at < LATE_GIVE_UP_MS) return { error: answer.error };
+  }
+  // RUNS_AT_ONCE: a code, a Pro plan, or a signed-in person whose plan could not be read. Every other order only asks for a checkout link.
+  const runs = !!(body.promo_code || window.isProUnderCap?.() || (body.user_id && window.planUnknown?.()));
   const ticket = body.include_cover_letter || body.promo_code || body.user_id || body.access_token ? resultTicket() : null;
   const late = () => ticket && Date.now() - started >= LATE_AFTER_MS;
-  if (ticket) markRun(true);
+  if (ticket && runs) { markRun(true); noteOrder({ ticket, key, at: started, open: true }); }
+  const settle = (answer) => { if (ticket && runs && !(answer?.error === LATE_GIVE_UP_MESSAGE)) noteOrder({ ticket, key, at: started, open: false }); return answer; };
   try {
     let sent;
     try {
       sent = await postTailor(ticket ? { ...body, result_ticket: ticket } : body);
     } catch (error) {
-      if (late()) return await pickUpLate(ticket, started);
+      // CHECKED_FIRST: a dropped line says nothing about an order the server runs at once (code, Pro): ask for the answer before saying anything.
+      // A card order has only asked for its checkout link, so nothing ran and nothing was charged: say so now.
+      if (ticket && runs) return settle(keepGapTicket(await pickUpLate(ticket, started, !late()), body, ticket));
       throw error;
     }
     const { response, result } = sent;
-    if (late() && (!result || response.status >= 500)) return await pickUpLate(ticket, started);
-    if (ticket && result) {
+    keepGapTicket(result, body, ticket);
+    if (runs && late() && (!result || response.status >= 500)) return settle(keepGapTicket(await pickUpLate(ticket, started), body, ticket));
+    if (ticket && result && !result.gap) {
       // answered directly (result or error): drop the copy the server keeps under the ticket
       postTailor({ mode: 'tailor_result', result_ticket: ticket, discard: true }, CHECK_TIMEOUT_MS).catch(() => {});
     }
@@ -124,7 +184,7 @@ export async function requestTailoring(order) {
       if (response.status >= 500) throw Object.assign(new Error('server error'), { name: 'ServerError', status: response.status });
       throw new Error('network error');
     }
-    return response.ok ? result : { error: result?.error };
+    return settle(response.ok ? result : { error: result?.error });
   } finally {
     if (ticket) markRun(false);
   }
@@ -142,7 +202,7 @@ export function goToCheckout(url, body, inputMethod, source = 'workspace') {
   if (session) {
     try {
       sessionStorage.setItem(pendingPrefix + session, JSON.stringify({
-        resume: body.resume, job: body.job_posting, email: body.user_email, at: Date.now()
+        resume: body.resume, job: body.job_posting, email: body.user_email, pages: body.page_pref, at: Date.now()
       }));
     } catch (_) {}
   }
@@ -184,6 +244,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
     const options = { job, cover: cover.checked, pages: form.querySelector('[name="page_pref"]:checked')?.value,
       email: email.value, promo };
     window.setTailorSubmitting(true);
+    if (!promo) await window.planAnswer?.();
     let progress;
     let resume;
     let leaving = false;
@@ -202,8 +263,8 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229q');
-        progress = showWorkspaceProgress(body);
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229s');
+        progress = showWorkspaceProgress(body, true, { file: inputMethod === 'upload' ? window.uploadedFile : null });
       }
       const result = await requestTailoring(body);
       if (result?.payment_url) {
@@ -218,24 +279,22 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229q');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229s');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);
       } else {
-        const message = window.ATSFriendlyError(result?.error, progress ? 'tailorRun' : 'tailor', cleanup ? 'cleanup' : undefined);
-        const paste = window.tailorErrorAllowsPaste(message) ? () => window.useTailorPaste(resume) : null;
-        if (progress) progress.fail(form, message, paste);
-        else window.showTailorError(form, message, paste);
+        const paste = window.tailorErrorAllowsPaste(result?.error) ? () => window.useTailorPaste(resume) : null;
+        if (progress) progress.fail(form, result || {}, paste);
+        else window.showTailorError(form, result || {}, paste);
       }
     } catch (error) {
       if (resume === undefined && inputMethod === 'upload') {
         window.showTailorError(form, 'We could not read your file.', () => window.useTailorPaste(error.resumeText));
         return;
       }
-      const message = window.ATSFriendlyError(error, progress ? 'tailorRun' : 'tailor', cleanup ? 'cleanup' : undefined);
-      if (progress) progress.fail(form, message);
-      else window.showTailorError(form, message);
+      if (progress) progress.fail(form, error);
+      else window.showTailorError(form, error);
     } finally {
       if (!leaving) window.setTailorSubmitting(false);
     }

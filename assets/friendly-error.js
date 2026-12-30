@@ -63,6 +63,13 @@
         'Your earlier request has a result. Open it from your dashboard.',
         // server answers that tell the customer what to do next (12-24; _tools/n8n_v2/hidden_messages_check.py finds new ones)
         'You have used your 5 free grades for today. Come back tomorrow, or get your tailored resume for $1.',
+        // the daily grade limits (_tools/n8n_v2/grade_limits_patch.py): each one names the limit that was reached
+        'You have used your 5 free grades for today. Sign in for 10 a day of your own, or get your tailored resume for $1.',
+        "This network has used today's free grades. Sign in for your own.",
+        "Today's free grades are used up for everyone. Sign in for your own, or come back tomorrow.",
+        'You have used your 10 grades for today. Come back tomorrow.',
+        'You have used your 100 grades for today. Come back tomorrow.',
+        'Grading is very busy today. Please come back tomorrow.',
         'Paste or upload a resume first.',
         'We are busy right now. Please try again in a minute.',
         'You already have Pro. Manage it from your account.',

@@ -29,11 +29,11 @@
   var DEMO = { name: 'Jordan Alvarez', headline: 'CUSTOMER SUCCESS MANAGER | ONBOARDING | RETENTION', contact: ['Denver, CO', '303-555-0142', 'jordan.alvarez@example.com', 'linkedin.com/in/jordan-alvarez-demo'], summary: 'Customer success manager who runs onboarding for mid-size software accounts and keeps renewals on track.', certifications: [{ name: 'Certified Customer Success Manager, Success Academy (2022)' }], competencies: ['Customer Success: Account Onboarding, Renewal Forecasting, Churn Analysis, Customer Training', 'Tools: Zendesk, Salesforce'], experience: [{ title: 'Customer Success Manager', company: 'Brightline Software', location: 'Denver, CO', dates: 'Mar 2021 - Present', bullets: ['Onboard about 30 new accounts a quarter, from kickoff call to first report', 'Raised renewals on a 60 account book from 84% to 91% by adding a 90 day check-in call', 'Wrote the help-center guides used by the whole support team', 'Run weekly calls with account owners to review usage and open tickets'] }, { title: 'Support Specialist', company: 'Northpeak Telecom', location: 'Aurora, CO', dates: 'Jun 2018 - Feb 2021', bullets: ['Resolved about 40 chat and phone tickets a day with a 96% satisfaction score', 'Trained 6 new hires on the ticket system and escalation steps', 'Tracked repeat issues in a shared sheet that led to 3 fixes in the billing flow'] }], education: [{ degree: 'B.A. Communication', school: 'Colorado State University', dates: '2018', details: '' }], additional: [], notes: [], achievements: [] };
 
   /* ---------- load ---------- */
-  function setGate(html) { document.body.classList.add('ed-gated'); var g = $('edGate'); g.innerHTML = html; g.hidden = false; $('edPaper').style.display = 'none'; $('edBar').style.display = 'none'; ['btnSave', 'btnWord', 'btnPdf', 'pg1', 'pg2'].forEach(function (i) { $(i).disabled = true; }); }
+  function setGate(html) { document.body.classList.add('ed-gated'); var g = $('edGate'); g.innerHTML = html; g.hidden = false; $('edPaper').style.display = 'none'; $('edBar').style.display = 'none'; ['btnSave', 'btnWord', 'btnPdf', 'pg1', 'pg2'].forEach(function (i) { $(i).disabled = true; $(i).setAttribute('data-off-at-rest', ''); }); }
   async function boot() {
-    if (!RC) { setGate('<h1>Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
+    if (!RC) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
     // sizes and gaps of the finished resume: one file for the PDF, the Word file, the resume builder and this page
-    try { var spec = await fetch('/assets/editor/look-spec.json'); if (!spec.ok) throw new Error('look'); RC.setLook(await spec.json()); } catch (e) { setGate('<h1>Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
+    try { var spec = await fetch('/assets/editor/look-spec.json'); if (!spec.ok) throw new Error('look'); RC.setLook(await spec.json()); } catch (e) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
     await Promise.all([frame, probe].map(function (f) { return new Promise(function (res) { f.addEventListener('load', res, { once: true }); f.srcdoc = baseDoc(); }); }));
     doc = frame.contentDocument; bindDoc();
     if (window.supabase && window.SUPABASE_URL) { S.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY); try { var r = await S.sb.auth.getSession(); S.session = r && r.data && r.data.session; } catch (e) {} }
@@ -58,7 +58,7 @@
   async function openRow(draft) {
     var row = null;
     try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text, page_pref').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
-    if (!row || !row.tailored_resume_text) { setGate('<h1>We could not open that resume</h1><p>It may have been deleted, or it belongs to another account.</p><a class="btn" href="/account.html">Back to dashboard</a>'); return false; }
+    if (!row || !row.tailored_resume_text) { setGate('<h1 class="is-err">We could not open that resume</h1><p>It may have been deleted, or it belongs to another account.</p><a class="btn" href="/account.html">Back to dashboard</a>'); return false; }
     S.title = (row.title || row.target_role || 'Resume') + (row.target_company ? ' at ' + row.target_company : '');
     S.saved = row.page_pref; S.d = clean(RC.textToResume(row.tailored_resume_text));
     if (draft && draft.text && draft.text !== RC.resumeToText(S.d)) { S.d = clean(RC.textToResume(draft.text)); S.dirty = true; toast('Restored your unsaved edits from this browser.'); }
@@ -320,7 +320,7 @@
     if (S.gradeN >= CFG.gradeMaxPerVisit) { $('scoreSub').textContent = 'Check limit for this visit reached. Reload to check again.'; return; }
     S.gradeN++; S.lastGradeAt = Date.now(); $('btnGrade').disabled = true; $('scoreLine').textContent = 'Checking...'; $('chipScore').textContent = 'ATS score: checking...';
     try {
-      var r = await fetch(CFG.gradeUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'grade', resume: text.slice(0, 20000) }) });
+      var r = await fetch(CFG.gradeUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ mode: 'grade', resume: text.slice(0, 20000) }, await import('/assets/grade-who.js?v=1229').then(function (m) { return m.gradeWho(); }).catch(function () { return {}; }))) });
       var j = await r.json(), sc = Number(j && j.score);
       if (!j || j.error || !isFinite(sc) || j.score === null || j.score === '') throw j?.error || new Error('no score');
       S.gradedText = text; S.score = Math.round(Math.min(100, Math.max(0, sc))); if (S.firstScore == null) S.firstScore = S.score;
@@ -372,9 +372,9 @@
     if (!S.session && !CFG.allowAnon) { toast('Sign in to download.', 'err'); return; }
     S.exporting = true; var btn = $(kind === 'pdf' ? 'btnPdf' : 'btnWord'), old = btn.textContent; $('btnPdf').disabled = $('btnWord').disabled = true; btn.textContent = 'Preparing...';
     try {
-      var j = await exportFiles(), names = (j.file_names && j.file_names.resume) || {};
+      var j = await exportFiles(), ext = kind === 'pdf' ? 'pdf' : 'docx', name = window.ATSFileNames ? ATSFileNames.fromName(S.d.name).resume[ext] : 'Resume.' + ext;
       var blob = kind === 'pdf' ? b64blob(j.resume_pdf_base64, 'application/pdf') : b64blob(j.resume_docx_base64, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = kind === 'pdf' ? names.pdf || 'Resume.pdf' : names.docx || 'Resume.docx'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
       window.ATSAnalytics?.track('download', { tool: 'tailor', source: 'dashboard_editor', file_extension: kind === 'pdf' ? 'pdf' : 'docx' });
       var note = j.pages === S.pages ? '' : ' (the real file is ' + j.pages + ' page' + (j.pages === 1 ? '' : 's') + ', the preview showed ' + S.pages + ')';
       toast((kind === 'pdf' ? 'PDF' : 'Word file') + ' ready: ' + j.pages + ' page' + (j.pages === 1 ? '' : 's') + note + '.');

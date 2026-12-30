@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261229q';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261229q';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261229s';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261229s';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -25,6 +25,19 @@ const promoToggle = select('#promoToggle');
 const postingTitle = select('#go-job-title label');
 const draftKey = 'atshack:tailor:workspace-draft';
 const session = window.ATSTailorSession;
+const advice = window.ATSPageAdvice || {   // the file did not load: the form works without the advice
+  choice: { get: (own) => own || null, set() {}, done() {} }, attach: () => ({ now() {}, soon() {}, show() {} })
+};
+const lengthNote = advice.attach(select('[data-page-advice]'), {
+  text: () => editor.hidden ? text : cv.value,
+  pages: () => pages.value,
+  choose: (value) => {
+    pages.value = value;
+    advice.choice.set(value);
+    saveDraft();
+  },
+  focus: () => pages.focus({ preventScroll: true })
+});
 let text = '';
 let displayText = '';
 let originalFile = null;
@@ -47,22 +60,42 @@ function startTool(always = true) {
 }
 
 function saveDraft() {
+  lengthNote.soon();
   if (document.querySelector('.handoff-choice[open]')) return;
-  session.set(draftKey, {
+  session.setDraft(draftKey, {
     text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
     cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden
-  });
+  }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
 }
 
+// BESIDE_ITS_FIELD (12-29): a message about the resume or the posting stands on top of that box, the rest beside the pay button.
+function paneError(pane, message, paste, focus) {
+  let host = pane.querySelector('.pane-fail');
+  if (!host) {
+    if (!message) return;
+    host = document.createElement('div');
+    host.className = 'pane-fail';
+    pane.querySelector('.pane-heading').after(host);
+  }
+  const act = paste && !pane.querySelector('[data-cv-swap]')?.getClientRects().length ? () => { setError(''); paste(); } : undefined;
+  window.ATSFail.show(host, message ? window.ATSFail.read(message, { paste: !!act }) : null, { paste: act }, { slim: true, focus });
+}
 function setError(message, field, paste) {
   errorField?.removeAttribute('aria-invalid');
-  errorField = field;
-  if (field) {
+  errorField = null;
+  const [resumePane, postingPane] = form.querySelectorAll('.workspace-pane');
+  const pane = message && (paste ? resumePane : field?.closest('.workspace-pane'));
+  // on a phone the button and the box are far apart, so the page goes to the message; on a wide screen the cursor goes into the box
+  const far = innerWidth <= 820;
+  for (const each of [resumePane, postingPane]) paneError(each, each === pane ? message : '', paste, far);
+  window.showTailorError(form, pane ? '' : message, paste, { focus: !field || far });
+  if (!field || !message) return;
+  if (field.matches('textarea, input')) {
+    errorField = field;
     field.setAttribute('aria-invalid', 'true');
-    field.focus();
   }
-  window.showTailorError(form, message, paste);
+  if (!far || !pane) field.focus();
 }
 
 // MAIN_ACTION_REACHABLE: keep the same submit button above the on-screen keyboard.
@@ -88,6 +121,11 @@ viewport?.addEventListener('resize', () => {
   if (phone.matches && document.activeElement === job) job.scrollIntoView({ block: 'nearest' });
 });
 
+function wordCount(value) {
+  const words = value.trim().match(/\S+/g)?.length || 0;
+  return words.toLocaleString() + (words === 1 ? ' word' : ' words');
+}
+
 function renderResume() {
   const paper = select('[data-resume-paper]');
   const lines = displayText.split('\n');
@@ -107,6 +145,10 @@ function renderResume() {
     }
   }
   source.textContent = fileName || 'Pasted text';
+  // the name may be cut short on a narrow screen, the word count never is
+  const count = select('[data-resume-count]');
+  count.textContent = wordCount(displayText);
+  count.hidden = false;
   source.title = fileName;
   source.hidden = false;
   cv.value = displayText;
@@ -279,8 +321,9 @@ for (const radio of form.querySelectorAll('[name="resumeMode"]')) {
 }
 job.addEventListener('input', () => {
   startTool();
-  const words = job.value.trim().match(/\S+/g)?.length || 0;
-  select('[data-word-count]').textContent = words.toLocaleString() + (words === 1 ? ' word' : ' words');
+  const output = select('[data-word-count]');
+  output.textContent = wordCount(job.value);
+  output.toggleAttribute('data-ready', job.value.replace(/https?:\/\/\S+/g, '').trim().length >= 50);
 });
 for (const input of [cv, job, email]) input.addEventListener('input', () => setError(''));
 
@@ -311,7 +354,9 @@ form.addEventListener('submit', async (event) => {
   if (busy || window.promoChecking) return;
   if (!editor.hidden && !saveText()) return;
   if (!text) {
-    setError('Upload your resume or paste its text.', select('[data-cv-swap]'), () => pasteInstead());
+    setError('Upload your resume or paste its text.', select('[data-file-label]'), () => pasteInstead());
+    // the posting is missing too: say both at once, each on its own box
+    if (window.getResumeMode() === 'tailor' && !job.value.trim()) paneError(job.closest('.workspace-pane'), 'Paste the full job posting (at least 50 characters).', null, false);
     return;
   }
   const mode = window.getResumeMode();
@@ -389,13 +434,12 @@ form.addEventListener('submit', async (event) => {
   button.disabled = true;
   let progress;
   let leaving = false;
-  const kind = mode === 'cleanup' ? 'cleanup' : undefined;
-  const runContext = code || window.isProUnderCap() ? 'tailorRun' : 'tailor';
   const warnLeaving = (event) => { event.preventDefault(); event.returnValue = ''; };
   // a button that stays off while the page leaves is released after 20 s in case the browser stayed
   const releaseLater = () => setTimeout(() => { busy = false; button.disabled = false; }, 20000);
   try {
     // a code or a Pro plan runs here (an empty email is fine for them); everyone else pays on the checkout page
+    if (!code) await window.planAnswer?.();
     if (!code && !window.isProUnderCap()) {
       await window.ATSHandoff.putTailor(data);
       location.assign('/tailor.html#from-home');
@@ -406,7 +450,7 @@ form.addEventListener('submit', async (event) => {
     const body = buildTailorBody({
       resume: text, job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code
     });
-    progress = showWorkspaceProgress(body);
+    progress = showWorkspaceProgress(body, true, { file: originalFile });
     window.addEventListener('beforeunload', warnLeaving);
     const result = await requestTailoring(body);
     window.removeEventListener('beforeunload', warnLeaving);
@@ -422,13 +466,11 @@ form.addEventListener('submit', async (event) => {
     } else if (result?.resume_text) {
       progress.done(result);
     } else {
-      const message = window.ATSFriendlyError(result?.error, runContext, kind);
-      progress.fail(form, message, window.tailorErrorAllowsPaste(message) ? () => pasteInstead() : null);
+      progress.fail(form, result || {}, window.tailorErrorAllowsPaste(result?.error) ? () => pasteInstead() : null);
     }
   } catch (error) {
-    const message = window.ATSFriendlyError(error, runContext, kind);
-    if (progress) progress.fail(form, message);
-    else setError(message);
+    if (progress) progress.fail(form, error);
+    else setError(error);
   } finally {
     window.removeEventListener('beforeunload', warnLeaving);
     if (!leaving) {
@@ -440,12 +482,28 @@ form.addEventListener('submit', async (event) => {
 
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
+    pages.value = advice.choice.get(pages.value) || pages.value;
+    lengthNote.show();
     button.disabled = false;
     busy = false;
   }
 });
 const query = new URLSearchParams(location.search);
-const saved = session.get(draftKey);
+// ONE_DRAFT: Stripe's back link always opens this page, also for people who ordered on /tailor.html. Their draft there is the
+// newer one, so it opens here: resume, posting, email, mode, letter and code (the length comes from PAGE_CHOICE below).
+function newestDraft() {
+  const mine = session.get(draftKey);
+  const other = session.get('atshack:tailor:checkout-draft');
+  const pasted = other?.inputTab === 'paste';
+  const resume = other && ((pasted ? other.resumeText : other.uploadText) || other.uploadText || other.resumeText);
+  if (!resume?.trim() || mine && (mine.at || 0) >= (other.at || 0)) return mine;
+  return {
+    text: resume, displayText: resume, fileName: pasted ? '' : other.fileName || '', editing: false,
+    job: other.job || '', email: other.email || '', mode: other.mode, cover: !!other.cover, pages: other.pages,
+    promo: other.promo || '', promoOpen: !!other.promoOpen
+  };
+}
+const saved = newestDraft();
 if ((saved?.mode || query.get('mode')) === 'cleanup') {
   select('[name="resumeMode"][value="cleanup"]').checked = true;
   window.applyModeUI();
@@ -465,9 +523,15 @@ if (saved) {
   job.dispatchEvent(new Event('input'));
   email.value = saved.email;
   cover.checked = saved.cover;
-  pages.value = saved.pages;
   window.refreshPriceLabel();
 }
+// PAGE_CHOICE: the last length the person picked wins over any older draft
+pages.value = advice.choice.get(saved?.pages) || '1';
+pages.addEventListener('change', () => {
+  advice.choice.set(pages.value);
+  lengthNote.show();
+});
+lengthNote.now();
 const code = saved ? saved.promo : query.get('promo');
 if (saved?.promoOpen || code) {
   promoWrap.hidden = false;
@@ -480,10 +544,6 @@ form.addEventListener('change', saveDraft);
 promoToggle.addEventListener('click', saveDraft);
 document.addEventListener('atshack:promo', saveDraft);
 document.addEventListener('resumego:auth-ready', saveDraft);
-document.addEventListener('DOMContentLoaded', () => {
-  const trustLine = select('.action-card > .trust-line');
-  if (trustLine) select('.workspace-options').after(trustLine);
-});
 restoreWorkspaceResult();
 window.addEventListener('atshack:tailor-left', (event) => setError(event.detail?.email
   ? 'Your request is still running. Your files will be emailed when it finishes. Check your email before you send it again.'
@@ -493,18 +553,18 @@ window.addEventListener('atshack:tailor-finished', () => setError(''));
 const lastRun = pendingRunNote();
 if (lastRun) setError(lastRun);
 
-// The Builder brings a resume; the posting check (assets/posting-match.js) brings a posting and maybe a resume.
-function chooseIncoming(checked) {
+// The Builder and the grader bring a resume; the posting check (assets/posting-match.js) brings a posting and maybe a resume.
+function chooseIncoming(checked, graded) {
   const dialog = document.createElement('dialog');
   dialog.className = 'handoff-choice';
   dialog.setAttribute('aria-labelledby', 'handoff-choice-title');
   dialog.setAttribute('aria-describedby', 'handoff-choice-description');
   dialog.innerHTML = `
-    <h2 id="handoff-choice-title">${checked ? 'Use what you just checked?' : 'Use your Builder resume?'}</h2>
+    <h2 id="handoff-choice-title">${checked ? 'Use what you just checked?' : graded ? 'Use the resume you just graded?' : 'Use your Builder resume?'}</h2>
     <p id="handoff-choice-description">${checked ? 'You already have a draft on this page. Using the new one replaces it.' : 'You already have a resume on this page. Which one should we use?'}</p>
     <div class="handoff-choice-actions">
       <button type="button" class="btn btn--out" value="keep" autofocus>Keep what's here</button>
-      <button type="button" class="btn btn--main" value="builder">${checked ? 'Use what I checked' : 'Use my Builder resume'}</button>
+      <button type="button" class="btn btn--main" value="builder">${checked ? 'Use what I checked' : graded ? 'Use the graded resume' : 'Use my Builder resume'}</button>
     </div>`;
   for (const button of dialog.querySelectorAll('button')) {
     button.addEventListener('click', () => dialog.close(button.value));
@@ -533,6 +593,7 @@ function chooseIncoming(checked) {
   }
   const posting = incoming.source === 'tools' && typeof incoming.job === 'string' ? incoming.job.trim() : '';
   if (!value && !fileOnly && !posting) return;
+  const graded = incoming.source === 'grader';
 
   const normalize = (resume) => resume?.trim().replace(/\s+/g, ' ') || '';
   const incomingText = normalize(value);
@@ -544,14 +605,15 @@ function chooseIncoming(checked) {
     returnFocus = document.activeElement === document.body
       ? (!editor.hidden ? cv : select(preview.hidden ? '[data-cv-swap]' : '[data-edit-text]'))
       : document.activeElement;
-    if (!await chooseIncoming(!!posting)) {
+    if (!await chooseIncoming(!!posting, graded)) {
       returnFocus.focus({ preventScroll: true });
       return;
     }
   }
 
-  if (incoming.mode !== 'cleanup') {
-    select('[name="resumeMode"][value="tailor"]').checked = true;
+  if (graded) window._checkoutSource = 'grader';
+  if (incoming.mode !== 'cleanup' || graded) {
+    select(`[name="resumeMode"][value="${incoming.mode === 'cleanup' ? 'cleanup' : 'tailor'}"]`).checked = true;
     window.applyModeUI();
     applyMode();
   }
@@ -573,7 +635,7 @@ function chooseIncoming(checked) {
   importing = false;
   recoveringAsPaste = false;
   resumeStatus.textContent = '';
-  originalFile = posting && incoming.file || null;
+  originalFile = (posting || graded) && incoming.file || null;
   fileName = originalFile?.name || '';
   text = value;
   displayText = value;

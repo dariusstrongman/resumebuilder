@@ -70,7 +70,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => /resume-tailor|webhook\/health/.test(r.request().url()) ? r.fallback() : r.abort());
     await page.goto(base + '/tailor.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.ATSEmail && typeof window.getPromoCode === 'function');
-    if (signedIn) await page.evaluate(() => { window.RESUMEGO_USER_ID = 'test-user'; });
+    if (signedIn) await page.evaluate(() => { window.RESUMEGO_USER_ID = 'test-user'; window.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'proof', expires_at: 4e9 } } }), refreshSession: async () => ({ data: {} }) } }; });
     const hint = page.locator('#email-hint');
     const plain = await hint.innerText();
     await page.evaluate(() => switchResumeTab('paste'));

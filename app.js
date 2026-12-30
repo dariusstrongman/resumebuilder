@@ -47,23 +47,21 @@ function toast(message, type) {
     _toastTimer = setTimeout(function() { _toastEl.classList.remove('show'); }, 4500);
 }
 
-// ERROR_IN_VIEW: keep tailor errors and their recovery action beside Submit.
-function showTailorError(form, message, paste) {
-    var error = form.querySelector('[data-tailor-error]');
-    var pasteButton = error.querySelector('button');
-    var alert = error.querySelector('[role="alert"]');
-    alert.hidden = !message;
-    alert.textContent = message;
-    pasteButton.hidden = !paste;
-    pasteButton.onclick = paste ? function() {
-        showTailorError(form, '');
-        paste();
-    } : null;
-    if (message) error.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+// ONE_FAILED_STATE (12-29): every message on the order forms goes through fail.js: a calm panel in the place kept for the page advice, so it
+// covers nothing and moves nothing. error = a sentence of ours, a server answer or an Error; '' clears it.
+function showTailorFailure(form, info, acts, o) {
+    var host = form.querySelector('[data-fail-host]');
+    if (!host || !window.ATSFail) return;
+    ATSFail.show(host, info, acts || {}, Object.assign({ slim: true }, o));
+}
+function showTailorError(form, error, paste, o) {
+    if (!error) return showTailorFailure(form, null);
+    var act = paste ? function() { showTailorFailure(form, null); paste(); } : undefined;
+    showTailorFailure(form, ATSFail.read(error, Object.assign({ paste: !!paste }, o)), { paste: act }, o);
 }
 
 function tailorErrorAllowsPaste(message) {
-    return /could not be verified/i.test(message);
+    return /could not be verified/i.test(String(message || ''));
 }
 
 function useTailorPaste(text) {
@@ -127,7 +125,7 @@ var jobField = document.getElementById('jobField');
 var coverLetterWrap = document.getElementById('coverLetterWrap');
 var formCardLabel = document.getElementById('formCardLabel');
 var formCardStep = document.getElementById('formCardStep');
-var coverNoteTailor = coverLetterWrap && coverLetterWrap.querySelector('[data-cover-note]')?.textContent;
+var coverNoteTailor = coverLetterWrap && (coverLetterWrap.querySelector('[data-cover-note]')?.dataset.coverNote || coverLetterWrap.querySelector('[data-cover-note]')?.textContent);
 function getResumeMode() {
     var checked = document.querySelector('input[name="resumeMode"]:checked');
     return checked ? checked.value : 'tailor';
@@ -160,7 +158,16 @@ function currentPriceLabel() {
     if (isProUnderCap()) return 'Free with Pro';
     return coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
 }
+// FIRST_FRAME: a refresh opens on the price it had ("Free with Pro", "Free with code"). It stays until the plan or the code has been read
+// again, so the button never says $1.00 in between. Any change by the person, or 5 seconds, ends the wait.
+var priceHold = !!(window.ATSFirstFrame && window.ATSFirstFrame.painted && document.querySelector('form[data-free-tailoring]'));
+function endPriceHold() { if (priceHold) { priceHold = false; refreshPriceLabel(); } }
+if (priceHold) {
+    ['input', 'change', 'click'].forEach(function(type) { document.addEventListener(type, function(e) { if (e.isTrusted) endPriceHold(); }, true); });
+    setTimeout(endPriceHold, 5000);
+}
 function refreshPriceLabel() {
+    if (priceHold) return;
     var totalEl = document.getElementById('btnPrice');
     if (totalEl) totalEl.textContent = currentPriceLabel();
     var tailorForm = document.getElementById('resumeForm') || document.querySelector('form[data-go]');
@@ -240,8 +247,29 @@ function proResetText() {
         : 'at the start of your next period';
 }
 
+// PLAN_FIRST (12-29): an order by a signed-in person waits for the plan answer, or a Pro member is asked for $1 and told "You weren't charged"
+// about an order the server ran as Pro. '' = not read yet, 'known', 'failed'.
+var planState = '';
+function savedSignIn() {
+    try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); t = t && (t.currentSession || t); return !!(t && t.access_token); } catch (e) { return false; }
+}
+// an order that is being looked up says so beside the button when no order window is open
+window.addEventListener('atshack:tailor-late', function() {
+    var f = document.getElementById('resumeForm');
+    if (f && !document.querySelector('.tailor-progress[open]')) showTailorError(f, 'Your resume will show here when it finishes.', null, { run: true, focus: false });
+});
+window.addEventListener('atshack:tailor-late-end', function() { var f = document.getElementById('resumeForm'); if (f) showTailorError(f, ''); });
+function planUnknown() { return planState !== 'known'; }
+async function planAnswer() {
+    if (!window.RESUMEGO_USER_ID && !savedSignIn()) return;
+    if (planState === 'failed' && window.RESUMEGO_USER_ID) updateProStatus(window.RESUMEGO_USER_ID);
+    for (var until = Date.now() + 10000; !planState && Date.now() < until;) await new Promise(function(done) { setTimeout(done, 100); });
+}
+
 async function updateProStatus(userId) {
+    planState = '';
     if (!userId || !window.__sb) {
+        planState = userId ? 'failed' : 'known';
         try { localStorage.removeItem('resumegoProStatus'); } catch(eR) {}
         return;
     }
@@ -252,12 +280,15 @@ async function updateProStatus(userId) {
             .order('created_at', { ascending: false })
             .limit(1)
             .maybeSingle();
-        var sub = subR && subR.data;
+        if (!subR || subR.error) throw new Error('plan not read');
+        var sub = subR.data;
         var isPro = !!(sub && sub.status === 'active' && (sub.plan === 'pro_monthly' || sub.plan === 'pro_yearly'));
         if (!isPro) {
             proStatus.isPro = false;
+            planState = 'known';
             cacheProStatus();
             refreshPriceLabel();
+            if (!promoChecking) endPriceHold();
             return;
         }
         proStatus.periodEnd = sub.current_period_end || null;
@@ -275,9 +306,11 @@ async function updateProStatus(userId) {
             }
         } catch(ePsf) {}
         proStatus.isPro = true;
+        planState = 'known';
         cacheProStatus();
         refreshPriceLabel();
-    } catch(eFetch) {}
+        endPriceHold();
+    } catch(eFetch) { planState = 'failed'; }
 }
 
 document.addEventListener('resumego:auth-ready', function(e) {
@@ -343,6 +376,7 @@ function getPromoCode() {
     }
 
     function setUI(message, valid, invalid) {
+        if (priceHold && message === 'Checking…') return;   // the code that was already accepted is read again in the background
         status.textContent = message;
         input.classList.toggle('is-valid', !!valid);
         status.classList.toggle('is-valid', !!valid);
@@ -353,6 +387,7 @@ function getPromoCode() {
             closeBtn.textContent = valid ? 'Remove' : 'Cancel';
             if (focusRemove) closeBtn.focus({ preventScroll: true });
         }
+        if (message) endPriceHold();
         refreshPriceLabel();
     }
 
@@ -568,24 +603,22 @@ function graderReadMessage(err) {
 }
 
 // ========== GRADER SUBMIT ==========
-// Why a grade failed stays under the button until the next try (a toast is gone in 4.5 seconds).
-function graderNote(message) {
-    var note = document.getElementById('graderError');
-    if (!note) {
-        if (!message) return;
-        note = document.createElement('p');
-        note.id = 'graderError';
-        note.className = 'tailor-error';
-        note.style.cssText = 'color:var(--bad,#b3261e);font-size:15px;line-height:1.45;margin:12px 0 0';
-        note.setAttribute('role', 'alert');
-        document.getElementById('graderBtn').insertAdjacentElement('afterend', note);
+// Why a grade failed stays under the button until the next try, in the shared failed state (fail.js).
+function graderNote(error, paste) {
+    var host = document.getElementById('graderError');
+    if (!host) {
+        if (!error) return;
+        host = document.createElement('div');
+        host.id = 'graderError';
+        document.getElementById('graderBtn').insertAdjacentElement('afterend', host);
     }
-    note.textContent = message;
-    note.style.display = message ? '' : 'none';
+    if (!window.ATSFail) { host.textContent = error ? ATSFriendlyError(error, 'grade') : ''; return; }
+    ATSFail.show(host, error ? ATSFail.read(error, { free: true, paste: !!paste }) : null, { paste: paste, retry: function() { graderNote(''); gradeResume(); } });
+    if (error) host.style.marginTop = '12px';
 }
-// They pasted a job posting: say so, keep what they typed, show no score.
+// Not a resume: say what it looks like when we know, keep what they typed, show no score.
 function showGraderRefusal(data) {
-    graderNote('That looks like a job posting, not a resume. Swap in your resume and grade it again.');
+    graderNote(/job|posting/i.test(String(data.not_resume)) ? 'That looks like a job posting, not a resume.' : 'That does not look like a resume.');
     document.getElementById('graderInput').style.display = 'block';
     resetGraderBtn();
     track('grader_not_resume', { kind: displayText(data.not_resume) });
@@ -598,8 +631,8 @@ function gradeResume() {
 
     function submit(text) {
         if (!text || text.length < 50) {
-            toast('Paste or upload a resume (at least 50 characters).', 'error');
             resetGraderBtn();
+            graderNote('Paste or upload a resume (at least 50 characters).');
             return;
         }
         if (text.length > MAX_GRADE_CHARS) {
@@ -612,15 +645,19 @@ function gradeResume() {
 
         document.getElementById('graderInput').style.display = 'none';
         document.getElementById('graderLoading').style.display = 'block';
+        graderWait(text);
 
         // A hung server must not leave the spinner up forever: give up after 90 seconds.
         var gradeCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         var gradeTimer = setTimeout(function() { if (gradeCtl) gradeCtl.abort(); }, 90000);
-        fetch(WEBHOOK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mode: 'grade', resume: text }),
-            signal: gradeCtl ? gradeCtl.signal : undefined
+        // a signed-in person has their own daily count (assets/grade-who.js)
+        import('/assets/grade-who.js?v=1229').then(function(m) { return m.gradeWho(); }).catch(function() { return {}; }).then(function(who) {
+            return fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(Object.assign({ mode: 'grade', resume: text }, who)),
+                signal: gradeCtl ? gradeCtl.signal : undefined
+            });
         })
         .then(function(r) { return r.json(); })
         .then(function(data) {
@@ -628,7 +665,7 @@ function gradeResume() {
             document.getElementById('graderLoading').style.display = 'none';
             if (data && data.not_resume) { showGraderRefusal(data); return; }
             if (data && data.error) {
-                graderNote(ATSFriendlyError(data.error, 'grade'));
+                graderNote(data.error);
                 document.getElementById('graderInput').style.display = 'block';
                 resetGraderBtn();
                 return;
@@ -638,7 +675,7 @@ function gradeResume() {
         .catch(function(error) {
             clearTimeout(gradeTimer);
             document.getElementById('graderLoading').style.display = 'none';
-            graderNote(ATSFriendlyError(error, 'grade'));
+            graderNote(error);
             document.getElementById('graderInput').style.display = 'block';
             resetGraderBtn();
         });
@@ -648,15 +685,24 @@ function gradeResume() {
         submit(document.getElementById('graderResumeText').value.trim());
     } else {
         if (!graderFile) {
-            toast('Choose a file or switch to Paste text.', 'error');
             resetGraderBtn();
+            graderNote('Paste or upload a resume first.');
             return;
         }
         extractTextFromFile(graderFile).then(submit).catch(function(err) {
-            toast(graderReadMessage(err), 'error');
             resetGraderBtn();
+            graderNote(graderReadMessage(err), function() { graderNote(''); switchGraderTab('paste'); document.getElementById('graderResumeText').focus(); });
         });
     }
+}
+
+// GRADER_WAIT (12-29): the same wait as an order: their own resume on paper with a light moving down it (paper.js)
+function graderWait(text) {
+    var box = document.getElementById('graderLoading');
+    if (!window.ATSPaper) return;
+    box.innerHTML = '<p class="grader-loading-title">Reading your resume</p><p class="grader-loading-hint" role="status">Checking wording, headings, dates and contact details.</p><div class="grader-paper"></div>';
+    var say = box.querySelector('.grader-loading-hint'), wait = ATSPaper.wait(box.querySelector('.grader-paper'), { text: text, file: graderMode === 'paste' ? null : graderFile, say: say });
+    setTimeout(function() { if (say.isConnected && box.style.display !== 'none') wait.say('This one is taking a bit longer. Your score will show here.'); }, 25000);
 }
 
 function resetGraderBtn() {
@@ -1025,7 +1071,7 @@ function upsellFromGrader(mode) {
     track('grader_upsell_click', lastScore !== null ? { score: lastScore, variant: GRADER_EMAIL_VARIANT } : { variant: GRADER_EMAIL_VARIANT });
 
     if (!uploadZone && window.ATSHandoff) {
-        var go = function() { location.assign('/tailor.html'); };
+        var go = function() { location.assign('/tailor/'); };   // the workspace asks before it replaces a different draft
         if (!text && !file) return go();
         window.ATSHandoff.putTailor({ source: 'grader', mode: mode, resumeText: text,
             file: file || null, fileName: file?.name || '', at: Date.now() }).then(go, go);
@@ -1326,13 +1372,12 @@ async function sendPayload(data, btn, inputMethod, promo) {
 
     var progress;
     var leaving = false;
-    var kind = tool === 'cleanup' ? 'cleanup' : undefined;
-    var runContext = (promo || isProUnderCap()) ? 'tailorRun' : 'tailor';
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261229q');
+        var flow = await import('/assets/tailor-flow.js?v=20261229s');
+        if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261229q');
-            progress = view.showWorkspaceProgress(data);
+            var view = await import('/assets/tailor-progress.js?v=20261229s');
+            progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
         if (resp?.payment_url) {
@@ -1361,7 +1406,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
             }
             // Keep the existing results page for direct code and Pro runs.
             try {
-                sessionStorage.setItem('resumegoPromoResult', JSON.stringify({ result: result, tool: tool }));
+                sessionStorage.setItem('resumegoPromoResult', JSON.stringify({ result: result, tool: tool, pages: data.page_pref }));
                 sessionStorage.removeItem('resumegoPromoPayload');
                 sessionStorage.removeItem('resumegoPromoInputMethod');
             } catch (_) {
@@ -1370,17 +1415,15 @@ async function sendPayload(data, btn, inputMethod, promo) {
             }
             progress.done(result, function() { window.location.href = '/success.html?promo=1'; });
         } else {
-            var message = ATSFriendlyError(resp?.error, runContext, kind);
-            var paste = tailorErrorAllowsPaste(message) ? function() {
+            var paste = tailorErrorAllowsPaste(resp?.error) ? function() {
                 useTailorPaste(inputMethod === 'upload' ? data.resume : '');
             } : null;
-            if (progress) progress.fail(form, message, paste);
-            else showTailorError(form, message, paste);
+            if (progress) progress.fail(form, resp || {}, paste);
+            else showTailorError(form, resp || {}, paste);
         }
     } catch (error) {
-        var message = ATSFriendlyError(error, runContext, kind);
-        if (progress) progress.fail(form, message);
-        else showTailorError(form, message);
+        if (progress) progress.fail(form, error);
+        else showTailorError(form, error);
     } finally {
         if (!leaving) resetBtn(btn);
     }
@@ -1525,28 +1568,31 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function showResult(data) {
+    var names = ATSFileNames.forOrder(data);
+    window._lastResult = data;
     var area = document.getElementById('resultArea');
     var content = document.getElementById('resultContent');
     var btn = document.getElementById('submitBtn');
 
     var html = '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">';
     if (data.resume_pdf_base64) {
-        html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="resume.pdf" class="btn">Download Resume PDF</a>';
+        html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="' + names.resume.pdf + '" class="btn">Download Resume PDF</a>';
     } else if (data.resume_text) {
         html += '<button onclick="printResume()" class="btn">Download Resume PDF</button>';
     }
     if (data.cover_pdf_base64) {
-        html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="cover_letter.pdf" class="btn" style="background:var(--green)">Download Cover Letter PDF</a>';
+        html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="' + names.cover_letter.pdf + '" class="btn" style="background:var(--green)">Download Cover Letter PDF</a>';
     }
     html += '</div>';
 
     if (data.resume_text) {
-        html += '<div class="resume-preview">' + formatResumePreview(data.resume_text) + '</div>';
+        if (data.gap || data.ats_report) html += '<section class="gap" id="gapReport"></section>';
+        html += '<div id="resultPaper"></div>';
         html += '<button onclick="copyResume()" class="btn btn-sm" style="margin-top:.75rem;background:var(--bg-card);color:var(--text-mid);border:1px solid var(--border);" id="copyBtn">Copy Resume Text</button>';
     }
     if (data.cover_letter_text) {
         html += '<details style="margin-top:1.25rem;"><summary style="cursor:pointer;font-weight:600;font-size:.88rem;color:var(--text-mid);">View Cover Letter</summary>';
-        html += '<div class="resume-preview" style="margin-top:.75rem;">' + formatResumePreview(data.cover_letter_text) + '</div></details>';
+        html += '<div id="letterPaper" style="margin-top:.75rem;"></div></details>';
     }
 
     var userEmail = (data.email || '').trim();
@@ -1557,6 +1603,11 @@ function showResult(data) {
     }
 
     content.innerHTML = html;
+    ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' });
+    var letterPaper = document.getElementById('letterPaper');
+    if (letterPaper) ATSPaper.pages(letterPaper, { pdf: data.cover_pdf_base64, text: data.cover_letter_text, label: 'Your cover letter' });
+    var gapBox = document.getElementById('gapReport');
+    if (gapBox && window.ATSGapReport) ATSGapReport.mount(gapBox, { result: data });
     content.onclick = function(event) {
         if (event.target.closest('a[download]')) window.ATSAnalytics?.track('download', {
             tool: getResumeMode(), file_extension: 'pdf'
@@ -1569,30 +1620,6 @@ function showResult(data) {
     window._resumeText = data.resume_text;
 }
 
-function formatResumePreview(text) {
-    var lines = (typeof text === 'string' ? text : displayText(text)).split('\n');
-    var html = '';
-    for (var i = 0; i < lines.length; i++) {
-        var line = lines[i].trim();
-        if (!line) { html += '<br>'; continue; }
-        if (i === 0) { html += '<div style="text-align:center;font-size:1.1rem;font-weight:700;font-family:Georgia,serif;">' + escapeHtml(line) + '</div>'; continue; }
-        if (i === 1 && (line.indexOf('|') !== -1 || line.indexOf('@') !== -1)) { html += '<div style="text-align:center;font-size:.75rem;color:#888;margin-bottom:.5rem;">' + escapeHtml(line) + '</div>'; continue; }
-        if (line.match(/^(PROFESSIONAL SUMMARY|PROFESSIONAL EXPERIENCE|TECHNICAL SKILLS|EDUCATION|CERTIFICATIONS|SKILLS)/i)) {
-            html += '<div style="font-size:.82rem;font-weight:700;border-bottom:1px solid #444;padding-bottom:2px;margin-top:.75rem;margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.03em;">' + escapeHtml(line) + '</div>';
-            continue;
-        }
-        var isBullet = line.startsWith('* ') || line.startsWith('- ');
-        var safe = escapeHtml(isBullet ? line.substring(2) : line).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        if (isBullet) {
-            html += '<div style="font-size:.78rem;margin-left:1rem;margin-bottom:.15rem;position:relative;padding-left:.75rem;color:#ccc;"><span style="position:absolute;left:0;">&#8226;</span>' + safe + '</div>';
-            continue;
-        }
-        if (line.match(/\|.*\d{4}/)) { html += '<div style="font-size:.75rem;color:#888;font-style:italic;">' + escapeHtml(line) + '</div>'; continue; }
-        if (line.match(/^[A-Z]/) && lines[i+1] && lines[i+1].match(/[,|].*\d{4}/)) { html += '<div style="font-size:.85rem;font-weight:700;margin-top:.5rem;">' + escapeHtml(line) + '</div>'; continue; }
-        html += '<div style="font-size:.78rem;color:#ccc;">' + safe + '</div>';
-    }
-    return html;
-}
 
 function printResume() {
     if (!window._resumeText) return;
@@ -1638,7 +1665,7 @@ function printResume() {
             heightLeft -= pageHeight;
         }
 
-        pdf.save('resume.pdf');
+        pdf.save(window.ATSFileNames ? ATSFileNames.forOrder(window._lastResult, text).resume.pdf : 'Resume.pdf');
         window.ATSAnalytics?.track('download', { tool: getResumeMode(), file_extension: 'pdf' });
         document.body.removeChild(container);
     }).catch(function() {
