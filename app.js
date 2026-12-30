@@ -610,11 +610,7 @@ function graderFileProblem(file) {
     var name = (file && file.name) || '';
     if (/\.doc$/i.test(name)) return 'Save this Word file as .docx or PDF.';
     if (!/\.(pdf|docx)$/i.test(name)) return 'Please upload a PDF or Word document.';
-<<<<<<< HEAD
-    if (file.size > 5 * 1024 * 1024) return 'File is too large. Maximum 5 MB.';
-=======
     if (file.size > 5 * 1024 * 1024) return 'File is too large. The limit is 5 MB.';
->>>>>>> origin/main
     return '';
 }
 // The specific reason a file could not be read (scanned PDF, unreadable Word file...), never a raw error.
@@ -1390,10 +1386,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261230x');
+        var flow = await import('/assets/tailor-flow.js?v=20261230z');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261230x');
+            var view = await import('/assets/tailor-progress.js?v=20261230z');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
