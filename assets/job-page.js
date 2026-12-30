@@ -237,10 +237,11 @@
       btn.setAttribute('aria-disabled', 'true'); note.replaceChildren(); send();
       var late = setTimeout(function () { set(note, 'One moment'); }, 500);
       function end() { clearTimeout(late); btn.removeAttribute('aria-disabled'); note.replaceChildren(); }
-      call(fn).then(function (r) { if (r === false || r && r.error) throw 0; end(); }).catch(function () {
+      call(fn).then(function (r) { if (r === false || r && r.error) throw r && r.error || 0; end(); }).catch(function (e) {
         end(); if (gone) return;
         var again = el('button', 'jp__again', 'Try again'); again.type = 'button'; again.onclick = function () { btn.focus({ preventScroll: true }); btn.click(); };
-        note.append(el('span', '', root.navigator.onLine === false ? 'You are offline. ' : 'That did not work. '), again);
+        var late = e && e.message === 'no file' && /PDF/.test(btn.textContent) ? (e.answer && e.answer.pdf_notice && !/letter/.test(btn.getAttribute('aria-label') || '') ? String(e.answer.pdf_notice).slice(0, 400) : 'The PDF can\u2019t be made right now. You can download the Word file instead.') + ' ' : '';
+        note.append(el('span', '', root.navigator.onLine === false ? 'You are offline. ' : late || 'That did not work. '), again);
       });
     }
 

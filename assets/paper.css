@@ -19,6 +19,9 @@
 .paper__own .own-item::before { content: "\2022"; display: inline-block; width: .9em; text-indent: 0; color: #6b7a93; }
 .paper__own .own-bar { height: .8em; border-radius: 4px; background: #e6ebf4; }
 .paper__own .own-bar--head { height: 1.1em; margin-top: 1.4em; background: #d5deec; }
+/* the finished words, when there is no PDF: the whole length, in a size to read */
+.paper--words .paper__own { aspect-ratio: auto; overflow: visible; font-size: clamp(14px, 1.65cqw, 15px); }
+.paper--words .paper__own .own-name { font-size: 1.7em; }
 /* two soft lights follow each other down the page, a sheen crosses the lines: something is always on its way */
 .paper__light { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .paper__light i { position: absolute; left: 0; right: 0; will-change: transform; }

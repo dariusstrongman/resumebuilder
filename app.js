@@ -1389,10 +1389,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261230zz5');
+        var flow = await import('/assets/tailor-flow.js?v=20261230pdf');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261230zz5');
+            var view = await import('/assets/tailor-progress.js?v=20261230pdf');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
@@ -1531,13 +1531,17 @@ function showResult(data) {
     var html = '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">';
     if (data.resume_pdf_base64) {
         html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="' + names.resume.pdf + '" class="btn">Download Resume PDF</a>';
-    } else if (data.resume_text) {
-        html += '<button onclick="printResume()" class="btn">Download Resume PDF</button>';
+    }
+    // the Word file, and plain words when there is no PDF: no page makes a PDF of its own
+    if (data.resume_docx_base64) {
+        html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.resume_docx_base64 + '" download="' + names.resume.docx + '" class="btn">Download Resume Word</a>';
     }
     if (data.cover_pdf_base64) {
         html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="' + names.cover_letter.pdf + '" class="btn" style="background:var(--green)">Download Cover Letter PDF</a>';
     }
     html += '</div>';
+    var late = ATSFileNames.lateNote ? ATSFileNames.lateNote(data) : '';
+    if (late) html += '<p id="pdfNote" role="status" style="margin:0 0 1.25rem;">' + escapeHtml(late) + '</p>';
 
     if (data.resume_text) {
         if (data.gap || data.ats_report) html += '<section class="gap" id="gapReport"></section>';
@@ -1564,7 +1568,7 @@ function showResult(data) {
     if (gapBox && window.ATSGapReport) ATSGapReport.mount(gapBox, { result: data });
     content.onclick = function(event) {
         if (event.target.closest('a[download]')) window.ATSAnalytics?.track('download', {
-            tool: getResumeMode(), file_extension: 'pdf'
+            tool: getResumeMode(), file_extension: event.target.closest('a[download]').download.split('.').pop()
         });
     };
     area.style.display = 'block';
