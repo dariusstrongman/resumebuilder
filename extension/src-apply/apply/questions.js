@@ -15,7 +15,7 @@ globalThis.applyQuestions = (() => {
   const NOT = /\b(not|no|never|without|unless|except|excluding|other than|cannot|neither|nor|none|false|unable|untrue|decline|nunca|sin|\w+n't)\b/;
   // A line that only announces something asks nothing: "(Proof of eligibility will be required upon hire)", "Message and data rates may apply". It goes when it
   // stands in brackets or after the question, holds no question itself, and gives no instruction that changes the answer
-  const ANNOUNCES = /\b(?:will|may|must|shall) (?:also )?be (?:\w+ )?(?:required|verified|requested|asked)\b|\b(?:required|requested|asked) to (?:provide|submit|show|present|complete)\b|^required for (?:the|this)\b|^(?:please )?(?:select|answer|answer with|choose) ["']?yes["']? or ["']?no["']?$|^please select(?: one)?$|^applicants must be\b|\bdata rates\b|^message frequency\b|^required$/i;
+  const ANNOUNCES = /\b(?:will|may|must|shall) (?:also )?be (?:\w+ )?(?:required|verified|requested|asked|provided|completed)\b|^(?:this is |it is )?preferred,? but not required\b|^(?:please note that )?relocation assistance is not provided$|^if not,? hiring may be subject to\b|^(?:immediate )?family members? (?:may )?include:?\s|^please list a dollar amount$|^(?:dollar amount(?: or range)?|in us dollars)$|\b(?:required|requested|asked) to (?:provide|submit|show|present|complete)\b|^required for (?:the|this)\b|^(?:please )?(?:select|answer|answer with|choose) ["']?yes["']? or ["']?no["']?$|^please select(?: one)?$|^applicants must be\b|\bdata rates\b|^message frequency\b|^required$/i;
   const INSTRUCTS = /\b(?:enter|type|answer (?:no|yes|n\/a)|select (?:no|yes)|if you (?:are|do|have|did|need|require)|excluding|except|including|does not (?:include|count)|citizens?|only (?:if|when))\b/i;
   const announces = (text) => { const line = text.trim().replace(/^\(|\)$/g, '').replace(/[.\s]+$/, ''); return !/\?/.test(line) && ANNOUNCES.test(line) && !INSTRUCTS.test(line); };
   function notices(raw) {
@@ -75,6 +75,11 @@ globalThis.applyQuestions = (() => {
     [/^(?:if (?:you are )?(?:currently |presently )?employed,? )may we contact your (?:current |present )?employer\??$/, 'may we contact your current employer?'],
     [/^(?:all (?:of )?(?:our|these|the) (?:positions|jobs|roles) are|(?:this|the) (?:position|job|role) is) (?:100% )?onsite[.,;]? (?:does (?:that|this) (?:line up with what you(?:'re| are) looking for|work for you)|is (?:that|this) (?:ok|okay|fine)(?: with you)?)\??$/, 'are you able to work onsite?'],
     [/^(?:start date availability|(?:earliest )?available start date|date available (?:for work|to (?:begin|start)(?: work)?)|(?:if offered,? )when would you be able to start)\W*$/, 'what is your earliest start date?'],
+    [/^after reading the (?:job )?(?:description|posting)(?: for this (?:role|position|job))?,? (?=what (?:are|is) your\b)/, ''],
+    [/^did (?:someone|anyone) refer you(?: to (?:us|@co|this (?:job|position|role|opportunity)|our company))?(?=\s*(?:\?|$|if\b))/, 'were you referred by someone'],
+    [/^did an? ((?:current )?@co (?:employee|team member)) refer(?:red)? you\b/, 'were you referred by a $1'],
+    [/^(were you referred)(?: to @co)? for (?:possible|potential) employment\b/, '$1'],
+    [/\?\s*\?/g, '?'],
     [/^regarding (?:compensation|pay|salary),? how much are you hoping to (?:make|earn)\??$/, 'what is your desired pay?'],
     [/^(?:if (?:you are )?(?:hired|offered (?:the|a|this) (?:job|position)),? )?(?:on )?what date (?:can you|are you (?:available|able) to|could you|would you be (?:available|able) to) (?:start|begin)(?: work| working| work with us)?(?: if (?:you are )?hired)?\??$/, 'what is your earliest start date?'],
     [/^did an? @co employee (?:recommend|suggest) (?:that )?you (?:to )?apply\b/, 'were you referred by a @co employee'],
@@ -216,7 +221,7 @@ globalThis.applyQuestions = (() => {
       core: /\b(require|need)\b.*\b(sponsor|sponsorship|sponsored|immigration|visa)\b|\bemployer to sponsor you\b|\brequire our assistance with work authorization\b|\bsponsorship\b.*\brequired?\b/,
       not: /\bauthorized to\b|\beligible to work\b|\bwithout\b|\bwhat (type|kind|sponsorship)\b|\bif you\b|\bwhich\b/,
       words: set(`e i.e ie temporary ${LEGAL} future near ever later point anytime require need sponsorship sponsor sponsored sponsoring visa visas employee employees status immigration related immigration-related work-related legally continue extend extension obtain attain retain maintain
-        renew renewal transfer transfers permit support assistance case commence petition application benefit based employment-based order begin start remain hire employ type kind some form either qualify country located location where work-visa long-term one another existing requests includes eligibility sometimes called term longer u continuing employer-based employer-sponsored employer-provided otherwise course during s`),
+        renew renewal transfer transfers permit support assistance case commence petition application benefit based employment-based order begin start remain hire employ type kind some form either qualify country located location where work-visa long-term one another existing requests includes eligibility sometimes called term longer u continuing affiliates affiliate partners other valid its employer-based employer-sponsored employer-provided otherwise course during s`),
       read(q, me) {
         if (abroad(q)) return leave('This is about work in another country.');
         const later = FUTURE.test(q.low) || (/\b(will|would) you\b/.test(q.low) && /\b(continue|continuing|extend)\b/.test(q.low)), now = NOWISH.test(q.low.replace(/\bcurrent(ly)? (work|employment|status|visa)\b/g, '')) && !later;
@@ -293,7 +298,7 @@ globalThis.applyQuestions = (() => {
     { topic: 'background', needs: 'background', also: ['drugtest'],
       core: /\bbackground (check|checks|screening|investigation)\b/, need: /\b(undergo|willing|consent|agree|submit|complete|able to|comfortable|authorize)\b/,
       not: /\bpass\b|\bcredit\b|\bwhat\b|\bif you\b/,
-      words: set('condition background check checks screening screenings investigation drug test testing undergo submit consent agree acknowledge complete part hiring process pre-employment preemployment requires require required employees employment contingent upon passing criminal prior hire offer post-offer'),
+      words: set('condition background check checks screening screenings investigation drug test testing undergo submit consent agree acknowledge complete take part hiring process pre-employment preemployment requires require required employees employment contingent upon passing criminal prior hire offer post-offer'),
       read: (q, me) => /\bdrug\b/.test(q.low) ? UNSET(me.drugtest) ? leave(ASKED) : say(me.background === 'yes' && me.drugtest === 'yes' ? 'yes' : 'no') : say(me.background) },
     { topic: 'drugtest', needs: 'drugtest',
       core: /\bdrug (test|tests|testing|screen|screening|screenings)\b/, need: /\b(undergo|willing|consent|agree|submit|complete|take|able to|comfortable)\b/,
@@ -462,7 +467,7 @@ globalThis.applyQuestions = (() => {
         const days = +me.start, spoken = { 0: 'Right away', 7: 'One week after an offer', 14: 'Two weeks after an offer', 30: '30 days after an offer', 60: '60 days after an offer' }[days];
         if (q.kind === 'date' || !spoken) return leave('It wants a date.');
         if (!q.options.length) return /\bdate\b/.test(q.low) && days ? { text: spoken } : { text: spoken };
-        const read = (text) => { if (/immediate|right away|asap|^now$|no notice/.test(text)) return 0; const n = countWords(text).match(/^(?:in |within )?(\d+) (day|week|month)s?(?: notice)?$/); return n ? { day: 1, week: 7, month: 30 }[n[2]] * n[1] : ''; };
+        const read = (all) => { const text = all.replace(/ (?:after|from|of) (?:an? |the )?(?:job )?offer(?: acceptance| letter)?$/, ''); if (/immediate|right away|asap|^now$|no notice/.test(text)) return 0; const n = countWords(text).match(/^(?:in |within )?(\d+) (day|week|month)s?(?: notice)?$/); return n ? { day: 1, week: 7, month: 30 }[n[2]] * n[1] : ''; };
         return mean(days, read);
       } },
     { topic: 'pay', needs: 'pay',
@@ -555,9 +560,9 @@ globalThis.applyQuestions = (() => {
     { topic: 'employed', needs: 'contactBoss', core: /\b(may|can|could) we contact (your |the )?(current|present) employer\b|\b(authorize|permit|allow) us to contact your (current|present) employer\b|\bcontact your (current|present) employer\b/, not: /\bprevious|\bpast|\bprior\b|\bif\b|\bnot\b|\breason\b|\bwhen\b|\bformer\b/, words: set('contact may authorize permit allow regarding employment current present employer reference okay ok mind'),
       read: (q, me) => /\bmind\b/.test(q.low) ? leave('It is turned round.') : me.employed === 'no' ? leave('You said you have no job now.') : say(me.contactBoss) },
     { topic: 'noncompete', needs: 'noncompete',
-      core: /\bnoncompete\b|\bnonsolicit\b|\brestrictive covenants?\b/, not: /\bwilling\b|\bagree to\b|\bif\b|\bexperience\b|\blitigat|\bwhat\b|\bdescribe\b/,
+      core: /\bnoncompete\b|\bnonsolicit\b|\brestrictive covenants?\b|\bagreement\b.*\bthat (?:would|could|may|might) (?:in any way )?(?:restrict|limit|prevent) your ability to work\b/, not: /\bwilling\b|\bagree to\b|\bif\b|\bexperience\b|\blitigat|\bwhat\b|\bdescribe\b/,
       words: set(`effect accepting offer prevents prohibits working prohibit non-disclosure includes noncompete nonsolicit nondisclosure confidentiality restrictive covenant covenants agreement agreements restriction restrictions similar other another bound subject signed under party active existing current former previous prior past employer employers third entered into
-        limit limits restrict prevent potentially ability work working would could affect prohibit duties performing perform employment post-employment obligation obligations contractual contract such might impact activities joining contains covenants still including limited employment-related`),
+        limit limits restrict prevent potentially ability work working would could affect prohibit duties performing perform employment post-employment obligation obligations contractual contract such might impact activities joining contains covenants still including type entity way e g limited employment-related`),
       read: (q, me) => /confidential|nondisclosure|post-employment|\bcontract\b/.test(q.low) && me.noncompete === 'none' && !/\bsimilar\b|\bthat (?:could|would|may|might) (?:potentially )?(?:limit|affect|restrict|prevent)\b/.test(q.low) ? leave('It asks about more than a non-compete.') : me.noncompete === 'has' && /\bcurrent employer\b/.test(q.low) && !/\b(former|past|previous)\b/.test(q.low) ? leave('It asks about one employer.') : me.noncompete === 'has' && /\b(would|will|prevents?|prohibits?)\b/.test(q.low) ? leave('Only you know if yours gets in the way of this job.') : say(me.noncompete === 'has' ? 'yes' : 'no') },
     { topic: 'clearance', needs: 'clearance',
       core: /\bclearances?\b/, not: /\bobtain|\beligib|\bwilling\b|\bpast\b|\bexplain\b|\bsale\b|\bcjis\b|\bif\b|\bheight\b|\bever\b|\bcustoms\b|\bpublic trust\b|\bdescribe\b/,
@@ -614,7 +619,7 @@ globalThis.applyQuestions = (() => {
         return me.orientation !== 'straight' ? say('yes') : me.trans === 'no' && (me.gender === 'man' || me.gender === 'woman') ? say('no') : leave('Only you know this.');
       } },
     { topic: 'pronouns', needs: 'pronouns', self: true, core: /\bpronouns?\b/, not: /\bif\b.*\bnot listed\b|\bother pronoun/,
-      words: set('she her hers he him his they them theirs ze zir optional personal pronoun pronouns preferred gender share use how should refer third person prefer like would specify if they/them/theirs she/her/hers he/him/his'),
+      words: set('she her hers he him his they them theirs ze zir optional personal pronoun pronouns preferred gender share use to help address respectfully throughout process how should refer third person prefer like would specify if they/them/theirs she/her/hers he/him/his'),
       read(q, me) {
         if (!q.options.length) return me.pronouns === 'decline' ? leave('There is no way to decline here.') : { text: { he: 'He/him', she: 'She/her', they: 'They/them' }[me.pronouns] };
         return mean(me.pronouns, (text) => { const kinds = [/\bhe\b|\bhim\b/.test(text) && 'he', /\bshe\b|\bher\b/.test(text) && 'she', /\bthey\b|\bthem\b/.test(text) && 'they'].filter(Boolean); return kinds.length === 1 && !/\blisted\b/.test(text) ? kinds[0] : ''; });
@@ -654,13 +659,15 @@ globalThis.applyQuestions = (() => {
         yes selecting select press reply stop cancel standard msg/data msg data rates message frequency varies apply help end unsubscribe out up order communications notifications use communicate step next steps via schedule send relation reminders reminder recruiter recruiters anytime opt-out opting replying want requests receipt`),
       read: (q, me) => q.options.length === 1 ? leave('You tick this yourself.') : say(me.sms) },
     { topic: 'language', needs: 'languages',   // "Do you speak any languages other than English?"
-      core: /^(?:other than|besides|in addition to|aside from) english,? what (?:other )?languages? do you speak(?: fluently)?\??$|^(?:do you speak any|what|which) (?:other |additional )?languages? (?:do you speak )?(?:fluently )?(?:other than|besides|in addition to|aside from) (?:the )?english(?: language)?\??(?: (?:please )?list (?:them|it) below\.?)?(?: if not,? (?:please )?(?:type|enter|write) n\/a\.?)?$/,
-      words: set('english speak fluently languages language other than besides addition aside additional list below type enter write n if not'),
+      core: /^(?:other than|besides|in addition to|aside from) english,? what (?:other )?languages? do you speak(?: fluently)?\??$|^(?:do you speak any|what|which) (?:other |additional )?languages? (?:do you speak )?(?:fluently )?(?:other than|besides|in addition to|aside from) (?:the )?english(?: language)?\s*\??(?: (?:please )?list (?:them|it) below\.?)?(?: if not,? (?:please )?(?:type|enter|write) n\/a\.?)?[ ?]*$|^are you (?:proficient|fluent) in (?:any )?(?:other |additional )?languages? ?s? other than english\??$/,
+      words: set('english speak fluently fluent proficient languages language other than besides addition aside additional list below type enter write n if not'),
       read(q, me) {
-        if (!Array.isArray(me.languages) || q.options.length) return leave(ASKED);
-        const fluent = /\bfluent/.test(q.low), other = me.languages.filter((each) => !/^english$/i.test(each.name) && (!fluent || /^(native|fluent)$/.test(each.level))).map((each) => each.name);
+        const asks = /^are you\b/.test(q.low);
+        if (!Array.isArray(me.languages) || q.options.length && !asks) return leave(ASKED);
+        const fluent = asks || /\bfluent/.test(q.low), other = me.languages.filter((each) => !/^english$/i.test(each.name) && (!fluent || /^(native|fluent)$/.test(each.level))).map((each) => each.name);
         if (!other.length && me.languages.fluentOnly && !fluent) return leave('It does not say how well.');   // they told us what they speak fluently, not what they speak a little
-        return { text: other.length ? other.join(', ') : /\bn\/a\b/.test(q.low) ? 'N/A' : /^do you\b/.test(q.low) ? 'No' : 'None' };
+        if (asks) return say(other.length ? 'yes' : 'no');
+        return { okFollow: !other.length, text: other.length ? other.join(', ') : /\bn\/a\b/.test(q.low) ? 'N/A' : /^do you\b/.test(q.low) ? 'No' : 'None' };
       } },
     { topic: 'language', needs: 'languages',
       core: new RegExp(`\\b(${LANGUAGES.join('|')})\\b|\\blanguages?\\b`), need: /\b(speak|fluent|fluently|language|languages|proficien\w*|bilingual|communicate|spoken|native)\b/,

@@ -34,6 +34,8 @@ globalThis.applyAnswers = (() => {
   // consenting to one is not: that wording stops above or in the line below
   const NOT_HERE = new Set(['permit', 'sponsor', 'status', 'crime', 'signature', 'consent']);
   const STOP_BUT_TEXTS = new RegExp(ALWAYS_STOP.source.replace('text messag|\\bsms\\b|', ''), 'i');
+  // one plain question about one check. Whatever authorizes, releases, or asks for both at once or for more than that check is the person's, every time
+  const plainCheck = (ask) => !/authori[sz]|permi(t|ssion)|releas|allow|waive|criminal|credit|finger|investigat/i.test(ask) && !(/\bdrug/i.test(ask) && /\bbackground/i.test(ask));
   function fromSettings(item, facts, at) {
     if (!globalThis.applyQuestions) return null;
     // a wording that asks for consent to texts: a saved No is repeated, a Yes is given by the person
@@ -43,7 +45,7 @@ globalThis.applyAnswers = (() => {
     if (list && !item.options?.length || item.options?.length === 1) return null;
     const said = applyQuestions.answer({ ask: item.ask, options: list ? item.options : [], many: !!(item.multi || item.many), kind: item.kind === 'long' ? 'textarea' : item.kind }, facts, at);
     if (said.do !== 'fill' || NOT_HERE.has(said.topic)) return null;
-    if (/^(background|drugtest)$/.test(said.topic) && /authoriz|criminal|credit/i.test(item.ask)) return null;
+    if (/^(background|drugtest)$/.test(said.topic) && !plainCheck(item.ask)) return null;
     if (/driv|licen|transport/.test(said.topic) && (said.topic === 'drive' ? /\bor\b/i : /\b(and|or)\b/i).test(item.ask.replace(/\bto and from\b/gi, ' '))) return null;   // a car and a license are two questions. The rule for driving reads both
     if (!list) return said.text ? { text: said.text, topic: said.topic, test: (now) => plain(now) === plain(said.text) } : null;
     const picks = said.pick.map((i) => item.options[i]), [one, more] = picks;
@@ -114,7 +116,6 @@ globalThis.applyAnswers = (() => {
     if (/\b(authorized|eligible|permitted|entitled|allowed|right)\b.*\b(and|or)\b.*\b(sponsor\w*|visa|immigration)\b/.test(low) && !/\bwithout\b/.test(low)) return null;
     if ((ask.match(/\b[A-Z]{2,6}\b/g) || []).some((word) => !/^(US|USA|OPT|CPT|STEM|TN|EAD|VISA|YES|NO|NOW|OR|AND|THE|WORK|DO|YOU|ARE)$/.test(word) && !String(at.company || '').includes(word))) return null;   // letters we do not know
     const { now, any, sponsor } = permit(facts);
-    if (now === 'yes' && PROOF.test(low) && options.every((option) => /^(yes|no)$/.test(option))) return { ...yesNo('yes'), text: 'Yes' };   // whoever may work here has the papers that say so
     if (!now || !sponsor || !/\byou\b/.test(low)) return null;   // "Work authorization" alone is a heading
     if (/\b(any|all|every) (?:\w+ )?(employers?|company|companies)\b/.test(low) && any !== 'yes') return any === 'no' && now === 'yes' ? yesNo('no') : null;
     if (/\bvisa\b/.test(low) && !/sponsor|support|assist|immigration/.test(low) && !/^(citizen|resident)$/.test(facts.status)) return null;   // one may need a visa and no sponsor
@@ -181,7 +182,7 @@ globalThis.applyAnswers = (() => {
         continue;
       }
       const { rule, q } = applyQuestions.classify({ ask, options: [], many: false, kind: 'text' }, at), key = rule?.needs;
-      if (!key || !(key in LEARN) || rule.here || !unset(facts[key]) || q.follow) continue;
+      if (!key || !(key in LEARN) || rule.here || /^(background|drugtest)$/.test(key) && !plainCheck(ask) || !unset(facts[key]) || q.follow) continue;
       const read = READ[key]?.(low, answer[0].trim());
       if (/^(languages|pay)$/.test(key)) { (seen[key] ||= []).push(read === undefined || key === 'languages' && !/\bfluent/i.test(ask) ? 'ask' : read); continue; }
       const named = key === 'shifts' && !/^(yes|no)$/.test(low) ? /^any shift\b/.test(low) ? ['days', 'evenings', 'nights'] : ['days', 'evenings', 'nights'].filter((name) => new RegExp(`\\b${name.slice(0, -1)}s?\\b`).test(low.replace(/\ball days?\b/g, ' '))) : null;
@@ -228,7 +229,7 @@ globalThis.applyAnswers = (() => {
     ['education', /^(?:what is (?:your|the) )?highest level of education(?: completed| achieved| attained| you have completed)?$/, 'text'],
     ['reach', /^(?:what is )?(?:the best way (?:and time )?to (?:reach|contact) you|your preferred (?:method|way|form) of (?:contact|communication))$/, 'text']
   ];
-  const same = (ask) => { const low = plain(String(ask ?? '').replace(/\(\s*(?:e\.? ?g|for example)[^)]*\)/gi, ' ')).replace(/ ?(?:please )?(?:check|select|choose) all that apply$/, '').replace(/\bdays \/ ?/g, 'days '); return TWINS.find(([, pattern]) => pattern.test(low)); };
+  const same = (ask) => { const low = plain(String(ask ?? '').replace(/\(\s*(?:e\.? ?g|for example)[^)]*\)/gi, ' ')).replace(/ ?(?:please )?(?:check|select|choose) all that apply$/, '').replace(/\bdays \/ ?/g, 'days '); return TWINS.find(([, pattern]) => pattern.test(low)) || (PROOF.test(wording(ask).replace(/^if (?:you are )?(?:hired|selected|offered (?:a|the|this) (?:job|position)) /, '')) ? ['proof'] : undefined); };   // papers that show the right to work: only from their own answer about those papers, never from the permit
   const REACH = { email: /\be-?mail\b/, text: /\b(text|sms)\b/, phone: /\b(phone|call|calls)\b/, whatsapp: /\bwhatsapp\b/ };
   function fromTwin(item, own) {
     const kind = same(item.ask);
@@ -263,12 +264,15 @@ globalThis.applyAnswers = (() => {
   }
   // ---- "If yes, who?" ---- Only a box that has to be filled, and only when the person's own answer to what it goes with is No
   function notMine(item, others, at, match) {
-    if (item.kind !== 'text' && item.kind !== 'long' || !item.required) return null;
-    const low = wording(item.ask, at.company), none = { text: 'N/A', topic: 'follow', test: (now) => /^(n\/?a|none|no|not applicable)$/i.test(String(now).trim()) };
+    if (!item.required || item.many || item.multi) return null;
+    const list = item.kind !== 'text' && item.kind !== 'long', na = (item.options || []).filter((option) => /^(?:n\/?a|not applicable)\b/i.test(option.trim()));
+    if (list && na.length !== 1) return null;   // a list only when it has its own "N/A"
+    const low = wording(item.ask, at.company), none = list ? { text: na[0], topic: 'follow', test: (option) => plain(option) === plain(na[0]) } : { text: 'N/A', topic: 'follow', test: (now) => /^(n\/?a|none|no|not applicable)$/i.test(String(now).trim()) };
     if (/\?.*\S/.test(item.ask) || /\b(source|agency|recruiter|website)\b/.test(low)) return null;
     if (at.here?.referral === 'no' && (/^if (?:you (?:were|are|have been) (?:being )?)?(?:employee )?(?:referred|referral)\b/.test(low) || /^names? of (?:the )?(?:referral|referrer|referring (?:employee|associate|person))(?: if applicable)?$/.test(low))) return none;
     if (at.here?.worked === 'never' && /^if (?:you (?:have )?)?(?:previously |ever |formerly )*(?:been )?(?:worked|employed)\b.*@co\b/.test(low) && !/\bnot\b(?! previously worked)/.test(low)) return none;
-    if (!/^if (?:yes|so)\b/.test(low) || !Array.isArray(others)) return null;
+    if (at.here?.worked === 'never' && /^if you (?:were|are) an? (?:(?:former|previous|current)(?: or (?:former|previous|current))?) @co (?:employee|team member|associate)\b/.test(low)) return none;
+    if (!/^if (?:yes|so|you answered yes)\b/.test(low) || !Array.isArray(others)) return null;
     const before = others[others.indexOf(item) - 1], said = before && !/^if\b/i.test(plain(before.ask)) && match(before, others);
     return said && (before.options?.length ? before.options.filter((option) => said.test(option)).map(plain).join() === 'no' : plain(said.text) === 'no') ? none : null;
   }
