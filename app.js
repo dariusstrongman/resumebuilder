@@ -610,7 +610,11 @@ function graderFileProblem(file) {
     var name = (file && file.name) || '';
     if (/\.doc$/i.test(name)) return 'Save this Word file as .docx or PDF.';
     if (!/\.(pdf|docx)$/i.test(name)) return 'Please upload a PDF or Word document.';
+<<<<<<< HEAD
     if (file.size > 5 * 1024 * 1024) return 'File is too large. Maximum 5 MB.';
+=======
+    if (file.size > 5 * 1024 * 1024) return 'File is too large. The limit is 5 MB.';
+>>>>>>> origin/main
     return '';
 }
 // The specific reason a file could not be read (scanned PDF, unreadable Word file...), never a raw error.

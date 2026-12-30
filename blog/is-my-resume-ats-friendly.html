@@ -66,21 +66,21 @@
 
             <h2>What are the ten tests, and how do I fix a fail?</h2>
             <div class="prose">
-                <table>
+                <table class="stack-table">
                     <thead>
                         <tr><th scope="col">Check</th><th scope="col">How to test it yourself</th><th scope="col">If it fails, fix it</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>1. Plain-text paste</td><td>Press Ctrl+A in your resume, copy, and paste into Notepad or TextEdit in plain-text mode. Read top to bottom.</td><td>Lines from two columns mixed together, missing dates or glued words mean a layout problem. Use one column.</td></tr>
-                        <tr><td>2. Real text, not a picture</td><td>Open the file and press Ctrl+F. Search for a distinctive word from your summary.</td><td>No hit means the file is an image. Export again from the original document, or save it as .docx.</td></tr>
-                        <tr><td>3. File type and size</td><td>Check the file's size in its properties, then compare its type with the types the application lists.</td><td>Remove photos to shrink it. Greenhouse's parser can't read files over 2.5 MB. Convert to a type the form accepts.</td></tr>
-                        <tr><td>4. Header, footer and text boxes</td><td>In Word, double-click the top and bottom margins. See whether your name or phone sits there or in a floating box.</td><td>Move name, phone, email and city into the body of the page. Greenhouse lists headers, footers and text boxes as parse problems.</td></tr>
-                        <tr><td>5. Columns and tables</td><td>Click inside your text. In Word, check Layout &gt; Columns, and look for the table handle at a block's top-left corner.</td><td>Replace columns and tables with plain lines and bullets in one column.</td></tr>
-                        <tr><td>6. Section headings</td><td>Read only your headings. In Word, open the Navigation Pane (View menu).</td><td>Rename creative labels such as "Where I've Made an Impact" to Experience, Education and Skills.</td></tr>
-                        <tr><td>7. Full titles and company names</td><td>Scan every job line for abbreviations like "Sr." or "Mgr." and for companies without Inc., Co., Ltd or LLC.</td><td>Write the full title and the full company name. Greenhouse lists both as causes of a partial parse.</td></tr>
-                        <tr><td>8. Spaced-out letters</td><td>In the plain-text paste, look for words such as "S T R A T E G Y" with a space between letters.</td><td>Remove the character-spacing setting from headings. Greenhouse says letters spaced apart read as separate characters.</td></tr>
-                        <tr><td>9. Match to the posting</td><td>Print the posting. Highlight every skill, tool and title. Tick each one that appears on your resume in the same words.</td><td>Reword the true ones to the posting's wording. Leave out anything you cannot honestly claim.</td></tr>
-                        <tr><td>10. Autofill preview</td><td>Start the real application and upload your file. Check each field the form filled in for you.</td><td>Correct the form. If the same field is wrong twice, fix the layout cause from tests 4 to 7.</td></tr>
+                        <tr><td>1. Plain-text paste</td><td data-label="How to test it yourself">Press Ctrl+A in your resume, copy, and paste into Notepad or TextEdit in plain-text mode. Read top to bottom.</td><td data-label="If it fails, fix it">Lines from two columns mixed together, missing dates or glued words mean a layout problem. Use one column.</td></tr>
+                        <tr><td>2. Real text, not a picture</td><td data-label="How to test it yourself">Open the file and press Ctrl+F. Search for a distinctive word from your summary.</td><td data-label="If it fails, fix it">No hit means the file is an image. Export again from the original document, or save it as .docx.</td></tr>
+                        <tr><td>3. File type and size</td><td data-label="How to test it yourself">Check the file's size in its properties, then compare its type with the types the application lists.</td><td data-label="If it fails, fix it">Remove photos to shrink it. Greenhouse's parser can't read files over 2.5 MB. Convert to a type the form accepts.</td></tr>
+                        <tr><td>4. Header, footer and text boxes</td><td data-label="How to test it yourself">In Word, double-click the top and bottom margins. See whether your name or phone sits there or in a floating box.</td><td data-label="If it fails, fix it">Move name, phone, email and city into the body of the page. Greenhouse lists headers, footers and text boxes as parse problems.</td></tr>
+                        <tr><td>5. Columns and tables</td><td data-label="How to test it yourself">Click inside your text. In Word, check Layout &gt; Columns, and look for the table handle at a block's top-left corner.</td><td data-label="If it fails, fix it">Replace columns and tables with plain lines and bullets in one column.</td></tr>
+                        <tr><td>6. Section headings</td><td data-label="How to test it yourself">Read only your headings. In Word, open the Navigation Pane (View menu).</td><td data-label="If it fails, fix it">Rename creative labels such as "Where I've Made an Impact" to Experience, Education and Skills.</td></tr>
+                        <tr><td>7. Full titles and company names</td><td data-label="How to test it yourself">Scan every job line for abbreviations like "Sr." or "Mgr." and for companies without Inc., Co., Ltd or LLC.</td><td data-label="If it fails, fix it">Write the full title and the full company name. Greenhouse lists both as causes of a partial parse.</td></tr>
+                        <tr><td>8. Spaced-out letters</td><td data-label="How to test it yourself">In the plain-text paste, look for words such as "S T R A T E G Y" with a space between letters.</td><td data-label="If it fails, fix it">Remove the character-spacing setting from headings. Greenhouse says letters spaced apart read as separate characters.</td></tr>
+                        <tr><td>9. Match to the posting</td><td data-label="How to test it yourself">Print the posting. Highlight every skill, tool and title. Tick each one that appears on your resume in the same words.</td><td data-label="If it fails, fix it">Reword the true ones to the posting's wording. Leave out anything you cannot honestly claim.</td></tr>
+                        <tr><td>10. Autofill preview</td><td data-label="How to test it yourself">Start the real application and upload your file. Check each field the form filled in for you.</td><td data-label="If it fails, fix it">Correct the form. If the same field is wrong twice, fix the layout cause from tests 4 to 7.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -101,7 +101,7 @@
 
             <h2>Can a free grader do some of this for me?</h2>
             <p>One option is ATSHack's <a href="/resume-grader.html">free resume grader</a>. It costs nothing, needs no sign-up, and allows 5 grades a day. You can paste the text, or upload a PDF or Word file of up to 5 MB. It gives a 0 to 100 score and the main things pulling it down. That score is ATSHack's own number and no employer sees it. Use it as a second pair of eyes after the plain-text paste, not instead of it. The <a href="/ats-resume-checker-no-sign-up.html">no sign-up checker page</a> explains the free score and the optional paid fix.</p>
-            <p>To see which of the posting's terms are missing, the <a href="/keyword-extractor.html">keyword extractor</a> lists them from the posting text.</p>
+            <p>To see which of the posting's terms are missing, the <a href="/keyword-extractor.html">Resume-to-Job Check</a> lists them from the posting text.</p>
 
             <h2>In what order should I fix the failures?</h2>
             <ol>

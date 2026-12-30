@@ -79,6 +79,8 @@
         'That does not look like a pack code (PACK-XXXX-XXXX).',
         'That code could not be added. Check it, or it may already be on an account.',
         'Too many attempts. Try again in an hour.',
+        'We’re refilling. Resumes are back later this morning. Nothing was charged.',
+        'We’re refilling. Resumes are back soon. Nothing was charged.',
         'This offer has ended. The 10-pack is $5 on the pricing page.',
         'Please sign in again, then add the code.',
         'Could not add the code right now. Try again in a moment.',
