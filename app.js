@@ -136,7 +136,10 @@ function applyModeUI() {
     if (jobField) jobField.style.display = cleanup ? 'none' : '';
     // NO_SHIFT: the cover-letter row stays the same size in both modes (the pay button would jump); only its note changes.
     var coverNote = coverLetterWrap && coverLetterWrap.querySelector('[data-cover-note]');
-    if (coverNote) coverNote.textContent = cleanup ? 'A general letter for your line of work' : coverNoteTailor;
+    if (coverNote) coverNote.textContent = cleanup ? 'Written for your line of work. Ready at the same time.' : coverNoteTailor;
+    // LETTER_FACT: the study is about letters written for one job, so it stands only beside a tailored order
+    var coverFact = coverLetterWrap && coverLetterWrap.querySelector('[data-fact]');
+    if (coverFact && coverNote) { coverFact.hidden = cleanup || !coverFact.dataset.ready; coverNote.hidden = !coverFact.hidden; }
     if (formCardLabel) formCardLabel.textContent = cleanup ? 'CLEAN UP A RESUME' : 'TAILOR A RESUME';
     if (formCardStep)  formCardStep.textContent  = cleanup ? '2 STEPS · 60 SECONDS' : '3 STEPS · 60 SECONDS';
     var submitBtnLabel = document.querySelector('#submitBtn .submit-btn__label');
@@ -156,6 +159,8 @@ function isProUnderCap() { return proStatus.isPro && proStatus.periodUsed < proS
 function currentPriceLabel() {
     if (getPromoCode()) return 'Free with code';
     if (isProUnderCap()) return 'Free with Pro';
+    var chosen = window.ATSSell && ATSSell.price && ATSSell.price();   // a pack or Pro picked at checkout, letter included
+    if (chosen) return chosen;
     return coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
 }
 // FIRST_FRAME: a refresh opens on the price it had ("Free with Pro", "Free with code"). It stays until the plan or the code has been read
@@ -176,7 +181,7 @@ function refreshPriceLabel() {
     if (tailorForm) tailorForm.toggleAttribute('data-free-tailoring', free);
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
-        coverPrice.textContent = code ? 'Free with code' : (free ? 'included' : '+$0.50');
+        coverPrice.textContent = code ? 'Free with code' : (free || (window.ATSSell && ATSSell.price && ATSSell.price()) ? 'included' : '+$0.50');
     }
     // SAME_WORDS: nothing goes to a checkout for a code or a Pro run, so the Stripe line goes while the price says free
     var payNote = document.querySelector('.pay-bar-note');

@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/assets/dash.css">
     <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261230a">
     <link rel="stylesheet" href="/assets/menubar.css">
-<link rel="stylesheet" href="/assets/gap-report.css?v=20261230a"><link rel="stylesheet" href="/assets/paper.css?v=20261230a"></head>
+<link rel="stylesheet" href="/assets/sell.css?v=20261230a"><link rel="stylesheet" href="/assets/gap-report.css?v=20261230a"><link rel="stylesheet" href="/assets/paper.css?v=20261230a"></head>
 <body class="dash dash--success">
 <!-- ats-menubar:start (stamped from /assets/menubar.html by _tools/atshack_menubar_stamp.py; edit menubar.html, then re-stamp) -->
 <style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
@@ -98,6 +98,7 @@
             </div>
             <p id="letterDelayed" role="status" hidden style="max-width:560px;margin:0 auto 16px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--tint);text-align:left"><strong>Your cover letter is delayed.</strong> We are still working on it and will email it to you. If it has not arrived in an hour, write to <a href="mailto:contact@atshack.com">contact@atshack.com</a>.</p>
             <div id="downloadBtns" class="success-buttons"></div>
+            <section id="dealOffer" hidden></section>
             <div id="preview" class="success-preview"></div>
 
             <!-- Pro upsell: shown to everyone post-purchase. Highest-intent moment in the funnel. -->
@@ -190,6 +191,7 @@
 <script src="/auth-config.js"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="/assets/gap-report.js?v=20261230a"></script><script src="/assets/edit-link.js"></script>
 <script src="/assets/friendly-error.js?v=20261230a"></script>
+<script src="/assets/sell.js?v=20261230a"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script>
 (function() {
@@ -426,6 +428,8 @@
             window._userEmail = data.email;
         }
         wireUpsell();
+        // ONE_OFFER: 9 more for $4 while this order's deal runs; Pro stands there only when there is no deal
+        if (window.ATSSell && ATSSell.deal(document.getElementById('dealOffer'), data.deal, buyDeal)) document.getElementById('successUpsell').hidden = true;
         var another = document.querySelector('#anotherResume .submit-btn__label');
         if (another && resumeTool === 'cleanup') another.textContent = 'Clean up another resume';
 
@@ -608,6 +612,18 @@
             if (u && u.id) return { id: u.id, email: u.email || '', access_token: p.access_token || sess.access_token || '' };
         } catch(e) {}
         return null;
+    }
+
+    // DEAL: the server checks that this order's deal still runs and makes the $4 checkout; this page only opens it
+    async function buyDeal() {
+        var res = await fetch('https://n8n.stromation.com/webhook/resume-tailor', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: 'buy_deal', session_id: sessionId })
+        });
+        var out = await res.json().catch(function() { return {}; });
+        if (!out.payment_url) throw new Error(out.error || '');
+        window.location.assign(out.payment_url);
+        await new Promise(function() {});   // the button stays off until the page leaves
     }
 
     function wireUpsell() {

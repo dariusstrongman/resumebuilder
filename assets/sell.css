@@ -1,0 +1,43 @@
+/* sell.css (12-30): the offers around an order. One card shape, one amber button, the ten spots of a pack. */
+.offer{--o-pad:clamp(20px,3vw,32px);position:relative;display:grid;gap:18px 32px;padding:var(--o-pad);border-radius:var(--r-lg);background:var(--field);color:#fff;text-align:left;box-shadow:0 24px 48px -28px rgba(11,31,58,.75)}
+.offer[hidden]{display:none}
+.success-state .offer{width:100%;box-sizing:border-box;margin:22px 0 6px}
+.offer h2{margin:0;color:#fff;font:600 clamp(28px,3.6vw,38px)/1.08 var(--f-disp);letter-spacing:-.015em;text-wrap:balance}
+.offer p{margin:0}
+.offer__lead{margin-top:8px!important;color:rgba(255,255,255,.84);font-size:16px;line-height:1.5;text-wrap:pretty}
+.offer__buy{display:grid;gap:10px}
+.offer__btn{width:100%;min-height:56px;border:0;border-radius:var(--r-md);background:var(--act);color:var(--act-ink);font:750 18px/1.1 var(--f-text);cursor:pointer;box-shadow:0 14px 28px -14px rgba(255,181,71,.8);transition:box-shadow .2s ease,filter .2s ease}
+.offer__btn:hover{filter:brightness(1.04);box-shadow:0 18px 32px -14px rgba(255,181,71,.95)}
+.offer__btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.offer__btn:disabled{cursor:wait;filter:saturate(.6)}
+.offer__price{display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.35;color:rgba(255,255,255,.84)}
+.offer__price b{color:#fff;font:600 60px/.9 var(--f-disp);font-variant-numeric:lining-nums;letter-spacing:-.02em}
+.offer__price strong{display:block;color:#fff;font-size:18px}
+.offer__end{text-wrap:balance;color:var(--hi);font-size:15px;font-weight:650;line-height:1.4}
+.offer__pay{color:rgba(255,255,255,.72);font-size:13.5px;line-height:1.45}
+.offer__err{padding:10px 12px;border-radius:var(--r-sm);background:var(--bad-soft);color:var(--bad);font-size:14px}
+@media (min-width:720px){.offer{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}}
+/* the pack: ten spots, a used one is checked */
+.spots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:18px 0 0;padding:0;list-style:none}
+.spots li{display:grid;place-items:center;aspect-ratio:1;border:1.5px dashed rgba(255,255,255,.42);border-radius:50%;color:rgba(255,255,255,.72);font:650 clamp(11px,1.6vw,13px)/1 var(--f-text);font-variant-numeric:tabular-nums}
+.spots li.is-used{border:0;background:var(--act);color:var(--act-ink)}
+.spots svg{width:46%;height:46%}
+.spots--light li{border-color:var(--line-2);color:var(--ink-3)}
+/* how many: the choice at checkout. The dark tile is what is chosen, the amber one saves the most without a plan. */
+.buy{margin:12px 0 0;padding:0;border:0;min-width:0}
+.buy legend{margin:0;padding:0;color:var(--ink);font-size:14px;font-weight:700;line-height:18px}
+.buy__row{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.16fr) minmax(0,.98fr);align-items:end;gap:6px;padding-top:16px}
+.buy__o{position:relative;display:grid;align-content:center;justify-items:center;gap:1px;min-height:78px;padding:8px 4px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--card);color:var(--ink);text-align:center;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+.buy__o:hover{border-color:var(--kick)}
+.buy__o strong{font:700 13px/1.2 var(--f-text)}
+.buy__o b{font:600 23px/1.1 var(--f-disp);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em}
+.buy__o small{color:var(--ink-2);font:400 12px/1.25 var(--f-text)}
+.buy__o--best{min-height:98px;padding-top:16px;border-color:var(--act);background:#fff6e3}
+.buy__o--best strong{font-size:14px}.buy__o--best b{font-size:30px}
+.buy__tag{position:absolute;top:-11px;left:50%;translate:-50% 0;padding:4px 10px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font:750 12px/1.2 var(--f-text);white-space:nowrap}
+.buy__o:has(input:checked){border-color:var(--field);background:var(--field);color:#fff}
+.buy__o:has(input:checked) small{color:rgba(255,255,255,.8)}
+.buy__o:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.buy__note{min-height:18px;margin:6px 0 0;color:var(--ink-2);font-size:13px;line-height:1.4}
+.fact-line{display:block}
+.fact-line a{color:var(--kick);white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
