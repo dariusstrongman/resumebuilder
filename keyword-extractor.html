@@ -67,7 +67,7 @@
 .faq-item.open .faq-a{display:block}.faq-item.open .faq-q span{transform:rotate(45deg)}
 @media(max-width:600px){.resource-cta{padding:20px}.resource-main .btn{font-size:15px}}
 </style>
-<link rel="stylesheet" href="/assets/posting-match.css?v=20261229a">
+<link rel="stylesheet" href="/assets/posting-match.css?v=20261229c">
 <script type="application/ld+json" data-seo="atshack-1">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","url":"https://www.atshack.com/keyword-extractor.html","name":"Free Keyword Extractor for Job Descriptions","description":"Paste a job description to pull out its skills and repeated words, then see which ones your resume is missing. Free, no account, runs in your browser.","isPartOf":{"@type":"WebSite","@id":"https://www.atshack.com/#website","url":"https://www.atshack.com/"}}]}</script></head><body><a class="sr" href="#main">Skip to content</a><style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
 <header class="nav nav2" data-over><div class="wrap nav__in nav2__in">
 <a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
@@ -91,7 +91,7 @@
         <article class="legal-doc prose" style="margin-top:3rem;">
 
             <h2 id="how-to-extract-keywords">How do you extract keywords from a job description?</h2>
-            <p>Paste the full posting into the first box and click Check the posting. You get the skills it names, split into required, preferred and also mentioned, plus the words it repeats. Add your resume in the second box and each skill is marked as already there, close in other words, or not found.</p>
+            <p>Paste the full posting into the first box and click Check the posting. You get the skills it names, split into required, preferred and also mentioned, then a short line for years, lifting, shifts and licenses, and its requirements in its own words. Add your resume in the second box and each skill is marked as already there, close in other words, or not found.</p>
             <h3 id="example">An example</h3>
             <p>We wrote a short posting for a store supervisor and a short resume to go with it, and ran both through the tool. It found 9 skills.</p>
             <table tabindex="0"><thead><tr><th>Result</th><th>Skills</th><th>What to do</th></tr></thead><tbody><tr><td>Required, not found</td><td>Loss prevention</td><td>Add it only if you did it</td></tr><tr><td>Other skills not found</td><td>Scheduling, cash reconciliation, customer escalations</td><td>The resume says “Set shifts for 12 associates”. That is scheduling, so use the posting’s word.</td></tr><tr><td>Close, in other words</td><td>Inventory management</td><td>The resume says “Managed inventory counts”</td></tr><tr><td>Already there</td><td>Customer service, Microsoft Excel, bilingual, Spanish</td><td>Move them up if they sit near the bottom</td></tr></tbody></table>
@@ -100,7 +100,7 @@
             <h2 id="by-hand">How to find resume keywords by hand</h2>
             <p>Read the posting twice. On the first pass, underline every noun under “requirements” or “qualifications”. On the second, circle anything that appears more than once or in the job title. Those are strong candidates for what a recruiter will search. Required items come first, and “nice to have” items come last.</p>
             <h2 id="how-it-works">How does the extractor work?</h2>
-            <p>It looks for about 500 skills, tools, certificates and job tasks by name, from patient care and forklift to payroll and Python. A skill counts as required when it sits under a heading such as “Requirements” or in a sentence with “must” or “required”. It counts as preferred when the posting says “preferred”, “nice to have” or “a plus”. It also knows common short forms, so AWS on the posting matches Amazon Web Services on your resume.</p>
+            <p>It looks for about 1,600 skills, tools and job tasks by name, from patient care and forklift to payroll and Python. It also picks out full certificate names, such as CompTIA Network+, and short duties such as “schedule meetings”. A skill counts as required when it sits under a heading such as “Requirements” or in a sentence with “must” or “required”. It counts as preferred when the posting says “preferred”, “nice to have” or “a plus”. It also knows common short forms, so AWS on the posting matches Amazon Web Services on your resume.</p>
             <p>Both texts stay in your browser while you check. If you go on to Tailor my resume, they are carried to our order page in your own browser and sent to us only when you order.</p>
 
             <h2 id="what-to-do">What should you do with the missing keywords?</h2>
@@ -108,7 +108,7 @@
             <p>The full method is in <a href="/tailor-resume-to-job-description.html">how to tailor your resume to a job description</a>.</p>
 
             <h2 id="limits">What can’t it tell you?</h2>
-            <p>It only knows the names on its list, so read the requirements yourself for anything specific to your field. It compares words, not how good your experience is. The count is not a score, and no employer sees it. To check the writing and headings, use the <a href="/resume-grader.html">free resume grader</a>, which scores your resume from 0 to 100 with no sign up.</p>
+            <p>It misses some. When we tried it on 20 made-up postings it had not seen before, it found a little over half of the skills a careful reader marked. That is why the result also shows the requirements word for word. Read those yourself, above all for anything specific to your field. It compares words, not how good your experience is. The count is not a score, and no employer sees it. To check the writing and headings, use the <a href="/resume-grader.html">free resume grader</a>, which scores your resume from 0 to 100 with no sign up.</p>
 
             <h2 id="is-this-job-real">Is this job real? Check before you tailor</h2>
             <p>There is no sure way to spot a ghost job, a posting with no real opening behind it, from the text alone. This tool does not check for them. These five checks take a few minutes:</p>
@@ -148,6 +148,6 @@ var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isInte
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
 els.forEach(function(e){io.observe(e)});})();</script>
 <script src="/assets/account-menu.js" defer></script>
-<script src="/assets/posting-match.js?v=20261229b" defer></script>
+<script src="/assets/posting-match.js?v=20261229c" defer></script>
 </body>
 </html>

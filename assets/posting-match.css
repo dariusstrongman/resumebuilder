@@ -39,3 +39,12 @@
 @container (min-width:700px){.jm-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.jm textarea{min-height:240px}}
 .jm-after{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--tint);font-size:16px;line-height:1.5;color:var(--ink)}
 .jm-after a{color:#2B4C86;font-weight:700;text-underline-offset:3px}
+.jm .jm-asks{margin:0 0 22px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.jm .jm-asks b{color:var(--ink)}
+.jm ul.jm-own{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.jm ul.jm-own li{margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.jm ul.jm-own li::before{content:none}
+.jm .jm-own mark{padding:1px 4px;border-radius:5px;background:#EEF1F8;color:inherit}
+.jm .jm-own mark.is-have{background:#DDF2E5;color:#14402A}
+.jm .jm-own mark.is-miss,.jm .jm-own mark.is-near{background:#FFE9BF;color:#3A2A00}
+.jm .jm-key{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--ink-3)}
