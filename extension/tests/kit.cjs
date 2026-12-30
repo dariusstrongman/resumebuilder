@@ -30,10 +30,10 @@ function serveSite(kit) {
 }
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
-async function start({ headless = true, live = false, src = SRC, scheme = 'light', scale = 1, reduced = false, size = [1280, 800] } = {}) {
+async function start({ headless = true, live = false, src = SRC, scheme = 'light', scale = 1, reduced = false, size = [1280, 800], profile = '' } = {}) {
   const kit = { outside: [], orders: [], served: 0, siteDelay: 0, siteDown: false, pages: { ...boards, ...sites } };
   const server = await serveSite(kit);
-  const context = await chromium.launchPersistentContext('', {
+  const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium', headless, timeout: 20000, viewport: headless ? { width: size[0], height: size[1] } : null, colorScheme: scheme, deviceScaleFactor: headless ? scale : undefined,
     reducedMotion: reduced ? 'reduce' : 'no-preference', ...(live && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}),
     args: [`--disable-extensions-except=${src}`, `--load-extension=${src}`, '--enable-unsafe-extension-debugging', `--window-size=${size[0]},${size[1]}`, '--window-position=0,0',

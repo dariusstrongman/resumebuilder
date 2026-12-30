@@ -1,4 +1,5 @@
 import { SITES, siteOf } from './sites.js';
+import { pageMessages, setAuto, startRun, status, stopRun } from './auto-worker.js';
 
 // Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
 // script in that one tab. See HANDOVER-DASHBOARD.md.
@@ -19,15 +20,37 @@ function file(value) {
   return { name: value.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-'), type: value.type, base64: value.base64 };
 }
 
-async function start(raw) {
-  if (!raw || typeof raw !== 'object' || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(raw.id || '') || !words(raw.title, 200) || !words(raw.company, 200)) return { ok: false, reason: 'fields' };
-  if (!words(raw.url, 2000)) return { ok: false, reason: 'link' };
+// the person's own answers for one job: [{ ask, answer }], word for word
+const givenOf = (list) => Array.isArray(list) && list.length <= 60 && list.every((each) => words(each?.ask, 1000) && words(each?.answer, 5000)) ? list.map(({ ask, answer }) => ({ ask, answer })) : null;
+async function startAuto(message) {
+  const list = Array.isArray(message.applications) ? message.applications : [];
+  if (!list.length || list.length > 25 || new Set(list.map((each) => each?.id)).size !== list.length) return { ok: false, reason: 'fields' };
+  const jobs = [];
+  for (const raw of list) {
+    const packet = packetOf(raw);
+    if (packet.reason) return { ok: false, reason: packet.reason, id: raw?.id };
+    const given = givenOf(raw.answers || []);
+    if (!given || !(raw.approvedAt > Date.now() - 86400000 && raw.approvedAt <= Date.now() + 60000)) return { ok: false, reason: 'approval', id: raw.id };
+    jobs.push({ ...packet, given, approvedAt: raw.approvedAt });
+  }
+  return startRun(jobs, message.limit);
+}
+
+function packetOf(raw) {
+  if (!raw || typeof raw !== 'object' || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(raw.id || '') || !words(raw.title, 200) || !words(raw.company, 200)) return { reason: 'fields' };
+  if (!words(raw.url, 2000)) return { reason: 'link' };
   const resume = file(raw.resume);
-  if (!resume || !words(raw.resumeText, 50000, 50)) return { ok: false, reason: 'resume' };
+  if (!resume || !words(raw.resumeText, 50000, 50)) return { reason: 'resume' };
   const site = siteOf(raw.url);
-  if (!site) return { ok: false, reason: /^https:/.test(raw.url) ? 'site' : 'link' };
+  if (!site) return { reason: /^https:/.test(raw.url) ? 'site' : 'link' };
   const profile = Object.fromEntries(PROFILE.filter((name) => words(raw.profile?.[name], 200)).map((name) => [name, raw.profile[name].trim()]));
-  const entry = { id: raw.id, site, title: raw.title.trim(), company: raw.company.trim(), resume, letter: file(raw.letter), text: raw.resumeText, profile, at: Date.now(), state: 'open' };
+  return { id: raw.id, url: raw.url, site, title: raw.title.trim(), company: raw.company.trim(), resume, letter: file(raw.letter), text: raw.resumeText, profile };
+}
+async function start(raw) {
+  const packet = packetOf(raw);
+  if (packet.reason) return { ok: false, reason: packet.reason };
+  const { site } = packet;
+  const entry = { ...packet, at: Date.now(), state: 'open' };
   if (await chrome.permissions.contains({ origins: [site.origin] })) {
     const opened = await open(entry);
     return opened ? { ok: true, id: entry.id, site: site.id, step: 'opened' } : { ok: false, reason: 'resume' };
@@ -69,7 +92,12 @@ const outside = {
     const { applySent = [] } = await chrome.storage.local.get('applySent');
     await chrome.storage.local.set({ applySent: applySent.filter((each) => !ids.includes(each.id)) });
     return { ok: true };
-  })
+  }),
+  // ---- Autopilot: refused unless the person switched it on in our own page ----
+  'auto.open': async () => { await chrome.tabs.create({ url: 'apply/auto.html' }); return { ok: true }; },
+  'auto.start': (message) => inTurn(() => startAuto(message)),
+  'auto.status': () => status(),
+  'auto.stop': () => stopRun()
 };
 chrome.runtime.onMessageExternal.addListener((message, sender, reply) => {
   const url = URL.canParse(sender.url || '') ? new URL(sender.url) : null;
@@ -88,6 +116,9 @@ const fromTab = async (sender) => {
 };
 const isAsk = (sender) => sender.url === chrome.runtime.getURL('apply/ask.html');
 const inside = {
+  ...pageMessages,
+  'auto.halt': (_, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && stopRun(),
+  'auto.set': (message, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && setAuto(message),
   'apply.ask': async (_, sender) => { if (!isAsk(sender)) return null; const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask'); return entry ? { title: entry.title, company: entry.company, site: entry.site, file: entry.resume.name, letter: entry.letter?.name || '' } : null; },
   'apply.answer': (message, sender) => isAsk(sender) && inTurn(async () => {
     const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask');

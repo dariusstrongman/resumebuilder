@@ -7,9 +7,9 @@
   key: (url) => url.pathname.match(/\/jobs\/(\d+)/)?.[1] || '',
   form: () => document.querySelector('form#application-form') || document.querySelector('form#application_form'),
   submit: (form) => form.querySelector('.application--submit button[type="submit"], button[type="submit"], #submit_app'),
+  closed: () => /\?error=true/.test(location.search) || /no longer (open|accepting|available)|job (you are looking for|board).{0,40}(no longer|not found)/i.test(document.querySelector('.flash-pending, .alert, main')?.innerText.slice(0, 600) || ''),
+  stop: () => document.querySelector('fieldset#email-verification, #security-input-0') ? 'code' : null,   // sent by email when its hidden check is not sure
+  refused: () => [...document.querySelectorAll('.helper-text--error, [id$="-error"], .field-error-msg')].filter((el) => el.checkVisibility() && el.textContent.trim()).map((el) => el.textContent.trim())[0] || '',
   // the thank-you page has its own address and heading, and the form is gone
-  received: () => {
-    const text = document.querySelector('.confirmation, #application_confirmation, main, body')?.innerText || '';
-    return !document.querySelector('form#application-form') && /\/confirmation\b/.test(location.pathname) && /thank you for applying|application has been (received|submitted)/i.test(text) ? text : '';
-  }
+  received: (text) => /\/confirmation\/?$/.test(location.pathname) && !document.querySelector('form#application-form') && text.match(/thank you for applying|your application has been (received|submitted)|application (received|submitted)/i)?.[0] || ''
 };

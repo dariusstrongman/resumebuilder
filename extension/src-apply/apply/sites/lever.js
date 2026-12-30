@@ -25,8 +25,7 @@
   // the name in the code can say more than the question: "Other website", saved as Stack Overflow
   slot: (name) => name.match(/^urls\[(.+)\]$/)?.[1] || '',
   submit: (form) => form.querySelector('#btn-submit, .last-section-apply button[type="submit"], button[type="submit"]'),
-  received: () => {
-    const text = document.body.innerText;
-    return !document.querySelector('form#application-form') && /\/thanks\b/.test(location.pathname) && /application (submitted|received)|thank(s| you) for applying|successfully submitted/i.test(text) ? text : '';
-  }
+  closed: () => /posting (you're looking for )?(might have closed|is closed|not found)|no longer (open|available|accepting)/i.test(document.body.innerText.slice(0, 800)),
+  refused: () => [...document.querySelectorAll('.error-message, .application-form .error')].filter((el) => el.checkVisibility() && el.textContent.trim()).map((el) => el.textContent.trim())[0] || '',
+  received: (text) => /\/thanks\/?$/.test(location.pathname) && !document.querySelector('form#application-form') && text.match(/application (submitted|received)|thank(s| you) for applying|successfully submitted/i)?.[0] || ''
 };

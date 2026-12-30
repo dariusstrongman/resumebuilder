@@ -44,6 +44,23 @@ const ask = (message) => new Promise((done) => {
 
 Move a job to Applied only on a `sent` result or the person's own click. The extension reports `sent` only after the person answers **Yes** to "Did you send it?" It never guesses, and **No** sends nothing back.
 
+## Autopilot (new messages, the four above stay as they are)
+
+Off until the person switches it on in the extension's own page. `auto.open` opens that page.
+
+| Message | Send | Answer |
+|---|---|---|
+| `auto.open` | `{ type, v: 1 }` | opens the switch, the saved answers and the limits |
+| `auto.start` | `{ type, v: 1, applications: [...], limit }`, 25 at most. Each one is an `application` as above plus `answers: [{ ask, answer }]` (the person's own words for exactly that question) and `approvedAt` (milliseconds, today) | `{ ok: true, jobs }` or `{ ok: false, reason, id }`: `off`, `busy`, `permission`, `site`, `approval`, `fields`, `resume`, `link` |
+| `auto.status` | `{ type, v: 1 }` | `{ ok, on, state, stops, jobs: [{ id, state, reason, why, at, asks }] }` |
+| `auto.stop` | `{ type, v: 1 }` | `{ ok: true, finishing }`. `finishing: true` means one is being sent right now and can't be called back |
+
+`state` of a job: `waiting`, `working`, `sent`, `confirm with employer`, `not confirmed`, `needs you`, `failed`. `asks` lists the questions that stopped it, word for word: ask the person, then start that job again with the answers. `stops` counts every ending by system and reason.
+
+Move a job to **Applied** only on `sent`. Show `confirm with employer` as urgent: the application is in, and the person has to enter a code. Never offer "send again" for `not confirmed`; offer "It went through" and "It did not".
+
+Permission for a site needs a click in the extension's own window, so the first job on each system goes through `apply.start`. `auto.start` answers `permission` until then.
+
 ## Who may send
 
 - Chrome itself only lets `https://www.atshack.com/account*` reach the extension (`externally_connectable` in the manifest). If Jobs moves to another address, tell me: that line has to change.

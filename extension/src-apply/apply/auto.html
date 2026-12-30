@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autopilot</title>
+<link rel="stylesheet" href="../popup/popup.css">
+<link rel="stylesheet" href="auto.css">
+<script src="auto.js" type="module"></script>
+</head>
+<body>
+<header>
+  {{LOGO}}
+</header>
+<main>
+  <h1>Autopilot</h1>
+  <p class="why">When this is on, we fill in and send the applications you approved, one at a time, in a window you can watch. When it is off, you send every application yourself.</p>
+  <footer>
+    <p><strong id="on-name">Let us send applications for you</strong><span id="on-why"></span></p>
+    <button type="button" class="switch" id="on" role="switch" aria-checked="false" aria-labelledby="on-name" aria-describedby="on-why"><i></i></button>
+  </footer>
+  <button type="button" class="plain" id="stop" hidden>Stop the run now</button>
+  <ul class="how">
+    <li>Your computer has to be on, with Chrome open.</li>
+    <li>We only repeat answers you gave. A new question, a signature, a code or a sign-in stops that job, and it waits for you.</li>
+    <li>A job counts as sent only when the company's page confirms it.</li>
+    <li>We send to a job once. At most two jobs at one company in 30 days.</li>
+  </ul>
+  <h2>Your answers</h2>
+  <p class="why">Kept on this computer only. Pick "Ask me every time" for anything you want to answer yourself.</p>
+  <div id="facts"></div>
+  <h2>Limits</h2>
+  <label for="limit">Most applications a day (25 at most)<input id="limit" type="number" min="1" max="25" value="10"></label>
+  <label for="skip">Companies to skip, one on each line</label>
+  <textarea id="skip" spellcheck="false"></textarea>
+  <p class="sr" role="status" id="live"></p>
+</main>
+</body>
+</html>

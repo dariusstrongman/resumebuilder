@@ -31,7 +31,7 @@ Need a change in `fill.js`, `person.js`, `worker.js` or `panel.js`? Write down w
   key: (url) => '',                               // the job's own number in the address. A resume only goes on the page with the same number
   form: () => document.querySelector('form'),     // the box with the fields, or null while it is not there
   submit: (form) => null,                         // the final send button
-  received: () => '',                             // the page's own words when it says "we got it", otherwise ''
+  received: (text) => '',                         // the page's own words when it says "we got it", otherwise ''. text = what a person can read there
   stop: () => null,                               // 'signin', 'code' or 'captcha' while one is showing
 };
 ```
@@ -43,6 +43,9 @@ Everything below is optional. Leave it out and the engine's own way is used.
 | `step()` | a form of several pages: a short name for the page showing now. When it changes, the new page is filled in |
 | `next(form)` | the "Next" or "Save and continue" button. Never the final one |
 | `done(form)` | true when this page has no open required field and shows no error |
+| `closed()` | true when the job is no longer open |
+| `refused()` | the page's own error text when it did not take an answer, otherwise `''` |
+| `held(text)` | only for a system that takes the application and THEN wants a code from the person's email or phone: its own words for that. The job becomes "Confirm with employer" and is never sent again |
 | `question(el)` | the question's text, if it isn't in a label, legend or aria-label |
 | `fields(item)` | fixed field names you are sure of: return `'first'`, `'phone'`, `'jobTitle'`... from the list in `valueOf` in `fill.js`. `item` has `el, kind, ask, section, name` |
 | `slot(name)` | the name in the code says more than the question does. No match, no answer |
@@ -53,7 +56,9 @@ Everything below is optional. Leave it out and the engine's own way is used.
 
 `tools`: `until(test, ms)`, `wait(ms)`, `press(option)` (list choices only, it refuses buttons and links), `put(el, text)` (works where React or Angular holds the value), `send(el, ...events)`, `seen(el)`, `oneLine`, `norm`, `same`.
 
-`received()` is the most important line. It must need two things at once, for example the thank-you address **and** the thank-you words, with the form gone. A page that only stopped showing the form is not a yes.
+`received(text)` is the most important line. Ask for the thank-you address **and** the thank-you words, and return those words exactly as they stand in `text`. The engine (`proof.js`) then checks the rest: the address belongs to this job and company, the words can really be seen, no send button or file box is left, and nothing on the page says "expired", "draft", "already applied", "try again" and the like. A page that only stopped showing the form is not a yes.
+
+**A form of several pages** needs `step`, `next` and `submit`. The engine fills in the page, reads it back, keeps its answers, presses `next`, and waits up to 20 seconds for `step()` to change or a new page to load. `submit` returns the final button only on the last page, and nothing on all others. A "next" button that says submit, send, apply, sign or finish is refused. If the address changes between pages, it has to stay on the host the job started on. `tests/apply/steps.site.js` is a small working example.
 
 ## What the engine does for you
 
@@ -70,13 +75,14 @@ Everything below is optional. Leave it out and the engine's own way is used.
 2. **`shapes.json`**: one entry per form: `{ "acme-01": { "url": "https://...", "from": "first", "job": "...", "fields": [{ "kind", "id", "name", "label", "required", "options", "section" }] } }`. Invent the numbers in `url`. For a form of several pages, make one entry per page. Mark the forms you build against `first`, and the ones you keep away until the end `second`.
 3. **`render.jsx`**: rebuilds a form from its shape with the same markup and the same behavior as the real controls. Report every value through `held` from `../../held.js`. See `greenhouse` (React) and `lever` (plain HTML).
 4. **`key.json`**: the right kind of answer per field, in order: `first, last, full, email, phone, cityState, city, state, country, linkedin, github, website, currentCompany, recentCompany, currentTitle, recentTitle, school, degree, field, highestEducation, schoolEndMonth, schoolEndYear, resumeFile, letterFile` or `leave`. Someone who has not seen the code writes it, from the questions alone.
-5. **Score**: `node extension/tests/apply/score.cjs acme`, first with `first`. Then run `second` once and write that number down before you fix anything. It is the honest one.
+5. **Install once** with the fixed versions: `cd extension/tests && npm ci && npx playwright install chromium`. `sh extension/tests/run.sh` runs everything from a fresh clone, `sh extension/tests/run.sh auto` only Autopilot's crash and stop tests.
+6. **Score**: `node extension/tests/apply/score.cjs acme`, first with `first`. Then run `second` once and write that number down before you fix anything. It is the honest one.
 
 Your report: right, empty and wrong for `first` and for the first `second` run, which real pages you could not see and why, and what is still a guess.
 
 ## Autopilot
 
-Being built in the engine. Your part is `submit`, `next`, `done`, `received` and `stop`. Test `received()` on a rebuilt thank-you page, an error page ("please fix"), a page that says the job is closed, and a bot check. Only the first may say yes.
+Works on Greenhouse and Lever copies. Every job ends as sent, confirm with employer, not confirmed, needs you or failed, with a counted reason; no step may run without an end. Your part is `submit`, `next`, `done`, `received` and `stop`. Test `received()` like `tests/apply/proof.test.cjs` does, on a rebuilt thank-you page, an error page ("please fix"), a page that says the job is closed, and a bot check. Only the first may say yes.
 
 ## Read this first: atsfill (MIT)
 
