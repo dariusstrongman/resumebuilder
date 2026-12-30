@@ -338,7 +338,13 @@ globalThis.applyFill = (() => {
         if (/^(first|last|full|email|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
         if (done.has(what.key) && item.kind === 'file') continue;
         let want = what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null;
-        if (!want && answers && item.kind !== 'file' && (want = answers(item))) what.key = 'answer';   // Autopilot only: what the person answered themselves
+        // Autopilot only: what the person answered themselves. For this very job it beats the resume, unless both say the same
+        const own = answers && item.kind !== 'file' ? answers(item, items.some((other) => other !== item && other.kind !== 'file' && same(other.ask, item.ask))) : null;
+        if (own && !(want && (!own.own || (what.key === 'phone' ? digits(want.text) === digits(own.text) : want.test(own.text))))) {
+          want = own;
+          if (what.key === 'email') me = { ...me, email: own.text };   // "repeat your email" further down
+          if (!/^(email|phone)$/.test(what.key || '')) what.key = 'answer';
+        }
         const now = valueNow(item);
         if (want && !theirs.has(item.el) && !(now && check(item, want, what.key))) {
           const good = await fillOne(item, want, what.key, me).catch(() => false);

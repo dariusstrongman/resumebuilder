@@ -54,10 +54,11 @@ globalThis.applyAnswers = (() => {
   // given: [{ ask, answer }] the person's own words for this job, for exactly this question
   return {
     meaning, stops: (item) => ALWAYS_STOP.test(item.ask) || ALWAYS_STOP.test(item.section),
-    maker: ({ given = [], facts = {} }) => (item) => {
+    // twice: the same words are asked in two places, so one answer can't say which it is for
+    maker: ({ given = [], facts = {} }) => (item, twice) => {
       if (ALWAYS_STOP.test(item.ask) || /signature/i.test(item.section)) return null;
       const own = given.filter((each) => plain(each.ask) === plain(item.ask));
-      if (own.length) return own.length === 1 && own[0].answer ? { text: own[0].answer, test: (option) => plain(option) === plain(own[0].answer), own: true } : null;
+      if (own.length) return own.length === 1 && own[0].answer && !twice ? { text: own[0].answer, test: (option) => plain(option) === plain(own[0].answer), own: true } : null;
       return item.kind === 'text' || item.kind === 'long' ? null : fromFacts(item, facts);
     }
   };
