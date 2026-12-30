@@ -290,7 +290,7 @@
     function answers(top) {
       var ck = el('div', 'ck'), c = el('section', 'ck__card'), h = el('h1', '', 'My answers'); h.tabIndex = -1; ck.append(c); c.append(h);
       function put(foot) { o.view.dataset.key = ''; add(ck, foot); o.view.replaceChildren(bar('My answers'), ck); if (top) h.focus({ preventScroll: true }); }
-      if (meState !== 'ok') { c.append(el('p', 'ck__facts', meState === 'bad' ? 'Your answers did not load.' : 'Loading your answers.')); if (meState === 'bad') c.append(button('jf-second', 'Try again', function () { meState = ''; answers(); })); put(); if (meState === '' || meState === 'wait') { if (meState === '') readMe().catch(function () {}).then(function () { if (view === 'answers') answers(top); }); } return; }
+      if (meState !== 'ok') { c.append(el('p', 'ck__facts', meState === 'bad' ? 'Your answers did not load.' : 'Loading your answers.')); if (meState === 'bad') c.append(button('jf-second', 'Try again', function () { meState = ''; answers(); })); put(); if (meState === '' || meState === 'wait') { (meAsk || readMe()).catch(function () {}).then(function () { if (view === 'answers') answers(top); }); } return; }
       if (o.setup) { c.append(el('p', 'ck__facts', 'We use these for every company\u2019s form.'), button('submit-btn ap-agree', me ? 'Change your setup answers' : 'Set up your answers', function () { o.setup(forSetup(o.best(), { edit: true })); })); rest(); return put(); }
       if (!form) {
         form = { profile: Object.assign({}, me && me.profile), facts: facts(), yes: me ? me.yes : null, dirty: false };
