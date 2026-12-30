@@ -184,9 +184,9 @@ export function Landing({
           <h2>Questions about the resume builder</h2>
           <div>
             {questions.map(({ q, a }) => (
-              <div key={q}>
-                <h3>{q}</h3>
-                <p>{a}</p>
+              <div key={q} className="faq-item">
+                <h3 className="faq-q">{q}</h3>
+                <p className="faq-a">{a}</p>
               </div>
             ))}
           </div>
