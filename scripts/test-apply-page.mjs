@@ -9,7 +9,7 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
   const N = `${e.name.split(' ')[0]} ${width} `;
   async function part(name, o, f) {
     if (arg('--only') && arg('--only') !== name) return;
-    const w = await applyWorld({ quick: true, ...o }), t = await e.tab(width), S = w.stub; let step = 'open', shots = 0;
+    const w = await applyWorld({ quick: true, me: { profile: {}, facts: {}, yes: null, approved: 1 }, ...o }), t = await e.tab(width), S = w.stub; let step = 'open', shots = 0;
     const V = "document.querySelector('#applyHost')", h = {
       at: (s) => { step = s; }, S, w, t, view: () => t.js(V + '.innerText'), h1: (words) => t.until(`(${V}.querySelector('h1') || {}).textContent === ${JSON.stringify(words)}`).catch(async () => { throw new Error('wanted "' + words + '", saw: ' + (await t.js(V + '.innerText')).slice(0, 300)); }),
       press: async (words, where = '#applyHost') => { await t.until(`[...document.querySelectorAll(${JSON.stringify(where + ' button')})].some((b) => b.textContent.trim() === ${JSON.stringify(words)} && !b.disabled && b.getClientRects().length)`).catch(() => { throw new Error('no button ' + words); }); await t.js(`document.querySelectorAll('[data-test-go]').forEach((b) => b.removeAttribute('data-test-go')); [...document.querySelectorAll(${JSON.stringify(where + ' button')})].find((b) => b.textContent.trim() === ${JSON.stringify(words)}).setAttribute('data-test-go', '')`); await t.click('[data-test-go]'); },

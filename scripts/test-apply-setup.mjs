@@ -4,6 +4,7 @@
 import { mkdirSync } from 'node:fs';
 import { engine } from './dashboard_world.mjs';
 import { applyWorld, shut } from './job_feed/apply_world.mjs';
+import { PEOPLE } from './job_feed/people.mjs';
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : ''; }, SHOTS = arg('--shots'), pause = (ms) => new Promise((r) => setTimeout(r, ms)); if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 let bad = 0, n = 0; const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', name, JSON.stringify(seen ?? '').slice(0, 500)); } };
 const A = `Robin Vale
@@ -35,7 +36,7 @@ LANGUAGES
 Languages: English, Spanish`;
 const B = A.replace('(214) 555-0142', '(469) 555-0188').replace('Dallas, TX 75201', 'Austin, TX 78701').replace('**Associate of Arts in Business**', '**High School Diploma**').replace('robin.vale@example.com', 'ROBIN.VALE@example.com');
 const row = (id, title, days, text) => ({ id, user_id: '', title, target_role: title, target_company: null, cover_letter_text: null, builder_json: null, created_at: new Date(Date.now() - days * 864e5).toISOString(), tailored_resume_text: text });
-const world = (rows, more = {}) => applyWorld({ quick: true, kinds: ['one'], ...more, seed: (t) => { t.t.resumes = rows.map((r) => ({ ...r, user_id: t.user.id })); t.t.profiles[0].display_name = 'Robin Vale'; t.user.email = 'robin.vale@example.com'; } });
+const world = (rows, more = {}) => applyWorld({ quick: true, kinds: ['one'], ...more, seed: (t) => { t.t.resumes = rows.map((r, i) => ({ ...r, id: PEOPLE.pro.resumes[i].id, user_id: t.user.id })); t.t.profiles[0].display_name = 'Robin Vale'; t.user.email = 'robin.vale@example.com'; } });
 const HAS = "document.querySelector('dialog.su .submit-btn')", val = (k) => `document.querySelector('.su [data-k=${k}] input, .su [data-k=${k}] select').value`, PCT = "parseInt(document.querySelector('.su__pct').textContent)", pick = (k, v) => `document.querySelector('.su [data-k=${k}] input[value="${v}"]').click()`;
 const EMPTY = ['workUS', 'sponsor', 'age', 'shifts', 'start', 'sms', 'site', 'stand', 'background', 'drugtest', 'crime', 'clearance', 'status'];
 async function walk(e, width) {
@@ -48,11 +49,14 @@ async function walk(e, width) {
     catch (x) { ok(N + name + ' at ' + step, false, x.message); }
     await t.close(); w.close();
   }
-  const press = async (t) => { await t.until("document.querySelector('.jf-go:not([hidden])')", 9000); await t.js("document.querySelector('.jf-go:not([hidden])').click()"); await t.until(HAS, 9000); };
+const GO = "[...document.querySelectorAll('.jf-bar button')].find((b) => b.textContent === 'Apply for me')";
+  // to a job whose form our server can fill in
+  const find = async (t, not) => { await t.until("document.querySelectorAll('.jf-job').length > 3", 9000); for (const id of await t.js("[...document.querySelectorAll('.jf-job')].map((b) => +b.dataset.id)")) { if (id === not) continue; await t.js(`location.hash = '#feed/${id}'`); await t.until(`document.querySelector('.jf-bar .submit-btn') && location.hash === '#feed/${id}'`); await pause(80); if (await t.js(`!!(${GO})`)) return id; } throw new Error('no job to apply to'); };
+  const press = async (t) => { await find(t); await t.js(`(${GO}).click()`); await t.until(HAS, 9000); };
   const never = async (t, name) => { for (const k of EMPTY) await t.check(k + ' starts empty', `document.querySelectorAll('.su [data-k=${k}] input').length > 1 && !document.querySelector('.su [data-k=${k}] input:checked')`); await t.check('pay starts empty', val('pay') + " === ''"); };
 
   await part('agree', [row('a1', 'Store Supervisor', 2, A), row('a2', 'Inventory Lead', 30, A)], {}, async (t, w, S, at, { puts, posts }) => {
-    at('the screen'); await press(t); await t.pic('agree-top'); await t.check('contact is filled in', `[${['firstName', 'lastName', 'email', 'phone', 'city', 'state', 'zip'].map(val)}].join('|') === 'Robin|Vale|robin.vale@example.com|(214) 555-0142|Dallas|TX|75201'`);
+    at('the screen'); await press(t); const first = (await t.js('location.hash')).split('/')[1]; await t.pic('agree-top'); await t.check('contact is filled in', `[${['firstName', 'lastName', 'email', 'phone', 'city', 'state', 'zip'].map(val)}].join('|') === 'Robin|Vale|robin.vale@example.com|(214) 555-0142|Dallas|TX|75201'`);
     await t.check('no question about two answers', "!document.querySelector('.su__two')"); await never(t);
     await t.check('education from the resume', "document.querySelector('.su [data-k=education] input:checked').value === 'associate'"); await t.check('has a job now, from the resume', "document.querySelector('.su [data-k=employed] input:checked').value === 'yes'");
     await t.check('skills listed, years empty', "[...document.querySelectorAll('.su [data-k=skills] .su__item input')].map((i) => i.value).join('') === '' && /Scheduling/.test(document.querySelector('.su [data-k=skills]').innerText)");
@@ -68,7 +72,7 @@ async function walk(e, width) {
     ok(N + 'agree: saved profile', m.profile.zip === '75201' && m.profile.phone === '(214) 555-0142' && m.approved > 0, m.profile); ok(N + 'agree: saved facts', JSON.stringify([m.facts.workUS, m.facts.anyEmployer, m.facts.start, m.facts.pay, m.facts.shifts, m.facts.education, m.facts.crime, m.facts.gender, m.facts.disability]) === JSON.stringify(['yes', 'any', 14, { amount: 22.5, unit: 'hour' }, ['days'], 'associate', 'none', 'decline', 'decline']), m.facts);
     ok(N + 'agree: lists', JSON.stringify(m.facts.skills) === '[{"name":"Scheduling","years":6}]' && m.facts.certs.map((c) => c.id).join() === 'forklift,servsafe' && !('languages' in m.facts), [m.facts.skills, m.facts.certs]); ok(N + 'agree: the yes in the exact words', m.yes && /^Tick these standard boxes/.test(m.yes.words) && m.yes.at > 0, m.yes);
     at('applies'); await t.until("location.hash.startsWith('#apply/')"); for (let i = 0; i < 60 && !posts().length; i++) await pause(100); ok(N + 'agree: the application starts by itself', posts().length === 1 && posts()[0][2].applications[0].profile.phone === '(214) 555-0142', posts().length);
-    at('second time'); await t.go('about:blank'); await t.go(w.page); await t.ready(); await t.until("document.querySelectorAll('.jf-go:not([hidden])').length > 1", 9000); await t.check('setup is not fetched again before a press', '!window.ATSApplySetupScreen'); await t.js("[...document.querySelectorAll('.jf-go:not([hidden])')].pop().click()"); await pause(1200); await t.check('it opens only once', "!document.querySelector('dialog.su')"); await t.check('nothing kept in the browser', "!/555-0142|21plus/.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage))");
+    at('second time'); await t.go('about:blank'); await t.go(w.page); await t.ready(); await find(t, +first); await t.check('setup is not fetched again before a press', '!window.ATSApplySetupScreen'); await t.js(`(${GO}).click()`); await pause(1200); await t.check('it opens only once', "!document.querySelector('dialog.su')"); await t.check('nothing kept in the browser', "!/555-0142|21plus/.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage))");
   });
 
   await part('disagree', [row('b1', 'Store Supervisor', 2, A), row('b2', 'Inventory Lead', 30, B)], {}, async (t, w, S, at, { puts }) => {
@@ -92,12 +96,12 @@ async function walk(e, width) {
   });
 
   await part('not loaded', [row('d1', 'Store Supervisor', 2, A)], {}, async (t, w, S, at) => {
-    at('fail'); await t.until("document.querySelector('.jf-go:not([hidden])')", 9000); await t.until('window.ATSApply'); await pause(500); await t.js("window.__f = window.fetch"); const old = w.fail; w.fail = (q) => (q.table === 'resumes' && /tailored_resume_text/.test(q.cols || '') ? { error: { message: 'x' } } : null);
-    await t.js("document.querySelector('.jf-go:not([hidden])').click()"); await t.until(HAS, 15000); const x = await t.text('.su__body'); w.fail = old; if (/did not load/.test(x)) { await t.pic('not-loaded'); await t.js("[...document.querySelectorAll('.su button')].find((b) => b.textContent === 'Try again').click()"); await t.until(`${val('phone')} === '(214) 555-0142'`); } ok(N + 'not loaded: said, or it was read before', /did not load/.test(x) || /555-0142/.test(await t.js(val('phone'))), x.slice(0, 200));
+    at('fail'); await find(t); const old = w.fail; w.fail = (q) => (q.table === 'resumes' && /tailored_resume_text/.test(q.cols || '') ? { error: { message: 'x' } } : null);
+    await t.js(`(${GO}).click()`); await t.until(HAS, 15000); const x = await t.text('.su__body'); w.fail = old; if (/did not load/.test(x)) { await t.pic('not-loaded'); await t.js("[...document.querySelectorAll('.su button')].find((b) => b.textContent === 'Try again').click()"); await t.until(`${val('phone')} === '(214) 555-0142'`); } ok(N + 'not loaded: said, or it was read before', /did not load/.test(x) || /555-0142/.test(await t.js(val('phone'))), x.slice(0, 200));
   });
 
   await part('edit', [row('e1', 'Store Supervisor', 2, A)], { me: { profile: { firstName: 'Robin', lastName: 'Vale', phone: '(972) 555-0100' }, facts: { workUS: 'yes', crime: 'none', certs: [], later: 'kept' }, yes: null, approved: 5 } }, async (t, w, S, at) => {
-    at('approved'); await t.until("document.querySelector('.jf-go:not([hidden])')", 9000); await t.js("document.querySelector('.jf-go:not([hidden])').click()"); await pause(1000); await t.check('an approved account goes straight on', "!document.querySelector('dialog.su')");
+    at('approved'); await find(t); await t.js(`(${GO}).click()`); await pause(1000); await t.check('an approved account goes straight on', "!document.querySelector('dialog.su')");
     at('edit'); await t.js("(async () => { for (const u of ['/extension/src-apply/apply/questions-data.js', '/extension/src-apply/apply/person.js', '/assets/apply-setup.js']) await new Promise((yes) => { const x = document.createElement('script'); x.src = u; x.onload = yes; document.head.append(x); }); ATSApplySetupScreen.open({ edit: true, me: { profile: { phone: '(972) 555-0100' }, facts: { workUS: 'yes', crime: 'none', certs: [], later: 'kept' }, yes: null }, yesWords: 'Tick them.', who: {}, resumes: async () => [{ name: 'One', at: '2026-12-01', text: " + JSON.stringify(A) + " }], save: async (m) => { window.__me = m; }, next: () => { window.__next = 1; } }); })()"); await t.until(HAS);
     await t.check('what they said stands over the resume', `${val('phone')} === '(972) 555-0100' && document.querySelector('.su [data-k=crime] input:checked').value === 'none'`); await t.click('.su .submit-btn'); await t.until('window.__me'); await t.check('saved, unknown settings kept, no application', "__me.facts.later === 'kept' && Array.isArray(__me.facts.certs) && !window.__next");
   });
