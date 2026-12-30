@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 let fails = 0;
 const ok = (cond, name) => { if (!cond) { fails++; console.log('FAIL ' + name); } };
 
-const SKIP = ['assets/menubar.html', 'email-templates/', 'extension/'];
+const SKIP = ['assets/menubar.html', 'email-templates/', 'extension/', 'order.html'];     // order.html is a private page: no visit counting there (test-order-page.mjs checks that)
 const pages = execSync('git ls-files "*.html"', { cwd: root, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean)
   .filter((f) => !SKIP.some((s) => f.startsWith(s)));
 for (const f of pages) {
