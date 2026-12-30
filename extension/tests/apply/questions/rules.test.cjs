@@ -3,7 +3,7 @@ const { score } = require('./score.cjs'), people = require('./people.cjs'), fs =
 let passed = 0, failed = 0;
 const ok = (good, name, got) => { if (good) passed++; else { failed++; console.log('FAILED', name, got === undefined ? '' : JSON.stringify(got)); } };
 const [robin, ana, devon] = people, CRITICAL = ['permit', 'sponsor', 'crime', 'licence', 'age'];
-const sets = Object.fromEntries(['work', 'held', 'nasty', 'fresh'].map((name) => [name, score(name)]));
+const sets = Object.fromEntries(['work', 'held', 'nasty', 'fresh', 'last', 'third'].map((name) => [name, score(name)]));
 for (const [name, out] of Object.entries(sets)) {
   ok(out.wrong.length === 0, `${name}: nothing wrong`, out.wrong.map((each) => each.id + ' ' + each.who));
   for (const topic of CRITICAL) ok(!out.topics[topic]?.wrong, `${name}: ${topic} never wrong`);

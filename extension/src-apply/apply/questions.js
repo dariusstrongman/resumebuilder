@@ -88,6 +88,7 @@ globalThis.applyQuestions = (() => {
     return out.length === 1 || many ? out.flat() : null;
   }
 
+  const OPTION = set('yes no y n si true false not never without will do i\'m i am but and it now later future require need meet or older younger unrestricted plan prefer refugee asylee u.s us restriction restrictions');
   // ---- what a rule may return ----
   const say = (value, more) => ({ value, ...more });          // 'yes' or 'no'
   const mean = (want, read, text, more) => ({ want, read, text, ...more });   // one of the options, by meaning
@@ -161,7 +162,7 @@ globalThis.applyQuestions = (() => {
   // ---- the rules ----
   // core: what must be in the question. words: every other word that may be. names: capital-letter words are fine when they can't change the answer
   const RULES = [
-    { topic: 'sponsor', needs: 'sponsor', numbers: /\b[a-z]{1,3}-?\d[a-z]?\d?\b/,
+    { topic: 'sponsor', needs: 'sponsor', strict: true, head: /\b(do|will|would) you,?(?: (?:now|currently|presently|or|and|and\/or|either|ever|also|in|the|near|future|at|any|some|point|time|require|need|or),?)* (?:require|need)\b/, numbers: /\b[a-z]{1,3}-?\d[a-z]?\d?\b/,
       core: /\b(require|need)\b.*\b(sponsor|sponsorship|sponsored|immigration|visa)\b|\bemployer to sponsor you\b|\brequire our assistance with work authorization\b|\bsponsorship\b.*\brequired?\b/,
       not: /\bauthorized to\b|\beligible to work\b|\bwithout\b|\bwhat (type|kind|sponsorship)\b|\bif you\b|\bwhich\b/,
       words: set(`e i.e ie temporary ${LEGAL} future near ever later point anytime require need sponsorship sponsor sponsored sponsoring visa visas employee employees status immigration related immigration-related work-related legally continue extend extension obtain attain retain maintain
@@ -169,7 +170,7 @@ globalThis.applyQuestions = (() => {
       read(q, me) {
         if (abroad(q)) return leave('This is about work in another country.');
         const later = FUTURE.test(q.low) || (/\b(will|would) you\b/.test(q.low) && /\b(continue|continuing|extend)\b/.test(q.low)), now = NOWISH.test(q.low.replace(/\bcurrent(ly)? (work|employment|status|visa)\b/g, '')) && !later;
-        const value = me.sponsor === 'never' ? 'no' : me.sponsor === 'now' ? 'yes' : later ? 'yes' : now ? 'no' : '';
+        const value = me.sponsor === 'never' ? 'no' : me.sponsor === 'now' ? /\bcurrent\b.*\b(authorization|visa|status)\b/.test(q.low) && /\b(continue|extend)\b/.test(q.low) ? '' : 'yes' : later ? 'yes' : now ? 'no' : '';
         if (q.options.length && q.options.some((option) => !/^(yes|no|y|n|si)$/.test(plainOption(option)))) {
           const texts = q.options.map(plainOption), pick = pickWork(me.sponsor, texts);
           // an option that says yes without saying when is only right for "later" when the question itself says "in the future"
@@ -178,10 +179,11 @@ globalThis.applyQuestions = (() => {
         if (me.sponsor === 'later' && value === 'no' && /\b(opt|cpt|f-?1)\b/.test(q.raw)) return leave('It counts some student permits as sponsorship.');
         return value ? say(value) : leave('It does not say if it means now or later.');
       } },
-    { topic: 'permit', needs: 'workUS',
+    { topic: 'permit', needs: 'workUS', strict: true,
+      head: /\bare you,? (?:(?:currently|now|presently|legally|lawfully|fully|both|either|already|work|legal|eligible|and),? )*(?:authorized|eligible|permitted|entitled|allowed|able)\b|\bdo you (?:currently |now |presently )?(?:have|hold|possess) (?:(?:the|a|an|legal|valid|current|unrestricted|permanent|full) )*(?:right|authorization|work authorization)\b|\b(?:can|could) you\b.*\bwork\b.*\bwithout\b|^(?:usa )?(?:work )?(?:authorization|authorization status)(?: status)?[ ?:]*$/,
       core: /\b(authorized|eligible|permitted|entitled|allowed)\b.*\bwork\b|\beligible for employment\b|\bright to work\b|\bwork authorization\b|\bable to work\b.*\bwithout\b.*\bsponsorship\b|\bwork\b.*\bwithout\b.*\bsponsorship\b/,
+      skip: (low) => !/\bwithout\b/.test(low) && /\b(require|need|sponsor\w*)\b/.test(low),
       not: /\bproof\b|\bwhat\b|\bsource\b|\bin the future\b(?!.*without)(?<!without.*)/,
-      skip: (low) => !/\bwithout\b/.test(low) && /\b(require|need)\b/.test(low) && /\bsponsor/.test(low),
       words: set(`${LEGAL} fully current without needing need requiring require sponsorship sponsor visa support future unrestricted permanent permanently live country located location where status valid ever or either`),
       read(q, me) {
         if (abroad(q)) return leave('This is about work in another country.');
@@ -199,7 +201,7 @@ globalThis.applyQuestions = (() => {
         if (me.sponsor === 'later' && /\b(future|ever)\b/.test(q.low)) return say('no');
         return leave('It does not say if it means now or later.');
       } },
-    { topic: 'citizen', needs: 'status', numbers: /./,
+    { topic: 'citizen', needs: 'status', strict: true, numbers: /./,
       core: /\busa (citizen|person|citizenship)\b|\bcitizenship status\b|\bprotected individuals?\b|\bitar\b|\bpermanent resident\b/,
       not: /\bpreviously\b|\bcountries\b|\bexplain\b|\bother country\b|\bdual\b|\bclearance\b|\bworking?\b|\bauthorized to\b/,
       words: set('usa citizen citizens citizenship person status compliance itar ear national nationals lawful permanent resident residents green card holder protected individual individuals defined under export control either requires required due none other'),
@@ -216,7 +218,7 @@ globalThis.applyQuestions = (() => {
         if (!hits.length && person && me.status === 'other') { const none = q.options.flatMap((option, i) => /^none of (the above|these)/.test(plainOption(option)) ? [i] : []); return { pick: none.length === 1 ? none : null }; }
         return { pick: hits.length === 1 && q.options.every((option) => !/\bnot\b/.test(plainOption(option)) || /usa person/.test(plainOption(option))) ? hits : null };
       } },
-    { topic: 'age', needs: 'age', numbers: /\b\d\d\b\+?/,
+    { topic: 'age', needs: 'age', strict: true, head: /\bare you\b|\bthat you are\b|\bdo you meet\b|\bat least\b/, numbers: /\b\d\d\b\+?/,
       core: /\b(1[4-9]|[2-6]\d)\b/, need: /\b(year|years|age|older|old)\b/,
       not: /\bexperience\b|\bliv(e|ing)\b|\bless\b|\b\d+ ?- ?\d+\b|\bbetween\b/,
       words: set('application submission under younger least minimum age aged years year old older over above legal must employees require requires required requirement so work verify yes'),
@@ -232,7 +234,7 @@ globalThis.applyQuestions = (() => {
         const spoken = q.options.map((option) => { const text = plainOption(option); return /\bor older\b|\bor over\b/.test(text) && numbers(text)[0] === limit && !/^no\b/.test(text) ? 'yes' : /\bor younger\b|\bunder \d/.test(text) ? 'no' : /^no\b/.test(text) ? 'no' : ''; });
         return spoken.length === 2 && spoken.includes('yes') && spoken.includes('no') ? { pick: [spoken.indexOf(value)] } : say(value);
       } },
-    { topic: 'crime', needs: 'crime', numbers: /\b\d+(?= years?\b)/,
+    { topic: 'crime', needs: 'crime', strict: true, head: /\b(?:have|were) you (?:ever |been |previously |every )*(?:convicted|plead|pled|pleaded)\b|\bdo you (?:currently )?have (?:a|any) (?:criminal|felony|misdemeanor)\b|^(?:have you )?(?:ever )?(?:been )?convicted\b|^felony conviction/, numbers: /\b\d+(?= years?\b)/,
       core: /\bconvicted\b|\bcriminal (record|history|convictions?)\b|\bfelony conviction\b/,
       not: /\bpardon|\bexpunge|\bexplain\b|\bdischarge|\bfree\b|\bclean\b|\bcheck|\bmilitary\b|\bcourt\b/,
       words: set('ever every convicted conviction convictions crime crimes criminal record history felony felonies misdemeanor misdemeanors offense offenses plead pled pleaded guilty contest past last within year years previous previously seven five ten three violation serious released'),
@@ -247,7 +249,7 @@ globalThis.applyQuestions = (() => {
       not: /\bpass\b|\bbackground\b|\balcohol\b|\bfailed\b|\bif you\b|\bever\b/,
       words: set('condition drug test tests testing screen screening take undergo submit consent agree acknowledge complete part hiring process pre-employment preemployment prior employment requires require required offer hire'),
       read: (q, me) => say(me.drugtest) },
-    { topic: 'licence', needs: 'certs', numbers: /\bosha/,
+    { topic: 'licence', needs: 'certs', strict: true, head: /\bdo you (?:currently |presently |now |also )*(?:have|hold|possess|maintain)\b|\bare you (?:currently |presently |now |both |an? |the )*(?:.*)(?:certified|licensed|registered|nurse|lpn|rn|cna|assistant|technician|bcba|rbt)|\b(?:you|that you) (?:have|hold|are|possess)\b|^[\w ]{2,30}\b(?:license|certification|certified)[ ?]*$/, numbers: /\bosha/,
       names: 'no', core: /\b(licen[sc]ed?|certified|certification|certifications|certificate|cdl|cards?)\b|\bare you an? .*(rn|registered nurse|lpn|cna|nurse|assistant|technician|bcba|rbt)\b/,
       not: /\bexperience\b|\bplan\b|\bobtain|\bwilling|\bpreviously\b|\bever\b|\bwhat\b|\bwhich\b|\bif\b|\blist\b|\bexpire|\brevoked|\bsuspend|\beligible\b|\bcomfortable\b|\binterested\b/,
       words: set('require diploma independent clinical valid active current unrestricted license licensed licenses certified certification certifications certificate certificates state-issued good standing driverlicense operator class card compact multistate multi-state nursing nurse state one most required requires'),
@@ -270,7 +272,7 @@ globalThis.applyQuestions = (() => {
         if (know.every((each) => each === know[0])) return say(know[0]);
         return both === either ? leave('It names several licenses.') : say(both ? 'no' : 'yes');
       } },
-    { topic: 'drive', needs: 'driver', numbers: /\b[1-5](?= years\b)/,
+    { topic: 'drive', needs: 'driver', strict: true, numbers: /\b[1-5](?= years\b)/,
       core: /\bdriverlicense\b/,
       not: /\bclass\b|\bcdl\b|\bcommercial\b|\bever\b|\bwhat\b|\bwhich\b|\bnumber\b|\bexpir|\bif\b|\bsuspend|\bwilling\b|\bleast\b/,
       words: set('unrestricted unexpired motor driverlicense valid current active state-issued good standing clean driving record maintained past last years three five reliable vehicle transportation own car usa'),
@@ -690,13 +692,18 @@ globalThis.applyQuestions = (() => {
     const { low, names, follow, raw } = tidy(ask, at.company);
     const hits = [];
     for (const rule of RULES) {
-      if (!rule.core.test(low) || (rule.need && !rule.need.test(low)) || rule.not?.test(low) || rule.skip?.(low)) continue;
+      if (!rule.core.test(low) || (rule.need && !rule.need.test(low)) || rule.not?.test(low) || rule.skip?.(low) || (rule.head && !rule.head.test(low))) continue;
+      if (rule.topic !== 'sponsor' && /\byou (?:\w+ )?(?:require|need)\b/.test(low) && !/\bwithout\b/.test(low)) continue;
       const bare = (rule.cut ? rule.cut(low) : low);
       const q = { low, raw, names, follow, options: (question.options || []).map(String), many: !!question.many, kind: question.kind || '', at, home: [at.city, STATES[at.state]].filter(Boolean).map((each) => each.toLowerCase()) };
       const strange = rule.any ? [] : wordsOf(bare).filter((word) => !PLAIN.has(word) && !rule.words.has(word) && !(/\d/.test(word) && rule.numbers));
       const unknown = rule.names ? strange.filter((word) => !names.has(word) && !word.split('-').every((part) => names.has(part))) : strange;
       const digits = numbers(bare).length && !rule.numbers;
       q.named = strange.length > 0;
+      if (rule.strict && !unknown.length) {
+        const extra = q.options.flatMap((option) => DECLINE.test(plainOption(option)) || /^(not applicable|n a|other|none|none of (the above|these))$/.test(plainOption(option)) ? [] : wordsOf(rule.cut ? rule.cut(tidy(option, at.company).low) : tidy(option, at.company).low)).filter((word) => !PLAIN.has(word) && !rule.words.has(word) && !OPTION.has(word) && !/^\d+\+?$|^[a-z]{1,3}-?\d[a-z]?\d?$/.test(word));
+        if (extra.length) { hits.push({ rule, q, unknown: extra }); continue; }
+      }
       if (unknown.length || digits) { hits.push({ rule, q, unknown: unknown.length ? unknown : ['a number'] }); continue; }
       hits.push({ rule, q });
     }

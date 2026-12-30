@@ -24,7 +24,7 @@ function score(name) {
   const set = JSON.parse(fs.readFileSync(path.join(__dirname, name + '.json'))), topics = {}, wrong = [], empty = [], sum = { right: 0, empty: 0, left: 0, wrong: 0 };
   for (const item of set) people.forEach((person, who) => {
     const got = applyQuestions.answer({ ask: item.q, options: item.opts || [], many: item.type === 'many', kind: item.type }, person.saved, person.at);
-    const key = item.a[who], filled = got.do === 'fill', row = topics[item.topic] ||= { right: 0, empty: 0, left: 0, wrong: 0 };
+    const key = (item.fixed?.a || item.a)[who], filled = got.do === 'fill', row = topics[item.topic] ||= { right: 0, empty: 0, left: 0, wrong: 0 };
     const kind = filled ? key !== null && same(got, key, item) ? 'right' : 'wrong' : key === null ? 'left' : 'empty';
     row[kind]++; sum[kind]++;
     const line = { id: item.id, topic: item.topic, by: got.topic, who: person.name, q: item.q, opts: item.opts, key, got: got.pick ?? got.text ?? got.why, unknown: got.unknown };
