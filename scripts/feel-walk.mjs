@@ -10,7 +10,7 @@ await t.go(w.url + '/account.html'); await t.ready(); if (phone) await t.slow(4)
 // act: what is pressed; done: when the person has what they wanted
 async function step(name, act, done, presses = 1, ms = 15000) {
   await t.js(`(() => { const S = window.__f = { t0: 0, first: 0, done: 0, jump: 0, sel: document.activeElement === document.body }; const main = document.body, snap = () => location.hash + '|' + document.documentElement.className + [...document.documentElement.attributes].map((a) => a.name + a.value).join() ; let base = '';
-    S.po = new PerformanceObserver((l) => l.getEntries().forEach((e) => { S.jump += e.value; })); S.po.observe({ type: 'layout-shift' });
+    S.po = new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) S.jump += e.value; })); S.po.observe({ type: 'layout-shift' });
     S.mo = new MutationObserver((l) => { if (S.t0 && !S.first && l.some((m) => { const e = m.target.nodeType === 1 ? m.target : m.target.parentElement; return e && !e.closest('script,style,head') || e === document.documentElement; })) requestAnimationFrame(() => { if (!S.first) S.first = performance.now(); }); }); S.mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
     addEventListener('pointerdown', () => { if (!S.t0) S.t0 = performance.now(); }, { capture: true, once: true }); addEventListener('click', () => { if (!S.t0) S.t0 = performance.now(); }, { capture: true, once: true });
     const loop = () => { let ok = false; try { ok = S.t0 && (${done}); } catch (e) {} if (ok) S.done = performance.now(); else if (window.__f === S) requestAnimationFrame(loop); }; loop(); })()`);

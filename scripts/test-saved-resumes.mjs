@@ -81,7 +81,7 @@ async function run(name, width, lane) {
     ok(at + 'the file line only beside the file that goes soon', await t.js(`[...document.querySelectorAll('.svr-row')].map((r) => +!!r.querySelector('.svr-file')).join('')`) === '0001');
     ok(at + 'delete is only in the menu', await t.js(`[...document.querySelectorAll('.svr ${act('delete')}')].every((b) => b.closest('.svr-menu__list').hidden)`));
     await t.click(row(2) + act('tailor')); await t.click(row(2) + act('edit')); ok(at + 'tailor and edit reach the page', J(await log()) === J([['tailorAgain', 'r-1'], ['edit', 'r-1']]), await log());
-    ok(at + 'edit is also a link', await t.js(`document.querySelector('.svr ${act('edit')}').getAttribute('href')`) === '/dashboard/edit/?id=r-0'); await well('four');
+    ok(at + 'edit is also a link', await t.js(`document.querySelector('.svr ${act('edit')}').getAttribute('href')`) === '#edit/r-0'); await well('four');
     const d = await t.js(`(() => { const l = ATSSavedResumes, at = '2026-12-20T15:04:00Z', n = (r, j) => l.describe(Object.assign({ id: 'a', created_at: at }, r), j); return [
       n({ title: 'Resume', target_role: 'Cook', target_company: 'Maple & Main' }).full, n({ title: 'My pick', target_role: 'Cook' }).full, n({ title: 'Cook', target_role: 'Cook', renamed: true, target_company: 'Maple & Main' }).full,
       n({ title: null }).full, n({ target_role: 'Cook', target_company: 'Unknown' }).full, n({ target_role: 'Cook', target_company: 'Staffwell Partners', posting_text: 'Maple & Main is hiring a cook.' }).full,

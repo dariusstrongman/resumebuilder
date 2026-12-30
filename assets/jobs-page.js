@@ -43,7 +43,7 @@
       return store.save(id, changes).then(function () { if (done) done(); }, function (e) {
         var j = store.get(id);
         if (e.message === 'gone') return o.say('That job was deleted in another tab.');
-        o.say((j ? M.nameOf(j) + ' was not changed. ' : '') + trouble(e), ways(e, again));
+        o.say((j ? M.nameOf(j) + ' was not changed. ' : '') + trouble(e), ways(e, again), true);
       });
     }
     function doneWith(x) {
@@ -60,13 +60,13 @@
     function remove(id) {
       var job = store.get(id); if (!job) return;
       var name = M.nameOf(job), at = store.jobs().findIndex(function (j) { return j.id === id; });
-      store.drop(id).catch(function (e) { if (!store.isLeaving(id)) o.say(name + ' was not removed. ' + root.ATSFriendlyError(e, 'delete'), ways(e, function () { remove(id); })); });
+      store.drop(id).catch(function (e) { if (!store.isLeaving(id)) o.say(name + ' was not removed. ' + root.ATSFriendlyError(e, 'delete'), ways(e, function () { remove(id); }), true); });
       if (openId === id) back();
       setTimeout(function () { var f = document.activeElement; if (!f || f === document.body || f.getAttribute('role') === 'tab') focusNear(at); }, 120);
       o.say(name + ' is removed.', [['Undo', function () { putBack(id, name); }]]);
     }
     function putBack(id, name) {
-      store.undrop(id).catch(function (e) { o.say(name + ' did not come back yet. ' + trouble(e), ways(e, function () { putBack(id, name); })); });
+      store.undrop(id).catch(function (e) { o.say(name + ' did not come back yet. ' + trouble(e), ways(e, function () { putBack(id, name); }), true); });
       var a = rows[id] && rows[id].name; if (a && a.isConnected) a.focus({ preventScroll: true }); o.say('It is back in your list.');
     }
     function focusNear(at) { var all = listEl.querySelectorAll('.jr__name'), a = all[Math.min(at, all.length - 1)]; if (a) a.focus({ preventScroll: true }); }
@@ -188,8 +188,8 @@
       r.title.textContent = j.title || (j.company ? 'Job at ' + j.company : 'Untitled job'); r.co.textContent = j.title ? j.company : ''; r.co.hidden = !r.co.textContent;
       r.node.className = 'jr jr--' + j.stage; r.stage.textContent = M.labelOf(M.STAGES, j.stage);
       r.when.textContent = d ? dueWords(j, d, true) : when(j); r.when.classList.toggle('is-due', !!d);
-      var no = store.notRemoved(j.id); if (r.no && r.no.why !== no) { r.no.remove(); r.no = null; }
-      if (no && !r.no) { r.no = el('p', 'jr__no'); r.no.why = no; r.no.setAttribute('role', 'status'); r.no.append(el('span', '', 'Not removed. ' + root.ATSFriendlyError(no, 'delete') + ' ')); ways(no, function () { remove(j.id); }).forEach(function (w) { r.no.append(button('jobs-more', w[0], w[1])); }); r.node.append(r.no); }
+      var no = store.notRemoved(j.id) || store.notBack(j.id), undone = !!store.notBack(j.id); if (r.no && r.no.why !== no) { r.no.remove(); r.no = null; }
+      if (no && !r.no) { r.no = el('p', 'jr__no'); r.no.why = no; r.no.setAttribute('role', 'status'); r.no.append(el('span', '', undone ? 'Not saved again yet. ' + trouble(no) + ' ' : 'Not removed. ' + root.ATSFriendlyError(no, 'delete') + ' ')); ways(no, function () { if (undone) putBack(j.id, M.nameOf(j)); else remove(j.id); }).forEach(function (w) { r.no.append(button('jobs-more', w[0], w[1])); }); r.node.append(r.no); }
       if (r.kind !== kind) {
         var had = r.act.contains(document.activeElement), b;
         if (tailor) b = button('job-btn jr__btn', 'Tailor my resume' + o.price(), function () { hold(b, function () { return o.tailor({ job: store.get(j.id) }); }); });
@@ -226,7 +226,7 @@
       if (filter !== 'all' && !count[filter] && !query) filter = 'all';
       [].forEach.call(chips.children, function (c) { var k = c.dataset.stage, n = k === 'all' ? jobs.length : count[k] || 0; c.lastChild.textContent = n; c.setAttribute('aria-pressed', String(k === filter)); c.disabled = !n && k !== 'all'; });
       chips.hidden = jobs.length < 2; $('jobsFindRow').hidden = jobs.length < SEARCH_FROM && !query;
-      var hits = jobs.filter(function (j) { return (filter === 'all' || j.stage === filter) && M.matches(j, query); }).sort(function (a, b) { return !!store.notRemoved(b.id) - !!store.notRemoved(a.id); }), few = all ? hits : hits.slice(0, FEW);
+      var hits = jobs.filter(function (j) { return (filter === 'all' || j.stage === filter) && M.matches(j, query); }).sort(function (a, b) { return !!(store.notRemoved(b.id) || store.notBack(b.id)) - !!(store.notRemoved(a.id) || store.notBack(a.id)); }), few = all ? hits : hits.slice(0, FEW);
       few.forEach(function (j, i) { var n = rowFor(j).node; if (listEl.children[i] !== n) listEl.insertBefore(n, listEl.children[i] || null); });
       while (listEl.children.length > few.length) listEl.lastElementChild.remove();
       Object.keys(rows).forEach(function (id) { if (!store.get(id)) { if (rows[id].box) rows[id].box.destroy(); delete rows[id]; } });
@@ -321,8 +321,8 @@
         var j = store.get(id), name = j ? M.nameOf(j) : 'This job';
         if (e.message === 'gone') o.say('This job was deleted in another tab, so the change was not saved.');
         else if (e.message === 'changed') o.say(name + ' was also changed in another tab. Your words are still here.', [['Keep mine', function () { store.save(id, patch, true).catch(function () {}); }]]);
-        else if (openId !== id) o.say(name + ': your last change is not saved yet.', ways(e, function () { saveFrom(id, patch); }));
-        else if (root.ATSSignedOut(e)) o.say(trouble(e) + ' Your words are still here.', [['Sign in', signIn]]);
+        else if (openId !== id) o.say(name + ': your last change is not saved yet.', ways(e, function () { saveFrom(id, patch); }), true);
+        else if (root.ATSSignedOut(e)) o.say(trouble(e) + ' Your words are still here.', [['Sign in', signIn]], true);
         throw e;
       });
     }

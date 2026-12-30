@@ -226,7 +226,7 @@
      through; without it the old value comes back. Both reject, with message 'gone' or 'changed' when another tab was first. */
   function createStore(o) {
     var sb = o.sb, uid = o.user.id, rows = o.rows || [], over = {}, line = {}, view = [], hear = [], tick = 0, columns = rows.length ? hasColumns(rows[0]) : null;
-    var STASH = 'atsJobsUnsaved', stuck = {}, LEAVING = 'atsJobsLeaving', hidden = {}, gone = {}, notGone = {}, coming = {};
+    var STASH = 'atsJobsUnsaved', stuck = {}, LEAVING = 'atsJobsLeaving', hidden = {}, gone = {}, notGone = {}, coming = {}, notBack = {};
     var s = { failed: !!o.error };
     function today() { return root.ATSDate.today(); }
     function rowOf(id) { return rows.filter(function (r) { return r.id === id; })[0]; }
@@ -311,10 +311,11 @@
       }
     }
     s.notRemoved = function (id) { return notGone[id] || null; };
+    s.notBack = function (id) { return notBack[id] || null; };         // undone, but not safe on the server yet
     s.isLeaving = function (id) { return !!hidden[id]; };
     s.drop = function (id) {
       if (!rowOf(id)) return Promise.resolve(null);
-      var mine = hidden[id] = ++tick; delete notGone[id]; delete stuck[id]; noteLeaving(id, true); emit();
+      var mine = hidden[id] = ++tick; delete notGone[id]; delete notBack[id]; delete coming[id]; delete stuck[id]; noteLeaving(id, true); emit();
       return inTurn(id, async function () {
         if (hidden[id] !== mine) return null;                    // Undo was faster
         var was = rowOf(id), row = null;
@@ -329,9 +330,10 @@
     };
     // Undo: back in the list at once, and on the server as soon as the delete is through
     s.undrop = function (id) {
-      delete hidden[id]; delete notGone[id]; noteLeaving(id, false); var back = gone[id]; if (back && !rowOf(id)) rows.push(back); emit();
+      delete hidden[id]; delete notGone[id]; delete notBack[id]; noteLeaving(id, false); var back = gone[id]; if (back && !rowOf(id)) rows.push(back); emit();
       var mine = coming[id] = ++tick;      // until it is safe on the server again, closing the tab asks first
-      return inTurn(id, async function () { var row = gone[id]; try { if (row) { await insert(row); delete gone[id]; } } catch (e) { rows = rows.filter(function (x) { return x.id !== id; }); throw e; } finally { if (coming[id] === mine) delete coming[id]; if (row) emit(); } });
+      return inTurn(id, async function () { var row = gone[id]; try { if (row) { await insert(row); delete gone[id]; } } catch (e) { notBack[id] = e; emit(); throw e; }      // it stays in the list with the reason, and closing the tab still asks
+        if (coming[id] === mine) delete coming[id]; if (row) emit(); });
     };
     s.reload = async function () { var got = await readAll(sb, uid); rows = got.filter(function (r) { return !gone[r.id]; });      // a reading that started before a delete still has the job
       if (rows.length) columns = hasColumns(rows[0]); s.failed = false; emit(); };
@@ -344,9 +346,16 @@
         else if (left) Object.keys(left.jobs).forEach(function (id) { if (rowOf(id)) s.save(id, left.jobs[id], true).catch(function () {}); });
       } catch (e) {}
     }
+    // Another tab may still be at it, and may still be asked to undo it: wait a moment, and look at the note again right before the delete goes out.
+    function takeOver(id) {
+      var mine = hidden[id] = ++tick; look(); setTimeout(function () {
+        if (hidden[id] !== mine) return; delete hidden[id]; var still = null; try { still = JSON.parse(localStorage.getItem(LEAVING) || 'null'); } catch (e) {}
+        if (still && still.user === uid && still.ids[id]) s.drop(id).catch(function () {}); else s.reload().catch(emit);
+      }, 2500);
+    }
     if (!s.failed) try {      // a delete that a reload cut short is finished now
       var going = JSON.parse(localStorage.getItem(LEAVING) || 'null');
-      if (going && going.user === uid) Object.keys(going.ids).forEach(function (id) { if (Date.now() - going.ids[id] < 86400000 && rowOf(id)) s.drop(id).catch(function () {}); else noteLeaving(id, false); });
+      if (going && going.user === uid) Object.keys(going.ids).forEach(function (id) { if (Date.now() - going.ids[id] > 86400000 || !rowOf(id)) return noteLeaving(id, false); takeOver(id); });
     } catch (e) {}
     root.addEventListener('beforeunload', function (e) { if (Object.keys(stuck).some(function (id) { return over[id] && !hidden[id]; }) || Object.keys(coming).length) { e.preventDefault(); e.returnValue = ''; } });
     return s;

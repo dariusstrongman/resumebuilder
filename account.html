@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=20261230w">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=20261230s">
+    <link rel="stylesheet" href="/assets/account.css?v=20261230t">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230z">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
@@ -416,11 +416,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230r"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
-<script src="/assets/saved-resumes.js?v=20261230s"></script>
-<script src="/assets/jobs.js?v=20261230s"></script>
-<script src="/assets/jobs-page.js?v=20261230s"></script>
+<script src="/assets/saved-resumes.js?v=20261230t"></script>
+<script src="/assets/jobs.js?v=20261230t"></script>
+<script src="/assets/jobs-page.js?v=20261230t"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230a"></script>
-<script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230a"></script>
+<script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
 <script>
 (async function() {
@@ -1224,7 +1224,7 @@
                 readTexts([r.id]).then(jobsPage.refresh, function() {});
                 say('Your tailored resume is now with ' + ATSJobs.model.nameOf(j) + '.', [['Undo', function() { jobStore.save(j.id, { resumeId: o.had || '' }).catch(function() {}); writeOrders(readOrders().concat(Object.assign({}, o, { no: (o.no || []).concat(r.id) }))); }]]);
                 if (!told) bringResumesHome();
-            }, function(e) { writeOrders(readOrders().filter(function(x) { return x.job !== j.id; }).concat(o)); say('The resume was not put with the job yet. ' + ATSFriendlyError(e, 'save'), [['Try again', function() { link(o, j, r, told); }]]); });
+            }, function(e) { writeOrders(readOrders().filter(function(x) { return x.job !== j.id; }).concat(o)); say('The resume was not put with the job yet. ' + ATSFriendlyError(e, 'save'), [['Try again', function() { link(o, j, r, told); }]], true); });
         }
     }
     // back on this tab after an order in another one, or with the browser's Back button
@@ -1274,7 +1274,8 @@
     // ── JOBS (assets/jobs.js holds them, assets/jobs-page.js draws them) ──────────────────────────────────────────────
     // One line at the bottom of the screen says what just happened and offers Undo. It moves nothing on the page.
     var toast = document.getElementById('toast'), toastTimer = null;
-    function say(text, actions) {
+    // It has a close button. A word that only informs goes after 6 seconds, one with a way back after 10, a real trouble (stays) when it is closed or solved.
+    function say(text, actions, stays) {
         toast = toast || document.getElementById('toast');   // also when something speaks before this line was reached
         clearTimeout(toastTimer);
         toast.replaceChildren();
@@ -1284,9 +1285,10 @@
             b.onclick = function() { quiet(); a[1](); };
             toast.append(b);
         });
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'toast__x'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>'; x.onclick = quiet; toast.append(x);
         toast.classList.add('is-on');
-        wait();
-        function wait() { clearTimeout(toastTimer); toastTimer = setTimeout(function() { if (toast.matches(':hover') || toast.contains(document.activeElement)) wait(); else quiet(); }, actions && actions.length ? 10000 : 4000); }
+        if (!stays) wait();
+        function wait() { clearTimeout(toastTimer); toastTimer = setTimeout(function() { if (toast.matches(':hover') || toast.contains(document.activeElement)) wait(); else quiet(); }, actions && actions.length ? 10000 : 6000); }
     }
     function quiet() { clearTimeout(toastTimer); toast.classList.remove('is-on'); toast.replaceChildren(); }
     var canUse = ATSJobs.canUse(isPro) && !(planFailed && !isPro && !ATSJobs.canUse(false));

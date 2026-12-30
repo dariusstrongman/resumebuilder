@@ -219,6 +219,7 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .toast.is-on{visibility:visible}
 .toast span{padding:8px 0}
 .toast button{min-height:44px;padding:0;border:0;background:none;color:var(--act);font:700 15.5px/1.2 var(--f-text);cursor:pointer}
+.toast .toast__x{display:inline-flex;align-items:center;justify-content:center;width:36px;min-height:36px;margin:0 -10px 0 auto;color:inherit;opacity:.75}.toast .toast__x:hover{opacity:1}
 .toast button:hover{text-decoration:underline;text-underline-offset:4px}
 
 /* resumes tab: the list brings its own look (saved-resumes.css) */
@@ -337,7 +338,7 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
   .job-dlg__two{grid-template-columns:minmax(0,1fr);gap:0}
   .job-dlg__foot{padding:10px 18px max(12px,env(safe-area-inset-bottom))}
   .toast{width:calc(100vw - 24px);max-width:none;padding:6px 16px}
-  .toast span{flex:1 1 100%;padding:8px 0 0}
+  .toast span{flex:1 1 100%;padding:8px 34px 0 0}.toast .toast__x{position:absolute;top:4px;right:14px;margin:0}
   .plan-card{min-height:236px;padding:20px 18px}
   .plan-card .account-card__cta{width:100%;justify-content:center}
   .plan-card .account-card__ctas{width:100%}
