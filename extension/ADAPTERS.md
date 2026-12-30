@@ -47,6 +47,9 @@ Everything below is optional. Leave it out and the engine's own way is used.
 | `step()` | a form of several pages: a short name for the page showing now. When it changes, the new page is filled in |
 | `next(form)` | the "Next" or "Save and continue" button. Never the final one |
 | `done(form)` | true when this page has no open required field and shows no error |
+| `autopilot: false` | "You submit" only: the terms forbid sending by itself, a bot check stands on every form, or every form ends with something only a person can sign |
+| `receipt` | `'seen'` (a person has seen the real page after a send), `'reported'` (read in a project that sends there), or nothing: a guess. **A guess never becomes "Sent"**, the job says "Not confirmed" |
+| `receiptByKey: true` | the receipt is not under the job's own address, but the job number in it is unique over all companies |
 | `closed()` | true when the job is no longer open |
 | `refused()` | the page's own error text when it did not take an answer, otherwise `''` |
 | `held(text)` | only for a system that takes the application and THEN wants a code from the person's email or phone: its own words for that. The job becomes "Confirm with employer" and is never sent again |

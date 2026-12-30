@@ -23,8 +23,8 @@ globalThis.applyProof = (() => {
 
   function read(site, form) {
     const made = new URL(form), base = made.pathname.replace(/\/(apply|application)\/?$/, '').replace(/\/$/, '');
-    // the receipt of this job: under the job's own address, or on a page of the same site with the job's own number in it
-    const key = site.key?.(made), here = site.key?.(new URL(location.href));
+    // the receipt of this job: under the job's own address. A system whose job numbers are its own, over all companies, may say receiptByKey: then the number is enough
+    const key = site.receiptByKey && site.key?.(made), here = key && site.key(new URL(location.href));
     if (location.origin !== made.origin || !((location.pathname + '/').startsWith(base + '/') || (!!key && key === here))) return '';
     const text = words();
     if (!text || NOT.test(text)) return '';
