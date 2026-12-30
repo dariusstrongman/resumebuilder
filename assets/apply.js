@@ -62,7 +62,7 @@
     function stopped(x) { return x.state === 'needs you' && x.code === 'stopped'; }
     // "Nothing was sent" is only true while the resume never left for the company's page
     function stopWords(x) { return !x || !x.fileOut ? 'Nothing was sent.' : x.why || 'Your application was not submitted. The company may already have your resume file.'; }
-    function state(x) { return busy[x.id] === 'send' && x.state === 'check' ? 'sending' : x.state; }
+    function state(x) { return busy[x.id] === 'send' && x.state === 'check' ? 'sending' : x.live && x.state === 'sending' ? 'needs you' : x.state; }
     function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : k ? [n(k, 'question') + ' left', 'you'] : WORDS[state(x)]; }
     // what only the person can answer, one after the other: { q } a question or { a } a text to agree to
     function todo(x) { if (['queued', 'working', 'check'].indexOf(state(x)) < 0) return []; var d = draft(x); return (x.asks || []).filter(function (q) { return !d.done[q.ask]; }).map(function (q) { return { q: q }; }).concat((x.agrees || []).filter(function (a) { return !d.done[a.id + a.text]; }).map(function (a) { return { a: a }; })); }
