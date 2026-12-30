@@ -257,7 +257,7 @@
       }); }
       if (!url) add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()));
       else if (!pro) { add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()), out('jf-second', 'Open the application', url)); if (promise()) under.append(el('p', 'jf-small', 'Pro fills it in for you.')); }
-      else { var b = button('submit-btn', o.auto && o.auto() && resume && o.store ? 'Approve and send' : 'Apply', function () { apply(b, under, j, r, url, resume); }); if (note[j.id] === 'auto') { b.disabled = true; b.textContent = 'Approved'; } add(main, b, tailorB('jf-second', 'Tailor it to this job first' + o.price()), el('span', 'jf-small', o.cost())); }
+      else { var b = button('submit-btn', o.auto && o.auto() && resume && o.store ? 'Approve for today' : 'Apply', function () { apply(b, under, j, r, url, resume); }); if (note[j.id] === 'auto') { b.disabled = true; b.textContent = 'Approved'; } add(main, b, tailorB('jf-second', 'Tailor it to this job first' + o.price()), el('span', 'jf-small', o.cost())); }
       if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'Check it\u2019s still open: we could not tell from here.'));
       add(bar, main, under); if (note[j.id]) after(under, j, url, resume); return bar;
     }
@@ -274,7 +274,7 @@
     async function apply(b, under, j, r, url, resume) {
       if (o.auto && o.auto() && resume && o.store) {       // Autopilot, switched on by the person: this press is their yes for this one job
         b.disabled = true; b.textContent = 'Approving'; var sentOff = false; try { sentOff = await o.auto().send(await forJob(j, r, url, resume)); } catch (e) { o.say('That did not work. Nothing was sent.'); }
-        b.disabled = sentOff; b.textContent = sentOff ? 'Approved' : 'Approve and send'; if (sentOff) { note[j.id] = 'auto'; after(under, j, url, resume); } return;
+        b.disabled = sentOff; b.textContent = sentOff ? 'Approved' : 'Approve for today'; if (sentOff) { note[j.id] = 'auto'; after(under, j, url, resume); } return;
       }
       if (canFill(r) && resume && o.store) {
         b.disabled = true; b.textContent = 'Filling it in'; var answer = null;
@@ -287,7 +287,7 @@
     }
     function after(under, j, url, resume) {
       var how = note[j.id], d = el('div', 'jf-after');
-      if (how === 'auto') add(d, el('b', '', 'Approved'), el('p', '', 'Autopilot sends it in its own window. It counts as sent only when the company\u2019s page confirms it. You can follow it in My jobs.'));
+      if (how === 'auto') add(d, el('b', '', 'Approved'), add(el('p', '', 'We read the form first. '), (function () { var a = el('a', '', 'Answer today\u2019s questions in My jobs'); a.href = '#jobs'; return a; })(), ', then it goes. It counts as sent only when the company\u2019s page confirms it.'));
       else if (how === 'filled' || how === 'ask') add(d, el('b', '', how === 'ask' ? 'Answer the small ATSHack window to go on' : 'The application is open and filled in'), el('p', '', 'Check every answer, then send it on the company\u2019s page. Nothing is sent until you press their button.'));
       else {
         add(d, el('b', '', how === 'link' ? 'We could not fill this one in' : 'The application is in a new tab'), add(el('p', '', o.store ? 'Send it there, then tell us here. ' : 'Send it there. '), out('', 'Open it again', url)));

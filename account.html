@@ -1300,8 +1300,8 @@
         // Autopilot (assets/autopilot.js): off until window.ATS_AUTOPILOT is set in the head of this page. Then the choice, "Needs you" and what was sent appear.
         if (window.ATS_AUTOPILOT && isPro && canUse && !jobStore.failed) try {
             await new Promise(function(yes, no) { var j = document.createElement('script'); j.src = '/assets/autopilot.js?v=1230a'; j.onload = yes; j.onerror = no; document.head.append(j); });
-            var needs = document.createElement('section'); needs.className = 'account-section part ap-needs'; needs.hidden = true; document.getElementById('jobsHome').prepend(needs);
-            autopilot = ATSAutopilot.mount({ choice: feed.choice, needs: needs, store: jobStore, tell: ATSJobFeed.tell, packet: feed.packet, day: feed.day, nameOf: ATSJobs.model.nameOf, page: ATSJobFeed.extension.page, say: say, fmtDate: fmtDate, onChange: function() { feed.redraw(); jobsPage.draw(); } });
+            var needs = document.createElement('section'), questions = document.createElement('section'); needs.className = 'account-section part ap-needs'; questions.className = 'account-section part ap-questions'; needs.hidden = questions.hidden = true; document.getElementById('jobsHome').prepend(questions, needs);
+            autopilot = ATSAutopilot.mount({ choice: feed.choice, needs: needs, questions: questions, store: jobStore, tell: ATSJobFeed.tell, packet: feed.packet, day: feed.day, nameOf: ATSJobs.model.nameOf, page: ATSJobFeed.extension.page, say: say, fmtDate: fmtDate, onChange: function() { feed.redraw(); jobsPage.draw(); } });
             if (new URLSearchParams(window.location.search).get('autopilot') === 'daily') autopilot.look().then(function() { autopilot.daily(); });
         } catch (eAuto) { autopilot = null; }
         on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); });
