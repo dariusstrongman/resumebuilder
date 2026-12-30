@@ -226,7 +226,7 @@
      through; without it the old value comes back. Both reject, with message 'gone' or 'changed' when another tab was first. */
   function createStore(o) {
     var sb = o.sb, uid = o.user.id, rows = o.rows || [], over = {}, line = {}, view = [], hear = [], tick = 0, columns = rows.length ? hasColumns(rows[0]) : null;
-    var STASH = 'atsJobsUnsaved', stuck = {}, LEAVING = 'atsJobsLeaving', hidden = {}, gone = {}, notGone = {};
+    var STASH = 'atsJobsUnsaved', stuck = {}, LEAVING = 'atsJobsLeaving', hidden = {}, gone = {}, notGone = {}, coming = {};
     var s = { failed: !!o.error };
     function today() { return root.ATSDate.today(); }
     function rowOf(id) { return rows.filter(function (r) { return r.id === id; })[0]; }
@@ -318,7 +318,10 @@
       return inTurn(id, async function () {
         if (hidden[id] !== mine) return null;                    // Undo was faster
         var was = rowOf(id), row = null;
-        try { row = await erase(id); } catch (e) { if (hidden[id] === mine) { delete hidden[id]; notGone[id] = e; noteLeaving(id, false); emit(); } throw e; }
+        try { row = await erase(id); } catch (e) {
+          if (hidden[id] === mine) { delete hidden[id]; notGone[id] = e; noteLeaving(id, false); emit(); throw e; }
+          row = null;      // undone meanwhile, and nobody knows whether the delete went through: keep our copy, undrop() puts it back if it did
+        }
         gone[id] = row || was; delete over[id]; stash(); if (hidden[id] !== mine) return row;      // undone meanwhile: undrop() puts it back, the list keeps showing it
         rows = rows.filter(function (x) { return x.id !== id; }); delete hidden[id]; noteLeaving(id, false); emit();
         return row;
@@ -327,7 +330,8 @@
     // Undo: back in the list at once, and on the server as soon as the delete is through
     s.undrop = function (id) {
       delete hidden[id]; delete notGone[id]; noteLeaving(id, false); var back = gone[id]; if (back && !rowOf(id)) rows.push(back); emit();
-      return inTurn(id, async function () { var row = gone[id]; if (!row) return; try { await insert(row); delete gone[id]; } catch (e) { rows = rows.filter(function (x) { return x.id !== id; }); throw e; } finally { emit(); } });
+      var mine = coming[id] = ++tick;      // until it is safe on the server again, closing the tab asks first
+      return inTurn(id, async function () { var row = gone[id]; try { if (row) { await insert(row); delete gone[id]; } } catch (e) { rows = rows.filter(function (x) { return x.id !== id; }); throw e; } finally { if (coming[id] === mine) delete coming[id]; if (row) emit(); } });
     };
     s.reload = async function () { var got = await readAll(sb, uid); rows = got.filter(function (r) { return !gone[r.id]; });      // a reading that started before a delete still has the job
       if (rows.length) columns = hasColumns(rows[0]); s.failed = false; emit(); };
@@ -344,7 +348,7 @@
       var going = JSON.parse(localStorage.getItem(LEAVING) || 'null');
       if (going && going.user === uid) Object.keys(going.ids).forEach(function (id) { if (Date.now() - going.ids[id] < 86400000 && rowOf(id)) s.drop(id).catch(function () {}); else noteLeaving(id, false); });
     } catch (e) {}
-    root.addEventListener('beforeunload', function (e) { if (Object.keys(stuck).some(function (id) { return over[id] && !hidden[id]; })) { e.preventDefault(); e.returnValue = ''; } });
+    root.addEventListener('beforeunload', function (e) { if (Object.keys(stuck).some(function (id) { return over[id] && !hidden[id]; }) || Object.keys(coming).length) { e.preventDefault(); e.returnValue = ''; } });
     return s;
   }
 
