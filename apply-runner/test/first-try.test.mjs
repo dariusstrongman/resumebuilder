@@ -27,7 +27,8 @@ async function setup({ minutes = 20, only = null } = {}) {
   const company = await fake.start(), engine = await loadEngine(fake.ENGINE), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dash-')), ways = new Map(), secret = randomBytes(32).toString('hex'), notes = [], asked = [];
   const store = new Store(path.join(dir, 'queue.db'), new Box(randomBytes(32).toString('hex')), engine, { switches: { greenhouse: { server: 'on', why: 'test' } }, modes: { review: { open: true } }, stopFile: path.join(dir, 'STOP') });
   const runner = new Runner({ store, engine, chromium, ways: (id) => ways.get(id) || null, trust: 'fake', name: 'dash', slots: 1, perHost: 1, mostWaiting: 2, holdMs: 45000, temp: path.join(dir, 'temp'), sandbox: process.getuid() !== 0, hooks: { error: (error) => errors.push(String(error.stack || error)) } });
-  const web = dashboard({ store, runner, secret, ways }), inner = temp('in') + '.sock'; await web.listen(inner); runner.start();
+  const other = new Store(path.join(dir, 'other.db'), store.box, engine);
+  const web = dashboard({ store, beside: other, runner, secret, ways }), inner = temp('in') + '.sock'; await web.listen(inner); runner.start();
   const get = async (url, { headers }) => { asked.push(url); const user = users[headers.Authorization.slice(7)]; return user ? Response.json(user) : new Response('{}', { status: 401 }); };
   const front = door({ who: supabase({ url: 'https://supabase.example', key: 'public', get, keep: 0 }), runner: inner, secret, real: true, only, ports: true, folder: dir, minutes, dial: async () => net.connect(company.port, '127.0.0.1'), note: (what) => notes.push(what) });
   await front.listen(0); const port = front.server.address().port;
@@ -35,7 +36,7 @@ async function setup({ minutes = 20, only = null } = {}) {
   const apply = (who, n, more = {}) => { const { match, place, ...raw } = application('greenhouse', n); return call(who, 'POST', 'jobs', { facts: FACTS, applications: [{ ...raw, show: { place: 'Dallas, TX', pay: '$22', feed: 'f' + n }, mode: 'review', ...more }] }); };
   const card = async (who, n) => (await call(who, 'GET', 'jobs')).jobs?.find((each) => each.id === uuid(n)), comes = (who, n, states, ms = 45000) => until(async () => { await sleep(700); const now = await card(who, n); return now && states.includes(now.state) && (now.state !== 'needs you' || now.live || now.why) && now; }, ms);
   const send = async (who, n, more = {}) => { const now = await card(who, n); return call(who, 'POST', `jobs/${uuid(n)}/send`, { seen: now.seen, answers: Object.fromEntries(now.asks.map(({ ask, options, kind }) => [ask, kind === 'many' ? [options[0]] : options[0] || 'Yes'])), agreed: Object.fromEntries(now.agrees.map(({ id, kind, options }) => [id, kind === 'tick' ? true : kind === 'sign' ? 'Robin Vale' : options[0]])), ...more }); };
-  return { at: `http://127.0.0.1:${port}`, company, store, runner, ways, front, notes, asked, dir, inner, secret, call, apply, card, comes, send, async shut() { await runner.stop(); web.stop(); front.stop(); company.stop(); store.db.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
+  return { at: `http://127.0.0.1:${port}`, company, store, other, runner, ways, front, notes, asked, dir, inner, secret, call, apply, card, comes, send, async shut() { await runner.stop(); web.stop(); front.stop(); company.stop(); store.db.close(); other.db.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
 }
 const WITHOUT = { answers: application('greenhouse', 5000).answers.filter(({ ask }) => !/sponsorship/.test(ask)) };   // one question stays open
 
@@ -66,7 +67,7 @@ const cases = {
       t.ok(kinds.every((each) => each === 401), 'without a good sign-in: 401', kinds);
       const off = [await w.call(EVE, 'GET', 'status'), await w.call(EVE, 'GET', 'jobs'), await w.apply(EVE, 5101)];
       t.ok(off[0].on === false && off[1].status === 403 && off[1].reason === 'off' && off[2].status === 403 && !w.ways.size && !w.front.ways.size, 'a member without the mark, also one who wrote it into their own data: off', off.map(({ status }) => status));
-      const out = await w.call(EVE, 'DELETE', 'replies/55555555-5555-4555-8555-555555555555'), other = await w.call(EVE, 'GET', 'replies'); t.ok(out.status === 200 && out.ok === true && out.reason === 'gone' && other.status === 403, 'but they can still remove one application', [out, other]);
+      const removed = await w.call(EVE, 'DELETE', 'replies/55555555-5555-4555-8555-555555555555'), closed = await w.call(EVE, 'GET', 'replies'); t.ok(removed.status === 200 && removed.ok === true && removed.reason === 'gone' && closed.status === 403, 'but they can still remove one application', [removed.status, closed.status]);
       t.ok((({ on, only }) => on === true && only === null)(await w.call(ANN, 'GET', 'status')), 'the chosen member: on, for every job');
       const other = await w.call(ANN, 'GET', 'status', undefined, { origin: 'https://evil.example' }), pre = await w.call('', 'OPTIONS', 'jobs');
       t.ok(other.status === 403 && !other.headers['access-control-allow-origin'] && pre.status === 200 && pre.headers['access-control-allow-origin'] === SITE, 'only our own site may ask');
@@ -124,6 +125,47 @@ const cases = {
       const cut = await w.comes(ANN, 5902, ['needs you', 'not confirmed', 'sent']); await sleep(6000);
       const more = await w.call(ANN, 'POST', `jobs/${uuid(5902)}/send`, { seen: 'x', answers: {}, agreed: {} }), twice = await w.apply(ANN, 5902, { id: uuid(95902) }), end = await w.comes(ANN, 95902, ['needs you', 'check', 'sent']);
       t.ok(cut?.state === 'not confirmed' && !/not submitted|nothing was sent/i.test(cut.why) && !more.ok && end?.code === 'duplicate' && !w.company.count(5902), 'the browser dies after "submitting" is written down and before the click: unclear, and never a second time', [cut?.state, cut?.why, more, twice.refused, end?.code]);
+    } finally { await w.shut(); }
+  },
+  async 'taken out'() {   // in every state: it stops first, then nothing that names it is left in either file, and what was sent is never sent twice
+    const w = await setup(); try { let n = 700000; const halt = path.join(w.dir, 'STOP');
+      const step = (n) => w.store.get('select step, wait, live from jobs where id = ?', uuid(n)), at = (n, want) => until(() => step(n)?.step === want, 20000);
+      const files = [['queue', w.store], ['other', w.other]], left = (n) => files.flatMap(([name, { db }]) => db.prepare("select name from sqlite_master where type = 'table'").all().flatMap(({ name: table }) => { const cols = db.prepare('select name from pragma_table_info(?)').all(table).map((each) => each.name).filter((each) => /^(id|job)$/.test(each)); return cols.filter((col) => db.prepare(`select 1 from ${table} where ${col} = ?`).get(uuid(n))).map((col) => `${name}.${table}.${col}`); })).filter((each) => !/events/.test(each));
+      const answers = {}, check = (moment, got, want, sends) => { answers[moment] = got; const now = left(n); t.ok(got.ok === true && (want instanceof RegExp ? want.test(got.sent) : got.sent === want) && !now.length && w.company.count(n) === sends && !w.runner.sessions.has(uuid(n)), `taken out: ${moment}`, [{ ok: got.ok, reason: got.reason, sent: got.sent, file: got.file }, now, w.company.count(n)]); };
+      for (const moment of ['queued', 'opening', 'filling', 'waiting for answers', 'stopped', 'its page open for them', 'Send pressed, queued', 'Send pressed, filling', 'the moment before the click', 'the company has it', 'unconfirmed', 'sent']) {
+        n += 1; let got; const go = async () => { got = await w.call(ANN, 'DELETE', 'replies/' + uuid(n)); }; w.store.run('delete from claims'); w.store.run('update people set day_limit = 100');
+        if (/queued/.test(moment) && !/Send/.test(moment)) fs.writeFileSync(halt, '');
+        if (moment === 'its page open for them') w.company.plan[n] = { go: 'thanks', tail: '<iframe title="checkbox" src="https://www.recaptcha.net/recaptcha/enterprise/anchor?x=1" width="300" height="90"></iframe>' };
+        await w.apply(ANN, n); w.other.replies.add(ANN, { id: uuid(n), title: 'Cook', company: 'Rosa' }, 'person');
+        if (moment === 'queued') { await go(); fs.rmSync(halt); check(moment, got, '', 0); continue; }
+        if (/^(opening|filling)$/.test(moment)) { await at(n, moment); await go(); await sleep(3000); check(moment, got, '', 0); continue; }
+        if (moment === 'its page open for them') { await until(() => step(n)?.live, 30000); const was = step(n); await go(); await sleep(1500); check(moment + (was?.live ? '' : ' (it never opened)'), was?.live ? got : {}, '', 0); continue; }
+        if (moment === 'stopped') { await at(n, 'filling'); await w.call(ANN, 'POST', 'stop'); await at(n, 'needs'); await go(); check(moment, got, '', 0); continue; }
+        await w.comes(ANN, n, ['check']); if (moment === 'waiting for answers') { await go(); check(moment, got, '', 0); continue; }
+        if (moment === 'Send pressed, queued') fs.writeFileSync(halt, '');
+        let done; const over = new Promise((yes) => { done = yes; });
+        if (moment === 'the moment before the click') w.runner.hooks.submitting = async () => { w.runner.hooks.submitting = null; const going = go().then(done); await sleep(300); void going; };
+        if (moment === 'the company has it') w.company.onPost = async () => { w.company.onPost = null; go().then(done); await sleep(300); };
+        if (moment === 'unconfirmed') w.runner.hooks.submitting = async (session) => { w.runner.hooks.submitting = null; await session.browser.close(); };
+        await w.send(ANN, n);
+        if (moment === 'Send pressed, queued') { await go(); fs.rmSync(halt); await sleep(3000); check(moment, got, '', 0); }
+        if (moment === 'Send pressed, filling') { await at(n, 'filling'); await go(); await sleep(3000); check(moment, got, '', 0); }
+        if (moment === 'the moment before the click') { await over; await sleep(2000); check(moment, got, '', 0); }
+        if (moment === 'the company has it') { await over; check(moment, got, /yes|maybe/, 1); }
+        if (moment === 'unconfirmed') { await w.comes(ANN, n, ['not confirmed']); await go(); check(moment, got, 'maybe', 0); }
+        if (moment === 'sent') { await w.comes(ANN, n, ['sent']); await go(); check(moment, got, 'yes', 1); }
+        if (/the company has it|unconfirmed|^sent/.test(moment)) { const before = w.company.count(n); await w.apply(ANN, n, { id: uuid(n + 90000) }); const end = await w.comes(ANN, n + 90000, ['needs you', 'check', 'sent']); t.ok(end?.code === 'duplicate' && w.company.count(n) === before, `${moment}: taken out, and never sent a second time`, [end?.state, end?.code]); await w.call(ANN, 'DELETE', 'replies/' + uuid(n + 90000)); }
+      }
+    } finally { await w.shut(); }
+  },
+  async 'a code after Send'() {   // the company emails a code once it has the form: the card has to say so, and offer its page
+    const w = await setup(); try {
+      w.company.plan[710001] = { tail: '<script>addEventListener("submit", (event) => { const code = document.getElementById("security-input-0"); if (code?.value.length === 6) { document.getElementById("email-verification").remove(); return; } event.preventDefault(); event.stopImmediatePropagation(); if (!code) document.querySelector("form button[type=submit]").insertAdjacentHTML("beforebegin", "<fieldset id=email-verification><label for=security-input-0>Security code</label><input id=security-input-0></fieldset>"); }, true);</script>' };
+      await w.apply(ANN, 710001); await w.comes(ANN, 710001, ['check']); await w.send(ANN, 710001);
+      const now = await w.comes(ANN, 710001, ['needs you', 'sent', 'not confirmed']), link = await w.call(ANN, 'POST', `jobs/${uuid(710001)}/live`, {});
+      t.ok(now?.state === 'needs you' && now.live && now.code === 'code' && link.ok && /live#/.test(link.url) && !w.company.count(710001), 'a code after Send: the card says "needs you" and its page can be opened', [now?.state, now?.code, now?.live, link.ok]);
+      const { page } = w.runner.sessions.get(uuid(710001)); await page.fill('#security-input-0', '123456'); await page.click('form button[type=submit]'); const end = await w.comes(ANN, 710001, ['sent', 'not confirmed'], 60000);
+      t.ok(end?.state === 'sent' && w.company.count(710001) === 1, 'the person enters it and sends: confirmed, arrived once', [end?.state, end?.code, w.company.count(710001)]);
     } finally { await w.shut(); }
   },
   async 'two presses and a long answer'() {

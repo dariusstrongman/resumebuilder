@@ -14,8 +14,8 @@ export class Replies {
   }
   open({ id, person, what }) { const { box } = this.store; return { ...box.open(box.key('person', person), 'applied|' + id, what), id, person }; }
   save({ id, person, ...what }) { const { box } = this.store; this.store.run('insert into applied values (?, ?, ?) on conflict (person, id) do update set what = excluded.what', id, person, box.seal(box.key('person', person), 'applied|' + id, what)); }
-  row(person, id) { const row = this.store.get('select * from applied where person = ? and id = ?', person, id); return row && this.open(row); }
-  rows(person) { return (person ? this.store.all('select * from applied where person = ?', person) : this.store.all('select * from applied')).map((row) => this.open(row)); }
+  row(person, id) { const row = this.store.get('select * from applied where person = ? and id = ?', person, id); try { return row && this.open(row); } catch (_) { return undefined; } }
+  rows(person) { return (person ? this.store.all('select * from applied where person = ?', person) : this.store.all('select * from applied')).flatMap((row) => { try { return [this.open(row)]; } catch (_) { return []; } }); }   // one that can't be read is passed over
   // by: 'server' = we read the company's confirmation, 'person' = they told us
   add(person, { id, title, company, place = '', sentAt }, by) {
     const now = this.store.now(), at = Math.min(now, Number.isFinite(sentAt) && sentAt > now - KEEP ? Math.round(sentAt) : now), what = { title: text(title, 200), company: text(company, 200), place: text(place, 100) }, old = this.row(person, id);
@@ -50,8 +50,8 @@ export class Replies {
     const [status, status_by, status_at, ask_at, asked, reason] = last, next = { ...row, status, status_by, status_at, ask_at, asked, reason, before };
     this.save(next); return { ok: true, job: this.card(next) };
   }
-  remove(person, id) { const row = this.row(person, id); return !!row && this.fold([row]); }
-  forget(person) { this.fold(this.rows(person)); }
+  remove(person, id) { const row = this.row(person, id); if (row) this.fold([row]); return !!row || this.store.run('delete from applied where person = ? and id = ?', person, id).changes > 0; }
+  forget(person) { this.fold(this.rows(person)); this.store.run('delete from applied where person = ?', person); }   // also what can't be read
   old(now = this.store.now()) { this.fold(this.rows().filter((row) => row.sent_at < now - KEEP)); }
   // what goes leaves a bare count, like the records in track.mjs
   fold(rows) {

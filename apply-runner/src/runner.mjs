@@ -52,7 +52,7 @@ export class Runner {
   pulse() {
     const all = [...this.sessions.values()], kept = new Set(this.store.beat(all.map((each) => each.held)));
     for (const each of all) if (!kept.has(each.held)) each.drop('lost');   // we were away too long and somebody else has it. Hands off
-    this.store.recover();
+    this.store.recover(); this.store.clearStopped();
     if (!this.purged || Date.now() - this.purged > 60000) { this.purged = Date.now(); this.store.purge(); this.sweep(); }
   }
   async slot() {

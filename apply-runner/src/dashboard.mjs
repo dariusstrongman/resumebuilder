@@ -17,13 +17,21 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const KIND = { tick: 'tick', pick: 'choice', sign: 'sign' }, STATE = { waiting: 'queued' };
 
 // ways: the open ways to real jobs by job id, filled from what the door says. null: against the fake company only
-export function dashboard({ store, beside = null, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, site = 'https://www.atshack.com' }) {
+export function dashboard({ store, beside = null, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, stopMs = 12000, site = 'https://www.atshack.com' }) {
+  // taken out by the person: it stops, we see that it has stopped, and only then it goes. all: also the line in "Did they get back to you?"
+  async function takeOut(person, id, all = true) {
+    const idle = store.takeOut(person, id), busy = () => runner?.sessions.get(id);
+    if (!idle || busy()) { busy()?.watch?.(); for (const end = Date.now() + stopMs; Date.now() < end && (busy() || !store.stopped(person, id)); ) await new Promise((done) => setTimeout(done, 100)); if (busy()) return { ok: false, reason: 'closing' }; }
+    const got = store.clear(person, id, all); if (!beside || !got.ok) return got;
+    beside.takeOut(person, id); const other = beside.clear(person, id, all);   // practice and real jobs stand in two files
+    return !other.ok || other.reason ? { ...got, ...(other.ok ? {} : other) } : got.reason ? other : got;
+  }
   const tickets = new Map(), pass = Buffer.from(secret);
   if (pass.length < 32) throw new Error('The secret between the door and the runner is too short');
   runner.address ||= 'here';   // a page that waits for its person is marked with where it is open. There is only one place
   const card = ({ row, job }) => {
     const live = !!row.live && row.wait === 'live' || row.step === 'held' && !!row.live, ready = row.wait === 'review' && !row.go;
-    const state = ready ? 'check' : row.go !== null && !store.engine.DONE.has(row.step) || row.step === 'SUBMITTING' && !live ? 'sending' : live && row.step !== 'held' ? 'needs you' : store.engine.STATE[row.step] || 'working';
+    const state = ready ? 'check' : live && row.step !== 'held' ? 'needs you' : row.go !== null && !store.engine.DONE.has(row.step) || row.step === 'SUBMITTING' ? 'sending' : store.engine.STATE[row.step] || 'working';
     const said = { id: row.id, ...(job.feed === undefined ? {} : { feed: job.feed }), title: job.title, company: job.company, place: job.place || '', pay: job.pay || '', link: job.site.form, resume: '', tailored: null, state: STATE[state] || state, code: row.code, why: job.why || '', proof: row.step === 'sent' ? job.proof || '' : '',
       at: row.ended_at || row.queued_at, seen: '', rows: [], asks: [], agrees: [], picture: ready && !!store.get('select 1 from shots where job = ?', row.id), live, step: row.step === 'SUBMITTING' ? 'submit' : job.fileOut && row.step === 'filling' ? 'attach' : row.step === 'filling' ? 'fill' : ['queued', 'opening'].includes(row.step) ? 'open' : '', copy: row.copy !== null && store.engine.DONE.has(row.step) && row.step !== 'needs', fileOut: job.fileOut || 0 };
     const packet = store.read(row).packet(); said.resume = packet?.resume?.name || '';
@@ -99,7 +107,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       if (what === 'replies') {   // "Did they get back to you?" (replies.mjs)
         const { replies } = store, ok = (got) => reply(200, got);
         if (method === 'GET' && !id) return ok({ ok: true, jobs: replies.list(person) });
-        if (method === 'DELETE' && UUID.test(id)) return ok(store.removeSent(person, id));
+        if (method === 'DELETE' && UUID.test(id)) return ok(await takeOut(person, id));
         const said = await body(request, 3000);
         if (method === 'POST' && !id) return UUID.test(said.id || '') ? ok(replies.add(person, { id: said.id.toLowerCase(), title: said.title, company: said.company, place: said.place, sentAt: said.appliedAt }, 'person')) : reply(400, { ok: false, reason: 'fields' });
         if (method === 'POST' && UUID.test(id)) return ok(said.undo === true ? replies.undo(person, id) : replies.set(person, id, said.status));
@@ -122,7 +130,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       }
       const held = store.one(id, person);
       if (!held) return reply(404, {});
-      if (method === 'DELETE' && !part) return reply(200, { ok: store.remove(person, id) });
+      if (method === 'DELETE' && !part) return reply(200, await takeOut(person, id, false));
       if (method === 'GET' && !part) return reply(200, { ok: true, link: held.job.site.form, card: card(held) });
       if (method === 'POST' && part === 'later') return reply(200, { ok: true });
       if (method === 'POST' && part === 'effort') { const { seconds, taps } = await body(request, 2000); store.effort(person, id, { seconds: Math.min(120, +seconds || 0), taps: Math.min(500, +taps || 0) }); return reply(200, { ok: true }); }

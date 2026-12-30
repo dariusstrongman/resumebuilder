@@ -340,7 +340,7 @@ export class Store {
   }
   stopAll(person) {
     this.step(() => {
-      this.run(`update jobs set stop = 1 where person = ? and (step in ${LIVE} or step = 'needs' and live != '')`, person);
+      this.run(`update jobs set stop = max(stop, 1) where person = ? and (step in ${LIVE} or step = 'needs' and live != '')`, person);
       for (const row of this.all("select * from jobs where person = ? and step = 'queued'", person)) {
         const held = this.read(row);
         this.run("update jobs set runner = 'stop', lease = ? where id = ?", this.now() + this.lease, row.id);
@@ -349,18 +349,33 @@ export class Store {
       }
     });
   }
-  // "Remove this application" from the list of what they applied to: everything that names it, in one step. What is still open or on its way out is not touched.
-  // Only the bare count stays, and the mark that keeps us from sending the same job twice
-  removeSent(person, id) {
-    return this.step(() => {
-      if (this.get(`select 1 from jobs where id = ? and person = ? and step in ${LIVE}`, id, person)) return { ok: false, reason: 'open' };
-      const known = this.replies.remove(person, id);   // not here, or the second time: gone is gone
-      if (this.run("delete from jobs where id = ? and person = ? and step in ('sent','unconfirmed','held')", id, person).changes) this.fold('job = ?', this.box.mark(person, 'effort|' + id));
-      this.run('delete from presses where job = ? and person = ?', id, person); return known ? { ok: true } : { ok: true, reason: 'gone' };
-    });
-  }
   remove(person, id) {
     if (this.run("update jobs set stop = 1 where id = ? and person = ? and step in ('opening','filling') and wait != ''", id, person).changes) return true;   // its page is still open for them: the runner closes it first
     return this.step(() => { const gone = this.run(`delete from jobs where id = ? and person = ? and step not in ${LIVE}`, id, person).changes === 1; if (gone) this.fold('job = ?', this.box.mark(person, 'effort|' + id)); return gone; });
   }
+  // ---- one application taken out by the person ----
+  // It stops first, whatever it is doing, and goes only when nobody works on it any more. stop = 2 stays with the row until then, so it also goes after a crash or when nobody waits for it
+  takeOut(person, id) {
+    return this.step(() => {
+      this.run(`update jobs set stop = 2 where id = ? and person = ? and (step in ${LIVE} or live != '')`, id, person);
+      return !this.get('select 1 from jobs where id = ? and person = ? and stop = 2', id, person);   // true: nothing is running
+    });
+  }
+  // everything that names it: the job with its files and answers, the press, and (all) the line in "Did they get back to you?". A bare count stays, and the mark that keeps us from sending the same job twice.
+  // sent: what can't be taken back. 'yes', 'maybe' (nobody saw the company's confirmation) or ''
+  clear(person, id, all = true) {
+    return this.step(() => {
+      const row = this.get('select step, live from jobs where id = ? and person = ?', id, person), line = this.replies.row(person, id);
+      if (row && (row.live || /^(opening|filling|SUBMITTING)$/.test(row.step))) return { ok: false, reason: 'closing' };
+      const sent = /^(sent|held)$/.test(row?.step) || line?.by === 'server' ? 'yes' : row?.step === 'unconfirmed' ? 'maybe' : '';
+      let file = false; try { file = !!row && !!this.one(id, person)?.job.fileOut; } catch (_) { /* it goes anyway */ }   // the company may have the resume although nothing was sent
+      const mine = all && this.replies.remove(person, id), job = this.run('delete from jobs where id = ? and person = ?', id, person).changes;
+      const press = all || !line ? this.run('delete from presses where job = ? and person = ?', id, person).changes : 0;
+      if (job) this.fold('job = ?', this.box.mark(person, 'effort|' + id));
+      return mine || job || press ? { ok: true, sent, file } : { ok: true, sent, file, reason: 'gone' };   // not here, or the second time: gone is gone
+    });
+  }
+  stopped(person, id) { return !this.get(`select 1 from jobs where id = ? and person = ? and (step in ${LIVE} or live != '')`, id, person); }
+  // the ones that had to stop first and have stopped now
+  clearStopped() { for (const { id, person } of this.all(`select id, person from jobs where stop = 2 and step not in ${LIVE} and live = ''`)) this.clear(person, id); }
 }
