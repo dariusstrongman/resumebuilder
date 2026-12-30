@@ -260,7 +260,7 @@
       } else if (s === 'code') typeCode(x, c, h, facts, co);
       else if (s === 'checking') {
         words('Checking the code'); var one = el('ol', 'ap-steps'), li = el('li', 'is-now', 'Waiting for ' + co + '\u2019s answer'); li.setAttribute('aria-current', 'step'); one.append(li);
-        add(c, h, facts, one, el('p', '', 'This usually takes a few seconds. A slow page can take a little over a minute.'), el('p', '', 'You can leave this page. The answer will be here.'));
+        add(c, h, facts, one, el('p', '', 'This usually takes a few seconds. If the company\u2019s page is slow, it can take some minutes.'), el('p', '', 'You can leave this page. The answer will be here.'));
       } else if (late(x)) {
         words('The code was not typed in time'); add(c, h, facts, el('p', '', x.why || 'Not sent. The code was not typed in time.'), el('p', '', x.canAgain ? 'Your answers are kept. Start again and they email you a new code.' : 'You can still apply on their page. The form there starts empty.'), add(acts, x.canAgain ? button('submit-btn', 'Start again', function (b) { newCode(b, x); }) : url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), !x.canAgain && button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Take it out', function () { settle(x, false); })));
       } else if (x.live) {
