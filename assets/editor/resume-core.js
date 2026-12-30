@@ -293,7 +293,7 @@ const headFits = (l, a) => textWidth(l.t, a.body, true) + (l.detail ? textWidth(
 // two words are held together with a hard space, which setRef reads as a plain one). Same rule as builder-app/src/house/spec.ts.
 function lineWords(text, size, room) {
   const out = []; let words = 0, used = 0, gap = 0, open = false;
-  for (const word of text.split(/( )/)) for (const part of word.split(/(?<=[^\W\d_]-)(?=[^\W\d_])/u)) {
+  for (const word of text.split(/( )/)) for (const part of word.replace(/([^\W\d_]-)(?=[^\W\d_])/gu, '$1\u0000').split('\u0000')) {
     if (!part) continue;
     const step = textWidth(part, size);
     if (part === ' ') { gap += step; open = false; continue; }
