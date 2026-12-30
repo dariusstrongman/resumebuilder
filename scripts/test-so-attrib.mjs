@@ -36,7 +36,7 @@ function boot(search, store = {}, now = NOW, { referrer = '', land = '/', naviga
       removeItem: (key) => { delete store[key]; },
     },
     location: new URL(land + search, 'https://www.atshack.com'),
-    document: { referrer, getElementById: (id) => elements[id] ?? null, querySelectorAll: () => [], addEventListener() {} },
+    addEventListener() {}, document: { documentElement: { style: { setProperty() {} }, setAttribute() {}, removeAttribute() {} }, referrer, getElementById: (id) => elements[id] ?? null, querySelectorAll: () => [], addEventListener() {} },
     navigator, URL, URLSearchParams, Date: { now: () => now }, setInterval() {},
     SelfOperate: { existing: true },
     fetch: (url, init) => { calls.push([url, init]); return new Promise(() => {}); },

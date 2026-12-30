@@ -94,6 +94,9 @@ export async function checkOrder(ticket) {
 }
 
 async function pickUpLate(ticket, started, lost = false) {
+  try { return await waitForLate(ticket, started, lost); } finally { window.dispatchEvent(new CustomEvent('atshack:tailor-late-end')); }
+}
+async function waitForLate(ticket, started, lost) {
   window.dispatchEvent(new CustomEvent('atshack:tailor-late', { detail: { lost } }));
   while (Date.now() - started < LATE_GIVE_UP_MS) {
     await new Promise((resolve) => setTimeout(resolve, LATE_POLL_MS));
@@ -140,14 +143,25 @@ export async function requestTailoring(order) {
   }
   const started = Date.now();
   const key = sumOf(body), before = readOrder();
-  if (before?.open && before.key === key && started - before.at < 10 * 60 * 1000) {
-    const answer = await askOnce(before.ticket);
-    if (answer?.resume_text) { noteOrder({ ...before, open: false }); return keepGapTicket(answer, body, before.ticket); }
+  // The same order again (a refresh, a second press) while it is not known how it ended. The server keeps an answer for 30 minutes.
+  if (before?.open && before.key === key && started - before.at < 30 * 60 * 1000) {
+    let answer = await askOnce(before.ticket);
+    // REATTACH: it can still be running, so this page waits for that one instead of sending a second
+    if (!answer && started - before.at < LATE_GIVE_UP_MS) {
+      markRun(true);
+      try { answer = await pickUpLate(before.ticket, before.at); } finally { markRun(false); }
+      if (answer.error === LATE_GIVE_UP_MESSAGE) return answer;
+    }
+    if (answer) noteOrder({ ...before, open: false });
+    if (answer?.resume_text) return keepGapTicket(answer, body, before.ticket);
+    if (answer && started - before.at < LATE_GIVE_UP_MS) return { error: answer.error };
   }
+  // RUNS_AT_ONCE: a code, a Pro plan, or a signed-in person whose plan could not be read. Every other order only asks for a checkout link.
+  const runs = !!(body.promo_code || window.isProUnderCap?.() || (body.user_id && window.planUnknown?.()));
   const ticket = body.include_cover_letter || body.promo_code || body.user_id || body.access_token ? resultTicket() : null;
   const late = () => ticket && Date.now() - started >= LATE_AFTER_MS;
-  if (ticket) { markRun(true); noteOrder({ ticket, key, at: started, open: true }); }
-  const settle = (answer) => { if (ticket && !(answer?.error === LATE_GIVE_UP_MESSAGE)) noteOrder({ ticket, key, at: started, open: false }); return answer; };
+  if (ticket && runs) { markRun(true); noteOrder({ ticket, key, at: started, open: true }); }
+  const settle = (answer) => { if (ticket && runs && !(answer?.error === LATE_GIVE_UP_MESSAGE)) noteOrder({ ticket, key, at: started, open: false }); return answer; };
   try {
     let sent;
     try {
@@ -155,12 +169,12 @@ export async function requestTailoring(order) {
     } catch (error) {
       // CHECKED_FIRST: a dropped line says nothing about an order the server runs at once (code, Pro): ask for the answer before saying anything.
       // A card order has only asked for its checkout link, so nothing ran and nothing was charged: say so now.
-      if (late() || (ticket && (body.promo_code || window.isProUnderCap?.()))) return settle(keepGapTicket(await pickUpLate(ticket, started, !late()), body, ticket));
+      if (ticket && runs) return settle(keepGapTicket(await pickUpLate(ticket, started, !late()), body, ticket));
       throw error;
     }
     const { response, result } = sent;
     keepGapTicket(result, body, ticket);
-    if (late() && (!result || response.status >= 500)) return settle(keepGapTicket(await pickUpLate(ticket, started), body, ticket));
+    if (runs && late() && (!result || response.status >= 500)) return settle(keepGapTicket(await pickUpLate(ticket, started), body, ticket));
     if (ticket && result && !result.gap) {
       // answered directly (result or error): drop the copy the server keeps under the ticket
       postTailor({ mode: 'tailor_result', result_ticket: ticket, discard: true }, CHECK_TIMEOUT_MS).catch(() => {});
@@ -230,6 +244,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
     const options = { job, cover: cover.checked, pages: form.querySelector('[name="page_pref"]:checked')?.value,
       email: email.value, promo };
     window.setTailorSubmitting(true);
+    if (!promo) await window.planAnswer?.();
     let progress;
     let resume;
     let leaving = false;

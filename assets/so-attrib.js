@@ -6,7 +6,7 @@
    - the menu bar is already in its scrolled look when the page comes back scrolled.
    - ATSFirstFrame.keep(element): called right after a part that scripts fill in (form, dashboard). */
 (function () {
-  var html = document.documentElement, nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  var html = document.documentElement, nav = (typeof performance !== 'undefined' && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
   var again = nav.type === 'reload', here = location.pathname + location.search + location.hash, KEEP = 'ats:keep:', Y = 'ats:y:' + here, MAX = 1500000;
   function store(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
@@ -27,7 +27,7 @@
     addEventListener('scroll', function () { if (scrollY > 24) let_go(); }, { passive: true });
     addEventListener('load', function () { setTimeout(let_go, 300); });
   }
-  var kept = [];
+  var kept = [], came = who();
   function freeze(el) {   // the element's HTML with what was typed and chosen written into it
     var copy = el.cloneNode(true), a = el.querySelectorAll('input,textarea,select'), b = copy.querySelectorAll('input,textarea,select');
     for (var i = 0; i < a.length; i++) {
@@ -42,11 +42,19 @@
     copy.querySelectorAll('[aria-invalid]').forEach(function (n) { n.removeAttribute('aria-invalid'); });
     return copy.innerHTML;
   }
+  // Only a page at rest is kept (12-29). Anything that was in the middle of something (a button switched off while it works, a wait) or that
+  // showed a problem is left out as a whole, so the next page starts fresh. When in doubt nothing is kept: a short redraw beats a dead button.
+  function seen(n) { return n.getClientRects().length > 0 && n.textContent.trim() !== ''; }
+  function unsettled(el) {
+    return !!el.querySelector('button:disabled:not([data-off-at-rest]), input[type=submit]:disabled, [aria-disabled=true], dialog[open]')
+      || el.matches('.is-loading, [aria-busy=true]') || !!el.querySelector('.is-loading, [aria-busy=true], .spinner, [aria-invalid=true]')
+      || [].some.call(el.querySelectorAll('[role=alert], [data-fail], .is-err, [class*="--error"], [data-tone=err]'), seen);
+  }
   function save() {
+    var rest = came === who() && !kept.some(function (k) { return unsettled(k.el); });   // after a sign-out nothing of that person is kept
     store(Y, scrollY > 24 ? String(Math.round(scrollY)) : null);
     kept.forEach(function (k) {
-      var busy = k.el.querySelector('[data-pay]:disabled, .is-loading, [aria-busy=true]') || k.el.matches('.is-loading, [aria-busy=true]') || k.el.querySelector('dialog[open]');
-      var text = busy ? '' : freeze(k.el), attrs = busy ? '' : [].map.call(k.el.attributes, function (x) { return [x.name, x.value]; });
+      var text = !rest ? '' : freeze(k.el), attrs = !rest ? '' : [].map.call(k.el.attributes, function (x) { return [x.name, x.value]; });
       store(k.key, text && text.length < MAX ? JSON.stringify({ at: Date.now(), who: who(), page: k.page, html: text, attrs: attrs, body: document.body.hasAttribute('data-keep-class') ? document.body.className : null }) : null);
     });
   }
@@ -58,6 +66,7 @@
     keep: function (selector) {
       var el = document.querySelector(selector); if (!el) return false;
       var key = KEEP + here + ' ' + selector, page = sum(el.innerHTML), old = null;
+      el.querySelectorAll('button:disabled').forEach(function (b) { b.setAttribute('data-off-at-rest', ''); });   // off in the page's own HTML (Undo)
       kept.push({ el: el, key: key, page: page });
       try { old = again && JSON.parse(load(key)); } catch (e) {}
       // only for the same sign-in, the same version of the page, and at most 30 minutes old
@@ -70,6 +79,30 @@
     }
   };
 })();
+
+/* SAFE_EXTRAS (12-29): the paper, the file names, the gap report and the failed-state style are extras; an order is not. Each has a plain stand-in
+   here that its own file replaces when it loads, so a file that does not arrive never stops an order, a download or a message.
+   Checked by scripts/order_safety_check.py. */
+(function (root) {
+  var plain = { resume: { pdf: 'Resume.pdf', docx: 'Resume.docx' }, cover_letter: { pdf: 'Cover-Letter.pdf', docx: 'Cover-Letter.docx' } };
+  root.ATSPaper = {
+    wait: function (host, o) { return { say: function (w) { if (o && o.say) o.say.textContent = w; }, stop: function () {} }; },
+    pages: function (host, o) {
+      var p = document.createElement('pre'); p.style.cssText = 'white-space:pre-wrap;margin:0;padding:24px;background:#fff;color:#1a2436;font:14px/1.5 Figtree,system-ui,sans-serif;text-align:left';
+      p.textContent = (o && o.text) || ''; host.replaceChildren(p); host.dataset.paper = 'none';
+      return Promise.resolve({ pages: 0 });
+    }
+  };
+  root.ATSFileNames = { fromName: function () { return plain; }, nameLine: function () { return ''; }, forOrder: function () { return plain; } };
+  root.ATSGapReport = { mount: function () {} };
+  function words(e) { var t = typeof e === 'string' ? e : (e && (e.error || e.message)) || ''; return root.ATSFriendlyError ? root.ATSFriendlyError(t, 'tailorRun') : t || 'That did not go through. Please try again.'; }
+  root.ATSFail = {
+    read: function (e) { return { cause: 'other', title: 'That didn\u2019t go through.', line: words(e), act: '' }; },
+    show: function (host, info) { host.hidden = !info; host.textContent = info ? info.title + ' ' + info.line : ''; if (info) host.setAttribute('role', 'alert'); },
+    support: function () { return 'mailto:contact@atshack.com'; },
+    box: function (line, title) { alert((title ? title + ' ' : '') + line); }
+  };
+})(window);
 
 /* Keep the first visit for 30 days and attach it to checkout and grader email requests.
    SelfOperate link attribution is tracked independently for n8n checkout requests.
