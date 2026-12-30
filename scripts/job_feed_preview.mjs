@@ -8,7 +8,7 @@ import { at, database } from './job_feed/local.mjs';
 import { PEOPLE, tables } from './job_feed/people.mjs';
 const PORT = +process.argv[2] || 4390, dir = at('.job-feed/pg'), jobs = at('.job-feed/tx/jobs.ndjson');
 console.log(existsSync(dir) ? 'opening the job list' : 'loading the job list, a few minutes the first time');
-const d = await database({ dir, jobs }); await d.on(true);
+const d = await database({ dir, jobs, only: (j) => j.state === 'TX' }); await d.on(true);
 const names = Object.keys(PEOPLE), words = { pro: 'Pro, store manager', free: 'Free, store manager', nurse: 'Pro, registered nurse', new: 'New account, nothing set yet', noresume: 'Free, no resume yet, warehouse' };
 for (const [i, k] of names.entries()) {
   const p = PEOPLE[k]; await d.person(p); if (p.search) await d.ask(p.id, { action: 'save', prefs: p.search });
