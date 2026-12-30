@@ -1,0 +1,44 @@
+/* assets/apply-calls.js (12-30): EVERY call the dashboard makes to our apply server, in one place. What goes in and comes back is written down in
+ * apply-runner/DASHBOARD-CALLS.md; scripts/job_feed/apply_stub.mjs (the stand-in for tests) answers the same calls.
+ * Every call carries the person's own sign-in: Authorization: Bearer <token>. No or old sign-in: status 401. */
+(function (root) {
+  'use strict';
+  function make(o) {      // o: { base, token() -> Promise of the sign-in }
+    async function call(method, path, body, ms) {
+      if (root.navigator.onLine === false) throw new TypeError('Failed to fetch');
+      var token = await o.token(), stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, ms || 20000);
+      try {
+        var r = await fetch(o.base + '/' + path, { method: method, signal: stop.signal, headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+        if (r.status === 401) throw new Error('signed-out');
+        if (r.status >= 500) throw new Error('server');
+        if (/^application\/pdf/.test(r.headers.get('Content-Type') || '')) return new Uint8Array(await r.arrayBuffer());
+        if (/^image\//.test(r.headers.get('Content-Type') || '')) return await r.blob();
+        return await r.json();
+      } finally { clearTimeout(t); }
+    }
+    function one(id, part) { return 'jobs/' + encodeURIComponent(id) + (part ? '/' + part : ''); }
+    return {
+      origin: new URL(o.base, root.location.href).origin,
+      status: function () { return call('GET', 'status'); },
+      jobs: function () { return call('GET', 'jobs'); },
+      hand: function (application, facts) { return call('POST', 'jobs', { facts: facts || {}, applications: [application] }, 60000); },
+      send: function (id, said) { return call('POST', one(id, 'send'), said); },
+      answer: function (id, said) { return call('POST', one(id, 'answer'), said); },
+      later: function (id) { return call('POST', one(id, 'later')); },
+      remove: function (id) { return call('DELETE', one(id)); },
+      resume: async function (id) { var b = await call('GET', one(id, 'resume')), text = ''; if (!(b instanceof Uint8Array)) throw new Error('no file'); for (var i = 0; i < b.length; i += 8192) text += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return root.btoa(text); },
+      picture: function (id) { return call('GET', one(id, 'picture')); },
+      copy: function (id) { return call('GET', one(id, 'copy')); },
+      live: function (id) { return call('POST', one(id, 'live')); },
+      effort: function (id, spent) { return call('POST', one(id, 'effort'), spent); },
+      me: function () { return call('GET', 'me'); },
+      saveMe: function (me) { return call('PUT', 'me', { me: me }); },
+      dropMe: function () { return call('DELETE', 'me'); },
+      stop: function () { return call('POST', 'stop'); },
+      answers: function () { return call('GET', 'answers'); },
+      keep: function (list) { return call('PUT', 'answers', { answers: list }); },
+      forget: function (ask) { return call('DELETE', 'answers', ask ? { ask: ask } : { all: true }); }
+    };
+  }
+  root.ATSApplyCalls = { make: make };
+})(window);

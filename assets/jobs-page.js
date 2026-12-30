@@ -310,6 +310,7 @@
         remove: function () { remove(id); }, back: back, edit: function () { details(id); }
       });
       home.hidden = true; mark.setAttribute('data-job', ''); root.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      if (o.applySlot && jobHost.querySelector('.jp__under')) { var ap = el('div'); jobHost.querySelector('.jp__under').after(ap); o.applySlot(ap, j); }
       var m = el('div', 'jp__card'), em = el('div', 'jp__card'); jobHost.querySelector('[data-job-match]').append(m); jobHost.querySelector('[data-job-emails]').append(em);
       blocks = { match: root.ATSJobMatch.mount(m, matchJob(j), { resumeText: latest(), onPosting: function (text, job) { return store.save(job.id, { posting: text }); } }),
         emails: root.ATSJobEmails.mount(em, matchJob(j), { name: o.profile().display_name || '', plan: o.pro ? 'pro' : 'free', upgrade: o.plan }), mail: em };
