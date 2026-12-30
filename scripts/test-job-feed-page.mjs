@@ -24,7 +24,7 @@ async function walk(e, width) {
   const N = `${e.name.split(' ')[0]} ${width} `, phone = width < 900;
   async function visit(who, f, o = {}) {
     const p = PEOPLE[who]; await d.sql('delete from job_feed_days'); await d.sql('delete from job_feed_prefs'); await d.sql('update job_feed_jobs set closed_at = null, checked_at = null'); gone.clear(); await d.person(p); if (p.search && !o.unset) await d.ask(p.id, { action: 'save', prefs: { ...p.search, ...o.search } });
-    const w = await world({ ...tables(p), feed: o.feed || ((b) => d.ask(p.id, b)), inject: o.ext ? EXT : '' }), t = await e.tab(width); let step = 'open';
+    const w = await world({ ...tables(p), feed: o.feed || ((b) => d.ask(p.id, b)), inject: (o.off ? '' : '<script>window.ATS_JOB_FEED = 1</script>') + (o.ext ? EXT : '') }), t = await e.tab(width); let step = 'open';
     try {
       await t.go(w.url + '/__blank'); if (o.before) await t.js(o.before); await t.go(w.url + '/account.html' + (o.hash || '')); await t.ready();
       await f(t, w, (s) => { step = s; });
@@ -107,6 +107,7 @@ async function walk(e, width) {
     at('off'); await t.until("document.documentElement.getAttribute('data-tab') === 'jobs'"); await new Promise((r) => setTimeout(r, 200)); ok(N + 'switch off: no tab, My jobs is first', !(await t.seen('#tabFeed')) && await t.seen('#jobsHome') && !(await t.js("localStorage.getItem('atsJobFeed')")));
   }, { hash: '#feed', before: "localStorage.setItem('atsJobFeed', 'on')", unset: true });
   await visit('pro', async (t, w, at) => { at('function not there'); await new Promise((r) => setTimeout(r, 200)); ok(N + 'server function not deployed: the page is as before', !(await t.seen('#tabFeed')) && await t.seen('#jobsHome')); await shot(t, 'off'); }, { feed: async () => ({ status: 404, body: {} }), unset: true });
+  let asked = 0; await visit('pro', async (t, w, at) => { at('not switched on in auth-config.js'); await new Promise((r) => setTimeout(r, 400)); ok(N + 'no switch on the page: nothing is asked and nothing is loaded', asked === 0 && !(await t.seen('#tabFeed')) && await t.seen('#jobsHome') && !(await t.js("!!document.querySelector('[src*=job-feed], [href*=job-feed]')"))); }, { off: true, hash: '#feed', before: "localStorage.setItem('atsJobFeed', 'on')", unset: true, feed: async () => { asked++; return { status: 404, body: {} }; } });
   await d.on(true);
 }
 const only = arg('--browser');

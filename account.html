@@ -26,14 +26,13 @@
     <link rel="stylesheet" href="/assets/account.css?v=1230f">
     <link rel="stylesheet" href="/assets/job-match.css?v=1230f">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1230f">
-    <link rel="stylesheet" href="/assets/job-feed.css?v=1230a">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
-      var feed = false; try { feed = localStorage.getItem('atsJobFeed') === 'on'; } catch (e) {}   // "Jobs for you" was on at the last visit (assets/job-feed.js); the server is asked again
+      var feed = false; try { feed = !!window.ATS_JOB_FEED && localStorage.getItem('atsJobFeed') === 'on'; } catch (e) {}   // "Jobs for you" was on at the last visit (assets/job-feed.js); the server is asked again
       if (feed) d.setAttribute('data-feed', '');
       d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
@@ -418,7 +417,6 @@
 <script src="/assets/saved-resumes.js?v=1230f"></script>
 <script src="/assets/jobs.js?v=1230f"></script>
 <script src="/assets/jobs-page.js?v=1230f"></script>
-<script src="/assets/job-feed.js?v=1230a"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script src="auth-config.js"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -1267,7 +1265,8 @@
 
     // ── JOBS FOR YOU (assets/job-feed.js) ──────────────────────────────────
     // The server's switch decides if the tab is there at all. No answer or "off": the page is exactly as it was.
-    (async function() {
+    // window.ATS_JOB_FEED (auth-config.js) is not set until that server function exists: without it nothing is loaded and nothing is asked.
+    if (window.ATS_JOB_FEED) (async function() {
         var root = document.documentElement, was = root.hasAttribute('data-feed'), feed = null;
         async function ask(body) {
             var s = await sb.auth.getSession(), token = s.data && s.data.session && s.data.session.access_token;
@@ -1283,6 +1282,7 @@
         function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
         var state = null; try { state = await ask({ action: 'status' }); } catch (e) {}
         if (!state || !state.ok ? !was : !state.on) return on(false);        // a visit without an answer keeps the tab only for someone who had it: the tab then says what failed
+        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=1230b'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=1230b'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
             host: document.getElementById('feedView'), ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
             text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, files: getFiles, names: function(d) { return ATSFileNames.forOrder(d); },

@@ -64,10 +64,6 @@
 .jf-bone i:first-child{width:62%;height:17px}.jf-bone i:nth-child(2){width:80%}.jf-bone i:nth-child(3){width:44%;margin:0}.jf-bone--big{padding:20px 0;border:0}.jf-bone--big i{margin-bottom:16px}.jf-bone--big i:nth-child(3){width:92%;margin-bottom:16px}
 @keyframes jf{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.jf-bone i{animation:none}}
-/* the tab itself: only there when the server says the switch is on (html[data-feed]) */
-html:not([data-feed]) #tabFeed,html:not([data-feed]) .feed-on,html[data-feed] .feed-off{display:none!important}
-html[data-tab=feed] #feedView{display:flex;flex-direction:column;gap:20px}
-.feed-n{margin-left:8px;padding:3px 8px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font:700 12px/1.2 var(--f-text);font-variant-numeric:tabular-nums}.feed-n:empty{display:none}
 @media (max-width:900px){
   .jf-grid,.jf-split{grid-template-columns:minmax(0,1fr)}
   .jf-grid:not(.is-one) .jf-one,.jf-grid.is-one .jf-side{display:none}
@@ -76,5 +72,4 @@ html[data-tab=feed] #feedView{display:flex;flex-direction:column;gap:20px}
 @media (max-width:640px){
   .dash .jf-head h1{font-size:28px}.jf-one,.jf-form{padding:20px 18px}.dash .jf-one h2{font-size:26px}
   .jf-bar .submit-btn,.jf-bar .jf-second,.jf-form .submit-btn{width:100%}
-  html[data-feed] .dash .acc-tabs a.acc-tab{min-width:0;padding:0 3px;font-size:15px}.feed-n{display:none}
 }
