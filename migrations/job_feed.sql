@@ -35,6 +35,7 @@ create table if not exists public.job_feed_jobs (
   apply_url text,                          -- where the application really is, when the job page only points to it
   closed_at timestamptz, checked_at timestamptz      -- what we saw when a person opened it
 );
+alter table public.job_feed_jobs add column if not exists hard jsonb;       -- what the job will not bend on: years, degree, license (hard.mjs)
 create index if not exists job_feed_jobs_words on public.job_feed_jobs using gin (to_tsvector('english', title));
 create index if not exists job_feed_jobs_firm on public.job_feed_jobs (firm text_pattern_ops);
 create index if not exists job_feed_jobs_spot on public.job_feed_jobs (state, family, posted desc);
@@ -65,6 +66,7 @@ create table if not exists public.job_feed_scores (
   have int not null, total int not null,
   primary key (user_id, job_id, resume_id)
 );
+alter table public.job_feed_scores add column if not exists part real not null default 0, add column if not exists whole real not null default 0;      -- the weighed sums behind the number
 create index if not exists job_feed_scores_job on public.job_feed_scores (job_id);
 
 do $$ declare t text; begin
@@ -133,12 +135,12 @@ create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip i
   with f as materialized (select * from job_feed_fit(p_user))
   select jsonb_build_object('total', (select count(*) from f), 'near', (select count(*) from f where step = 2), 'far', (select count(*) from f where step > 2),
     'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step) order by f.step, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
-      from (select * from f order by step, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
+      from (select * from f order by step, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
 $$;
 create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
   with f as materialized (select id, step from job_feed_fit(p_user))
   select coalesce(jsonb_agg(to_jsonb(x) || jsonb_build_object('fits', exists (select 1 from f where f.id = j.id), 'step', coalesce((select f.step from f where f.id = j.id), 1)) order by j.posted desc nulls last, j.id), '[]')
-  from job_feed_jobs j cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x where j.id = any (p_ids)
+  from job_feed_jobs j cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x where j.id = any (p_ids)
 $$;
 create or replace function public.job_feed_job(p_id bigint) returns jsonb language sql stable set search_path = public as $$
   select to_jsonb(j) from job_feed_jobs j where j.id = p_id
@@ -191,12 +193,12 @@ create or replace function public.job_feed_today(p_user uuid) returns bigint[] l
   select coalesce((select job_ids from job_feed_days where user_id = p_user and day = (now() at time zone 'America/Chicago')::date), '{}')
 $$;
 create or replace function public.job_feed_scores_get(p_user uuid, p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object('job', job_id, 'resume', resume_id, 'stamp', stamp, 'have', have, 'total', total)), '[]') from job_feed_scores where user_id = p_user and job_id = any (p_ids)
+  select coalesce(jsonb_agg(jsonb_build_object('job', job_id, 'resume', resume_id, 'stamp', stamp, 'have', have, 'total', total, 'part', part, 'whole', whole)), '[]') from job_feed_scores where user_id = p_user and job_id = any (p_ids)
 $$;
 create or replace function public.job_feed_scores_put(p_user uuid, p jsonb) returns void language sql set search_path = public as $$
-  insert into job_feed_scores (user_id, job_id, resume_id, stamp, have, total)
-  select p_user, (x->>'job')::bigint, (x->>'resume')::uuid, x->>'stamp', (x->>'have')::int, (x->>'total')::int from jsonb_array_elements(p) x
-  on conflict (user_id, job_id, resume_id) do update set stamp = excluded.stamp, have = excluded.have, total = excluded.total
+  insert into job_feed_scores (user_id, job_id, resume_id, stamp, have, total, part, whole)
+  select p_user, (x->>'job')::bigint, (x->>'resume')::uuid, x->>'stamp', (x->>'have')::int, (x->>'total')::int, coalesce((x->>'part')::real, 0), coalesce((x->>'whole')::real, 0) from jsonb_array_elements(p) x
+  on conflict (user_id, job_id, resume_id) do update set stamp = excluded.stamp, have = excluded.have, total = excluded.total, part = excluded.part, whole = excluded.whole
 $$;
 -- The employer's page was asked: remembered, so the next person does not ask again for 6 hours.
 create or replace function public.job_feed_seen(p_id bigint, p_open boolean, p_apply text default null) returns void language sql set search_path = public as $$
@@ -217,11 +219,11 @@ create or replace function public.job_feed_marks(p_after bigint, p_max int) retu
 $$;
 create or replace function public.job_feed_put(p jsonb) returns int language sql set search_path = public as $$
   with x as (
-    insert into job_feed_jobs (id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs, posting, kind, shift, firm)
-    select id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, coalesce(needs, ''), coalesce(posting, ''), kind, shift, coalesce(firm, '')
-    from jsonb_to_recordset(p) as r(id bigint, mark int, title text, company text, city text, state text, lat real, lon real, remote boolean, pay_min real, pay_max real, pay_unit text, family text, system text, url text, posted date, needs text, posting text, kind text, shift text, firm text)
+    insert into job_feed_jobs (id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs, posting, kind, shift, firm, hard)
+    select id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, coalesce(needs, ''), coalesce(posting, ''), kind, shift, coalesce(firm, ''), hard
+    from jsonb_to_recordset(p) as r(id bigint, mark int, title text, company text, city text, state text, lat real, lon real, remote boolean, pay_min real, pay_max real, pay_unit text, family text, system text, url text, posted date, needs text, posting text, kind text, shift text, firm text, hard jsonb)
     on conflict (id) do update set mark = excluded.mark, title = excluded.title, company = excluded.company, city = excluded.city, state = excluded.state, lat = excluded.lat, lon = excluded.lon, remote = excluded.remote,
-      pay_min = excluded.pay_min, pay_max = excluded.pay_max, pay_unit = excluded.pay_unit, family = excluded.family, system = excluded.system, url = excluded.url, apply_url = case when job_feed_jobs.url = excluded.url then job_feed_jobs.apply_url end, posted = excluded.posted, needs = excluded.needs, posting = excluded.posting, kind = excluded.kind, shift = excluded.shift, firm = excluded.firm
+      pay_min = excluded.pay_min, pay_max = excluded.pay_max, pay_unit = excluded.pay_unit, family = excluded.family, system = excluded.system, url = excluded.url, apply_url = case when job_feed_jobs.url = excluded.url then job_feed_jobs.apply_url end, posted = excluded.posted, needs = excluded.needs, posting = excluded.posting, kind = excluded.kind, shift = excluded.shift, firm = excluded.firm, hard = excluded.hard
     returning 1) select count(*)::int from x
 $$;
 create or replace function public.job_feed_drop(p_ids bigint[]) returns int language sql set search_path = public as $$

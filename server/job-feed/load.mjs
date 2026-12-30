@@ -10,8 +10,8 @@ import pg from 'pg';
 import { from as copyFrom } from 'pg-copy-streams';
 import { lines } from '../../scripts/job_feed/lines.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
-const COLS = 'id mark title company firm city state lat lon remote pay_min pay_max pay_unit family system url posted needs posting kind shift'.split(' '), TEXT = new Set(['firm', 'city', 'state', 'system', 'needs', 'posting']);
-const cell = (v) => (v === null || v === undefined ? '\\N' : typeof v === 'boolean' ? (v ? 't' : 'f') : String(v).replace(/\0/g, '').replace(/[\\\n\r\t]/g, (c) => ({ '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t' })[c]));
+const COLS = 'id mark title company firm city state lat lon remote pay_min pay_max pay_unit family system url posted needs posting kind shift hard'.split(' '), TEXT = new Set(['firm', 'city', 'state', 'system', 'needs', 'posting']);
+const cell = (v) => (v === null || v === undefined ? '\\N' : typeof v === 'boolean' ? (v ? 't' : 'f') : (typeof v === 'object' ? JSON.stringify(v) : String(v)).replace(/\0/g, '').replace(/[\\\n\r\t]/g, (c) => ({ '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t' })[c]));
 export const line = (j) => COLS.map((c) => cell(c === 'firm' ? j.firm ?? firm(j.company) : j[c] ?? (TEXT.has(c) ? '' : null))).join('\t') + '\n';
 async function* rows(file) { let part = '', n = 0; for await (const l of lines(file)) { part += line(JSON.parse(l)); if (++n % 200 === 0) { yield part; part = ''; } } if (part) yield part; }
 

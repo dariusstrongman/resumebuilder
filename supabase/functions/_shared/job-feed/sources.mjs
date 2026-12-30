@@ -87,6 +87,16 @@ export function linesOf(body, read) {
   // drop the lines nothing was read from
   return best.split('\n').filter((l) => /^(Requirements|Preferred|Responsibilities)$/.test(l) || want.some((w) => squeeze(l).includes(w))).join('\n').slice(0, 5000);
 }
+/** Groups of names in one sentence of which any one is enough: a list after "such as", or a list that ends in "or". */
+function anyOf(skills) {
+  const by = new Map(), out = []; for (const s of skills) by.set(s.line, [...(by.get(s.line) || []), s.label]);
+  for (const [line, labels] of by) for (const clause of line.split(/[;()]|\.(?=\s|$)/)) {
+    const low = clause.toLowerCase(), at = labels.map((l) => [l, low.indexOf(l.toLowerCase())]).filter((x) => x[1] >= 0).sort((a, b) => a[1] - b[1]), like = low.search(/\b(?:such as|like|e\.g\.?|for example|similar to)\b/); if (at.length < 2) continue;
+    let g = [], or = false; const end = () => { if (g.length > 1 && (or || (like >= 0 && low.indexOf(g[0].toLowerCase()) > like))) out.push(g); g = []; or = false; };
+    at.forEach(([l, i], k) => { if (g.length) { const [pl, pi] = at[k - 1], gap = low.slice(pi + pl.length, i); if (i < pi + pl.length) return; if (/^\s*(?:,|\/|,?\s*(?:and\/)?or\b(?: \w+)?|,?\s*and\b)[\s\w]{0,12}$/.test(gap)) { if (/\bor\b|\//.test(gap)) or = true; } else end(); } g.push(l); }); end();
+  }
+  return out;
+}
 /** Our own short list, in plain words. A word is only taken when the check knows it by name, or when it is a license, a certificate, years or schooling. */
 export function needsOf(lines, read, known, fam = null, title = '') {
   if (!lines) return '';
@@ -97,8 +107,11 @@ export function needsOf(lines, read, known, fam = null, title = '') {
     put(level, (a + (/years?|yrs?|months?/i.test(a) && rest.length < 60 ? rest : '')).trim());
   }
   for (const s of r.skills) if ((known(s.label) && belongs(s.label, fam, s.line, title)) || (/\b(licen[sc]es?|licensure|certifi\w+|certificates?)\b/i.test(s.label) && s.label.split(' ').length <= 6)) put(s.level, s.label);
+  // "such as AutoGen, LangGraph or Semantic Kernel": any of them will do, so it is one point and not three
+  for (const l of ['required', 'preferred', 'mentioned']) for (const g of anyOf(r.skills.filter((x) => out[l].includes(x.label)))) { const at = out[l].indexOf(g[0]); out[l] = out[l].filter((x, i) => i === at || !g.includes(x)); out[l][out[l].indexOf(g[0])] = g.slice(0, 5).join(', ').replace(/, ([^,]*)$/, ' or $1'); }
+  if (Object.values(out).some((l) => l.some((x) => /high school|\bHS\b/i.test(x)))) for (const l in out) out[l] = out[l].filter((x) => !/^ged$/i.test(x));
   let room = 16; const part = (head, list) => { const l = list.slice(0, room); room -= l.length; return l.length ? head + '\n' + l.map((x) => '\u2022 ' + x).join('\n') : ''; };
-  const main = out.required.length + out.preferred.length >= 3 ? [out.required, out.preferred] : [out.required.concat(out.mentioned), out.preferred];
+  const main = out.required.length >= 3 || (!out.mentioned.length && out.preferred.length) ? [out.required, out.preferred] : [out.required.concat(out.mentioned), out.preferred];
   return [part('Requirements', main[0]), part('Preferred', main[1])].filter(Boolean).join('\n');
 }
 const squeeze = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');

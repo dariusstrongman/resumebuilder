@@ -79,7 +79,7 @@ function yearsIn(s, sec) {
     const before = s.slice(0, m.index), after = s.slice(m.index + m[0].length);
     if (NOT_YEARS.test(after) || BEFORE_NOT.test(before) || /\$\s?$/.test(before)) continue;
     const firm = !!m[2] || FIRM.test(s), near = WORK.test(before.slice(-70) + ' ' + after.slice(0, 110));
-    if (US.test(s) && !/\b(you|candidate|applicant|must|required|minimum)\b/i.test(s)) continue;
+    if (US.test(s) && !(m[2] && near) && !/\b(you|candidate|applicant|must|required|minimum)\b/i.test(s)) continue;
     if (sec === 'req' ? !near && !firm && m.index > 20 && after.trim().length > 60 : !(near && (firm || /\bexperience\b/i.test(after.slice(0, 80))))) continue;
     if (/\b(?:for|over|with|more than) (?:over |more than |nearly )?$/i.test(before) && sec !== 'req' && !firm) continue;
     let y = num(m[1]); if (/^m/i.test(m[4])) y = Math.round(y / 1.2) / 10; if (y > 30 || ((y === 18 || y === 21) && !near)) continue;
@@ -119,6 +119,14 @@ function ways(s, sec) {
 }
 const least = (l) => { const u = l.filter((a, i) => !l.some((b, k) => k !== i && b[0] <= a[0] && b[1] <= a[1] && (b[0] < a[0] || b[1] < a[1] || k < i))); return u.sort((a, b) => a[0] - b[0]).slice(0, 5); };
 
+// ---- fields of study: near ones count as the same
+const FIELD = [
+  ['computing', 'computing', /\b(computer|computing|software|information (?:technology|systems?|science|security)|informatics|cyber ?security|data (?:science|analytics|engineering)|programming|web development|network(?:ing| engineering| administration)|\bIT\b|\bMIS\b|artificial intelligence|machine learning)\b/i],
+  ['engineering', 'engineering', /\b(engineering|mechatronics|robotics)\b/i], ['math', 'mathematics', /\b(math\w*|statistic\w*|physics|quantitative|actuarial|econometrics|operations research)\b/i], ['science', 'science', /\b(biolog\w*|chemi\w+|biochem\w*|life sciences?|environmental science|geolog\w*|microbiology|laboratory science|natural science\w*)\b/i],
+  ['business', 'business', /\b(business|finance|financial|accounting|accountancy|economics|marketing|management|commerce|supply chain|logistics|human resources|hospitality|administration)\b/i], ['health', 'health care', /\b(nursing|bsn|msn|health ?care|public health|medical|medicine|pharmacy|kinesiology|therapy|dental|nutrition|dietetics|clinical|health (?:administration|science\w*))\b/i], ['social', 'psychology or social work', /\b(psycholog\w*|social work|sociolog\w*|counseling|human services|behavior(?:al)?|criminal justice|social sciences?)\b/i],
+  ['education', 'education', /\b(education|teaching|curriculum|early childhood)\b/i], ['arts', 'the arts or communications', /\b(english|journalism|communications?|graphic design|design|fine arts|liberal arts|music|film|media|history|humanities|architecture)\b/i], ['law', 'law', /\b(law|legal|juris)\b/i], ['trades', 'a trade', /\b(welding|hvac|automotive|electrical technology|construction|machining|diesel|culinary)\b/i]
+];
+const NEAR_FIELD = { computing: ['math', 'engineering'], math: ['computing', 'engineering'], engineering: ['computing', 'math'], science: ['health'], health: ['science'], social: ['education', 'health'], education: ['social'] }, fieldsIn = (t) => FIELD.filter((f) => f[2].test(t)).map((f) => f[0]);
 /** The rung in the title: 2 for "II", 3 for "III", senior and lead; null when it has none. "Senior living" is a place. */
 export function rung(title) {
   const t = ' ' + String(title || '').toLowerCase().replace(/[.,()/–—-]+/g, ' ') + ' ';
@@ -131,7 +139,7 @@ export function rung(title) {
 const RUNG_YEARS = [0, 0, 1.5, 4, 6, 8];                                   // what such a title usually means when the posting names no years. Only ever a soft gap
 
 export function asksOf(title, posting) {
-  let opt = [[0, 0]], eq = false, clear = false; const lic = new Set(), any = new Set(), soft = new Set(); let refuse = false, noNeed = false;
+  let opt = [[0, 0]], eq = false, clear = false, fld = null, open = false; const lic = new Set(), any = new Set(), soft = new Set(); let refuse = false, noNeed = false;
   for (const [sec, raw] of said(posting)) {
     if (/\bno (?:prior |previous |\w+ )?experience (?:is )?(?:required|necessary|needed)|\bno experience\b/i.test(raw)) noNeed = true;
     const s = firmPart(raw); if (s !== raw) for (const l of LIC) if (l[3].test(raw) && !l[3].test(s)) soft.add(l[0]);
@@ -140,6 +148,7 @@ export function asksOf(title, posting) {
       const w = ways(s, sec);
       if (w.length && w.some((x) => x[0] || x[1])) { opt = least(opt.flatMap((a) => w.map((b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1])]))); }
       if (EQ.test(s) && (w.some((x) => x[1] > 1) || w.some((x) => x[0]) || /\bdegree|experience\b/i.test(s)) && !(/\bor (?:an? )?equivalent\b/i.test(s) && !/experience|combination|training/i.test(s) && !w.some((x) => x[1] > 1))) eq = true;
+      if (w.some((x) => x[1] > 1)) { const m = marks(s).filter((x) => x.d > 1), of = m.length ? s.slice(m[0].at, m.at(-1).end + 170).split(/[.;](?:\s|$)|\d/)[0] : '', f = fieldsIn(of.replace(/\bbachelor['’]?s? of science\b|\bmaster['’]?s? of (?:science|arts)\b|\bbachelor of arts\b/gi, ' ')); if (f.length) { fld = [...new Set([...(fld || []), ...f])]; if (/\b(?:related|relevant|similar|equivalent|other|any|comparable|or experience|quantitative|technical (?:field|discipline)|stem)\b/i.test(of)) open = true; } }
       if (CLEAR.test(s) && !(CLEAR_LATER.test(s) && !/\bactive\b/i.test(s))) clear = true;
       if (!LATER.test(s) && (sec === 'req' || FIRM.test(s) || /^\W*(?:valid|current|active)\b/i.test(s))) {
         const here = LIC.filter((l) => l[3].test(s) && (!NEEDS_PAPER.has(l[0]) || PAPER.test(s.replace(l[3], ' '))) && (sec === 'req' || PAPER.test(s) || FIRM.test(s)) && !/\b(supervis\w*|report(?:s|ing)? to|assist\w*|under the|work(?:s|ing)? with|support\w*|collaborat\w*|supervision of|(?:direct\w* )?to (?:the|an?))\b/i.test(s.slice(0, Math.max(0, s.search(l[3])))));
@@ -155,7 +164,7 @@ export function asksOf(title, posting) {
   if (/\b(rn)\s*(?:\/|or)\s*(lpn|lvn)\b|\b(lpn|lvn)\s*(?:\/|or)\s*rn\b/i.test(t)) { lic.delete('rn'); lic.delete('lpn'); lic.add('rn|lpn'); }
   if (noNeed && opt.every((o) => o[0] <= 1)) opt = least(opt.map((o) => [0, o[1]]));
   opt = opt.some((o) => !o[0] && !o[1]) ? [] : opt; const lvl = rung(t);
-  return opt.length || lic.size || clear || (lvl && lvl > 1) ? { ...(opt.length && { opt }), ...(eq && { eq: 1 }), ...(lic.size && { lic: [...lic] }), ...(clear && { clear: 1 }), ...(lvl > 1 && { lvl }) } : null;
+  return opt.length || lic.size || clear || (lvl && lvl > 1) ? { ...(opt.length && { opt }), ...(eq && { eq: 1 }), ...(fld && opt.some((o) => o[1] > 1) && { fld, ...((open || eq) && { rel: 1 }) }), ...(lic.size && { lic: [...lic] }), ...(clear && { clear: 1 }), ...(lvl > 1 && { lvl }) } : null;
 }
 
 // ---- the person
@@ -174,7 +183,7 @@ export function personOf(resume, now = new Date()) {
     if (sec === 'edu' || (sec === 'other')) return;
     if (/\b(universit\w+|college|high school|bachelor|diploma|degree)\b/i.test(l) && !work) { edu.push(l); return; }
     for (const m of l.matchAll(SPAN)) {
-      const n = (a, b, y, end) => { const k = a ? MON.split('|').indexOf(a.toLowerCase().slice(0, 3)) : b ? b - 1 : 0; return +y * 12 + k + (end && (a || b) ? 1 : 0); };
+      const n = (a, b, y, end) => { const k = a ? MON.split('|').indexOf(a.toLowerCase().slice(0, 3)) : b ? b - 1 : 0; return +y * 12 + (a || b ? k + (end ? 1 : 0) : 6); };      // a year alone: its middle
       const from = m[10] ? n(m[8], m[9], m[10]) : n(m[1], m[2], m[3]), to = m[10] || m[7] ? at + 1 : n(m[4], m[5], m[6], true); if (!(to > from) || to - from > 720) continue;
       const own = l.replace(m[0], '').replace(/[|()\s,-]+$/, '').trim(), about = [own, near(lines[i - 1]) ? lines[i - 1] : '', near(lines[i + 1]) ? lines[i + 1] : ''].filter((x) => x.length > 2);
       jobs.push({ from, to: Math.min(to, at + 1), about: about.join(' | ').slice(0, 260), fam: about.map((x) => family(x)).find(Boolean) || null });
@@ -187,10 +196,12 @@ export function personOf(resume, now = new Date()) {
   // the highest degree that is finished; a school that names no degree is not known
   let degree = null; const places = school || edu.length ? edu : lines.filter((l) => /\b(degree|diploma|ged|graduat\w+|universit\w+|college)\b/i.test(l) || marks(l).length), future = (l) => [...l.matchAll(/\b(20\d\d)\b/g)].some((m) => +m[1] > now.getFullYear());
   places.concat(top).forEach((l, i) => { for (const x of marks(l)) if (x.d > (degree || 0) && !future(l) && !OPEN.test(l) && !(places[i + 1] && i < places.length && places[i + 1].length < 60 && (future(places[i + 1]) || /^\W*(expected|in progress|anticipated)/i.test(places[i + 1])))) degree = x.d; });
+  const studied = [...new Set(places.concat(top).filter((l) => marks(l).some((x) => x.d > 1) && !future(l) && !OPEN.test(l)).flatMap(fieldsIn))];
   if (degree === null && places.some((l) => /\bsome college\b/i.test(l) || (marks(l).length && OPEN.test(l)))) degree = 1;
   const lic = new Set(), half = new Set(); for (const l of lines) for (const p of LIC) if (p[3].test(l) || (p[4] && p[4].test(l))) (OPEN.test(l) || /\b(expired|lapsed|preparing for|scheduled|studying)\b/i.test(l) ? half : /^[-•*]/.test(l) && NEEDS_PAPER.has(p[0]) && !PAPER.test(l) ? half : lic).add(p[0]);
   const clear = lines.some((l) => /\bclearance\b|\bts\s?\/\s?sci\b/i.test(l) && !/\b(eligible|expired|obtain)\b/i.test(l));
-  return { years, degree, jobs, lic, half, clear, sum, words: words(jobs.map((j) => j.about).join(' ')), rung: Math.max(0, ...jobs.map((j) => rung(j.about) || 0)), level: jobs.length ? Math.max(...jobs.map((j) => levelOf(j.about) ?? 1)) : null, school: school || places.length > 0, title: top.slice(0, 3).join(' | ') };
+  for (const j of jobs) { j.words = words(j.about); j.rung = rung(j.about) || 0; }
+  return { years, degree, studied, jobs, lic, half, clear, sum, words: words(jobs.map((j) => j.about).join(' ')), rung: Math.max(0, ...jobs.map((j) => j.rung)), level: jobs.length ? Math.max(...jobs.map((j) => levelOf(j.about) ?? 1)) : null, school: school || places.length > 0, title: top.slice(0, 3).join(' | ') };
 }
 
 // ---- what a miss does
@@ -201,42 +212,53 @@ const degCap = (need, have, eq, years) => { const c = need <= have ? 100 : need 
 /** Years in this kind of work. Only work that is clearly something else is left out; when it cannot be told, it counts. */
 function yearsFor(p, job) {
   if (p.years === null || !p.jobs.length) return p.years;
-  const fam = job.family || family(job.title), g = GROUP[fam], w = words(job.title), same = (j) => { if (j.fam && fam) return j.fam === fam || GROUP[j.fam] === g; if (!j.fam && !fam) return !w.size || [...words(j.about)].some((x) => w.has(x)) || null; return [...words(j.about)].some((x) => w.has(x)) || (j.fam || fam ? false : null); };
+  const fam = job.family || family(job.title), g = GROUP[fam], w = words(job.title), same = (j) => { if (j.fam && fam) return j.fam === fam || GROUP[j.fam] === g; if (!j.fam && !fam) return !w.size || [...j.words].some((x) => w.has(x)) || null; return [...j.words].some((x) => w.has(x)) || (j.fam || fam ? false : null); };
   const is = p.jobs.map(same); if (is.every((x) => x === null)) return p.years; const some = p.jobs.filter((_, i) => is[i] !== false); return some.length === p.jobs.length ? p.years : p.sum(some);
 }
 /** How near the person's own jobs are to this one, 0-1: the part of the match a short posting cannot tell. */
 function kin(p, job) {
   const fam = job.family || family(job.title), g = GROUP[fam], w = words(job.title), seen = p.jobs.length ? p.jobs : [{ about: p.title, fam: family(p.title) }]; let best = .3;
-  for (const j of seen) { const mine = words(j.about), hit = [...w].filter((x) => mine.has(x)).length; best = Math.max(best, fam && j.fam === fam ? .85 : hit && hit >= w.size / 2 ? .85 : fam && g && GROUP[j.fam] === g ? .6 : hit ? .55 : 0); }
+  for (const j of seen) { const mine = j.words || words(j.about), hit = [...w].filter((x) => mine.has(x)).length; best = Math.max(best, fam && j.fam === fam ? .85 : hit && hit >= w.size / 2 ? .85 : fam && g && GROUP[j.fam] === g ? .6 : hit ? .55 : 0); }
   return best;
 }
 
-/** count: { have, near, total } of the skills and papers of the match. */
+const an = (d) => DEGREE[d], say = (y) => (y < 1 ? n(y) : Math.floor(y) + '+ years');
+export const isPaper = (label, lic) => (lic || []).some((l) => l.split('|').some((x) => LIC_OF[x]?.[3].test(label)));
+/** The hard facts of one job for one person. count: { part, whole } the weighed skills and papers of the match (core.mjs, result).
+ *  facts: what was asked and how it stands (have | near | miss), one line each: "a diploma or a GED" is one, not two. */
 export function judge(job, count, p) {
-  const h = job.hard || {}, gaps = [], unsure = []; let cap = 100, met = 0, asked = 0;
-  const gap = (kind, c, text) => { gaps.push({ kind, text, cap: c }); };
+  const h = job.hard || {}, gaps = [], unsure = [], facts = [], gap = (kind, c, text) => gaps.push({ kind, text, cap: c }); let soft = 1;
   if (h.opt) {
-    asked++; const mine = yearsFor(p, job), tries = h.opt.map(([y, d]) => {
-      const out = [], dunno = []; let c = 1;
-      if (y) { if (p.years === null) dunno.push(`Asks for ${n(y)} of experience. Your resume has no job dates we can read.`); else { const all = yearCap(y, p.years), k = yearCap(y, mine), use = k < 100 && all > k ? Math.min(all, Math.max(k, 45)) : k; if (use < 100) { c *= use / 100; out.push(['years', use, all > k ? `Asks for ${n(y)} in this kind of work. Your resume shows ${mine < .25 ? 'none we can see' : 'about ' + n(mine)}.` : `Asks for ${n(y)} of experience. Your resume shows ${p.years < .1 ? 'none yet' : 'about ' + n(p.years)}.`]); } } }
-      if (d) { if (p.degree === null) { if (d > 1) dunno.push(`Asks for ${DEGREE[d]}. Your resume does not say.`); } else { const k = degCap(d, p.degree, h.eq, p.years); if (k < 100) { c *= k / 100; out.push(['degree', k, `Asks for ${DEGREE[d]}${h.eq ? ' or the experience to match' : ''}. Your resume shows ${DEGREE[p.degree]}.`]); } } }
-      return { c, out, dunno };
+    const mine = yearsFor(p, job), best = h.opt.map(([y, d]) => {
+      const out = [], dunno = [], ok = []; let c = 1;
+      if (y) {
+        if (p.years === null) dunno.push([say(y) + ' of experience', `Asks for ${say(y)}. We cannot read job dates on your resume.`]);
+        else { const all = yearCap(y, p.years), k = yearCap(y, mine), use = k < 100 && all > k ? Math.min(all, Math.max(k, 45)) : k; if (use < 100) { c *= use / 100; out.push(['years', use, all > k ? `Asks for ${say(y)} in this kind of work. We see ${mine < .25 ? 'none' : 'about ' + n(mine)}.` : `Asks for ${say(y)}. Your resume shows ${p.years < .1 ? 'no paid work yet' : 'about ' + n(p.years)}.`, say(y) + ' of experience']); } else ok.push(say(y) + ' of experience'); }
+      }
+      if (d) {
+        const name = an(d)[2] === ' ' || d === 5 ? an(d) : an(d);
+        if (p.degree === null) { if (d > 1) dunno.push([name, `Asks for ${name}. Your resume does not say.`]); else ok.push(null); }
+        else { const k = degCap(d, p.degree, h.eq, p.years); if (k < 100) { c *= k / 100; out.push(['degree', k, `Asks for ${name}${h.eq ? ' or matching experience' : ''}. Yours shows ${an(p.degree)}.`, name]); } else {
+          // a higher degree covers a lower one; the field: the same or a near one is fine
+          const f = d > 1 && p.degree >= d && h.fld && p.studied.length ? h.fld : null, same = f && f.some((x) => p.studied.includes(x)), near = f && !same && f.some((x) => (NEAR_FIELD[x] || []).some((z) => p.studied.includes(z))), of = (l) => l.slice(0, 2).map((x) => FIELD.find((z) => z[0] === x)[1]).join(' or ');
+          if (!f || same || (near && h.rel)) ok.push(name); else if (h.rel || near) { dunno.push([name, `Asks for a degree in ${of(f)}${h.rel ? ' or related' : ''}. Yours is in ${of(p.studied)}.`]); } else { c *= .6; out.push(['degree', 60, `Asks for a degree in ${of(f)}. Yours is in ${of(p.studied)}.`, name]); } } }
+      }
+      return { c, out, dunno, ok };
     }).sort((a, b) => b.c - a.c || a.dunno.length - b.dunno.length)[0];
-    tries.out.forEach((x) => gap(...x)); unsure.push(...tries.dunno); if (!tries.out.length && !tries.dunno.length) met++;
+    best.out.forEach(([kind, c, text, label]) => { gap(kind, c, text); facts.push(['miss', label]); }); best.dunno.forEach(([label, text]) => { unsure.push(text); facts.push(['near', label]); }); best.ok.forEach((l) => l && facts.push(['have', l]));
   }
   for (const l of h.lic || []) {
-    asked++; const any = l.split('|'), has = (x, s = p.lic) => s.has(x) || [...s].some((m) => (COVERS[m] || []).includes(x));
-    if (any.some((x) => has(x))) { met++; continue; } const w = LIC_OF[any[0]]; if (!w) continue; const name = any.map((x) => LIC_OF[x][1]).join(' or ');
-    if (any.some((x) => p.half.has(x))) unsure.push(`Asks for ${name}. Your resume does not clearly say you hold it.`); else gap('license', Math.max(...any.map((x) => LIC_OF[x][2])), `Asks for ${name}. We do not see it on your resume.`);
+    const any = l.split('|').filter((x) => LIC_OF[x]), has = (x, s = p.lic) => s.has(x) || [...s].some((m) => (COVERS[m] || []).includes(x)); if (!any.length) continue; const name = any.map((x) => LIC_OF[x][1]).join(' or ');
+    if (any.some((x) => has(x))) facts.push(['have', name]); else if (any.some((x) => p.half.has(x))) { unsure.push(`Asks for ${name}. Your resume does not clearly say you hold it.`); facts.push(['near', name]); } else { gap('license', Math.max(...any.map((x) => LIC_OF[x][2])), `Asks for ${name}. We do not see it on your resume.`); facts.push(['miss', name]); }
   }
-  if (h.clear) { asked++; if (p.clear) met++; else gap('clearance', 25, 'Asks for an active security clearance. We do not see one on your resume.'); }
-  const own = Math.max(p.rung, p.level >= 3 ? 4 : p.level === 2 ? 3 : 0);
-  if (h.lvl > 1 && own < h.lvl && p.years !== null && !(h.opt || []).some((o) => o[0]) && !gaps.length) { const need = RUNG_YEARS[Math.min(5, h.lvl)], y = yearsFor(p, job); if (y < need * .8) gap('level', y < need / 2 ? 45 : 55, `The title is a ${h.lvl >= 3 ? 'senior' : 'second'} level. Your resume shows about ${n(y)} of this work.`); }
-  else if (h.lvl >= 3 && own < h.lvl && p.years !== null && !gaps.length && yearsFor(p, job) < RUNG_YEARS[Math.min(5, h.lvl)] * .5) gap('level', 60, `The title is a senior level. Your resume shows about ${n(yearsFor(p, job))} of this work.`);
-  // skills, papers and the hard facts together; three more points for how near the person's own jobs are, so a posting with few details lands in the middle and not at the bottom
-  const total = count.total + asked, raw = 100 * (count.have + .5 * (count.near || 0) + met + 3 * kin(p, job)) / (total + 3);
-  gaps.sort((a, b) => a.cap - b.cap).forEach((g, i) => { cap = i ? cap * (.5 + g.cap / 200) : g.cap; });
+  if (h.clear) { if (p.clear) facts.push(['have', 'an active security clearance']); else { gap('clearance', 25, 'Asks for an active security clearance. We do not see one on your resume.'); facts.push(['miss', 'an active security clearance']); } }
+  // the level in the title: only what the posting does not say in years itself; softer when it says less than the title does
+  const own = Math.max(p.rung, p.level >= 3 ? 4 : p.level === 2 ? 3 : 0), need = RUNG_YEARS[Math.min(5, h.lvl || 0)], here = yearsFor(p, job);
+  if (h.lvl > 1 && own < h.lvl && here !== null && here < need * .8 && !gaps.length) gap('level', (h.opt || []).some((o) => o[0]) ? 70 : here < need / 2 ? 45 : 55, `The title is a ${h.lvl > 2 ? 'senior' : 'second'} level. Your resume shows ${here < .25 ? 'none' : 'about ' + n(here)} of this work.`);
+  else if (h.lvl > 2 && here === null) soft = .9;
+  // three more points for how near the person's own jobs are, so a posting with few details lands in the middle, not at the bottom and not at the top
+  const w = { have: 1, near: .5, miss: 0 }, part = count.part + facts.reduce((s, f) => s + w[f[0]], 0), whole = count.whole + facts.length; let raw = 100 * (part + 3 * kin(p, job)) / (whole + 3) * soft; if (whole < 3) raw = Math.min(raw, 72);
+  let cap = 100; gaps.sort((a, b) => a.cap - b.cap).forEach((g, i) => { cap = i ? cap * (.5 + g.cap / 200) : g.cap; });
   const over = !gaps.length && p.years !== null && p.years >= 10 && (p.level ?? 1) >= 2 && (levelOf(job.title) ?? 1) <= 1 && !(h.opt || []).some((o) => o[0] >= 3);
-  const pct = Math.max(1, Math.min(99, Math.round(gaps.length ? Math.min(raw, cap * (.6 + .4 * raw / 100)) : raw * (over ? .9 : 1))));
-  return { pct, gaps: gaps.map(({ kind, text }) => ({ kind, text })), unsure, over };
+  return { pct: Math.max(1, Math.min(99, Math.round(gaps.length ? Math.min(raw, cap * (.6 + .4 * raw / 100)) : raw * (over ? .9 : 1)))), gaps: gaps.map(({ kind, text }) => ({ kind, text })), unsure, over, facts };
 }
