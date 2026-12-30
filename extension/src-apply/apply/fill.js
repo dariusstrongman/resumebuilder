@@ -90,7 +90,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       item.others = OTHERS.test(item.section) || names.some((name) => name && !same(name, item.ask) && OTHERS.test(name));
     }
     for (const title of form.querySelectorAll('p,div,span,strong,b,h1,h2,h3,h4,h5,h6,legend,[role="heading"]')) {
-      const text = title.textContent.length < 200 ? oneLine(title.textContent) : '';
+      const text = title.textContent.length < 200 ? (site.heading || String)(oneLine(title.textContent)) : '';
       if (!text || text.length > 70 || /[.?!]$/.test(text) || !OTHERS.test(text) || title.closest('label,a,button,[role="option"]') || title.querySelector('input,select,textarea,label')) continue;
       let box = title;
       while (box && box !== form && !box.querySelector('input,select,textarea')) box = box.parentElement;
