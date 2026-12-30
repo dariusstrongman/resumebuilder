@@ -1,5 +1,5 @@
 // sources.mjs (12-30): every job source ends in ONE shape, so another source is one more adapter here and nothing else changes.
-//   { id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, kind, shift, system, url, posted, needs, posting }  + keys (only for finding copies)
+//   { id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, kind, shift, system, url, posted, needs, posting, firm }  + keys (only for finding copies)
 // Source today: the free daily Stapply dataset (CC0 for their part; the posting text belongs to the employers, so it
 // is kept only to tailor a person's resume to that job, and never shown).
 //   needs     our own short list of what the job asks for: named skills, licenses, years, schooling. The match counts this and nothing else.
@@ -118,7 +118,7 @@ export function fromStapply(x, { towns, read, known, before = () => null, now = 
   let unit = UNIT[str(x.salary_period).toUpperCase()] || null, min = +x.salary_min || null, max = +x.salary_max || null; const ok = (v) => v === null || (v >= FAIR[unit][0] && v <= FAIR[unit][1]);
   if (!unit || (x.salary_currency && x.salary_currency !== 'USD') || (!min && !max) || !ok(min) || !ok(max)) unit = min = max = null;
   if (min && max && min > max) [min, max] = [max, min];
-  const id = hash(x.global_id, 13), old = before(id), fam = old ? old.family : family(title, x.body || ''), needs = old ? old.needs : needsOf(linesOf(x.body, read), read, known, fam, title), posting = tidy(x.body).replace(/\n{3,}/g, '\n\n').trim().slice(0, 15000), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: fam, ...facts(title, posting, x.employment_type), system: str(x.ats_type), url, posted, needs, posting };
+  const id = hash(x.global_id, 13), old = before(id), fam = old ? old.family : family(title, x.body || ''), needs = old ? old.needs : needsOf(linesOf(x.body, read), read, known, fam, title), posting = tidy(x.body).replace(/\n{3,}/g, '\n\n').trim().slice(0, 15000), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: fam, ...facts(title, posting, x.employment_type), system: str(x.ats_type), url, posted, needs, posting, firm: firm(company) };
   const spot = at.city + '|' + at.state, same = squeeze(String(x.body || '').slice(0, 1500));
   // a copy: the same firm, title and town; or the same title, town and words under another company spelling
   return { id, mark: hash(JSON.stringify(j), 7), ...j, keys: ['id|' + id, firm(company) + '|' + fold(title) + '|' + spot].concat(same.length > 300 ? 'text|' + hash(fold(title) + '|' + spot + '|' + same, 13) : []) };

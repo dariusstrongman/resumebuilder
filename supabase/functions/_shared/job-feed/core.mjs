@@ -3,6 +3,8 @@
 // LIMITS LIVE HERE AND IN THE DATABASE, never on the page: a free person gets their few jobs of the day in full and, for the rest, one true number.
 // The employer's text is never sent to be shown: the page gets our short facts, our own list of what it asks for and the link to the posting.
 import { families } from './family.mjs';
+import { firm } from './sources.mjs';
+import { sameJob } from './same.mjs';
 export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230c', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
 const MILES = [10, 25, 50, 100], bad = (why, status = 400) => ({ status, body: { ok: false, why } });
@@ -70,6 +72,15 @@ export async function answer(ctx, user, body) {
     await rpc('job_feed_save_prefs', { p_user: user, p: { title, families: families(title), place: spot ? (/^\d/.test(spot.name) ? spot.name : spot.name + ', ' + spot.state) : '', lat: spot && spot.lat, lon: spot && spot.lon, state: spot ? spot.state : '',
       miles: MILES.includes(+p.miles) ? +p.miles : 25, pay, pay_unit: p.pay_unit === 'hour' ? 'hour' : 'year', remote } });
     return good({});
+  }
+
+  // Is the job a person has open on another site also on the company's own site? The extension sends what is on their screen; nothing of it is kept.
+  if (act === 'same') {
+    const t = (v, n) => (typeof v === 'string' ? v.slice(0, n) : ''), seen = { title: t(body.title, 200), company: t(body.company, 200), place: t(body.place, 120), remote: body.remote === true, text: t(body.text, 12000) }, key = firm(seen.company);
+    if (seen.title.length < 3 || key.length < 2) return bad('job');
+    const spot = seen.place ? await rpc('job_feed_place', { q: seen.place.split(',').slice(0, 2).join(',') }) : null, firms = [key]; for (let n = key.length - 1; n >= 6; n--) firms.push(key.slice(0, n));
+    const r = sameJob(seen, await rpc('job_feed_firm', { p_firms: firms, p_state: spot ? spot.state : '', p_title: seen.title })), show = (j) => ({ ...row(j, null), url: j.url, system: j.system });
+    return good(r.answer === 'found' ? { answer: 'found', job: show(r.best) } : r.answer === 'maybe' ? { answer: 'maybe', jobs: r.options.map(show) } : { answer: 'only' });
   }
 
   if (act === 'list') {

@@ -25,5 +25,5 @@ const first = await sync(file, send, { log() {} }), second = await sync(file, se
 ok('no sign-in, no answer', (await ask({ action: 'list' }, 'bad'))[0] === 401); ok('off means off', JSON.stringify((await ask({ action: 'status' }))[1]) === '{"ok":true,"on":false}'); await d.on(true);
 ok('a search is saved', (await ask({ action: 'save', prefs: p.search }))[1].ok); let r, calls = 0, slow = 0; do { const t = performance.now(); r = (await ask({ action: 'list' }))[1]; slow = Math.max(slow, performance.now() - t); calls++; } while (r.checking);
 ok(`the list: ${calls} calls, the slowest ${Math.round(slow)} ms`, r.total === 900 && r.jobs.length === 30 && r.jobs[0].total === 3 && r.jobs[0].have === 2, r.jobs?.[0]); const j = (await ask({ action: 'job', id: r.jobs[0].id })); ok('one job, and only for our own page', j[1].job.url.startsWith('https://jobs.example.com/') && j[2] === 'https://www.atshack.com', j);
-ok('odd bodies', (await ask('{'))[0] === 400 && (await ask('x'.repeat(5000)))[0] === 413);
+ok('odd bodies', (await ask('{'))[0] === 400 && (await ask('x'.repeat(17000)))[0] === 413);
 kids.forEach((k) => k.kill()); console.log(bad ? bad + ' failed' : 'FUNCTIONS PASS'); process.exit(bad ? 1 : 0);

@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import '../../supabase/functions/_shared/job-feed/stub.mjs';
 import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
+import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
 import { stillOpen } from '../../supabase/functions/_shared/job-feed/open.mjs';
 export const at = (p) => fileURLToPath(new URL('../../' + p, import.meta.url));
 vm.runInThisContext(readFileSync(at('assets/posting-match.js'), 'utf8'));
@@ -27,7 +28,7 @@ export async function database(o = {}) {
   const rpc = async (name, args) => { const k = Object.keys(args), r = await db.query(`select public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join(', ')}) as v`, k.map((x) => args[x])); return r.rows[0].v; };
   if (o.jobs && existsSync(o.jobs) && !(await sql('select 1 from job_feed_jobs limit 1')).length) {
     let part = [];
-    for await (const l of createInterface({ input: createReadStream(o.jobs) })) { const j = JSON.parse(l); if (o.only && !o.only(j)) continue; part.push(j); if (part.length === 500) { await rpc('job_feed_put', { p: part }); part = []; } }
+    for await (const l of createInterface({ input: createReadStream(o.jobs) })) { const j = JSON.parse(l); if (o.only && !o.only(j)) continue; j.firm ??= firm(j.company); part.push(j); if (part.length === 500) { await rpc('job_feed_put', { p: part }); part = []; } }
     if (part.length) await rpc('job_feed_put', { p: part }); await rpc('job_feed_loaded', {}); await db.exec('analyze');
   }
   /** Put one invented person in: { id, pro, resumes: [{ id, user_id, tailored_resume_text, created_at }], profile } */
