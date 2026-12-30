@@ -15,12 +15,12 @@ const cases = {
     t.ok(job.state === 'sent' && c.count(id) === 1, 'sent, confirmed and counted once', [job, c.count(id)]);
     const [got] = c.got[id] || [];
     const { fields } = shape('greenhouse', FORM.greenhouse), value = (label) => got?.[fields.findIndex((each) => each.label.startsWith(label))] || '';
-    t.ok(value('First Name') === 'Robin' && value('Location') === 'Tacoma, Washington, United States' && value('Are you legally authorized') === 'Yes' && /wish to answer/.test(value('Gender')) &&
-      value('Resume') === 'Robin-Vale.pdf' && /keep small shops/.test(value('Why')), 'the company got the right answers', got);
+    t.ok(value('First Name') === 'Robin' && value('Location') === 'Tacoma, Washington, United States' && value('Are you legally authorized') === 'Yes' && value('Do you now, or will you') === 'No' && /Decline/.test(value('Gender')) && value('State') === 'WA' &&
+      value('Resume') === 'Robin-Vale.pdf' && value('Legal Last') === 'Vale' && value('Website') === 'https://robinvale.example.com', 'the company got the right answers', got);
     const { autoLog } = await w.store(() => chrome.storage.local.get('autoLog'));
     t.ok(autoLog?.length === 1 && autoLog[0].plan.length >= 15 && /Thank you for applying/.test(autoLog[0].proof) && autoLog[0].proofUrl.endsWith('/confirmation') && autoLog[0].files.resume === 'Robin-Vale.pdf',
       'a copy of what was sent is kept, with the proof', autoLog);
-    if (process.env.VIDEO) return;
+    if (process.env.VIDEO) return console.log('the company received ' + c.count(id) + ' application:\n' + fields.map((each, i) => got?.[i] ? `  ${each.label.slice(0, 80)}: ${got[i]}` : '').filter(Boolean).join('\n') + '\nstate: ' + job.state + '\nproof: ' + autoLog[0].proof + '\nproof page: ' + autoLog[0].proofUrl);
     await w.until((now) => now.state === 'done', 8000);
     await w.begin(application('greenhouse', id, { id: uuid(id + 500000), url: link('greenhouse', id) + '?gh_src=mirror', company: `Harbor Co ${id}, Inc.`, resume: { ...people.robin.letter, name: 'other.pdf' } }));
     const again = await w.settled();
@@ -128,7 +128,12 @@ const cases = {
     let id = ++n;
     await w.begin(application('greenhouse', id, { answers: ANSWERS.greenhouse.slice(1) }));
     let job = await w.settled();
-    t.ok(job.state === 'needs you' && job.asks?.length === 1 && /^Why do you want/.test(job.asks[0]) && !c.count(id), 'an open question goes to the person, by name', job);
+    t.ok(job.state === 'needs you' && job.asks?.length === 1 && job.asks[0] === 'Legal First Name' && !c.count(id), 'an open question goes to the person, by name', job);
+    await w.until((now) => now.state === 'done', 8000);
+    id = ++n; c.plan[id] = { shape: shape('greenhouse', 'greenhouse-03') };
+    await w.begin(application('greenhouse', id, { answers: ANSWERS.consent }));
+    job = await w.settled();
+    t.ok(job.state === 'needs you' && job.asks?.length === 1 && /I consent to/.test(job.asks[0]) && !c.count(id), 'a consent box is the person\'s, also when the star stands behind the box', job);
     await w.until((now) => now.state === 'done', 8000);
     id = ++n; c.plan[id] = { closed: true };
     await w.begin(application('greenhouse', id));

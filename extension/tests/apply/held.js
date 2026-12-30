@@ -5,6 +5,9 @@ window.truth = () => held.map((value) => typeof value === 'function' ? value() :
 window.sent = 0;
 // "receiver": what the invented company's server does with an application. Used by the Autopilot tests; without it a send only counts.
 export async function deliver(show) {
+  // as the real sites do: an open required question keeps the form where it is. The star can also stand behind the text of a tick box
+  const open = shape.fields.findIndex((field, i) => (field.required || field.options?.some(([text]) => /[*\u2731]\s*$/.test(text))) && !window.truth()[i]);
+  if (window.__form.receiver && open >= 0) return show('This field is required.');
   window.sent++;
   const answer = window.__form.receiver && await fetch(location.pathname + '/submit', { method: 'POST', body: JSON.stringify(window.truth()) }).then((reply) => reply.json(), () => ({ go: 'lost' }));
   if (!answer) return;

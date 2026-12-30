@@ -16,7 +16,7 @@ const lists = JSON.parse(fs.readFileSync(path.join(__dirname, 'lists.json')));
 const bundle = (id) => require('esbuild').buildSync({ entryPoints: [path.join(__dirname, 'sites', id, 'render.jsx')], bundle: true, write: false, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } })
   .outputFiles[0].text.replace(/<\/script/g, '<\\/script');
 const code = { greenhouse: bundle('greenhouse'), lever: bundle('lever') };
-const FORM = { greenhouse: 'greenhouse-03', lever: 'lever-02' };
+const FORM = { greenhouse: 'greenhouse-19', lever: 'lever-02' };
 const css = `body{margin:0;background:#f4f6fa;font:16px/24px Arial,sans-serif;color:#1b2333}main{max-width:720px;margin:0 auto;padding:28px 32px 60px;background:#fff}.flag{padding:10px 32px;background:#fff3d6;font-size:14px;text-align:center}
 label,legend,.upload-label,.application-label{display:block;margin:18px 0 6px;font-weight:600}input[type=text],input[type=tel],input[type=email],textarea{box-sizing:border-box;width:100%;padding:9px 10px;border:1px solid #c7cedb;border-radius:4px;font:inherit}
 .select__input-container input{width:auto;border:0;padding:0}ul{list-style:none;padding:0}fieldset{border:0;padding:0;margin:0}.checkbox__wrapper{display:flex;gap:8px}.checkbox__wrapper label{margin:0;font-weight:400}
@@ -48,7 +48,8 @@ class Company {
 
 const uuid = (n) => `${String(n).padStart(8, '0')}-2222-4333-8444-555555555555`;
 const ANSWERS = {
-  greenhouse: [
+  greenhouse: [{ ask: 'Legal First Name', answer: 'Robin' }, { ask: 'Legal Last Name', answer: 'Vale' }],
+  consent: [   // for greenhouse-03, which ends with a consent box
     { ask: 'Why do you want to work at Harbor Co?', answer: 'You keep small shops stocked on time, and routing vans well is what I have done for the last five years.' },
     { ask: 'Describe the last piece of code, config, or IaC you personally wrote or debugged in the last 30-60 days. What was it, why did you pick it up yourself instead of delegating, and what was your actual approach?',
       answer: 'A route sheet formula in Excel that dropped the last stop. I found the wrong range, fixed it and checked it against two days of routes.' },

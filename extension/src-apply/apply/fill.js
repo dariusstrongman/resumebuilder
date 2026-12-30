@@ -111,7 +111,7 @@ globalThis.applyFill = (() => {
       const frame = item.el.closest('fieldset,[role="group"]');
       item.group = item.kind === 'choice' || !frame ? '' : oneLine(frame.querySelector('legend')?.textContent || document.getElementById(frame.getAttribute('aria-labelledby') || '-')?.textContent || frame.getAttribute('aria-label') || '').slice(0, 160);
       const box = item.el.closest('.application-question,fieldset,[role="group"],.field-wrapper');
-      item.required = item.el.required || item.el.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$/.test(item.ask) || box?.getAttribute('aria-required') === 'true' ||
+      item.required = item.el.required || item.el.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$/.test(item.ask) || (item.all || []).some((each) => each.required || each.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$|\(required\)/i.test(choiceText(each))) || box?.getAttribute('aria-required') === 'true' ||
         !!item.el.parentElement?.closest('.required-field');
       item.label = oneLine(item.ask.replace(/\s*[*\u2731]\s*$/, ''));
     }
