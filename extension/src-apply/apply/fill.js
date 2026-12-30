@@ -398,7 +398,7 @@ globalThis.applyFill = (() => {
 
   // halted(): the person pressed Stop or took over. Then not one more field is touched, and their own send is not held up
   async function run({ form, me, resume, letter, answers, halted = () => false }) {
-    const stop = (event) => { event.preventDefault(); event.stopImmediatePropagation(); };
+    const stop = (event) => { if (halted()) return; event.preventDefault(); event.stopImmediatePropagation(); };
     window.addEventListener('submit', stop, true);
     const report = { filled: [], left: [] };
     try {

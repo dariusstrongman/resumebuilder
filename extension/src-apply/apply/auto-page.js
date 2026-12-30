@@ -73,6 +73,13 @@
     stopHere('You took over', 'Autopilot is paused. Nothing was sent.');
     tell('auto.takeover');
   }, true);
+  // After we stopped, the person may send it themselves. The next run has to know
+  const byHand = (event) => {
+    if (!event.isTrusted || sending || !(over || stopped)) return;
+    const button = site.submit?.(applyFill.formOf() || document.createElement('form'));
+    if (button && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target))) say('auto.byhand');
+  };
+  for (const type of ['submit', 'click']) window.addEventListener(type, byHand, true);
   const limit = (work, ms) => Promise.race([work, wait(ms).then(() => 'slow')]);
   const head = `Autopilot, job ${job.number} of ${job.of}`;
   const me = applyPerson.read(packet.text, packet.profile), answers = applyAnswers.maker({ given: packet.given, facts: packet.facts });

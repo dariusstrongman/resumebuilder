@@ -12,6 +12,13 @@ const keyOf = ({ system, jobKey, place = '' }) => [system, place, jobKey].join('
 const parts = (each) => { const all = each.key.split('|'); return { system: all[0], jobKey: all.at(-1), place: each.v === 2 ? all[1] : '' }; };   // older claims hold the name there
 const sameJob = (each, ask) => { const old = parts(each); return old.system === ask.system && old.jobKey === ask.jobKey && (each.v !== 2 || old.place === (ask.place || '')); };
 
+// sent another way: by the person's own hand, or by a page that sent on "Next". From then on Autopilot leaves it alone
+export async function noteSent(ask, by) {
+  const { gate = {} } = await chrome.storage.local.get('gate');
+  const { claims = [] } = gate;
+  if (!claims.some((each) => sameJob(each, ask))) await chrome.storage.local.set({ gate: { ...gate, claims: [...claims, { v: 2, key: keyOf(ask), company: ask.company, at: Date.now(), token: '', by }] } });
+}
+
 export async function claimSubmit(ask) {
   const { gate = {} } = await chrome.storage.local.get('gate');
   if (gate.down) throw new Error('no server');
@@ -29,7 +36,7 @@ export async function claimSubmit(ask) {
   if (claims.some((each) => sameJob(each, ask))) return no('duplicate');
   if (claims.filter((each) => flat(each.company) === flat(ask.company) && now - each.at < COMPANY_DAYS * DAY).length >= PER_COMPANY) return no('company-limit');
   const today = new Date().toDateString();
-  if (claims.filter((each) => new Date(each.at).toDateString() === today).length >= Math.min(limit, HARD_DAILY)) return no('daily');
+  if (claims.filter((each) => each.by !== 'person' && new Date(each.at).toDateString() === today).length >= Math.min(limit, HARD_DAILY)) return no('daily');
   const token = crypto.randomUUID();
   await chrome.storage.local.set({ gate: { ...gate, claims: [...claims, { v: 2, key, company: ask.company, at: now, token }] } });
   return { ok: true, token, expiresAt: now + TOKEN_MS };

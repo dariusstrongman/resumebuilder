@@ -1,5 +1,5 @@
 import { SITES, siteOf } from './sites.js';
-import { claimSubmit, HARD_DAILY } from './gate.js';
+import { claimSubmit, HARD_DAILY, noteSent } from './gate.js';
 
 // Autopilot: one visible window, one job at a time. Every step is on disk before it happens, because this worker can stop at any moment.
 // Two rules above all. Once a job says SUBMITTING, nothing here ever sends it again. And no job stays "working" without an end.
@@ -156,6 +156,8 @@ async function current(message, sender) {
   if (!job || sender.tab?.id !== auto.run.tab || sender.frameId !== 0 || message.nonce !== job.nonce) return {};
   return { auto, job };
 }
+const note = ({ site, company }, by) => noteSent({ system: site.id, jobKey: site.key, place: placeOf(site), company }, by);
+export const sentByHand = (job) => inTurn(() => note(job, 'person'));
 const soon = () => setTimeout(() => inTurn(next), 2500);
 export const pageMessages = {
   'auto.claim': (_, sender) => inTurn(async () => {
@@ -239,6 +241,12 @@ export const pageMessages = {
     return { ok: true };
   }),
   'auto.stop': async (_, sender) => sender.tab?.id === (await load()).run?.tab && stopRun(),
+  // the person pressed the company's own Submit after we stopped. Whatever became of it, a second one is not ours to send
+  'auto.byhand': (_, sender) => inTurn(async () => {
+    const { run } = await load(), key = siteOf(sender.url)?.key;
+    const job = sender.tab?.id === run?.tab && sender.frameId === 0 && run.jobs.find((each) => each.site.key === key && DONE.has(each.step));
+    if (job) await note(job, 'person');
+  }),
   'auto.takeover': (message, sender) => inTurn(async () => {
     const { auto, job } = await current(message, sender);
     if (!job || job.step === 'SUBMITTING') return;

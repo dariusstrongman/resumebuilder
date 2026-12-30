@@ -1,5 +1,5 @@
 import { SITES, siteOf } from './sites.js';
-import { pageMessages, setAuto, startRun, status, stopRun } from './auto-worker.js';
+import { pageMessages, sentByHand, setAuto, startRun, status, stopRun } from './auto-worker.js';
 
 // Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
 // script in that one tab. See HANDOVER-DASHBOARD.md.
@@ -143,6 +143,7 @@ const inside = {
     const { applySent = [] } = await chrome.storage.local.get('applySent');
     await chrome.storage.local.set({ applySent: [...applySent.filter((each) => each.id !== entry.id), { id: entry.id, answer: 'sent', at: Date.now() }].slice(-200) });
     await chrome.storage.session.remove(key(sender.tab.id));
+    await sentByHand(entry);
     return { ok: true };
   })
 };
