@@ -1,7 +1,7 @@
 // "Line them up" with the real built extension: the question window, one job ahead, the person's own press, receipt or question, later, closed, stopped.
 //   xvfb-run -a -s "-screen 0 1280x900x24" node lineup.test.cjs
 // Everything is a local copy under an invented company. Nothing leaves the browser.
-if (!process.env.BUILT) { process.env.BUILT = require('path').join(__dirname, '../../../extension-build/unpacked-apply'); require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [require('path').join(__dirname, '../../build.py'), '--apply'], { stdio: ['ignore', 'ignore', 'inherit'] }); }
+if (!process.env.BUILT) { process.env.BUILT = require('path').join(__dirname, '../../../extension-build/unpacked-apply-tests'); require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [require('path').join(__dirname, '../../build.py'), '--apply', '--tests'], { stdio: ['ignore', 'ignore', 'inherit'] }); }
 const path = require('path'), { execFileSync } = require('child_process');
 const { start, report, sleep } = require('../kit.cjs');
 const { robin } = require('./people.cjs');
