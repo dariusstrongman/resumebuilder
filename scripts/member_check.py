@@ -134,7 +134,7 @@ def main():
                     g.locator(press).first.click()
                 g.wait_for_timeout(3500)
                 t = g.locator("body").inner_text()
-                check(f"{path.split('#')[0]} period over", g, len(g.sent) == 1 and "You have Pro" in t and "Nothing was charged." in t and (not path.startswith("account") or keeps == "Manage subscription"), f"{len(g.sent)} asked, {line(g)}")
+                check(f"{path.split('#')[0]} period over", g, len(g.sent) == 1 and "You have Pro" in t and "Nothing was charged." in t and (not path.startswith("account") or keeps == "Manage subscription" and not g.locator("#planAgain").count()), f"{len(g.sent)} asked, {line(g)}")
                 g.context.close()
             g = page("none", "pro.html", late="monthly")   # the first button of the page has no id
             g.locator(".phead [data-buy=pro]").nth(1).click()

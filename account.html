@@ -994,6 +994,7 @@
     (function() {
         var over = isPro && Date.parse(sub.current_period_end) < Date.now(), told = false;
         try { told = !!sessionStorage.getItem('atshack:has-pro'); sessionStorage.removeItem('atshack:has-pro'); } catch(e) {}
+        var kept = document.getElementById('planAgain'); if (kept) kept.remove();   // the remembered first frame may still show it
         if (told) { say('You have Pro. Nothing was charged. This is your plan.'); return; }
         // The paid period is over: ended, or renewed without this row knowing. "Manage subscription" stays, and Pro can be bought; the server asks Stripe.
         if (over) {
