@@ -117,6 +117,9 @@ globalThis.applyPerson = (() => {
     if (said.linkedin && /linkedin\.com\/in\//i.test(said.linkedin)) me.linkedin = url(said.linkedin);
     if (said.github && /github\.com\//i.test(said.github)) me.github = url(said.github);
     if (said.website) me.website = url(said.website);
+    if (said.preferredName) me.preferred = said.preferredName;
+    if (said.street) me.street = said.street;
+    if (said.zip) me.zip = said.zip;
     me.stateName = STATES[me.state] || '';
     return me;
   }

@@ -32,7 +32,7 @@ const ask = (message) => new Promise((done) => {
 | `resume` | yes | `{ name: 'Robin-Vale.pdf', type: 'application/pdf', base64: '...' }`, PDF or DOCX, 5 MB at most |
 | `resumeText` | yes | the text of that same resume exactly as stored in `resumes.tailored_resume_text`, with its `**` marks and upright-bar parts |
 | `letter` | no | `{ name, type, base64, text }` |
-| `profile` | no | what the person confirmed on their account: `{ firstName, lastName, email, phone, city, state, country, linkedin, github, website }`, all plain strings. **Send it when you have it.** It beats anything read from the resume text |
+| `profile` | no | what the person confirmed on their account: `{ firstName, lastName, email, phone, city, state, country, street, zip, preferredName, linkedin, github, website }`, all plain strings. **Send it when you have it.** It beats anything read from the resume text |
 
 `reason`: `'site'` (we don't fill in that site), `'resume'` (missing, wrong type or too big), `'link'`, `'fields'`, `'version'`. For every one of them, open the plain link.
 
@@ -62,6 +62,17 @@ Off until the person switches it on in the extension's own page. `auto.open` ope
 Move a job to **Applied** only on `sent`. Show `confirm with employer` as urgent: the application is in, and the person has to enter a code. Never offer "send again" for `not confirmed`; offer "It went through" and "It did not".
 
 New fields in every `application`, needed for Autopilot: `country: 'US'` when the job is in the United States (without it, questions that don't name the country stay with the person), `place` (text) and `match` (0 to 100).
+
+**Today's questions: one list for all jobs, before anything is sent.**
+
+| Message | Send | Answer |
+|---|---|---|
+| `auto.prepare` | `{ type, v: 1, applications: [...] }`, no `approvedAt` needed | `{ ok: true, jobs }`. Reads the forms one by one in a window behind the others. Writes nothing into them, sends nothing |
+| `auto.questions` | `{ type, v: 1 }` | `{ ok: true, reading, jobs: [{ id, state, why, more }], questions: [{ key, ask, kind, options, max, private, jobs: [ids] }] }`. States: `waiting`, `reading`, `ready`, `questions`, `needs you`, `sent already`. `more: true`: the form has more pages, and may ask more on the way |
+| `auto.answer` | `{ type, v: 1, answers: [{ key, answer, keep }] }`. For a list, `answer` is one of `options`, word for word. An empty answer takes one back | `{ ok: true, left }` |
+| `auto.go` | `{ type, v: 1, approvedAt }` | `{ ok: true, jobs }`, or `reason`: `questions`, `nothing`, `busy`, `old` (older than a day, or Chrome was closed: prepare again), `approval` |
+
+Two questions are one only when the words and the choices are the same. Jobs with an open question are left out of `auto.go` and stay in the list.
 
 **Every day, on its own.** The person sets the rules in the extension's own page. Once a day the extension opens `/account.html?autopilot=daily` in a window behind the others. When that address is open and the person is signed in: send `auto.pick`, pick new jobs that fit (not applied yet, at most `limit`), and send `auto.start` with `standing: true` and no `approvedAt`. The answer has `jobs`, `skipped: [{ id, reason }]` (`title`, `place`, `match`, `permission`, `person-only`) and `step: 'approve'` when the person first gets the list to send with one press, which is the normal setting. The extension checks every job against the rules again. No answer within 3 minutes, for example when nobody is signed in: the window closes, and it tries again later, three times a day at most.
 

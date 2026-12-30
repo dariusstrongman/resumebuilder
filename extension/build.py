@@ -48,8 +48,8 @@ popup/logo-dark.svg popup/logo-light.svg popup/popup.css popup/popup.html popup/
 shared/posting.js shared/sites.js shared/trim.js""".split())
 src = os.path.join(HERE, 'src')
 APPLY = '--apply' in sys.argv
-APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js apply/answers.js apply/auto.css apply/auto.html apply/auto.js apply/auto-page.js apply/auto-submit.js apply/auto-worker.js apply/daily.js apply/today.html apply/today.js apply/gate.js apply/proof.js apply/work-wordings.js'.split()
-if APPLY: APPLY_FILES += ['apply/' + f for f in ('more.js', 'questions-data.js', 'questions.js') if os.path.exists(src + '-apply/apply/' + f)]   # parts that other branches bring
+APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js apply/answers.js apply/auto.css apply/auto.html apply/auto.js apply/auto-page.js apply/auto-prep.js apply/auto-read.js apply/auto-submit.js apply/auto-worker.js apply/daily.js apply/today.html apply/today.js apply/gate.js apply/proof.js apply/work-wordings.js apply/questions-data.js apply/questions.js'.split()
+if APPLY: APPLY_FILES += ['apply/' + f for f in ('more.js',) if os.path.exists(src + '-apply/apply/' + f)]   # parts that other branches bring
 if APPLY: APPLY_FILES += ['apply/sites/' + f for f in sorted(os.listdir(src + '-apply/apply/sites')) if f.endswith('.js')]   # one file per application system
 have = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/') for d, _, fs in os.walk(src) for f in fs)
 if have != WANT:
