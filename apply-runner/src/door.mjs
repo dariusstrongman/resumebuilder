@@ -35,7 +35,7 @@ export function supabase({ url, key, get = fetch, now = Date.now, keep = 30000 }
 // what may be asked at all: [method, path, most bytes]
 const ONE = '/jobs/([0-9a-f-]{36})', ASK = [['GET', '/jobs', 0], ['POST', '/jobs', 8e6], ['GET', '/me', 0], ['PUT', '/me', 60000], ['DELETE', '/me', 100], ['GET', '/answers', 0], ['PUT', '/answers', 300000], ['DELETE', '/answers', 5000], ['POST', '/stop', 100],
   ['GET', '/replies', 0], ['POST', '/replies', 3000], ['POST', '/replies/([0-9a-f-]{36})', 500], ['DELETE', '/replies/([0-9a-f-]{36})', 100],
-  ['DELETE', ONE, 100], ['POST', ONE + '/(send)', 300000], ['POST', ONE + '/(live)', 100], ['POST', ONE + '/(later|effort)', 2000], ['POST', ONE + '/(answer)', 60000], ['GET', ONE + '/(resume|picture|copy)', 0]].map(([method, at, most]) => ({ method, at: new RegExp(`^${at}$`, 'i'), most }));
+  ['DELETE', ONE, 100], ['POST', ONE + '/(send)', 300000], ['POST', ONE + '/(live|again)', 100], ['POST', ONE + '/(code)', 300], ['POST', ONE + '/(later|effort)', 2000], ['POST', ONE + '/(answer)', 60000], ['GET', ONE + '/(resume|picture|copy)', 0]].map(([method, at, most]) => ({ method, at: new RegExp(`^${at}$`, 'i'), most }));
 const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 0], ['POST', '/live/open', 2000], ['POST', '/live/input', 20000], ['POST', '/live/done', 100], ['GET', '/live/stream', 0]];
 
 // real: false = no way to a real job is ever opened. stand: the socket of the fake company; then every way is opened as for a real job, but ends there, whatever name was asked for
@@ -68,7 +68,8 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
   const watch = setInterval(async () => {
     for (const [id, one] of ways) if (!one.gate.open) ways.delete(id);
     if (!ways.size) return;
-    let going; try { going = JSON.parse(await text(await inside('GET', '/going'))).ids; } catch (_) { return; }
+    let going, need = []; try { ({ ids: going, need = [] } = JSON.parse(await text(await inside('GET', '/going')))); } catch (_) { return; }
+    for (const id of need) { const one = ways.get(id); if (one?.gate.open) await inside('POST', '/way', { headers: told(one), body: Buffer.from(JSON.stringify({ id })) }).then((reply) => reply.resume(), () => {}); }   // the runner started anew and has forgotten it
     for (const [id, one] of ways) if (now() - one.since > 15000 && !going.includes(id)) { one.gate.close(); if (ways.get(id) === one) ways.delete(id); }
   }, 3000); watch.unref();
 
@@ -123,7 +124,7 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
           return say(reply.statusCode, value);
         } finally { pending.delete(raw.id); if (one && !taken) { one.gate.close(); if (ways.get(raw.id) === one) ways.delete(raw.id); } }
       }
-      if (part === 'send' || part === 'live') {
+      if (part === 'send' || part === 'live' || part === 'again') {
         const reply = await inside('GET', `/jobs/${id}`, { headers }), value = JSON.parse(await text(reply));
         if (reply.statusCode !== 200) return no(404, 'closed');
         if (pending.has(id)) return no(200, 'busy');

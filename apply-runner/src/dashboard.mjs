@@ -31,9 +31,12 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
   runner.address ||= 'here';   // a page that waits for its person is marked with where it is open. There is only one place
   const card = ({ row, job }) => {
     const live = !!row.live && row.wait === 'live' || row.step === 'held' && !!row.live, ready = row.wait === 'review' && !row.go;
-    const state = ready ? 'check' : live && row.step !== 'held' ? 'needs you' : row.go !== null && !store.engine.DONE.has(row.step) || row.step === 'SUBMITTING' ? 'sending' : store.engine.STATE[row.step] || 'working';
+    const step = live && row.step === 'SUBMITTING' && row.code === 'code' && job.codeStep;   // the company sent them a code
+    const state = ready ? 'check' : step ? step.trying ? 'checking' : 'confirm with employer' : live && row.step !== 'held' ? 'needs you' : row.go !== null && !store.engine.DONE.has(row.step) || row.step === 'SUBMITTING' ? 'sending' : store.engine.STATE[row.step] || 'working';
     const said = { id: row.id, ...(job.feed === undefined ? {} : { feed: job.feed }), title: job.title, company: job.company, place: job.place || '', pay: job.pay || '', link: job.site.form, resume: '', tailored: null, state: STATE[state] || state, code: row.code, why: job.why || '', proof: row.step === 'sent' ? job.proof || '' : '',
-      at: row.ended_at || row.queued_at, seen: '', rows: [], asks: [], agrees: [], picture: ready && !!store.get('select 1 from shots where job = ?', row.id), live, step: row.step === 'SUBMITTING' ? 'submit' : job.fileOut && row.step === 'filling' ? 'attach' : row.step === 'filling' ? 'fill' : ['queued', 'opening'].includes(row.step) ? 'open' : '', copy: row.copy !== null && store.engine.DONE.has(row.step) && row.step !== 'needs', fileOut: job.fileOut || 0 };
+      at: row.ended_at || row.queued_at, seen: '', rows: [], asks: [], agrees: [], picture: (ready || store.engine.DONE.has(row.step)) && !!store.get('select 1 from shots where job = ?', row.id), live, step: row.step === 'SUBMITTING' ? 'submit' : job.fileOut && row.step === 'filling' ? 'attach' : row.step === 'filling' ? 'fill' : ['queued', 'opening'].includes(row.step) ? 'open' : '', copy: row.copy !== null && store.engine.DONE.has(row.step) && row.step !== 'needs', fileOut: job.fileOut || 0 };
+    if (step) Object.assign(said, { code: 'emailed', why: `${job.company || 'The company'} emailed you a code. Type it here, then your application goes out.`, codeTill: step.till, codeTries: step.tries, codeSentTo: step.to, codeKind: step.kind, codeFrom: step.from || '', codeSays: step.says || '', codeNew: job.codes || 0, codeAgain: (job.codes || 0) < 3 });
+    if (row.wait === 'again') Object.assign(said, { canAgain: store.canAgain({ row, job }), ...(job.codeStep ? { codeTill: job.codeStep.till, codeSentTo: job.codeStep.to } : {}) });
     const packet = store.read(row).packet(); said.resume = packet?.resume?.name || '';
     if (ready) {
       const { plan, asks, agreements, stops, seal, said: given = [], vows = [] } = store.cardOf({ row, job }), done = new Set(given.map(([ask]) => ask)), agreed = new Map(vows);
@@ -47,7 +50,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
     return store.all("select at from claims where person = ? and at > ?", person, store.now() - 2 * 86400000).filter(({ at }) => day(at) === now).length;
   };
   // on the way or waiting for them. These count for the day too, so that nobody ends with ten cards and a limit of three
-  const moving = (person) => store.all("select id from jobs where person = ? and (step in ('queued','opening','filling') or wait != '')", person).length;
+  const moving = (person) => store.all("select id from jobs where person = ? and (step in ('queued','opening','filling') or wait not in ('', 'again'))", person).length;
   const way = (id, raw) => { let at; try { at = JSON.parse(raw); } catch (_) { return; } if (ways && at) ways.set(id, at); };
 
   const server = http.createServer(async (request, response) => {
@@ -65,14 +68,15 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         const session = runner.sessions.get(ticket.job), live = session?.holding && session.held.row.person === ticket.person ? session.live : null;
         if (!live) return reply(409, { reason: 'closed' });
         if (method === 'POST' && id === 'open') { const { width, height } = await body(request, 2000); await live.start(width, height); return reply(200, { ok: true, company: session.job.company }); }
-        if (method === 'POST' && id === 'input') { const said = await body(request, 20000); if (said.kind === 'tap') store.effort(ticket.person, ticket.job, { taps: 1 }); return reply(200, { ok: await live.input(said), ...await live.where() }); }
-        if (method === 'POST' && id === 'done') return reply(200, { ok: await session.finishLive() });
+        if (method === 'POST' && id === 'input') { const said = await body(request, 20000), { job } = session; if (job.codeStep && job.step === 'SUBMITTING' && (said.kind === 'text' || said.kind === 'key' || said.kind === 'tap' && job.codeStep.byHand)) { if (!job.codeStep.byHand) { job.codeStep.byHand = true; session.save({ wait: 'live', live: runner.address }); } await session.codeMark(); }   // from now on only the company's own words can prove that no right code went in
+          if (said.kind === 'tap') store.effort(ticket.person, ticket.job, { taps: 1, spot: 'live' }); return reply(200, { ok: await live.input(said), ...await live.where() }); }
+        if (method === 'POST' && id === 'done') return reply(200, await session.done());
         if (method === 'GET' && id === 'stream') {
           response.writeHead(200, { ...HEAD, 'Content-Type': 'application/x-ndjson', 'X-Accel-Buffering': 'no' });
           const start = Date.now(), say = (value) => { if (response.writableLength < 4e5) response.write(JSON.stringify(value) + '\n'); if (value.end) response.end(); };
           const off = await live.see(say), tick = setInterval(async () => { if (ticket.until < Date.now()) return response.end(); say(await live.where()); }, 1500);
           say(await live.where());
-          response.on('close', () => { clearInterval(tick); off(); store.effort(ticket.person, ticket.job, { seconds: Math.round((Date.now() - start) / 1000) }); });
+          response.on('close', () => { clearInterval(tick); off(); store.effort(ticket.person, ticket.job, { seconds: Math.round((Date.now() - start) / 1000), spot: 'live' }); });
           return;
         }
         return reply(404, {});
@@ -81,7 +85,8 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       // only from inside this machine, the door lets neither of them through: what a job's way carried, and the day counts
       if (what === 'used' && method === 'POST') { const { id: job, kb } = await body(request, 500), one = store.get('select person from jobs where id = ?', String(job)); if (one) store.effort(one.person, String(job), { kb: Math.min(1e6, +kb || 0) }); return reply(200, { ok: true }); }
       if (what === 'numbers' && method === 'GET') return reply(200, { real, ...numbers(store) });
-      if (what === 'going' && method === 'GET') return reply(200, { ids: [...new Set([...runner.sessions.keys(), ...store.all("select id from jobs where step in ('queued','opening','filling','SUBMITTING')").map((each) => each.id)])] });
+      if (what === 'going' && method === 'GET') return reply(200, { ids: [...new Set([...runner.sessions.keys(), ...store.all("select id from jobs where step in ('queued','opening','filling','SUBMITTING')").map((each) => each.id)])], need: ways ? store.all("select id from jobs where step in ('queued','opening')").map((each) => each.id).filter((each) => !ways.has(each)) : [] });
+      if (what === 'way' && method === 'POST') { const { id: job } = await body(request, 500); if (store.get('select 1 from jobs where id = ?', String(job))) way(String(job), request.headers['x-way']); return reply(200, { ok: true }); }   // after a restart of ours the door says it again
       const person = String(request.headers['x-person'] || '');
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(person)) return reply(401, {});
       store.person(person, { limit, mode: 'review' });
@@ -133,14 +138,23 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       if (method === 'DELETE' && !part) return reply(200, await takeOut(person, id, false));
       if (method === 'GET' && !part) return reply(200, { ok: true, link: held.job.site.form, card: card(held) });
       if (method === 'POST' && part === 'later') return reply(200, { ok: true });
-      if (method === 'POST' && part === 'effort') { const { seconds, taps } = await body(request, 2000); store.effort(person, id, { seconds: Math.min(120, +seconds || 0), taps: Math.min(500, +taps || 0) }); return reply(200, { ok: true }); }
+      if (method === 'POST' && part === 'effort') { const { seconds, taps } = await body(request, 2000); const { asks, agreements, said = [], vows = [] } = store.cardOf(held), ready = held.row.wait === 'review' && !held.row.go;
+        store.effort(person, id, { seconds: Math.min(120, +seconds || 0), taps: Math.min(500, +taps || 0), spot: held.job.codeStep && held.row.live ? 'code' : !ready ? '' : asks.length > said.length || agreements.length > vows.length ? 'questions' : 'review' }); return reply(200, { ok: true }); }
       if (method === 'GET' && part === 'picture') { const picture = store.shotOf(id, person); return picture ? response.writeHead(200, { ...HEAD, 'Content-Type': 'image/jpeg' }).end(picture) : reply(404, {}); }
       if (method === 'GET' && part === 'copy') { const copy = store.copyOf(id, person); return copy ? reply(200, copy) : reply(404, {}); }
       if (method === 'GET' && part === 'resume') { const { resume } = held.packet() || {}; return resume ? response.writeHead(200, { ...HEAD, 'Content-Type': resume.type }).end(Buffer.from(resume.base64, 'base64')) : reply(404, {}); }
+      if (method === 'POST' && part === 'code') {   // typed by them on our page, never written down
+        const session = runner.sessions.get(id); return reply(200, session?.code?.(await body(request, 300)) || { ok: false, reason: 'closed' });
+      }
+      if (method === 'POST' && part === 'again') {   // a new code, or once more after an end where nothing was sent. Same job, same answers
+        way(id, request.headers['x-way']); const session = runner.sessions.get(id);
+        if (session) { const got = await session.newCode(); if (!got.ok) return reply(200, got); for (const end = Date.now() + 10000; Date.now() < end && runner.sessions.get(id); ) await new Promise((done) => setTimeout(done, 100)); }
+        return reply(200, runner.sessions.get(id) ? { ok: false, reason: 'busy' } : await store.restart(person, id));
+      }
       if (method === 'POST' && part === 'live') {
         if (!held.row.live || !runner.sessions.get(id)?.holding) return reply(200, { ok: false, reason: 'closed' });
         way(id, request.headers['x-way']);
-        const session = runner.sessions.get(id); if (session?.way && ways) session.way = ways.get(id) || session.way;   // more time, the same way
+        const session = runner.sessions.get(id); if (session?.way && ways) { session.way = ways.get(id) || session.way; if (session.job.codeStep) { session.job.codeStep.till = session.way.until; session.save({ wait: 'live', live: runner.address }); } }   // more time, the same way
         for (const [old, each] of tickets) if (each.until < Date.now() || each.job === id) tickets.delete(old);   // the newest key ends the one before
         const key = randomBytes(32).toString('base64url'); tickets.set(sha(key), { person, job: id, until: Date.now() + TICKET });
         return reply(200, { ok: true, key });

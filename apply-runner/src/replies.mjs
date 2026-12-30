@@ -3,7 +3,7 @@
 const DAY = 86400000;
 // first question 7 days after it was sent, then 10 and 14 days after "Nothing yet". Three questions at most, each one goes away by itself after 14 days
 export const FIRST = 7 * DAY, AGAIN = [10 * DAY, 14 * DAY], OPEN = 14 * DAY, KEEP = 365 * DAY, MOST = 300;
-export const STATUS = ['interview', 'offer', 'no', 'nothing'], WHO = ['person', 'server', 'mail'];
+export const STATUS = ['interview', 'offer', 'question', 'no', 'nothing'], WHO = ['person', 'server', 'mail'];
 const text = (value, most) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '';
 
 // Everything but whose it is stands in one locked piece (box.mjs): title, company, place, the dates and what they answered. So counting and clearing out means opening them, which is fine for this many

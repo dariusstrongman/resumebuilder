@@ -3,7 +3,7 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { doubt } from './apply-sends.mjs';
 import { Live } from './live.mjs';
-import { ours } from './store.mjs';
+import { codeOpen, ours } from './store.mjs';
 import { standard } from './standing.mjs';
 import { mayGo } from './way.mjs';
 import { AGENT, asksAboutUs, refusedStatus, refusedWords, robotsAllow, UNSENT, untrue, WHY } from './rules-server.mjs';
@@ -91,7 +91,7 @@ class Session {
       if (this.store.known(this.held)) return this.end('needs', 'duplicate');
       if (this.store.twin(this.held)) return this.end('needs', 'twin');
       if (runner.ways) {
-        this.way = runner.ways(job.id);
+        for (const end = Date.now() + 9000; !(this.way = runner.ways(job.id)) && Date.now() < end && !this.gone; ) await sleep(300);   // after a restart of ours the door brings the way again
         if (!this.way || this.way.until < Date.now() + 5000) return this.end('needs', 'late');
         this.withheld = !this.packet.give;   // the file stays here until they have seen everything else and pressed Send
       }
@@ -139,6 +139,11 @@ class Session {
       const page = this.page = await context.newPage(), cdp = this.cdp = await context.newCDPSession(page);
       this.browser.on('disconnected', () => this.leave('cut'));
       page.on('crash', () => this.leave('crash'));
+      // what the page is sending to the company right now, and when it last did. A code box on the screen proves nothing while something is on its way
+      this.posts = new Set(); this.posted = 0; const site = (url) => { try { return new URL(url).hostname.split('.').slice(-2).join('.'); } catch (_) { return ''; } };
+      page.on('request', (request) => { if (request.method() === 'POST' && request.resourceType() !== 'ping' && site(request.url()) === site('https://' + job.site.host)) { this.posts.add(request); this.posted = Date.now(); } });
+      page.on('response', async (response) => { if (response.request().method() === 'POST' && this.posts.has(response.request()) && [400, 401, 422, 428].includes(response.status())) { const said = await response.json().catch(() => null); if (/^(invalid|expired)-security-code$|^security-code-error$/.test(said?.code)) this.turnedDown = String(said.message || 'The code was not accepted.'); } });   // Greenhouse's three words for it
+      for (const over of ['requestfinished', 'requestfailed']) page.on(over, (request) => this.posts.delete(request));
       page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
       page.on('response', (response) => { if (response.request().isNavigationRequest() && response.frame() === page.mainFrame() && refusedStatus(response.status()) || response.request().method() === 'POST' && new URL(response.url()).host === job.site.host && [403, 429].includes(response.status())) this.refused(); });
       // The lock of the prototype: a name that can't exist has to be answered by the fake company server. If anything else answers, or nothing, no page is opened
@@ -262,7 +267,7 @@ class Session {
     this.engine.finish(job, step, code, more);
     if (WHY[code] && !more?.why) job.why = WHY[code];
     // After their Send, but before the click on Submit: "submitting" is on disk before that click, so here we know. The file may be with the company, the form takes it when it is attached
-    if (step === 'needs' && this.packet?.give && !job.clickedAt && !/^(duplicate|twin|question|review)$/.test(code)) job.why = `${(job.why || '').replace(/ ?Nothing was sent\./, '')} ${UNSENT}`.trim();
+    if (step === 'needs' && this.packet?.give && !job.clickedAt && !/^(duplicate|twin|question|review|nocode)$/.test(code)) job.why = `${(job.why || '').replace(/ ?Nothing was sent\./, '')} ${UNSENT}`.trim();
     if (/^(sent|held|unconfirmed)$/.test(step) && !this.held.copy) this.held.copy = this.copy(job.plan || job.earlier || card?.plan || []);   // a "Next" that sent, or their own hand
     delete job.earlier; delete job.card;
     const park = step === 'needs' && this.parked;
@@ -274,6 +279,7 @@ class Session {
     } else if (park) wait = 'live';
     // the page stays open for the person to enter the employer's code
     if (step === 'held') { this.hold(job.code); return; }
+    if (step === 'needs' && this.way && /^(nocode|late)$/.test(code)) wait = 'again';   // nothing was sent, and one press goes on with the same answers
     if (wait && !store.mayRestart(job)) { wait = ''; this.engine.finish(job, 'needs', 'once', { why: WHY.once }); }
     this.put({ wait }, () => { if (step === 'needs' || step === 'sent') this.runner.notify(this.held.row.person, job.id, code); this.leave?.('end'); });
   }
@@ -292,7 +298,7 @@ class Session {
   crashed(why) {
     const { job } = this;
     if (this.gone || this.engine.DONE.has(job.step)) return;
-    if (job.step === 'SUBMITTING') return this.unconfirmed('cut');
+    if (job.step === 'SUBMITTING') return codeOpen(job) ? this.noCode() : this.unconfirmed('cut');
     if (this.asked) { const { asked } = this; this.end('needs', 'review'); return asked(false); }   // it only waited for Send. It still does, without a browser
     if (!this.store.mayRestart(job)) return this.turned();
     if (this.way) return this.end('needs', 'stuck');   // a real page is opened once for every press, never again by itself
@@ -306,11 +312,13 @@ class Session {
     if (this.unsaved) { try { this.unsaved(); } catch (error) { if (error.message === 'lost') this.drop('lost'); } return; }
     const row = this.holding && job.step !== 'held' && this.store.get('select stop, go from jobs where id = ?', job.id);
     if (row?.stop && job.step !== 'SUBMITTING') return void this.inTurn(async () => { if (!this.holding || job.step === 'SUBMITTING') return; await this.release('Stopped.'); this.end('needs', 'stopped'); this.asked?.(false); }).catch(() => {});
+    if (row?.stop && job.code === 'code' && (!this.trying || Date.now() - this.triedAt > 20000)) return void this.inTurn(async () => { if (this.holding && job.step === 'SUBMITTING') await this.codeOver(); }).catch(() => {});   // stopped or taken out while the code is asked: nothing was sent
     if (row?.go && this.asked) { this.holding = 0; return this.asked(true); }
+    if (this.holding && this.way && Date.now() > this.way.until && job.code === 'code' && job.step === 'SUBMITTING') return void this.inTurn(async () => this.codeOver()).catch(() => {});
     if (this.holding && this.way && Date.now() > this.way.until) return void this.inTurn(async () => { this.live?.stop('The time for this page is over.'); this.park(); }).catch(() => {});
     if (this.holding) {
-      const quiet = Date.now() - Math.max(this.holding, this.live?.used || 0);
-      if (quiet > this.runner.holdMs) this.inTurn(async () => this.park()).catch(() => {});
+      const quiet = Date.now() - Math.max(this.holding, this.live?.used || 0), timed = job.code === 'code' && job.step === 'SUBMITTING' && this.way;   // a code may take its time: the page stays for as long as its way is open
+      if (quiet > this.runner.holdMs && !timed) this.inTurn(async () => this.park()).catch(() => {});
       job.at = Date.now(); job.startedAt += 1000; if (job.clickedAt) job.clickedAt += 1000;   // our clocks stand still while it is the person's turn
       return;
     }
@@ -370,13 +378,119 @@ class Session {
     if (code === 'review') { this.end('needs', 'review'); return this.asked?.(false); }
     if (job.by === 'person' && job.step === 'SUBMITTING') return this.end('unconfirmed', 'noproof', { why: WHY.byhand });
     if (job.step === 'held' || job.step === 'needs') { this.save({ wait: job.step === 'needs' ? 'live' : '' }); return this.leave('end'); }
-    if (job.step === 'SUBMITTING') return this.end('needs', 'nobody', { pressed: true });
+    if (code !== 'code') delete job.codeStep;   // the page tells by it that a code was what ran out of time
+    if (job.step === 'SUBMITTING') return code === 'code' && codeOpen(job) ? this.noCode() : this.end('needs', 'nobody', { pressed: true });
     this.parked = true;
     this.end('needs', code);
+  }
+  // what the page says at this very moment, in its own words: { proof } the company has it, { asks } it still wants something from the person
+  async pageSays() {
+    const { job } = this, form = JSON.stringify(job.site.form);
+    const look = async () => { try { await this.inject(); return await this.ask(`(() => { const site = Object.values(globalThis.applySites || {}).find((each) => each.host.test(location.hostname)) || {}; return { proof: applyProof.read(site, ${form}), asks: site.stop?.() || '', url: location.origin + location.pathname }; })()`); } catch (_) { return null; } };
+    return await Promise.race([look(), sleep(2500)]) || {};   // on its way to another page, or stuck
+  }
+  // "I'm done": the page is looked at first. Never a guess, and an answer within three seconds
+  async done() {
+    const { job } = this, now = () => ({ ok: true, state: job.step });
+    if (!this.holding || job.step !== 'SUBMITTING') return { ok: await this.finishLive() !== false, state: job.step };
+    const said = await this.pageSays();
+    if (!this.holding || job.step !== 'SUBMITTING') return now();
+    if (said.proof) { this.inTurn(async () => this.proven(said)).catch(() => {}); return { ok: true, state: 'sent' }; }
+    if (said.asks || !said.url) return { ok: false, reason: 'not yet' };
+    return { ok: true, state: 'checking' };   // nothing is asked any more: the reader on the page goes on looking, and says how it ended
+  }
+  async proven({ proof, url }) {
+    if (this.engine.DONE.has(this.job.step)) return;
+    await this.lastPicture();
+    if (this.holding) await this.release('Sent. You can close this page.');
+    this.end('sent', '', { why: '', proof, proofUrl: url });
+  }
+  // the page still asks for the code. Only this, or a record without any code, proves that the company turned everything down so far
+  // After a code has left us, or a hand was at the page, it also needs the company's new words that the code was wrong. Slow, silent or cut off is not an answer
+  async stillAsked() {
+    const { job } = this;
+    if (this.posts?.size) return false;
+    if (!codeOpen(job)) { const said = await this.refusal(); if (this.posts.size || !this.store.codeRefused(this.held, said)) return false; }
+    return await Promise.race([this.page.evaluate(() => { const box = document.querySelector('fieldset#email-verification, #security-input-0'); return !!box && box.checkVisibility(); }).catch(() => null), sleep(3000).then(() => null)]) === true && codeOpen(job) && !this.posts.size;
+  }
+  // the company's own words that the last code was wrong, if they came after it was sent. From its answer, or from its page
+  async refusal() { return this.turnedDown || await Promise.race([this.page.evaluate(CODE_WORDS).then(() => this.page.evaluate(() => window.__codeWords(false))).catch(() => ''), sleep(3000).then(() => '')]); }
+  // what the page says now is old from here on: a code is about to go in, or the person's hand is at the page
+  async codeMark() { this.turnedDown = ''; await Promise.race([this.page.evaluate(CODE_WORDS).then(() => this.page.evaluate(() => window.__codeWords(true))).catch(() => false), sleep(1500)]); }
+  noCode() { if (!this.store.takeBack(this.held)) return this.unconfirmed('noproof'); this.held.copy = null; this.held.copied = false; this.job.clickedAt = 0; this.holding = 0; this.end('needs', 'nocode'); }
+  // the time for the code is over
+  async codeOver() {
+    const { job } = this, asked = !this.trying && await this.stillAsked();
+    if (!this.holding || job.step !== 'SUBMITTING') return;
+    await this.live?.stop('The time for this page is over.');
+    this.holding = 0;
+    if (asked || !this.trying && codeOpen(job)) return this.noCode();   // the store has the last word on it
+    this.unconfirmed('noproof');
+  }
+  // "Send me a new code": Greenhouse has no button for it. The same application is filled in and submitted afresh, and that brings a new code. Only on their press, and only while the page still asks
+  async newCode() {
+    const { job } = this;
+    if (!this.holding || job.code !== 'code' || job.step !== 'SUBMITTING') return { ok: false, reason: 'closed' };
+    if (this.trying || job.codeStep?.trying) return { ok: false, reason: 'busy' };
+    if ((job.codes || 0) >= 3) return { ok: false, reason: 'closed' };
+    this.trying = true;
+    try { if (!await this.stillAsked()) return { ok: false, reason: 'busy' }; await this.inTurn(async () => { if (this.holding && job.step === 'SUBMITTING') this.noCode(); }); } finally { this.trying = false; }
+    return { ok: job.code === 'nocode', ...(job.code === 'nocode' ? {} : { reason: 'closed' }) };
+  }
+  // the page as it was at the end. It lies with the job, locked, and goes with it
+  async lastPicture() { if (this.way) await Promise.race([this.shoot(), sleep(4000)]); }
+
+  // ---- the code the company sent by email. The person types it on our page, we put it into the box and press the company's button, once each time ----
+  async codeAsked() {
+    const { job, page } = this, seen = await page.evaluate(() => { const boxes = [...document.querySelectorAll('[id^="security-input-"]')], one = boxes[0], more = document.querySelector('#email-verification')?.innerText.match(/from ([^\s<>()]+@[^\s<>()]+\.[a-z]+)/i)?.[1] || ''; return { length: boxes.length > 1 ? boxes.length : one?.maxLength > 0 ? one.maxLength : 0, letters: !(one?.inputMode === 'numeric' || one?.type === 'number'), from: more }; }).catch(() => ({ length: 0, letters: true, from: '' }));
+    job.codeStep = { ...job.codeStep, tries: job.codeStep?.tries || 0, till: this.way?.until || Date.now() + this.runner.holdMs, to: String((job.plan || []).find(([ask, value]) => /e-?mail/i.test(ask) && /^\S+@\S+$/.test(value))?.[1] || this.packet?.profile?.email || '').slice(0, 200), kind: { length: seen.length, letters: seen.letters }, from: seen.from, says: '', trying: !!job.codeStep?.trying };
+  }
+  code({ code }) {
+    const { job } = this, text = String(code ?? '').replace(/[\s-]/g, '');
+    if (!this.holding || job.code !== 'code' || job.step !== 'SUBMITTING') return { ok: false, reason: 'closed' };
+    if (job.codeStep?.till < Date.now()) return { ok: false, reason: 'late' };
+    if (this.trying || job.codeStep?.trying || this.posts.size) return { ok: false, reason: 'busy' };
+    if (!/^[a-z0-9]{1,20}$/i.test(text) || job.codeStep.kind.length && text.length !== job.codeStep.kind.length) return { ok: false, reason: 'fields' };
+    const row = this.store.get('select stop from jobs where id = ?', job.id); if (row?.stop) return { ok: false, reason: 'closed' };
+    this.trying = true; this.triedAt = Date.now();
+    Object.assign(job.codeStep, { trying: true, says: '' }); this.save({ wait: 'live', live: this.runner.address });   // on disk before the first letter goes in
+    this.tryCode(text).catch(() => false).finally(() => { this.trying = false; });
+    return { ok: true };
+  }
+  async tryCode(text) {
+    const { job, page } = this, here = () => this.holding && job.step === 'SUBMITTING' && job.codeStep, still = () => page.evaluate(() => !!document.querySelector('fieldset#email-verification, #security-input-0')).catch(() => null);   // null: on its way to another page
+    const wrong = (said = '', tries = 1) => { if (!here()) return; job.codeStep.tries += tries; job.codeStep.says = said; job.codeStep.trying = false; this.posted = 0; this.save({ wait: 'live', live: this.runner.address }); };
+    const start = Date.now(); let typed = false;
+    try {
+      await this.codeMark();
+      const boxes = page.locator('[id^="security-input-"]'), count = await boxes.count();
+      if (count > 1) { await boxes.first().waitFor({ timeout: 4000 }); for (let i = 0; i < count; i++) { await boxes.nth(i).fill('', { timeout: 2000 }); } for (let i = 0; i < Math.min(count, text.length); i++) { await boxes.nth(i).focus({ timeout: 2000 }); typed = i === Math.min(count, text.length) - 1; await page.keyboard.type(text[i]); } }
+      else { await boxes.first().fill('', { timeout: 4000 }); typed = true; await boxes.first().pressSequentially(text, { timeout: 4000 }); }
+      // some pages send by themselves after the last letter. We press only if nothing has left within a second
+      for (const end = Date.now() + 1000; Date.now() < end && this.posted < start; ) await sleep(50);
+      if (this.posted < start && await still() && !await page.evaluate(() => window.__codeSent)) {
+        const button = await page.evaluateHandle(() => { const box = document.querySelector('fieldset#email-verification, #security-input-0'), form = box?.closest('form'), all = [...(box?.querySelectorAll('button') || []), ...(form?.querySelectorAll('button[type="submit"],input[type="submit"]') || [])]; return all.find((each) => each.checkVisibility() && /submit|verify|confirm|continue|send application/i.test(each.innerText || each.value) && !/re-?send|again/i.test(each.innerText)) || null; });
+        if (button.asElement()) await button.asElement().click({ timeout: 5000 });
+      }
+    } catch (_) { if (!typed && this.posted < start) return wrong('', 0); }   // it never got as far as the last letter
+    // Only the company's own words, new since this try, say that the code was wrong. No answer is no answer: we go on looking until there is one, or until the time is over, and then nobody knows
+    for (; here(); await sleep(300)) {
+      if (this.posts.size) continue;
+      const said = await this.refusal();
+      if (said && !this.posts.size && this.store.codeRefused(this.held, said)) return wrong(said.replace(/\s+/g, ' ').slice(0, 200));
+    }
   }
   // "I am done" on the phone, for a page we can't read an end from
   finishLive() { return this.inTurn(async () => { if (!this.holding || !/^(held|needs)$/.test(this.job.step) && this.job.by !== 'person') return false; this.park(); return true; }); }
 }
+
+// In the page: what it says about the code. __codeWords(true) before a try: what stands there now is old. After it, only words that are new, or that went away and came back
+const CODE_WORDS = `(() => { if (window.__codeWords) return;
+  const old = new Map(), all = () => [...document.querySelectorAll('#email-verification-error, #submit-error, .helper-text--error, [role="alert"], fieldset#email-verification p, fieldset#email-verification div, fieldset#email-verification span')].filter((each) => each.checkVisibility()).map((each) => [each, each.textContent.trim()]).filter(([each, text]) => text.length < 400 && text && !/something went wrong/i.test(text) && (each.id === 'email-verification-error' || /\\bcode\\b/i.test(text) && /\\b(incorrect|invalid|wrong|expired|not match|n.t match|too many|exceeded|not valid|not correct)\\b/i.test(text)));
+  new MutationObserver(() => { const now = new Map(all()); for (const [each, text] of old) if (now.get(each) !== text) old.delete(each); }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
+  addEventListener('submit', () => { window.__codeSent = true; }, true);
+  window.__codeWords = (before) => { if (before) { old.clear(); window.__codeSent = false; for (const [each, text] of all()) old.set(each, text); return ''; } return all().find(([each, text]) => old.get(each) !== text)?.[1] || ''; };
+})()`;
 
 // What the page's scripts may say. The same names as pageMessages in the extension's auto-worker.js
 const PAGE = {
@@ -446,7 +560,8 @@ const PAGE = {
     if (!said?.step) return null;
     // they pressed Submit themselves and the page wants something else first: it is still their page
     if (job.by === 'person' && said.step !== 'sent' && said.step !== 'held') { this.hold(said.step === 'needs' ? 'sign' : 'look'); return { ok: true }; }
-    if (this.holding) await this.release('Sent. You can close this page.');
+    if (job.step === 'SUBMITTING') await this.lastPicture();
+    if (this.holding) await this.release(said.step === 'sent' ? 'Sent. You can close this page.' : 'We go on from here.');
     if (said.step === 'unconfirmed') this.unconfirmed(said.code, said.more); else this.end(said.step, said.code, said.more);
     return { ok: true };
   },
@@ -454,6 +569,7 @@ const PAGE = {
   async 'auto.block'(message) {
     if (!this.mine(message) || !Object.hasOwn(WHY, String(message.code))) return { wait: false };
     this.job.moving = this.job.step === 'filling';   // after a sign-in the page may come back under another address, and that is no fresh start
+    if (message.code === 'code' && this.job.step === 'SUBMITTING') await this.codeAsked();
     this.hold(message.code);
     return { wait: true };
   },

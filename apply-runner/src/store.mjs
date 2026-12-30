@@ -11,7 +11,11 @@ import { DAYS, dayOf, endOf } from './track.mjs';
 // In the clear: the system, the step, times, counts. Locked: names, links, answers, resume, proof (box.mjs).
 const LEASE_MS = 30000;                              // a runner that says nothing for this long has lost its jobs
 export const KEEP_MS = 7 * 24 * 60 * 60 * 1000;      // what was sent and its proof, and a job that waits for the person
-const LIVE = "('opening','filling','SUBMITTING')", DAY = 86400000, MOST_CUTS = 5;
+// The one rule for the emailed code: once a code has left us, or the person's own hand typed in the live view, the application is "maybe sent". Only the company's own words
+// that the code was wrong open it again (codeRefused). codeOpen is the only thing that says "not sent", and takeBack, the only way to give up a claim, asks it. So a new code,
+// start again, a restart, a second tab, the queue and whatever comes later can never send twice: while the claim is there, the database refuses a second Submit
+export const codeOpen = (job) => job.code === 'code' && !!job.codeStep && !job.codeStep.trying && !job.codeStep.byHand;
+const SPOTS = ['questions', 'review', 'code', 'live'], LIVE = "('opening','filling','SUBMITTING')", DAY = 86400000, MOST_CUTS = 5;
 export const ours = (error) => [5, 10, 13].includes(error?.errcode & 255);   // busy, disk trouble, disk full: our own problem, never the job's
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -38,7 +42,7 @@ export class Store {
       create table if not exists events (at integer not null, job text not null, what text not null);`);
     this.replies = new Replies(this);
     const has = new Set(this.all('select name from pragma_table_info(?)', 'efforts').map(({ name }) => name));   // records from before keep what they have
-    for (const each of ["steps text not null default '[]'", "ended text not null default ''", "why text not null default ''", 'asked integer', 'known integer', 'checks integer not null default 0', 'cpu real not null default 0', 'mb integer not null default 0', 'kb integer not null default 0']) if (!has.has(each.split(' ')[0])) this.db.exec('alter table efforts add column ' + each);
+    for (const each of ["steps text not null default '[]'", "spots text not null default '{}'", "ended text not null default ''", "why text not null default ''", 'asked integer', 'known integer', 'checks integer not null default 0', 'cpu real not null default 0', 'mb integer not null default 0', 'kb integer not null default 0']) if (!has.has(each.split(' ')[0])) this.db.exec('alter table efforts add column ' + each);
     for (const [name, { server, why }] of Object.entries(switches)) {
       this.run('insert or ignore into switches values (?, ?, ?, ?)', name, server, why, now());
       if (server !== 'on') this.run("update switches set state = ?, why = ?, at = ? where name = ? and state = 'on'", server, why, now(), name);   // the file can always switch off. It never switches on what was switched off here
@@ -151,12 +155,13 @@ export class Store {
   kept(person) { const row = this.get('select what from kept where person = ?', person); return row ? this.box.open(this.box.key('person', person), 'kept|' + person, row.what) : {}; }
   keep(person, what) { this.run('insert or replace into kept values (?, ?)', person, this.box.seal(this.box.key('person', person), 'kept|' + person, what)); }
   // How much of a person's time one application took, how much of ours, where it stopped and which names the page asked for. No words, no name, no address
-  effort(person, id, { seconds = 0, taps = 0, ours: mine = 0, stop = '', outside = null, cpu = 0, mb = 0, kb = 0 } = {}) {
+  effort(person, id, { seconds = 0, taps = 0, ours: mine = 0, stop = '', outside = null, cpu = 0, mb = 0, kb = 0, spot = '' } = {}) {
     const row = this.get('select system from jobs where id = ? and person = ?', id, person), whole = (value) => Math.max(0, Math.round(Number.isFinite(value) ? value : 0));
     if (!row) return;
     const job = this.record({ id, person, system: row.system });
     if (cpu || mb || kb) this.run('update efforts set cpu = cpu + ?, mb = max(mb, ?), kb = kb + ? where job = ?', Math.max(0, +cpu || 0), whole(mb), whole(kb), job);
     this.run("update efforts set seconds = seconds + ?, taps = taps + ?, ours = ours + ?, stops = substr(trim(stops || ' ' || ?), 1, 400) where job = ?", whole(seconds), whole(taps), whole(mine), stop, job);
+    if (SPOTS.includes(spot) && (whole(taps) || whole(seconds))) { const spots = JSON.parse(this.get('select spots from efforts where job = ?', job).spots), one = spots[spot] || [0, 0]; spots[spot] = [one[0] + whole(taps), one[1] + whole(seconds)]; this.run('update efforts set spots = ? where job = ?', JSON.stringify(spots), job); }   // where the person's taps and seconds went: { live: [taps, seconds] }
     if (outside) this.run('update efforts set outside = ? where job = ?', JSON.stringify(outside).slice(0, 3000), job);
   }
   // ---- the record of one application (track.mjs): steps and seconds, how it ended, how much was asked. Nothing here may stop an application ----
@@ -257,7 +262,8 @@ export class Store {
       for (const row of lost) {
         const held = this.read(row), { job } = held, runner = 'recover';
         this.run('update jobs set runner = ?, lease = ? where id = ?', runner, this.now() + this.lease, row.id);
-        if (row.step === 'SUBMITTING') { this.engine.finish(job, 'unconfirmed', 'cut'); this.write(runner, held); this.holdBack(held); }
+        if (row.step === 'SUBMITTING' && this.takeBack(held)) { this.engine.finish(job, 'needs', 'nocode', { why: WHY.nocode }); this.write(runner, held, { wait: 'again' }); }   // it waited for the emailed code, and none ever went in
+        else if (row.step === 'SUBMITTING') { this.engine.finish(job, 'unconfirmed', 'cut'); this.write(runner, held); this.holdBack(held); }
         else if (this.engine.DONE.has(row.step)) { this.run("update jobs set live = '', runner = '' where id = ?", row.id); this.event(row.id, 'live view gone'); }
         else if (!this.mayRestart(job)) { this.note(held, 'next'); this.engine.finish(job, 'unconfirmed', 'turned', { why: WHY.turned }); this.write(runner, held); this.holdBack(held); }
         else if (row.wait === 'review' && !row.go) { this.engine.finish(job, 'needs', 'review', { why: WHY.review }); this.write(runner, held, { wait: 'review' }); }
@@ -327,12 +333,28 @@ export class Store {
       return { ok: true };
     });
   }
+  // The company turned the form down until a code comes, and none went in: then it does not have the application (Greenhouse posts all of it a second time, with the code). The mark "sent" goes, as if nobody had pressed
+  takeBack({ job, row }) {
+    if (!codeOpen(job)) return false;
+    this.run("delete from claims where person = ? and key = ? and at = ? and by = 'runner'", row.person, this.keyOf(row.person, job), job.claimedAt); this.run('update presses set sent_at = null where job = ?', job.id); this.run('update jobs set copy = null where id = ?', job.id);
+    return true;
+  }
+  // the company said in its own words that the code was wrong: what was sent with it was turned down
+  codeRefused({ job }, said) { if (!said || !job.codeStep) return false; Object.assign(job.codeStep, { trying: false, byHand: false }); return true; }
+  // the same job once more, with every answer and the Send as they were. Only from an end that says so: no code was entered, or our time ran out before Submit
+  canAgain(held) { const { row, job } = held; return row.step === 'needs' && row.wait === 'again' && !!row.packet && (job.codes || 0) < 6 && !this.get('select 1 from claims where person = ? and key = ?', row.person, this.keyOf(row.person, job)); }   // a claim that is still there means: maybe sent
+  async restart(person, id, press = true) {
+    const held = this.one(id, person); if (!held || !this.canAgain(held)) return { ok: false, reason: 'closed' };
+    const go = held.row.go && this.box.open(held.key, 'go|' + id, held.row.go); if (go && press) go.at = this.now();
+    if (held.job.code === 'nocode') held.job.codes = (held.job.codes || 0) + 1;
+    return this.again(held, held.packet(), go || null);
+  }
   // the page is opened again, for something the person does on it
   reopen(person, id) { const held = this.one(id, person), packet = held?.packet(); return packet && held.row.step === 'needs' && held.row.wait === 'live' && !held.row.live ? this.again(held, packet) : { ok: false, reason: 'closed' }; }
   async again({ row, key, job }, packet, go = null) {
-    const { id, title, company, site, limit, match, pay, place, nexted, turning, press, feed, fileOut } = job;
+    const { id, title, company, site, limit, match, pay, place, nexted, turning, press, feed, fileOut, codes } = job;
     // once they had the card, only what they saw there counts, never the press from before
-    const next = { id, title, company, site, limit, match, pay, place, nexted, turning, ...(feed === undefined ? {} : { feed }), ...(fileOut ? { fileOut } : {}), ...(press && !go ? { press } : {}), step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
+    const next = { id, title, company, site, limit, match, pay, place, nexted, turning, ...(feed === undefined ? {} : { feed }), ...(fileOut ? { fileOut } : {}), ...(codes ? { codes } : {}), ...(press && !go ? { press } : {}), step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
     const done = this.run("update jobs set step = 'queued', code = '', wait = '', live = '', runner = '', stop = 0, ended_at = null, purge_at = null, tries = 0, packet = ?, state = ?, go = ?, queued_at = ? where id = ? and step = 'needs' and packet is not null",
       this.box.seal(key, 'packet|' + row.id, packet), this.box.seal(key, 'state|' + row.id, next), go && this.box.seal(key, 'go|' + row.id, go), row.queued_at, row.id);
     if (done.changes) this.track(row, go ? 'send' : 'opened again', { ended: '' });
