@@ -178,7 +178,7 @@ def main():
                 shoot = lambda: a.shots and shot()
                 why = []
                 try:
-                    g.goto(a.base + page, wait_until="load")
+                    g.goto(a.base + page, wait_until="load", timeout=30000)  # many pages in a row: a slow start is not a finding
                     if w > 700 or page.startswith("contact"):  # the round chat button is another company's script: a stand-in of its size and place
                         g.evaluate("if(document.querySelector('script[src*=\"maya-chat\"]')){const d=document.createElement('div');d.id='chat-stand-in';d.style.cssText='position:fixed;right:20px;bottom:20px;width:60px;height:60px;z-index:99999;background:#f0f';document.body.append(d)}")
                     g.wait_for_timeout(250)
