@@ -48,6 +48,7 @@
 .jf-count{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--ink-2)}
 .jf-paper{height:300px;margin-top:12px;overflow:hidden;border:1px solid var(--line-2);border-radius:var(--r-sm);background:#fff;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 .jf-sheet{width:680px;transform:scale(.4088);transform-origin:0 0}
+.jf-say p:empty{display:none}.jf-say .jf-offer{justify-content:center;margin:16px 0}.jf-note{margin:10px 0 0;font-weight:600}.jf-offer{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.jf-offer .jf-second{min-height:44px}
 .jf-bar{margin-top:18px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .jf-acts{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
 .jf-second,.dash a.jf-second{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:1.5px solid var(--line-2);border-radius:var(--r-md);background:#fff;color:var(--ink);font:700 15.5px/1.2 var(--f-text);text-decoration:none;cursor:pointer}

@@ -137,23 +137,26 @@
       return add(c, add(el('div', 'jf-dots'), el('span', '', t.length > 1 ? t[0] + ' + ' + (t.length - 1) + ' more' : t[0]), p.remote === 'only' ? el('span', '', 'Remote only') : el('span', '', p.place + ', ' + p.miles + ' miles'),
         p.pay ? el('span', '', money(+p.pay, p.pay_unit) + (p.pay_unit === 'hour' ? ' an hour' : '') + ' or more') : null), button('jf-change', 'Change or clear', function () { form(list.prefs); }));
     }
+    // other titles, when we did not understand the words or found nothing: one tap looks for that one instead
+    function offers(list_) { if (!Array.isArray(list_) || !list_.length) return null; var d = el('div', 'jf-offer'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Other job titles'); list_.slice(0, 5).forEach(function (t) { d.append(button('jf-second', String(t), function () { widen({ title: String(t) }); })); }); return d; }
+    function away(j) { return j.far > 0 ? many(Math.round(j.far), 'mile') + ' away' : ''; }
     function matched(j) {
       if (j.have === null || j.have === undefined) return j.few ? el('span', 'jf-m jf-m--few', 'Few details in this posting') : null;
       return el('span', 'jf-m' + (j.have / j.total >= .75 ? ' jf-m--yes' : ''), j.have + ' of ' + j.total + ' matched');
     }
     function rowOf(j) {
       var b = button('jf-job', null, function () { choose(j.id, true); }); b.dataset.id = j.id; if (!phone()) b.setAttribute('aria-current', j.id === open ? 'true' : 'false');
-      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), el('span', 'jf-when', posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : '')));
+      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j), away(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), el('span', 'jf-when', (j.near === true ? 'Similar job. ' : '') + posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : '')));
       return b;
     }
     function draw(calm) {
       if (!list || editing) return; host.classList.remove('is-job');
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title');
       add(wrap, el('h1', '', l.total ? many(l.total, 'job') + ' for you' : 'No jobs fit yet'), l.total && el('p', '', l.resumes.length ? 'Each one checked against your resume' : 'Add a resume to see how you match'));
-      head.replaceChildren(wrap, chips(p));
+      head.replaceChildren(wrap, chips(p)); if (l.note) head.append(el('p', 'jf-note', l.note)); var offer = offers(l.offer); if (offer && shown.length) head.append(offer);
       if (!shown.length && !l.loaded_at) { head.replaceChildren(el('h1', '', 'Jobs for you'), chips(p)); body.replaceChildren(box('The job list is being filled', 'Your search is saved. Look again in an hour.', [button('submit-btn submit-btn--inline', 'Look again', function () { load(); })])); return; }
       if (!shown.length) {
-        body.replaceChildren(box('Nothing fits this search right now', 'A wider area or a shorter job title finds more.', [wider(p, 'submit-btn submit-btn--inline'), p.remote === 'no' && button('jf-second', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('jf-second', 'Change my search', function () { form(p); })])); return;
+        body.replaceChildren(box('Nothing fits this search right now', l.note ? '' : 'A wider area finds more.', [wider(p, 'submit-btn submit-btn--inline'), p.remote === 'no' && button('jf-second', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('jf-second', 'Change my search', function () { form(p); })])); if (offer) body.querySelector('.jf-say p').after(offer); return;
       }
       var was = open, stay = calm === true && !phone() && !!open; if (!stay && !shown.some(function (j) { return j.id === open; })) open = phone() ? 0 : shown[0].id;
       var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), side = el('div', 'jf-side'), card = el('div', 'jf-card jf-list'), one = el('section', 'jf-card jf-one'); one.setAttribute('aria-label', 'The job you picked'); host.classList.toggle('is-job', phone() && !!open);      // a phone shows the job alone, from its top
@@ -165,7 +168,7 @@
       shown.forEach(function (j) { card.append(rowOf(j)); });
       if (l.pro && l.more > 0) card.append(button('jf-more', 'Show more (' + n(l.more) + ' left)', function () { more(this); }));
       if (!l.pro && l.more > 0) card.append(add(el('div', 'jf-lock'), el('b', '', n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), el('p', '', 'Free shows ' + l.free + ' a day. Pro shows them all.'), button('submit-btn', PRO, o.plan)));
-      else if (l.total <= 3) card.append(add(el('div', 'jf-few'), el('b', '', 'Only ' + many(l.total, 'job') + (l.total === 1 ? ' fits' : ' fit') + ' right now'), el('p', '', 'A shorter job title finds more.'), wider(p, 'jf-second')));
+      else if (!l.note && l.total <= 3) card.append(add(el('div', 'jf-few'), el('b', '', 'Only ' + many(l.total, 'job') + (l.total === 1 ? ' fits' : ' fit') + ' right now'), wider(p, 'jf-second')));
       side.append(card); var old = calm === true && was === open && host.querySelector('.jf-side'); if (old) { old.replaceWith(side); return; }      // the job being read is not drawn again
       add(g, side, one); body.replaceChildren(g); if (open) detail(one, open);
     }
@@ -185,7 +188,7 @@
     function detail(one, id) {
       var j = list.jobs.filter(function (x) { return x.id === id; })[0]; if (!j) return;
       var h = el('h2', '', j.title), d = jobs[id], facts = el('ul', 'jf-top jf-dots'); h.tabIndex = -1;
-      [[j.company, where(j)].filter(Boolean).join(', '), pay(j) || 'Pay not listed', posted(j.posted)].forEach(function (x) { facts.append(el('li', '', x)); });
+      [[j.company, where(j), away(j)].filter(Boolean).join(', '), pay(j) || 'Pay not listed', posted(j.posted)].forEach(function (x) { facts.append(el('li', '', x)); });
       one.replaceChildren(); if (phone()) one.append(button('jf-back', 'All jobs', function () { root.location.hash = '#feed'; })); add(one, h, facts);
       if (d && d.data) return whole(one, j, d.data);
       if (d && d.failed) {
