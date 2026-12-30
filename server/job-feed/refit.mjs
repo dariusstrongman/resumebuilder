@@ -10,7 +10,7 @@ import { fast } from '../../scripts/job_feed/fast.mjs';
 import { connect } from './load.mjs';
 const table = process.argv.includes('job_feed_jobs') ? 'job_feed_jobs' : 'job_feed_jobs_next', needs = process.argv.includes('--needs'), db = await connect(), t0 = Date.now(), sorted = (o) => (o ? JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]])) : 'null');
 if (needs) vm.runInThisContext(fast(readFileSync(fileURLToPath(new URL('../../assets/posting-match.js', import.meta.url)), 'utf8').replace(/\r\n/g, '\n')));
-const aside = process.argv.includes('--aside'); if (aside && needs) throw new Error('--aside is for the hard asks only'); if (aside) await db.query('drop table if exists job_feed_hard_next; create table job_feed_hard_next (id bigint primary key, hard jsonb)');
+const aside = process.argv.includes('--aside'); if (aside && needs) throw new Error('--aside is for the hard asks only'); if (aside) await db.query('drop table if exists job_feed_hard_next; create table job_feed_hard_next (id bigint primary key, hard jsonb)'); if (aside) await db.query(`do $$ begin execute 'comment on table job_feed_hard_next is ' || quote_literal('list ' || 'job_feed_jobs'::regclass::oid); end $$`);
 let last = -1, seen = 0, changed = 0;
 for (;;) {
   const { rows } = await db.query(`select id, title, family, posting, hard${needs ? ', needs' : ''} from ${table} where id > $1 order by id limit 1000`, [last]); if (!rows.length) break; last = rows.at(-1).id; const put = [];
