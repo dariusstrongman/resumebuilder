@@ -154,7 +154,7 @@
     }
     function rowOf(j) {
       var b = button('jf-job', null, function () { choose(j.id, true); }); b.dataset.id = j.id; if (!phone()) b.setAttribute('aria-current', j.id === open ? 'true' : 'false');
-      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j), away(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), pctOf(j) !== null && meter(pctOf(j)), el('span', 'jf-when', (j.near === true ? 'Similar job. ' : '') + posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : '')));
+      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j), away(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), pctOf(j) !== null && meter(pctOf(j)), el('span', 'jf-when', (pctOf(j) !== null && j.few ? 'Few details in this posting. ' : '') + (j.near === true ? 'Similar job. ' : '') + posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : '')));
       return b;
     }
     function draw(calm) {
@@ -232,7 +232,7 @@
     }
     async function swap(one, j, r, to) {
       if (!r.matches.some(function (m) { return m.resume === to; })) {
-        var s = one.querySelector('select'), c = one.querySelector('.jf-count'); s.disabled = true; if (c) c.textContent = 'Checking this resume';
+        var s = one.querySelector('select'), now = one.querySelector('.jf-score .jf-pct'), c = now || one.querySelector('.jf-count'); s.disabled = true; if (now) { now.className = 'jf-pct jf-pct--low'; one.querySelectorAll('.jf-score .jf-count, .jf-score .jf-meter, .jf-score .jf-why').forEach(function (x) { x.hidden = true; }); } if (c) c.textContent = 'Checking this resume';
         try { var a = await ask({ action: 'check', id: j.id, resume: to }); r.matches.push(a.match); } catch (e) { o.say(e.why === 'resume' ? 'That resume has no text to check.' : 'That resume was not checked. Try again.'); if (open === j.id) detail(host.querySelector('.jf-one'), j.id); return; }
       }
       picked[j.id] = to; if (open === j.id) { detail(host.querySelector('.jf-one'), j.id); var q = host.querySelector('#jfResume'); if (q) q.focus(); }
