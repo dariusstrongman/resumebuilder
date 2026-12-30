@@ -34,7 +34,7 @@ Back: put only the code back and leave the functions. The code from before calls
 mv /opt/job-feed/app /opt/job-feed/app.where && mv /opt/job-feed/undo-where /opt/job-feed/app && systemctl restart job-feed
 ```
 
-Do not run the old `job_feed.sql`, or `setup` from the old code, over the new functions: it stops, or leaves two `job_feed_pool` side by side.
+NEVER run the old `job_feed.sql`, or `setup` from the old code, over the new functions. It does not stop: it goes through, leaves two functions of one name side by side, and then every search fails ("job_feed_fit(uuid) is not unique"). The way out is `setup` from the new code.
 
 ## Who gets it
 

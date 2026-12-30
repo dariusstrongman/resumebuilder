@@ -168,7 +168,7 @@ create or replace function public.job_feed_resume(p_user uuid, p_id uuid) return
 $$;
 -- The person's own applications. Which of them count is said once, in core.mjs (wentOut).
 create or replace function public.job_feed_applications(p_user uuid) returns jsonb language sql stable set search_path = public as $$
-  select coalesce(jsonb_agg(to_jsonb(a)), '[]') from (select company, role, source_url, status, notes from applications where user_id = p_user order by created_at desc limit 1000) a
+  select coalesce(jsonb_agg(to_jsonb(a)), '[]') from (select left(company, 300) as company, left(role, 300) as role, left(source_url, 1500) as source_url, status, (status = 'applied' and notes like '%[Job details kept by ATSHack]%' || chr(10) || 'Stage: Saved%') as saved from applications where user_id = p_user order by created_at desc limit 1000) a
 $$;
 create or replace function public.job_feed_save_prefs(p_user uuid, p jsonb) returns void language sql set search_path = public as $$
   insert into job_feed_prefs (user_id, title, families, place, lat, lon, state, miles, pay, pay_unit, remote, find)
@@ -204,6 +204,10 @@ end $$;
 create or replace function public.job_feed_today(p_user uuid) returns bigint[] language sql stable set search_path = public as $$
   select coalesce((select job_ids from job_feed_days where user_id = p_user and day = (now() at time zone 'America/Chicago')::date), '{}')
 $$;
+-- The jobs this person was given in the last days (job_feed_days is kept for about 8).
+create or replace function public.job_feed_lately(p_user uuid) returns bigint[] language sql stable set search_path = public as $$
+  select coalesce(array_agg(distinct i), '{}') from job_feed_days d, unnest(d.job_ids) i where d.user_id = p_user
+$$;
 create or replace function public.job_feed_scores_get(p_user uuid, p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('job', job_id, 'resume', resume_id, 'stamp', stamp, 'have', have, 'total', total, 'part', part, 'whole', whole)), '[]') from job_feed_scores where user_id = p_user and job_id = any (p_ids)
 $$;
@@ -218,29 +222,34 @@ create or replace function public.job_feed_seen(p_id bigint, p_open boolean, p_a
 $$;
 
 create or replace function public.job_feed_plain(p text) returns text language sql immutable as $$ select translate(lower(coalesce(p, '')), ' -,.:;/|()[]&*!"''–—’' || chr(9) || chr(160), '') $$;
--- One web address of a posting, written one way: no www, no last slash or /apply, no words that only say where the visitor came from. What names the job after the "?" stays:
--- at one company in seven all jobs have the same address up to the "?" (ukg, adp, paycor), and there the rest is the job.
+-- One web address of a posting, written one way: no www, no last slash or /apply, no campaign words. Everything else stays as it is, capitals too: at one company in seven all jobs have
+-- the same address up to the "?" (ukg, adp, paycor), others name the job after a "#" or tell two jobs apart by a capital letter.
 create or replace function public.job_feed_link(p text) returns text language sql immutable set search_path = public as $$
-  select case when p ~* '^https?://[^/?#]+' then u.base || coalesce((select '?' || string_agg(q, '&' order by q) from unnest(string_to_array(lower(split_part(split_part(p, '#', 1), '?', 2)), '&')) q
-      where q <> '' and q !~ '^(utm_[a-z]+|source|src|ref|referrer|gclid|fbclid|lang|slanguage|sourceid|cc2|oga|embed|mode|in_iframe|iisn?|jobboardsource|jsource|ljobsourcetypeid|trk|codes|rx_[a-z]+)(=|$)'
-        and not (length(split_part(q, '=', 2)) >= 5 and split_part(q, '=', 2) ~ '^[0-9]+$' and position(split_part(q, '=', 2) in u.base) > 0)), '')
-      || case when split_part(p, '#', 2) ~ '[0-9]{3}' then '#' || lower(split_part(p, '#', 2)) else '' end end
-  from (select regexp_replace(regexp_replace(lower(split_part(split_part(trim(p), '#', 1), '?', 1)), '^https?://(www\.)?', ''), '(/(apply|application))?/*$', '') as base) u
+  select case when p ~* '^https?://[^/?#]+' then u.base || coalesce((select '?' || string_agg(q, '&' order by q) from unnest(string_to_array(split_part(split_part(p, '#', 1), '?', 2), '&')) q
+      where q <> '' and q !~* '^(utm_[a-z]+|gclid|fbclid)(=|$)' and not (split_part(q, '=', 2) ~ '^[0-9]{5,}$' and split_part(q, '=', 2) = any (string_to_array(u.base, '/')))), '')      -- a number that is a whole part of the path already is said twice
+      || case when split_part(p, '#', 2) ~ '[/=0-9]' then '#' || split_part(p, '#', 2) else '' end end
+  from (select lower(split_part(x, '/', 1)) || substr(x, length(split_part(x, '/', 1)) + 1) as base
+    from (select regexp_replace(regexp_replace(split_part(split_part(trim(p), '#', 1), '?', 1), '^https?://(www\.)?', '', 'i'), '(/(apply|application))?/*$', '') as x) y) u
 $$;
--- The jobs of the list this person applied to. p: [{ url, firm, title }], from their own applications. By the address; without a hit there by company and title, if the company has only
--- one such job open. The same company, title and place under another address is the same job, so it goes too.
+-- The jobs of the list this person applied to. p: [{ url, firm, title }], from their own applications. A job nobody applied to must never go, so every doubt keeps it in the list:
+-- the address decides; one address for several jobs (a careers page) counts only for the one with the same title, and in one place. Company and title decide only when the row has no address
+-- of that company's site, and only if the company has one such job open. The same company, title and place under another address is the same job, so it goes too.
 create or replace function public.job_feed_applied(p_user uuid, p jsonb) returns bigint[] language sql stable set search_path = public as $$
-  with a as materialized (select row_number() over () as n, job_feed_link(x->>'url') as link, split_part(job_feed_link(x->>'url'), '?', 1) as base, coalesce(x->>'firm', '') as firm, job_feed_plain(x->>'title') as title from jsonb_array_elements(p) x),
+  with a as materialized (select row_number() over () as n, job_feed_link(x->>'url') as link, split_part(split_part(job_feed_link(x->>'url'), '#', 1), '?', 1) as base, coalesce(x->>'firm', '') as firm, job_feed_plain(x->>'title') as title from jsonb_array_elements(p) x),
   -- a chain has up to 20,000 jobs: first the few that can be it, by plain comparing, then the exact look at those
-  way as materialized (select distinct 'http' || s || '://' || w || split_part(a.base, '#', 1) || e as u from a, unnest(array['', 's']) s, unnest(array['', 'www.']) w, unnest(array['', '/', '/apply', '/apply/', '/application', '/application/']) e where a.base <> ''),
-  f as materialized (select j.id, j.title, lower(split_part(split_part(trim(j.url), '#', 1), '?', 1)) as u1, lower(split_part(split_part(trim(j.apply_url), '#', 1), '?', 1)) as u2 from job_feed_jobs j where j.firm = any (array(select distinct firm from a where length(firm) >= 2))),
-  few as materialized (select f.id from f join way on way.u = f.u1 union select f.id from f join way on way.u = f.u2 where f.u2 is not null union select f.id from f join (select distinct title from a where title <> '') t on t.title = job_feed_plain(f.title)),
-  c as materialized (select j.id, j.firm, j.state, j.city, j.remote, j.closed_at, j.title as raw, job_feed_plain(j.title) as title, job_feed_link(j.url) as l1, job_feed_link(j.apply_url) as l2 from few join job_feed_jobs j on j.id = few.id),
-  hit as materialized (select distinct a.n, c.* from a join c on a.link <> '' and (a.link = c.l1 or a.link = c.l2)),
-  one as materialized (select c.id from a join c on c.firm = a.firm and c.title = a.title and c.title <> '' and c.closed_at is null where not exists (select 1 from hit where hit.n = a.n)
+  way as materialized (select distinct 'http' || s || '://' || w || a.base || e as u from a, unnest(array['', 's']) s, unnest(array['', 'www.']) w, unnest(array['', '/', '/apply', '/apply/', '/application', '/application/']) e where a.base <> ''),
+  f as materialized (select j.id, j.title, split_part(split_part(trim(j.url), '#', 1), '?', 1) as u1, split_part(split_part(trim(j.apply_url), '#', 1), '?', 1) as u2 from job_feed_jobs j where j.firm = any (array(select distinct firm from a where length(firm) >= 2))),
+  few as materialized (select id, bool_or(met) as met from (select f.id, true as met from f join way on way.u = f.u1 union all select f.id, true from f join way on way.u = f.u2 where f.u2 is not null union all select f.id, false from f join (select distinct title from a where title <> '') t on t.title = job_feed_plain(f.title)) x group by id),
+  c as materialized (select j.id, j.firm, j.remote, j.closed_at, j.title as raw, job_feed_plain(j.title) as title, coalesce(j.city, '') || '|' || coalesce(j.state, '') || '|' || j.remote as place, case when few.met then job_feed_link(j.url) end as l1, case when few.met then job_feed_link(j.apply_url) end as l2, replace(lower(split_part(j.url, '/', 3)), 'www.', '') as h1, replace(lower(split_part(coalesce(j.apply_url, ''), '/', 3)), 'www.', '') as h2 from few join job_feed_jobs j on j.id = few.id),
+  met as materialized (select distinct a.n, a.title as said, a.link = c.l1 as own, c.id, c.firm, c.raw, c.title, c.place from a join c on a.link <> '' and (a.link = c.l1 or a.link = c.l2)),
+  near as materialized (select m.* from met m where m.own is true or not exists (select 1 from met x where x.n = m.n and x.own is true)),      -- the posting's own address before a shared page to apply on
+  same as materialized (select m.* from near m where m.title = m.said or (m.own is true and not exists (select 1 from near x where x.n = m.n and x.title <> m.title))),      -- a shared page always needs the same title
+  hit as materialized (select m.* from same m where not exists (select 1 from same x where x.n = m.n and x.place <> m.place)),
+  one as materialized (select c.id from a join c on c.firm = a.firm and c.title = a.title and c.title <> '' and c.closed_at is null where not exists (select 1 from met where met.n = a.n)
+    and (a.base is null or split_part(a.base, '/', 1) not in (c.h1, c.h2))
     and (select count(*) from c d where d.firm = a.firm and d.title = a.title and d.closed_at is null) = 1)
   select coalesce(array_agg(distinct x.id), '{}') from (select id from one union select id from hit
-    union select j.id from hit h join job_feed_jobs j on j.firm = h.firm and lower(j.title) = lower(h.raw) and j.remote = h.remote and coalesce(j.city, '') = coalesce(h.city, '') and coalesce(j.state, '') = coalesce(h.state, '')) x
+    union select j.id from (select distinct firm, lower(raw) as low, place from hit) h join (select id, lower(title) as low from f) g on g.low = h.low join job_feed_jobs j on j.id = g.id and j.firm = h.firm and coalesce(j.city, '') || '|' || coalesce(j.state, '') || '|' || j.remote = h.place) x
 $$;
 
 -- The same job on the company's own site (supabase/functions/_shared/job-feed/same.mjs): that company's open jobs in that state, the likeliest titles first.

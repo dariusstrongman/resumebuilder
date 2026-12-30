@@ -83,14 +83,9 @@ export function turns(list, close = 5) {
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
   have: score && score.total ? score.have : null, total: score ? score.total : null, pct: score ? score.pct : null, gaps: score && score.gaps.length ? score.gaps : undefined, unsure: score && score.unsure.length ? score.unsure : undefined, over: (score && score.over) || undefined, kind: j.kind, shift: j.shift, few: !j.needs || undefined, near: j.step % 2 === 0 || undefined, easy: easy(j) || undefined, ...extra });
 
-/** Did this row of the applications table really go out? Everything but Saved, read as assets/jobs.js reads it (toJob): Saved is 'saved', or 'applied' with the line "Stage: Saved" under our mark in the notes. */
-export function wentOut(row) {
-  const st = row.status; if (st === 'saved') return false; if (st !== 'applied') return true;
-  const notes = String(row.notes ?? ''), at = notes.indexOf(MARK + '\n'); if (at < 0 || (at > 0 && notes[at - 1] !== '\n')) return true;
-  let stage = ''; for (const l of notes.slice(at + MARK.length + 1).split('\n')) { if (l === 'Posting:') break; if (l.startsWith('Stage: ')) stage = l.slice(7); }
-  return stage !== 'Saved';
-}
-const MARK = '[Job details kept by ATSHack]';
+/** Did this row of the applications table really go out? Everything but Saved, as assets/jobs.js reads it (toJob): Saved is 'saved', or 'applied' with our own line "Stage: Saved" in the notes.
+ *  saved: that line is there. The notes themselves are never read here: they can hold whole postings. */
+export const wentOut = (row) => row.status !== 'saved' && !(row.status === 'applied' && row.saved === true);
 export async function answer(ctx, user, body) {
   const { rpc } = ctx, act = body && body.action;
   const appliedTo = async (rows) => { const p = (await rows || []).filter(wentOut).map((a) => ({ url: a.source_url || '', firm: firm(a.company || ''), title: a.role || '' })); return p.length ? rpc('job_feed_applied', { p_user: user, p }) : []; };
@@ -172,7 +167,7 @@ export async function answer(ctx, user, body) {
 
   if (act === 'job' || act === 'check' || act === 'needs') {
     const id = Number(body.id); if (!Number.isSafeInteger(id)) return bad('job');
-    if (!who.pro && !(await rpc('job_feed_today', { p_user: user })).includes(id) && !(await appliedTo(rpc('job_feed_applications', { p_user: user }))).includes(id)) return bad('limit', 403);      // a job they applied to still opens from My jobs or an old link
+    if (!who.pro && !(await rpc('job_feed_today', { p_user: user })).includes(id) && !((await rpc('job_feed_lately', { p_user: user })).includes(id) && (await appliedTo(rpc('job_feed_applications', { p_user: user }))).includes(id))) return bad('limit', 403);      // one they applied to still opens for some days, if it was theirs: the person writes the applications table themselves
     const j = await rpc('job_feed_job', { p_id: id }); if (!j) return bad('gone', 404);
     // needs: for the match in My jobs, so its count is the same. posting: the employer's text, for the Tailor order. Asked for only when the person presses a button.
     if (act === 'needs') return good({ needs: j.needs, posting: [j.title + ' at ' + j.company + (j.city ? ', ' + j.city + ', ' + j.state : ''), j.posting || j.needs].filter(Boolean).join('\n\n') });
