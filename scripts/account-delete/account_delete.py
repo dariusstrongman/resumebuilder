@@ -200,9 +200,9 @@ class Delete:
     # ---- the steps
     def lock(self, flags):
         if not self.user: return
-        self.p.admin("PUT", "/auth/v1/admin/users/" + self.uid, {"ban_duration": "876000h"})
         mine = not self.user["locked"]      # a lock from an earlier run stays: part of the account may be gone already
         try:
+            self.p.admin("PUT", "/auth/v1/admin/users/" + self.uid, {"ban_duration": "876000h"})
             self.p.sql("delete from auth.sessions where user_id = %s returning 1 as n" % lit(self.uid))
             no = self.refuse(flags, self.p.apply(self.uid, False))     # something may have started since the first look
         except Failed as e: raise Failed("%s. %s" % (e, self.unlock() if mine else "The sign-in is still locked from an earlier run")) from None
