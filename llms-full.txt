@@ -2075,7 +2075,7 @@ Pay attention to how many times something is mentioned. If "Python" appears 3 ti
 
 ATS systems weight hard skills (Python, Salesforce, CCNA, AutoCAD) much higher than soft skills (communication, teamwork, leadership). Focus your keyword matching on the technical requirements first.
 
-Soft skills matter to the human. To understand why, read about what recruiters look for in the first 7 seconds. Soft skills matter to the human reading your resume later, but they won't get you past the initial ATS screen.
+To see what a person looks for, read about what recruiters look for in the first 7 seconds. Soft skills matter to the human reading your resume later, but they won't get you past the initial ATS screen.
 
 ### Where to place keywords
 
@@ -2603,7 +2603,7 @@ Tailoring doesn't mean rewriting your resume from scratch for every application.
 
 - Rephrasing your experience using the same language as the job description
 
-Your facts stay the same. The presentation changes to match. Finding the right keywords is key, and we cover that in the resume keywords that get interviews. The presentation changes to match what each employer is specifically looking for.
+Your facts stay the same. Finding the right keywords is key, and we cover that in the resume keywords that get interviews. Only the presentation changes, to match what each employer is specifically looking for.
 
 ### The math is simple
 
@@ -5357,7 +5357,7 @@ Action verb + what you did + quantified result. Compare "Responsible for improvi
 
 ### Then tailor it to the job
 
-Strong bullets are step one. Step two is making sure they use the keywords from the specific posting you are applying to. That is what gets you past the ATS. Run your resume through the free ATS grader to see your match score, or tailor it to the job description for $1.
+Strong bullets are step one. Step two is making sure they use the keywords from the specific posting you are applying to. Compare the two with the free Resume-to-Job Check, get a score for the whole resume from the free grader, or tailor it to the job description for $1.
 
 ### FAQ
 
