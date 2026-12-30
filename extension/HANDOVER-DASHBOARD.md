@@ -53,11 +53,19 @@ Off until the person switches it on in the extension's own page. `auto.open` ope
 | `auto.open` | `{ type, v: 1 }` | opens the switch, the saved answers and the limits |
 | `auto.start` | `{ type, v: 1, applications: [...], limit }`, 25 at most. Each one is an `application` as above plus `answers: [{ ask, answer }]` (the person's own words for exactly that question) and `approvedAt` (milliseconds, today) | `{ ok: true, jobs }` or `{ ok: false, reason, id }`: `off`, `busy`, `permission`, `site`, `approval`, `fields`, `resume`, `link` |
 | `auto.status` | `{ type, v: 1 }` | `{ ok, on, state, stops, jobs: [{ id, state, reason, why, at, asks }] }` |
+| `auto.sent` | `{ type, v: 1, id }` | `{ ok: true, sent: { at, state, site, resume, letter, proof, answers: [{ ask, answer }] } }`, or `{ ok: false }` when this computer didn't send it. Private answers come as `{ ask, answer: '', private: true }` and never leave the extension |
+| `auto.pick` | `{ type, v: 1 }`, only from the page we opened (below) | `{ ok: true, rules: { titles, places, lowest }, limit }` or `{ ok: false }` |
 | `auto.stop` | `{ type, v: 1 }` | `{ ok: true, finishing }`. `finishing: true` means one is being sent right now and can't be called back |
 
 `state` of a job: `waiting`, `working`, `sent`, `confirm with employer`, `not confirmed`, `needs you`, `failed`. `asks` lists the questions that stopped it, word for word: ask the person, then start that job again with the answers. `stops` counts every ending by system and reason.
 
 Move a job to **Applied** only on `sent`. Show `confirm with employer` as urgent: the application is in, and the person has to enter a code. Never offer "send again" for `not confirmed`; offer "It went through" and "It did not".
+
+New fields in every `application`, needed for Autopilot: `country: 'US'` when the job is in the United States (without it, questions that don't name the country stay with the person), `place` (text) and `match` (0 to 100).
+
+**Every day, on its own.** The person sets the rules in the extension's own page. Once a day the extension opens `/account.html?autopilot=daily` in a window behind the others. When that address is open and the person is signed in: send `auto.pick`, pick new jobs that fit (not applied yet, at most `limit`), and send `auto.start` with `standing: true` and no `approvedAt`. The answer has `jobs`, `skipped: [{ id, reason }]` (`title`, `place`, `match`, `permission`, `person-only`) and `step: 'approve'` when the person first gets the list to send with one press, which is the normal setting. The extension checks every job against the rules again. No answer within 3 minutes, for example when nobody is signed in: the window closes, and it tries again later, three times a day at most.
+
+`auto.start` can also answer `person-only`: on that system the person always sends it themselves. `auto.status` has `daily: { on, when, waiting, summary: { day, sent, held, unconfirmed, needs, failed, skipped } }`.
 
 Permission for a site needs a click in the extension's own window, so the first job on each system goes through `apply.start`. `auto.start` answers `permission` until then.
 

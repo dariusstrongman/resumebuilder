@@ -1,5 +1,5 @@
 import { SITES, siteOf } from './sites.js';
-import { approveToday, pageMessages, pick, setAuto, startRun, status, stopRun } from './auto-worker.js';
+import { approveToday, pageMessages, pick, sentOf, setAuto, startRun, status, stopRun } from './auto-worker.js';
 
 // Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
 // script in that one tab. See HANDOVER-DASHBOARD.md.
@@ -99,7 +99,8 @@ const outside = {
   'auto.pick': (_, sender) => pick(sender.tab.id),
   'auto.start': (message, sender) => inTurn(() => startAuto(message, sender)),
   'auto.status': () => status(),
-  'auto.stop': () => stopRun()
+  'auto.stop': () => stopRun(),
+  'auto.sent': (message) => sentOf(String(message.id || ''))
 };
 chrome.runtime.onMessageExternal.addListener((message, sender, reply) => {
   const url = URL.canParse(sender.url || '') ? new URL(sender.url) : null;
