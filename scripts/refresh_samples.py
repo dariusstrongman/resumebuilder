@@ -428,6 +428,11 @@ def main():
     hero.hero_marks = hero_marks(hero)
     draw("hero/before", PRIV / "original" / f"{HERO_ID}.pdf", [(".webp", 1166), ("-sm.webp", 760)])
     draw("hero/after", hero.pdf, [(".webp", 1166), ("-sm.webp", 760)])
+    for f in sorted(SAMPLES.rglob("*.webp")):  # a picture no page shows does not stay on the site
+        if not shown(f.relative_to(SAMPLES).as_posix()):
+            stale.append(f.relative_to(ROOT).as_posix() + " (unused)")
+            if not check:
+                f.unlink()
     if not check:
         DRAWN.write_text(json.dumps(drawn, indent=1), encoding="utf-8")
     for f in site_files():
