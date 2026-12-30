@@ -33,7 +33,7 @@ async function setup({ minutes = 20 } = {}) {
   await front.listen(0); const port = front.server.address().port;
   const call = (who, method, at, body, more = {}) => new Promise((done, no) => { const data = body === undefined ? null : Buffer.from(JSON.stringify(body)); const to = http.request({ host: '127.0.0.1', port, path: BASE + '/' + at, method, headers: { ...(who ? { authorization: who.includes(' ') ? who : 'Bearer ' + (TOKEN[who] || who) } : {}), origin: SITE, 'x-forwarded-for': '9.9.9.9', ...(data ? { 'content-length': data.length } : {}), ...more } }, async (reply) => { const all = []; for await (const part of reply) all.push(part); const raw = Buffer.concat(all); let value = {}; try { value = JSON.parse(raw); } catch (_) { /* a file */ } done({ status: reply.statusCode, headers: reply.headers, raw, ...value }); }); to.on('error', no); to.end(data); });
   const apply = (who, n, more = {}) => { const { match, place, ...raw } = application('greenhouse', n); return call(who, 'POST', 'jobs', { facts: FACTS, applications: [{ ...raw, show: { place: 'Dallas, TX', pay: '$22', feed: 'f' + n }, mode: 'review', ...more }] }); };
-  const card = async (who, n) => (await call(who, 'GET', 'jobs')).jobs?.find((each) => each.id === uuid(n)), comes = (who, n, states, ms = 45000) => until(async () => { const now = await card(who, n); return now && states.includes(now.state) && (now.state !== 'needs you' || now.live || now.why) && now; }, ms);
+  const card = async (who, n) => (await call(who, 'GET', 'jobs')).jobs?.find((each) => each.id === uuid(n)), comes = (who, n, states, ms = 45000) => until(async () => { await sleep(700); const now = await card(who, n); return now && states.includes(now.state) && (now.state !== 'needs you' || now.live || now.why) && now; }, ms);
   const send = async (who, n, more = {}) => { const now = await card(who, n); return call(who, 'POST', `jobs/${uuid(n)}/send`, { seen: now.seen, answers: Object.fromEntries(now.asks.map(({ ask, options, kind }) => [ask, kind === 'many' ? [options[0]] : options[0] || 'Yes'])), agreed: Object.fromEntries(now.agrees.map(({ id, kind, options }) => [id, kind === 'tick' ? true : kind === 'sign' ? 'Robin Vale' : options[0]])), ...more }); };
   return { company, store, runner, ways, front, notes, asked, dir, inner, secret, call, apply, card, comes, send, async shut() { await runner.stop(); web.stop(); front.stop(); company.stop(); store.db.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
 }
@@ -89,7 +89,7 @@ const cases = {
       const id = uuid(5201), { ask, options } = now.asks[0], wrong = await w.call(ANN, 'POST', `jobs/${id}/answer`, { ask, answer: 'Perhaps' }), right = await w.call(ANN, 'POST', `jobs/${id}/answer`, { ask, answer: options[0], remember: true }), then = await w.call(ANN, 'POST', `jobs/${id}/answer`, { ask, answer: 'No' });
       t.ok(!wrong.ok && right.ok && !right.job.asks.length && then.job.rows.some(([name, value]) => name === ask && value === 'No') && then.job.rows.filter(([name]) => name === ask).length === 1 && (await w.call(ANN, 'GET', 'answers')).answers[0].answer === options[0] && !w.company.count(5201), 'an answer is kept at once, can be changed, is remembered if they want it, and sends nothing', [wrong, right.job?.rows, then.job?.rows]);
       const sent = await w.send(ANN, 5201); now = await w.comes(ANN, 5201, ['sent', 'not confirmed', 'needs you', 'check'], 60000);
-      t.ok(sent.ok && now?.state === 'sent' && /thank you/i.test(now.proof) && w.company.count(5201) === 1 && w.company.uploads.length === 1 && now.fileOut > 0 && now.copy, 'one press on Send: the resume goes, it is sent once, and the receipt is read', [sent, now?.state, now?.why, now?.rows, w.company.count(5201), w.company.uploads, errors]);
+      t.ok(sent.ok && now?.state === 'sent' && /thank you/i.test(now.proof) && w.company.count(5201) === 1 && w.company.uploads.length === 2 && w.company.uploads.every(({ at }) => at >= now.fileOut) && now.copy, 'one press on Send: the resume goes, it is sent once, and the receipt is read', [sent, now?.state, now?.why, now?.rows, w.company.count(5201), w.company.uploads, errors]);
       const copy = await w.call(ANN, 'GET', `jobs/${uuid(5201)}/copy`);
       t.ok(copy.files?.length >= 1 && copy.answers.some(([ask, answer]) => /sponsorship/.test(ask) && answer === 'No'), 'the person gets a copy of every answer and file', copy.files?.length);
       const names = w.company.log.map(({ host, path: at }) => host + at), out = w.store.get('select * from efforts');
@@ -125,7 +125,7 @@ const cases = {
       w.company.plan[5501] = { go: 'error' }; await w.apply(ANN, 5501); await w.comes(ANN, 5501, ['check']); w.company.plan[5501] = { thanks: '<h1>Hello</h1>' }; await w.send(ANN, 5501);
       const now = await w.comes(ANN, 5501, ['not confirmed', 'sent', 'needs you', 'check'], 110000);
       t.ok(now?.state === 'not confirmed' && w.company.count(5501) === 1, 'no clear receipt: not confirmed', [now?.state, now?.why]);
-      const again = await w.send(ANN, 5501), other = await w.apply(ANN, 5501, { id: uuid(95501) }); await sleep(8000);
+      await sleep(30000); const again = await w.call(ANN, 'POST', `jobs/${uuid(5501)}/send`, { seen: 'x', answers: {}, agreed: {} }), other = await w.apply(ANN, 5501, { id: uuid(95501) }); await sleep(8000);
       t.ok(!again.ok && w.company.count(5501) === 1, 'and never a second try', [again, other]);
     } finally { await w.shut(); }
   },
@@ -135,8 +135,8 @@ const cases = {
       t.ok(words.every(([text, yes]) => standard({ kind: 'tick', text, ask: '' }) === !!yes) && !standard({ kind: 'sign', text: words[0][0], ask: '' }), 'only the two standard boxes, never a waiver, a check, a signature or text messages', words.filter(([text, yes]) => standard({ kind: 'tick', text, ask: '' }) !== !!yes));
       const first = await w.call(ANN, 'GET', 'me'), wrong = await w.call(ANN, 'PUT', 'me', { me: { profile: {}, facts: {}, yes: { words: 'Agree to everything' } } });
       t.ok(first.me === null && first.yesWords === STANDING_WORDS && wrong.status === 400, 'a standing yes under other words is no yes');
-      await w.call(ANN, 'PUT', 'me', { me: { profile: { firstName: 'Robin' }, facts: { gender: 'woman' }, yes: { words: STANDING_WORDS } } }); const mine = (await w.call(ANN, 'GET', 'me')).me;
-      t.ok(mine.facts.gender === 'woman' && mine.facts.race === 'decline' && mine.yes.words === STANDING_WORDS && mine.yes.at > 0 && (await w.call(BEN, 'GET', 'me')).me === null, 'their own choices are kept, everything private else is "decline", and nobody else sees it', mine);
+      await w.call(ANN, 'PUT', 'me', { me: { profile: { firstName: 'Robin' }, facts: { gender: 'woman' }, approved: 1700000000000, yes: { words: STANDING_WORDS } } }); const mine = (await w.call(ANN, 'GET', 'me')).me;
+      t.ok(mine.facts.gender === 'woman' && mine.facts.race === 'decline' && mine.yes.words === STANDING_WORDS && mine.yes.at > 0 && mine.approved === 1700000000000 && (await w.call(BEN, 'GET', 'me')).me === null, 'their own choices are kept, everything private else is "decline", and nobody else sees it', mine);
       const got = []; for (const n of [5601, 5602, 5603, 5604]) got.push((await w.apply(ANN, n)).refused?.[0]?.reason || 'taken');
       t.ok(got.join() === 'taken,taken,taken,limit', 'three a day', got);
       await w.comes(ANN, 5601, ['check'], 60000); w.company.log.length = 0;

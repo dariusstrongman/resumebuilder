@@ -87,7 +87,7 @@ export function dashboard({ store, runner, secret, ways = null, systems = ['gree
         if (method === 'GET') return reply(200, { me: kept.me ? { ...kept.me, facts: withDefaults(kept.facts), yes: shown(kept.standing) } : null, yesWords: STANDING_WORDS });
         const said = await body(request, 60000), { me } = said, plain = (value) => value && typeof value === 'object' && !Array.isArray(value) && JSON.stringify(value).length < 20000;
         if (method !== 'PUT' || !plain(me) || !plain(me.profile || {}) || !plain(me.facts || {}) || me.yes && me.yes.words !== STANDING_WORDS) return reply(400, { ok: false, reason: 'fields' });
-        store.keep(person, { ...kept, me: { profile: me.profile || {} }, facts: me.facts || {}, standing: me.yes && kept.standing?.on ? kept.standing : standingOf(me.yes, store.now()) });   // the first yes keeps its time
+        store.keep(person, { ...kept, me: { profile: me.profile || {}, approved: Number.isFinite(me.approved) && me.approved > 0 ? Math.min(Math.round(me.approved), store.now()) : kept.me?.approved || 0 }, facts: me.facts || {}, standing: me.yes && kept.standing?.on ? kept.standing : standingOf(me.yes, store.now()) });   // the first yes keeps its time
         return reply(200, { ok: true });
       }
       if (what === 'stop' && method === 'POST') { store.stopAll(person); return reply(200, { ok: true }); }
@@ -123,7 +123,10 @@ export function dashboard({ store, runner, secret, ways = null, systems = ['gree
       }
       if (method === 'POST' && part === 'answer') {
         const said = await body(request, 60000), got = store.answer(person, id, said);
-        if (got.ok && said.remember === true && typeof said.answer === 'string' && !asksAboutUs(said.ask)) { const kept = store.kept(person), { kind, options } = held.job.card.asks.find(({ ask }) => ask === said.ask); store.keep(person, { ...kept, answers: [...(kept.answers || []).filter(({ ask }) => ask !== said.ask), { ask: said.ask, answer: said.answer, options, kind }].slice(-60) }); }
+        if (got.ok && said.remember === true && typeof said.answer === 'string' && !asksAboutUs(said.ask)) { const kept = store.kept(person), { kind, options } = held.job.card.asks.find(({ ask }) => ask === said.ask), fact = said.facts && typeof said.facts === 'object' && !Array.isArray(said.facts) && JSON.stringify(said.facts).length < 2000 && Object.keys(said.facts).length ? said.facts : null;
+          // one place for one thing: what is a setting is kept as that setting, exactly as the setup keeps it, and never a second time under one form's words
+          if (fact) store.keep(person, { ...kept, me: { profile: {}, approved: 0, ...kept.me }, facts: { ...kept.facts, ...fact }, answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) });
+          else store.keep(person, { ...kept, answers: [...(kept.answers || []).filter(({ ask }) => ask !== said.ask), { ask: said.ask, answer: said.answer, options, kind }].slice(-60) }); }
         return reply(200, { ...got, job: card(store.one(id, person)) });
       }
       if (method === 'POST' && part === 'send') {

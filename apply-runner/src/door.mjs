@@ -127,7 +127,7 @@ export function door({ who, runner, secret, real = false, systems = ['greenhouse
 }
 
 // on the server: node door.mjs
-if (import.meta.main) {
+if (process.argv[1] === import.meta.filename) {
   const env = process.env, need = (name) => env[name] || (console.error('missing ' + name), process.exit(2)), note = (what) => console.log(JSON.stringify({ t: new Date().toISOString(), ...what }));
   const secret = fs.readFileSync(path.join(need('CREDENTIALS_DIRECTORY'), 'secret'), 'utf8').trim(), real = env.APPLY_REAL === 'yes';
   const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note });

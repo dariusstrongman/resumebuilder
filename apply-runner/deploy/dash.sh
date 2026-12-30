@@ -13,8 +13,8 @@ container() {   # $1: yes or no
   docker rm -f apply-dash >/dev/null 2>&1
   docker run -d --name apply-dash --restart=no --network=none --read-only --tmpfs /tmp:rw,size=300m,mode=1777 --tmpfs /app/extension-build:rw,size=60m,mode=1777 --cgroup-parent=apply.slice --memory=900m --memory-swap=900m --cpus=1 --pids-limit=200 \
     --cap-drop=ALL --security-opt=no-new-privileges --user "$(id -u):$(id -g)" --label=apply-dash --log-opt max-size=5m --log-opt max-file=2 -e HOME=/tmp \
-    -v $RUN/launch:/launch:ro -v $RUN/company:/company -v $DATA:/data -v $ETC/run:/secret:ro -v /opt/apply-dash/stop:/stop:ro \
-    -e RUNNER_REAL="$1" -e RUNNER_LAUNCHER=/launch/launch.sock -e RUNNER_COMPANIES=/company -e RUNNER_DB=/data/queue.db -e RUNNER_KEY_FILE=/secret/key -e RUNNER_SECRET=/secret/secret -e RUNNER_SOCKET=/data/run/http.sock -e RUNNER_STOP=/stop/STOP \
+    -v $RUN/launch:/launch:ro -v $RUN/company:/company -v $DATA:/data -v $ETC/run:/secret:ro -v /opt/apply-dash/run:/door -v /opt/apply-dash/stop:/stop:ro \
+    -e RUNNER_REAL="$1" -e RUNNER_LAUNCHER=/launch/launch.sock -e RUNNER_COMPANIES=/company -e RUNNER_DB=/data/queue.db -e RUNNER_KEY_FILE=/secret/key -e RUNNER_SECRET=/secret/secret -e RUNNER_SOCKET=/door/http.sock -e RUNNER_STOP=/stop/STOP \
     apply-dash sh -c 'python3 extension/build.py --apply >/dev/null && exec node --no-warnings apply-runner/src/dash-main.mjs' >/dev/null
 }
 mode() {
@@ -26,11 +26,11 @@ case "$1" in
     [ "$free" -gt 9000 ] || { echo "Only $free MB free. Nothing was changed"; exit 1; }
     systemctl is-active -q apply-launcher || { echo "The launcher is not running: server.sh install first"; exit 1; }
     nice -n 19 docker build -q -f apply-runner/deploy/Dockerfile --target runner -t apply-dash . || exit 1
-    sudo install -d -m 755 $ETC; sudo install -d -m 700 -o "$(id -u)" -g "$(id -g)" $ETC/run $DATA $DATA/run; mkdir -p stop
+    sudo install -d -m 755 $ETC; sudo install -d -m 700 -o "$(id -u)" -g "$(id -g)" $ETC/run $DATA; mkdir -p stop run && chmod 700 run
     for each in key secret; do sudo test -s $ETC/run/$each || sudo sh -c "umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > $ETC/run/$each; chown $(id -u):$(id -g) $ETC/run/$each"; done
     sudo sh -c "umask 077; cp $ETC/run/secret $ETC/secret"
     pick() { sed -n "s/^window\.$1 = '\([^']*\)';.*/\1/p" auth-config.js; }
-    sudo test -s $ETC/door.env || printf 'LISTEN=/run/apply-door/http.sock\nRUNNER_SOCKET=/srv/apply-dash/run/http.sock\nGATES=%s\nAPPLY_REAL=no\nAPPLY_MINUTES=20\nSUPABASE_URL=%s\nSUPABASE_KEY=%s\n' $RUN/company "$(pick SUPABASE_URL)" "$(pick SUPABASE_PUBLISHABLE_KEY)" | sudo tee $ETC/door.env >/dev/null
+    sudo test -s $ETC/door.env || printf 'LISTEN=/run/apply-door/http.sock\nRUNNER_SOCKET=/opt/apply-dash/run/http.sock\nGATES=%s\nAPPLY_REAL=no\nAPPLY_MINUTES=20\nSUPABASE_URL=%s\nSUPABASE_KEY=%s\n' $RUN/company "$(pick SUPABASE_URL)" "$(pick SUPABASE_PUBLISHABLE_KEY)" | sudo tee $ETC/door.env >/dev/null
     sudo cp apply-runner/deploy/apply-door.service /etc/systemd/system/ && sudo systemctl daemon-reload && mode no ;;
   fake) mode no ;;
   real) mode yes ;;
