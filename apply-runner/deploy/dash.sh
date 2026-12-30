@@ -18,9 +18,11 @@ container() {   # $1: yes or no
     -e RUNNER_REAL="$1" -e RUNNER_LAUNCHER=/launch/launch.sock -e RUNNER_COMPANIES=/company -e RUNNER_DB=/data/queue.db -e RUNNER_KEY_FILE=/secret/key -e RUNNER_SECRET=/secret/secret -e RUNNER_SOCKET=/door/http.sock -e RUNNER_STOP=/stop/STOP \
     apply-dash sh -c 'python3 extension/build.py --apply >/dev/null && exec node --no-warnings apply-runner/src/dash-main.mjs' >/dev/null
 }
-mode() {   # $1: yes or no, $2: the one job, any or none
-  sudo sh -c "sed -i '/^APPLY_ONLY=/d' $ETC/door.env; echo 'APPLY_ONLY=$2' >> $ETC/door.env"
-  sudo sh -c "sed -i 's/^APPLY_REAL=.*/APPLY_REAL=$1/' $ETC/door.env"; container "$1"; sudo systemctl restart apply-door
+mode() {   # $1: yes or no, $2: the one job, any or none. The door is closed first, so that no press falls between the two settings
+  sudo systemctl stop apply-door
+  sudo sh -c "sed -i -e 's/^APPLY_REAL=.*/APPLY_REAL=$1/' -e '/^APPLY_ONLY=/d' $ETC/door.env; echo 'APPLY_ONLY=$2' >> $ETC/door.env"
+  sudo grep -qxF "APPLY_REAL=$1" $ETC/door.env && sudo grep -qxF "APPLY_ONLY=$2" $ETC/door.env || { echo "The setting was not written. The door stays closed"; exit 1; }
+  container "$1"; sudo systemctl start apply-door
   for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; curl -s -m 3 --unix-socket /run/apply-door/http.sock http://door/apply/health | grep -q '"ok":true' && break; done; sh "$0" status
 }
 case "$1" in

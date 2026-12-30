@@ -1,6 +1,5 @@
 // The runner behind "Jobs for you", in a container without a network. RUNNER_REAL=yes: jobs go out through the gates door.mjs opens, one per job.
-// Without it a fake company stands in the same container and answers for every address, so everything can be tried with nothing leaving.
-import { randomBytes } from 'node:crypto';
+// Without it a fake company in this container picks up at the end of every way the door opens. Everything else is the same, but for one thing: its certificate is its own (trust).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -9,27 +8,20 @@ import { Box } from './box.mjs';
 import { browsers } from './boxes.mjs';
 import { dashboard } from './dashboard.mjs';
 import { loadEngine } from './engine.mjs';
-import { openGate } from './gate.mjs';
 import { Runner } from './runner.mjs';
 import { Store } from './store.mjs';
-import { hostsOf, jobOf } from './way.mjs';
 
-const env = process.env, real = env.RUNNER_REAL === 'yes', systems = ['greenhouse'], companies = env.RUNNER_COMPANIES;
+const env = process.env, real = env.RUNNER_REAL === 'yes', systems = ['greenhouse'];
 const fake = real ? null : createRequire(import.meta.url)('../test/fake-company.cjs'), company = await fake?.start();
-const engine = await loadEngine(real ? path.resolve(env.RUNNER_ENGINE || path.join(import.meta.dirname, '../../extension-build/unpacked-apply')) : fake.ENGINE);
+const engine = await loadEngine(path.resolve(env.RUNNER_ENGINE || path.join(import.meta.dirname, '../../extension-build/unpacked-apply')));
 const secret = fs.readFileSync(env.RUNNER_SECRET, 'utf8').trim(), box = new Box(fs.readFileSync(env.RUNNER_KEY_FILE, 'utf8').trim());
 const store = new Store(env.RUNNER_DB, box, engine, { switches: Object.fromEntries(systems.map((id) => [id, { server: 'on', why: 'one job at a time, only for chosen members (door.mjs)' }])), modes: { review: { open: true } }, stopFile: env.RUNNER_STOP || '' });
 const ways = new Map();
-if (!real) ways.make = async (id, link, file) => {   // the same way as a real one, only that every name ends at the fake company
-  const job = jobOf(link), socket = randomBytes(8).toString('hex') + '.sock', until = Date.now() + 20 * 60000;
-  if (!job) return;
-  // the fake company says what it got, for the public check: a job number, how often, and the answer to its own shift question
-  company.onArrive ||= (which, count, body) => console.log(JSON.stringify({ arrived: which, count, ...(fake.SHIFT(which) ? { shift: Object.entries(body.values || body.all || body).filter(([name]) => name.includes(fake.SHIFT_ID)).map(([, said]) => said)[0] ?? null } : {}) }));
-  const number = job.path.match(/\d+$/)[0]; if (fake.SHIFT(number)) company.plan[number] ||= { shape: fake.shifts(fake.SHIFT(number)) };
-  const was = ways.get(id); if (was?.gate.open && was.path === job.path && (was.file || !file)) { was.until = was.gate.extend(until); return; }   // as the door does it: a second press never takes the way from the first
-  was?.gate.close();
-  ways.set(id, { socket, until, system: job.system, path: job.path, file, gate: await openGate({ hosts: hostsOf(job.system, file), until, listen: path.join(companies, socket), dial: async () => net.connect(company.port, '127.0.0.1') }) });
-};
+if (!real) {   // the door brings the way as for a real job, by the same code; only who picks up at its end is this one. It says what it got, for the public check
+  company.onArrive = (which, count, body) => console.log(JSON.stringify({ arrived: which, count, ...(fake.SHIFT(which) ? { shift: JSON.stringify(body).match(/Any shift[^"]*/)?.[0] || null } : {}) }));
+  const stand = path.join(path.dirname(env.RUNNER_SOCKET), 'company.sock'); fs.rmSync(stand, { force: true });
+  await new Promise((done) => net.createServer((from) => { const to = net.connect(company.port, '127.0.0.1'); from.pipe(to).pipe(from); for (const end of [from, to]) end.on('error', () => { from.destroy(); to.destroy(); }); }).listen(stand, done)); fs.chmodSync(stand, 0o666);
+}
 const runner = new Runner({ store, engine, chromium: browsers(), ways: (id) => ways.get(id) || null, trust: real ? false : 'fake', name: 'dash', slots: 1, perHost: 1, mostWaiting: 2, holdMs: 15 * 60000, temp: env.RUNNER_TEMP || '/tmp/apply-runner', robots: true,
   hooks: { error: (error) => console.error(JSON.stringify({ error: String(error.message).split('\n')[0].replace(/https?:\S+/g, 'address').slice(0, 160) })) } });
 const web = dashboard({ store, runner, secret, ways, systems });

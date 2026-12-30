@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import net from 'node:net';
 import path from 'node:path';
 import { openGate } from './gate.mjs';
 import { hostsOf, jobOf } from './way.mjs';
@@ -36,9 +37,10 @@ const ONE = '/jobs/([0-9a-f-]{36})', ASK = [['GET', '/jobs', 0], ['POST', '/jobs
   ['DELETE', ONE, 100], ['POST', ONE + '/(send)', 300000], ['POST', ONE + '/(live)', 100], ['POST', ONE + '/(later|effort)', 2000], ['POST', ONE + '/(answer)', 60000], ['GET', ONE + '/(resume|picture|copy)', 0]].map(([method, at, most]) => ({ method, at: new RegExp(`^${at}$`, 'i'), most }));
 const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 0], ['POST', '/live/open', 2000], ['POST', '/live/input', 20000], ['POST', '/live/done', 100], ['GET', '/live/stream', 0]];
 
-// real: false = no way to a real job is ever opened; the runner behind it talks to the fake company
+// real: false = no way to a real job is ever opened. stand: the socket of the fake company; then every way is opened as for a real job, but ends there, whatever name was asked for
 // only: the one job (jobOf) that a way may be opened to. null: any job of these systems
-export function door({ who, runner, secret, real = false, only = null, systems = ['greenhouse'], folder, minutes = 20, most = 4, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', base = '/apply', dial, note = () => {}, now = Date.now }) {
+export function door({ who, runner, secret, real = false, stand = '', only = null, systems = ['greenhouse'], folder, minutes = 20, most = 4, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', base = '/apply', dial, note = () => {}, now = Date.now }) {
+  const answers = real ? dial : stand ? async () => net.connect(stand) : null;   // who picks up at the end of a way. The only thing in here that differs
   const ways = new Map(), pending = new Set(), byAddress = limiter(300, now), byStranger = limiter(20, now), byPerson = limiter(120, now);
   const inside = (method, at, { headers = {}, body } = {}) => new Promise((done, no) => { const to = http.request({ socketPath: runner, path: at, method, headers: { ...headers, 'x-door': secret, ...(body ? { 'content-length': body.length, 'content-type': 'application/json' } : {}) } }, done); to.on('error', no); to.setTimeout(60000, () => to.destroy(new Error('slow'))); to.end(body); });
   const text = async (reply) => { const all = []; for await (const part of reply) all.push(part); return Buffer.concat(all); };
@@ -47,14 +49,14 @@ export function door({ who, runner, secret, real = false, only = null, systems =
   // the way to this one job. A second press gives the same way more time, never another address
   // file: they pressed Send. Then the place for files opens too, through a new gate
   async function open(id, person, link, file = false) {
-    if (!real) return null;
+    if (!real && !answers) return null;
     const job = jobOf(link);
     if (!job || !systems.includes(job.system) || only && (job.system !== only.system || job.path !== only.path)) return null;
     const until = now() + minutes * 60000, was = ways.get(id);
     if (was?.gate.open) { if (was.person !== person || was.job.path !== job.path) return null; if (was.file || !file) { was.since = now(); was.gate.extend(until); return was; } was.gate.close(); ways.delete(id); }
     if ([...ways.values()].filter(({ gate }) => gate.open).length >= most) return null;
     const socket = randomBytes(8).toString('hex') + '.sock';
-    const gate = await openGate({ hosts: hostsOf(job.system, file), until, listen: ports ? 0 : path.join(folder, socket), dial, now, note: (seen) => note({ closed: job.system, names: seen }) });
+    const gate = await openGate({ hosts: hostsOf(job.system, file), until, listen: ports ? 0 : path.join(folder, socket), dial: answers, now, note: (seen) => note({ closed: job.system, names: seen }) });
     const one = { person, job, socket, gate, file, since: now() }; ways.set(id, one); note({ opened: job.system, minutes });
     return one;
   }
@@ -112,7 +114,7 @@ export function door({ who, runner, secret, real = false, only = null, systems =
         let one = null, taken = false;
         try {
           one = await open(raw.id, me.id, raw.url);
-          if (real && !one) return refuse('server-off');
+          if (!one) return refuse('server-off');
           const reply = await inside(method, where, { headers: { ...headers, ...told(one) }, body }), value = JSON.parse(await text(reply));
           taken = value.ok === true;
           return say(reply.statusCode, value);
@@ -123,7 +125,7 @@ export function door({ who, runner, secret, real = false, only = null, systems =
         if (reply.statusCode !== 200) return no(404, 'closed');
         if (pending.has(id)) return no(200, 'busy');
         pending.add(id); let one; try { one = await open(id, me.id, value.link, part === 'send' || value.card?.fileOut > 0); } finally { pending.delete(id); }
-        if (real && !one) return no(200, 'server-off');
+        if (!one) return no(200, 'server-off');
         return await pass(await inside(method, where, { headers: { ...headers, ...told(one) }, body }), (answer) => answer.key ? { ok: true, url: `${self}${base}/live#${answer.key}` } : answer);
       }
       if (method === 'DELETE' && id) {   // taken out: its way closes now, so that "start again" finds nothing in its place
@@ -143,7 +145,7 @@ if (process.argv[1] === import.meta.filename) {
   const env = process.env, need = (name) => env[name] || (console.error('missing ' + name), process.exit(2)), note = (what) => console.log(JSON.stringify({ t: new Date().toISOString(), ...what }));
   const secret = fs.readFileSync(path.join(need('CREDENTIALS_DIRECTORY'), 'secret'), 'utf8').trim(), real = env.APPLY_REAL === 'yes', only = jobOf(env.APPLY_ONLY || '');
   if (real && !only && env.APPLY_ONLY !== 'any') { console.error('APPLY_ONLY is no job'); process.exit(2); }   // never open wider than somebody wrote down
-  const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, only, folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note });
+  const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, stand: real ? '' : path.join(path.dirname(need('RUNNER_SOCKET')), 'company.sock'), only, folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note });
   await one.listen(need('LISTEN')); note({ listening: true, real, one: Boolean(only) });
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { one.stop(); setTimeout(() => process.exit(0), 300); });
 }

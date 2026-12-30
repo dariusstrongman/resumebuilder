@@ -125,19 +125,33 @@ const cases = {
       t.ok(cut?.state === 'not confirmed' && !/not submitted|nothing was sent/i.test(cut.why) && !more.ok && end?.code === 'duplicate' && !w.company.count(5902), 'the browser dies after "submitting" is written down and before the click: unclear, and never a second time', [cut?.state, cut?.why, more, twice.refused, end?.code]);
     } finally { await w.shut(); }
   },
-  async 'two presses, long answer'() {
+  async 'two presses and a long answer'() {
     const w = await setup(); try {
-      const long = 'Any shift, nights too.\nMonday to Saturday.\nNo constraints.';
-      for (const n of [900001, 950001]) {
-        w.company.plan[n] = { shape: fake.shifts(fake.SHIFT(String(n))) }; await w.apply(ANN, n); let now = await w.comes(ANN, n, ['check']);
-        const q = now?.asks.find(({ ask }) => /24\/7/.test(ask)), kept = await w.call(ANN, 'POST', `jobs/${uuid(n)}/answer`, { ask: q?.ask, answer: long, remember: true });
-        await w.send(ANN, n, { answers: {} }); await sleep(600); const twice = await w.call(ANN, 'POST', `jobs/${uuid(n)}/send`, { seen: now.seen, answers: {}, agreed: {} });
-        now = await w.comes(ANN, n, ['sent', 'not confirmed', 'needs you', 'check'], 60000); const got = JSON.stringify(w.company.got[n] || []);
-        console.log('GOT', fake.SHIFT(String(n)), got.match(/.{60}Any shift.{70}/)?.[0]);
-        t.ok(kept.ok && !twice.ok && now?.state === 'sent' && w.company.count(n) === 1 && /Any shift/.test(got) && /No constraints/.test(got), 'a second press while the first works, and a long answer with line breaks: sent once, all of it there', [fake.SHIFT(String(n)), kept.ok, twice.reason, now?.state, now?.code, now?.why, now?.asks]);
+      const long = 'Any shift, nights too.\nMonday to Saturday.\nNo constraints.', once = (from, name, work) => { from[name] = async () => { from[name] = null; await work(); }; };
+      for (const [n, moment] of [[900001, 'at once'], [950001, 'filling in again'], [900002, 'submitting'], [950002, 'the company has it']]) {
+        await w.apply(ANN, n); let now = await w.comes(ANN, n, ['check']);
+        const q = now?.asks.find(({ ask }) => /24\/7/.test(ask)), kept = await w.call(ANN, 'POST', `jobs/${uuid(n)}/answer`, { ask: q?.ask, answer: long, remember: true }), again = []; now = kept.job;
+        const press = () => w.call(ANN, 'POST', `jobs/${uuid(n)}/send`, { seen: now.seen, answers: {}, agreed: {} }), second = async () => { const { step } = w.store.get('select step from jobs where id = ?', uuid(n)); again.push([step, (await press()).ok]); };
+        if (moment === 'submitting') once(w.runner.hooks, 'submitting', second); if (moment === 'the company has it') once(w.company, 'onPost', second);
+        const first = press(); if (moment === 'at once') await second(); await first; if (moment === 'filling in again') { await until(() => w.store.get('select step from jobs where id = ?', uuid(n)).step === 'filling', 20000); await second(); }
+        const end = await w.comes(ANN, n, ['sent', 'not confirmed', 'needs you', 'check'], 60000), got = JSON.stringify(w.company.got[n] || []), came = got.match(/Any shift[^"]*/)?.[0];
+        console.log('PRESS', moment, JSON.stringify(again), 'FIELD', fake.SHIFT(String(n)), 'CAME', came);
+        t.ok(kept.ok && [again[0]?.[1], (await first).ok].filter(Boolean).length === 1 && end?.state === 'sent' && w.company.count(n) === 1, `a second press on Send, ${moment}: one application`, [again, (await first).reason, end?.state, end?.code, end?.why, end?.asks, w.company.count(n)]);
+        t.ok(came === (fake.SHIFT(String(n)) === 'textarea' ? long.replace(/\n/g, '\\n') : long.replace(/\n/g, ' ')), 'a long answer with line breaks: as it was written, or in one line with a space between', came);
         await w.call(ANN, 'DELETE', 'me');
       }
     } finally { await w.shut(); }
+  },
+  async 'the stand-in'() {
+    const w = await setup(), stand = temp('stand') + '.sock', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gates-')); let calls = 0; const net_ = net.createServer((from) => { calls++; from.destroy(); }); await new Promise((done) => net_.listen(stand, done));
+    const make = async (more) => { const one = door({ who: async () => ({ id: users[TOKEN[ANN]]?.id || 'x', chosen: true }), runner: w.inner, secret: w.secret, folder: dir, ports: true, ...more }); await one.listen(0); return one; };
+    const press = (one, n) => { const { match, place, ...raw } = application('greenhouse', n), data = Buffer.from(JSON.stringify({ facts: FACTS, applications: [{ ...raw, mode: 'review', show: {} }] })); return new Promise((done, no) => { const to = http.request({ host: '127.0.0.1', port: one.server.address().port, path: BASE + '/jobs', method: 'POST', headers: { authorization: 'Bearer x', origin: SITE, 'content-length': data.length } }, async (reply) => { const all = []; for await (const part of reply) all.push(part); done(JSON.parse(Buffer.concat(all))); }); to.on('error', no); to.end(data); }); };
+    const none = await make({}), here = await make({ stand });
+    try {
+      const no = await press(none, 5851); t.ok(no.refused?.[0]?.reason === 'server-off' && !none.ways.size, 'locked, and no stand-in: no way opens', no);
+      const yes = await press(here, 5852), one = [...here.ways.values()][0]; await until(() => calls > 0, 20000);
+      t.ok(yes.ok && one?.gate && calls > 0, 'locked: the way is opened by the same code, and the stand-in picks up', [yes, calls]);
+    } finally { none.stop(); here.stop(); net_.close(); await w.shut(); }
   },
   async 'only one'() {
     const w = await setup({ only: jobOf('https://job-boards.greenhouse.io/acme/jobs/5801') }); try {

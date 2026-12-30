@@ -52,6 +52,7 @@ async function start() {
     if (url.pathname === '/favicon.ico') return say('', 404);
     const copy = company.copy?.(url);   // the rebuilt forms of every system, for sample.mjs
     if (copy) return say(copy);
+    const its = url.pathname.match(/\/jobs\/(\d+)/)?.[1] || ''; if (SHIFT(its)) company.plan[its] ||= { shape: shifts(SHIFT(its)), wait: 1500 };   // slow to answer, so that somebody can press right after Submit
     const job = url.pathname.match(/\/(?:job|jobs|harborco1|acme)\/([0-9a-f-]+)/)?.[1], plan = { ...company.all, ...company.plan[job] };
     if (request.method === 'GET' && plan.slow) await wait(plan.slow);
     if (plan.status) return say(html('No', '<h1>Too many requests</h1>'), plan.status);
