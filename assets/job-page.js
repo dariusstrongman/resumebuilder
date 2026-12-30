@@ -291,6 +291,9 @@
         var kept = {}; KEYS.forEach(function (k) { if (k in waiting) kept[k] = waiting[k]; else if (sending && k in sending) kept[k] = sending[k]; });
         job = Object.assign({}, job, fresh, kept); draw(document.activeElement === follow.input || document.activeElement === meet.input);
       },
+      // signing out: words that are not saved yet, and one more try to save them (true: all saved)
+      waiting: function () { return !!sending || some(waiting); },
+      flush: async function () { for (var i = 0; i < 3 && (sending || some(waiting)); i++) { if (!sending) send(true); await flight; if (!sending && some(failed)) break; } return !sending && !some(waiting); },
       destroy: function () {
         if (gone) return; gone = true;
         if (sending) flight.then(function () { if (some(waiting)) return o.save(waiting); }).catch(function () {});     // after the one on its way, once

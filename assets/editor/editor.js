@@ -237,7 +237,7 @@
   var saveTimer = null;
   function whoIsIn() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t = t && (t.currentSession || t); return t && t.user && t.user.id || ''; } catch (e) { return ''; } }
   // the words on this computer, only while their owner is signed in: after a sign-out in another tab nothing is written down any more
-  function keepDraft() { if (!S.session || !S.session.user || whoIsIn() !== S.session.user.id) return; try { localStorage.setItem('atshack_edit_draft_' + (S.id || 'new'), JSON.stringify({ text: RC.resumeToText(S.d), base: S.base, at: Date.now() })); } catch (e) {} }
+  function keepDraft() { if (!S.session || !S.session.user || whoIsIn() !== S.session.user.id) return false; try { localStorage.setItem('atshack_edit_draft_' + (S.id || 'new'), JSON.stringify({ text: RC.resumeToText(S.d), base: S.base, at: Date.now() })); return true; } catch (e) { return false; } }      // true: they really are kept
   function touch(typing) {
     S.dirty = true; S.exp = null; setState('dirty', 'Unsaved');
     clearTimeout(saveTimer); saveTimer = setTimeout(keepDraft, 800);
@@ -345,30 +345,35 @@
   $('btnGrade').onclick = function () { grade(true); };
 
   /* ---------- save ---------- */
-  var going = null;
+  var going = null, CHANGED = 'This resume was also changed in another tab. Your words are still here. Save again to keep yours.';
   function save() { return going || (going = saveNow().finally(function () { going = null; })); }
+  // true only when the words are on the server: after a refused save nobody may save again by itself, that would write over the other tab
   async function saveNow() {
-    if (S.demo) { toast('Demo mode: nothing is saved.'); return; }
-    if (!S.sb || !S.session || !S.id) { toast('Sign in to save.', 'err'); return; }
-    if (S.saving) return; S.saving = true; setState('dirty', 'Saving...'); $('btnSave').disabled = true;
+    if (S.demo) { toast('Demo mode: nothing is saved.'); return false; }
+    if (!S.sb || !S.session || !S.id) { toast('Sign in to save.', 'err'); return false; }
+    if (S.saving) return false; S.saving = true; var good = false; setState('dirty', 'Saving...'); $('btnSave').disabled = true;
     S.d = RC.cleanData(S.d).data; var text = RC.resumeToText(S.d), pref = S.pref;
     try {
       // saved in another tab since it was opened here: say so once, and write over it only when Save is pressed again
       var now = await S.sb.from('resumes').select('tailored_resume_text').eq('id', S.id).eq('user_id', S.session.user.id).maybeSingle(); if (now.error || !now.data) throw now.error || new Error('not saved');
-      if (now.data.tailored_resume_text !== S.base && now.data.tailored_resume_text !== text) { S.base = now.data.tailored_resume_text; throw new Error('changed'); }
+      if (now.data.tailored_resume_text !== S.base && now.data.tailored_resume_text !== text) { S.base = now.data.tailored_resume_text; S.clash = Date.now(); throw new Error('changed'); }
       var q = await S.sb.from('resumes').update({ tailored_resume_text: text, page_pref: pref }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
       if (q.error || !q.data || !q.data.length) throw q.error || new Error('not saved');
-      S.base = text;
+      S.base = text; S.clash = 0; good = true;
       if (RC.resumeToText(RC.cleanData(S.d).data) !== text || S.pref !== pref) setState('dirty', 'Unsaved');      // typed on while it was saving: those words are not saved yet
       else { clean_(); setState('saved', 'Saved'); toast('Saved.'); }
       if (window.parent !== window) window.parent.postMessage({ ats: 'resume-saved', id: S.id }, location.origin);
-    } catch (e) { keepDraft(); setState('err', 'Not saved'); toast(e && e.message === 'changed' ? 'This resume was also changed in another tab. Your words are still here. Save again to keep yours.' : 'Could not save. Your edits are kept in this browser.', 'err'); }
-    S.saving = false; $('btnSave').disabled = false;
+    } catch (e) {
+      var kept = keepDraft(); setState('err', 'Not saved');
+      toast(e && e.message === 'changed' ? CHANGED : kept ? 'Could not save. Your edits are kept in this browser.' : whoIsIn() !== S.session.user.id ? 'Could not save, because you are signed out. Your edits are only on this page. Sign in again in another tab, then press Save.' : 'Could not save. Your edits are only on this page, so keep it open and try again.', 'err');
+    }
+    S.saving = false; $('btnSave').disabled = false; return good;
   }
   function clean_() { S.dirty = false; clearTimeout(saveTimer); try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} }      // and no late draft: it would come back over newer words
   $('btnSave').onclick = save;
   // inside the dashboard (assets/dash-view.js): it asks before it leaves unsaved words behind
-  window.ATSEditor = { dirty: function () { return !!(S.dirty && !S.demo); }, save: async function () { var before = going; await save(); if (before && S.dirty) await save(); return !S.dirty; }, forget: clean_ };
+  // asked: when its question was put. A save refused since then was refused behind the question: this press says so first, it does not write over the other tab.
+  window.ATSEditor = { dirty: function () { return !!(S.dirty && !S.demo); }, save: async function (asked) { if (S.clash > asked) { S.clash = 0; toast(CHANGED, 'err'); return false; } var before = going, good = await save(); if (!good) S.clash = 0; if (before && good && S.dirty) await save(); return !S.dirty; }, forget: clean_ };
 
   /* ---------- downloads (the export webhook builds the real PDF and Word file from the same template) ---------- */
   function b64blob(b64, type) { var bin = atob(b64), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type }); }

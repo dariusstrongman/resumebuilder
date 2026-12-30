@@ -29,8 +29,8 @@
     function out() { sure = true; if (came) history.back(); else location.hash = '#resumes'; }
     function leave() { if (dirty()) return question(); out(); }
     function question(go) {
-      go = go || out; ask.replaceChildren(el('strong', '', 'Not saved yet.'),
-        button('job-btn job-btn--main', 'Save and go back', async function () { var b = this; b.disabled = true; b.textContent = 'Saving'; var e = inside(), good = false; try { good = e ? await e.save() : true; } catch (x) {} if (good) return go(); b.disabled = false; b.textContent = 'Try again'; }),
+      go = go || out; var put = Date.now(); ask.replaceChildren(el('strong', '', 'Not saved yet.'),
+        button('job-btn job-btn--main', 'Save and go back', async function () { var b = this; b.disabled = true; b.textContent = 'Saving'; var e = inside(), good = false; try { good = e ? await e.save(put) : true; } catch (x) {} if (good) return go(); b.disabled = false; b.textContent = 'Try again'; }),
         button('job-btn', 'Leave without saving', function () { var e = inside(); if (e) e.forget(); go(); }), button('jobs-more', 'Keep editing', function () { ask.hidden = true; back.hidden = false; if (frame) frame.focus(); }));
       ask.hidden = false; back.hidden = true; ask.querySelector('button').focus();
     }
@@ -53,6 +53,9 @@
     route();
     // signing out: true when there are unsaved words, and then it asks and goes on by itself (assets/account-menu.js)
     root.ATSDashView.hold = function (go) { if (!open || !dirty()) return false; question(go); return true; };
+    // the resume that is open here with unsaved words (its id), and letting go of them: for the one question of signing out
+    root.ATSDashView.editing = function () { return open && dirty() ? open : ''; };
+    root.ATSDashView.forget = function () { var e = inside(); if (e) e.forget(); };
     return { isOpen: function () { return !!open; } };
   }
   root.ATSDashView = { mount: mount, isView: function () { return RE.test(location.hash); } };

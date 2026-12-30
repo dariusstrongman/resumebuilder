@@ -226,7 +226,7 @@
      through; without it the old value comes back. Both reject, with message 'gone' or 'changed' when another tab was first. */
   function createStore(o) {
     var sb = o.sb, uid = o.user.id, rows = o.rows || [], over = {}, line = {}, view = [], hear = [], tick = 0, columns = rows.length ? hasColumns(rows[0]) : null;
-    var STASH = 'atsJobsUnsaved', stuck = {}, LEAVING = 'atsJobsLeaving', hidden = {}, gone = {}, notGone = {}, coming = {}, notBack = {};
+    var STASH = 'atsJobsUnsaved', stuck = {}, LEAVING = 'atsJobsLeaving', hidden = {}, gone = {}, notGone = {}, coming = {}, notBack = {}, closed = false;
     var s = { failed: !!o.error };
     function today() { return root.ATSDate.today(); }
     function rowOf(id) { return rows.filter(function (r) { return r.id === id; })[0]; }
@@ -235,6 +235,7 @@
     function emit() { look(); hear.forEach(function (f) { f(view); }); }
     // what is not on the server yet survives a refresh of this tab, and only for this person
     function stash() {
+      if (closed) return;
       try {
         var out = {}, any = false; for (var id in over) { out[id] = {}; for (var k in over[id]) { out[id][k] = over[id][k].v; any = true; } }
         if (any) sessionStorage.setItem(STASH, JSON.stringify({ user: uid, jobs: out })); else sessionStorage.removeItem(STASH);
@@ -279,14 +280,32 @@
     s.onChange = function (f) { hear.push(f); };
     s.newId = function () { return root.crypto.randomUUID ? root.crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ root.crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); }); };
     s.save = function (id, changes, keep) {
+      if (closed) return new Promise(function () {});          // signed out: nothing is written any more, here or on the server
       var n = lay(id, changes); emit();
       return inTurn(id, function () { return write(id, changes); }).then(function () { lift(id, n); if (!over[id]) delete stuck[id]; emit(); }, function (e) {
-        if (!keep || e.message === 'gone') lift(id, n); else stuck[id] = true;
+        if (!keep || e.message === 'gone') lift(id, n); else stuck[id] = e.message === 'changed' ? 'changed' : true;
         emit(); throw e;
       });
     };
     // forget a kept change on purpose (the person chose to leave without it)
     s.forget = function (id) { delete stuck[id]; if (over[id]) { delete over[id]; stash(); emit(); } };
+    /* Signing out (assets/account-menu.js). unsaved(): the jobs with something that is not on the server, also one that was removed and brought back.
+       settle(): one more try for each; true when all is safe. A change another tab was faster with is not sent again: only the person may decide that.
+       conflict(id): it is such a change. quit(): the person let go of it. */
+    s.unsaved = function () { return Object.keys(over).filter(function (id) { return !hidden[id]; }).concat(Object.keys(coming).filter(function (id) { return !over[id]; })); };
+    s.conflict = function (id) { return !!over[id] && stuck[id] === 'changed'; };
+    s.settle = async function () {
+      await Promise.all(s.unsaved().map(async function (id) {
+        await line[id]; await new Promise(function (ok) { setTimeout(ok, 0); });
+        try {
+          if (coming[id] && notBack[id]) await s.undrop(id);
+          if (!over[id] || !stuck[id] || s.conflict(id)) return;
+          var again = {}; for (var k in over[id]) again[k] = over[id][k].v; await s.save(id, again, true);
+        } catch (e) {}
+      }));
+      return !s.unsaved().length;
+    };
+    s.quit = function () { closed = true; over = {}; stuck = {}; coming = {}; try { sessionStorage.removeItem(STASH); } catch (e) {} };
     s.add = async function (id, fields) {
       return (async function () {
         if (columns === null) { var c = await slow(sb.from('applications').select(COLUMNS.posting).eq('user_id', uid).limit(1)).catch(function (e) { return { error: e }; }); columns = !c.error; }   // an empty list cannot tell which columns there are
@@ -336,17 +355,19 @@
       return inTurn(id, async function () { var row = gone[id]; try { if (row) { await insert(row); delete gone[id]; } } catch (e) { notBack[id] = e; emit(); throw e; }      // it stays in the list with the reason, and closing the tab still asks
         if (coming[id] === mine) delete coming[id]; if (row) emit(); });
     };
-    s.reload = async function () { var got = await readAll(sb, uid); rows = got.filter(function (r) { return !gone[r.id]; }).concat(rows.filter(function (r) { return gone[r.id] && coming[r.id]; }));      // a reading that started before a delete still has the job; one that is not back on the server yet stays in the list
-      if (rows.length) columns = hasColumns(rows[0]); s.failed = false; emit(); };
+    s.reload = async function () { var had = !s.failed, got = await readAll(sb, uid); rows = got.filter(function (r) { return !gone[r.id]; }).concat(rows.filter(function (r) { return gone[r.id] && coming[r.id]; }));      // a reading that started before a delete still has the job; one that is not back on the server yet stays in the list
+      if (rows.length) columns = hasColumns(rows[0]); s.failed = false; if (!had) pickUp(); emit(); };
 
     look();
-    if (!s.failed) {
+    // what this tab still held: another member's goes at once, also when the list did not load; one's own is sent as soon as the list is there
+    function pickUp() {
       try {
         var left = JSON.parse(sessionStorage.getItem(STASH) || 'null');
         if (left && left.user !== uid) sessionStorage.removeItem(STASH);
-        else if (left) Object.keys(left.jobs).forEach(function (id) { if (rowOf(id)) s.save(id, left.jobs[id], true).catch(function () {}); });
+        else if (left && !s.failed) Object.keys(left.jobs).forEach(function (id) { if (rowOf(id)) s.save(id, left.jobs[id], true).catch(function () {}); });
       } catch (e) {}
     }
+    pickUp();
     // Another tab may still be at it, and may still be asked to undo it: wait a moment, and look at the note again right before the delete goes out.
     function takeOver(id) {
       var mine = hidden[id] = ++tick; look(); setTimeout(function () {
