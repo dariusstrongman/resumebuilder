@@ -80,7 +80,7 @@ const CHANGES = {
   watch(document);`],
     // a file can make the page read it and write over what the person typed: theirs goes back. Where it loads the page again, no file once they began to type
     [`        const [slot] = slots;\n`, `        const [slot] = slots;\n        if (site.reloads && theirs.has(slot.el.ownerDocument)) continue;\n        const typed = items.filter((item) => theirs.has(item.el) && /^(text|long|select)$/.test(item.kind)).map((item) => [item.el, item.el.value]);\n`],
-    [`        await site.afterAttach?.(area, tools);\n`, `        await site.afterAttach?.(area, tools);\n        for (const [el, value] of typed) if (el.isConnected && el.value !== value) put(el, value);\n`],
+    [`        await site.afterAttach?.(area, tools);\n`, `        await site.afterAttach?.(area, tools);\n        for (const [el, value] of typed) if (el.isConnected && el.value !== value) put(el, value);\n        if (!form.isConnected || !form.ownerDocument.defaultView || form.ownerDocument !== (site.page?.() || document)) { form = formOf() || form; items = collect(form); }   // a new page: the next file belongs there\n`],
     // 5. before: open closed parts. Files in a window of their own. After a file the page may be a new one. Empty entries for jobs that have no row yet
     [`      let items = collect(form);\n`, `      await site.prepare?.(form, tools);\n      const own = await site.files?.({ resume, letter }, tools);\n      if (own) { report.filled.push(...own.filled); report.left.push(...own.left); form = formOf() || form; }\n      let items = collect(form);\n`],
     [`      const done = new Set(report.filled.map((each) => each.key));\n      items = collect(form);\n`, `      const done = new Set(report.filled.map((each) => each.key));

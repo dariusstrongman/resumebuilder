@@ -10,6 +10,11 @@ const shapes = require(`../sites/${id}/shapes.cjs`), site = require(`../sites/${
 const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), opts = Object.fromEntries(String(flag('hostile') || '').split(',').filter(Boolean).map((name) => [name, true]));
 const EXE = process.env.CHROME || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
 const code = ['person.js', `sites/${id}.js`, 'fill.js', 'answers.js', 'proof.js'].map(flag('stock') ? engine.plain : engine.read);
+const FAULTS = {   // --fault=NAME: a mistake put in on purpose. The run has to notice each one
+  part: ['paycor', /fields: \(item\) => OTHERS[^\n]*/, 'fields: () => undefined,', /row: \(item\) => item\.el\.name[^\n]*/, ''], gate: ['icims', 'gate() || checks() ? null : body()', 'body()'],
+  send: ['successfactors', 'const SEND = false', 'const SEND = true'], order: ['taleo', 'at: +hit[1]', 'at: 1 - hit[1]'], proof: ['icims', "!body() && !gate() && !!doc() && text.match(/(your )?application", "text.match(/plans routes|(your )?application"]
+};
+if (flag('fault')) { const [, ...pairs] = FAULTS[flag('fault')]; for (let i = 0; i < pairs.length; i += 2) { const was = code[1]; code[1] = code[1].replace(pairs[i], pairs[i + 1]); if (was === code[1]) throw new Error('fault not placed'); } }
 const flat = (text) => String(text).toLowerCase().replace(/\s+/g, ' ').trim(), digits = (text) => String(text).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
