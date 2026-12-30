@@ -2,7 +2,7 @@ import "../e2e/source-loader.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isValidJourneyDate, splitJourneyDateRange } from "../src/edit-dates.ts";
-const { contactRequirements, journeyStepOrder } = await import("../src/journey-rules.ts");
+const { contactRequirements, journeyStepNumber, journeyStepOrder, JOURNEY_STEPS } = await import("../src/journey-rules.ts");
 
 function assertStepOrder(order) {
   for (const [jobs, expected] of [
@@ -59,6 +59,15 @@ test("F5 uses eight steps without jobs and nine steps with two jobs", () => {
 
 test("F5 rejects the planted nine-step order without jobs", () => {
   assert.throws(() => assertStepOrder(() => journeyStepOrder(2)), /with 0 jobs/);
+});
+
+test("the counter ends at the same total with and without work history, and never goes back", () => {
+  for (const jobs of [0, 2]) {
+    const shown = journeyStepOrder(jobs).map(journeyStepNumber);
+    assert.equal(shown[0], 1);
+    assert.equal(shown.at(-1), JOURNEY_STEPS);
+    assert(shown.every((n, i) => i === 0 || (n >= shown[i - 1] && n <= shown[i - 1] + 1)));
+  }
 });
 
 test("F6 requires a name and either email or phone", () => {

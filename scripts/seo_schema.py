@@ -35,6 +35,8 @@ WEB_PAGES = (TOOLS - {"ats-resume-checker-no-sign-up.html"}) | {
     "terms.html", "tools/index.html", "blog/index.html", "help.html", "about.html",
     "glossary.html", "pro.html",
 }
+# The builder writes its own facts when it is built (builder-app/src/landing-copy.ts): checked here, never written here.
+OWN_MARKUP = {"builder/index.html"}
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
 BLOCKS = HEADINGS | set(
@@ -835,7 +837,7 @@ def run(root, *, apply=False, check=False, output=print):
     for name, page in sorted(pages.items()):
         if apply or not check:
             try:
-                refreshed = refresh(page, root, logo, offers)
+                refreshed = page.source if name in OWN_MARKUP else refresh(page, root, logo, offers)
                 if refreshed == page.source:
                     output(f"{name}: unchanged")
                 else:

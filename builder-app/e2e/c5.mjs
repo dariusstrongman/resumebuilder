@@ -319,7 +319,7 @@ try {
         }
         await shot("step9-sparse");
         await button("Edit: Add 2 more bullets to Office Coordinator").click();
-        await page.getByText("Step 5 of 9", { exact: true }).waitFor();
+        await page.getByText("Step 4 of 8", { exact: true }).waitFor();
         assert.equal(
           await page.getByLabel("Bullet 1", { exact: true }).inputValue(),
           "Organized the team calendar.",
@@ -340,7 +340,7 @@ try {
     await button(
       "Edit: Administrative Assistant: 3 bullets complete",
     ).click();
-    await page.getByText("Step 5 of 9", { exact: true }).waitFor();
+    await page.getByText("Step 4 of 8", { exact: true }).waitFor();
     assert(
       (
         await page.getByLabel("Bullet 1", { exact: true }).inputValue()

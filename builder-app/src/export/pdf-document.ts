@@ -1,11 +1,14 @@
 import type { RenderInput, Rendered } from "./render";
 import type { PageMap } from "@reactive-resume/pdf/page-map";
+import type { HouseChoice } from "../house/spec";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 const getFontMirrorUrl = () => undefined; // All font sources are bundled locally.
 
 type CreateResumePdfBlobExtras = {
   /** Receives the page map (header, section and item boxes) of this render; used by the editor canvas. */
   onPageMap?: (pageMap: PageMap) => void;
+  /** The size the ATSHack look was drawn at; the Word file uses the same one. */
+  onHouse?: (choice: HouseChoice) => void;
   /** Receives the characters no font could draw (they print as "?"); not called when every character rendered. */
   onLostCharacters?: (characters: string[]) => void;
 };
@@ -79,14 +82,15 @@ function render(input: RenderInput): Promise<Rendered> {
 export const createResumePdfBlob = async (
   data: ResumeData,
   renderOptions?: RenderInput["renderOptions"],
-  { onPageMap, onLostCharacters }: CreateResumePdfBlobExtras = {},
+  { onPageMap, onHouse, onLostCharacters }: CreateResumePdfBlobExtras = {},
 ) => {
-  const { blob, pageMap, lostCharacters } = await render({
+  const { blob, pageMap, house, lostCharacters } = await render({
     data,
     renderOptions,
     fontMirrorUrl: getFontMirrorUrl(),
   });
   if (pageMap) onPageMap?.(pageMap);
+  if (house) onHouse?.(house);
   if (lostCharacters) onLostCharacters?.(lostCharacters);
   return blob;
 };

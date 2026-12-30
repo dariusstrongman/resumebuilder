@@ -59,6 +59,7 @@ const hook = async (body) => (await post(TEST_HOOK, body)).json;
 const { sampleResume } = await import("../src/sample-resume.ts");
 async function seed(page, id, name, who, tailorSession) {
   const data = sampleResume();
+  data.metadata.template = "modern"; // a look whose PDF is not free
   data.basics.name = who;
   await page.evaluate(
     ({ id, name, data, tailorSession }) => {

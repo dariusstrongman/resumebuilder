@@ -1,3 +1,5 @@
+import { areaBeside } from "./education-line.ts";
+
 /** Convert the builder document to the dashboard editor's plain-text interchange format. */
 export function resumeToEditorText(data) {
   const decode = (text) =>
@@ -92,7 +94,7 @@ export function resumeToEditorText(data) {
               dates(e.period),
             ),
           );
-          if (e.area && e.degree) lines.push(e.area);
+          if (e.degree && areaBeside(e.degree, e.area)) lines.push(e.area);
           if (e.grade) lines.push(e.grade);
           if (e.location) lines.push(e.location);
           if (plain(e.description)) lines.push(plain(e.description));
