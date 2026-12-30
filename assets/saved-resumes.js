@@ -122,7 +122,7 @@
     if (isLabel(r) || mine) {
       if (role) return { main: job, sub: built ? 'Made in the Builder' : '', renamed: false };
       var d = global.ATSSavedResumes.describe(Object.assign({}, r, mine ? { renamed: false } : {}), (typeof jobs === 'function' ? jobs() : jobs) || []);
-      return { main: d.own || d.derived ? d.main : d.full, sub: built ? 'Made in the Builder' : d.derived ? d.about : '', renamed: false, derived: d.derived, pending: d.pending };
+      return { main: d.own || d.derived ? d.main : d.full, sub: built ? 'Made in the Builder' : d.second, renamed: false, derived: d.derived, pending: d.pending };
     }
     if (job && plainName(title)) return { main: job, sub: built ? 'Made in the Builder' : '', renamed: false };
     var rest = [role, firm].filter(function (x) { return x && said.indexOf(x.toLowerCase()) < 0; }).join(' at ');
@@ -589,7 +589,7 @@
     if (!role && posting) role = lib.readTitle(posting);
     if (auto && !label && !role && r.renamed !== false && !(top && t === top)) auto = false;      // "My resume", typed by the person, and nothing better is known
     var when = day(r.created_at), about, main, own = null;
-    if (auto && !role) { own = lib.ownName(r, { text: textOf(r), tailored: !!(posting || stored || /^tailor/i.test(title)), company: company }); main = own.main; about = own.sub; }
+    if (auto && !role) { own = lib.ownName(r, { text: textOf(r), tailored: !!(posting || stored || /^tailor/i.test(title)), company: company }); main = own.main; about = own.pending ? '' : own.sub; }
     else if (auto) { main = role; about = company; }
     else { main = title; about = [role, company].filter(function (x) { return x && (' ' + t + ' ').indexOf(' ' + same(x) + ' ') < 0; }).join(' at '); }
     var used = '';
@@ -598,7 +598,7 @@
       var n = function (s, w) { var c = linked.filter(function (j) { return j.status === s; }).length; return c ? '\u00a0\u00b7 ' + c + ' ' + w + (c > 1 ? 's' : '') : ''; };
       used = 'Used for ' + linked.length + ' jobs' + n('interview', 'interview') + n('offer', 'offer');
     }
-    return { main: main, about: about, when: when, used: used, role: role, company: company, own: !auto, derived: !!own, pending: !!(own && own.pending), full: main + (auto && about ? (own ? ', ' : ' at ') + about : '') };
+    return { main: main, about: about, when: when, used: used, role: role, company: company, own: !auto, derived: !!own, second: own ? own.sub : '', pending: !!(own && own.pending), full: main + (auto && about ? (own ? ', ' : ' at ') + about : '') };
   }
   function firstLines(text) {
     var lines = text.split(/\r?\n/).map(function (l) { return str(l.replace(/\*\*/g, '').replace(/^\s*[-*\u2022]\s+/, '')); }).filter(Boolean), at = lines.findIndex(function (l) { return /^(?:professional |career )?(?:summary|profile|objective)$/i.test(l); });
