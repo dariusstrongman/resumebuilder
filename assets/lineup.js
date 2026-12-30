@@ -81,6 +81,10 @@
       ready = made; keep(made.map(function (x) { return x.id; })); if (!questions) return start();
       asking = true; var a = await o.tell({ type: 'auto.prepare', lineup: true, applications: made }, 15000);
       if (!a || !a.ok) { o.say('The questions could not be read. You answer them on the pages.'); return start(); }
+      if (a.step === 'ask') {        // Chrome asks for the sites first; the reading starts after the yes. No answer in a minute: the line, without questions
+        view = 'ask'; draw(); var yes = false; for (var t = 0; t < 40 && !yes; t++) { await new Promise(function (r) { setTimeout(r, 1500); }); var q = await o.tell({ type: 'auto.questions' }, 3000); yes = !!(q && q.ok && (q.jobs || []).some(function (x) { return ids.indexOf(x.id) >= 0; })); }
+        if (!yes) { asking = false; view = 'pick'; draw(); return o.say('The questions were not read. Open the first job and answer on its page.'); }
+      }
       view = 'questions'; draw(); await today.read();
       if (!today.any()) { o.say('No questions to answer first. What a form asks, you answer on its page.'); return start(); } var h = o.questions.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); }
     }

@@ -234,7 +234,8 @@
     }
 
     // ================================================================ Tailor and Apply
-    function canFill(r) { return !!(fills && fills.sites && fills.sites.indexOf(r.job.system) >= 0); }
+    // SuccessFactors on a company's own address can't be filled in by the extension
+    function canFill(r) { if (r.job.system === 'successfactors' && !/^https:\/\/[^/]*\.(successfactors\.(com|eu)|sapsf\.(com|eu))\//.test(r.job.url || '')) return false; return !!(fills && fills.sites && fills.sites.indexOf(r.job.system) >= 0); }
     function saved(url) { return o.store && o.store.jobs().filter(function (x) { return x.url && link(x.url) === url; })[0]; }
     function needs(j) { var d = jobs[j.id]; return d.words ? Promise.resolve(d.words) : ask({ action: 'needs', id: j.id }).then(function (a) { return d.words = a; }); }
     async function keep(j, url, resume) {        // one row in My jobs, made once
