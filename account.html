@@ -92,11 +92,11 @@
                     else if (e.key === ' ') { e.preventDefault(); tabs[i].click(); }
                   });
                   // Back, Forward, the Account menu and links in the page.
-                  window.addEventListener('hashchange', function () {
-                    var job = /^#(job|feed)\//.test(location.hash);
+                  window.addEventListener('hashchange', function (e) {
+                    var job = /^#(job|feed)\//.test(location.hash), back = /#job\//.test(e.oldURL) && fromHash() === 'jobs';      // from one job to the list: it stands where it was left (assets/jobs-page.js)
                     show(fromHash());
                     if (job) return;
-                    if (window.scrollY > 0 && !root.hasAttribute('data-job')) window.scrollTo(0, 0);
+                    if (window.scrollY > 0 && !root.hasAttribute('data-job') && !back) window.scrollTo(0, 0);
                     if (location.hash !== '#api' && (list.contains(document.activeElement) || document.activeElement === document.body)) list.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
                   });
                   // Data that never comes: say so, keep the skeleton, never show made-up numbers.
