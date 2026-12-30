@@ -119,7 +119,7 @@
     if (site.done && !site.done(form)) return needs('page-error', site.refused?.() || 'The page is not happy with an answer.');
 
     // ---- a page of several: keep its answers, then "Next" ----
-    const final = site.submit?.(form), forward = !final && site.next?.(form);
+    const pointed = site.submit?.(form), final = applySend.pick(form, pointed), forward = !pointed && site.next?.(form);
     if (forward) {
       const step = site.step?.() || '';
       if (!(await tell('auto.page', { plan, resumeIn }))?.go) return needs('stuck', 'Autopilot could not go on.');
