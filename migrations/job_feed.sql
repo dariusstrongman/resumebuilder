@@ -49,6 +49,7 @@ create table if not exists public.job_feed_prefs (
   remote text not null default 'also' check (remote in ('no', 'also', 'only')),
   updated_at timestamptz not null default now()
 );
+alter table public.job_feed_prefs drop constraint if exists job_feed_prefs_title_check; alter table public.job_feed_prefs add constraint job_feed_prefs_title_check check (length(title) between 2 and 400);      -- up to six titles
 alter table public.job_feed_prefs add column if not exists find jsonb;       -- what the typed title looks for, worked out by find.mjs: { words, must, near, near_families, level }
 
 -- The free limit: which jobs a person was shown on one day (US Central).
@@ -145,6 +146,14 @@ drop function if exists public.job_feed_jobs_by_id(uuid, bigint[]);
 create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[], p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
   with f as materialized (select id, step from job_feed_fit(p_user, p_not))
   select coalesce(jsonb_agg(to_jsonb(x) || jsonb_build_object('fits', exists (select 1 from f where f.id = j.id), 'step', coalesce((select f.step from f where f.id = j.id), 1)) order by j.posted desc nulls last, j.id), '[]')
+  from job_feed_jobs j cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x where j.id = any (p_ids)
+$$;
+-- Several kinds of work in one search (core.mjs): which job belongs to which is said there, by its title. So first the bare titles of the whole search, then the rows of the few that are shown.
+create or replace function public.job_feed_titles(p_user uuid, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_array(f.id, f.step, f.remote, f.posted, j.title) order by f.step, f.posted desc nulls last, f.id), '[]') from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id
+$$;
+create or replace function public.job_feed_rows(p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
+  select coalesce(jsonb_agg(to_jsonb(x) order by array_position(p_ids, j.id)), '[]')
   from job_feed_jobs j cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x where j.id = any (p_ids)
 $$;
 create or replace function public.job_feed_job(p_id bigint) returns jsonb language sql stable set search_path = public as $$
