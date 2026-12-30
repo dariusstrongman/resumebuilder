@@ -69,16 +69,18 @@
   let report = null, form = null, rows = [], since = 0, seconds = 0, pressed = false, filling = false, readyShown = false;
   setInterval(() => { if (!document.hidden && !ended) seconds++; }, 1000);
   // the question with its field. Never a whole form: then the field itself is what we frame
-  const area = (el) => { const box = el.matches('[data-automation-id^="formField"],button,[type="submit"],[data-automation="btn-submit"]') ? el : el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el; return box.getBoundingClientRect().height > 320 ? el : box; };
+  const area = (el) => { const box = el.matches('[data-automation-id^="formField"],button,[type="submit"],[data-automation="btn-submit"]') || el.querySelector('label,legend,[class*="uestion"]') ? el : el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el; return box.getBoundingClientRect().height > 320 ? el : box; };
   let unframe = () => {};
+  // a field inside a frame of the same site: its place on the screen, not in the frame
+  const onScreen = (el) => { const box = el.getBoundingClientRect(), frame = el.ownerDocument.defaultView?.frameElement; if (!frame) return box; const out = frame.getBoundingClientRect(); return { left: box.left + out.left, right: box.right + out.left, top: box.top + out.top, bottom: box.bottom + out.top }; };
   function goTo(el) {
     const around = area(el);
-    const target = el.matches('input,select,textarea,button,a,iframe,[tabindex]') ? el : el.querySelector('input:not([type="hidden"]),select,textarea,button,[tabindex]') || el;
+    const target = el.matches('input,select,textarea,button,a,iframe,[tabindex]') ? el : el.querySelector('input:not([type="hidden"]),select,textarea,button,[tabindex]') || (el.closest('a[href],[tabindex],[role="combobox"]')?.tabIndex >= 0 ? el.closest('a[href],[tabindex],[role="combobox"]') : el);
     around.scrollIntoView({ block: 'center', behavior: 'auto' });   // at once: the next key already belongs to the field
     // our panel does not stand on the field: it goes to the other side when there is room
     // Right, left, or small at the top: where it hides the least of the question and its field
     const box = root.querySelector('section'), spots = [{}, { right: 'auto', left: '20px' }, { bottom: 'auto', top: '20px', maxHeight: '300px' }];
-    const hides = () => { const a = box.getBoundingClientRect(); return [around, target].reduce((sum, el) => { const b = el.getBoundingClientRect(); return sum + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)); }, 0); };
+    const hides = () => { const a = box.getBoundingClientRect(); return [around, target].reduce((sum, el) => { const b = onScreen(el); return sum + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)); }, 0); };
     const place = (spot) => Object.assign(box.style, { left: '', right: '', top: '', bottom: '', maxHeight: '' }, spot);
     let best = [Infinity, spots[0]];
     for (const spot of spots) { place(spot); const now = hides(); if (now < best[0]) best = [now, spot]; if (!now) break; }
@@ -89,8 +91,8 @@
     unframe = () => { clearTimeout(off); around.style.outline = before; unframe = () => {}; };
     target.focus({ preventScroll: true });
     // a control that takes no focus: then nothing has it, so no key can land in the field before
-    let at = document.activeElement; while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
-    if (at && at !== document.body && at !== target && !around.contains(at) && !target.contains(at)) at.blur?.();
+    let at = target.ownerDocument.activeElement; while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+    if (at && at !== target.ownerDocument.body && at !== target && !around.contains(at) && !target.contains(at)) at.blur?.();
   }
   const send = () => site.submit?.(form) || (site.isSend ? [...document.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')].find((el) => site.isSend(el) && el.checkVisibility()) : null) || null, forward = () => !site.submit?.(form) && site.next?.(form);
   const why = (each) => each.byPage ? 'The page filled this in itself. Check it.' : /sign/i.test(each.why || '') ? 'Sign here yourself.' : each.item?.pledge ? 'Read it. Tick it only if you agree.' : each.item?.kind === 'file' ? 'The page asks for a file we do not have.' : 'Your answer.';
@@ -158,11 +160,11 @@
   }
 
   // ---- the person's own hand ----
-  document.addEventListener('keydown', (event) => { if (event.isTrusted && event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyN' && !ended) { event.preventDefault(); event.stopImmediatePropagation(); step(); } }, true);
+  const byKey = (event) => { if (event.isTrusted && event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyN' && !ended) { event.preventDefault(); event.stopImmediatePropagation(); step(); } };
   const byHand = async (event) => {
     if (!event.isTrusted || pressed || ended || !form) return;
     const button = site.submit?.(applyFill.formOf() || form);
-    const hit = site.isSend ? event.type === 'click' && site.isSend(event.target) : button && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target));
+    const hit = event.type === 'click' && site.isSend?.(event.target) || button && (!site.isSend || event.type === 'click') && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target));
     if (!hit) return;
     // Chrome holds a form back when something required is empty: that was no send
     if (event.type === 'click' && button?.form && !button.form.noValidate && !button.formNoValidate && button.type === 'submit' && !button.form.checkValidity()) return;
@@ -170,7 +172,15 @@
     await say('lineup.pressed', { seconds });
     receipt();
   };
-  for (const type of ['submit', 'click']) window.addEventListener(type, byHand, true);
+  // also in a frame of the same site, where some systems keep the whole form. A frame that loads again is a new one
+  const heard = new WeakSet();
+  const listen = () => { for (const view of [window, ...[...document.querySelectorAll('iframe')].map((el) => { try { return el.contentDocument && el.contentWindow; } catch (_) { return null; } })]) {
+    if (!view || heard.has(view.document)) continue;
+    heard.add(view.document);
+    view.document.addEventListener('keydown', byKey, true);
+    for (const type of ['submit', 'click']) view.document.addEventListener(type, byHand, true);
+  } };
+  listen(); setInterval(listen, 1000);
   async function receipt() {
     show('Waiting for the receipt', [text('This takes a moment.')]);
     for (const end = Date.now() + 9000; Date.now() < end; await wait(300)) {

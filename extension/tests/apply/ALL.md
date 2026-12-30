@@ -1,6 +1,6 @@
 # The job application extension, put together
 
-> **Newest state, December 30, 2026, 8:25 AM Central.** This branch now holds the newest engine from `apply-engine-check-1230`: the block facts for jobs and schools, work permit asked and answered in three parts, 35 more checked wordings, choices that are whole sentences, "Line them up" (`HANDOVER-DASHBOARD.md`), a page to start from job links, and the fixes from walking the line-up on 18 systems (SuccessFactors, Taleo and iCIMS not yet). All 104 test files pass. The table below is corrected to this version. Where the text below differs from this note, the note is right.
+> **Newest state, December 30, 2026, 8:58 AM Central.** This branch now holds the newest engine from `apply-engine-check-1230`: the block facts for jobs and schools, work permit asked and answered in three parts, 44 more checked wordings, choices that are whole sentences, "Line them up" (`HANDOVER-DASHBOARD.md`), a page to start from job links, and the fixes from walking the line-up on all 22 systems but ADP MyJobs. All 104 test files pass. The table below is corrected to this version. Where the text below differs from this note, the note is right.
 
 Branch `cloud/apply-all-1230`, December 30, 2026. All invented people and companies. Nothing was sent, no real company's page was opened, nothing was deployed.
 

@@ -46,8 +46,8 @@ function tally(now, job, sent) {
   return now.jobs.some((each) => /^(waiting|open)$/.test(each.step) && !each.later && each !== job && !tired(now, each)) ? `Three jobs in a row on ${job.site.name} were not sent. We go on with the other systems first.` : '';
 }
 
-// A new tab can lose its address on a computer that is short of memory: Chrome puts it to sleep ("unloaded") before it opened anything.
-// Seen in 3 of 9 runs with three browsers at once. So look again, and give it the address once more.
+// A safety net: a tab that never got its address gets it once more. We saw such tabs only in tests where Playwright holds every new tab. In plain
+// Chrome, 240 of 240 opened at once, half of them without this (tests/apply/lineup-tabs.cjs).
 // Chrome shows us a tab's address only on sites the person allowed, so no address means it is not there yet
 const arrive = (tab, url, turns) => turns && setTimeout(async () => { const now = await chrome.tabs.get(tab).catch(() => null); if (now && !now.url && !now.pendingUrl && now.status !== 'loading') { chrome.tabs.update(tab, { url }).catch(() => {}); arrive(tab, url, turns - 1); } }, 2500);
 
