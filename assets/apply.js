@@ -122,9 +122,11 @@
       if (signedOut) return o.say(NO.link, null, true);
       if (job.id && stand(job.id)) return void open(job.id);
       // the one-time setup, before the first application only. It calls next() after saving, or for "Skip for now"; without it Apply starts right away
-      if (o.setup && !skipped) { try { if (meState !== 'ok') await readMe(); } catch (e) { return start(job); } if (!(me && me.approved)) return o.setup(forSetup(job.resume, { job: job, next: function () { skipped = true; return start(job).then(function (yes) { if (yes && job.after) job.after(); }); } })); }
+      if (o.setup && !skipped) { try { if (meState !== 'ok') await readMe(); } catch (e) { return start(job); } if (!(me && me.approved) || leftOut()) return o.setup(forSetup(job.resume, { job: job, again: !!(me && me.approved), next: function () { skipped = true; return start(job).then(function (yes) { if (yes && job.after) job.after(); }); } })); }
       return start(job);
     }
+    // before this release the setup dropped what two resumes disagreed on and said nothing. Who approved then sees it once more, filled in, for one approval
+    function leftOut() { var p = me.profile || {}, f = me.facts || {}; return me.approved < Date.parse('2026-12-31T06:00:00Z') && (['email', 'phone', 'city', 'state', 'zip', 'linkedin'].some(function (k) { return !p[k]; }) || !f.site || !f.avail); }
     function forSetup(resume, more) { return Object.assign({ me: me, yesWords: yesWords, about: function () { return Promise.resolve(resume ? o.text(resume) : '').then(about); }, save: async function (next) { var a = await o.calls.saveMe(next); if (!a.ok) throw new Error('server'); me = next; form = null; if (view === 'answers') answers(); } }, more); }
     // It is added and runs by itself: the person stays where they are. Undo takes it out again
     function added(p) {
@@ -149,8 +151,21 @@
       try {
         if (card(id)) { await o.calls.remove(id); jobs = jobs.filter(function (x) { return x.id !== id; }); }
         var got = await Promise.all([o.file(job.resume), o.text(job.resume), meState === 'ok' ? null : readMe()]); if (!got[0] || String(got[1] || '').trim().length < 50) throw new Error('resume'); if (mines[id] !== p) return;
-        p.file = got[0]; p.text = String(got[1]); p.profile = Object.assign({ country: 'US' }, about(p.text), me && me.profile); p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]]; }); paint(); if (!p.need.length) await handOver(p);
+        p.file = got[0]; p.text = String(got[1]); p.profile = Object.assign({ country: 'US' }, about(p.text), me && me.profile, onPaper(p.text)); p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]]; }); paint(); if (!p.need.length) await handOver(p);
       } catch (e) { fell(p, e); }
+    }
+    // the email and the phone that go into the form are the ones on the resume that goes with it
+    function onPaper(text) { var g = fromResume(text), r = {}; if (g.email) r.email = g.email; if (g.phone) r.phone = g.phone; return r; }
+    function differs(rows) {
+      return [['email', /^e-?mail\b/i, function (v) { return flat(v); }], ['phone', /^(mobile |cell )?phone\b/i, function (v) { return String(v).replace(/\D/g, '').slice(-10); }]].map(function (k) {
+        var own = me && me.profile && me.profile[k[0]], row = rows.filter(function (r) { return k[1].test(r[0]) && r[1]; })[0]; return own && row && k[2](own) !== k[2](row[1]) ? 'This resume says ' + row[1] + '. Your setup says ' + own + '. We send the one on the resume.' : ''; }).filter(Boolean);
+    }
+    // one word where they asked for more: a hint, never a stop, and never written for them
+    function thin(r) { var a = String(r[1]).trim(), when = /\b(availab\w*|days|shifts?|schedule)\b/i.test(r[0]); return /^[\p{L}'\u2019-]{2,20}[.!]?$/u.test(a) && !/^(yes|no|none|n\/?a|decline|never)[.!]?$/i.test(a) && (when && /\b(what|which|describe|tell|list|please|your)\b/i.test(r[0]) || /\b(describe|explain|tell us|why|in detail)\b/i.test(r[0])) ? when ? 'They asked for days and shifts. Add more?' : 'They asked for a description. Add more?' : ''; }
+    function thinBox(x, r) {
+      var w = el('div', 'ap-thin'), f = el('form'), i = el('textarea'), ok = el('button', 'jf-second', 'Save'), open_ = button('jf-second', 'Add more', function () { f.hidden = false; open_.hidden = true; i.focus(); }); i.rows = 2; i.value = r[1]; i.setAttribute('aria-label', r[0]); ok.type = 'submit'; f.hidden = true;
+      f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value.trim(); if (!v || v === r[1]) { f.hidden = true; open_.hidden = false; return; } ok.disabled = true; var d = draft(x); if (d.answers[r[0]] !== undefined) d.answers[r[0]] = v; answered(x, { ask: r[0], answer: v, remember: false }, r[0]); });
+      return add(w, add(el('p'), el('b', '', r[0] + ' '), document.createTextNode('You wrote \u201c' + r[1] + '\u201d. ' + thin(r))), open_, add(f, i, ok));
     }
     function fell(p, e) { if (mines[p.id] !== p) return; p.why = /signed-out/.test(e.message) ? NO.link : e.message === 'resume' ? NO.resume : lost(e) ? 'No connection. Nothing was sent.' : 'It could not be started. Nothing was sent.'; paint(); }
     async function handOver(p) {
@@ -330,7 +345,7 @@
       var d = draft(x), foot = el('div', 'ck__foot'), send = button('submit-btn', 'Send', function () { sendNow(x); }, 'send'), co = x.company || 'the company', given = (x.asks || []).map(function (q) { return [q.ask, d.answers[q.ask]]; }), rows = (x.rows || []).filter(function (r) { return !given.some(function (g) { return g[0] === r[0]; }); }).concat(given).map(function (r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : String(r[1] || '')]; });
       h.textContent = 'Ready to send'; send.setAttribute('aria-describedby', 'ckGoes');
       add(c, note || x.fileOut && x.why ? el('p', 'ln__why', note || x.why) : null, h, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), el('p', '', 'This is everything we send.'));
-      if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Look at it', function (b) { showResume(b, x); }))); c.append(table(rows));
+      if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Look at it', function (b) { showResume(b, x); }))); differs(rows).forEach(function (t) { c.append(el('p', 'ap-thin', t)); }); c.append(table(rows)); rows.filter(thin).slice(0, 3).forEach(function (r) { c.append(thinBox(x, r)); });
       (x.later || []).forEach(function (t) { c.append(el('p', 'ck__empty', 'After Send, on the company\u2019s page: ' + t)); });
       c.append(add(el('p', 'ck__empty'), document.createTextNode('Something not right? '), button('jf-plain', 'Change it in My answers', function () { go('#answers'); }), document.createTextNode(', then '), button('jf-plain', 'fill it in again', function () { again(x); }), document.createTextNode('.')));
       var goes = el('p', 'ap-goes', x.fileOut ? co + '\u2019s page already has your resume. Your application goes when you press Send.' : 'Your resume goes to ' + co + ' when you press Send.'); goes.id = 'ckGoes';
@@ -411,9 +426,10 @@
 
     // seconds and taps while one application is open, so we can see what still takes the person time. No question and no answer goes along
     function counting() { var x = view === 'apply' && card(now); return !!x && (state(x) === 'check' || !!todo(x).length) && !document.hidden && Date.now() - seenAt < 60000; }
+    function stepOf(x) { var t = todo(x)[0]; return t ? t.q ? 'ask' : 'agree' : wants(x) ? 'code' : 'check'; }
     function touch(taps) { seenAt = Date.now(); if (taps && counting()) spent.taps += taps; }
-    function report() { var s = spent; quiet = 0; if (!s.of || !(s.seconds || s.taps)) return; spent = { seconds: 0, taps: 0 }; o.calls.effort(s.of, { seconds: s.seconds, taps: s.taps }).catch(function () {}); }
-    setInterval(function () { if (jobs.some(wants)) { line(); if (view === 'applying') listAll(false); } if (counting()) { spent.of = now; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
+    function report() { var s = spent; quiet = 0; if (!s.of || !(s.seconds || s.taps)) return; spent = { seconds: 0, taps: 0 }; o.calls.effort(s.of, { seconds: s.seconds, taps: s.taps, step: s.step || 'check' }).catch(function () {}); }
+    setInterval(function () { if (jobs.some(wants)) { line(); if (view === 'applying') listAll(false); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
 
     // ================================================================ My answers: what we remember, to see and to change
     function answers(top) {
