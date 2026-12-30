@@ -193,7 +193,7 @@
   function stop(info, acts, tips) {
     state = 'failed'; grid.hidden = true; failed.hidden = false; $('orderTips').hidden = false;
     info.ref = root.ATSFail.read('').ref;
-    root.ATSFail.show($('orderFailBox'), info, acts, { focus: !!asked });
+    root.ATSFail.show($('orderFailBox'), info, acts, { focus: !!asked, close: false });
     $('orderTips').querySelector('ul').replaceChildren.apply($('orderTips').querySelector('ul'), tips.map(function (t) { var li = el('li'); li.append.apply(li, t); return li; }));
   }
   var EMAIL = ['Use the button in your newest order email.'], WRITE = function () { return ['Write to ', mail(), '. Your order number or the email you ordered with helps us find it.']; };

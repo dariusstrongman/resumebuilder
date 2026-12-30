@@ -90,3 +90,6 @@
 @media (max-width:640px){.next-job .btn{width:100%}}
 /* the maintenance note never lies over the pay button */
 @media (max-width:600px){.maintenance-banner{bottom:calc(var(--pay-bar-height,74px) + var(--pay-bar-inset,0px) + 8px)}}
+/* a member: the plan is named, the Pro tile is gone */
+.buy__member{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--tint,#EEF1F8);font-size:14.5px;line-height:1.4}.buy__member a{color:var(--field);font-weight:700;text-underline-offset:3px}
+.buy__o[hidden]{display:none}.buy[data-two] .buy__row{grid-template-columns:repeat(2,minmax(0,1fr))}

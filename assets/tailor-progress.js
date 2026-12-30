@@ -216,7 +216,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       const all = { ...acts };
       if (!all.retry) all.retry = () => { close(); form.requestSubmit(form.querySelector('[data-pay]')); };
       for (const name of Object.keys(acts)) all[name] = (button) => { if (name !== 'check') close(); acts[name](button); };
-      window.ATSFail.show(select('.tp-fail'), info, all);
+      window.ATSFail.show(select('.tp-fail'), info, all, { close: false });
       dismiss.hidden = false;
       dismiss.textContent = 'Back to my resume';
       window.showTailorFailure(form, info, acts, { focus: false });

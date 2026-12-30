@@ -205,7 +205,7 @@ els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
 els.forEach(function(e){io.observe(e)});})();</script>
-<script src="/assets/need.js?v=20261230a"></script><script>
+<script src="/assets/need.js?v=20261230p"></script><script>
 function toggleFaq(btn){ btn.parentElement.classList.toggle('open'); }
 
 (function(){

@@ -279,7 +279,7 @@
       startWorkspaceCheckout(form, !!incoming && !!incoming.email);
     }
     if (!incoming) {
-      const { restoreWorkspaceResult } = await import('./tailor-progress.js?v=20261230h');
+      const { restoreWorkspaceResult } = await import('./tailor-progress.js?v=20261230p');
       restoreWorkspaceResult();
       const inline = session.get('atshack:tailor:inline-result');
       if (inline && !document.querySelector('.tailor-progress')) window.showResult(inline);

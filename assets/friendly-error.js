@@ -140,4 +140,11 @@
         if (Object.prototype.hasOwnProperty.call(fallbacks, context)) return fit(fallbacks[context], kind);
         return 'Something went wrong. Please try again.';
     };
+    // Can pressing again help? Only where our words say so: a lost connection, a busy server, a page that did not open. Never for a plain fact
+    // ("You already have Pro"), a limit, or something the person has to change first (12-30).
+    root.ATSFriendlyError.retry = function (words) {
+        words = String(words || '');
+        if (/in an hour|tomorrow|check it and|stronger password|already|choose |paste |sign in/i.test(words)) return false;
+        return /try (?:downloading )?again|check your connection|did(?:n.t| not) open/i.test(words);
+    };
 })(globalThis);

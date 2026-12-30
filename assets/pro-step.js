@@ -18,7 +18,10 @@
       out = await res.json();
     } catch (e) { throw new Error(SLOW); }
     // signed in to an account that already has Pro: nothing is sold, the page opens again with the plan on (what was typed is kept in its draft)
-    if (out && out.has_pro && body.return_to === 'tailor') { location.reload(); return new Promise(function () {}); }
+    if (out && out.has_pro) {
+      if (body.return_to === 'tailor') { try { sessionStorage.setItem('atshack:has-pro', '1'); } catch (e) {} location.reload(); return new Promise(function () {}); }
+      throw Object.assign(new Error('You have Pro.'), { hasPro: true });
+    }
     if (!out || !out.payment_url) throw new Error((out && typeof out.error === 'string' && out.error.length < 160 && out.error) || SLOW);
     if (window.ATSAnalytics) ATSAnalytics.track('begin_checkout', track);
     location.assign(out.payment_url);

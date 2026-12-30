@@ -1,5 +1,5 @@
 import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230h';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230h';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230p';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -382,7 +382,8 @@ form.addEventListener('submit', async (event) => {
     try {
       await (pick === 'pro' ? window.ATSPro.start('pro_monthly', { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
     } catch (error) {
-      if (!error?.closed) pressError(error?.message || 'Stripe did not open. Nothing was charged.', [], again);
+      const words = error?.message || 'Stripe did not open. Nothing was charged.';
+      if (!error?.closed) pressError(words, [], window.ATSFriendlyError.retry(words) ? again : null);
     } finally {
       busy = false;
       working('');
@@ -478,7 +479,7 @@ form.addEventListener('submit', async (event) => {
       } else if (answer?.resume_text) {
         showWorkspaceProgress(order, false).done(answer);   // a plan covered it after all
       } else {
-        pressError(plainFail(answer), [], again);
+        pressError(plainFail(answer), [], canAgain(answer) ? again : null);
       }
       return;
     }
@@ -505,7 +506,7 @@ form.addEventListener('submit', async (event) => {
     }
   } catch (error) {
     if (progress) progress.fail(form, error);
-    else pressError(plainFail(error), [], again);
+    else pressError(plainFail(error), [], canAgain(error) ? again : null);
   } finally {
     window.removeEventListener('beforeunload', warnLeaving);
     if (!leaving) {
@@ -516,6 +517,8 @@ form.addEventListener('submit', async (event) => {
 });
 
 // one plain sentence for whatever went wrong before Stripe opened; nothing was charged in any of these cases
+// pressing again is offered only where it can help (a code, a limit or a wrong file needs something else first)
+const canAgain = (error) => (window.ATSFail?.read(error || {}, {})?.act || 'retry') === 'retry';
 function plainFail(error) {
   const info = window.ATSFail?.read(error || {}, {});
   const words = info?.line || info?.title || '';

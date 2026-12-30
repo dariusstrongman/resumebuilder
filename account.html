@@ -48,7 +48,7 @@
       } catch (e) {}
     })();
     </script>
-<link rel="stylesheet" href="/assets/paper.css?v=20261230a"></head>
+<link rel="stylesheet" href="/assets/paper.css?v=20261230p"></head>
 <body class="dash dash--account">
 <!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
 <header class="bar"><div class="bar__in">
@@ -412,8 +412,8 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/friendly-error.js?v=20261230a"></script>
-<script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
+<script src="/assets/friendly-error.js?v=20261230p"></script>
+<script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230p"></script>
 <script src="/assets/saved-resumes.js?v=20261230z"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/jobs-page.js?v=20261230z"></script>
@@ -900,6 +900,7 @@
                 window.location.href = d.payment_url;
                 return;
             }
+            if (d.has_pro) { window.location.hash = '#plan'; window.location.reload(); return; }   // bought in another tab: the page opens on the plan it now has
             ATSFail.box(ATSFriendlyError(d?.error, 'pay'));
         } catch(e) {
             ATSFail.box(ATSFriendlyError(e, 'pay'));
@@ -989,7 +990,6 @@
 
     // Auto-fire checkout when arriving from /success.html or /login.html with ?intent=
     (function() {
-        if (isPro) return;
         var intent = new URLSearchParams(window.location.search).get('intent');
         if (intent !== 'pro_monthly' && intent !== 'pro_yearly') return;
         try {
@@ -997,6 +997,7 @@
             url.searchParams.delete('intent');
             window.history.replaceState({}, '', url.toString());
         } catch(e) {}
+        if (isPro) { window.location.hash = '#plan'; say('You have Pro, ' + (sub.plan === 'pro_yearly' ? 'yearly' : 'monthly') + '. This is your plan.'); return; }
         startPlanCheckout(intent, planCta);
     })();
 
@@ -1365,7 +1366,7 @@
         if (!pw) return;
         if (pw.length < 8) { ATSFail.box('Use at least 8 characters.', 'That password is too short.'); return; }
         var res = await sb.auth.updateUser({ password: pw });
-        res.error ? ATSFail.box(ATSFriendlyError(res.error, 'password')) : ATSFail.box('Use the new one next time you sign in.', 'Password updated.');
+        res.error ? ATSFail.box(ATSFriendlyError(res.error, 'password')) : ATSFail.box('Use the new one next time you sign in.', 'Password updated.', true);
     });
 
     function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
