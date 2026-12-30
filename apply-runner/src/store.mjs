@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { fresh, isOn, pressOf } from './apply-sends.mjs';
 import { alone, covered, modeOf } from './modes.mjs';
 import { WHY } from './rules-server.mjs';
+import { KEEP, Replies } from './replies.mjs';
 import { DAYS, dayOf, endOf } from './track.mjs';
 
 // The queue and everything that is known about a job, on disk after every step. SQLite here; the same few steps fit Postgres (one row lock per take).
@@ -35,6 +36,7 @@ export class Store {
       create table if not exists tallies (day text not null, system text not null, ended text not null, why text not null, n integer not null, primary key (day, system, ended, why));
       create table if not exists switches (name text primary key, state text not null, why text not null, at integer not null);
       create table if not exists events (at integer not null, job text not null, what text not null);`);
+    this.replies = new Replies(this);
     const has = new Set(this.all('select name from pragma_table_info(?)', 'efforts').map(({ name }) => name));   // records from before keep what they have
     for (const each of ["steps text not null default '[]'", "ended text not null default ''", "why text not null default ''", 'asked integer', 'known integer', 'checks integer not null default 0', 'cpu real not null default 0', 'mb integer not null default 0', 'kb integer not null default 0']) if (!has.has(each.split(' ')[0])) this.db.exec('alter table efforts add column ' + each);
     for (const [name, { server, why }] of Object.entries(switches)) {
@@ -73,7 +75,7 @@ export class Store {
   who(token) { return this.get('select id from people where link = ? and link_until > ?', sha(String(token)), this.now())?.id || ''; }
   // "Delete everything about me", also the list that keeps us from sending twice
   forget(id) {
-    this.step(() => { for (const table of ['jobs', 'claims', 'presses', 'kept']) this.run(`delete from ${table} where person = ?`, id); this.fold('person = ?', this.box.mark(id, 'effort')); this.run('delete from people where id = ?', id); });
+    this.step(() => { for (const table of ['jobs', 'claims', 'presses', 'kept']) this.run(`delete from ${table} where person = ?`, id); this.fold('person = ?', this.box.mark(id, 'effort')); this.replies.fold('person = ?', id); this.run('delete from people where id = ?', id); });
     this.db.exec('pragma wal_checkpoint(truncate)');
   }
 
@@ -142,6 +144,7 @@ export class Store {
     if (done.changes !== 1) throw new Error('lost');
     if (held.copy && !held.copied) { this.run('update jobs set copy = ? where id = ?', this.box.seal(key, 'copy|' + job.id, held.copy), job.id); held.copied = !this.db.isTransaction; }
     this.event(job.id, [job.step, job.code, wait].filter(Boolean).join(' '));
+    if (job.step === 'sent') try { this.replies.add(held.row.person, { id: job.id, title: job.title, company: job.company, place: job.place, sentAt: this.now() }, 'server'); } catch (_) { /* the application is sent, whatever happens to the question about it */ }
     this.track(held.row, [job.step, job.code].filter(Boolean).join(':'), { ended: endOf(job.step, job.code, !!job.fileOut), why: over ? job.code || '' : '', check: live !== '' && /^(captcha|signin|code|employer)$/.test(job.code), card: wait === 'review' ? job.card : null });
   }
   // what the person settled once: their answers, their choices, their standing yes
@@ -278,7 +281,7 @@ export class Store {
   purge() {
     const gone = this.run('delete from jobs where purge_at < ?', this.now()).changes;
     this.run('delete from events where at < ?', this.now() - KEEP_MS);
-    this.step(() => this.fold('at < ?', this.now() - DAYS * DAY));
+    this.step(() => { this.fold('at < ?', this.now() - DAYS * DAY); this.replies.fold('sent_at < ?', this.now() - KEEP); });
     this.run('delete from presses where sent_at is null and got_at < ?', this.now() - KEEP_MS - DAY);
     if (gone) this.db.exec('pragma wal_checkpoint(truncate)');
     return gone;

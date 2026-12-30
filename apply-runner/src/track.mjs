@@ -34,7 +34,7 @@ export function costOf({ cpu = 0, mb = 0, open = 0 }) {
 // ---- the numbers: counts and averages only ----
 export const dayOf = (at) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(at);
 export function numbers(store, { days = 14, now = store.now() } = {}) {
-  const from = dayOf(now - (days - 1) * DAY * 1000), rows = store.all('select * from efforts').map((row) => ({ ...row, day: dayOf(row.at) })), gone = store.all('select * from tallies');
+  const from = dayOf(now - (days - 1) * DAY * 1000), rows = store.all('select * from efforts').map((row) => ({ ...row, day: dayOf(row.at) })), gone = store.all("select * from tallies where system != 'replies'");
   const all = [...rows.map((row) => ({ day: row.day, system: row.system, ended: row.ended || 'waiting', why: row.why, n: 1, row })), ...gone].filter(({ day }) => day >= from);
   const count = (list, name) => list.reduce((sums, each) => { const key = each[name] || ''; if (key) sums[key] = (sums[key] || 0) + each.n; return sums; }, {}), ofRows = (list) => list.flatMap(({ row }) => row ? [row] : []);
   const mean = (list, name) => list.length ? Math.round(list.reduce((sum, row) => sum + row[name], 0) / list.length * 10) / 10 : null;
@@ -46,5 +46,5 @@ export function numbers(store, { days = 14, now = store.now() } = {}) {
       cost: { measured: weighed.length, usd_each: average('usd'), share_of_server_day: average('share'), if_paid_usd_each: average('ifPaid') } };
   };
   const by = (name) => Object.fromEntries([...new Set(all.map((each) => each[name]))].sort().map((key) => [key, sum(all.filter((each) => each[name] === key))]));
-  return { v: 1, days, from, total: sum(all), why: count(all.filter(({ ended }) => ended !== 'sent' && ended !== 'waiting'), 'why'), by_system: by('system'), by_day: Object.fromEntries(Object.entries(by('day')).map(([day, { applications, ended }]) => [day, { applications, ended }])), rates: { server: RATES.server.name, paid: RATES.paid.name, ai: RATES.ai.name } };
+  return { v: 1, days, from, total: sum(all), why: count(all.filter(({ ended }) => ended !== 'sent' && ended !== 'waiting'), 'why'), by_system: by('system'), by_day: Object.fromEntries(Object.entries(by('day')).map(([day, { applications, ended }]) => [day, { applications, ended }])), ...(store.replies ? { replies: store.replies.counts() } : {}), rates: { server: RATES.server.name, paid: RATES.paid.name, ai: RATES.ai.name } };
 }

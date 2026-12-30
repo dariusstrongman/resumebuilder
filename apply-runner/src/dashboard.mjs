@@ -13,6 +13,7 @@ const WEB = path.join(import.meta.dirname, '../web'), FILES = { live: ['live.htm
 const HEAD = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 const sha = (text) => createHash('sha256').update(text).digest('hex'), words = (text, most) => typeof text === 'string' && text.trim().length > 0 && text.length <= most;
 const body = (request, most) => new Promise((done, no) => { const all = []; let size = 0; request.on('data', (part) => { size += part.length; if (size > most) { no(new Error('size')); request.destroy(); } else all.push(part); }); request.on('end', () => { try { const said = all.length ? JSON.parse(Buffer.concat(all)) : {}; if (!said || typeof said !== 'object' || Array.isArray(said)) throw new Error('body'); done(said); } catch (error) { no(error); } }); request.on('error', no); });
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const KIND = { tick: 'tick', pick: 'choice', sign: 'sign' }, STATE = { waiting: 'queued' };
 
 // ways: the open ways to real jobs by job id, filled from what the door says. null: against the fake company only
@@ -94,6 +95,15 @@ export function dashboard({ store, runner, secret, ways = null, systems = ['gree
         if (method !== 'PUT' || !plain(me) || !plain(me.profile || {}) || !plain(me.facts || {}) || me.yes && me.yes.words !== STANDING_WORDS) return reply(400, { ok: false, reason: 'fields' });
         store.keep(person, { ...kept, me: { profile: me.profile || {}, approved: Number.isFinite(me.approved) && me.approved > 0 ? Math.min(Math.round(me.approved), store.now()) : kept.me?.approved || 0 }, facts: me.facts || {}, standing: me.yes && kept.standing?.on ? kept.standing : standingOf(me.yes, store.now()) });   // the first yes keeps its time
         return reply(200, { ok: true });
+      }
+      if (what === 'replies') {   // "Did they get back to you?" (replies.mjs)
+        const { replies } = store, ok = (got) => reply(200, got);
+        if (method === 'GET' && !id) return ok({ ok: true, jobs: replies.list(person) });
+        if (method === 'DELETE' && UUID.test(id)) return ok({ ok: replies.remove(person, id) });
+        const said = await body(request, 3000);
+        if (method === 'POST' && !id) return UUID.test(said.id || '') ? ok(replies.add(person, { id: said.id.toLowerCase(), title: said.title, company: said.company, place: said.place, sentAt: said.appliedAt }, 'person')) : reply(400, { ok: false, reason: 'fields' });
+        if (method === 'POST' && UUID.test(id)) return ok(said.undo === true ? replies.undo(person, id) : replies.set(person, id, said.status));
+        return reply(404, {});
       }
       if (what === 'stop' && method === 'POST') { store.stopAll(person); return reply(200, { ok: true }); }
       if (what !== 'jobs') return reply(404, {});
