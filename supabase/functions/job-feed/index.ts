@@ -6,6 +6,8 @@ import '../_shared/job-feed/posting-match.js';
 import { answer } from '../_shared/job-feed/core.mjs';
 import { stillOpen } from '../_shared/job-feed/open.mjs';
 
+// deno-lint-ignore no-explicit-any
+delete (globalThis as any).document;   // only the check needed the stand-in page
 const HOME = 'https://www.atshack.com';
 const head = { 'Access-Control-Allow-Origin': HOME, 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST', Vary: 'Origin', 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: head });

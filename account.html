@@ -26,13 +26,16 @@
     <link rel="stylesheet" href="/assets/account.css?v=1230f">
     <link rel="stylesheet" href="/assets/job-match.css?v=1230f">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1230f">
+    <link rel="stylesheet" href="/assets/job-feed.css?v=1230a">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
-      d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : 'jobs');
+      var feed = false; try { feed = localStorage.getItem('atsJobFeed') === 'on'; } catch (e) {}   // "Jobs for you" was on at the last visit (assets/job-feed.js); the server is asked again
+      if (feed) d.setAttribute('data-feed', '');
+      d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
       try {
         var s = JSON.parse(localStorage.getItem('atsDashShape') || 'null');
@@ -75,7 +78,8 @@
                     </div>
                 </div>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
-                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Jobs</a>
+                    <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs for you<span class="feed-n" id="feedCount"></span></a>
+                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">My jobs</a>
                     <a role="tab" class="acc-tab" id="tabResumes" data-tab-name="resumes" href="#resumes" aria-controls="resumesView">Resumes</a>
                     <a role="tab" class="acc-tab" id="tabPlan" data-tab-name="plan" href="#plan" aria-controls="planView">Plan</a>
                     <a role="tab" class="acc-tab" id="tabSettings" data-tab-name="settings" href="#settings" aria-controls="settingsView">Settings</a>
@@ -83,28 +87,29 @@
                 <script>
                 // Tabs work from the first paint, before any account data. The address (#jobs, #resumes, #plan, #settings) says which tab is open; #job/... is the page of one job, and #api the API part of Settings.
                 (function () {
-                  var root = document.documentElement, list = document.getElementById('accountTabs'), tabs = [].slice.call(list.querySelectorAll('[role="tab"]'));
-                  function fromHash() { var h = location.hash.slice(1); return h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : 'jobs'; }
+                  var root = document.documentElement, list = document.getElementById('accountTabs'), all = [].slice.call(list.querySelectorAll('[role="tab"]')), tabs = all;
+                  function fromHash() { var h = location.hash.slice(1); return h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs'; }
                   function mark(name) {
                     root.setAttribute('data-tab', name);
                     tabs.forEach(function (t) { var on = t.dataset.tabName === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
                   }
+                  function shown() { return all.filter(function (t) { return t.dataset.tabName !== 'feed' || root.hasAttribute('data-feed'); }); }
                   function show(name) {
                     if (root.getAttribute('data-tab') === name) return;
                     mark(name);
                     document.dispatchEvent(new CustomEvent('atshack:tab', { detail: name }));
                   }
-                  window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === 'jobs' ? '' : '#' + n; } };
+                  window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); } };
                   mark(root.getAttribute('data-tab') || 'jobs');
                   list.addEventListener('click', function (e) {
                     var t = e.target.closest('[role="tab"]');
                     if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
-                    if (t.getAttribute('aria-selected') === 'true' && !/^#job\//.test(location.hash)) return;   // from one job, Jobs goes back to the list
+                    if (t.getAttribute('aria-selected') === 'true' && !/^#(job|feed)\//.test(location.hash)) return;   // from one job, Jobs goes back to the list
                     location.hash = t.getAttribute('href');
                   });
                   list.addEventListener('keydown', function (e) {
-                    var i = tabs.indexOf(document.activeElement), n = tabs.length;
+                    var tabs = shown(), i = tabs.indexOf(document.activeElement), n = tabs.length;
                     if (i < 0) return;
                     var to = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i + n - 1) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
                     if (to >= 0) { e.preventDefault(); tabs[to].focus(); }
@@ -112,7 +117,7 @@
                   });
                   // Back, Forward, the Account menu and links in the page.
                   window.addEventListener('hashchange', function () {
-                    var job = /^#job\//.test(location.hash);
+                    var job = /^#(job|feed)\//.test(location.hash);
                     show(fromHash());
                     if (job) return;
                     if (list.getBoundingClientRect().top < 0 && !root.hasAttribute('data-job')) window.scrollTo(0, 0);
@@ -143,6 +148,9 @@
                     <span class="upgrade-banner__id">If this keeps happening, email <a href="mailto:contact@atshack.com">contact@atshack.com</a> with session id <code id="upgradeFailId">--</code></span>
                 </div>
             </div>
+
+            <!-- JOBS FOR YOU (assets/job-feed.js): hidden unless the server's switch is on -->
+            <div class="acc-panel" id="feedView" role="tabpanel" aria-labelledby="tabFeed" tabindex="-1"></div>
 
             <!-- JOBS TAB (assets/jobs-page.js): what needs doing today, Add a job, the list (or the first steps), the last resume, Find jobs like this; or the page of one job -->
             <div class="acc-panel" id="jobsView" role="tabpanel" aria-labelledby="tabJobs" tabindex="-1">
@@ -416,6 +424,7 @@
 <script src="/assets/saved-resumes.js?v=1230f"></script>
 <script src="/assets/jobs.js?v=1230f"></script>
 <script src="/assets/jobs-page.js?v=1230f"></script>
+<script src="/assets/job-feed.js?v=1230a"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script src="auth-config.js"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -1260,6 +1269,38 @@
         steps: { on: stepsOn, draw: paintSteps }
     });
     jobStore.onChange(function() { if (resumeList) resumeList.update({ jobs: jobLinks() }); setTimeout(keepHeights); });
+
+    // ── JOBS FOR YOU (assets/job-feed.js) ──────────────────────────────────
+    // The server's switch decides if the tab is there at all. No answer or "off": the page is exactly as it was.
+    (async function() {
+        var root = document.documentElement, was = root.hasAttribute('data-feed'), feed = null;
+        async function ask(body) {
+            var s = await sb.auth.getSession(), token = s.data && s.data.session && s.data.session.access_token;
+            var r = await fetch(window.SUPABASE_URL + '/functions/v1/job-feed', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: window.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+            return r.json();
+        }
+        function on(yes, total) {
+            try { if (yes) localStorage.setItem('atsJobFeed', 'on'); else localStorage.removeItem('atsJobFeed'); } catch (e) {}
+            if (yes) root.setAttribute('data-feed', ''); else root.removeAttribute('data-feed');
+            if (total !== undefined) document.getElementById('feedCount').textContent = total ? total.toLocaleString('en-US') : '';
+            if (!yes) window.ATSDashTabs.again();
+        }
+        function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
+        var state = null; try { state = await ask({ action: 'status' }); } catch (e) {}
+        if (!state || !state.ok ? !was : !state.on) return on(false);        // a visit without an answer keeps the tab only for someone who had it: the tab then says what failed
+        feed = ATSJobFeed.mount({
+            host: document.getElementById('feedView'), ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
+            text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, files: getFiles, names: function(d) { return ATSFileNames.forOrder(d); },
+            profile: function() { var n = (profile && profile.display_name || '').trim().split(/\s+/), p = { email: user.email || '' }; if (n.length === 2) { p.firstName = n[0]; p.lastName = n[1]; } return p; },
+            store: canUse && !jobStore.failed ? jobStore : null,
+            price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },
+            cost: function() { return isPro && proLeft > 0 && !planFailed ? proLeft + ' of 50 left this month' : ''; },
+            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say
+        });
+        on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); });
+        if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
+        open();
+    })();
 
     // The height of each part, kept for the next visit's outline. Only in the plain state a visit opens in.
     function keepHeights() {
