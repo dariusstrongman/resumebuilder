@@ -50,7 +50,7 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
     if (part === 'answer') {
       if (body.agree !== undefined) { const a = j.agrees.find((x) => x.id === body.agree); if (a) { j.agrees = j.agrees.filter((x) => x !== a); j.rows.push([a.text, text(body.value)]); } }
       else { const q = j.asks.find((x) => x.ask === body.ask); j.asks = j.asks.filter((x) => x !== q); j.rows = j.rows.filter((r) => r[0] !== body.ask).concat([[body.ask, text(body.answer)]]); if (body.remember) kept.set(body.ask, { ask: body.ask, answer: body.answer, options: q?.options || [], kind: q?.kind }); }
-      again(j); return ok({ ok: true, job: card(j) });
+      if (body.facts) me = { profile: {}, yes: null, ...me, facts: { ...me?.facts, ...body.facts } }; again(j); return ok({ ok: true, job: card(j) });
     }
     if (part === 'send') {
       if (j.state !== 'check') return ok({ ok: false, reason: 'closed' }); if (S.change) { S.change = false; j.asks.push(LICENSE); again(j); return ok({ ok: false, reason: 'changed', job: card(j) }); } if (body.seen !== j.seen) return ok({ ok: false, reason: 'changed', job: card(j) });
