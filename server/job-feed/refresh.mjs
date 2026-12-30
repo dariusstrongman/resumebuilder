@@ -32,7 +32,7 @@ process.on('SIGTERM', () => stop('stopped from outside'));
 
 mkdirSync(DIR, { recursive: true }); keep({ result: 'running', good: before.good, kept: before.kept }); clean();
 // The first day needs room for everything; a later day has the raw files already and makes room by dropping the list before the live one
-const first = !existsSync(DIR + '/jobs.ndjson.gz'), least = { disk: first ? 10 : 3, root: 2.5, mem: 6 };
+const first = !existsSync(DIR + '/jobs.ndjson.gz'), least = { disk: +(process.env.JOB_FEED_FIRST_GB || (first ? 10 : 3)), root: 2.5, mem: 6 };
 const short = tight(seen(HOME), least); if (short) await fail(short, 5);
 watch(HOME, stop);
 

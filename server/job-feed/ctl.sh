@@ -114,10 +114,10 @@ refresh() {  # waits for the end and shows it
 sweep() {
   local f n=0; [ "$(sql feed -At -c "select count(*) from pg_stat_activity where usename = 'feed_load' and pid <> pg_backend_pid()")" = 0 ] || { echo "a load is running: nothing swept"; return 0; }
   sql feed -c checkpoint
-  while read -r f; do [[ "$f" =~ ^base/[0-9]+/[0-9]+(_fsm|_vm|_init)?(\.[0-9]+)?$ ]] || continue; docker exec $DB rm -f "/var/lib/postgresql/data/db/$f"; n=$((n + 1)); done < <(sql feed -At <<'S'
+  while read -r f; do [[ "$f" =~ ^base/[0-9]+/[0-9]+(_fsm|_vm|_init)?(\.[0-9]+)?$ ]] || continue; docker exec $DB rm -f "/var/lib/postgresql/data/db/$f"; n=$((n + 1)); done < <(sql feed -At <<S
 with here as (select oid, 'base/' || oid as dir from pg_database where datname = current_database()),
 files as (select dir || '/' || f as path, substring(f from '^[0-9]+')::oid as node, (pg_stat_file(dir || '/' || f, true)).modification as t from here, pg_ls_dir(dir) f where f ~ '^[0-9]+(_fsm|_vm|_init)?(\.[0-9]+)?$')
-select path from files where t < now() - interval '10 minutes' and node >= 16384 and not exists (select 1 from pg_class c where pg_relation_filenode(c.oid) = files.node)
+select path from files where t < now() - interval '${SWEEP_MIN:-10} minutes' and node >= 16384 and not exists (select 1 from pg_class c where pg_relation_filenode(c.oid) = files.node)
 S
 )
   echo "swept $n left-over files"

@@ -36,7 +36,7 @@ for k, s in enumerate(['greenhouse', 'lever', 'paycor']):
 json.dump(m, open(d + '/manifest.json', 'w'))
 `, JSON.stringify({ dir: LIST, day: new Date().toISOString(), ...more })], { encoding: 'utf8' }); if (r.status) throw new Error(r.stderr); };
 let away = false, slow = 0; createServer(async (q, s) => { if (slow) await wait(slow); const f = LIST + q.url; if (away || !existsSync(f)) { s.writeHead(away ? 503 : 404); return s.end(); } const all = readFileSync(f), m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || ''); if (!m) { s.writeHead(200, { 'Content-Length': all.length, 'Accept-Ranges': 'bytes' }); return s.end(q.method === 'HEAD' ? '' : all); } const a = +m[1], b = m[2] ? Math.min(+m[2], all.length - 1) : all.length - 1; s.writeHead(206, { 'Content-Range': `bytes ${a}-${b}/${all.length}`, 'Content-Length': b - a + 1, 'Accept-Ranges': 'bytes' }); s.end(q.method === 'HEAD' ? '' : all.subarray(a, b + 1)); }).listen(PORT, '127.0.0.1');
-const env = { ...process.env, FEED_HOME: HOME, PGHOST: SOCK, JOB_FEED_LIST: `http://127.0.0.1:${PORT}/`, http_proxy: '', HTTP_PROXY: '', https_proxy: '', HTTPS_PROXY: '', no_proxy: '*' };
+const env = { ...process.env, JOB_FEED_FIRST_GB: '2', FEED_HOME: HOME, PGHOST: SOCK, JOB_FEED_LIST: `http://127.0.0.1:${PORT}/`, http_proxy: '', HTTP_PROXY: '', https_proxy: '', HTTPS_PROXY: '', no_proxy: '*' };
 // the unit would start `python` from its own folder; here a small stand-in points to python3
 mkdirSync(T + '/bin'); writeFileSync(T + '/bin/python', '#!/bin/sh\nexec python3 "$@"\n', { mode: 0o755 }); env.PATH = T + '/bin:' + env.PATH;
 const state = () => JSON.parse(readFileSync(HOME + '/state/refresh.json', 'utf8'));
@@ -48,6 +48,7 @@ const half = async () => (await sql("select to_regclass('public.job_feed_jobs_ne
 await up();
 await sql('create role feed_load login; create role feed_app login;', 'postgres'); await sql('create database feed owner feed_load', 'postgres'); await sql('grant create, usage on schema public to feed_load'); await sql('set role feed_load;' + schema().replace('revoke all on schema public from public; grant usage on schema public to feed_app;', '')); await sql('grant usage on schema public to feed_app');
 let r, was;
+env.JOB_FEED_FIRST_GB = '999999'; r = await refresh(); ok('no room on the disk: it does not even start, and says so', r.code === 5 && /NOT ENOUGH ROOM/.test(r.why) && /NOT ENOUGH ROOM/.test(says({ db: true, loaded: null, last: r }).text) && !existsSync(HOME + '/work/raw'), r); env.JOB_FEED_FIRST_GB = '2';
 away = true; r = await refresh(); ok('the very first day, and the list is away: an alarm, no list', r.code !== 0 && r.result === 'failed' && /first load failed/.test(await words(r)), r); away = false;
 make({ cut: true }); r = await refresh(); ok('the very first day, and every file is cut off: not taken as the first list', r.code !== 0 && /could not be read/.test(r.why) && (await live()).n === 0, r);
 make({}); r = await refresh(); was = await live(); ok('a good first day', r.code === 0 && was.n === 3000 && (await words(r)) === 'list up to date', [r, was]);
