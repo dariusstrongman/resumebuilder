@@ -260,6 +260,7 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
 .auth-form .submit-btn{width:100%;min-height:50px;font-size:16px}
 .auth-msg{font-size:14.5px;line-height:1.45;border-radius:10px}
 .auth-msg:empty{display:none}
+.auth-form[hidden]{display:none}.auth-back{margin:0}
 .auth-msg--error{padding:11px 14px;background:var(--bad-soft);color:var(--bad)}
 .auth-msg--ok{padding:11px 14px;background:var(--ok-soft);color:var(--ok)}
 
