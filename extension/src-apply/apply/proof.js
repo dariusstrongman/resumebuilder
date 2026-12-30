@@ -26,7 +26,7 @@ globalThis.applyProof = (() => {
   }
 
   // what a person can read, without what is hidden by any means
-  function words() {
+  function words(page = document) {
     let out = '';
     const walk = (node) => {
       if (node.nodeType === 3) { if (node.data.trim() && readable(node.parentElement || node.getRootNode().host)) out += ' ' + node.data; return; }
@@ -41,20 +41,22 @@ globalThis.applyProof = (() => {
       if (node.tagName === 'SLOT' && node.assignedNodes().length) { for (const child of node.assignedNodes()) walk(child); return; }
       for (const child of (node.shadowRoot || node).childNodes) walk(child);   // also inside web components
     };
-    if (document.body) walk(document.body);
+    if (page?.body) walk(page.body);
     return out.replace(/\s+/g, ' ').trim();
   }
 
   function read(site, form) {
     const made = new URL(form), base = made.pathname.replace(/\/(apply|application)\/?$/, '').replace(/\/$/, '');
     // the receipt of this job: under the job's own address. A system whose job numbers are its own, over all companies, may say receiptByKey: then the number is enough
-    const key = site.receiptByKey && site.key?.(made), here = key && site.key(new URL(location.href));
-    if (location.origin !== made.origin || !((location.pathname + '/').startsWith(base + '/') || (!!key && key === here))) return '';
-    const text = words();
+    // inside(url): the address is a page of the same application that no longer names the job. page(): the receipt stands in a frame of this page
+    const url = new URL(location.href), mine = site.key?.(made), other = site.key?.(url), page = site.page?.() || document;
+    if (location.origin !== made.origin || mine && other && other !== mine) return '';   // another job, whatever the rest says
+    if (!((url.pathname + '/').startsWith(base + '/') || !!mine && mine === other && (site.receiptByKey || site.inside) || site.inside?.(url))) return '';
+    const text = words(page);
     if (!text || NOT.test(text) || NOT_EITHER.test(text.replace(/[\u2018\u2019]/g, "'"))) return '';
     const send = /^\W*(submit|send|apply|save|finish)\b/i;
-    if ([...document.querySelectorAll('button,input[type="submit"],[role="button"]')].some((el) => shows(el) && send.test(el.innerText || el.value || el.getAttribute('aria-label') || ''))) return '';
-    if (document.querySelector('input[type="file"],input[type="password"]')) return '';
+    if ([...page.querySelectorAll('button,input[type="submit"],[role="button"]')].some((el) => shows(el) && send.test(el.innerText || el.value || el.getAttribute('aria-label') || ''))) return '';
+    if (page.querySelector('input[type="file"],input[type="password"]')) return '';
     // the words the system's file found have to be words a person can read
     const said = String(site.received?.(text) || '').replace(/\s+/g, ' ').trim();
     return said && (text.includes(said) || text.includes(said.slice(0, 40))) ? text.slice(0, 600) : '';

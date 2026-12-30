@@ -108,7 +108,7 @@
   show('Filling in your application', make('p', { textContent: 'This takes a few seconds. Please wait before you type.' }));
   const { site } = applyFill;
   const BLOCK = { signin: 'Sign in on this page first', code: 'Enter the code on this page first', captcha: 'Answer the check on this page first' };
-  const OVER = { applied: 'You already applied for this job', closed: 'This job is closed', broken: 'The site is not working right now', choice: 'Choose "Apply Manually"', posting: 'Press Apply on this page' };
+  const OVER = { applied: 'You already applied for this job', closed: 'This job is closed', broken: 'The site is not working right now', choice: 'Choose "Apply Manually"', posting: 'Press Apply on this page', byhand: 'Fill in this page yourself' };
   let form = null, shown = '';
   for (let i = 0; !(form = applyFill.formOf()); i++) {
     const block = site.stop?.();   // the person's own account and checks are theirs. We wait and go on after

@@ -589,13 +589,26 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   async function look() {
     if (!last || last.halted()) return [];
     const { me, plan, report } = last, lost = [], form = last.form = formOf() || last.form;
-    const redo = [...plan.map(({ item }) => item), ...report.left].some((each) => !each.el.isConnected) ? collect(form) : [];   // the page drew its fields anew
-    for (const each of report.left) if (redo.length && !each.el.isConnected) { const hits = redo.filter((item) => item.label === each.label); if (hits.length === 1) Object.assign(each, { el: hits[0].el, item: hits[0] }); }
-    for (const each of plan) if (!each.item.el.isConnected) { const hits = redo.filter((item) => nameOf(item) === nameOf(each.item)); if (hits.length === 1) each.item = Object.assign(hits[0], each.item.shown ? { shown: each.item.shown } : {}); }
+    // The page drew its fields anew: our answers find their question again by its name and words. An open question only needs the same words, but never
+    // takes a field that has an owner, so two questions with the same words both stay on the list
+    const refind = () => {
+      const gone = (each) => !(each.item || each).el.isConnected || !each.item && !each.el.isConnected;
+      if (![...plan, ...report.left].some(gone)) return;
+      const now = collect(formOf() || form);
+      for (const each of plan) if (gone(each)) { const hits = now.filter((item) => nameOf(item) === nameOf(each.item)); if (hits.length === 1) each.item = Object.assign(hits[0], each.item.shown ? { shown: each.item.shown } : {}); }
+      const taken = new Set([...plan, ...report.left].filter((each) => !gone(each)).map((each) => (each.item || each).el));
+      for (const each of report.left) if (gone(each)) { const hit = now.find((item) => item.label === each.label && !taken.has(item.el)); if (hit) { taken.add(hit.el); Object.assign(each, { el: hit.el, item: hit }); } }
+    };
+    refind();
     const holds = ({ item, want, key }) => item.el.isConnected && check(item, want, key);
-    const wrong = plan.filter((each) => !holds(each) && !theirs.has(each.item.el));
-    for (const each of wrong) if (each.item.el.isConnected) await fillOne(each.item, each.want, each.key, me).catch(() => false);
-    if (wrong.length) await wait(500);
+    // twice: putting one answer right can make the page draw another one anew (the country, then the state)
+    for (let turn = 0; turn < 2; turn++) {
+      const wrong = plan.filter((each) => !holds(each) && !theirs.has(each.item.el));
+      if (!wrong.length) break;
+      for (const each of wrong) if (each.item.el.isConnected) await fillOne(each.item, each.want, each.key, me).catch(() => false);
+      await wait(500);
+      refind();
+    }
     for (const row of [...report.filled]) {
       if (!row.plan && !row.check || (row.plan ? holds(row.plan) : row.check())) continue;
       report.filled.splice(report.filled.indexOf(row), 1);
@@ -609,6 +622,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
         if (open) report.left.splice(report.left.indexOf(open), 1);
       } else if (!open && item.el.isConnected) report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item, plan: each });
     }
+    refind();
     report.left = report.left.filter((each) => !each.item?.el || each.item.el.isConnected);   // rows the page has taken away
     return lost;
   }

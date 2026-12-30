@@ -139,7 +139,10 @@ const inside = {
   'apply.claim': async (_, sender) => {
     const entry = await fromTab(sender);
     if (!entry) return null;
-    const here = siteOf(sender.url)?.key === entry.site.key;
+    // An address that names no job may still be a page of this application (inside), as long as this tab never went to another job
+    const at = siteOf(sender.url), same = at?.key === entry.site.key;
+    if (at && same === !!entry.lost) await change(sender.tab.id, { lost: !same });
+    const here = same || !at && !entry.lost && !!SITES.find((each) => each.id === entry.site.id)?.inside?.(new URL(sender.url));
     const { title, company, state } = entry;
     // the details only go to the page of this very job
     return here && state !== 'pressed' ? { title, company, state, here, text: entry.text, profile: entry.profile, resume: entry.resume, letter: entry.letter } : { title, company, state, here };
