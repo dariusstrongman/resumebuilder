@@ -153,6 +153,23 @@ const press = async (page, label) => { const { buttons } = await nodes(page), na
     await until(last, /Later, next job/); await press(last, /^Later/); await sleep(700);
     t.ok(!(await hidden(await tab(33))), 'and comes back to the rest after', await steps());
     t.ok(posts.length === 2, 'and still nothing was sent by us', posts.length);
+    await ask({ type: 'lineup.stop' });
+
+    // ---- the receipt was read: that tab closes by itself, and the words are kept ----
+    t.ok(one.isClosed(), 'a sent job closes its tab');
+    const kept = await kit.worker().evaluate(() => chrome.storage.local.get('lineupLog').then((all) => all.lineupLog || []));
+    t.ok(/Thank you for applying/.test(kept[0]?.receipt) && kept[0].by === 'page' && !/robin|vale/i.test(JSON.stringify(kept)), 'its receipt is kept, without anything about the person', kept);
+
+    // ---- our own page: start from links ----
+    const own = await kit.context.newPage(); await own.goto(`chrome-extension://${EXT}/apply/start.html`);
+    await own.click('#go'); t.ok(/Fill in the link/.test(await own.textContent('#problem')), 'it says what is missing');
+    await own.fill('#link1', 'https://www.linkedin.com/jobs/view/1'); await own.fill('#company1', 'Harbor Co'); await own.fill('#title1', 'Cook');
+    await own.setInputFiles('#file', { name: 'Robin-Vale.pdf', mimeType: 'application/pdf', buffer: Buffer.from(robin.resume.base64, 'base64') }); await own.fill('#text', robin.text); await own.fill('#me-phone', '253-555-0142');
+    await own.click('#go'); await own.waitForFunction(() => document.getElementById('problem').textContent); t.ok(/Harbor Co: We can not fill in this link/.test(await own.textContent('#problem')), 'a link we can not fill in is named', await own.textContent('#problem'));
+    await own.fill('#link1', GH(40)); await own.click('#go');
+    const forty = await tab(40); now = await until(forty, /left for you/);
+    t.ok(/^2 left for you/.test(now.text) && await forty.evaluate(() => document.getElementById('first_name').value) === 'Robin', 'a job from a link opens filled in', now.text);
+    if (process.env.OUT) { await own.bringToFront(); await own.screenshot({ path: process.env.OUT + '/start.png', fullPage: true }); }
   } catch (error) { t.ok(false, 'it ran to the end', error.stack); }
   await kit.stop(); t.end();
 })();

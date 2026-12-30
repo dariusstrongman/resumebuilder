@@ -8,6 +8,11 @@ h2{margin:28px 0 4px;font:600 21px/26px Newsreader,Georgia,serif}
 #facts label{display:grid;grid-template-columns:1fr 210px;gap:16px;align-items:center;margin:0;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);font-size:15px}
 select{width:100%;height:40px;padding:0 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--page);color:var(--ink);font:400 14px/20px Figtree,system-ui,sans-serif}
 #limit{width:120px}
+#text{height:160px}
+#problem{color:#9a3b2e;font-weight:600}
+#problem.good{color:var(--ink)}
+#file{padding-top:8px}
+#jobs>div{padding:10px 0;border-top:1px solid var(--line)}
 #skip,#titles,#places{height:84px;margin-bottom:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .two select,.two input{margin-top:6px}

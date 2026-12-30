@@ -32,7 +32,7 @@ const focused = (page) => page.evaluate(() => {
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
   if (!el || el === document.body) return null;
   const words = (el.labels?.[0]?.innerText || el.getAttribute('aria-label') || '').slice(0, 600);
-  return { tag: el.tagName, type: el.type || '', role: el.getAttribute('role') || '', pop: el.getAttribute('aria-haspopup') || '', words, checked: !!el.checked, value: String(el.value || '').slice(0, 40), max: el.maxLength, own: el.tagName === 'TAILOR-LINE', hint: el.placeholder || '', date: /date|mm|yyyy|^(from|to)\b/i.test((el.placeholder || '') + el.type + words) };
+  return { tag: el.tagName, type: el.type || '', role: el.getAttribute('role') || '', pop: el.getAttribute('aria-haspopup') || el.dataset.uxiWidgetType || '', words, checked: !!el.checked, value: String(el.value || '').slice(0, 40), max: el.maxLength, own: el.tagName === 'TAILOR-LINE', hint: el.placeholder || '', date: /date|mm|yyyy|^(from|to)\b/i.test((el.placeholder || '') + el.type + words) };
 });
 // a control that is no plain field: click it, type a start if it is a search, click a choice. 1.1 s to point and 0.2 s to click, each time
 async function mouse(page, tries, add) {
@@ -125,7 +125,7 @@ async function mouse(page, tries, add) {
         if (!tries) { row.items++; add(1.35 + Math.min(20, (at?.words || '').split(/\s+/).length * 0.3)); }
         if (/not a robot/.test(label)) { add(8); await page.evaluate(() => { let el = document.querySelector('[name="g-recaptcha-response"]'); if (!el) { el = document.createElement('textarea'); el.name = 'g-recaptcha-response'; el.hidden = true; document.querySelector('form').append(el); } el.value = 'passed'; }); }   // the copy has no real check: 8 s is a guess
         else if (!at) { await sleep(300); }
-        else if (tries && !native) await mouse(page, tries, add);
+        else if ((tries || page.tree) && !native) await mouse(page, tries, add);
         else if (/^(checkbox)$/.test(at.type) || at.role === 'checkbox') { if (!at.checked || tries) await key('Space'); }
         else if (at.type === 'radio' || at.role === 'radio') { add(tries ? 0 : 1.5); await key(tries % 2 ? 'ArrowDown' : 'Space'); }
         else if (at.type === 'file') { add(10); await page.evaluateHandle(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return el; }).then((el) => el.asElement().setInputFiles({ name: 'mine.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') })).catch(() => {}); }

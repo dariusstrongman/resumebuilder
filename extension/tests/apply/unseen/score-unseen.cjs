@@ -2,6 +2,7 @@
 // because this key also knows the right answer to the company's own questions.
 //   --set file.json: { forms, key, page } from another file
 //   node score-unseen.cjs [--levels 0,10,20,40] [--only G01,L02] [--part 1/4] [--out file.json]      SEALED_KEY=... scores the sealed forms instead
+//   --set opened.json: the three sealed forms that were wrong, opened by the owner
 // Level 0 is the panel (no saved answers). 10, 20 and 40 are Autopilot with the person's first 10, 20 or 40 saved answers.
 // Needs what ../score.cjs needs. It works on rebuilt pages only and reaches no real site.
 const { chromium } = require.main === module ? require('playwright') : {};
@@ -64,7 +65,7 @@ module.exports = { handover, shapeOf, judge };
 if (require.main === module) (async () => {
   const { PEOPLE } = await import('./people.mjs');
   const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, f)));
-  const set = arg('set', '') ? JSON.parse(fs.readFileSync(arg('set', ''))) : process.env.SEALED_KEY ? (await import('./open-sealed.mjs')).openSealed(process.env.SEALED_KEY) : { forms: read('forms.json'), key: read('key.json'), page: read('page.json') };
+  const set = arg('set', '') ? read(arg('set', '')) : process.env.SEALED_KEY ? (await import('./open-sealed.mjs')).openSealed(process.env.SEALED_KEY) : { forms: read('forms.json'), key: read('key.json'), page: read('page.json') };
   const levels = arg('levels', '0,10,20,40').split(',').map(Number), only = arg('only', '').split(',').filter(Boolean), [part, parts] = arg('part', '1/1').split('/').map(Number);
   const lists = { ...JSON.parse(fs.readFileSync(path.join(APPLY, 'lists.json'))) };
   // the real place and school lists know everyone's city; ours gets these six, with the namesakes that sit next to them

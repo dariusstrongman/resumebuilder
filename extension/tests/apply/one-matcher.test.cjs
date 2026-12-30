@@ -61,6 +61,7 @@ t(one('Do you drive?', { given: [{ ask: 'Do you drive?', answer: 'Yes' }] }, {},
 t(one("Do you have a valid driver's license?", { facts: { driver: 'yes' } }) === 'Yes' && one("Do you have a valid driver's license?", { facts: { driver: 'ask' } }) === '' && one("Do you have a valid driver's license?") === '', 'a setting answers, "ask me" and nothing do not');
 t(one("Do you have a valid driver's license?", { facts: { driver: 'yes' } }, { others: true }) === '', "somebody else's license is not asked of us");
 t(one('Do you have a car and a valid driver\'s license?', { facts: { driver: 'yes', transport: 'no' } }) === '', 'no way to work does not say there is no car');
+t(one(NEED, { facts }, { options: ['Yes', 'No', 'No, but I will need it later'] }) === '' && one('Are you legally authorized to work in the United States?', { facts }, { options: ['Yes', 'Yes, with sponsorship', 'No'] }) === '', 'a choice that says more than yes or no: the person');
 t(one('Were you referred by anyone? (optional)', { facts: { referred: 'no' } }, { others: true }) === 'No', 'the word "referred" does not make it somebody else\'s question');
 t(one('Have you ever worked for Harbor Co?', { here: { worked: 'never' } }) === 'No' && one('Have you ever worked for Harbor Co?', { facts: { worked: 'never' } }) === '', 'what changes with each company is only taken from this application');
 t(one('How did you hear about this job?', { here: { heard: 'Handshake' } }, { options: ['Indeed', 'LinkedIn', 'Other'] }) === '', '"Other" is never our guess');

@@ -70,6 +70,7 @@
   setInterval(() => { if (!document.hidden && !ended) seconds++; }, 1000);
   // the question with its field. Never a whole form: then the field itself is what we frame
   const area = (el) => { const box = el.matches('[data-automation-id^="formField"],button,[type="submit"],[data-automation="btn-submit"]') ? el : el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el; return box.getBoundingClientRect().height > 320 ? el : box; };
+  let unframe = () => {};
   function goTo(el) {
     const around = area(el);
     const target = el.matches('input,select,textarea,button,a,iframe,[tabindex]') ? el : el.querySelector('input:not([type="hidden"]),select,textarea,button,[tabindex]') || el;
@@ -78,9 +79,10 @@
     const box = root.querySelector('section'), b = target.getBoundingClientRect(), covers = () => { const a = box.getBoundingClientRect(); return b.width > 0 && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top; };
     box.style.left = box.style.right = '';
     if (covers()) { box.style.right = 'auto'; box.style.left = '20px'; if (covers()) box.style.left = box.style.right = ''; }
-    const before = around.style.outline;
+    unframe();   // one frame at a time
+    const before = around.style.outline, off = setTimeout(() => unframe(), 2500);
     around.style.outline = '3px solid #ffb547';
-    setTimeout(() => { around.style.outline = before; }, 2500);
+    unframe = () => { clearTimeout(off); around.style.outline = before; unframe = () => {}; };
     target.focus({ preventScroll: true });
     // a control that takes no focus: then nothing has it, so no key can land in the field before
     let at = document.activeElement; while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;

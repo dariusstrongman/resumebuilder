@@ -180,6 +180,8 @@ const isAsk = (sender) => sender.url === chrome.runtime.getURL('apply/ask.html')
 const inside = {
   ...pageMessages,
   ...lineupInside,
+  // from our own page "Fill in jobs from links"
+  'lineup.self': (message, sender) => sender.url === chrome.runtime.getURL('apply/start.html') && sender.tab ? inTurn(() => startLineup(message, sender)) : null,
   ...readMessages,
   'auto.halt': (_, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && stopRun(),
   'auto.today': async (message, sender) => {
