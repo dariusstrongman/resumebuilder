@@ -50,6 +50,7 @@ src = os.path.join(HERE, 'src')
 APPLY = '--apply' in sys.argv
 APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js'.split()
 if APPLY: APPLY_FILES += ['apply/sites/' + f for f in sorted(os.listdir(src + '-apply/apply/sites')) if f.endswith('.js')]   # one file per application system
+if APPLY: APPLY_FILES += ['apply/questions-data.js', 'apply/questions.js']   # answers application questions from the person's saved answers
 have = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/') for d, _, fs in os.walk(src) for f in fs)
 if have != WANT:
     sys.exit(f'Not built. Extra files: {sorted(set(have) - set(WANT))}. Missing files: {sorted(set(WANT) - set(have))}')
