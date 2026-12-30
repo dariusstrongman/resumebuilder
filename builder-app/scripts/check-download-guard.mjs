@@ -33,6 +33,8 @@ const attr = (node, name) => node.openingElement?.attributes?.find(
 const text = (node) => (node.children ?? []).map((child) => {
   if (child.type === "JSXText") return child.value;
   if (child.expression?.type === "StringLiteral") return child.expression.value;
+  if (child.expression?.type === "LogicalExpression" && child.expression.right.type === "StringLiteral")
+    return child.expression.right.value; // {label ?? "Download"}
   return text(child);
 }).join("").trim();
 
@@ -114,7 +116,8 @@ requireRule(
     formatRows[0].children.some((child) =>
       tag(child) === "dd" &&
       child.children.length === 1 &&
-      child.children[0].expression?.name === "DOWNLOAD_FORMAT",
+      child.children[0].expression?.test?.name === "free" &&
+      child.children[0].expression?.alternate?.name === "DOWNLOAD_FORMAT",
     ) &&
     find("paywall.ts", (node) =>
       node.type === "VariableDeclarator" &&
@@ -127,6 +130,15 @@ requireRule(
       node.init?.expressions?.some((expression) => expression.name === "DOWNLOAD_FORMAT"),
     ).length === 1,
   "F9: the Format row and PRICE_LABEL must share DOWNLOAD_FORMAT",
+);
+
+// The free PDF: one switch (src/offer.ts) decides, the free button checks it again, and every other file asks the server first.
+const dialogSource = readFileSync(new URL("download-dialog.tsx", src), "utf8").replace(/\s+/g, " ");
+requireRule(
+  /const downloadFree = async \(\) => \{[^}]*!pdfIsFree\(now\.metadata\.template\)[^}]*\breturn;/.test(dialogSource) &&
+    (dialogSource.match(/onDownload\("PDF", true\)/g) ?? []).length === 1 &&
+    /const a = await check\(\);[^}]*return; if \(!a\.unlocked\) return run\(\); onClose\(\); void onDownload\(kind, false\);/.test(dialogSource),
+  "FREE: only the ATSHack look's PDF skips the server's answer",
 );
 
 const tracks = (event) => (node) => call(node) &&

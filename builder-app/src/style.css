@@ -35,6 +35,7 @@
   --bx-ctl-md: 44px;
   --bx-ctl-lg: 48px;
   --bx-icon: 20px;
+  --bx-status: 124px;
   --bx-hair: 1px;
   --bx-ring: 3px;
   --bx-r-ctl: 10px;
@@ -616,6 +617,9 @@ body {
   font-size: var(--bx-t-cap);
   line-height: var(--bx-l-cap);
 }
+.price-line {
+  text-wrap: balance;
+}
 .price-placeholder {
   display: block;
   width: min(70%, var(--bx-name-w));
@@ -665,6 +669,20 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--bx-2);
+}
+/* the free PDF and the $1 Word file side by side; the one asked for stands first and is the amber one */
+.payment-actions[data-free] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.payment-actions[data-free] > :not(.payment-free, .payment-checkout, .payment-retry) {
+  grid-column: 1 / -1;
+}
+.payment-actions[data-word-first] .payment-free {
+  order: 1;
+}
+.payment-actions[data-word-first] > :not(.payment-free, .payment-checkout) {
+  order: 2;
 }
 .payment-progress {
   display: inline-flex;
@@ -819,6 +837,12 @@ body {
   font-size: var(--bx-t-sm);
 }
 @media (max-width: 600px) {
+  .payment-actions[data-free] {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .payment-actions[data-word-first] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
   .download-dialog {
     padding: var(--bx-3) var(--bx-4);
   }
@@ -1039,6 +1063,12 @@ body {
   line-height: var(--bx-l-cap);
   color: var(--ink-2);
 }
+/* 12-29: the status keeps its room, so its words never move the buttons beside it. */
+.preview-status {
+  display: inline-block;
+  min-width: var(--bx-status);
+  white-space: nowrap;
+}
 .preview-toolbar-start {
   display: flex;
   flex-wrap: wrap;
@@ -1098,6 +1128,17 @@ body {
   overflow-wrap: anywhere;
 }
 .message,
+.save-issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bx-2) var(--bx-3);
+  margin: var(--bx-2) var(--bx-gutter);
+  padding: var(--bx-2) var(--bx-3);
+  border: var(--bx-hair) solid #e6c98f;
+  border-radius: var(--bx-2);
+  background: #fff8ec;
+}
 .download-note {
   padding: var(--bx-2) var(--bx-5);
   background: var(--tint);
@@ -1156,6 +1197,37 @@ body {
 .landing-actions .bx-link-btn {
   flex: 1;
   max-width: var(--bx-cta-max);
+}
+/* the newest saved resume, beside the button that starts a new one. route-shell.js keeps its room free before the list is read. */
+.continue-now {
+  height: var(--bx-ctl-md);
+  margin: calc(-1 * var(--bx-2)) 0 var(--bx-2);
+}
+.continue-now:empty {
+  display: none;
+}
+[data-drafts] .continue-now:empty {
+  display: block;
+}
+.continue-now a {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: 100%;
+  white-space: pre;
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+  text-decoration: none;
+  color: var(--field);
+}
+.continue-now strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-underline-offset: var(--bx-underline);
+}
+.continue-now span {
+  flex: none;
 }
 .import-start {
   border: var(--bx-hair) solid var(--field);
@@ -1216,6 +1288,60 @@ body {
 }
 .landing-looks-heading {
   margin-bottom: var(--bx-5);
+}
+.landing-get,
+.landing-questions {
+  margin-top: var(--bx-8);
+}
+.landing-get ul,
+.landing-questions > div {
+  display: grid;
+  gap: var(--bx-5) var(--bx-6);
+  margin: var(--bx-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-get ul {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.landing-questions > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: var(--bx-5);
+}
+.landing-get h3,
+.landing-questions h3 {
+  margin: 0 0 var(--bx-1);
+  font-size: var(--bx-t-md);
+  line-height: var(--bx-l-md);
+}
+.landing-get p,
+.landing-questions p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.landing-noscript {
+  margin-top: var(--bx-6);
+}
+@media (max-width: 1199px) {
+  .landing-get ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .landing-get ul,
+  .landing-questions > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.landing-looks-heading:has(+ .landing-looks-note) {
+  margin-bottom: var(--bx-1);
+}
+.landing-looks-note {
+  margin-bottom: var(--bx-5);
+  color: var(--ink-2);
+}
+.landing-looks .look-facts {
+  margin-top: var(--bx-1);
 }
 .landing-looks {
   display: grid;
@@ -1577,6 +1703,9 @@ body {
   gap: var(--bx-2);
   margin: 0 0 var(--bx-5);
 }
+.skill-group {
+  margin-top: var(--bx-5);
+}
 .bullet-starters button,
 .skill-suggestions button,
 .skill-chips button {
@@ -1672,7 +1801,8 @@ body {
 .journey-navigation .primary,
 .review-actions button {
   min-height: var(--bx-ctl-lg);
-  padding: 0 var(--bx-5);
+  padding: 0 var(--bx-4);
+  white-space: nowrap;
 }
 .journey-navigation .nav-back {
   border-color: transparent;
@@ -1767,15 +1897,52 @@ body {
 .look-card-top h2 {
   margin: 0;
 }
-.look-card-top .default-look {
-  position: absolute;
-  right: var(--bx-6);
-  top: var(--bx-1);
-  padding: var(--bx-1) var(--bx-2);
-  border-radius: var(--bx-r-pill);
-  background: var(--hi);
+.look-facts {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--bx-2);
   font-size: var(--bx-t-cap);
   line-height: var(--bx-l-cap);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.look-facts .ats-line {
+  display: grid;
+  grid-template-columns: var(--bx-4) minmax(0, 1fr);
+  gap: var(--bx-1);
+}
+.look-facts .look-price {
+  color: var(--ink);
+  font-weight: 700;
+}
+.look-facts .look-price[data-free] {
+  padding: var(--bx-1) var(--bx-2);
+  border-radius: var(--bx-r-pill);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.look-facts svg {
+  width: var(--bx-4);
+  height: var(--bx-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.look-facts .recommended {
+  padding: var(--bx-1) var(--bx-2);
+  border-radius: var(--bx-r-pill);
+  background: var(--field);
+  color: var(--act);
+  font-weight: 700;
+}
+.look-facts .recommended span {
+  white-space: nowrap;
+}
+/* every card keeps the badge's room, so the sample pages stand in one line */
+.template-card .look-facts {
+  min-height: calc(4 * var(--bx-l-cap) + var(--bx-6));
+  margin-bottom: var(--bx-3);
 }
 .look-card-top .selected-tick {
   position: absolute;
@@ -1932,7 +2099,7 @@ body {
   font-size: var(--bx-t-md);
   line-height: var(--bx-l-md);
 }
-.design-look-picker :is(.template-card > p, .sample-label, .default-look, .swatch-space) {
+.design-look-picker :is(.template-card > p, .sample-label, .swatch-space) {
   display: none;
 }
 .design-look-picker .thumbnail,
@@ -1944,6 +2111,22 @@ body {
 .design-look-picker .sample-page img {
   height: 100%;
   object-fit: fill;
+}
+.design-look-picker .look-facts {
+  order: 1;
+  min-height: 0;
+  margin: 0 var(--bx-3) var(--bx-3);
+}
+/* narrow cards: the badge is two short lines instead of one that does not fit */
+.design-look-picker .recommended {
+  width: min-content;
+  border-radius: var(--bx-r-ctl);
+}
+@media (max-width: 600px) {
+  .landing-looks .recommended {
+    width: min-content;
+    border-radius: var(--bx-r-ctl);
+  }
 }
 .design-look-picker .look-card-actions {
   order: 2;
@@ -1957,6 +2140,9 @@ body {
 
 /* phone + tablet journey: page scrolls; preview strip + action dock fixed at the bottom (120 px total) */
 @media (max-width: 1023px) {
+  .finish-card .after-free {
+    display: none;
+  }
   .journey-columns {
     display: block;
   }
@@ -2824,6 +3010,25 @@ body {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+.after-free {
+  display: block;
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+}
+.finish-card .after-free {
+  margin-top: var(--bx-3);
+}
+.journey-shell .after-free button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: var(--bx-underline);
+}
 .readiness-inline {
   flex-basis: 100%;
   margin: 0;
@@ -2891,6 +3096,12 @@ body {
 }
 .journey-review .nav-back {
   margin-bottom: var(--bx-hair);
+}
+@media (max-width: 1023px) {
+  /* the phone bar keeps its buttons off the edge of the screen */
+  .journey-review .journey-navigation {
+    align-items: center;
+  }
 }
 
 /* ---------- final pass (frozen list, 8 items) ---------- */

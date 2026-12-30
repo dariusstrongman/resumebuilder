@@ -8,7 +8,10 @@ import { isRTL } from "@reactive-resume/utils/locale";
 export type ResumeRenderOptions = {
 	includeCoverLetterHeader?: boolean;
  previewSampleSections?: string[];
- houseLayout?: number;
+ /** Size and extra room of the ATSHack look (house/spec.ts). */
+ house?: import("../../house/spec").HouseChoice;
+ /** Lets a job of the other looks stand on two pages, when keeping it whole would leave a hole. */
+ splitEntries?: boolean;
 };
 
 type RenderContextValue = ResumeData & {

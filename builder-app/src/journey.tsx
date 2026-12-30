@@ -1,8 +1,10 @@
+import { SaveIssueNote } from "./save-issue";
 import {
   isValidJourneyDate,
   normalizeTypedDates,
   splitJourneyDateRange,
 } from "./edit-dates";
+import { splitBullet } from "./bullet-lines";
 import {
   bulletStarters,
   hasBlanks,
@@ -37,12 +39,18 @@ import {
 } from "./model";
 import type { JourneyState, ResumeStore, SavedResume } from "./store";
 import { DownloadButton, DownloadDialog } from "./download-dialog";
+import { countDownload, resumeFile, saveFile } from "./export-file";
+import { FREE_LOOK, FREE_PDF, pdfIsFree } from "./offer";
+import { looksCovered } from "./paywall";
+import { sendToTailor } from "./tailor-handoff";
 import { contactHint, downloadMissingText, downloadReadiness } from "./readiness";
 import { splitImportDates } from "./import/map";
 import { RepeatableEntry } from "./repeatable-entry";
 import {
   applyCareerStage,
   careerStages,
+  JOURNEY_STEPS,
+  journeyStepNumber,
   contactRequirements,
   journeyStepOrder,
   REVIEW_HEADING,
@@ -89,6 +97,7 @@ const initialJourney: JourneyState = {
   jobIndex: 0,
   educationIndex: 0,
   bulletIndex: 0,
+  bulletsSplit: true,
 };
 /** Step 9 order: missing required items, then complete ones, then optional ones not set. */
 function rank(item: { complete: boolean; optional?: boolean }) {
@@ -244,11 +253,12 @@ export function Journey({
   const jobs = data.sections.experience.items;
   const education = data.sections.education.items;
   const stepOrder = journeyStepOrder(jobs.length);
-  const visibleStep = stepOrder.indexOf(journey.step) + 1;
-  const nextStep = stepOrder[visibleStep];
-  const previousStep = stepOrder[visibleStep - 2];
-  // The counter must not change while a job is being added: up to the jobs step it always counts the full list.
-  const stepTotal = journey.step <= 3 ? journeyStepOrder(1).length : stepOrder.length;
+  const position = stepOrder.indexOf(journey.step);
+  const nextStep = stepOrder[position + 1];
+  const previousStep = stepOrder[position - 1];
+  // Jobs and what you did in them count as one step, so the total is the same with or without work history.
+  const visibleStep = journeyStepNumber(journey.step);
+  const stepTotal = JOURNEY_STEPS;
   useEffect(() => {
     if (trackedStep.current === journey.step) return;
     trackedStep.current = journey.step;
@@ -449,6 +459,7 @@ export function Journey({
       );
     });
   // Keep empty bullet rows as editable local form state without inserting any suggested text.
+  const bulletFocus = useRef<{ row: number; at: number }>(undefined);
   const [bulletLines, setBulletLines] = useState<string[]>(
     bullets.length ? bullets : [""],
   );
@@ -476,6 +487,27 @@ export function Journey({
     }
   }, [journey.step]);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [downloadKind, setDownloadKind] = useState<"PDF" | "DOCX">("PDF");
+  const [freePdf, setFreePdf] = useState<"" | "busy" | "done" | "failed" | "tailor-failed">("");
+  const covered = looksCovered(initial.id);
+  const look = data.metadata.template;
+  const downloadFile = async (kind: "PDF" | "DOCX", free: boolean) => {
+    try {
+      saveFile(
+        await resumeFile(kind, data),
+        `${data.basics.name || "My resume"}.${kind.toLowerCase()}`,
+      );
+    } catch {
+      return false;
+    }
+    countDownload(kind, look, free);
+    return true;
+  };
+  const openDownload = (kind: "PDF" | "DOCX") => {
+    if (!downloadReadiness(data).ready) return;
+    setDownloadKind(kind);
+    setDownloadOpen(true);
+  };
   const { hasName, hasContact } = contactRequirements(data.basics);
   const readyToDownload = hasName && hasContact;
   const contactBlocked = journey.step === 2 && !readyToDownload;
@@ -539,6 +571,16 @@ export function Journey({
       complete: !!data.basics.headline.trim(),
       optional: true,
     },
+    ...(jobs.some((j) => !j.hidden && hasResumeItemContent(j))
+      ? []
+      : [
+          {
+            text: "No work history yet",
+            step: 3,
+            complete: false,
+            optional: true,
+          },
+        ]),
     ...jobs
       .filter(
         (j) =>
@@ -604,6 +646,35 @@ export function Journey({
     },
   ].sort((a, b) => rank(a) - rank(b));
 
+  // After the free PDF: one line, in the card on a wide screen and in the preview strip on a phone.
+  const afterFree = freePdf && freePdf !== "busy" && pdfIsFree(look) && (
+    <span className="after-free" role="status">
+      {freePdf === "failed" ? (
+        "The PDF could not be made. Your resume is saved. Try again."
+      ) : (
+        <>
+          {freePdf === "tailor-failed"
+            ? "The Tailor couldn’t open your resume. Try again."
+            : "Applying to a certain job?"}{" "}
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                if (!(await save())) return;
+                await store.flush?.();
+                await sendToTailor(data);
+              } catch {
+                setFreePdf("tailor-failed");
+              }
+            }}
+          >
+            Tailor it for $1
+          </button>
+        </>
+      )}
+    </span>
+  );
+
   async function openBuilder() {
     const completed = { ...journey, complete: true };
     setJourney(completed);
@@ -619,7 +690,7 @@ export function Journey({
         <DownloadDialog
           data={data}
           name={data.basics.name || "My resume"}
-          format="PDF"
+          format={downloadKind}
           resumeId={initial.id}
           store={store}
           onBeforePay={async () => {
@@ -628,21 +699,18 @@ export function Journey({
             await store.flush?.();
           }}
           onClose={() => setDownloadOpen(false)}
-          onDownload={async () => {
-            const { resumePdf } = await import("./pdf"); // only after the server said unlocked
-            const blob = await resumePdf(data);
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `${data.basics.name || "My resume"}.pdf`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-          }}
+          onDownload={downloadFile}
+          onUseFreeLook={() =>
+            change((draft) => {
+              draft.metadata.template = FREE_LOOK;
+            })
+          }
         />
       )}
       <main
         className={`journey-main ${journey.step === 1 ? "journey-look-layout" : ""}`}
       >
+        <SaveIssueNote store={store} id={initial.id} />
         <div className="journey-progress">
           <div className="progress-meta">
             <span>Build my resume</span>
@@ -677,7 +745,9 @@ export function Journey({
                   journey.inferredExperience
                     ? "Picked from the dates on your resume. Change it if it is wrong."
                     : "This helps put the most useful sections first.",
-                  "Every look uses a single column. You can change it later.",
+                  FREE_PDF.on && !covered
+                    ? "The ATSHack look downloads as a free PDF. The others are $1. You can change it later."
+                    : "Every look uses a single column. You can change it later.",
                   "Add the details you want to share on your resume.",
                   "Start with your most recent job. Add only the details you want to include.",
                   "Use your own words for each job.",
@@ -752,6 +822,7 @@ export function Journey({
               {journey.step === 1 && (
                 <LookPicker
                   data={data}
+                  price={!covered}
                   onChange={(look, accent) => {
                     setJourney((j) => ({ ...j, lookChosen: true }));
                     change((d) => {
@@ -954,7 +1025,7 @@ export function Journey({
                     <p>Add a job, or continue without work history.</p>
                   )}
                   <button type="button" className="add-entry" onClick={addJob}>
-                    Add another job
+                    {jobs.length ? "Add another job" : "Add a job"}
                   </button>
                 </>
               )}
@@ -996,9 +1067,27 @@ export function Journey({
                           <textarea
                             rows={3}
                             value={line}
+                            enterKeyHint="next"
+                            ref={(node) => {
+                              // Enter made this row: the cursor goes where the words went
+                              const go = bulletFocus.current;
+                              if (!node || go?.row !== i) return;
+                              bulletFocus.current = undefined;
+                              node.focus();
+                              node.setSelectionRange(go.at, go.at);
+                            }}
                             onChange={(e) => {
+                              const typed = splitBullet(
+                                e.target.value,
+                                e.target.selectionStart,
+                              );
                               const next = [...bulletLines];
-                              next[i] = e.target.value;
+                              next.splice(i, 1, ...typed.lines);
+                              if (typed.lines.length > 1)
+                                bulletFocus.current = {
+                                  row: i + typed.row,
+                                  at: typed.at,
+                                };
                               setBulletLines(next);
                               putBullets(next);
                             }}
@@ -1146,7 +1235,7 @@ export function Journey({
                       label: "Common for this role - add only if true",
                       values: skillSuggestions.commonForRole,
                     },
-                  ].map(({ id, label, values }) => (
+                  ].filter(({ values }) => values.length > 0).map(({ id, label, values }) => (
                     <div
                       className={`skill-group ${id}`}
                       key={id}
@@ -1154,29 +1243,21 @@ export function Journey({
                       aria-labelledby={id}
                     >
                       <h2 id={id}>{label}</h2>
-                      {values.length > 0 ? (
-                        <div className="skill-suggestions">
-                          {values.map((value) => (
-                            <button
-                              type="button"
-                              key={value}
-                              disabled={skills.some(
-                                (skill) =>
-                                  skill.toLowerCase() === value.toLowerCase(),
-                              )}
-                              onClick={() => addSkills(value)}
-                            >
-                              {value}
-                            </button>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="hint">
-                          {id === "from-resume"
-                            ? "No matches yet."
-                            : "All role suggestions are listed above."}
-                        </p>
-                      )}
+                      <div className="skill-suggestions">
+                        {values.map((value) => (
+                          <button
+                            type="button"
+                            key={value}
+                            disabled={skills.some(
+                              (skill) =>
+                                skill.toLowerCase() === value.toLowerCase(),
+                            )}
+                            onClick={() => addSkills(value)}
+                          >
+                            {value}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   ))}
                   <div className="skill-chips">
@@ -1347,6 +1428,7 @@ export function Journey({
                     Open full builder
                   </button>
                   <SignInNudge store={store} />
+                  {afterFree}
                 </div>
               )}
               <div className="journey-navigation">
@@ -1400,14 +1482,39 @@ export function Journey({
                     <DownloadButton
                       data={data}
                       readiness={readiness}
+                      busy={freePdf === "busy"}
+                      label={
+                        !FREE_PDF.on || covered
+                          ? undefined
+                          : pdfIsFree(look)
+                            ? "Download PDF, free"
+                            : "Download, $1"
+                      }
                       className={
                         readiness?.ready
                           ? "primary review-download"
                           : "review-download"
                       }
                       describedBy="review-download-reason"
-                      onOpen={() => setDownloadOpen(true)}
+                      onOpen={async () => {
+                        if (covered || !pdfIsFree(look))
+                          return openDownload("PDF");
+                        setFreePdf("busy");
+                        setFreePdf(
+                          (await downloadFile("PDF", true)) ? "done" : "failed",
+                        );
+                      }}
                     />
+                    {pdfIsFree(look) && !covered && (
+                      <DownloadButton
+                        data={data}
+                        readiness={readiness}
+                        label="Word, $1"
+                        className="review-word"
+                        describedBy="review-download-reason"
+                        onOpen={() => openDownload("DOCX")}
+                      />
+                    )}
                     <button
                       type="button"
                       className="open-builder"
@@ -1450,6 +1557,7 @@ export function Journey({
                 : undefined
             }
             barNote={journey.step === 8 ? downloadReason : undefined}
+            barLine={journey.step === 8 ? afterFree : undefined}
           />
         </div>
       </main>

@@ -30,6 +30,7 @@ const cors = {
 const NO_PAYMENT = "No payment found for this resume yet";
 async function seed(page, id) {
   const data = sampleResume();
+  data.metadata.template = "modern"; // a look whose PDF is not free
   data.basics.name = "Casey Code";
   await page.evaluate(
     ({ id, data }) =>

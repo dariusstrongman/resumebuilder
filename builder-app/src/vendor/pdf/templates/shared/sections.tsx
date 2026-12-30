@@ -25,6 +25,7 @@ import { Children, createContext, Fragment, isValidElement, use } from "react";
 import { entryHeaderOf } from "@reactive-resume/schema/resume/data";
 import { View } from "#react-pdf-renderer";
 import { useRender } from "../../context";
+import { areaBeside } from "../../../../education-line";
 import { HEADING_NODE_PROP } from "../../page-map";
 import { getResumeSectionIcon } from "../../section-icon";
 import { findSection, getResumeSectionTitle } from "../../section-title";
@@ -78,6 +79,7 @@ import { getInlineItemWebsiteUrl, shouldRenderSeparateItemWebsite } from "./sect
 import { hasSplitRowText } from "./split-row";
 import { composeStyles, mergeStyles } from "./styles";
 import { skillRows } from "../../../utils/skill-rows";
+import { house } from "../../../../house/spec";
 
 type SectionItemsContextValue = {
 	itemStyle: StyleInput;
@@ -102,6 +104,8 @@ type SectionItemProps = {
 	style?: StyleInput;
 	/** Room added at the item's start on top of its own padding: the date column's dates sit there. */
 	indent?: number | undefined;
+	/** Keeps the entry on one page (12-29: a job is not split over two pages when it can be avoided). */
+	whole?: boolean | undefined;
 };
 
 type InlineItemHeaderProps = {
@@ -525,8 +529,13 @@ const SectionItems = ({ children, columns = 1 }: SectionItemsProps) => {
 	);
 };
 
-const SectionItem = ({ itemId, children, style, indent }: SectionItemProps) => {
-	const { rtl } = useRender();
+/** A very long job may stand on two pages; everything else moves to the next page whole. */
+const staysWhole = (item: object) =>
+	(String((item as { description?: string }).description ?? "").match(/<li\b/gi)?.length ?? 0) <= house.longJob;
+
+const SectionItem = ({ itemId, children, style, indent, whole }: SectionItemProps) => {
+	const { rtl, renderOptions } = useRender();
+	const flow = whole && !renderOptions.splitEntries ? { wrap: false as const } : {};
 	const sectionItemsNodeKey = useSemanticNodeKey();
 	const itemNodeKey = sectionItemsNodeKey ? semanticNodeKeys.item(sectionItemsNodeKey, itemId) : undefined;
 	const visible = useSemanticNodeVisible(itemNodeKey);
@@ -551,7 +560,7 @@ const SectionItem = ({ itemId, children, style, indent }: SectionItemProps) => {
 	if (!useTimeline) {
 		return (
 			<SemanticNodeKeyProvider nodeKey={itemNodeKey}>
-				<Div nodeKey={itemNodeKey} style={withIndent(itemStyle, sectionItemStyle, style)}>
+				<Div nodeKey={itemNodeKey} {...flow} style={withIndent(itemStyle, sectionItemStyle, style)}>
 					{children}
 				</Div>
 			</SemanticNodeKeyProvider>
@@ -1141,10 +1150,6 @@ const ExperienceSection = ({ sectionId = "experience", sectionData }: ItemSectio
 
 					// Each row's trailing text moves up a row when the first row has none; role-first swaps the rows.
 					const renderSplitHeader = () => {
-                        if (data.metadata.template === "atshack") return <>
-                          <ItemTitle field="position">{item.position}</ItemTitle>
-                          <Text semanticField="company" style={{ fontStyle: "italic" }}>{[item.company, item.location, item.period].filter(Boolean).join(" | ")}</Text>
-                        </>;
                         if (data.metadata.template === "executive") return <>
                           <ItemTitle field="position">{item.position}</ItemTitle>
                           <View style={composeStyles(splitRowStyle)}><Text>{[item.company, item.location].filter(Boolean).join(" · ")}</Text><Text semanticField="period" style={{ color: data.metadata.design.colors.primary, fontWeight: 400 }}>{item.period}</Text></View>
@@ -1219,7 +1224,7 @@ const ExperienceSection = ({ sectionId = "experience", sectionData }: ItemSectio
 					};
 
 					return (
-						<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent}>
+						<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent} whole={staysWhole(item)}>
 							<ExperienceItemContent
 								item={item}
 								header={<SectionItemHeader style={entry.headerStyle}>{renderHeader()}</SectionItemHeader>}
@@ -1320,10 +1325,11 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
 			<SectionItems columns={education.columns}>
 				{items.map((item) => {
 					const roleFirst = leadsWithRole(entry.lead, "education", item);
-					const hasArea = Boolean(item.area.trim());
+					const besideDegree = areaBeside(item.degree, item.area);
+					const hasArea = Boolean(besideDegree);
 					const hasDegree = Boolean(item.degree.trim());
 					const school = { field: "school", value: item.school, website: item.website };
-					const area = { field: "area", value: item.area };
+					const area = { field: "area", value: besideDegree };
 
 					const renderInlineHeader = () => (
 						<InlineItemHeader
@@ -1355,14 +1361,9 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
 
 					// The first row's pair moves up a row when it's empty; role-first swaps the rows.
 					const renderSplitHeader = () => {
-                        if (data.metadata.template === "atshack") return <>
-                          <ItemTitle field="degree">{item.degree || item.area}</ItemTitle>
-                          <Text semanticField="school" style={{ fontStyle: "italic" }}>{[item.school, item.period].filter(Boolean).join(" | ")}</Text>
-                          <Text>{[item.degree ? item.area : "", item.location, item.grade].filter(Boolean).join(" | ")}</Text>
-                        </>;
                         return <>
                           <View style={composeStyles(splitRowStyle)}>
-                            <ItemTitle field="degree">{[item.degree, item.area].filter(Boolean).join(", ")}</ItemTitle>
+                            <ItemTitle field="degree">{[item.degree, areaBeside(item.degree, item.area)].filter(Boolean).join(", ")}</ItemTitle>
                             <Text semanticField="period" style={composeStyles(alignEndStyle, {color: data.metadata.design.colors.primary, fontWeight: 400})}>{item.period}</Text>
                           </View>
                           <Text semanticField="school">{[item.school, item.location, item.grade].filter(Boolean).join(" · ")}</Text>
@@ -1389,7 +1390,7 @@ const EducationSection = ({ sectionId = "education", sectionData }: ItemSectionP
 					};
 
 					return (
-						<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent}>
+						<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent} whole={staysWhole(item)}>
 							<EducationItemContent
 								item={item}
 								header={<SectionItemHeader style={entry.headerStyle}>{renderHeader()}</SectionItemHeader>}
@@ -1435,7 +1436,7 @@ const DatedItemSection = ({
 				{items.map((item) => {
 					const fields = item as unknown as Record<string, string>;
 					return (
-						<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent}>
+						<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent} whole={staysWhole(item)}>
 							<SectionItemHeader style={entry.headerStyle}>
 								{entry.layout === "date-column" ? (
 									<EntryHeaderLayout
@@ -1524,8 +1525,11 @@ const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<S
 
 	if (items.length === 0) return null;
 
-  if (["atshack", "modern", "executive", "bold"].includes(data.metadata.template)) return <SectionShell sectionId={sectionId} title={skills.title}>
-    {data.metadata.template === "atshack" && !rows.some(r => r.label) ? <Text>{rows.flatMap(r => r.values.map(keyword => keyword.replace(/ /g, "\u00a0"))).filter(v => v.trim() && !/^skills$/i.test(v.trim())).join(" | ")}</Text> : rows.map((r, i) => <Text key={i}>{[r.label ? `${r.label}:` : "", r.values.map(skill => skill.replace(/\s/g, "\u00a0")).join(", ")].filter(Boolean).join(" ")}</Text>)}
+  if (["modern", "executive", "bold"].includes(data.metadata.template)) return <SectionShell sectionId={sectionId} title={skills.title}>
+    <View style={{ rowGap: 3 }}>{rows.flatMap((r, i) => {
+      const label = r.label ? `${r.label}:` : "";
+      return [<Text key={i}>{[label, r.values.map(skill => skill.replace(/\s/g, "\u00a0")).join(", ")].filter(Boolean).join(" ")}</Text>];
+    })}</View>
   </SectionShell>;
 
     const isInlineSkillsItem = "layout" in skills && skills.layout === "inline";
@@ -1646,7 +1650,7 @@ const AwardsSection = ({ sectionId = "awards", sectionData }: ItemSectionProps<A
 		<SectionShell sectionId={sectionId} title={awards.title}>
 			<SectionItems columns={awards.columns}>
 				{items.map((item) => (
-					<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent}>
+					<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent} whole={staysWhole(item)}>
 						<SectionItemHeader style={entry.headerStyle}>
 							{entry.layout === "date-column" ? (
 								<EntryHeaderLayout
@@ -1719,7 +1723,7 @@ const VolunteerSection = ({ sectionId = "volunteer", sectionData }: ItemSectionP
 			<SectionItems columns={volunteer.columns}>
 				{items.map((item) => {
 					return (
-						<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent}>
+						<SectionItem key={item.id} itemId={item.id} indent={entry.itemIndent} whole={staysWhole(item)}>
 							<SectionItemHeader style={entry.headerStyle}>
 								{entry.layout === "inline" ? (
 									<InlineItemHeader

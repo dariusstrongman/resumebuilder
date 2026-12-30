@@ -28,7 +28,7 @@
 .sv--out .pg{position:absolute;left:50%;bottom:14px;width:226px;margin-left:-113px}
 .sv{container-type:inline-size}
 .sv--out .mail__navy strong{font-size:min(25px,calc((100cqw - 32px)/12.2))}
-@container (max-width:310px){
+@container (max-width:328px){
   .sv--pay .tp__pane{margin:0 -8px}
   .sv--pay .tp__body{padding:22px 13px 24px}
   .sv--pay .tp__cover{padding:24px 12px;column-gap:9px;grid-template-columns:20px 1fr auto;font-size:15px}

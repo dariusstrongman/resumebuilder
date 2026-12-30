@@ -1,5 +1,6 @@
 import { omitUnfilledStarters } from "./writing-help";
 import type { ResumeData } from "./vendor/schema/resume/data";
+import { areaBeside } from "./education-line";
 import { htmlToText, titleOf } from "./model";
 import { normalizedDate } from "./render-dates";
 /** Reflowed sheet: legible phone text while the full PDF remains available in the builder. */
@@ -34,7 +35,7 @@ export function ReadingPage({
       .map((line, i) =>
         /^[-*] /.test(line) ? (
           <div className="reading-bullet" key={i}>
-            <span>{data.metadata.template === "bold" ? "▪" : "•"}</span>
+            <span>•</span>
             <span>{line.slice(2)}</span>
           </div>
         ) : (
@@ -125,7 +126,7 @@ export function ReadingPage({
                                 </em>
                               </p>
                               <p>
-                                {[e.area, e.location, e.grade]
+                                {[e.degree ? areaBeside(e.degree, e.area) : "", e.location, e.grade]
                                   .filter(Boolean)
                                   .join(" | ")}
                               </p>
@@ -134,7 +135,7 @@ export function ReadingPage({
                             <>
                               <div className="reading-title-row">
                                 <strong>
-                                  {[e.degree, e.area]
+                                  {[e.degree, areaBeside(e.degree, e.area)]
                                     .filter(Boolean)
                                     .join(", ")}
                                 </strong>

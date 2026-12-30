@@ -22,7 +22,7 @@ import { templateLayouts } from "@reactive-resume/schema/templates";
 import { parseColorString } from "@reactive-resume/utils/color";
 import { toSafeLink } from "@reactive-resume/utils/link";
 import { isRTL } from "@reactive-resume/utils/locale";
-import { renderBuiltInSection, renderCustomSection, renderSummary, setRenderConfig } from "./section-renderers";
+import { renderBuiltInSection, renderCustomSection, renderSummary, enterSection, setPageStart, setRenderConfig } from "./section-renderers";
 
 // --- Color helpers ---
 
@@ -96,7 +96,7 @@ function blendWithWhite(hex: string, opacity: number): string {
 /** Resolves a section's (usually empty) stored title from its id — locale-aware, supplied by the caller. */
 export type SectionTitleResolver = (sectionId: string) => string | undefined;
 
-export type DocxRenderOptions = { includeCoverLetterHeader?: boolean };
+export type DocxRenderOptions = { includeCoverLetterHeader?: boolean; opensPageTwo?: string | undefined };
 
 function renderSection(
 	sectionId: string,
@@ -104,6 +104,7 @@ function renderSection(
 	colorHex: string,
 	resolveTitle?: SectionTitleResolver,
 ): Paragraph[] {
+	enterSection(sectionId);
 	const titled = <T extends { title: string }>(section: T): T => ({
 		...section,
 		title: resolveTitle?.(sectionId)?.trim() || section.title,
@@ -285,6 +286,7 @@ export function buildDocument(
 	options: DocxRenderOptions = {},
 ): Document {
 	assertResumeRenderBudget(data);
+	setPageStart(options.opensPageTwo);
 	const colorHex = data.metadata.template === "atshack" ? "000000" : getColorHex(data.metadata.design.colors.primary, "0B1F3A");
 	const textColorHex = getColorHex(data.metadata.design.colors.text, "000000");
 	const bgColorHex = getColorHex(data.metadata.design.colors.background, "FFFFFF");
@@ -391,7 +393,7 @@ export function buildDocument(
 	}
 
 	return new Document({
-        ...(data.metadata.template === "bold" ? { numbering: { config: [{ reference: "bold-bullets", levels: Array.from({length: 9}, (_, level) => ({ level, format: LevelFormat.BULLET, text: "▪", style: { paragraph: { indent: { left: 259 + level * 259, hanging: 259 } }, run: { font: bodyFont, size: bodySize, color: textColorHex } } })) }] } } : {}),
+        ...(data.metadata.template === "bold" ? { numbering: { config: [{ reference: "bold-bullets", levels: Array.from({length: 9}, (_, level) => ({ level, format: LevelFormat.BULLET, text: "•", style: { paragraph: { indent: { left: 259 + level * 259, hanging: 259 } }, run: { font: bodyFont, size: bodySize, color: textColorHex } } })) }] } } : {}),
 		styles: {
 			default: {
 				document: {

@@ -183,7 +183,7 @@ async function pdfCheck(bytes, data, long, savePng) {
     );
     assert.equal(
       (
-        text.match(data.metadata.template === "bold" ? /\u25aa/g : /\u2022/g) ||
+        text.match(/\u2022/g) ||
         []
       ).length,
       long ? 18 : 6,
@@ -196,7 +196,7 @@ async function pdfCheck(bytes, data, long, savePng) {
     );
     assert(
       !/[\uE000-\uF8FF\uFFFD\p{Extended_Pictographic}]/u.test(
-        data.metadata.template === "bold" ? text.replace(/\u25aa/g, "") : text,
+        text,
       ),
       "No icon characters",
     );
