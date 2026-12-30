@@ -21,7 +21,7 @@
   const again = (el) => { if (!el.isConnected || el.type === 'file') return; const copy = el.cloneNode(true); if (el.tagName === 'SELECT') { copy.value = el.value; for (const name of ['onchange']) copy[name] = el[name]; } else { copy.value = el.value; copy.checked = el.checked; } if (/^\d+:/.test(el.id)) { const box = el.closest('[data-i]'), old = el.id.split(':')[0], now = String(++number); copy.id = el.id.replace(old, now); box.querySelectorAll(`[id^="${old}:"],[for^="${old}:"]`).forEach((each) => { if (each.id) each.id = each.id.replace(old, now); if (each.htmlFor) each.htmlFor = each.htmlFor.replace(old, now); }); } el.replaceWith(copy); };
   if (opts.redraw || opts.wipe || opts.latewipe) document.addEventListener('change', (event) => {
     const el = event.target, box = el.closest?.('[data-i]');
-    if (!box || seen.has(box.dataset.i) || /radio|checkbox|file/.test(el.type) || box.dataset.read === 'menu') return;
+    if (!box || seen.has(box.dataset.i) || !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || /radio|checkbox|file/.test(el.type) || box.dataset.read === 'menu') return;
     seen.add(box.dataset.i);
     if (opts.redraw) setTimeout(again, 150, el); else setTimeout(() => { if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = ''; }, opts.wipe ? 200 : 4000);
   }, true);

@@ -6,7 +6,7 @@
   host: /^myjobs\.adp\.com$/,
   open: (url) => { const hit = url.pathname.match(/^\/([\w-]+)\/cx\/(?:job\/(\d+)|job-details)\/?$/), id = hit?.[2] || url.searchParams.get('reqId') || ''; return hit && /^\d+$/.test(id) ? `${url.origin}/${hit[1]}/cx/${hit[2] ? `job/${id}` : `job-details?reqId=${id}`}` : ''; },
   key: (url) => url.pathname.match(/\/cx\/job\/(\d+)/)?.[1] || (/\/cx\/(job-details|app)\/?$/.test(url.pathname) && url.searchParams.get('reqId')) || '',
-  off: () => true,
+  where: () => 'byhand', skip: () => true,   // no field is even looked at
   form: () => null, submit: () => null, next: () => null, fill: async () => false, received: () => '',   // sent or not is the person's word
   stop: () => /\/auth\/?$/.test(location.pathname) ? 'signin' : null
 };

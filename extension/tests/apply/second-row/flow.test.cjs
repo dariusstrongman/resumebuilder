@@ -39,8 +39,8 @@ async function until(page, pattern, ms = 30000) { const end = Date.now() + ms; l
     const page = await opened, all = [];
     const inside = () => site.frame ? page.frames().find((frame) => /in_iframe=1/.test(frame.url())) || page.mainFrame() : page.mainFrame();
     if (!NAME) {
-      const words = await until(page, /Apply on this page yourself/);
-      t.ok(/We cannot fill in this page/.test(words), 'it says the person applies here', words);
+      const words = await until(page, /We could not find the form|Fill in this page yourself/);
+      t.ok(/Fill in this page yourself|Apply on the page as usual/.test(words), 'it says the person applies here', words);
       t.ok(await page.evaluate(() => !window.sent && !document.getElementById('a').value), 'nothing pressed, nothing typed');
     } else for (let turn = 0; turn < 20 && !state.sent; turn++) {
       await page.waitForLoadState('load'); await sleep(400);

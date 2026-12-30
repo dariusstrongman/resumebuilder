@@ -1,7 +1,7 @@
 // Walks every rebuilt application of one system for every invented person: job link, agreement, sign-in, code, check, each step, each upload, to the page that says it arrived.
 // The test plays the person: it presses the account buttons, "Next" and "Submit". Our code may press none of them. Values are read from the page, not from our report.
 //   node score.cjs taleo [first|second|taleo-03] [--stock] [--hostile=slow,redraw,wipe,latewipe,twist,typed] [--person=robin] [--real] [--list] [--json=FILE]
-// --stock: today's engine, without engine.cjs. --real: at real speed, else the clock in the page runs 5 times as fast.
+// --stock: without the changes of engine.cjs. --real: at real speed, else the clock in the page runs 5 times as fast.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const engine = require('./engine.cjs'), people = require('./people.cjs'), key = require('./key.json'), { TWIST } = require('./html.cjs');
@@ -11,8 +11,8 @@ const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), opts 
 const EXE = process.env.CHROME || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
 const code = ['person.js', `sites/${id}.js`, 'fill.js', 'answers.js', 'proof.js'].map(flag('stock') ? engine.plain : engine.read);
 const FAULTS = {   // --fault=NAME: a mistake put in on purpose. The run has to notice each one
-  part: ['paycor', /fields: \(item\) => OTHERS[^\n]*/, 'fields: () => undefined,', /row: \(item\) => item\.el\.name[^\n]*/, ''], gate: ['icims', 'gate() || checks() ? null : body()', 'body()'],
-  send: ['successfactors', 'const SEND = false', 'const SEND = true'], order: ['taleo', 'at: +hit[1]', 'at: 1 - hit[1]'], proof: ['icims', "!body() && !gate() && !!doc() && text.match(/(your )?application", "text.match(/plans routes|(your )?application"]
+  part: ['paycor', 'at: met[name], part', 'at: 0, part'], gate: ['icims', 'gate() || checks() ? null : body()', 'body()'],
+  send: ['successfactors', 'const SEND = false', 'const SEND = true'], order: ['taleo', 'at: +entry(el.id)[1]', 'at: 1 - entry(el.id)[1]'], proof: ['icims', "!body() && !gate() && !!doc() && words(doc().body).match(/(your )?application", "words(doc()?.body).match(/plans routes|(your )?application"]
 };
 if (flag('fault')) { const [, ...pairs] = FAULTS[flag('fault')]; for (let i = 0; i < pairs.length; i += 2) { const was = code[1]; code[1] = code[1].replace(pairs[i], pairs[i + 1]); if (was === code[1]) throw new Error('fault not placed'); } }
 const flat = (text) => String(text).toLowerCase().replace(/\s+/g, ' ').trim(), digits = (text) => String(text).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
@@ -69,7 +69,7 @@ async function walk(browser, name, shape, personName, out) {
       if (now.form) {
         if (opts.typed && !typed) { const first = await pageOf().$('[data-i] input[type=text]:not([value]),[data-i] input[type=text][value=""]'); if (first && await first.isVisible()) { typed = await first.evaluate((el) => el.closest('[data-i]').dataset.i); await first.type('Zed'); } }
         const report = await page.evaluate(async (input) => {
-          const me = applyPerson.read(input.text, input.profile), answers = applyAnswers.maker({ given: input.given, facts: {} });
+          const me = applyPerson.read(input.text, input.profile), answers = input.given.map(({ ask, answer }) => ({ question: ask, answer }));   // as the panel gets them
           let out; const all = { filled: [], left: [] };
           for (let round = 0, at = null; round < 4; round++) {   // as the panel does: a page that became a new one is filled in again
             const step = applyFill.site.step?.() || ''; if (step === at) break; at = step;
@@ -77,7 +77,7 @@ async function walk(browser, name, shape, personName, out) {
             await new Promise((done) => setTimeout(done, 700));
           }
           await new Promise((done) => setTimeout(done, input.wait));
-          applyFill.still?.(out);   // the last look before the page is left
+          await applyFill.look();   // the last look before the page is left
           const i = (each) => each.el?.closest?.('[data-i]')?.dataset.i;
           return { filled: out.filled.map((each) => ({ i: i(each), label: each.label, value: each.value })), left: out.left.map((each) => ({ i: i(each), label: each.label, why: each.why, required: each.required, byPage: !!each.byPage })) };
         }, { ...who, wait: opts.latewipe ? 5000 : 300 });

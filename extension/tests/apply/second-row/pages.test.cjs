@@ -68,22 +68,24 @@ const FIELDS = { paycor: '<div id="gnewtonCareerBody"><input id="firstName" name
       await page.close();
     });
   }
+  // every file also loads in the background worker, where there is no page
+  for (const id of Object.keys(links)) { let error = ''; try { require('vm').runInNewContext(engine.plain(`sites/${id}.js`), { URL }); } catch (each) { error = each.message; } t(!error, `${id}: loads without a page`, error); }
   // ADP MyJobs, and the step-by-step SuccessFactors: recognised, and nothing at all is done there
   for (const [id, url, html] of [['adpmyjobs', M + 'job/501', '<form><h1>Dispatch Coordinator</h1><label for="a">First Name</label><input id="a"><label for="b">Email</label><input id="b"><input><input><input type="file"><button type="button" onclick="window.sent=1">Apply</button></form>'], ['successfactors', FORM.successfactors, '<script>document.body.className="cxApplyEnabled"</script><form><label for="a">First Name</label><input id="a"><input><input><input><input type="file"><button>Next</button></form>']]) work.push(async () => {
     const page = await open(id, url, html);
-    const got = await page.evaluate(() => { const { site } = applyFill; return { form: !!applyFill.formOf(), submit: !!site.submit?.(document.body), next: !!site.next?.(document.body), sent: window.sent || 0, value: document.getElementById('a').value }; });
-    t(!got.form && !got.submit && !got.next && !got.sent && !got.value, `${id}: only recognised`, got);
+    const got = await page.evaluate(async (who) => { const { site } = applyFill, form = applyFill.formOf(); if (form) await applyFill.run({ form, me: applyPerson.read(who.text), resume: who.resume, answers: [] }); return { form: !!form && site.id !== 'adpmyjobs', files: document.querySelector('[type=file]').files.length, submit: !!site.submit?.(document.body), next: !!site.next?.(document.body), sent: window.sent || 0, value: document.getElementById('a').value }; }, people.robin);
+    t(!got.form && !got.files && !got.submit && !got.next && !got.sent && !got.value, `${id}: only recognised`, got);
     await page.close();
   });
   // the one new way to press something refuses everything that sends, saves, goes on, deletes or leaves
   work.push(async () => {
-    const html = ['Submit', 'Apply', 'Save and Continue', 'Next', 'Delete', 'I Accept', 'Sign', 'Send'].map((text, i) => `<span role="button" class="addAttachments" id="b${i}" onclick="window.hit=(window.hit||'')+'${text} '">${text}</span>`).join('') + '<span class="addAttachments" id="ok" onclick="window.good=1">Upload</span><a class="addAttachments" id="link" href="https://evil.example/" onclick="window.hit=\'link\';return false">Upload</a><button class="addAttachments" id="sub" type="submit" onclick="window.hit=\'submit type\'">Upload</button><button id="other" onclick="window.hit=\'other\'">Upload</button>';
+    const html = ['Submit', 'Apply', 'Save and Continue', 'Next', 'Delete', 'I Accept', 'Sign', 'Send'].map((text, i) => `<span role="button" class="addAttachments" id="b${i}" onclick="window.hit=(window.hit||'')+'${text} '">${text}</span>`).join('') + '<div class="attachmentField"><span class="addAttachments" id="ok" onclick="window.good=1">Upload</span></div><a class="addAttachments" id="link" href="https://evil.example/" onclick="window.hit=\'link\';return false">Upload</a><button class="addAttachments" id="sub" type="submit" onclick="window.hit=\'submit type\'">Upload</button><button id="other" onclick="window.hit=\'other\'">Upload</button>';
     const page = await browser.newPage();
     await page.route('**/*', (route) => route.fulfill({ contentType: 'text/html', body: `<body>${html}</body>` })); await page.goto(FORM.successfactors);
-    const all = code('successfactors'); all[2] = all[2].replace('return { run, still,', 'return { open, run, still,');
+    const all = code('successfactors'); all[2] = all[2].replace('return { run, look,', 'return { tap, run, look,');
     for (const each of all) await page.addScriptTag({ content: each });
-    const got = await page.evaluate(() => { const ok = applyFill.open(document.getElementById('ok')); const no = [...document.querySelectorAll('[id^=b],#link,#sub,#other')].map((el) => applyFill.open(el)); return { ok, no, hit: window.hit || '', good: window.good }; });
-    t(got.ok && got.good === 1 && got.no.every((each) => !each) && !got.hit, 'open() presses only what a system names and what sends nothing', got);
+    const got = await page.evaluate(() => { const ok = applyFill.tap(document.getElementById('ok')); const no = [...document.querySelectorAll('[id^=b],#link,#sub,#other')].map((el) => applyFill.tap(el)); return { ok, no, hit: window.hit || '', good: window.good }; });
+    t(got.ok && got.good === 1 && got.no.every((each) => !each) && !got.hit, 'tap() presses only what a system names and what sends nothing', got);
     await page.close();
   });
   await Promise.all(Array.from({ length: 6 }, async () => { while (work.length) await work.shift()().catch((error) => t(false, 'ran', error.message)); }));
