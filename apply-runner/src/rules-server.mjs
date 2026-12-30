@@ -13,6 +13,7 @@ export const WHY = {
   stopped: 'You stopped this one before it was sent.',
   nobody: 'We pressed Submit, and the page then asked for something only you can do. Nobody answered in time. Check your email. We will not press again.',
   byhand: 'You pressed Submit yourself, and we saw no confirmation. Check your email. We will not send it again.',
+  check: 'Filled in and ready for you to check.',
   look: 'You pressed Submit. We see no confirmation yet. Look at the page.',
   broken: 'We could not read this one any more. Start it again from your job list.',
   sign: 'Something on this form is only yours to sign or agree to. Do it on the page, then press Submit there yourself.',

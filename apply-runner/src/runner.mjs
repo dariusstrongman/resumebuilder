@@ -59,6 +59,15 @@ export class Runner {
   async stop() { this.going = false; clearInterval(this.beat); await Promise.all([...this.sessions.values()].map((each) => each.drop('stopping'))); await Promise.all(this.line || []); fs.rmSync(this.folder, { recursive: true, force: true }); }
 }
 
+// seen: { rows: [[question, value]], free: [question] }. free is what they agreed to: its value is a tick, or their own words
+const flat = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
+const lines = (rows) => rows.map(([ask, value]) => flat(ask) + '\n' + flat(value));
+export function allSeen(rows, seen) {
+  if (!seen) return false;
+  const free = new Set(seen.free.map(flat)), told = (list) => list.filter(([ask]) => !free.has(flat(ask))), known = new Set(lines(seen.rows)), now = new Set(lines(rows));
+  return lines(told(rows)).every((each) => known.has(each)) && lines(told(seen.rows)).every((each) => now.has(each));
+}
+
 class Session {
   constructor(runner, held) {
     Object.assign(this, { runner, held, job: held.job, store: runner.store, engine: runner.engine, turn: Promise.resolve() });
@@ -174,6 +183,16 @@ class Session {
   end(step, code, more) {
     this.engine.finish(this.job, step, code, more);
     if (WHY[code] && !more?.why) this.job.why = WHY[code];
+    // the person checks every one: what is filled in, what is open and what they have to agree to go on one screen, and the browser closes
+    const detail = this.job.detail;
+    if (this.job.check && code === 'question' && detail && !detail.asks.length && !detail.agrees.length && !detail.stops.length) detail.stops = (this.job.asks || []).slice(0, 40);   // the page did not take an answer
+    if (this.job.check && step === 'needs' && /^(question|check)$/.test(code) && detail && !detail.stops.length && (code === 'check' || detail.asks.length || detail.agrees.length)) {
+      Object.assign(this.job, { code: 'check', why: WHY.check });
+      delete this.job.earlier;
+      this.save({ wait: 'check' });
+      this.runner.notify(this.held.row.person, this.job.id, 'check');
+      return this.leave?.('end');
+    }
     delete this.job.earlier;
     const answers = step === 'needs' && code === 'question' && this.job.detail?.asks.length && !this.job.detail.stops.length;
     const own = step === 'needs' && code === 'question' && this.job.detail?.stops.length, park = step === 'needs' && this.parked;
@@ -221,6 +240,7 @@ class Session {
     this.save({ wait: 'live', live: this.runner.address });
     this.runner.notify(this.held.row.person, this.job.id, code);
     this.letGo();
+    if (/^(code|employer)$/.test(code)) this.runner.hooks.code?.(this);   // the mailbox, when there is one (deploy/)
   }
   async release(say = 'Thank you. We go on from here.') {
     this.holding = 0;
@@ -248,7 +268,7 @@ const PAGE = {
   async 'auto.claim'() {
     const { job, engine } = this;
     if (engine.DONE.has(job.step) && job.by !== 'person' || new URL(this.link).hostname !== job.site.host) return null;
-    const place = () => ({ title: job.title, company: job.company, form: job.site.form, key: job.site.key, pages: job.pages || 0, nonce: job.nonce, number: 1, of: 1, quiet: true, detail: true });
+    const place = () => ({ title: job.title, company: job.company, form: job.site.form, key: job.site.key, pages: job.pages || 0, nonce: job.nonce, number: 1, of: 1, quiet: true, detail: true, check: !!job.check });
     const may = engine.arrive(job, this.link);
     if (may.end) { this.end('needs', may.end); return null; }
     if (may.mode !== 'fill') return { ...place(), ...may };
@@ -272,10 +292,24 @@ const PAGE = {
     if (this.store.one(job.id)?.job.nonce !== job.nonce) return { press: false };   // read back from disk: no record, no click
     return { press: true, token: yes.token, expiresAt: Math.min(yes.expiresAt, Date.now() + 10000), until: job.clickedAt + this.engine.CONFIRM_MS };
   },
+  // Everything is filled in. Has the person seen every line of it? A new line, another value or a missing one, and they look again
+  async 'auto.seen'(message) {
+    const { job } = this;
+    if (!this.mine(message) || job.step !== 'filling') return { ok: false };
+    const rows = [...(job.earlier || []), ...message.plan];
+    if (untrue(rows)) { this.end('needs', 'honest'); return { ok: false }; }
+    if (allSeen(rows, job.seen) || job.alone && !job.seen) return { ok: true };   // alone: nothing is open, and they chose a mode where that may go
+    job.detail = { rows, asks: [], agrees: [], stops: [] };
+    this.end('needs', 'check');
+    return { ok: false };
+  },
   async 'auto.detail'(message) {
     // Some questions stop every time, whatever was answered before ("Did a bot fill this in?"). The person answers those on the page itself
-    const told = new Set(this.packet.given.map((each) => each.ask)), again = (message.asks || []).filter((each) => told.has(each.ask)).map((each) => each.ask);
-    this.job.detail = { asks: (message.asks || []).filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, kind, options, max }) => ({ ask: String(ask).slice(0, 2000), kind, options: (options || []).slice(0, 80).map((each) => String(each).slice(0, 300)), max: max > 0 ? max : 0 })), stops: [...again, ...(message.stops || [])].slice(0, 40).map((each) => String(each).slice(0, 300)) };
+    const told = new Set(this.job.check ? [] : this.packet.given.map((each) => each.ask)), again = (message.asks || []).filter((each) => told.has(each.ask)).map((each) => each.ask);
+    const line = (text, most) => String(text ?? '').slice(0, most);
+    this.job.detail = { rows: [...(this.job.earlier || []), ...(message.rows || [])].slice(0, 400),
+      agrees: (message.agrees || []).slice(0, 20).map(({ ask, text, kind, options, links }) => ({ ask: line(ask, 2000), text: line(text, 12000), kind: /^(tick|choice|sign)$/.test(kind) ? kind : 'tick', options: (options || []).slice(0, 12).map((each) => line(each, 300)), links: (links || []).slice(0, 12).filter((each) => /^https?:/.test(each.url)).map((each) => ({ text: line(each.text, 200), url: line(each.url, 2000) })) })),
+      asks: (message.asks || []).filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, kind, options, max, now }) => ({ ...(now ? { now: String(now).slice(0, 2000) } : {}), ask: String(ask).slice(0, 2000), kind, options: (options || []).slice(0, 80).map((each) => String(each).slice(0, 300)), max: max > 0 ? max : 0 })), stops: [...again, ...(message.stops || [])].slice(0, 40).map((each) => String(each).slice(0, 300)) };
   },
   async 'auto.end'(message) {
     const { job } = this;

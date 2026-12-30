@@ -18,12 +18,12 @@ export const ON = Object.fromEntries(['greenhouse', 'lever', 'hireology', 'steps
 export const FACTS = { authorized: 'yes', sponsor: 'no', texts: 'no', referred: 'no', gender: 'decline', race: 'decline', veteran: 'decline', disability: 'decline', hispanic: 'decline' };
 export const until = async (test, ms = 60000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(150)) { const now = await test(); if (now) return now; } return null; };
 
-export async function world({ slots = 2, perHost = 50, lease = 6000, holdMs = 60000, now, ...more } = {}) {
+export async function world({ slots = 2, perHost = 50, lease = 6000, holdMs = 60000, now, modes, switches = ON, ...more } = {}) {
   const company = await fake.start(), engine = await loadEngine(fake.ENGINE), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'runner-')), key = randomBytes(32).toString('hex'), errors = [], told = [];
   const w = { company, engine, dir, key, errors, told, file: path.join(dir, 'queue.db'), runners: [] };
-  w.store = new Store(w.file, new Box(key), engine, { switches: ON, lease, now });
+  w.store = new Store(w.file, new Box(key), engine, { switches, lease, now, modes });
   w.runner = async (options = {}) => {
-    const store = new Store(w.file, new Box(key), engine, { switches: ON, lease, now });
+    const store = new Store(w.file, new Box(key), engine, { switches, lease, now });
     const runner = new Runner({ store, engine, chromium, local: company.port, name: 'r' + (w.runners.length + 1), slots, perHost, holdMs, temp: path.join(dir, 'temp'), sandbox: process.getuid() !== 0, notify: (person, id, code) => told.push([person, id, code]), hooks: { error: (error) => errors.push(String(error.stack || error)), ...options.hooks }, ...more, ...options });
     const web = await phone({ store, runner });
     w.runners.push({ runner, web });

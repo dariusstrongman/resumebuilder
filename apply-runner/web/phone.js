@@ -3,7 +3,7 @@ const key = location.hash.slice(1), el = (id) => document.getElementById(id);
 const make = (tag, more = {}, ...inside) => { const one = Object.assign(document.createElement(tag), more); one.append(...inside.filter(Boolean)); return one; };
 const call = (method, path, body) => fetch('/api/' + path, { method, headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
 const ask = async (method, path, body) => { try { const reply = await call(method, path, body); return { status: reply.status, ...await reply.json() }; } catch (_) { return { status: 0 }; } };
-const STATE = { sent: 'Sent', 'confirm with employer': 'Confirm with employer', 'not confirmed': 'Not confirmed', 'needs you': 'Needs you', failed: 'Failed', waiting: 'In line', working: 'Working on it' };
+const STATE = { sending: 'Sending', sent: 'Sent', 'confirm with employer': 'Confirm with employer', 'not confirmed': 'Not confirmed', 'needs you': 'Needs you', failed: 'Failed', waiting: 'In line', working: 'Getting ready' };
 const DO = { signin: 'Open the page and sign in', code: 'Open the page and enter the code', captcha: 'Open the page and answer the check', sign: 'Open the page and finish it', employer: 'Open the page and enter the code', look: 'Open the page' };
 let shown = '', watching = null;
 
@@ -34,11 +34,12 @@ async function load() {
   const said = await ask('GET', 'jobs');
   if (said.status === 401) return el('list').replaceChildren(make('p', { textContent: 'This link has ended. Open a new one from your account.' }));
   if (!said.jobs) return;
+  checks([...said.jobs].reverse());   // the one that waits longest first
   const now = JSON.stringify(said.jobs);
   if (now === shown || el('list').contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) return said.jobs;   // never under their fingers
   shown = now;
-  said.jobs.sort((a, b) => !!b.wait - !!a.wait);
-  el('list').replaceChildren(...said.jobs.map(card), ...(said.jobs.length ? [] : [make('p', { textContent: 'Nothing here yet.' })]));
+  const others = said.jobs.filter((job) => job.wait !== 'check').sort((a, b) => !!b.wait - !!a.wait);
+  el('list').replaceChildren(...others.map(card), ...(said.jobs.length ? [] : [make('p', { textContent: 'Nothing here yet.' })]));
   return said.jobs;
 }
 
@@ -51,7 +52,7 @@ async function watch(job) {
     const said = await ask('POST', `jobs/${job.id}/live/open`, { width: innerWidth, height: Math.max(420, el('screen').clientHeight) });
     if (said.ok && !said.opening) return stream(me);
     const now = (await load())?.find((each) => each.id === job.id);
-    if (now && !now.wait && !/^(working|waiting)$/.test(now.state)) break;
+    if (now && !now.wait && !/^(working|waiting|sending)$/.test(now.state)) break;
     await new Promise((done) => setTimeout(done, 1500));
   }
   if (watching === me) el('wait').textContent = 'The page is not open any more. Close this and look at the list.';
@@ -100,5 +101,5 @@ el('close').addEventListener('click', close);
 el('done').addEventListener('click', async () => { if (watching) { const said = await ask('POST', `jobs/${watching.job.id}/live/done`); if (said.ok) close(); else el('note').textContent = 'The page still waits for something. Look at it once more.'; } });
 el('stop').addEventListener('click', async () => { if (confirm('Stop everything that is not sent yet?')) { await ask('POST', 'stop'); shown = ''; load(); } });
 el('forget').addEventListener('click', async () => { if (confirm('Delete your applications, answers and files here? We then also forget what was sent, so the same job could be sent again.')) { await ask('DELETE', 'me'); shown = ''; load(); } });
-load();
+addEventListener('load', load);
 setInterval(() => { if (!document.hidden) load(); }, 3000);

@@ -9,8 +9,8 @@ const LIVE = "('opening','filling','SUBMITTING')", DAY = 86400000;
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 
 export class Store {
-  constructor(file, box, engine, { switches = {}, now = Date.now, lease = LEASE_MS } = {}) {
-    Object.assign(this, { box, engine, now, lease });
+  constructor(file, box, engine, { switches = {}, modes = {}, now = Date.now, lease = LEASE_MS } = {}) {
+    Object.assign(this, { box, engine, now, lease, modes });
     this.db = new DatabaseSync(file);
     this.db.exec(`pragma busy_timeout = 10000; pragma journal_mode = wal; pragma synchronous = full; pragma secure_delete = on;
       create table if not exists people (id text primary key, tz text not null default 'America/New_York', day_limit integer not null default 10, skip blob, link text, link_until integer);
@@ -52,16 +52,22 @@ export class Store {
 
   // ---- jobs ----
   switchOf(system, host) { return this.get('select state, why from switches where name = ?', 'host:' + this.box.mark('', host)) || this.get('select state, why from switches where name = ?', system) || { state: 'off', why: '' }; }
+  open() { return this.all("select name from switches where state = 'on' and name not like 'host:%'").map(({ name }) => name); }
   setSwitch(name, state, why) { this.run('insert into switches values (?, ?, ?, ?) on conflict (name) do update set state = excluded.state, why = excluded.why, at = excluded.at', name, state, why, this.now()); }
+  // mode: "review" waits for the person every time. "hybrid" lets a strong match with nothing open go by itself, "auto" every job with nothing open.
+  // Both are locked: without modes: { hybrid: true } or { auto: true } from the owner's own start file they are "review". Anything open, a promise, a
+  // signature, a check or a sign-in goes to the person in all three
+  alone(mode, strong) { return mode === 'auto' && this.modes.auto === true || mode === 'hybrid' && this.modes.hybrid === true && strong === true; }
   // raw: the application as the dashboard hands it to the extension (HANDOVER-DASHBOARD.md), with "approvedAt" and the standing answers in "facts"
-  async add(person, raw, { facts = {}, limit = 0 } = {}) {
+  async add(person, raw, { facts = {}, limit = 0, check = false, mode = '', strong = false } = {}) {
     const packet = this.engine.packetOf(raw);
     if (packet.reason) return { ok: false, reason: packet.reason };
     if (!(raw.approvedAt > this.now() - DAY && raw.approvedAt <= this.now() + 60000)) return { ok: false, reason: 'approval' };
     const site = { ...packet.site }, { state } = this.switchOf(site.id, site.host);
     if (state !== 'on') return { ok: false, reason: state === 'chrome' ? 'chrome-only' : 'server-off' };
     const { key, wrapped } = this.box.newJob(person, packet.id);
-    const job = { id: packet.id, title: packet.title, company: packet.company, site, step: 'queued', code: '', tries: 0, limit, approved: await this.engine.approvalOf(packet, raw.approvedAt) };
+    const job = { id: packet.id, title: packet.title, company: packet.company, site, step: 'queued', code: '', tries: 0, limit, approved: await this.engine.approvalOf(packet, raw.approvedAt), resume: packet.resume.name, ...(check || mode ? { check: true, ...(this.alone(mode, strong) ? { alone: true } : {}) } : {}),
+      place: String(raw.show?.place ?? '').slice(0, 100), pay: String(raw.show?.pay ?? '').slice(0, 100) };
     delete packet.site;
     try {
       this.run('insert into jobs (id, person, system, host, step, wrapped, packet, state, queued_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)', packet.id, person, site.id, this.box.mark('', site.host), 'queued', wrapped,
@@ -178,10 +184,28 @@ export class Store {
     packet.given = [...packet.given.filter((each) => !given.some(({ ask }) => ask === each.ask)), ...given];
     return this.again(held, packet);
   }
+  // The check screen: every open question answered, everything they agree to agreed by their own hand, and what they looked at is what we hold.
+  // They may choose "No" or "I do not agree" where the form offers it. That is their answer, and it goes in as it is
+  seenOf(job) { return job.detail ? sha(JSON.stringify([job.detail, job.resume])).slice(0, 24) : ''; }
+  async send(person, id, { seen, answers, agreed } = {}) {
+    const held = this.one(id, person), packet = held?.packet(), detail = held?.job.detail;
+    if (!packet || !detail || held.row.step !== 'needs' || held.row.wait !== 'check') return { ok: false, reason: 'closed' };
+    if (seen !== this.seenOf(held.job)) return { ok: false, reason: 'changed' };
+    const text = (value, most) => typeof value === 'string' ? value.trim().slice(0, most) : '';
+    const given = detail.asks.map(({ ask, kind, options, max }) => { if (kind === 'many') { const on = Array.isArray(answers?.[ask]) ? answers[ask] : []; return { ask, many: true, answer: on.length && on.every((each) => options.includes(each)) ? [...new Set(on)] : '' }; } const said = text(answers?.[ask], max || 5000); return { ask, answer: options.length && !options.includes(said) ? '' : said }; });
+    const vows = detail.agrees.map((each, i) => { const said = agreed?.[i]; return { ask: each.ask, text: each.text, kind: each.kind, said: each.kind === 'tick' ? (said === true ? 'yes' : '') : each.kind === 'choice' ? (each.options.includes(said) ? said : '') : text(said, 200) }; });
+    const left = [...given.filter(({ answer }) => !answer), ...vows.filter(({ said }) => !said)].map(({ ask }) => ask);
+    if (left.length) return { ok: false, reason: 'questions', left };
+    packet.given = [...packet.given.filter((each) => !given.some(({ ask }) => ask === each.ask)), ...given.map(({ ask, answer }) => ({ ask, answer }))];
+    packet.agreed = [...(packet.agreed || []).filter((each) => each.kind === 'own' ? !given.some(({ ask }) => ask === each.ask) : !vows.some(({ text }) => text === each.text)), ...vows, ...given.map(({ ask, answer, many }) => ({ ask, kind: 'own', said: answer, ...(many ? { many } : {}) }))];
+    const now = new Set(given.map(({ ask }) => ask));
+    return this.again(held, packet, { seen: { rows: [...detail.rows.filter(([ask]) => !now.has(ask)), ...given.map(({ ask, answer }) => [ask, answer])], free: packet.agreed.filter((each) => each.kind !== 'own' || each.many).map(({ ask }) => ask) }, sentAt: this.now() });
+  }
   // the page is opened again, for something the person does on it
   reopen(person, id) { const held = this.one(id, person), packet = held?.packet(); return packet && held.row.step === 'needs' && held.row.wait === 'live' && !held.row.live ? this.again(held, packet) : { ok: false, reason: 'closed' }; }
-  async again({ row, key, job }, packet) {
-    const next = { id: job.id, title: job.title, company: job.company, site: job.site, limit: job.limit, step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
+  async again({ row, key, job }, packet, more = {}) {
+    const next = { id: job.id, title: job.title, company: job.company, site: job.site, limit: job.limit, step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()),
+      resume: job.resume, place: job.place, pay: job.pay, ...(job.check ? { check: true, seen: job.seen } : {}), ...more };
     const done = this.run("update jobs set step = 'queued', code = '', wait = '', live = '', runner = '', stop = 0, ended_at = null, purge_at = null, tries = 0, packet = ?, state = ?, queued_at = ? where id = ? and step = 'needs' and packet is not null",
       this.box.seal(key, 'packet|' + row.id, packet), this.box.seal(key, 'state|' + row.id, next), row.queued_at, row.id);
     return done.changes ? { ok: true } : { ok: false, reason: 'closed' };
@@ -197,5 +221,6 @@ export class Store {
       }
     });
   }
+  later(person, id) { return this.run("update jobs set queued_at = ? where id = ? and person = ? and wait = 'check'", this.now(), id, person).changes === 1; }
   remove(person, id) { return this.run(`delete from jobs where id = ? and person = ? and step not in ${LIVE}`, id, person).changes === 1; }
 }

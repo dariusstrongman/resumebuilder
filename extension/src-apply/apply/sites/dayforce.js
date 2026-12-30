@@ -55,6 +55,17 @@
     },
     options: '.ant-select-selector,.ant-select-item-option,.ant-radio-group input,.ant-checkbox-group input,input[type="checkbox"]',
     value: (item) => item.el.matches('.ant-select') ? shown(item.el) : item.el.matches(WEEK) ? week() : item.kind === 'choice' ? item.el.closest('.ant-radio-group,.ant-checkbox-group') ? item.all.filter((el) => el.checked).map((el) => words(el.closest('label'))).join(', ') : item.el.checked ? 'Yes' : '' : undefined,
+    // what a list offers: opened, read, closed again. A list that is longer than one screenful is not read, because the rest would be missing
+    choices: async ({ el }, { press, until, wait }) => {
+      const input = el.matches('.ant-select') && el.querySelector('input');
+      if (!input || input.disabled || shown(el)) return [];
+      const box = () => { const at = document.getElementById(input.id + '_list')?.closest('.ant-select-dropdown'); return at && visible(at) ? at : null; }, list = () => [...(box()?.querySelectorAll('.ant-select-item-option') || [])];
+      press(el.querySelector('.ant-select-selector'));
+      await until(() => list().length, 1500);
+      const holder = box()?.querySelector('.rc-virtual-list-holder'), whole = !holder || holder.scrollHeight <= holder.clientHeight + 4, out = list().map((option) => option.getAttribute('title') || words(option));
+      press(el.querySelector('.ant-select-selector')); document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); await wait(80);
+      return whole && out.length <= 60 ? out : [];
+    },
     fill: async (item, want, key, tools) => {
       const { el, all } = item, { press, put, until, wait, norm } = tools;
       if (item.kind === 'choice') {

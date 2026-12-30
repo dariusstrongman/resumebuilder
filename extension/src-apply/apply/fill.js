@@ -473,7 +473,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const shell = pickShell(el), control = shell?.querySelector('.select__control');
     if (!control || picked(el)) return [];
     if (el.getAttribute('aria-expanded') !== 'true') press(control);
-    await wait(40);
+    await until(() => optionsIn(el, shell).length, 800);   // a busy computer draws the list a little later
     const list = optionsIn(el, shell).map((option) => oneLine(option.textContent));
     if (el.getAttribute('aria-expanded') === 'true') press(control);
     el.blur();
@@ -541,6 +541,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       if (box.checked !== want.tick) mouse(box, 'click');
       return box.checked === want.tick;
     }
+    if (want.many && boxes(item)) { for (const each of item.all) if (each.checked !== want.many(choiceText(each)) && !each.disabled) mouse(each, 'click'); return check(item, want, key); }
     if (item.kind === 'choice') {
       const two = pair(item), hits = item.all.filter((each) => (two || each.type === 'radio') && want.test(choiceText(each)));
       if (two && item.all.some((each) => each.checked && each !== hits[0])) return false;   // somebody ticked the other one
@@ -564,6 +565,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   }
   function check(item, want, key) {
     if (want.tick !== undefined) return item.all?.[0]?.checked === want.tick;
+    if (want.many && boxes(item)) return item.all.every((each) => each.checked === want.many(choiceText(each)));
     const now = valueNow(item);
     if (!now) return false;
     if (item.shown) return now === item.shown;
@@ -626,7 +628,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           let want = more !== undefined ? more : what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null, key = what.key || 'more';
           // what the person answered themselves. For this very job it beats the resume, unless both say the same
           if (answers.any && !want && /^(select|choice|pick|own)$/.test(item.kind) && !item.trap && !what.never?.match(/signature|consent/i)) item.options = await choicesOf(item);
-          const said = item.trap ? null : answers(item, items);
+          const said = item.trap ? null : agreedOn(item, input.agreed) || answers(item, items);
           if (said && !(want?.test && (!said.own || (what.key === 'phone' ? digits(want.text) === digits(said.text) : want.test(said.text))))) {
             want = said;
             if (what.key === 'email') tools.me = me = { ...me, email: said.text };   // "repeat your email" further down
@@ -727,32 +729,72 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     return lost;
   }
 
+  // ---- a promise, for a page where the person reads it away from the form ----
+  // All of its words: the box itself, what stands above it up to the field before, and where its links lead. null: we can't show it in full
+  const isPromise = (item) => item.kind !== 'file' && (item.pledge || item.kind === 'choice' && item.all.length === 1 && item.all[0].type === 'checkbox' || /signature/i.test(item.never || ''));
+  function promiseOf(item) {
+    const own = new Set(item.all || [item.el]), [box] = space(item.el, own), parts = [box];
+    for (let at = box.previousElementSibling; at && parts.length < 12; at = at.previousElementSibling) {
+      if (at.matches(CONTROLS + ',button') || at.querySelector(CONTROLS + ',button')) break;
+      parts.unshift(at);
+      if (/^H[1-6]$/.test(at.tagName)) break;
+    }
+    const say = (el) => { let words = el.innerText || ''; for (const list of el.querySelectorAll('select')) words = words.replace(list.innerText, ' '); return words; };
+    const lines = parts.flatMap((el) => say(el).split('\n')).map(oneLine).filter(Boolean), text = lines.join('\n').replace(/\s*[*\u2731]\s*$/, '') || item.label;
+    const links = parts.flatMap((el) => [...(el.matches('a[href]') ? [el] : []), ...el.querySelectorAll('a[href]')]).filter((a) => /^https?:/.test(a.href)).map((a) => ({ text: oneLine(a.textContent).slice(0, 200) || a.href, url: a.href })).slice(0, 12);
+    if (!text || text.length > 12000) return null;
+    const kind = item.kind === 'choice' && item.all.length === 1 && item.all[0].type === 'checkbox' ? 'tick' : /^(text|long)$/.test(item.kind) ? 'sign' : 'choice';
+    return { text, links, kind };
+  }
+  // agreed: what the person ticked, chose or signed there, word for word. One changed word and it is asked again
+  // kind "own": their answer to exactly this question, given on the check screen while they looked at it. It counts for any question, also one that always stops
+  const boxes = (item) => item.kind === 'choice' && item.all[0].type === 'checkbox' && item.all.length > 1 && !pair(item);   // tick all that apply
+  const ownAnswer = (item, agreed) => {
+    const hit = agreed.find((each) => each.kind === 'own' && each.ask === item.label);
+    if (!hit) return null;
+    const values = [].concat(hit.said), has = (option) => values.some((value) => norm(value) === norm(option));
+    return { text: hit.many ? values.join(', ') : values[0], values, own: true, test: (option) => norm(option) === norm(values[0]), ...(hit.many ? { many: has, all: (now) => { const on = now.split(' | '); return on.length === values.length && on.every(has); } } : {}) };
+  };
+  const agreedOn = (item, agreed) => { if (!agreed?.length || item.trap || item.kind === 'file') return null; const own = ownAnswer(item, agreed); if (own || !isPromise(item)) return own; const now = promiseOf(item), hit = now && agreed.find((each) => each.text === now.text && each.ask === item.label && each.kind === now.kind); return hit ? hit.kind === 'tick' ? { text: 'Yes', tick: true, test: () => true } : { text: hit.said, own: true, test: (option) => norm(option) === norm(hit.said) } : null; };
+
   // Reads what would stay open after everything we know, and changes nothing. A list is opened to see its choices, and closed again.
   // asks: questions the person can answer beforehand. stops: what only the person can do on the page itself: sign, agree, a file we don't have
-  async function survey({ form, me, answers, letter }) {
+  // kept: the fields the page filled in itself. With "promises" the person sees those, and every promise in full, instead of a stop
+  async function survey({ form, me, answers, letter, promises, kept = new Set(), left = new Set(), agreed }) {
     tools.me = me;
-    const items = collect(form), asks = [], stops = [], used = new Set();
+    const items = collect(form), asks = [], stops = [], agrees = [], used = new Set();
     for (const item of items) {
       const what = item.trap ? {} : decide(item);
       if (used.has(what.key) && !mine(item, what.key) && /^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|cityStateZip|preferred|companyNow|titleNow)$/.test(what.key)) delete what.key; else if (what.key) used.add(what.key);
-      if (!item.required && !(item.pledge && !/^(text|long)$/.test(item.kind))) continue;
+      const tried = promises && left.has(item.el);   // we had an answer, and the page did not take it. Then the person gives one, once
+      if (promises && agreedOn(item, agreed)) { if (tried) stops.push(item.label); continue; }
+      const byPage = promises && kept.has(item.el);
+      if (promises && !tried && !byPage && valueNow(item)) continue;   // filled in and it holds
+      if (!byPage && !item.required && !(item.pledge && !/^(text|long)$/.test(item.kind))) continue;
       if (item.kind === 'file') { if (!(what.key === 'resumeFile' || what.key === 'letterFile' && letter)) stops.push(item.label); continue; }
       if (item.pledge || /signature|consent/i.test(what.never || '') && !/\btext|\bsms\b/i.test(item.ask) || item.kind === 'choice' && item.all.every((el) => el.type === 'checkbox') && item.all.length === 1) {
         const said = item.pledge ? null : answers(item, false);
+        if (said?.tick === undefined && promises) {
+          const all = promiseOf(item), options = all?.kind === 'choice' ? await choicesOf(item) : [];
+          if (!all || all.kind === 'choice' && (!options.length || options.length > 12 || item.many) || all.kind === 'sign' && /\bdate\b/i.test(item.label) || items.some((other) => other !== item && other.label === item.label && isPromise(other) && promiseOf(other)?.text === all.text)) stops.push(item.label);
+          else agrees.push({ ask: item.label, options, ...all });
+          continue;
+        }
         if (said?.tick === undefined) { stops.push(item.label); continue; }
       }
       const list = /^(pick|select|choice|own)$/.test(item.kind), twice = items.some((other) => other !== item && other.kind !== 'file' && same(other.ask, item.ask));
       if (list) item.options = await choicesOf(item);
       const fits = (want) => !!want && (want.tick !== undefined || !list || !item.options.length || item.options.filter((option) => want.test?.(option)).length === 1 || item.options.filter((option) => want.also?.(option)).length === 1);
-      if (what.key && fits(valueOf(what.key, what.number || 0, me, item))) continue;
+      if (!tried && what.key && fits(valueOf(what.key, what.number || 0, me, item))) continue;
       item.never = what.never;
-      if (fits(answers(item, twice))) continue;
+      if (!tried && fits(answers(item, twice))) continue;
+      if (promises && !twice && item.options?.length && (boxes(item) || item.many)) { asks.push({ ask: item.label, kind: 'many', options: item.options, max: 0 }); continue; }
       if (twice || list && !item.options.length || item.kind === 'choice' && item.all[0].type === 'checkbox' && !pair(item)) { stops.push(item.label); continue; }   // one answer would not be enough, or we can't see the choices
       const plain = list ? item.options.map(norm).sort().join() : '';
-      asks.push({ ask: item.label, kind: plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0 });
+      asks.push({ ask: item.label, kind: plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0, ...(byPage ? { now: valueNow(item) } : {}) });
     }
     stops.push(...unread(form, items));
-    return { asks, stops: stops.filter(Boolean) };
+    return { asks, agrees, stops: stops.filter(Boolean) };
   }
 
   const formOf = () => site.step ? site.form?.() || null : site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
