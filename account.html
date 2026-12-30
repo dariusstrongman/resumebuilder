@@ -1145,7 +1145,8 @@
     }
     // Leaving for one of the few pages outside: they show the dashboard's bar and a way back to this very place (assets/from-dash.js).
     window.addEventListener('pagehide', function() {
-        try { var h = window.location.hash; if (/^#edit\//.test(h)) h = '#resumes'; sessionStorage.setItem('atshack:from-dash', JSON.stringify({ back: h, name: placeName(), y: Math.round(window.scrollY), feed: document.documentElement.hasAttribute('data-feed'), at: Date.now() })); } catch (e) {}
+        try { if (!localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')) return;      // signed out: nothing about the last job stays in this tab
+            var h = window.location.hash; if (/^#edit\//.test(h)) h = '#resumes'; sessionStorage.setItem('atshack:from-dash', JSON.stringify({ back: h, name: placeName(), y: Math.round(window.scrollY), feed: document.documentElement.hasAttribute('data-feed'), at: Date.now() })); } catch (e) {}
     });
 
     // saved in the editor: its words and files are read anew, everywhere it is shown
