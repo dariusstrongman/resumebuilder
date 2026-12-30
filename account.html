@@ -1413,7 +1413,7 @@
             applyWaits.forEach(function(w) { if (w[0].isConnected) applying.slot(w[0], w[1]); }); applyWaits = []; if (jobFeed && jobFeed.paint) jobFeed.paint();
             // "Any news on these?" (assets/replies.js). It shows nothing while the server does not know the calls, and Apply does not wait for it
             Promise.all([part('script', '/assets/replies.js?v=1230a'), part('link', '/assets/replies.css?v=1230a')]).then(function() {
-                replies = ATSReplies.mount({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; }, store: jobStore, say: say, stand: applying.stand, before: document.getElementById('todayPart') });
+                replies = ATSReplies.mount({ base: window.ATS_APPLY, me: user.id, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; }, store: jobStore, say: say, stand: applying.stand, before: document.getElementById('todayPart') });
                 replyWaits.forEach(function(w) { if (w[0].isConnected) replies.slot(w[0], w[1]); }); replyWaits = [];
             }).catch(function() {});
         } catch (e) { applying = null; }
