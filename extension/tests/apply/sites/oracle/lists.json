@@ -1,0 +1,7 @@
+{
+ "countries": [["CA", "Canada"], ["MX", "Mexico"], ["PL", "Poland"], ["GB", "United Kingdom"], ["US", "United States"], ["UM", "United States Minor Outlying Islands"]],
+ "phoneCodes": [["1", "CA", "Canada"], ["1", "US", "United States"], ["44", "GB", "United Kingdom"], ["48", "PL", "Poland"], ["52", "MX", "Mexico"]],
+ "degrees": [[101, "Associate's Degree"], [102, "Bachelor's Degree"], [103, "Doctorate"], [104, "High School Diploma or GED"], [105, "Master's Degree"], [106, "Some College"]],
+ "schools": ["Prairie State University", "Texas State Technical College", "Texas State University", "University of Texas at Arlington", "University of Texas at Austin", "University of Washington", "University of Washington Bothell", "Washington University"],
+ "places": [["WA", "Washington", "Pierce", "Tacoma", "98402"], ["WA", "Washington", "Pierce", "Tacoma", "98405"], ["WA", "Washington", "King", "Seattle", "98101"], ["VA", "Virginia", "Westmoreland", "Tacoma", "22443"], ["IL", "Illinois", "Sangamon", "Springfield", "62701"], ["IL", "Illinois", "Sangamon", "Springfield", "62704"], ["MO", "Missouri", "Greene", "Springfield", "65802"], ["MA", "Massachusetts", "Hampden", "Springfield", "01103"], ["TX", "Texas", "Travis", "Austin", "78701"], ["TX", "Texas", "Williamson", "Austin", "78717"], ["TX", "Texas", "Dallas", "Dallas", "75201"], ["MN", "Minnesota", "Mower", "Austin", "55912"], ["WV", "West Virginia", "Kanawha", "Charleston", "25301"]]
+}

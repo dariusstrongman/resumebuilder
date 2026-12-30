@@ -1,0 +1,29 @@
+{
+  "robin": {
+    "education": [
+      {"contentItemId": ["Bachelor's Degree"], "major": ["Business Administration"], "educationalEstablishment": ["University of Washington"], "yearAcquired": ["2018"]}
+    ],
+    "work": [
+      {"employerName": ["Fern Movers"], "jobTitle": ["Dispatch Coordinator"], "startDate": "2021-03", "currentJobFlag": true},
+      {"employerName": ["Juniper Freight"], "jobTitle": ["Warehouse Clerk"], "startDate": "2018-06", "endDate": "2021-02", "currentJobFlag": false}
+    ]
+  },
+  "ana": {
+    "education": [
+      {"contentItemId": ["Associate's Degree"], "major": ["Nursing"], "educationalEstablishment": ["Prairie Oak College"]}
+    ],
+    "work": [
+      {"employerName": ["Lakeside Care Home"], "jobTitle": ["Certified Nursing Assistant"], "startDate": "2022-01", "currentJobFlag": true},
+      {"employerName": ["Kindred Hands"], "jobTitle": ["Home Health Aide"], "currentJobFlag": true}
+    ]
+  },
+  "devon": {
+    "education": [
+      {"contentItemId": ["Master's Degree"], "educationalEstablishment": ["University of Texas at Austin", "The University of Texas at Austin"], "yearAcquired": ["2016"]},
+      {"contentItemId": ["Bachelor's Degree"], "major": ["Economics"], "educationalEstablishment": ["Texas State University"], "yearAcquired": ["2012"]}
+    ],
+    "work": [
+      {"employerName": ["Copper Kettle Foods"], "jobTitle": ["Operations Lead"], "startDate": "2017-02", "endDate": "2024-08", "currentJobFlag": false}
+    ]
+  }
+}
