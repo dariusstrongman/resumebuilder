@@ -170,6 +170,25 @@ export function rung(title) {
 const KIN_TITLE = { rn: /\bnurse\b/i, lpn: /\bnurse\b/i, np: /\bnurse\b/i, electrician: /\belectrician\b/i, plumber: /\bplumber\b/i, attorney: /\b(?:lawyer|counsel)\b/i, teacher: /\bteacher\b/i };      // the title names the trade, the text its license
 const RUNG_YEARS = [0, 0, 1.5, 4, 6, 8];                                   // what such a title usually means when the posting names no years. Only ever a soft gap
 
+/** The posting calls this very role senior though the title does not: "We are hiring a Senior AI Engineer", "you will serve as a senior technical resource", "this is a senior-level role".
+ *  Not: people the role works with ("report to a Senior Engineer"), senior citizens, senior leaders, several levels at once. */
+const SR = '(?:senior|sr\\.?|principal)(?:[- ]level)?', SR_NOT = /^[\s-]*(?:(?:and|&) \w+ )?(?:living|liv\w+|car\w+|citizens?|centers?|communit\w+|hous\w+|services?|helpers?|leader\w*|manage\w*|executives?|staff|team\w*|residents?|adults?|dining|day|health|home\w*|investigator\w*|officers|clients?|lifestyle|programs?|members?|population|status|year|class|thesis|project|design|capstone|or|to|and|high|people|loved|companion\w*|nutrition|transport\w*|move|solutions|helpers|officials?|partners|colleagues|stakeholders?|places?|activit\w*|account|vice|director|vp|connection|lifestyles?|resource|support|safety|network|moving|friendly|pet|dog|leasing|discount|night|market|rater|functions?|dut(?:y|ies)|purpose|place|accountab\w*|objectives?|activities|contacts?|office|locations?|responsib\w*|amount|balance)\b/i;
+const SR_MANY = /\b(?:junior|entry|intern|mid|intermediate|early[- ]career|(?:all|every|any|various|multiple|different|several|other|both) (?:\w+ )?(?:levels?|roles|positions|openings)|levels)\b/i, OPEN_WORD = "(?:(?:an?|our|one|the|another|additional|full[- ]time|part[- ]time|contract|remote|on-?site|hybrid|[a-z]+(?:ed|ing|al|ic|ive|ous|ful|ble|ly|ent|ant|en)|top|\\d+|new|next|strong|hands[- ]on|and|,)[\\s,]+){0,6}";
+const SR_ROLE = new RegExp('(?:\\b(?:hiring|seeking|seeks|looking for|searching for|in search of|recruiting(?: for)?|in need of|needs|opening for|join \\w+(?: \\w+){0,3} as|position of|role of)\\s+' + OPEN_WORD + '|^(?:the|this|our)\\s+(?:position of )?|^as (?:an?|the|our)\\s+)' + SR + '(?=[\\s-])([^.;:!?•]{2,90})', 'i');
+const SR_SERVE = new RegExp('(?:\\b(?:will|to|you|role|position|and)\\s+|^|\\b\\w+\\s+)(?:serves?|acts?|functions?)\\s+as (?:an?|the|our|\\w+[’\']s?) (?:[a-z-]+ ){0,2}?' + SR + '(?=[\\s-])([^.;:!?•]{2,70})', 'i'), SR_IS = new RegExp('\\bth(?:is|e) (?:(?:role|position|opportunity|job) )?(?:is )?(?:an? )?(?:[a-z-]+ ){0,2}?(?:senior(?:[- ]level)?|principal[- ]level),? (?:[a-z,/-]+ ){0,4}?(?:role|position|individual[- ]contributor|contributor|opportunity)\\b', 'i');
+const SR_LOW = /\b(?:junior|jr|entry|intern\w*|trainee|apprentice\w*|assistant|student|graduate|new grad|helper|aide|associate|caregiver|i|1|level 1)\b/i, bare = (w) => w.toLowerCase().replace(/[^a-z0-9+#]/g, '').replace(/(?:s|ing|er|or|ment|ion|ist|ant)$/, '');
+export function seniorIn(title, posting) {
+  const t = String(title || ''); if (SR_LOW.test(t)) return ''; const mine = new Set(t.split(/[\s/,()–-]+/).map(bare).filter((w) => w.length > 2 && !/^(?:the|and|for|ful|tim|part|remot|hybrid|level|shift)$/.test(w)));
+  if (/\bno (?:prior |previous |\w+ )?experience (?:is )?(?:required|necessary|needed)\b/i.test(posting)) return '';
+  let lines = 0; for (const l of unfold(tidy(String(posting || ''))).split('\n')) { if (++lines > 400) break; const first = lines <= 3 && /^(?:senior|sr\.?)\s[^.:;$\d•!?]{5,80}$/i.test(l.trim()) && !SR_NOT.test(l.trim().replace(/^\S+/, '')) && !/s$/i.test(l.trim().split(/\s[-–—|(]|,/)[0]) ? l.trim() : ''; if (first && first.split(/[\s/,()–-]+/).slice(1).some((x) => mine.has(bare(x)))) return first; if (!/\b(?:senior|sr|principal)\b/i.test(l) || l.length > 6000) continue;
+    for (const s of l.replace(/^[•\s*-]+/, '').split(/(?<=[a-z0-9)%][.;!?])\s+(?=[A-Z])/)) {
+      if (s.length > 900 || SR_MANY.test(s) || /\b(?:or|to|\/)\s*(?:an? )?(?:senior|sr)\b|\b(?:senior|sr\.?)\s*(?:or|\/)\b/i.test(s)) continue;
+      const a = SR_ROLE.exec(s); if (a && !SR_NOT.test(a[1])) { const who = a[1].split(/\b(?:to|who|that|with|for|in|at|will|is|are|may|can|on|where|you)\b/i)[0], w = who.split(/\b(?:to|who|that|with|for|in|at|will|is|responsible|on|where|you)\b/i)[0].split(/[\s/,()–-]+/).filter(Boolean); if (w.length && w.length < 10 && !(/^(?:the|this|our)\s/i.test(a[0]) && (/(?:[^s]s)\s*$/i.test(who) && !/(?:analytics|sales|operations|systems|logistics|economics|robotics)\s*$/i.test(who) || /\b(?:may|can|position include)/i.test(a[1]))) && w.some((x) => mine.has(bare(x)))) return s; }
+      const b = SR_SERVE.exec(s); if (b && !SR_NOT.test(b[1].replace(/^[\s-]*resource/, ' x')) && !/\b(?:assist|support|report\w*|under|help)\b/i.test(s.slice(0, b.index))) return s;
+      const c = SR_IS.exec(s); if (c && !/senior (?:living|care|leader|manage)/i.test(c[0])) return s;
+    } }
+  return '';
+}
 export function asksOf(title, posting) {
   let opt = [[0, 0]], eq = false, clear = false, fld = null, open = false, loose = false, free = false, named = null, kind = false, pair = null; const lic = new Set(), any = new Set(), spare = new Set(), must = new Set(), soft = new Set(); let refuse = false, noNeed = false;
   if (/\bany (?:\w+ )?combination\b|\btypical way\b/i.test(String(posting || ''))) loose = true;      // public offices: many ways in
@@ -205,9 +224,9 @@ export function asksOf(title, posting) {
     if (titled.length > 1 && titled.every((x) => l.includes(x))) { titled.forEach((x) => lic.delete(x)); lic.add(titled.join('|')); } else if (!l.some((x) => lic.has(x))) lic.add(a); }
   if (/\b(rn)\s*(?:\/|or)\s*(lpn|lvn)\b|\b(lpn|lvn)\s*(?:\/|or)\s*rn\b/i.test(t)) { lic.delete('rn'); lic.delete('lpn'); lic.add('rn|lpn'); }
   if (noNeed && opt.every((o) => o[0] <= 1)) opt = least(opt.map((o) => [0, o[1]]));
-  opt = opt.some((o) => !o[0] && !o[1]) ? [] : opt; const lvl = rung(t);
+  opt = opt.some((o) => !o[0] && !o[1]) ? [] : opt; const lvl = rung(t), sr = !(lvl >= 3) && !learn && !!seniorIn(t, posting);
   const seen = [...lic].filter((a) => !a.split('|').some((x) => LIC_OF[x]?.[4]?.test(t) || (KIN_TITLE[x] && KIN_TITLE[x].test(t)) || (x === 'cdl' && family(t) === 'truck-driver')) && !(a.split('|').some((x) => LIC_OF[x][3].test(t))));      // read in the text only, not in the title
-  return opt.length || lic.size || clear || (lvl && lvl > 1) ? { ...(opt.length && { opt, ...(loose && { loose: 1 }), ...(free && !loose && { free: 1 }), ...(kind && opt.some((o) => o[0]) && { kind: 1 }) }), ...(eq && { eq: 1 }), ...(fld && opt.some((o) => o[1] > 1) && { fld, ...(named && named.length < 46 && /^[A-Za-z][\w\s,&\/'’.-]*$/.test(named) && { of: named }), ...((open || eq) && { rel: 1 }) }), ...(lic.size && { lic: [...lic] }), ...(seen.length && { text: seen }), ...(clear && { clear: 1 }), ...(lvl > 1 && { lvl }) } : null;
+  return opt.length || lic.size || clear || (lvl && lvl > 1) || sr ? { ...(opt.length && { opt, ...(loose && { loose: 1 }), ...(free && !loose && { free: 1 }), ...(kind && opt.some((o) => o[0]) && { kind: 1 }) }), ...(eq && { eq: 1 }), ...(fld && opt.some((o) => o[1] > 1) && { fld, ...(named && named.length < 46 && /^[A-Za-z][\w\s,&\/'’.-]*$/.test(named) && { of: named }), ...((open || eq) && { rel: 1 }) }), ...(lic.size && { lic: [...lic] }), ...(seen.length && { text: seen }), ...(clear && { clear: 1 }), ...(lvl > 1 && { lvl }), ...(sr && { sr: 1 }) } : null;
 }
 
 // ---- the person
@@ -309,7 +328,7 @@ export const isPaper = (label, lic) => (lic || []).some((l) => l.split('|').some
 /** The hard facts of one job for one person. count: { part, whole } the weighed skills and papers of the match (core.mjs, result).
  *  facts: what was asked and how it stands (have | near | miss), one line each: "a diploma or a GED" is one, not two. */
 export function judge(job, count, p) {
-  const raw_ = job.hard && typeof job.hard === 'object' ? job.hard : {}, h = { ...raw_, opt: Array.isArray(raw_.opt) ? raw_.opt.filter((o) => Array.isArray(o) && o.every((x) => typeof x === 'number' && x >= 0) && o[1] < 6) : [], lic: Array.isArray(raw_.lic) ? raw_.lic.filter((x) => typeof x === 'string') : [], fld: Array.isArray(raw_.fld) ? raw_.fld.filter((x) => FIELD.some((f) => f[0] === x)) : [], lvl: +raw_.lvl || 0 }; if (!h.opt.length) h.opt = null; if (!h.fld.length) h.fld = null;      // one odd row must not break a list
+  const raw_ = job.hard && typeof job.hard === 'object' ? job.hard : {}, h = { ...raw_, opt: Array.isArray(raw_.opt) ? raw_.opt.filter((o) => Array.isArray(o) && o.every((x) => typeof x === 'number' && x >= 0) && o[1] < 6) : [], lic: Array.isArray(raw_.lic) ? raw_.lic.filter((x) => typeof x === 'string') : [], fld: Array.isArray(raw_.fld) ? raw_.fld.filter((x) => FIELD.some((f) => f[0] === x)) : [], lvl: Math.max(+raw_.lvl || 0, raw_.sr ? 3 : 0) }; if (!h.opt.length) h.opt = null; if (!h.fld.length) h.fld = null;      // one odd row must not break a list
   // Every text speaks of the POSTING only, never of the person: a resume we read wrongly must not put a false sentence on the screen.
   // hard: a miss both sides state plainly, it caps the number. mild: a miss that is less clear, it lowers the number a little (never under 40). unsure: cannot be told; limit keeps the number down where a lot is asked.
   const gaps = [], unsure = [], facts = [], at = yearsFor(p, job), skill = (+count.whole || 0) >= 3 && count.part / count.whole >= .6; let limit = 100;
@@ -351,7 +370,7 @@ export function judge(job, count, p) {
   // the level in the title: a senior title for a clear beginner is a plain miss, the rest is mild
   const own = Math.max(p.rung, p.level >= 3 ? 4 : p.level === 2 ? 3 : 0), need = RUNG_YEARS[Math.min(5, h.lvl)];
   if (h.lvl > 1 && own < h.lvl && !gaps.some((g) => g.kind === 'years') && (!at || at.sure < need * .8)) {
-    const text = h.lvl > 2 ? 'From the posting: a senior level title.' : 'From the posting: a second level title.';
+    const text = h.lvl > 2 ? (raw_.sr ? 'From the posting: a senior role.' : 'From the posting: a senior level title.') : 'From the posting: a second level title.';
     if (!at || p.partial) { if (h.lvl > 2) { limit = Math.min(limit, 60); unsure.push(text); } }
     else if (h.lvl > 2 && at.most < 2 && !(h.opt || []).some((o) => o[0] && o[0] < 3)) gaps.push({ kind: 'level', text, cap: 35 });
     else if (at.most < need * .8) gaps.push({ kind: 'level', text, down: h.lvl > 2 ? .75 : .85 });

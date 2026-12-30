@@ -84,8 +84,9 @@ export function bare(typed) {
 }
 export function find(typed, known) {
   const heard = read(typed, known);
-  const say = [], words = [], near = [], fams = new Set(), nearFams = new Set(), levels = []; let it = false, other = false;
+  const levels = [], say = [], types = []; let it = false, other = false;
   for (const p of heard.titles) {
+    const words = [], near = [], fams = new Set(), nearFams = new Set();
     const { say: core, level } = bare(p), fam = family(core) || family(p), kin = KIN.find((k) => k[0].test(core)), own = clean(core); levels.push(level); say.push(own);
     if (fam && !/^ai-/.test(fam)) fams.add(fam);
     const stop = kin?.[3] ? ' ' + kin[3] : ''; if (kin) { words.push(...list(kin[1]).map((x) => x + stop)); near.push(...list(kin[2])); if (!kin[1]) words.push(own); } else words.push(own);
@@ -95,11 +96,14 @@ export function find(typed, known) {
     const plain = clean(own.replace(/\b(commercial|residential|industrial|certified|licensed|travel(?:ing)?|local|regional|general|corporate|online|bilingual|professional|field|mobile|class [ab]|union|registered|clinical|skilled|restaurant|hotel|hospital|clinic|school|apartment|industrial|experienced)\b/g, ' ')); if (plain !== own && plain.split(' ').length > 1) near.push(plain);
     // a title nobody lists that way: the job named by its last words ("underwater welder": welder), with its own near titles
     if (!kin && !fam && own.includes(' ')) { const tail = tailOf(own); if (!tail) near.push(...rare(own)); else { const k = KIN.find((x) => x[0].test(tail)); near.push(tail, ...(k ? [...list(k[1]).map((x) => x + (k[3] ? ' ' + k[3] : '')), ...list(k[2])] : [])); const g = family(tail); if (g) nearFams.add(g); } }
+    types.push({ title: p, say: [own], level, w: words, n: near, fams, nearFams });
   }
-  if (heard.fixed.length && !heard.broad) { const raw = clean(bare(typed).say); if (raw.split(' ').length < 6) words.push(raw); }      // a rare word is not always a slip: as typed too
+  const words = types.flatMap((x) => x.w), near = types.flatMap((x) => x.n), fams = new Set(types.flatMap((x) => [...x.fams])), nearFams = new Set(types.flatMap((x) => [...x.nearFams]));
+  if (heard.fixed.length && !heard.broad && types.length < 2) { const raw = clean(bare(typed).say); if (raw.split(' ').length < 6) words.push(raw); }      // a rare word is not always a slip: as typed too
   if (it && other) words.forEach((w, i) => { words[i] = w.replace(/\bit\b/, 'information technology'); });      // beside other titles "IT" cannot be asked for by itself
   const s = [...new Set(words)], f = [...fams], l = [...new Set(levels.filter(Boolean))];
-  return { v: V, say, words: s.join(' or '), ...(it && !other && { must: '\\mI\\.?T\\M|[Ii]nformation [Tt]echnology' }), near: [...new Set(near)].filter((x) => !s.includes(x)).join(' or '), near_families: [...nearFams].filter((x) => !fams.has(x)), families: f, titles: heard.titles, ...(heard.fixed.length && { fixed: heard.fixed }), ...(heard.unclear && { offer: heard.offer }), ...(heard.remote && { remote: true }), ...(heard.broad && { broad: true }), level: l.length === 1 && levels.every(Boolean) ? l[0] : null };
+  const one = (x) => ({ title: x.title, say: x.say, level: x.level, words: x.w.join(' or '), near: x.n.filter((y) => !x.w.includes(y)).join(' or '), families: [...x.fams], near_families: [...x.nearFams].filter((y) => !x.fams.has(y)) });
+  return { v: V, ...(types.length > 1 && { types: types.map(one) }), say, words: s.join(' or '), ...(it && !other && { must: '\\mI\\.?T\\M|[Ii]nformation [Tt]echnology' }), near: [...new Set(near)].filter((x) => !s.includes(x)).join(' or '), near_families: [...nearFams].filter((x) => !fams.has(x)), families: f, titles: heard.titles, ...(heard.fixed.length && { fixed: heard.fixed }), ...(heard.unclear && { offer: heard.offer }), ...(heard.remote && { remote: true }), ...(heard.broad && { broad: true }), level: l.length === 1 && levels.every(Boolean) ? l[0] : null };
 }
 
 /** The order for a typed level: 0 that level, 1 the title says none, 2 another one. Always 1 when no level was typed. */
@@ -116,6 +120,11 @@ export function closeness(found, title) {
   const c = other ? .35 : own.some((w) => in_(head, w)) ? 1 : all.some((w) => in_(head, w)) ? .85 : own.some((w) => in_(t, w)) ? .8 : all.some((w) => in_(t, w)) ? .6 : (found.families || []).includes(family(title)) ? .4 : .2;
   const mine = new Set(own.join(' ').split(' ').filter((w) => w.length > 2)), part = c < .5 ? (c > .3 ? .35 : .1) * [...mine].filter((w) => in_(t, w)).length / (mine.size || 1) : 0;      // "Python Developer" before "Java Developer" for a python programmer
   return (c + part) * off;
+}
+/** Several kinds of work typed: the one this title belongs to. Level and nearness are asked of that one only: "junior" beside "ai engineer" says nothing about data center jobs. */
+export function typeOf(found, title) {
+  if (!found.types) return found; let top = found.types[0], much = -1;
+  for (const t of found.types) { const c = Math.max(closeness(t, title), .8 * nearness(t, title)); if (c > much) { much = c; top = t; } } return top;
 }
 /** The same for near titles. */
 export const nearness = (found, title) => closeness({ say: [], words: found.near, families: found.near_families }, title);
