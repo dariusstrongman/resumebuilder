@@ -98,7 +98,9 @@
     await wait(900);
     const items = () => applyFill.collect(applyFill.formOf() || form);
     const read = () => items().map((item) => [item.label, applyFill.valueNow(item)]).filter(([, value]) => value);
-    const plan = read(), ours = new Set(report.filled.map((each) => each.value));
+    const plan = read();
+    // per field: our own value under our own question. The same words in another box are somebody else's doing
+    const ours = (item, value) => report.filled.some((each) => /File$/.test(each.key) ? each.value === value && each.el.contains(item.el) : each.value === value && each.label === item.label && (each.el === item.el || !each.el.isConnected));
     // Everything that is still the person's: left by us, come up after an answer, a promise or a signature, or a control we can't read
     const file = report.filled.find((each) => each.key === 'resumeFile');
     const shown = (item) => applyFill.valueNow(item) || item.kind === 'file' && report.filled.some((each) => /File$/.test(each.key) && each.el.contains(item.el) && each.el.textContent.includes(each.value));
@@ -110,7 +112,7 @@
     const open = report.left.filter((each) => each.required || each.byPage || each.item.pledge && !applyFill.valueNow(each.item));
     const asks = [...new Set([...open.map((each) => each.label || each.why), ...openNow()])];
     if (asks.length) return needs('question', asks.length === 1 ? 'One question is yours to answer.' : `${asks.length} questions are yours to answer.`, asks);
-    const strange = plan.filter(([, value]) => !ours.has(value)).map(([label]) => label);
+    const strange = items().filter((item) => applyFill.valueNow(item) && !ours(item, applyFill.valueNow(item))).map((item) => item.label);
     if (strange.length) return needs('page-answer', 'The page holds an answer that is not ours.', strange);
     const block = blocked();
     if (block) return needs(block, BLOCK[block]);
