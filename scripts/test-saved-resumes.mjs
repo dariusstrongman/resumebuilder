@@ -101,6 +101,12 @@ async function run(name, width, lane) {
     await t.click(act('delete-picked')); await until(has('.svr-ask[open]')); ok(at + 'several always ask first', /Delete 2 resumes\?/.test(await text('.svr-ask')) && !(await log()).length); await well('several'); await t.click('.svr-ask .svr-btn--bad');
     await until(has('.svr-toast__btn')); ok(at + 'both gone, one call', (await text('.svr-count')) === '78 saved' && J(await log()) === J([['remove', ['r-1', 'r-3']]]), await log()); await t.click('.svr-toast__btn'); await until(`document.querySelector('.svr-count').textContent === '80 saved'`); ok(at + 'and both back', true);
   });
+  await say('words first', async () => {
+    const box = `(() => { const r = document.querySelector('.svr-win .svr-paper:not([hidden]) .paper__page').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()`;
+    await t.go(DEMO.replace('slow=60', 'slow=1500') + 'n=4'); await until('window.list'); await t.js(`(window.__errs = [], addEventListener('error', (e) => __errs.push(e.message)), 1)`); await t.click(row(1) + act('open')); await until(has('.svr-win [data-paper="wait"]'), 700);
+    const own = await t.js(`document.querySelector('.svr-win .paper__own').textContent`), before = await t.js(box); ok(at + 'the words stand on the paper while the file is on its way', own.length > 200, own.length); await well('words-first');
+    await until(has('.svr-win [data-paper="pages"]')); const after = await t.js(box); ok(at + 'the real pages take the same place, nothing jumps', before.every((v, i) => Math.abs(v - after[i]) < 3), [before, after]); await t.key('Escape'); await until('!' + has('.svr-win'));
+  });
   await say('window', async () => {
     await open('n=4'); await t.click(row(1) + act('open')); await until(has('.svr-win [data-paper="pages"]')); await wait(60);
     ok(at + 'the real pages of the file', await t.js(`document.querySelectorAll('.svr-win .svr-paper:not([hidden]) canvas').length`) === 2); await well('window');
