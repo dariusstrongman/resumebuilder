@@ -67,8 +67,9 @@ async function start() {
     if (request.method === 'POST' && company.onReach) await company.onReach(job);
     if (plan.wait && request.method === 'POST') await wait(plan.wait);
     // the forms of the extension's own tests answer through Playwright's "route" there. Here the same code answers real requests
-    let answered = false;
+    let answered = false; const had = company.onArrive && request.method === 'POST' ? { ...Object.fromEntries(Object.entries(company.got).map(([job, all]) => [job, all.length])) } : null;
     await company.serve({ request: () => ({ url: () => url.href, method: () => request.method, postData: () => body }), fulfill: async ({ status = 200, contentType, body: text }) => { answered = true; if (/greenhouse/.test(url.hostname) && /html/.test(contentType || '')) text += UPLOAD + (plan.tail || ''); say(text, status, { 'Content-Type': contentType }); } });
+    if (had) for (const [job, all] of Object.entries(company.got)) if (all.length > (had[job] || 0)) company.onArrive(job, all.length);
     if (!answered) say('', 404);
   });
   server.keepAliveTimeout = 5000;

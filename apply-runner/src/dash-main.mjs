@@ -23,6 +23,7 @@ const ways = new Map();
 if (!real) ways.make = async (id, link, file) => {   // the same way as a real one, only that every name ends at the fake company
   const job = jobOf(link), socket = randomBytes(8).toString('hex') + '.sock', until = Date.now() + 20 * 60000;
   if (!job) return;
+  company.onArrive ||= (which, count) => console.log(JSON.stringify({ arrived: which, count }));   // the fake company says what it got: a job number and how often, for the public check
   ways.get(id)?.gate.close();
   ways.set(id, { socket, until, system: job.system, path: job.path, file, gate: await openGate({ hosts: hostsOf(job.system, file), until, listen: path.join(companies, socket), dial: async () => net.connect(company.port, '127.0.0.1') }) });
 };

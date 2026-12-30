@@ -6,7 +6,7 @@ import { Live } from './live.mjs';
 import { ours } from './store.mjs';
 import { standard } from './standing.mjs';
 import { mayGo } from './way.mjs';
-import { AGENT, asksAboutUs, refusedStatus, refusedWords, robotsAllow, untrue, WHY } from './rules-server.mjs';
+import { AGENT, asksAboutUs, refusedStatus, refusedWords, robotsAllow, UNSENT, untrue, WHY } from './rules-server.mjs';
 
 // Takes jobs from the queue. Each one gets a browser of its own, started for it and thrown away after it. What happens on the page is the
 // extension's own scripts; this file is only what Chrome's extension worker is for them there: it answers their messages and keeps the time.
@@ -142,7 +142,9 @@ class Session {
       page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
       page.on('response', (response) => { if (response.request().isNavigationRequest() && response.frame() === page.mainFrame() && refusedStatus(response.status()) || response.request().method() === 'POST' && new URL(response.url()).host === job.site.host && [403, 429].includes(response.status())) this.refused(); });
       // The lock of the prototype: a name that can't exist has to be answered by the fake company server. If anything else answers, or nothing, no page is opened
-      const lock = await page.goto(LOCK, { timeout: 20000 }).then((reply) => reply.text(), () => '');
+      // In a tab of its own: the error page it ends with can arrive late, and in the job's tab that would look as if the job's page had gone somewhere else
+      const probe = await context.newPage(), lock = await probe.goto(LOCK, { timeout: 20000 }).then((reply) => reply.text(), () => '');
+      await probe.close().catch(() => {});
       if (this.way) { if (lock) throw Object.assign(new Error('The way out is not closed. Nothing was opened'), { theirs: true }); await this.fence(context, page); }
       else {
       if (lock !== 'fake company server') await sleep(1500);   // a browser that has just died looks the same for a moment. That is ours, and the job goes back into the line
@@ -261,6 +263,8 @@ class Session {
     if (code === 'question' && card && !card.asks.length && !card.agreements.length && !card.stops.length) card.stops = (more?.asks || []).slice(0, 40);   // the page did not take an answer, and nobody can say more from here
     this.engine.finish(job, step, code, more);
     if (WHY[code] && !more?.why) job.why = WHY[code];
+    // After their Send, but before the click on Submit: "submitting" is on disk before that click, so here we know. The file may be with the company, the form takes it when it is attached
+    if (step === 'needs' && this.packet?.give && !job.clickedAt && !/^(duplicate|twin|question|review)$/.test(code)) job.why = `${(job.why || '').replace(/ ?Nothing was sent\./, '')} ${UNSENT}`.trim();
     if (/^(sent|held|unconfirmed)$/.test(step) && !this.held.copy) this.held.copy = this.copy(job.plan || job.earlier || card?.plan || []);   // a "Next" that sent, or their own hand
     delete job.earlier; delete job.card;
     const park = step === 'needs' && this.parked;

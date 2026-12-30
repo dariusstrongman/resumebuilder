@@ -4,6 +4,7 @@
 export const AGENT = 'AtshackApplyRunner/0.1 (fills in applications for a person who asked for it; +https://www.atshack.com)';
 export const ROBOT = 'atshackapplyrunner';
 
+export const UNSENT = 'Your application was not submitted. The company may already have your resume file.';
 export const WHY = {
   'chrome-only': 'This site does not take applications from our servers. Finish it in Chrome with our extension.',
   'server-off': 'We do not send on this system from our servers. Finish it in Chrome with our extension.',

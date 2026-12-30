@@ -113,6 +113,18 @@ const cases = {
       t.ok(now?.state === 'needs you' && !w.company.log.some(({ path: at }) => /5399/.test(at)) && !w.company.uploads.length, 'a page that goes on to another job: that one never opens, and it ends there', [now?.state, now?.code, now?.why]);
     } finally { await w.shut(); }
   },
+  async 'stops after Send'() {
+    const w = await setup(); try {
+      const go = async (n) => { await w.apply(ANN, n); await w.comes(ANN, n, ['check']); return n; };
+      w.company.plan[await go(5901)] = { tail: '<script>addEventListener("load", () => setTimeout(() => { location.href = "/acme/jobs/5999"; }, 50));</script>' }; await w.send(ANN, 5901);
+      const lost = await w.comes(ANN, 5901, ['needs you', 'not confirmed', 'sent']); await sleep(6000);
+      t.ok(lost?.state === 'needs you' && lost.why.endsWith('Your application was not submitted. The company may already have your resume file.') && !/nothing was sent/i.test(lost.why) && !w.company.count(5901) && (await w.card(ANN, 5901)).state === 'needs you', 'stopped before the click: it says not submitted, says where the file may be, and does not start by itself', [lost?.state, lost?.why, w.company.count(5901)]);
+      await go(5902); w.runner.hooks.submitting = async (session) => { w.runner.hooks.submitting = null; await session.browser.close(); }; await w.send(ANN, 5902);
+      const cut = await w.comes(ANN, 5902, ['needs you', 'not confirmed', 'sent']); await sleep(6000);
+      const more = await w.call(ANN, 'POST', `jobs/${uuid(5902)}/send`, { seen: 'x', answers: {}, agreed: {} }), twice = await w.apply(ANN, 5902, { id: uuid(95902) }), end = await w.comes(ANN, 95902, ['needs you', 'check', 'sent']);
+      t.ok(cut?.state === 'not confirmed' && !/not submitted|nothing was sent/i.test(cut.why) && !more.ok && end?.code === 'duplicate' && !w.company.count(5902), 'the browser dies after "submitting" is written down and before the click: unclear, and never a second time', [cut?.state, cut?.why, more, twice.refused, end?.code]);
+    } finally { await w.shut(); }
+  },
   async 'only one'() {
     const w = await setup({ only: jobOf('https://job-boards.greenhouse.io/acme/jobs/5801') }); try {
       const say = [await w.apply(ANN, 5802), await w.apply(ANN, 58011), await w.apply(ANN, 5801, { url: 'https://job-boards.greenhouse.io/other/jobs/5801' })].map(({ refused }) => refused?.[0]?.reason);
