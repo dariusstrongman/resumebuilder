@@ -49,14 +49,14 @@ globalThis.applyPerson = (() => {
     return { kind: '', field: '' };
   }
 
-  const HEADS = { work: /^(professional |work |relevant )?experience$|^(work|employment) history$/i, school: /^education( and training)?$/i };
+  const HEADS = { skills: /^(core |key |technical )?skills$/i, work: /^(professional |work |relevant )?experience$|^(work|employment) history$/i, school: /^education( and training)?$/i };
   function sections(lines) {
-    const out = { top: [], work: [], school: [] };
+    const out = { top: [], work: [], school: [], skills: [] };
     let at = 'top';
     lines.forEach((line, i) => {
       const bare = line.replace(/^#+\s*/, '').replace(/:$/, '').trim();
       const head = bare.length <= 40 && !/[|@]/.test(bare) && (/^[A-Z][A-Z &/,'-]{3,}$/.test(bare) || HEADS.work.test(clean(bare)) || HEADS.school.test(clean(bare)) || /^(summary|skills|certifications|additional|profile|objective)$/i.test(clean(bare)));
-      if (head && i > 1) at = HEADS.work.test(clean(bare)) ? 'work' : HEADS.school.test(clean(bare)) ? 'school' : at === 'top' && !/summary|skill|profile|objective|certif|competenc|additional|project|award|volunteer|licens/i.test(bare) ? 'top' : 'other';
+      if (head && i > 1) at = HEADS.work.test(clean(bare)) ? 'work' : HEADS.school.test(clean(bare)) ? 'school' : HEADS.skills.test(clean(bare)) ? 'skills' : at === 'top' && !/summary|skill|profile|objective|certif|competenc|additional|project|award|volunteer|licens/i.test(bare) ? 'top' : 'other';
       else out[at]?.push(line);
     });
     return out;
@@ -69,7 +69,9 @@ globalThis.applyPerson = (() => {
       if (!head) continue;
       const rest = (head[2] || (/^([*\u2022-] |\*\*)/.test(lines[i + 1] || '') ? '' : lines[i + 1]) || '').split('|').map(clean).filter(Boolean);
       const when = rest.length > 1 && /\d{4}/.test(rest.at(-1)) ? rest.pop() : '';
-      out.push({ head: clean(head[1]), org: rest[0] || '', place: rest[1] || '', when });
+      const under = [];
+      for (let n = i + 1; n < lines.length && !/^\*\*/.test(lines[n]); n++) if (/^[*\u2022-] /.test(lines[n])) under.push(clean(lines[n].slice(2)));
+      out.push({ head: clean(head[1]), org: rest[0] || '', place: rest[1] || '', when, notes: under.join('\n') });
     }
     return out;
   }
@@ -79,7 +81,7 @@ globalThis.applyPerson = (() => {
   function read(text, profile = {}) {
     const lines = String(text || '').replace(/\r/g, '').split('\n').map((line) => line.trim());
     while (lines.length && !lines[0]) lines.shift();
-    const { top, work, school } = sections(lines);
+    const { top, work, school, skills } = sections(lines);
     const bits = top.slice(1).flatMap((line) => line.split(/\s*[|\u2022\u00b7]\s*/)).map(clean).filter(Boolean);
     const one = (pattern) => { const hits = [...new Set(bits.flatMap((bit) => bit.match(pattern) || []))]; return hits.length === 1 ? hits[0] : ''; };
     const me = { ...names(lines[0]) };
@@ -93,11 +95,14 @@ globalThis.applyPerson = (() => {
     me.linkedin = pick((link) => /linkedin\.com\/in\//i.test(link));
     me.github = pick((link) => /(^|\/\/|www\.)github\.com\/[\w-]+$/i.test(link.replace(/\/$/, '')));
     me.website = pick((link) => !/linkedin\.com|github\.com/i.test(link));
-    me.jobs = entries(work).map((job) => ({ title: job.head, company: job.org, ...dates(job.when) })).filter((job) => job.title && job.company);
+    me.jobs = entries(work).map((job) => ({ title: job.head, company: job.org, place: job.place, notes: job.notes, duties: job.notes, ...dates(job.when) })).filter((job) => job.title && job.company);
     me.schools = entries(school).map((each) => {
       const same = clean(each.org);
-      return { school: same, ...degree(each.head), open: /expected|in progress|present|current/i.test(each.when + each.head + each.org), end: dates(each.when).end || dates(each.when).start };
+      const range = dates(each.when);
+      return { school: same, raw: each.head, start: range.end ? range.start : null, ...degree(each.head), open: /expected|in progress|present|current/i.test(each.when + each.head + each.org), end: dates(each.when).end || dates(each.when).start };
     });
+
+    me.skills = [...new Set(skills.flatMap((line) => line.replace(/^[*\u2022-] /, '').replace(/^[^:|]{2,30}: /, '').split(/\s*[|,;\u2022\u00b7]\s*/)).map(clean).filter((skill) => skill.length > 1 && skill.length < 50))];
 
     // what the person confirmed beats the resume
     const said = Object.fromEntries(Object.entries(profile || {}).map(([name, value]) => [name, clean(value)]).filter(([, value]) => value));

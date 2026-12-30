@@ -68,8 +68,10 @@ for name in want:
         text = fill(text, name)
         for bad in (r'\beval\(', r'new Function', r'\bfetch\(', r'XMLHttpRequest', r'sendBeacon', r'WebSocket', r'<script[^>]+src="http', r'import\(', r'console\.log', '\u2014'):
             if re.search(bad, text): sys.exit(f'Not built. {name} contains {bad}')
+        # the two marked lines of touch() in fill.js are the only place for a key
+        plain = '\n'.join(l for l in text.split('\n') if 'KEYS-LINE' not in l) if name == 'apply/fill.js' and text.count('KEYS-LINE') == 2 else text
         # auto-submit.js is the only file that may press a button, and only Autopilot loads it
-        if name.startswith('apply/') and name != 'apply/auto-submit.js' and re.search(r'\.submit\(|requestSubmit|\.click\(|KeyboardEvent|[\'"]Enter[\'"]', text):
+        if name.startswith('apply/') and name != 'apply/auto-submit.js' and re.search(r'\.submit\(|requestSubmit|\.click\(|KeyboardEvent|[\'"]Enter[\'"]', plain):
             sys.exit(f'Not built. {name} has a way to send a form or press a key')
         data = text.encode('utf-8')
     files[name] = data

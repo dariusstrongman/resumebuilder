@@ -80,7 +80,9 @@
     for (const end = Date.now() + 20000; Date.now() < end && !over && !stopped; await wait(250)) {
       const block = blocked();
       if (block) return needs(block, BLOCK[block]);
-      if (site.closed?.()) { stopHere('This job is closed', name); return tell('auto.end', { end: 'failed', code: 'closed-job', why: 'The job is closed.' }); }
+      const over = site.ended?.() || '';
+      if (over === 'applied') return needs('duplicate', 'You already applied for this job.');
+      if (over === 'closed' || site.closed?.()) { stopHere('This job is closed', name); return tell('auto.end', { end: 'failed', code: 'closed-job', why: 'The job is closed.' }); }
       if ((form = applyFill.formOf())) break;
     }
     if (over || stopped) return;
@@ -88,7 +90,7 @@
     await wait(500);
 
     // ---- fill in ----
-    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers }), 100000);
+    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, saved: packet.saved || {} }), 100000);
     if (over || stopped) return;
     if (report === 'slow') return needs('slow', 'This page was too slow to fill in.');
     if (report.filled.some((each) => each.key === 'resumeFile')) resumeIn = true;
@@ -98,6 +100,8 @@
     await wait(900);
     const items = () => applyFill.collect(applyFill.formOf() || form);
     const read = () => items().map((item) => [item.label, applyFill.valueNow(item)]).filter(([, value]) => value);
+    const lost = await applyFill.look();
+    if (lost.length) return needs('page-answer', 'The page did not keep an answer.', lost);
     const plan = read(), ours = new Set(report.filled.map((each) => each.value));
     const open = report.left.filter((each) => each.required || each.byPage);
     const later = items().filter((item) => item.required && item.kind !== 'file' && !applyFill.valueNow(item) && !open.some((each) => each.el === item.el));   // questions that came up after an answer
