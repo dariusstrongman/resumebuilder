@@ -78,7 +78,7 @@ async function walk(e, width) {
   }, { hash: '#feed' });
 
   await visit('free', async (t, w, at) => {
-    at('closed'); await loaded(t); const id = await t.js("document.querySelector('.jf-job').dataset.id"); gone.add('https://jobs.example.com/' + (id === '3000' ? 'x' : id - 1000)); await d.sql('update job_feed_jobs set checked_at = null');
+    at('closed'); await loaded(t); if (!phone) await whole(t); const id = await t.js("document.querySelector('.jf-job').dataset.id"); gone.add('https://jobs.example.com/' + (id === '3000' ? 'x' : id - 1000)); await d.sql('update job_feed_jobs set checked_at = null');
     if (phone) await t.click('.jf-job'); else { await t.go(w.url + '/account.html#feed'); await t.js('location.reload()'); await new Promise((r) => setTimeout(r, 300)); await t.ready(); } await t.until("document.querySelector('.jf-closed')"); ok(N + 'closed: said plainly, no buttons to apply', /has closed/.test(await t.text('.jf-one')) && !(await t.seen('.jf-bar'))); await shot(t, 'closed');
     await t.click('.jf-closed .jf-second'); await loaded(t); ok(N + 'and another job takes its place', (await rows(t)) === 3 && !(await t.js(`!!document.querySelector('.jf-job[data-id="${id}"]')`)));
   }, { hash: '#feed' });

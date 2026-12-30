@@ -142,20 +142,20 @@
     function canTake(j) { return !!(ap() && list.pro && list.resumes.length && !sent[j.id] && ap().takes(j.system)); }
     function forApply(j) { return { feed: j.id, title: j.title, company: j.company, place: where(j), pay: pay(j) || '', system: j.system, strong: j.total >= 4 && j.have / j.total >= .8 && !j.level, make: function (how) { return ready(j, how && how.resume); } }; }
     function rowOf(j) {
-      var b = button('jf-job', null, function () { choose(j.id, true); }), quick = canTake(j) && ap().quick(j.system); b.dataset.id = j.id; if (!phone()) b.setAttribute('aria-current', j.id === open ? 'true' : 'false');
-      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed')), fits(j), add(el('span', 'jf-when'), quick ? el('span', 'jf-quick', 'Few questions') : null, document.createTextNode(posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : ''))));
+      var b = button('jf-job', null, function () { choose(j.id, true); }), few = ap() && list.pro ? el('span', 'jf-quick', 'Few questions') : null; if (few) few.hidden = true; b.dataset.id = j.id; if (!phone()) b.setAttribute('aria-current', j.id === open ? 'true' : 'false');
+      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed')), fits(j), add(el('span', 'jf-when'), few, document.createTextNode(posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : ''))));
       if (!ap() || !list.pro) return b;
       var r = el('div', 'jf-row'), t = el('label', 'jf-tick'), c = el('input'), go = button('jf-go', 'Apply', function () { if (ap().stand(j.id)) ap().open(j.id); else ap().press(forApply(j)); }); r.dataset.row = j.id; c.type = 'checkbox'; c.setAttribute('aria-label', 'Pick ' + j.title + ' at ' + j.company);
-      c.addEventListener('change', function () { if (!ap().tick(forApply(j), c.checked)) c.checked = false; }); add(r, add(t, c), b, go); how(r, j); return r;
+      c.addEventListener('change', function () { if (!ap().tick(forApply(j), c.checked)) c.checked = false; r.classList.toggle('is-on', c.checked); }); if (!phone() && j.id === open) r.classList.add('is-current'); add(r, add(t, c), b, go); how(r, j); return r;
     }
     // how one row stands: only what is different is touched, so a press shows at once, however long the list is
     function how(r, j) {
       var s = ap().stand(j.id), can = canTake(j), c = r.querySelector('.jf-tick input'), go = r.querySelector('.jf-go'), words = s ? s.word : 'Apply', kind = s ? s.kind : '', on = ap().picked(j.id), label = s ? s.word + '. ' + j.title + ' at ' + j.company : 'Apply to ' + j.title + ' at ' + j.company;
       if (go.textContent !== words) go.textContent = words; if (go.dataset.kind !== kind) go.dataset.kind = kind; if (go.getAttribute('aria-label') !== label) go.setAttribute('aria-label', label);
-      go.hidden = !s && !can; c.disabled = !!s || !can; c.parentNode.classList.toggle('is-off', c.disabled); if (c.checked !== on) c.checked = on;
+      r.querySelector('.jf-quick').hidden = !!s || !can || !ap().quick(j.system); go.hidden = !s && !can; c.disabled = !!s || !can; c.parentNode.classList.toggle('is-off', c.disabled); if (c.checked !== on) c.checked = on; r.classList.toggle('is-on', on);
     }
-    function paint() {
-      if (!list || editing || !ap()) return; var by = {}; list.jobs.forEach(function (j) { by[j.id] = j; }); host.querySelectorAll('.jf-row').forEach(function (r) { var j = by[r.dataset.row]; if (j) how(r, j); });
+    function paint(only) {      // only: the numbers of the jobs that changed, or nothing for all
+      if (!list || editing || !ap()) return; var by = {}; list.jobs.forEach(function (j) { by[j.id] = j; }); (only ? only.map(function (id) { return by[id] && host.querySelector('.jf-row[data-row="' + id + '"]'); }).filter(Boolean) : [].slice.call(host.querySelectorAll('.jf-row'))).forEach(function (r) { var j = by[r.dataset.row]; if (j) how(r, j); });
       var bar = host.querySelector('.jf-bar'), d = open && jobs[open] && jobs[open].data, s = open && ap().stand(open), now = s ? s.word + s.why : String(!!(d && canFill(d))); if (bar && d && by[open] && bar.dataset.now !== now) { var had = bar.contains(document.activeElement), url = link(d.job.url), fresh = actions(by[open], d, url, picked[open] || d.best); bar.replaceWith(fresh); if (had) { var f = fresh.querySelector('button,a'); if (f) f.focus({ preventScroll: true }); } }
     }
     // the first of the list that we can fill in, one for each company, close enough to their level
@@ -185,7 +185,7 @@
     // ================================================================ one job
     function choose(id) {
       if (phone()) { top = root.scrollY; root.location.hash = '#feed/' + id; return; }
-      open = id; host.querySelectorAll('.jf-job').forEach(function (b) { b.setAttribute('aria-current', +b.dataset.id === id ? 'true' : 'false'); });
+      open = id; host.querySelectorAll('.jf-job').forEach(function (b) { b.setAttribute('aria-current', +b.dataset.id === id ? 'true' : 'false'); if (b.parentNode.dataset.row) b.parentNode.classList.toggle('is-current', +b.dataset.id === id); });
       var one = host.querySelector('.jf-one'); detail(one, id); if (one.getBoundingClientRect().top < 0) one.scrollIntoView({ block: 'start' });
     }
     function tags(title, items, cls) {
@@ -266,7 +266,7 @@
         b.disabled = false; b.textContent = words;
       }); }
       var how = ap() && ap().stand(j.id); bar.dataset.now = how ? how.word + how.why : String(!!(url && pro && resume && o.store && canFill(r)));
-      if (how) return add(bar, add(el('div', 'jf-now'), el('b', 'ap__state ap__state--' + how.kind, how.word), el('span', '', how.why)), how.sent ? null : add(main, button(how.check ? 'submit-btn' : 'jf-second', how.check ? 'Look at it' : 'See your applications', function () { ap().open(j.id); })));
+      if (how) return add(bar, add(el('div', 'jf-now'), el('b', 'ap__state ap__state--' + how.kind, how.word), el('span', '', how.why)), how.sent ? null : add(main, button(how.check ? 'submit-btn' : 'jf-second', how.check ? 'Look at it' : 'See your applications', function () { if (!phone() || how.check) return ap().open(j.id); root.location.hash = '#feed'; setTimeout(function () { ap().open(j.id); }, 80); })));
       if (url && pro && resume && o.store && canFill(r)) return add(bar, add(main, button('submit-btn', 'Apply', function () { ap().press(forApply(j)); }), el('span', 'jf-small', 'We fill it in. You look it over and press Send.')), r.job.state === 'unknown' ? el('p', 'jf-small', 'Check it\u2019s still open: we could not tell from here.') : null);
       if (!url) add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()));
       else if (!pro) { add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()), out('jf-second', 'Open the application', url)); if (promise()) under.append(el('p', 'jf-small', 'Pro fills it in for you.')); }
@@ -308,7 +308,7 @@
       },
       stale: function () { seen = false; },
       // for assets/apply.js: where it draws, and what it needs from the list
-      line: line, tray: tray, paint: paint, best: best, again: again
+      line: line, tray: tray, paint: paint, best: best, empty: function () { return !!(list && !list.jobs.length); }, again: again
     };
   }
   root.ATSJobFeed = { mount: mount };

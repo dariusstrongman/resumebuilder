@@ -1,0 +1,87 @@
+{
+ "rows": 185,
+ "out": [
+  {
+   "what": "(a bare button, for comparison)",
+   "times": 7,
+   "middle": 30,
+   "worst": 67,
+   "the browser's own number": 32,
+   "its worst": 64
+  },
+  {
+   "what": "tick a job",
+   "times": 7,
+   "middle": 106,
+   "worst": 160,
+   "the browser's own number": 80,
+   "its worst": 104
+  },
+  {
+   "what": "Apply to my picks (7 jobs)",
+   "times": 1,
+   "middle": 110,
+   "worst": 110,
+   "the browser's own number": 112,
+   "its worst": 112
+  },
+  {
+   "what": "Apply on one job",
+   "times": 7,
+   "middle": 100,
+   "worst": 128,
+   "the browser's own number": 88,
+   "its worst": 128
+  },
+  {
+   "what": "How it sends",
+   "times": 4,
+   "middle": 73,
+   "worst": 81,
+   "the browser's own number": 80,
+   "its worst": 80
+  },
+  {
+   "what": "See all",
+   "times": 4,
+   "middle": 70,
+   "worst": 80,
+   "the browser's own number": 72,
+   "its worst": 80
+  },
+  {
+   "what": "open what needs you",
+   "times": 1,
+   "middle": 132,
+   "worst": 132,
+   "the browser's own number": 64,
+   "its worst": 64
+  },
+  {
+   "what": "answer Yes",
+   "times": 1,
+   "middle": 120,
+   "worst": 120,
+   "the browser's own number": 72,
+   "its worst": 72
+  },
+  {
+   "what": "Send, the next one is there",
+   "times": 7,
+   "middle": 79,
+   "worst": 106,
+   "the browser's own number": 80,
+   "its worst": 112
+  },
+  {
+   "what": "Stop everything",
+   "times": 1,
+   "middle": 78,
+   "worst": 78,
+   "the browser's own number": 56,
+   "its worst": 56
+  }
+ ],
+ "taps": 9,
+ "each": 231
+}

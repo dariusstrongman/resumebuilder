@@ -1356,7 +1356,7 @@
         // Applying from here (assets/apply.js): off until window.ATS_APPLY holds the address of our apply server.
         if (window.ATS_APPLY && isPro && canUse && !jobStore.failed) try {
             await Promise.all(['apply-calls', 'apply'].map(function(name) { return new Promise(function(yes, no) { var j = document.createElement('script'); j.src = '/assets/' + name + '.js?v=1230b'; j.onload = yes; j.onerror = no; document.head.append(j); }); }));
-            applying = ATSApply.mount({ card: feed.line, tray: feed.tray, view: document.getElementById('applyHost'), feed: { best: feed.best, again: feed.again }, store: jobStore, say: say, paint: feed.paint, onChange: function() { jobsPage.draw(); },
+            applying = ATSApply.mount({ card: feed.line, tray: feed.tray, view: document.getElementById('applyHost'), feed: { best: feed.best, again: feed.again, empty: feed.empty }, store: jobStore, say: say, paint: feed.paint, onChange: function() { jobsPage.draw(); },
                 resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, paper: function(node, x) { return ATSPaper.pages(node, x); },
                 calls: ATSApplyCalls.make({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } }) });
         } catch (eApply) { applying = null; }

@@ -80,17 +80,19 @@
 
 /* one job in the list when applying from here is on: tick, the job, Apply */
 .jf-why{display:block;margin-top:2px;color:var(--ink-2);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jf-job>.jf-m{display:block;margin-top:2px;font-size:14px}
-.jf-quick{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:6px;background:var(--tint);color:var(--ink-2);font-weight:600;font-size:13px}
-.jf-grid--apply{grid-template-columns:minmax(0,430px) minmax(0,1fr)}.jf-row{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) auto;border-bottom:1px solid var(--line)}.jf-row:last-child{border-bottom:0}
+.jf-quick:not([hidden]){display:inline-block}.jf-quick{margin-right:8px;padding:1px 8px;border-radius:6px;background:var(--tint);color:var(--ink-2);font-weight:600;font-size:13px}
+.jf-grid--apply{grid-template-columns:minmax(0,430px) minmax(0,1fr)}.jf-row{content-visibility:auto;contain-intrinsic-size:auto 136px;position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) auto;border-bottom:1px solid var(--line)}.jf-row:last-child{border-bottom:0}
 .jf-row .jf-job{border-bottom:0;padding:15px 6px 15px 0}.jf-row:hover{background:var(--tint)}.jf-row .jf-job:hover,.jf-row .jf-job[aria-current=true]{background:none;box-shadow:none}
-.jf-row:has(.jf-job[aria-current=true]){background:#EAF0FC;box-shadow:inset 4px 0 0 var(--act)}.jf-row:has(.jf-tick :checked){background:#FFF6E3}
+.jf-row.is-current{background:#EAF0FC;box-shadow:inset 4px 0 0 var(--act)}.jf-row.is-on{background:#FFF6E3}
 .jf-tick{display:flex;justify-content:center;padding-top:15px;cursor:pointer}.jf-tick.is-off{cursor:default}.jf-tick.is-off input{visibility:hidden}.dash .jf-tick input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--field);cursor:pointer}
 .jf-go{align-self:start;min-width:74px;min-height:44px;margin:12px 14px 0 4px;padding:0 13px;border:0;border-radius:var(--r-md);background:var(--act);color:var(--act-ink);font:700 14.5px/1.15 var(--f-text);cursor:pointer}.jf-go[hidden]{display:none}.jf-go:active{transform:translateY(1px)}
 .jf-go[data-kind=wait],.jf-go[data-kind=run]{background:var(--tint);color:var(--ink-2)}.jf-go[data-kind=you]{background:var(--field);color:#fff}.jf-go[data-kind=sent]{background:var(--ok-soft);color:#14593A}.jf-go[data-kind=ask]{background:#FFF0CF;color:#6B4300}.jf-go[data-kind=bad]{background:var(--bad-soft);color:var(--bad)}
 .jf-now{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:14px;color:var(--ink-2)}.jf-now:last-child{margin:0}
 
 /* applying from here (assets/apply.js), off */
-.jf-how:empty{display:none}html[data-tab=feed]{overflow-anchor:none}
+.jf-how:empty{display:none}html[data-tab=feed]{overflow-anchor:none}.ck__done .ck__sending:empty{display:none}
+@media (max-width:900px){.jf-how:has(~.jf-body>.is-one){display:none}}      /* a job alone on a phone: how it stands is under it */
+
 .ap-card{padding:20px 24px 8px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
 .ap-card__head{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;min-height:56px}.ap-card__head>div:first-child{min-width:0}.dash .ap-card h2{margin:0;font:700 20px/1.3 var(--f-text)}.ap-card__head p{max-width:70ch;margin:2px 0 0;color:var(--ink-2)}.ap-card__head .jf-acts{flex:none}
 .ap-card__foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin-top:14px;border-top:1px solid var(--line)}.ap-card__foot .jf-plain{padding:0}.ap-today{color:var(--ink-2);font-size:15px;font-variant-numeric:tabular-nums}.ap-today b{color:var(--ink)}

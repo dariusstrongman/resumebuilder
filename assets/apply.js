@@ -42,7 +42,7 @@
     document.addEventListener('pointerdown', function () { pointer = touched = true; }, true); document.addEventListener('keydown', function () { pointer = false; touched = true; }, true);
 
     function card(id) { return jobs.filter(function (x) { return x.id === id; })[0] || null; }
-    function ofFeed(feed) { return jobs.filter(function (x) { return x.feed !== undefined && String(x.feed) === String(feed); })[0] || null; }
+    function ofFeed(feed) { if (ofFeed.of !== jobs) { ofFeed.of = jobs; ofFeed.map = new Map(); jobs.forEach(function (x) { if (x.feed !== undefined && !ofFeed.map.has(String(x.feed))) ofFeed.map.set(String(x.feed), x); }); } return ofFeed.map.get(String(feed)) || null; }
     function by(states) { return jobs.filter(function (x) { return states.indexOf(x.state) >= 0; }); }
     function ready() { return jobs.filter(function (x) { return x.state === 'check' && !busy[x.id]; }); }
     function stopped(x) { return x.state === 'needs you' && x.code === 'stopped'; }
@@ -71,11 +71,13 @@
         jobs.forEach(function (x) { if (busy[x.id] === 'send' && x.state !== 'check') delete busy[x.id]; var p = x.feed !== undefined && mine.get(String(x.feed)); if (p && p.id === x.id) mine.delete(String(x.feed)); });
         for (var i = 0; i < jobs.length; i++) { var j = jobs[i].state === 'sent' && o.store.get(jobs[i].id); if (j && j.stage === 'saved') { try { await o.store.save(j.id, { stage: 'applied' }); } catch (e) {} } }
         var first = !loaded; loaded = true; if (first) readKept(); if (first || JSON.stringify(was) !== JSON.stringify(jobs)) changed(); else draw();
-      } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'You were signed out. Sign in again to see where they stand.' : lost(e) ? 'No connection right now. What we already have is safe, and nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; changed(); }
+      } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where they stand.' : lost(e) ? 'No connection right now. What we already have is safe, and nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; changed(); }
       if (view === 'check') refresh();
       if (!document.hidden && !signedOut && (missed ? missed < 20 : by(ONTHEWAY).length || Object.keys(busy).length)) timer = setTimeout(look, missed ? Math.min(60000, EVERY * missed) : EVERY);
     }
-    function changed() { draw(); o.paint(); clearTimeout(changed.t); if (o.onChange) changed.t = setTimeout(o.onChange, 60); }      // My jobs is behind another tab: it can come a moment later
+    function changed(feeds) { o.paint(feeds); soon(); clearTimeout(changed.t); if (o.onChange) changed.t = setTimeout(o.onChange, 60); }      // My jobs is behind another tab: it can come a moment later
+    // what was pressed changes in this very frame; the card above follows in the next one
+    function soon() { if (soon.on) return; soon.on = true; root.requestAnimationFrame(function () { setTimeout(function () { if (soon.on) draw(); }); }); setTimeout(function () { if (soon.on) draw(); }, 250); }
     async function readKept() { keptState = 'wait'; try { var a = await o.calls.answers(); kept = (Array.isArray(a.answers) ? a.answers : []).filter(function (k) { return k && k.ask && typeof k.answer === 'string'; }); keptState = 'ok'; } catch (e) { keptState = 'bad'; } if (view === 'answers') answers(); }
 
     // ================================================================ Apply: the press shows at once, the hand-over happens behind it, one job after the other
@@ -83,7 +85,7 @@
     function hand(list) {
       list = list.filter(function (j) { var p = mine.get(String(j.feed)), x = ofFeed(j.feed); return !(p && p.state === 'queued') && !(x && !stopped(x)); });
       if (!list.length) return false; if (left() < 1) { o.say(limitWords(), null, true); return false; }
-      list.slice(0, left()).forEach(function (j) { var x = j.old ? card(j.old) : ofFeed(j.feed); if (x) jobs = jobs.filter(function (z) { return z !== x; }); mine.set(String(j.feed), { job: j, state: 'queued', why: '', old: x ? x.id : '', resume: useResume, tailor: tailor }); }); changed(); setTimeout(work); return true;
+      list.slice(0, left()).forEach(function (j) { var x = j.old ? card(j.old) : ofFeed(j.feed); if (x) jobs = jobs.filter(function (z) { return z !== x; }); mine.set(String(j.feed), { job: j, state: 'queued', why: '', old: x ? x.id : '', resume: useResume, tailor: tailor }); }); changed(list.map(function (j) { return String(j.feed); })); root.requestAnimationFrame(function () { setTimeout(work); }); setTimeout(work, 250); return true;
     }
     async function work() {
       if (working || paused) return; working = true; var p;
@@ -95,13 +97,13 @@
           Object.assign(a, { tailor: p.tailor, approvedAt: Date.now(), mode: 'review', strong: !!p.job.strong, show: { place: String(p.job.place || '').slice(0, 100), pay: String(p.job.pay || '').slice(0, 100), feed: p.job.feed } }); p.id = a.id;
           var r = await o.calls.hand(a, o.facts ? o.facts() : {}); if (gone()) { await o.calls.stop(); continue; }       // Stop was pressed while this one was on its way
           var no = (r.refused || [])[0]; p.made = null;
-          if (no || !r.ok) { var reason = no ? no.reason : r.reason; if (reason === 'busy') { mine.delete(key); look(); continue; } p.state = 'failed'; p.why = NO[reason] || 'Our server could not take this one. Nothing was sent.'; }
+          if (no || !r.ok) { var reason = no ? no.reason : r.reason; if (reason === 'busy') { mine.delete(key); look(); continue; } p.state = 'failed'; p.over = /^(duplicate|company-limit|server-off|chrome-only|site)$/.test(reason); p.why = NO[reason] || 'Our server could not take this one. Nothing was sent.'; }
           else { mine.delete(key); jobs = (r.jobs || []).concat(jobs.filter(function (z) { return z.id !== a.id; })); }
         } catch (e) {
           if (gone()) continue;
           if (/signed-out/.test(e.message)) { p.state = 'failed'; p.made = null; p.why = NO.link; signedOut = true; }
           else if (lost(e)) { paused = true; p.why = 'No connection. It goes on by itself when you are back online. Keep this page open.'; setTimeout(function () { if (paused) { paused = false; work(); } }, 8000); }
-          else { p.state = 'failed'; p.made = null; p.why = e.message === 'closed' ? NO.closed : e.message === 'resume' ? 'This resume has no text we can use. Choose another one.' : 'It could not be handed over. Nothing was sent.'; }
+          else { p.state = 'failed'; p.made = null; p.over = e.message === 'closed'; p.why = e.message === 'closed' ? NO.closed : e.message === 'resume' ? 'This resume has no text we can use. Choose another one.' : 'It could not be handed over. Nothing was sent.'; }
         }
         changed();
       }
@@ -110,7 +112,7 @@
     root.addEventListener('online', function () { paused = false; work(); look(); }); root.addEventListener('offline', draw);
     root.addEventListener('beforeunload', function (e) { if (line_().length) { e.preventDefault(); e.returnValue = ''; } });
     async function stop() {
-      if (stopping) return; stopping = true; var had = Array.from(mine.entries()).filter(function (x) { return x[1].state === 'queued'; }), going = by(['sending']).length + Object.keys(busy).filter(function (k) { return busy[k] === 'send'; }).length; had.forEach(function (x) { mine.delete(x[0]); }); changed();
+      if (stopping) return; stopping = true; var stopB = o.card.querySelector('[data-key=stop]'); if (stopB) stopB.textContent = 'Stopping'; var had = Array.from(mine.entries()).filter(function (x) { return x[1].state === 'queued'; }), going = by(['sending']).length + Object.keys(busy).filter(function (k) { return busy[k] === 'send'; }).length; had.forEach(function (x) { mine.delete(x[0]); }); changed();
       try { var a = await o.calls.stop(); if (!a.ok) throw new Error('server'); stopping = false; busy = {}; o.say(going ? 'Stopped. ' + n(going, 'application was', 'applications were') + ' already going out. The list shows how ' + (going === 1 ? 'it' : 'they') + ' ended.' : 'Stopped. Nothing more goes out.'); await look(); }
       catch (e) { stopping = false; draw(); o.say('Stop did not reach our server. ' + (signedOut ? NO.link : 'Check your connection and press Stop again.'), [['Stop again', stop]], true); }
     }
@@ -127,7 +129,7 @@
     function clear() { picks.clear(); tray(); draw(); o.paint(); }
     function tray() {
       var t = o.tray, k = picks.size; html.toggleAttribute('data-picks', !!k); if (!k) { t.hidden = true; return; }
-      if (!t.firstChild) { t.className = 'ap-tray'; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Your picks'); add(t, add(el('div', 'ap-tray__in'), add(el('p'), el('b'), el('span', '', EARLY)), button('jf-plain', 'Clear', clear), button('submit-btn', 'Apply to my picks', function () { var list = Array.from(picks.values()); picks.clear(); tray(); hand(list); var f = o.card.querySelector('[data-key]'); if (f) f.focus({ preventScroll: true }); }, 'applyPicks'))); t.querySelector('b').setAttribute('role', 'status'); }
+      if (!t.firstChild) { t.className = 'ap-tray'; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Your picks'); add(t, add(el('div', 'ap-tray__in'), add(el('p'), el('b'), el('span', '', EARLY)), button('jf-plain', 'Clear', clear), button('submit-btn', 'Apply to my picks', function () { var list = Array.from(picks.values()); picks.clear(); tray(); if (!hand(list)) o.paint(); var f = o.card.querySelector('[data-key]'); if (f) f.focus({ preventScroll: true }); }, 'applyPicks'))); t.querySelector('b').setAttribute('role', 'status'); }
       t.hidden = false; t.querySelector('b').textContent = n(k, 'job') + ' picked';
     }
     function chooser() {
@@ -139,6 +141,7 @@
 
     // ================================================================ the card over the list
     function draw() {
+      soon.on = false;
       var had = o.card.contains(document.activeElement) && document.activeElement.dataset.key, d = el('section', 'ap-card'); d.setAttribute('aria-label', 'Your applications'); fill(d);
       var need = ready().length + yours().length; if (loaded && need !== told) { if (told >= 0 && need > told) live.textContent = n(need, 'application needs', 'applications need') + ' you.'; told = need; }
       if (d.innerHTML === shown && o.card.firstChild) return; shown = d.innerHTML; var was = below(), inside = o.card.contains(document.activeElement) && document.activeElement !== document.body; o.card.replaceChildren(d); if (!inside) steady(d, was); if (had) { var f = o.card.querySelector('[data-key="' + had + '"]') || o.card.querySelector('[data-key]'); if (f) f.focus({ preventScroll: true }); }
@@ -153,15 +156,15 @@
       else if ((off || trouble) && !(off && mine.size)) { h.textContent = off ? 'You are offline' : signedOut ? 'You were signed out' : 'Your applications did not load'; p.textContent = off ? 'What we already have is safe. This page goes on when you are back.' : trouble; if (signedOut) { var a = el('a', 'jf-second', 'Sign in'); a.href = '/login.html'; a.dataset.key = 'in'; acts.append(a); } else if (!off) acts.append(button('jf-second', 'Try again', function (b) { b.textContent = 'Trying'; look(); }, 'retry')); }
       else {
         var need = r.length + y_.length, full = today && left() < 1;
-        h.textContent = need ? n(need, 'application needs', 'applications need') + ' you' : moving ? 'We are filling in ' + (moving === 1 ? 'your application' : moving + ' applications') : full ? 'That is all for today' : any ? 'Nothing waits for you' : 'Press Apply on a job';
-        p.textContent = full && !need && !moving ? 'You can apply again tomorrow.' : [wait && wait + ' waiting', run && run + ' filling in', sent && sent + ' sent today'].filter(Boolean).join(' \u00b7 ') || (any ? need ? 'Nothing goes out before you press Send.' : 'Pick more jobs whenever you like.' : 'We fill in the form, you look it over and press Send. ' + EARLY);
+        var none = !any && o.feed.empty(); h.textContent = none ? 'Your applications' : need ? n(need, 'application needs', 'applications need') + ' you' : moving ? 'We are filling in ' + (moving === 1 ? 'your application' : moving + ' applications') : full ? 'That is all for today' : any ? 'Nothing waits for you' : 'Press Apply on a job';
+        p.textContent = none ? 'Nothing is on its way.' : full && !need && !moving ? 'You can apply again tomorrow.' : [wait && wait + ' waiting', run && run + ' filling in', sent && sent + ' sent today'].filter(Boolean).join(' \u00b7 ') || (any ? need ? 'Nothing goes out before you press Send.' : 'Pick more jobs whenever you like.' : 'We fill in the form, you look it over and press Send. ' + EARLY);
         if (r.length) acts.append(button('submit-btn', r.length === 1 ? 'Look at it' : 'Go through ' + r.length, function () { check_(); }, 'check'));
         if (moving || stopping) acts.append(button('jf-second ap-stop', stopping ? 'Stopping' : 'Stop everything', stop, 'stop'));
         if (!need && !moving && !full && left() > 0) { var best = o.feed.best(Math.min(5, left())); if (!best || best.length > 1) acts.append(button('jf-second' + (best ? '' : ' is-early'), 'Tick my best ' + (best ? best.length : 5), function () { (o.feed.best(Math.min(5, left())) || []).forEach(function (j) { tick(j, true); }); o.paint(); var f = o.tray.querySelector('[data-key=applyPicks]'); if (f) f.focus({ preventScroll: true }); }, 'best')); }
       }
       add(head, add(text, h, p), acts); d.append(head);
       var rows = Array.from(mine.values()).filter(function (z) { return z.state === 'failed'; }).map(fromMine), more = Array.from(mine.values()).filter(function (z) { return z.state === 'queued'; }).map(fromMine), stops = jobs.filter(function (x) { return stopped(x) && !back[x.id]; });
-      var list = all ? rows.concat(y_.map(item), r.map(item), more, by(['working', 'sending', 'queued']).map(item), stops.map(item), by(['sent']).map(item)) : rows.concat(y_.map(item), stops.map(item)), most = all === 'every' ? Infinity : all ? 20 : 2;
+      var list = all ? rows.concat(y_.map(item), r.map(item), more, by(['working', 'sending', 'queued']).map(item), stops.map(item), by(['sent']).map(item)) : rows.concat(stops.map(item), y_.map(item)), most = all === 'every' ? Infinity : all ? 20 : 2;
       if (list.length) { var ul = el('ul', 'ap__list'); list.slice(0, most).forEach(function (x) { ul.append(x); }); d.append(ul); }
       if (list.length > most) d.append(button('jf-plain', all ? 'Show ' + (list.length - most) + ' more' : (list.length - most) + ' more ' + (list.length - most === 1 ? 'needs' : 'need') + ' a look', function () { all = all ? 'every' : true; draw(); }, 'more'));
       if (today) foot.append(add(el('span', 'ap-today'), el('b', '', today.sent + ' of ' + today.limit), document.createTextNode(' today')));
@@ -175,7 +178,7 @@
       return add(f, el('p', '', 'In every way, an open question, a text to agree to, a signature or a sign-in waits for you.'));
     }
     function shell(id, title, w, reason) { var li = el('li', 'ap__item'); li.dataset.job = id; return add(li, add(el('div', 'ap__what'), el('b', '', title), el('span', 'ap__state ap__state--' + w[1], w[0]), reason && el('p', '', reason))); }
-    function fromMine(p) { var li = shell(p.id || '', name(p.job), WORDS[p.state], p.why || 'It is in line. We start in a moment.'), key = String(p.job.feed); if (p.state === 'failed') add(li, add(el('div', 'jf-acts'), button('jf-second', 'Try again', function () { mine.delete(key); hand([p.job]); }, 'try' + key), button('jf-plain', 'Take it out', function () { mine.delete(key); changed(); }, 'out' + key))); return li; }
+    function fromMine(p) { var li = shell(p.id || '', name(p.job), WORDS[p.state], p.why || 'It is in line. We start in a moment.'), key = String(p.job.feed); if (p.state === 'failed') add(li, add(el('div', 'jf-acts'), p.over ? null : button('jf-second', 'Try again', function () { mine.delete(key); hand([p.job]); }, 'try' + key), button('jf-plain', 'Take it out', function () { mine.delete(key); changed(); }, 'out' + key))); return li; }
     function item(x) {
       var w = word(x), li = shell(x.id, name(x), w, why(x)), j = o.store.get(x.id), url = safe(x.link || (j && j.url)), acts = el('div', 'jf-acts'), k = x.id;
       if (busy[x.id]) return li;
@@ -221,7 +224,8 @@
     }
     function next() { line = line.filter(function (id) { return id !== now; }); now = line[0] || ''; check(true); }
     // after a tap, the next open one comes into sight if it is not. Never for the keyboard: there the focus leads
-    function onward(x, from) { if (!pointer) return; var open = openLeft(x), at = [].slice.call(o.view.querySelectorAll('[data-spot]')), i = at.findIndex(function (f) { return f.dataset.spot === from; }), f = at.slice(i + 1).filter(function (z) { return open.indexOf(z.dataset.spot) >= 0; })[0], foot = o.view.querySelector('.ck__foot'); if (f && foot && f.getBoundingClientRect().bottom > foot.getBoundingClientRect().top) f.scrollIntoView({ block: 'center', behavior: gently() }); }
+    function onward(x, from) { if (pointer) setTimeout(function () { if (view === 'check' && now === x.id) follow(x, from); }, 90); }
+    function follow(x, from) { var open = openLeft(x), at = [].slice.call(o.view.querySelectorAll('[data-spot]')), i = at.findIndex(function (f) { return f.dataset.spot === from; }), f = at.slice(i + 1).filter(function (z) { return open.indexOf(z.dataset.spot) >= 0; })[0], foot = o.view.querySelector('.ck__foot'); if (f && foot && f.getBoundingClientRect().bottom > foot.getBoundingClientRect().top) f.scrollIntoView({ block: 'center', behavior: gently() }); }
 
     function choice(id, options, value, set) {
       var r = el('div', 'ap__opts' + (options.length === 2 && options.join('').length < 24 ? ' ap__opts--two' : '')); options.forEach(function (v) { var l = el('label'), i = el('input'); i.type = 'radio'; i.name = id; i.value = v; i.checked = v === value; i.addEventListener('change', function () { set(v); }); r.append(add(l, i, el('span', '', v))); }); return r;
