@@ -1047,7 +1047,7 @@ function upsellFromGrader(mode) {
     track('grader_upsell_click', lastScore !== null ? { score: lastScore, variant: GRADER_EMAIL_VARIANT } : { variant: GRADER_EMAIL_VARIANT });
 
     if (!uploadZone && window.ATSHandoff) {
-        var go = function() { location.assign('/tailor.html'); };
+        var go = function() { location.assign('/tailor/'); };   // the workspace asks before it replaces a different draft
         if (!text && !file) return go();
         window.ATSHandoff.putTailor({ source: 'grader', mode: mode, resumeText: text,
             file: file || null, fileName: file?.name || '', at: Date.now() }).then(go, go);

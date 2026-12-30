@@ -55,8 +55,8 @@ for (const [who, withEmail] of [['code', true], ['code', false], ['pro', true]])
   const note = (await page.locator('[data-tailor-error]').innerText()).trim();
   ok(withEmail ? /emailed/i.test(note) : /Keep this page open/i.test(note) && !/email/i.test(note), tag + ' the message after leaving fits', note);
   release();
-  await page.waitForSelector('dialog.tailor-progress[open]', { timeout: 8000 }).catch(() => {});
-  const reopened = await page.locator('dialog.tailor-progress[open]').count();
+  await page.waitForSelector('.tp-last', { timeout: 8000 }).catch(() => {});
+  const reopened = await page.locator('.tp-last').count(), popped = await page.locator('dialog.tailor-progress[open]').count();
   const saved = await page.evaluate(() => Object.entries(sessionStorage).filter(([k]) => k.startsWith('atshack:tailor:result:')).map(([, v]) => v).join(''));
   ok(orders === 1, tag + ' one order sent', orders);
   ok(reopened === 1 && popped === 0 && saved.includes('Finished late'), tag + ' the late answer waits behind the small note, saved, and opens nothing by itself', { reopened, saved: saved.slice(0, 60) });

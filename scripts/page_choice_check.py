@@ -150,6 +150,18 @@ def run(browser, base, width):
         p.page.evaluate("(t)=>ATSHandoff.putTailor({source:'grader',mode:'tailor',resumeText:t,at:Date.now()})", LONG); p.page.reload(); p.page.wait_for_timeout(1100)
         test(f"from the grader ({'2 picked before' if first else 'nothing picked'})", (p.pick(), p.say()[:7]), (first or "1", "2 pages"))
         out.append(("no script errors", not p.errors, p.errors, []))
+    # the grader's own button: never replaces a different draft without asking, and brings its own choice of tailor or clean up
+    GRADED = LONG.replace("\n", " \n", 1) + "\nGraded copy"
+    def graded(p, mode):
+        p.open("/resume-grader.html"); p.page.evaluate("([t,m])=>{window._graderResumeText=t;upsellFromGrader(m)}", [GRADED, mode]); p.page.wait_for_url("**/tailor/"); p.page.wait_for_timeout(1300)
+        return p.page.locator(".handoff-choice[open]")
+    now = "()=>{const seen=document.querySelector('main').innerText+[...document.querySelectorAll('main textarea')].map(t=>t.value);return [seen.includes('Graded copy'),document.querySelector('[name=resumeMode]:checked').value]}"
+    p = new(); test("grader button, no draft: loads without asking", (graded(p, "").count(), p.page.evaluate(now)), (0, [True, "tailor"]))
+    p = new(); test("grader button for a clean up: Clean up is picked", (graded(p, "cleanup").count(), p.page.evaluate(now)), (0, [True, "cleanup"]))
+    p = new(); p.open("/tailor/"); p.paste(LONG); p.fill(); p.page.wait_for_timeout(600); box = graded(p, "cleanup")
+    test("grader button over a different draft: asks first", (box.count(), "graded" in box.inner_text(), p.page.evaluate(now)), (1, True, [False, "tailor"]))
+    box.get_by_text("Keep what").click(); p.page.wait_for_timeout(500); test("   keep leaves the draft alone", p.page.evaluate(now), [False, "tailor"])
+    box = graded(p, ""); box.get_by_text("Use the graded resume").click(); p.page.wait_for_timeout(700); test("   use brings the graded one", (p.page.evaluate(now), p.errors), ([True, "tailor"], []))
     return out
 
 

@@ -60,7 +60,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
   const email = typeof body.user_email === 'string' ? body.user_email.trim() : '';
   const dialog = document.createElement('dialog');
   dialog.className = 'tailor-progress';
-  dialog.setAttribute('autofocus', '');
+  dialog.tabIndex = -1;
   dialog.setAttribute('aria-labelledby', 'tp-title');
   dialog.innerHTML = `
     <header class="tp-head">
@@ -162,6 +162,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
   window.addEventListener('atshack:tailor-late', onLate);
   document.body.append(dialog);
   dialog.showModal();
+  dialog.focus({ preventScroll: true });     // the window itself, so no ring is drawn around the sheet until someone tabs to it
   const waiting = window.ATSPaper.wait(paper, { text: original, file });
   if (pending) {
     say(tailoring ? 'Writing your resume for this job.' : 'Cleaning up your wording and layout.');

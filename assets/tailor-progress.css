@@ -27,12 +27,14 @@
 .tp-head h2 { margin: 0; color: var(--tp-navy); font: 600 25px/1.15 var(--f-disp, Newsreader, Georgia, serif); letter-spacing: -.01em; }
 .tp-status { min-height: 22px; margin: 6px 0 0; color: var(--tp-muted); font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
 .tp-stage { box-sizing: border-box; height: calc(100dvh - 40px - 92px - 76px); min-height: 260px; padding: 22px 26px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; background: #e9edf4; }
+.tailor-progress:focus { outline: none; }
 .tp-stage:focus-visible { outline: 3px solid var(--focus, #ffb547); outline-offset: -3px; }
 .tp-paper { max-width: 620px; margin: 0 auto; }
 .tp-fail { margin: 14px 26px 0; }
 .tp-foot { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 10px; box-sizing: border-box; min-height: 76px; padding: 12px 26px; background: #fff; border-top: 1px solid #e3e7f0; }
 .tp-downloads { display: flex; flex-wrap: wrap; gap: 8px; margin-right: auto; }
 .tp-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-height: 46px; box-sizing: border-box; padding: 0 16px; border: 1px solid #c4cfe0; border-radius: 10px; background: #fff; color: var(--tp-navy); cursor: pointer; text-decoration: none; font: 700 14.5px/1.2 var(--f-text, Figtree, system-ui, sans-serif); }
+@media (min-width: 621px) { .tp-downloads .tp-button:nth-last-child(n+4), .tp-downloads .tp-button:nth-last-child(n+4) ~ .tp-button { padding: 0 9px; } }
 .tp-button:hover { border-color: var(--tp-navy); }
 .tp-button:focus-visible { outline: 3px solid var(--focus, #ffb547); outline-offset: 2px; }
 .tp-download:first-child { background: #ffb547; border-color: #ffb547; }
@@ -52,6 +54,7 @@
   .tp-foot { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; min-height: 122px; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); }
   .tp-downloads { margin: 0; }
   .tp-downloads .tp-button { flex: 1 1 0; padding: 0 8px; }
+  .tp-downloads .tp-button:nth-last-child(n+3), .tp-downloads .tp-button:nth-last-child(n+3) ~ .tp-button { flex-basis: 40%; min-height: 44px; }
   .tp-fail { margin: 12px 14px 0; }
   .tp-more { padding: 16px 14px 20px; }
 }

@@ -532,17 +532,18 @@ window.addEventListener('atshack:tailor-finished', () => setError(''));
 const lastRun = pendingRunNote();
 if (lastRun) setError(lastRun);
 
-function chooseBuilderResume() {
+// The Builder and the grader bring a resume; the posting check (assets/posting-match.js) brings a posting and maybe a resume.
+function chooseIncoming(checked, graded) {
   const dialog = document.createElement('dialog');
   dialog.className = 'handoff-choice';
   dialog.setAttribute('aria-labelledby', 'handoff-choice-title');
   dialog.setAttribute('aria-describedby', 'handoff-choice-description');
   dialog.innerHTML = `
-    <h2 id="handoff-choice-title">Use your Builder resume?</h2>
-    <p id="handoff-choice-description">You already have a resume on this page. Which one should we use?</p>
+    <h2 id="handoff-choice-title">${checked ? 'Use what you just checked?' : graded ? 'Use the resume you just graded?' : 'Use your Builder resume?'}</h2>
+    <p id="handoff-choice-description">${checked ? 'You already have a draft on this page. Using the new one replaces it.' : 'You already have a resume on this page. Which one should we use?'}</p>
     <div class="handoff-choice-actions">
       <button type="button" class="btn btn--out" value="keep" autofocus>Keep what's here</button>
-      <button type="button" class="btn btn--main" value="builder">Use my Builder resume</button>
+      <button type="button" class="btn btn--main" value="builder">${checked ? 'Use what I checked' : graded ? 'Use the graded resume' : 'Use my Builder resume'}</button>
     </div>`;
   for (const button of dialog.querySelectorAll('button')) {
     button.addEventListener('click', () => dialog.close(button.value));
@@ -569,25 +570,29 @@ function chooseBuilderResume() {
     setError('That resume is over 50,000 characters. Paste a shorter version.', cv);
     return;
   }
-  if (!value && !fileOnly) return;
+  const posting = incoming.source === 'tools' && typeof incoming.job === 'string' ? incoming.job.trim() : '';
+  if (!value && !fileOnly && !posting) return;
+  const graded = incoming.source === 'grader';
 
   const normalize = (resume) => resume?.trim().replace(/\s+/g, ' ') || '';
   const incomingText = normalize(value);
   const hasDifferentResume = [text, displayText, editor.hidden ? '' : cv.value]
-    .map(normalize).some((resume) => resume && resume !== incomingText);
+    .map(normalize).some((resume) => resume && (incomingText || fileOnly) && resume !== incomingText);
+  const hasDifferentPosting = posting && normalize(job.value) && normalize(job.value) !== normalize(posting);
   let returnFocus;
-  if (hasDifferentResume) {
+  if (hasDifferentResume || hasDifferentPosting) {
     returnFocus = document.activeElement === document.body
       ? (!editor.hidden ? cv : select(preview.hidden ? '[data-cv-swap]' : '[data-edit-text]'))
       : document.activeElement;
-    if (!await chooseBuilderResume()) {
+    if (!await chooseIncoming(!!posting, graded)) {
       returnFocus.focus({ preventScroll: true });
       return;
     }
   }
 
-  if (incoming.mode !== 'cleanup') {
-    select('[name="resumeMode"][value="tailor"]').checked = true;
+  if (graded) window._checkoutSource = 'grader';
+  if (incoming.mode !== 'cleanup' || graded) {
+    select(`[name="resumeMode"][value="${incoming.mode === 'cleanup' ? 'cleanup' : 'tailor'}"]`).checked = true;
     window.applyModeUI();
     applyMode();
   }
@@ -596,16 +601,29 @@ function chooseBuilderResume() {
     readFile(incoming.file).catch(() => {});
     return;
   }
+  if (posting) {
+    job.value = posting;
+    job.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!value) {
+      saveDraft();
+      select(text ? '#userEmail' : '[data-cv-swap]').focus({ preventScroll: true });
+      return;
+    }
+  }
   editIntent++;
   importing = false;
   recoveringAsPaste = false;
   resumeStatus.textContent = '';
-  originalFile = null;
-  fileName = '';
+  originalFile = (posting || graded) && incoming.file || null;
+  fileName = originalFile?.name || '';
   text = value;
   displayText = value;
   renderResume();
   saveDraft();
+  if (posting) {
+    email.focus({ preventScroll: true });
+    return;
+  }
   const focusTarget = returnFocus?.getClientRects().length
     ? returnFocus : (job.disabled ? select('[data-edit-text]') : job);
   focusTarget.focus({ preventScroll: true });
