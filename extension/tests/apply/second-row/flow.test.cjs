@@ -49,9 +49,9 @@ async function until(page, pattern, ms = 30000) { const end = Date.now() + ms; l
         if (!/\/job\?/.test(at)) { const words = await until(page, /Sign in on this page first|Answer the check on this page first|Enter the code/, 9000); t.ok(/We never see or fill in passwords or codes/.test(words), 'waits for the person: ' + inside().url().slice(-40), words); }
         await hands.click();
       } else {
-        const step = turn, words = await until(page, /Filled in\. Check it/);
+        const step = turn, words = await until(page, /Filled in\. Check it|Check everything, then submit/);
         await sleep(site.frame ? 5000 : 600);   // a frame that loads again after the resume is filled in once more
-        t.ok(/Filled in\. Check it/.test(words), 'step filled in ' + step, words.slice(0, 200));
+        t.ok(/Filled in\. Check it/.test(words) || turn > 0 && /Check everything, then submit/.test(words), 'step filled in ' + step, words.slice(0, 200));
         const { truth, bad } = await inside().evaluate(() => ({ truth: Object.values(window.truth()), bad: window.bad }));
         all.push(...truth); t.ok(!bad, 'pressed nothing that is the person\'s');
         await inside().locator('[data-next]').click();

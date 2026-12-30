@@ -76,7 +76,7 @@ const until = async (page, pattern, ms = 15000) => { const end = Date.now() + ms
     await page.evaluate(() => { window.finish(); window.go(); });
     await sleep(4500);
     truth = await page.evaluate(() => window.truth());
-    t.ok(!Object.values(truth).some((value) => value && !/^(Fairlane High School|high school.*)$/i.test(value)) && await page.evaluate(() => window.sent) === 0, 'the next step: today\'s engine leaves jobs and schools to the person, and sends nothing', truth);
+    t.ok(truth['experienceData[0].companyName'] === 'Bluebell Manor' && truth['experienceData[0].fromTo.startDate'] === '11/2020' && !truth['experienceData[0].fromTo.endDate'] && truth['educationData[0].schoolName'] === 'Fairlane High School' && truth['educationData[0].fromTo.endDate'] === '2017' && !truth['educationData[0].fieldOfStudy'] && await page.evaluate(() => window.sent) === 0, 'the next step: the job and the school of the resume are in, the job goes on, and nothing is sent', truth);
     await page.goto(`${PH}/apply?jobSeqNo=BSMBSZUSR9999EXTERNALENUS`); await sleep(2500);
     t.ok(await panel(page) === '', 'another job in the same tab gets nothing');
     await page.close();

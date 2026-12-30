@@ -138,7 +138,7 @@
   const answers = applyAnswers.maker({ given: job.answers, facts: job.facts, here: job.about, company: job.company, country: job.country, state: me.state, city: me.city });
   const fill = async () => {
     report = await applyFill.run({ form, me, resume: job.resume, letter: job.letter, answers, saved: job.saved || {} });
-    if (site.isSend && !report.filled.length && !report.left.length) return show('Check everything, then submit', make('p', { textContent: 'Read the whole page. Only you send it.' }));   // the last page of a form in steps
+    if (site.isSend && !site.next?.(form) && !report.filled.length && !report.left.length) return show('Check everything, then submit', make('p', { textContent: 'Read the whole page. Only you send it.' }));   // the last page of a form in steps
     list();
   };
   await fill();
