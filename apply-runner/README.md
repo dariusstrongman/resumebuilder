@@ -90,7 +90,10 @@ sh apply-runner/test/run.sh         all runner tests, about 3 minutes
 sh apply-runner/test/no-way-out.sh node apply-runner/test/bench.mjs --jobs=200 --slots=50
 ```
 
-The final full run is still going; its result comes with the next commit.
+Last run, on this state with the newest engine merged in:
+
+- **Runner:** all 81 checks good.
+- **Extension:** 101 of 104 test files pass, so the shared engine still works as before. The three others (`reader button`, `reader resume`, `reader handoff`) fail in the same way on the code from before my change on this machine. They test the job reader, which I did not touch. The likely reason is the older Playwright here (1.63 instead of 1.66); I did not prove that.
 
 ## What went wrong, and what I found
 

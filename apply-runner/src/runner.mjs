@@ -28,7 +28,10 @@ export class Runner {
   sweep() {
     for (const each of fs.existsSync(this.temp) ? fs.readdirSync(this.temp) : []) {
       const folder = path.join(this.temp, each);
-      try { process.kill(+fs.readFileSync(path.join(folder, 'pid'), 'utf8'), 0); } catch (error) { if (error.code !== 'EPERM') fs.rmSync(folder, { recursive: true, force: true }); }
+      try { process.kill(+fs.readFileSync(path.join(folder, 'pid'), 'utf8'), 0); } catch (error) {
+        const young = error.code === 'ENOENT' && Date.now() - (fs.statSync(folder, { throwIfNoEntry: false })?.mtimeMs || 0) < 60000;   // no number yet: a runner that is starting this very moment
+        if (error.code !== 'EPERM' && !young) fs.rmSync(folder, { recursive: true, force: true });
+      }
     }
   }
   get folder() { return path.join(this.temp, this.name); }
