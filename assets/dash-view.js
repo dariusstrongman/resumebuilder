@@ -15,9 +15,9 @@
     function inside() { try { return frame && frame.contentWindow && frame.contentWindow.ATSEditor || null; } catch (e) { return null; } }
     function dirty() { var e = inside(); return !!(e && e.dirty()); }
     function show(id) {
-      if (!open) { y = root.scrollY; focus = document.activeElement; }
-      open = id; sure = false; words.textContent = 'Back to ' + o.back(); ask.hidden = true; back.hidden = false;
-      [].forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); }); document.body.style.overflow = ''; document.body.style.paddingRight = '';
+      var first = !open; if (first) y = root.scrollY; open = id; sure = false; words.textContent = 'Back to ' + o.back(); ask.hidden = true; back.hidden = false;
+      [].forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); }); if (first) focus = document.activeElement;      /* after closing: the row that opened the window, not the button inside it */
+      document.body.style.overflow = ''; document.body.style.paddingRight = '';
       frame = el('iframe', 'view__frame'); frame.title = 'Edit resume'; frame.addEventListener('load', function () { wait.remove(); }); frame.src = '/dashboard/edit/?id=' + encodeURIComponent(id) + '&in=dash';
       stage.replaceChildren(wait, frame); o.host.hidden = false; html.setAttribute('data-view', 'edit'); root.scrollTo(0, 0); back.focus({ preventScroll: true });
     }
