@@ -1,0 +1,418 @@
+{
+ "apploi-01": {
+  "url": "https://apply-jobs.apploi.com/job/900001",
+  "from": "first",
+  "job": "Certified Nursing Assistant (CNA), home care",
+  "apply": "full",
+  "resumeRequired": true,
+  "template": "CNA/HHA Screening Questions",
+  "questionsOnRecord": 5,
+  "questions": [
+   {
+    "id": 11,
+    "type": "SingleChoice",
+    "label": "Are you a certified CNA or HHA?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   },
+   {
+    "id": 12,
+    "type": "Text",
+    "label": "CNA License/Certification Number",
+    "guess": true
+   },
+   {
+    "id": 13,
+    "type": "Calendar",
+    "label": "CNA certification expiration date",
+    "guess": true
+   },
+   {
+    "id": 14,
+    "type": "TimeAvailability",
+    "label": "When are you available to work?",
+    "guess": true
+   },
+   {
+    "id": 15,
+    "type": "SingleChoice",
+    "label": "Do you have reliable transportation to work?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   }
+  ]
+ },
+ "apploi-02": {
+  "url": "https://apply-jobs.apploi.com/job/900002",
+  "from": "first",
+  "job": "LPN, staffing agency",
+  "apply": "full",
+  "resumeRequired": true,
+  "template": "Non-Nursing Quick Apply (Non NY)",
+  "questionsOnRecord": 2,
+  "questions": [
+   {
+    "id": 21,
+    "type": "SingleChoice",
+    "label": "Which state issued your LPN license?",
+    "options": [
+     "New York",
+     "Pennsylvania",
+     "Virginia",
+     "Washington"
+    ],
+    "guess": true
+   },
+   {
+    "id": 22,
+    "type": "Text",
+    "label": "LPN license number",
+    "guess": true
+   }
+  ]
+ },
+ "apploi-03": {
+  "url": "https://apply-jobs.apploi.com/job/900003",
+  "from": "first",
+  "job": "Licensed Practical Nurse (LPN), skilled nursing",
+  "apply": "quick",
+  "resumeRequired": true,
+  "template": "none",
+  "questionsOnRecord": 0,
+  "questions": []
+ },
+ "apploi-04": {
+  "url": "https://apply-jobs.apploi.com/job/900004",
+  "from": "first",
+  "job": "Behavioral Health RN, hospital",
+  "apply": "full",
+  "resumeRequired": true,
+  "template": "Screening - HR Application",
+  "questionsOnRecord": 13,
+  "questions": [
+   {
+    "id": 41,
+    "type": "Text",
+    "label": "RN License Number",
+    "guess": true
+   },
+   {
+    "id": 42,
+    "type": "Text",
+    "label": "RN License State",
+    "guess": true
+   },
+   {
+    "id": 43,
+    "type": "Calendar",
+    "label": "RN License Expiration Date",
+    "guess": true
+   },
+   {
+    "id": 44,
+    "type": "MultipleChoice",
+    "label": "Which shifts can you work?",
+    "options": [
+     "Day",
+     "Evening",
+     "Night",
+     "Weekend"
+    ],
+    "multi": true,
+    "guess": true
+   },
+   {
+    "id": 45,
+    "type": "Calendar",
+    "label": "Date available to start",
+    "guess": true
+   },
+   {
+    "id": 46,
+    "type": "SingleChoice",
+    "label": "Are you legally authorized to work in the United States?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   },
+   {
+    "id": 47,
+    "type": "SingleChoice",
+    "label": "Will you now or in the future require sponsorship for employment visa status?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   },
+   {
+    "id": 48,
+    "type": "SingleChoice",
+    "label": "Have you ever been convicted of a felony?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   },
+   {
+    "id": 49,
+    "type": "Text",
+    "label": "What is your desired hourly rate?",
+    "guess": true
+   },
+   {
+    "id": 50,
+    "type": "Text",
+    "label": "Supervisor name and phone number",
+    "optional": true,
+    "guess": true
+   },
+   {
+    "id": 51,
+    "type": "SingleChoice",
+    "label": "Are you 18 years of age or older?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   },
+   {
+    "id": 52,
+    "type": "Text",
+    "label": "I certify that my answers are true. Type your full name.",
+    "guess": true
+   },
+   {
+    "id": 53,
+    "type": "Signature",
+    "label": "Applicant signature",
+    "guess": true
+   }
+  ]
+ },
+ "apploi-05": {
+  "url": "https://apply-jobs.apploi.com/job/900005",
+  "from": "first",
+  "job": "CNA / STNA, skilled nursing",
+  "apply": "full",
+  "resumeRequired": true,
+  "template": "CNA/STNA",
+  "questionsOnRecord": 4,
+  "questions": [
+   {
+    "id": 61,
+    "type": "SingleChoice",
+    "label": "Is your CNA certification active and in good standing?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   },
+   {
+    "id": 62,
+    "type": "Text",
+    "label": "License number",
+    "guess": true
+   },
+   {
+    "id": 63,
+    "type": "Text",
+    "label": "State of licensure",
+    "guess": true
+   },
+   {
+    "id": 64,
+    "type": "TimeAvailability",
+    "label": "Please select the days and times you can work",
+    "guess": true
+   }
+  ]
+ },
+ "apploi-06": {
+  "url": "https://apply-jobs.apploi.com/job/900006",
+  "from": "first",
+  "job": "Occupational Therapist Assistant, staffing agency",
+  "apply": "full",
+  "resumeRequired": true,
+  "template": "Occupational Therapist Assistant Screening",
+  "questionsOnRecord": 1,
+  "questions": [
+   {
+    "id": 71,
+    "type": "SingleChoice",
+    "label": "Do you hold an active COTA license in California?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   }
+  ]
+ },
+ "apploi-07": {
+  "url": "https://apply-jobs.apploi.com/job/900007",
+  "from": "first",
+  "job": "CNA, nursing home",
+  "apply": "quick",
+  "resumeRequired": false,
+  "template": "Quick Apply",
+  "questionsOnRecord": 0,
+  "questions": []
+ },
+ "apploi-08": {
+  "url": "https://apply-jobs.apploi.com/job/900008",
+  "from": "first",
+  "job": "Dietary Aide, PRN",
+  "apply": "full",
+  "resumeRequired": true,
+  "template": "Ancillary Quick Apply",
+  "questionsOnRecord": 1,
+  "questions": [
+   {
+    "id": 81,
+    "type": "MultipleChoice",
+    "label": "What type of work are you looking for?",
+    "options": [
+     "Full Time",
+     "Part Time",
+     "PRN"
+    ],
+    "guess": true
+   }
+  ]
+ },
+ "apploi-09": {
+  "url": "https://apply-jobs.apploi.com/job/900009",
+  "from": "second",
+  "job": "Medication Aide, senior living",
+  "apply": "full",
+  "resumeRequired": true,
+  "template": "Quick Apply",
+  "questionsOnRecord": 3,
+  "questions": [
+   {
+    "id": 91,
+    "type": "SingleChoice",
+    "label": "Do you have your medication aide certification?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   },
+   {
+    "id": 92,
+    "type": "Slider",
+    "label": "How comfortable are you giving medication? (0 to 100)",
+    "guess": true
+   },
+   {
+    "id": 93,
+    "type": "TimeAvailability",
+    "label": "When are you available to work?",
+    "optional": true,
+    "guess": true
+   }
+  ]
+ },
+ "apploi-10": {
+  "url": "https://apply-jobs.apploi.com/job/900010",
+  "from": "second",
+  "job": "Certified Home Health Aide",
+  "apply": "full",
+  "resumeRequired": false,
+  "template": "Screening Questions",
+  "questionsOnRecord": 4,
+  "questions": [
+   {
+    "id": 101,
+    "type": "SingleChoice",
+    "label": "Do you have a valid driver's license?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   },
+   {
+    "id": 102,
+    "type": "Text",
+    "label": "Please list your certifications with their numbers",
+    "guess": true
+   },
+   {
+    "id": 103,
+    "type": "SingleChoice",
+    "label": "Have you received the COVID-19 vaccine?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   },
+   {
+    "id": 104,
+    "type": "Video",
+    "label": "Tell us about yourself in one minute",
+    "optional": true,
+    "guess": true
+   }
+  ]
+ },
+ "apploi-11": {
+  "url": "https://apply-jobs.apploi.com/job/900011",
+  "from": "second",
+  "job": "Registered Behavior Technician (RBT)",
+  "apply": "full",
+  "resumeRequired": false,
+  "template": "Registered Behavior Technician (RBT)",
+  "questionsOnRecord": 2,
+  "questions": [
+   {
+    "id": 111,
+    "type": "Text",
+    "label": "RBT certification number",
+    "optional": true,
+    "guess": true
+   },
+   {
+    "id": 112,
+    "type": "SingleChoice",
+    "label": "Will you work without needing visa sponsorship, now and later?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "guess": true
+   }
+  ]
+ },
+ "apploi-12": {
+  "url": "https://apply-jobs.apploi.com/job/900012",
+  "from": "second",
+  "job": "Unit Manager, rehabilitation and nursing",
+  "apply": "full",
+  "resumeRequired": true,
+  "template": "Med Tech",
+  "questionsOnRecord": 1,
+  "questions": [
+   {
+    "id": 121,
+    "type": "Text",
+    "label": "What is your license number and the state that issued it?",
+    "guess": true
+   }
+  ]
+ }
+}

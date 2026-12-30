@@ -1,0 +1,180 @@
+{
+"adp-01": {"url": "https://workforcenow.adp.com/mascsr/applicant/mdf/recruitment/postLogin.html?cid=harbor-1&ccId=19000101_000001&lang=en_US&jobId=5001", "from": "first", "job": "Warehouse Associate", "pages": [
+ {"step": "personal", "title": "Personal Information", "fields": [
+  {"id": "personalInfomationFirstName", "kind": "prefilled", "label": "First Name", "required": true},
+  {"id": "personalInfomationMiddleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfomationLastName", "kind": "prefilled", "label": "Last Name", "required": true},
+  {"id": "personalInfomationEmail", "kind": "readonly", "label": "Email", "required": true},
+  {"id": "personalInfomationMobileNumberError", "kind": "prefilled", "label": "Mobile Number", "required": true},
+  {"id": "personalInfomationMobileNumberErrorMessage", "kind": "text", "label": "Home Phone Number", "required": false, "start": "+1"},
+  {"id": "PersonalAddress_country", "kind": "react", "label": "Country", "required": true, "options": ["Canada", "United States", "United States Minor Outlying Islands"]},
+  {"id": "PersonalAddress_address_line1", "kind": "text", "label": "Address Line 1", "required": true, "maxLength": 30},
+  {"id": "PersonalAddress_address_line2", "kind": "text", "label": "Address Line 2", "required": false, "maxLength": 30},
+  {"id": "PersonalAddress_city", "kind": "text", "label": "City", "required": true},
+  {"id": "PersonalAddress_state", "kind": "list", "label": "State / Territory", "required": true, "options": ["DC - District of Columbia", "IL - Illinois", "OR - Oregon", "TX - Texas", "VA - Virginia", "WA - Washington", "WV - West Virginia"], "after": "PersonalAddress_country"},
+  {"id": "PersonalAddress_postalCode", "kind": "text", "label": "Zip Code", "required": true},
+  {"id": "PersonalAddress_county", "kind": "text", "label": "County", "required": false}
+ ]},
+ {"step": "resume", "title": "Resume", "fields": [
+  
+ ]},
+ {"step": "questions", "title": "Questions", "fields": [
+  {"id": "question_0", "kind": "sdfradio", "label": "Are you legally authorized to work in the United States?", "required": true, "options": ["Yes", "No"]},
+  {"id": "question_1", "kind": "sdfradio", "label": "Do you have reliable transportation to work?", "required": true, "options": ["Yes", "No"]},
+  {"id": "question_2", "kind": "sdfselect", "label": "Which shift do you prefer?", "required": true, "options": ["Day", "Night"]},
+  {"id": "commentTextArea", "kind": "textarea", "label": "Do you want to tell us anything else about yourself?", "required": false},
+  {"id": "desiredSalary", "kind": "sdfradio", "label": "What is your desired salary?", "required": false, "options": ["Annually", "Hourly"]},
+  {"id": "desiredSalaryId", "kind": "text", "label": "Desired salary amount", "required": false}
+ ]},
+ {"step": "selfid", "title": "Voluntary Self-ID", "fields": [
+  {"id": "vsidGender", "kind": "react", "label": "Gender", "required": false, "options": ["Male", "Female", "I decline to say"]},
+  {"id": "vsidEthinicity", "kind": "react", "label": "Ethnicity", "required": false, "options": ["Hispanic or Latino", "Not Hispanic or Latino"]}
+ ]},
+ {"step": "review", "title": "Review Your Application", "fields": [
+  
+ ]},
+ {"step": "attest", "title": "Self-Attest & Submit", "fields": [
+  {"id": "self_att_agree_chk", "kind": "checkbox", "label": "Yes, I agree to sign electronically.", "required": true},
+  {"id": "electronicSignature", "kind": "text", "label": "Please type your full name.", "required": true}
+ ]}
+]},
+"adp-02": {"url": "https://workforcenow.adp.com/mascsr/applicant/mdf/recruitment/postLogin.html?cid=harbor-2&ccId=19000101_000001&lang=en_US&jobId=5002", "from": "first", "job": "Registered Nurse", "pages": [
+ {"step": "personal", "title": "Personal Information", "fields": [
+  {"id": "personalInfomationFirstName", "kind": "prefilled", "label": "First Name", "required": true},
+  {"id": "personalInfomationMiddleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfomationLastName", "kind": "prefilled", "label": "Last Name", "required": true},
+  {"id": "personalInfomationEmail", "kind": "readonly", "label": "Email", "required": true},
+  {"id": "personalInfomationMobileNumberError", "kind": "prefilled", "label": "Mobile Number", "required": true},
+  {"id": "personalInfomationMobileNumberErrorMessage", "kind": "text", "label": "Home Phone Number", "required": false, "start": "+1"},
+  {"id": "PersonalAddress_country", "kind": "react", "label": "Country", "required": true, "options": ["Canada", "United States", "United States Minor Outlying Islands"]},
+  {"id": "PersonalAddress_address_line1", "kind": "text", "label": "Address Line 1", "required": true, "maxLength": 30},
+  {"id": "PersonalAddress_address_line2", "kind": "text", "label": "Address Line 2", "required": false, "maxLength": 30},
+  {"id": "PersonalAddress_city", "kind": "text", "label": "City", "required": true},
+  {"id": "PersonalAddress_state", "kind": "list", "label": "State / Territory", "required": true, "options": ["DC - District of Columbia", "IL - Illinois", "OR - Oregon", "TX - Texas", "VA - Virginia", "WA - Washington", "WV - West Virginia"], "after": "PersonalAddress_country"},
+  {"id": "PersonalAddress_postalCode", "kind": "text", "label": "Zip Code", "required": true},
+  {"id": "PersonalAddress_county", "kind": "text", "label": "County", "required": false}
+ ]},
+ {"step": "resume", "title": "Resume", "fields": [
+  
+ ]},
+ {"step": "questions", "title": "Questions", "fields": [
+  {"id": "question_0", "kind": "text", "label": "RN License Number", "required": true},
+  {"id": "question_1", "kind": "text", "label": "RN License Expiration Date", "required": true, "date": true},
+  {"id": "question_2", "kind": "textarea", "label": "Why do you want to work here?", "required": true},
+  {"id": "question_3", "kind": "sdfradio", "label": "Will you be able to work in the US without a visa, now and later?", "required": true, "options": ["Yes", "No"]}
+ ]},
+ {"step": "selfid", "title": "Voluntary Self-ID", "fields": [
+  {"id": "vsidGender", "kind": "react", "label": "Gender", "required": false, "options": ["Male", "Female", "I decline to say"]},
+  {"id": "vsidEthinicity", "kind": "react", "label": "Ethnicity", "required": false, "options": ["Hispanic or Latino", "Not Hispanic or Latino"]}
+ ]},
+ {"step": "review", "title": "Review Your Application", "fields": [
+  
+ ]},
+ {"step": "attest", "title": "Self-Attest & Submit", "fields": [
+  {"id": "self_att_agree_chk", "kind": "checkbox", "label": "Yes, I agree to sign electronically.", "required": true},
+  {"id": "electronicSignature", "kind": "text", "label": "Please type your full name.", "required": true}
+ ]}
+]},
+"adp-03": {"url": "https://workforcenow.adp.com/mascsr/applicant/mdf/recruitment/postLogin.html?cid=harbor-3&ccId=19000101_000001&lang=en_US&jobId=5003", "from": "first", "job": "Receptionist", "pages": [
+ {"step": "personal", "title": "Personal Information", "fields": [
+  {"id": "personalInfomationFirstName", "kind": "prefilled", "label": "First Name", "required": true},
+  {"id": "personalInfomationMiddleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfomationLastName", "kind": "prefilled", "label": "Last Name", "required": true},
+  {"id": "personalInfomationEmail", "kind": "readonly", "label": "Email", "required": true},
+  {"id": "personalInfomationMobileNumberError", "kind": "prefilled", "label": "Mobile Number", "required": true},
+  {"id": "personalInfomationMobileNumberErrorMessage", "kind": "text", "label": "Home Phone Number", "required": false, "start": "+1"},
+  {"id": "PersonalAddress_country", "kind": "react", "label": "Country", "required": true, "options": ["Canada", "United States", "United States Minor Outlying Islands"]},
+  {"id": "PersonalAddress_address_line1", "kind": "text", "label": "Address Line 1", "required": true, "maxLength": 30},
+  {"id": "PersonalAddress_address_line2", "kind": "text", "label": "Address Line 2", "required": false, "maxLength": 30},
+  {"id": "PersonalAddress_city", "kind": "text", "label": "City", "required": true},
+  {"id": "PersonalAddress_state", "kind": "list", "label": "State / Territory", "required": true, "options": ["DC - District of Columbia", "IL - Illinois", "OR - Oregon", "TX - Texas", "VA - Virginia", "WA - Washington", "WV - West Virginia"], "after": "PersonalAddress_country"},
+  {"id": "PersonalAddress_postalCode", "kind": "text", "label": "Zip Code", "required": true},
+  {"id": "PersonalAddress_county", "kind": "text", "label": "County", "required": false}
+ ]},
+ {"step": "resume", "title": "Resume", "fields": [
+  
+ ]},
+ {"step": "selfid", "title": "Voluntary Self-ID", "fields": [
+  {"id": "vsidGender", "kind": "react", "label": "Gender", "required": false, "options": ["Male", "Female", "I decline to say"]},
+  {"id": "vsidEthinicity", "kind": "react", "label": "Ethnicity", "required": false, "options": ["Hispanic or Latino", "Not Hispanic or Latino"]}
+ ]},
+ {"step": "review", "title": "Review Your Application", "fields": [
+  
+ ]},
+ {"step": "attest", "title": "Self-Attest & Submit", "fields": [
+  {"id": "self_att_agree_chk", "kind": "checkbox", "label": "Yes, I agree to sign electronically.", "required": true},
+  {"id": "electronicSignature", "kind": "text", "label": "Please type your full name.", "required": true}
+ ]}
+]},
+"adp-04": {"url": "https://workforcenow.adp.com/mascsr/applicant/mdf/recruitment/postLogin.html?cid=harbor-4&ccId=19000101_000001&lang=en_US&jobId=5004", "from": "second", "job": "LPN", "pages": [
+ {"step": "personal", "title": "Personal Information", "fields": [
+  {"id": "personalInfomationFirstName", "kind": "prefilled", "label": "First Name", "required": true},
+  {"id": "personalInfomationMiddleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfomationLastName", "kind": "prefilled", "label": "Last Name", "required": true},
+  {"id": "personalInfomationEmail", "kind": "readonly", "label": "Email", "required": true},
+  {"id": "personalInfomationMobileNumberError", "kind": "prefilled", "label": "Mobile Number", "required": true},
+  {"id": "personalInfomationMobileNumberErrorMessage", "kind": "text", "label": "Home Phone Number", "required": false, "start": "+1"},
+  {"id": "PersonalAddress_country", "kind": "react", "label": "Country", "required": true, "options": ["Canada", "United States", "United States Minor Outlying Islands"]},
+  {"id": "PersonalAddress_address_line1", "kind": "text", "label": "Address Line 1", "required": true, "maxLength": 30},
+  {"id": "PersonalAddress_address_line2", "kind": "text", "label": "Address Line 2", "required": false, "maxLength": 30},
+  {"id": "PersonalAddress_city", "kind": "text", "label": "City", "required": true},
+  {"id": "PersonalAddress_state", "kind": "list", "label": "State / Territory", "required": true, "options": ["DC - District of Columbia", "IL - Illinois", "OR - Oregon", "TX - Texas", "VA - Virginia", "WA - Washington", "WV - West Virginia"], "after": "PersonalAddress_country"},
+  {"id": "PersonalAddress_postalCode", "kind": "text", "label": "Zip Code", "required": true},
+  {"id": "PersonalAddress_county", "kind": "text", "label": "County", "required": false}
+ ]},
+ {"step": "resume", "title": "Resume", "fields": [
+  
+ ]},
+ {"step": "questions", "title": "Questions", "fields": [
+  {"id": "question_0", "kind": "text", "label": "LPN license number", "required": true},
+  {"id": "question_1", "kind": "textarea", "label": "LPN license state", "required": true},
+  {"id": "question_2", "kind": "text", "label": "Date available to start", "required": true, "date": true},
+  {"id": "question_3", "kind": "sdfradio", "label": "Have you ever been convicted of a felony?", "required": true, "options": ["Yes", "No"]},
+  {"id": "commentTextArea", "kind": "textarea", "label": "Do you want to tell us anything else about yourself?", "required": false}
+ ]},
+ {"step": "review", "title": "Review Your Application", "fields": [
+  
+ ]},
+ {"step": "attest", "title": "Self-Attest & Submit", "fields": [
+  {"id": "self_att_agree_chk", "kind": "checkbox", "label": "Yes, I agree to sign electronically.", "required": true},
+  {"id": "electronicSignature", "kind": "text", "label": "Please type your full name.", "required": true}
+ ]}
+]},
+"adp-05": {"url": "https://workforcenow.adp.com/mascsr/applicant/mdf/recruitment/postLogin.html?cid=harbor-5&ccId=19000101_000001&lang=en_US&jobId=5005", "from": "second", "job": "Driver", "pages": [
+ {"step": "personal", "title": "Personal Information", "fields": [
+  {"id": "personalInfomationFirstName", "kind": "prefilled", "label": "First Name", "required": true},
+  {"id": "personalInfomationMiddleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfomationLastName", "kind": "prefilled", "label": "Last Name", "required": true},
+  {"id": "personalInfomationEmail", "kind": "readonly", "label": "Email", "required": true},
+  {"id": "personalInfomationMobileNumberError", "kind": "prefilled", "label": "Mobile Number", "required": true},
+  {"id": "personalInfomationMobileNumberErrorMessage", "kind": "text", "label": "Home Phone Number", "required": false, "start": "+1"},
+  {"id": "PersonalAddress_country", "kind": "react", "label": "Country", "required": true, "options": ["Canada", "United States", "United States Minor Outlying Islands"]},
+  {"id": "PersonalAddress_address_line1", "kind": "text", "label": "Address Line 1", "required": true, "maxLength": 30},
+  {"id": "PersonalAddress_address_line2", "kind": "text", "label": "Address Line 2", "required": false, "maxLength": 30},
+  {"id": "PersonalAddress_city", "kind": "text", "label": "City", "required": true},
+  {"id": "PersonalAddress_state", "kind": "list", "label": "State / Territory", "required": true, "options": ["DC - District of Columbia", "IL - Illinois", "OR - Oregon", "TX - Texas", "VA - Virginia", "WA - Washington", "WV - West Virginia"], "after": "PersonalAddress_country"},
+  {"id": "PersonalAddress_postalCode", "kind": "text", "label": "Zip Code", "required": true},
+  {"id": "PersonalAddress_county", "kind": "text", "label": "County", "required": false}
+ ]},
+ {"step": "resume", "title": "Resume", "fields": [
+  
+ ]},
+ {"step": "questions", "title": "Questions", "fields": [
+  {"id": "question_0", "kind": "text", "label": "Driver's license number", "required": true},
+  {"id": "question_1", "kind": "text", "label": "Years of driving experience", "required": false},
+  {"id": "desiredSalary", "kind": "sdfradio", "label": "What is your desired salary?", "required": false, "options": ["Annually", "Hourly"]},
+  {"id": "desiredSalaryId", "kind": "text", "label": "Desired salary amount", "required": false}
+ ]},
+ {"step": "selfid", "title": "Voluntary Self-ID", "fields": [
+  {"id": "vsidGender", "kind": "react", "label": "Gender", "required": false, "options": ["Male", "Female", "I decline to say"]},
+  {"id": "vsidEthinicity", "kind": "react", "label": "Ethnicity", "required": false, "options": ["Hispanic or Latino", "Not Hispanic or Latino"]}
+ ]},
+ {"step": "review", "title": "Review Your Application", "fields": [
+  
+ ]},
+ {"step": "attest", "title": "Self-Attest & Submit", "fields": [
+  {"id": "self_att_agree_chk", "kind": "checkbox", "label": "Yes, I agree to sign electronically.", "required": true},
+  {"id": "electronicSignature", "kind": "text", "label": "Please type your full name.", "required": true}
+ ]}
+]}
+}

@@ -1,0 +1,523 @@
+{
+"phenom-01": {"url": "https://jobs.harborco01.example/us/en/apply?jobSeqNo=HBRCUSR1001EXTERNALENUS", "from": "first", "trade": "logistics", "job": "Package Handler", "pages": [
+ {"step": "personalInformation", "title": "My information", "fields": [
+  {"id": "applicantSource", "kind": "select", "label": "How Did You Hear About Us?", "required": true, "options": ["Company Website", "Employee Referral", "Indeed", "LinkedIn"]},
+  {"id": "country", "kind": "select", "label": "Country", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "cntryFields.firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "cntryFields.lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "cntryFields.addressLine1", "kind": "text", "label": "Address Line 1", "required": true, "guess": true},
+  {"id": "cntryFields.city", "kind": "text", "label": "City", "required": true},
+  {"id": "cntryFields.region", "kind": "select", "label": "State", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington"], "guess": true},
+  {"id": "cntryFields.postalCode", "kind": "text", "label": "Postal Code", "required": true, "guess": true},
+  {"id": "email", "kind": "text", "label": "Email", "required": true, "maxLength": 254},
+  {"id": "deviceType", "kind": "select", "label": "Phone Device Type", "required": true, "options": ["Fax", "Landline", "Mobile"]},
+  {"id": "phoneWidget.countryPhoneCode", "kind": "select", "label": "Country Phone Code", "required": true, "options": ["Afghanistan (+93)", "Canada (+1)", "Mexico (+52)", "Puerto Rico (+1)", "United Kingdom (+44)", "United States Minor Outlying Islands (+1)", "United States of America (+1)"]},
+  {"id": "phoneWidget.phoneNumber", "kind": "text", "label": "Phone Number", "required": true, "maxLength": 20},
+  {"id": "emailAgreement", "kind": "checkbox", "label": "Notice and Communication Preferences By submitting your information, you acknowledge that: (A) you have read our Privacy Notice and (B) Harbor Co will send you transactional communications about your application via email", "required": false},
+  {"id": "smsOptIn", "kind": "checkbox", "label": "I agree to receive:", "required": false}
+ ]},
+ {"step": "workAndEducation", "title": "My experience", "fields": [
+  {"id": "experienceData", "kind": "group", "label": "Work experience", "entry": [
+    {"id": "title", "kind": "text", "label": "Job title", "required": true, "maxLength": 200},
+    {"id": "companyName", "kind": "text", "label": "Company", "required": true, "maxLength": 200},
+    {"id": "fromTo.startDate", "kind": "month", "label": "From", "required": true},
+    {"id": "fromTo.endDate", "kind": "month", "label": "To", "required": true},
+    {"id": "location", "kind": "text", "label": "Location", "required": false, "maxLength": 200},
+    {"id": "description", "kind": "textarea", "label": "Role description", "required": true}
+  ]},
+  {"id": "educationData", "kind": "group", "label": "Education", "entry": [
+    {"id": "schoolName", "kind": "text", "label": "School or University", "required": true, "maxLength": 200},
+    {"id": "degree", "kind": "select", "label": "Degree", "required": true, "options": ["High School Diploma or GED", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctorate"], "late": true},
+    {"id": "fieldOfStudy", "kind": "select", "label": "Field Of Study", "required": false, "options": ["Accounting", "Business Administration", "Economics", "Nursing", "Other"], "late": true},
+    {"id": "fromTo.startDate", "kind": "year", "label": "From", "required": false},
+    {"id": "fromTo.endDate", "kind": "year", "label": "To", "required": false}
+  ]},
+  {"id": "jsqData.QUESTIONNAIRE-3-101.a", "kind": "radio", "label": "Are you at least 18 years of age?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-101.b", "kind": "checkboxes", "label": "Which shifts can you work?", "required": true, "guess": true, "options": ["Day", "Twilight", "Night", "Sunrise"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-101.c", "kind": "radio", "label": "Can you lift up to 70 lbs with or without reasonable accommodation?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-101.d", "kind": "radio", "label": "Do you have reliable transportation to work?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-101.e", "kind": "text", "label": "What are your salary expectations?", "required": false, "guess": true}
+ ]},
+ {"step": "voluntaryInformation", "title": "Voluntary Disclosures", "fields": [
+  {"id": "termsAndConditions", "kind": "checkbox", "label": "Yes, I have read and consent to the terms and conditions.", "required": true}
+ ]},
+ {"step": "disabilityInformation", "title": "Self Identify", "fields": [
+  {"id": " languageChange", "kind": "select", "label": "Language", "required": true, "options": ["English", "Spanish"]}
+ ]}
+]},
+"phenom-02": {"url": "https://jobs.harborco02.example/us/en/apply?jobSeqNo=HBRCUSR1002EXTERNALENUS", "from": "first", "trade": "hospital", "job": "Registered Nurse, Clinic", "pages": [
+ {"step": "personalInformation", "title": "My Information", "fields": [
+  {"id": "applicantSource", "kind": "select", "label": "How did you hear about us?", "required": true, "options": ["Campus/University Recruiting", "Career Builder", "Connections to Success", "Corporate Website", "craigslist.org", "ExperiencedRN", "Facebook", "Glassdoor", "Google", "Handshake", "Hiring Event", "Indeed", "Instagram", "LinkedIn"]},
+  {"id": "previousWorkerForHostedApply", "kind": "radio", "label": "Have you previously worked for Harbor Co or one of its affiliates, either as an Employee or Contract Worker? CURRENT EMPLOYEES: Please do not continue with this application. Instead, please apply via the Internal Job Portal app", "required": true, "options": ["Yes", "No"]},
+  {"id": "country", "kind": "select", "label": "Country", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "cntryFields.firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "cntryFields.lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "cntryFields.addressLine1", "kind": "text", "label": "Address Line 1", "required": true, "guess": true},
+  {"id": "cntryFields.city", "kind": "text", "label": "City", "required": true},
+  {"id": "cntryFields.region", "kind": "select", "label": "State", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington"], "guess": true},
+  {"id": "cntryFields.postalCode", "kind": "text", "label": "Postal Code", "required": true, "guess": true},
+  {"id": "email", "kind": "text", "label": "Email Address", "required": true, "maxLength": 254},
+  {"id": "deviceType", "kind": "select", "label": "Phone Device Type", "required": true, "options": ["Landline", "Mobile"]},
+  {"id": "phoneWidget.countryPhoneCode", "kind": "select", "label": "Country Phone Code", "required": true, "options": ["Afghanistan (+93)", "Canada (+1)", "Mexico (+52)", "Puerto Rico (+1)", "United Kingdom (+44)", "United States Minor Outlying Islands (+1)", "United States of America (+1)"]},
+  {"id": "phoneWidget.phoneNumber", "kind": "text", "label": "Phone Number", "required": true},
+  {"id": "phoneExtension", "kind": "text", "label": "Phone Extension", "required": false, "maxLength": 10},
+  {"id": "smsOptIn", "kind": "checkbox", "label": "By checking this box, I consent to receive transactional and marketing email or text messages regarding Harbor Co employment opportunities. For more information, please review our Privacy Policy and Terms of Use.", "required": false}
+ ]},
+ {"step": "workAndEducation", "title": "My Experience", "fields": [
+  {"id": "experienceData", "kind": "group", "label": "Add experience", "entry": [
+    {"id": "title", "kind": "text", "label": "Job Title", "required": true, "maxLength": 500},
+    {"id": "companyName", "kind": "text", "label": "Company", "required": true, "maxLength": 500},
+    {"id": "location", "kind": "text", "label": "Location", "required": false, "maxLength": 500},
+    {"id": "fromTo.startDate", "kind": "month", "label": "Start Date", "required": true},
+    {"id": "fromTo.endDate", "kind": "month", "label": "End Date", "required": true},
+    {"id": "description", "kind": "textarea", "label": "Role Description", "required": true}
+  ]},
+  {"id": "educationData", "kind": "group", "label": "Add education", "entry": [
+    {"id": "schoolName", "kind": "text", "label": "School or University", "required": true, "maxLength": 100},
+    {"id": "degree", "kind": "select", "label": "Degree", "required": true, "options": ["High School Diploma or GED", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctorate"], "late": true},
+    {"id": "fieldOfStudy", "kind": "select", "label": "Field of Study", "required": false, "options": ["Accounting", "Business Administration", "Economics", "Nursing", "Other"], "late": true},
+    {"id": "fromTo.startDate", "kind": "year", "label": "Start Date", "required": false},
+    {"id": "fromTo.endDate", "kind": "year", "label": "End Date", "required": false}
+  ]},
+  {"id": "skillObject.skills", "kind": "text", "label": "Type to add skills.", "required": false}
+ ]},
+ {"step": "jobSpecificQuestions", "title": "Application Questions", "fields": [
+  {"id": "jsqData.QUESTIONNAIRE-3-102.a", "kind": "radio", "label": "Do you have a current Registered Nurse (RN) license?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-102.b", "kind": "text", "label": "RN License Number", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-102.c", "kind": "select", "label": "RN License State", "required": true, "guess": true, "options": ["Illinois", "Oregon", "Washington", "Wisconsin"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-102.d", "kind": "nativedate", "label": "RN License Expiration Date", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-102.e", "kind": "radio", "label": "Are you legally authorized to work in the United States?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-102.f", "kind": "radio", "label": "Will you now or in the future require sponsorship for employment visa status?", "required": true, "guess": true, "options": ["Yes", "No"]}
+ ]},
+ {"step": "voluntaryInformation", "title": "Voluntary Disclosures", "fields": [
+  {"id": "gender", "kind": "select", "label": "Please select your gender.", "required": true, "options": ["Female", "Male", "Not declared"]},
+  {"id": "ethnicity", "kind": "select", "label": "Please select the race which most accurately describes how you identify yourself.", "required": true, "options": ["I Do Not Wish To Answer (United States of America)", "American Indian or Alaska Native (United States of America)", "Asian (United States of America)", "Black or African American (United States of America)", "Hispanic or Latino (United States of America)", "Native Hawaiian or Other Pacific Islander (United States of America)", "Two or More Races (United States of America)", "White (United States of America)"]},
+  {"id": "hispanicOrLatino", "kind": "select", "label": "Please indicate if you identify as Hispanic or Latino.", "required": true, "options": ["Yes", "No"]},
+  {"id": "veteranStatus", "kind": "select", "label": "Please indicate your veteran status.", "required": true, "options": ["I identify as a veteran, just not a Protected Veteran", "I am a Protected Veteran", "I am not a Protected Veteran", "I do not wish to provide this information"]},
+  {"id": "agreementCheck", "kind": "checkbox", "label": "Yes, I have read and consent to the terms and conditions", "required": true}
+ ]},
+ {"step": "disabilityInformation", "title": "Voluntary Self-Identification of Disability", "fields": [
+  {"id": "languageChange", "kind": "select", "label": "Language", "required": true, "options": ["English", "Spanish"]},
+  {"id": "disability_heading_self_identity.signatureName", "kind": "text", "label": "Name", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity.signedDate", "kind": "text", "label": "Today's Date", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity.disability", "kind": "radio", "label": "Please check one of the boxes below:", "required": true, "section": "Voluntary Self-Identification of Disability", "options": ["Yes, I have a disability, or have had one in the past", "No, I do not have a disability and have not had one in the past", "I do not want to answer"]}
+ ]}
+]},
+"phenom-03": {"url": "https://jobs.harborco03.example/us/en/apply?jobSeqNo=HBRCUSR1003EXTERNALENUS", "from": "first", "trade": "hospital", "job": "RN, Emergency, Evenings", "pages": [
+ {"step": "personalInformation", "title": "Resume/Personal Data", "fields": [
+  {"id": "firstName", "kind": "text", "label": "Legal First Name", "required": true, "maxLength": 255},
+  {"id": "middleName", "kind": "text", "label": "Middle Name", "required": false, "maxLength": 60},
+  {"id": "lastName", "kind": "text", "label": "Legal Last Name", "required": true, "maxLength": 255},
+  {"id": "preferredFirstName", "kind": "text", "label": "Preferred Name", "required": false, "maxLength": 25},
+  {"id": "address", "kind": "text", "label": "Street Address (line 1)", "required": false, "maxLength": 100},
+  {"id": "addressLine2", "kind": "text", "label": "Address (line 2)", "required": false, "maxLength": 100},
+  {"id": "city", "kind": "text", "label": "City", "required": true, "maxLength": 100},
+  {"id": "zipCode", "kind": "text", "label": "Zip/Postal Code", "required": true, "maxLength": 20},
+  {"id": "country", "kind": "select", "label": "Place of Residence - Country", "required": true, "options": ["Canada", "Mexico", "United States", "United States Minor Outlying Islands"], "late": true},
+  {"id": "state", "kind": "select", "label": "Place of Residence - State/Province", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington"]},
+  {"id": "phoneCountrycode", "kind": "select", "label": "Phone Country Code", "required": true, "options": ["United States (1)", "Afghanistan (93)", "Canada (1)", "Mexico (52)", "Puerto Rico", "Puerto Rico", "United Kingdom (44)"]},
+  {"id": "mobileNumber", "kind": "text", "label": "Primary Number", "required": true, "maxLength": 50},
+  {"id": "email", "kind": "text", "label": "Email", "required": true, "maxLength": 255},
+  {"id": "sourceType", "kind": "select", "label": "How did you hear about us?", "required": false, "options": ["Company Website", "Employee Referral", "Indeed", "LinkedIn"], "late": true},
+  {"id": "smsOptIn", "kind": "checkbox", "label": "By Checking this box, I consent to receive transactional and marketing text messages from Harbor Co regarding employment opportunities at Harbor Co.", "required": false}
+ ]},
+ {"step": "workAndEducation", "title": "Work & Education", "fields": [
+  {"id": "experienceData", "kind": "group", "label": "Work Experience", "entry": [
+    {"id": "currentlyWorkHere", "kind": "checkbox", "label": "Current Job", "required": false},
+    {"id": "companyName", "kind": "typeahead", "label": "Employer", "required": true},
+    {"id": "title", "kind": "typeahead", "label": "Job Title", "required": true},
+    {"id": "startDate", "kind": "day", "label": "Start Date", "required": true},
+    {"id": "description", "kind": "textarea", "label": "Role Description", "required": false}
+  ]},
+  {"id": "educationData", "kind": "group", "label": "Education", "entry": [
+    {"id": "otherSchoolName", "kind": "typeahead", "label": "School/University", "required": true},
+    {"id": "otherFieldOfStudy", "kind": "text", "label": "Field of Study", "required": false, "maxLength": 255},
+    {"id": "educationLevel", "kind": "select", "label": "Education Level", "required": true, "options": ["None", "High School Diploma/GED (+11 years)", "Technical Diploma (+12 years)", "Associate's Degree/College Diploma (+13 years)", "Non-Degree Program (+14 years)", "Bachelor's Degree (+16 years)", "Master's Degree (+18 years)", "Doctorate Degree (over 19 years)", "Higher Degree", "Other"]},
+    {"id": "fromTo.endDate", "kind": "day", "label": "Graduation Date", "required": false},
+    {"id": "degreeLevel", "kind": "select", "label": "Degree Status", "required": true, "options": ["Completed", "Incomplete", "In Progress"]}
+  ]},
+  {"id": "certificateData", "kind": "group", "label": "Certifications", "entry": [
+    {"id": "certificateIssuer", "kind": "text", "label": "Certification", "required": false, "maxLength": 100},
+    {"id": "certificateReference", "kind": "text", "label": "Issuing Organization", "required": false, "maxLength": 100},
+    {"id": "certificateNumber", "kind": "text", "label": "Number/ID", "required": false, "maxLength": 30},
+    {"id": "issueDate", "kind": "day", "label": "Issue Date", "required": false},
+    {"id": "expiryDate", "kind": "day", "label": "Expiration Date", "required": false}
+  ]}
+ ]},
+ {"step": "applicationQuestionnaire", "title": "General Questions", "fields": [
+  {"id": "dqData.QUESTIONNAIRE-3-103.a", "kind": "radio", "label": "Do you have a current Registered Nurse (RN) license?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "dqData.QUESTIONNAIRE-3-103.b", "kind": "text", "label": "RN License Number", "required": true, "guess": true},
+  {"id": "dqData.QUESTIONNAIRE-3-103.c", "kind": "select", "label": "RN License State", "required": true, "guess": true, "options": ["Illinois", "Oregon", "Washington", "Wisconsin"]},
+  {"id": "dqData.QUESTIONNAIRE-3-103.d", "kind": "nativedate", "label": "RN License Expiration Date", "required": true, "guess": true},
+  {"id": "dqData.QUESTIONNAIRE-3-103.e", "kind": "radio", "label": "Are you legally authorized to work in the United States?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "dqData.QUESTIONNAIRE-3-103.f", "kind": "radio", "label": "Will you now or in the future require sponsorship for employment visa status?", "required": true, "guess": true, "options": ["Yes", "No"]}
+ ]},
+ {"step": "eeo", "title": "Diversity Form", "fields": [
+  {"id": "disability", "kind": "select", "label": "Disability", "required": true, "options": ["Yes, I have a disability, or have had one in the past", "No, I do not have a disability and have not had one in the past", "I do not want to answer"]},
+  {"id": "disabilityName", "kind": "text", "label": "Your Name", "required": true},
+  {"id": "eSignDate", "kind": "day", "label": "Today's Date", "required": true},
+  {"id": "ethnicity", "kind": "select", "label": "Race Ethnicity", "required": true, "options": ["Hispanic or Latino", "American Indian or Alaska Native", "Asian", "Native Hawaiian or Other Pacific Islander", "Black or African American", "White", "Two or More Races", "I do not wish to answer"]},
+  {"id": "gender", "kind": "select", "label": "Legal sex as recorded on official government documents (e.g., birth certificate, driver’s license, or passport)", "required": true, "options": ["Male", "Female", "I do not wish to answer"]},
+  {"id": "veteranStatus", "kind": "select", "label": "Veteran Status", "required": true, "options": ["Yes, I am a Veteran", "No, I am not a Veteran", "I do not wish to answer"]}
+ ]},
+ {"step": "esign", "title": "eSignature", "fields": [
+  {"id": "esignatureName", "kind": "text", "label": "esignatureName", "required": true, "maxLength": 100}
+ ]}
+]},
+"phenom-04": {"url": "https://jobs.harborco04.example/us/en/apply?jobSeqNo=HBRCUSR1004EXTERNALENUS", "from": "first", "trade": "office", "job": "Support Engineer", "pages": [
+ {"step": "personalInformation", "title": "My information", "fields": [
+  {"id": "country", "kind": "select", "label": "Country or Region", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "cntryFields.firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "cntryFields.lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "cntryFields.addressLine1", "kind": "text", "label": "Address Line 1", "required": true, "guess": true},
+  {"id": "cntryFields.city", "kind": "text", "label": "City", "required": true},
+  {"id": "cntryFields.region", "kind": "select", "label": "State", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington"], "guess": true},
+  {"id": "cntryFields.postalCode", "kind": "text", "label": "Postal Code", "required": true, "guess": true},
+  {"id": "email", "kind": "text", "label": "Email Address", "required": true, "maxLength": 254},
+  {"id": "deviceType", "kind": "select", "label": "Phone Device Type", "required": true, "options": ["Mobile", "Landline"]},
+  {"id": "phoneWidget.countryPhoneCode", "kind": "select", "label": "Country Phone Code", "required": true, "options": ["Afghanistan (+93)", "Canada (+1)", "Mexico (+52)", "Puerto Rico (+1)", "United Kingdom (+44)", "United States Minor Outlying Islands (+1)", "United States of America (+1)"]},
+  {"id": "phoneWidget.phoneNumber", "kind": "text", "label": "Phone Number", "required": true, "maxLength": 20},
+  {"id": "applicantSource", "kind": "select", "label": "How Did You Hear About Us?", "required": true, "options": ["Black Enterprise", "Company Website", "Delta Sigma Theta Sorority", "Disability Organization", "Facebook", "Glassdoor", "Handshake", "HBCU Connect", "I am a former employee", "Indeed", "INROADS", "Job Fair", "LinkedIn", "NAAIA"]},
+  {"id": "referredBy", "kind": "text", "label": "What's their name or email address?", "required": false},
+  {"id": "previousWorkerConfirmation", "kind": "select", "label": "Have you ever been issued a Harbor Co Employee ID or Harbor Co Email Address?", "required": true, "options": ["Yes", "No"]},
+  {"id": "consent", "kind": "checkbox", "label": "Send SMS Messages", "required": false},
+  {"id": "emailOptIn", "kind": "checkbox", "label": "Send Emails", "required": false},
+  {"id": "whatsAppConsent", "kind": "checkbox", "label": "Send WhatsApp", "required": false}
+ ]},
+ {"step": "workAndEducation", "title": "My experience", "fields": [
+  {"id": "experienceData", "kind": "group", "label": "Work experience", "entry": [
+    {"id": "title", "kind": "text", "label": "Job Title", "required": true, "maxLength": 250},
+    {"id": "companyName", "kind": "text", "label": "Company", "required": true, "maxLength": 250},
+    {"id": "location", "kind": "text", "label": "Location", "required": false, "maxLength": 250},
+    {"id": "fromTo.startDate", "kind": "month", "label": "From", "required": true},
+    {"id": "fromTo.endDate", "kind": "month", "label": "To", "required": true}
+  ]},
+  {"id": "educationData", "kind": "group", "label": "Education", "entry": [
+    {"id": "schoolName", "kind": "typeahead", "label": "School or University", "required": true},
+    {"id": "degree", "kind": "select", "label": "Highest Degree Obtained or Pursuing", "required": false, "options": ["High School Diploma or GED", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctorate"], "late": true}
+  ]},
+  {"id": "skillObject.skills", "kind": "textarea", "label": "Separate each skill with a comma.", "required": false}
+ ]},
+ {"step": "jobSpecificQuestions", "title": "Application questions", "fields": [
+  {"id": "jsqData.QUESTIONNAIRE-3-104.a", "kind": "select", "label": "Are you legally authorized to work in the country of the job?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-104.b", "kind": "select", "label": "Are you able to work without company sponsorship, now and in the future?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-104.c", "kind": "textarea", "label": "Why are you interested in this role?", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-104.d", "kind": "select", "label": "Have you ever been convicted of a felony?", "required": false, "guess": true, "options": ["Yes", "No"]}
+ ]}
+]},
+"phenom-05": {"url": "https://jobs.harborco05.example/us/en/apply?jobSeqNo=HBRCUSR1005EXTERNALENUS", "from": "first", "trade": "bank", "job": "Branch Banker", "pages": [
+ {"step": "personalInformation", "title": "My Information", "fields": [
+  {"id": "applicantSource", "kind": "select", "label": "How did you hear about us?", "required": true, "options": ["Black Enterprise", "Company Website", "Delta Sigma Theta Sorority", "Disability Organization", "Facebook", "Glassdoor", "Handshake", "HBCU Connect", "I am a former employee", "Indeed", "INROADS", "Job Fair", "LinkedIn", "NAAIA (National African-American Insurance Association)"]},
+  {"id": "country", "kind": "select", "label": "Country", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "cntryFields.firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "cntryFields.lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "cntryFields.addressLine1", "kind": "text", "label": "Address Line 1", "required": true, "guess": true},
+  {"id": "cntryFields.city", "kind": "text", "label": "City", "required": true},
+  {"id": "cntryFields.region", "kind": "select", "label": "State", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington"], "guess": true},
+  {"id": "cntryFields.postalCode", "kind": "text", "label": "Postal Code", "required": true, "guess": true},
+  {"id": "email", "kind": "text", "label": "Email", "required": true, "maxLength": 254},
+  {"id": "deviceType", "kind": "select", "label": "Phone Device Type", "required": true, "options": ["Admin Assistant", "Fax", "Mobile", "Other", "Pager", "Telephone"]},
+  {"id": "phoneWidget.countryPhoneCode", "kind": "select", "label": "Country Phone Code", "required": true, "options": ["Afghanistan (+93)", "Canada (+1)", "Mexico (+52)", "Puerto Rico (+1)", "United Kingdom (+44)", "United States Minor Outlying Islands (+1)", "United States of America (+1)"]},
+  {"id": "phoneWidget.phoneNumber", "kind": "text", "label": "Phone number", "required": true},
+  {"id": "phoneExtension", "kind": "text", "label": "Phone Extension", "required": false, "maxLength": 20},
+  {"id": "singleSmsOptIn", "kind": "checkbox", "label": "I consent to receive text messages to learn more about employment opportunities at Harbor Co. I Consent", "required": false},
+  {"id": "smsOptIn", "kind": "checkbox", "label": "I consent to receive text messages to learn more about who Harbor Co is as a company, and what it's like to work at Harbor Co. I Consent", "required": false}
+ ]},
+ {"step": "workAndEducation", "title": "My Experience", "fields": [
+  {"id": "experienceData", "kind": "group", "label": "Work experience", "entry": [
+    {"id": "title", "kind": "text", "label": "Job title", "required": true},
+    {"id": "companyName", "kind": "text", "label": "Company", "required": true},
+    {"id": "location", "kind": "text", "label": "Location", "required": false},
+    {"id": "fromTo.startDate", "kind": "month", "label": "From", "required": true},
+    {"id": "fromTo.endDate", "kind": "month", "label": "To", "required": true},
+    {"id": "description", "kind": "textarea", "label": "Role description", "required": false}
+  ]},
+  {"id": "educationData", "kind": "group", "label": "Education", "entry": [
+    {"id": "schoolName", "kind": "typeahead", "label": "School or University", "required": true},
+    {"id": "degree", "kind": "select", "label": "Degree", "required": true, "options": ["High School Diploma or GED", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctorate"], "late": true},
+    {"id": "fieldOfStudy", "kind": "select", "label": "Field of study", "required": false, "options": ["Accounting", "Business Administration", "Economics", "Nursing", "Other"], "late": true},
+    {"id": "gradeAverage", "kind": "text", "label": "Overall result (GPA)", "required": false}
+  ]},
+  {"id": "certificateData", "kind": "group", "label": "certificateData", "entry": [
+    {"id": "certificateIssuer", "kind": "select", "label": "Certification Issuer", "required": true, "options": ["Beginner", "Intermediate", "Fluent"], "late": true},
+    {"id": "certificateReference", "kind": "select", "label": "Certification", "required": true, "options": ["Beginner", "Intermediate", "Fluent"], "late": true},
+    {"id": "certificateNumber", "kind": "text", "label": "Certificate Number", "required": false},
+    {"id": "fromTo.startDate", "kind": "day", "label": "Issued Date", "required": false},
+    {"id": "fromTo.endDate", "kind": "day", "label": "Expiration Date", "required": false}
+  ]},
+  {"id": "languageData", "kind": "group", "label": "Languages", "entry": [
+    {"id": "language", "kind": "select", "label": "Language", "required": true, "options": ["English", "Spanish"], "late": true},
+    {"id": "native", "kind": "checkbox", "label": "I am fluent in this language.", "required": false},
+    {"id": "Conversational", "kind": "select", "label": "Conversational", "required": true, "options": ["Beginner", "Intermediate", "Fluent"], "late": true},
+    {"id": "Read", "kind": "select", "label": "Read", "required": true, "options": ["Beginner", "Intermediate", "Fluent"], "late": true},
+    {"id": "Read_Write", "kind": "select", "label": "Read/write", "required": true, "options": ["Beginner", "Intermediate", "Fluent"], "late": true},
+    {"id": "Understand", "kind": "select", "label": "Understand", "required": true, "options": ["Beginner", "Intermediate", "Fluent"], "late": true}
+  ]},
+  {"id": "websites", "kind": "group", "label": "Websites", "entry": [
+    {"id": "website", "kind": "text", "label": "Add any relevant websites. Format should be: http://", "required": false}
+  ]}
+ ]},
+ {"step": "jobSpecificQuestions", "title": "Application Questions", "fields": [
+  {"id": "jsqData.QUESTIONNAIRE-3-105.a", "kind": "select", "label": "Are you legally authorized to work in the country of the job?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-105.b", "kind": "select", "label": "Are you able to work without company sponsorship, now and in the future?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-105.c", "kind": "textarea", "label": "Why are you interested in this role?", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-105.d", "kind": "select", "label": "Have you ever been convicted of a felony?", "required": false, "guess": true, "options": ["Yes", "No"]}
+ ]},
+ {"step": "voluntaryInformation", "title": "Voluntary Disclosures", "fields": [
+  {"id": "agreementCheck", "kind": "checkbox", "label": "eSignature: *By checking this box, you agree to all of the terms stated above and affirm that the information within this application is true and complete to the best of your knowledge. Yes, I have read and consent to the terms", "required": true}
+ ]},
+ {"step": "disabilityInformation", "title": "Self-Identify", "fields": [
+  {"id": "languageChange", "kind": "select", "label": "Language", "required": true, "options": ["Spanish", "English"]},
+  {"id": "disability_heading_self_identity1.signatureName", "kind": "text", "label": "Name", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity1.signedDate", "kind": "text", "label": "Today's Date", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity1.disability", "kind": "radio", "label": "Please check one of the boxes below:", "required": true, "section": "Voluntary Self-Identification of Disability", "options": ["Yes, I have a disability, or have had one in the past", "No, I do not have a disability and have not had one in the past", "I do not want to answer"]}
+ ]}
+]},
+"phenom-06": {"url": "https://jobs.harborco06.example/us/en/apply?jobSeqNo=HBRCUSR1006EXTERNALENUS", "from": "first", "trade": "medical devices", "job": "Service Integrator", "pages": [
+ {"step": "candidateAcknowledgement", "title": "Terms and Conditions", "fields": [
+  {"id": "agreementCheck", "kind": "checkbox", "label": "Yes, I have read and consent to the terms and conditions.", "required": true}
+ ]},
+ {"step": "personalInformation", "title": "My information", "fields": [
+  {"id": "country", "kind": "select", "label": "Country", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "cntryFields.firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "cntryFields.lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "cntryFields.addressLine1", "kind": "text", "label": "Address Line 1", "required": true, "guess": true},
+  {"id": "cntryFields.city", "kind": "text", "label": "City", "required": true},
+  {"id": "cntryFields.region", "kind": "select", "label": "State", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington"], "guess": true},
+  {"id": "cntryFields.postalCode", "kind": "text", "label": "Postal Code", "required": true, "guess": true},
+  {"id": "email", "kind": "text", "label": "Email address", "required": true, "maxLength": 254},
+  {"id": "deviceType", "kind": "select", "label": "Phone device type", "required": true, "options": ["Non Mobile", "Mobile"]},
+  {"id": "phoneWidget.countryPhoneCode", "kind": "select", "label": "Country Phone Code", "required": true, "options": ["Afghanistan (+93)", "Canada (+1)", "Mexico (+52)", "Puerto Rico (+1)", "United Kingdom (+44)", "United States Minor Outlying Islands (+1)", "United States of America (+1)"]},
+  {"id": "phoneWidget.phoneNumber", "kind": "text", "label": "Phone Number", "required": true, "maxLength": 20},
+  {"id": "sourceType", "kind": "select", "label": "How did you hear about us?", "required": true, "options": ["Career Fair/Event", "Harbor Co Careers Website", "Harbor Co Contractor", "Harbor Co Recruiter", "Job Board", "Newspaper / Radio / TV Ad", "Social Media (Facebook, LinkedIn, Twitter, Instagram etc)", "University / College (Job Fair, Campus Event, Campus Posting)"]},
+  {"id": "areYouAFormerGeEmployeeIncludingCoOpInternWhoHasBeenOnThePayrollOfGeOrAGeAffiliatedBusinessForThisQuestionAnAffiliateIsConsideredABusinessEntityOwnedInWholeOrInPartDirectlyOrIndirectlyByGeAnAffiliateGenerallyRefersToABusinessEntityInWhichGeHasA50OrMoreInterestIfGeNoLongerOwnsTheBusinessEGGePlasticsGeSecurityYouShouldStillRespondAffirmatively", "kind": "select", "label": "Are you a former employee (including as a co-op/intern but not including as a contingent worker) of Harbor Co, the General Electric Company, or one of either company’s affiliates or subsidiaries?", "required": true, "options": ["Yes", "No"]},
+  {"id": "emailAgreement", "kind": "checkbox", "label": "I agree to receive employer brand and recruitment marketing emails from Harbor Co, including information about career opportunities, recruiting events, colleague stories, and talent community updates. I understand I can", "required": false}
+ ]},
+ {"step": "workAndEducation", "title": "My experience", "fields": [
+  {"id": "experienceData", "kind": "group", "label": "Add experience", "entry": [
+    {"id": "title", "kind": "text", "label": "Job title", "required": true, "maxLength": 100},
+    {"id": "companyName", "kind": "text", "label": "Company name", "required": true, "maxLength": 100},
+    {"id": "fromTo.startDate", "kind": "month", "label": "From", "required": true},
+    {"id": "fromTo.endDate", "kind": "month", "label": "To", "required": true},
+    {"id": "location", "kind": "text", "label": "Location", "required": false, "maxLength": 100},
+    {"id": "description", "kind": "textarea", "label": "Role description", "required": false}
+  ]},
+  {"id": "educationData", "kind": "group", "label": "Education", "entry": [
+    {"id": "schoolName", "kind": "typeahead", "label": "School or University", "required": true},
+    {"id": "degree", "kind": "select", "label": "Degree", "required": true, "options": ["High School Diploma or GED", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctorate"], "late": true},
+    {"id": "fieldOfStudy", "kind": "select", "label": "Field of study", "required": false, "options": ["Accounting", "Business Administration", "Economics", "Nursing", "Other"], "late": true},
+    {"id": "gradeAverage", "kind": "text", "label": "Overall result (GPA)", "required": false, "maxLength": 100},
+    {"id": "fromTo.startDate", "kind": "year", "label": "From", "required": false},
+    {"id": "fromTo.endDate", "kind": "year", "label": "To (Actual or Expected)", "required": false}
+  ]},
+  {"id": "skillObject.skills", "kind": "textarea", "label": "Separate each skill with a comma.", "required": false},
+  {"id": "socialMediaAccountData.linkedin", "kind": "text", "label": "Linkedin", "required": false}
+ ]},
+ {"step": "Application questions", "title": "Application questions", "fields": [
+  {"id": "jsqData.QUESTIONNAIRE-3-106.a", "kind": "select", "label": "Are you legally authorized to work in the country of the job?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-106.b", "kind": "select", "label": "Are you able to work without company sponsorship, now and in the future?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-106.c", "kind": "textarea", "label": "Why are you interested in this role?", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-106.d", "kind": "select", "label": "Have you ever been convicted of a felony?", "required": false, "guess": true, "options": ["Yes", "No"]}
+ ]}
+]},
+"phenom-07": {"url": "https://jobs.harborco07.example/us/en/apply?jobSeqNo=HBRCUSR1007EXTERNALENUS", "from": "first", "trade": "pharma, short talent form", "job": "Talent community", "pages": [
+ {"step": "form", "title": "form", "fields": [
+  {"id": "firstName", "kind": "text", "label": "First Name", "required": true, "maxLength": 80},
+  {"id": "lastName", "kind": "text", "label": "Last Name", "required": true, "maxLength": 80},
+  {"id": "email", "kind": "text", "label": "Email", "required": true, "maxLength": 80},
+  {"id": "employer", "kind": "text", "label": "Current Employer", "required": true},
+  {"id": "title", "kind": "text", "label": "Current Title", "required": true},
+  {"id": "country", "kind": "select", "label": "Country", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "consent", "kind": "checkbox", "label": "I have read the Job Candidate Privacy Notice and consent for Harbor Co,” “we”, “our”) to send me information about roles and recruitment activities.", "required": true}
+ ]}
+]},
+"phenom-08": {"url": "https://jobs.harborco08.example/us/en/apply?jobSeqNo=HBRCUSR1008EXTERNALENUS", "from": "second", "trade": "hospital", "job": "Medical Lab Scientist", "pages": [
+ {"step": "personalInformation", "title": "My Information", "fields": [
+  {"id": "applicantSource", "kind": "select", "label": "How Did You Hear About Us?", "required": true, "options": ["CareerBuilder", "Clinical Rotation", "Company Website", "Direct contact from recruiter", "Employee Referral", "Facebook", "Glassdoor", "Indeed", "Instagram", "Internet Search", "Job Fair", "LinkedIn", "MiracleWorkers", "Monster"]},
+  {"id": "candidateSelfIdentifiedAsPreviousWorker", "kind": "select", "label": "Are you a previous employee of the organization you are applying to, Harbor Co Health facility or any affiliated organization?", "required": true, "options": ["Yes", "No"]},
+  {"id": "country", "kind": "select", "label": "Country", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "cntryFields.firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "cntryFields.lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "cntryFields.addressLine1", "kind": "text", "label": "Address Line 1", "required": true, "guess": true},
+  {"id": "cntryFields.city", "kind": "text", "label": "City", "required": true},
+  {"id": "cntryFields.region", "kind": "select", "label": "State", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington"], "guess": true},
+  {"id": "cntryFields.postalCode", "kind": "text", "label": "Postal Code", "required": true, "guess": true},
+  {"id": "email", "kind": "text", "label": "Email Address", "required": true, "maxLength": 254},
+  {"id": "deviceType", "kind": "select", "label": "Phone Device Type", "required": true, "options": ["Landline", "Mobile"]},
+  {"id": "phoneWidget.countryPhoneCode", "kind": "select", "label": "Country Phone Code", "required": true, "options": ["Afghanistan (+93)", "Canada (+1)", "Mexico (+52)", "Puerto Rico (+1)", "United Kingdom (+44)", "United States Minor Outlying Islands (+1)", "United States of America (+1)"]},
+  {"id": "phoneWidget.phoneNumber", "kind": "text", "label": "Phone Number", "required": true},
+  {"id": "phoneExtension", "kind": "text", "label": "Phone Extension", "required": false, "maxLength": 10},
+  {"id": "smsOptIn", "kind": "select", "label": "By providing your phone number and email address, you agree to receive personalized SMS messages regarding your application, interview scheduling or registration for hiring events and email campaigns. By checking this box, I", "required": true, "options": ["Yes", "No"]},
+  {"id": "emailAgreement", "kind": "checkbox", "label": "Email consent message", "required": false},
+  {"id": "singleSmsOptIn", "kind": "checkbox", "label": "Opt in for single sms", "required": false}
+ ]},
+ {"step": "workAndEducation", "title": "My Experience", "fields": [
+  {"id": "experienceData", "kind": "group", "label": "Work Experience", "entry": [
+    {"id": "title", "kind": "text", "label": "Job Title", "required": true, "maxLength": 100},
+    {"id": "companyName", "kind": "text", "label": "Company", "required": true, "maxLength": 100},
+    {"id": "location", "kind": "text", "label": "Location", "required": true, "maxLength": 100},
+    {"id": "fromTo.startDate", "kind": "month", "label": "From", "required": true},
+    {"id": "fromTo.endDate", "kind": "month", "label": "To", "required": true},
+    {"id": "description", "kind": "textarea", "label": "Role Description", "required": true}
+  ]},
+  {"id": "educationData", "kind": "group", "label": "Education", "entry": [
+    {"id": "schoolName", "kind": "typeahead", "label": "School or University", "required": true},
+    {"id": "degree", "kind": "select", "label": "Degree", "required": true, "options": ["High School Diploma or GED", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctorate"], "late": true},
+    {"id": "fieldOfStudy", "kind": "select", "label": "Field Of Study", "required": true, "options": ["Accounting", "Business Administration", "Economics", "Nursing", "Other"], "late": true},
+    {"id": "gradeAverage", "kind": "text", "label": "Overall Result (GPA)", "required": false},
+    {"id": "fromTo.startDate", "kind": "month", "label": "From", "required": true},
+    {"id": "fromTo.endDate", "kind": "month", "label": "To (Actual or Expected)", "required": true}
+  ]},
+  {"id": "languageData", "kind": "group", "label": "Languages", "entry": [
+    {"id": "language", "kind": "select", "label": "Language", "required": true, "options": ["English", "Spanish"]},
+    {"id": "native", "kind": "checkbox", "label": "I am fluent in this language.", "required": false},
+    {"id": "LANGUAGE_ABILITY_TYPE-3-6", "kind": "select", "label": "Certified Medical Translator", "required": true, "options": ["Beginner", "Intermediate", "Fluent"]},
+    {"id": "LANGUAGE_ABILITY_TYPE-6-5", "kind": "select", "label": "Certified Translator", "required": true, "options": ["Beginner", "Intermediate", "Fluent"]},
+    {"id": "Overall", "kind": "select", "label": "Overall", "required": true, "options": ["Beginner", "Intermediate", "Fluent"]},
+    {"id": "Reading", "kind": "select", "label": "Reading", "required": true, "options": ["Beginner", "Intermediate", "Fluent"]},
+    {"id": "Speaking", "kind": "select", "label": "Speaking", "required": true, "options": ["Beginner", "Intermediate", "Fluent"]},
+    {"id": "Writing", "kind": "select", "label": "Writing", "required": true, "options": ["Beginner", "Intermediate", "Fluent"]}
+  ]}
+ ]},
+ {"step": "jobSpecificQuestions", "title": "Application Questions", "fields": [
+  {"id": "jsqData.QUESTIONNAIRE-3-108.a", "kind": "radio", "label": "Do you have a current Registered Nurse (RN) license?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-108.b", "kind": "text", "label": "RN License Number", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-108.c", "kind": "select", "label": "RN License State", "required": true, "guess": true, "options": ["Illinois", "Oregon", "Washington", "Wisconsin"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-108.d", "kind": "nativedate", "label": "RN License Expiration Date", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-108.e", "kind": "radio", "label": "Are you legally authorized to work in the United States?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-108.f", "kind": "radio", "label": "Will you now or in the future require sponsorship for employment visa status?", "required": true, "guess": true, "options": ["Yes", "No"]}
+ ]},
+ {"step": "voluntaryInformation", "title": "Voluntary Disclosures", "fields": [
+  {"id": "agreementCheck", "kind": "checkbox", "label": "Yes, I have read and consent to the terms and conditions", "required": true}
+ ]},
+ {"step": "disabilityInformation", "title": "Self Identify", "fields": [
+  {"id": "languageChange", "kind": "select", "label": "Language", "required": true, "options": ["English", "Spanish"]},
+  {"id": "disability_heading_self_identity1.signatureName", "kind": "text", "label": "Name", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity1.signedDate", "kind": "text", "label": "Today's Date", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity1.disability", "kind": "radio", "label": "Please check one of the boxes below:", "required": true, "section": "Voluntary Self-Identification of Disability", "options": ["Yes, I have a disability, or have had one in the past", "No, I do not have a disability and have not had one in the past", "I do not want to answer"]}
+ ]}
+]},
+"phenom-09": {"url": "https://jobs.harborco09.example/us/en/apply?jobSeqNo=HBRCUSR1009EXTERNALENUS", "from": "second", "trade": "aerospace", "job": "Lab Technician", "pages": [
+ {"step": "personalInformation", "title": "My information", "fields": [
+  {"id": "applicantSource", "kind": "select", "label": "How Did You Hear About Us?", "required": true, "options": ["Company Website", "Employee Referral", "Indeed", "LinkedIn"]},
+  {"id": "country", "kind": "select", "label": "Country", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "cntryFields.firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "cntryFields.lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "cntryFields.addressLine1", "kind": "text", "label": "Address Line 1", "required": true, "guess": true},
+  {"id": "cntryFields.city", "kind": "text", "label": "City", "required": true},
+  {"id": "cntryFields.region", "kind": "select", "label": "State", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington"], "guess": true},
+  {"id": "cntryFields.postalCode", "kind": "text", "label": "Postal Code", "required": true, "guess": true},
+  {"id": "email", "kind": "text", "label": "Email Address", "required": true, "maxLength": 254},
+  {"id": "deviceType", "kind": "select", "label": "Phone Device Type", "required": true, "options": ["Fax", "Mobile", "Pager", "Telephone", "VoIP"]},
+  {"id": "phoneWidget.countryPhoneCode", "kind": "select", "label": "Country Phone Code", "required": true, "options": ["Afghanistan (+93)", "Canada (+1)", "Mexico (+52)", "Puerto Rico (+1)", "United Kingdom (+44)", "United States Minor Outlying Islands (+1)", "United States of America (+1)"]},
+  {"id": "phoneWidget.phoneNumber", "kind": "text", "label": "Phone Number", "required": true, "maxLength": 20},
+  {"id": "phoneExtension", "kind": "text", "label": "Phone Extension", "required": false, "maxLength": 20}
+ ]},
+ {"step": "workAndEducation", "title": "My Experience", "fields": [
+  {"id": "experienceData", "kind": "group", "label": "Work Experience", "entry": [
+    {"id": "title", "kind": "text", "label": "Job Title", "required": true, "maxLength": 250},
+    {"id": "companyName", "kind": "text", "label": "Company", "required": true, "maxLength": 250},
+    {"id": "location", "kind": "text", "label": "Location", "required": false, "maxLength": 250},
+    {"id": "fromTo.startDate", "kind": "month", "label": "From", "required": true},
+    {"id": "fromTo.endDate", "kind": "month", "label": "To", "required": true},
+    {"id": "description", "kind": "textarea", "label": "Role Description", "required": false}
+  ]},
+  {"id": "educationData", "kind": "group", "label": "Education", "entry": [
+    {"id": "schoolName", "kind": "text", "label": "School or University", "required": true, "maxLength": 200},
+    {"id": "degree", "kind": "select", "label": "Degree", "required": true, "options": ["High School Diploma or GED", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctorate"], "late": true},
+    {"id": "fieldOfStudy", "kind": "typeahead", "label": "Field of Study", "required": false},
+    {"id": "fromTo.startDate", "kind": "year", "label": "From", "required": false},
+    {"id": "fromTo.endDate", "kind": "year", "label": "To", "required": false}
+  ]},
+  {"id": "skillObject.skills", "kind": "textarea", "label": "Separate each skill with a comma.", "required": false}
+ ]},
+ {"step": "jobSpecificQuestions", "title": "Application Questions", "fields": [
+  {"id": "jsqData.QUESTIONNAIRE-3-109.a", "kind": "select", "label": "Are you legally authorized to work in the country of the job?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-109.b", "kind": "select", "label": "Are you able to work without company sponsorship, now and in the future?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-109.c", "kind": "textarea", "label": "Why are you interested in this role?", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-109.d", "kind": "select", "label": "Have you ever been convicted of a felony?", "required": false, "guess": true, "options": ["Yes", "No"]}
+ ]},
+ {"step": "voluntaryInformation", "title": "Voluntary Disclosures", "fields": [
+  {"id": "agreementCheck", "kind": "checkbox", "label": "Yes, I have read and consent to the terms and conditions", "required": true}
+ ]},
+ {"step": "disabilityInformation", "title": "Self-Identify", "fields": [
+  {"id": "languageChange", "kind": "select", "label": "Language", "required": true, "options": ["Spanish", "English"]},
+  {"id": "disability_heading_self_identity1.signatureName", "kind": "text", "label": "Name", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity1.signedDate", "kind": "text", "label": "Today's Date", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity1.disability", "kind": "radio", "label": "Please check one of the boxes below:", "required": true, "section": "Voluntary Self-Identification of Disability", "options": ["Yes, I have a disability, or have had one in the past", "No, I do not have a disability and have not had one in the past", "I do not want to answer"]}
+ ]}
+]},
+"phenom-10": {"url": "https://jobs.harborco10.example/us/en/apply?jobSeqNo=HBRCUSR1010EXTERNALENUS", "from": "second", "trade": "biotech", "job": "Research Associate", "pages": [
+ {"step": "personalInformation", "title": "My information", "fields": [
+  {"id": "country", "kind": "select", "label": "Location", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "cntryFields.firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "cntryFields.lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "cntryFields.addressLine1", "kind": "text", "label": "Address Line 1", "required": true, "guess": true},
+  {"id": "cntryFields.city", "kind": "text", "label": "City", "required": true},
+  {"id": "cntryFields.region", "kind": "select", "label": "State", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington"], "guess": true},
+  {"id": "cntryFields.postalCode", "kind": "text", "label": "Postal Code", "required": true, "guess": true},
+  {"id": "email", "kind": "text", "label": "Email address", "required": true, "maxLength": 254},
+  {"id": "deviceType", "kind": "select", "label": "Phone Device Type", "required": true, "options": ["Alternative Phone", "Landline", "Mobile"]},
+  {"id": "phoneWidget.countryPhoneCode", "kind": "select", "label": "Country Phone Code", "required": true, "options": ["Afghanistan (+93)", "Canada (+1)", "Mexico (+52)", "Puerto Rico (+1)", "United Kingdom (+44)", "United States Minor Outlying Islands (+1)", "United States of America (+1)"]},
+  {"id": "phoneWidget.phoneNumber", "kind": "text", "label": "Phone number", "required": true},
+  {"id": "source", "kind": "select", "label": "How did you hear about us?", "required": true, "options": ["Company Website", "Employee Referral", "Indeed", "LinkedIn"], "late": true},
+  {"id": "priorWorkerInformation", "kind": "select", "label": "Do you currently or have you previously worked for Harbor Co?", "required": false, "options": ["Yes", "No"]}
+ ]},
+ {"step": "workAndEducation", "title": "My experience", "fields": [
+  {"id": "experienceData", "kind": "group", "label": "Add experience", "entry": [
+    {"id": "title", "kind": "text", "label": "Job title", "required": true, "maxLength": 100},
+    {"id": "companyName", "kind": "text", "label": "Company name", "required": true, "maxLength": 100},
+    {"id": "location", "kind": "text", "label": "Location", "required": false, "maxLength": 100},
+    {"id": "fromTo.startDate", "kind": "month", "label": "From", "required": true},
+    {"id": "fromTo.endDate", "kind": "month", "label": "To", "required": true},
+    {"id": "roleDescription", "kind": "textarea", "label": "Role description", "required": false}
+  ]},
+  {"id": "educationData", "kind": "group", "label": "Add education", "entry": [
+    {"id": "schoolName", "kind": "typeahead", "label": "School or University", "required": true},
+    {"id": "degree", "kind": "select", "label": "Degree", "required": true, "options": ["High School Diploma or GED", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctorate"], "late": true},
+    {"id": "fieldOfStudy", "kind": "select", "label": "Field of study", "required": false, "options": ["Accounting", "Business Administration", "Economics", "Nursing", "Other"], "late": true},
+    {"id": "gradeAverage", "kind": "text", "label": "Overall result (GPA)", "required": false, "maxLength": 100},
+    {"id": "fromTo.startDate", "kind": "year", "label": "From", "required": false},
+    {"id": "fromTo.endDate", "kind": "year", "label": "To (Actual or Expected)", "required": false}
+  ]},
+  {"id": "languageData", "kind": "group", "label": "Languages", "entry": [
+    {"id": "language", "kind": "select", "label": "Language", "required": true, "options": ["English", "Spanish"], "late": true},
+    {"id": "native", "kind": "checkbox", "label": "This is my native language.", "required": false},
+    {"id": "LANGUAGE_ABILITY_TYPE-6-1", "kind": "select", "label": "Overall", "required": true, "options": ["Beginner", "Intermediate", "Fluent"], "late": true}
+  ]},
+  {"id": "skills", "kind": "textarea", "label": "Separate each skill with a comma.", "required": false}
+ ]},
+ {"step": "jobSpecificQuestions", "title": "Application questions", "fields": [
+  {"id": "jsqData.QUESTIONNAIRE-3-110.a", "kind": "select", "label": "Are you legally authorized to work in the country of the job?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-110.b", "kind": "select", "label": "Are you able to work without company sponsorship, now and in the future?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-110.c", "kind": "textarea", "label": "Why are you interested in this role?", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-110.d", "kind": "select", "label": "Have you ever been convicted of a felony?", "required": false, "guess": true, "options": ["Yes", "No"]}
+ ]},
+ {"step": "voluntaryInformation", "title": "Voluntary disclosures", "fields": [
+  {"id": "gender", "kind": "select", "label": "Please indicate your gender", "required": false, "options": ["Female", "Male", "Prefer not to answer"]}
+ ]},
+ {"step": "disabilityInformation", "title": "Self identity", "fields": [
+  {"id": "disability_heading_self_identity.signatureName", "kind": "text", "label": "Name", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity.signedDate", "kind": "text", "label": "Today's Date", "required": true, "section": "Voluntary Self-Identification of Disability"},
+  {"id": "disability_heading_self_identity.disability", "kind": "radio", "label": "Please check one of the boxes below:", "required": true, "section": "Voluntary Self-Identification of Disability", "options": ["Yes, I have a disability, or have had one in the past", "No, I do not have a disability and have not had one in the past", "I do not want to answer"]}
+ ]}
+]},
+"phenom-11": {"url": "https://jobs.harborco11.example/us/en/apply?jobSeqNo=HBRCUSR1011EXTERNALENUS", "from": "second", "trade": "food delivery", "job": "Logistics Lead", "pages": [
+ {"step": "personalInformation", "title": "My information", "fields": [
+  {"id": "country", "kind": "select", "label": "Country", "required": true, "options": ["Afghanistan", "Canada", "Mexico", "Puerto Rico", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "firstName", "kind": "text", "label": "First Name", "required": true, "maxLength": 254},
+  {"id": "lastName", "kind": "text", "label": "Last Name", "required": true, "maxLength": 254},
+  {"id": "email", "kind": "text", "label": "Email address", "required": true, "maxLength": 254},
+  {"id": "phoneWidget.countryPhoneCode", "kind": "select", "label": "Country Phone Code", "required": true, "options": ["Afghanistan (+93)", "Canada (+1)", "Mexico (+52)", "Puerto Rico (+1)", "United Kingdom (+44)", "United States Minor Outlying Islands (+1)", "United States of America (+1)"]},
+  {"id": "phoneWidget.phoneNumber", "kind": "text", "label": "Phone number (without country code)", "required": true},
+  {"id": "deviceType", "kind": "select", "label": "Phone Device Type", "required": true, "options": ["Landline", "Mobile"]},
+  {"id": "applicantSource", "kind": "select", "label": "applicantSource", "required": false, "options": ["google", "linkedin", "facebook", "glassdoor", "indeed", "stepstone", "yahoo", "youtube", "monster", "bing", "instagram", "snapchat", "eluta", "medium"]}
+ ]},
+ {"step": "jobSpecificQuestions", "title": "Application questions", "fields": [
+  {"id": "jsqData.QUESTIONNAIRE-3-111.a", "kind": "select", "label": "Are you legally authorized to work in the country of the job?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-111.b", "kind": "select", "label": "Are you able to work without company sponsorship, now and in the future?", "required": true, "guess": true, "options": ["Yes", "No"]},
+  {"id": "jsqData.QUESTIONNAIRE-3-111.c", "kind": "textarea", "label": "Why are you interested in this role?", "required": true, "guess": true},
+  {"id": "jsqData.QUESTIONNAIRE-3-111.d", "kind": "select", "label": "Have you ever been convicted of a felony?", "required": false, "guess": true, "options": ["Yes", "No"]}
+ ]}
+]}
+}
