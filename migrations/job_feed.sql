@@ -96,8 +96,8 @@ $$;
 -- Pay never hides a job that does not list it. The count and the list come from this one place, so they cannot disagree.
 -- Fewer than 20: it widens by itself, one step at a time, until there are 20. step 1: the title, within reach. 2: near titles, within reach (find.mjs names them).
 -- 3 and 4: the same two farther away, 5 to 8: farther still. The page says so on each job. Pay, "no remote" and "only remote" are never widened.
-do $$ begin if exists (select 1 from pg_proc where oid = to_regprocedure('public.job_feed_fit(uuid)') and pg_get_function_result(oid) not like '%step%') then drop function public.job_feed_fit(uuid); end if; end $$;
-create or replace function public.job_feed_fit(p_user uuid) returns table (id bigint, posted date, step int)
+do $$ begin if exists (select 1 from pg_proc where oid = to_regprocedure('public.job_feed_fit(uuid)') and pg_get_function_result(oid) not like '%remote%') then drop function public.job_feed_fit(uuid); end if; end $$;
+create or replace function public.job_feed_fit(p_user uuid) returns table (id bigint, posted date, step int, remote boolean)
 language plpgsql stable set search_path = public set plan_cache_mode = force_custom_plan as $$
 declare p job_feed_prefs; want tsquery; near tsquery; must text; near_fams text[]; near_states text[]; floor_year numeric; dlat real; dlon real; n int; got int := 0; now_step int; reach real; before real := -1;
 begin
@@ -115,7 +115,7 @@ begin
     end if;
     continue when now_step % 2 = 0 and numnode(near) = 0 and near_fams = '{}';
     return query
-      select j.id, j.posted, now_step from job_feed_jobs j
+      select j.id, j.posted, now_step, j.remote from job_feed_jobs j
       where j.closed_at is null
         and case when now_step % 2 = 1 then ((to_tsvector('english', j.title) @@ want or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or j.family = any (p.families)
           else (to_tsvector('english', j.title) @@ near or j.family = any (near_fams))
@@ -131,11 +131,14 @@ begin
     get diagnostics n = row_count; got := got + n; exit when got >= 20;
   end loop;
 end $$;
-create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip int default 0) returns jsonb language sql stable set search_path = public as $$
-  with f as materialized (select * from job_feed_fit(p_user))
+drop function if exists public.job_feed_pool(uuid, int, int);
+-- p_where: all, near (not remote) or remote. counts: how many each of the three has in the whole search. p_mix: near and remote take turns, newest first on both sides, so neither fills the first p_max alone
+create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip int default 0, p_where text default 'all', p_mix boolean default false) returns jsonb language sql stable set search_path = public as $$
+  with a as materialized (select * from job_feed_fit(p_user)), f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
   select jsonb_build_object('total', (select count(*) from f), 'near', (select count(*) from f where step = 2), 'far', (select count(*) from f where step > 2),
-    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step) order by f.step, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
-      from (select * from f order by step, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
+    'counts', (select jsonb_build_object('all', count(*), 'near', count(*) filter (where not a.remote), 'remote', count(*) filter (where a.remote)) from a),
+    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step) order by f.step, f.turn, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
+      from (select * from f order by step, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
 $$;
 create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
   with f as materialized (select id, step from job_feed_fit(p_user))
