@@ -1,3 +1,4 @@
+import { pressedOutside } from "./outside-click";
 import { useEffect, useRef, type ReactNode } from "react";
 
 /** Native modal provides inert background, a focus trap and Escape handling. */
@@ -27,6 +28,9 @@ export function PreviewDialog({
       ref={dialog}
       className={`preview-dialog ${sheet ? "preview-sheet" : ""}`}
       aria-label={title}
+      onMouseDown={(e) => {
+        if (pressedOutside(e)) onClose();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

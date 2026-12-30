@@ -36,6 +36,23 @@ let config: RenderConfig = {
 	primaryColorHex: "0563C1",
 };
 
+/** The section, or "section/item", that opens page 2 of the PDF: the Word file starts its page 2 at the same one. */
+let opens: string | undefined;
+let opening = false;
+export const setPageStart = (name: string | undefined): void => {
+	opens = name;
+	opening = false;
+};
+export const enterSection = (sectionId: string): void => {
+	opening = opens === sectionId;
+};
+/** True once, for the first heading of the block that opens the page. */
+const startsPage = () => {
+	const now = opening;
+	opening = false;
+	return now;
+};
+
 /** Configures the typography and colors used by all section renderers. */
 export function setRenderConfig(next: RenderConfig): void {
 	config = next;
@@ -63,6 +80,7 @@ function sectionHeading(title: string, colorHex: string): Paragraph {
 		// J07: a heading never sits alone at the bottom of a page, and the gaps are compact so one page of resume stays one page.
 		keepNext: true,
 		keepLines: true,
+		pageBreakBefore: startsPage(),
 		spacing: { before: 180, after: 80 },
 		border: { bottom: { style: BorderStyle.SINGLE, size: 1, color } },
 		children: [
@@ -93,7 +111,13 @@ function renderEntries<T extends { hidden: boolean }>(
 	if (section.hidden || items.length === 0) return [];
 
 	const baseRun = getBaseRun();
-	return [...headingOf(section, colorHex), ...items.flatMap((item) => renderItem(item, baseRun))];
+	return [
+		...headingOf(section, colorHex),
+		...items.flatMap((item) => {
+			opening = Boolean(opens?.includes("/") && opens.endsWith(`/${(item as { id?: string }).id}`));
+			return renderItem(item, baseRun);
+		}),
+	];
 }
 
 function titleAndSubtitle(primary: string, secondary: string, rightText?: string, bold = false): Paragraph {
@@ -105,13 +129,14 @@ function titleAndSubtitle(primary: string, secondary: string, rightText?: string
 	}
 
 	if (rightText) {
-		children.push(new TextRun({ text: `\t${rightText}`, ...baseRun, bold: config.template === "atshack", color: config.template === "atshack" ? config.textColorHex : config.primaryColorHex }));
+		children.push(new TextRun({ text: `\t${rightText}`, ...baseRun, bold: false, color: config.primaryColorHex }));
 	}
 
 	return new Paragraph({
 		tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
 		keepNext: true,
 		keepLines: true,
+		pageBreakBefore: startsPage(),
 		spacing: { before: 90 },
 		children,
 	});
@@ -213,20 +238,8 @@ const renderExperience = (section: Sections["experience"], colorHex: string) =>
 
 const renderEducation = (section: Sections["education"], colorHex: string) =>
 	renderEntries(section, colorHex, (item, baseRun) => [
-        ...(config.template === "atshack"
-            ? [
-                titleAndSubtitle(item.degree || item.area, "", "", true),
-                new Paragraph({ children: [new TextRun({
-                    text: [item.school, item.period].filter(Boolean).join(" | "),
-                    italics: true,
-                    ...baseRun,
-                })] }),
-                ...locationLine([item.degree ? item.area : "", item.location].filter(Boolean).join(" | ")),
-            ]
-            : [
-                titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", item.period, true),
-                ...locationLine([item.school, item.location].filter(Boolean).join(" · ")),
-            ]),
+        titleAndSubtitle([item.degree, item.area].filter(Boolean).join(", "), "", item.period, true),
+        ...locationLine([item.school, item.location].filter(Boolean).join(" · ")),
         ...(item.grade
             ? [new Paragraph({ children: [new TextRun({ text: `Grade: ${item.grade}`, ...baseRun })] })]
             : []),
@@ -240,9 +253,7 @@ const renderSkills = (section: Sections["skills"], colorHex: string) => {
     const rows = skillRows(section.items);
     if (section.hidden || !rows.length) return [];
     const baseRun = getBaseRun();
-    const lines = config.template === "atshack" && !rows.some(r => r.label)
-        ? [rows.flatMap(r => r.values).join(" | ")]
-        : rows.map(r => [r.label ? `${r.label}:` : "", r.values.join(", ")].filter(Boolean).join(" "));
+    const lines = rows.map(r => [r.label ? `${r.label}:` : "", r.values.join(", ")].filter(Boolean).join(" "));
     return [
         ...headingOf(section, colorHex),
         ...lines.map(text => new Paragraph({ spacing: { before: 60 }, children: [new TextRun({ text, ...baseRun })] })),

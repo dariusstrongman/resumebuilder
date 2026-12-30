@@ -1,3 +1,4 @@
+import { pressedOutside } from "./outside-click";
 import { ATSFriendlyError } from "./friendly-error";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -347,6 +348,9 @@ export function DownloadDialog({
       data-paywall="pay"
       data-state={state.kind}
       aria-labelledby="paywall-heading"
+      onMouseDown={(e) => {
+        if (!tailorBusy && pressedOutside(e)) onClose();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         if (!tailorBusy) onClose();

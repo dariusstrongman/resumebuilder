@@ -1,3 +1,4 @@
+import { SaveIssueNote } from "./save-issue";
 import { ATSFriendlyError } from "./friendly-error";
 import { SiteFooter } from "./site-footer";
 import {
@@ -95,6 +96,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
   const [route, setRoute] = useState(location.hash);
   const [loading, setLoading] = useState(true);
   const [loadedRoute, setLoadedRoute] = useState<string>();
+  const [unknownId, setUnknownId] = useState<string>();
   const startLook = async (look: Template) => {
     const newId = id();
     const data = blankResume();
@@ -197,6 +199,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
               data: blankResume(),
             });
             saved = await store.load(resumeId);
+            if (!stopped) setUnknownId(resumeId);
           }
           if (!stopped) setRecord(saved!);
         }
@@ -258,6 +261,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
         store={store}
         notify={notify}
         resumes={list.filter((r) => !r.editorUrl)}
+        unknown={unknownId === record.id}
       />
     );
   return (
@@ -270,11 +274,13 @@ function Workspace({
   store,
   notify,
   resumes,
+  unknown,
 }: {
   initial: SavedResume;
   store: ResumeStore;
   notify: Notify;
   resumes: Awaited<ReturnType<ResumeStore["list"]>>;
+  unknown: boolean;
 }) {
   const [data, setData] = useState(initial.data);
   const current = useRef(data);
@@ -634,9 +640,17 @@ function Workspace({
         const { resumePdf } = await import("./pdf");
         download(await resumePdf(data), "pdf");
       } else if (kind === "DOCX") {
-        const { buildDocx } = await import("./vendor/docx");
+        const [{ buildDocx }, { resumePdf, pageMapOf, houseOf }] =
+          await Promise.all([import("./vendor/docx"), import("./pdf")]);
+        // The Word file takes its size and page break from the PDF of the same resume.
+        const pdf = await resumePdf(data);
         download(
-          await buildDocx(data, (sectionId) => titleOf(data, sectionId)),
+          await buildDocx(
+            data,
+            (sectionId) => titleOf(data, sectionId),
+            undefined,
+            { house: houseOf(pdf), pageMap: pageMapOf(pdf) },
+          ),
           "docx",
         );
       } else
@@ -957,13 +971,12 @@ function Workspace({
           />
         </div>
       </div>
-      {save.includes("failed") && (
-        <div className="download-note">
-          <button
-            type="button"
-            onClick={() => void store.flush?.().catch(() => undefined)}
-          >
-            Retry account save
+      <SaveIssueNote store={store} id={initial.id} beforeRetry={() => persist().catch(() => undefined)} />
+      {unknown && (
+        <div className="save-issue" role="status" data-testid="unknown-resume">
+          <span>We couldn't find that resume on this device, so this one is blank.</span>
+          <button type="button" onClick={() => (location.hash = "/start")}>
+            Start over
           </button>
         </div>
       )}

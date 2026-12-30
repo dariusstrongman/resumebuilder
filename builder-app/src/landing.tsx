@@ -5,7 +5,7 @@ import {
 } from "@reactive-resume/schema/templates";
 import type { ResumeStore, ResumeListing } from "./store";
 import { SignInNudge } from "./journey";
-import { SamplePage } from "./look-picker";
+import { LookFacts, SamplePage } from "./look-picker";
 import { SiteFooter } from "./site-footer";
 import { blankResume, id } from "./model";
 
@@ -86,6 +86,9 @@ export function Landing({
           </li>
         </ol>
         <h2 className="landing-looks-heading">Four looks, one column</h2>
+        <p className="landing-looks-note">
+          We check every look by reading the finished PDF and Word file back as plain text.
+        </p>
         <div className="landing-looks" aria-label="Four resume looks">
           {builderTemplates.map((look) => (
             <figure key={look.id}>
@@ -96,7 +99,10 @@ export function Landing({
               >
                 <SamplePage look={look.id} accent="#0B1F3A" />
               </button>
-              <figcaption>{look.name}</figcaption>
+              <figcaption>
+                {look.name}
+                <LookFacts look={look.id} />
+              </figcaption>
             </figure>
           ))}
         </div>

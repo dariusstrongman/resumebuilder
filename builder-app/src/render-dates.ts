@@ -9,7 +9,7 @@ import {
   readSingleDate,
   type PeriodEndpoint,
 } from "./vendor/schema/resume/period";
-export function normalizedDate(text: string): string {
+export function normalizedDate(text: string, dash = " – "): string {
   const reading = readPeriod(text);
   const format = (p: PeriodEndpoint) =>
     p.month
@@ -25,13 +25,13 @@ export function normalizedDate(text: string): string {
       reading.ongoing ? "Present" : reading.end && format(reading.end.endpoint),
     ]
       .filter(Boolean)
-      .join(" – ");
+      .join(dash);
   const single = readSingleDate(text);
-  return single ? format(single.endpoint) : text.replace(/\s+[-–—]\s+/g, " – ");
+  return single ? format(single.endpoint) : text.replace(/\s+[-–—]\s+/g, dash);
 }
 export function normalizeRenderDates(input: ResumeData): ResumeData {
   const data = omitUnfilledStarters(input);
-  if (data.metadata.template === "atshack") return data;
+  const dash = data.metadata.template === "atshack" ? " - " : " – ";
   for (const section of [
     ...Object.values(data.sections),
     ...data.customSections,
@@ -48,7 +48,7 @@ export function normalizeRenderDates(input: ResumeData): ResumeData {
                   format: "short",
                 })
               : "");
-          entry[key] = normalizedDate(text);
+          entry[key] = normalizedDate(text, dash);
           entry.dates = undefined;
         }
     }

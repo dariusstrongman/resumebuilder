@@ -35,6 +35,7 @@
   --bx-ctl-md: 44px;
   --bx-ctl-lg: 48px;
   --bx-icon: 20px;
+  --bx-status: 124px;
   --bx-hair: 1px;
   --bx-ring: 3px;
   --bx-r-ctl: 10px;
@@ -1039,6 +1040,12 @@ body {
   line-height: var(--bx-l-cap);
   color: var(--ink-2);
 }
+/* 12-29: the status keeps its room, so its words never move the buttons beside it. */
+.preview-status {
+  display: inline-block;
+  min-width: var(--bx-status);
+  white-space: nowrap;
+}
 .preview-toolbar-start {
   display: flex;
   flex-wrap: wrap;
@@ -1098,6 +1105,17 @@ body {
   overflow-wrap: anywhere;
 }
 .message,
+.save-issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bx-2) var(--bx-3);
+  margin: var(--bx-2) var(--bx-gutter);
+  padding: var(--bx-2) var(--bx-3);
+  border: var(--bx-hair) solid #e6c98f;
+  border-radius: var(--bx-2);
+  background: #fff8ec;
+}
 .download-note {
   padding: var(--bx-2) var(--bx-5);
   background: var(--tint);
@@ -1216,6 +1234,16 @@ body {
 }
 .landing-looks-heading {
   margin-bottom: var(--bx-5);
+}
+.landing-looks-heading:has(+ .landing-looks-note) {
+  margin-bottom: var(--bx-1);
+}
+.landing-looks-note {
+  margin-bottom: var(--bx-5);
+  color: var(--ink-2);
+}
+.landing-looks .look-facts {
+  margin-top: var(--bx-1);
 }
 .landing-looks {
   display: grid;
@@ -1767,15 +1795,42 @@ body {
 .look-card-top h2 {
   margin: 0;
 }
-.look-card-top .default-look {
-  position: absolute;
-  right: var(--bx-6);
-  top: var(--bx-1);
-  padding: var(--bx-1) var(--bx-2);
-  border-radius: var(--bx-r-pill);
-  background: var(--hi);
+.look-facts {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--bx-2);
   font-size: var(--bx-t-cap);
   line-height: var(--bx-l-cap);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.look-facts .ats-line {
+  display: grid;
+  grid-template-columns: var(--bx-4) minmax(0, 1fr);
+  gap: var(--bx-1);
+}
+.look-facts svg {
+  width: var(--bx-4);
+  height: var(--bx-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.look-facts .recommended {
+  padding: var(--bx-1) var(--bx-2);
+  border-radius: var(--bx-r-pill);
+  background: var(--field);
+  color: var(--act);
+  font-weight: 700;
+}
+.look-facts .recommended span {
+  white-space: nowrap;
+}
+/* every card keeps the badge's room, so the sample pages stand in one line */
+.template-card .look-facts {
+  min-height: calc(3 * var(--bx-l-cap) + var(--bx-4));
+  margin-bottom: var(--bx-3);
 }
 .look-card-top .selected-tick {
   position: absolute;
@@ -1932,7 +1987,7 @@ body {
   font-size: var(--bx-t-md);
   line-height: var(--bx-l-md);
 }
-.design-look-picker :is(.template-card > p, .sample-label, .default-look, .swatch-space) {
+.design-look-picker :is(.template-card > p, .sample-label, .swatch-space) {
   display: none;
 }
 .design-look-picker .thumbnail,
@@ -1944,6 +1999,22 @@ body {
 .design-look-picker .sample-page img {
   height: 100%;
   object-fit: fill;
+}
+.design-look-picker .look-facts {
+  order: 1;
+  min-height: 0;
+  margin: 0 var(--bx-3) var(--bx-3);
+}
+/* narrow cards: the badge is two short lines instead of one that does not fit */
+.design-look-picker .recommended {
+  width: min-content;
+  border-radius: var(--bx-r-ctl);
+}
+@media (max-width: 600px) {
+  .landing-looks .recommended {
+    width: min-content;
+    border-radius: var(--bx-r-ctl);
+  }
 }
 .design-look-picker .look-card-actions {
   order: 2;

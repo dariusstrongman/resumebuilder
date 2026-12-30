@@ -151,6 +151,6 @@ test("an empty summary draws no heading; 1 page unless 2 pages was picked", () =
 
 test("the house fit aims at the picked page count, never at the first render's", async () => {
   const src = await readFile(here("../src/vendor/pdf/browser.tsx"), "utf8");
-  assert.match(src, /const wanted = housePageTarget\(input\.data\)/);
+  assert.match(src, /fitHouse\([^;]*housePageTarget\(input\.data\)/);
   assert.doesNotMatch(src, /wanted = extent\(result\)\.pages/);
 });

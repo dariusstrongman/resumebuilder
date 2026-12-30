@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { getDocument } from "pdfjs-dist";
 import type { ResumeData } from "./vendor/schema/resume/data";
-import { builderTemplates, type Template } from "./vendor/schema/templates";
+import { builderTemplates, templateLayouts, type Template } from "./vendor/schema/templates";
 import { AccentPicker } from "./accent-picker";
 import { sampleResume } from "./sample-resume";
 import { resumePdf } from "./pdf";
 import { PreviewDialog } from "./preview-dialog";
-import "./preview"; // Configure the bundled PDF.js worker.
+import { pdfReader } from "./pdf-reader";
 
 type Thumbnail = { src: string; text: string };
 const thumbnails = new Map<string, Promise<Thumbnail>>();
@@ -22,6 +22,7 @@ function sampleThumbnail(look: Template, accent: string) {
     const task = getDocument({
       data: new Uint8Array(await blob.arrayBuffer()),
       disableFontFace: true,
+      worker: pdfReader(),
     });
     try {
       const doc = await task.promise;
@@ -42,6 +43,23 @@ function sampleThumbnail(look: Template, accent: string) {
   thumbnails.set(key, render);
   render.catch(() => thumbnails.delete(key));
   return render;
+}
+
+/** What we can say about a look: only looks that pass test/read-back.test.mjs carry the line, and only one look is recommended. */
+export function LookFacts({ look }: { look: Template }) {
+  return (
+    <span className="look-facts">
+      {templateLayouts[look].atsSafe && (
+        <span className="ats-line">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m3 8.5 3.2 3.2L13 5" />
+          </svg>
+          ATS-friendly: one column, real text
+        </span>
+      )}
+      {look === "atshack" && <strong className="recommended">Recommended <span>by ATSHack</span></strong>}
+    </span>
+  );
 }
 
 export function SamplePage({
@@ -159,9 +177,6 @@ export function LookPicker({
           >
             <div className="look-card-top">
               <h2>{look.name}</h2>
-              {look.id === "atshack" && (
-                <strong className="default-look">Default</strong>
-              )}
               {data.metadata.template === look.id && (
                 <span className="selected-tick" aria-label="Selected">
                   ✓
@@ -169,6 +184,7 @@ export function LookPicker({
               )}
             </div>
             <p>{look.description}</p>
+            <LookFacts look={look.id} />
             <span className="sample-label">Sample</span>
             <button
               type="button"

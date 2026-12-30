@@ -28,6 +28,8 @@ export type ResumePatch = {
   pendingRemoteId?: string;
   syncPending?: boolean;
   remoteUserId?: string;
+  /** When the account copy this draft was last in step with was saved; a different one there means another device saved since. */
+  remoteSavedAt?: string;
 };
 export type ResumeListing = {
   id: string;
@@ -40,6 +42,7 @@ export type SavedResume = {
   hasSavedChanges?: boolean;
   syncPending?: boolean;
   remoteUserId?: string;
+  remoteSavedAt?: string;
   journey?: JourneyState;
   remoteId?: string;
   pendingRemoteId?: string;
@@ -48,6 +51,9 @@ export type SavedResume = {
   data: ResumeData;
   updatedAt: string;
 };
+/** Why a resume is only on this device right now. The first two can simply be tried again; the last two need a choice. */
+export type SaveIssue = "failed" | "signed-out" | "newer-copy" | "other-account";
+export type SaveChoice = "retry" | "keep-mine" | "use-account-copy" | "copy-to-my-account";
 export interface ResumeStore {
   load(id: string): Promise<SavedResume | null>;
   save(id: string, patch: ResumePatch): Promise<void>;
@@ -56,6 +62,10 @@ export interface ResumeStore {
   signedIn?: () => boolean;
   subscribe?: (listener: () => void) => () => void;
   flush?: () => Promise<void>;
+  /** What keeps this resume from being saved to the account, if anything. */
+  issue?: (id: string) => SaveIssue | undefined;
+  /** Carries out what the person picked. True: this device now holds the account copy, so the page must open it again. */
+  resolve?: (id: string, choice: SaveChoice) => Promise<boolean>;
   /** Supabase access token of the signed-in member, for the server-side Pro check. Guests have none. */
   accessToken?: () => Promise<string | undefined>;
   /** Deletes a resume everywhere this store keeps it and returns what is needed to put it back exactly. */

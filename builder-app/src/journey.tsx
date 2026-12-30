@@ -1,3 +1,4 @@
+import { SaveIssueNote } from "./save-issue";
 import {
   isValidJourneyDate,
   normalizeTypedDates,
@@ -643,6 +644,7 @@ export function Journey({
       <main
         className={`journey-main ${journey.step === 1 ? "journey-look-layout" : ""}`}
       >
+        <SaveIssueNote store={store} id={initial.id} />
         <div className="journey-progress">
           <div className="progress-meta">
             <span>Build my resume</span>

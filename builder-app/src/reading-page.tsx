@@ -34,7 +34,7 @@ export function ReadingPage({
       .map((line, i) =>
         /^[-*] /.test(line) ? (
           <div className="reading-bullet" key={i}>
-            <span>{data.metadata.template === "bold" ? "▪" : "•"}</span>
+            <span>•</span>
             <span>{line.slice(2)}</span>
           </div>
         ) : (

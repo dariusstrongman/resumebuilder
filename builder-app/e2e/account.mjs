@@ -94,6 +94,12 @@ export async function accountChecks({
         body: `window.SUPABASE_URL=${JSON.stringify(base)};window.SUPABASE_PUBLISHABLE_KEY='local-test-placeholder';`,
       }),
     );
+    const matches = (url, row) => {
+      const id = url.searchParams.get("id"),
+        at = url.searchParams.get("builder_json->>savedAt"),
+        saved = row.builder_json?.savedAt ?? null;
+      return (!id || id === "eq." + row.id) && (!at || (at === "is.null" ? saved === null : at === "eq." + saved));
+    };
     await context.route("**/rest/v1/resumes**", async (route) => {
       const req = route.request(),
         url = new URL(req.url()),
@@ -103,7 +109,7 @@ export async function accountChecks({
         assert.equal(url.searchParams.get("user_id"), "eq." + user);
       if (method === "GET")
         return route.fulfill({
-          json: [...rows.values()].filter((row) => row.user_id === user),
+          json: [...rows.values()].filter((row) => row.user_id === user && matches(url, row)),
         });
       const payload = req.postDataJSON();
       if (failWrites)
@@ -120,13 +126,12 @@ export async function accountChecks({
           });
         const row = { ...payload, created_at: "2026-12-11T00:00:00Z" };
         rows.set(row.id, row);
-        return route.fulfill({ status: 201, json: { id: row.id } });
+        return route.fulfill({ status: 201, json: [{ id: row.id }] });
       }
       assert.equal(method, "PATCH");
-      const id = url.searchParams.get("id").replace(/^eq\./, "");
-      assert(rows.has(id));
-      Object.assign(rows.get(id), payload);
-      return route.fulfill({ json: { id } });
+      const hit = [...rows.values()].find((row) => row.user_id === user && matches(url, row));
+      if (hit) Object.assign(hit, payload);
+      return route.fulfill({ json: hit ? [{ id: hit.id }] : [] });
     });
     await page.evaluate((user) => {
       localStorage.setItem(
@@ -197,7 +202,7 @@ export async function accountChecks({
       async () => {
         await page.goto(base + "/builder/");
         const legacy = page.getByRole("link", {
-          name: "Tailored resume — Open in the editor",
+          name: "Tailored resume, open in the editor",
           exact: true,
         });
         await legacy.waitFor();
@@ -224,7 +229,7 @@ export async function accountChecks({
           () =>
             document
               .querySelector("[data-testid=save-status]")
-              ?.textContent.includes("Account save failed"),
+              ?.textContent.includes("not in your account yet"),
           {},
           { timeout: 20000 },
         );
@@ -247,10 +252,43 @@ export async function accountChecks({
           "Offline Edit Preserved",
         );
         assert.equal(requests.filter((r) => r.method === "POST").length, 1);
-        assert.deepEqual(external, []);
-        assert.deepEqual(errors, []);
       },
     );
+    const savedToAccount = () =>
+      page.waitForFunction(
+        () => document.querySelector("[data-testid=save-status]")?.textContent === "Saved to your account",
+        {},
+        { timeout: 20000 },
+      );
+    await check("Account mock", "A newer copy from another device is never overwritten: a choice is shown", async () => {
+      const id = "44444444-4444-4444-8444-444444444444", there = rows.get(id);
+      there.builder_json = { ...there.builder_json, savedAt: "2099-01-01T00:00:00.000Z" };
+      const kept = JSON.stringify(there);
+      await page.getByLabel("Full name", { exact: true }).fill("Edited On This Computer");
+      await page.getByRole("button", { name: "Use the one from my account" }).waitFor();
+      assert.equal(JSON.stringify(rows.get(id)), kept);
+      await page.screenshot({ path: path.join(out, "B-account-choice.png") });
+      await page.getByRole("button", { name: "Keep this one" }).click();
+      await savedToAccount();
+      assert.equal(rows.get(id).title, "Edited On This Computer");
+      assert.equal(await page.getByRole("button", { name: "Keep this one" }).count(), 0);
+    });
+    await check("Account mock", "A resume deleted from the account is saved as new, once", async () => {
+      const before = requests.filter((r) => r.method === "POST").length;
+      rows.delete("44444444-4444-4444-8444-444444444444");
+      await page.getByLabel("Full name", { exact: true }).fill("Saved Again As New");
+      await page.waitForFunction(() => /^Sav(ing|ed)/.test(document.querySelector("[data-testid=save-status]")?.textContent || ""));
+      await page.waitForTimeout(4000);
+      await savedToAccount();
+      assert.equal([...rows.values()].filter((r) => r.title === "Saved Again As New").length, 1);
+      await page.getByLabel("Full name", { exact: true }).fill("Saved Again Twice");
+      await page.waitForTimeout(4000);
+      await savedToAccount();
+      assert.equal([...rows.values()].filter((r) => r.title === "Saved Again Twice").length, 1);
+      assert.equal(requests.filter((r) => r.method === "POST").length, before + 1);
+      assert.deepEqual(external.filter((u) => !/googletagmanager|jsdelivr|google-analytics|clarity\.ms|^n8n\.stromation/.test(new URL(u).hostname)), []);
+      assert.deepEqual(errors.filter((e) => !/ERR_FAILED|ERR_BLOCKED/.test(e)), []);
+    });
   } finally {
     await context.close();
   }

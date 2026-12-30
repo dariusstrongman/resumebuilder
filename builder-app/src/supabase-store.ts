@@ -6,6 +6,8 @@ import {
   type SavedResume,
   type ResumeListing,
   type ResumeSnapshot,
+  type SaveChoice,
+  type SaveIssue,
 } from "./store";
 import { resumeToEditorText } from "./editor-text.mjs";
 
@@ -16,6 +18,19 @@ declare global {
   }
 }
 
+type AccountRow = { id: string; title: string | null; builder_json: Record<string, unknown> | null };
+const savedAtOf = (row: { builder_json: unknown } | undefined) => {
+  const at = (row?.builder_json as { savedAt?: unknown } | null | undefined)?.savedAt;
+  return typeof at === "string" ? at : undefined;
+};
+const isSignInError = (error: { code?: string; message?: string; status?: number }) =>
+  error.status === 401 || error.code === "PGRST301" || error.code === "PGRST303" || /jwt|not authenticated/i.test(error.message ?? "");
+class SaveStopped extends Error {
+  constructor(readonly issue: SaveIssue) {
+    super(issue);
+  }
+}
+
 /** Local-first persistence. No client, auth refresh, or remote request is made for guests. */
 export class SupabaseResumeStore implements ResumeStore {
   private client?: SupabaseClient;
@@ -23,6 +38,8 @@ export class SupabaseResumeStore implements ResumeStore {
   private message = "Saved on this device";
   private listeners = new Set<() => void>();
   private pending = new Map<string, number>();
+  /** Resumes that are only on this device, and why. A choice is remembered until the person makes it. */
+  private issues = new Map<string, SaveIssue>();
   private timer?: ReturnType<typeof setTimeout>;
   private running?: Promise<void>;
   private ready: Promise<void>;
@@ -37,6 +54,19 @@ export class SupabaseResumeStore implements ResumeStore {
     });
   }
   status = () => this.message;
+  issue = (id: string) => this.issues.get(id);
+  private stop(id: string, issue: SaveIssue) {
+    this.issues.set(id, issue);
+    if (issue === "newer-copy" || issue === "other-account") this.pending.delete(id);
+    this.announce(
+      {
+        failed: "Saved on this device, not in your account yet",
+        "signed-out": "Saved on this device. Sign in again to save it to your account",
+        "newer-copy": "Saved on this device. Your account has a newer copy",
+        "other-account": "Saved on this device only",
+      }[issue],
+    );
+  }
   signedIn = () => Boolean(this.userId);
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -66,12 +96,11 @@ export class SupabaseResumeStore implements ResumeStore {
       this.userId = session?.user.id;
       if (!this.userId) {
         this.pending.clear();
+        this.issues.clear();
         this.announce("Saved on this device");
       } else if (changed)
         queueMicrotask(() => {
-          void this.adopt().catch(() =>
-            this.announce("Saved on this device. Account save failed; retry."),
-          );
+          void this.adopt().catch(() => this.announce("Saved on this device, not in your account yet"));
         });
     });
     if (this.userId) await this.adopt();
@@ -79,14 +108,9 @@ export class SupabaseResumeStore implements ResumeStore {
   private async adopt() {
     for (const item of await this.local.list()) {
       const record = await this.local.load(item.id);
-      // A remote id is scoped to its original account. Never adopt someone else's binding.
-      if (
-        record &&
-        (!record.remoteId ||
-          record.syncPending ||
-          (record.remoteUserId && record.remoteUserId !== this.userId))
-      )
-        this.queue(item.id);
+      // A draft another person saved to their account on this computer stays theirs: it is never sent to this account.
+      if (!record || (record.remoteUserId && record.remoteUserId !== this.userId)) continue;
+      if (!record.remoteId || record.syncPending) this.queue(item.id);
     }
     if (!this.pending.size) this.announce("Saved to your account");
     this.listeners.forEach((fn) => fn());
@@ -102,8 +126,42 @@ export class SupabaseResumeStore implements ResumeStore {
   async save(id: string, patch: ResumePatch) {
     await this.local.save(id, { ...patch, syncPending: true });
     await this.ready;
-    if (this.userId) this.queue(id);
-    else this.announce("Saved on this device");
+    if (!this.userId) return this.announce("Saved on this device");
+    const owner = (await this.local.load(id))?.remoteUserId;
+    if (owner && owner !== this.userId) this.stop(id, "other-account");
+    else if (this.issues.get(id) === "newer-copy") this.stop(id, "newer-copy");
+    else this.queue(id);
+  }
+  async resolve(id: string, choice: SaveChoice): Promise<boolean> {
+    await this.ready;
+    const record = await this.local.load(id);
+    if (!record || !this.client || !this.userId) return false;
+    this.issues.delete(id);
+    if (choice === "copy-to-my-account")
+      await this.local.save(id, { ...record, remoteId: undefined, pendingRemoteId: undefined, remoteUserId: this.userId, remoteSavedAt: undefined, syncPending: true });
+    else if (choice === "keep-mine" || choice === "use-account-copy") {
+      const row = await this.row(record.remoteId);
+      if (choice === "use-account-copy" && row?.builder_json) {
+        const json = row.builder_json as { data?: SavedResume["data"]; journey?: SavedResume["journey"] };
+        await this.local.save(id, { ...record, data: json.data ?? (json as unknown as SavedResume["data"]), journey: json.journey, name: row.title || record.name, remoteSavedAt: savedAtOf(row), syncPending: false });
+        this.pending.delete(id);
+        this.announce("Saved to your account");
+        return true;
+      }
+      await this.local.save(id, { ...record, remoteSavedAt: savedAtOf(row), syncPending: true });
+    }
+    this.queue(id);
+    await this.flush().catch(() => undefined);
+    return false;
+  }
+  private async row(remoteId: string | undefined): Promise<AccountRow | undefined> {
+    if (!remoteId) return undefined;
+    const { data, error } = await this.client!.from("resumes")
+      .select("id,title,builder_json")
+      .eq("id", remoteId)
+      .eq("user_id", this.userId!);
+    if (error) throw error;
+    return (data as AccountRow[])[0];
   }
   async load(id: string): Promise<SavedResume | null> {
     await this.ready;
@@ -143,7 +201,7 @@ export class SupabaseResumeStore implements ResumeStore {
           }
           const localId = mapped.get(row.id) || row.id;
           // Pending local edits always win over an older server snapshot.
-          if (!this.pending.has(localId)) {
+          if (!this.pending.has(localId) && !this.issues.has(localId)) {
             try {
               const json = row.builder_json;
               await this.local.save(localId, {
@@ -152,6 +210,7 @@ export class SupabaseResumeStore implements ResumeStore {
                 journey: json.journey,
                 remoteId: row.id,
                 remoteUserId: user,
+                remoteSavedAt: savedAtOf(row),
                 syncPending: false,
               });
             } catch {
@@ -182,7 +241,7 @@ export class SupabaseResumeStore implements ResumeStore {
       this.running = undefined;
     }
   }
-  private payload(record: SavedResume) {
+  private payload(record: SavedResume, savedAt: string) {
     return {
       title:
         record.data.basics.name.trim() || record.name.trim() || "My resume",
@@ -193,7 +252,7 @@ export class SupabaseResumeStore implements ResumeStore {
         return job?.roles?.[0]?.position || job?.position || null;
       })(),
       tailored_resume_text: resumeToEditorText(record.data),
-      builder_json: { data: record.data, journey: record.journey },
+      builder_json: { data: record.data, journey: record.journey, savedAt },
     };
   }
   async accessToken() {
@@ -237,94 +296,113 @@ export class SupabaseResumeStore implements ResumeStore {
     if (!remote || !this.client || this.userId !== remote.userId) return;
     const record = await this.local.load(snapshot.id).catch(() => null);
     if (!record) return;
+    const savedAt = new Date().toISOString();
     const { error } = await this.client.from("resumes").upsert({
       id: remote.remoteId,
       user_id: remote.userId,
-      ...this.payload(record),
+      ...this.payload(record, savedAt),
     });
+    if (!error) await this.local.save(snapshot.id, { ...record, remoteSavedAt: savedAt });
     if (error) {
       // The local copy is back exactly; the normal save path retries the account copy.
       await this.local.save(snapshot.id, { ...record, syncPending: true });
       this.queue(snapshot.id);
     }
   }
+  /** Writes one draft to the account and returns its row id. Never touches a row somebody else owns or another device changed. */
+  private async write(id: string, user: string, savedAt: string): Promise<string> {
+    const client = this.client!;
+    for (let attempt = 0; ; attempt++) {
+      const record = (await this.local.load(id))!;
+      if (record.remoteUserId && record.remoteUserId !== user) throw new SaveStopped("other-account");
+      const payload = this.payload(record, savedAt);
+      if (record.remoteId) {
+        // The row is only written when it is still the copy this draft was in step with.
+        const mine = client.from("resumes").update(payload).eq("id", record.remoteId).eq("user_id", user);
+        const known = record.remoteSavedAt;
+        const { data, error } = await (known
+          ? mine.eq("builder_json->>savedAt", known)
+          : mine.is("builder_json->>savedAt", null)
+        ).select("id");
+        if (error) throw error;
+        if (data.length) return record.remoteId;
+        const row = await this.row(record.remoteId);
+        if (row) {
+          // Another tab of this browser may have saved a moment ago: then the draft here already knows about it.
+          const there = savedAtOf(row),
+            now = await this.local.load(id);
+          if (there === savedAt) return record.remoteId;
+          if (attempt < 2 && now?.remoteSavedAt === there) continue;
+          throw new SaveStopped("newer-copy");
+        }
+        // The account copy is gone (deleted there). A draft without a known owner is never handed to this account unasked.
+        if (record.remoteUserId !== user) throw new SaveStopped("other-account");
+        await this.local.save(id, { ...record, remoteId: undefined, pendingRemoteId: undefined, remoteSavedAt: undefined });
+        continue;
+      }
+      // Persist a stable insertion id BEFORE sending. A retry after an interrupted request cannot duplicate it.
+      const remoteId = record.pendingRemoteId ?? crypto.randomUUID();
+      await this.local.save(id, { ...record, remoteUserId: user, pendingRemoteId: remoteId });
+      const { error } = await client.from("resumes").insert({ id: remoteId, user_id: user, ...payload }).select("id");
+      if (!error) return remoteId;
+      if (error.code !== "23505" || attempt > 2) throw error;
+      // The earlier try did arrive: go on from what is there.
+      const row = await this.row(remoteId);
+      const latest = (await this.local.load(id))!;
+      await this.local.save(id, row
+        ? { ...latest, remoteId, pendingRemoteId: undefined, remoteSavedAt: savedAtOf(row) }
+        : { ...latest, pendingRemoteId: undefined });
+    }
+  }
   private async writePending() {
     const user = this.userId!,
       client = this.client!;
-    try {
-      for (const [id, revision] of [...this.pending]) {
-        if (this.userId !== user) return;
-        const record = await this.local.load(id);
-        if (!record) {
+    let failed = false;
+    for (const [id, revision] of [...this.pending]) {
+      if (this.userId !== user) return;
+      try {
+        if (!(await this.local.load(id))) {
           this.pending.delete(id);
           continue;
         }
-        const ownBinding = !record.remoteUserId || record.remoteUserId === user;
-        const boundId = ownBinding ? record.remoteId : undefined;
-        const remoteId =
-          boundId ||
-          (ownBinding ? record.pendingRemoteId : undefined) ||
-          crypto.randomUUID();
-        // Persist a stable insertion id BEFORE sending. A retry after an interrupted request cannot duplicate it.
-        if (!boundId)
-          await this.local.save(id, {
-            ...record,
-            remoteId: undefined,
-            remoteUserId: user,
-            pendingRemoteId: remoteId,
-          });
-        const payload = this.payload(record);
-        let result;
-        if (boundId)
-          result = await client
-            .from("resumes")
-            .update(payload)
-            .eq("id", remoteId)
-            .eq("user_id", user)
-            .select("id")
-            .single();
-        else {
-          result = await client
-            .from("resumes")
-            .insert({ id: remoteId, user_id: user, ...payload })
-            .select("id")
-            .single();
-          if (result.error?.code === "23505")
-            result = await client
-              .from("resumes")
-              .update(payload)
-              .eq("id", remoteId)
-              .eq("user_id", user)
-              .select("id")
-              .single();
-        }
-        if (result.error) throw result.error;
+        const { data: auth } = await client.auth.getSession();
+        if (!auth.session) throw new SaveStopped("signed-out");
+        const savedAt = new Date().toISOString();
+        const remoteId = await this.write(id, user, savedAt);
+        this.issues.delete(id);
         // Merge the binding into the LATEST local data, including edits typed while awaiting the request.
         const latest = await this.local.load(id);
         if (latest)
           await this.local.save(id, {
             ...latest,
-            remoteId: result.data!.id,
+            remoteId,
             remoteUserId: user,
+            remoteSavedAt: savedAt,
             pendingRemoteId: undefined,
             syncPending: this.pending.get(id) !== revision,
           });
         if (this.pending.get(id) === revision) this.pending.delete(id);
+      } catch (error) {
+        failed = true;
+        this.stop(
+          id,
+          error instanceof SaveStopped
+            ? error.issue
+            : isSignInError(error as { code?: string; message?: string; status?: number })
+              ? "signed-out"
+              : "failed",
+        );
       }
-      this.announce(
-        this.pending.size
-          ? "Saved on this device. Saving to your account..."
-          : "Saved to your account",
-      );
-      if (this.pending.size)
-        this.timer = setTimeout(() => {
-          void this.flush().catch(() => undefined);
-        }, 1500);
-    } catch {
-      this.announce("Saved on this device. Account save failed; retry.");
-      throw new Error(
-        "Account save failed. Your resume is saved on this device.",
-      );
     }
+    if (failed) throw new Error("Account save failed. Your resume is saved on this device.");
+    this.announce(
+      this.pending.size
+        ? "Saved on this device. Saving to your account..."
+        : "Saved to your account",
+    );
+    if (this.pending.size)
+      this.timer = setTimeout(() => {
+        void this.flush().catch(() => undefined);
+      }, 1500);
   }
 }
