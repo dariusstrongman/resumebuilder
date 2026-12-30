@@ -99,7 +99,7 @@ const meanings = [
   ['Will you now or in the future require sponsorship or a relocation payment?', 'yes', 'no', ''],
   ['Did an earlier employer now or in the future need to sponsor you?', 'yes', 'no', ''],
   ['Is it false that you will now or in the future require sponsorship?', 'yes', 'no', ''],
-  ['Are you legally authorized to work in the United States (without sponsorship)?', 'yes', 'yes', ''],
+  ['Are you legally authorized to work in the United States (without sponsorship)?', 'yes', 'yes', 'no'],
   ['Is your spouse authorized to work in the United States?', 'yes', 'no', ''],
   ['Will you need help to become authorized to work in the United States?', 'yes', 'no', ''],
   ['Will you stop being authorized to work in the United States within a year?', 'yes', 'no', ''],
