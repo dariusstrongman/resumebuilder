@@ -13,7 +13,7 @@ h2{margin:0;font:600 19px/25px Figtree,system-ui,sans-serif;overflow-wrap:anywhe
 .why{margin:10px 0 0}
 .from{margin:14px 0 0;color:var(--soft);font-size:15px;line-height:21px}
 label,legend{display:block;margin:14px 0 6px;font-weight:600;overflow-wrap:anywhere;padding:0;white-space:pre-line}
-fieldset{border:0;margin:0;padding:0}
+fieldset{border:0;margin:20px 0 0;padding:0}
 input[type=text],input[type=password],input:not([type]),textarea,select{width:100%;min-height:48px;padding:10px 12px;border:1px solid #9aa8bd;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
 .pick{display:flex;gap:10px;align-items:center;min-height:48px;margin:0;font-weight:400}
 .pick input{width:22px;height:22px;flex:none}

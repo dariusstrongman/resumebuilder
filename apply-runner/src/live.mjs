@@ -8,6 +8,8 @@ export class Live {
     const size = { width: Math.max(340, Math.min(1000, Math.round(width) || 390)), height: Math.max(400, Math.min(1000, Math.round(height) || 700)) };
     await this.page.setViewportSize(size);   // the real size of the window, so the page lays itself out for it
     this.size = size;
+    // what they came for is in the middle of the picture
+    await this.page.evaluate(() => [...document.querySelectorAll('iframe[src*="captcha"],iframe[src*="challenges.cloudflare"],input[type="password"],input[autocomplete="one-time-code"]')].find((each) => each.checkVisibility() && each.getBoundingClientRect().height > 20)?.scrollIntoView({ block: 'center' })).catch(() => {});
     if (this.on) return;
     this.on = true;
     this.cdp.on('Page.screencastFrame', this.frame = ({ data, sessionId }) => { this.cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {}); this.last = data; for (const eye of this.eyes) eye({ frame: data, ...this.size }); });
