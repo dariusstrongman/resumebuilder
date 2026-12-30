@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SAY, VERSION, WORDS, endOf } from '../src/autopilot.mjs';
+import { SAY, VERSION, WORDS, endOf, wipe } from '../src/autopilot.mjs';
 import { autopilotCall } from '../src/autopilot-web.mjs';
 import { check, firm, levelOf, misses, readRules } from '../src/autopilot-rules.mjs';
 import { KIT, PEOPLE, RULES, job, world } from './autopilot-stand.mjs';
@@ -107,7 +107,7 @@ part('people', async () => {
   await w.rounds(3); ok(w.q.arrived(A).length === 4 && w.q.arrived(B).length === 4 && w.q.arrived(C).length === 2, 'the same job may go out for two people, each has an own ceiling', [A, B, C].map((each) => w.q.arrived(each).length));
   await w.p.pause(A); await w.rounds(2); ok(w.q.arrived(A).length === 4 && w.q.arrived(B).length === 6, 'one pauses, the other goes on');
   ok((await w.p.log(A)).sent.every(({ id }) => w.q.arrived(A).some((each) => each.id === id)) && !(await w.p.log(A)).sent.some(({ id }) => w.q.arrived(B).some((each) => each.id === id)), 'nobody sees the other one\'s record');
-  await w.p.forget(A); ok(['riders', 'kits', 'consents', 'picks', 'outs'].every((table) => w.p.get(`select count(*) n from ${table} where person = ?`, A).n === 0) && w.p.state(A).state === 'new' && w.p.state(B).state === 'running', 'delete everything: nothing is left of one, the other keeps all'); w.end();
+  await w.p.forget(A); ok(['riders', 'kits', 'consents', 'picks', 'outs'].every((table) => w.p.get(`select count(*) n from ${table} where person = ?`, A).n === 0) && w.p.state(A).state === 'new' && w.p.state(B).state === 'running', 'delete everything: nothing is left of one, the other keeps all'); wipe(path.join(w.dir, 'autopilot.db'), B); ok(w.p.state(B).state === 'new' && w.p.state(C).state === 'running', 'the same in a file nobody works with'); w.end();
   const v = world({ jobs: [job(1), job(2)] }); await v.ready(A); await v.ready(B); let broken = true; v.answer = ({ applied }) => broken ? { ok: false, why: 'busy' } : null; v.p.found.clear(); await v.p.tick(); ok(v.errors.length === 2 && v.q.adds === 0, 'the search is down: nothing happens'); broken = false; v.later(16 * 60000); await v.p.tick(); ok(v.q.adds === 2, 'and later it goes on'); v.end();
   // deleted while an application is on its way into the line
   const u = world({ jobs: [job(1)] }); await u.ready(A); const { add } = u.q; let gone; u.q.add = async (...all) => { gone = u.p.forget(A); return add(...all); }; await u.p.tick(); await gone; ok(u.p.get('select count(*) n from picks').n === 0 && u.p.get('select count(*) n from riders').n === 0, 'deleted in the middle of an add: nothing comes back'); await u.q.work(); ok(u.q.arrived(A).length === 0, 'and that one does not go out'); u.end();

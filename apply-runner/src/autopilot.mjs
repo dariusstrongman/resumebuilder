@@ -30,6 +30,13 @@ const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest
 const day = (at) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(at);
 const link = (url) => { try { const { protocol, hostname, pathname } = new URL(url); return protocol === 'https:' ? hostname.replace(/^www\./, '') + pathname.replace(/\/+$/, '') : ''; } catch (_) { return ''; } };
 
+const PERSONAL = ['riders', 'kits', 'consents', 'picks', 'outs'];
+// the same for a file nobody works with right now
+export function wipe(file, person) {
+  const db = new DatabaseSync(file);
+  try { db.exec('pragma busy_timeout = 10000; pragma secure_delete = on'); const there = new Set(db.prepare("select name from sqlite_master where type = 'table'").all().map(({ name }) => name)); for (const table of PERSONAL) if (there.has(table)) db.prepare(`delete from ${table} where person = ?`).run(person); db.exec('pragma wal_checkpoint(truncate)'); } finally { db.close(); }
+}
+
 // queue: { add, stop, list, kept, applied, halted }, the edge to store.mjs (autopilot-queue.mjs). search: one question to the job server.
 // switchFile: { "on": true, "systems": { "greenhouse": true }, "people": [ids] }. No file, a broken one or a missing name = off. people is optional: only these
 export class Autopilot {
@@ -179,7 +186,7 @@ export class Autopilot {
   // "Delete everything about me". After it there is no rule, no consent and no pick, so mayGo says no to whatever is still running
   // The caller empties the line after it (store.forget): by then nothing of ours is on its way there any more
   async forget(person) {
-    const all = () => { this.step(() => { for (const table of ['riders', 'kits', 'consents', 'picks', 'outs']) this.run(`delete from ${table} where person = ?`, person); }); this.found.delete(person); };
+    const all = () => { this.step(() => { for (const table of PERSONAL) this.run(`delete from ${table} where person = ?`, person); }); this.found.delete(person); };
     all(); await this.line(person, all); this.db.exec('pragma wal_checkpoint(truncate)');
   }
   async log(person, before = 0) {

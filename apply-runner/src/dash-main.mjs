@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { Autopilot } from './autopilot.mjs';
+import { Autopilot, wipe } from './autopilot.mjs';
 import { queueOf } from './autopilot-queue.mjs';
 import { searchList, searchOver } from './autopilot-search.mjs';
 import { Box } from './box.mjs';
@@ -30,11 +30,13 @@ if (!real) {   // the door brings the way as for a real job, by the same code; o
 }
 const runner = new Runner({ store, engine, chromium: browsers(), ways: (id) => ways.get(id) || null, trust: real ? false : 'fake', name: 'dash', slots: 1, perHost: 1, mostWaiting: 2, holdMs: 15 * 60000, temp: env.RUNNER_TEMP || '/tmp/apply-runner', robots: true,
   hooks: { error: (error) => console.error(JSON.stringify({ error: String(error.message).split('\n')[0].replace(/https?:\S+/g, 'address').slice(0, 160) })) } });
-// Autopilot: only when it is given a file of its own, and then still off until the switch file says on. Practice picks from a list of invented jobs, never from the real search
+// Autopilot: only with RUNNER_AUTOPILOT=yes, and then still off until the switch file says on. Practice picks from a list of invented jobs, never from the real search, and has a
+// file of its own: a yes given in practice is no yes for real jobs. "Delete everything" empties both files, also when Autopilot does not run
 const oops = (error) => console.error(JSON.stringify({ error: 'autopilot: ' + String(error.message).split('\n')[0].replace(/https?:\S+/g, 'address').slice(0, 120) }));
-const pilot = env.RUNNER_AUTOPILOT ? new Autopilot({ file: env.RUNNER_AUTOPILOT, box, queue: queueOf(store, beside), search: real ? searchOver(env.RUNNER_SEARCH) : searchList(env.RUNNER_AUTOPILOT_JOBS), switchFile: env.RUNNER_AUTOPILOT_ON || '', error: oops }) : null;
+const pilots = ['autopilot.db', 'autopilot-practice.db'].map((name) => path.join(path.dirname(env.RUNNER_DB), name));
+const pilot = env.RUNNER_AUTOPILOT === 'yes' ? new Autopilot({ file: pilots[real ? 0 : 1], box, queue: queueOf(store, beside), search: real ? searchOver(env.RUNNER_SEARCH) : searchList(env.RUNNER_AUTOPILOT_JOBS), switchFile: env.RUNNER_AUTOPILOT_ON || '', error: oops }) : null;
 if (pilot) store.mayGo = (person, id) => pilot.mayGo(person, id);
-const web = dashboard({ store, beside, pilot, runner, secret, ways, systems, real });
+const web = dashboard({ store, beside, pilot, forgetMore: (person) => { for (const file of pilots) if (fs.existsSync(file)) wipe(file, person); }, runner, secret, ways, systems, real });
 fs.rmSync(env.RUNNER_SOCKET, { force: true });
 await web.listen(env.RUNNER_SOCKET); fs.chmodSync(env.RUNNER_SOCKET, 0o666);
 runner.start(); pilot?.begins();
