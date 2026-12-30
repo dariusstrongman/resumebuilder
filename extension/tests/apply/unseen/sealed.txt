@@ -1,0 +1,4 @@
+Sealed forms (one third, chosen by hash order before the key was written).
+The forms and their answer key are in sealed.bin, encrypted. The passphrase is not in this repository.
+sha256 of the contents before compression: 5480964ecb5facf4046cd0fc664149d6c8fe4a1a69254e6a49d807666bfa3778
+Numbers: G03 G06 G09 G12 G15 G18 G21 G24 G27 G30 G33 G36 G39 G42 G45 G48 G51 G54 G57 G60 G63 G66 G69 G72 G75 G78 L03 L06 L09 L12 L15 L18 L21 L24 L27 L30 L33 L36 L39 L42 L45 L48 L51 L54 L57 L60 L63
