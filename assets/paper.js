@@ -67,6 +67,12 @@
       return { ok: true, pages: sheets.length };
     } catch (error) {
       if (host.__paperTurn !== turn) return { ok: false, pages: 0 };
+      // no PDF: the finished words themselves, all of them, so the person can read what was made
+      if (!o.pdf && String(o.text || '').trim()) {
+        var read = el('div', 'paper paper--words'), edge = el('div', 'paper__frame'), page = own(o.text, true, /letter/i.test(label));
+        page.removeAttribute('aria-hidden'); page.setAttribute('role', 'document'); page.setAttribute('aria-label', label);
+        edge.append(page); read.append(edge); host.replaceChildren(read); host.dataset.paper = 'words'; return { ok: false, pages: 0, error: error };
+      }
       var card = el('div', 'paper paper--none'), words = el('p', '', o.pdf ? 'The preview did not load. Your file is complete.' : 'There is no preview for this one.');
       card.append(words);
       if (o.pdf) {
@@ -80,11 +86,11 @@
     }
   }
 
-  // The person's own words on paper: name, headings, lines. Only for the wait, before a file exists.
-  function own(text) {
-    var sheet = el('div', 'paper__page paper__own'), lines = String(text || '').split(/\r\n?|\n/), first = true, shown = 0;
+  // The person's own words on paper: name, headings, lines. For the wait, before a file exists, and whole when there is no PDF.
+  function own(text, whole, letter) {
+    var sheet = el('div', 'paper__page paper__own'), lines = String(text || '').split(/\r\n?|\n/), first = !letter, shown = 0;
     lines.forEach(function (raw) {
-      var line = raw.replace(/\*\*/g, '').replace(/^#{1,6}\s+/, '').replace(/\s+/g, ' ').trim(); if (!line || shown > 90) return;
+      var line = raw.replace(/\*\*/g, '').replace(/^#{1,6}\s+/, '').replace(/\s+/g, ' ').trim(); if (!line || shown > 90 && !whole) return;
       var bullet = /^(?:[-*–—•●▪◦‣]\s*)(\S.*)$/.exec(line), head = !bullet && !first && line.length < 46 && line === line.toUpperCase() && /[A-ZÀ-Þ]{3}/.test(line);
       sheet.append(el('p', first ? 'own-name' : head ? 'own-head' : bullet ? 'own-item' : '', bullet ? bullet[1] : line)); first = false; shown++;
     });
