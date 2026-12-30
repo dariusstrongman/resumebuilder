@@ -1266,6 +1266,50 @@ body {
 .landing-looks-heading {
   margin-bottom: var(--bx-5);
 }
+.landing-get,
+.landing-questions {
+  margin-top: var(--bx-8);
+}
+.landing-get ul,
+.landing-questions > div {
+  display: grid;
+  gap: var(--bx-5) var(--bx-6);
+  margin: var(--bx-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-get ul {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.landing-questions > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: var(--bx-5);
+}
+.landing-get h3,
+.landing-questions h3 {
+  margin: 0 0 var(--bx-1);
+  font-size: var(--bx-t-md);
+  line-height: var(--bx-l-md);
+}
+.landing-get p,
+.landing-questions p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.landing-noscript {
+  margin-top: var(--bx-6);
+}
+@media (max-width: 1199px) {
+  .landing-get ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .landing-get ul,
+  .landing-questions > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .landing-looks-heading:has(+ .landing-looks-note) {
   margin-bottom: var(--bx-1);
 }

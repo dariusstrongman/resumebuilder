@@ -5,6 +5,7 @@ import {
 } from "@reactive-resume/schema/templates";
 import type { ResumeStore, ResumeListing } from "./store";
 import { SignInNudge } from "./journey";
+import { benefits, questions } from "./landing-copy";
 import { LookFacts, SamplePage } from "./look-picker";
 import { SiteFooter } from "./site-footer";
 import { blankResume, id } from "./model";
@@ -168,6 +169,38 @@ export function Landing({
             </div>
           </section>
         )}
+        <section className="landing-get">
+          <h2>What you get for $1</h2>
+          <ul>
+            {benefits.map(({ title, text }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="landing-questions">
+          <h2>Questions about the resume builder</h2>
+          <div>
+            {questions.map(({ q, a }) => (
+              <div key={q}>
+                <h3>{q}</h3>
+                <p>{a}</p>
+              </div>
+            ))}
+          </div>
+          <p>
+            Want your resume rewritten for one job posting? <a href="/tailor/">Tailor it for $1</a>. Or{" "}
+            <a href="/resume-grader.html">check it for free</a>, see <a href="/sample-resume.html">sample resumes</a>, or
+            read <a href="/ats.html">what an ATS is</a>.
+          </p>
+        </section>
+        <noscript>
+          <p className="landing-noscript">
+            The builder itself needs JavaScript. Turn it on in your browser to write your resume here.
+          </p>
+        </noscript>
         <section className="landing-closing">
           <h2>Put your experience on the page.</h2>
           <p>Start fresh or bring the resume you already have.</p>
