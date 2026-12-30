@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { fresh, isOn, pressOf } from './apply-sends.mjs';
 import { alone, covered, modeOf } from './modes.mjs';
 import { WHY } from './rules-server.mjs';
+import { DAYS, dayOf, endOf } from './track.mjs';
 
 // The queue and everything that is known about a job, on disk after every step. SQLite here; the same few steps fit Postgres (one row lock per take).
 // In the clear: the system, the step, times, counts. Locked: names, links, answers, resume, proof (box.mjs).
@@ -31,8 +32,11 @@ export class Store {
       create table if not exists shots (job text primary key references jobs (id) on delete cascade, what blob not null);
       create table if not exists kept (person text primary key, what blob not null);
       create table if not exists efforts (job text primary key, person text not null, system text not null, at integer not null, seconds integer not null default 0, taps integer not null default 0, ours integer not null default 0, stops text not null default '', outside text not null default '');
+      create table if not exists tallies (day text not null, system text not null, ended text not null, why text not null, n integer not null, primary key (day, system, ended, why));
       create table if not exists switches (name text primary key, state text not null, why text not null, at integer not null);
       create table if not exists events (at integer not null, job text not null, what text not null);`);
+    const has = new Set(this.all('select name from pragma_table_info(?)', 'efforts').map(({ name }) => name));   // records from before keep what they have
+    for (const each of ["steps text not null default '[]'", "ended text not null default ''", "why text not null default ''", 'asked integer', 'known integer', 'checks integer not null default 0', 'cpu real not null default 0', 'mb integer not null default 0', 'kb integer not null default 0']) if (!has.has(each.split(' ')[0])) this.db.exec('alter table efforts add column ' + each);
     for (const [name, { server, why }] of Object.entries(switches)) {
       this.run('insert or ignore into switches values (?, ?, ?, ?)', name, server, why, now());
       if (server !== 'on') this.run("update switches set state = ?, why = ?, at = ? where name = ? and state = 'on'", server, why, now(), name);   // the file can always switch off. It never switches on what was switched off here
@@ -69,7 +73,7 @@ export class Store {
   who(token) { return this.get('select id from people where link = ? and link_until > ?', sha(String(token)), this.now())?.id || ''; }
   // "Delete everything about me", also the list that keeps us from sending twice
   forget(id) {
-    this.step(() => { for (const table of ['jobs', 'claims', 'presses', 'kept']) this.run(`delete from ${table} where person = ?`, id); this.run('delete from efforts where person = ?', this.box.mark(id, 'effort')); this.run('delete from people where id = ?', id); });
+    this.step(() => { for (const table of ['jobs', 'claims', 'presses', 'kept']) this.run(`delete from ${table} where person = ?`, id); this.fold('person = ?', this.box.mark(id, 'effort')); this.run('delete from people where id = ?', id); });
     this.db.exec('pragma wal_checkpoint(truncate)');
   }
 
@@ -97,6 +101,7 @@ export class Store {
       if (press) this.run('insert into presses values (?, ?, ?, ?, ?, ?, ?, null)', packet.id, person, this.keyOf(person, job), press.at, this.now(), press.words, this.box.seal(this.box.key('press', person), 'press|' + packet.id, { title: job.title, company: job.company, url: raw.url }));
       this.run('insert into jobs (id, person, system, host, step, wrapped, packet, state, queued_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)', packet.id, person, site.id, this.box.mark('', site.host), 'queued', wrapped,
         this.box.seal(key, 'packet|' + packet.id, { ...packet, facts, ...(standing ? { standing } : {}) }), this.box.seal(key, 'state|' + packet.id, job), this.now());
+      this.track({ id: packet.id, person, system: site.id }, 'queued');
       });
     } catch (error) { if (/UNIQUE/.test(error.message)) return { ok: false, reason: 'busy' }; throw error; }
     return { ok: true, id: packet.id, applies: !!press, ...(reason ? { applyReason: reason } : {}) };
@@ -123,7 +128,7 @@ export class Store {
       // A name of its own for every take. A runner that slept through its time, and even took the same job again since, can't write with the old one
       const owner = `${runner}:${randomBytes(8).toString('hex')}`;
       this.run("update jobs set step = 'opening', runner = ?, lease = ?, wait = '', live = '' where id = ?", owner, this.now() + this.lease, row.id);
-      this.event(row.id, 'opening');
+      this.event(row.id, 'opening'); this.track(this.get('select id, person, system from jobs where id = ?', row.id), 'opening');
       return Object.assign(this.one(row.id), { owner });
     });
   }
@@ -137,18 +142,39 @@ export class Store {
     if (done.changes !== 1) throw new Error('lost');
     if (held.copy && !held.copied) { this.run('update jobs set copy = ? where id = ?', this.box.seal(key, 'copy|' + job.id, held.copy), job.id); held.copied = !this.db.isTransaction; }
     this.event(job.id, [job.step, job.code, wait].filter(Boolean).join(' '));
+    this.track(held.row, [job.step, job.code].filter(Boolean).join(':'), { ended: endOf(job.step, job.code, !!job.fileOut), why: over ? job.code || '' : '', check: live !== '' && /^(captcha|signin|code|employer)$/.test(job.code), card: wait === 'review' ? job.card : null });
   }
   // what the person settled once: their answers, their choices, their standing yes
   kept(person) { const row = this.get('select what from kept where person = ?', person); return row ? this.box.open(this.box.key('person', person), 'kept|' + person, row.what) : {}; }
   keep(person, what) { this.run('insert or replace into kept values (?, ?)', person, this.box.seal(this.box.key('person', person), 'kept|' + person, what)); }
   // How much of a person's time one application took, how much of ours, where it stopped and which names the page asked for. No words, no name, no address
-  effort(person, id, { seconds = 0, taps = 0, ours: mine = 0, stop = '', outside = null } = {}) {
+  effort(person, id, { seconds = 0, taps = 0, ours: mine = 0, stop = '', outside = null, cpu = 0, mb = 0, kb = 0 } = {}) {
     const row = this.get('select system from jobs where id = ? and person = ?', id, person), whole = (value) => Math.max(0, Math.round(Number.isFinite(value) ? value : 0));
     if (!row) return;
-    const job = this.box.mark(person, 'effort|' + id);
-    this.run('insert or ignore into efforts (job, person, system, at) values (?, ?, ?, ?)', job, this.box.mark(person, 'effort'), row.system, this.now());
+    const job = this.record({ id, person, system: row.system });
+    if (cpu || mb || kb) this.run('update efforts set cpu = cpu + ?, mb = max(mb, ?), kb = kb + ? where job = ?', Math.max(0, +cpu || 0), whole(mb), whole(kb), job);
     this.run("update efforts set seconds = seconds + ?, taps = taps + ?, ours = ours + ?, stops = substr(trim(stops || ' ' || ?), 1, 400) where job = ?", whole(seconds), whole(taps), whole(mine), stop, job);
     if (outside) this.run('update efforts set outside = ? where job = ?', JSON.stringify(outside).slice(0, 3000), job);
+  }
+  // ---- the record of one application (track.mjs): steps and seconds, how it ended, how much was asked. Nothing here may stop an application ----
+  record({ id, person, system }) {
+    const job = this.box.mark(person, 'effort|' + id);
+    this.run('insert or ignore into efforts (job, person, system, at) values (?, ?, ?, ?)', job, this.box.mark(person, 'effort'), system, this.now());
+    return job;
+  }
+  track(row, step, { ended, why = '', check = false, card = null } = {}) {
+    try {
+      const job = this.record(row), old = this.get('select at, steps from efforts where job = ?', job), steps = JSON.parse(old.steps);
+      if (steps.at(-1)?.[0] !== step && steps.length < 60) { steps.push([step, Math.round((this.now() - old.at) / 100) / 10]); if (check) this.run('update efforts set checks = checks + 1 where job = ?', job); }
+      this.run('update efforts set steps = ? where job = ?', JSON.stringify(steps), job);
+      if (ended !== undefined) this.run('update efforts set ended = ?, why = ? where job = ?', ended, why, job);
+      if (card) this.run('update efforts set asked = ?, known = ? where job = ? and asked is null', card.asks.length + card.agreements.filter(({ standing }) => !standing).length + (card.stops || []).length, card.plan.length, job);   // the first card: what we did not know, and what we did
+    } catch (_) { /* a number less */ }
+  }
+  // a record that goes leaves a bare count: the day, the system, how it ended
+  fold(where, ...values) {
+    for (const { at, system, ended, why } of this.all('select at, system, ended, why from efforts where ' + where, ...values)) this.run('insert into tallies values (?, ?, ?, ?, 1) on conflict (day, system, ended, why) do update set n = n + 1', dayOf(at), system, ended || 'waiting', why);
+    return this.run('delete from efforts where ' + where, ...values).changes;
   }
   // how the filled-in form looked, for the person. Locked like the rest, and gone with the job
   shot({ job, key }, picture) { this.run('insert or replace into shots values (?, ?)', job.id, this.box.seal(key, 'shot|' + job.id, picture)); }
@@ -252,6 +278,7 @@ export class Store {
   purge() {
     const gone = this.run('delete from jobs where purge_at < ?', this.now()).changes;
     this.run('delete from events where at < ?', this.now() - KEEP_MS);
+    this.step(() => this.fold('at < ?', this.now() - DAYS * DAY));
     this.run('delete from presses where sent_at is null and got_at < ?', this.now() - KEEP_MS - DAY);
     if (gone) this.db.exec('pragma wal_checkpoint(truncate)');
     return gone;
@@ -320,6 +347,6 @@ export class Store {
   }
   remove(person, id) {
     if (this.run("update jobs set stop = 1 where id = ? and person = ? and step in ('opening','filling') and wait != ''", id, person).changes) return true;   // its page is still open for them: the runner closes it first
-    return this.run(`delete from jobs where id = ? and person = ? and step not in ${LIVE}`, id, person).changes === 1;
+    return this.step(() => { const gone = this.run(`delete from jobs where id = ? and person = ? and step not in ${LIVE}`, id, person).changes === 1; if (gone) this.fold('job = ?', this.box.mark(person, 'effort|' + id)); return gone; });
   }
 }

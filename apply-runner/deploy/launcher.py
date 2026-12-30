@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Starts browser containers, and can do nothing else. The runner has no access to Docker; it only knows this socket.
 One connection = one container with fixed limits. The caller picks four checked values, never an option of Docker's."""
-import asyncio, fcntl, json, os, re, signal, subprocess, sys
+import asyncio, fcntl, json, os, re, signal, subprocess, sys, time
 
 HOME = os.environ.get('APPLY_RUN', '/run/apply-runner')
 MOST = int(os.environ.get('APPLY_BOXES', '6'))
@@ -36,12 +36,26 @@ async def serve(reader, writer):
             try: await asyncio.wait(ways, timeout=LONGEST, return_when=asyncio.FIRST_COMPLETED)
             finally:
                 for way in ways: way.cancel()
+                try: await asyncio.wait_for(weigh(name, job['token']), 3)
+                except Exception: pass   # a number less
                 await quiet('docker', 'rm', '-f', name)
                 if box.returncode is None:
                     try: await asyncio.wait_for(box.wait(), 5)
                     except asyncio.TimeoutError: box.kill()
     except (ValueError, KeyError, TypeError, asyncio.TimeoutError) as error: print('refused:', type(error).__name__, flush=True)
     finally: writer.close()
+
+# what one browser took: processor seconds and the most memory it held. Named after its token, so only the runner that started it knows the file
+async def weigh(name, token):
+    ask = await asyncio.create_subprocess_exec('docker', 'inspect', '-f', '{{.Id}}', name, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    box = (await ask.communicate())[0].decode().strip(); at = f'/sys/fs/cgroup/apply.slice/docker-{box}.scope'
+    if not re.fullmatch(r'[0-9a-f]{64}', box): return
+    peak = int(open(at + '/memory.peak').read()); cpu = int(re.search(r'usage_usec (\d+)', open(at + '/cpu.stat').read())[1]); folder = f'{HOME}/launch/used'
+    os.makedirs(folder, exist_ok=True)
+    for old in os.scandir(folder):
+        if old.stat().st_mtime < time.time() - 3600: os.remove(old.path)
+    with open(f'{folder}/{token[:32]}.tmp', 'w') as file: json.dump({'cpu': round(cpu / 1e6, 2), 'mb': round(peak / 1048576)}, file)
+    os.chmod(file.name, 0o644); os.rename(file.name, f'{folder}/{token[:32]}.json')
 
 async def quiet(*command):
     await (await asyncio.create_subprocess_exec(*command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)).wait()

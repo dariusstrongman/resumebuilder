@@ -1,0 +1,22 @@
+[Unit]
+Description=Apply: day counts for the Control Center (deploy/numbers.mjs). Applying does not need it
+
+[Service]
+Type=oneshot
+User=ubuntu
+EnvironmentFile=/etc/apply-dash/numbers.env
+LoadCredential=secret:/etc/apply-dash/secret
+LoadCredential=numbers-token:/etc/apply-dash/numbers-token
+ExecStart=/opt/job-feed/node/bin/node --max-old-space-size=64 /opt/apply-dash/apply-runner/deploy/numbers.mjs
+TimeoutStartSec=60
+Nice=15
+MemoryMax=150M
+IPAddressAllow=127.0.0.53
+IPAddressDeny=127.0.0.0/8 169.254.0.0/16 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 ::1/128 fe80::/10 fc00::/7
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+InaccessiblePaths=-/srv/apply-dash -/run/docker.sock -/etc/atshack-api -/srv/atshack-api -/etc/job-feed -/srv/job-feed

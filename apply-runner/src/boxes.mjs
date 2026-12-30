@@ -31,6 +31,8 @@ export function boxes({ launcher, companies, log = (why) => console.error(JSON.s
       const browser = await Promise.race([playwright.chromium.connect(`ws://127.0.0.1:${near.address().port}/${token}`, { timeout }), gone]);
       const close = browser.close.bind(browser);
       browser.close = async () => { try { await Promise.race([close(), new Promise((done) => setTimeout(done, 3000))]); } finally { far.destroy(); } };
+      // what this browser took: the launcher writes it down when the container goes. No file, no number
+      browser.used = async () => { const file = path.join(path.dirname(launcher), 'used', token.slice(0, 32) + '.json'); for (let i = 0; i < 20; i++) { try { const { cpu, mb } = JSON.parse(fs.readFileSync(file, 'utf8')); return { cpu, mb }; } catch (_) { await new Promise((done) => setTimeout(done, 250)); } } return null; };
       return browser;
     } catch (error) { far.destroy(); near.close(); throw error; }
   };

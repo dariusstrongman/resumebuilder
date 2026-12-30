@@ -15,7 +15,7 @@ container() {   # $1: yes or no
   docker run -d --name apply-dash --restart=no --network=none --read-only --tmpfs /tmp:rw,size=300m,mode=1777 --tmpfs /app/extension-build:rw,size=60m,mode=1777 --cgroup-parent=apply.slice --memory=900m --memory-swap=900m --cpus=1 --pids-limit=200 \
     --cap-drop=ALL --security-opt=no-new-privileges --user "$(id -u):$(id -g)" --label=apply-dash --log-opt max-size=5m --log-opt max-file=2 -e HOME=/tmp \
     -v $RUN/launch:/launch:ro -v $RUN/company:/company -v $DATA:/data -v $ETC/run:/secret:ro -v /opt/apply-dash/run:/door -v /opt/apply-dash/stop:/stop:ro \
-    -e RUNNER_REAL="$1" -e RUNNER_LAUNCHER=/launch/launch.sock -e RUNNER_COMPANIES=/company -e RUNNER_DB=/data/queue.db -e RUNNER_KEY_FILE=/secret/key -e RUNNER_SECRET=/secret/secret -e RUNNER_SOCKET=/door/http.sock -e RUNNER_STOP=/stop/STOP \
+    -e RUNNER_REAL="$1" -e RUNNER_LAUNCHER=/launch/launch.sock -e RUNNER_COMPANIES=/company -e RUNNER_DB="/data/$([ "$1" = yes ] && echo queue || echo practice).db" -e RUNNER_KEY_FILE=/secret/key -e RUNNER_SECRET=/secret/secret -e RUNNER_SOCKET=/door/http.sock -e RUNNER_STOP=/stop/STOP \
     apply-dash sh -c 'python3 extension/build.py --apply >/dev/null && exec node --no-warnings apply-runner/src/dash-main.mjs' >/dev/null
 }
 mode() {   # $1: yes or no, $2: the one job, any or none. The door is closed first, so that no press falls between the two settings
@@ -42,7 +42,7 @@ case "$1" in
     mode yes "$2" ;;
   status) sudo grep -hE '^APPLY_(REAL|ONLY)=' $ETC/door.env; systemctl is-active apply-door; docker ps --filter name=apply-dash --format '{{.Names}} {{.Status}}'; curl -s -m 5 --unix-socket /run/apply-door/http.sock http://door/apply/health; echo ;;
   log) journalctl -u apply-door -n 60 --no-pager -o cat; docker logs --tail 60 apply-dash 2>&1 ;;
-  effort) docker exec apply-dash node --no-warnings apply-runner/src/effort.mjs /data/queue.db ;;
+  effort) docker exec apply-dash sh -c 'node --no-warnings apply-runner/src/effort.mjs "$RUNNER_DB"' ;;
   halt) touch stop/STOP; echo "Halted: no job is taken, nothing is sent" ;;
   go) rm -f stop/STOP; echo "Going again" ;;
   stop) sudo systemctl stop apply-door; docker rm -f apply-dash ;;

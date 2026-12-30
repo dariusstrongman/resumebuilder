@@ -159,7 +159,7 @@ class Session {
       this.clock = setInterval(() => this.watch(), 1000);
       const why = await ended;
       if (why === 'crash' || why === 'cut') this.crashed(why);
-    } finally { clearInterval(this.clock); if (runner.ways) this.store.effort(this.held.row.person, job.id, { ours: (Date.now() - job.startedAt) / 1000, stop: [job.step, job.code].filter(Boolean).join(':'), outside: this.outside }); await this.close(); }
+    } finally { clearInterval(this.clock); if (runner.ways) this.store.effort(this.held.row.person, job.id, { ours: (Date.now() - job.startedAt) / 1000, stop: [job.step, job.code].filter(Boolean).join(':'), outside: this.outside }); const { browser } = this; await this.close(); if (runner.ways) browser?.used?.().then((used) => used && this.store.effort(this.held.row.person, job.id, used)).catch(() => {}); }
   }
   async close() {
     clearInterval(this.clock);

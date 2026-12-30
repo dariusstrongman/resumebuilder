@@ -56,10 +56,12 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
     if (was?.gate.open) { if (was.person !== person || was.job.path !== job.path) return null; if (was.file || !file) { was.since = now(); was.gate.extend(until); return was; } was.gate.close(); ways.delete(id); }
     if ([...ways.values()].filter(({ gate }) => gate.open).length >= most) return null;
     const socket = randomBytes(8).toString('hex') + '.sock';
-    const gate = await openGate({ hosts: hostsOf(job.system, file), until, listen: ports ? 0 : path.join(folder, socket), dial: answers, now, note: (seen) => note({ closed: job.system, names: seen }) });
+    const gate = await openGate({ hosts: hostsOf(job.system, file), until, listen: ports ? 0 : path.join(folder, socket), dial: answers, now, note: (seen) => { note({ closed: job.system, names: seen }); setTimeout(() => used(id, seen), 500).unref(); } });   // the last connections add their bytes as they close
     const one = { person, job, socket, gate, file, since: now() }; ways.set(id, one); note({ opened: job.system, minutes });
     return one;
   }
+  // how much went through, for the record of this application. A number less is no reason to stop anything
+  const used = (id, seen) => { const kb = Object.values(seen).reduce((sum, { up, down }) => sum + up + down, 0) / 1024; if (kb) inside('POST', '/used', { body: Buffer.from(JSON.stringify({ id, kb })) }).then((reply) => reply.resume(), () => {}); };
   const told = (one) => one ? { 'x-way': JSON.stringify({ ...(one.gate.port ? { port: one.gate.port } : { socket: one.socket }), until: one.gate.until, system: one.job.system, path: one.job.path, file: one.file }) } : {};
   // nobody works on that job any more: its way closes at once, not after its minutes
   const watch = setInterval(async () => {

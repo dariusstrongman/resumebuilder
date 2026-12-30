@@ -5,6 +5,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { asksAboutUs } from './rules-server.mjs';
 import { SAID, STANDING_WORDS, standingOf, withDefaults } from './standing.mjs';
+import { numbers } from './track.mjs';
 
 // What "Jobs for you" talks to: DASHBOARD-CALLS.md, on top of the same queue and the same rules as the phone page. It has no network. door.mjs stands in
 // front of it, checks the sign-in and says who is asking; nobody else has the secret between the two. Bodies are never logged.
@@ -15,7 +16,7 @@ const body = (request, most) => new Promise((done, no) => { const all = []; let 
 const KIND = { tick: 'tick', pick: 'choice', sign: 'sign' }, STATE = { waiting: 'queued' };
 
 // ways: the open ways to real jobs by job id, filled from what the door says. null: against the fake company only
-export function dashboard({ store, runner, secret, ways = null, systems = ['greenhouse'], limit = 3, site = 'https://www.atshack.com' }) {
+export function dashboard({ store, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, site = 'https://www.atshack.com' }) {
   const tickets = new Map(), pass = Buffer.from(secret);
   if (pass.length < 32) throw new Error('The secret between the door and the runner is too short');
   runner.address ||= 'here';   // a page that waits for its person is marked with where it is open. There is only one place
@@ -68,6 +69,9 @@ export function dashboard({ store, runner, secret, ways = null, systems = ['gree
         return reply(404, {});
       }
 
+      // only from inside this machine, the door lets neither of them through: what a job's way carried, and the day counts
+      if (what === 'used' && method === 'POST') { const { id: job, kb } = await body(request, 500), one = store.get('select person from jobs where id = ?', String(job)); if (one) store.effort(one.person, String(job), { kb: Math.min(1e6, +kb || 0) }); return reply(200, { ok: true }); }
+      if (what === 'numbers' && method === 'GET') return reply(200, { real, ...numbers(store) });
       if (what === 'going' && method === 'GET') return reply(200, { ids: [...new Set([...runner.sessions.keys(), ...store.all("select id from jobs where step in ('queued','opening','filling','SUBMITTING')").map((each) => each.id)])] });
       const person = String(request.headers['x-person'] || '');
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(person)) return reply(401, {});
