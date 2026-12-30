@@ -36,7 +36,7 @@ export async function database(o = {}) {
   if (SERVER) {        // person.mjs with a stand-in for Supabase's web address: the three tables above, own rows only
     const { supabase } = await import('../../server/job-feed/person.mjs'), page = async (url, h) => {
       const u = new URL(url), me = h.headers.Authorization.slice(7), t = u.pathname.split('/').pop(), v = (k) => u.searchParams.get(k), id = v('id')?.slice(3), own = t === 'profiles' ? 'id' : 'user_id';
-      const rows = await sql(`select ${v('select')} from public.${t} where ${own} = $1${id && own !== 'id' ? ' and id = $2' : ''}${v('tailored_resume_text') ? ' and tailored_resume_text is not null' : ''}${v('order') ? ' order by created_at desc' : ''} limit ${+(v('limit') || 100)} offset ${+(v('offset') || 0)}`, id && own !== 'id' ? [me, id] : [me]);
+      const rows = await sql(`select ${v('select')} from public.${t} where ${own} = $1${id && own !== 'id' ? ' and id = $2' : ''}${v('status') ? " and status = '" + v('status').slice(3) + "'" : ''}${v('notes') ? " and notes like '" + v('notes').slice(5).replaceAll('*', '%') + "'" : ''}${v('tailored_resume_text') ? ' and tailored_resume_text is not null' : ''}${v('order') ? ' order by created_at desc' : ''} limit ${+(v('limit') || 100)} offset ${+(v('offset') || 0)}`, id && own !== 'id' ? [me, id] : [me]);
       return new Response(JSON.stringify(rows), { status: 200 });
     }, people = supabase('http://local.test', 'k', { get: page });
     rpc = async (name, args) => {

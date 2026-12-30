@@ -4,8 +4,9 @@ import { createHash } from 'node:crypto';
 const md5 = (t) => createHash('md5').update(t, 'utf8').digest('hex'), left = (t, n) => (t.length <= n ? t : [...t].slice(0, n).join(''));
 const trimmed = (t) => [...String(t ?? '').replace(/^ +| +$/g, '')].length >= 50;   // the same test as length(trim(...)) >= 50 in SQL
 
+const BYTES = 3e6;
 export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
-  async function ask(path, token) {
+  async function ask(path, token, most) {
     let r; try { r = await get(url + path, { headers: { apikey: key, Authorization: 'Bearer ' + token, Accept: 'application/json' }, signal: AbortSignal.timeout(ms), redirect: 'error' }); } catch { throw Object.assign(new Error('supabase'), { code: 'supabase-away' }); }
     if (r.status === 401 || r.status === 403) { await r.body?.cancel(); throw Object.assign(new Error('supabase'), { code: 'sign-in' }); }
     if (!r.ok) { await r.body?.cancel(); throw Object.assign(new Error('supabase'), { code: 'supabase-' + r.status }); }
@@ -26,8 +27,12 @@ export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
       }
       return good;
     },
-    /** The person's own applications, newest first: read for one request, never stored, never logged. */
-    applications: (user, token) => ask(`/rest/v1/applications?select=company,role,source_url,status,notes&user_id=eq.${user}&order=created_at.desc&limit=1000`, token),
+    /** The person's own applications, newest first: read for one request, never stored, never logged. Not the notes, they can hold whole postings: Supabase only says which rows have our line "Stage: Saved". */
+    async applications(user, token) {
+      const cut = (t, n) => (typeof t === 'string' ? t.slice(0, n) : ''), mine = `user_id=eq.${user}&order=created_at.desc&limit=1000`;
+      const [rows, saved] = await Promise.all([ask(`/rest/v1/applications?select=id,company,role,source_url,status&${mine}`, token, BYTES), ask(`/rest/v1/applications?select=id&status=eq.applied&notes=like.${encodeURIComponent('*[Job details kept by ATSHack]*\nStage: Saved*')}&${mine}`, token, BYTES)]), kept = new Set(saved.map((r) => r.id));
+      return rows.map((r) => ({ company: cut(r.company, 300), role: cut(r.role, 300), source_url: cut(r.source_url, 1500), status: r.status, saved: kept.has(r.id) }));
+    },
     async resume(user, token, id) { const [r] = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&id=eq.${encodeURIComponent(id)}&limit=1`, token); return r && trimmed(r.tailored_resume_text) ? { id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) } : null; }
   };
 }
