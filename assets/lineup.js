@@ -15,7 +15,7 @@
   function n(count, one) { return count + ' ' + one + (count === 1 ? '' : 's'); }
 
   function mount(o) {
-    var there = null, view = 'offer', choices = [], towns = false, left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, shown = '', wide = root.matchMedia('(min-width:900px)');
+    var there = null, view = 'offer', choices = [], towns = false, left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, since = 0, WAIT = 180000, shown = '', wide = root.matchMedia('(min-width:900px)');
     try { var kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); if (kept && Array.isArray(kept.ids) && Date.now() - kept.at < 86400000) ids = kept.ids.filter(function (x) { return typeof x === 'string'; }).slice(0, MOST); } catch (e) {}
     function keep(list) { ids = list; try { if (list.length) localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), ids: list })); else localStorage.removeItem(KEEP); } catch (e) {} }
     function row(id) { return o.store.get(id); }
@@ -38,7 +38,7 @@
       if (!there) add.apply(null, [d].concat(head('Apply to your ' + MOST + ' best jobs in one go', 'With our Chrome extension, each application opens filled in. You check it and press Submit.'), [add(el('div', 'jf-acts'), link('Get the extension', o.page))]));
       else if (view === 'offer') offer(d); else if (view === 'reading') add.apply(null, [d].concat(head('Picking your best jobs', 'This takes a few seconds.'))); else if (view === 'pick') pick(d);
       else if (view === 'making') add.apply(null, [d].concat(head('Getting your files ready', 'The first application opens in a moment.')));
-      else if (view === 'ask') add.apply(null, [d].concat(head('Answer the small ATSHack window to go on', 'Chrome asks once whether we may fill in these companies\u2019 forms.'))); else running(d);
+      else if (view === 'ask') add.apply(null, [d].concat(head('Answer the small ATSHack window to go on', 'Chrome asks once whether we may fill in these companies\u2019 forms.'), [add(el('div', 'jf-acts'), button('jf-second', 'Go back', function () { asking = false; refused('Nothing was opened. Your picks are still here.'); }))])); else running(d);
       var now = view + d.innerHTML; if (now === shown && c.firstChild && view !== 'pick') return; shown = now;      // the same again: leave the buttons, someone may be pressing one
       c.replaceChildren(d); if (had) { var again = c.querySelector('[data-key="' + had + '"]'); if (again) again.focus(); }
     }
@@ -82,8 +82,8 @@
       asking = true; var a = await o.tell({ type: 'auto.prepare', lineup: true, applications: made }, 15000);
       if (!a || !a.ok) { o.say('The questions could not be read. You answer them on the pages.'); return start(); }
       if (a.step === 'ask') {        // Chrome asks for the sites first; the reading starts after the yes. No answer in a minute: the line, without questions
-        view = 'ask'; draw(); var yes = false; for (var t = 0; t < 40 && !yes; t++) { await new Promise(function (r) { setTimeout(r, 1500); }); var q = await o.tell({ type: 'auto.questions' }, 3000); yes = !!(q && q.ok && (q.jobs || []).some(function (x) { return ids.indexOf(x.id) >= 0; })); }
-        if (!yes) { asking = false; view = 'pick'; draw(); return o.say('The questions were not read. Open the first job and answer on its page.'); }
+        view = 'ask'; draw(); var yes = false; for (var t = 0; t < WAIT / 1500 && !yes && view === 'ask'; t++) { await new Promise(function (r) { setTimeout(r, 1500); }); var q = await o.tell({ type: 'auto.questions' }, 3000); yes = !!(q && q.ok && (q.jobs || []).some(function (x) { return ids.indexOf(x.id) >= 0; })); }
+        if (view !== 'ask') return; if (!yes) { asking = false; return refused('The questions were not read. Open the first job and answer on its page.'); }
       }
       view = 'questions'; draw(); await today.read();
       if (!today.any()) { o.say('No questions to answer first. What a form asks, you answer on its page.'); return start(); } var h = o.questions.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); }
@@ -100,6 +100,9 @@
       if (a && a.reason === 'busy') { view = 'line'; look(); o.say(NO.busy); return ''; }
       view = 'offer'; draw(); if (!out.length || (a && NO[a.reason])) o.say(a && NO[a.reason] || 'The applications did not open. Nothing was sent. Try again.'); return '';
     }
+
+    // Chrome's question was closed or answered with no: back to where the person was, with what they can do
+    function refused(say) { view = choices.length ? 'pick' : 'offer'; since = 0; draw(); see(); o.say(say); }
 
     // ================================================================ how the line stands
     function words(x) {
@@ -121,14 +124,15 @@
       if (a && a.ok && (a.on || jobs.length)) {
         if (!ids.length) keep(jobs.map(function (x) { return x.id; })); last = { on: !!a.on, jobs: jobs };
         if (sent !== told) { told = sent; await o.feed.news(); }
-        if (a.on && jobs.length && (view === 'offer' || view === 'ask' || view === 'line')) view = 'line'; if (!a.on && was) view = 'line';
+        if (a.on && jobs.length && (view === 'offer' || (view === 'ask' && !asking) || view === 'pick' || view === 'line')) view = 'line'; if (!a.on && was) view = 'line';
         if (view === 'line' || view === 'offer') draw();
       } else if (a && a.ok) {          // Chrome was closed, or it was stopped: the extension keeps nothing
         if (view === 'line' && last && last.on) { view = 'offer'; last = null; o.say('The line was closed. What is left is still here.'); } if (view !== 'pick' && view !== 'questions') draw();
       } else if (view === 'line' || view === 'offer') draw();
-      if (view === 'ask' || (view === 'line' && last && last.on)) timer = setTimeout(function () { if (!document.hidden) look(); }, 2000);
+      if (view !== 'ask' || asking) since = 0; else if (!since) since = Date.now(); else if (Date.now() - since > WAIT) return refused('Chrome did not get a yes, so nothing was opened. Press again to be asked again, or open the jobs from My jobs.');
+      if ((view === 'ask' && !asking) || (view === 'line' && last && last.on)) timer = setTimeout(function () { if (!document.hidden) look(); }, 2000);
     }
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && (view === 'line' || view === 'ask' || view === 'offer')) look(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && (view === 'line' || view === 'ask' || view === 'offer' || view === 'pick')) look(); });
     wide.addEventListener('change', function () { draw(); if (there === null) look(); });
     look();
     return { look: look, has: function (id) { return asking && ids.indexOf(id) >= 0; } };
