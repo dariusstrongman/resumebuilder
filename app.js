@@ -1462,7 +1462,8 @@ function showMaintenanceBanner() {
     });
 }
 
-function checkBackendHealth() {
+// The notice locks every button, the paying one too, so one lost or slow answer on a phone is not enough: ask twice, the second time patiently.
+function checkBackendHealth(again) {
     // Throttle: if a recent ping confirmed n8n is up, skip. Cuts the homepage
     // health-ping load on the tailor webhook ~80% (most visitors return inside 5min).
     var TTL_MS = 5 * 60 * 1000;
@@ -1472,7 +1473,7 @@ function checkBackendHealth() {
         if (ts && (Date.now() - ts) < TTL_MS) return;
     } catch(_) {}
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = setTimeout(function() { if (ctrl) ctrl.abort(); }, 4500);
+    var timer = setTimeout(function() { if (ctrl) ctrl.abort(); }, again ? 12000 : 4500);
     fetch(HEALTH_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1489,6 +1490,7 @@ function checkBackendHealth() {
         }
     }).catch(function() {
         clearTimeout(timer);
+        if (!again) { setTimeout(function() { checkBackendHealth(true); }, 3000); return; }
         showMaintenanceBanner();
         try { localStorage.removeItem('atshack:health:ts'); } catch(_) {}
     });
