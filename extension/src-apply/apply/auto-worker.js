@@ -114,18 +114,19 @@ async function begin(jobs, limit) {
 }
 // resume and answers are kept no longer than they are needed
 const forget = (jobs) => chrome.storage.session.remove(jobs.map((each) => packetKey(each.id)));
-export const stopRun = () => inTurn(async () => {
+export const stopRun = () => inTurn(halt);
+async function halt() {
   const auto = await load();
   if (!auto.run || auto.run.state === 'done') return { ok: true };
+  chrome.tabs.sendMessage(auto.run.tab, { type: 'auto.halt' }, { frameId: 0 }).catch(() => {});   // first of all the page stops writing, not only sending
   auto.run.state = 'stopped';
   const ended = auto.run.jobs.filter((job) => /^(queued|opening|filling)$/.test(job.step));
   for (const job of ended) finish(job, 'needs', 'stopped');
   await save(auto);
-  chrome.tabs.sendMessage(auto.run.tab, { type: 'auto.halt' }, { frameId: 0 }).catch(() => {});   // the page stops writing, not only sending
   await forget(auto.run.jobs);
   for (const job of ended) await record(job);
   return { ok: true, finishing: !!active(auto) };   // one that is being sent can't be called back
-});
+}
 // the switch and the saved answers, from our own page only
 // Limits and skipped companies go through here too: the notes of sent jobs are in the same record, and two writers could lose one
 export const setAuto = ({ on, facts, limit, skip }) => inTurn(async () => {
@@ -137,6 +138,7 @@ export const setAuto = ({ on, facts, limit, skip }) => inTurn(async () => {
   if (typeof on === 'boolean') auto.on = on;
   if (facts) { auto.facts = { ...auto.facts, ...facts }; auto.factsAt = now(); }
   await save(auto);
+  if (on === false) await halt();
   return { ok: true };
 });
 

@@ -24,7 +24,7 @@
   let stopped = false;
   stopButton.addEventListener('click', async () => { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); await say('auto.stop'); });
   // Stop from the dashboard or from our own page
-  chrome.runtime.onMessage.addListener((message) => { if (message?.type === 'auto.halt' && !stopped) { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); } });
+  chrome.runtime.onMessage.addListener((message) => { if (message?.type === 'auto.halt' && stopButton.isConnected) { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); } });
   const name = `${job.title}, ${job.company}`;
 
   // ---- proof ----
