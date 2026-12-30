@@ -1,0 +1,16 @@
+{
+"bamboo-01": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "linkedin", "leave", "leave", "website", "highestEducation", "school", "resumeFile", "leave", "leave", "leave", "leave", "leave"],
+"bamboo-02": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "linkedin", "leave", "website", "school", "resumeFile", "leave", "leave", "leave"],
+"bamboo-03": ["first", "last", "email", "phone", "resumeFile", "leave", "city", "state", "leave", "country", "linkedin", "leave", "website", "leave", "leave", "leave", "leave", "leave", "leave"],
+"bamboo-04": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "linkedin", "leave", "leave", "letterFile", "leave", "website", "highestEducation", "school", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "field", "leave", "leave", "recentCompany", "leave", "leave", "leave", "leave", "recentTitle", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"bamboo-05": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "linkedin", "leave", "leave", "website", "school", "resumeFile", "letterFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"bamboo-06": ["first", "last", "email", "phone", "resumeFile", "leave", "city", "state", "leave", "country", "letterFile", "highestEducation", "school", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "recentTitle", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"bamboo-07": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "linkedin", "leave", "leave", "website", "resumeFile", "school", "leave", "leave", "leave"],
+"bamboo-08": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "resumeFile"],
+"bamboo-09": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "linkedin", "leave", "leave", "website", "resumeFile", "leave", "leave"],
+"bamboo-10": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "leave", "resumeFile", "leave", "leave"],
+"bamboo-11": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "linkedin", "leave", "leave", "website", "resumeFile"],
+"bamboo-12": ["first", "last", "email", "phone", "resumeFile", "leave", "leave", "city", "state", "leave", "country", "linkedin", "leave", "website"],
+"bamboo-13": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "leave", "leave", "leave", "highestEducation", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave"],
+"bamboo-14": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "country", "linkedin", "leave", "leave", "website", "resumeFile", "leave"]
+}

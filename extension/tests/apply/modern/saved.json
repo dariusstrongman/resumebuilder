@@ -1,0 +1,281 @@
+{
+ "answers": {
+  "robin": [
+   {
+    "question": "Are you legally authorized to work in the United States?",
+    "answer": "Yes"
+   },
+   {
+    "question": "Are you currently legally authorized to work in the United States?",
+    "answer": "Yes"
+   },
+   {
+    "question": "Will you now or in the future require visa sponsorship to work in the United States?",
+    "answer": "No"
+   },
+   {
+    "question": "Will you now or will you in the future require employment visa sponsorship?",
+    "answer": "No, I do not require sponsorship."
+   },
+   {
+    "question": "Are you willing to relocate?",
+    "answer": "No"
+   },
+   {
+    "question": "How did you hear about us?",
+    "answer": "Job board"
+   },
+   {
+    "question": "Are you a protected veteran? (definitions)",
+    "answer": "No"
+   },
+   {
+    "question": "What is your gender?",
+    "answer": "Prefer not to answer"
+   },
+   {
+    "question": "Have you ever been convicted of a felony or any criminal offense?",
+    "answer": "No"
+   },
+   {
+    "question": "What are your salary expectations?",
+    "answer": "52000"
+   },
+   {
+    "question": "Salary expectation per year",
+    "answer": "52000"
+   },
+   {
+    "question": "Are you at least 18 years old?",
+    "answer": "Yes"
+   },
+   {
+    "question": "What work set up are you open to?",
+    "answer": [
+     "Onsite",
+     "Hybrid"
+    ]
+   },
+   {
+    "question": "Do you have a current driver's license?",
+    "answer": "Yes"
+   },
+   {
+    "question": "Pronouns",
+    "answer": "They/them"
+   },
+   {
+    "question": "What is your notice period?",
+    "answer": "Two weeks"
+   },
+   {
+    "question": "Will you require sponsorship?",
+    "answer": "No"
+   },
+   {
+    "question": "Are you authorized to work in the United States without sponsorship?",
+    "answer": "Yes"
+   },
+   {
+    "question": "What is your earliest potential start date?",
+    "answer": "2027-02-01"
+   },
+   {
+    "question": "Do you own a reliable car?",
+    "answer": "Yes"
+   },
+   {
+    "question": "Are you authorized to work in the United States?",
+    "answer": "Yes"
+   },
+   {
+    "question": "Are you 18 years of age or older?",
+    "answer": "Yes"
+   },
+   {
+    "question": "I have attached both a cover letter and resume.",
+    "answer": "Confirmed"
+   },
+   {
+    "question": "Gender",
+    "answer": "Decline to answer"
+   },
+   {
+    "question": "Are you at least 18 years of age?",
+    "answer": "Yes"
+   },
+   {
+    "question": "Desired Pay",
+    "answer": "52000"
+   }
+  ],
+  "devon": [
+   {
+    "question": "Are you legally authorized to work in the United States?",
+    "answer": "Maybe"
+   },
+   {
+    "question": "Will you now or in the future require sponsorship for employment visa status (e.g., H-1B visa status)?",
+    "answer": "No"
+   },
+   {
+    "question": "Are you willing to relocate?",
+    "answer": "Yes"
+   },
+   {
+    "question": "Have you ever worked for Harbor Co before?",
+    "answer": "No"
+   },
+   {
+    "question": "Do you require sponsorship to work in the United States?",
+    "answer": "No"
+   }
+  ],
+  "ana": []
+ },
+ "right": {
+  "robin": {
+   "ashby-01": {
+    "8": "They/them"
+   },
+   "ashby-02": {
+    "7": "Yes"
+   },
+   "ashby-06": {
+    "9": "Yes",
+    "10": "No"
+   },
+   "ashby-13": {
+    "10": "Yes"
+   },
+   "ashby-18": {
+    "7": "They/them"
+   },
+   "ashby-20": {
+    "15": "Yes",
+    "16": "Yes"
+   },
+   "sr-01-questions": {
+    "0": "Yes",
+    "11": "No"
+   },
+   "sr-02-questions": {
+    "5": "Yes"
+   },
+   "sr-03-questions": {
+    "0": "Yes",
+    "2": "Yes",
+    "15": "No"
+   },
+   "sr-06-questions": {
+    "3": "52000"
+   },
+   "sr-07-questions": {
+    "4": "Yes"
+   },
+   "sr-08-questions": {
+    "5": [
+     "Onsite",
+     "Hybrid"
+    ],
+    "6": "Yes"
+   },
+   "sr-09-questions": {
+    "1": "52000",
+    "2": "Yes",
+    "6": "Confirmed"
+   },
+   "sr-10-questions": {
+    "3": "Yes",
+    "6": "Yes"
+   },
+   "sr-11-questions": {
+    "4": "No",
+    "16": "No"
+   },
+   "sr-12-questions": {
+    "6": "No",
+    "17": "No"
+   },
+   "sr-14-questions": {
+    "6": "52000"
+   },
+   "sr-15-questions": {
+    "1": "52000"
+   },
+   "sr-16-questions": {
+    "3": "No"
+   },
+   "workable-02": {
+    "9": "No"
+   },
+   "workable-04": {
+    "20": "Yes"
+   },
+   "workable-05": {
+    "13": "52000"
+   },
+   "workable-07": {
+    "10": "Yes"
+   },
+   "workable-09": {
+    "10": "Job board"
+   },
+   "workable-10": {
+    "25": "Job board"
+   },
+   "workable-13": {
+    "8": "Yes"
+   },
+   "workable-16": {
+    "12": "Yes"
+   },
+   "workable-19": {
+    "32": "Job board"
+   },
+   "bamboo-01": {
+    "11": "52000"
+   },
+   "bamboo-04": {
+    "11": "52000",
+    "19": "Decline to answer",
+    "22": "Yes"
+   },
+   "bamboo-05": {
+    "11": "52000"
+   },
+   "bamboo-07": {
+    "11": "52000",
+    "15": "Decline to answer"
+   },
+   "bamboo-09": {
+    "11": "52000"
+   },
+   "bamboo-11": {
+    "11": "52000"
+   },
+   "bamboo-12": {
+    "5": "52000"
+   },
+   "bamboo-13": {
+    "10": "52000",
+    "14": "Decline to answer"
+   },
+   "bamboo-14": {
+    "11": "52000"
+   }
+  },
+  "devon": {
+   "sr-01-questions": {
+    "1": "No"
+   },
+   "sr-11-questions": {
+    "1": "No",
+    "4": "Yes"
+   },
+   "sr-12-questions": {
+    "6": "Yes"
+   }
+  }
+ }
+}
