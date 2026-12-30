@@ -10,7 +10,7 @@ import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
 import { easy, lift } from './easy.mjs';
 import { isPaper, judge, personOf } from './hard.mjs';
-export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230e', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
+export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230f', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
 const sought = (title, mine) => { const { families, ...rest } = find(title, { mine }); return { families, find: rest }; }, flat = (o) => JSON.stringify(o, Object.keys(o || {}).sort());
 /** One plain line under the search: what was added, and how a slip was read. '' when there is nothing to say. */
@@ -31,17 +31,20 @@ const HEAD = /\b(cabling|wiring|welding|soldering|plumbing|carpentry|painting|ro
  *  "form" lines (shifts, lifting) are not counted. part and whole: the weighed sum. */
 export function result(check, needs, resume, hard) {
   const r = check(needs, resume), low = String(resume || '').toLowerCase(), seen = new Map(), out = { have: [], near: [], miss: [], part: 0, whole: 0 };
-  for (const s of r.skills.concat(r.conds.filter((c) => !c.form && c.kind === 'paper' && !isPaper(c.label, hard && hard.lic)))) {
+  for (const s of r.skills.concat(r.conds.filter((c) => !c.form && c.kind === 'paper')).filter((c) => c.kind !== 'paper' || !isPaper(c.label, hard && hard.lic))) {
     if (EMPTY.test(s.label)) continue; const many = / or /.test(s.line) && s.kind !== 'paper', key = many ? s.line : s.label.toLowerCase(), h = HEAD.exec(s.label), status = s.status === 'miss' && h && s.label.includes(' ') && low.includes(h[1].toLowerCase()) ? 'near' : s.status || 'miss', old = seen.get(key);      // "structured cabling" beside "fiber and copper cabling": close, not the same
     const rank = { miss: 0, near: 1, have: 2 }; if (!old) seen.set(key, { status, label: many && status !== 'have' ? s.line.replace(/^[\s•-]+/, '') : s.label, pref: s.level === 'preferred' }); else if (many && rank[status] > rank[old.status]) Object.assign(old, { status, label: s.label });
   }
   for (const s of seen.values()) { const w = s.pref ? .4 : 1; out.whole += w; out.part += w * { have: 1, near: .5, miss: 0 }[s.status]; out[s.status].push(s.label); }
   return { ...out, total: seen.size };
 }
+const stampOf = (j, r) => ENGINE + j.mark + ((j.hard && Array.isArray(j.hard.lic) && j.hard.lic.join('+')) || '') + r.stamp;      // a license is counted in hard.mjs, so the count depends on it
+/** judge, and one odd job never breaks the list. */
+const number = (j, s, p) => { try { return judge(j, s, p); } catch { return { pct: null, gaps: [], unsure: [], facts: [] }; } };
 /** One job, one resume, everything together: the number for the bar, the reasons and the lists. */
 export function whole(check, job, r, person) {
-  const c = result(check, job.needs, r.text, job.hard), v = judge(job, c, person), by = (s) => v.facts.filter((f) => f[0] === s).map((f) => f[1][0].toUpperCase() + f[1].slice(1));
-  return { have: by('have').concat(c.have), near: by('near').concat(c.near), miss: by('miss').concat(c.miss), total: c.total + v.facts.length, pct: v.pct, gaps: v.gaps, unsure: v.unsure, over: v.over || undefined };
+  const c = result(check, job.needs, r.text, job.hard), v = number(job, c, person), by = (s) => v.facts.filter((f) => f[0] === s).map((f) => f[1][0].toUpperCase() + f[1].slice(1));
+  return { have: by('have').concat(c.have), near: by('near').concat(c.near), miss: by('miss').concat(c.miss), total: c.total + v.facts.length, pct: v.pct, gaps: v.gaps, unsure: v.unsure, over: v.over || undefined, low: v.low || undefined };
 }
 function asks(check, needs) { const r = check(needs, ''); return r.skills.map((s) => s.label).concat(r.conds.filter((c) => !c.form).map((c) => c.label)); }
 
@@ -63,7 +66,7 @@ export const weight = (s, posted, now = Date.now()) => (s && s.total ? (s.have +
 /** How near a title is to the one they look for, 0 to 1: a part of the number. */
 export const wanted = (looks, j) => Math.max(closeness(looks, j.title), .8 * nearness(looks, j.title));
 /** Best match: the number on the card decides, and what misses a hard requirement stands under what fits. Then a little for what the number cannot know: how old the posting is, how near the title is to the typed one, the level they typed, one easy to apply to. */
-export const rank = (m, j, fit, looks, now = Date.now()) => (m && m.pct !== undefined ? m.pct : 40) - (m && m.gaps && m.gaps.length ? (m.gaps[0].kind === 'level' ? 5 : 15) : 0) - 6 * (1 - .5 ** ((j.posted ? Math.max(0, now - Date.parse(j.posted)) / 86400000 : 30) / 15)) - [0, 2, 8][levelTier(looks, j.title)] - 15 * (1 - fit) + (looks.remote && j.remote ? 10 : 0) + (lift(j, m, fit) > 1 ? 2 : 0);
+export const rank = (m, j, fit, looks, now = Date.now()) => (m && m.pct ? m.pct : 40) - (m && m.gaps && m.gaps.length ? (m.gaps[0].kind === 'level' ? 5 : 15) : m && m.low ? 15 : 0) - 6 * (1 - .5 ** ((j.posted ? Math.max(0, now - Date.parse(j.posted)) / 86400000 : 30) / 15)) - [0, 2, 8][levelTier(looks, j.title)] - 15 * (1 - fit) + (looks.remote && j.remote ? 10 : 0) + (lift(j, m, fit) > 1 ? 2 : 0);
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
   have: score && score.total ? score.have : null, total: score ? score.total : null, pct: score ? score.pct : null, gaps: score && score.gaps.length ? score.gaps : undefined, unsure: score && score.unsure.length ? score.unsure : undefined, over: (score && score.over) || undefined, kind: j.kind, shift: j.shift, few: !j.needs || undefined, near: j.step % 2 === 0 || undefined, easy: easy(j) || undefined, ...extra });
 
@@ -75,7 +78,7 @@ export async function answer(ctx, user, body) {
 
   const looks_ = who.prefs ? find(who.prefs.title, {}) : null;
   async function scores(jobs) {     // every job against every resume, remembered; stops when the time for one request is used up
-    const old = resumes.length ? await rpc('job_feed_scores_get', { p_user: user, p_ids: jobs.map((j) => j.id) }) : [], known = new Map(old.map((s) => [s.job + ':' + s.resume, s])), fresh = [], is = (j, r) => { const s = known.get(j.id + ':' + r.id); return s && s.stamp === ENGINE + j.mark + r.stamp; };
+    const old = resumes.length ? await rpc('job_feed_scores_get', { p_user: user, p_ids: jobs.map((j) => j.id) }) : [], known = new Map(old.map((s) => [s.job + ':' + s.resume, s])), fresh = [], is = (j, r) => { const s = known.get(j.id + ':' + r.id); return s && s.stamp === stampOf(j, r); };
     const done = ctx.turn && jobs.some((j) => resumes.some((r) => !is(j, r))) ? await ctx.turn() : null;      // our own server: one after the other (worker.mjs)
     let r; try { r = await count(); } finally { if (done) done(); }
     if (fresh.length) await rpc('job_feed_scores_put', { p_user: user, p: fresh });
@@ -86,9 +89,9 @@ export async function answer(ctx, user, body) {
       if (done && ctx.clock() > rest) { await ctx.breathe(); rest = ctx.clock() + 20; }
       const mine = [];
       for (const r of resumes) {
-        const stamp = ENGINE + j.mark + r.stamp; let s = known.get(j.id + ':' + r.id);
+        const stamp = stampOf(j, r); let s = known.get(j.id + ':' + r.id);
         if (!s || s.stamp !== stamp) { if (ctx.clock() > end && fresh.length) break; const c = result(ctx.check, j.needs, r.text, j.hard); s = { job: j.id, resume: r.id, stamp, have: c.have.length, total: c.total, part: c.part, whole: c.whole }; fresh.push(s); }
-        if (looks_) j.want = wanted(looks_, j); const v = judge(j, s, person(r)); mine.push({ ...s, have: s.have + v.facts.filter((f) => f[0] === 'have').length, total: s.total + v.facts.length, pct: v.pct, gaps: v.gaps, unsure: v.unsure, over: v.over });
+        if (looks_) j.want = wanted(looks_, j); const v = number(j, s, person(r)); mine.push({ ...s, have: s.have + v.facts.filter((f) => f[0] === 'have').length, total: s.total + v.facts.length, pct: v.pct, gaps: v.gaps, unsure: v.unsure, over: v.over, low: v.low });
       }
       if (mine.length < resumes.length) left++; else if (mine.length) of.set(j.id, best(mine));
     }

@@ -19,7 +19,8 @@ export function schema(sql = readFileSync(at('migrations/job_feed.sql'), 'utf8')
   // load.mjs gives every new table its own indexes: only the very first, empty table needs these
   const own = ['words', 'firm', 'spot'].map((x) => { const l = new RegExp(`^create index if not exists job_feed_jobs_${x} on .*;$`, 'm').exec(sql); if (!l) throw new Error('schema: the index ' + x + ' is not where it was'); sql = sql.replace(l[0], ''); return l[0]; });
   const code = sql.replace(/--.*$/gm, ''); if (/auth\.users|service_role|\bsubscriptions\b|\bresumes\b|\bprofiles\b/.test(code)) throw new Error('schema: something still points at Supabase tables');
-  return `-- made by server/job-feed/schema.mjs from migrations/job_feed.sql: do not edit\nbegin;\n${sql}
+  return `-- made by server/job-feed/schema.mjs from migrations/job_feed.sql: do not edit\nbegin;\nset local lock_timeout = '5s';      -- never queue in front of the searches\n${sql}
+alter table if exists public.job_feed_jobs_old add column if not exists hard jsonb; alter table if exists public.job_feed_jobs_next add column if not exists hard jsonb;      -- the list from before must still fit when it is put back
 do $do$ begin if (select count(*) from pg_indexes where schemaname = 'public' and tablename = 'job_feed_jobs') < 2 then
 ${own.join('\n')}
 end if; end $do$;

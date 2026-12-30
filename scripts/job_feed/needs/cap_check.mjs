@@ -9,7 +9,7 @@ let pairs = 0, wrong = 0, missed = 0, right = 0, capped = 0, read = 0; const job
 for (const [name, cv] of Object.entries(PEOPLE)) {
   const p = personOf(cv, now), [y, d] = TRUE[name]; if (Math.abs((p.years ?? -9) - y) < .6 && p.degree === d) read++; else console.log('person read wrong:', name, p.years, p.degree, 'is', y, d);
   for (const l of labels) {
-    const r = rows[l.n], base = { title: r.t, family: r.f }, truth = { ...(l.opt.length && { opt: l.opt }), ...(l.eq && { eq: 1 }), lic: l.lic, ...(l.clear && { clear: 1 }), lvl: rung(r.t) }, got = asksOf(r.t, r.x) || {};
+    const r = rows[l.n], base = { title: r.t, family: r.f }, truth = { ...(l.opt.length && { opt: l.opt }), ...(l.eq && { eq: 1 }), lic: l.lic, ...(l.clear && { clear: 1 }), lvl: rung(r.t) }, got = asksOf(r.t, r.x) || {}; if (got.kind || !got.opt) truth.kind = 1;
     const T = judge({ ...base, hard: truth }, flat, p), G = judge({ ...base, hard: got }, flat, p), t = T.gaps.length > 0, g = G.gaps.length > 0; pairs++; if (t) capped++;
     if (g && !t) { wrong++; jobs.add(l.n); if (show) console.log(`marked down, but fits: ${name} | #${l.n} ${r.t.slice(0, 50)} | ${G.gaps.map((x) => x.text).join(' ')}`); } else if (t && !g) { missed++; if (show) console.log(`left high, does not fit: ${name} | #${l.n} ${r.t.slice(0, 50)} | ${T.gaps.map((x) => x.text).join(' ')}`); } else right++;
   }
