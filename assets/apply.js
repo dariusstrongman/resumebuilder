@@ -60,6 +60,8 @@
     function card(id) { return jobs.filter(function (x) { return x.id === id; })[0] || null; }
     function name(x) { return [x.title, x.company].filter(Boolean).join(' at '); }
     function stopped(x) { return x.state === 'needs you' && x.code === 'stopped'; }
+    // "Nothing was sent" is only true while the resume never left for the company's page
+    function stopWords(x) { return !x || !x.fileOut ? 'Nothing was sent.' : x.why || 'Your application was not submitted. The company may already have your resume file.'; }
     function state(x) { return busy[x.id] === 'send' && x.state === 'check' ? 'sending' : x.state; }
     function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : k ? [n(k, 'question') + ' left', 'you'] : WORDS[state(x)]; }
     // what only the person can answer, one after the other: { q } a question or { a } a text to agree to
@@ -136,7 +138,7 @@
     function about(text) { var w = o.who(), g = fromResume(text), same = flat([w.name, w.email, g.email].join(' ')).replace(/[^\p{L}]+/gu, ' '), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (g.lastName && ![g.firstName].concat(g.lastName.split(' ')).some(function (z) { z = z.toLowerCase().replace(/[^\p{L}]/gu, ''); return z.length > 2 && same.indexOf(z) >= 0; })) { delete g.firstName; delete g.lastName; } if (parts.length > 1 && !g.lastName) { g.firstName = parts[0]; g.lastName = parts.slice(1).join(' '); } g.email = g.email || w.email || ''; return g; }
     async function stop(b) {
       b.disabled = true; b.textContent = 'Stopping'; var id = now, was = card(id), late = !!was && state(was) === 'sending', y_; if (mine && mine.id === id) { mine = null; }
-      try { var a = await o.calls.stop(); if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say('Stop came after Send. This page shows how it ended.'); else if (!y_ || stopped(y_)) { busy = {}; o.say('Stopped. Nothing was sent.'); if (!y_) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
+      try { var a = await o.calls.stop(); if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say('Stop came after Send. This page shows how it ended.'); else if (!y_ || stopped(y_)) { busy = {}; o.say('Stopped. ' + stopWords(y_)); if (!y_) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
       catch (e) { b.disabled = false; b.textContent = 'Stop'; o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
     async function settle(x, yes) {       // the person says how it ended
@@ -254,7 +256,7 @@
       } else if (x.live) {
         words(s === 'confirm with employer' ? co + ' sent you a code' : 'One step only you can do'); add(c, h, facts, el('p', '', x.why || 'The company\u2019s page asks for something we may not do for you.'), el('p', '', 'The page is open and filled in. Finish it right here.'), add(acts, button('submit-btn', 'Finish it here', function (b) { live(b, x); }, 'live'), button('jf-second', 'Leave it', function () { settle(x, false); })));
       } else if (stopped(x) || s === 'failed') {
-        words(stopped(x) ? 'You stopped this one' : 'It was not sent'); add(c, h, facts, el('p', '', stopped(x) ? 'Nothing was sent.' : x.why || 'Something went wrong on the company\u2019s page.'), add(acts, button('submit-btn', 'Start again', function () { again(x); }), url && out('jf-second', 'Open the company\u2019s page', url), button('jf-plain', 'Take it out', function () { settle(x, false); })));
+        words(stopped(x) ? 'You stopped this one' : 'It was not sent'); add(c, h, facts, el('p', '', stopped(x) ? stopWords(x) : x.why || 'Something went wrong on the company\u2019s page.'), add(acts, button('submit-btn', 'Start again', function () { again(x); }), url && out('jf-second', 'Open the company\u2019s page', url), button('jf-plain', 'Take it out', function () { settle(x, false); })));
       } else {
         words('This one needs you'); add(c, h, facts, el('p', '', x.why || 'We could not finish this form.'), el('p', '', 'On the company\u2019s page the form starts empty.'), add(acts, url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Leave it', function () { settle(x, false); })));
       }
