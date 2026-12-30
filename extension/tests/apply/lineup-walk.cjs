@@ -3,7 +3,7 @@
 // It counts what is left for the person and turns it into seconds with fixed numbers: 0.3 s a word to read (200 words a minute), 1.35 s to think,
 // 0.28 s a key (the keystroke-level model of Card, Moran and Newell), 60 s for an answer in own words, 10 s to choose a file.
 // It is a model, not a stopwatch on people. Nothing leaves the browser.
-if (!process.env.BUILT) { process.env.BUILT = require('path').join(__dirname, '../../../extension-build/unpacked-apply'); require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [require('path').join(__dirname, '../../build.py'), '--apply'], { stdio: ['ignore', 'ignore', 'inherit'] }); }
+if (!process.env.BUILT) { process.env.BUILT = require('path').join(__dirname, '../../../extension-build/unpacked-apply-tests'); require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [require('path').join(__dirname, '../../build.py'), '--apply', '--tests'], { stdio: ['ignore', 'ignore', 'inherit'] }); }
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const { start, sleep } = require('../kit.cjs');

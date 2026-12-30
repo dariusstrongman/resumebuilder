@@ -603,7 +603,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
         else report.filled.push({ key, label: slot.label, value: file.name, el: area, check: holds });
       }
       const done = new Set([...report.filled.map((each) => each.key), ...report.left.map((each) => decide(each.item).key)]);
-      if (site.tiles) { const more = await site.tiles({ form, me, tools, saved, files: [resume?.name, letter?.name] }); report.filled.push(...more.filled); report.left.push(...more.left); }   // jobs and schools that are saved one by one
+      if (site.tiles) { const more = await site.tiles({ form, me, tools, saved, files: [resume?.name, letter?.name] }).catch(() => ({ filled: [], left: [] })); report.filled.push(...more.filled); report.left.push(...more.left); }   // jobs and schools that are saved one by one
 
       const plan = [], failed = [], met = new Set(), used = new Set();   // used: a second "Phone" further down is usually someone else's
       const again = (item) => { form = formOf() || form; const hits = collect(form).filter((each) => nameOf(each) === nameOf(item)); if (hits.length === 1) Object.assign(item, hits[0]); };   // the page drew its fields anew
@@ -659,7 +659,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
         const at = report.left.findIndex((each) => each.item === item);
         if (at >= 0) report.left.splice(at, 1);
       }
-      if (site.history) { const more = await site.history({ form, me, tools, saved }); report.filled.push(...more.filled); report.left.push(...more.left.map((each) => ({ why: '', open: false, item: { el: each.el, kind: 'own', type: 'history' }, ...each }))); }
+      if (site.history) { const more = await site.history({ form, me, tools, saved }).catch(() => ({ filled: [], left: items.filter((each) => each.type === 'history').map((each) => ({ label: each.label, required: each.required, el: each.el })) })); report.filled.push(...more.filled); report.left.push(...more.left.map((each) => ({ why: '', open: false, item: { el: each.el, kind: 'own', type: 'history' }, ...each }))); }
       // read it all back once the page has settled: a field that did not keep its value is the person's
       if (halted()) return report;
       await quiet(formOf() || form);
@@ -695,7 +695,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       const now = collect(formOf() || form);
       for (const each of plan) if (gone(each)) { const hits = now.filter((item) => nameOf(item) === nameOf(each.item)); if (hits.length === 1) each.item = Object.assign(hits[0], each.item.shown ? { shown: each.item.shown } : {}); }
       const taken = new Set([...plan, ...report.left].filter((each) => !gone(each)).map((each) => (each.item || each).el));
-      for (const each of report.left) if (gone(each)) { const hit = now.find((item) => same(item.label, each.label) && !taken.has(item.el)); if (hit) { taken.add(hit.el); Object.assign(each, { el: hit.el, item: hit }); } }
+      for (const each of report.left) if (gone(each)) { const past = each.item?.type === 'history', hit = now.find((item) => (same(item.label, each.label) || past && !!item.label && norm(each.label).startsWith(norm(item.label) + ' ')) && (past || !taken.has(item.el))); if (hit) { taken.add(hit.el); Object.assign(each, { el: hit.el, item: past ? { ...hit, type: 'history' } : hit }); } }
     };
     refind();
     const holds = ({ item, want, key }) => item.el.isConnected && check(item, want, key);

@@ -9,7 +9,7 @@ if (!process.env.BUILT) execFileSync(process.platform === 'win32' ? 'py' : 'pyth
 const { id: EXT } = JSON.parse(fs.readFileSync(path.join(__dirname, '../../apply-key.json')));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tabs-')), ext = dir + '/ext';
 fs.cpSync(BUILT, ext, { recursive: true });
-const manifest = JSON.parse(fs.readFileSync(ext + '/manifest.json')); manifest.host_permissions.push('https://job-boards.greenhouse.io/*'); fs.writeFileSync(ext + '/manifest.json', JSON.stringify(manifest));
+const manifest = JSON.parse(fs.readFileSync(ext + '/manifest.json')); manifest.host_permissions.push('https://job-boards.greenhouse.io/*'); manifest.optional_host_permissions = []; fs.writeFileSync(ext + '/manifest.json', JSON.stringify(manifest));
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=local', '-keyout', dir + '/k', '-out', dir + '/c'], { stdio: 'ignore' });
 const FORM = '<!doctype html><meta charset="utf-8"><title>Apply</title><form id="application-form"><label for="first_name">First Name*</label><input id="first_name" required><label for="last_name">Last Name*</label><input id="last_name" required><label for="email">Email*</label><input id="email" type="email" required><label for="resume">Resume/CV*</label><input id="resume" type="file" required><label for="why">Why us?*</label><textarea id="why" required></textarea><button type="submit">Submit application</button></form>';
 const hits = [];
@@ -29,7 +29,10 @@ async function talk(url) {
   const list = async () => get(`http://127.0.0.1:${port}/json`).catch(() => []);
   let dash, worker; for (let i = 0; i < 100 && !(dash && worker); i++) { await sleep(200); const all = await list(); dash = all.find((one) => one.type === 'page' && /account/.test(one.url)); worker = all.find((one) => one.type === 'service_worker' && one.url.includes(EXT)); }
   const page = await talk(dash.webSocketDebuggerUrl); let w = await talk(worker.webSocketDebuggerUrl);
+  for (let i = 0; i < 50 && await w.run('typeof chrome') !== 'object'; i++) await sleep(200);   // the worker is still starting
   await w.run('chrome.storage.local.set({ lineupYes: 1 })');
+  const ready = await w.run("Promise.all([chrome.storage.local.get('lineupYes'), chrome.permissions.contains({ origins: ['https://job-boards.greenhouse.io/*'] }), chrome.permissions.getAll()]).then((all) => JSON.stringify(all))");
+  if (!/"lineupYes":1\},true/.test(ready)) { console.log('not set up', JSON.stringify(ready).slice(0, 600)); chrome.kill(); process.exit(2); }
   const ask = (message) => page.run(`new Promise((done) => chrome.runtime.sendMessage('${EXT}', ${JSON.stringify({ v: 1, ...message })}, (answer) => done(answer || String(chrome.runtime.lastError?.message))))`);
   let bad = 0; const times = [], again = [];
   for (let n = 0; n < rounds; n++) {
