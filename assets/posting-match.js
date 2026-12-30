@@ -380,7 +380,7 @@
   function lines(text) {
     var out = [];
     String(text || '').replace(/\r/g, '').split(/\n+|[•●▪·]\s+/).forEach(function (l) {
-      l.split(/(?<=[.;!?])\s+/).forEach(function (s) { if (s.trim()) out.push(s.trim()); });
+      l.replace(/([.;!?])\s+/g, '$1\n').split('\n').forEach(function (s) { if (s.trim()) out.push(s.trim()); });
     });
     return out;
   }
