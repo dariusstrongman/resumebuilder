@@ -57,7 +57,7 @@
     async function load() {
       var mine = ++turn; seen = true; body.setAttribute('aria-busy', 'true');
       head.replaceChildren(el('h1', '', 'Jobs for you'), el('p', '', 'Looking for jobs that fit')); body.replaceChildren(bones());
-      var late = setTimeout(function () { if (mine === turn && head.lastChild.tagName === 'P') head.lastChild.textContent = 'Still looking. The first time can take a little longer.'; }, 6000);
+      var late = setTimeout(function () { if (mine === turn && head.lastChild.tagName === 'P') head.lastChild.textContent = live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; }, 2500);
       try {
         for (var go = 0; ; go++) {
           var r = await ask({ action: 'list', sort: sort }); if (mine !== turn) return;
