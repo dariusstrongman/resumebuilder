@@ -342,22 +342,26 @@
   $('btnGrade').onclick = function () { grade(true); };
 
   /* ---------- save ---------- */
-  async function save() {
+  var going = null;
+  function save() { return going || (going = saveNow().finally(function () { going = null; })); }
+  async function saveNow() {
     if (S.demo) { toast('Demo mode: nothing is saved.'); return; }
     if (!S.sb || !S.session || !S.id) { toast('Sign in to save.', 'err'); return; }
     if (S.saving) return; S.saving = true; setState('dirty', 'Saving...'); $('btnSave').disabled = true;
-    S.d = RC.cleanData(S.d).data; var text = RC.resumeToText(S.d);
+    S.d = RC.cleanData(S.d).data; var text = RC.resumeToText(S.d), pref = S.pref;
     try {
-      var q = await S.sb.from('resumes').update({ tailored_resume_text: text, page_pref: S.pref }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
+      var q = await S.sb.from('resumes').update({ tailored_resume_text: text, page_pref: pref }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
       if (q.error || !q.data || !q.data.length) throw q.error || new Error('not saved');
-      S.dirty = false; try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} setState('saved', 'Saved'); toast('Saved.');
+      if (RC.resumeToText(RC.cleanData(S.d).data) !== text || S.pref !== pref) setState('dirty', 'Unsaved');      // typed on while it was saving: those words are not saved yet
+      else { clean_(); setState('saved', 'Saved'); toast('Saved.'); }
       if (window.parent !== window) window.parent.postMessage({ ats: 'resume-saved', id: S.id }, location.origin);
     } catch (e) { setState('err', 'Not saved'); toast('Could not save. Your edits are kept in this browser.', 'err'); }
     S.saving = false; $('btnSave').disabled = false;
   }
+  function clean_() { S.dirty = false; clearTimeout(saveTimer); try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} }      // and no late draft: it would come back over newer words
   $('btnSave').onclick = save;
   // inside the dashboard (assets/dash-view.js): it asks before it leaves unsaved words behind
-  window.ATSEditor = { dirty: function () { return !!(S.dirty && !S.demo); }, save: async function () { await save(); return !S.dirty; }, forget: function () { S.dirty = false; try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} } };
+  window.ATSEditor = { dirty: function () { return !!(S.dirty && !S.demo); }, save: async function () { var before = going; await save(); if (before && S.dirty) await save(); return !S.dirty; }, forget: clean_ };
 
   /* ---------- downloads (the export webhook builds the real PDF and Word file from the same template) ---------- */
   function b64blob(b64, type) { var bin = atob(b64), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type }); }
