@@ -14,7 +14,10 @@
   const choices = (el) => [...el.querySelectorAll('[role="radio"],[role="checkbox"]')];
   const on = (el) => choices(el).filter((option) => option.getAttribute('aria-checked') === 'true').map((option) => yes(words(option)));
   const zone = (el) => el.closest('[data-role="dropzone"]');
-  const dial = (el) => (el.closest('[data-ui="phone"]')?.textContent.match(/\+\d+/) && (line(el.closest('[data-ui="phone"]').querySelector('[role="combobox"],button')).match(/\+\d+/)?.[0] || el.closest('[data-ui="phone"]').querySelector('button[aria-label]')?.getAttribute('aria-label').match(/\((\+\d+)\)/)?.[1])) || '';
+  const dial = (el) => {   // the country in front of the number: told in a label, or standing there
+    const area = el.closest('[data-ui="phone"]'), said = [...(area?.querySelectorAll('button[aria-label]') || [])].map((each) => each.getAttribute('aria-label').match(/\+\d+/)?.[0]).find(Boolean);
+    return said || line(area?.querySelector('[role="combobox"],button')).match(/\+\d+/)?.[0] || '';
+  };
   const DEGREE = { associate: "Associate's degree", bachelor: "Bachelor's degree", master: "Master's degree", mba: 'Master of Business Administration', md: 'Doctor of Medicine', jd: 'Juris Doctor', phd: 'Doctor of Philosophy' };
   const shown = (el) => !!el && (!el.checkVisibility || el.checkVisibility());
   const pad = (when) => when?.month && when.year ? `${String(when.month).padStart(2, '0')}/${when.year}` : '';
@@ -76,7 +79,7 @@
       }
       if (el.type === 'tel') {   // the page guesses the country from where the browser is. It has to fit the number
         const digits = want.text.replace(/\D/g, '');
-        const whole = /^\s*\+/.test(want.text) ? '+' + digits : dial(el) === '+1' ? want.text : tools.me?.country === 'US' && digits.length === 10 ? '+1' + digits : '';
+        const whole = /^\s*\+/.test(want.text) ? '+' + digits : dial(el) === '+1' && digits.length >= 10 ? want.text : tools.me?.country === 'US' && digits.length === 10 ? '+1' + digits : '';
         if (!whole) return false;
         tools.put(el, whole);
         tools.send(el, 'blur', 'focusout');

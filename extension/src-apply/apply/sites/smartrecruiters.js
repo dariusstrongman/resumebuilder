@@ -15,7 +15,7 @@
   const up = (el, css) => { for (let now = el; now; now = now.parentElement || now.getRootNode()?.host) if (now.matches?.(css)) return now; return null; };
   const plain = (host) => [...host.childNodes].filter((node) => node.nodeType === 3 || node.slot === 'label-content').map((node) => node.textContent).join(' ').replace(/\s+/g, ' ').trim();
   const WIDGET = 'spl-input,spl-textarea,spl-autocomplete,spl-multiselect-autocomplete,spl-select,spl-phone-field,spl-number-field,spl-checkbox,spl-radio-group';
-  const main = () => document.querySelector('oc-oneclick-form') || document.querySelector('oc-oneclick-form-root') || document.querySelector('oc-app-root');
+  const main = () => document.querySelector('oc-oneclick-form') || document.querySelector('oc-oneclick-form-root') || document.querySelector('oc-app-root') || (document.querySelector('oc-personal-information,sr-screening-questions-form') && document.body);
   const shown = (el) => !!el && (!el.checkVisibility || el.checkVisibility());
   const about = () => shown(document.querySelector('oc-personal-information')), asks = () => shown(document.querySelector('sr-screening-questions-form,oc-screening-questions-form'));
   const footer = (name) => { const host = [...document.querySelectorAll(`[data-test="footer-${name}"]`)].find(shown); return host ? one(host, 'button') || host : null; };
@@ -78,6 +78,9 @@
     return all(zone, '.c-spl-file-list-item-name').map(line).join(', ');
   };
   const phoneOf = (el) => { try { return JSON.parse(up(el, 'spl-phone-field').getAttribute('value')) || {}; } catch (_) { return {}; } };
+
+  // the whole number as the page will send it. "+2535550142" is a US number that lost its country: not ours
+  const numberOf = (el) => { const { number, internationalFormat, country } = phoneOf(el), text = String(number || internationalFormat || ''); return (country === 'US' || country === 'CA') && /^\+(?!1\d{10}$)/.test(text.replace(/[^\d+]/g, '')) ? 'not a full number' : text; };
 
   // Experience and Education: "Add" opens a small form, "Save" makes a card of it. New cards go on top, so the oldest is written first
   const HISTORY = {
@@ -147,7 +150,7 @@
       if (item.type === 'list') return picked(el).join(' | ');
       if (item.type === 'tick') return one(el, 'input').checked ? 'Confirmed' : '';
       if (item.kind === 'file') return nameOfFile(el);
-      if (el.type === 'tel' && up(el, 'spl-phone-field')) return el.value ? String(phoneOf(el).number || phoneOf(el).internationalFormat || el.value) : '';
+      if (el.type === 'tel' && up(el, 'spl-phone-field')) return el.value ? numberOf(el) || el.value : '';
       if (item.kind === 'pick') return el.getAttribute('aria-expanded') === 'true' ? '' : el.value.trim();
     },
     options: 'spl-select-option,[role="option"],spl-radio,input[role="combobox"],input[type="checkbox"]',
@@ -173,13 +176,13 @@
         return choose(host, [want.test], [key === 'cityLine' ? want.text.split(',')[0] : want.text], tools);
       }
       if (el.type === 'tel' && up(el, 'spl-phone-field')) {   // the country in front of the number belongs to the number
-        const digits = want.text.replace(/\D/g, ''), at = phoneOf(el).country;
-        const whole = /^\s*\+/.test(want.text) ? '+' + digits : at === 'US' || at === 'CA' ? want.text : tools.me?.country === 'US' && digits.length === 10 ? '+1' + digits : '';
+        const digits = want.text.replace(/\D/g, ''), at = phoneOf(el).country, own = digits.replace(/^1(?=\d{10}$)/, '');
+        const whole = /^\s*\+/.test(want.text) ? '+' + digits : tools.me?.country === 'US' && own.length === 10 ? '+1' + own : (at === 'US' || at === 'CA') && own.length === 10 ? want.text : '';
         if (!whole) return false;
         tools.put(el, whole);
         tools.send(el, 'blur', 'focusout');
         await tools.wait(120);
-        const got = String(phoneOf(el).number || phoneOf(el).internationalFormat || '').replace(/\D/g, '');
+        const got = numberOf(el).replace(/\D/g, '');
         if (got.replace(/^1(?=\d{10}$)/, '') === digits.replace(/^1(?=\d{10}$)/, '')) return true;
         tools.put(el, '');
         return false;

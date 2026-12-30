@@ -1,5 +1,6 @@
 // Fills every rebuilt form for the invented people and compares with keys written before the adapters: ../sites/<id>/key.json, saved.json, history.json.
-//   node run.cjs ashby [first|second|form-name] [--mode=plain,slow,redraw,rewrite,odd,lose] [--who=robin] [--list]
+//   node run.cjs ashby [first|second|form-name] [--mode=plain,slow,redraw,rewrite,odd,lose,abroad] [--who=robin] [--list] [--break]
+// --break swaps names and answers questions that only look alike: the score has to fail, or it could not see a mistake.
 // right: what a careful person would put. empty: known, but left to the person. wrong: anything else we put there. yours: rightly left to the person.
 const { chromium } = require('playwright');
 const { read, site, code, bundle, lists, open } = require('./kit.cjs');
@@ -8,6 +9,7 @@ const id = process.argv[2], flag = (name) => process.argv.find((arg) => arg.star
 const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), LIST = process.argv.includes('--list');
 const modes = flag('mode') || ['plain'], whos = flag('who') || Object.keys(people);
 const shapes = read(site(id, 'shapes.json')), key = read(site(id, 'key.json')), all = lists(id), scripts = code(id), js = bundle(id);
+if (process.argv.includes('--break')) scripts[2] = scripts[2].replace("case 'last': return text(me.last)", "case 'last': return text(me.first)").replace('answers.filter((each) => same(each.question, item.ask))', "answers.filter((each) => norm(item.ask).split(' ').slice(0, 5).join() === norm(each.question).split(' ').slice(0, 5).join())");
 const flat = (text) => String(text).toLowerCase().replace(/\s+/g, ' ').replace(/[\s*]+$/, '').trim(), same = (a, b) => flat(a) === flat(b);
 const digits = (text) => text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 const WRONG = { first: 'Dispatch', last: 'Coordinator', full: 'Dispatch Coordinator', email: 'wrong@example.com' };   // what a site's own resume reader typically makes of a headline
