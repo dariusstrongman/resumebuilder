@@ -8,7 +8,7 @@ const src = (file) => fs.readFileSync(path.join(__dirname, '../../src-apply/appl
 const { robin } = require('./people.cjs');
 const JOB = 'https://job-boards.greenhouse.io/acme/jobs/7001', KEY = '7001';
 const FACTS = { authorized: 'yes', sponsor: 'no', gender: 'decline', race: 'decline', veteran: 'decline', disability: 'decline', hispanic: 'decline' };
-const SCRIPTS = ['person.js', 'sites/greenhouse.js', 'fill.js', 'answers.js', 'proof.js', 'auto-submit.js', 'auto-page.js'];
+const SCRIPTS = ['person.js', 'sites/greenhouse.js', 'fill.js', 'work-wordings.js', 'answers.js', 'proof.js', 'auto-submit.js', 'auto-page.js'];
 
 const BASE = '<label for="f">First Name*</label><input id="f" required><label for="l">Last Name*</label><input id="l" required><label for="e">Email*</label><input id="e" type="email" required><label for="p">Phone*</label><input id="p" type="tel" required>' +
   '<div role="group" aria-labelledby="rl" id="rbox"><div id="rl">Resume/CV*</div><input id="r" type="file" required></div>';
@@ -30,7 +30,7 @@ const cases = [
   ['fine: an optional question stays open', form(field('Favorite forklift')), { sent: 1, x: '' }],
   ['fine: an optional box for job news stays open', form('<label><input type="checkbox" id="x"> Text me about future jobs</label>'), { sent: 1, x: false }],
   ['fine: a note about stars is not a star', form('<p>Fields with a * are required.</p>' + field('Favorite forklift')), { sent: 1, x: '' }],
-  ['fine: a normal sponsor question', form(choose('Will you now or in the future require sponsorship for employment visa status (e.g., H-1B visa status)?', YN)), { sent: 1, x: 'No' }],
+  ['fine: a normal sponsor question', form(choose('Do you now or will you in the future require sponsorship?', YN)), { sent: 1, x: 'No' }],
 
   // ---- something the person has to answer is still open ----
   ['open: "(required)" in words only', form(field('Favorite forklift (required)')), { sent: 0, end: 'needs' }],
@@ -54,12 +54,12 @@ const cases = [
   // ---- a wrong answer, or somebody else's ----
   ['wrong: the answer for Java goes to Python', form(field('Years of experience (Python)', 'required')), { sent: 0, x: '' }, { given: [{ ask: 'Years of experience (Java)', answer: '9' }] }],
   ['wrong: "Yes" becomes "Yes (with a visa)"', form(choose('Can you work in Tacoma?', ['Yes (with a visa)', 'No'])), { sent: 0, x: '' }, { given: [{ ask: 'Can you work in Tacoma?', answer: 'Yes' }] }],
-  ['wrong: "No" becomes "No (not now, but later)"', form(choose('Will you now or in the future require sponsorship?', ['Yes', 'No (not now, but later)', 'Not sure'])), { sent: 0, x: '' }],
+  ['wrong: "No" becomes "No (not now, but later)"', form(choose('Do you now or will you in the future require sponsorship?', ['Yes', 'No (not now, but later)', 'Not sure'])), { sent: 0, x: '' }],
   ['wrong: the person\'s own answer for this job loses against the old resume', form(), { sent: 1, e: 'robin.new@example.com' }, { given: [{ ask: 'Email', answer: 'robin.new@example.com' }] }],
   ['wrong: one answer for the same question about two references', form('<h3>First reference</h3><label for="x">Relationship*</label><input id="x" required><h3>Second reference</h3><label for="y">Relationship*</label><input id="y" required>'), { sent: 0, x: '', y: '' }, { given: [{ ask: 'Relationship', answer: 'Old boss' }] }],
   ['wrong: the page copies our phone into the emergency contact', form('<h3>Emergency contact</h3>' + field('Phone')), { sent: 0, end: 'needs' }, { soon: () => { const t = setInterval(() => { if (!document.getElementById('p').value) return; clearInterval(t); setTimeout(() => { document.getElementById('x').value = document.getElementById('p').value; }, 1200); }, 20); } }],
-  ['wrong: the question under our answer changes', form(choose('Will you now or in the future require sponsorship?', YN)), { sent: 0, end: 'notpressed' }, { gate: (page) => page.evaluate(() => { document.querySelector('label[for=x]').textContent = 'Are you able to work without sponsorship?'; }) }],
-  ['wrong: the question under our answer changes before the read-back', form(choose('Will you now or in the future require sponsorship?', YN)), { sent: 0, end: 'needs' }, { soon: () => { const t = setInterval(() => { if (!document.getElementById('x').value) return; clearInterval(t); setTimeout(() => { document.querySelector('label[for=x]').textContent = 'Are you able to work without sponsorship?'; }, 1200); }, 20); } }],
+  ['wrong: the question under our answer changes', form(choose('Do you now or will you in the future require sponsorship?', YN)), { sent: 0, end: 'notpressed' }, { gate: (page) => page.evaluate(() => { document.querySelector('label[for=x]').textContent = 'Are you able to work without sponsorship?'; }) }],
+  ['wrong: the question under our answer changes before the read-back', form(choose('Do you now or will you in the future require sponsorship?', YN)), { sent: 0, end: 'needs' }, { soon: () => { const t = setInterval(() => { if (!document.getElementById('x').value) return; clearInterval(t); setTimeout(() => { document.querySelector('label[for=x]').textContent = 'Are you able to work without sponsorship?'; }, 1200); }, 20); } }],
   ...[
     ['a frame in a frame', '<fieldset><legend>Emergency contact</legend><div role="group" aria-label="Details">' + field('City') + '</div></fieldset>'],
     ['a bold line', '<div><p><b>Emergency contact</b></p>' + field('City') + '</div>'],
@@ -105,7 +105,7 @@ const meanings = [
   ['Will you now or in the future require sponsorship or a relocation payment?', 'yes', 'no', ''],
   ['Did an earlier employer now or in the future need to sponsor you?', 'yes', 'no', ''],
   ['Is it false that you will now or in the future require sponsorship?', 'yes', 'no', ''],
-  ['Are you legally authorized to work in the United States (without sponsorship)?', 'yes', 'yes', 'no'],
+  ['Are you legally authorized to work in the United States (without sponsorship)?', 'yes', 'yes', ''],   // not on the checked list: the person answers it
   ['Is your spouse authorized to work in the United States?', 'yes', 'no', ''],
   ['Will you need help to become authorized to work in the United States?', 'yes', 'no', ''],
   ['Will you stop being authorized to work in the United States within a year?', 'yes', 'no', ''],
@@ -164,7 +164,7 @@ const receipts = [
     const page = await open(JOB, html, posts);
     let finish; const over = new Promise((done) => { finish = done; });
     await page.exposeFunction('workerSays', async ({ type, ...message }) => {
-      if (type === 'auto.claim') return page.url().endsWith('/confirmation') ? null : { mode: 'fill', nonce: 'n', title: 'Dispatch Coordinator', company: 'Harbor Co', key: KEY, form: JOB, number: 1, of: 1, packet: { resume: robin.resume, letter: null, text: robin.text, profile: {}, given: how.given || [], facts: FACTS } };
+      if (type === 'auto.claim') return page.url().endsWith('/confirmation') ? null : { mode: 'fill', nonce: 'n', title: 'Dispatch Coordinator', company: 'Harbor Co', key: KEY, form: JOB, number: 1, of: 1, packet: { country: 'US', resume: robin.resume, letter: null, text: robin.text, profile: {}, given: how.given || [], facts: FACTS } };
       if (type === 'auto.ready') { if (how.gate) { await how.gate(page); await new Promise((done) => setTimeout(done, 300)); } return { press: true, token: 't', expiresAt: Date.now() + 10000, until: Date.now() + 2500 }; }
       if (type === 'auto.end') { ends.push(message); setTimeout(finish, 300); }
       if (type === 'auto.takeover' || type === 'auto.stop') { ends.push({ end: type }); setTimeout(finish, 6000); }
@@ -199,9 +199,10 @@ const receipts = [
   });
   if (wanted('meaning')) work.push(async () => {
     const page = await open(JOB, '');
+    await page.addScriptTag({ content: src('work-wordings.js') });
     await page.addScriptTag({ content: src('answers.js') });
     for (const [ask, authorized, sponsor, right] of meanings) {
-      const said = await page.evaluate(([question, facts]) => { const want = applyAnswers.maker({ facts })({ ask: question, section: '', kind: 'select' }); return want ? ['yes', 'no'].filter((each) => want.test(each)).join() : ''; }, [ask, { authorized, sponsor }]);
+      const said = await page.evaluate(([question, facts]) => { const want = applyAnswers.maker({ facts, country: 'US' })({ ask: question, section: '', kind: 'select' }); return want ? ['yes', 'no'].filter((each) => want.test(each)).join() : ''; }, [ask, { authorized, sponsor }]);
       t(said === right, `meaning: "${ask}" (allowed ${authorized}, sponsor ${sponsor}) is ${right || 'left open'}`, said);
     }
     await page.context().close();
