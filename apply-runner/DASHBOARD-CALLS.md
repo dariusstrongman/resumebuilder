@@ -41,7 +41,7 @@ One question per application, one tap. Needs no mail, no DNS and no setting. Nob
 
 | Call | Answer |
 |---|---|
-| `GET replies` | `{ ok, jobs: [{ id, title, company, place, sentAt, by, status, statusBy, statusAt, reason, ask, undo }] }`. `ask: true` first, the longest waiting on top |
+| `GET replies` | `{ ok, jobs: [{ id, title, company, place, sentAt, by, status, statusBy, statusAt, reason, ask, again, undo }] }`. `ask: true` first, the longest waiting on top |
 | `POST replies/:id` | `{ status: "interview" \| "no" \| "nothing" \| "offer" }` or `{ undo: true }` -> `{ ok, job }`. Works at any time, also before we ask |
 | `POST replies` | `{ id: "<uuid>", title, company, place, appliedAt }`: the person marked a job as applied themselves -> `{ ok, job }` |
 | `DELETE replies/:id` | takes it off this list |
@@ -49,7 +49,8 @@ One question per application, one tap. Needs no mail, no DNS and no setting. Nob
 - `id` is the application's own id for what we sent, so `replies` and `jobs` fit together. **A sent card leaves `GET jobs` after 7 days; here it stays** (a year, or until the person deletes it).
 - `by`: `server` (we read the company's confirmation) or `person` (they told us). What ended as `not confirmed` is not here: the person can add it with `POST replies`.
 - `statusBy`: `person` or `mail`. `ask`: show the question now. `status: ""`: no answer. **Never show "no answer" as a no.**
-- When: 7 days after it was sent, 10 days after "Nothing yet", then 14 days after that. Three times at most. A question nobody answers goes away after 14 days. The server counts, the page only looks at `ask`.
+- When: 7 days after it was sent, 10 days after "Nothing yet", then 14 days after that. Three times at most. A question nobody answers goes away after 14 days. The server counts, the page only looks at `ask`. `again: true`: another question is still to come.
+- The same call twice (a double tap, two open tabs) changes nothing.
 
 ## application
 

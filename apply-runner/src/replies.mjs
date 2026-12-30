@@ -24,9 +24,10 @@ export class Replies {
     return { ok: true, job: this.card(this.row(person, id)) };
   }
   due(row, now = this.store.now()) { return (row.status === '' || row.status === 'nothing') && row.asked <= AGAIN.length && row.ask_at <= now && now < row.ask_at + OPEN; }
+  later(row, now = this.store.now()) { return (row.status === '' || row.status === 'nothing') && row.asked <= AGAIN.length && row.ask_at > now; }   // another question is still to come
   card(row) {
     const { title, company, place } = this.open(row);
-    return { id: row.id, title, company, place, sentAt: row.sent_at, by: row.by, status: row.status, statusBy: row.status_by, statusAt: row.status_at, reason: row.reason, ask: this.due(row), undo: JSON.parse(row.before).length > 0 };
+    return { id: row.id, title, company, place, sentAt: row.sent_at, by: row.by, status: row.status, statusBy: row.status_by, statusAt: row.status_at, reason: row.reason, ask: this.due(row), again: this.later(row), undo: JSON.parse(row.before).length > 0 };
   }
   // the ones to ask about come first, the longest waiting on top
   list(person) { const all = this.store.all('select * from applied where person = ? order by sent_at', person).map((row) => this.card(row)); return [...all.filter(({ ask }) => ask), ...all.filter(({ ask }) => !ask).reverse()]; }
@@ -36,7 +37,7 @@ export class Replies {
     if (!row) return { ok: false, reason: 'gone' };
     if (!STATUS.includes(status) || !WHO.includes(by)) return { ok: false, reason: 'fields' };
     if (by !== 'person' && (status === 'nothing' || row.status_by === 'person' && row.status !== 'nothing')) return { ok: false, reason: 'theirs' };
-    if (row.status === status && status !== 'nothing') return { ok: true, job: this.card(row) };
+    if (row.status === status && !(status === 'nothing' && this.due(row))) return { ok: true, job: this.card(row) };
     const before = [...JSON.parse(row.before), [row.status, row.status_by, row.status_at, row.ask_at, row.asked, row.reason]].slice(-10), again = status === 'nothing' && this.due(row), asked = again ? row.asked + 1 : row.asked;
     // "Nothing yet" to a question: the next one comes later. Said before they were asked, it moves nothing
     this.store.run('update applied set status = ?, status_by = ?, status_at = ?, ask_at = ?, asked = ?, before = ?, reason = ? where person = ? and id = ?', status, by, now, again ? now + (AGAIN[row.asked] ?? 0) : row.ask_at, asked, JSON.stringify(before), text(reason, 60), person, id);
