@@ -18,7 +18,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const srv = createServer((q, r) => { let p = join(root, decodeURIComponent(q.url.split('?')[0])); if (existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html'); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }); r.end(readFileSync(p)); });
 await new Promise((res) => srv.listen(0, res)); const base = 'http://127.0.0.1:' + srv.address().port;
 const RESUME = 'Jordan Avery\njordan.avery@example.com | Chicago, IL\n\nEXPERIENCE\nOperations Coordinator, Northwind Logistics, 2021-2024\n- Ran daily dispatch for 40 drivers and cut late deliveries by 18 percent.\n- Built the shift schedule in Excel for three warehouses.';
-const NOTE = 'A general letter for your line of work';
+const NOTE = 'Written for your line of work. Ready at the same time.';
 const browser = await chromium.launch();
 async function open(w, h, path, runs) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });

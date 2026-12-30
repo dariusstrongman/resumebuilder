@@ -56,6 +56,7 @@
       else if (f.type !== 'password' && f.type !== 'file') t.setAttribute('value', f.value);
     }
     copy.querySelectorAll('script,dialog,.toast,#whyLeft').forEach(function (n) { n.remove(); });
+    copy.querySelectorAll('[data-never-kept]').forEach(function (n) { n.textContent = ''; });       // an API key that is shown once stays out of storage
     copy.querySelectorAll('[data-fail]').forEach(function (n) { n.hidden = true; });          // a message about something that went wrong is not kept
     copy.querySelectorAll('[aria-invalid]').forEach(function (n) { n.removeAttribute('aria-invalid'); });
     return copy.innerHTML;

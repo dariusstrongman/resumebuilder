@@ -44,7 +44,7 @@ ok(!/\saction=/.test(form) && !/method=/i.test(form), 'Tailor form has no action
 ok(/onsubmit="[^"]*preventDefault/.test(form), 'Tailor form has an inline submit guard before the script loads', form);
 
 ok(!/form\.action/.test(ws), 'the workspace never reads form.action (the form has none, so it would point at /tailor/ itself)', '');
-ok(/location\.assign\('\/tailor\.html#from-home'\)/.test(ws), 'a pay-first order goes to /tailor.html#from-home', '');
+ok(/if \(answer\?\.payment_url\) \{\s+leaving = true;\s+releaseLater\(\);\s+goToCheckout\(answer\.payment_url, order/.test(ws) && !/from-home/.test(ws), 'a pay-first order goes straight to Stripe from the Tailor page (one press, no second page of ours)', '');
 
 // 4 no double checkout
 const flow = rd('assets/tailor-flow.js'), app = rd('app.js');

@@ -36,3 +36,7 @@ builder-app/local-builds/
 # Local Playwright screenshots for the home step previews
 /_steps_shots/*.png
 scripts/hottest_jobs/*.json
+
+# job feed: copied from assets/ before a deploy; local keys and results
+supabase/functions/_shared/job-feed/posting-match.js
+.job-feed/
