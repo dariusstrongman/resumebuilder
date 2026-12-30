@@ -183,7 +183,7 @@
       var options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], f;
       if (q.kind === 'many') return choice(id, options, value, set, true); if (options.length && options.length <= 8) return choice(id, options, value, set);
       if (options.length) { f = el('select'); [''].concat(options).forEach(function (v) { var z = el('option', '', v || 'Choose'); z.value = v; f.append(z); }); f.value = value; f.addEventListener('change', function () { set(f.value); }); }
-      else { f = el(q.kind === 'long' ? 'textarea' : 'input'); if (q.kind === 'long') f.rows = 4; else f.type = 'text'; if (q.max) f.maxLength = q.max; f.value = value; f.autocomplete = 'off'; f.addEventListener('input', function () { set(f.value.trim()); }); }
+      else { var wide = q.kind === 'long' || !q.type && String(q.ask).length > 50; f = el(wide ? 'textarea' : 'input'); if (wide) f.rows = q.kind === 'long' ? 6 : 4; else f.type = 'text'; if (q.max) f.maxLength = q.max; f.value = value; f.autocomplete = 'off'; f.addEventListener('input', function () { set(f.value.trim()); }); }
       f.setAttribute('aria-label', String(q.ask)); return f;
     }
     // one question, with big buttons. A tap on an answer is enough: it is kept with the application right away and the next one comes up
