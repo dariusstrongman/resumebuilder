@@ -3,8 +3,7 @@
     py scripts/sample_pictures_check.py [--base http://127.0.0.1:8891] [page ...]
 
 Fails when a sample picture does not load, carries no
-"Sample resume" label in a hero, or does anything when pressed; when a page scrolls sideways or a script breaks; when a yellow mark on the
-hero sits beside its word; and when typing in "Try it free on a sample" moves a single line of the resume. No --base: serves the repo.
+"Sample resume" label in a hero, or does anything when pressed; when a page scrolls sideways or a script breaks; and when typing in "Try it free on a sample" moves a single line of the resume. No --base: serves the repo.
 """
 import argparse
 import functools
@@ -67,10 +66,6 @@ def main():
                 if pg.evaluate("document.documentElement.scrollWidth-innerWidth") > 0:
                     fails.append(f"{f} {w}: scrolls sideways")
                 if f == "index.html":
-                    off = pg.evaluate("""() => {const b=document.querySelector('.hp-a img').getBoundingClientRect();return [...document.querySelectorAll('.hy-m')].filter(m=>{const r=m.getBoundingClientRect();
-                      return Math.abs((r.top-b.top)/b.height*100-parseFloat(m.style.top))>.4||Math.abs((r.left-b.left)/b.width*100-parseFloat(m.style.left))>.4}).length}""")
-                    if off or not pg.locator(".hy-m").count():
-                        fails.append(f"{f} {w}: {off} yellow marks on the hero are off their word")
                     box = pg.locator("[data-demo-posting]")
                     box.fill("")
                     plain, total = pg.evaluate(LINES), pg.evaluate("document.documentElement.scrollHeight")

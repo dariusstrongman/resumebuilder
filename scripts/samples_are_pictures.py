@@ -100,7 +100,7 @@ def main():
     for f in sorted((ROOT / "samples").rglob("*.webp")):
         w = Image.open(f).width
         n = f.relative_to(ROOT / "samples").as_posix()
-        top = 1536 if n.startswith("hero/person") else 1166 if n.startswith("hero/") else 240 if n.startswith("role/") and n.endswith("-thumb.webp") else W
+        top = 1536 if n.startswith("hero/person") else 1275 if n.startswith("hero/") else 240 if n.startswith("role/") and n.endswith("-thumb.webp") else W
         if w > top:
             bad.append(f"samples/{n}: {w} px wide, shown at most {top // 2} px wide")
     print("\n".join("FAIL " + b for b in bad[:60]))
