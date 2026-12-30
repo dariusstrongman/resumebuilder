@@ -34,9 +34,9 @@ const HOME = 'http://127.0.0.1:' + site.address().port, DEMO = HOME + '/reports/
 const KEY = { Enter: '\uE007', Escape: '\uE00C', Tab: '\uE004', ArrowDown: '\uE015', ArrowRight: '\uE014' };
 async function engine(name, lane) { const own = pw[name]; return existsSync(own.executablePath()) ? viaPlaywright(own) : viaDriver(lane); }
 async function viaPlaywright(type) {
-  const b = await type.launch();
+  const b = await type.launch(type.name() === 'chromium' ? { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] } : {});
   return { name: type.name() + ' ' + b.version(), close: () => b.close(), async tab(width) {
-    const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: SHOTS ? 2 : 1 }), p = await c.newPage(); await c.route('**/*', (r) => (/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(r.request().url()) ? r.continue() : r.abort()));
+    const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: SHOTS ? 2 : 1 }), p = await c.newPage();
     return { go: (u) => p.goto(u), js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: (s, v) => p.locator(s).first().fill(v), key: (k) => p.keyboard.press(k), shot: (f) => p.screenshot({ path: f }) };
   } };
 }
