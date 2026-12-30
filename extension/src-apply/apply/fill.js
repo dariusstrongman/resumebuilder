@@ -196,7 +196,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
 
   // Which job or school a block is about. "Employment History 2" is the second job, "High School" is a high school. The number in the field's own name
   // counts too, when the system really numbers its blocks. A second block nobody numbered, or a name we don't know, is about nobody we know.
-  const WORKPART = /^(employment(?!( &| -)? ?(status|eligib|author|referr|opportun|type|agreement|verification))|work (experience|history)|experience|job|employer|position held)/i, SCHOOLPART = /^(education|school|high school|secondary|college|university|graduate|undergraduate|trade|vocational|technical school)/i;
+  const WORKPART = /^(employment(?!( &| -)? ?(status|eligib|author|referr|opportun|type|agreement|verification))|work (experience|history)|experience|(?:previous|prior|current|latest|most recent) (?:employer|employment|job|position)|(?:job|employer|position)(?: history| ?#? ?\d)|position held)/i, SCHOOLPART = /^(education|school|high school|secondary|college|university|graduate|undergraduate|trade|vocational|technical school)/i;
   const COUNT = { first: 0, second: 1, third: 2, fourth: 3, 1: 0, 2: 1, 3: 2, 4: 3, 5: 4 };
   function blocks(items) {
     const met = new Map();
