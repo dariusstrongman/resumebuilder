@@ -164,7 +164,7 @@ export function rung(title) {
   if (/\b(phase|class|type|title|part|war|tier|building|shift|zone|region) (i{1,3}|iv|[1-5])\b/.test(t)) return null;
   const n = [...String(title || '').toLowerCase().matchAll(/([a-z]{2,})\.?,? (iv|v|i{1,3}|[1-5])(?![a-z0-9$%])(?=(.{0,4}))/g)].map((m) => [m[0], m[1], m[2], /^\s*(?:$|[-–—,(/|:;)&]|at\b)/.test(m[3]) ? 1 : undefined]).filter(([, w, d, end]) => !/^(?:store|unit|grade|room|shift|phase|class|type|title|part|war|tier|building|zone|region|station|route|site|day|pod|floor|district|team|week|location|group|bay|line|plant|ward|branch|suite|area|sector|crew|track|cohort|step|stage|chapter|division|department|world|for|of|the|and|to|in|on|over|up|only|hiring|need|needs|needed|openings?|positions?|nicu|trauma|local|hour|pay)$/.test(w) && (w === 'level' ? end !== undefined : /(?:er|or|ist|ian|ant|ate|yst|ive|man|men|tech|nurse|rn|lpn|clerk|rep|aide|agent|sre|dev|mechanic|planner|associate|intern|lead|sde|swe|engr|eng|admin|programming|engineering|accounting|support|service|services|development|analytics|management|operations|maintenance)$/.test(w) && (/^i{2,3}$|^iv$/.test(d) || end !== undefined)) && !(/^[45v]$/.test(d) && w !== 'level' && !/(?:engineer|analyst|technician|developer|scientist|architect|accountant|mechanic|sde|swe)$/.test(w))).map((m) => ({ i: 1, ii: 2, iii: 3, iv: 4, v: 5 })[m[2]] || +m[2]).filter((x, i, a) => a.length < 3);
   if (/ (principal(?! office| secretary)|staff (?:[\w-]+ ){0,4}(?:engineer|scientist|developer|architect|designer|researcher|product manager)|distinguished|architect ii) /.test(t)) return 5; if (/ lead (?:[\w-]+ ){0,4}(?:engineer|scientist|developer|architect|analyst) /.test(t)) return 3;
-  if (/ (senior|sr|snr) (?!living|care|center|citizen|home|housing|services|community|adult|helper|companion|dining|meal|resident)/.test(t) && !/ senior (living|care)/.test(t)) return Math.max(3, n.length ? Math.min(...n) + 1 : 3);
+  if (/ (senior|sr|snr) (?!\d|living|care|center|citizen|home|housing|services|community|adult|helper|companion|dining|meal|resident)/.test(t) && !/ senior (living|care)/.test(t)) return Math.max(3, n.length ? Math.min(...n) + 1 : 3);
   return n.length ? Math.min(...n) : null;
 }
 const KIN_TITLE = { rn: /\bnurse\b/i, lpn: /\bnurse\b/i, np: /\bnurse\b/i, electrician: /\belectrician\b/i, plumber: /\bplumber\b/i, attorney: /\b(?:lawyer|counsel)\b/i, teacher: /\bteacher\b/i };      // the title names the trade, the text its license
@@ -353,7 +353,7 @@ export function judge(job, count, p) {
   if (h.lvl > 1 && own < h.lvl && !gaps.some((g) => g.kind === 'years') && (!at || at.sure < need * .8)) {
     const text = h.lvl > 2 ? 'From the posting: a senior level title.' : 'From the posting: a second level title.';
     if (!at || p.partial) { if (h.lvl > 2) { limit = Math.min(limit, 60); unsure.push(text); } }
-    else if (h.lvl > 2 && at.most < 2) gaps.push({ kind: 'level', text, cap: 35 });
+    else if (h.lvl > 2 && at.most < 2 && !(h.opt || []).some((o) => o[0] && o[0] < 3)) gaps.push({ kind: 'level', text, cap: 35 });
     else if (at.most < need * .8) gaps.push({ kind: 'level', text, down: h.lvl > 2 ? .75 : .85 });
   }
   // five more points: how near the person's own jobs are (3), and how near the title is to the one they look for (2, job.want). So a posting with few details lands in the middle, not at the bottom and not at the top
