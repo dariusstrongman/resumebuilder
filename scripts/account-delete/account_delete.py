@@ -179,7 +179,7 @@ class Delete:
         if now.get("sending"): no.append("an application of theirs is being sent right now. Try again in a few minutes")
         if now.get("page"): no.append("a company's page is open for them, maybe after their own press on Submit. Ask them to finish or close it first")
         if now.get("others"): no.append("the apply server is working on somebody's application. Try again when it is quiet")
-        if any(n for k, n in (applies or {}).items() if k.startswith("practice ")): no.append("the apply server has practice rows of theirs, which its own delete does not reach. Have them cleared there first")
+        if not now.get("both") and any(n for k, n in (applies or {}).items() if k.startswith("beside ")): no.append("the apply server has rows of theirs in its second queue, which its own delete does not reach yet. Have them cleared there first")
         if not self.user: return no
         if not self.test and "--real" not in flags: no.append("this is a real account. Add --real when the person asked for it")
         elif not self.proven: no.append("the request did not come from this account's address. Is it the right id?")
