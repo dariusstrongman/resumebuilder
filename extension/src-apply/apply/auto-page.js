@@ -54,7 +54,7 @@
   const BLOCK = { signin: 'The page asks you to sign in.', code: 'The page asks for a code. It is in your email.', captcha: 'The page asks if you are a person.' };
   const WIDGET = 'iframe[src*="hcaptcha.com"],iframe[src*="recaptcha"],iframe[src*="challenges.cloudflare.com"],iframe[src*="arkoselabs"]';
   const seen = (el) => { const box = el.getBoundingClientRect(); return el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && box.height > 60 && box.width > 60 && box.top > -500; };
-  const blocked = () => site.stop?.() || ([...document.querySelectorAll(WIDGET)].some((frame) => /challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) && seen(frame)) ? 'captcha' : null);
+  const blocked = () => site.stop?.() || ([...document.querySelectorAll(WIDGET)].some((frame) => (/challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) || /anchor|checkbox/i.test(frame.src) && !/size=invisible/i.test(frame.src)) && seen(frame)) ? 'captcha' : null);
 
   // the address names another job: a page can turn into one without loading again
   const elsewhere = () => { const now = site.key?.(new URL(location.href)); return !!(job.key && now && now !== job.key); };
