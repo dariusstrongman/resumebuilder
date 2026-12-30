@@ -7,6 +7,7 @@ const who = (name, role = 'Operations Manager') => ({ profiles: [{ id: 'u-1', di
 const used = (n) => ({ resumego_sessions: sessions(n) });
 const cvs = (n) => ({ resumes: Array.from({ length: n }, (_, i) => resume(i)) });
 // the job server's answers, invented: one search, no jobs in it
+const applies = () => { const stub = applyStub(); return (...a) => stub.answer(...a); };
 const HERE = '<script>Object.defineProperty(window, "ATS_APPLY", { value: "/__apply" })</script>';   // the stand-in for our apply server, never the real one
 function feedOf(first) {
   let prefs = first; const say = (b) => ({ status: 200, body: { ok: true, ...b } });
@@ -26,7 +27,7 @@ export const STATES = {
   'pay-failed': { name: 'Payment failed', t: { ...who('Riley'), ...sub({ status: 'past_due', current_period_start: at(-32), current_period_end: at(-2) }), ...cvs(4), applications: manyJobs(5) } },
   'long-names': { name: 'Very long names', user: { id: 'u-1', email: 'maximiliana.theodora.featherstonehaugh-wellington@a-very-long-company-name.example.com', user_metadata: {} }, t: { ...who(LONG, 'Senior Regional Director of Integrated Supply Chain Operations and Logistics'), ...sub(), ...used(7), ...PACK, resumes: [resume(0, { title: 'Senior Regional Director of Integrated Supply Chain Operations and Logistics, final version 7' }), resume(1)], applications: manyJobs(3).map((j) => ({ ...j, role: 'Senior Regional Director of Integrated Supply Chain Operations and Logistics (Bilingual Preferred)', company: 'Whitcombe, Ashgrove and Fennimore Family Department Stores of North Texas' })) } },
   'pro-no-resume': { name: 'Pro, no resume yet', t: { ...who('Riley'), ...sub(), applications: manyJobs(2).map((j) => ({ ...j, resume_id: null })) } },
-  'chosen': { name: 'Chosen for Jobs for you', user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, app_metadata: { job_feed: true, apply: true } }, inject: HERE, apply: (...a) => applyStub().answer(...a), feed: feedOf({ title: 'Operations Manager', place: 'Dallas, TX', miles: 25, pay: 60000, pay_unit: 'year', remote: 'also' }), t: { ...who('Riley'), ...sub(), ...used(19), ...cvs(3), applications: manyJobs(6) } },
-  'chosen-new': { name: 'Chosen, brand new', user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, app_metadata: { job_feed: true, apply: true } }, inject: HERE, apply: (...a) => applyStub().answer(...a), feed: feedOf(null), t: { ...who('Riley', null) } },
+  'chosen': { name: 'Chosen for Jobs for you', user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, app_metadata: { job_feed: true, apply: true } }, inject: HERE, apply: applies(), feed: feedOf({ title: 'Operations Manager', place: 'Dallas, TX', miles: 25, pay: 60000, pay_unit: 'year', remote: 'also' }), t: { ...who('Riley'), ...sub(), ...used(19), ...cvs(3), applications: manyJobs(6) } },
+  'chosen-new': { name: 'Chosen, brand new', user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, app_metadata: { job_feed: true, apply: true } }, inject: HERE, apply: applies(), feed: feedOf(null), t: { ...who('Riley', null) } },
   'not-loaded': { name: 'The plan does not load', fail: (q) => q.table === 'subscriptions', t: { ...who('Riley') } }
 };
