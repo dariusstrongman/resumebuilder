@@ -20,6 +20,8 @@ export type JourneyState = {
   readFellBack?: boolean;
 };
 export type ResumePatch = {
+  /** Only for a copy that was not edited just now (read from the account): when it was. */
+  updatedAt?: string;
   hasSavedChanges?: boolean;
   name?: string;
   data: ResumeData;
@@ -133,7 +135,7 @@ export class LocalResumeStore implements ResumeStore {
       id,
       name,
       data: enforceResumeStyle(parseResumeData(patch.data)),
-      updatedAt: new Date().toISOString(),
+      updatedAt: patch.updatedAt ?? new Date().toISOString(),
     };
     this.storage.setItem(prefix + id, JSON.stringify(record));
   }

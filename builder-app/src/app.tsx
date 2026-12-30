@@ -1,4 +1,5 @@
 import { SaveIssueNote } from "./save-issue";
+import { isUntouched } from "./untouched";
 import { ATSFriendlyError } from "./friendly-error";
 import { SiteFooter } from "./site-footer";
 import {
@@ -133,33 +134,32 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
       setError("");
       const resumes = await store.list();
       if (stopped) return;
-      setList(resumes);
       const savedLooks: Record<string, string> = {};
+      const untouched: string[] = [];
       for (const item of resumes.filter((r) => !r.editorUrl)) {
         const saved = await store.load(item.id);
+        if (isUntouched(saved)) untouched.push(item.id);
         if (saved)
           savedLooks[item.id] =
             builderTemplates.find(
               (look) => look.id === saved.data.metadata.template,
             )?.name || "ATSHack";
       }
-      if (!stopped) setLooks(savedLooks);
+      if (!stopped) {
+        setList(resumes.filter((r) => !untouched.includes(r.id)));
+        setLooks(savedLooks);
+      }
       const match = route.match(/^#\/r\/([a-zA-Z0-9-]{1,80})$/);
       const start = route.match(/^#\/start(?:\/([a-zA-Z0-9-]{1,80}))?$/);
       if (start) {
-        let saved: SavedResume | null = null;
-        for (const r of resumes.filter(
-          (r) => !r.editorUrl && (!start[1] || r.id === start[1]),
-        )) {
-          const candidate = await store.load(r.id);
-          if (
-            candidate?.journey &&
-            !candidate.journey.complete &&
-            (start[1] || candidate.journey.source !== "import")
-          ) {
-            saved = candidate;
-            break;
-          }
+        // "Build my resume" (#/start) always starts a new one: a saved draft is only opened by its own link, never in its place.
+        const wanted = start[1] ?? untouched[0];
+        const candidate =
+          wanted && resumes.some((r) => !r.editorUrl && r.id === wanted) ? await store.load(wanted) : null;
+        const saved: SavedResume | null = candidate?.journey && !candidate.journey.complete ? candidate : null;
+        if (!start[1] && saved) {
+          location.replace(`#/start/${saved.id}`);
+          return;
         }
         if (!saved) {
           const newId = id();
@@ -174,8 +174,11 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
               bulletIndex: 0,
             },
           });
-          saved = await store.load(newId);
-          if (!stopped) window.ATSAnalytics?.toolStart("builder");
+          if (stopped) return;
+          window.ATSAnalytics?.toolStart("builder");
+          // the address names the new resume, so a reload comes back to it
+          location.replace(`#/start/${newId}`);
+          return;
         }
         if (!stopped) setRecord(saved!);
       } else if (match || route === "#/") {

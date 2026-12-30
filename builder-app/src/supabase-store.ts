@@ -203,8 +203,12 @@ export class SupabaseResumeStore implements ResumeStore {
           // Pending local edits always win over an older server snapshot.
           if (!this.pending.has(localId) && !this.issues.has(localId)) {
             try {
-              const json = row.builder_json;
+              const json = row.builder_json,
+                savedAt = savedAtOf(row),
+                here = await this.local.load(localId);
               await this.local.save(localId, {
+                // reading the list is not an edit: the newest resume stays the one that was worked on last
+                updatedAt: here && here.remoteSavedAt === savedAt ? here.updatedAt : (savedAt ?? row.created_at),
                 data: json.data ?? json,
                 name: row.title || "My resume",
                 journey: json.journey,

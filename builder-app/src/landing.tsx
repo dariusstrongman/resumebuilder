@@ -11,6 +11,12 @@ import { blankResume, id } from "./model";
 
 /** The landing page. Rendered at build time into builder/index.html (scripts/prerender.mjs) so the very first paint already has
  * its final layout, and again by the app with the real saved-resume list. */
+const hrefOf = (r: ResumeListing) =>
+  r.editorUrl ||
+  (r.journey && !r.journey.complete && r.journey.source !== "import" ? `#/start/${r.id}` : `#/r/${r.id}`);
+const editedOn = (r: ResumeListing) =>
+  new Date(r.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
 export function Landing({
   list,
   looks,
@@ -57,6 +63,14 @@ export function Landing({
                 Upload my resume
               </a>
             </div>
+            <p className="continue-now">
+              {list[0] && (
+                <a href={hrefOf(list[0])}>
+                  <span>{"Continue: "}</span><strong>{continueNames.get(list[0].id)}</strong>
+                  <span>, edited {editedOn(list[0])}</span>
+                </a>
+              )}
+            </p>
             <p className="price-note">
               Single-column, text-based PDF and Word. Free to build.{" "}
               <span className="nowrap">$1 to download.</span>{" "}
@@ -119,24 +133,14 @@ export function Landing({
                     <a
                       className="continue-row"
                       aria-label={`${label}${r.editorUrl ? ", open in the editor" : ""}`}
-                      href={
-                        r.editorUrl ||
-                        (r.journey &&
-                        !r.journey.complete &&
-                        r.journey.source !== "import"
-                          ? `#/start/${r.id}`
-                          : `#/r/${r.id}`)
-                      }
+                      href={hrefOf(r)}
                     >
                       <span className="continue-thumb" aria-hidden="true" />
                       <span className="continue-text">
                         <strong>{label}</strong>
                         <span>
                           {looks[r.id] || "Saved resume"} · edited{" "}
-                          {new Date(r.updatedAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                          })}
+                          {editedOn(r)}
                         </span>
                       </span>
                       <span className="continue-open">Open</span>
@@ -154,20 +158,8 @@ export function Landing({
               {list.length > 0 && (
                 <button
                   type="button"
-                  onClick={async () => {
-                    const newId = id();
-                    await store.save(newId, {
-                      name: "My resume",
-                      data: blankResume(),
-                      journey: {
-                        step: 0,
-                        experience: "",
-                        jobIndex: 0,
-                        educationIndex: 0,
-                        bulletIndex: 0,
-                      },
-                    });
-                    location.hash = `/start/${newId}`;
+                  onClick={() => {
+                    location.hash = "/start";
                   }}
                 >
                   Start a new one

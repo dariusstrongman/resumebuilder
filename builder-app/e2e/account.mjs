@@ -45,7 +45,7 @@ export async function accountChecks({
           message.location().url.startsWith(base + "/rest/v1/resumes")
         )
       )
-        errors.push(message.text());
+        errors.push(message.text() + " " + (message.location()?.url ?? ""));
     });
   });
   const page = await context.newPage();

@@ -1175,6 +1175,37 @@ body {
   flex: 1;
   max-width: var(--bx-cta-max);
 }
+/* the newest saved resume, beside the button that starts a new one. route-shell.js keeps its room free before the list is read. */
+.continue-now {
+  height: var(--bx-ctl-md);
+  margin: calc(-1 * var(--bx-2)) 0 var(--bx-2);
+}
+.continue-now:empty {
+  display: none;
+}
+[data-drafts] .continue-now:empty {
+  display: block;
+}
+.continue-now a {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: 100%;
+  white-space: pre;
+  font-size: var(--bx-t-sm);
+  line-height: var(--bx-l-sm);
+  text-decoration: none;
+  color: var(--field);
+}
+.continue-now strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-underline-offset: var(--bx-underline);
+}
+.continue-now span {
+  flex: none;
+}
 .import-start {
   border: var(--bx-hair) solid var(--field);
 }
