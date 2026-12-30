@@ -62,6 +62,7 @@ make({ word: 'II', nobody: true }); await same('the texts are empty', await refr
 make({ word: 'II', share: .3 }); r = await refresh(); await same('a third of the jobs, the day after empty texts: the list stays', r, (x) => x.code !== 0 && x.result === 'failed');
 make({ word: 'III', share: .55 }); await same('every source a bit over half', await refresh(), (x) => x.code === 4 && /only \d+ jobs/.test(x.why));
 r = await refresh('accept'); was = await live(); ok('the same, after a person looked', r.code === 0 && was.n === 1650, [r, was]);
+await sql("update job_feed_jobs set closed_at = now(), checked_at = now() where id = (select min(id) from job_feed_jobs)"); r = await refresh(); ok('a job somebody found closed stays closed in the next list', r.code === 0 && (await sql('select count(*)::int n, min(id) = (select min(id) from job_feed_jobs) as same from job_feed_jobs where closed_at is not null'))[0].same === true, r); was = await live();
 make({ word: 'IV' }); await same('twice as many as yesterday: copies?', await refresh(), (x) => x.code === 4 && /copies/.test(x.why)); r = await refresh('accept'); was = await live(); ok('and back to full size', was.n === 3000, r);
 // ---- kills. A pause before the swap would make this easy; these are cut at whatever moment it is
 const mid = async (name, when, kill) => { make({ word: name }); const c = start(); for (let i = 0; i < 400 && !(await when(c)); i++) await wait(20); await kill(c); const code = await c.done; return code; };

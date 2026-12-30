@@ -5,7 +5,7 @@
 //   state/now (made by `ctl.sh refresh`)         run anyway; with the word "accept" in it: a person looked, take the list although it looks wrong
 //   node server/job-feed/refresh.mjs --ended     after every run: one that was killed cannot say so itself, this does it
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { connect, load } from './load.mjs';
 import { seen, tight, watch } from './guard.mjs';
@@ -24,7 +24,7 @@ if (asked === null && !accept && before.result === 'good' && started - Date.pars
 
 let kid = null, over = false;
 const fail = (why, code = 1) => { if (over) return new Promise(() => {}); over = true; clean(); console.error('ALARM: ' + why + '. The live list was not changed.'); keep({ result: 'failed', why, good: before.good, kept: before.kept }); process.exit(code); };
-const clean = () => { for (const d of ['tmp', 'tmp0', 'tmp1', 'tmp2', 'tmp3']) rmSync(DIR + '/' + d, { recursive: true, force: true }); };
+const clean = () => { let all = []; try { all = readdirSync(DIR); } catch {} for (const f of all) if (/^tmp\d?$|^jobs-\d|^jobs\.part$/.test(f)) rmSync(DIR + '/' + f, { recursive: true, force: true }); };      // a gigabyte of half made files must not stand in the way of the next try
 // a process group of its own, so that stopping it also stops the programs it started
 const run = (cmd, args) => new Promise((yes) => { const c = kid = spawn(cmd, args, { cwd: HOME, stdio: ['ignore', 'inherit', 'inherit'], detached: true }); c.on('close', (code, sig) => { kid = null; yes(code ?? sig); }); c.on('error', (e) => { kid = null; yes(e.code); }); });
 const stop = (why) => { if (kid) try { process.kill(-kid.pid, 'SIGKILL'); } catch {} return fail(why, 5); };   // the database rolls an unfinished table back when this process ends
