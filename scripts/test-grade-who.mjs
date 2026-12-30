@@ -1,0 +1,21 @@
+// node scripts/test-grade-who.mjs : a grade carries the browser id and a fresh sign-in token, and never waits for a stuck sign-in (12-29)
+import assert from 'node:assert/strict';
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+globalThis.window = {};
+const { gradeWho } = await import('../assets/grade-who.js');
+const KEY = 'sb-jjiizicwjldusuteffnb-auth-token', soon = Date.now() / 1000 + 3600;
+const guest = await gradeWho();
+assert.match(guest.browser_id, /^[0-9a-f]{32}$/); assert.ok(!('access_token' in guest));
+assert.equal((await gradeWho()).browser_id, guest.browser_id, 'one id per browser');
+store.set(KEY, JSON.stringify({ access_token: 'a.b.c', expires_at: soon }));
+assert.equal((await gradeWho()).access_token, 'a.b.c');
+store.set(KEY, JSON.stringify({ access_token: 'old', expires_at: 1000 }));
+assert.ok(!('access_token' in await gradeWho()), 'an expired token is not sent');
+window.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'fresh' } } }) } };
+assert.equal((await gradeWho()).access_token, 'fresh');
+window.__sb = { auth: { getSession: () => new Promise(() => {}) } };
+const began = Date.now(); assert.ok(!('access_token' in await gradeWho())); assert.ok(Date.now() - began < 5000);
+globalThis.localStorage = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
+window.__sb = undefined; assert.deepEqual(await gradeWho(), {});
+console.log('ok: grade-who'); process.exit(0);

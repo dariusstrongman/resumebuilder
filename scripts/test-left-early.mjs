@@ -42,7 +42,7 @@ for (const [who, withEmail] of [['code', true], ['code', false], ['pro', true]])
     await page.click('#promoToggle'); await page.fill('#promoCode', 'PACK-TEST-1');
     await page.waitForFunction(() => window.getPromoCode() === 'PACK-TEST-1', null, { timeout: 8000 });
   } else {
-    await page.evaluate(() => { window.RESUMEGO_USER_ID = 'test-user'; proStatus.isPro = true; refreshPriceLabel(); });
+    await page.evaluate(() => { window.RESUMEGO_USER_ID = 'test-user'; window.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'proof', expires_at: 4e9 } } }) } }; proStatus.isPro = true; planState = 'known'; refreshPriceLabel(); });
   }
   await page.locator('[data-main-action]').click();
   const started = await page.waitForSelector('dialog.tailor-progress[open]', { timeout: 6000 }).then(() => true, () => false);
@@ -55,11 +55,11 @@ for (const [who, withEmail] of [['code', true], ['code', false], ['pro', true]])
   const note = (await page.locator('[data-tailor-error]').innerText()).trim();
   ok(withEmail ? /emailed/i.test(note) : /Keep this page open/i.test(note) && !/email/i.test(note), tag + ' the message after leaving fits', note);
   release();
-  await page.waitForSelector('dialog.tailor-progress[open]', { timeout: 8000 }).catch(() => {});
-  const reopened = await page.locator('dialog.tailor-progress[open]').count();
+  await page.waitForSelector('.tp-last', { timeout: 8000 }).catch(() => {});
+  const reopened = await page.locator('.tp-last').count(), popped = await page.locator('dialog.tailor-progress[open]').count();
   const saved = await page.evaluate(() => Object.entries(sessionStorage).filter(([k]) => k.startsWith('atshack:tailor:result:')).map(([, v]) => v).join(''));
   ok(orders === 1, tag + ' one order sent', orders);
-  ok(reopened === 1 && saved.includes('Finished late'), tag + ' the late answer opens again and is saved, not thrown away', { reopened, saved: saved.slice(0, 60) });
+  ok(reopened === 1 && popped === 0 && saved.includes('Finished late'), tag + ' the late answer waits behind the small note, saved, and opens nothing by itself', { reopened, saved: saved.slice(0, 60) });
   const stale = (await page.locator('[data-tailor-error]').innerText()).trim();
   ok(!/still running/i.test(stale), tag + ' the "still running" message is gone once the result shows', stale);
   await page.close();

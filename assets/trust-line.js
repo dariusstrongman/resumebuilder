@@ -57,6 +57,7 @@
   }
   // data-pay="covered": a second pay link inside a card that already carries the line (e.g. "Go Pro, annual" under "Go Pro, monthly")
   function run() { Array.prototype.forEach.call(document.querySelectorAll("[data-pay]:not([data-pay=covered])"), add); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  run();   // the script stands after the pay buttons, before the first frame (12-29); a late one finds its line there and adds nothing
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   window.ATSHACK_TRUST_LINE = LINE;
 })();

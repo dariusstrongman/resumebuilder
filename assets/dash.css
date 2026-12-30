@@ -195,8 +195,9 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
 .modal__dl--pending,.modal__dl--empty{background:var(--tint);color:var(--ink-3);cursor:default}
 .dash .modal__downloads a.modal__dl{color:#fff}
 .modal__paper{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:28px 32px;box-shadow:0 10px 30px -18px rgba(11,31,58,.35)}
-.modal__rename,.modal__delete,.modal__danger,.modal__cancel,.modal__confirm{min-height:38px;padding:0 14px;border-radius:9px;border:1.5px solid var(--line-2);background:#fff;font:600 14px/1 var(--f-text);color:var(--ink);cursor:pointer}
-.modal__delete,.modal__danger{color:var(--bad)}
+.modal__rename,.modal__delete,.modal__cancel,.modal__confirm{min-height:38px;padding:0 14px;border-radius:9px;border:1.5px solid var(--line-2);background:#fff;font:600 14px/1 var(--f-text);color:var(--ink);cursor:pointer}
+.modal__delete{color:var(--bad)}
+.modal__danger{margin-top:26px;padding-top:18px;border-top:1px solid var(--line-2)}
 .modal__confirm-text{margin:0 0 10px;font-weight:600}
 .modal__confirm-actions{display:flex;gap:8px}
 /* resume preview inside the modal */
@@ -445,8 +446,7 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
 /* page: footer sits at the bottom of short pages (4.6, 5.7, 10.9) */
 body.dash{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body.dash > main{flex:1 0 auto}
-/* signed-in app pages: no gold Tailor button in the top bar (1.1, 2.7, 4.7); success page: logo + account only (10.8) */
-.dash--account .nav2__cta,.dash--account .pm__foot .btn--main,.dash--success .nav2__cta,.dash--success .pm__foot .btn--main{display:none!important}
+/* success page: no menu links after paying (10.8). The bar's buttons are the same on every page since 12-29 (ONE_BAR). */
 .dash--success .nav2__main{visibility:hidden}
 /* Pro confirmation where Pro checkout lands (10.1, 10.2) */
 .upgrade-ok{background:var(--ok-soft);border:1px solid var(--ok);border-radius:var(--r-lg);padding:14px 20px;color:var(--ink);font-size:15.5px}

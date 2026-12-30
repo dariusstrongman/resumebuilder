@@ -1,0 +1,37 @@
+RAYMOND TELLER
+MAINTENANCE MECHANIC II | CMRT CERTIFIED
+Cedar Falls, Iowa | 319-555-0164 | raymond.teller@example.com
+
+
+PROFESSIONAL SUMMARY
+CMRT-certified maintenance mechanic with 17 years in food plants and packaging, now on second shift at a frozen vegetable plant. Has trained 4 new mechanics and leads lockout/tagout when contractors work on the shift. Helped bring VFFS changeovers down to 32 minutes and finds PLC faults from ladder logic and schematics.
+
+PROFESSIONAL EXPERIENCE
+**Maintenance Mechanic II** | Prairie Crest Foods | Waterloo, IA	May 2017 - Present
+* Troubleshoot and repair conveyors, case sealers, palletizers and vertical form fill seal (VFFS) machines on 6 packaging lines, reading electrical schematics and ladder logic to trace Allen-Bradley PLC faults.
+* Train new mechanics on second shift, with 4 trained so far.
+* Cut average changeover on the VFFS machines from 50 to 32 minutes together with the line leads.
+* Complete preventive maintenance rounds, record work orders in Maximo, keep the parts crib count for the shift and order parts under $500.
+* Lead lockout/tagout for contractor work on the shift, take part in monthly food safety audits and prepare equipment for sanitation inspection.
+* Changed the greasing schedule on the line 3 gearboxes after two failures; no gearbox failure on that line since 2021.
+* Wrote 45 step-by-step repair sheets used by all three shifts.
+* Replace motors, VFDs, bearings, belts, sensors and pneumatic cylinders, and TIG weld stainless guards and brackets.
+**Maintenance Technician** | Harlan Box & Carton | Waterloo, IA	Mar 2011 - Apr 2017
+* Kept two corrugators and five printing presses running on day shift and answered weekend breakdown calls one week in four.
+* Ran vibration checks on 60 motors each month and reported bad bearings before they failed.
+* Rebuilt gearboxes and hydraulic pumps and aligned shafts with a laser alignment tool.
+* Installed a new palletizer with the vendor over one weekend shutdown in 2015.
+* Changed boiler filters, tested water treatment and logged boiler pressure.
+**Machine Operator** | Harlan Box & Carton | Waterloo, IA	Aug 2008 - Feb 2011
+* Set up and ran a flexo folder gluer for 10 to 12 orders per shift, checking box size and print against each order.
+* Cleaned and oiled the machine at the end of each shift.
+
+SKILLS & CERTIFICATIONS
+Electrical and Controls: PLC Troubleshooting (Allen-Bradley), Electrical Schematics, Ladder Logic Reading, Motors, VFDs, Multimeter
+Mechanical: Conveyors, Palletizers, Pneumatics, Hydraulics, Bearings, Laser Alignment, Vibration Analysis, TIG and MIG Welding
+Maintenance and Safety: Preventive Maintenance, Maximo (CMMS), Work Orders, Parts Inventory, Lockout/Tagout (LOTO), Blueprint Reading, Boilers
+Training: Allen-Bradley PLC Troubleshooting, Rockwell training center (2018); Motor Controls, Hawkeye Community College (2014); Boiler Water Basics, vendor class (2013)
+Certifications: Certified Maintenance & Reliability Technician (CMRT), SMRP, 2022; OSHA 30-Hour General Industry, 2019; Forklift Operator Card (2016)
+
+EDUCATION
+**Diploma, Industrial Maintenance** | Hawkeye Community College	2013
