@@ -106,8 +106,8 @@ begin
   for step in 1..2 loop
     return query
       select j.id, j.posted, step = 2 from job_feed_jobs j
-      where j.closed_at is null and ((to_tsvector('english', j.title) @@ want and (must is null or j.title ~ must)) or j.family = any (fams))
-        and (step = 1 or not ((to_tsvector('english', j.title) @@ skip and (p.find->>'must' is null or j.title ~ (p.find->>'must'))) or coalesce(j.family = any (skip_fams), false)))
+      where j.closed_at is null and (((to_tsvector('english', j.title) @@ want or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or j.family = any (fams))
+        and (step = 1 or not (((to_tsvector('english', j.title) @@ skip or (p.find->>'must' is not null and numnode(skip) = 0)) and (p.find->>'must' is null or j.title ~ (p.find->>'must'))) or coalesce(j.family = any (skip_fams), false)))
         and ((p.remote <> 'no' and j.remote)
           or (p.remote <> 'only' and (p.remote = 'also' or not j.remote) and j.state = any (near_states)
             and j.lat between p.lat - dlat and p.lat + dlat and j.lon between p.lon - dlon and p.lon + dlon
@@ -158,6 +158,10 @@ create or replace function public.job_feed_save_prefs(p_user uuid, p jsonb) retu
     miles = excluded.miles, pay = excluded.pay, pay_unit = excluded.pay_unit, remote = excluded.remote, find = excluded.find, updated_at = now()
 $$;
 
+-- A saved search read again by a newer find.mjs. Only while it is still the same search: a person may be saving another one right now.
+create or replace function public.job_feed_find_again(p_user uuid, p_title text, p jsonb) returns void language sql set search_path = public as $$
+  update job_feed_prefs set find = p->'find', families = array(select jsonb_array_elements_text(p->'families')) where user_id = p_user and title = p_title
+$$;
 -- The free limit, in one locked step: two tabs at once still get the same few jobs. Answers today's jobs that are still open.
 create or replace function public.job_feed_take(p_user uuid, p_best bigint[], p_cap int) returns bigint[] language plpgsql set search_path = public as $$
 declare d date := (now() at time zone 'America/Chicago')::date; mine bigint[]; live bigint[]; more bigint[];

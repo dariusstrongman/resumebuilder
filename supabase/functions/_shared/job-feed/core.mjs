@@ -95,7 +95,7 @@ export async function answer(ctx, user, body) {
 
   if (act === 'list') {
     if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro });
-    const looks = find(who.prefs.title); if (who.prefs.find?.v !== looks.v) await rpc('job_feed_save_prefs', { p_user: user, p: { ...who.prefs, ...sought(who.prefs.title) } });      // a search saved before find.mjs knew more
+    const looks = find(who.prefs.title); if (who.prefs.find?.v !== looks.v) await rpc('job_feed_find_again', { p_user: user, p_title: who.prefs.title, p: sought(who.prefs.title) });      // a search saved before find.mjs knew more
     const { find: _, ...prefs } = who.prefs;
     const pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL }), s = await scores(pool.jobs), levels = levelsOf(who.prefs.title), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0)), sort = body.sort === 'new' ? 'new' : 'best';
     if (s.left) return good({ checking: s.left });                       // the page asks again; nothing is shown half-checked

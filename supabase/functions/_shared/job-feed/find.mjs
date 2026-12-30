@@ -67,7 +67,7 @@ const LEVEL = [
   [/^lead (?!gen|generation|abatement|paint|qualif|setter|follow|manage|develop(?!er)|time|testing|remov)/, 2], [/^associate (?=(?!director|manager\b|professor|dean|vice|teacher|banker|provider)\w)/, 1], [/^(?:mid|middle|intermediate)[- ]?(?:level|senior)? /, 0], [/\s+(?:level )?(?:iii|iv|v|[345])$/, 2], [/\s+(?:level |lvl )?(?:i|1)$/, 1], [/\s+(?:level |lvl )?(?:ii|2)$/, 0]
 ];
 const EXTRA = /\b(full[- ]?time|part[- ]?time|remote|work from home|wfh|hybrid|on-?site|weekends?|weekday|night shift|day shift|overnight|nights?|evenings?|temporary|temp|seasonal|contract|per diem|prn|jobs?|positions?|openings?|near me|hiring|immediate|urgent(?:ly)?)\b/g;
-const list = (s) => s.split('|').filter(Boolean), clean = (s) => s.replace(/["():&|!*<>]/g, ' ').replace(/(^|\s)-+/g, '$1').replace(/\s+/g, ' ').trim();
+const list = (s) => s.split('|').filter(Boolean), clean = (s) => s.replace(/["():&|!*<>]/g, ' ').replace(/-+/g, ' ').replace(/\s+/g, ' ').trim();
 
 /** One title: { say, level }: level 1 junior, 2 senior or lead, null when none was typed. What is left never gets empty. */
 export function bare(typed) {
@@ -87,7 +87,7 @@ export function find(typed) {
     if (kin && kin[1] && !list(kin[1]).some((x) => x.replace(/ -.*/, '').split(' ').every((w) => own.split(' ').includes(w)))) words.push(own);
     if (/\bit\b/.test(own) && !kin) it = true; else other = true;
     const next = NEXT[fam]; if (next && next.length) { next[0].forEach((f) => nearFams.add(f)); near.push(...list(next[1])); }
-    const plain = own.replace(/\b(commercial|residential|industrial|certified|licensed|travel(?:ing)?|local|regional|general|corporate|online|bilingual|professional|field|mobile|class [ab]|union|registered|clinical|skilled)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (plain !== own && plain.split(' ').length > 1) near.push(plain);
+    const plain = clean(own.replace(/\b(commercial|residential|industrial|certified|licensed|travel(?:ing)?|local|regional|general|corporate|online|bilingual|professional|field|mobile|class [ab]|union|registered|clinical|skilled)\b/g, ' ')); if (plain !== own && plain.split(' ').length > 1) near.push(plain);
   }
   const s = [...new Set(words)], f = [...fams], l = [...new Set(levels.filter(Boolean))];
   return { v: V, say, words: s.join(' or '), ...(it && !other && { must: '\\mI\\.?T\\M|[Ii]nformation [Tt]echnology' }), near: [...new Set(near)].filter((x) => !s.includes(x)).join(' or '), near_families: [...nearFams].filter((x) => !fams.has(x)), families: f, level: l.length === 1 && levels.every(Boolean) ? l[0] : null };
@@ -96,7 +96,7 @@ export function find(typed) {
 /** The order for a typed level: 0 that level, 1 the title says none, 2 another one. Always 1 when no level was typed. */
 export function levelTier(found, title) {
   const level = found.level; if (!level) return 1; const typed = new Set((found.say || []).join(' ').split(' ')), t = String(title || '').split(/(?=[^\w+#])|(?<=[^\w+#])/).filter((w) => !typed.has(w.toLowerCase())).join(''),      // the job's own words ("manager" in product manager) say no level
-    got = /\b(architect|principal|staff (?!nurse|account|assist|pharm)|distinguished|fellow|vp|head|chief|director|manager)\b/i.test(t) && !/\bassistant\b/i.test(t) ? 3 : levelOf(t);
+    got = /\b(architect|principal|distinguished|fellow|vp|head|chief|director|manager)\b/i.test(t) && !/\bassistant\b/i.test(t) || /\b(?:staff|technical staff)\b(?! (?:nurse|account|assist|pharm|therap|physical|rn|writer|attorney|member))/i.test(title) ? 3 : levelOf(t);
   if (got === null) return 1; return got === level || (level === 2 && got === 3) ? 0 : 2;
 }
 /** How much the title is the job that was typed. 1: just so. Less: another name for it, or the words stand far apart ("HVAC Engineer - AI Data Centers"). */
