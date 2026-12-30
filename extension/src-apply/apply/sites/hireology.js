@@ -31,7 +31,8 @@
   submit: (form) => form.querySelector('[data-qa-id="submit"]'),
   done: (form) => !form.querySelector('[aria-invalid="true"]') && [...form.querySelectorAll('input, select, textarea')].filter((el) => !el.disabled).every((el) => {
     const label = document.querySelector(`[data-qa-id="${CSS.escape((el.dataset.qaId || '').replace(/-(year|yes|no|true|false)$/, ''))}-label"]`)?.textContent || '';
-    if (/\(optional\)/.test(label) || el.type === 'checkbox') return true;
+    // the page marks what it needs with "(required)". A box with no mark, such as the zip code, may stay empty: if it does matter, the page says so and nothing is sent
+    if (!/\(required\)/.test(label) && el.type !== 'file' || el.type === 'checkbox') return true;
     if (el.type === 'radio') return !!form.querySelector(`input[name="${CSS.escape(el.name)}"]:checked`);
     return el.type === 'file' ? el.files.length > 0 : !!el.value;
   }),
