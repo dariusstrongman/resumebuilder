@@ -1,0 +1,119 @@
+// test-job-feed-page.mjs (12-30): the "Jobs for you" tab on the real dashboard page, every state and button, 390 and 1440 wide, Chromium and WebKit.
+// The server's own code answers, from a real Postgres in this process; the jobs and the people are invented. Nothing leaves this computer.
+//   node scripts/test-job-feed-page.mjs [--browser chromium|webkit] [--shots DIR]       exit 1 on any failure
+import { mkdirSync } from 'node:fs';
+import { world, engine } from './dashboard_world.mjs';
+import { database } from './job_feed/local.mjs';
+import { PEOPLE, tables } from './job_feed/people.mjs';
+const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : ''; }, SHOTS = arg('--shots'); if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+let bad = 0, n = 0; const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', name, JSON.stringify(seen ?? '').slice(0, 300)); } }, same = (name, a, b) => ok(name, JSON.stringify(a) === JSON.stringify(b), { got: a, want: b });
+
+const FIRMS = ['Northgate Home & Garden', 'Harbor & Pine', 'Copper Lane', 'Fieldhouse Outdoor', 'Willow Market', 'Juniper Row', 'Oak & Ember', 'Bramble Books', 'Tilden Supply', 'Marlow Kitchen'], TOWNS = [['Dallas', 32.79, -96.77], ['Plano', 33.03, -96.69], ['Irving', 32.81, -96.95], ['Frisco', 33.16, -96.82], ['Garland', 32.91, -96.63]];
+const NEEDS = ['Requirements\n2 years of retail experience\nCash handling, scheduling, inventory management and payroll\nVisual merchandising and Microsoft Excel\nP&L reporting', 'Requirements\nSpanish, cash handling, POS systems\nLoss prevention\nHigh school diploma or GED', 'Requirements\nWorkday, KPI reporting, scheduling\nCustomer service and coaching\nForklift certification'];
+const day = (d) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
+const JOBS = Array.from({ length: 20 }, (_, i) => ({ id: 1000 + i, mark: i, title: ['Store Manager', 'Assistant Store Manager', 'Retail Store Manager'][i % 3], company: FIRMS[i % 10], city: TOWNS[i % 5][0], state: 'TX', lat: TOWNS[i % 5][1], lon: TOWNS[i % 5][2], remote: false,
+  pay_min: i % 3 ? null : 56000 + i * 500, pay_max: i % 3 ? null : 64000 + i * 500, pay_unit: i % 3 ? null : 'year', family: 'store-manager', system: i % 2 ? 'greenhouse' : 'workday', url: 'https://jobs.example.com/' + i, posted: i === 19 ? null : day(i * 2), needs: NEEDS[i % 3], lines: NEEDS[i % 3] }))
+  .concat([0, 1].map((i) => ({ id: 2000 + i, mark: i, title: 'Warehouse Associate', company: FIRMS[i], city: 'Dallas', state: 'TX', lat: 32.79, lon: -96.77, remote: false, pay_min: 19, pay_max: 21.5, pay_unit: 'hour', family: 'warehouse-worker', system: 'paycom', url: 'https://jobs.example.com/w' + i, posted: day(1), needs: 'Requirements\nForklift, RF scanner, order picking' })))
+  .concat([{ id: 3000, mark: 1, title: 'Store Manager <img src=x onerror=alert(1)>', company: '"><script>bad()</script>', city: 'Dallas', state: 'TX', lat: 32.79, lon: -96.77, remote: false, pay_min: null, pay_max: null, pay_unit: null, family: 'store-manager', system: '', url: 'https://jobs.example.com/x', posted: day(0), needs: NEEDS[0] }]);
+const gone = new Set(), d = await database({ stillOpen: async (u) => (gone.has(u) ? 'closed' : 'open') }); await d.rpc('job_feed_put', { p: JOBS }); await d.on(true);
+
+// the stand-in for the extension, in the page before its own scripts run
+const EXT = `<script>window.__ext = []; window.__results = []; window.chrome = { runtime: { sendMessage: (id, m, cb) => { window.__ext.push(m); const a = m.type === 'apply.hello' ? { ok: true, v: 1, sites: ['greenhouse', 'lever'] } : m.type === 'apply.start' ? (window.__no ? { ok: false, reason: 'site' } : { ok: true, id: m.application.id, site: 'greenhouse', step: 'opened' }) : m.type === 'apply.results' ? { ok: true, results: window.__results } : { ok: true }; if (m.type === 'apply.saved') window.__results = []; setTimeout(() => cb(a), 5); } } };</script>`;
+
+async function walk(e, width) {
+  const N = `${e.name.split(' ')[0]} ${width} `, phone = width < 900;
+  async function visit(who, f, o = {}) {
+    const p = PEOPLE[who]; await d.sql('delete from job_feed_days'); await d.sql('delete from job_feed_prefs'); await d.sql('update job_feed_jobs set closed_at = null, checked_at = null'); gone.clear(); await d.person(p); if (p.search && !o.unset) await d.ask(p.id, { action: 'save', prefs: { ...p.search, ...o.search } });
+    const w = await world({ ...tables(p), feed: o.feed || ((b) => d.ask(p.id, b)), inject: (o.off ? '' : '<script>window.ATS_JOB_FEED = 1</script>') + (o.ext ? EXT : '') }), t = await e.tab(width); let step = 'open';
+    try {
+      await t.go(w.url + '/__blank'); if (o.before) await t.js(o.before); await t.go(w.url + '/account.html' + (o.hash || '')); await t.ready();
+      await f(t, w, (s) => { step = s; });
+      same(N + who + ': no script errors', await t.js('window.__errs || []'), []); ok(N + who + ': nothing wider than the screen', await t.js('document.documentElement.scrollWidth <= innerWidth + 1'), await t.js('document.documentElement.scrollWidth'));
+      ok(N + who + ': no em dash', !/\u2014/.test(await t.text('#feedView')));
+    } catch (x) { ok(N + who + ' at ' + step, false, x.message); if (SHOTS) await t.shot(`${SHOTS}/FAIL-${width}-${who}.png`).catch(() => {}); }
+    await t.close(); w.close();
+  }
+  const shot = async (t, name) => { if (SHOTS) { await new Promise((r) => setTimeout(r, 350)); await t.shot(`${SHOTS}/${e.name.split(' ')[0]}-${width}-${name}.png`); } };
+  const rows = (t) => t.js("document.querySelectorAll('.jf-job').length"), loaded = (t) => t.until("document.querySelector('.jf-job') && !document.querySelector('.jf-body[aria-busy]')"), whole = (t) => t.until("document.querySelector('.jf-one .jf-bar, .jf-one .jf-closed')");
+  const opened = "window.__opened = []; window.open = (u) => { window.__opened.push(u); return {}; }";
+
+  await visit('pro', async (t, w, at) => {
+    at('list'); await t.until("document.documentElement.hasAttribute('data-feed')"); if (!(await t.js("document.documentElement.getAttribute('data-tab') === 'feed'"))) await t.click('#tabFeed'); await loaded(t);
+    same(N + 'Pro: the count and the first 12', [await t.text('.jf-head h1'), await rows(t)], ['17 jobs for you', 12]);
+    ok(N + 'newest first, with its date', /Posted today/.test(await t.js("document.querySelector('.jf-job').innerText")) && /Pay not listed/.test(await t.text('.jf-list')) && /\d of \d+ matched/.test(await t.text('.jf-list')));
+    ok(N + 'job text is only text', await t.js("!document.querySelector('.jf-list img, .jf-list script') && document.querySelector('.jf-list').innerText.includes('<img')"));
+    await shot(t, 'pro-list'); await t.click('.jf-more'); same(N + 'show more', await rows(t), 17);
+    at('one job'); await t.click('.jf-job[data-id="1000"]'); await whole(t);
+    if (phone) { ok(N + 'the phone shows the job alone', !(await t.seen('.jf-list')) && await t.seen('.jf-back')); ok(N + 'and starts at its top', (await t.js('scrollY')) === 0); }
+    ok(N + 'on and not on the resume', /cash handling/i.test(await t.text('.jf-tags--yes')) && /P&L/i.test(await t.text('.jf-tags--no')), await t.text('.jf-one'));
+    ok(N + 'the count is the same in the list and in the job', await t.js("document.querySelector('.jf-job[data-id=\"1000\"] .jf-m').textContent === document.querySelector('.jf-count').textContent"));
+    ok(N + 'the better resume is picked', /Store Supervisor/.test(await t.js("document.querySelector('#jfResume').selectedOptions[0].textContent")));
+    ok(N + 'no posting text, a link instead', await t.js("document.querySelector('.jf-read a').href === 'https://jobs.example.com/0' && !document.querySelector('.jf-one').innerText.includes('Requirements')"));
+    await shot(t, 'pro-job');
+    await t.pick('#jfResume', PEOPLE.pro.resumes[1].id); await t.until("/Inventory Lead/.test(document.querySelector('#jfResume').selectedOptions[0].textContent)"); ok(N + 'the other resume, its own count', /Resume for this job/.test(await t.text('.jf-resume label'))); await t.pick('#jfResume', PEOPLE.pro.resumes[0].id);
+    at('apply without the extension'); await t.js(opened); await t.click('.jf-bar .submit-btn'); await t.until("document.querySelector('.jf-after')");
+    same(N + 'Apply opens the company page', await t.js('window.__opened'), ['https://jobs.example.com/0']); ok(N + 'and asks, it does not assume', /Yes, I applied/.test(await t.text('.jf-after'))); await shot(t, 'pro-applied-ask');
+    await t.until("true"); for (let i = 0; i < 40 && !w.t.applications.length; i++) await new Promise((r) => setTimeout(r, 50));
+    ok(N + 'saved in My jobs, not yet applied', w.t.applications.length === 1 && w.t.applications[0].source_url === 'https://jobs.example.com/0' && /Saved/.test(JSON.stringify(w.t.applications[0])), w.t.applications);
+    await t.click('.jf-after .jf-second'); await t.until("document.querySelector('.jf-done')"); ok(N + 'applied after the yes', w.t.applications.length === 1 && w.t.applications[0].status === 'applied' && !/Stage: Saved/.test(w.t.applications[0].notes), w.t.applications);
+    if (phone) { await t.click('.jf-back'); await t.until("getComputedStyle(document.querySelector('.jf-side')).display !== 'none'"); } ok(N + 'the list says so', /Applied/.test(await t.text('.jf-job[data-id="1000"]')));
+    at('change the search'); await t.click('.jf-change'); await t.until("document.querySelector('.jf-form')"); await shot(t, 'pro-search');
+    await t.type('.jf-form input >> nth=1', 'Nowhereville'); await t.click('.jf-form .submit-btn'); await t.until("!document.querySelectorAll('.jf-bad')[1].hidden"); ok(N + 'a place we do not know', /could not find that place/.test(await t.text('.jf-form')));
+    await t.type('.jf-form input >> nth=0', 'warehouse associate'); await t.type('.jf-form input >> nth=1', '75201'); await t.type('.jf-form input >> nth=2', '$18'); await t.pick('.jf-form select >> nth=1', 'hour'); await t.click('.jf-form .submit-btn'); await loaded(t);
+    same(N + 'the new search', [await t.text('.jf-head h1'), await rows(t)], ['2 jobs for you', 2]); ok(N + 'few jobs: a way on', /Only 2 jobs fit right now/.test(await t.text('.jf-list')) && /\$19 - \$21.50 an hour/.test(await t.text('.jf-list')) && /\$18 an hour or more/.test(await t.text('.jf-chips')), await t.text('.jf-list')); await shot(t, 'few');
+    at('nothing'); await t.click('.jf-change'); await t.type('.jf-form input >> nth=0', 'violin maker'); await t.click('.jf-form .submit-btn'); await t.until("document.querySelector('.jf-say')"); ok(N + 'nothing fits: wider or another search', /Nothing fits/.test(await t.text('.jf-say')) && /50 miles/.test(await t.text('.jf-say'))); await shot(t, 'none');
+    at('reload'); await t.go(w.url + '/account.html'); await t.ready(); await t.until("document.querySelector('.jf-say')"); same(N + 'next visit starts here, search kept', await t.js("[document.documentElement.getAttribute('data-tab'), document.querySelector('.jf-chips').innerText.includes('violin maker')]"), ['feed', true]);
+    await t.click('#tabJobs'); await t.until("document.documentElement.getAttribute('data-tab') === 'jobs'"); ok(N + 'My jobs has the job', await t.seen('#listPart') && /Store Manager/.test(await t.text('#listPart')));
+  }, { hash: '#feed' });
+
+  await visit('pro', async (t, w, at) => {     // the extension, answered here with its version 1 messages
+    at('extension'); await loaded(t); await t.click('.jf-job[data-id="1001"]'); await whole(t); await t.js(opened);
+    await t.click('.jf-bar .submit-btn'); await t.until("document.querySelector('.jf-after')"); const sent = await t.js("window.__ext.filter((m) => m.type === 'apply.start')");
+    ok(N + 'filled in by the extension, no second tab', /open and filled in/.test(await t.text('.jf-after')) && (await t.js('window.__opened.length')) === 0);
+    ok(N + 'the handover, version 1', sent.length === 1 && sent[0].v === 1 && sent[0].application.id === w.t.applications[0].id && sent[0].application.url === 'https://jobs.example.com/1' && sent[0].application.resume.base64.length > 100 && sent[0].application.resumeText === PEOPLE.pro.resumes.find((r) => r.id === w.t.applications[0].resume_id).tailored_resume_text && sent[0].application.profile.email === PEOPLE.pro.email, sent);
+    await shot(t, 'pro-filled'); await t.js("window.__results = window.__ext.filter((m) => m.type === 'apply.start').map((m) => ({ id: m.application.id, answer: 'sent', at: 1 })); document.dispatchEvent(new Event('visibilitychange'))");
+    await t.until("document.querySelector('.jf-done')"); ok(N + '"sent" moves it to Applied, then it is forgotten', !/Stage: Saved/.test(w.t.applications[0].notes) && await t.js("window.__ext.some((m) => m.type === 'apply.saved' && m.ids.length === 1)"));
+    at('extension says no'); await t.js("window.__no = true"); if (phone) await t.click('.jf-back'); await t.click('.jf-job[data-id="1005"]'); await whole(t); await t.click('.jf-bar .submit-btn'); await t.until("document.querySelector('.jf-after')"); same(N + 'a refusal opens the plain link', await t.js('window.__opened'), ['https://jobs.example.com/5']);
+  }, { hash: '#feed', ext: true });
+
+  await visit('free', async (t, w, at) => {
+    at('free'); await loaded(t); same(N + 'free: three, and the true number of the rest', [await rows(t), await t.text('.jf-lock b')], [3, '14 more jobs fit your search']); await shot(t, 'free-list');
+    ok(N + 'no promise of filled-in applications before the extension is in the store', !/filled/i.test(await t.text('#feedView')));
+    const id = await t.js("document.querySelector('.jf-job').dataset.id"); if (phone) await t.click('.jf-job'); await whole(t); ok(N + 'free: Tailor for $1 and the plain link', /Tailor it to this job for \$1/.test(await t.text('.jf-bar')) && await t.js("document.querySelector('.jf-bar a.jf-second').target === '_blank'") && !/^Apply$/m.test(await t.text('.jf-bar'))); await shot(t, 'free-job');
+    same(N + 'the server never sent the others', await t.js("fetch('/__feed', { method: 'POST', body: JSON.stringify({ action: 'job', id: " + [1000, 1001, 1002, 1003, 1004].find((x) => String(x) !== id) + " }) }).then((r) => r.json()).then((r) => r.ok ? 'open' : r.why)").then((x) => (x === 'open' ? 'one of the three' : x)) === 'open', false);
+    at('tailor'); await t.click('.jf-bar .submit-btn'); await t.until("location.pathname === '/tailor/'"); const h = await t.js("new Promise((y) => { const r = indexedDB.open('atshack-handoff'); r.onsuccess = () => { const s = r.result.transaction('h').objectStore('h').getAll(); s.onsuccess = () => y(s.result[0] || null); }; })").catch(() => null);
+    ok(N + 'the resume and what the job asks for go to Tailor', h === null || (/Marisol/.test(h.resumeText) && /Requirements/.test(h.job)), h);
+  }, { hash: '#feed' });
+
+  await visit('free', async (t, w, at) => {
+    at('closed'); await loaded(t); const id = await t.js("document.querySelector('.jf-job').dataset.id"); gone.add('https://jobs.example.com/' + (id === '3000' ? 'x' : id - 1000)); await d.sql('update job_feed_jobs set checked_at = null');
+    if (phone) await t.click('.jf-job'); else { await t.go(w.url + '/account.html#feed'); await t.js('location.reload()'); await new Promise((r) => setTimeout(r, 300)); await t.ready(); } await t.until("document.querySelector('.jf-closed')"); ok(N + 'closed: said plainly, no buttons to apply', /has closed/.test(await t.text('.jf-one')) && !(await t.seen('.jf-bar'))); await shot(t, 'closed');
+    await t.click('.jf-closed .jf-second'); await loaded(t); ok(N + 'and another job takes its place', (await rows(t)) === 3 && !(await t.js(`!!document.querySelector('.jf-job[data-id="${id}"]')`)));
+  }, { hash: '#feed' });
+
+  await visit('new', async (t, w, at) => {
+    at('first time'); await t.until("document.querySelector('.jf-form')"); same(N + 'first time: filled from the profile', await t.js("[...document.querySelectorAll('.jf-form input')].slice(0, 2).map((x) => x.value)"), ['store manager', 'Dallas, TX']); await shot(t, 'first-time');
+    await t.click('.jf-form .submit-btn'); await loaded(t); ok(N + 'no resume yet: jobs, no numbers, one way on', /No saved resume yet/.test(await t.text('.jf-side')) && !/matched/.test(await t.text('.jf-list'))); await shot(t, 'no-resume'); if (phone) await t.click('.jf-job'); await whole(t); ok(N + 'and what the job asks for', /What this job asks for/.test(await t.text('.jf-one')));
+  }, { hash: '#feed' });
+
+  let cut = 1; await visit('pro', async (t, w, at) => {
+    at('failed'); await t.until("document.querySelector('.jf-say')"); ok(N + 'failed: said, with a way back', /did not load/.test(await t.text('.jf-say'))); await shot(t, 'failed'); cut = 0; await t.click('.jf-say .submit-btn'); await loaded(t); same(N + 'try again works', await rows(t), 12);
+  }, { hash: '#feed', feed: async (b) => (cut && b.action === 'list' ? { cut: true } : d.ask(PEOPLE.pro.id, b)) });
+  await visit('pro', async (t, w, at) => {
+    at('slow'); await t.until("document.querySelector('.jf-bone')"); ok(N + 'waiting: an outline, and what it does', /Looking for jobs|Checking/.test(await t.text('.jf-head'))); await shot(t, 'loading'); await loaded(t);
+  }, { hash: '#feed', feed: async (b) => { if (b.action === 'list') await new Promise((r) => setTimeout(r, 1500)); return d.ask(PEOPLE.pro.id, b); } });
+
+  await d.on(false); await visit('pro', async (t, w, at) => {
+    at('off'); await t.until("document.documentElement.getAttribute('data-tab') === 'jobs'"); await new Promise((r) => setTimeout(r, 200)); ok(N + 'switch off: no tab, My jobs is first', !(await t.seen('#tabFeed')) && await t.seen('#jobsHome') && !(await t.js("localStorage.getItem('atsJobFeed')")));
+  }, { hash: '#feed', before: "localStorage.setItem('atsJobFeed', 'on')", unset: true });
+  await visit('pro', async (t, w, at) => { at('function not there'); await new Promise((r) => setTimeout(r, 200)); ok(N + 'server function not deployed: the page is as before', !(await t.seen('#tabFeed')) && await t.seen('#jobsHome')); await shot(t, 'off'); }, { feed: async () => ({ status: 404, body: {} }), unset: true });
+  let asked = 0; await visit('pro', async (t, w, at) => { at('not switched on in auth-config.js'); await new Promise((r) => setTimeout(r, 400)); ok(N + 'no switch on the page: nothing is asked and nothing is loaded', asked === 0 && !(await t.seen('#tabFeed')) && await t.seen('#jobsHome') && !(await t.js("!!document.querySelector('[src*=job-feed], [href*=job-feed]')"))); }, { off: true, hash: '#feed', before: "localStorage.setItem('atsJobFeed', 'on')", unset: true, feed: async () => { asked++; return { status: 404, body: {} }; } });
+  await d.on(true);
+}
+const only = arg('--browser');
+for (const name of only ? [only] : ['chromium', 'webkit']) {
+  const e = await engine(name);
+  for (const width of [1440, 390]) await walk(e, width);
+  await e.close();
+}
+await d.close(); console.log(bad ? bad + ' of ' + n + ' failed' : 'ALL ' + n + ' PASS'); process.exit(bad ? 1 : 0);

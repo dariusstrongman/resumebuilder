@@ -21,109 +21,71 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/brand/logo-light.svg" as="image" fetchpriority="high">
     <link rel="stylesheet" href="/assets/ats-tokens.css">
-    <link rel="stylesheet" href="/assets/dash.css?v=1229r">
+    <link rel="stylesheet" href="/assets/dash.css?v=20261230x">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=1228">
+    <link rel="stylesheet" href="/assets/account.css?v=20261230w">
+    <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230w">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
-    // Before first paint: the tab from the address, and the shape of this account's page last time (row count, plan), so the skeleton has the same size.
+    // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
-      var d = document.documentElement, tabs = { '#api': 'api', '#plan': 'plan', '#settings': 'settings' };
-      d.setAttribute('data-tab', new URLSearchParams(location.search).get('view') === 'api' ? 'api' : tabs[location.hash] || 'resumes');
+      var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
+      var feed = false; try { feed = !!window.ATS_JOB_FEED && localStorage.getItem('atsJobFeed') === 'on'; } catch (e) {}   // "Jobs for you" was on at the last visit (assets/job-feed.js); the server is asked again
+      if (feed) d.setAttribute('data-feed', '');
+      d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs');
+      if (/^job\/./.test(h)) d.setAttribute('data-job', '');
       try {
         var s = JSON.parse(localStorage.getItem('atsDashShape') || 'null');
-        if (s) { d.setAttribute('data-rows', Math.min(5, s.rows | 0)); if (s.pro) d.setAttribute('data-pro', ''); if (s.pack) d.setAttribute('data-pack', ''); if (s.key) d.setAttribute('data-key', ''); }
+        if (s && s.v === 2 && s.w === innerWidth && s.h) {
+          d.setAttribute('data-shape', ''); if (s.pro) d.setAttribute('data-pro', '');
+          var n = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }, gone = [];
+          if (!s.h.today && s.due && s.due <= n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate())) s.h.today = innerWidth < 640 ? 190 : 146;   // something came due since the last visit
+          for (var k in s.h) { if (s.h[k] > 0) d.style.setProperty('--h-' + k, (+s.h[k] || 0) + 'px'); else gone.push(k); }
+          d.setAttribute('data-gone', gone.join(' '));
+        }
       } catch (e) {}
     })();
     </script>
 <link rel="stylesheet" href="/assets/paper.css?v=20261230a"></head>
 <body class="dash dash--account">
-<!-- ats-menubar:start (stamped from /assets/menubar.html by _tools/atshack_menubar_stamp.py; edit menubar.html, then re-stamp) -->
-<style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
-<header class="nav nav2"><div class="wrap nav__in nav2__in">
-<a class="logo logo--owner" href="/" aria-label="ATSHack home"><img data-owner-logo class="lg-l" src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"><img class="lg-d" src="/assets/brand/logo-dark.svg" alt="" width="183" height="36"></a>
-<nav aria-label="Main" class="nav2__main"><ul class="nav2__links"><li class="nav2__it"><a href="/how-it-works.html">How it works</a></li><li class="nav2__it has-mega"><button type="button" class="nav2__trig" aria-expanded="false" aria-controls="mm-tools">Resume tools<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mega" id="mm-tools"><div class="mega__in mega--tools"><div class="mega__feat mega__feat--deep"><p class="mega__k">Tailor one resume</p><p class="mega__big">$1, PDF + Word by email</p><p class="mega__p">Paste a posting, upload your resume, get it back in about 60 seconds. Matching cover letter +$0.50.</p><a href="/pro.html" class="mega__go">ATSHack Pro: up to 50 a month <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="mega__col mega__col--wide"><p class="mega__h">Free tools</p><ul class="mega__grid"><li><a href="/builder/" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h4M8 13h4"/></g></svg><span><b>Resume Builder</b><small>PDF free in the ATSHack look</small></span></a></li><li><a href="/resume-grader.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 7 7"/><path d="M10 6.5V10l2.5 2"/></g></svg><span><b>Resume Grader</b><small>Your ATS score and top weaknesses</small></span></a></li><li><a href="/keyword-extractor.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M3.5 10h8M3.5 14.5h10"/><path d="M13 9h3.5v2H13z"/></g></svg><span><b>Resume-to-Job Check</b><small>Compare your resume with a job</small></span></a></li><li><a href="/resume-bullet-analyzer.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="14" r="1"/><path d="M8 6h8.5M8 14h6"/></g></svg><span><b>Bullet Analyzer</b><small>Review the strength of each bullet</small></span></a></li><li><a href="/follow-up-emails.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.75" y="4.75" width="14.5" height="10.5" rx="1.5"/><path d="m3.5 5.5 6.5 5 6.5-5"/></g></svg><span><b>Follow-up Emails</b><small>Templates for after you apply</small></span></a></li></ul></div><div class="mega__col"><p class="mega__h">Interview and offer</p><ul class="mega__list"><li><a href="/behavioral-questions.html" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h13v8.5h-7l-3.5 3v-3H3.5z"/></g></svg>Behavioral question bank</a></li><li><a href="/salary-playbook.html" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M12 7.5c-.6-.7-1.4-1-2.2-1-1.3 0-2.3.7-2.3 1.7 0 2.4 4.9 1.2 4.9 3.7 0 1-1 1.8-2.4 1.8-1 0-1.9-.4-2.5-1.1M10 5v1.5M10 13.5V15"/></g></svg>Salary negotiation playbook</a></li></ul><p class="mega__h" style="margin-top:22px">For developers</p><ul class="mega__list"><li><a href="/api" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 5.5-4.5 4.5L7 14.5M13 5.5l4.5 4.5-4.5 4.5M11.2 4l-2.4 12"/></g></svg>Resume API</a></li></ul><a href="/tools/" class="mega__all">All free tools <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div></li><li class="nav2__it has-mega"><button type="button" class="nav2__trig" aria-expanded="false" aria-controls="mm-samples">Samples<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mega" id="mm-samples"><div class="mega__in mega--samples"><div class="mega__feat"><img src="/samples/registered-nurse-med-surg-thumb.webp?v=1229b" alt="" width="132" height="171" loading="lazy"><p class="mega__k">Real exported pages</p><p class="mega__p">8 people, 8 postings, one clean single-column format.</p><a href="/resume-examples/" class="mega__go">All resume examples <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="mega__col mega__col--wide"><p class="mega__h">By role</p><ul class="mega__list mega__list--2"><li><a href="/resume-examples/software-engineer.html">Software Engineer</a></li><li><a href="/resume-examples/data-analyst.html">Data Analyst</a></li><li><a href="/resume-examples/project-manager.html">Project Manager</a></li><li><a href="/resume-examples/product-manager.html">Product Manager</a></li><li><a href="/resume-examples/business-analyst.html">Business Analyst</a></li><li><a href="/resume-examples/ux-designer.html">UX Designer</a></li><li><a href="/resume-examples/marketing-manager.html">Marketing Manager</a></li><li><a href="/resume-examples/sales-representative.html">Sales Representative</a></li><li><a href="/resume-examples/accountant.html">Accountant</a></li><li><a href="/resume-examples/customer-service.html">Customer Service</a></li><li><a href="/resume-examples/hr-manager.html">HR Manager</a></li><li><a href="/resume-examples/operations-manager.html">Operations Manager</a></li></ul></div><div class="mega__col"><p class="mega__h">By field</p><ul class="mega__list"><li><a href="/nursing-resume.html">Nursing</a></li><li><a href="/healthcare-resume.html">Healthcare</a></li><li><a href="/teacher-resume.html">Teaching</a></li><li><a href="/trades-resume.html">Skilled trades</a></li><li><a href="/sales-resume.html">Sales</a></li><li><a href="/federal-resume.html">Federal / USAJOBS</a></li><li><a href="/military-to-civilian-resume.html">Military to civilian</a></li></ul><a href="/sample-resume.html" class="mega__all">Full sample, before and after <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div></li><li class="nav2__it has-mega"><button type="button" class="nav2__trig" aria-expanded="false" aria-controls="mm-library">Library<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mega" id="mm-library"><div class="mega__in mega--library"><div class="mega__col"><p class="mega__h">How ATS software reads you</p><ul class="mega__list"><li><a href="/ats.html">What an ATS does</a></li><li><a href="/workday-ats.html">Workday</a></li><li><a href="/greenhouse-ats.html">Greenhouse</a></li><li><a href="/lever-ats.html">Lever</a></li><li><a href="/icims-ats.html">iCIMS</a></li><li><a href="/taleo-ats.html">Oracle Taleo</a></li></ul></div><div class="mega__col"><p class="mega__h">Guides</p><ul class="mega__list"><li><a href="/tailor-resume-to-job-description.html">How to tailor a resume</a></li><li><a href="/ats-resume-checker-no-sign-up.html">Free ATS check, no sign-up</a></li><li><a href="/skills/">Skill guides</a></li><li><a href="/compare/">Comparisons</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/blog/">Blog</a></li></ul></div><div class="mega__feat mega__feat--tint"><p class="mega__k">The library</p><p class="mega__big">Plain answers for every part of a job search</p><p class="mega__p">ATS guides, role guides, skills, comparisons and the blog. Free to read, no sign-up.</p><a href="/library/" class="mega__go">Open the library <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div></li><li class="nav2__it"><a href="/pricing.html">Pricing</a></li></ul></nav>
-<div class="nav__act nav2__act"><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><a class="btn btn--sm btn--main nav2__cta" href="https://www.atshack.com/tailor/"><span class="long">Tailor my resume</span><span class="short">Tailor</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in", and the Tailor button shows their plan from the first frame */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");}}catch(e){}})();</script>
-<details class="nav__menu nav2__menu"><summary aria-label="Menu"><span class="bun" aria-hidden="true"><i></i><i></i><i></i></span></summary>
-<div class="nav__panel pm"><div class="pm__row"><a href="/how-it-works.html">How it works</a></div><details class="pm__grp"><summary>Resume tools<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="pm__body mega__in mega--tools"><div class="mega__feat mega__feat--deep"><p class="mega__k">Tailor one resume</p><p class="mega__big">$1, PDF + Word by email</p><p class="mega__p">Paste a posting, upload your resume, get it back in about 60 seconds. Matching cover letter +$0.50.</p><a href="/pro.html" class="mega__go">ATSHack Pro: up to 50 a month <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="mega__col mega__col--wide"><p class="mega__h">Free tools</p><ul class="mega__grid"><li><a href="/builder/" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h4M8 13h4"/></g></svg><span><b>Resume Builder</b><small>PDF free in the ATSHack look</small></span></a></li><li><a href="/resume-grader.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 7 7"/><path d="M10 6.5V10l2.5 2"/></g></svg><span><b>Resume Grader</b><small>Your ATS score and top weaknesses</small></span></a></li><li><a href="/keyword-extractor.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M3.5 10h8M3.5 14.5h10"/><path d="M13 9h3.5v2H13z"/></g></svg><span><b>Resume-to-Job Check</b><small>Compare your resume with a job</small></span></a></li><li><a href="/resume-bullet-analyzer.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="14" r="1"/><path d="M8 6h8.5M8 14h6"/></g></svg><span><b>Bullet Analyzer</b><small>Review the strength of each bullet</small></span></a></li><li><a href="/follow-up-emails.html" class="mi-row"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.75" y="4.75" width="14.5" height="10.5" rx="1.5"/><path d="m3.5 5.5 6.5 5 6.5-5"/></g></svg><span><b>Follow-up Emails</b><small>Templates for after you apply</small></span></a></li></ul></div><div class="mega__col"><p class="mega__h">Interview and offer</p><ul class="mega__list"><li><a href="/behavioral-questions.html" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h13v8.5h-7l-3.5 3v-3H3.5z"/></g></svg>Behavioral question bank</a></li><li><a href="/salary-playbook.html" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M12 7.5c-.6-.7-1.4-1-2.2-1-1.3 0-2.3.7-2.3 1.7 0 2.4 4.9 1.2 4.9 3.7 0 1-1 1.8-2.4 1.8-1 0-1.9-.4-2.5-1.1M10 5v1.5M10 13.5V15"/></g></svg>Salary negotiation playbook</a></li></ul><p class="mega__h" style="margin-top:22px">For developers</p><ul class="mega__list"><li><a href="/api" class="mi-line"><svg class="mi" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 5.5-4.5 4.5L7 14.5M13 5.5l4.5 4.5-4.5 4.5M11.2 4l-2.4 12"/></g></svg>Resume API</a></li></ul><a href="/tools/" class="mega__all">All free tools <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></details><details class="pm__grp"><summary>Samples<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="pm__body mega__in mega--samples"><div class="mega__feat"><img src="/samples/registered-nurse-med-surg-thumb.webp?v=1229b" alt="" width="132" height="171" loading="lazy"><p class="mega__k">Real exported pages</p><p class="mega__p">8 people, 8 postings, one clean single-column format.</p><a href="/resume-examples/" class="mega__go">All resume examples <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="mega__col mega__col--wide"><p class="mega__h">By role</p><ul class="mega__list mega__list--2"><li><a href="/resume-examples/software-engineer.html">Software Engineer</a></li><li><a href="/resume-examples/data-analyst.html">Data Analyst</a></li><li><a href="/resume-examples/project-manager.html">Project Manager</a></li><li><a href="/resume-examples/product-manager.html">Product Manager</a></li><li><a href="/resume-examples/business-analyst.html">Business Analyst</a></li><li><a href="/resume-examples/ux-designer.html">UX Designer</a></li><li><a href="/resume-examples/marketing-manager.html">Marketing Manager</a></li><li><a href="/resume-examples/sales-representative.html">Sales Representative</a></li><li><a href="/resume-examples/accountant.html">Accountant</a></li><li><a href="/resume-examples/customer-service.html">Customer Service</a></li><li><a href="/resume-examples/hr-manager.html">HR Manager</a></li><li><a href="/resume-examples/operations-manager.html">Operations Manager</a></li></ul></div><div class="mega__col"><p class="mega__h">By field</p><ul class="mega__list"><li><a href="/nursing-resume.html">Nursing</a></li><li><a href="/healthcare-resume.html">Healthcare</a></li><li><a href="/teacher-resume.html">Teaching</a></li><li><a href="/trades-resume.html">Skilled trades</a></li><li><a href="/sales-resume.html">Sales</a></li><li><a href="/federal-resume.html">Federal / USAJOBS</a></li><li><a href="/military-to-civilian-resume.html">Military to civilian</a></li></ul><a href="/sample-resume.html" class="mega__all">Full sample, before and after <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></details><details class="pm__grp"><summary>Library<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="pm__body mega__in mega--library"><div class="mega__col"><p class="mega__h">How ATS software reads you</p><ul class="mega__list"><li><a href="/ats.html">What an ATS does</a></li><li><a href="/workday-ats.html">Workday</a></li><li><a href="/greenhouse-ats.html">Greenhouse</a></li><li><a href="/lever-ats.html">Lever</a></li><li><a href="/icims-ats.html">iCIMS</a></li><li><a href="/taleo-ats.html">Oracle Taleo</a></li></ul></div><div class="mega__col"><p class="mega__h">Guides</p><ul class="mega__list"><li><a href="/tailor-resume-to-job-description.html">How to tailor a resume</a></li><li><a href="/ats-resume-checker-no-sign-up.html">Free ATS check, no sign-up</a></li><li><a href="/skills/">Skill guides</a></li><li><a href="/compare/">Comparisons</a></li><li><a href="/glossary.html">Glossary</a></li><li><a href="/blog/">Blog</a></li></ul></div><div class="mega__feat mega__feat--tint"><p class="mega__k">The library</p><p class="mega__big">Plain answers for every part of a job search</p><p class="mega__p">ATS guides, role guides, skills, comparisons and the blog. Free to read, no sign-up.</p><a href="/library/" class="mega__go">Open the library <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></details><div class="pm__row"><a href="/pricing.html">Pricing</a></div><div class="pm__note"><p class="mega__k">One tailored resume</p><p class="mega__big">$1, a PDF and a Word file by email</p><ul><li>No account</li><li>About 60 seconds</li><li>Free fix or refund if it breaks</li></ul></div><div class="pm__foot"><a class="pm__signin" href="/login.html">Sign in</a><a class="btn btn--main" href="https://www.atshack.com/tailor/">Tailor my resume · $1</a></div></div></details>
-</div></div></header>
-<style>.nav2__in{visibility:visible}#navAuthLink[data-auth="in"]::after{content:"";width:6px;height:6px;margin:-3px 3px 0 10px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);transition:transform .16s;flex:none}@media (min-width:1101px){#navAuthLink[data-auth="in"]{display:inline-flex;align-items:center}}#navAuthLink[aria-expanded="true"]::after{transform:translateY(3px) rotate(225deg)}</style>
-<!-- ats-menubar:end -->
-<main class="account-main">
-        <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
-        <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
-            <!-- WELCOME BAND: same height on every tab and while loading, so nothing under it moves -->
-            <section class="hi" aria-labelledby="welcomeTitle">
-                <div class="hi__in">
-                    <button type="button" class="profile-avatar" id="profileAvatar" aria-label="Change profile picture" title="Change profile picture"></button>
-                    <div class="hi__who">
-                        <div class="hi__line">
-                            <h1 class="hi__title" id="welcomeTitle"><span class="hi__wb">Welcome back, </span><span class="hi__name"><span id="userName"></span></span></h1>
-                            <button type="button" id="editNameBtn" class="name-edit-btn" aria-label="Edit name" title="Edit name"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
-                            <span class="pro-badge" id="proBadge" hidden>Pro</span>
-                        </div>
-                    <form id="editNameForm" class="name-edit-form pop" hidden>
-                        <label class="pop__label" for="editNameInput">Display name</label>
-                        <input type="text" id="editNameInput" class="email-input name-edit-input" maxlength="40" placeholder="Your name" autocomplete="given-name">
-                        <div class="pop__actions">
-                            <button type="button" id="editNameCancel" class="pop__btn">Cancel</button>
-                            <button type="submit" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Save</span></button>
-                        </div>
-                        <span class="name-edit-msg" id="editNameMsg" aria-live="polite"></span>
-                    </form>
-                        <div class="target-role" id="targetRoleWrap">
-                            <button type="button" class="hi__role" id="targetRoleDisplay" aria-haspopup="true" aria-expanded="false"><span class="hi__role-k" id="targetRoleLabel">Target role: </span><span class="hi__role-v" id="targetRoleValue"></span></button>
-                        <form id="targetRoleForm" class="target-role__form pop" hidden>
-                            <label class="pop__label" for="targetRoleInput">Target role</label>
-                            <input type="text" id="targetRoleInput" class="email-input target-role__input" maxlength="80" placeholder="e.g. Senior Backend Engineer" autocomplete="off">
-                            <div class="pop__actions">
-                                <button type="button" id="targetRoleClear" class="pop__btn target-role__clear">Clear</button>
-                                <button type="button" id="targetRoleCancel" class="pop__btn">Cancel</button>
-                                <button type="submit" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Save</span></button>
-                            </div>
-                            <span class="name-edit-msg" id="targetRoleMsg" aria-live="polite"></span>
-                        </form>
-                        </div>
-                    </div>
-                    <div class="hi__do">
-                        <a href="/tailor/" class="btn btn--main" id="heroCta"><span class="submit-btn__label">Tailor a resume</span></a>
-                        <a href="/resume-grader.html" class="hi__quiet" id="gradeCta">Grade a resume &middot; free</a>
-                        <a href="/builder/#/start" class="hi__quiet" id="buildCta">Build a resume</a>
-                    </div>
-                </div>
+<!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
+<header class="bar"><div class="bar__in">
+<a class="logo logo--owner" href="/" aria-label="ATSHack home"><img src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"></a>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
-                    <a role="tab" class="acc-tab" id="tabResumes" data-tab-name="resumes" href="#dashboard" aria-controls="resumesView">Resumes</a>
-                    <a role="tab" class="acc-tab" id="tabApi" data-tab-name="api" href="#api" aria-controls="apiView">API</a>
+                    <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs for you<span class="feed-n" id="feedCount"></span></a>
+                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">My jobs</a>
+                    <a role="tab" class="acc-tab" id="tabResumes" data-tab-name="resumes" href="#resumes" aria-controls="resumesView">Resumes</a>
                     <a role="tab" class="acc-tab" id="tabPlan" data-tab-name="plan" href="#plan" aria-controls="planView">Plan</a>
                     <a role="tab" class="acc-tab" id="tabSettings" data-tab-name="settings" href="#settings" aria-controls="settingsView">Settings</a>
                 </div>
                 <script>
-                // Tabs work from the first paint, before any account data. The address (#api, #plan, #settings, #dashboard) says which tab is open.
+                // Tabs work from the first paint, before any account data. The address (#jobs, #resumes, #plan, #settings) says which tab is open; #job/... is the page of one job, and #api the API part of Settings.
                 (function () {
-                  var root = document.documentElement, list = document.getElementById('accountTabs'), tabs = [].slice.call(list.querySelectorAll('[role="tab"]'));
-                  function fromHash() { var h = location.hash.slice(1); return h === 'api' || h === 'plan' || h === 'settings' ? h : 'resumes'; }
+                  var root = document.documentElement, list = document.getElementById('accountTabs'), all = [].slice.call(list.querySelectorAll('[role="tab"]')), tabs = all;
+                  function fromHash() { var h = location.hash.slice(1); return h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs'; }
                   function mark(name) {
                     root.setAttribute('data-tab', name);
                     tabs.forEach(function (t) { var on = t.dataset.tabName === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
                   }
+                  function shown() { return all.filter(function (t) { return t.dataset.tabName !== 'feed' || root.hasAttribute('data-feed'); }); }
                   function show(name) {
                     if (root.getAttribute('data-tab') === name) return;
                     mark(name);
                     document.dispatchEvent(new CustomEvent('atshack:tab', { detail: name }));
                   }
-                  window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === 'resumes' ? '' : '#' + n; } };
-                  mark(root.getAttribute('data-tab') || 'resumes');
+                  window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); } };
+                  mark(root.getAttribute('data-tab') || 'jobs');
                   list.addEventListener('click', function (e) {
                     var t = e.target.closest('[role="tab"]');
                     if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
-                    if (t.getAttribute('aria-selected') === 'true') return;
-                    history.pushState({}, '', t.getAttribute('href'));
-                    show(t.dataset.tabName);
+                    if (t.getAttribute('aria-selected') === 'true' && !/^#(job|feed)\//.test(location.hash)) return;   // from one job, Jobs goes back to the list
+                    location.hash = t.getAttribute('href');
                   });
                   list.addEventListener('keydown', function (e) {
-                    var i = tabs.indexOf(document.activeElement), n = tabs.length;
+                    var tabs = shown(), i = tabs.indexOf(document.activeElement), n = tabs.length;
                     if (i < 0) return;
                     var to = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i + n - 1) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
                     if (to >= 0) { e.preventDefault(); tabs[to].focus(); }
@@ -131,14 +93,33 @@
                   });
                   // Back, Forward, the Account menu and links in the page.
                   window.addEventListener('hashchange', function () {
+                    var job = /^#(job|feed)\//.test(location.hash);
                     show(fromHash());
-                    if (list.getBoundingClientRect().top < 90) window.scrollTo(0, 0);
-                    if (!list.contains(document.activeElement)) list.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+                    if (job) return;
+                    if (window.scrollY > 0 && !root.hasAttribute('data-job')) window.scrollTo(0, 0);
+                    if (location.hash !== '#api' && (list.contains(document.activeElement) || document.activeElement === document.body)) list.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
                   });
                   // Data that never comes: say so, keep the skeleton, never show made-up numbers.
                   window.ATSDashSlow = setTimeout(function () { document.getElementById('dashboard').classList.add('is-stuck'); }, 12000);
                 })();
                 </script>
+<div class="nav__act bar__act"><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");}}catch(e){}})();</script></div>
+</div></header>
+<main class="account-main">
+        <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
+        <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
+            <!-- WELCOME LINE: only over My jobs; it keeps its height while loading, so nothing under it moves -->
+            <section class="hi" aria-labelledby="welcomeTitle">
+                <div class="hi__in">
+                    <span class="profile-avatar" id="profileAvatar" aria-hidden="true"></span>
+                    <div class="hi__who">
+                        <div class="hi__line">
+                            <h1 class="hi__title" id="welcomeTitle"><span class="hi__wb" id="welcomeWord">Welcome back, </span><span class="hi__name"><span id="userName"></span></span></h1>
+                            <span class="pro-badge" id="proBadge" hidden>Pro</span>
+                        </div>
+                        <p class="hi__plan" id="planLine"></p>
+                    </div>
+                </div>
             </section>
 
             <div class="acc-body">
@@ -161,69 +142,66 @@
                 </div>
             </div>
 
-            <!-- RESUMES TAB -->
-            <div class="acc-panel" id="resumesView" role="tabpanel" aria-labelledby="tabResumes" tabindex="-1">
-                <section class="account-section resumes-section" aria-labelledby="resumesTitle">
-                    <header class="account-section-head">
-                        <h2 id="resumesTitle">Your resumes</h2>
-                        <span class="account-pill account-pill--quiet" id="resumeCountPill" hidden></span>
-                    </header>
-                    <div class="sk-list" aria-hidden="true"><i class="sk sk--bar"></i><i class="sk-row"></i><i class="sk-row"></i><i class="sk-row"></i><i class="sk-row"></i><i class="sk-row"></i><i class="sk sk--first"></i></div>
-                    <div class="acc-real">
-                        <p class="resume-list__retention" id="retentionNote" hidden>Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.</p>
-                        <div id="resumeList" class="resume-list"></div>
-                        <button type="button" class="resume-list__more" id="viewAllResumesBtn" hidden></button>
-                    </div>
-                    <template id="firstResume">
-                        <div class="resume-empty"><span class="resume-empty__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><div class="resume-empty__text"><h3>Tailor your first resume</h3><p>Add your resume and the job posting. You get a PDF and a Word file for that job.</p><a class="resume-empty__go" href="/tailor/">Start with a job posting</a><p class="resume-empty__note">$1 resumes arrive by email. Pro saves them here too. <a href="#plan">See Pro</a></p></div></div>
-                    </template>
-                    <template id="resumesError">
-                        <div class="resume-empty" role="alert"><div class="resume-empty__text"><h3>We could not load your resumes</h3><p>They are still saved. Check your connection and try again.</p><button type="button" class="resume-empty__go" onclick="location.reload()">Try again</button></div></div>
-                    </template>
+            <!-- JOBS FOR YOU (assets/job-feed.js): hidden unless the server's switch is on -->
+            <div class="acc-panel" id="feedView" role="tabpanel" aria-labelledby="tabFeed" tabindex="-1"></div>
+
+            <!-- JOBS TAB (assets/jobs-page.js): what needs doing today, Add a job, the list (or the first steps), the last resume, Find jobs like this; or the page of one job -->
+            <div class="acc-panel" id="jobsView" role="tabpanel" aria-labelledby="tabJobs" tabindex="-1">
+                <div class="account-section first-wait" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
+                <div class="jobs-home" id="jobsHome">
+                <section class="account-section part today" id="todayPart" data-part="today" aria-labelledby="todayTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
+                    <div class="part__real"><h2 id="todayTitle" tabindex="-1">Today</h2><ul class="due-list" id="todayList"></ul><button type="button" class="jobs-more" id="todayMore" hidden></button></div>
                 </section>
-                <div class="plan-line"><p id="planLine"></p><a href="#plan">View plan</a></div>
-                <nav class="toolkit-row" aria-label="Free job-hunt guides">
-                    <span class="toolkit-row__label">Free guides</span>
-                    <a href="/behavioral-questions.html">Behavioral question bank</a>
-                    <a href="/follow-up-emails.html">Follow-up email templates</a>
-                    <a href="/salary-playbook.html">Salary negotiation playbook</a>
-                </nav>
+                <section class="account-section part add" id="addPart" data-part="add" aria-labelledby="addTitle">
+                    <form id="addForm" autocomplete="off">
+                        <h2 id="addTitle"><label for="addText">Add a job</label></h2>
+                        <textarea id="addText" rows="1" placeholder="Paste the posting or its link" aria-describedby="addHint"></textarea>
+                        <div id="addMore" hidden>
+                            <p class="add__hint" id="addHint" role="status"></p>
+                            <div id="addFields">
+                                <div class="add__two"><div class="field"><label class="field-label" for="addTitle_">Job title</label><input type="text" id="addTitle_" maxlength="200"></div><div class="field"><label class="field-label" for="addCompany">Company</label><input type="text" id="addCompany" maxlength="200"></div></div>
+                                <fieldset class="add__sent"><legend class="visually-hidden">Have you applied?</legend><label><input type="radio" name="sent" value="no" checked><span>Not applied yet</span></label><label><input type="radio" name="sent" value="yes"><span>Already applied</span></label></fieldset>
+                            </div>
+                            <p class="add__msg" id="addMsg" role="alert"></p>
+                            <div class="add__do"><button type="submit" class="btn btn--main" id="addGo">Save this job</button><button type="button" class="jobs-more" id="addClear">Clear</button></div>
+                        </div>
+                    </form>
+                </section>
+                <section class="account-section part steps" id="stepsPart" data-part="steps" aria-labelledby="stepsTitle" hidden><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
+                    <div class="part__real"><header class="account-section-head"><h2 id="stepsTitle">Getting started</h2><button type="button" class="steps__hide" id="stepsHide">Hide this list</button></header><ol class="steps__list" id="stepsList"></ol></div>
+                </section>
+                <p class="quiet-line" id="jobsEmpty" hidden>No jobs yet. Paste a posting above and it shows up here.</p>
+                <section class="account-section part jobs" id="listPart" data-part="list" aria-labelledby="jobsTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
+                    <div class="part__real">
+                        <h2 id="jobsTitle">Your jobs<span id="jobsCount"></span></h2>
+                        <div class="jobs-trouble" id="jobsTrouble" role="alert" hidden><p id="jobsTroubleWords"></p><button type="button" class="job-btn" id="jobsRetry">Try again</button></div>
+                        <div id="jobsReal">
+                            <div class="jobs-tools"><div class="stage-chips" id="stageChips" role="group" aria-label="Show one stage"></div>
+                            <label class="jobs-find" id="jobsFindRow" hidden><svg class="ji" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5"/></svg><span class="visually-hidden">Search your jobs</span><input type="text" id="jobsFind" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search your jobs"></label></div>
+                            <ul class="jobs-list" id="jobsList"></ul>
+                            <p class="jobs-none" id="jobsNone" hidden><span id="jobsNoneWords"></span><button type="button" class="jobs-more jobs-more--in" id="jobsShowAll">Show all jobs</button></p>
+                            <button type="button" class="jobs-more" id="jobsMore" hidden></button>
+                        </div>
+                    </div>
+                </section>
+                <section class="account-section part last" id="lastPart" data-part="last" aria-labelledby="lastTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
+                    <div class="part__real">
+                        <div class="last__text"><p class="last__k">Your last resume</p><h2 id="lastTitle"></h2><p class="last__sub" id="lastSub"></p></div>
+                        <div class="last__do"><button type="button" class="job-btn job-btn--main" id="lastTailor">Tailor it to another job</button><button type="button" class="job-btn" id="lastSecond">Open it</button><p class="last__cost" id="lastCost"></p></div>
+                    </div>
+                </section>
+                <section class="account-section part find" id="findPart" data-part="find" aria-label="Find jobs like this"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div><div class="part__real" id="findHost"></div></section>
+                <p class="quiet-line" id="proLine" hidden>Want one list for every job, with its resume, its stage and a day to follow up? It is part of Pro. <a href="#plan">See your plan</a></p>
+                </div>
+                <div id="jobHost" hidden></div>
+                <div class="job-wait" id="jobWait" aria-hidden="true" hidden><i class="sk sk--mid"></i><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--btn"></i></div><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div></div>
+                <div class="account-section job-gone" id="jobGone" hidden><p id="jobGoneWords" role="alert"></p><button type="button" class="job-btn" id="jobGoneBack">All jobs</button></div>
             </div>
 
-            <!-- APPLICATIONS (Pro tracker) -->
-            <!-- FLAG tracker-off (12-11): 2 rows / 2 users ever (1 internal), under the 3-user bar.
-                 Hidden, not deleted: the data, modals and JS stay. Remove `hidden` to bring it back. -->
-            <section class="account-section" id="applicationsSection" data-flag="tracker-off" hidden>
-                <header class="account-section-head">
-                    <h2>Applications</h2>
-                    <span class="account-pill" id="appsFollowUpPill" hidden></span>
-                </header>
-                <div class="apps-paywall" id="appsPaywall" hidden>
-                    <div class="account-card apps-paywall__card">
-                        <p class="account-card__label">Pro feature</p>
-                        <h3 class="apps-paywall__title">Track every application.</h3>
-                        <p class="account-card__detail">Status, applied date, follow-up reminders. Never lose track of an open application.</p>
-                        <button type="button" class="submit-btn submit-btn--inline apps-paywall__btn" id="appsPaywallUpgrade">
-                            <span class="submit-btn__label">Upgrade to Pro</span>
-                        </button>
-                    </div>
-                </div>
-                <div class="apps-active" id="appsActive" hidden>
-                    <div class="apps-toolbar">
-                        <button type="button" class="apps-add-btn" id="appsAddBtn">+ Add application</button>
-                    </div>
-                    <div class="apps-empty" id="appsEmpty" hidden>
-                        <p>No applications tracked yet. Add one above to start tracking status and follow-ups.</p>
-                    </div>
-                    <div class="apps-list" id="appsList"></div>
-                </div>
-                <div class="apps-error" id="appsError" hidden></div>
-            </section>
-
-            <!-- API TAB (12-28): filled by /assets/account-api.js -->
-            <div class="acc-panel settings-view" id="apiView" role="tabpanel" aria-labelledby="tabApi" tabindex="-1">
-                <p class="api-note" id="apiNote" role="status"></p>
-                <div class="api-body" id="apiBody"><div class="api-wait"><div class="account-section sk-api" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i><i class="sk sk--btn"></i></div><div class="account-section sk-api sk-api--more" aria-hidden="true"><i class="sk sk--h"></i><i class="sk sk--box"></i><i class="sk sk--mid"></i><i class="sk sk--box"></i></div><p class="api-wait__msg" id="apiWaitMsg" role="status"></p></div></div>
+            <!-- RESUMES TAB: the list and the window are assets/saved-resumes.js -->
+            <div class="acc-panel" id="resumesView" role="tabpanel" aria-labelledby="tabResumes" tabindex="-1">
+                <section class="account-section resumes-section" id="resumeHost" aria-label="Your resumes"><div class="resumes-wait" aria-hidden="true"><i class="sk sk--h"></i><i class="sk-row"></i><i class="sk-row"></i><i class="sk-row"></i></div></section>
+                <p class="quiet-line" id="retentionNote" hidden>Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.</p>
             </div>
 
             <!-- PLAN TAB -->
@@ -247,7 +225,7 @@
                     </div>
                     <div class="usage-bar" id="proBar" hidden><span id="proBarFill"></span></div>
                     <p class="account-card__detail" id="statMonthSub" hidden></p>
-                    <p class="usage-none" id="noCredits" hidden>No uses remaining</p>
+                    <p class="usage-none" id="noCredits" hidden>None yet</p>
                     <div class="credit-line" id="packLine">
                         <span class="credit-line__value"><span id="packCredits">0</span><span id="packOf" hidden> of <span id="packTotal">10</span></span></span>
                         <span class="credit-line__sub" id="packSub">uses remaining</span>
@@ -261,7 +239,14 @@
                 </div>
                 </div>
                 <p class="trust-line" id="planTrust">Secure checkout by Stripe &middot; Free fix or refund if it breaks &middot; Questions? <a href="mailto:contact@atshack.com">contact@atshack.com</a></p>
-                <div class="account-card plan-total"><p class="account-card__label">Tailorings</p><p class="stat-card__value" id="statTotal"></p><p class="account-card__detail">all time, since you joined</p></div>
+                <div class="account-section settings-card claim-card">
+                        <form class="account-row account-row--form" id="settingsClaimForm">
+                            <label class="account-row__field"><span class="account-row__label">Have a 10-pack code?</span>
+                                <input type="text" id="claimCode" class="email-input" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PACK-XXXX-XXXX"></label>
+                            <button type="submit" class="submit-btn submit-btn--inline submit-btn--light" id="claimPackBtn"><span class="submit-btn__label">Add code</span></button>
+                        </form>
+                        <p class="name-edit-msg settings-msg" id="claimMsg" aria-live="polite">Bought it without signing in? Add it to this account here.</p>
+                </div>
             </div>
 
             <!-- SETTINGS TAB -->
@@ -293,39 +278,6 @@
                     </div>
                 </div>
 
-                <div class="account-section settings-card" aria-labelledby="setPlanH">
-                    <h2 class="settings-card__h" id="setPlanH">Plan &amp; billing</h2>
-                    <div class="account-settings">
-                        <div class="account-row">
-                            <div>
-                                <p class="account-row__label">Plan</p>
-                                <p class="account-row__value" id="settingsPlan">Free &middot; pay as you go, $1 per tailoring</p>
-                            </div>
-                            <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="settingsPlanBtn"><span class="submit-btn__label">Upgrade to Pro</span></button>
-                        </div>
-                        <div class="account-row" id="settingsCreditsRow">
-                            <div>
-                                <p class="account-row__label">10-pack code</p>
-                                <p class="account-row__value" id="settingsCredits">No uses remaining</p>
-                            </div>
-                            <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="settingsBuyPackBtn"><span class="submit-btn__label">Buy a 10-pack code &middot; $5</span></button>
-                        </div>
-                        <form class="account-row account-row--form" id="settingsClaimForm">
-                            <label class="account-row__field"><span class="account-row__label">Add a 10-pack code</span>
-                                <input type="text" id="claimCode" class="email-input" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PACK-XXXX-XXXX"></label>
-                            <button type="submit" class="submit-btn submit-btn--inline submit-btn--light" id="claimPackBtn"><span class="submit-btn__label">Add code</span></button>
-                        </form>
-                        <p class="name-edit-msg settings-msg" id="claimMsg" aria-live="polite">Bought a 10-pack code without signing in? Paste it here to add it to this account.</p>
-                        <div class="account-row" id="settingsBillingRow" hidden>
-                            <div>
-                                <p class="account-row__label">Receipts</p>
-                                <p class="account-row__value">Invoices and payment history, in the Stripe billing portal</p>
-                            </div>
-                            <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="billingHistoryBtn"><span class="submit-btn__label">View billing history</span></button>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="account-section settings-card" id="setSecCard" aria-labelledby="setSecH">
                     <h2 class="settings-card__h" id="setSecH">Sign-in &amp; security</h2>
                     <div class="account-settings">
@@ -346,6 +298,13 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- the API, for people who build things: closed until asked for, open when an address (#api, ?view=api) leads here. Filled by /assets/account-api.js -->
+                <details class="account-section api-part" id="apiPart">
+                    <summary><h2 class="settings-card__h">API</h2><span class="api-part__what">Use ATSHack from your own app</span><svg class="ji" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+                    <p class="api-note" id="apiNote" role="status"></p>
+                    <div class="api-body" id="apiBody" data-never-kept><div class="api-wait"><div class="account-section sk-api" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i><i class="sk sk--btn"></i></div><p class="api-wait__msg" id="apiWaitMsg" role="status"></p></div></div>
+                </details>
             </div>
             </div>
         </div>
@@ -431,135 +390,47 @@
     </div>
 </div>
 
-<!-- Resume viewer modal -->
+<!-- The window for 10-pack codes -->
 <div class="modal" id="resumeModal" hidden>
     <div class="modal__backdrop" data-close="1"></div>
     <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <header class="modal__head">
             <div class="modal__head-info">
                 <p class="modal__eyebrow" id="modalDate">--</p>
-                <h2 class="modal__title" id="modalTitle">Resume</h2>
-                <button type="button" class="modal__rename" id="modalRenameBtn" aria-label="Rename resume" hidden>Rename</button>
+                <h2 class="modal__title" id="modalTitle">Your 10-pack codes</h2>
             </div>
             <div class="modal__nav">
                 <button type="button" class="modal__close" data-close="1" aria-label="Close">&times;</button>
             </div>
         </header>
         <div class="modal__body" id="modalBody">
-            <div class="account-loading" style="padding:2rem 0;">
-                <div class="spinner-large"></div>
-                <p>Loading&hellip;</p>
-            </div>
         </div>
     </div>
 </div>
 
-<!-- APPLICATIONS MODAL -->
-<div class="modal apps-modal" id="appsModal" hidden>
-    <div class="modal__backdrop" data-close="1"></div>
-    <div class="modal__panel apps-modal__panel" role="dialog" aria-modal="true" aria-labelledby="appsModalTitle">
-        <header class="modal__head">
-            <div class="modal__head-info">
-                <h2 class="modal__title" id="appsModalTitle">Add application</h2>
-            </div>
-            <div class="modal__nav">
-                <button type="button" class="modal__close" data-close="1" aria-label="Close">&times;</button>
-            </div>
-        </header>
-        <div class="modal__body apps-modal__body">
-            <form id="appsForm" class="apps-form">
-                <div class="apps-form-row">
-                    <div class="field">
-                        <label class="field-label" for="appCompany"><span class="field-name">Company</span></label>
-                        <input type="text" id="appCompany" class="email-input" required maxlength="120" autocomplete="off">
-                    </div>
-                    <div class="field">
-                        <label class="field-label" for="appRole"><span class="field-name">Role</span></label>
-                        <input type="text" id="appRole" class="email-input" required maxlength="120" autocomplete="off">
-                    </div>
-                </div>
-                <div class="apps-form-row">
-                    <div class="field">
-                        <label class="field-label" for="appStatus"><span class="field-name">Status</span></label>
-                        <select id="appStatus" class="email-input">
-                            <option value="applied">Applied</option>
-                            <option value="interview">Interview</option>
-                            <option value="offer">Offer</option>
-                            <option value="rejected">Rejected</option>
-                            <option value="ghosted">Ghosted</option>
-                            <option value="withdrawn">Withdrawn</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label class="field-label" for="appAppliedAt"><span class="field-name">Applied date</span></label>
-                        <input type="date" id="appAppliedAt" class="email-input">
-                    </div>
-                </div>
-                <div class="apps-form-row">
-                    <div class="field">
-                        <label class="field-label" for="appFollowUpAt"><span class="field-name">Follow-up <span class="field-hint">optional</span></span></label>
-                        <input type="date" id="appFollowUpAt" class="email-input">
-                    </div>
-                    <div class="field">
-                        <label class="field-label" for="appResume"><span class="field-name">Resume used <span class="field-hint">unlocks per-resume stats</span></span></label>
-                        <select id="appResume" class="email-input">
-                            <option value="">(none)</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="field">
-                    <label class="field-label" for="appSourceUrl"><span class="field-name">Job posting URL <span class="field-hint">optional</span></span></label>
-                    <input type="url" id="appSourceUrl" class="email-input" placeholder="https://" autocomplete="off">
-                </div>
-                <div class="field">
-                    <label class="field-label" for="appNotes"><span class="field-name">Notes <span class="field-hint">optional</span></span></label>
-                    <textarea id="appNotes" rows="3" placeholder="Recruiter contact, interview notes, anything else"></textarea>
-                </div>
-                <div class="apps-form__actions">
-                    <button type="button" class="apps-form__delete" id="appsDeleteBtn" hidden>Delete</button>
-                    <div class="apps-form__primary">
-                        <button type="button" class="apps-form__cancel" data-close="1">Cancel</button>
-                        <button type="submit" class="submit-btn submit-btn--inline" id="appsSaveBtn">
-                            <span class="submit-btn__label">Save</span>
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<div class="modal apps-modal" id="appsViewModal" hidden>
-    <div class="modal__backdrop" data-close="1"></div>
-    <div class="modal__panel apps-modal__panel" role="dialog" aria-modal="true" aria-labelledby="appsViewModalTitle">
-        <header class="modal__head">
-            <div class="modal__head-info">
-                <h2 class="modal__title" id="appsViewModalTitle">What's next</h2>
-            </div>
-            <div class="modal__nav">
-                <button type="button" class="modal__close" data-close="1" aria-label="Close">&times;</button>
-            </div>
-        </header>
-        <div class="modal__body apps-modal__body" id="appsViewModalBody"></div>
-    </div>
-</div>
-
-<!-- FOLLOW-UP DRAFT MODAL -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/friendly-error.js?v=20261230m"></script>
+<script src="/assets/friendly-error.js?v=20261230x"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
-<script src="/assets/saved-resumes.js"></script>
+<script src="/assets/saved-resumes.js?v=20261230w"></script>
+<script src="/assets/jobs.js?v=20261230w"></script>
+<script src="/assets/jobs-page.js?v=20261230w"></script>
+<script src="/assets/handoff-store.js?v=20261230a"></script>
 <script src="auth-config.js"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
 <script>
 (async function() {
     var sb = window.__atsSb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
 
+    // The saved sign-in starts the reads at once; the server's own answer about who this is decides whether anything is shown.
+    var savedUser = null;
+    try { var saved = await sb.auth.getSession(); savedUser = saved && saved.data && saved.data.session && saved.data.session.user || null; } catch (e) {}
+    var early = savedUser && !localStorage.getItem('resumegoPendingUpgrade') && !window.__atshackSid ? { id: savedUser.id, reads: startReads(savedUser.id) } : null;
     var userRes = await sb.auth.getUser();
     var user = userRes && userRes.data ? userRes.data.user : null;
-    // The API section's address is ?view=api: sign-in and email links use the #hash for themselves. On the page it becomes #api.
+    // The API section's address is ?view=api: sign-in and email links use the #hash for themselves. On the page it becomes the API part of Settings.
     var viewParams = new URLSearchParams(window.location.search);
     var wantsApi = window.location.hash === '#api' || viewParams.get('view') === 'api';
     var wantsCancel = viewParams.get('view') === 'cancel';   // the link in the yearly renewal notice: straight to the cancel step
@@ -573,7 +444,8 @@
         return;
     }
     var apiPaid = wantsApi && viewParams.get('paid') === '1';
-    if (viewParams.get('view') === 'api' || wantsCancel) window.history.replaceState({}, '', '/account.html' + window.ATSDashTabs.hash());
+    if (viewParams.get('view') === 'api') window.history.replaceState({}, '', '/account.html#api');
+    else if (wantsCancel) window.history.replaceState({}, '', '/account.html#plan');
 
     window.__atsAuthUser = user;
     document.dispatchEvent(new CustomEvent('resumego:auth-ready', { detail: { user: user } }));
@@ -592,14 +464,20 @@
     }
     window.ATSDashShape = rememberShape;
 
-    // The API tab loads its own data when it is opened (the other tabs share the data below).
+    // The API part of Settings loads its own data when it is opened, and only then.
     (function() {
-        function onTab(name) {
-            if (name === 'api') { window.ATSAccountApi.open(sb, { paid: apiPaid }); apiPaid = false; }
+        var part = document.getElementById('apiPart');
+        function sync() {
+            if (part.open && window.ATSDashTabs.name() === 'settings') { window.ATSAccountApi.open(sb, { paid: apiPaid }); apiPaid = false; }
             else window.ATSAccountApi.close();
         }
-        document.addEventListener('atshack:tab', function(e) { onTab(e.detail); });
-        onTab(window.ATSDashTabs.name());
+        function land() { if (location.hash !== '#api') return; if (!part.open) part.open = true; requestAnimationFrame(function() { part.scrollIntoView({ block: 'start', behavior: 'instant' }); var at = window.scrollY; setTimeout(function() { if (location.hash === '#api' && Math.abs(window.scrollY - at) < 2) part.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 150); }); }
+        part.addEventListener('toggle', sync);
+        document.addEventListener('atshack:tab', sync);
+        window.addEventListener('hashchange', land);
+        window.ATSDashLandApi = land;
+        if (part.open) sync();   // a refresh starts from the last frame
+        land();
     })();
 
     // One date format everywhere on the dashboard (12-11 frozen review 3.6): "Jan 10, 2027".
@@ -670,38 +548,49 @@
         }
     }
 
-    // Load profile, subscription, packs, resumes in parallel.
-    // monthCount uses calendar-month for free users; Pro users get a second
-    // count over their billing period after sub loads.
-    var calMonthStart = new Date();
-    calMonthStart.setUTCDate(1);
-    calMonthStart.setUTCHours(0, 0, 0, 0);
+    // Load profile, subscription, packs, resumes and jobs in parallel.
+    function proOf(row) { return !!(row && (row.plan === 'pro_monthly' || row.plan === 'pro_yearly') && row.status === 'active'); }
 
-    // After the dashboard_read_rls migration, users can SELECT their own rows
-    // from resumego_sessions and resumego_packs directly with their JWT, so the
-    // dashboard reads no longer route through n8n. n8n is reserved for things
-    // that genuinely need the service role (Stripe, GPT, RLS-blocked writes).
-    var monthStartIso = calMonthStart.toISOString();
-    var profilePromise = sb.from('profiles').select('display_name, email, target_role, current_title, years_experience, target_salary_min, target_salary_max, target_location, open_to_remote, work_auth').eq('id', user.id).maybeSingle();
-    var subPromise = sb.from('subscriptions').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle();
-    var resumesPromise = ATSSavedResumes.fetchList(sb, user.id);  // the one saved-resumes data source (assets/saved-resumes.js)
-    var totalSessionsPromise = sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('status', 'complete');
-    var monthSessionsPromise = sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('status', 'complete').gte('created_at', monthStartIso);
-    // 12-13: packs belong to the account (user_id), never to an e-mail address (the project auto-confirms signups, so an e-mail proves nothing)
-    var packsPromise = sb.from('resumego_packs').select('code, uses_remaining, uses_total, created_at').eq('user_id', user.id).gt('uses_remaining', 0).order('created_at', { ascending: true });
+    // Everything the page shows is read directly with the person's own sign-in, under the row rules (migrations/dashboard_read_rls.sql).
+    // Which saved resumes hold a letter, and which came from the Builder (their saved title is the person's own name), only add detail: a read
+    // that fails or hangs there never holds the page up.
+    function quietly(p) { return Promise.race([Promise.resolve(p).catch(function(e) { return { error: e }; }), new Promise(function(done) { setTimeout(done, 6000, { error: { message: 'timeout' } }); })]); }
+    function startReads(uid) {
+        var monthStart = new Date(); monthStart.setUTCDate(1); monthStart.setUTCHours(0, 0, 0, 0);
+        var q = {};
+        q.profile = Promise.resolve(sb.from('profiles').select('*').eq('id', uid).maybeSingle());
+        q.sub = Promise.resolve(sb.from('subscriptions').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle());
+        q.resumes = Promise.resolve(ATSSavedResumes.fetchList(sb, uid));  // the one saved-resumes data source (assets/saved-resumes.js)
+        q.total = Promise.resolve(sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'complete'));
+        // 12-13: packs belong to the account (user_id), never to an e-mail address (the project auto-confirms signups, so an e-mail proves nothing)
+        q.packs = Promise.resolve(sb.from('resumego_packs').select('code, uses_remaining, uses_total, created_at').eq('user_id', uid).gt('uses_remaining', 0).order('created_at', { ascending: true }));
+        q.letters = quietly(sb.from('resumes').select('id').eq('user_id', uid).not('cover_letter_text', 'is', null).neq('cover_letter_text', '').limit(500));
+        q.builder = quietly(sb.from('resumes').select('id, name:builder_json->data->basics->>name').eq('user_id', uid).not('builder_json', 'is', null).limit(500));
+        // The jobs are read only for a person who can use them (the switch is at the top of assets/jobs.js). Pro counts over the billing period.
+        function jobs() { return quietly(ATSJobs.readAll(sb, uid).then(function(rows) { return { rows: rows }; })); }
+        // Someone who was Pro on the last visit does not wait for the plan's answer first; without that plan the answer is dropped unread.
+        var ahead = ATSJobs.canUse(false) || document.documentElement.hasAttribute('data-pro') ? jobs() : null;
+        q.jobs = ATSJobs.canUse(false) ? ahead : q.sub.then(function(r) { return !r || r.error || !ATSJobs.canUse(proOf(r.data)) ? null : ahead || jobs(); }, function() { return null; });
+        q.used = q.sub.then(function(r) {
+            var row = r && r.data, from = proOf(row) && getCapWindowStart(row.current_period_start, row.plan);
+            return from ? sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', uid).like('stripe_session_id', 'PRO:%').gte('created_at', from) : { count: 0 };
+        }).catch(function(e) { return { error: e }; });
+        Object.keys(q).forEach(function(k) { q[k].catch(function() {}); });
+        return q;
+    }
 
-    var [profileR, subR, resumesR, totalSessionsR, monthSessionsR, packsListR] = await Promise.all([profilePromise, subPromise, resumesPromise, totalSessionsPromise, monthSessionsPromise, packsPromise]);
+    var reads = early && early.id === user.id ? early.reads : startReads(user.id);
+    var [profileR, subR, resumesR, totalSessionsR, packsListR, lettersR, builderR, jobsR, usedR] = await Promise.all([reads.profile, reads.sub, reads.resumes, reads.total, reads.packs, reads.letters, reads.builder, reads.jobs, reads.used]);
+    var letters = {}, builderNames = {};
+    (lettersR.error ? [] : lettersR.data || []).forEach(function(r) { letters[r.id] = true; });
+    (builderR.error ? [] : builderR.data || []).forEach(function(r) { builderNames[r.id] = r.name || ''; });
+    function resumeName(r) { return ATSSavedResumes.nameOf(r, builderNames); }
 
     var packsArr = packsListR.data || [];
     var packsR = {
         packs: packsArr,
         total_credits: packsArr.reduce(function(s, p) { return s + (p.uses_remaining || 0); }, 0)
     };
-    var usageR = {
-        month_count: monthSessionsR.count || 0,
-        total_count: totalSessionsR.count || 0
-    };
-
     // Pro period window math, ported from n8n so we can compute proUsed
     // without a server round-trip.
     function getCapWindowStart(periodStartIso, plan) {
@@ -723,7 +612,8 @@
     var profile = profileR.data || {};
     var emailName = (user.email || '').split('@')[0];
     var firstName = profile.display_name || emailName.charAt(0).toUpperCase() + emailName.slice(1) || 'there';
-    document.getElementById('userName').textContent = firstName;
+    document.getElementById('userName').textContent = firstName.split(' ')[0];
+    if (user.created_at && Date.now() - Date.parse(user.created_at) < 86400000) document.getElementById('welcomeWord').textContent = 'Welcome, ';
 
     // Avatar: presets, uploaded image, or generated initial.
     // profile.avatar value: null | "preset:<key>" | image URL string.
@@ -782,9 +672,9 @@
     }
     renderAvatar(profile.avatar);
 
-    // Avatar picker modal: presets + upload via Supabase Storage.
+    // Avatar picker modal: presets + upload via Supabase Storage. Opened from Settings.
     (function() {
-        var avBtn = document.getElementById('profileAvatar');
+        var avBtn = document.getElementById('settingsAvatarBtn');
         var modal = document.getElementById('avatarModal');
         var grid = document.getElementById('avatarPresetGrid');
         var fileInput = document.getElementById('avatarFileInput');
@@ -837,8 +727,6 @@
         }
 
         avBtn.addEventListener('click', open);
-        var settingsAvatarBtn = document.getElementById('settingsAvatarBtn');
-        if (settingsAvatarBtn) settingsAvatarBtn.addEventListener('click', open);
         modal.addEventListener('click', function(e) {
             if (e.target.dataset.avatarClose) close();
         });
@@ -899,127 +787,6 @@
         initialsBtn.addEventListener('click', toInitials);
     })();
 
-    // Target-role pill: click to edit, save updates profiles.target_role.
-    (function() {
-        var displayBtn = document.getElementById('targetRoleDisplay');
-        var valueEl = document.getElementById('targetRoleValue');
-        var form = document.getElementById('targetRoleForm');
-        var input = document.getElementById('targetRoleInput');
-        var cancelBtn = document.getElementById('targetRoleCancel');
-        var clearBtn = document.getElementById('targetRoleClear');
-        var msg = document.getElementById('targetRoleMsg');
-        if (!displayBtn || !form) return;
-
-        function render(role) {
-            valueEl.textContent = role || 'Add a target role';
-            document.getElementById('targetRoleLabel').hidden = !role;
-        }
-        render(profile.target_role || '');
-
-        function openEdit() {
-            input.value = profile.target_role || '';
-            form.hidden = false;
-            displayBtn.setAttribute('aria-expanded', 'true');
-            msg.textContent = '';
-            input.focus();
-            input.select();
-            clearBtn.hidden = !profile.target_role;
-        }
-        function closeEdit() {
-            form.hidden = true;
-            displayBtn.setAttribute('aria-expanded', 'false');
-        }
-        document.addEventListener('click', function(e) {
-            if (!form.hidden && !form.contains(e.target) && !displayBtn.contains(e.target)) closeEdit();
-        });
-        async function save(newRole) {
-            var btn = form.querySelector('button[type="submit"]');
-            var label = btn.querySelector('.submit-btn__label');
-            btn.disabled = true; label.textContent = 'Saving...'; msg.textContent = '';
-            var res = await sb.from('profiles').upsert({ id: user.id, email: user.email, target_role: newRole || null }).select().single();
-            btn.disabled = false; label.textContent = 'Save';
-            if (res.error) { msg.textContent = ATSFriendlyError(res.error, 'save'); return; }
-            profile.target_role = newRole || '';
-            render(profile.target_role);
-            closeEdit();
-        }
-
-        displayBtn.addEventListener('click', openEdit);
-        cancelBtn.addEventListener('click', closeEdit);
-        clearBtn.addEventListener('click', function() { save(''); });
-        input.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') { e.preventDefault(); closeEdit(); }
-        });
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            var v = (input.value || '').trim().slice(0, 80);
-            if (v === (profile.target_role || '')) { closeEdit(); return; }
-            save(v);
-        });
-    })();
-
-    // Inline display-name edit. Pencil button swaps the heading line for a
-    // small input + save / cancel. On save, updates profiles.display_name
-    // directly (the user's JWT can update their own row under existing RLS).
-    (function() {
-        var editBtn = document.getElementById('editNameBtn');
-        var editForm = document.getElementById('editNameForm');
-        var editInput = document.getElementById('editNameInput');
-        var editCancel = document.getElementById('editNameCancel');
-        var editMsg = document.getElementById('editNameMsg');
-        var nameSpan = document.getElementById('userName');
-        if (!editBtn || !editForm) return;
-
-        function openEdit() {
-            editInput.value = nameSpan.textContent === 'there' ? '' : nameSpan.textContent;
-            editForm.hidden = false;
-            editBtn.setAttribute('aria-expanded', 'true');
-            editMsg.textContent = '';
-            editInput.focus();
-            editInput.select();
-        }
-        function closeEdit() {
-            editForm.hidden = true;
-            editBtn.setAttribute('aria-expanded', 'false');
-        }
-        document.addEventListener('click', function(e) {
-            if (!editForm.hidden && !editForm.contains(e.target) && !editBtn.contains(e.target)) closeEdit();
-        });
-
-        editBtn.addEventListener('click', openEdit);
-        editCancel.addEventListener('click', closeEdit);
-        editInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') { e.preventDefault(); closeEdit(); }
-        });
-
-        editForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            var newName = (editInput.value || '').trim().slice(0, 40);
-            if (!newName) { editMsg.textContent = "Name can't be empty."; return; }
-            if (newName === nameSpan.textContent) { closeEdit(); return; }
-
-            var btn = editForm.querySelector('button[type="submit"]');
-            var label = btn.querySelector('.submit-btn__label');
-            btn.disabled = true; label.textContent = 'Saving...'; editMsg.textContent = '';
-
-            var res = await sb.from('profiles').upsert({ id: user.id, display_name: newName, email: user.email }).select().single();
-
-            btn.disabled = false; label.textContent = 'Save';
-
-            if (res.error) {
-                editMsg.textContent = ATSFriendlyError(res.error, 'save');
-                return;
-            }
-            nameSpan.textContent = newName;
-            profile.display_name = newName;
-            // Re-render the avatar so the initial fallback picks up the new
-            // first letter. If the user has a preset or upload, this is a
-            // no-op for visuals.
-            if (typeof renderAvatar === 'function') renderAvatar(profile.avatar);
-            closeEdit();
-        });
-    })();
-
     // Settings > Profile (12-11 frozen review 4.2/4.3): name, target role and picture in one place.
     (function() {
         var nameF = document.getElementById('settingsNameForm'), nameI = document.getElementById('settingsNameInput');
@@ -1044,7 +811,7 @@
             if (!v) { msg.textContent = "Name can't be empty."; msg.classList.add('is-err'); return; }
             save(nameF, { display_name: v }, function() {
                 profile.display_name = v;
-                document.getElementById('userName').textContent = v;
+                document.getElementById('userName').textContent = v.split(' ')[0];
                 renderAvatar(profile.avatar);
             });
         });
@@ -1053,22 +820,13 @@
             var v = (roleI.value || '').trim().slice(0, 80);
             save(roleF, { target_role: v || null }, function() {
                 profile.target_role = v;
-                var el = document.getElementById('targetRoleValue');
-                el.textContent = v || 'Add a target role';
-                document.getElementById('targetRoleLabel').hidden = !v;
+                if (jobsPage) jobsPage.draw();   // Find jobs like this may start from it
             });
         });
     })();
 
-    // ── HERO SUB-LINE (adaptive) ───────────────────────────────────────────
-    var resumes = resumesR.data || [];
-    // ── STATS STRIP ────────────────────────────────────────────────────────
-    // Lifetime tailoring counts (don't decrement on delete). totalCount above
-    // is the count of currently-saved resumes and is still used for the
-    // recent-resumes list pill / "browse all" / delete-update logic.
-    var monthCount = (usageR && typeof usageR.month_count === 'number') ? usageR.month_count : 0;
-    var lifetimeCount = (usageR && typeof usageR.total_count === 'number') ? usageR.total_count : 0;
-    document.getElementById('statTotal').textContent = totalSessionsR.error ? 'Not available' : lifetimeCount;
+    // Every tailoring so far. It does not go down when a saved resume is deleted.
+    var lifetimeCount = totalSessionsR.count || 0;
 
     // ── PLAN / SUBSCRIPTION ───────────────────────────────────────────────
     var sub = subR.data;
@@ -1076,45 +834,22 @@
     var planDetail = document.getElementById('planDetail');
     var planCta = document.getElementById('planCta');
     var planFailed = !!(subR.error || packsListR.error);  // unknown is not "Free": say it did not load
-    var isPro = !!(sub && (sub.plan === 'pro_monthly' || sub.plan === 'pro_yearly') && sub.status === 'active');
+    var isPro = proOf(sub);
 
-    // Today stripe removed 12-11 (Darius); the tracker still calls this hook.
-    function renderTodayStripe() {}
-
+    // Pro counts over the billing period, not the calendar month.
     var proLeft = null;
-    if (isPro) {
-        // Pro cap is over the BILLING period, not calendar month. Count
-        // pro-tagged sessions since the window start. Direct Supabase read,
-        // gated by the user's own SELECT policy.
-        var proPeriodCount = 0;
-        var capWindowStart = getCapWindowStart(sub && sub.current_period_start, sub && sub.plan);
-        if (capWindowStart) {
-            try {
-                var proCountR = await sb.from('resumego_sessions')
-                    .select('id', { count: 'exact', head: true })
-                    .eq('user_id', user.id)
-                    .like('stripe_session_id', 'PRO:%')
-                    .gte('created_at', capWindowStart);
-                proPeriodCount = proCountR.count || 0;
-                if (proCountR.error) planFailed = true;
-            } catch (ePc) { planFailed = true; }
-        }
-        proLeft = Math.max(0, 50 - proPeriodCount);
-    }
+    if (isPro) { if (usedR.error) planFailed = true; proLeft = Math.max(0, 50 - (usedR.count || 0)); }
+    var jobsPage = null;
     planCta.dataset.action = isPro ? 'manage' : 'upgrade';
 
     var WEBHOOK = 'https://n8n.stromation.com/webhook/resume-tailor';
 
-    // Refetch stat-strip counts on tab return so a tailoring done in another
+    // Read the count again on tab return so a tailoring done in another
     // tab (or after navigating back from /success) shows up without a
     // manual reload. Throttled so rapid visibility flips don't hammer n8n.
-    var lastStatRefresh = Date.now();
-    async function refreshStatStrip() {
+    var lastCount = Date.now();
+    async function refreshCount() {
         try {
-            var totalR = await sb.from('resumego_sessions').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('status', 'complete');
-            if (typeof totalR.count === 'number') {
-                document.getElementById('statTotal').textContent = totalR.count;
-            }
             if (isPro) {
                 var capWS = getCapWindowStart(sub && sub.current_period_start, sub && sub.plan);
                 if (capWS) {
@@ -1128,16 +863,16 @@
             }
         } catch (e) { /* keep last known values on failure */ }
     }
-    function maybeRefreshStatStrip() {
+    function maybeRefreshCount() {
         if (document.visibilityState !== 'visible') return;
-        if (Date.now() - lastStatRefresh < 5000) return;
-        lastStatRefresh = Date.now();
-        refreshStatStrip();
+        if (Date.now() - lastCount < 5000) return;
+        lastCount = Date.now();
+        refreshCount();
     }
-    document.addEventListener('visibilitychange', maybeRefreshStatStrip);
+    document.addEventListener('visibilitychange', maybeRefreshCount);
     window.addEventListener('pageshow', function(e) {
         // bfcache restore: visibilitychange may not fire
-        if (e.persisted) maybeRefreshStatStrip();
+        if (e.persisted) maybeRefreshCount();
     });
 
     var planPicker = document.getElementById('planPicker');
@@ -1227,8 +962,6 @@
     planCta.addEventListener('click', function() {
         if (planCta.dataset.action === 'manage') openPortal(planCta); else openPlan(planCta);
     });
-    document.getElementById('settingsPlanBtn').addEventListener('click', function() { if (isPro) openPortal(this); else openPlan(this); });
-    document.getElementById('billingHistoryBtn').addEventListener('click', function() { openPortal(this); });
     if (wantsCancel && isPro && !sub.cancel_at_period_end) openPortal(planCta, 'cancel');
     document.getElementById('settingsClaimForm').addEventListener('submit', async function(ev) {
         ev.preventDefault();
@@ -1244,7 +977,6 @@
         btn.disabled = false;
     });
     document.getElementById('buyPackBtn').addEventListener('click', function() { buyPack(this); });
-    document.getElementById('settingsBuyPackBtn').addEventListener('click', function() { buyPack(this); });
 
     // Auto-fire checkout when arriving from /success.html or /login.html with ?intent=
     (function() {
@@ -1267,7 +999,6 @@
     function openPacks() {
         modalTitle.textContent = 'Your 10-pack codes';
         modalDate.textContent = 'Uses remaining';
-        currentResumeId = null;
         modal.querySelector('.modal__panel').classList.add('modal__panel--pack');
         var rows = packs.map(function(p) {
             return '<div class="pack-list__row">'
@@ -1328,27 +1059,14 @@
             : (hasPack ? 'Pay as you go with a 10-pack code' : 'Pay as you go · $1 per tailoring');
         planCta.textContent = isPro ? 'Manage subscription' : 'Upgrade to Pro';
         planCta.classList.toggle('account-card__cta--quiet', isPro || hasPack);
-        document.getElementById('planMore').textContent = isPro ? 'Receipts and payment history are in the Stripe billing portal.' : 'Pro is $15 a month: 50 tailorings, and your files are saved to your account.';
+        document.getElementById('planMore').textContent = isPro ? 'Receipts, your card and canceling are in the Stripe billing portal.' : 'Pro is $15 a month: 50 tailorings, and your files are saved to your account.';
         document.getElementById('proBadge').hidden = !isPro;
-        // hero button: what one tailoring costs this person right now
-        var label = 'Tailor a resume · $1';
-        if (planFailed || (isPro && proLeft > 0)) label = 'Tailor a resume';
-        else if (hasPack) label = 'Tailor a resume · 1 credit';
-        document.getElementById('heroCta').querySelector('.submit-btn__label').textContent = label;
-        // the one plan line on the Resumes tab
+        // the one plan line, in the band
         var packLeft = totalCredits + ' of ' + packTotalUses + ' pack uses left';
         document.getElementById('planLine').textContent = planFailed ? 'We could not load your plan.'
-            : isPro ? 'Pro · ' + proLeft + ' of 50 left' + (renew ? ' · Resets ' + renew : '') + (hasPack ? ' · ' + packLeft : '')
-            : hasPack ? packName + ' · ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Free plan · $1 per tailoring';
-        // settings > plan & billing
-        document.getElementById('settingsPlan').textContent = isPro ? 'Pro · ' + price + (renew ? (sub.cancel_at_period_end ? ' · Canceled, ends ' : ' · Next payment ') + renew : '')
-            : (hasPack ? packName + ' · pay as you go' : 'Free · pay as you go, $1 per tailoring');
-        document.getElementById('settingsPlanBtn').querySelector('.submit-btn__label').textContent = isPro ? 'Manage subscription' : 'Upgrade to Pro';
-        document.getElementById('settingsCreditsRow').hidden = isPro && !hasPack;
-        document.getElementById('settingsCredits').textContent = hasPack ? totalCredits + ' of ' + packTotalUses + ' uses remaining · never expire' : 'No uses remaining';
-        document.getElementById('settingsBuyPackBtn').hidden = isPro;
-        document.getElementById('settingsBuyPackBtn').querySelector('.submit-btn__label').textContent = hasPack ? 'Buy another 10-pack code · $5' : 'Buy a 10-pack code · $5';
-        document.getElementById('settingsBillingRow').hidden = !isPro;
+            : isPro ? proLeft + ' of 50 tailorings left' + (hasPack ? ' · ' + packLeft : '')
+            : hasPack ? packName + ' · ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Pay as you go · $1 per tailoring';
+        if (jobsPage) jobsPage.draw();
     }
     paintPlan();
     document.getElementById('dashboard').classList.toggle('plan-failed', planFailed);
@@ -1361,73 +1079,246 @@
     if (!planFailed) {
         window.__atsPlan = { pro: isPro, proLeft: isPro ? proLeft : null, packCredits: totalCredits };
         document.dispatchEvent(new CustomEvent('atshack:plan', { detail: window.__atsPlan }));
-        rememberShape({ pro: isPro ? 1 : 0, pack: totalCredits > 0 ? 1 : 0 });
+        rememberShape({ pro: isPro ? 1 : 0 });
     }
 
-    // ── RECENT RESUMES ────────────────────────────────────────────────────
-    var listEl = document.getElementById('resumeList');
-    // CLAIMS_MATCH: Pro tailorings appear here. The $1 path delivers by email.
-    var firstResume = document.getElementById('firstResume');
-    if (isPro) firstResume.content.querySelector('.resume-empty__note').textContent = 'Every resume you tailor is saved here.';
-    if (planFailed) firstResume.content.querySelector('.resume-empty__note').remove();
-    var emptyResumeHtml = firstResume.innerHTML;
-    function closeRowMenus(except) {
-        document.querySelectorAll('.row-menu__list:not([hidden])').forEach(function(m) {
-            if (m === except) return;
-            m.hidden = true;
-            var b = m.parentNode.querySelector('[data-action="more"]');
-            if (b) b.setAttribute('aria-expanded', 'false');
-        });
-    }
-    document.addEventListener('click', function(e) { if (!e.target.closest('.row-menu')) closeRowMenus(); });
-    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeRowMenus(); });
-    // Outcome stats panel: groups tracked applications by resume_id and shows
-    // counts per saved resume. Re-rendered any time renderApps() runs.
-    window.__renderResumePerf = function(appsArr) {
-        window.__lastApps = appsArr;
-        if (!Array.isArray(appsArr) || appsArr.length === 0) return;
-        var byResume = {};
-        appsArr.forEach(function(a) {
-            if (!a || !a.resume_id) return;
-            var b = byResume[a.resume_id] || (byResume[a.resume_id] = { total: 0, interview: 0, offer: 0, rejected: 0, ghosted: 0 });
-            b.total += 1;
-            if (a.status === 'interview') b.interview += 1;
-            else if (a.status === 'offer') b.offer += 1;
-            else if (a.status === 'rejected') b.rejected += 1;
-            else if (a.status === 'ghosted') b.ghosted += 1;
-        });
-        Object.keys(byResume).forEach(function(rid) {
-            var el = document.querySelector('[data-perf-for="' + rid + '"]');
-            if (!el) return;
-            var s = byResume[rid];
-            var parts = [s.total + ' app' + (s.total === 1 ? '' : 's')];
-            if (s.interview > 0) parts.push(s.interview + ' interview' + (s.interview === 1 ? '' : 's'));
-            if (s.offer > 0) parts.push(s.offer + ' offer' + (s.offer === 1 ? '' : 's'));
-            el.textContent = parts.join(' · ');
-            el.hidden = false;
-            // Highlight a winning resume: >=20% interview+offer rate with 3+ apps.
-            var hits = s.interview + s.offer;
-            var rate = s.total > 0 ? hits / s.total : 0;
-            el.classList.toggle('resume-row__perf--winner', s.total >= 3 && rate >= 0.2);
-        });
-    };
-    // One list, one data source: assets/saved-resumes.js draws the rows, the "N saved" pill, Browse all / Show fewer,
-    // select + delete + Undo, and the empty state (only when the server says there are none).
+    (function() { var l = document.getElementById('navAuthLink'); if (l && !l.dataset.auth) { l.firstChild ? l.firstChild.textContent = 'Account' : l.textContent = 'Account'; l.href = '/account.html'; l.dataset.auth = 'in'; } if (window.ATSAccountMenu) ATSAccountMenu.init(); })();
+    // ── SAVED RESUMES ─────────────────────────────────────────────────────
+    // One data source (assets/saved-resumes.js). The Resumes tab, the last resume and the jobs all draw from store.rows.
     var store = ATSSavedResumes.createStore(sb, user, resumesR);
-    if (!store.loaded) {
-        try { await store.refresh(); } catch (eList) { listEl.innerHTML = document.getElementById('resumesError').innerHTML; }
-    }
-    var ctl = ATSSavedResumes.mount({
-        store: store, listEl: listEl, pillEl: document.getElementById('resumeCountPill'),
-        retentionEl: document.getElementById('retentionNote'), moreBtn: document.getElementById('viewAllResumesBtn'),
-        esc: esc, fmtDate: fmtDate, emptyHtml: emptyResumeHtml,
-        onRender: function(st) {
-            document.getElementById('resumeCountPill').hidden = !st.total;
-            rememberShape({ rows: Math.min(st.rows.length, ATSSavedResumes.PREVIEW) });
-            if (window.__lastApps) window.__renderResumePerf(window.__lastApps);
+    if (!store.loaded) { try { await store.refresh(); } catch (eList) {} }
+    // CLAIMS_MATCH: Pro tailorings appear here. The $1 path delivers by email.
+    var words = {}, letterWords = {};      // the text of a resume and its letter, read when something needs them
+    async function readTexts(ids) {
+        ids = ids.filter(function(id, i) { return id && !(id in words) && ids.indexOf(id) === i; });
+        for (var at = 0; at < ids.length; at += 40) {
+            var part = ids.slice(at, at + 40), r = await quietly(sb.from('resumes').select('id, tailored_resume_text, cover_letter_text').in('id', part).eq('user_id', user.id));
+            if (r.error) throw r.error;
+            (r.data || []).forEach(function(x) { words[x.id] = x.tailored_resume_text || ''; letterWords[x.id] = x.cover_letter_text || ''; if (letterWords[x.id].trim()) letters[x.id] = true; });
         }
+    }
+    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: r.id in builderNames && (r.title || '').trim() === String(builderNames[r.id] || '').trim() ? false : undefined }); }
+
+    // The files are made fresh each time: a stored link stops working after 30 days (12-29).
+    var filesOf = {};
+    async function getFiles(id) {
+        if (filesOf[id]) return filesOf[id];
+        var r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: id, with_files: true, access_token: await packToken() }) });
+        var d = await r.json();
+        if (!d || d.error) throw d && d.error || new Error('no file');
+        return filesOf[id] = d;
+    }
+    async function downloadFile(id, format) {
+        var d = await getFiles(id), letter = /^letter-/.test(format), pdf = /pdf$/.test(format), b64 = d[(letter ? 'cover_' : 'resume_') + (pdf ? 'pdf' : 'docx') + '_base64'];
+        if (!b64) throw new Error('no file');
+        var names = ATSFileNames.forOrder(d), bytes = Uint8Array.from(atob(b64), function(c) { return c.charCodeAt(0); });
+        var a = document.createElement('a'), url = URL.createObjectURL(new Blob([bytes], { type: pdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+        a.href = url; a.download = names[letter ? 'cover_letter' : 'resume'][pdf ? 'pdf' : 'docx']; document.body.append(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
+        window.ATSAnalytics?.track('download', { tool: 'tailor', source: 'account', file_extension: pdf ? 'pdf' : 'docx' });
+    }
+    function editResume(id) { window.location.href = '/dashboard/edit/?id=' + encodeURIComponent(id); }
+
+    // The list and its window (assets/saved-resumes.js), made when the Resumes tab is first opened.
+    var resumeList = null, making = null;
+    function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
+    function makeResumes() {
+        return making = making || (async function() {
+            if (store.loaded) await readTexts(store.rows.slice(0, 40).map(function(r) { return r.id; })).catch(function() {});
+            var host = document.getElementById('resumeHost'); host.replaceChildren();
+            resumeList = ATSSavedResumes.mount(host, {
+                resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), plan: planFailed ? undefined : isPro ? 'pro' : 'free', failed: !store.loaded,
+                open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
+                rename: async function(id, name) {
+                    var r = await sb.from('resumes').update({ title: name }).eq('id', id).eq('user_id', user.id).select('id');
+                    if (r.error || !(r.data && r.data.length)) return { error: r.error || 'not saved' };
+                    var row = store.find(id); if (row) row.title = name; if (jobsPage) jobsPage.refresh();
+                },
+                remove: async function(ids) { var a = await store.remove(ids); await jobStore.reload().catch(function() {}); return a; },
+                restore: async function(a) { var b = await store.restore(a.backup, a.links); await jobStore.reload().catch(function() {}); return b; },
+                retry: function() { window.location.reload(); }
+            });
+            store.onChange(paintResumes); document.getElementById('retentionNote').hidden = planFailed || !store.total;
+            readTexts(store.rows.map(function(r) { return r.id; })).then(paintResumes, function() {});
+        })();
+    }
+    function paintResumes() {
+        if (jobsPage) jobsPage.refresh();
+        if (resumeList) { resumeList.update({ resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), failed: !store.loaded }); document.getElementById('retentionNote').hidden = planFailed || !store.total; }
+    }
+    document.addEventListener('atshack:tab', function(e) { if (e.detail === 'resumes') makeResumes(); });
+    async function showResume(id) { window.location.hash = '#resumes'; await makeResumes(); resumeList.open(id); }
+
+    // ── TAILOR, FROM A JOB OR A RESUME ─────────────────────────────────────
+    // The browser-only handover the grader and the Builder use (assets/handoff-store.js); /tailor/ takes it once. What it is for is noted here,
+    // on this device, so the finished resume can be put with its job on the next visit (jobs without a match are asked about, never guessed).
+    var ORDERS = 'atsJobOrders', ORDER_DAYS = 14;
+    function readOrders() { try { var v = JSON.parse(localStorage.getItem(ORDERS) || 'null'); return v && v.user === user.id && Array.isArray(v.list) ? v.list.filter(function(x) { return Date.now() - x.at < ORDER_DAYS * 86400000; }) : []; } catch (e) { return []; } }
+    function writeOrders(list) { try { if (list.length) localStorage.setItem(ORDERS, JSON.stringify({ user: user.id, list: list.slice(-20) })); else localStorage.removeItem(ORDERS); } catch (e) {} }
+    async function startTailor(x) {
+        try {
+            var last = lastResume(), from = x.resume || (x.job && x.job.resumeId) || (last && last.id), posting = (x.posting || (x.job ? x.job.posting : '') || '').trim();
+            if (from) await readTexts([from]);
+            var text = (from && words[from] || '').trim();
+            if (x.resume && !text) return ATSFail.box('This saved resume has no text in it. Open it with Edit, or start from a file on the Tailor page.', 'There is nothing to carry over.');
+            if (posting.length < 50) posting = '';
+            if (x.job) writeOrders(readOrders().filter(function(o) { return o.job !== x.job.id; }).concat({ job: x.job.id, at: Date.now(), had: x.job.resumeId || '' }));
+            if (text || posting) await ATSHandoff.putTailor({ source: 'account', mode: 'tailor', resumeText: text, job: posting, at: Date.now() });
+            window.location.href = '/tailor/';
+        } catch (e) { ATSFail.box(ATSFriendlyError(e, 'openResume')); }
+    }
+    var refused = {};
+    function bringResumesHome() {
+        if (!canUse || !store.loaded || jobStore.failed) return;
+        var orders = readOrders(), left = [], questions = [], known = store.rows.map(function(r) { return Object.assign({ built: r.id in builderNames }, r); });
+        orders.forEach(function(o) {
+            var j = jobStore.get(o.job); if (!j) return;                           // the job is gone
+            if ((j.resumeId || '') !== (o.had || '')) return;                      // it already has its new resume
+            var hit = ATSJobs.model.resumeFor(o, j, known.filter(function(r) { return (o.no || []).indexOf(r.id) < 0; }), jobStore.jobs());
+            if (!hit) return left.push(o);
+            if (hit.sure) return link(o, j, hit.resume, true);
+            left.push(o);
+            questions.push({ job: j, resume: hit.resume, yes: function() { link(o, j, hit.resume); }, no: function() { writeOrders(readOrders().map(function(x) { return x.job === o.job ? Object.assign({}, x, { no: (x.no || []).concat(hit.resume.id) }) : x; })); bringResumesHome(); } });
+        });
+        writeOrders(left); jobsPage.ask(questions.filter(function(q, i) { return questions.findIndex(function(z) { return z.resume.id === q.resume.id; }) === i; }));
+        function link(o, j, r, told) {
+            jobStore.save(j.id, { resumeId: r.id }).then(function() {
+                writeOrders(readOrders().filter(function(x) { return x.job !== j.id; }));
+                readTexts([r.id]).then(jobsPage.refresh, function() {});
+                say('Your tailored resume is now with ' + ATSJobs.model.nameOf(j) + '.', [['Undo', function() { jobStore.save(j.id, { resumeId: o.had || '' }).catch(function() {}); writeOrders(readOrders().concat(Object.assign({}, o, { no: (o.no || []).concat(r.id) }))); }]]);
+                if (!told) bringResumesHome();
+            }, function(e) { writeOrders(readOrders().filter(function(x) { return x.job !== j.id; }).concat(o)); say('The resume was not put with the job yet. ' + ATSFriendlyError(e, 'save'), [['Try again', function() { link(o, j, r, told); }]]); });
+        }
+    }
+    // back on this tab after an order in another one, or with the browser's Back button
+    async function lookAgain() { if (!readOrders().length) return; try { await store.refresh(); paintResumes(); bringResumesHome(); } catch (e) {} }
+
+    // ── GETTING STARTED ───────────────────────────────────────────────────
+    // Real state only. Graded: the grader notes it on the account when a signed-in person gets a score (assets/grade-who.js). Tailored: a finished
+    // order, or a saved resume made for a job. Letter: a saved cover letter. When a read failed the list stays away: unknown is not "not done".
+    function stepsOff() {
+        try { if (localStorage.getItem('atsStepsOff') === user.id) return true; } catch (e) {}
+        return !!(user.user_metadata && user.user_metadata.dash_steps_off);
+    }
+    function setStepsOff(on) {
+        user.user_metadata = Object.assign({}, user.user_metadata, { dash_steps_off: on });
+        try { if (on) localStorage.setItem('atsStepsOff', user.id); else localStorage.removeItem('atsStepsOff'); } catch (e) {}
+        quietly(sb.auth.updateUser({ data: { dash_steps_off: on } }));   // on the account too, so it stays away on every device
+    }
+    function stepsDone() {
+        return { grade: !!(user.user_metadata && user.user_metadata.graded_at),
+            tailor: lifetimeCount > 0 || store.rows.some(function(r) { return !(r.id in builderNames) && (r.target_role || r.target_company); }),
+            letter: store.rows.some(function(r) { return letters[r.id]; }) };
+    }
+    // In the place of the list, until there is a job, every step is done, or the person hides them.
+    function stepsOn() { return store.loaded && !totalSessionsR.error && !lettersR.error && !builderR.error && !stepsOff() && !jobStore.jobs().length && !jobStore.failed && !(planFailed && !isPro); }
+    function paintSteps() {
+        var part = document.getElementById('stepsPart'), on = stepsOn(), done = on && stepsDone();
+        if (on && done.grade && done.tailor && done.letter) { setStepsOff(true); on = false; }
+        part.hidden = !on;
+        if (!on) return;
+        var steps = [
+            ['grade', 'Grade your resume', 'Free. See your score and what to fix first.', '/resume-grader.html', 'Grade it'],
+            ['tailor', 'Tailor it to a job', 'Paste a posting above. You get a PDF and a Word file for that job.', '', ''],
+            ['letter', 'Add a cover letter', isPro ? 'Turn it on when you tailor. It is part of Pro.' : 'Turn it on when you tailor. It adds $0.50.', '', '']
+        ], next = steps.filter(function(s) { return !done[s[0]]; })[0];
+        document.getElementById('stepsList').innerHTML = steps.map(function(s, i) {
+            var ok = done[s[0]];
+            return '<li class="step' + (ok ? ' step--done' : '') + '" data-step="' + s[0] + '"><span class="step__mark" aria-hidden="true">' + (ok ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>' : i + 1) + '</span>'
+                + '<span class="step__text"><strong>' + s[1] + '</strong>' + (ok ? '<span>Done</span>' : '<span>' + s[2] + '</span>') + '</span>'
+                + (ok || !s[3] ? '' : '<a class="job-btn' + (s === next ? ' job-btn--main' : '') + '" href="' + s[3] + '">' + s[4] + '</a>') + '</li>';
+        }).join('');
+    }
+    document.getElementById('stepsHide').addEventListener('click', function() {
+        setStepsOff(true); jobsPage.draw(); keepHeights();
+        say('The list is hidden.', [['Undo', function() { setStepsOff(false); jobsPage.draw(); keepHeights(); }]]);
     });
+
+    // ── JOBS (assets/jobs.js holds them, assets/jobs-page.js draws them) ──────────────────────────────────────────────
+    // One line at the bottom of the screen says what just happened and offers Undo. It moves nothing on the page.
+    var toast = document.getElementById('toast'), toastTimer = null;
+    function say(text, actions) {
+        clearTimeout(toastTimer);
+        toast.replaceChildren();
+        var p = document.createElement('span'); p.textContent = text; toast.append(p);
+        (actions || []).forEach(function(a) {
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = a[0];
+            b.onclick = function() { quiet(); a[1](); };
+            toast.append(b);
+        });
+        toast.classList.add('is-on');
+        wait();
+        function wait() { clearTimeout(toastTimer); toastTimer = setTimeout(function() { if (toast.matches(':hover') || toast.contains(document.activeElement)) wait(); else quiet(); }, actions && actions.length ? 10000 : 4000); }
+    }
+    function quiet() { clearTimeout(toastTimer); toast.classList.remove('is-on'); toast.replaceChildren(); }
+    var canUse = ATSJobs.canUse(isPro) && !(planFailed && !isPro && !ATSJobs.canUse(false));
+    var jobStore = ATSJobs.createStore({ sb: sb, user: user, rows: jobsR && jobsR.rows, error: jobsR && jobsR.error });
+    function lastResume() { return store.rows[0] || null; }
+    readTexts([lastResume() && lastResume().id]).catch(function() {});
+    jobsPage = ATSJobsPage.mount({
+        store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
+        profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
+        texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
+        hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
+        price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ', $1'; },
+        cost: function() { return planFailed ? '' : isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; },
+        files: getFiles, tailor: startTailor, show: showResume, download: downloadFile, edit: editResume, plan: function() { window.location.hash = '#plan'; }, fmtDate: fmtDate, say: say,
+        steps: { on: stepsOn, draw: paintSteps }
+    });
+    jobStore.onChange(function() { if (resumeList) resumeList.update({ jobs: jobLinks() }); setTimeout(keepHeights); });
+
+    // ── JOBS FOR YOU (assets/job-feed.js) ──────────────────────────────────
+    // The server's switch decides if the tab is there at all. No answer or "off": the page is exactly as it was.
+    // window.ATS_JOB_FEED (auth-config.js) is not set until that server function exists: without it nothing is loaded and nothing is asked.
+    if (window.ATS_JOB_FEED) (async function() {
+        var root = document.documentElement, was = root.hasAttribute('data-feed'), feed = null;
+        async function ask(body) {
+            var s = await sb.auth.getSession(), token = s.data && s.data.session && s.data.session.access_token;
+            var r = await fetch(window.SUPABASE_URL + '/functions/v1/job-feed', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: window.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+            return r.json();
+        }
+        function on(yes, total) {
+            try { if (yes) localStorage.setItem('atsJobFeed', 'on'); else localStorage.removeItem('atsJobFeed'); } catch (e) {}
+            if (yes) root.setAttribute('data-feed', ''); else root.removeAttribute('data-feed');
+            if (total !== undefined) document.getElementById('feedCount').textContent = total ? total.toLocaleString('en-US') : '';
+            if (!yes) window.ATSDashTabs.again();
+        }
+        function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
+        var state = null; try { state = await ask({ action: 'status' }); } catch (e) {}
+        if (!state || !state.ok ? !was : !state.on) return on(false);        // a visit without an answer keeps the tab only for someone who had it: the tab then says what failed
+        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230w'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230w'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
+        feed = ATSJobFeed.mount({
+            host: document.getElementById('feedView'), ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
+            text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, files: getFiles, names: function(d) { return ATSFileNames.forOrder(d); },
+            profile: function() { var n = (profile && profile.display_name || '').trim().split(/\s+/), p = { email: user.email || '' }; if (n.length === 2) { p.firstName = n[0]; p.lastName = n[1]; } return p; },
+            store: canUse && !jobStore.failed ? jobStore : null,
+            price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },
+            cost: function() { return isPro && proLeft > 0 && !planFailed ? proLeft + ' of 50 left this month' : ''; },
+            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say
+        });
+        on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); });
+        if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
+        open();
+    })();
+
+    // The height of each part, kept for the next visit's outline. Only in the plain state a visit opens in.
+    function keepHeights() {
+        requestAnimationFrame(function() {
+            if (document.getElementById('dashboard').classList.contains('is-loading') || window.ATSDashTabs.name() !== 'jobs' || !jobsPage.plain()) return;
+            var h = {};
+            document.querySelectorAll('[data-part]').forEach(function(p) { h[p.dataset.part] = Math.round(p.getBoundingClientRect().height * 100) / 100; });
+            rememberShape({ v: 2, w: window.innerWidth, h: h, due: ATSJobs.model.nextDue(jobStore.jobs(), ATSDate.today()) });
+        });
+    }
+    document.addEventListener('atshack:tab', keepHeights);
     revealDashboard();
+    jobsPage.route();
+    performance.mark('jobs-shown');
+    if (window.ATSDashTabs.name() === 'resumes') makeResumes();
+    window.ATSDashLandApi();
+    bringResumesHome();
+    jobsPage.warm(); setTimeout(keepHeights, 60); setTimeout(keepHeights, 1500);
+    window.addEventListener('pageshow', function(e) { if (e.persisted) lookAgain(); });
+    document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') { lookAgain(); jobsPage.draw(); } });
 
     if (upgradeFailed) {
         var banner = document.getElementById('upgradeFailBanner');
@@ -1458,73 +1349,16 @@
         res.error ? ATSFail.box(ATSFriendlyError(res.error, 'password')) : ATSFail.box('Use the new one next time you sign in.', 'Password updated.');
     });
 
-    function escTxt(s) { if (s && typeof s === 'object') { var a = s.title || s.text || s.name || s.label || s.skill || s.issue || s.message || s.headline || ''; var b = s.description || s.detail || s.why || ''; s = (a && b) ? a + ': ' + b : (a || b || ''); } return s == null ? '' : s; }
-    function esc(s) { var d = document.createElement('div'); d.textContent = escTxt(s); return d.innerHTML; }
+    function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
 
-    // Compact ATS gap report card, used on the modal and (mirrored) on the
-    // success page. Returns an HTML string ready to inject. Pass null to
-    // render the loading skeleton.
-    function renderAtsCard(rep) {
-        if (!rep) {
-            return '<div class="ats-card ats-card--loading">'
-                +   '<div class="ats-card__head"><div class="ats-card__score ats-card__score--loading"><span class="ats-card__score-value">&hellip;</span><span class="ats-card__score-label">scoring</span></div>'
-                +   '<p class="ats-card__summary">Analyzing how this resume matches the job posting&hellip;</p></div>'
-                + '</div>';
-        }
-        if (typeof rep.score !== 'number') return '';
-        var sc = rep.score;
-        var cls = sc >= 80 ? 'ats-card__score--good' : sc >= 60 ? 'ats-card__score--ok' : 'ats-card__score--low';
-        function chips(arr, kind) {
-            if (!arr || !arr.length) return '<span class="ats-chip ats-chip--empty">--</span>';
-            return arr.map(function(s) { return '<span class="ats-chip ats-chip--' + kind + '">' + esc(s) + '</span>'; }).join('');
-        }
-        var underHtml = '';
-        if (Array.isArray(rep.skills_underused) && rep.skills_underused.length) {
-            underHtml = '<div class="ats-card__row"><h5>Underused</h5><div class="ats-chips">'
-                + rep.skills_underused.map(function(o) {
-                    return '<span class="ats-chip ats-chip--warn" title="JD mentions ' + (o.jd_count||0) + 'x, your resume ' + (o.resume_count||0) + 'x">' + esc(o.skill || '') + ' <span class="ats-chip__count">' + (o.resume_count||0) + '/' + (o.jd_count||0) + '</span></span>';
-                }).join('') + '</div></div>';
-        }
-        var recsHtml = '';
-        if (Array.isArray(rep.recommendations) && rep.recommendations.length) {
-            recsHtml = '<div class="ats-card__recs"><h5>Quick wins</h5><ol>' + rep.recommendations.map(function(r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>';
-        }
-        return '<div class="ats-card">'
-            + '<div class="ats-card__head">'
-            +   '<div class="ats-card__score ' + cls + '"><span class="ats-card__score-value">' + sc + '</span><span class="ats-card__score-label">ATS match</span></div>'
-            +   '<p class="ats-card__summary">' + esc(rep.summary || '') + '</p>'
-            + '</div>'
-            + '<div class="ats-card__body">'
-            +   '<div class="ats-card__row"><h5>Matched</h5><div class="ats-chips">' + chips(rep.skills_matched, 'good') + '</div></div>'
-            +   '<div class="ats-card__row"><h5>Missing</h5><div class="ats-chips">' + chips(rep.skills_missing, 'bad') + '</div></div>'
-            +   underHtml
-            + '</div>'
-            + recsHtml
-            + '</div>';
-    }
-
-    // Render markdown-ish resume text as the same paper-style HTML the
-    // success page uses, so the modal preview matches the actual output.
-
-    // ── RESUME VIEWER (carousel) ───────────────────────────────────────────
+    // ── THE WINDOW FOR 10-PACK CODES ──────────────────────────────────────
     var modal = document.getElementById('resumeModal');
     var modalBody = document.getElementById('modalBody');
-    modalBody.addEventListener('click', function(event) {
-        var link = event.target.closest('.modal__dl[download]');
-        if (link) window.ATSAnalytics?.track('download', {
-            tool: 'tailor', source: 'account', file_extension: /PDF/i.test(link.textContent) ? 'pdf' : 'docx'
-        });
-    });
     var modalTitle = document.getElementById('modalTitle');
     var modalDate = document.getElementById('modalDate');
-    var modalRenameBtn = document.getElementById('modalRenameBtn');
-
-    // Viewer state: one resume at a time, picked from the list (the list itself lives in assets/saved-resumes.js).
-    var currentId = null;
-    var resumeContentCache = {};
 
     function openModal() { modal.hidden = false; document.body.style.overflow = 'hidden'; }
-    function closeModal() { modal.querySelector('.modal__panel').classList.remove('modal__panel--pack'); modal.hidden = true; document.body.style.overflow = ''; currentId = null; modalRenameBtn.hidden = true; modalTitle.dataset.editing = ''; }
+    function closeModal() { modal.hidden = true; document.body.style.overflow = ''; }
 
     modal.addEventListener('click', function(e) {
         if (e.target.dataset && e.target.dataset.close) closeModal();
@@ -1533,747 +1367,7 @@
         if (modal.hidden) return;
         if (e.key === 'Escape') closeModal();
     });
-
-    async function openResume(id) {
-        var meta = store.find(id);
-        if (!meta) return;
-        currentId = id;
-        var title = meta.title || [meta.target_role, meta.target_company].filter(Boolean).join(' at ') || 'Resume';
-        modalTitle.textContent = title;
-        modalTitle.dataset.editing = '';
-        modalRenameBtn.hidden = false;
-        modalRenameBtn.textContent = 'Rename';
-        modalDate.textContent = meta.created_at ? fmtDate(meta.created_at) : '';
-        modalBody.innerHTML = '<div class="account-loading" style="padding:2rem 0;"><div class="spinner-large"></div><p>Loading&hellip;</p></div>';
-        if (modal.hidden) openModal();
-
-        var data = resumeContentCache[meta.id];
-        if (!data) {
-            try {
-                var r = await sb.from('resumes')
-                    .select('id, resume_text:tailored_resume_text, cover_letter_text')
-                    .eq('id', meta.id)
-                    .eq('user_id', user.id)
-                    .maybeSingle();
-                if (r.error || !r.data) { modalBody.innerHTML = '<p style="color:var(--ink-2);">Could not load this resume.</p>'; return; }
-                data = r.data;
-                resumeContentCache[meta.id] = data;
-            } catch(eFetch) {
-                modalBody.innerHTML = '<p style="color:var(--ink-2);">Could not load this resume. Try again.</p>';
-                return;
-            }
-        }
-        // If user advanced before fetch finished, ignore.
-        if (currentId !== id) return;
-        renderResumeView(data);
-
-        // The files are made fresh each time: a stored link stops working after 30 days (12-29).
-        if (!data.resume_pdf_base64 && !data._filesPending) {
-            data._filesPending = true;
-            fetch(WEBHOOK, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: meta.id, with_files: true, access_token: await packToken() })
-            }).then(function(r) { return r.json(); }).then(function(full) {
-                data._filesPending = false;
-                if (!full) return;
-                if (full.error) {
-                    if (!modal.hidden && currentResumeId === meta.id) {
-                        var dlRow = modalBody.querySelector('.modal__downloads');
-                        if (dlRow) dlRow.textContent = ATSFriendlyError(full.error, 'download');
-                    }
-                    return;
-                }
-                Object.assign(data, full);
-                if (currentResumeId === meta.id) applyDownloadFiles(data);
-            }).catch(function() {
-                data._filesPending = false;
-                var dlRow = !modal.hidden && currentResumeId === meta.id && modalBody.querySelector('.modal__downloads');
-                if (dlRow) dlRow.textContent = 'Your files did not load. Close this resume and open it again.';
-            });
-        }
-    }
-
-    // The real pages of the saved file, drawn when it has been made again; a quiet sheet until then (paper.js).
-    function showSavedPages(d, waiting) {
-        [['savedPaper', d.resume_pdf_base64, d.resume_text, 'Your saved resume'], ['savedLetter', d.cover_pdf_base64, d.cover_letter_text, 'Your cover letter']].forEach(function(x) {
-            var host = document.getElementById(x[0]);
-            if (!host) return;
-            if (waiting && !x[1]) ATSPaper.wait(host, { text: '' });
-            else ATSPaper.pages(host, { pdf: x[1], text: x[2], label: x[3] });
-        });
-    }
-
-    function applyDownloadFiles(d) {
-        var dlRow = modalBody.querySelector('.modal__downloads');
-        if (!dlRow) return;
-        var names = ATSFileNames.forOrder(d);
-        var html = ''
-            + dlButton('Resume PDF', d.resume_pdf_base64, 'application/pdf', names.resume.pdf)
-            + dlButton('Resume DOCX', d.resume_docx_base64, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.resume.docx)
-            + dlButton('Cover PDF', d.cover_pdf_base64, 'application/pdf', names.cover_letter.pdf)
-            + dlButton('Cover DOCX', d.cover_docx_base64, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.cover_letter.docx);
-        dlRow.innerHTML = html || '<span class="modal__dl modal__dl--empty">No downloads available.</span>';
-        showSavedPages(d);
-    }
-
-    function applyAtsReport(rep) {
-        var slot = modalBody.querySelector('.ats-slot');
-        if (!slot) return;
-        slot.innerHTML = renderAtsCard(rep);
-    }
-
-    listEl.addEventListener('click', async function(e) {
-        var row = e.target.closest('[data-resume-id]');
-        if (!row) return;
-        if (e.target.closest('.resume-row__check')) return; // the select tick box belongs to the list (assets/saved-resumes.js)
-        var actionBtn = e.target.closest('[data-action]');
-        var action = actionBtn ? actionBtn.dataset.action : 'open';
-        var rid = row.dataset.resumeId;
-        if (action === 'more') {
-            e.preventDefault();
-            var menu = actionBtn.parentNode.querySelector('.row-menu__list');
-            closeRowMenus(menu);
-            menu.hidden = !menu.hidden;
-            actionBtn.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
-            if (!menu.hidden) menu.querySelector('button').focus();
-            return;
-        }
-        closeRowMenus();
-        if (action === 'edit') return; // plain link to the editor
-        e.preventDefault();
-        if (action === 'rename') {
-            startRowRename(row, rid);
-        } else if (action === 'delete') {
-            ctl.askRow(row, rid);
-        } else {
-            openResume(rid);
-        }
-    });
-
-    function startRowRename(row, rid) {
-        if (row.dataset.editing === '1') return;
-        row.dataset.editing = '1';
-        var titleSpan = row.querySelector('.resume-row__title');
-        var openBtn = row.querySelector('.resume-row__open');
-        var actions = row.querySelector('.resume-row__actions');
-        var current = titleSpan.textContent;
-        var input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'resume-row__title-input';
-        input.maxLength = 120;
-        input.value = current;
-        // disable the row's open button click while editing
-        openBtn.disabled = true;
-        titleSpan.replaceWith(input);
-        // swap actions to Save / Cancel
-        var origActions = actions.innerHTML;
-        actions.innerHTML = '<button type="button" class="resume-row__btn" data-action="row-rename-save">Save</button>'
-            + '<button type="button" class="resume-row__btn" data-action="row-rename-cancel">Cancel</button>';
-
-        input.focus();
-        input.select();
-
-        var done = false;
-        function finish(commit) {
-            if (done) return;
-            done = true;
-            var newTitle = (input.value || '').trim();
-            row.dataset.editing = '';
-            openBtn.disabled = false;
-            actions.innerHTML = origActions;
-            var span = document.createElement('span');
-            span.className = 'resume-row__title';
-            input.replaceWith(span);
-            if (!commit || !newTitle || newTitle === current) {
-                span.textContent = current;
-                return;
-            }
-            span.textContent = newTitle;
-            // local cache update
-            var meta = store.find(rid);
-            if (meta) meta.title = newTitle;
-            sb.from('resumes')
-                .update({ title: newTitle })
-                .eq('id', rid)
-                .eq('user_id', user.id)
-                .then(function(res) {
-                    if (res && res.error) {
-                        ATSFail.box(ATSFriendlyError(res.error, 'rename'));
-                        span.textContent = current;
-                        if (meta) meta.title = current;
-                    }
-                })
-                .catch(function() {
-                    ATSFail.box('Try again in a minute.', 'The new name wasn’t saved.');
-                    span.textContent = current;
-                    if (meta) meta.title = current;
-                });
-        }
-        input.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') { e.preventDefault(); finish(true); }
-            else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
-            e.stopPropagation();
-        });
-        input.addEventListener('blur', function() {
-            // allow click on Save/Cancel buttons to win the race
-            setTimeout(function() { if (!done) finish(true); }, 150);
-        });
-        actions.addEventListener('click', function handler(e) {
-            var b = e.target.closest('[data-action]');
-            if (!b) return;
-            if (b.dataset.action === 'row-rename-save') finish(true);
-            else if (b.dataset.action === 'row-rename-cancel') finish(false);
-        });
-    }
-
-    // ── RENAME ────────────────────────────────────────────────────────────
-    function startRename() {
-        if (!currentId) return;
-        if (modalTitle.dataset.editing === '1') return;
-        var meta = store.find(currentId);
-        if (!meta) return;
-        var current = meta.title || [meta.target_role, meta.target_company].filter(Boolean).join(' at ') || '';
-        modalTitle.dataset.editing = '1';
-        modalTitle.innerHTML = '';
-        var input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'modal__title-input';
-        input.maxLength = 120;
-        input.value = current;
-        modalTitle.appendChild(input);
-        input.focus();
-        input.select();
-        modalRenameBtn.textContent = 'Save';
-
-        var done = false;
-        function finish(commit) {
-            if (done) return;
-            done = true;
-            var newTitle = (input.value || '').trim();
-            modalTitle.dataset.editing = '';
-            modalRenameBtn.textContent = 'Rename';
-            if (!commit || !newTitle || newTitle === current) {
-                modalTitle.textContent = current || 'Resume';
-                return;
-            }
-            modalTitle.textContent = newTitle;
-            // optimistic update locally
-            meta.title = newTitle;
-            var listRow = listEl.querySelector('[data-resume-id="' + meta.id + '"] .resume-row__title');
-            if (listRow) listRow.textContent = newTitle;
-            // persist
-            sb.from('resumes')
-                .update({ title: newTitle })
-                .eq('id', meta.id)
-                .eq('user_id', user.id)
-                .then(function(res) {
-                    if (res && res.error) {
-                        ATSFail.box(ATSFriendlyError(res.error, 'rename'));
-                        meta.title = current;
-                        modalTitle.textContent = current || 'Resume';
-                        if (listRow) listRow.textContent = current || 'Untitled resume';
-                    }
-                })
-                .catch(function() {
-                    ATSFail.box('Try again in a minute.', 'The new name wasn’t saved.');
-                    meta.title = current;
-                    modalTitle.textContent = current || 'Resume';
-                    if (listRow) listRow.textContent = current || 'Untitled resume';
-                });
-        }
-        input.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') { e.preventDefault(); finish(true); }
-            else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
-            e.stopPropagation();
-        });
-        input.addEventListener('blur', function() { finish(true); });
-    }
-    modalRenameBtn.addEventListener('click', function() {
-        if (modalTitle.dataset.editing === '1') {
-            var inp = modalTitle.querySelector('input');
-            if (inp) inp.blur();
-        } else {
-            startRename();
-        }
-    });
-
-    function dlButton(label, base64, mime, filename) {
-        if (!base64) return '';
-        return '<a class="modal__dl" href="data:' + mime + ';base64,' + base64 + '" download="' + esc(filename) + '">' + esc(label) + '</a>';
-    }
-    function dlPending(label) {
-        return '<span class="modal__dl modal__dl--pending">' + esc(label) + ' &middot; preparing&hellip;</span>';
-    }
-
-    var currentResumeId = null;
-
-    function renderResumeView(d) {
-        currentResumeId = d.id;
-        var names = ATSFileNames.forOrder(d);
-        // If files are already cached, render real download links; otherwise
-        // render "preparing…" placeholders that get swapped in by
-        // applyDownloadFiles() when the background render returns.
-        var hasFiles = !!(d.resume_pdf_base64 || d.resume_docx_base64);
-        var dlRow;
-        if (hasFiles) {
-            dlRow = '<div class="modal__downloads">'
-                + dlButton('Resume PDF', d.resume_pdf_base64, 'application/pdf', names.resume.pdf)
-                + dlButton('Resume DOCX', d.resume_docx_base64, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.resume.docx)
-                + dlButton('Cover PDF', d.cover_pdf_base64, 'application/pdf', names.cover_letter.pdf)
-                + dlButton('Cover DOCX', d.cover_docx_base64, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.cover_letter.docx)
-                + '</div>';
-        } else {
-            dlRow = '<div class="modal__downloads">'
-                + dlPending('Resume PDF')
-                + dlPending('Resume DOCX')
-                + (d.cover_letter_text ? dlPending('Cover PDF') : '')
-                + (d.cover_letter_text ? dlPending('Cover DOCX') : '')
-                + '</div>';
-        }
-        var resumeBlock = d.resume_text
-            ? '<div class="modal__paper" id="savedPaper"></div>'
-            : '<p style="color:var(--ink-2);">No resume content saved.</p>';
-        var coverBlock = d.cover_letter_text
-            ? '<h3 class="modal__section-title">Cover letter</h3><div class="modal__paper" id="savedLetter"></div>'
-            : '';
-        var deleteBlock = '<div class="modal__danger"><button type="button" class="modal__delete" id="modalDeleteBtn">Delete this resume</button></div>';
-        modalBody.innerHTML = dlRow + resumeBlock + coverBlock + deleteBlock;
-        showSavedPages(d, !hasFiles);
-
-        var dangerBlock = modalBody.querySelector('.modal__danger');
-        var deleteBtn = document.getElementById('modalDeleteBtn');
-
-        function restoreDeleteButton() {
-            dangerBlock.innerHTML = '<button type="button" class="modal__delete" id="modalDeleteBtn">Delete this resume</button>';
-            document.getElementById('modalDeleteBtn').addEventListener('click', showConfirmation);
-        }
-
-        async function performDelete() {
-            if (!currentResumeId) return;
-            var confirmBtn = document.getElementById('modalConfirmDelete');
-            var cancelBtn = document.getElementById('modalCancelDelete');
-            confirmBtn.disabled = true;
-            cancelBtn.disabled = true;
-            confirmBtn.textContent = 'Deleting…';
-            var gone = currentResumeId;
-            var r = await ctl.deleteIds([gone]);   // same delete as the list: server answer, list refills, Undo offered
-            delete resumeContentCache[gone];
-            if (r && r.deleted && r.deleted.indexOf(gone) >= 0) closeModal();
-            else restoreDeleteButton();
-        }
-
-        function showConfirmation() {
-            dangerBlock.innerHTML =
-                '<div class="modal__confirm">'
-                +   '<p class="modal__confirm-text">Delete this resume? This can\'t be undone.</p>'
-                +   '<div class="modal__confirm-actions">'
-                +     '<button type="button" class="modal__cancel" id="modalCancelDelete">Cancel</button>'
-                +     '<button type="button" class="modal__delete" id="modalConfirmDelete">Yes, delete</button>'
-                +   '</div>'
-                + '</div>';
-            document.getElementById('modalCancelDelete').addEventListener('click', restoreDeleteButton);
-            document.getElementById('modalConfirmDelete').addEventListener('click', performDelete);
-        }
-
-        deleteBtn.addEventListener('click', showConfirmation);
-    }
-
-    // ── APPLICATIONS TRACKER (Pro feature) ────────────────────────────────
-    var appsPaywall = document.getElementById('appsPaywall');
-    var appsActive = document.getElementById('appsActive');
-    var appsListEl = document.getElementById('appsList');
-    var appsEmpty = document.getElementById('appsEmpty');
-    var appsErrorEl = document.getElementById('appsError');
-    var appsAddBtn = document.getElementById('appsAddBtn');
-    var appsModal = document.getElementById('appsModal');
-    var appsForm = document.getElementById('appsForm');
-    var appsModalTitle = document.getElementById('appsModalTitle');
-    var appsSaveBtn = document.getElementById('appsSaveBtn');
-    var appsDeleteBtn = document.getElementById('appsDeleteBtn');
-    var appsFollowUpPill = document.getElementById('appsFollowUpPill');
-    var appsPaywallUpgrade = document.getElementById('appsPaywallUpgrade');
-
-    if (!isPro) {
-        appsPaywall.hidden = false;
-        appsPaywallUpgrade.addEventListener('click', function() { planCta.click(); });
-    } else {
-        appsActive.hidden = false;
-        var apps = [];
-        var editingId = null;
-
-        function statusLabel(s) {
-            return ({ applied:'Applied', interview:'Interview', offer:'Offer', rejected:'Rejected', ghosted:'Ghosted', withdrawn:'Withdrawn' })[s] || s;
-        }
-        function dueText(iso) {
-            if (!iso) return '';
-            var d = ATSDate.parse(iso); d.setHours(0,0,0,0);
-            var t = new Date(); t.setHours(0,0,0,0);
-            var days = Math.round((d.getTime() - t.getTime()) / 86400000);
-            if (days < 0) return Math.abs(days) + 'd overdue';
-            if (days === 0) return 'due today';
-            if (days === 1) return 'due tomorrow';
-            return 'in ' + days + 'd';
-        }
-        function isoDate(iso) {
-            return ATSDate.format(iso);
-        }
-        function relativeApplied(iso) {
-            if (!iso) return '';
-            var d = ATSDate.parse(iso); d.setHours(0,0,0,0);
-            var t = new Date(); t.setHours(0,0,0,0);
-            var days = Math.round((t.getTime() - d.getTime()) / 86400000);
-            if (days <= 0) return 'applied today';
-            if (days === 1) return 'applied 1 day ago';
-            if (days < 14) return 'applied ' + days + ' days ago';
-            if (days < 30) return 'applied ' + Math.round(days / 7) + ' weeks ago';
-            return 'applied ' + fmtDate(ATSDate.parse(iso));
-        }
-        function followupKind(a) {
-            // returns null | 'first' | 'overdue' | 'ghosted'
-            if (a.status !== 'applied') return null;
-            var appliedAt = a.applied_at ? ATSDate.parse(a.applied_at) : null;
-            if (!appliedAt) return null;
-            var t = new Date(); t.setHours(0,0,0,0);
-            appliedAt.setHours(0,0,0,0);
-            var days = Math.round((t.getTime() - appliedAt.getTime()) / 86400000);
-            // honor explicit follow_up_at if set and past/today
-            if (a.follow_up_at) {
-                var f = ATSDate.parse(a.follow_up_at); f.setHours(23,59,59,999);
-                if (f.getTime() <= Date.now()) return days >= 14 ? 'ghosted' : 'overdue';
-                return null;
-            }
-            if (days >= 14) return 'ghosted';
-            if (days >= 7) return 'first';
-            return null;
-        }
-        function appRowHtml(a) {
-            var due = a.follow_up_at ? dueText(a.follow_up_at) : '';
-            var dueAlert = !!due && (due.indexOf('overdue') !== -1 || due === 'due today' || due === 'due tomorrow');
-            var rel = relativeApplied(a.applied_at);
-            var kind = followupKind(a);
-            var fuBtn = '';
-            if (kind === 'first') fuBtn = '<button type="button" class="apps-row__followup" data-followup="' + esc(a.id) + '" data-followup-type="post_application">Follow-up templates</button>';
-            else if (kind === 'overdue') fuBtn = '<button type="button" class="apps-row__followup apps-row__followup--alert" data-followup="' + esc(a.id) + '" data-followup-type="post_application">Follow-up templates</button>';
-            else if (kind === 'ghosted') fuBtn = '<button type="button" class="apps-row__followup apps-row__followup--alert" data-followup="' + esc(a.id) + '" data-followup-type="ghosted_check_in">Check in</button>';
-            return '<div class="apps-row" data-app-id="' + a.id + '">'
-                + '<div class="apps-row__main">'
-                +   '<span class="apps-row__title">' + esc(a.company || '(no company)') + ' &middot; ' + esc(a.role || '(no role)') + '</span>'
-                +   '<span class="apps-row__sub">' + esc(rel)
-                +     (due ? ' &middot; <span class="apps-row__due' + (dueAlert ? ' apps-row__due--alert' : '') + '">follow-up ' + esc(due) + '</span>' : '')
-                +     (a.source_url ? ' &middot; <a class="apps-row__url" href="' + esc(a.source_url) + '" target="_blank" rel="noopener">posting &#x2197;</a>' : '')
-                +   '</span>'
-                + '</div>'
-                + fuBtn
-                + '<span class="apps-row__status apps-row__status--' + esc(a.status) + '">' + statusLabel(a.status) + '</span>'
-                + '<button type="button" class="apps-row__edit" data-edit="' + esc(a.id) + '">Edit</button>'
-                + '<button type="button" class="apps-row__delete" data-delete="' + esc(a.id) + '" aria-label="Delete">&times;</button>'
-                + '</div>';
-        }
-        function renderApps() {
-            if (apps.length === 0) {
-                appsListEl.innerHTML = '';
-                appsEmpty.hidden = false;
-            } else {
-                appsEmpty.hidden = true;
-                appsListEl.innerHTML = apps.map(appRowHtml).join('');
-            }
-            var dueCount = apps.filter(function(a) {
-                if (!a.follow_up_at) return false;
-                var d = ATSDate.parse(a.follow_up_at); d.setHours(23,59,59,999);
-                return d.getTime() <= Date.now();
-            }).length;
-            if (dueCount > 0) {
-                appsFollowUpPill.textContent = dueCount + ' follow-up' + (dueCount === 1 ? '' : 's') + ' due';
-                appsFollowUpPill.hidden = false;
-                appsFollowUpPill.classList.add('account-pill--alert');
-            } else {
-                appsFollowUpPill.hidden = true;
-                appsFollowUpPill.classList.remove('account-pill--alert');
-            }
-            window.__todayApps = apps;
-            if (typeof renderTodayStripe === 'function') renderTodayStripe();
-            if (typeof window.__renderResumePerf === 'function') window.__renderResumePerf(apps);
-        }
-        function populateResumeOptions() {
-            var sel = document.getElementById('appResume');
-            sel.innerHTML = '<option value="">(none)</option>';
-            (resumes || []).forEach(function(r) {
-                var title = r.title || [r.target_role, r.target_company].filter(Boolean).join(' at ') || 'Untitled resume';
-                sel.innerHTML += '<option value="' + esc(r.id) + '">' + esc(title) + '</option>';
-            });
-        }
-        function openAppsModal(app) {
-            editingId = app ? app.id : null;
-            appsModalTitle.textContent = app ? 'Edit application' : 'Add application';
-            appsDeleteBtn.hidden = !app;
-            populateResumeOptions();
-            document.getElementById('appCompany').value = (app && app.company) || '';
-            document.getElementById('appRole').value = (app && app.role) || '';
-            document.getElementById('appStatus').value = (app && app.status) || 'applied';
-            document.getElementById('appAppliedAt').value = app && app.applied_at ? isoDate(app.applied_at) : ATSDate.today();
-            document.getElementById('appFollowUpAt').value = app && app.follow_up_at ? isoDate(app.follow_up_at) : '';
-            document.getElementById('appResume').value = (app && app.resume_id) || '';
-            document.getElementById('appSourceUrl').value = (app && app.source_url) || '';
-            document.getElementById('appNotes').value = (app && app.notes) || '';
-            appsModal.hidden = false;
-            document.body.style.overflow = 'hidden';
-            setTimeout(function() { document.getElementById('appCompany').focus(); }, 50);
-        }
-        function closeAppsModal() {
-            appsModal.hidden = true;
-            document.body.style.overflow = '';
-            editingId = null;
-        }
-        appsModal.addEventListener('click', function(e) {
-            if (e.target.dataset && e.target.dataset.close) closeAppsModal();
-        });
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && !appsModal.hidden) closeAppsModal();
-        });
-
-        appsAddBtn.addEventListener('click', function() { openAppsModal(null); });
-
-        // Insights modal
-        var appsViewModal = document.getElementById('appsViewModal');
-        var appsViewModalTitle = document.getElementById('appsViewModalTitle');
-        var appsViewModalBody = document.getElementById('appsViewModalBody');
-
-        function buildAppInsight(app) {
-            var status = app.status || 'applied';
-            var appliedAt = app.applied_at ? ATSDate.parse(app.applied_at) : null;
-            var now = new Date();
-            var daysSince = appliedAt ? Math.floor((now.setHours(0,0,0,0) - new Date(appliedAt).setHours(0,0,0,0)) / 86400000) : null;
-            now = new Date();
-            var followUpAt = app.follow_up_at ? ATSDate.parse(app.follow_up_at) : null;
-            var followUpDays = followUpAt ? Math.floor((new Date(followUpAt).setHours(0,0,0,0) - now.setHours(0,0,0,0)) / 86400000) : null;
-
-            var POST_APP = '/follow-up-emails.html';
-            var SALARY = '/salary-playbook.html';
-            var FOLLOWUP_AI = '/follow-up-emails.html';
-
-            var rec;
-            if (status === 'applied') {
-                if (daysSince === null || daysSince <= 2) {
-                    rec = { action: 'Sit tight. Apply to two more roles in the meantime.',
-                            why: 'Recruiters need 3+ business days to start screening. Following up earlier reads as anxious.' };
-                } else if (daysSince <= 6) {
-                    rec = { action: 'Send a polite nudge today.',
-                            why: "You're at the sweet spot for a friendly check-in. Short, warm, signals enthusiasm without pressure.",
-                            cta: { label: 'Use post-application template', href: POST_APP } };
-                } else if (daysSince <= 13) {
-                    rec = { action: 'Send the "still excited" nudge.',
-                            why: 'Pulls your application back to the top of a busy inbox. Recruiters expect this kind of follow-up.',
-                            cta: { label: 'Use day-7 template', href: POST_APP } };
-                } else if (daysSince <= 20) {
-                    rec = { action: 'One sharper nudge with a one-line pitch, then move on.',
-                            why: 'After two weeks of silence, the application is likely cold. A final, specific nudge sometimes works.',
-                            cta: { label: 'Open the follow-up templates', href: FOLLOWUP_AI } };
-                } else {
-                    rec = { action: 'Mark as ghosted and prioritize fresh applications.',
-                            why: 'Past 3 weeks, the role has almost certainly moved on. Spend that energy on new openings.' };
-                }
-            } else if (status === 'interview') {
-                if (daysSince === null || daysSince <= 1) {
-                    rec = { action: 'Send a thank-you email today, ideally within 24 hours.',
-                            why: 'Reference one specific moment from the conversation. Generic thank-yous read as templates.',
-                            cta: { label: 'Use thank-you template', href: POST_APP } };
-                } else if (daysSince <= 4) {
-                    rec = { action: "If you didn't send a thank-you, send a short check-in instead.",
-                            why: "Don't apologize for missing the 24-hour window, just move forward.",
-                            cta: { label: 'Use status-check template', href: POST_APP } };
-                } else if (daysSince <= 9) {
-                    rec = { action: 'Send a friendly status check.',
-                            why: "If they promised a timeline that's now passed, asking is reasonable. Tone: no pressure.",
-                            cta: { label: 'Use status-check template', href: POST_APP } };
-                } else {
-                    rec = { action: 'One last polite nudge, then assume the answer is no.',
-                            why: 'Long silence after an interview usually means you didn\'t make the cut. Recruiters often ghost rather than reject formally.',
-                            cta: { label: 'Open the follow-up templates', href: FOLLOWUP_AI } };
-                }
-            } else if (status === 'offer') {
-                rec = { action: "Don't sign yet. Counter at +10 to 15% base.",
-                        why: '75% of recruiters expect a counter and have authority to move. Always negotiate once.',
-                        cta: { label: 'Open salary playbook', href: SALARY } };
-            } else if (status === 'rejected') {
-                rec = { action: 'Send a graceful close. Keep the door open.',
-                        why: 'Recruiters remember candidates who handle a no well. Many follow up months later when a different role opens.',
-                        cta: { label: 'Use post-rejection template', href: POST_APP } };
-            } else if (status === 'ghosted') {
-                rec = { action: 'Move on. One last optional nudge is fine.',
-                        why: 'Long silence is its own answer. Spend the energy on fresh applications.' };
-            } else {
-                rec = { action: 'No action needed. You self-removed from this one.', why: '' };
-            }
-
-            // Layered "also" notes
-            var also = null;
-            if (followUpDays !== null && followUpDays < 0) {
-                also = 'Follow-up was due ' + Math.abs(followUpDays) + ' day' + (Math.abs(followUpDays) === 1 ? '' : 's') + ' ago. Move on it today.';
-            } else if (followUpDays !== null && followUpDays === 0) {
-                also = "Follow-up is due today. Don't let it slip.";
-            }
-
-            return { rec: rec, daysSince: daysSince, also: also };
-        }
-
-        function openInsightsModal(app) {
-            var title = (app.company || '(no company)') + ' · ' + (app.role || '(no role)');
-            appsViewModalTitle.textContent = "What's next: " + title;
-
-            var ins = buildAppInsight(app);
-            var statusHtml = '<span class="apps-row__status apps-row__status--' + esc(app.status) + '">' + statusLabel(app.status) + '</span>';
-            var sinceHtml = ins.daysSince !== null
-                ? (ins.daysSince === 0 ? 'applied today' : 'applied ' + ins.daysSince + ' day' + (ins.daysSince === 1 ? '' : 's') + ' ago')
-                : '';
-            var ctaHtml = ins.rec.cta
-                ? '<a class="insights-cta" href="' + esc(ins.rec.cta.href) + '" target="_blank" rel="noopener">' + esc(ins.rec.cta.label) + ' &rarr;</a>'
-                : '';
-            var whyHtml = ins.rec.why ? '<p class="insights-why">' + esc(ins.rec.why) + '</p>' : '';
-            var alsoHtml = ins.also ? '<div class="insights-also"><strong>Also:</strong> ' + esc(ins.also) + '</div>' : '';
-
-            appsViewModalBody.innerHTML =
-                  '<div class="insights-meta">' + statusHtml + (sinceHtml ? '<span>' + esc(sinceHtml) + '</span>' : '') + '</div>'
-                + '<div class="insights-section">'
-                +   '<div class="insights-section__label">Recommended action</div>'
-                +   '<p class="insights-action">' + esc(ins.rec.action) + '</p>'
-                +   whyHtml
-                +   ctaHtml
-                + '</div>'
-                + alsoHtml;
-
-            appsViewModal.hidden = false;
-            document.body.style.overflow = 'hidden';
-        }
-        function closeInsightsModal() {
-            appsViewModal.hidden = true;
-            document.body.style.overflow = '';
-        }
-        appsViewModal.addEventListener('click', function(e) {
-            if (e.target.dataset && e.target.dataset.close) closeInsightsModal();
-        });
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && !appsViewModal.hidden) closeInsightsModal();
-        });
-
-        appsListEl.addEventListener('click', async function(e) {
-            // Delete button: confirm + remove
-            var delBtn = e.target.closest('[data-delete]');
-            if (delBtn) {
-                e.stopPropagation();
-                delBtn.disabled = true;
-                await deleteAppById(delBtn.dataset.delete);
-                return;
-            }
-            // Edit button: route to edit modal
-            var editBtn = e.target.closest('[data-edit]');
-            if (editBtn) {
-                var id = editBtn.dataset.edit;
-                var a = apps.find(function(x) { return x.id === id; });
-                if (a) openAppsModal(a);
-                return;
-            }
-            // Follow-up button: open the free follow-up templates
-            var fuBtn = e.target.closest('[data-followup]');
-            if (fuBtn) {
-                e.stopPropagation();
-                window.location.href = '/follow-up-emails.html';
-                return;
-            }
-            // Row default: open insights
-            var row = e.target.closest('[data-app-id]');
-            if (!row) return;
-            // Don't fire if user clicked an inline link (e.g., posting URL)
-            if (e.target.closest('a')) return;
-            var rid = row.dataset.appId;
-            var ra = apps.find(function(x) { return x.id === rid; });
-            if (ra) openInsightsModal(ra);
-        });
-
-        appsForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            var company = document.getElementById('appCompany').value.trim();
-            var role = document.getElementById('appRole').value.trim();
-            if (!company || !role) return;
-            var payload = {
-                user_id: user.id,
-                company: company,
-                role: role,
-                status: document.getElementById('appStatus').value,
-                applied_at: document.getElementById('appAppliedAt').value || ATSDate.today(),
-                follow_up_at: document.getElementById('appFollowUpAt').value || null,
-                resume_id: document.getElementById('appResume').value || null,
-                source_url: document.getElementById('appSourceUrl').value.trim() || null,
-                notes: document.getElementById('appNotes').value.trim() || null
-            };
-            appsSaveBtn.disabled = true;
-            var label = appsSaveBtn.querySelector('.submit-btn__label');
-            var origLabel = label.textContent;
-            label.textContent = 'Saving…';
-            try {
-                if (editingId) {
-                    var u = await sb.from('applications').update(payload).eq('id', editingId).select().maybeSingle();
-                    if (u.error) throw u.error;
-                    var idx = apps.findIndex(function(x) { return x.id === editingId; });
-                    if (idx !== -1) apps[idx] = u.data;
-                } else {
-                    var ins = await sb.from('applications').insert(payload).select().maybeSingle();
-                    if (ins.error) throw ins.error;
-                    apps.unshift(ins.data);
-                }
-                renderApps();
-                closeAppsModal();
-            } catch (err) {
-                ATSFail.box(ATSFriendlyError(err, 'save'));
-            } finally {
-                appsSaveBtn.disabled = false;
-                label.textContent = origLabel;
-            }
-        });
-
-        async function deleteAppById(id) {
-            if (!id) return false;
-            if (!confirm('Delete this application? This cannot be undone.')) return false;
-            try {
-                var d = await sb.from('applications').delete().eq('id', id);
-                if (d.error) throw d.error;
-                apps = apps.filter(function(x) { return x.id !== id; });
-                renderApps();
-                return true;
-            } catch (err) {
-                ATSFail.box(ATSFriendlyError(err, 'delete'));
-                return false;
-            }
-        }
-
-        appsDeleteBtn.addEventListener('click', async function() {
-            if (!editingId) return;
-            appsDeleteBtn.disabled = true;
-            var ok = await deleteAppById(editingId);
-            appsDeleteBtn.disabled = false;
-            if (ok) closeAppsModal();
-        });
-
-        // Initial load
-        (async function loadApps() {
-            try {
-                var r = await sb.from('applications').select('*').order('applied_at', { ascending: false }).limit(100);
-                if (r.error) throw r.error;
-                apps = r.data || [];
-                renderApps();
-            } catch (err) {
-                appsErrorEl.hidden = false;
-                if (err && err.code === '42P01') {
-                    appsErrorEl.textContent = 'Applications table not yet provisioned. Run migrations/applications.sql in Supabase.';
-                } else {
-                    appsErrorEl.textContent = ATSFriendlyError(err, 'applications');
-                }
-            }
-        })();
-    }
-
 })();
 </script>
-<script src="/assets/menubar.js" defer></script>
 <script src="/assets/account-menu.js?v=1228" defer></script></body>
 </html>

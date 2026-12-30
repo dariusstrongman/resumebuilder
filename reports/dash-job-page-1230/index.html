@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Demo: the page for one job</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/ats-tokens.css"><link rel="stylesheet" href="/assets/paper.css"><link rel="stylesheet" href="/assets/job-page.css">
+<style>
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--f-text);-webkit-font-smoothing:antialiased}
+.demo-top{background:#fff;border-bottom:1px solid var(--line)}
+.demo-in{box-sizing:border-box;max-width:calc(var(--wrap) + 64px);margin:0 auto;padding:14px 32px}
+.demo-top .demo-in{display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--ink-3);font-size:14px}.demo-top strong{color:var(--field);font-size:18px}
+#list ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+#list button{display:grid;gap:4px;width:100%;min-height:84px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:400 15px/1.4 var(--f-text);text-align:left;cursor:pointer;align-content:center}#list button:focus-visible{outline:3px solid var(--focus)}
+#list h1{font:600 34px/1.1 var(--f-disp)}#list span{color:var(--ink-3)}
+.demo-block{padding:22px 26px;border:1.5px dashed var(--line-2);border-radius:16px;color:var(--ink-3)}
+@media(max-width:640px){.demo-in{padding-inline:18px}}
+</style></head>
+<body><div class="demo-top"><div class="demo-in"><strong>ATSHack</strong><span>Demo. Invented people and companies.</span></div></div>
+<main class="demo-in"><div id="list"><h1>All jobs</h1><ul></ul></div><div id="job" hidden></div></main>
+<script src="/assets/dates.js"></script><script src="/assets/paper.js"></script><script src="/assets/job-page.js"></script><script src="demo.js"></script></body></html>

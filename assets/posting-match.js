@@ -1046,7 +1046,9 @@
 
   // Postings hold every word there is: "constructor" is not a name in these lists (12-30, a real posting stopped the check).
   [SHORTHAND, PAST, ROOTS, LABEL, TALK, NEIGHBORS, BY_FORM, WORDS].forEach(function (d) { Object.setPrototypeOf(d, null); });
-  root.ATSPosting = { read: read, check: check };
+  /** Is this one of the skills this file knows by name? The job feed keeps only those (supabase/functions/_shared/job-feed/sources.mjs). */
+  function known(x) { return !!BY_FORM[String(x).toLowerCase().trim().replace(/[ -]+/g, ' ')]; }
+  root.ATSPosting = { read: read, check: check, known: known };
   if (!root.document) return;
 
   var TEMPLATE = `
