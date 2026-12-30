@@ -52,7 +52,7 @@ async function playwright(kind) {
   const b = await pw[kind].launch(); let p, ctx;
   return {
     name: kind + ' ' + b.version(),
-    size: async (width) => { if (ctx) await ctx.close(); ctx = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, timezoneId: 'America/Chicago' }); p = await ctx.newPage(); },
+    size: async (width) => { if (ctx) await ctx.close(); ctx = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, timezoneId: 'America/Chicago' }); await ctx.route('**/*', (r) => (/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(r.request().url()) ? r.continue() : r.abort())); p = await ctx.newPage(); },
     go: (u) => p.goto(u), ev: (f, ...a) => p.evaluate(([src, args]) => (0, eval)('(' + src + ')')(...args), [f.toString(), a]),
     click: (s) => p.locator(s).click(), type: async (s, t) => { await p.locator(s).focus(); await p.keyboard.type(t); }, key: (k) => p.keyboard.press(k),
     shot: (f) => p.screenshot({ path: f, fullPage: true }), close: () => b.close()

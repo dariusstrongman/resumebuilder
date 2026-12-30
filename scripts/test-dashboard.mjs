@@ -434,7 +434,7 @@ async function walk(E, width) {
     while (at < tests.length) {
       const [name, seed, f, o] = tests[at++], n = `${E.name.split(' ')[0]} ${width} ${name}: `; let w, t;
       try {
-        w = await world(structuredClone({ ...seed, fail: null })); w.fail = seed.fail || null; t = await E.tab(width);
+        w = await world(structuredClone({ ...seed, fail: null, delay: null })); w.fail = seed.fail || null; w.delay = seed.delay || null; t = await E.tab(width);
         if (t.size && t.size !== width) throw new Error('the window is ' + t.size + ' wide');
         await t.go(w.url + '/account.html'); await t.ready(); if (SHOTS && o.shot) { await pause(500); await t.shot(join(SHOTS, `${width}-${o.shot}.png`), true); }
         await f(t, w, n); same(n + 'no script errors', await t.js('window.__errs || []'), []);

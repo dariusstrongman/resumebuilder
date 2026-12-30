@@ -26,7 +26,7 @@ const ok = (name, good, seen) => { count++; if (!good) { bad++; console.log('FAI
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const site = createServer((q, s) => { const f = join(ROOT, normalize(decodeURIComponent(q.url.split('?')[0]))); if (!existsSync(f) || f.endsWith('/')) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' }); s.end(readFileSync(f)); });
+const site = createServer((q, s) => { const f = join(ROOT, normalize(decodeURIComponent(q.url.split('?')[0]))); if (!existsSync(f) || f.endsWith('/')) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Security-Policy': "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:", 'Content-Type': TYPES[extname(f)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' }); s.end(readFileSync(f)); });
 await new Promise((r) => site.listen(0, '127.0.0.1', r));
 const HOME = 'http://127.0.0.1:' + site.address().port, DEMO = HOME + '/reports/dash-resumes-1230/demo.html?slow=60&';
 
@@ -36,7 +36,7 @@ async function engine(name, lane) { const own = pw[name]; return existsSync(own.
 async function viaPlaywright(type) {
   const b = await type.launch();
   return { name: type.name() + ' ' + b.version(), close: () => b.close(), async tab(width) {
-    const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: SHOTS ? 2 : 1 }), p = await c.newPage();
+    const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: SHOTS ? 2 : 1 }), p = await c.newPage(); await c.route('**/*', (r) => (/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(r.request().url()) ? r.continue() : r.abort()));
     return { go: (u) => p.goto(u), js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: (s, v) => p.locator(s).first().fill(v), key: (k) => p.keyboard.press(k), shot: (f) => p.screenshot({ path: f }) };
   } };
 }
