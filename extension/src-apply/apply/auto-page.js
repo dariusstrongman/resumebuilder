@@ -23,6 +23,8 @@
   const show = (head, text, at) => { title.textContent = head; under.textContent = text; steps.forEach((each, i) => { each.className = i < at ? 'done' : i === at ? 'now' : ''; }); };
   let stopped = false;
   stopButton.addEventListener('click', async () => { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); await say('auto.stop'); });
+  // Stop from the dashboard or from our own page
+  chrome.runtime.onMessage.addListener((message) => { if (message?.type === 'auto.halt' && !stopped) { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); } });
   const name = `${job.title}, ${job.company}`;
 
   // ---- proof ----
@@ -88,7 +90,9 @@
     await wait(500);
 
     // ---- fill in ----
-    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers }), 100000);
+    let late = false;
+    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, halted: () => over || stopped || late }), 100000);
+    late = true;
     if (over || stopped) return;
     if (report === 'slow') return needs('slow', 'This page was too slow to fill in.');
     if (report.filled.some((each) => each.key === 'resumeFile')) resumeIn = true;
@@ -139,7 +143,7 @@
     // ---- send, once ----
     show(head, name, 2);
     const yes = await tell('auto.ready', { plan, files: { resume: packet.resume.name, letter: packet.letter?.name || '' } });
-    if (over) return;
+    if (over) return yes?.press && tell('auto.end', { end: 'notpressed', code: 'takeover', why: 'You took over on this page. We did not send it.' });
     if (!yes?.press) return stopHere('This one was not sent', yes?.why || 'Autopilot stopped.');
     sending = true;
     clearInterval(alive);
