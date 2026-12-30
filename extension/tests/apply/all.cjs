@@ -20,7 +20,7 @@ for (const id of ['careerplug', 'paylocity', 'jazzhr', 'hireology']) { add(`smal
 add('small signals', 'small-business/signals.test.cjs');
 for (const id of ['ashby', 'smartrecruiters', 'workable', 'bamboohr']) { add(`modern score ${id}`, 'modern/run.cjs', [id], { slow: 6 }); add(`modern hostile ${id}`, 'modern/run.cjs', [id, '--mode=slow,redraw,rewrite,odd,lose', '--who=robin'], { slow: 6 }); }
 add('modern guards', 'modern/guards.test.cjs', [], { slow: 4 });
-add('oracle copy', 'sites/oracle/copy.cjs', ['patched', 'plain'], { slow: 6 }); add('oracle copy slow', 'sites/oracle/copy.cjs', ['patched', 'slow'], { slow: 6 }); add('oracle signs', 'sites/oracle/signs.cjs');
+add('oracle copy', 'sites/oracle/copy.cjs', ['plain'], { slow: 6 }); add('oracle copy slow', 'sites/oracle/copy.cjs', ['slow'], { slow: 6 }); add('oracle signs', 'sites/oracle/signs.cjs');
 for (const id of ['taleo', 'paycor', 'icims', 'successfactors']) { add(`second score ${id}`, 'second-row/score.cjs', [id], { slow: 7 }); add(`second hostile ${id}`, 'second-row/score.cjs', [id, '--hostile=twist', '--person=robin'], { slow: 5 }); }
 for (const id of ['taleo', 'paycor', 'icims', 'successfactors', 'adpmyjobs']) add(`second flow ${id}`, 'second-row/flow.test.cjs', [id], { slow: 4 });
 add('second pages', 'second-row/pages.test.cjs', [], { slow: 3 });

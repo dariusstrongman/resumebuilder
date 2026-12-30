@@ -1,10 +1,8 @@
 // The whole way through sixteen Oracle flows: email step, every page, the small forms, send, thank-you page. Compared with key.json and tiles.json.
-//   ORACLE_APP=folder node run.cjs [now|patched] [first|second|oracle-03 ...] [robin|ana|devon] [--slow] [--list]      on Oracle's own page code, see app.cjs
-// now: the engine as it is. patched: with engine.patch, the change this system asks for.
+//   ORACLE_APP=folder node run.cjs [first|second|oracle-03 ...] [robin|ana|devon] [--slow] [--list]      on Oracle's own page code, see app.cjs
 // Everything our script may not do (email, terms, code, private questions, signature, Next, Submit) is done by a test person with real clicks and keys.
 const { chromium } = require('playwright');
-const { execFileSync } = require('child_process');
-const fs = require('fs'), path = require('path'), os = require('os');
+const fs = require('fs'), path = require('path');
 const flows = require('./flows.cjs'), app = require('./app.cjs'), people = require('../../people.cjs');
 const key = require('./key.json'), tileKey = require('./tiles.json');
 const ROOT = path.join(__dirname, '../../../../..'), SRC = path.join(ROOT, 'extension/src-apply/apply');
@@ -12,17 +10,8 @@ const COUNTY = { robin: ['Pierce'], ana: ['Sangamon'] };   // follows from the c
 const same = (a, b) => String(a).toLowerCase().replace(/\s+/g, ' ').trim() === String(b).toLowerCase().replace(/\s+/g, ' ').trim();
 const digits = (text) => String(text).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 
-function engine(patched) {
-  let dir = SRC;
-  if (patched) {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-'));
-    fs.mkdirSync(dir + '/extension/src-apply/apply', { recursive: true });
-    for (const name of ['fill.js', 'panel.js']) fs.copyFileSync(path.join(SRC, name), dir + '/extension/src-apply/apply/' + name);
-    execFileSync('git', ['apply', path.join(__dirname, 'engine.patch')], { cwd: dir, env: { ...process.env, GIT_CEILING_DIRECTORIES: os.tmpdir() } });
-    dir += '/extension/src-apply/apply';
-  }
-  return [path.join(SRC, 'person.js'), path.join(SRC, 'sites/oracle.js'), path.join(dir, 'fill.js')].map((name) => fs.readFileSync(name, 'utf8'));
-}
+// what Oracle needed is in the shared engine now
+const engine = () => ['person.js', 'sites/oracle.js', 'fill.js'].map((name) => fs.readFileSync(path.join(SRC, name), 'utf8'));
 
 // what the page shows for a field, read by the test itself and not by our code
 const look = (page, fields) => page.evaluate((fields) => {
@@ -202,9 +191,9 @@ function check(out, who) {
 module.exports = { one, engine, look };
 
 if (require.main === module) (async () => {
-  const args = process.argv.slice(2), patched = !args.includes('now'), only = args.filter((arg) => /^(first|second|oracle-\d+)$/.test(arg)), whoOnly = args.filter((arg) => people[arg]);
+  const args = process.argv.slice(2), only = args.filter((arg) => /^(first|second|oracle-\d+)$/.test(arg)), whoOnly = args.filter((arg) => people[arg]);
   if (!app.ready()) { console.error('Oracle\'s page code is not here. node app.cjs FOLDER, then ORACLE_APP=FOLDER'); process.exit(2); }
-  const code = engine(patched), browser = await chromium.launch(), work = [], results = [];
+  const code = engine(), browser = await chromium.launch(), work = [], results = [];
   for (const flow of flows) if (!only.length || only.includes(flow.from) || only.includes(flow.id)) for (const who of whoOnly.length ? whoOnly : Object.keys(people)) work.push([flow, who]);
   const what = { list: args.includes('--list'), ...(args.includes('--slow') ? { slowMs: 900 } : {}) };
   await Promise.all(Array.from({ length: +process.env.JOBS || 6 }, async () => { while (work.length) { const [flow, who] = work.shift(); results.push(await one(browser, code, app, flow, who, what)); } }));
@@ -220,7 +209,7 @@ if (require.main === module) (async () => {
   console.log('did not get to the end:', failed.map((out) => `${out.flow} ${out.who}: ${out.failed}`).join('\n ') || 'none');
   console.log('jobs and schools as Oracle got them:', results.reduce((all, out) => all + (out.checked || 0), 0), 'values right');
   console.log('thank-you seen:', results.filter((out) => out.received).length, 'of', results.length);
-  console.log(JSON.stringify({ engine: patched ? 'patched' : 'now', runs: results.length, ...total, wrongs: wrongs.length }));
+  console.log(JSON.stringify({ runs: results.length, ...total, wrongs: wrongs.length }));
   if (process.env.HELD) fs.writeFileSync(process.env.HELD, JSON.stringify(results, null, 1));
   process.exitCode = wrongs.length || failed.length ? 1 : 0;
 })().catch((error) => { console.error(error); process.exit(1); });

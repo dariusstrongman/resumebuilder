@@ -1,13 +1,13 @@
-// The rebuilt pages, no download needed.   node copy.cjs [now|patched] [first|second|page-name] [--list]
+// The rebuilt pages, no download needed.   node copy.cjs [first|second|page-name] [--list]
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const { engine } = require('./run.cjs'), people = require('../../people.cjs'), read = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, name)));
-const shapes = read('shapes.json'), key = read('key.json'), tileKey = read('tiles.json'), lists = read('lists.json'), args = process.argv.slice(2), patched = !args.includes('now');
-const only = args.filter((arg) => !/^(now|patched|plain|slow|upload|refuse|abroad|--list)$/.test(arg)), same = (a, b) => String(a).toLowerCase().trim() === String(b).toLowerCase().trim(), digits = (text) => text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+const shapes = read('shapes.json'), key = read('key.json'), tileKey = read('tiles.json'), lists = read('lists.json'), args = process.argv.slice(2);
+const only = args.filter((arg) => !/^(plain|slow|upload|refuse|abroad|--list)$/.test(arg)), same = (a, b) => String(a).toLowerCase().trim() === String(b).toLowerCase().trim(), digits = (text) => text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 const NASTY = { plain: {}, slow: { slow: 4 }, upload: { failUpload: true }, refuse: { refuse: true }, abroad: { country: 'Canada', prefix: '+48' } };
 (async () => {
   const bundle = require('esbuild').buildSync({ entryPoints: [path.join(__dirname, 'render.jsx')], bundle: true, write: false }).outputFiles[0].text;
-  const browser = await chromium.launch(), code = engine(patched), work = [], sum = {}, wrongs = [];
+  const browser = await chromium.launch(), code = engine(), work = [], sum = {}, wrongs = [];
   for (const [name, shape] of Object.entries(shapes)) if (!only.length || only.includes(name) || only.includes(shape.from)) for (const who of Object.keys(people)) for (const nasty of Object.keys(NASTY).filter((each) => (!args.some((arg) => arg in NASTY) || args.includes(each)) && (each === 'plain' || who === 'robin' && patched))) work.push([name, shape, who, nasty]);
   await Promise.all(Array.from({ length: +process.env.JOBS || 6 }, async () => { while (work.length) {
     const [name, shape, who, nasty] = work.shift(), me = people[who], page = await browser.newPage(), row = sum[`${nasty} ${shape.from}`] ||= { pages: 0, right: 0, empty: 0, wrong: 0, left: 0, tiles: 0, tilesEmpty: 0 };

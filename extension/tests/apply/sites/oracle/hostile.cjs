@@ -45,7 +45,7 @@ async function visit(browser, code, id, who, what, settle = 0, noForm = false) {
 }
 (async () => {
   if (!app.ready()) { console.error('node app.cjs FOLDER first, then ORACLE_APP=FOLDER'); process.exit(2); }
-  const browser = await chromium.launch(), code = engine(true), work = Object.entries(cases).filter(([name]) => name.includes(only));
+  const browser = await chromium.launch(), code = engine(), work = Object.entries(cases).filter(([name]) => name.includes(only));
   await Promise.all(Array.from({ length: +process.env.JOBS || 5 }, async () => { while (work.length) { const [name, run] = work.shift(); await run(browser, code).catch((error) => ok(false, name + ' ran', error.message)); } }));
   await browser.close();
   console.log(`hostile: ${good} passed, ${bad} failed`);
