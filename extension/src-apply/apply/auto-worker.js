@@ -423,6 +423,17 @@ chrome.runtime.onStartup.addListener(() => { watch(true); setTimeout(() => inTur
 chrome.runtime.onInstalled.addListener(() => watch(false));
 chrome.tabs.onRemoved.addListener((tabId) => inTurn(async () => { if ((await load()).run?.tab === tabId) await check(false); }).catch(() => {}));
 
+// "See what we sent", for the dashboard. Private answers never leave this computer: only the question goes, and that there is an answer
+const PRIVATE = /gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|disab|accommodat|health|medical|religio|\bage\b|birth|convict|criminal|felon|arrest|sponsor|visa|citizen|authori[sz]ed to work|eligible to work/i;
+export async function sentOf(id) {
+  const { autoLog = [] } = await chrome.storage.local.get('autoLog');
+  const one = autoLog.findLast((each) => each.id === id && each.clickedAt);
+  if (!one) return { ok: false };
+  const STATE = { sent: 'sent', held: 'confirm with employer', unconfirmed: 'not confirmed', needs: 'needs you' };
+  return { ok: true, sent: { at: one.clickedAt, state: STATE[one.step] || '', site: one.site.name, resume: one.files?.resume || '', letter: one.files?.letter || '', proof: one.proof || '',
+    answers: (one.plan || []).map(([ask, answer]) => PRIVATE.test(ask) ? { ask, answer: '', private: true } : { ask, answer }) } };
+}
+
 // What the dashboard and our own page may see: no answers, no resume. "stops" counts every ending and its reason.
 let looked = 0;
 export async function status() {

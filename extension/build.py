@@ -66,6 +66,7 @@ for name in want:
         left = re.findall(r'(?i)(?<!www\.)atshack(?!\.com|:tailor:)', text)
         if left: sys.exit(f'Not built. {name} spells the name itself. Use {{{{NAME}}}} or {{{{SITE}}}}.')
         text = fill(text, name)
+        if name.startswith('apply/'): text = text.replace('src="logo-', 'src="../popup/logo-')
         for bad in (r'\beval\(', r'new Function', r'\bfetch\(', r'XMLHttpRequest', r'sendBeacon', r'WebSocket', r'<script[^>]+src="http', r'import\(', r'console\.log', '\u2014'):
             if re.search(bad, text): sys.exit(f'Not built. {name} contains {bad}')
         # the two marked lines of touch() in fill.js are the only place for a key
