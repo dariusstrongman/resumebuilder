@@ -14,7 +14,7 @@
   async function open(body, track) {
     var out;
     try {
-      var res = await fetch(HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ site_url: location.origin }, body)), signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined });
+      var res = await fetch(HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ site_url: location.origin, return_to: /^\/tailor/.test(location.pathname) ? 'tailor' : '' }, body)), signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined });
       out = await res.json();
     } catch (e) { throw new Error(SLOW); }
     // signed in to an account that already has Pro: nothing is sold, the page opens again with the plan on (what was typed is kept in its draft)

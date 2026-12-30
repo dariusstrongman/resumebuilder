@@ -79,6 +79,7 @@
         'That does not look like a pack code (PACK-XXXX-XXXX).',
         'That code could not be added. Check it, or it may already be on an account.',
         'Too many attempts. Try again in an hour.',
+        'This offer has ended. The 10-pack is $5 on the pricing page.',
         'Please sign in again, then add the code.',
         'Could not add the code right now. Try again in a moment.',
         'Could not check your codes. Try again in a moment.',

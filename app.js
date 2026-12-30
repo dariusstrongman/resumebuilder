@@ -180,6 +180,8 @@ function refreshPriceLabel() {
     var code = getPromoCode();
     var free = !!code || isProUnderCap();
     if (tailorForm) tailorForm.toggleAttribute('data-free-tailoring', free);
+    // PRO_USED_UP (12-30): a Pro member whose 50 are used is told so where the price stands, and is never offered Pro again (sell.js)
+    if (tailorForm) { if (proStatus.isPro && !free) tailorForm.dataset.proUsed = proResetText(); else delete tailorForm.dataset.proUsed; }
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
         coverPrice.textContent = code ? 'Free with code' : (free || (window.ATSSell && ATSSell.price && ATSSell.price()) ? 'included' : '+$0.50');
