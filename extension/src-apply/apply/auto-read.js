@@ -22,6 +22,6 @@
   const me = applyPerson.read(packet.text, packet.profile);
   const answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country, state: me.state, city: me.city, here: { ...(packet.facts?.referral ? { referral: packet.facts.referral } : {}), ...(packet.here || {}) } });
   const { asks, stops } = await applyFill.survey({ form, me, answers, letter: packet.letter });
-  if (stops.length) return end({ code: 'sign', says: stops[0] });
+  if (stops.length) return end({ code: 'sign', says: stops[0], asks });
   return end({ asks, more: !site.submit?.(form) && !!site.next?.(form) });
 })();

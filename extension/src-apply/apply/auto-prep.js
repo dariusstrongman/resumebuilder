@@ -14,20 +14,21 @@ const flat = (text) => String(text ?? '').normalize('NFKC').replace(/[\u2018\u20
 // The same question: the same words and the same choices. Never "about the same"
 export const keyOf = (ask) => [flat(ask.ask), ask.kind, (ask.options || []).map(flat).join('|')].join('\n');
 
-export const prepare = (packets) => inTurn(async () => {
+// lineup: the person will be on every page anyway. So Autopilot may be off, every system counts, and a job with a signature still brings its questions
+export const prepare = (packets, lineup = false) => inTurn(async () => {
   const auto = await load();
-  if (!auto.on) return { ok: false, reason: 'off' };
+  if (!auto.on && !lineup) return { ok: false, reason: 'off' };
   if (active(auto) || auto.run?.state === 'running' || auto.prep?.jobs.some((job) => /^(waiting|reading)$/.test(job.state))) return { ok: false, reason: 'busy' };
   const jobs = [];
   for (const packet of packets) {
     const site = siteOf(packet.url), job = { id: packet.id, title: packet.title, company: packet.company, site, state: 'waiting', asks: [] };
-    if (!site.autopilot) mark(job, 'needs you', 'person-only');
+    if (!site.autopilot && !lineup) mark(job, 'needs you', 'person-only');
     else if (!(await chrome.permissions.contains({ origins: [site.origin] }))) mark(job, 'needs you', 'permission');
     else if (await wasSent(site)) mark(job, 'sent already', 'duplicate');
     else await chrome.storage.session.set({ [packetKey(packet.id)]: packet });
     jobs.push(job);
   }
-  auto.prep = { at: now(), jobs, answers: {} };
+  auto.prep = { at: now(), jobs, answers: {}, lineup };
   if (jobs.some((job) => job.state === 'waiting')) {
     const window_ = await chrome.windows.create({ url: 'about:blank', type: 'normal', focused: false, width: 1200, height: 860 });
     Object.assign(auto.prep, { window: window_.id, tab: window_.tabs[0].id });
@@ -89,7 +90,8 @@ export const readMessages = {
     const { auto, job } = await mine(sender, message.nonce);
     if (!job) return null;
     const asks = (Array.isArray(message.asks) ? message.asks : []).slice(0, 60).map(({ ask, kind, options, max }) => ({ ask: String(ask).slice(0, 1000), kind, options: (options || []).slice(0, 80).map((each) => String(each).slice(0, 300)), max: max > 0 ? max : 0 }));
-    if (message.code) mark(job, 'needs you', message.code, { asks: [], says: String(message.says || '').slice(0, 300) });
+    if (message.code === 'sign' && auto.prep.lineup) mark(job, asks.length ? 'questions' : 'ready', '', { asks, person: true });
+    else if (message.code) mark(job, 'needs you', message.code, { asks: [], says: String(message.says || '').slice(0, 300) });
     else mark(job, asks.length ? 'questions' : 'ready', '', { asks, more: !!message.more });
     if (message.says) job.why += ' ' + String(message.says).slice(0, 300);
     await save(auto);
@@ -130,9 +132,14 @@ export const answer = (list) => inTurn(async () => {
   await save(auto);
   return { ok: true, left: (await questions()).questions.length };
 });
+// what the person answered beforehand for one job of the line
+export async function answersFor(id) {
+  const { prep } = await load(), job = now() - (prep?.at || 0) < DAY && prep.jobs.find((each) => each.id === id);
+  return job ? job.asks.filter((ask) => prep.answers[keyOf(ask)]).map((ask) => ({ ask: ask.ask, answer: prep.answers[keyOf(ask)] })) : [];
+}
 export async function go(approvedAt) {
   const { prep } = await load();
-  if (!prep || now() - prep.at > DAY) return { ok: false, reason: 'old' };
+  if (!prep || prep.lineup || now() - prep.at > DAY) return { ok: false, reason: 'old' };
   if (!(approvedAt > now() - DAY && approvedAt <= now() + 60000)) return { ok: false, reason: 'approval' };
   if (prep.jobs.some((job) => /^(waiting|reading)$/.test(job.state))) return { ok: false, reason: 'busy' };
   const ready = prep.jobs.filter((job) => job.state === 'ready' || job.state === 'questions' && !openAsks(prep, job).length);

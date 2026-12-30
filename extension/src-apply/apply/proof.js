@@ -30,7 +30,7 @@ globalThis.applyProof = (() => {
     let out = '';
     const walk = (node) => {
       if (node.nodeType === 3) { if (node.data.trim() && readable(node.parentElement || node.getRootNode().host)) out += ' ' + node.data; return; }
-      if (node.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|TAILOR-AUTO)$/.test(node.tagName)) return;
+      if (node.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|TAILOR-AUTO|TAILOR-LINE)$/.test(node.tagName)) return;
       const style = getComputedStyle(node);
       if (style.display === 'none' || +style.opacity < 0.1 || style.visibility === 'hidden' || style.fontSize === '0px') return;
       if (/inset\((50|100)%|circle\(0|rect\(0/.test(style.clipPath + style.clip) || (parseFloat(style.textIndent) || 0) < -500) return;

@@ -1,0 +1,187 @@
+// One job of the line, on the company's page: filled in as far as we can, then the few things only the person can do, one after the other.
+// It presses "Next" on a page where nothing is the person's. It never presses Submit, and never reads or fills in a password or a code.
+(async () => {
+  if (globalThis.applyLineup) return;
+  globalThis.applyLineup = true;
+  const say = async (type, more) => { try { return await chrome.runtime.sendMessage({ type, ...more }); } catch (_) { return null; } };
+  let job = await say('lineup.claim');
+  if (!job) return;
+  const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+  const wait = globalThis.applyWait = (ms) => document.hidden ? Promise.race([say('auto.wait', { ms }).then((good) => good || sleep(ms)), sleep(ms + 1500)]) : sleep(ms);
+  const { site } = applyFill;
+
+  // ---- the panel ----
+  const host = document.createElement('tailor-line');
+  host.style.cssText = 'all:initial!important';
+  const root = host.attachShadow({ mode: 'closed' });
+  root.innerHTML = `<style>*{box-sizing:border-box}:host{color-scheme:light}
+    section{position:fixed;z-index:2147483000;right:20px;bottom:20px;width:344px;max-width:calc(100vw - 24px);max-height:min(560px,calc(100dvh - 40px));display:flex;flex-direction:column;border:1px solid #d5dce7;border-radius:14px;background:#fff;color:#141a2c;box-shadow:0 18px 44px -18px rgba(11,31,58,.45);font:400 15px/21px Figtree,system-ui,sans-serif}
+    header{padding:14px 16px 0}h2{margin:0;color:#0b1f3a;font:600 21px/25px Newsreader,Georgia,serif;text-wrap:balance}h2:focus{outline:0}
+    p{margin:4px 0 0;color:#4a546b;overflow-wrap:anywhere}.at{color:#636c82;font-size:13px}
+    .body{overflow:auto;padding:6px 16px 0;scrollbar-width:thin}footer{padding:12px 16px 14px}
+    ul{margin:8px 0 0;padding:0;list-style:none}button{font:600 15px/20px Figtree,system-ui,sans-serif;color:inherit;cursor:pointer}
+    button:focus-visible,summary:focus-visible{outline:3px solid #ffb547;outline-offset:1px}
+    .go{display:grid;grid-template-columns:18px 1fr;gap:8px;width:100%;padding:8px 0;border:0;border-top:1px solid #e3e7f0;background:none;text-align:left}
+    .go:hover b{text-decoration:underline}.go i{width:14px;height:14px;margin-top:3px;border:2px solid #9aa6bd;border-radius:50%}.go.done i{border-color:#1f7a4a;background:#1f7a4a}.go.done b{color:#636c82;font-weight:400}
+    .go b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.go span span{display:block;color:#636c82;font-size:13px;line-height:18px;font-weight:400}
+    .main{width:100%;min-height:44px;padding:8px 14px;border:2px solid #ffb547;border-radius:11px;background:#ffb547;color:#0b1f3a}.main small{font-weight:400;font-size:13px}
+    .row{display:flex;justify-content:space-between;gap:12px;margin-top:10px}.row button{padding:4px 0;border:0;background:none;color:#2b4c86;font-weight:400;font-size:14px;text-decoration:underline}
+    details{margin-top:12px;border-top:1px solid #e3e7f0;padding-top:8px}summary{cursor:pointer;font-weight:600}dl{margin:6px 0 0;font-size:14px;line-height:19px}dt{margin-top:6px;color:#636c82;font-size:13px}dd{margin:0;overflow-wrap:anywhere}
+    </style><section role="region" aria-label="Your applications"><header><h2 tabindex="-1"></h2><p class="at"></p></header><div class="body"></div><footer aria-live="polite"></footer></section>`;
+  const title = root.querySelector('h2'), under = root.querySelector('.at'), body = root.querySelector('.body'), foot = root.querySelector('footer');
+  const make = (tag, props = {}, ...inside) => { const el = Object.assign(document.createElement(tag), props); el.append(...inside); return el; };
+  const button = (text, act, className = '') => { const el = make('button', { type: 'button', textContent: text, className }); el.addEventListener('click', act); return el; };
+  const show = (head, parts = [], acts = []) => { if (!host.isConnected) document.body.append(host); title.textContent = head; under.textContent = `Job ${job.number} of ${job.of}: ${job.title}, ${job.company}`; body.replaceChildren(...parts); foot.replaceChildren(...acts); };
+  const text = (words) => make('p', { textContent: words });
+  const later = () => button('Later, next job', async () => over(await say('lineup.later')));
+
+  // ---- the end of this job, and of the line ----
+  let ended = false;
+  function over(now) {
+    if (!now?.ok) return show('That did not work', [text('Mark the job as Applied in your job list.')]);
+    ended = true;
+    if (now.next) return show(job.step === 'sent' ? 'Sent' : 'Left for later', [text(`Next: ${now.next}. It is open in the next tab.`)]);
+    const sum = `${now.sent} sent${now.already ? `, ${now.already} you had sent before` : ''}.`;
+    show(now.left.length ? 'These are left' : 'That was the last one', [text(sum), make('ul', {}, ...now.left.map((each) => make('li', {}, (() => { const go = button('', () => { ended = false; if (each.id !== job.id) say('lineup.show', { id: each.id }); else list(); }, 'go'); go.append(make('i'), make('span', {}, make('b', { textContent: each.company }), make('span', { textContent: each.title }))); return go; })())))]);
+  }
+  const sent = async (proof) => { job.step = 'sent'; over(await say('lineup.sent', { proof })); };
+  function askSent() {
+    show('Did you send it?', [text('We could not see a receipt on this page.')], [button('Yes, I sent it', () => sent(''), 'main'), make('div', { className: 'row' }, button('Not yet', async () => { pressed = false; await say('lineup.notyet'); if (report) list(); else show('Not sent yet', [text('Go back to the form, or open this job again from your job list.')], [make('div', { className: 'row' }, later())]); }))]);
+    title.focus({ preventScroll: true });
+  }
+
+  // ---- what only a person does ----
+  const BLOCK = { signin: ['Sign in on this page', 'Your password stays between you and the page. When the form shows, we go on.'], code: ['Enter the code on this page', 'It is in your email or on your phone. We never read it. Then we go on.'], captcha: ['Answer the check on this page', 'When the form shows, we go on.'] };
+  const OVER = { applied: 'You already applied for this job', closed: 'This job is closed', broken: 'The site is not working right now', choice: 'Choose "Apply Manually"', posting: 'Press Apply on this page' };
+  const WIDGET = 'iframe[src*="hcaptcha.com"],iframe[src*="recaptcha"],iframe[src*="challenges.cloudflare.com"]';
+  const checkBox = () => [...document.querySelectorAll(WIDGET)].find((el) => { const box = el.getBoundingClientRect(); return /anchor|checkbox|turnstile|cloudflare/i.test(el.src) && !/size=invisible/i.test(el.src) && box.width > 60 && box.height > 40 && el.checkVisibility({ visibilityProperty: true }); });
+  const stops = () => { const block = site.stop?.() || null; return block === 'captcha' && applyFill.formOf() ? null : block; };   // a check that stands on the form itself is one more thing on the list
+  const checked = () => site.stop?.() !== 'captcha' && [...document.querySelectorAll('[name="g-recaptcha-response"],[name="h-captcha-response"],[name="cf-turnstile-response"]')].some((el) => el.value);
+
+  let report = null, form = null, rows = [], since = 0, seconds = 0, pressed = false, filling = false, readyShown = false;
+  setInterval(() => { if (!document.hidden && !ended) seconds++; }, 1000);
+  const area = (el) => el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el;
+  function goTo(el) {
+    const around = area(el);
+    around.scrollIntoView({ block: 'center', behavior: 'auto' });   // at once: the next key already belongs to the field
+    const before = around.style.outline;
+    around.style.outline = '3px solid #ffb547';
+    setTimeout(() => { around.style.outline = before; }, 2500);
+    const target = el.matches('input,select,textarea,button,a,iframe,[tabindex]') ? el : el.querySelector('input:not([type="hidden"]),select,textarea,button,[tabindex]') || el;
+    target.focus({ preventScroll: true });
+  }
+  const send = () => site.submit?.(form) || applySend.pick(form, null), forward = () => !site.submit?.(form) && site.next?.(form);
+  const why = (each) => each.byPage ? 'The page filled this in itself. Check it.' : /sign/i.test(each.why || '') ? 'Sign here yourself.' : each.item?.pledge ? 'Read it. Tick it only if you agree.' : each.item?.kind === 'file' ? 'The page asks for a file we do not have.' : 'Your answer.';
+
+  // our own file is on the page: its name shows, or the field holds it
+  const attached = () => !!job.packet && document.body.innerText.includes(job.packet.resume.name);
+
+  // what is still the person's right now. A question can come up after an answer, so the page is read anew each time
+  function openNow() {
+    const items = applyFill.collect(form), at = (item) => rows.find((row) => row.el === item.el || row.label === item.label);
+    for (const each of report.left) if ((each.required || each.byPage || each.item?.pledge) && !at(each)) rows.push({ ...each, label: each.label || each.why });
+    for (const item of items) if ((item.required || item.pledge) && !applyFill.valueNow(item) && !at(item) && !report.filled.some((each) => each.el === item.el || /File$/.test(each.key) && (each.el.contains(item.el) || each.label === item.label))) rows.push({ label: item.label, el: item.el, item });
+    for (const row of rows) { const now = items.find((item) => item.el === row.el) || (!row.el.isConnected && items.find((item) => item.label === row.label)); if (now) Object.assign(row, { el: now.el, item: now }); row.gone = !row.el.isConnected; row.done = row.byPage ? !!row.looked : !!applyFill.valueNow(row.item) || row.item?.kind === 'file' && attached(); }
+    const keep = rows.widget;
+    rows = rows.filter((row) => !row.gone);
+    rows.widget = keep?.isConnected ? keep : null;   // it stays on the list, ticked, after it is answered
+    const order = (a, b) => a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1;
+    rows.sort(order);
+    const strange = applyFill.unread(form, items).filter((label) => !rows.some((row) => row.label === label) && !(/\b(file|resume|cv|attach)/i.test(label) && attached())), widget = checkBox() || (site.stop?.() === 'captcha' && (document.querySelector('.g-recaptcha,.h-captcha,.cf-turnstile,[id*="recaptcha"]') || form)) || rows.widget;
+    rows.widget = widget;
+    return [...rows, ...strange.map((label) => ({ label, el: form, unread: true, done: false })), ...(widget ? [{ label: 'The "I am not a robot" check', el: widget, done: checked(), check: true }] : [])];
+  }
+  const drawn = () => all.map((each) => each.label + each.done).join('\n') + !!forward();
+  let all = [], last = '', told = -1;
+  function list() {
+    all = openNow();
+    const open = all.filter((each) => !each.done).length;
+    if (open !== told) say('lineup.left', { left: told = open });
+    last = drawn();
+    const left = all.filter((each) => !each.done), can = report.left.filter((each) => each.label && !each.required && !each.byPage && !each.item?.pledge && !applyFill.valueNow(each.item)), next = forward();
+    const line = (each) => { const go = button('', () => step(each), 'go' + (each.done ? ' done' : '')); go.append(make('i'), make('span', {}, make('b', { textContent: each.label }), ...(each.done ? [] : [make('span', { textContent: each.check ? 'Only you can do this.' : each.unread ? 'We can not read this one. Have a look.' : why(each) })]))); return make('li', {}, go); };
+    const more = (head, inside) => make('details', {}, make('summary', { textContent: head }), inside);
+    const act = left.length ? 'Go to the next one' : next ? 'Next page' : 'Go to the Submit button';
+    show(left.length ? `${left.length} left for you, then ${next ? 'the next page' : 'Submit'}` : next ? 'This page is done' : 'Ready. Press Submit.', [
+      ...(all.length ? [make('ul', {}, ...all.map(line))] : [text(next ? 'Nothing here is left for you.' : 'Everything is filled in. Have a look, then press Submit on the page.')]),
+      ...(can.length ? [more(`${can.length} optional, left empty`, make('ul', {}, ...can.map(line)))] : []),
+      ...(report.filled.length ? [more(`See the ${report.filled.length} answers we filled in`, make('dl', {}, ...report.filled.flatMap((each) => [make('dt', { textContent: each.label }), make('dd', { textContent: each.value })])))] : [])
+    ], [button(act, () => step(), 'main'), make('div', { className: 'row' }, later(), make('p', { className: 'at', textContent: 'Alt + N does the same' }))]);
+  }
+  // one step on: the next thing that is the person's, then the next page, then the Submit button. Pressing that is theirs
+  async function step(which) {
+    if (!report || filling || ended || pressed) return;
+    all = openNow();   // as it is this moment: the person may have answered a blink ago
+    const to = which || all.find((each) => !each.done);
+    if (to) { if (to.byPage) to.looked = rows.find((row) => row.el === to.el).looked = true; return goTo(to.el); }
+    if (forward()) return turnPage();
+    const button = send();
+    if (button) goTo(button);
+  }
+  async function turnPage() {
+    const next = forward(), at = site.step?.() || '';
+    if (!next || !(await say('lineup.page')) || !applySend.next(next)) return false;
+    for (const end = Date.now() + 20000; Date.now() < end; await wait(250)) { if (site.refused?.()) return false; if ((site.step?.() || '') !== at) return true; }
+    return false;
+  }
+
+  // ---- the person's own hand ----
+  document.addEventListener('keydown', (event) => { if (event.isTrusted && event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyN' && !ended) { event.preventDefault(); event.stopImmediatePropagation(); step(); } }, true);
+  const byHand = async (event) => {
+    if (!event.isTrusted || pressed || ended || !form) return;
+    const button = site.submit?.(applyFill.formOf() || form) || applySend.pick(form, null);
+    const hit = site.isSend ? event.type === 'click' && site.isSend(event.target) : button && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target));
+    if (!hit) return;
+    // Chrome holds a form back when something required is empty: that was no send
+    if (event.type === 'click' && button?.form && !button.form.noValidate && !button.formNoValidate && button.type === 'submit' && !button.form.checkValidity()) return;
+    pressed = true;
+    await say('lineup.pressed', { seconds });
+    receipt();
+  };
+  for (const type of ['submit', 'click']) window.addEventListener(type, byHand, true);
+  async function receipt() {
+    show('Waiting for the receipt', [text('This takes a moment.')]);
+    for (const end = Date.now() + 9000; Date.now() < end; await wait(300)) {
+      const proof = applyProof.read(site, job.form);
+      if (proof) return sent(proof);
+      const block = site.stop?.();
+      if (block) { show(...[BLOCK[block][0], [text(BLOCK[block][1])]]); await wait(700); if (!site.stop?.()) continue; for (; site.stop?.();) await wait(500); }
+      const refused = site.refused?.();
+      if (refused && report) { pressed = false; await say('lineup.notyet'); show('The page did not take it', [text(refused)], [button('Show the list', list, 'main')]); return; }
+    }
+    askSent();
+  }
+
+  // ---- go ----
+  if (job.step === 'pressed') { pressed = true; return receipt(); }
+  let shown = '';
+  for (let slow = 0; ; await wait(300)) {   // page by page, as long as nothing on it is the person's
+    if (ended) return;
+    if (pressed || filling) continue;
+    if (!job.packet) {   // a sign-in page or the like. When the address names the job again, ask once more
+      const now = site.key?.(new URL(location.href));
+      if (now === job.key || job.here) job = await say('lineup.claim') || job;
+    }
+    const block = stops(), state = !block && OVER[site.ended?.() || site.where?.() || (site.closed?.() ? 'closed' : '')];
+    if (block || state) { const head = block || state; if (shown !== head) show(block ? BLOCK[block][0] : state, block ? [text(BLOCK[block][1])] : [], [make('div', { className: 'row' }, later())]); shown = head; report = null; continue; }
+    if (!job.packet) { if (++slow === 20) show('Go on to the form', [text('When it shows, we fill it in.')], [make('div', { className: 'row' }, later())]); await wait(500); continue; }
+    const step_ = site.step?.() || '', found = applyFill.formOf();
+    if (!found) { if (!report && ++slow === 40) show('We could not find the form', [text('Fill it in on the page as usual, or leave it for later.')], [make('div', { className: 'row' }, later())]); if (report && applyProof.read(site, job.form)) { pressed = true; await say('lineup.pressed', { seconds }); return receipt(); } continue; }   // sent in a way we did not see
+    if (report && since === step_) { form = found; const now = openNow(); all = now; if (drawn() !== last) list(); continue; }
+    slow = 0; shown = ''; since = step_; form = found; filling = true; rows = [];
+    show('Filling in', [text('This takes a few seconds.')]);
+    await wait(500);
+    const { packet } = job, me = applyPerson.read(packet.text, packet.profile);
+    const answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country, state: me.state, city: me.city, here: { ...(packet.facts?.referral ? { referral: packet.facts.referral } : {}), ...(packet.here || {}) } });
+    report = await applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, saved: packet.saved || {} });
+    await wait(600);
+    await applyFill.look();
+    filling = false;
+    form = applyFill.formOf() || form;
+    all = openNow();
+    if (!all.some((each) => !each.done) && forward() && !site.refused?.() && (!site.done || site.done(form)) && await turnPage()) { report = null; continue; }
+    list();
+    if (!readyShown && !document.hidden) title.focus({ preventScroll: true });
+    readyShown = true;
+  }
+})();

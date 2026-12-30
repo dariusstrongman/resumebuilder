@@ -1,6 +1,7 @@
 import { SITES, siteOf } from './sites.js';
 import { approveToday, notSentByHand, pageMessages, pick, sentByHand, sentOf, setAuto, startRun, status, stopRun } from './auto-worker.js';
-import { answer, go, prepare, questions, readMessages } from './auto-prep.js';
+import { begin, lineupInside, lineupOutside } from './lineup.js';
+import { answer, answersFor, go, prepare, questions, readMessages } from './auto-prep.js';
 
 // Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
 // script in that one tab. See HANDOVER-DASHBOARD.md.
@@ -64,6 +65,24 @@ async function start(raw) {
   return { ok: true, id: entry.id, site: site.id, step: 'ask' };
 }
 
+// "Line them up": up to 10 jobs in one window. The first time, and for every system that is new, our own window says what happens and asks Chrome
+async function startLineup(message) {
+  const list = Array.isArray(message.applications) ? message.applications : [];
+  if (!list.length || list.length > 10 || new Set(list.map((each) => each?.id)).size !== list.length) return { ok: false, reason: 'fields' };
+  const packets = [];
+  for (const raw of list) {
+    const packet = packetOf(raw), given = givenOf(raw?.answers || []);
+    if (packet.reason || !given) return { ok: false, reason: packet.reason || 'fields', id: raw?.id };
+    packets.push({ ...packet, given: [...given, ...await answersFor(packet.id)] });
+  }
+  const { lineupYes } = await chrome.storage.local.get('lineupYes');
+  if (lineupYes && await chrome.permissions.contains({ origins: originsOf(packets) })) return begin(packets);
+  try { await chrome.storage.session.set({ 'apply:ask': { lineup: packets, at: Date.now() } }); } catch (_) { return { ok: false, reason: 'size' }; }
+  await chrome.windows.create({ url: 'apply/ask.html', type: 'popup', width: 460, height: 640 });
+  return { ok: true, step: 'ask' };
+}
+const originsOf = (packets) => [...new Set(packets.map((packet) => packet.site.origin))];
+
 async function open(entry) {
   const tab = await chrome.tabs.create({ url: 'about:blank', active: true });
   try {
@@ -96,13 +115,15 @@ const outside = {
     await chrome.storage.local.set({ applySent: applySent.filter((each) => !ids.includes(each.id)) });
     return { ok: true };
   }),
+  'lineup.start': (message) => inTurn(() => startLineup(message)),
+  ...lineupOutside,
   // ---- Autopilot: refused unless the person switched it on in our own page ----
   'auto.open': async () => { await chrome.tabs.create({ url: 'apply/auto.html' }); return { ok: true }; },
   'auto.prepare': (message) => {
     const list = Array.isArray(message.applications) ? message.applications : [], packets = list.map(packetOf), bad = packets.findIndex((each) => each.reason);
     if (!list.length || list.length > 25 || new Set(list.map((each) => each?.id)).size !== list.length) return { ok: false, reason: 'fields' };
     if (bad >= 0) return { ok: false, reason: packets[bad].reason, id: list[bad]?.id };
-    return prepare(packets.map((packet, i) => ({ ...packet, given: givenOf(list[i].answers || []) || [], place: words(list[i].place, 200) ? list[i].place : '', match: list[i].match })));
+    return prepare(packets.map((packet, i) => ({ ...packet, given: givenOf(list[i].answers || []) || [], place: words(list[i].place, 200) ? list[i].place : '', match: list[i].match })), message.lineup === true);
   },
   'auto.questions': () => questions(),
   'auto.answer': (message) => answer(message.answers),
@@ -131,6 +152,7 @@ const fromTab = async (sender) => {
 const isAsk = (sender) => sender.url === chrome.runtime.getURL('apply/ask.html');
 const inside = {
   ...pageMessages,
+  ...lineupInside,
   ...readMessages,
   'auto.halt': (_, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && stopRun(),
   'auto.today': async (message, sender) => {
@@ -140,11 +162,13 @@ const inside = {
     return auto.today || null;
   },
   'auto.set': (message, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && setAuto(message),
-  'apply.ask': async (_, sender) => { if (!isAsk(sender)) return null; const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask'); return entry ? { title: entry.title, company: entry.company, site: entry.site, file: entry.resume.name, letter: entry.letter?.name || '' } : null; },
+  'apply.ask': async (_, sender) => { if (!isAsk(sender)) return null; const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask'); if (entry?.lineup) return { count: entry.lineup.length, hosts: [...new Set(entry.lineup.map((packet) => packet.site.host))], origins: originsOf(entry.lineup) };
+    return entry ? { title: entry.title, company: entry.company, site: entry.site, file: entry.resume.name, letter: entry.letter?.name || '' } : null; },
   'apply.answer': (message, sender) => isAsk(sender) && inTurn(async () => {
     const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask');
     await chrome.storage.session.remove('apply:ask');
     if (!entry) return { ok: false };
+    if (entry.lineup) { if (message.plain || !(await chrome.permissions.contains({ origins: originsOf(entry.lineup) }))) return { ok: false }; await chrome.storage.local.set({ lineupYes: Date.now() }); return begin(entry.lineup); }
     if (message.plain) { await chrome.tabs.create({ url: entry.site.form }); return { ok: true }; }   // "Just open the page"
     return { ok: await chrome.permissions.contains({ origins: [entry.site.origin] }) && await open(entry) };
   }),
