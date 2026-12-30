@@ -263,7 +263,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229s');
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230a');
         progress = showWorkspaceProgress(body, true, { file: inputMethod === 'upload' ? window.uploadedFile : null });
       }
       const result = await requestTailoring(body);
@@ -279,7 +279,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261229s');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230a');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);
