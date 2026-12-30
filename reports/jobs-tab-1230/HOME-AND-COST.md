@@ -22,3 +22,8 @@ Nothing here is switched on.
 Prices from supabase.com/pricing, read December 30, 2026, before tax. On 12-10 Darius said to skip the $25 plan, so this is his call.
 
 **To switch on, in order** (each step has its undo in the file it names): the plan, `migrations/job_feed.sql`, `supabase/seed/us_places.csv` into `job_feed_places`, `node scripts/job_feed_engine.mjs`, both functions, the load secret, a first load, an outside check, `window.ATS_JOB_FEED = 1` in the head of `account.html`, and last `job_feed_settings.enabled = true`.
+
+## Could a smaller start fit the free plan? [measured on raw rows, sizes estimated]
+
+- The 10 biggest cities hold about 12 percent of the jobs: roughly 150,000. Without the posting text that is about 80 MB, with it about 560 MB, so only without.
+- Without kept text, Tailor needs the posting at the moment it is pressed. Our server could read about 2 of 3 employer pages in the link check; for the rest the person pastes it. And what the free database already holds has to be checked first.
