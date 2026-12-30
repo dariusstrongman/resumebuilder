@@ -19,6 +19,12 @@ export async function noteSent(ask, by) {
   if (!claims.some((each) => sameJob(each, ask))) await chrome.storage.local.set({ gate: { ...gate, claims: [...claims, { v: 2, key: keyOf(ask), company: ask.company, at: Date.now(), token: '', by }] } });
 }
 
+// "Not yet": the person says that nothing went out by their hand
+export async function dropNote(ask) {
+  const { gate = {} } = await chrome.storage.local.get('gate');
+  if (gate.claims) await chrome.storage.local.set({ gate: { ...gate, claims: gate.claims.filter((each) => each.by !== 'person' || !sameJob(each, ask)) } });
+}
+
 export async function claimSubmit(ask) {
   const { gate = {} } = await chrome.storage.local.get('gate');
   if (gate.down) throw new Error('no server');

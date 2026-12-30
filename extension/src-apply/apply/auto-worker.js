@@ -1,5 +1,5 @@
 import { SITES, siteOf } from './sites.js';
-import { claimSubmit, HARD_DAILY, noteSent } from './gate.js';
+import { claimSubmit, dropNote, HARD_DAILY, noteSent } from './gate.js';
 
 // Autopilot: one visible window, one job at a time. Every step is on disk before it happens, because this worker can stop at any moment.
 // Two rules above all. Once a job says SUBMITTING, nothing here ever sends it again. And no job stays "working" without an end.
@@ -189,6 +189,7 @@ async function current(message, sender) {
 }
 const note = ({ site, company }, by) => noteSent({ system: site.id, jobKey: site.key, place: placeOf(site), company }, by);
 export const sentByHand = (job) => inTurn(() => note(job, 'person'));
+export const notSentByHand = ({ site }) => inTurn(() => dropNote({ system: site.id, jobKey: site.key, place: placeOf(site) }));
 const soon = () => setTimeout(() => inTurn(next), 2500);
 export const pageMessages = {
   'auto.claim': (_, sender) => inTurn(async () => {
