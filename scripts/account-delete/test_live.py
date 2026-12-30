@@ -3,6 +3,7 @@ break in the middle and another at the end; the other has the same things and mu
     py test_live.py               leaves the apply server alone (that part: node test_apply.mjs). --with-apply takes it in, only in practice mode
 """
 import json, secrets, sys, uuid
+# a plan row with a Stripe id is dated before 12-12: the live Pro mail job leaves those out, or it asks Stripe and Darius gets an alarm (12-30)
 import account_delete as A
 bad, said = [], []
 NO_APPLY = "--with-apply" not in sys.argv     # the apply server may be in real mode: ask its owner first. Without the flag no member gets the apply mark and nothing goes there
@@ -95,7 +96,7 @@ def main():
         p.sql("insert into career_outlooks (user_id, email, intake, outlook, plan, plan_status, status_token, checkin_cadence, checkins_sent) values (%s, %s, '{}', '{}', '{}', '{}', '%s', 'none', 0) returning 1 n" % (A.lit(b["id"]), A.lit(a["mail"]), b["tag"])); before = everything(p, b["id"])
         p.checkouts = 1; code, text = run(p, a["id"], *f); check("an open checkout at Stripe: refused", code == 2 and "open at Stripe" in text, text); p.checkouts = 0
         p.on_lock = lambda: setattr(p, "sending", 1); code, text = run(p, a["id"], *f); check("an application starts while it locks: refused, and the sign-in works again", code == 2 and "works again" in text and everything(p, a["id"]) | {"apply": 0} == start | {"apply": 0} and token(p, a), text); p.on_lock, p.sending = None, 0
-        p.sql("update subscriptions set stripe_subscription_id = 'sub_test%s' where user_id = %s returning 1 n" % (a["tag"], A.lit(a["id"]))); p.says = "runs"
+        p.sql("update subscriptions set stripe_subscription_id = 'sub_test%s', created_at = '2026-12-01' where user_id = %s returning 1 n" % (a["tag"], A.lit(a["id"]))); p.says = "runs"
         code, text = run(p, a["id"], "--yes", "--with-subscription", "--give-up-credits"); check("Stripe would go on charging: no flag helps", code == 2 and "go on charging" in text, text); p.says = "ends"
         p.practice = 1; code, text = run(p, a["id"], *f); check("rows in the second queue its delete cannot reach: refused before anything goes", code == 2 and "second queue" in text, text); p.practice = 0
         def lost(): raise A.Failed("Supabase did not answer")
