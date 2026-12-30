@@ -52,7 +52,7 @@ src = os.path.join(HERE, 'src')
 APPLY = '--apply' in sys.argv
 TESTS = '--tests' in sys.argv   # never the build a person gets: it goes to a folder of its own
 APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js apply/lineup.js apply/lineup-page.js apply/start.html apply/start.js apply/auto-prep.js apply/auto-read.js apply/answers.js apply/auto.css apply/auto.html apply/auto.js apply/auto-page.js apply/auto-submit.js apply/auto-worker.js apply/daily.js apply/today.html apply/today.js apply/gate.js apply/proof.js apply/work-wordings.js'.split()
-APPLY_FILES += ['apply/more.js', 'apply/questions-data.js', 'apply/questions.js']
+APPLY_FILES += ['apply/bridge.js', 'apply/rules.js', 'apply/packet.js', 'apply/more.js', 'apply/questions-data.js', 'apply/questions.js']
 # One file per application system, each behind its own switch in src-apply/switches.json. A system that is off is not in the build at all, and Chrome is never asked for its sites
 SYSTEMS, SWITCHES = [], {}
 if APPLY:

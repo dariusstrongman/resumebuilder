@@ -2,7 +2,7 @@ import './sites/index.js';   // written by build.py: one import for every system
 import './switches.js';      // written by build.py from switches.json
 
 export const SITES = Object.values(globalThis.applySites);
-const ENGINE = 'person * more questions-data questions work-wordings answers fill';   // * is the system's own file
+const ENGINE = 'bridge person * more questions-data questions work-wordings answers fill';   // * is the system's own file
 // the scripts for an application page, the same for the panel and for Autopilot
 export const engineFiles = (id, ...more) => [...ENGINE.split(' '), ...more].map((name) => `apply/${name === '*' ? 'sites/' + id : name}.js`);
 // Autopilot sends only where the system's file allows it AND its switch is on
@@ -20,3 +20,5 @@ export function siteOf(link) {
 export function sameJob(link, site) {
   try { const url = new URL(link); return url.hostname === site.host && !!site.key && SITES.find((each) => each.id === site.id)?.key(url) === site.key; } catch (_) { return false; }
 }
+// the company's own address on systems that give each company one
+export const placeOf = (site) => SITES.find((each) => each.id === site.id)?.origins.some((origin) => origin.includes('*.')) ? site.host : '';

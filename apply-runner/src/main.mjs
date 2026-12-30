@@ -1,0 +1,25 @@
+// One runner with its phone page. Prototype: RUNNER_LOCAL is the port of the fake company server, and there is no way out to anywhere else.
+//   RUNNER_KEY=<64 hex> RUNNER_DB=file RUNNER_ENGINE=extension-build/unpacked-apply RUNNER_LOCAL=8443 node src/main.mjs
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { Box } from './box.mjs';
+import { loadEngine } from './engine.mjs';
+import { phone } from './phone.mjs';
+import { Runner } from './runner.mjs';
+import { Store } from './store.mjs';
+
+const env = process.env, num = (name, or) => env[name] === undefined ? or : +env[name];
+const { chromium } = createRequire(import.meta.url)('playwright');
+const engine = await loadEngine(path.resolve(env.RUNNER_ENGINE || path.join(import.meta.dirname, '../../extension-build/unpacked-apply')));
+const box = new Box(env.RUNNER_KEY);
+delete env.RUNNER_KEY;   // no child process inherits it
+const switches = JSON.parse(fs.readFileSync(env.RUNNER_SWITCHES || path.join(import.meta.dirname, '../switches.json')));
+const store = new Store(env.RUNNER_DB, box, engine, { switches, lease: num('RUNNER_LEASE', 30000) });
+const runner = new Runner({ store, engine, chromium, local: num('RUNNER_LOCAL', 0), name: env.RUNNER_NAME || undefined, slots: num('RUNNER_SLOTS', 4), perHost: num('RUNNER_PER_HOST', 2), holdMs: num('RUNNER_HOLD', 600000), sandbox: env.RUNNER_SANDBOX !== 'off',
+  temp: env.RUNNER_TEMP || path.join(os.tmpdir(), 'apply-runner'), hooks: { error: (error) => console.error(JSON.stringify({ error: String(error.message).split('\n')[0].slice(0, 200) })) } });
+const web = await phone({ store, runner, port: num('RUNNER_PORT', 0) });
+runner.start();
+console.log(JSON.stringify({ ready: runner.name, address: web.address }));
+for (const name of ['SIGTERM', 'SIGINT']) process.on(name, async () => { await runner.stop(); web.stop(); process.exit(0); });

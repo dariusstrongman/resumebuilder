@@ -1,0 +1,82 @@
+// The fake company server: real HTTPS on this machine for every job site's name. The forms are the ones of the extension's Autopilot tests (world.cjs),
+// plus one of its own that can ask for a sign-in, a check, a code or a consent. It counts every application it gets.
+const https = require('https'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
+const { execFileSync } = require('child_process');
+const world = require('../../extension/tests/apply/world.cjs');   // builds the extension for tests and puts the invented system "Steps" into a copy
+const ENGINE = process.env.BUILT, { Company } = world;
+const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const html = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{margin:0;background:#f4f6fa;font:16px/24px Arial,sans-serif;color:#1b2333}main{max-width:640px;margin:0 auto;padding:22px;background:#fff}label{display:block;margin:14px 0 4px;font-weight:600}input,select{box-sizing:border-box;width:100%;padding:10px;font:inherit}input[type=checkbox]{width:22px;height:22px}button{margin-top:18px;padding:13px 22px;border:0;border-radius:4px;background:#22543d;color:#fff;font:600 16px Arial}.flag{padding:8px 22px;background:#fff3d6;font-size:14px}iframe{border:1px solid #c7cedb;display:block;margin-top:16px}</style></head><body><div class="flag">Test copy. Invented company. Nothing leaves this computer.</div><main>${body}</main></body></html>`;
+const CHECK = 'https://newassets.hcaptcha.com/captcha/v1/checkbox?for=';
+
+function form(job, plan) {
+  const yesNo = (id, ask) => `<label for="${id}">${ask}</label><select id="${id}" required><option value="">Choose</option><option>Yes</option><option>No</option></select>`;
+  return html('Dispatch Coordinator', `<h1>Dispatch Coordinator</h1>${plan.says ? `<p>${esc(plan.says)}</p>` : ''}<div id="root"></div><form data-step="one">
+    <label for="n">Full name*</label><input id="n" required><label for="e">Email*</label><input id="e" type="email" required><label for="p">Phone*</label><input id="p" type="tel" required><label for="r">Resume*</label><input id="r" type="file" required>
+    ${yesNo('a', 'Are you legally authorized to work in the United States?*')}
+    ${plan.ask ? `<label for="x">${esc(plan.ask)}*</label><input id="x" required>` : ''}
+    ${plan.pick ? `<label for="s">${esc(plan.pick[0])}*</label><select id="s" required><option value="">Choose</option>${plan.pick[1].map((each) => `<option>${esc(each)}</option>`).join('')}</select>` : ''}
+    ${plan.bot ? yesNo('b', 'Did you use a bot or an automated tool to fill in this application?*') : ''}
+    ${plan.consent ? '<label><input type="checkbox" id="c" required> I agree to the privacy policy*</label>' : ''}
+    ${plan.check === 'before' ? `<iframe id="check" title="checkbox" src="${CHECK}${job}" width="300" height="90"></iframe>` : ''}
+    <button type="submit" id="final">Submit application</button></form><script>
+    const form = document.querySelector('form'), send = async () => {
+      const all = [...form.querySelectorAll('input,select')].map((el) => [el.labels[0]?.textContent.trim(), el.type === 'file' ? el.files[0]?.name || '' : el.type === 'checkbox' ? el.checked : el.value]);
+      const reply = await fetch('/job/${job}/submit', { method: 'POST', body: JSON.stringify(all) }).then((each) => each.json());
+      if (reply.go === 'check') form.insertAdjacentHTML('beforeend', '<iframe id="check" title="checkbox" src="${CHECK}${job}" width="300" height="90"></iframe>');
+      else if (reply.go === 'stay') document.getElementById('root').textContent = 'Working';
+      else location.href = '/job/${job}/' + (reply.go === 'code' ? 'code' : 'received');
+    };
+    form.addEventListener('submit', (event) => { event.preventDefault(); send(); });
+    addEventListener('message', (event) => { if (event.data !== 'person') return; document.getElementById('check').remove(); if (${JSON.stringify(plan.check === 'after')}) location.href = '/job/${job}/received'; });
+    ${plan.script || ''}</script>`);
+}
+
+async function start() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fake-'));
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=fake', '-keyout', dir + '/k', '-out', dir + '/c'], { stdio: 'ignore' });
+  const company = new Company(), signed = new Set(), log = [];
+  Object.assign(company, { robots: '', passwords: [], codes: [], log, all: {}, onReach: null });
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const server = https.createServer({ key: fs.readFileSync(dir + '/k'), cert: fs.readFileSync(dir + '/c') }, async (request, response) => {
+    let body = '';
+    for await (const part of request) body += part;
+    const url = new URL(request.url, 'https://' + request.headers.host), say = (text, status = 200, more = {}) => response.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', ...more }).end(text);
+    log.push({ host: url.host, path: url.pathname, method: request.method, agent: request.headers['user-agent'], at: Date.now() });
+    if (url.hostname === 'way-out.invalid') return say('fake company server');
+    if (url.pathname === '/robots.txt') return company.robots ? say(company.robots, 200, { 'Content-Type': 'text/plain' }) : say('', 404);
+    if (url.hostname.endsWith('hcaptcha.com')) return say('<button style="font:16px Arial;padding:18px" onclick="parent.postMessage(\'person\', \'*\')">I am a person</button>');
+    if (url.pathname === '/favicon.ico') return say('', 404);
+    const job = url.pathname.match(/\/(?:job|jobs|harborco1|acme)\/([0-9a-f-]+)/)?.[1], plan = { ...company.all, ...company.plan[job] };
+    if (request.method === 'GET' && plan.slow) await wait(plan.slow);
+    if (plan.status) return say(html('No', '<h1>Too many requests</h1>'), plan.status);
+    if (plan.denied) return say(html('No', '<h1>Access denied</h1><p>Automated access from data centers is not allowed.</p>'));
+    if (url.hostname === 'steps.example' && plan.one) {
+      const cookie = request.headers.cookie || '';
+      if (/\/login$/.test(url.pathname)) { const said = new URLSearchParams(body); company.passwords.push(said.get('password')); const id = String(Math.random()).slice(2); signed.add(id); return say('', 303, { Location: '/job/' + job, 'Set-Cookie': `sid=${id}; Path=/; Secure; HttpOnly` }); }
+      if (plan.signin && ![...signed].some((id) => cookie.includes('sid=' + id))) return say(html('Sign in', `<h1>Sign in to go on</h1><form method="post" action="/job/${job}/login"><label for="u">Email</label><input id="u" name="email"><label for="w">Password</label><input id="w" name="password" type="password"><button>Sign in</button></form>`));
+      if (/\/code$/.test(url.pathname) && request.method === 'POST') { company.codes.push(new URLSearchParams(body).get('code')); return say(html('Done', '<h1>Thank you</h1><p>All done.</p>')); }
+      if (/\/code$/.test(url.pathname)) return say(html('One more step', '<h1>Almost there</h1><p>Enter the code we sent to finish.</p><form method="post"><input name="code" aria-label="Code"><button>Confirm</button></form>'));
+      if (request.method === 'GET' && !/received$/.test(url.pathname)) return say(form(job, plan));
+    }
+    if (request.method === 'POST' && company.onReach) await company.onReach(job);
+    if (plan.wait && request.method === 'POST') await wait(plan.wait);
+    // the forms of the extension's own tests answer through Playwright's "route" there. Here the same code answers real requests
+    let answered = false;
+    await company.serve({ request: () => ({ url: () => url.href, method: () => request.method, postData: () => body }), fulfill: async ({ status = 200, contentType, body: text }) => { answered = true; say(text, status, { 'Content-Type': contentType }); } });
+    if (!answered) say('', 404);
+  });
+  server.keepAliveTimeout = 5000;
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  return Object.assign(company, { port: server.address().port, ENGINE, stop: () => { server.closeAllConnections(); server.close(); } });
+}
+module.exports = { start, world, ENGINE };
+
+// on its own, for the load test: node fake-company.cjs   -> prints { port, control, engine }
+if (require.main === module) start().then((company) => {
+  const control = http.createServer(async (request, response) => {
+    let body = '';
+    for await (const part of request) body += part;
+    if (request.method === 'POST') { const { plan, all } = JSON.parse(body); Object.assign(company.plan, plan || {}); if (all) company.all = all; }
+    response.end(JSON.stringify({ got: Object.fromEntries(Object.entries(company.got).map(([job, list]) => [job, list.length])) }));
+  }).listen(0, '127.0.0.1', () => console.log(JSON.stringify({ port: company.port, control: control.address().port, engine: ENGINE })));
+});

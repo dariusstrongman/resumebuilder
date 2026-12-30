@@ -1,0 +1,7 @@
+{
+  "name": "apply-runner",
+  "private": true,
+  "type": "module",
+  "description": "Prototype. Runs the extension's own application engine on a server, against local copies only.",
+  "engines": { "node": ">=22.13" }
+}

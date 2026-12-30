@@ -2,7 +2,7 @@
 (async () => {
   if (globalThis.applyRead) return;
   globalThis.applyRead = true;
-  const say = async (type, more) => { try { return await chrome.runtime.sendMessage({ type, ...more }); } catch (_) { return null; } };
+  const say = async (type, more) => { try { return await applyBridge.say({ type, ...more }); } catch (_) { return null; } };
   const job = await say('auto.read');
   if (!job) return;
   const { nonce, packet } = job, { site } = applyFill;

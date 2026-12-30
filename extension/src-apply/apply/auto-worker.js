@@ -1,16 +1,13 @@
-import { engineFiles, mayAutopilot, sameJob, SITES, siteOf } from './sites.js';
+import { engineFiles, mayAutopilot, placeOf, sameJob, SITES, siteOf } from './sites.js';
+import { approvalOf, arrive, begin as start, CONFIRM_MS, DONE, ending, finish, jammed, PRIVATE, question, STATE, submitting, tooSlow, TRIES, turnPage, WHY } from './rules.js';
 import { claimSubmit, dropNote, HARD_DAILY, knownSent, noteSent } from './gate.js';
 import { cleanRules, dayOf, due, inside } from './daily.js';
+export { PRIVATE };
 
 // Autopilot: one visible window, one job at a time. Every step is on disk before it happens, because this worker can stop at any moment.
 // Two rules above all. Once a job says SUBMITTING, nothing here ever sends it again. And no job stays "working" without an end.
 //   queued -> opening -> filling -> SUBMITTING -> sent | held | unconfirmed | needs | failed
-const STALL_MS = 60000;           // no sign of life from the page
-const CONFIRM_MS = 60000;         // how long a thank-you page may take
-const JOB_MS = 4 * 60000;         // a one-page form, from opening to the send button
-const PAGE_MS = 3 * 60000;        // more time for every further page
 const TURN_MS = 20000;            // no single piece of work here may hold up the rest longer than this
-const TRIES = 2;
 const LOOKS = [2, 15, 120, 24 * 60];   // minutes after "not confirmed": look again, read only
 const now = () => Date.now();
 const HOME = 'https://www.atshack.com';
@@ -29,37 +26,11 @@ export async function save(auto) {
   auto.rev = (auto.rev || 0) + 1;
   await chrome.storage.local.set({ auto });
 }
-// the company's own address on systems that give each company one
-const placeOf = (site) => SITES.find((each) => each.id === site.id)?.origins.some((origin) => origin.includes('*.')) ? site.host : '';
 export const packetKey = (id) => 'auto-packet:' + id;
-export const hash = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-// Chrome's storage puts the names in an object in its own order, so the order is fixed here
-const answersKey = (packet) => JSON.stringify([(packet.given || []).map(({ ask, answer }) => [ask, answer]), packet.text, Object.entries(packet.profile || {}).sort(([a], [b]) => a < b ? -1 : 1)]);
 
-const DONE = new Set(['sent', 'held', 'unconfirmed', 'needs', 'failed']);
 export const active = (auto) => auto.run?.jobs.find((job) => !DONE.has(job.step) && job.step !== 'queued');
 
-// ---- every way a job can end, in the person's words ----
-const WHY = {
-  stopped: 'You stopped Autopilot before this one was sent.',
-  takeover: 'You took over on this page.',
-  slow: 'The page took too long. Please finish this one yourself.',
-  stuck: 'The page did not work with us. Please finish this one yourself.',
-  restarted: 'The page kept starting over.',
-  closed: 'Chrome was closed. Start this one again from your job list.',
-  lost: 'The page went somewhere else.',
-  duplicate: 'You already applied to this job.',
-  daily: 'Your limit for today is reached.',
-  'company-limit': 'You applied to this company twice in the last 30 days.',
-  'no-server': 'We could not check with {{SITE}}, so nothing was sent.',
-  approval: 'The answers changed after you approved them.',
-  old: 'You approved this one more than a day ago. Look at the answers again and start it once more.',
-  off: 'Autopilot is switched off for this one.',
-  held: 'We held this one back, because the last one on this system was not confirmed.',
-  cut: 'Autopilot was cut off while this one was being sent. Check your email or the page. We will not send it again.',
-  unseen: 'The page looks like it was sent, but we have not seen a real confirmation on this system before. Please check your email.',
-  noproof: 'The page showed no confirmation. Check your email or the page. We will not send it again.'
-};
+// ---- every way a job can end: WHY in rules.js ----
 // "duplicate" says what is known about the first time, and no more than that
 async function before(job) {
   const { autoLog = [] } = await chrome.storage.local.get('autoLog'), { gate = {} } = await chrome.storage.local.get('gate');
@@ -73,9 +44,6 @@ async function before(job) {
 const pause = (run, code) => Object.assign(run, { state: 'paused', paused: code });
 const WAITS = { closed: 'Chrome or the Autopilot window was closed.', takeover: 'Autopilot is paused, because you took over.', daily: WHY.daily, 'no-server': WHY['no-server'], off: 'Autopilot was switched off.' };
 const waits = (run) => (WAITS[run.paused] || 'Autopilot is paused.') + ' Start this one again from your job list.';
-function finish(job, step, code, more = {}) {
-  Object.assign(job, { step, code, why: WHY[code] || '', endedAt: now(), nonce: '', ...more });
-}
 // The person's own record, on this computer only. Every job that ends is in it, with its reason, so the stops can be counted.
 async function record(job) {
   const { autoLog = [] } = await chrome.storage.local.get('autoLog');
@@ -149,7 +117,7 @@ async function go(auto, jobs, limit, { from, daily, skipped }) {
     const site = siteOf(packet.url);
     try { await chrome.storage.session.set({ [packetKey(packet.id)]: packet }); }   // resume and answers stay in memory only
     catch (_) { await forget(jobs); return { ok: false, reason: 'resume', id: packet.id }; }   // the browser's memory for this is full
-    list.push({ id: packet.id, title: packet.title, company: packet.company, site, step: 'queued', tries: 0, approved: { at: packet.approvedAt, answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64) } });
+    list.push({ id: packet.id, title: packet.title, company: packet.company, site, step: 'queued', tries: 0, approved: await approvalOf(packet, packet.approvedAt) });
   }
   const { gate = {} } = await chrome.storage.local.get('gate');
   // the person's own limit, set in our page. The site may ask for less, never for more
@@ -267,7 +235,7 @@ async function newTab(run, close) {
 }
 async function open(auto, job) {
   if (job.tries >= TRIES) { await end(auto, job, 'needs', 'stuck'); return next(); }
-  Object.assign(job, { step: 'opening', tries: job.tries + 1, nonce: crypto.randomUUID(), at: now(), startedAt: job.startedAt || now(), pages: 0, moving: false, resumeIn: false, earlier: [] });
+  start(job);
   const { run } = auto, before = run.jobs[run.jobs.indexOf(job) - 1];
   try { if (job.tries > 1) await newTab(run, true); else if (before && before.step !== 'sent' && before.tab === run.tab) await newTab(run); } catch (_) { /* the window is gone: found out below */ }
   job.tab = run.tab;
@@ -306,24 +274,16 @@ export const pageMessages = {
     if (!job || sender.tab?.id !== auto.run.tab || sender.frameId !== 0) return null;
     const url = new URL(sender.url);
     if (url.hostname !== job.site.host) return null;
-    const place = { title: job.title, company: job.company, form: job.site.form, key: job.site.key, pages: job.pages || 0, nonce: job.nonce, number: auto.run.jobs.indexOf(job) + 1, of: auto.run.jobs.length };
-    if (job.step === 'SUBMITTING') return { ...place, mode: 'confirm', until: job.clickedAt + CONFIRM_MS };
+    const place = () => ({ title: job.title, company: job.company, form: job.site.form, key: job.site.key, pages: job.pages || 0, nonce: job.nonce, number: auto.run.jobs.indexOf(job) + 1, of: auto.run.jobs.length });
+    if (job.step === 'SUBMITTING') return { ...place(), ...arrive(job, sender.url) };
     if (auto.run.state !== 'running') return null;
     const { [packetKey(job.id)]: packet } = await chrome.storage.session.get(packetKey(job.id));
     if (!packet) { await end(auto, job, 'needs', 'closed'); soon(); return null; }
-    const moving = job.moving;   // the next page of the same form
-    // between two pages the address may name no job, but never another one
-    const here = siteOf(sender.url)?.key;
-    if (moving ? here && here !== job.site.key : !sameJob(sender.url, job.site)) return { ...place, mode: 'lost' };
-    // a page that loads again while it was being filled in starts over from an empty form
-    if (job.step === 'filling' && !moving) {
-      if (job.tries >= TRIES) { await end(auto, job, 'needs', 'restarted'); soon(); return null; }
-      Object.assign(job, { tries: job.tries + 1, pages: 0, resumeIn: false, earlier: [], nonce: crypto.randomUUID() });
-      place.nonce = job.nonce;
-    }
-    Object.assign(job, { step: 'filling', at: now(), moving: false });
+    const may = arrive(job, sender.url);
+    if (may.end) { await end(auto, job, 'needs', may.end); soon(); return null; }
+    if (may.mode !== 'fill') return { ...place(), ...may };
     await save(auto);
-    return { ...place, mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts: auto.facts || {},
+    return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts: auto.facts || {},
       // answers the person ticked "use this again", for the very same words. An answer for this job comes first
       given: [...(packet.given || []), ...(auto.kept || []).filter((each) => !(packet.given || []).some((one) => one.ask.trim().toLowerCase() === each.ask.trim().toLowerCase()))] } };
   }),
@@ -331,8 +291,7 @@ export const pageMessages = {
   // one page of several is filled in and read back. Its answers are kept, and only then may the page press "Next"
   'auto.page': (message, sender) => inTurn(async () => {
     const { auto, job } = await current(message, sender);
-    if (!job || job.step !== 'filling' || auto.run.state !== 'running' || (job.pages || 0) >= 15) return { go: false };
-    Object.assign(job, { pages: (job.pages || 0) + 1, moving: true, resumeIn: !!message.resumeIn, at: now(), earlier: [...(job.earlier || []).slice(-400), ...message.plan] });
+    if (!job || auto.run.state !== 'running' || !turnPage(job, message)) return { go: false };
     await save(auto);
     return { go: true };
   }),
@@ -342,12 +301,10 @@ export const pageMessages = {
     const { auto, job } = await current(message, sender);
     if (!job || job.step !== 'filling' || auto.run.state !== 'running') return { press: false };
     const { [packetKey(job.id)]: packet } = await chrome.storage.session.get(packetKey(job.id));
-    const plan = [...(job.earlier || []), ...message.plan];
     let yes;
     try {
       yes = await Promise.race([
-        claimSubmit({ v: 1, job: job.id, system: job.site.id, company: job.company, jobKey: job.site.key, place: placeOf(job.site), url: job.site.form, plan: await hash(JSON.stringify(plan)),
-          answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64), versions: { extension: chrome.runtime.getManifest().version } }),
+        claimSubmit(await question(job, packet, message, placeOf(job.site), { extension: chrome.runtime.getManifest().version })),
         new Promise((_, no) => setTimeout(no, 10000, new Error('no answer')))
       ]);
     } catch (_) { yes = { ok: false, reason: 'no-server' }; }
@@ -357,8 +314,7 @@ export const pageMessages = {
       soon();
       return { press: false, why: job.why };
     }
-    Object.assign(job, { step: 'SUBMITTING', clickedAt: now(), plan, files: message.files });
-    delete job.earlier;
+    submitting(job, message);
     await save(auto);
     const kept = active(await load());   // read back from disk: no record, no click
     if (kept?.step !== 'SUBMITTING' || kept.nonce !== job.nonce) return { press: false };
@@ -367,32 +323,15 @@ export const pageMessages = {
   'auto.end': (message, sender) => inTurn(async () => {
     const { auto, job } = await current(message, sender);
     if (!job) return null;
-    const after = job.step === 'SUBMITTING', code = String(message.code || '').slice(0, 40);
-    const more = { why: String(message.why || WHY[code] || '').slice(0, 400), asks: (message.asks || []).slice(0, 40) };
-    // before the click: needs or failed. After it: only proof makes it sent, and only the site's own clear refusal makes it "needs you"
-    if (!after) {
-      // "Next" was the send button. With the receipt of this job it is sent, without one nobody knows: either way never again
-      if (job.pages && message.end === 'sent' && message.proof && siteOf(sender.url)?.key === job.site.key) {
-        await note(job, 'next');
-        await end(auto, job, 'sent', 'early', { ...more, why: '', plan: job.earlier, proof: message.proof, proofUrl: message.url });
-        soon();
-        return { ok: true };
-      }
-      if (job.pages && code === 'gone') await note(job, 'next');
-      if (!/^(needs|failed)$/.test(message.end)) return null;
-      await end(auto, job, message.end, code, more);
-    } else if (message.end === 'sent' || message.end === 'held') {
-      if (!message.proof || !sameJob(sender.url, job.site) && !message.sameForm) return null;   // the receipt of another job
-      // nobody has seen this system's real receipt yet: what it says is kept, but it does not count as proof
-      if (message.end === 'sent' && job.site.receipt === 'guess') await unconfirmed(auto, job, 'unseen', { proof: message.proof, proofUrl: message.url });
-      else await end(auto, job, message.end, message.end === 'held' ? 'employer' : '', { ...more, proof: message.proof, proofUrl: message.url });
-    } else if (message.end === 'refused' || message.end === 'notpressed') {
-      await end(auto, job, 'needs', code, { ...more, pressed: message.end === 'refused' });
-    } else if (message.end === 'unconfirmed') await unconfirmed(auto, job, 'noproof');
-    else return null;
+    const said = ending(job, message, sender.url);
+    if (said?.note) await note(job, 'next');
+    if (!said?.step) return null;
+    if (said.step === 'unconfirmed') await unconfirmed(auto, job, said.code, said.more); else await end(auto, job, said.step, said.code, said.more);
     soon();
     return { ok: true };
   }),
+  // a sign-in, a code or a check: here the person does it on the page after we stopped. The server runner can wait for them
+  'auto.block': () => ({ wait: false }),
   // a page in a window behind others has slow timers. This worker has not, so it keeps the time for it
   'auto.wait': (message) => new Promise((done) => setTimeout(done, Math.min(5000, Math.max(0, +message.ms || 0)), true)),
   'auto.stop': async (_, sender) => sender.tab?.id === (await load()).run?.tab && stopRun(),
@@ -468,9 +407,9 @@ async function check(started) {
   }
   if (run.state !== 'running') return;
   if (!job) return next();
-  const jam = now() - job.at > STALL_MS;
+  const jam = jammed(job);
   if (jam) run.jam = true;
-  if (now() - job.startedAt > JOB_MS + (job.pages || 0) * PAGE_MS) { await end(auto, job, 'needs', 'slow'); return next(); }
+  if (tooSlow(job)) { await end(auto, job, 'needs', 'slow'); return next(); }
   if (jam) return open(auto, job);
 }
 const watch = (started) => inTurn(() => check(started)).catch(() => {});
@@ -484,12 +423,10 @@ chrome.runtime.onInstalled.addListener(() => watch(false));
 chrome.tabs.onRemoved.addListener((tabId) => inTurn(async () => { if ((await load()).run?.tab === tabId) await check(false); }).catch(() => {}));
 
 // "See what we sent", for the dashboard. Private answers never leave this computer: only the question goes, and that there is an answer
-export const PRIVATE = /gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|disab|accommodat|health|medical|religio|\bage\b|birth|convict|criminal|felon|arrest|sponsor|visa|citizen|authori[sz]ed to work|eligible to work/i;
 export async function sentOf(id) {
   const { autoLog = [] } = await chrome.storage.local.get('autoLog');
   const one = autoLog.findLast((each) => each.id === id && each.clickedAt);
   if (!one) return { ok: false };
-  const STATE = { sent: 'sent', held: 'confirm with employer', unconfirmed: 'not confirmed', needs: 'needs you' };
   return { ok: true, sent: { at: one.clickedAt, state: STATE[one.step] || '', site: one.site.name, resume: one.files?.resume || '', letter: one.files?.letter || '', proof: one.proof || '',
     answers: (one.plan || []).map(([ask, answer]) => PRIVATE.test(ask) ? { ask, answer: '', private: true } : { ask, answer }) } };
 }
@@ -500,7 +437,6 @@ export async function status() {
   const { on, run, daily } = await load();
   if (run?.state === 'running' && now() - looked > 15000) { looked = now(); watch(false); }   // a second watch, in case the alarm is late
   const { autoLog = [] } = await chrome.storage.local.get('autoLog');
-  const STATE = { sent: 'sent', held: 'confirm with employer', unconfirmed: 'not confirmed', needs: 'needs you', failed: 'failed', queued: 'waiting' };
   const stops = {};
   for (const each of autoLog) { const name = [each.system, STATE[each.step], each.code].filter(Boolean).join(' / '); stops[name] = (stops[name] || 0) + 1; }
   return { ok: true, on: !!on, daily: daily ? { on: !!daily.on, when: daily.when, waiting: due(daily, now()), summary: daily.summary || null } : null, state: run?.state || 'none', stops, jobs: (run?.jobs || []).map(({ id, step, code, why, endedAt, asks }) => ({ id, state: STATE[step] || 'working', reason: code || (step === 'queued' && run.state === 'paused' ? 'paused' : ''), why: why || (step === 'queued' && run.state === 'paused' ? waits(run) : ''), at: endedAt || 0, asks: asks || [] })) };

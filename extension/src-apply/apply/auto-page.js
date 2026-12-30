@@ -2,7 +2,7 @@
 (async () => {
   if (globalThis.applyAuto) return;
   globalThis.applyAuto = true;
-  const say = async (type, more) => { try { return await chrome.runtime.sendMessage({ type, ...more }); } catch (_) { return null; } };
+  const say = async (type, more) => { try { return await applyBridge.say({ type, ...more }); } catch (_) { return null; } };
   const job = await say('auto.claim');
   if (!job) return;
   const { nonce } = job;
@@ -19,13 +19,13 @@
     h2{margin:0 0 2px;font:600 21px/26px Newsreader,Georgia,serif}p{margin:0;color:#cdd6e6;overflow-wrap:anywhere}button{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:11px;background:#ffb547;color:#0b1f3a;font:700 16px/1 Figtree,system-ui,sans-serif;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     ol{margin:10px 0 0;padding:0;list-style:none}li{color:#9fb0cb}li.now{color:#fff;font-weight:600}li.done::before{content:"\\2713  ";color:#7fd6a4}</style>
     <section role="status"><h2></h2><p></p><ol><li>Fill in</li><li>Read everything back</li><li>Send once</li><li>Wait for the company's confirmation</li></ol><button type="button">Stop Autopilot</button></section>`;
-  document.body.append(host);
+  if (!job.quiet) document.body.append(host);   // quiet: nobody sits in front of this window
   const title = root.querySelector('h2'), under = root.querySelector('p'), stopButton = root.querySelector('button'), steps = [...root.querySelectorAll('li')];
   const show = (head, text, at) => { title.textContent = head; under.textContent = text; steps.forEach((each, i) => { each.className = i < at ? 'done' : i === at ? 'now' : ''; }); };
   let stopped = false;
   stopButton.addEventListener('click', async () => { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); await say('auto.stop'); });
   // Stop from the dashboard or from our own page
-  chrome.runtime.onMessage.addListener((message) => { if (message?.type === 'auto.halt' && stopButton.isConnected) { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); } });
+  applyBridge.hear((message) => { if (message?.type === 'auto.halt' && stopButton.isConnected) { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); } });
   const name = `${job.title}, ${job.company}`;
 
   // ---- proof ----
@@ -42,6 +42,7 @@
       const held = applyProof.held(site, job.form);
       if (held) { show('Confirm with the employer', held, -1); return tell('auto.end', { end: 'held', proof: held, why: held, sameForm: true, url: location.origin + location.pathname }); }
       const block = blocked();
+      if (block && await personDoes(block)) { until = Date.now() + 60000; continue; }
       if (block) { show('This one needs you', BLOCK[block], -1); return tell('auto.end', { end: 'refused', code: block, why: BLOCK[block] }); }
       const refused = site.refused?.();
       if (refused) { show('This one needs you', refused, -1); return tell('auto.end', { end: 'refused', code: 'refused', why: 'The page did not take it: ' + refused }); }
@@ -57,6 +58,18 @@
   const seen = (el) => { const box = el.getBoundingClientRect(); return el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && box.height > 60 && box.width > 60 && box.top > -500; };
   const blocked = () => site.stop?.() || ([...document.querySelectorAll(WIDGET)].some((frame) => (/challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) || /anchor|checkbox/i.test(frame.src) && !/size=invisible/i.test(frame.src)) && seen(frame)) ? 'captcha' : null);
 
+  // Only the person signs in, enters a code or answers a check. The extension says no here, and we stop as always. The server runner shows them
+  // this very page on their phone and says "wait". We touch nothing while they are at it, and go on when it is gone.
+  let holding = false;
+  async function personDoes(block) {
+    if (!(await tell('auto.block', { code: block }))?.wait) return false;
+    holding = true;
+    for (let calm = 0; calm < 3 && !stopped; await wait(500)) calm = blocked() ? 0 : calm + 1;
+    holding = false;
+    await tell('auto.freed');
+    return !stopped;
+  }
+
   // the address names another job: a page can turn into one without loading again
   const elsewhere = () => { const now = site.key?.(new URL(location.href)); return !!(job.key && now && now !== job.key); };
 
@@ -70,13 +83,13 @@
   const { packet } = job;
   // the person's own hand on the page always wins
   for (const type of ['keydown', 'mousedown']) document.addEventListener(type, (event) => {
-    if (!event.isTrusted || sending || over || event.target === host) return;
+    if (!event.isTrusted || sending || over || holding || event.target === host) return;
     stopHere('You took over', 'Autopilot is paused. Nothing was sent.');
     tell('auto.takeover');
   }, true);
   // After we stopped, the person may send it themselves. The next run has to know
   const byHand = (event) => {
-    if (!event.isTrusted || sending || !(over || stopped)) return;
+    if (!event.isTrusted || sending || !(over || stopped || holding)) return;
     const button = site.submit?.(applyFill.formOf() || document.createElement('form'));
     if (button && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target))) say('auto.byhand');
   };
@@ -90,8 +103,9 @@
     // ---- find the form, or what is in its place ----
     show(head, name, 0);
     let form = null;
-    for (const end = Date.now() + 20000; Date.now() < end && !over && !stopped; await wait(250)) {
+    for (let end = Date.now() + 20000; Date.now() < end && !over && !stopped; await wait(250)) {
       const block = blocked();
+      if (block && await personDoes(block)) { end = Date.now() + 20000; continue; }
       if (block) return needs(block, BLOCK[block]);
       const over = site.ended?.() || '';
       if (over === 'applied') return needs('duplicate', 'You already applied for this job.');
@@ -136,11 +150,14 @@
     };
     const open = report.left.filter((each) => each.required || each.byPage || each.item.pledge && !applyFill.valueNow(each.item));
     const asks = [...new Set([...open.map((each) => each.label || each.why), ...openNow()])];
+    // detail: the kind and the choices of every open question, for a page where the person answers them away from the form
+    if (asks.length && job.detail) await tell('auto.detail', await applyFill.survey({ form: applyFill.formOf() || form, me, answers, letter: packet.letter }).catch(() => ({ asks: [], stops: asks })));
     if (asks.length) return needs('question', asks.length === 1 ? 'One question is yours to answer.' : `${asks.length} questions are yours to answer.`, asks);
     const strange = items().filter((item) => applyFill.valueNow(item) && !ours(item, applyFill.valueNow(item))).map((item) => item.label);
     if (strange.length) return needs('page-answer', 'The page holds an answer that is not ours.', strange);
     const block = blocked();
-    if (block) return needs(block, BLOCK[block]);
+    if (block && !(await personDoes(block))) return needs(block, BLOCK[block]);
+    if (block && JSON.stringify(read()) !== JSON.stringify(plan)) return needs('page-answer', 'Something changed on the page. Please look at it.');
     if (elsewhere()) return needs('lost', 'The page went to another job.');
     const wrong = site.refused?.();
     if (wrong || site.done && !site.done(form)) return needs('page-error', wrong ? 'The page shows an error: ' + wrong : 'The page is not happy with an answer.');
