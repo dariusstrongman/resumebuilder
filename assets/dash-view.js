@@ -15,7 +15,8 @@
     function inside() { try { return frame && frame.contentWindow && frame.contentWindow.ATSEditor || null; } catch (e) { return null; } }
     function dirty() { var e = inside(); return !!(e && e.dirty()); }
     function show(id) {
-      open = id; y = root.scrollY; focus = document.activeElement; words.textContent = 'Back to ' + o.back(); ask.hidden = true; back.hidden = false;
+      if (!open) { y = root.scrollY; focus = document.activeElement; }
+      open = id; sure = false; words.textContent = 'Back to ' + o.back(); ask.hidden = true; back.hidden = false;
       [].forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); }); document.body.style.overflow = ''; document.body.style.paddingRight = '';
       frame = el('iframe', 'view__frame'); frame.title = 'Edit resume'; frame.addEventListener('load', function () { wait.remove(); }); frame.src = '/dashboard/edit/?id=' + encodeURIComponent(id) + '&in=dash';
       stage.replaceChildren(wait, frame); o.host.hidden = false; html.setAttribute('data-view', 'edit'); root.scrollTo(0, 0); back.focus({ preventScroll: true });
@@ -35,11 +36,17 @@
     }
     function route(e) {
       var m = RE.exec(location.hash), id = m ? m[1] : '';
-      if (id) { if (id !== open) { if (e) came = true; show(id); } return; }
-      if (!open) return;
-      if (!sure && dirty()) { history.pushState(null, '', '#edit/' + open); return question(function () { sure = true; history.back(); }); }      // the browser's Back, or another tab of the dashboard
+      if (id === open) return;
+      if (open && !sure && dirty()) { history.pushState(null, '', '#edit/' + open); return question(function () { sure = true; history.back(); }); }      // the browser's Back, or an address typed in
+      if (id) { if (e) came = true; return show(id); }
       hide(); came = false;
     }
+    // a tab or another link of the dashboard, with unsaved words: asked before the address changes, so the tab, the job behind it and the way back stay as they are
+    document.addEventListener('click', function (e) {
+      var a = open && !e.defaultPrevented && !e.button && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) && e.target.closest && e.target.closest('a[href*="#"]');
+      if (!a || a.target === '_blank' || a.pathname !== location.pathname || a.search !== location.search || a.hash === location.hash || !dirty()) return;
+      e.preventDefault(); e.stopPropagation(); var to = a.hash; question(function () { sure = true; location.hash = to; });
+    }, true);
     root.addEventListener('hashchange', route);
     root.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.ats === 'resume-saved' && typeof e.data.id === 'string') o.changed(e.data.id); });
     root.addEventListener('beforeunload', function (e) { if (open && dirty()) { e.preventDefault(); e.returnValue = ''; } });
