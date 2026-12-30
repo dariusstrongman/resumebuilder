@@ -274,7 +274,7 @@ function wanted(field, ctx) {
     case 'country': return me.country === 'US' ? { text: 'United States of America', ok: (now) => /^(united states( of america)?|usa?)$/.test(canon(now)) } : null;
     case 'city': return field.kind === 'text' ? exact(me.city) : oneOf(me.city);
     case 'state': return me.country === 'US' && me.state ? oneOf(me.stateName, me.state) : null;
-    case 'code': return me.country === 'US' && isUs(me.phone) ? { text: 'United States of America', ok: (now) => /^united states( of america)? \(\+1\)$/.test(canon(now)) } : null;
+    case 'code': return me.country === 'US' && isUs(me.phone) ? { text: 'United States of America', deep: true, ok: (now) => /^united states( of america)? \(\+1\)$/.test(canon(now)) } : null;
     case 'phone': { const code = collect().find((each) => meaning(each) === 'code'); return phone(me, code ? say(read(code)).match(/\(\+(\d+)\)/)?.[1] : ''); }
     case 'linkedin': return link(me.linkedin);
     case 'skills': return me.skills?.length ? { items: me.skills } : null;
@@ -290,12 +290,14 @@ function phone(me, code) {
 }
 
 // ---- filling one field. Each returns nothing: the value is read back by the caller ----
+let ours = false;   // while we press a tick ourselves: the browser calls its own change event "trusted" then too
+const pressTick = (el, tools) => { ours = true; try { tools.press(el); } finally { ours = false; } };
 let theirs = new Set(), listening = false;   // what the person changed is never touched. Kept by name, as elements come and go
 function listen() {
   if (listening) return;
   listening = true;
   const mark = (event) => {
-    if (!event.isTrusted) return;
+    if (!event.isTrusted || ours) return;
     const field = collect().find((each) => each.box.contains(event.target));
     if (field && (event.type !== 'click' || !/^(text|long)$/.test(field.kind))) theirs.add(stepName() + '|' + field.id);
   };
@@ -437,14 +439,14 @@ async function put(id, want, tools) {
     case 'list': return pickList(id, want, tools);
     case 'prompt': return pickPrompt(id, want, tools);
     case 'month': case 'date': case 'year': return pickDate(id, want, tools);
-    case 'radio': { const hits = $$('input[type="radio"]', field.box).filter((el) => want.ok(optionLabel(el))); if (hits.length !== 1) return 'none'; tools.press(hits[0]); return; }
+    case 'radio': { const hits = $$('input[type="radio"]', field.box).filter((el) => want.ok(optionLabel(el))); if (hits.length !== 1) return 'none'; pressTick(hits[0], tools); return; }
     case 'boxes': {
       const all = $$('input[type="checkbox"]', field.box).map((el) => ({ name: optionLabel(el) }));
       if (!want.all || want.all.some((each) => all.filter((other) => canon(other.name) === canon(each)).length !== 1)) return 'none';
-      for (const { name } of all) { const el = $$('input[type="checkbox"]', find(id)?.box || document.createElement('i')).find((each) => optionLabel(each) === name); if (el && el.checked !== want.all.some((each) => canon(each) === canon(name))) { tools.press(el); await tools.wait(60); } }
+      for (const { name } of all) { const el = $$('input[type="checkbox"]', find(id)?.box || document.createElement('i')).find((each) => optionLabel(each) === name); if (el && el.checked !== want.all.some((each) => canon(each) === canon(name))) { pressTick(el, tools); await tools.wait(60); } }
       return;
     }
-    case 'box': { const el = $('input[type="checkbox"]', field.box); if (el.checked !== want.on) tools.press(el); }
+    case 'box': { const el = $('input[type="checkbox"]', field.box); if (el.checked !== want.on) pressTick(el, tools); }
   }
 }
 
@@ -488,6 +490,7 @@ function fileRole(field, step) {
   if (kindOf(step) === 'read') return 'resume';
   if (kindOf(step) !== 'experience') return '';
   const text = [field.section, field.label].join(' ');
+  if (/^resumeAttachments--/.test(field.code) && !/cover letter/i.test(text)) return 'resume';
   if (/transcript|certificat|licen[sc]e|reference|portfolio|additional|other/i.test(text)) return '';
   const cv = /\b(resume|r\u00e9sum\u00e9|cv)\b/i.test(text), letter = /cover letter/i.test(text);
   return cv && letter ? 'both' : cv ? 'resume' : letter ? 'letter' : '';
@@ -557,7 +560,7 @@ async function run(input, tools, turn = 0) {
   for (const field of collect()) {
     if (!same) break;
     const value = read(field), want = field.kind === 'file' ? ctx.files.get(field.id) : wanted(field, ctx), mine = isTheirs(field);
-    const el = field.box, id = field.id, shown = field.list ? `${field.groups[0] || ''}: ${field.label}` : /^(upload a file|upload either)/i.test(field.label) ? field.section || 'Resume' : field.label;
+    const el = field.box, id = field.id, shown = field.list && field.groups[0] ? `${field.groups[0]}: ${field.label}` : /^(upload a file|upload either)/i.test(field.label) ? field.section || (/^resume/i.test(field.code) ? 'Resume' : field.label) : field.label;
     const item = { workday: id, step, get el() { return find(id)?.box || el; } }, row = { label: shown, required: field.required, get el() { return item.el; }, item };
     if (want?.items) {
       const names = value.filter((name) => want.items.some((each) => canon(each) === canon(name))), others = value.filter((name) => !names.includes(name));
@@ -566,7 +569,7 @@ async function run(input, tools, turn = 0) {
       if (!names.length || others.length) report.left.push({ ...row, el: item.el, why: '', open: false, byPage: others.length > 0 && !mine });
       continue;
     }
-    if (want?.ok(value) && !mine) { report.filled.push({ ...row, el: item.el, key: meaning(field) || 'saved', value: say(value) }); plan.set(id, { label: shown, ok: want.ok }); if (field.kind === 'file' && value.some((name) => !want.names.includes(name))) report.left.push({ ...row, el: item.el, why: '', open: false, byPage: true }); continue; }
+    if (want?.ok(value) && !mine) { report.filled.push({ ...row, el: item.el, key: meaning(field) || 'saved', value: value === false ? 'No' : say(value) }); plan.set(id, { label: shown, ok: want.ok }); if (field.kind === 'file' && value.some((name) => !want.names.includes(name))) report.left.push({ ...row, el: item.el, why: '', open: false, byPage: true }); continue; }
     if (mine && complete(field, value)) continue;   // done by the person
     if (!isEmpty(value) && want && !mine && /^(text|long)$/.test(field.kind)) { tools.put($('textarea,input:not([type="hidden"])', field.box), ''); tools.send($('textarea,input:not([type="hidden"])', field.box) || field.box, 'blur', 'focusout'); }   // half a value is worse than none
     const now = find(id) ? read(find(id)) : value;
@@ -641,4 +644,5 @@ const formOf = () => { if (stop() || !footer()) return null; const page = $(auto
     return undefined;
   }
 };
+if (globalThis.document) listen();   // from the first moment: what the person types while the page still loads is theirs too
 }

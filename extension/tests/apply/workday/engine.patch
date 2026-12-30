@@ -49,10 +49,10 @@ index 6642c99..10f9ef4 100644
        // Files first: some forms read the resume themselves and write in the other fields
        for (const [key, file] of [['resumeFile', resume], ['letterFile', letter]]) {
 diff --git a/extension/src-apply/apply/panel.js b/extension/src-apply/apply/panel.js
-index f049a83..a3671cc 100644
+index f049a83..ccfe027 100644
 --- a/extension/src-apply/apply/panel.js
 +++ b/extension/src-apply/apply/panel.js
-@@ -108,32 +108,40 @@
+@@ -108,32 +108,41 @@
    show('Filling in your application', make('p', { textContent: 'This takes a few seconds. Please wait before you type.' }));
    const { site } = applyFill;
    const BLOCK = { signin: 'Sign in on this page first', code: 'Enter the code on this page first', captcha: 'Answer the check on this page first' };
@@ -93,6 +93,7 @@ index f049a83..a3671cc 100644
 -    await fill();
 +    if (!now || (now === at && !away && site.now?.().do !== 'fill') || !(form = applyFill.formOf())) return;
 +    at = now; away = false; busy = true;
++    show('Filling in this step', make('p', { textContent: 'This takes a few seconds. Please wait before you type.' }));
 +    try { await new Promise((done) => setTimeout(done, 700)); await fill(); } finally { busy = false; }
    }, 1000);
  

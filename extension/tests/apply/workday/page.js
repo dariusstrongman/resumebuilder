@@ -4,7 +4,7 @@
 (() => {
   const { shape, parsed, account } = window.__wd;
   const Q = shape.quirks || {}, dom = shape.dom || 'now';
-  const S = { step: -1, values: {}, saved: {}, entries: {}, at: shape.at || 'wizard', sent: 0, presses: [], number: 3, wiped: {}, errors: [], signedIn: !shape.signin, authTyped: 0, said: '' };
+  const S = { step: -1, values: {}, saved: {}, entries: {}, at: shape.at || 'wizard', sent: 0, presses: [], number: 3, wiped: {}, errors: [], signedIn: !shape.signin, authTyped: 0, resume: shape.resume };
   const h = (tag, attrs = {}, ...inside) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== false && v !== null) k.startsWith('on') ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v === true ? '' : v); el.append(...inside.flat().filter((x) => x !== null && x !== undefined)); return el; };
   const auto = (id) => dom === 'bare' ? {} : { 'data-automation-id': id };
   const root = document.getElementById('root');
