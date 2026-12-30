@@ -514,7 +514,8 @@ async function files(ctx) {
 // ---- one step ----
 let last = { step: '', plan: new Map(), pressed: 0 }, accepted = new Map();
 const errorsNow = () => $$(auto('errorHeading', 'errorBanner', 'inputAlert', 'errorMessage') + ',[aria-invalid="true"]').filter(seen).map((el) => el.matches('[aria-invalid]') ? 'invalid ' + (el.getAttribute('aria-label') || el.id) : textOf(el)).filter(Boolean);
-async function run({ me, resume, letter, saved = {} }, tools) {
+async function run(input, tools, turn = 0) {
+  const { me, resume, letter, saved = {} } = input;
   listen();
   await settled(tools);
   const step = stepName(), report = { filled: [], left: [], step };
@@ -537,7 +538,7 @@ async function run({ me, resume, letter, saved = {} }, tools) {
       if (!next) return;
       const { field: { id, kind }, want } = next;
       tries.set(id, (tries.get(id) || 0) + 1);
-      if (await put(id, want, tools) === 'none') nowhere.add(id);
+      if (await put(id, want, tools) === 'none' && tries.get(id) > 1) nowhere.add(id);   // not found twice: a redraw can cut one search short
       if (kind !== 'text' && kind !== 'long') await quiet(tools, 200, 3000);
     }
   };
@@ -552,6 +553,7 @@ async function run({ me, resume, letter, saved = {} }, tools) {
   for (let i = 0; i < 4 && here(); i++) { await tools.wait(700); await settled(tools); if (!open()) { await tools.wait(300); if (!open()) break; } await all(); }
 
   const plan = new Map(), same = here();
+  if (!same && !stop() && turn < 2 && formOf()) return run(input, tools, turn + 1);   // the page went on to another step under our hands
   for (const field of collect()) {
     if (!same) break;
     const value = read(field), want = field.kind === 'file' ? ctx.files.get(field.id) : wanted(field, ctx), mine = isTheirs(field);
@@ -570,6 +572,7 @@ async function run({ me, resume, letter, saved = {} }, tools) {
     const now = find(id) ? read(find(id)) : value;
     if (/^selfIdentified\w*--disabilityForm/.test(field.code) && !isEmpty(now)) continue;   // the form's own language
     const never = tools.decide?.({ el: field.box, kind: field.kind === 'file' ? 'file' : 'select', ask: field.ask, section: field.section, name: '' })?.never || (kindOf(step) === 'private' && field.required ? 'Your own answer' : '');
+    if (field.list && want?.text && isEmpty(now)) row.label += ` (${want.text})`;   // which school this entry is for, when the page's list does not have it
     report.left.push({ ...row, el: item.el, why: isEmpty(now) || never ? never : '', open: field.kind === 'long' && !never, byPage: !isEmpty(now) && !mine });
   }
   for (const [list, one] of ctx.missing) report.left.push({ label: `Add: ${one.title || one.school || one.name || one.url}`, why: '', open: false, required: false, el: sectionFor(list) || formOf(), item: { workday: 'none', step } });
@@ -592,8 +595,10 @@ function now() {
   if (at !== 'step') return { at, do: at === 'loading' ? 'wait' : 'stop' };
   const step = stepName();
   if (kindOf(step) === 'review') return { at, step, do: 'review' };
+  if (footer().disabled) return { at, step, do: 'wait' };   // it is saving
   if (last.step !== step) return { at, step, do: 'fill' };
   const state = leave();
+  if (last.pressed && Date.now() - last.pressed < 2500 && accepted.has(state.errors.join(' | '))) return { at, step, do: 'wait' };   // the old complaint can stand there while it saves
   if (state.errors.length && (last.pressed || !accepted.has(state.errors.join(' | ')))) return { at, step, do: 'fill', ...state };   // it did not save: go through the step again
   if (last.pressed && Date.now() - last.pressed < 6000) return { at, step, do: 'wait' };   // it is saving
   return state.ok && nextButton() ? { at, step, do: 'press', el: nextButton() } : { at, step, do: state.changed.length ? 'fill' : 'ask', ...state };

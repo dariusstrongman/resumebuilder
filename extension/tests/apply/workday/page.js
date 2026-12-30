@@ -208,7 +208,7 @@
     for (const f of now) S.saved[f.id] = JSON.parse(JSON.stringify(valueOf(f)));
     (S.log ||= {})[stepOf()] = now.map((f) => f.id);
     if (/Autofill|Quick Apply/.test(stepOf()) && valueOf(now[0]).length) apply(parsed);
-    root.querySelector('button:last-of-type')?.setAttribute('disabled', '');
+    if (!Q.neverDisabled) [...root.querySelectorAll('button')].at(-1)?.setAttribute('disabled', '');
     later(Q.slow ? 1500 : 250, () => { S.step++; S.errors = []; S.fresh = true; render(); });
   }
   function apply(more) {   // what the site itself writes: the account, an earlier application, or its reading of the resume

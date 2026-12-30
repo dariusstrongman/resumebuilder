@@ -10,6 +10,11 @@ const names = args.filter((arg) => !arg.startsWith('--')), SPEED = flag('real') 
 const [part, parts] = (flag('part') || '1/1').split('/').map(Number);
 const ext = require('./engine.cjs')();
 const code = ['person.js', 'sites/workday.js', 'fill.js'].map((file) => fs.readFileSync(path.join(ext, 'src-apply/apply', file), 'utf8'));
+const FAULTS = {   // node score.cjs --break=index : each has to end in problems, or the score proves nothing
+  index: ["const mine = ctx.map[field.list]?.get(field.entry);", "const mine = [...ctx.map[field.list]?.values() || []][0];"], first: ["case 'first': return exact(me.first);", "case 'first': return exact(me.full);"], option: ["const hit = (want.best && only(rows, want.best)) || only(rows, want.ok);", "const hit = rows[0];"],
+  pill: ["for (const name of wrong()) await dropPill(id, name, tools);", ""], entry: ["map.set(fresh, one);", "if (list !== 'school') map.set(fresh, one);"], own: ["canon(each?.ask) === canon(field.ask)", "canon(each?.ask).split(' ').at(-1) === canon(field.ask).split(' ').at(-1)"], again: ["for (let i = 0; i < 4 && here(); i++) {", "for (let i = 0; i < 0; i++) {", "!ok(read(field))) changed.push(label)", "false) changed.push(label)"]
+};
+if (flag('break')) { const swaps = FAULTS[flag('break')]; for (let i = 0; i < swaps.length; i += 2) { if (!code[1].includes(swaps[i])) throw new Error('fault not placed'); code[1] = code[1].replace(swaps[i], swaps[i + 1]); } }
 const pageCode = fs.readFileSync(path.join(__dirname, 'page.js'), 'utf8');
 const clock = `(() => { const s = ${SPEED}, t = setTimeout, i = setInterval, d = Date.now, z = d(); window.setTimeout = (f, ms = 0, ...a) => t(f, ms / s, ...a); window.setInterval = (f, ms = 0, ...a) => i(f, ms / s, ...a); Date.now = () => z + (d() - z) * s; })();`;
 const HARD = { slow: true, slowDefinition: 2, wipe: { 'address--countryRegion': 1, 'phoneNumber--phoneNumber': 2, 'name--legalName--firstName': 1 }, wipeAfter: 600, virtual: true, jumpyNumbers: true, deaf: true, phoneFormat: true, blurCommits: true };
@@ -31,7 +36,11 @@ function judge(shape, field, person, fields) {   // -> [right|empty|wrong|stoppe
   if (want === 'page') return ['right', 'page'];
   if (field.list && field.list !== 'web' && field.list !== 'lang') {
     const own = fields.filter((each) => each.list === field.list && each.entry === field.entry), get = (...ids) => own.find((each) => ids.includes(each.part))?.value;
-    const mine = field.list === 'work' ? right.work.find((job) => job.company === get('companyName') && job.title === get('jobTitle')) : right.schools.find((each) => each.school === [].concat(get('school', 'schoolName') ?? '')[0]) || (right.schools.length === 1 && !get('school', 'schoolName')?.length ? right.schools[0] : null);
+    const blankSchool = () => {   // an entry whose school the page's list does not have: the schools not shown elsewhere, in order
+      const name = (entry) => [].concat(fields.find((each) => each.entry === entry && each.list === 'school' && /^school/.test(each.part))?.value ?? '')[0] || '', entries = [...new Set(fields.filter((each) => each.list === 'school').map((each) => each.entry))];
+      return right.schools.filter((each) => !entries.some((entry) => name(entry) === each.school))[entries.filter((entry) => !name(entry)).indexOf(field.entry)];
+    };
+    const mine = field.list === 'work' ? right.work.find((job) => job.company === get('companyName') && job.title === get('jobTitle')) : right.schools.find((each) => each.school === [].concat(get('school', 'schoolName') ?? '')[0]) || (!get('school', 'schoolName')?.length ? blankSchool() : null);
     if (!mine) return none ? ['stopped'] : ['page?', 'an entry that is not in the resume'];
     if (want === 'leave') return none ? ['stopped'] : ['wrong', 'nothing to say here'];
     if (want === 'current') return value === mine.current ? ['right'] : ['wrong', String(value)];
@@ -73,6 +82,7 @@ function judge(shape, field, person, fields) {   // -> [right|empty|wrong|stoppe
     const until = async (test, arg, ms = 12000) => { try { await page.waitForFunction(test, arg, { timeout: ms, polling: 30 }); return true; } catch (_) { return false; } };
     const state = () => page.evaluate(() => { const { at, step, do: todo, changed, open, errors } = applySites.workday.now(); return { at, step, todo, changed, open, errors }; });
     const press = () => page.evaluate(() => { const { el } = applySites.workday.now(); if (el) el.click(); return !!el; });
+    const kept = {};
     let steps = 0, again = 0;
     for (let turn = 0; turn < 60; turn++) {
       const now = await state();
@@ -90,7 +100,10 @@ function judge(shape, field, person, fields) {   // -> [right|empty|wrong|stoppe
         continue;
       }
       if (now.todo === 'review') break;
-      if (now.todo === 'press') { const from = now.step; await press(); await until((step) => { const next = applySites.workday.now(); return next.step !== step && next.at !== 'loading' || next.do === 'fill'; }, from); again = now.step === again ? again : 0; continue; }
+      if (now.todo === 'press') {
+        const from = now.step, before = await page.evaluate(() => wd.fields());   // what was right has to be right still, now that the step is left
+        for (const field of before) if (kept[field.id]?.step === from && kept[field.id].value !== JSON.stringify(field.value) && judge(name, field, person, before)[0] !== 'right') fail(`LOST before leaving [${from}] ${field.id} ${JSON.stringify(field.value)}`);
+        await press(); await until((step) => { const next = applySites.workday.now(); return next.step !== step && next.at !== 'loading' || next.do === 'fill'; }, from); again = now.step === again ? again : 0; continue; }
       if (now.todo === 'fill') {
         if (++steps > 24) { fail('went round in circles on ' + now.step); break; }
         const report = await page.evaluate(async ({ text, profile, resume, letter, saved }) => {
@@ -107,10 +120,16 @@ function judge(shape, field, person, fields) {   // -> [right|empty|wrong|stoppe
           let [what, why] = judge(name, field, person, report.fields);
           if (what === 'page?') what = listed(field)?.byPage ? 'page' : 'wrong';
           if (['stopped', 'empty'].includes(what) && field.req && !listed(field)) fail(`not on the list: ${field.label}`);
+          if (what === 'right') kept[field.id] = { step: report.step, value: JSON.stringify(field.value) };
           if (first) add(tab, what);
           if (what === 'wrong') fail(`WRONG [${report.step}] ${field.id} ${why || JSON.stringify(field.value)}`);
           if (what === 'empty' && first) misses[`${tab}: ${field.part || field.id.split('--').pop()}`] = (misses[`${tab}: ${field.part || field.id.split('--').pop()}`] || []).concat(tag);
         }
+        for (const [list, all, part] of [['work', person.right.work, 'companyName'], ['school', person.right.schools, 'school']]) if (first && (raw.steps[report.step] || []).some((each) => each.list === list)) for (const one of all) {
+          const there = report.fields.some((field) => field.list === list && [part, part + 'Name'].includes(field.part) && [].concat(field.value)[0] === one[part === 'companyName' ? 'company' : 'school']);
+          if (!there && !(list === 'school' && report.fields.some((field) => field.part === 'school' && !field.options.includes(one.school)))) fail(`no entry for ${one.company || one.school}`);
+        }
+        await page.waitForTimeout(120);   // time for a late redraw to take something away
         const after = await state();
         if (after.todo !== 'ask') continue;
       }
