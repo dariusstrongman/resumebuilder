@@ -9,7 +9,7 @@ const id = process.argv[2], flag = (name) => process.argv.find((arg) => arg.star
 const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), LIST = process.argv.includes('--list');
 const modes = flag('mode') || ['plain'], whos = flag('who') || Object.keys(people);
 const shapes = read(site(id, 'shapes.json')), key = read(site(id, 'key.json')), all = lists(id), scripts = code(id), js = bundle(id);
-if (process.argv.includes('--break')) scripts[2] = scripts[2].replace("case 'last': return text(me.last)", "case 'last': return text(me.first)").replace('items.filter((each) => same(each.ask, item.ask)).length !== 1', 'false').replace('case \'email\':', 'case \'email\': return text(\'wrong@example.com\'); case \'email2\':');
+if (process.argv.includes('--break')) scripts[2] = scripts[2].replace("case 'last': return text(me.last)", "case 'last': return text(me.first)").replace('case \'email\':', 'case \'email\': return text(\'wrong@example.com\'); case \'email2\':');
 const flat = (text) => String(text).toLowerCase().replace(/\s+/g, ' ').replace(/[\s*]+$/, '').trim(), same = (a, b) => flat(a) === flat(b);
 const digits = (text) => text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 const WRONG = { first: 'Dispatch', last: 'Coordinator', full: 'Dispatch Coordinator', email: 'wrong@example.com' };   // what a site's own resume reader typically makes of a headline
@@ -28,11 +28,11 @@ const MODES = { plain: {}, slow: { slow: 900, late: 1200 }, redraw: { redraw: [9
         let form;
         for (let i = 0; i < 80 && !(form = applyFill.formOf()); i++) await new Promise((done) => setTimeout(done, 100));
         if (!form) return { none: true };
-        const report = await applyFill.run({ form, me: applyPerson.read(text, profile), resume, letter, answers: applyAnswers.maker({ given: answers }) });
+        const report = await applyFill.run({ form, me: applyPerson.read(text, profile), resume, letter, answers });
         timers.forEach(clearTimeout);
         if (hostile.rewrite) wrong.forEach(([i, value]) => window.pageWrites(i, value));   // and once more after we were done
         await new Promise((done) => setTimeout(done, 300));
-        const lost = await applyFill.look();   // the look before the page is left
+        const lost = await applyFill.look?.();   // the look before the page is left
         return { filled: report.filled.map(({ label, value }) => ({ label, value })), left: report.left.map(({ label, why, required, byPage }) => ({ label, why, required: !!required, byPage: !!byPage })), truth: window.truth(), sent: window.sent, touched: window.touched || [], proof: applyProof.read(applyFill.site, location.href), lost };
       }, { ...person, answers: saved.answers[who], hostile: MODES[mode], wrong: shape.fields.map((field, i) => [i, WRONG[key[name][i]]]).filter(([, value]) => value) });
       if (LIST) console.log(tag, JSON.stringify(out, null, 1));
@@ -61,7 +61,7 @@ const MODES = { plain: {}, slow: { slow: 900, late: 1200 }, redraw: { redraw: [9
           return;
         }
         if (own !== undefined) {   // the person's saved answer to this very question
-          const now = value ? value.split('; ').sort() : [], goal = own.split('; ').sort();
+          const now = value ? value.split('; ').sort() : [], goal = [].concat(own).sort();
           if (!now.length) return miss('saved', field.label);
           return now.length === goal.length && now.every((each, n) => same(each, goal[n]) || (/^[\d,.]+$/.test(each) && each.replace(/,/g, '') === goal[n])) ? sum.right++ : bad(`[${field.label}] (saved) got ${JSON.stringify(value)}`);
         }
@@ -80,7 +80,7 @@ const MODES = { plain: {}, slow: { slow: 900, late: 1200 }, redraw: { redraw: [9
   await browser.close();
   console.log(id, jobs, 'runs'); console.table(totals);
   console.log('empty though known:', JSON.stringify(misses, null, 1));
-  console.log('required, empty, and NOT on the person\'s list:', quiet.length ? quiet.slice(0, 30).join('\n') : 'none');
+  console.log('required, empty, and NOT on the person\'s list:', quiet.length ? `${quiet.length}\n` + quiet.slice(0, 30).join('\n') : 'none');
   console.log('WRONG:', wrongs.length ? wrongs.slice(0, 40).join('\n') + (wrongs.length > 40 ? `\n... ${wrongs.length}` : '') : 'none');
   process.exitCode = wrongs.length || quiet.length ? 1 : 0;
 })().catch((error) => { console.error(error); process.exit(1); });
