@@ -1,0 +1,75 @@
+/* guide-parts.css (12-29): parts used only by hottest-jobs, us-resume-format and why-am-i-not-getting-interviews. Tokens come from ats-site.css. */
+.gp-faq details p{font-size:17px}
+.gp-src{font-size:16px}
+.gp-src li{overflow-wrap:anywhere}
+.gp-note{font-size:16px;line-height:1.6;color:var(--ink-2)}
+/* self-check */
+.gp-check{margin:28px 0 34px;padding:clamp(20px,4vw,32px);background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 50px -40px rgba(11,31,58,.5)}
+.gp-check h2{margin:0 0 8px}
+.gp-check fieldset{border:0;padding:0;margin:22px 0 0;min-width:0}
+.gp-check legend{font:700 18px/1.35 var(--f-text);padding:0;margin:0 0 10px}
+.gp-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gp-opts label{display:flex;gap:10px;align-items:center;min-height:48px;padding:9px 14px;border:1.5px solid var(--line-2,#D5DCE7);border-radius:12px;background:#fff;font:500 16px/1.35 var(--f-text);cursor:pointer}
+.gp-opts label:hover{border-color:var(--field)}
+.gp-opts label:has(input:checked){border-color:var(--field);background:var(--tint);font-weight:600}
+.gp-opts input{flex:none;width:18px;height:18px;margin:0;accent-color:#0B1F3A}
+.gp-opts label:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.gp-check .btn{margin:24px 0 0;border:0;cursor:pointer}
+.gp-err{color:var(--bad,#9A3B2E);font-weight:600;margin:12px 0 0!important}
+.gp-err:empty{display:none}
+.gp-result{margin:26px 0 0;padding:22px 24px;background:var(--tint);border-radius:16px;border-left:5px solid var(--act)}
+.gp-result:focus{outline:none}
+.gp-result h3{margin:4px 0 10px;font:600 27px/1.15 var(--f-disp)}
+.gp-result p:last-child{margin-bottom:0}
+.gp-k{margin:0!important;font:800 12px/1.3 var(--f-text);letter-spacing:.1em;text-transform:uppercase;color:var(--kick)}
+@media(max-width:640px){.gp-opts{grid-template-columns:1fr}.gp-check .btn{width:100%}}
+/* jobs table */
+.gp-sort{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.gp-sort button{min-height:44px;padding:0 16px;border:1.5px solid #CDD5E4;border-radius:99px;background:#fff;color:var(--ink);font:700 15px/1 var(--f-text);cursor:pointer}
+.gp-sort button:hover{border-color:var(--field)}
+.gp-sort button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+.gp-sort button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.prose table.gp-jobs{font-size:15px}
+.gp-jobs td{white-space:nowrap}
+.gp-jobs td:last-child{white-space:normal;min-width:9em}
+.gp-jobs .gp-both{display:inline-block;margin:5px 0 0;padding:3px 8px;border-radius:99px;background:var(--hi);color:#6A3D05;font:700 12px/1.2 var(--f-text)}
+.gp-jobs tbody th a{color:inherit}
+@media(max-width:640px){
+.prose table.gp-jobs,.gp-jobs tbody{display:block}
+.gp-jobs thead{position:absolute;left:-9999px}
+.prose table.gp-jobs{border:0;border-radius:0;overflow:visible;margin:16px 0}
+.gp-jobs tr{display:grid;grid-template-columns:1fr 1.25fr;border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden;background:#fff}
+.gp-jobs tbody th{grid-column:1/-1;background:var(--tint);padding:11px 14px;font-size:17px}
+.gp-jobs .gp-both{margin:4px 0 0}
+.prose .gp-jobs td{background:#fff!important;border:0;padding:6px 14px;font-weight:600;white-space:normal;display:flex;gap:7px;align-items:baseline}
+.gp-jobs td:last-child{grid-column:1/-1;padding-bottom:12px!important}
+.gp-jobs td::before{content:attr(data-label);flex:none;font:600 13px/1.3 var(--f-text);color:var(--ink-2)}
+}
+/* job cards */
+.gp-job{margin:0 0 20px;padding:clamp(20px,4vw,28px);background:var(--card);border:1px solid var(--line);border-radius:20px;scroll-margin-top:96px}
+.blog-content .gp-job h3{margin:0 0 6px;font:600 26px/1.15 var(--f-disp)}
+.gp-stats{color:var(--ink-2);font-size:16px;margin:0 0 14px!important}
+.gp-words{list-style:none!important;display:flex;flex-wrap:wrap;gap:7px;padding:0!important;margin:8px 0 16px!important}
+.gp-words li{margin:0!important;padding:6px 12px!important;background:var(--tint);border-radius:99px;font:600 15px/1.35 var(--f-text)}
+.gp-words span{font-weight:500;color:var(--ink-2)}
+.gp-line{margin:6px 0 16px!important;padding:12px 16px;border-left:4px solid var(--act);background:#FAFBFD;font-size:17px;line-height:1.55}
+.gp-job .btn{margin:0!important}
+.gp-chart{margin:26px 0}
+.gp-chart img{width:100%;height:auto;border:1px solid var(--line);border-radius:16px;display:block}
+.gp-chart figcaption{font-size:15px;line-height:1.5;color:var(--ink-2);margin:10px 0 0}
+/* before and after sheets */
+.gp-sheet{margin:18px 0 26px;padding:clamp(20px,4vw,34px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 50px -40px rgba(11,31,58,.5);font-size:16px;line-height:1.55}
+.gp-sheet p{margin:0 0 7px!important}
+.gp-sheet ul{margin:4px 0 10px!important;font-size:16px}
+.gp-sheet .n{font:600 25px/1.15 var(--f-disp)}
+.gp-sheet .h{font:700 13px/1.2 var(--f-text);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line);padding:0 0 6px;margin:18px 0 9px!important}
+.gp-sheet--old{background:#FBFBFD;color:var(--ink-2)}
+.gp-tag{display:inline-block;margin:0 0 -8px;padding:5px 12px;border-radius:99px;font:700 13px/1.2 var(--f-text);background:var(--hi);color:#6A3D05}
+details.gp-job{padding:0 clamp(20px,4vw,28px);margin:0 0 12px}
+details.gp-job[open]{padding-bottom:clamp(20px,4vw,28px)}
+details.gp-job summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;cursor:pointer;list-style:none}
+details.gp-job summary::-webkit-details-marker{display:none}
+details.gp-job summary::after{content:"+";flex:none;font:400 28px/1 var(--f-text);color:var(--kick)}
+details.gp-job[open] summary::after{content:"\2212"}
+.blog-content details.gp-job summary h3{margin:0;font-size:22px}
+details.gp-job summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:10px}

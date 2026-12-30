@@ -144,11 +144,27 @@ function addDownloads(container, result, tool) {
 
 const resultKey = () => 'atshack:tailor:result:' + location.pathname;
 
-export function restoreWorkspaceResult() {
+function openSavedResult() {
   const saved = window.ATSTailorSession.get(resultKey());
-  if (saved?.result?.resume_text) {
-    showWorkspaceProgress(saved.body, false, { replay: false }).done(saved.result);
-  }
+  if (saved?.result?.resume_text) showWorkspaceProgress(saved.body, false, { replay: false }).done(saved.result);
+}
+
+// NO_POPUP_ON_ARRIVAL (12-29): opening the page never opens a dialog. An earlier result waits behind a small note until the person asks for it.
+export function restoreWorkspaceResult() {
+  document.querySelector('.tp-last')?.remove();
+  if (!window.ATSTailorSession.get(resultKey())?.result?.resume_text) return;
+  const note = document.createElement('div');
+  note.className = 'tp-last';
+  note.setAttribute('role', 'region');
+  note.setAttribute('aria-label', 'Your last resume');
+  note.innerHTML = '<span>Your last resume is ready</span><button type="button" class="tp-last__open">View</button>'
+    + '<button type="button" class="tp-last__close" aria-label="Dismiss">&times;</button>';
+  note.querySelector('.tp-last__open').addEventListener('click', openSavedResult);
+  note.querySelector('.tp-last__close').addEventListener('click', () => {
+    window.ATSTailorSession.remove(resultKey());
+    note.remove();
+  });
+  document.body.append(note);
 }
 
 export function showWorkspaceProgress(body, pending = true, { replay = true, paid = false } = {}) {
@@ -439,7 +455,7 @@ export function showWorkspaceProgress(body, pending = true, { replay = true, pai
         if (next) return next();
         window.ATSTailorSession?.set(resultKey(), { body: { resume: original, job_posting: job, user_email: body.user_email }, result });
         window.dispatchEvent(new CustomEvent('atshack:tailor-finished'));
-        return restoreWorkspaceResult();
+        return openSavedResult();
       }
       if (!dialog.open || finishReplay || dialog.hasAttribute('data-done') || result?.pending) return;
       const text = typeof result?.resume_text === 'string' ? result.resume_text.trim() : '';

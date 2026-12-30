@@ -281,8 +281,9 @@ def rewrite(page, doc, by_id, old_after, facts, ver, roles):
         doc = re.sub(r"\(\(\)=>\{const d=document\.getElementById\('doc-dlg'\).*?if\(back\)back\.focus\(\)\}\)\}\)\(\);?\n?", "", doc, flags=re.S)
         doc = re.sub(r"<script>\s*</script>", "", doc)
         tag = f'<script src="/assets/sample-reader.js?v={ver}" defer></script>'
-        doc = re.sub(r'<script src="/assets/sample-reader\.js[^>]*></script>\n?', "", doc)
-        doc = doc.replace("</head>", tag + "\n</head>", 1)
+        doc, n = re.subn(r'<script src="/assets/sample-reader\.js[^>]*></script>', tag, doc)
+        if not n:
+            doc = doc.replace("</head>", tag + "\n</head>", 1)
 
     def card(m):
         f = m.group(0)

@@ -11,7 +11,7 @@ Key facts that often come up in answers:
 - Speed: 60 seconds end to end on the $1 path.
 - Privacy: $1-path resumes are kept for 7 days for re-download, then deleted. Saved-account resumes are stored in the user's dashboard until deleted; files are kept while the user is a Pro member; without Pro, files older than 30 days are deleted.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 ## Facts
 
@@ -619,6 +619,10 @@ Tactics for getting past ATS filters and onto a recruiter's desk. No generic flu
 
 88% of employers admit their hiring tech filters out qualified candidates. Not because you are unqualified. Because your wording doesn't match. Here is the fix that takes 60 seconds.
 
+#### Why Am I Not Getting Interviews? Find Your Likely Reason
+
+Five quick questions point to where it stops: the jobs, the resume, the form or the interview. Then one thing to fix.
+
 #### How to Put ChatGPT and AI Skills on Your Resume (2026)
 
 Which AI keywords actually score, which ones get your resume skipped, and 10 ready-to-paste bullet examples. The honest version.
@@ -690,10 +694,6 @@ Gaps happen. Layoffs, health, family, travel. Here is how to address them honest
 #### What Recruiters Actually Look for in the First 7 Seconds
 
 Recruiters don't read resumes. They scan. Here is exactly where their eyes go and what makes them stop.
-
-#### Why Sending the Same Resume to Every Job is Costing You Interviews
-
-88% of employers say their ATS filters out qualified candidates. Learn why sending generic resumes costs you interviews and how to fix it.
 
 ### Reading about resumes won't get you hired. A better resume will.
 
@@ -1072,6 +1072,8 @@ Related
 - Workday resume tips
 
 - How to explain resume gaps
+
+- Why am I not getting interviews?
 
 Match your resume to one posting.
 
@@ -1627,6 +1629,8 @@ Related
 
 - How to pass ATS screening
 
+- US resume format
+
 Fix your resume in 60 seconds.
 
 Upload your resume. Paste the job posting. Get a tailored, ATS-optimized PDF with matched keywords. $1. No account needed.
@@ -1758,6 +1762,8 @@ Related
 - Keywords that get interviews
 
 - How to pass ATS screening
+
+- Hottest jobs of 2027
 
 Fix your resume in 60 seconds.
 
@@ -2503,6 +2509,8 @@ Related
 
 - How to pass ATS screening
 
+- Why am I not getting interviews?
+
 Fix your resume in 60 seconds.
 
 Upload your resume. Paste the job posting. Get a tailored, ATS-optimized PDF with matched keywords. $1. No account needed.
@@ -2687,31 +2695,13 @@ Source: <https://www.atshack.com/federal-resume.html>
 
 Civilian resume tools format federal applicants wrong. They strip the hours per week, the supervisor contact when an announcement asks for it, the series codes, and the KSAs that HR specialists are scoring against. They cut detailed work history that federal applicants need to demonstrate qualifications. We don't.
 
-Monica Delgado
-
-Arlington, VA·(703) 555-0126·monica.delgado@example.com
-
-U.S. citizen·Highest grade held: GS-11·Public Trust
-
-Work Experience
-
-- Analyzed program performance data for 14 field offices and wrote the quarterly findings brief that senior leadership used to set staffing priorities.
-
-- Managed a $2.4M annual budget tracking sheet, reconciled it against 11 obligation reports a month and flagged 3 variances before year-end.
-
-- Drafted policy guidance on case-processing standards, adopted by all 14 offices after a 90-day pilot in 2 of them.
-
-- Trained 20 staff on the new case-tracking system and wrote the 12-page desk guide still in use.
-
-- Briefed the Deputy Director each quarter on 6 performance measures and the corrective actions behind them.
-
 The duty block
 
 ### The duty block, field by field.
 
 Every position carries the same fields. This is the layout we keep for each role; the content comes from your own resume. Some announcements still ask for the supervisor and “may we contact?”; we keep them when your resume has them.
 
-GS-0343-11 Program Analyst · Jun 2019 – Present GS-0343-09 Management Analyst · Aug 2016 – May 2019 Duty block
+GS-0343-11 · Program Analyst · Jun 2019 – Present
 
 Program Analyst, Regional Benefits Office
 
@@ -3380,32 +3370,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/healthcare-resume.html>
 
 A healthcare resume for a non-nursing role leads with the credential the posting names, such as CMA (AAMA), CCMA, CPT, CPhT or CPC, each with its issuer and expiration. Next come the systems you chart or bill in, written by name, then bullets that carry your daily patient, specimen, prescription or claim volume.
-
-Brianna Castillo
-
-LVN, CNA, BLS, ACLS
-
-Houston, TX·(713) 555-0138·brianna.castillo@example.com
-
-Texas LVN License #000000 · exp. 09/2027 · CNA #000000
-
-Experience
-
-- Support 25 to 30 patients a shift, recording vitals and history in the Epic EMR before the provider sees them.
-
-- Start IVs, draw labs and give medications under physician orders; zero medication errors in 2024.
-
-- Follow HIPAA rules on every chart and release-of-information request.
-
-- Precept 2 new CNAs each quarter on the ER floor.
-
-- Cared for 8 to 10 patients a shift, charted vitals in the EMR and reported changes to the RN.
-
-Education and Certifications
-
-Skills
-
-EMR: Epic, athenahealth · ER, Med-Surg, Patient Intake, IV Starts, Phlebotomy, Bilingual: English and Spanish
 
 Credentials
 
@@ -4165,6 +4129,10 @@ How applicant tracking systems read a resume, system by system, and what changes
 
 - Check a resume free, with no sign-up
 
+- US resume format: turn your CV into a US resume
+
+- Hottest jobs of 2027 and their resume words
+
 - Workday
 
 - Greenhouse
@@ -4290,6 +4258,8 @@ Straight answers to the questions a job search raises.
 - How to Put ChatGPT and AI Skills on Your Resume (2026)
 
 - Rejected by ATS but Qualified? What the Timing Tells You
+
+- Why am I not getting interviews?
 
 - 5 Resume Mistakes That Make Hiring Managers Skip Yours
 
@@ -4535,28 +4505,6 @@ Source: <https://www.atshack.com/nursing-resume.html>
 
 Hospitals hire through applicant systems such as Workday and iCIMS, and which one depends on the employer. Most resume tools were built for software jobs and don't know what to do with your BLS expiration date, your clinical rotations, or your charge nurse experience. We format nursing credentials and EHR keywords the way a recruiter actually reads them.
 
-Summary
-
-Med-surg registered nurse with 5 years on a 32-bed unit, charge nurse on weekends, charting in Epic. Strong in discharge teaching and new-graduate precepting.
-
-Experience
-
-- Care for 5 to 6 patients per shift; chart in Epic and give a full handoff report at every shift change.
-
-- Serve as charge nurse on weekend shifts, assigning up to 8 nurses and 2 techs.
-
-- Led a fall-prevention rounding routine; unit falls dropped from 8 to 6 per quarter within a year.
-
-- Precepted 3 new graduate nurses through their first 12 weeks.
-
-- Monitored 4 to 5 telemetry patients per shift and escalated rhythm changes to the rapid response team.
-
-Education and Certifications
-
-Skills
-
-EHR: Epic, Cerner · Med-Surg, Telemetry, Charge Nurse, Patient Education, Discharge Planning
-
 Credentials, each with its date
 
 ### Your license and credentials, in a block a recruiter can scan.
@@ -4565,7 +4513,7 @@ Each credential lives in one place, with its date. Nothing is repeated across th
 
 - Credential | Issuer | Date | The line on the resume | Where it sits
 
-- RN license | Texas Board of Nursing | exp. 03/2028 | RN License #000000 | Top of the sheet, under your name
+- RN license | Texas Board of Nursing | exp. 03/2028 | RN License, Texas Board of Nursing | Top of the sheet, under your name
 
 - BLS | American Heart Association | exp. 06/2027 | BLS, American Heart Association | Education and Certifications
 
@@ -5263,28 +5211,6 @@ Source: <https://www.atshack.com/resume-examples/accountant.html>
 
 Accountant resumes are scored on the systems (NetSuite, QuickBooks, Sage, SAP), the certifications (CPA, CMA), the close cycle (monthly, quarterly, year-end), and the size of the books managed. Workday and iCIMS at large CPA firms often search this closely. The GAAP, IFRS, SOX keywords belong in a Skills block, not buried in bullets.
 
-Priya Nair
-
-Minneapolis, MN·(612) 555-0143·priya.nair@example.com·linkedin.com/in/priya-nair-example
-
-Experience
-
-- Owned the monthly close for a $42M revenue SaaS company in NetSuite; reduced close cycle from 9 business days to 5.
-
-- Reconciled 60+ GL accounts monthly with zero material adjustments over 14 consecutive months.
-
-- Led the SOX 404 controls testing for the revenue cycle; remediated 3 deficiencies and passed the external audit with no findings.
-
-- Migrated AP processing from QuickBooks Desktop to NetSuite + Bill.com; cut invoice processing time from 12 minutes to 90 seconds per invoice.
-
-- Prepared 45 balance sheet reconciliations each month and cut late journal entries from 11 to 2 per close.
-
-Education and Certifications
-
-Skills
-
-GAAP, IFRS, SOX, CPA, CMA, NetSuite, QuickBooks, SAP
-
 Top keywords, placed
 
 ### Top ATS keywords for accountant roles, and the bullet that proves each.
@@ -5370,32 +5296,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/business-analyst.html>
 
 Business analyst resumes get scored on process improvement, requirements gathering, stakeholder mapping, and the data-and-tooling side (SQL, BI, JIRA, process modeling). The hardest part: BA roles look very different at a SaaS company versus a bank versus a hospital, so the same source resume needs different emphasis depending on the posting. ATSHack reorders the emphasis automatically.
-
-Terrence Bellamy
-
-Chicago, IL·(312) 555-0127·terrence.bellamy@example.com·linkedin.com/in/terrence-bellamy-example
-
-SQL · Power BI · Tableau · JIRA · Visio · BPMN
-
-CBAP #000000, valid through 2027
-
-Experience
-
-- Gathered requirements from 28 stakeholders across 4 business units for a CRM consolidation; produced 220 user stories shipped across 6 releases.
-
-- Modeled current-state and future-state processes in Visio for a finance close-cycle redesign; cut close from 9 days to 5.5 days.
-
-- Wrote 90+ SQL queries against the data warehouse for ad-hoc business questions; built 12 self-serve Power BI dashboards used weekly by ops leadership.
-
-- Facilitated weekly steering committees with VP-level sponsors across IT and operations; drove a $2.4M annual savings initiative end-to-end.
-
-- Documented 40 current-state processes in Visio and BPMN; two redesigns cut claim-intake handling time by 18%.
-
-Education and Certifications
-
-Skills
-
-requirements gathering, process improvement, stakeholder management, SQL, Tableau, Power BI, JIRA, Confluence
 
 Top keywords, placed
 
@@ -5605,26 +5505,6 @@ Source: <https://www.atshack.com/resume-examples/data-analyst.html>
 
 A data analyst resume works best when it names the tools in the posting (SQL, Python, Tableau or Power BI) and attaches a business number to each one. Put tool names in a Skills line and in the bullets that used them. Hours saved, dollars moved or rows cleaned say more than a list of duties, so give your main bullets a number you can back up.
 
-Wei Zhang
-
-Seattle, WA·(206) 555-0139·wei.zhang@example.com·linkedin.com/in/wei-zhang-example
-
-Experience
-
-- Wrote 200+ production SQL queries against a 4TB Snowflake warehouse; reduced finance team's manual reporting time by 18 hours per week.
-
-- Built a Tableau dashboard tracking customer churn across 12 cohorts; identified a 6-point retention lift opportunity that drove a $1.4M ARR change.
-
-- Owned the A/B test pipeline for the marketing team; ran 36 tests in 12 months with 22% statistically-significant winners shipped to production.
-
-- Migrated 9 legacy Excel reports to Power BI with row-level security, replacing weekly email decks with self-serve dashboards used by 80+ stakeholders.
-
-Education and Certifications
-
-Skills
-
-SQL, Python, R, Tableau, Power BI, Looker, Excel, pandas
-
 Keywords, placed
 
 ### Which data analyst resume keywords matter, and where does each one go?
@@ -5809,28 +5689,6 @@ Source: <https://www.atshack.com/resume-examples/hr-manager.html>
 
 HR manager resumes get scored on lifecycle scope (recruiting, onboarding, performance, benefits, comp, ER), HRIS/ATS systems (Workday, BambooHR, Greenhouse, Lever, ADP), compliance keywords (FLSA, ADA, FMLA, Title VII, HIPAA), and headcount managed. The trick: HR roles vary enormously between a 50-person startup and a 5,000-person enterprise, so the same source resume needs different emphasis depending on the posting.
 
-Denise Okafor
-
-Atlanta, GA·(404) 555-0172·denise.okafor@example.com·linkedin.com/in/denise-okafor-example
-
-Experience
-
-- Owned HR for a 220-person SaaS company; managed full lifecycle from offer to offboarding across 3 US states and 2 international entities.
-
-- Reduced annualized voluntary turnover from 18% to 9% via a redesigned manager-training program and a 6-week onboarding curriculum.
-
-- Migrated HRIS from BambooHR to Workday in 5 months; managed vendor selection, data migration, and change management for 180 employees.
-
-- Led the annual comp cycle ($14M payroll); built market benchmarks against Pave data and rolled out 92 merit increases without a single escalation.
-
-- Ran onboarding for 140 new hires a year and cut time-to-fill for clinical roles from 52 to 38 days.
-
-Education and Certifications
-
-Skills
-
-HRIS, Workday, BambooHR, ADP, Greenhouse, Lever, FLSA, ADA
-
 Top keywords, placed
 
 ### Top ATS keywords for HR manager roles, and the bullet that proves each.
@@ -5918,28 +5776,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/marketing-manager.html>
 
 A strong marketing manager resume names the channel, the budget or audience, and the result in every bullet. Sofia Alvarez (example applicant, made up) does that in five bullets: a $3.2M paid-media budget, organic traffic from 4k to 92k visits, a lifecycle program, a rebrand and a $600K search budget.
-
-Sofia Alvarez
-
-Miami, FL·(305) 555-0156·sofia.alvarez@example.com·linkedin.com/in/sofia-alvarez-example
-
-Experience
-
-- Owned a $3.2M annual paid-media budget across Google, Meta, and LinkedIn; lowered blended CAC from $480 to $310 over 9 months.
-
-- Launched a content marketing program from zero; published 80 SEO-optimized articles and grew organic traffic from 4k to 92k monthly visits in 14 months.
-
-- Built and ran a 12-touch lifecycle email program in HubSpot; lifted trial-to-paid conversion 31% and reduced churn 14 points YoY.
-
-- Led the rebrand and new website launch for a Series B SaaS; coordinated agency, design, and product across a 5-month engagement.
-
-- Managed a $600K annual paid-search budget and raised return on ad spend from 2.1 to 3.4.
-
-Education and Certifications
-
-Skills
-
-SEO, SEM, Google Ads, Meta Ads, HubSpot, Marketo, Salesforce, content marketing
 
 The example, line by line
 
@@ -6151,28 +5987,6 @@ Source: <https://www.atshack.com/resume-examples/operations-manager.html>
 
 Operations manager resumes are scored on what was owned (cost, throughput, headcount, regions, sites, P&L), the systems used to manage it (ERP, WMS, OMS, Lean tools), and the quantified improvements made. The trap: "managed operations" is the kind of phrase that scans for nothing. Replace every generic verb with a number: heads, dollars, hours, percent, units.
 
-Tom Hartigan
-
-Columbus, OH·(614) 555-0181·tom.hartigan@example.com·linkedin.com/in/tom-hartigan-example
-
-Experience
-
-- Owned the $14M P&L for a 3-shift distribution center; cut COGS 7% via a vendor-renegotiation initiative and a Kaizen-driven labor-routing redesign.
-
-- Led a 78-person operations team across 2 sites; reduced overtime spend 22% while lifting on-time shipment rate from 91% to 98%.
-
-- Implemented 5S across 12 work cells; cut average pick time from 4.2 minutes to 1.8 minutes and reduced safety incidents 40%.
-
-- Replaced spreadsheet-based inventory tracking with NetSuite WMS; reduced stockouts 64% and shrink 31% over 9 months.
-
-- Ran a 24-person shift moving 9,000 cases a day and cut mis-picks 35%.
-
-Education and Certifications
-
-Skills
-
-P&L, Lean, Six Sigma, process improvement, supply chain, inventory management, ERP, WMS
-
 Top keywords, placed
 
 ### Top ATS keywords for operations manager roles, and the bullet that proves each.
@@ -6254,30 +6068,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/product-manager.html>
 
 A product manager resume passes a screen when its keywords sit inside bullets that name a metric that moved: activation, retention, revenue or adoption. Put the posting's exact terms, such as roadmap, product strategy, user research and A/B testing, in a Skills block, then prove each one in a bullet with a number.
-
-Hannah Lee
-
-Denver, CO·(303) 555-0149·hannah.lee@example.com·linkedin.com/in/hannah-lee-example
-
-Product strategy · Roadmap · User research · A/B testing
-
-Experience
-
-- Owned the product strategy for a B2B SaaS payments product with $42M ARR; shipped 14 features in 12 months that lifted activation by 22%.
-
-- Ran 6 user research studies per quarter; surfaced a workflow gap that became a $6M ARR feature line shipped in 4 sprints.
-
-- Defined and tracked North Star metric (weekly active teams) across a 38-engineer org; aligned roadmap to lift WAT 38% YoY.
-
-- Partnered with engineering, design, sales, and CS to launch a major API refactor; coordinated migration for 240 enterprise accounts with zero churn.
-
-- Owned the onboarding flow for a 9,000-account product; 5 experiments in 2 quarters raised week-one activation from 31% to 39% and NPS from 31 to 42.
-
-Education and Certifications
-
-Skills
-
-roadmap, user research, product strategy, stakeholder management, A/B testing, user stories, OKRs, JIRA
 
 Keywords by level
 
@@ -6447,32 +6237,6 @@ Source: <https://www.atshack.com/resume-examples/project-manager.html>
 
 A project manager resume gets read for three things: the size of what you delivered (budget, headcount, timeline), the methodology you ran (Agile, Waterfall, hybrid, PMP), and the verifiable outcomes. Workday and iCIMS scans pick up PMP, CSM, and PMI-ACP as literal strings, so they belong in a Certifications block at the top.
 
-Omar Haddad
-
-Charlotte, NC·(704) 555-0133·omar.haddad@example.com·linkedin.com/in/omar-haddad-example
-
-PMP · PMI-ACP · CSM
-
-PMP #0000000, valid through 2028
-
-Experience
-
-- Delivered a 14-month, $4.2M ERP migration on schedule and 6% under budget; coordinated 5 vendors and a 22-person internal team across 3 time zones.
-
-- Replaced quarterly waterfall releases with 2-week Scrum sprints across 4 squads (28 engineers), cutting time-to-production from 90 days to 11 days.
-
-- Owned the risk register for a portfolio of 9 concurrent projects; surfaced a critical dependency 6 weeks before slip, saving an estimated $480k in penalty fees.
-
-- Ran weekly status with VP-level stakeholders; reduced unplanned escalations by 60% through a standardized RAID log and async daily updates.
-
-- Ran 6 projects of $150K to $900K from kickoff to close, tracking scope, schedule and budget in MS Project and weekly RAID reviews.
-
-Education and Certifications
-
-Skills
-
-PMP, Agile, Scrum, Waterfall, Kanban, JIRA, Confluence, MS Project
-
 Top keywords, placed
 
 ### Top ATS keywords for project manager roles, and the bullet that proves each.
@@ -6554,28 +6318,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/sales-representative.html>
 
 A sales representative resume example works when it shows the number, the pipeline and the tools in plain terms. Brent Marchetti (example applicant, made up) leads with a $1.4M ARR quota and 142% attainment, then shows a self-sourced pipeline and a promotion from a BDR job. Pick your kind of rep first, then your keywords.
-
-Brent Marchetti
-
-San Diego, CA·(619) 555-0166·brent.marchetti@example.com·linkedin.com/in/brent-marchetti-example
-
-Experience
-
-- Quota: $1.4M ARR; attainment 142% in FY24, 118% in FY23. Top deal: $340k 3-year MSA with a Fortune 500 customer.
-
-- Built a self-sourced pipeline from a cold territory; closed 14 net-new logos in 11 months ($2.1M ARR) without inbound leads.
-
-- Ran MEDDPICC qualification on every opportunity over $50k; reduced average sales cycle from 84 to 51 days.
-
-- Mentored 3 SDRs to AE; all 3 hit ramp and 2 finished first year over quota.
-
-- Booked 28 qualified meetings a month against a target of 20 and was promoted after 6 quarters.
-
-Education and Certifications
-
-Skills
-
-quota, Salesforce, Outreach, Salesloft, MEDDIC, MEDDPICC, Challenger, BANT
 
 Pick your lane
 
@@ -6793,28 +6535,6 @@ Source: <https://www.atshack.com/resume-examples/software-engineer.html>
 
 A software engineer resume works when it is one column, lists every language and framework in a Skills block, and backs the important ones with a bullet that says what you built and what changed. The parser reads the block, the recruiter matches it to the posting, and the engineer on your interview loop reads the bullets.
 
-Nina Petrov
-
-Raleigh, NC·(919) 555-0124·nina.petrov@example.com·linkedin.com/in/nina-petrov-example
-
-Experience
-
-- Built and shipped a Node.js/Postgres event-tracking pipeline handling 4M events/day, reducing query latency from 800ms to 120ms.
-
-- Migrated a monolithic Django app to 6 FastAPI microservices on Kubernetes, cutting deploy time from 22 minutes to 90 seconds.
-
-- Owned the React + TypeScript checkout flow used by 200k MAU; A/B tested copy and form layout for a 14% conversion lift.
-
-- Wrote and reviewed 600+ pull requests across 4 services; reduced production incident rate by 38% over two quarters.
-
-- Built REST endpoints for a 30K-user mobile app and cut p95 latency from 1.2 seconds to 400ms.
-
-Education and Certifications
-
-Skills
-
-Python, JavaScript, TypeScript, React, Node.js, AWS, Docker, Kubernetes
-
 Keywords, placed
 
 ### Which software engineer keywords go where, and which bullet proves each?
@@ -7008,28 +6728,6 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 Source: <https://www.atshack.com/resume-examples/ux-designer.html>
 
 UX designer resumes get scored on tools (Figma, Sketch, design systems), shipped products, and research. The risk for designers is that bullets read like a process diary: "conducted user research, ideated solutions, iterated wireframes", without naming the actual product or the actual outcome. The bullet that wins names the product, the user, the metric, and the stakeholder.
-
-Ben Carter
-
-Portland, OR·(503) 555-0158·ben.carter@example.com·linkedin.com/in/ben-carter-example
-
-Experience
-
-- Owned the design of a checkout flow for a $48M GMV e-commerce platform; A/B tested copy, button hierarchy, and field count for a 12% conversion lift.
-
-- Built and maintained a 240-component Figma design system used by 18 designers and 60 engineers across 7 product squads.
-
-- Ran 9 usability studies with 6 to 8 participants each; identified the top 3 friction points in the onboarding flow that drove a 22% activation lift.
-
-- Led accessibility remediation across 14 web flows to WCAG 2.1 AA; reduced reported accessibility tickets 78%.
-
-- Redesigned the account settings flow; related support tickets dropped 41%.
-
-Education and Certifications
-
-Skills
-
-Figma, Sketch, design systems, user research, usability testing, prototyping, wireframing, accessibility
 
 Top keywords, placed
 
@@ -7323,39 +7021,11 @@ Source: <https://www.atshack.com/sales-resume.html>
 
 Sales hiring runs on two things: your numbers and your keyword match. Recruiters want quota attainment, deal size, and ramp time up top, and the ATS scans for the CRM, methodology, and segment the posting names. Generic tools bury your metrics and miss the keywords. ATSHack surfaces both, using only the numbers already on your resume.
 
-Derek Hollis
-
-Dallas, TX·(214) 555-0165·derek.hollis@example.com
-
-Summary
-
-Mid-market and SMB SaaS account executive: 126% of quota in 2024, $38K average deal, 62-day sales cycle. CRM: Salesforce, Outreach and Gong; MEDDIC and SPIN qualified.
-
-Experience
-
-- Closed $1.2M in new ARR in 2024 against a $950K quota (126% attainment), the top result on a team of 8.
-
-- Ran a pipeline of 60 open opportunities in Salesforce and kept forecast accuracy within 10%.
-
-- Built outbound sequences in Outreach that booked 14 first meetings a month.
-
-- Mentored 2 new reps through their first quarter; both reached quota by month 5.
-
-- Booked 22 qualified meetings a month against a target of 18 for 6 straight quarters; promoted to Account Executive.
-
-Education
-
-Skills
-
-SaaS Sales, Salesforce, Outreach, Gong, MEDDIC, Outbound Prospecting, Forecasting, Discovery, Negotiation
-
 Number first
 
 ### The numbers a sales recruiter reads first.
 
-Each line below is moved to the front of its bullet, using only the figures already on your resume. Press a row to move that figure.
-
-Move every figure to the front
+Each line below is moved to the front of its bullet, using only the figures already on your resume.
 
 - Quota attainment The number up front, with the quota it was measured against.
 
@@ -8393,9 +8063,9 @@ Before and after
 
 ### What do weak and strong AWS bullets look like?
 
-Example applicant (made up): Omar Haddad, an engineer on an order-management product. The numbers are invented for this example, so swap in yours. Where you have none, a plain true line beats a guessed figure.
+Example applicant (made up): Rafael Medina, an engineer on an order-management product. The numbers are invented for this example, so swap in yours. Where you have none, a plain true line beats a guessed figure.
 
-Omar Haddad, weak lines and stronger lines
+Rafael Medina, weak lines and stronger lines
 
 - Used AWS for hosting.S3 and CloudFront hosting for the marketing site, deployed from GitHub Actions on every merge.
 
@@ -10159,32 +9829,6 @@ Source: <https://www.atshack.com/teacher-resume.html>
 
 A teacher resume opens with the certificate: state, type, grade band, subject and any endorsement, marked issued, pending or expected with a month. Next come classroom bullets with class size and a result, then the grade and subject words from the district posting. A first-year teacher writes student teaching as teaching experience.
 
-Sam Rivera
-
-Texas Teaching Certificate · Core Subjects EC-6 (291) · ESL Supplemental
-
-Austin, TX·(512) 555-0152·sam.rivera@example.com
-
-Certificate #000000 · valid through 08/2030
-
-Experience
-
-- Teach a class of 24 third graders in all core subjects, with differentiated instruction for 6 students on IEP and 504 plans.
-
-- Raised the class’s average reading assessment score by 18 points over one school year.
-
-- Use formative assessment every week to regroup students for small-group work.
-
-- Lead the grade-level team in planning each unit; run PBIS recognition for 3 classrooms.
-
-- Taught 12 math lessons to a class of 22 and supported 3 students in a pull-out reading group.
-
-Education and Licensure
-
-Skills
-
-Elementary Education, Differentiated Instruction, Formative Assessment, Classroom Management, Google Classroom, MTSS, Frontline (Applitrack)
-
 Certificate line
 
 ### How do I write the certification line on a teacher resume?
@@ -10391,27 +10035,23 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 ---
 
-## Seven free tools for the job hunt.
+## Seven tools for the job hunt.
 
 Source: <https://www.atshack.com/tools/>
 
-Free · no sign-up
+No sign-up · six are free
 
-No sign-up for any of them. Use them in the order a search actually goes: check your resume, check the posting, then get ready for the conversation.
+No sign-up for any of them. Six are free from start to finish; the Resume Builder is free to use and $1 to download. Use them in the order a search actually goes: check your resume, check the posting, then get ready for the conversation.
 
 No accountTwo run right in your browser
 
-### Check your resume
+### Check your resume and the job
 
-Before you apply anywhere.
+Before you apply anywhere. Or read what a free ATS checker can tell you.
 
-### Check the job
+### Write and prepare
 
-When you find a posting. Or read what a free ATS checker can tell you.
-
-### Prepare
-
-Once the replies start.
+No resume yet, or the replies are starting.
 
 ### Which free tool should you start with?
 
@@ -10469,34 +10109,6 @@ Source: <https://www.atshack.com/trades-resume.html>
 
 Office-job resume tools were built for software roles. They drop your OSHA hours, your NCCER, your union ticket numbers, and your equipment list. Superintendents and union halls read resumes differently than tech recruiters do. We format yours the way they actually look at them.
 
-Luis Navarro
-
-Journeyman Electrician · OSHA 30 · NCCER Level 4
-
-El Paso, TX·(915) 555-0117·luis.navarro@example.com
-
-TX Journeyman Electrician License #000000 · IBEW Local 000
-
-Certifications
-
-OSHA 30-Hour card · NCCER Electrical Level 4 · First Aid and CPR (exp. 2027) · Scissor lift and manlift card
-
-Experience
-
-- Install and service commercial wiring for new tenant build-outs of up to 20,000 sq ft: branch circuits, panel feeds and grounding per NEC 250.
-
-- Read blueprints and work to NEC code on every job; passed all 40+ inspections first time.
-
-- Lead a crew of 3 apprentices on each site and sign off their daily work logs.
-
-- Bend EMT and rigid conduit up to 2 inches and run pull schedules for 400-amp services.
-
-- Logged 8,000 on-the-job hours and 576 classroom hours; wired 60 residential and light-commercial jobs.
-
-Equipment
-
-Scissor lift, manlift, conduit bender (1/2 to 2 in.), Fluke multimeter and megohmmeter, hammer drill
-
 Tickets and equipment
 
 ### Every ticket in one block a foreman can read.
@@ -10514,8 +10126,6 @@ Before: as the sample resume has them
 - Work from a scissor lift and manlift on tenant ceilings, lift card on file.
 
 The ticket block
-
-Group my tickets
 
 - OSHA 30-Hour card Completion card, no date
 
@@ -12108,3 +11718,159 @@ Rewritten from what you have actually done. A PDF and a Word file by email in ab
 ### Your next application deserves its own resume.
 
 Bring your experience and the posting. $1 for a PDF and a Word file, in about 60 seconds.
+
+---
+
+## Why Am I Not Getting Interviews? Find Your Likely Reason
+
+Source: <https://www.atshack.com/blog/why-am-i-not-getting-interviews.html>
+
+Short answer: Look at where it stops. No replies at all usually points to the jobs you pick or a resume that does not match them. Rejections within minutes usually point to an answer on the form. If you get interviews and no offers, your resume is working and the interview needs practice. Answer five questions to see your most likely reason.
+
+### Find your likely reason
+
+Five questions, about a minute. It runs on this page only, and nothing you pick is saved or sent. It is a guide, not a diagnosis.
+
+### What you see and what it usually means
+
+- What you see | Most likely reason | First thing to fix
+
+- Silence after 20 or more applications | The jobs ask for things you do not have, or your resume does not show that you have them. | Count the must-haves you meet in your last five postings. If you meet most, fix the resume.
+
+- A no within minutes | An answer on the form, such as a license, location or right to work. | Read what the timing of a rejection tells you.
+
+- Recruiter calls that go nowhere | Pay, location, start date, or an answer that did not match your resume. | Check the pay range and location before you apply. Practice a one-minute answer to "tell me about yourself."
+
+- Interviews and no offer | The interview. Your resume already got you in. | Write down every question you were asked, then practice with common interview questions.
+
+- Fewer than 20 applications so far | Too early to tell. | Keep going with jobs that fit, and check your resume once now.
+
+### How many replies is normal?
+
+Fewer than you might expect. These numbers come from companies that sell hiring software, so they describe their own customers.
+
+- 4.3% of candidates were interviewed for US jobs in SmartRecruiters data from September 2023 to August 2024 (2025-2026 benchmarks, page 49).
+
+- 3.6% to 4.7% of applications led to an interview in Ashby’s report, which runs to March 2026. In 2021 it was about 7% to 8% (Ashby).
+
+- 244 applications per job in 2025, up from about 115 in 2022, at North American companies using Greenhouse (March 2026 benchmark, page 10).
+
+#### When does silence start to mean something?
+
+We did the math at 4.3%, as if every application had the same chance. Real chances differ from person to person, so use it as a rough ruler.
+
+- Applications sent | People who would get no interview by luck alone
+
+- 10 applications | About 64 in 100
+
+- 20 applications | About 42 in 100
+
+- 50 applications | About 11 in 100
+
+- 100 applications | About 1 in 100
+
+Ten silent applications prove almost nothing. Fifty are a sign to change something. At 100, stop sending the same thing.
+
+### The reasons, and how to fix each
+
+#### You send the same resume to every job
+
+Recruiters can search and filter by the words in the posting. In a 2020 survey for Harvard Business School, 88% of employers said qualified, high-skill candidates get screened out because they do not match the exact criteria in the job description (Hidden Workers, page 5). Use the posting’s own words for work you have done. Our guide shows how to tailor a resume to a job description.
+
+#### The jobs are the wrong level or place
+
+Mark each must-have in your last five postings with yes or no. If you say no to two or more in most of them, change what you apply for before you touch the resume. Do the same check for location and years of experience.
+
+#### Your resume lists duties and hides results
+
+"Responsible for inventory" names a duty. "Counted stock every week and cut missing items from 3% to 1%" shows what you did. That second line is an example, so use your own true numbers. Put the strongest one in the first third of page one.
+
+Grade my resume free
+
+You get a score out of 100 and your top problems in about 10 seconds, with no account. Employers never see the score.
+
+#### An answer on the form ends it
+
+Companies can set yes or no questions that reject an application. Answer truthfully and skip jobs where the honest answer is no. More in rejected but qualified.
+
+#### The job was old, or never going to be filled
+
+Greenhouse says 18% to 22% of the jobs posted on its platform in any given quarter are classed as ghost jobs, which it describes as positions advertised with no intent to hire (December 2024). You cannot see this from outside. Apply in the first few days, check that the job is on the company’s own site, and spend less time on old postings.
+
+### A two-week test: 20 good applications, one change
+
+- Pick 20 postings where you meet nearly every must-have. Ten a week is enough.
+
+- Change one thing: match the top third of your resume to each posting.
+
+- Write down the date, the job and any reply from a person, even a no.
+
+- Wait three weeks after the last one and count those replies. If there are none, change the kind of job next, then test again.
+
+Twenty is still a small test. By the math above, about 42 in 100 average applicants would get no interview from it. A real conversation is a good sign that the change is working.
+
+### If one of these is you
+
+- Laid off or with a gap: say it in one plain line with dates. See exact wording for resume gaps.
+
+- Little or no experience: use school, volunteer and informal work. See a full example.
+
+- Changing fields: describe your skills in the new field’s words. See career change resumes.
+
+- Applying from abroad: your CV may carry details US employers do not want. See the US resume format.
+
+- Overqualified or over 50: lead with the last 10 to 15 years and say in one line why you want this level of job.
+
+### Questions people ask
+
+##### I applied to 100 jobs and got no interviews. Is that normal?
+
+It is rare. If each application had the 4.3% average chance, about 1 person in 100 would get no interview from 100 applications. Look first at whether you meet the must-haves, then at a resume that is the same for every job.
+
+##### How many applications does it take to get one interview?
+
+At the 4.3% US average in the SmartRecruiters data, about 23. Your number depends on your field, your level and how well the jobs fit.
+
+##### How long should I wait to hear back?
+
+SmartRecruiters reports 6 days to review, 14 to interview and 35 to hire for US jobs. If you have heard nothing after three weeks, send one short follow-up and move on.
+
+##### Am I being rejected by a robot?
+
+Sometimes a form rejects you on an answer, such as a missing license, and that tends to come fast. Otherwise a person passed, or nobody opened your application.
+
+##### Should I hide old jobs to look less overqualified?
+
+You can shorten old jobs or leave off very early ones. Do not change dates or titles, because a background check can compare them.
+
+### Sources
+
+Opened December 29, 2026. The luck table is our own math from the 4.3% figure. Advice without a link is our own.
+
+- SmartRecruiters, Recruiting Benchmarks 2025-2026: US scorecard and method. Built on 89 million applications in 95 countries.
+
+- Ashby, Recruiter Productivity report: 109 million applications, January 2021 to March 2026.
+
+- Greenhouse, Benchmark Report, North America, March 2026: applications per job.
+
+- Greenhouse, State of Job Hunting, December 2024: ghost jobs.
+
+- Harvard Business School and Accenture, Hidden Workers (2021): the 88% figure.
+
+Related
+
+- Free resume grader
+
+- Rejected but qualified
+
+- Tailor a resume to a posting
+
+- Free keyword extractor
+
+- Follow-up email examples
+
+- Hottest jobs of 2027
+
+Test it on one good job.
+
+Paste your resume and the posting. Get a PDF and a Word file reworded for that job, from what you have actually done. $1, no account needed.
