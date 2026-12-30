@@ -61,7 +61,7 @@
 .jf-say{padding:34px 28px;text-align:center}.dash .jf-say h2{margin:0;font:600 26px/1.2 var(--f-disp)}.jf-say p{max-width:52ch;margin:8px auto 18px;color:var(--ink-2)}.jf-say .jf-acts{justify-content:center}
 .jf-form{max-width:640px;padding:26px}
 .jf-field{margin-bottom:16px;min-width:0}.jf-field label{display:block;margin-bottom:6px;font:600 15px/1.3 var(--f-text)}
-.jf-hint{margin:6px 0 0;color:var(--ink-2);font-size:14px}.jf-bad{margin:6px 0 0;color:var(--bad);font-size:14.5px;font-weight:600}
+.jf-keeps{margin-top:18px!important}.jf-hint{margin:6px 0 0;color:var(--ink-2);font-size:14px}.jf-bad{margin:6px 0 0;color:var(--bad);font-size:14.5px;font-weight:600}
 .dash .jf-form [aria-invalid=true]{border-color:var(--bad)}.dash .jf-form :is(input,select):disabled{opacity:.55}
 .jf-two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .jf-bone{padding:18px;border-bottom:1px solid var(--line)}.jf-bone i{display:block;height:13px;margin-bottom:10px;border-radius:6px;background:linear-gradient(90deg,#E8ECF5,#F3F5FA,#E8ECF5) 0/200% 100%;animation:jf 1.4s linear infinite}
