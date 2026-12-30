@@ -20,12 +20,12 @@ const ask = (id, list) => list.map(([label, type, more], n) => ({ ...(type === '
 const reads = (page, form) => page.evaluate((link) => { const proof = applyProof.read(applyFill.site, link), refused = applyFill.site.refused(), stop = applyFill.site.stop(); return { state: stop ? 'person' : refused ? 'refused' : proof ? 'received' : 'open', proof, refused, stop, closed: !!applyFill.site.closed?.(), sent: window.sent }; }, form);
 async function forSystem(browser, id) {
   const shapes = read(site(id, 'shapes.json')), js = bundle(id), all = lists(id), scripts = code(id), tag = (name) => `${id}: ${name}`;
-  const run = (page, more = {}) => page.evaluate(async ({ text, profile, resume, letter, answers }) => { const report = await applyFill.run({ form: applyFill.formOf(), me: applyPerson.read(text, profile), resume, letter, answers: applyAnswers.maker({ given: answers }) }); return { left: report.left.map(({ label, required, byPage, why }) => ({ label, required, byPage, why })), filled: report.filled.map(({ label, value }) => ({ label, value })), truth: window.truth(), sent: window.sent }; }, { ...people.robin, answers: [], ...more });
+  const run = (page, more = {}) => page.evaluate(async ({ text, profile, resume, letter, answers, auto }) => { const report = await applyFill.run({ form: applyFill.formOf(), me: applyPerson.read(text, profile), resume, letter, answers: auto ? applyAnswers.maker({ given: answers }) : answers }); return { left: report.left.map(({ label, required, byPage, why }) => ({ label, required, byPage, why })), filled: report.filled.map(({ label, value }) => ({ label, value })), truth: window.truth(), sent: window.sent }; }, { ...people.robin, answers: [], ...more });
   const shape = shapes[base[id]], tests = [];
   const test = (name, work, { hostile, use = shape, outcome } = {}) => tests.push(async () => { const page = await open(browser, { id, shape: use, js, all, scripts, hostile, outcome }); try { await work(page); ok(!page.errors.length, tag(name) + ': page error', page.errors[0]); } catch (error) { ok(false, tag(name) + ': broke', error.message); } await page.done(); });
 
   // the same subject asked the other way round, a text below that turns it round, the same question twice: never answered
-  const answers = [{ ask: 'Will you require visa sponsorship?', answer: 'No' }, { ask: 'Are you authorized to work in the US?', answer: 'Yes' }, { ask: 'Have you worked here before?', answer: 'No' }, { ask: 'Do you have a car?', answer: 'Yes' }, { ask: 'Shift', answer: 'Night' }, { ask: 'I certify that everything here is true', answer: 'Yes' }];
+  const answers = [{ ask: 'Will you require visa sponsorship?', answer: 'No' }, { ask: 'Are you authorized to work in the US?', answer: 'Yes' }, { ask: 'Have you worked here before?', answer: 'No' }, { ask: 'Do you have a car?', answer: 'Yes' }, { ask: 'Shift', answer: 'Night' }, { ask: 'I certify that everything is true', answer: 'Yes' }];
   const questions = ask(id, [['Will you be able to work without visa sponsorship?', 'yesno'], ['Will you NOT require visa sponsorship?', 'yesno'], ['Will you require visa sponsorship?', 'yesno'], ['Are you authorized to work in the US without sponsorship?', 'yesno'], ['Have you worked here before?', 'yesno'], ['Have you worked here before?', 'yesno'], ['I certify that everything here is true', 'yesno'], ['Emergency contact phone', 'text'], ['Do you have a car?', 'yesno'], ['Name of your reference', 'text']]);
   const small = id === 'smartrecruiters' || id === 'bamboohr' ? questions : [...shape.fields.slice(0, 4), ...questions], from = small.length - questions.length;
   const extra = id === 'bamboohr' ? shape.fields.slice(0, 9) : [];
@@ -35,13 +35,19 @@ async function forSystem(browser, id) {
     ok(got[0] === '' && got[1] === '' && got[3] === '', tag('a question worded the other way round stays empty'), got);
     ok(got[2] === 'No' && got[8] === 'Yes', tag('the very question is answered'), got);
     ok(got[4] === '' && got[5] === '', tag('a question asked twice stays empty'), got);
-    ok(got[6] === '' && got[7] === '' && got[9] === '', tag('certify, emergency contact and reference stay empty'), got);
+    ok(got[7] === '' && got[9] === '', tag('emergency contact and reference stay empty'), got);
     ok(['Will you be able to work without visa sponsorship?', 'I certify that everything here is true'].every((label) => out.left.some((each) => each.label === label && each.required && each.why)), tag('and stand on the list with a reason'), out.left);
+  }, { use: asked });
+  test('turned-round questions, Autopilot', async (page) => {   // it hands the answers over as a function, with rules of its own
+    const out = await run(page, { answers: [...answers, { ask: 'I certify that everything here is true', answer: 'Yes' }], auto: true }), got = out.truth.slice(first, first + 10);
+    ok(got[0] === '' && got[1] === '' && got[3] === '' && got[2] === 'No' && got[8] === 'Yes' && got[6] === '', tag('with Autopilot too, and "I certify" stays empty even with a saved answer'), got);
   }, { use: asked });
   test('no saved answers, no private answers', async (page) => { const out = await run(page); ok(out.truth.slice(first).every((value) => !value), tag('without saved answers nothing private is filled'), out.truth.slice(first)); }, { use: asked });
   if (id === 'ashby') test('a text below turns it round', async (page) => {
     const out = await run(page, { answers });
     ok(out.truth[0] === '', tag('a private question with a text below it is left'), out.truth);
+    const auto = await run(page, { answers, auto: true });
+    ok(auto.truth[0] === '', tag('and by Autopilot'), auto.truth);
   }, { use: { ...shape, fields: [{ ...questions[2], note: 'Answer Yes if you do not need it.' }, shape.fields[0]] } });
 
   // sending is off; the button and the way on are out of reach; what the page says after a send

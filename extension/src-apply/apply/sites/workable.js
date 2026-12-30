@@ -110,7 +110,7 @@
       for (const item of applySites.workable.extra(form).filter((each) => each.type === 'history')) {
         const { el } = item, jobs = item.name === 'experience', list = jobs ? me.jobs : item.name === 'education' ? me.schools : [];
         const skip = (label) => report.left.push({ label, required: item.required, el });
-        const cards = () => applySites.workable.value(item);
+        const heads = [], cards = () => { const now = applySites.workable.extra(applySites.workable.form() || form).find((each) => each.name === item.name); return now ? applySites.workable.value(now) : ''; };
         if (cards()) { report.left.push({ label: item.ask, required: item.required, el, byPage: true }); continue; }
         for (const each of list) {
           const add = el.querySelector('[data-ui="add-section"]'), head = jobs ? each.title : each.school;
@@ -128,9 +128,11 @@
           const good = wrote.every(([label, value]) => input(label)?.value === value) && (!still || input('I currently work here').checked);
           const before = cards();
           const saved = good && tools.press(save()) && await tools.until(() => cards() !== before && !shown(save()) && cards().includes(head), 2500);
-          if (saved) report.filled.push({ label: item.ask, check: () => { const now = applySites.workable.extra(applySites.workable.form() || form).find((each) => each.name === item.name); return !!now && applySites.workable.value(now).includes(head); } });
+          if (saved) heads.push(head);
           else { const cancel = el.querySelector('[data-ui="cancel-section"]'); if (shown(cancel)) { tools.press(cancel); await tools.until(() => !shown(cancel), 1200); } skip(`${item.ask}: ${head}`); }
         }
+        const value = cards();
+        if (heads.length) report.filled.push({ key: 'history', label: item.ask, value, el, check: () => cards() === value && heads.every((head) => value.includes(head)) });
       }
       return report;
     },

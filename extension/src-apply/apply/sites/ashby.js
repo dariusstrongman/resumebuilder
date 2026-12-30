@@ -78,10 +78,12 @@
       if (item.el.matches?.(A + 'input-date')) { const day = item.el.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/); return day ? `${day[3]}-${day[1]}-${day[2]}` : item.el.value.trim(); }
     },
     options: `[role="option"],${RADIO}-option label,${CHECKS}-option label,input[id$="-isCurrent"]`,
-    buttons: `${YESNO}-option,${A}input-education-add,${A}input-education-add button`,
+    buttons: `${YESNO}-option`,
+    // Ashby's "+ Add Education" says no type, so the browser calls it a submit button. There is no <form> on the page, and it only adds an entry
+    taps: `${A}input-education-add,${A}input-education-add button`, inner: ENTRY,
     fill: async (item, want, key, tools) => {
       const { press, until, put, send, wait } = tools;
-      if (item.type === 'history') return false;
+      if (item.type === 'history' || (key === 'answer' && item.note && !want.all)) return false;   // a text below can turn a question round
       if (item.type) {
         const all = item.type === 'yesno' ? [...item.el.querySelectorAll(YESNO + '-option')] : [...item.el.querySelectorAll('label')].filter((label) => label.closest(`${RADIO}-option,${CHECKS}-option`));
         const picks = want.values ? want.values.map((value) => all.filter((option) => tools.same(line(option), value))) : [all.filter((option) => want.test(line(option)))];
@@ -112,7 +114,7 @@
     },
     // schools: only into an empty list, and only a school Ashby knows. The rest of an entry is not kept without it
     history: async ({ form, me, tools }) => {
-      const report = { filled: [], left: [] };
+      const report = { filled: [], left: [] }, checks = [];
       const item = site().extra(form).find((each) => each.type === 'history');
       if (!item || site().value(item) || !me.schools.length) return report;
       const { el: entry } = item, repeat = entry.querySelector(A + 'input-education-add');
@@ -120,7 +122,7 @@
       const list = () => repeat ? [...entry.querySelectorAll(SCHOOLS)] : [entry];
       const schools = repeat ? me.schools : me.schools.slice(0, 1);
       for (let i = 0; i < schools.length; i++) {
-        if (!list()[i]) { const add = repeat.matches('button') ? repeat : repeat.querySelector('button') || repeat; tools.press(add); await tools.until(() => list()[i], 1500); }
+        if (!list()[i]) { const add = repeat.matches('button') ? repeat : repeat.querySelector('button') || repeat; await tools.until(() => !add.disabled, 2000); tools.tap(add); await tools.until(() => list()[i], 1500); }
         const root = list()[i], school = schools[i];
         if (!root) break;
         const search = root.querySelector('input[role="combobox"]');
@@ -135,8 +137,10 @@
         if (still && student && !student.checked) { tools.press(student); await tools.wait(60); if (student.checked) wrote.push('Still a student'); }
         const [month, year] = part(root, 'endDate')?.querySelectorAll('select') || [];
         if (!school.open && school.end?.month && month && year) { tools.put(month, String(school.end.month)); tools.put(year, String(school.end.year)); wrote.push(`${school.end.month}/${school.end.year}`); }   // a year alone is not a date here
-        report.filled.push({ label: item.ask, check: () => tools.same((list()[i]?.querySelector('input[role="combobox"]') || search).value, wrote[0]) });
+        checks.push(() => tools.same((list()[i]?.querySelector('input[role="combobox"]') || search).value, wrote[0]));
       }
+      const now = () => { const block = site().extra(site().form() || form).find((each) => each.type === 'history'); return block ? site().value(block) : ''; }, value = now();
+      if (checks.length) report.filled.push({ key: 'history', label: item.ask, value, el: entry, check: () => now() === value && checks.every((check) => check()) });
       return report;
     },
     // no required question of our own kinds is open. Also holds Autopilot back on an engine that does not know extra()

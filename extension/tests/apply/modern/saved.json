@@ -51,7 +51,10 @@
    },
    {
     "ask": "What work set up are you open to?",
-    "answer": "Onsite; Hybrid"
+    "answer": [
+     "Onsite",
+     "Hybrid"
+    ]
    },
    {
     "ask": "Do you have a current driver's license?",
@@ -171,7 +174,10 @@
     "4": "Yes"
    },
    "sr-08-questions": {
-    "5": "Onsite; Hybrid",
+    "5": [
+     "Onsite",
+     "Hybrid"
+    ],
     "6": "Yes"
    },
    "sr-09-questions": {
@@ -263,22 +269,15 @@
    }
   },
   "devon": {
-   "ashby-05": {
-    "20": "No"
-   },
    "ashby-20": {
     "17": "No"
    },
    "sr-01-questions": {
     "1": "No"
    },
-   "sr-09-questions": {
-    "3": "No"
-   },
    "sr-11-questions": {
     "1": "No",
-    "4": "Yes",
-    "6": "No"
+    "4": "Yes"
    },
    "sr-12-questions": {
     "6": "Yes"
