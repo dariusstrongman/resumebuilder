@@ -108,3 +108,4 @@
 .ln__what{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}.ln__what span{color:var(--ink-2)}.ln__what small{color:var(--ink-3);font-size:14px}
 .ln__row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 4px}.ln__row.is-now{background:var(--tint);margin:0 -10px;padding:11px 14px;border-radius:var(--r-md)}
 .ln__state{flex:none;color:var(--ink-2);font-size:15px;text-align:right}.ln__state--now{color:var(--ink);font-weight:700}.ln__state--done{color:var(--ok);font-weight:600}
+.ln .jf-acts+.ln__list{margin:18px 0 0;border-bottom:0}
