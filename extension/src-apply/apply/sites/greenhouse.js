@@ -2,6 +2,7 @@
 (globalThis.applySites ||= {}).greenhouse = {
   id: 'greenhouse', name: 'Greenhouse',
   origins: ['https://job-boards.greenhouse.io/*', 'https://boards.greenhouse.io/*', 'https://job-boards.eu.greenhouse.io/*'],
+  receipt: 'reported',   // /confirmation and "Thank you for applying": read in two open-source projects that send there. We have not sent one ourselves
   host: /^(job-boards|boards)(\.eu)?\.greenhouse\.io$/,
   open: (url) => /^\/[\w-]+\/jobs\/\d+/.test(url.pathname) ? url.origin + url.pathname.match(/^\/[\w-]+\/jobs\/\d+/)[0] : '',
   key: (url) => url.pathname.match(/\/jobs\/(\d+)/)?.[1] || '',

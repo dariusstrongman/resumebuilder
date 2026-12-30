@@ -90,9 +90,9 @@ const no = [['No and Not sure', ['Yes', 'Not sure', 'No'], 'No'], ['only Not sur
       await page.close();
     }
   }
-  const engine = ['person.js', 'sites/greenhouse.js', 'fill.js', 'answers.js'];
+  const engine = ['person.js', 'sites/greenhouse.js', 'fill.js', 'work-wordings.js', 'answers.js'];
   const run = (page, facts) => page.evaluate(async ([text, given]) => {
-    const report = await applyFill.run({ form: document.querySelector('form'), me: applyPerson.read(text), answers: given && applyAnswers.maker({ facts: given }) });
+    const report = await applyFill.run({ form: document.querySelector('form'), me: applyPerson.read(text), answers: given && applyAnswers.maker({ facts: given, country: 'US' }) });
     const el = document.getElementById('x');
     return { value: el.tagName === 'SELECT' ? el.selectedOptions[0].textContent : el.value, left: report.left.map((each) => each.label) };
   }, [people.robin.text, facts]);
@@ -110,7 +110,7 @@ const no = [['No and Not sure', ['Yes', 'Not sure', 'No'], 'No'], ['only Not sur
     await page.close();
   }
   for (const [name, options, want] of no) {
-    const page = await show(JOB.greenhouse, `<form id="application-form"><label for="x">Will you now or in the future require sponsorship?</label>${select(options)}</form>`, engine);
+    const page = await show(JOB.greenhouse, `<form id="application-form"><label for="x">Do you now or will you in the future require sponsorship?</label>${select(options)}</form>`, engine);
     const got = await run(page, { sponsor: 'no', authorized: 'yes' });
     t(got.value === want, `answer No, choices ${name}: ${want || 'nothing'}`, got);
     await page.close();

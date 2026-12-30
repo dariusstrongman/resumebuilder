@@ -26,6 +26,28 @@
     <li>A job counts as sent only when the company's page confirms it.</li>
     <li>We send to a job once. At most two jobs at one company in 30 days.</li>
   </ul>
+  <h2>Every day, on its own</h2>
+  <p class="why" id="daily-now"></p>
+  <label for="titles">Job titles you want, one on each line</label>
+  <textarea id="titles" spellcheck="false" placeholder="Dispatcher&#10;Warehouse lead"></textarea>
+  <label for="places">Places, one on each line. Leave empty for anywhere</label>
+  <textarea id="places" spellcheck="false" placeholder="Tacoma, WA&#10;Remote"></textarea>
+  <div class="two">
+    <label for="lowest">Lowest match, in percent<input id="lowest" type="number" min="0" max="100" value="70"></label>
+    <label for="when">Start<select id="when"><option value="open">When Chrome opens</option></select></label>
+  </div>
+  <fieldset class="pick">
+    <legend>Before we send</legend>
+    <label><input type="radio" name="mode" value="ask" checked><span>Show me the day's jobs first. I send them all with one press</span></label>
+    <label><input type="radio" name="mode" value="rules"><span>Send jobs that fit my rules without asking me</span></label>
+  </fieldset>
+  <div class="yes">
+    <p><strong>What you agree to.</strong> Each day we pick new jobs on {{SITE}} that fit the titles, places and match above, at most <span id="most">10</span> a day. <span id="agree"></span> Jobs outside these rules are never sent.</p>
+    <p>You can see every job we sent, with the exact answers. You can switch this off at any time, and we ask you again every 30 days.</p>
+    <button type="button" class="main" id="daily-on">I agree. Get my list ready every day</button>
+    <button type="button" class="plain" id="daily-off" hidden>Turn this off</button>
+    <button type="button" class="link center" id="notify">Tell me when it is done each day</button>
+  </div>
   <h2>Your answers</h2>
   <p class="why">Kept on this computer only. Pick "Ask me every time" for anything you want to answer yourself.</p>
   <div id="facts"></div>

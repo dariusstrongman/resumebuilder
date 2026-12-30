@@ -2,6 +2,7 @@
 (globalThis.applySites ||= {}).steps = {
   id: 'steps', name: 'Steps',
   origins: ['https://steps.example/*'],
+  receipt: 'seen',
   host: /^steps\.example$/,
   open: (url) => /^\/job\/\d+/.test(url.pathname) ? url.origin + url.pathname.match(/^\/job\/\d+/)[0] : '',
   key: (url) => url.pathname.match(/^\/job\/(\d+)/)?.[1] || '',

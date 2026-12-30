@@ -1,6 +1,6 @@
 // Autopilot's whole loop on rebuilt forms. Each case ends in one honest state, and the company never gets an application twice.
 //   node auto.test.cjs ["case name" ...]     PART=1/3 runs a third     VIDEO=1 shows the browser, to be filmed
-const { Company, World, application, uuid, link, ask, shape, FORM, ANSWERS, people, report, sleep } = require('./world.cjs');
+const { MORE, Company, World, application, uuid, link, ask, shape, FORM, ANSWERS, people, report, sleep } = require('./world.cjs');
 const settle = (now) => now.jobs.every((job) => !['waiting', 'working'].includes(job.state));
 const finished = (w) => w.store(() => chrome.storage.local.get('auto').then(({ auto }) => { auto.run.state = 'done'; return chrome.storage.local.set({ auto }); }));
 const FILES = ['person', 'sites/greenhouse', 'fill', 'answers', 'proof', 'auto-submit', 'auto-page'].map((file) => `apply/${file}.js`);
@@ -162,7 +162,7 @@ const cases = {
     let job = await w.settled(0, 90000);
     const got = Object.fromEntries(c.got[id]?.[0] || []);
     t.ok(job.state === 'sent' && c.count(id) === 1, 'four pages, sent once', [job, c.count(id)]);
-    t.ok(got['Full name*'] === 'Robin Vale' && got['Resume*'] === 'Robin-Vale.pdf' && got['Are you legally authorized to work in the United States?*'] === 'Yes' && got['Will you now or in the future require sponsorship?*'] === 'No' && /robin-vale-demo/.test(got['LinkedIn profile']), 'with the answers of every page', got);
+    t.ok(got['Full name*'] === 'Robin Vale' && got['Resume*'] === 'Robin-Vale.pdf' && got['Are you legally authorized to work in the United States?*'] === 'Yes' && got['Do you now or will you in the future require sponsorship?*'] === 'No' && /robin-vale-demo/.test(got['LinkedIn profile']), 'with the answers of every page', got);
     const { autoLog } = await w.store(() => chrome.storage.local.get('autoLog'));
     t.ok(autoLog.at(-1).plan.length === 8, 'the kept copy has every page', autoLog.at(-1).plan);
     await w.until((now) => now.state === 'done', 8000);
@@ -244,6 +244,89 @@ const slow = [];
     now = await w.until(settle, 120000);
     t.ok(three.map((each) => c.count(each)).join() === '1,1,0' && /twice/.test(now.jobs[2].why), 'at most two at one company', now);
   }
+};
+
+// the same crash and stop cases on every other system that may get Autopilot
+for (const id of Object.keys(MORE)) {
+  const run = (name, plan, onPost, check, ms = 100000) => { cases[`${id}: ${name}`] = async (t, w, c) => {
+    const job = ++n; c.plan[job] = plan; if (onPost) c.onPost = () => onPost(w);
+    await w.begin(application(id, job)); const end = await w.settled(0, ms); check(t, end, c.count(job), c, job, w);
+  }; };
+  const once = (state) => (t, end, count) => t.ok(end.state === state && count === 1, `${state}, one application`, [end, count]);
+  run('the whole loop', {}, null, (t, end, count, c, job) => { once('sent')(t, end, count); const got = c.got[job]?.[0] || []; t.ok(got[0] === 'Robin' && got.includes('Robin-Vale.pdf') && !got.some((value) => /text message/.test(value)), 'the right answers, and the text message box is off as the person chose', got); });
+  run('the worker dies right after the click', { wait: 3000 }, (w) => w.stopWorker(), once('sent'));
+  run('the page loads again right after the click', { wait: 4000 }, async (w) => { w.runPage().reload().catch(() => {}); }, once('not confirmed'));
+  run('the page crashes right after the click', { wait: 3000 }, async (w) => { w.runPage().goto('chrome://crash').catch(() => {}); await sleep(500); }, once('not confirmed'), 130000);
+  run('a slow thank-you page', { wait: 25000 }, null, once('sent'));
+  run('an error page after the click', { go: 'error' }, null, once('not confirmed'));
+  run('a page that freezes', { freeze: true }, null, (t, end, count) => t.ok(end.state === 'needs you' && !!end.why && count === 0, 'it ends, nothing sent', [end, count]), 420000);
+  cases[`${id}: Chrome is killed right after the click`] = async (t, w, c) => {
+    const job = ++n; c.plan[job] = { wait: 5000 };
+    const dead = new Promise((done) => { c.onPost = async () => { w.kill().then(done); }; });
+    await w.begin(application(id, job)); await dead; await w.open({ on: false });
+    const end = await w.settled(0, 20000);
+    t.ok(c.count(job) === 1 && end.state === 'not confirmed', 'not confirmed, never sent again', [end, c.count(job)]);
+    await finished(w); await w.begin(application(id, job));
+    const again = await w.settled(0, 60000);
+    t.ok(c.count(job) === 1 && again.state === 'needs you', 'also not when it is started again', [again, c.count(job)]);
+  };
+}
+// hands-free
+const today = (w) => w.store(() => chrome.storage.local.get('auto').then(({ auto }) => auto));
+const daily = (w, mode, more = {}) => w.store(async ([how, extra]) => {
+  const { auto = {} } = await chrome.storage.local.get('auto');
+  await chrome.storage.local.set({ auto: { ...auto, on: true, daily: { on: true, mode: how, when: 'open', titles: ['Dispatch Coordinator'], places: ['Tacoma, WA'], lowest: 70, limit: 10, approvedAt: Date.now(), ...extra } } });
+  await chrome.alarms.create('auto-day', { when: Date.now() + 200 });
+}, [mode, more]);
+const picker = async (w) => { for (let i = 0; i < 60; i++) { const page = w.kit.context.pages().find((each) => each.url().includes('autopilot=daily')); if (page) return page; await sleep(200); } return null; };
+cases['every day: the list, then one press'] = async (t, w, c) => {
+  const [good, other, low] = [++n, ++n, ++n];
+  await daily(w, 'ask');
+  const page = await picker(w);
+  t.ok(!!page, 'the account page opens by itself');
+  await page.waitForLoadState('load');
+  const rules = await ask(page, { type: 'auto.pick' });
+  t.ok(rules.ok && rules.rules.titles[0] === 'Dispatch Coordinator' && rules.limit === 10, 'it gets the rules', rules);
+  t.ok((await ask(w.dash, { type: 'auto.pick' })).ok === false, 'another tab of our site does not');
+  const said = await ask(page, { type: 'auto.start', standing: true, applications: [application('greenhouse', good), application('greenhouse', other, { title: 'Software Engineer' }), application('greenhouse', low, { match: 40 })] });
+  t.ok(said.ok && said.step === 'approve' && said.jobs === 1 && said.skipped.map((each) => each.reason).join() === 'title,match', 'jobs outside the rules are left out', said);
+  await page.waitForURL(/today\.html/, { timeout: 8000 });
+  await page.waitForSelector('#jobs li');
+  await sleep(1500);
+  t.ok(!c.count(good) && (await w.status()).state === 'none', 'nothing is sent before the press', await w.status());
+  if (process.env.OUT) await page.screenshot({ path: process.env.OUT + '/today.png' });
+  await page.click('#go');
+  const job = await w.settled(0, 90000);
+  t.ok(job.state === 'sent' && c.count(good) === 1 && !c.count(other) && !c.count(low), 'one press sends exactly the list', [job, c.got]);
+  await daily(w, 'ask', { lastDay: (await today(w)).daily.lastDay });
+  await sleep(3000);
+  t.ok(!(await today(w)).pick, 'not a second time on the same day');
+};
+cases['every day: by the rules, without asking'] = async (t, w, c) => {
+  const good = ++n, bad = ++n;
+  await daily(w, 'rules');
+  const page = await picker(w);
+  await page.waitForLoadState('load');
+  const said = await ask(page, { type: 'auto.start', standing: true, applications: [application('greenhouse', good, { approvedAt: 0 }), application('greenhouse', bad, { place: 'Boise, ID' })] });
+  t.ok(said.ok && said.jobs === 1 && said.skipped[0].reason === 'place', 'it starts with what fits', said);
+  const job = await w.settled(0, 90000);
+  t.ok(job.state === 'sent' && c.count(good) === 1 && !c.count(bad), 'sent once', [job, c.got]);
+  const now = await w.until((each) => each.state === 'done' && each.daily?.summary, 10000);
+  t.ok(now.daily.summary.sent === 1 && now.daily.summary.skipped === 1, 'with a short summary', now.daily);
+  const alone = await ask(w.dash, { type: 'auto.start', standing: true, applications: [application('greenhouse', ++n)] });
+  t.ok(alone.ok === false && alone.reason === 'approval', 'a page we did not open can not start it', alone);
+};
+cases['every day: old approval, not signed in'] = async (t, w) => {
+  await daily(w, 'rules', { approvedAt: Date.now() - 31 * 86400000 });
+  await sleep(4000);
+  t.ok(!(await today(w)).pick && (await w.status()).daily.waiting === 'renew', 'after 30 days it waits for a new yes', await w.status());
+};
+cases['behind another tab'] = async (t, w, c) => {   // a hidden page has slow timers
+  const id = ++n;
+  await w.begin(application('greenhouse', id));
+  await w.store(async () => { const { auto } = await chrome.storage.local.get('auto'); await chrome.tabs.create({ windowId: auto.run.window, url: 'about:blank', active: true }); });
+  const job = await w.settled(0, 240000);
+  t.ok(job.state === 'sent' && c.count(id) === 1, 'still sent once', [job, c.count(id)]);
 };
 
 (async () => {

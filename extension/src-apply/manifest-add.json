@@ -1,3 +1,4 @@
 {
+  "optional_permissions": ["notifications"],
   "externally_connectable": { "matches": ["https://www.atshack.com/account*"] }
 }

@@ -1,5 +1,5 @@
 import { SITES, siteOf } from './sites.js';
-import { pageMessages, setAuto, startRun, status, stopRun } from './auto-worker.js';
+import { approveToday, pageMessages, pick, setAuto, startRun, status, stopRun } from './auto-worker.js';
 
 // Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
 // script in that one tab. See HANDOVER-DASHBOARD.md.
@@ -22,7 +22,8 @@ function file(value) {
 
 // the person's own answers for one job: [{ ask, answer }], word for word
 const givenOf = (list) => Array.isArray(list) && list.length <= 60 && list.every((each) => words(each?.ask, 1000) && words(each?.answer, 5000)) ? list.map(({ ask, answer }) => ({ ask, answer })) : null;
-async function startAuto(message) {
+async function startAuto(message, sender) {
+  const alone = message.standing === true;   // Autopilot started by itself: the approval is the one for the rules, checked in begin()
   const list = Array.isArray(message.applications) ? message.applications : [];
   if (!list.length || list.length > 25 || new Set(list.map((each) => each?.id)).size !== list.length) return { ok: false, reason: 'fields' };
   const jobs = [];
@@ -30,10 +31,10 @@ async function startAuto(message) {
     const packet = packetOf(raw);
     if (packet.reason) return { ok: false, reason: packet.reason, id: raw?.id };
     const given = givenOf(raw.answers || []);
-    if (!given || !(raw.approvedAt > Date.now() - 86400000 && raw.approvedAt <= Date.now() + 60000)) return { ok: false, reason: 'approval', id: raw.id };
-    jobs.push({ ...packet, given, approvedAt: raw.approvedAt });
+    if (!given || !alone && !(raw.approvedAt > Date.now() - 86400000 && raw.approvedAt <= Date.now() + 60000)) return { ok: false, reason: 'approval', id: raw.id };
+    jobs.push({ ...packet, given, approvedAt: raw.approvedAt, place: words(raw.place, 200) ? raw.place : '', match: raw.match });
   }
-  return startRun(jobs, message.limit);
+  return startRun(jobs, message.limit, alone ? sender.tab.id : 0);
 }
 
 function packetOf(raw) {
@@ -44,7 +45,7 @@ function packetOf(raw) {
   const site = siteOf(raw.url);
   if (!site) return { reason: /^https:/.test(raw.url) ? 'site' : 'link' };
   const profile = Object.fromEntries(PROFILE.filter((name) => words(raw.profile?.[name], 200)).map((name) => [name, raw.profile[name].trim()]));
-  return { id: raw.id, url: raw.url, site, title: raw.title.trim(), company: raw.company.trim(), resume, letter: file(raw.letter), text: raw.resumeText, profile };
+  return { id: raw.id, url: raw.url, site, title: raw.title.trim(), company: raw.company.trim(), resume, letter: file(raw.letter), text: raw.resumeText, profile, country: raw.country === 'US' ? 'US' : '' };
 }
 async function start(raw) {
   const packet = packetOf(raw);
@@ -95,7 +96,8 @@ const outside = {
   }),
   // ---- Autopilot: refused unless the person switched it on in our own page ----
   'auto.open': async () => { await chrome.tabs.create({ url: 'apply/auto.html' }); return { ok: true }; },
-  'auto.start': (message) => inTurn(() => startAuto(message)),
+  'auto.pick': (_, sender) => pick(sender.tab.id),
+  'auto.start': (message, sender) => inTurn(() => startAuto(message, sender)),
   'auto.status': () => status(),
   'auto.stop': () => stopRun()
 };
@@ -118,6 +120,12 @@ const isAsk = (sender) => sender.url === chrome.runtime.getURL('apply/ask.html')
 const inside = {
   ...pageMessages,
   'auto.halt': (_, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && stopRun(),
+  'auto.today': async (message, sender) => {
+    if (sender.url !== chrome.runtime.getURL('apply/today.html') || !sender.tab) return null;
+    if (Array.isArray(message.go)) return approveToday(message.go, sender.tab);
+    const { auto = {} } = await chrome.storage.local.get('auto');
+    return auto.today || null;
+  },
   'auto.set': (message, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && setAuto(message),
   'apply.ask': async (_, sender) => { if (!isAsk(sender)) return null; const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask'); return entry ? { title: entry.title, company: entry.company, site: entry.site, file: entry.resume.name, letter: entry.letter?.name || '' } : null; },
   'apply.answer': (message, sender) => isAsk(sender) && inTurn(async () => {

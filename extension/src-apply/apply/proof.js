@@ -23,14 +23,17 @@ globalThis.applyProof = (() => {
 
   function read(site, form) {
     const made = new URL(form), base = made.pathname.replace(/\/(apply|application)\/?$/, '').replace(/\/$/, '');
-    if (location.origin !== made.origin || !(location.pathname + '/').startsWith(base + '/')) return '';   // the receipt of another job or company
+    // the receipt of this job: under the job's own address, or on a page of the same site with the job's own number in it
+    const key = site.key?.(made), here = site.key?.(new URL(location.href));
+    if (location.origin !== made.origin || !((location.pathname + '/').startsWith(base + '/') || (!!key && key === here))) return '';
     const text = words();
     if (!text || NOT.test(text)) return '';
     const send = /^\W*(submit|send|apply|save|finish)\b/i;
     if ([...document.querySelectorAll('button,input[type="submit"],[role="button"]')].some((el) => shows(el) && send.test(el.innerText || el.value || el.getAttribute('aria-label') || ''))) return '';
     if (document.querySelector('input[type="file"],input[type="password"]')) return '';
-    const said = site.received?.(text) || '';
-    return said && text.includes(said) ? text.slice(0, 600) : '';
+    // the words the system's file found have to be words a person can read
+    const said = String(site.received?.(text) || '').replace(/\s+/g, ' ').trim();
+    return said && (text.includes(said) || text.includes(said.slice(0, 40))) ? text.slice(0, 600) : '';
   }
   // The application is in, but it only counts after the person enters a code. Only a system that is known to do this has site.held
   const held = (site, form) => site.held && location.hostname === new URL(form).hostname ? String(site.held(words()) || '').slice(0, 300) : '';
