@@ -67,7 +67,7 @@
 <style>
 .success-paper{width:100%;max-width:620px;margin:22px auto 0}
 .success-state .success-h{margin-top:0}#loading .success-sub,#success>.success-sub{box-sizing:border-box;min-height:52px;line-height:26px}
-#loading .success-buttons,#success .success-buttons{width:100%;margin:0}#success .success-preview{width:100%;margin:0}
+#loading .success-buttons,#success .success-buttons{width:100%;margin:0}@media (min-width:641px){#loading .success-buttons--soon,#downloadBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#downloadBtns:has([onclick*="cover_"]){grid-template-columns:repeat(3,minmax(0,1fr))}#downloadBtns > *,#loading .success-buttons--soon > *{box-sizing:border-box;width:100%;margin:0;padding-left:8px;padding-right:8px;justify-content:center;text-align:center;white-space:nowrap}#loading .soon-slot:empty{display:none}}#success .success-preview{width:100%;margin:0}
 @media (max-width:640px){#loading .success-sub,#success>.success-sub{min-height:104px}}
 .success-preview .gap{max-width:816px;margin:24px auto 0}
 .is-soon{color:transparent!important;background:#eef1f8!important;border-color:#e3e7f0!important;box-shadow:none!important;pointer-events:none}
