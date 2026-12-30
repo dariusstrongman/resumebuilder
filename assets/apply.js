@@ -304,24 +304,32 @@
     var HELD = 'atshack:code:';
     function heldCode(x) { try { var k = JSON.parse(root.sessionStorage.getItem(HELD + x.id) || 'null'); if (k && k.tries === (x.codeTries || 0)) return { text: k.text, tries: k.tries, note: 'We could not tell if the code arrived. Press the button again.' }; } catch (e) {} return null; }
     function holdCode(id, k) { try { if (k) root.sessionStorage.setItem(HELD + id, JSON.stringify({ text: k.text, tries: k.tries })); else root.sessionStorage.removeItem(HELD + id); } catch (e) {} }
+    function bare(v) { return String(v).replace(/[\s\u2010-\u2015-]/g, ''); }      // capitals stay as typed
+    // the way to their own mail. We never read it
+    function mailOf(x) {
+      var to = String(x.codeSentTo || ''), at = to.split('@')[1] || '';
+      if (/^(outlook|hotmail|live|msn)\./i.test(at)) return ['Open my Outlook', 'https://outlook.live.com/mail/']; if (/^(yahoo|ymail)\./i.test(at)) return ['Open my Yahoo mail', 'https://mail.yahoo.com/']; if (/^(icloud|me|mac)\./i.test(at)) return ['Open my iCloud mail', 'https://www.icloud.com/mail'];
+      return ['Find it in Gmail', 'https://mail.google.com/mail/' + (to ? '?authuser=' + encodeURIComponent(to) : '') + '#search/' + encodeURIComponent('from:' + (/@([\w.-]+)$/.exec(x.codeFrom || '') || ['', 'greenhouse-mail.io'])[1] + ' newer_than:1d')];
+    }
     function typeCode(x, c, h, facts, co) {
-      var k = codes[x.id] = codes[x.id] || heldCode(x) || { text: '', note: '' }, kind = x.codeKind || {}, box = el('div', 'ap-type ap-code'), l = el('label', '', kind.length ? 'The ' + kind.length + (kind.letters === false ? '-digit' : '-character') + ' code from the email' : 'The code from the email'), i = el('input'), bad = el('p', 'jf-bad'), left = el('p', 'ap-count', minutes(x)), go_, clock;
+      var k = codes[x.id] = codes[x.id] || heldCode(x) || { text: '', note: '' }, kind = x.codeKind || {}, box = el('div', 'ap-type ap-code'), l = el('label', '', kind.length ? 'The ' + kind.length + (kind.letters === false ? '-digit' : '-character') + ' code from the email' : 'The code from the email'), i = el('input'), bad = el('p', 'jf-bad'), mail = mailOf(x), left = el('p', 'ap-count', minutes(x)), go_, clock;
       if (k.tries !== undefined && (x.codeTries || 0) > k.tries) { k.text = ''; k.note = ''; } k.tries = x.codeTries || 0;
-      h.textContent = co + ' emailed you a code'; i.id = 'apCode'; l.htmlFor = i.id; i.type = 'text'; i.inputMode = kind.letters === false ? 'numeric' : 'text'; i.autocomplete = 'one-time-code'; i.setAttribute('autocapitalize', kind.letters === false ? 'off' : 'characters'); i.spellcheck = false; i.maxLength = 40; i.value = k.text;
+      h.textContent = co + ' emailed you a code'; i.id = 'apCode'; l.htmlFor = i.id; i.type = 'text'; i.inputMode = kind.letters === false ? 'numeric' : 'text'; i.autocomplete = 'one-time-code'; i.setAttribute('autocapitalize', 'off'); i.setAttribute('autocorrect', 'off'); i.spellcheck = false; i.maxLength = 40; i.value = k.text;
       bad.id = 'apCodeBad'; bad.setAttribute('role', 'alert'); bad.textContent = k.note || (k.tries ? 'That code did not work. Use the newest email, and type it exactly as it stands there.' : ''); bad.hidden = !bad.textContent; if (!bad.hidden) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', bad.id); }
-      i.addEventListener('input', function () { k.text = i.value; }); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendCode(x, i, bad); } });
-      go_ = button('submit-btn', 'Finish my application', function () { sendCode(x, i, bad); }, 'code'); add(box, l, i, bad, go_);
+      i.addEventListener('input', function () { k.text = i.value; if (kind.length && bare(i.value).length === kind.length) sendCode(x, i, bad); });      // complete: no button needed i.addEventListener('paste', function (e) { var t = e.clipboardData && bare(e.clipboardData.getData('text')); if (!t || t.length > 40) return; e.preventDefault(); i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); });
+      i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendCode(x, i, bad); } });
+      go_ = button('submit-btn', 'Finish my application', function () { sendCode(x, i, bad); }, 'code'); add(box, l, i, bad, add(el('div', 'jf-acts'), go_, mail && out('jf-second', mail[0], mail[1])));
       clock = setInterval(function () { if (!left.isConnected) return clearInterval(clock); var t = minutes(x); if (left.textContent !== t) { left.textContent = t; if (/^Time/.test(t)) look(); } }, 1000);
-      var help = el('div', 'ap-help'); add(help, el('h2', '', 'No email yet?'), el('p', '', 'It can take a few minutes. Look in spam and promotions too. The sender may be Greenhouse, the service many companies use for applications.'), x.codeSentTo && el('p', '', 'It went to ' + x.codeSentTo + '.'),
+      var help = el('div', 'ap-help'); add(help, el('h2', '', 'No email yet?'), el('p', '', 'It can take a few minutes. Look in spam and promotions too. ' + (x.codeFrom ? 'It comes from ' + x.codeFrom + '.' : 'It usually comes from no-reply@us.greenhouse-mail.io, with ' + co + ' in the subject.') + ' If there are several, use the newest.'), x.codeSentTo && el('p', '', 'It went to ' + x.codeSentTo + '.'),
         add(el('div', 'jf-acts'), x.codeAgain && button('jf-second', 'Email me a new code', function (b) { newCode(b, x); }), x.live && button('jf-second', 'Use the company\u2019s page', function (b) { live(b, x); }, 'live'), button('jf-plain', 'Leave it', function () { settle(x, false); })));
       add(c, h, facts, el('p', '', 'One step left. Type the code here and we finish your application.'), left, box, help);
     }
     var REFUSED = { fields: 'That does not look like the code. Type it as it stands in the email.', late: 'The time for this code is over.', closed: 'The company\u2019s page is closed.' };
     async function sendCode(x, i, bad) {
       var k = codes[x.id], v = i.value.trim(), why = ''; if (busy[x.id]) return;
-      if (v.replace(/[\s-]/g, '').length < 3) { bad.textContent = 'Type the code from the email first.'; bad.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
+      if (bare(v).length < 3) { bad.textContent = 'Type the code from the email first.'; bad.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
       k.text = v; k.note = ''; holdCode(x.id, k); busy[x.id] = 'code'; paint();
-      try { var a = await o.calls.code(x.id, { code: v }); holdCode(x.id, null); if (!a.ok && a.reason !== 'busy') why = REFUSED[a.reason] || 'That did not work. Try again.'; }
+      try { var a = await o.calls.code(x.id, { code: bare(v) }); holdCode(x.id, null); if (!a.ok && a.reason !== 'busy') why = REFUSED[a.reason] || 'That did not work. Try again.'; }
       catch (e) { why = /signed-out/.test(e.message) ? NO.link : 'We could not tell if the code arrived. If this page still asks for it, press the button again.'; }
       if (asking) await asking; k.note = why; await look(); delete busy[x.id]; paint(); soon(1000);
     }
