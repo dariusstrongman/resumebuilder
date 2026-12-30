@@ -3,5 +3,7 @@ Description=Jobs for you: today's list, 21:40 UTC (3:40 PM Central in winter; th
 [Timer]
 OnCalendar=*-*-* 21:40:00 UTC
 Persistent=true
+# after a restart of the machine: a run that was cut off is done again. When the last good one is under 12 hours old, it ends at once
+OnBootSec=10min
 [Install]
 WantedBy=timers.target

@@ -5,7 +5,7 @@
 #   undo                                                       everything out: address, services, list, people's saved searches, files
 # It never touches atshack-api, the watcher, rex-queue or the docker daemon's settings.
 set -euo pipefail
-HERE=/opt/job-feed; ETC=/etc/job-feed; SRV=/srv/job-feed; DISK=/var/lib/job-feed.img; DISK_GB=20; DB=job-feed-db; DB_UID=10030
+HERE=/opt/job-feed; ETC=/etc/job-feed; SRV=/srv/job-feed; DISK=/var/lib/job-feed.img; DISK_GB=20; KEEP_GB=6; DB=job-feed-db; DB_UID=10030
 IMAGE=${IMAGE:-postgres:17-bookworm}; NODE_IMAGE=${NODE_IMAGE:-node:22-bookworm-slim}
 LIVE=${LIVE:-/etc/caddy/Caddyfile}; KEPT=${KEPT:-/opt/atshack-api/Caddyfile}; SNIP=${SNIP:-/etc/caddy/job-feed.caddy}; RELOAD=${RELOAD:-systemctl reload caddy}; PROBE=${PROBE:-https://api.atshack.com}
 UNITS="job-feed.service job-feed-db.service job-feed-refresh.service job-feed-refresh.timer"
@@ -13,13 +13,31 @@ die() { echo "ERROR $*" >&2; exit 1; }
 sql() { docker exec -i $DB sh -c 'PGOPTIONS="-c client_min_messages=warning" PGPASSWORD=$(cat /run/admin.pass) exec psql -X -q -v ON_ERROR_STOP=1 -U postgres -d "$0" "$@"' "$@"; }
 secret() { [ -s "$ETC/$1.pass" ] || (umask 077; head -c 32 /dev/urandom | base64 | tr -d '/+=\n' > "$ETC/$1.pass"); }
 
+# from a checkout of the repo (as root): only the files this needs, the packages by their lock file, and the two public values every visitor of the site gets anyway
+install_() {
+  local from; from=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd); [ "$from" != $HERE/app ] || die "run install from a checkout of the repo"
+  room; local new=$HERE/app.new f; rm -rf $new; install -d $new
+  for f in server/job-feed scripts/job_feed supabase/functions/_shared/job-feed supabase/seed/us_places.csv assets/posting-match.js migrations/job_feed.sql; do install -d "$new/$(dirname $f)"; cp -r "$from/$f" "$new/$(dirname $f)/"; done
+  if [ ! -d $new/server/job-feed/node_modules ]; then docker run --rm --cpus 1 --memory 1g -v $new/server/job-feed:/w -w /w "$NODE_IMAGE" npm ci --omit=dev --ignore-scripts --no-audit --no-fund; fi
+  chown -R root:root $new; chmod -R u=rwX,go=rX $new; rm -rf $HERE/app.old; [ ! -d $HERE/app ] || mv $HERE/app $HERE/app.old; mv $new $HERE/app; rm -rf $HERE/app.old
+  install -m 755 $HERE/app/server/job-feed/ctl.sh $HERE/ctl.sh; install -d -m 700 $ETC
+  [ -s $ETC/service.env ] || ( umask 077; pick() { sed -n "s/^window\.$1 = '\([^']*\)';.*/\1/p" "$from/auth-config.js"; }
+    printf 'LISTEN=/run/job-feed/http.sock\nPGHOST=%s/socket\nSUPABASE_URL=%s\nSUPABASE_KEY=%s\n' $SRV "$(pick SUPABASE_URL)" "$(pick SUPABASE_PUBLISHABLE_KEY)" > $ETC/service.env )
+  grep -q '^SUPABASE_URL=https://' $ETC/service.env && grep -q '^SUPABASE_KEY=.' $ETC/service.env || die "$ETC/service.env has no Supabase address or public key"
+}
+# is there room for all of it? Asked before anything is fetched. Once the list's own disk is there, only the server's reserve counts
+room() {
+  local free need=$KEEP_GB; free=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); [ -e $DISK ] || need=$((DISK_GB + 2 + KEEP_GB))
+  [ "$free" -ge $need ] || die "NOT ENOUGH ROOM: $free GB free, $need needed. Nothing was changed"
+}
+
 setup() {
+  room
   local u; for u in job-feed job-feed-load; do id $u >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin $u; done
   id job-feed-db >/dev/null 2>&1 || useradd --uid $DB_UID --user-group --no-create-home --shell /usr/sbin/nologin job-feed-db
   install -d -m 700 $ETC; secret app; secret load; secret admin
   # its own 20 GB disk in one file: the list can fill that, never the server
   if [ ! -e $DISK ]; then
-    [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -ge $((DISK_GB + 8)) ] || die "less than $((DISK_GB + 8)) GB free"
     fallocate -l ${DISK_GB}G $DISK.part; chmod 600 $DISK.part; mkfs.ext4 -q -m 0 -L job-feed $DISK.part; mv $DISK.part $DISK
   fi
   cat > /etc/systemd/system/srv-job\\x2dfeed.mount <<M
@@ -79,11 +97,23 @@ health() { curl -fsS -m 10 --unix-socket /run/job-feed/http.sock http://job-feed
 on() { sql feed -c 'update job_feed_settings set enabled = true'; echo "the switch is ON (only people who can reach the address see it)"; }
 off() { sql feed -c 'update job_feed_settings set enabled = false'; echo "the switch is off, nothing was deleted"; }
 refresh() {  # waits for the end and shows it
-  if [ "${1:-}" = --accept ]; then
-    [ "$(systemctl is-active job-feed-refresh.service)" != activating ] || die "a refresh is running"
-    systemd-run -q --wait --pipe -p User=job-feed-load -p Group=job-feed-load -p MemoryMax=8G -p CPUQuota=200% -p CPUWeight=10 -p Nice=15 -p LoadCredential=load:$ETC/load.pass -E PATH=$HERE/venv/bin:/usr/bin:/bin -E HOME=$SRV/work -E FEED_HOME=$SRV -E PGHOST=$SRV/socket $HERE/node/bin/node $HERE/app/server/job-feed/refresh.mjs --accept
-  else systemctl reset-failed job-feed-refresh.service 2>/dev/null || true; systemctl start job-feed-refresh.service; fi
-  cat $SRV/state/refresh.json
+  local ok=0 u=job-feed-refresh.service; case "$(systemctl is-active $u)" in activating|active) [ "$(systemctl show -p SubState --value $u)" = auto-restart ] || die "a refresh is running";; esac
+  systemctl stop $u 2>/dev/null || true; systemctl reset-failed $u 2>/dev/null || true
+  echo "${1:-run}" | install -m 644 -o job-feed-load -g job-feed-load /dev/stdin $SRV/state/now
+  systemctl start $u || ok=1; cat $SRV/state/refresh.json; echo; return $ok
+}
+# After a hard stop of Postgres in the middle of a load, the unfinished table's files (up to 3 GB) stay on the disk and no table knows them. Postgres never
+# cleans these. Taken away here: numbered files of this database that no table has, older than 10 minutes, and only while no load is running.
+sweep() {
+  local f n=0; [ "$(sql feed -At -c "select count(*) from pg_stat_activity where usename = 'feed_load' and pid <> pg_backend_pid()")" = 0 ] || { echo "a load is running: nothing swept"; return 0; }
+  sql feed -c checkpoint
+  while read -r f; do [[ "$f" =~ ^base/[0-9]+/[0-9]+(_fsm|_vm|_init)?(\.[0-9]+)?$ ]] || continue; docker exec $DB rm -f "/var/lib/postgresql/data/db/$f"; n=$((n + 1)); done < <(sql feed -At <<'S'
+with here as (select oid, 'base/' || oid as dir from pg_database where datname = current_database()),
+files as (select dir || '/' || f as path, substring(f from '^[0-9]+')::oid as node, (pg_stat_file(dir || '/' || f, true)).modification as t from here, pg_ls_dir(dir) f where f ~ '^[0-9]+(_fsm|_vm|_init)?(\.[0-9]+)?$')
+select path from files where t < now() - interval '10 minutes' and node >= 16384 and not exists (select 1 from pg_class c where pg_relation_filenode(c.oid) = files.node)
+S
+)
+  echo "swept $n left-over files"
 }
 back() { systemd-run -q --wait --pipe -p User=job-feed-load -p LoadCredential=load:$ETC/load.pass -E PGHOST=$SRV/socket $HERE/node/bin/node $HERE/app/server/job-feed/load.mjs --back; }
 check() {  # the door and the speed with invented people, on 127.0.0.1 only. The switch is on for its minute, then as it was
@@ -121,4 +151,4 @@ undo() {
   rm -rf $HERE; echo "gone: address, services, list, saved searches, files"
 }
 cmd=${1:-}; [ $# -gt 0 ] && shift
-case "$cmd" in setup|status|refresh|back|on|off|open|shut|undo|health|sql|check) "$cmd" "$@";; *) die "setup, status, refresh, back, on, off, open, shut, undo";; esac
+case "$cmd" in install) install_;; setup|status|refresh|sweep|back|on|off|open|shut|undo|health|sql|check) "$cmd" "$@";; *) die "setup, status, refresh, back, on, off, open, shut, undo";; esac

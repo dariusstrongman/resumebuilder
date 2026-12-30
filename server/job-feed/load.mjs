@@ -27,10 +27,11 @@ export function wrong(now, was) {
 }
 const NUMBERS = (t) => `select count(*)::int n, count(*) filter (where lat is not null or remote)::int placed, count(*) filter (where needs <> '')::int needs, count(family)::int family, count(posted)::int dated, count(*) filter (where posting <> '')::int texts, count(distinct state)::int states, current_date - max(posted) filter (where posted <= current_date + 1) as age from public.${t}`;
 
-export async function load(db, file, { accept = false, log = () => {}, before = async () => {} } = {}) {
+export async function load(db, file, { accept = false, log = () => {}, before = async () => {}, room = () => {} } = {}) {
   const q = (s, v) => db.query(s, v), t0 = Date.now(), took = () => Math.round((Date.now() - t0) / 1000);
   if (!(await q("select pg_try_advisory_lock(1230) as mine")).rows[0].mine) throw new Error('another load is running');
   await q('drop table if exists job_feed_jobs_next; drop table if exists job_feed_jobs_old');           // a run that was killed; and the list before the live one: room for the new one
+  room();       // after the oldest list went, before the new one comes
   const was = (await q(NUMBERS('job_feed_jobs'))).rows[0], tag = Date.now().toString(36);
   await q("set maintenance_work_mem = '768MB'"); await q('begin');
   await q('create table job_feed_jobs_next (like job_feed_jobs including defaults including constraints)');

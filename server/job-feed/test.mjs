@@ -6,6 +6,8 @@ import { says } from './health.mjs';
 import { line, wrong } from './load.mjs';
 import { supabase } from './person.mjs';
 import { schema } from './schema.mjs';
+import { tight, watch } from './guard.mjs';
+import { EASY, easy, lift, LIFT } from '../../supabase/functions/_shared/job-feed/easy.mjs';
 let bad = 0, n = 0; const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', name, JSON.stringify(seen ?? '').slice(0, 300)); } };
 { let t = 0; const l = limiter(3, { now: () => t }); ok('three, then no', l('a') && l('a') && l('a') && !l('a')); ok('looking takes nothing', !l('a', true) && l('b', true) && l('b') && l('b') && l('b') && !l('b')); t = 20000; ok('one back after 20 seconds', l('a') && !l('a')); const s = limiter(1, { most: 2, now: () => t }); s('x'); s('y'); s('z'); ok('it never grows past its size', s('x')); }
 ok('one IPv6 home is one address', address('2001:db8:1:2:3::4') === address('2001:0db8:1:2:ffff::') && address('2001:db8:1:3::1') !== address('2001:db8:1:2::1') && address('::ffff:1.2.3.4') === '1.2.3.4' && address('') === 'none', [address('2001:db8:1:2:3::4'), address('2001:0db8:1:2:ffff::')]);
@@ -23,5 +25,13 @@ ok('the text cannot break out of its cell', line({ id: 1, mark: 2, title: 'a\tb\
   const gone = (s) => supabase('https://s', 'k', { get: async () => new Response('{}', { status: s }) }); ok('a bad sign-in is nobody; a broken Supabase is an error, not "not signed in"', (await gone(401).user('t')) === null && (await gone(500).user('t').then(() => false, (e) => e.code === 'supabase-500')));
 }
 ok('the schema still fits the migration, and has no way to other people\'s tables', schema().includes('job_feed_fit') && !/service_role|auth\.users/.test(schema().replace(/--.*$/gm, '')));
+ok('room: enough is null, short is said with numbers', tight({ disk: 9, root: 5, mem: 8 }, { disk: 5, root: 2, mem: 6 }) === null && /^NOT ENOUGH ROOM: the disk of the list has 3\.2 GB free, 5\.0 needed$/.test(tight({ disk: 3.2, root: 5, mem: 8 }, { disk: 5 })) && /memory/.test(tight({ disk: 9, root: 9, mem: 1 }, { mem: 2 })));
+{ let said = [], left = 5; const end = watch('/', (w) => said.push(w), { every: 5, look: () => ({ disk: left--, root: 9, mem: 9 }) }); await new Promise((r) => setTimeout(r, 120)); end(); ok('the watch stops the run once', said.length === 1 && /NOT ENOUGH ROOM/.test(said[0]), said); }
+{ const now = Date.now(), t = (last, loaded = new Date(now - 3600000)) => says({ db: true, loaded, last, now }).text, ago = (h) => new Date(now - h * 3600000).toISOString(); ok('a refresh that runs is fine, one that never ended is not; a first load that failed says why', /up to date/.test(t({ result: 'running', started: ago(1) })) && /stopped in the middle/.test(t({ result: 'running', started: ago(5) })) && /no list yet: the first load failed \(why\)/.test(t({ result: 'failed', why: 'why' }, null)) && /first load is running/.test(t({ result: 'running', started: ago(1) }, null))); }
+{ // the easy mark: by the address a person applies at, and only as a small push for good matches
+  const at = (url, more) => ({ url, ...more }), yes = ['https://job-boards.greenhouse.io/acme/jobs/1', 'https://boards.eu.greenhouse.io/a/jobs/1', 'https://jobs.lever.co/acme/x', 'https://careers.hireology.com/a/1', 'https://jobs.dayforcehcm.com/a/1', 'https://recruitingbypaycor.com/a'], no = ['https://acme.wd5.myworkdayjobs.com/x', 'https://careers.acme.com/?gh_jid=1', 'https://jobs.ashbyhq.com/a/1', 'https://recruiting.paylocity.com/1', 'https://acme.icims.com/1', 'https://boards.greenhouse.io.evil.example/1', 'http://jobs.lever.co/a', ''];
+  ok('easy: only addresses of the five systems', yes.every((u) => easy(at(u))) && !no.some((u) => easy(at(u))) && !easy(at(yes[0], { apply_url: no[0] })) && easy(at(no[1], { apply_url: yes[0] })) && !easy({}), [yes.filter((u) => !easy(at(u))), no.filter((u) => easy(at(u)))]); ok('easy: every one left at most two of three questions', Object.values(EASY).every((s) => s.asked <= 2 / 3));
+  const j = at(yes[0]); ok('easy: a push of a fifth, only for a good match of the right level', lift(j, { have: 5, total: 8 }, 1) === LIFT && lift(j, { have: 3, total: 8 }, 1) === 1 && lift(j, { have: 2, total: 2 }, 1) === 1 && lift(j, { have: 5, total: 8 }, .5) === 1 && lift(j, null, 1) === 1 && lift(at(no[0]), { have: 5, total: 8 }, 1) === 1);
+}
 let stopped = false; try { schema('select 1;'); } catch { stopped = true; } ok('a changed migration stops it', stopped);
 console.log(bad ? `${bad} of ${n} failed` : `ALL ${n} PASS`); process.exit(bad ? 1 : 0);

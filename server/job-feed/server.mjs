@@ -42,7 +42,7 @@ const lookDb = new pg.Pool({ ...DB, max: 1, connectionTimeoutMillis: 3000 }); lo
 async function health() {
   if (Date.now() - healthy.t < 10000) return healthy.v;
   let loaded = null, db = true; try { loaded = (await lookDb.query('select loaded_at from job_feed_settings')).rows[0]?.loaded_at; } catch { db = false; }
-  let last = null; try { last = JSON.parse(readFileSync(env.REFRESH_STATE || '/srv/job-feed/state/refresh.json', 'utf8')); } catch {}
+  let last = null; try { last = JSON.parse(readFileSync(env.REFRESH_STATE || '/srv/job-feed/state/refresh.json', 'utf8')); } catch (e) { if (e.code !== 'ENOENT') last = { result: 'failed', why: 'its result cannot be read' }; }
   healthy = { t: Date.now(), v: says({ db, loaded, last }) }; return healthy.v;
 }
 
