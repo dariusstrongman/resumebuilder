@@ -11,14 +11,14 @@
   function day(v) { var d = /^\d{4}-\d\d-\d\d$/.test(v || '') ? new Date(v + 'T12:00:00') : new Date(v || NaN); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
 
   function mount(o) {
-    var store = o.store, on = false, news = {}, order = [], all = false, last = 0, was = {}, own = {}, wait = {}, said = {}, busy = {}, telling = {}, back = {}, slots = [], part = el('section', 'account-section part rp'), quick = root.ATSRepliesWait || 0;
+    var store = o.store, on = false, off = false, closing = 0, news = {}, order = [], all = false, last = 0, was = {}, own = {}, wait = {}, said = {}, busy = {}, telling = {}, back = {}, slots = [], part = el('section', 'account-section part rp'), quick = root.ATSRepliesWait || 0;
     part.hidden = true; part.id = 'newsPart'; part.setAttribute('aria-labelledby', 'newsTitle'); o.before.before(part);
 
     // the server's answer, or { missing: true } when it does not know the call or the job
-    async function call(method, path, body) {
+    async function call(method, path, body, last) {
       var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 15000);
       try {
-        var r = await fetch(o.base + '/replies' + (path ? '/' + encodeURIComponent(path) : ''), { method: method, signal: stop.signal, headers: Object.assign({ Authorization: 'Bearer ' + await o.token() }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+        var r = await fetch(o.base + '/replies' + (path ? '/' + encodeURIComponent(path) : ''), { method: method, keepalive: !!last, signal: stop.signal, headers: Object.assign({ Authorization: 'Bearer ' + await o.token() }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
         if (r.status === 404) return { missing: true }; var a = r.ok ? await r.json() : null; if (a && a.reason === 'gone') return { missing: true }; if (!a || a.ok !== true) throw new Error('server'); return a;
       } finally { clearTimeout(t); }
     }
@@ -28,9 +28,9 @@
     async function fresh() { var a = good(await call('GET', '')); news = {}; a.jobs.forEach(put); }
     async function look() {
       last = Date.now(); var a; try { a = await call('GET', ''); } catch (e) { return; }
-      if (a.missing || !Array.isArray(a.jobs)) { on = false; paint(); return; }
+      off = !!a.missing; if (off || !Array.isArray(a.jobs)) { on = false; paint(); return; }
       news = {}; a.jobs.forEach(put); a.jobs.forEach(function (r) { if (r.ask && order.indexOf(r.id) < 0) order.push(r.id); });
-      if (!on) { was = copy(); on = true; Object.keys(leaving()).forEach(function (id) { tell(id); }); } paint();
+      if (!on) { was = copy(); on = true; Object.keys(leaving()).forEach(finish); } paint();
     }
 
     // ---- one answer: the server first, then the stage in My jobs. Undo puts both back
@@ -60,27 +60,35 @@
     function changed() {
       if (!on) return; var now = copy();
       Object.keys(now).forEach(function (id) { var a = was[id], b = now[id]; if (!own[id] && (!a || a.stage !== b.stage || a.reason !== b.reason)) later(id, 900); });
-      Object.keys(was).forEach(function (id) { if (!now[id] && store.isLeaving(id) && !leaving()[id]) { note(id, true); tell(id); } });      // removed in this tab: our server forgets it at that moment, Undo tells it again
       paint();
     }
-    // jobs removed from My jobs whose line on the server still has to go, also after this tab was closed
+    // A job is removed: first here, on our server, then in My jobs. What was pressed is noted, so a tab closed too early finishes at the next visit
     var LEFT = 'atsRepliesLeaving';
     function leaving() { try { var a = JSON.parse(localStorage.getItem(LEFT) || 'null'); return a && a.user === o.me ? a.ids : {}; } catch (e) { return {}; } }
     function note(id, yes) { var ids = leaving(); if (yes) ids[id] = 1; else delete ids[id]; try { if (Object.keys(ids).length) localStorage.setItem(LEFT, JSON.stringify({ user: o.me, ids: ids })); else localStorage.removeItem(LEFT); } catch (e) {} }
+    async function leave(id) {
+      if (off) return; note(id, true); telling[id] = true;
+      try { await call('DELETE', id, undefined, true); delete news[id]; delete was[id]; back[id] = true; note(id, false); }
+      catch (e) { if (Date.now() - closing > 5000) note(id, false); throw e; }      // the person is told, and the job stays. A closing tab is no answer: the note stays too
+      finally { delete telling[id]; }
+    }
+    async function finish(id) {
+      try { await call('DELETE', id); delete news[id]; note(id, false); if (store.get(id)) await store.drop(id); } catch (e) {}
+    }
     function later(id, ms) { clearTimeout(wait[id]); wait[id] = setTimeout(function () { delete wait[id]; tell(id); }, quick || ms); }
     async function tell(id) {
-      if (own[id] || busy[id] || telling[id]) return later(id, 900); var out = !!leaving()[id] && (store.isLeaving(id) || !store.get(id)); if (!out && store.unsaved().indexOf(id) >= 0) return later(id, 2000);      // a change that is not saved yet may still be taken back
+      if (own[id] || busy[id] || telling[id]) return later(id, 900); if (store.isLeaving(id) || store.unsaved().indexOf(id) >= 0) return later(id, 2000);      // a change that is not saved yet may still be taken back
       var j = store.get(id), a = was[id], s = j && j.stage, why = j && j.reason; telling[id] = true;
       try {
-        if (out) { await call('DELETE', id); delete news[id]; delete was[id]; back[id] = true; note(id, false); return; } if (!j) { delete was[id]; return; }
-        if (leaving()[id]) note(id, false); if (a && a.stage === s && a.reason === why) return;
+        if (!j) return void delete was[id];
+        if (a && a.stage === s && a.reason === why) return;
         delete said[id]; await fresh(); var r = news[id], stand = o.stand(id), open = stand && ['Filling in', 'Ready for you', 'Sending', 'Needs you'].indexOf(stand.word) >= 0, to = s === 'interview' ? 'interview' : s === 'offer' || s === 'closed' && why === 'accepted' ? 'offer' : s === 'closed' && why === 'rejected' ? 'no' : '';
         if (s === 'closed' && (why === 'ghosted' || why === 'withdrawn') || s === 'saved' && r && r.by === 'person') { if (r) { await call('DELETE', id); delete news[id]; } }      // silence is never sent as a no
         else if (to) { if (!r && back[id]) { await know(j); r = news[id]; } if (r && r.status !== to) put(good(await call('POST', id, { status: to })).job); }
         else if (s === 'applied' && !r) { if (!open) await know(j); }
         else if (s === 'applied') for (var k = 0; k < 10 && STAGE[r.status] && r.undo; k++) { put(good(await call('POST', id, { undo: true })).job); r = news[id]; }
         was[id] = { stage: s, reason: why }; delete back[id];
-      } catch (e) { if (out) later(id, 30000); }      // nothing to say: the stage itself is saved, the question stays away while it is not Applied, and the next change tells it again
+      } catch (e) {}      // nothing to say: the stage itself is saved, the question stays away while it is not Applied, and the next change tells it again
       finally { delete telling[id]; paint(); }
     }
 
@@ -121,10 +129,10 @@
     }
     function slot(after, j) { var n = el('div', 'rp-slot'); after.after(n); var z = { node: n, id: j.id, open: false, key: '' }; delete said[j.id]; slots.push(z); fill(z); }
 
-    store.onChange(changed);
+    root.addEventListener('beforeunload', function () { closing = Date.now(); }); store.onChange(changed);
     document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - last > 300000) look(); });
     look();
-    return { slot: slot, look: look, paint: function () { paint(); } };
+    return { slot: slot, look: look, leave: leave, paint: function () { paint(); } };
   }
   root.ATSReplies = { mount: mount };
 })(window);

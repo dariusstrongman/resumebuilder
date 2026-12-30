@@ -5,6 +5,7 @@
  *
  * ATSJobsPage.mount(o): o = { store, open: may this person use the tracker, trouble: '' | 'plan' | 'jobs', pro, profile(), resumes(), lastResume(),
  *   text(id) -> the words of a saved resume or '', hasLetter(id), letter(id), nameOf(r), price() -> '' | ', $1' | ', 1 credit', cost() a line,
+ *   leave(id) -> Promise, before a job is removed: what our apply server holds about it is gone. It fails when it is not,
  *   files(id) -> Promise of a resume's made files, tailor({ job, posting, resume }), show(id) opens a resume, download(id, format), edit(id), plan(), fmtDate, say(text, actions), steps() }
  * All stored text is set as text, never as HTML. */
 (function (root) {
@@ -57,9 +58,17 @@
     function ways(e, again) { return root.ATSSignedOut(e) ? [['Sign in', signIn], ['Try again', again]] : [['Try again', again]]; }
     function signIn() { location.href = '/login.html?next=' + encodeURIComponent(location.pathname + location.hash); }
     // One press removes. The job is gone from the list at once, Undo brings it back; if the server says no, it returns with the reason on its row.
-    function remove(id) {
-      var job = store.get(id); if (!job) return;
-      var name = M.nameOf(job), at = store.jobs().findIndex(function (j) { return j.id === id; });
+    // Where our apply server holds a line about the job (o.leave), that goes first, and the job stays in sight until it is really gone there.
+    var going = {};
+    async function remove(id) {
+      var job = store.get(id); if (!job || going[id]) return; var name = M.nameOf(job);
+      if (o.leave) {
+        going[id] = true; var slow = setTimeout(function () { o.say('Removing ' + name + '.'); }, 700);
+        try { await o.leave(id); } catch (e) { var del = openId === id && jobHost.querySelector('.jp__del'); if (del) del.disabled = false; return o.say(name + ' was not removed. ' + root.ATSFriendlyError(e, 'delete'), ways(e, function () { remove(id); }), true); }
+        finally { clearTimeout(slow); delete going[id]; }
+        if (!store.get(id)) return;
+      }
+      var at = store.jobs().findIndex(function (j) { return j.id === id; });
       store.drop(id).catch(function (e) { if (!store.isLeaving(id)) o.say(name + ' was not removed. ' + root.ATSFriendlyError(e, 'delete'), ways(e, function () { remove(id); }), true); });
       if (openId === id) back();
       setTimeout(function () { var f = document.activeElement; if (!f || f === document.body || f.getAttribute('role') === 'tab') focusNear(at); }, 120);
