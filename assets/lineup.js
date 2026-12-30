@@ -30,6 +30,7 @@
 
     // ================================================================ the pages of this card
     function head(title, words) { return [el('h2', '', title), words ? el('p', 'ln__lead', words) : null]; }
+    function see() { var b = o.host.getBoundingClientRect(); if (b.top < 70) root.scrollBy(0, b.top - 90); }      // a long list gave way to a short one: keep the card in sight
     function draw() {
       var c = o.host, had = c.contains(document.activeElement) && document.activeElement.dataset.key; c.hidden = view === 'questions' || !wide.matches || (!there && !(there === false && o.page)); if (c.hidden) { c.replaceChildren(); return; }
       var d = el('section', 'ln'); d.setAttribute('aria-label', 'Line up my jobs');
@@ -50,7 +51,7 @@
     }
     function chosen() { return choices.filter(function (x) { return !left[x.key]; }); }
     function pick(d) {
-      var ul = el('ul', 'ln__list'), go = button('submit-btn', '', function () { make(false); }), first = button('jf-second', 'Answer the questions first', function () { make(true); }); go.dataset.key = 'go';
+      var ul = el('ul', 'ln__list ln__list--two'), go = button('submit-btn', '', function () { make(false); }), first = button('jf-second', 'Answer the questions first', function () { make(true); }); go.dataset.key = 'go';
       function count() { var k = chosen().length; go.textContent = k ? 'Open the first of ' + k : 'Pick at least one'; go.disabled = first.disabled = !k; }
       add.apply(null, [d].concat(head(choices.length === 1 ? 'One job for today' : 'Your ' + choices.length + ' best for today', 'Untick what you don\u2019t want. The rest goes into My jobs as Saved.')));
       choices.forEach(function (x) {
@@ -87,7 +88,7 @@
         var bad = a && a.id && list.filter(function (x) { return x.id === a.id; })[0]; if (!bad) break; out.push(bad); list = list.filter(function (x) { return x !== bad; });
       }
       if (out.length) o.say('Left out: ' + out.map(function (x) { return x.company || x.title; }).join(', ') + '. Open ' + (out.length === 1 ? 'it' : 'them') + ' from My jobs.');
-      if (list.length && a && a.ok) { ready = null; keep(list.map(function (x) { return x.id; })); view = a.step === 'ask' ? 'ask' : 'line'; draw(); look(); return ''; }
+      if (list.length && a && a.ok) { ready = null; keep(list.map(function (x) { return x.id; })); view = a.step === 'ask' ? 'ask' : 'line'; draw(); see(); look(); return ''; }
       if (a && a.reason === 'busy') { view = 'line'; look(); o.say(NO.busy); return ''; }
       view = 'offer'; draw(); if (!out.length || (a && NO[a.reason])) o.say(a && NO[a.reason] || 'The applications did not open. Nothing was sent. Try again.'); return '';
     }
@@ -103,7 +104,7 @@
       add.apply(null, [d].concat(head(over ? (sent ? n(sent, 'application') + ' sent' : 'Nothing was sent') : sent + ' of ' + jobs.length + ' sent', over ? (more.length ? n(more.length, 'job') + ' left. They are in My jobs.' : 'All done for today.') : 'The applications are in the other window. This list follows along.')));
       jobs.forEach(function (x) { var j = row(x.id); if (j) ul.append(add(el('li', 'ln__row' + (x.now ? ' is-now' : '')), add(el('span', 'ln__what'), el('b', '', j.title || 'Job'), el('span', '', j.company || '')), el('span', 'ln__state ln__state--' + (x.step === 'sent' || x.step === 'already' ? 'done' : x.now ? 'now' : 'wait'), words(x)))); });
       var focus = button('submit-btn', 'Go to the open application', async function () { var a = await o.tell({ type: 'lineup.focus' }); if (!a || !a.ok) { o.say('That window is closed.'); look(); } }), stop = button('jf-second', 'Stop here', async function (b) { b.disabled = true; await o.tell({ type: 'lineup.stop' }, 4000); o.say('Stopped. Pages that are open stay open.'); await look(); view = 'offer'; draw(); }); focus.dataset.key = 'focus'; stop.dataset.key = 'stop';
-      add(d, ul, over ? add(el('div', 'jf-acts'), more.length ? button('submit-btn', 'Line up the rest', function () { again(more); }) : null, button('jf-plain', 'Done', function () { if (!rest().length) keep([]); view = 'offer'; last = null; draw(); })) : add(el('div', 'jf-acts'), focus, stop));
+      add(d, over ? add(el('div', 'jf-acts'), more.length ? button('submit-btn', 'Line up the rest', function () { again(more); }) : null, button('jf-plain', 'Done', function () { if (!rest().length) keep([]); view = 'offer'; last = null; draw(); })) : add(el('div', 'jf-acts'), focus, stop), ul);
     }
     async function look() {
       clearTimeout(timer); if (!wide.matches) { draw(); return; }

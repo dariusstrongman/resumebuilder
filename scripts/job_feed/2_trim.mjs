@@ -2,8 +2,9 @@
 // posting text except the lines the match reads. Work already done for an unchanged posting is taken from yesterday's result.
 //   node scripts/job_feed/2_trim.mjs [--dir .job-feed] [--state TX] [--days 30] [--parts 4]      writes DIR/jobs.ndjson and prints the counts
 // --parts: that many processes, each with its own share of the titles, so copies of a job always meet in the same share.
-import { createReadStream, createWriteStream, existsSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
+import { createWriteStream, existsSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
 import { createInterface } from 'node:readline';
+import { lines } from './lines.mjs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import '../../supabase/functions/_shared/job-feed/stub.mjs';
@@ -12,6 +13,7 @@ import { STATES, fromStapply } from '../../supabase/functions/_shared/job-feed/s
 import { GROUPS } from '../../supabase/functions/_shared/job-feed/family.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, DIR = arg('--dir', '.job-feed'), STATE = arg('--state', ''), PARTS = +arg('--parts', 1), PART = arg('--part', ''), DAYS = +arg('--days', 0);
+if (process.argv.includes('--join')) { console.log((await together()).size, 'jobs'); process.exit(0); }
 if (PARTS > 1 && PART === '') await all();
 const at = (p) => fileURLToPath(new URL('../../' + p, import.meta.url));
 vm.runInThisContext(readFileSync(at('assets/posting-match.js'), 'utf8'));
@@ -37,7 +39,7 @@ while True:
 const HOW = 4;   // raise it when needsOf, linesOf, family or posting-match.js changes: every posting is then read again
 const n = { read: 0, dropped: 0, copies: 0, kept: 0, noDate: 0, pay: 0, needsBytes: 0, noNeeds: 0 }, best = new Map(), out = createWriteStream(DIR + '/' + NAME + '.part'), groups = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, 0])), groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((f) => [f, g])));
 const read = globalThis.ATSPosting.read;
-if (existsSync(DIR + '/jobs.ndjson') && !process.argv.includes('--fresh')) for await (const l of createInterface({ input: createReadStream(DIR + '/jobs.ndjson') })) { const j = JSON.parse(l); known.set(j.id, { size: j.size, how: j.how, needs: j.needs, family: j.family }); }
+if (existsSync(DIR + '/jobs.ndjson') && !process.argv.includes('--fresh')) for await (const l of lines(DIR + '/jobs.ndjson')) { const j = JSON.parse(l); known.set(j.id, { size: j.size, how: j.how, needs: j.needs, family: j.family }); }
 for await (const line of createInterface({ input: rows.stdout })) {
   const x = JSON.parse(line); n.read++;
   if (n.read % 100000 === 0) console.log(n.read.toLocaleString('en-US'), 'read,', n.kept.toLocaleString('en-US'), 'kept,', Math.round((Date.now() - started) / 1000), 's');
@@ -54,9 +56,13 @@ console.log(JSON.stringify({ ...n, needsBytesEach: Math.round(n.needsBytes / n.k
 async function all() {
   const from = process.argv.slice(1), done = await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise((yes) => { let said = ''; const c = spawn(process.execPath, [...from, '--part', String(i)], { stdio: ['ignore', 'pipe', 'inherit'] }); c.stdout.on('data', (b) => { said += b; }); c.on('close', (code) => yes([code, said.trim().split('\n').pop()])); })));
   if (done.some((d) => d[0])) { console.error('STOP: a part failed. Yesterday\'s jobs stay.'); process.exit(1); }
-  const ids = new Set(), sum = {}, o = createWriteStream(DIR + '/jobs.part');
-  for (let i = 0; i < PARTS; i++) { for await (const l of createInterface({ input: createReadStream(`${DIR}/jobs-${i}.ndjson`) })) { const id = /^\{"id":(\d+)/.exec(l)[1]; if (ids.has(id)) continue; ids.add(id); if (!o.write(l + '\n')) await new Promise((r) => o.once('drain', r)); } unlinkSync(`${DIR}/jobs-${i}.ndjson`); }
-  await new Promise((r) => o.end(r)); renameSync(DIR + '/jobs.part', DIR + '/jobs.ndjson');
+  const ids = await together(), sum = {};
   for (const [, l] of done) for (const [k, v] of Object.entries(JSON.parse(l))) if (typeof v === 'number') sum[k] = (sum[k] || 0) + v; else { sum[k] ||= {}; for (const g in v) sum[k][g] = (sum[k][g] || 0) + v[g]; }
   delete sum.seconds; delete sum.needsBytesEach; console.log(JSON.stringify({ ...sum, kept: ids.size })); process.exit(0);
+}
+// the parts become one file; they go only when it is whole, so this step alone can be done again (--join)
+async function together() {
+  const ids = new Set(), o = createWriteStream(DIR + '/jobs.part');
+  for (let i = 0; i < PARTS; i++) for await (const l of lines(`${DIR}/jobs-${i}.ndjson`)) { const id = +/^\{"id":(\d+)/.exec(l)[1]; if (ids.has(id)) continue; ids.add(id); if (!o.write(l + '\n')) await new Promise((r) => o.once('drain', r)); }
+  await new Promise((r) => o.end(r)); renameSync(DIR + '/jobs.part', DIR + '/jobs.ndjson'); for (let i = 0; i < PARTS; i++) unlinkSync(`${DIR}/jobs-${i}.ndjson`); return ids;
 }
