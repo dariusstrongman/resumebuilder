@@ -23,8 +23,6 @@
   const show = (head, text, at) => { title.textContent = head; under.textContent = text; steps.forEach((each, i) => { each.className = i < at ? 'done' : i === at ? 'now' : ''; }); };
   let stopped = false;
   stopButton.addEventListener('click', async () => { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); await say('auto.stop'); });
-  // Stop from the dashboard or from our own page
-  chrome.runtime.onMessage.addListener((message) => { if (message?.type === 'auto.halt' && !stopped) { stopped = true; stopButton.remove(); show('Autopilot stopped', 'Nothing more is sent.', -1); } });
   const name = `${job.title}, ${job.company}`;
 
   // ---- proof ----
@@ -54,10 +52,7 @@
   const BLOCK = { signin: 'The page asks you to sign in.', code: 'The page asks for a code. It is in your email.', captcha: 'The page asks if you are a person.' };
   const WIDGET = 'iframe[src*="hcaptcha.com"],iframe[src*="recaptcha"],iframe[src*="challenges.cloudflare.com"],iframe[src*="arkoselabs"]';
   const seen = (el) => { const box = el.getBoundingClientRect(); return el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && box.height > 60 && box.width > 60 && box.top > -500; };
-  const blocked = () => site.stop?.() || ([...document.querySelectorAll(WIDGET)].some((frame) => (/challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) || /anchor|checkbox/i.test(frame.src) && !/size=invisible/i.test(frame.src)) && seen(frame)) ? 'captcha' : null);
-
-  // the address names another job: a page can turn into one without loading again
-  const elsewhere = () => { const now = site.key?.(new URL(location.href)); return !!(job.key && now && now !== job.key); };
+  const blocked = () => site.stop?.() || ([...document.querySelectorAll(WIDGET)].some((frame) => /challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) && seen(frame)) ? 'captcha' : null);
 
   if (job.mode === 'confirm') return confirm(Math.max(job.until, Date.now() + 1500));
 
@@ -89,14 +84,11 @@
       if ((form = applyFill.formOf())) break;
     }
     if (over || stopped) return;
-    if (elsewhere()) return needs('lost', 'The page went to another job.');
     if (!form) return needs('no-form', 'We could not find the form on this page.');
     await wait(500);
 
     // ---- fill in ----
-    let late = false;
-    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, halted: () => over || stopped || late }), 100000);
-    late = true;
+    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers }), 100000);
     if (over || stopped) return;
     if (report === 'slow') return needs('slow', 'This page was too slow to fill in.');
     if (report.filled.some((each) => each.key === 'resumeFile')) resumeIn = true;
@@ -124,7 +116,6 @@
     if (strange.length) return needs('page-answer', 'The page holds an answer that is not ours.', strange);
     const block = blocked();
     if (block) return needs(block, BLOCK[block]);
-    if (elsewhere()) return needs('lost', 'The page went to another job.');
     if (site.done && !site.done(form)) return needs('page-error', site.refused?.() || 'The page is not happy with an answer.');
 
     // ---- a page of several: keep its answers, then "Next" ----
@@ -148,11 +139,11 @@
     // ---- send, once ----
     show(head, name, 2);
     const yes = await tell('auto.ready', { plan, files: { resume: packet.resume.name, letter: packet.letter?.name || '' } });
-    if (over) return yes?.press && tell('auto.end', { end: 'notpressed', code: 'takeover', why: 'You took over on this page. We did not send it.' });
+    if (over) return;
     if (!yes?.press) return stopHere('This one was not sent', yes?.why || 'Autopilot stopped.');
     sending = true;
     clearInterval(alive);
-    if (stopped || JSON.stringify(read()) !== JSON.stringify(plan) || openNow().length || elsewhere() || blocked() || !applySend.send(final, yes.token, yes.expiresAt)) {
+    if (stopped || JSON.stringify(read()) !== JSON.stringify(plan) || openNow().length || !applySend.send(final, yes.token, yes.expiresAt)) {
       stopHere('This one was not sent', name);
       return tell('auto.end', { end: 'notpressed', code: 'changed', why: 'Something changed on the page at the last moment, so we did not send it.' });
     }

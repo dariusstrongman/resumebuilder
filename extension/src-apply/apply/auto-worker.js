@@ -95,8 +95,6 @@ async function begin(jobs, limit) {
   await next();
   return { ok: true, jobs: list.length };
 }
-// resume and answers are kept no longer than they are needed
-const forget = (jobs) => chrome.storage.session.remove(jobs.map((each) => packetKey(each.id)));
 export const stopRun = () => inTurn(async () => {
   const auto = await load();
   if (!auto.run || auto.run.state === 'done') return { ok: true };
@@ -104,8 +102,6 @@ export const stopRun = () => inTurn(async () => {
   const ended = auto.run.jobs.filter((job) => /^(queued|opening|filling)$/.test(job.step));
   for (const job of ended) finish(job, 'needs', 'stopped');
   await save(auto);
-  chrome.tabs.sendMessage(auto.run.tab, { type: 'auto.halt' }, { frameId: 0 }).catch(() => {});   // the page stops writing, not only sending
-  await forget(auto.run.jobs);
   for (const job of ended) await record(job);
   return { ok: true, finishing: !!active(auto) };   // one that is being sent can't be called back
 });
@@ -128,7 +124,7 @@ async function next() {
   run.state = 'done';
   await save(auto);
   await chrome.alarms.clear('auto');
-  await forget(run.jobs);
+  await chrome.storage.session.remove(run.jobs.map((each) => packetKey(each.id)));
 }
 async function open(auto, job) {
   if (job.tries >= TRIES) { await end(auto, job, 'needs', 'stuck'); return next(); }
@@ -161,15 +157,13 @@ export const pageMessages = {
     if (!job || sender.tab?.id !== auto.run.tab || sender.frameId !== 0) return null;
     const url = new URL(sender.url);
     if (url.hostname !== job.site.host) return null;
-    const place = { title: job.title, company: job.company, form: job.site.form, key: job.site.key, nonce: job.nonce, number: auto.run.jobs.indexOf(job) + 1, of: auto.run.jobs.length };
+    const place = { title: job.title, company: job.company, form: job.site.form, nonce: job.nonce, number: auto.run.jobs.indexOf(job) + 1, of: auto.run.jobs.length };
     if (job.step === 'SUBMITTING') return { ...place, mode: 'confirm', until: job.clickedAt + CONFIRM_MS };
     if (auto.run.state !== 'running') return null;
     const { [packetKey(job.id)]: packet } = await chrome.storage.session.get(packetKey(job.id));
     if (!packet) { await end(auto, job, 'needs', 'closed'); soon(); return null; }
     const moving = job.moving;   // the next page of the same form
-    // between two pages the address may name no job, but never another one
-    const here = siteOf(sender.url)?.key;
-    if (moving ? here && here !== job.site.key : here !== job.site.key) return { ...place, mode: 'lost' };
+    if (!moving && siteOf(sender.url)?.key !== job.site.key) return { ...place, mode: 'lost' };
     // a page that loads again while it was being filled in starts over from an empty form
     if (job.step === 'filling' && !moving) {
       if (job.tries >= TRIES) { await end(auto, job, 'needs', 'restarted'); soon(); return null; }
