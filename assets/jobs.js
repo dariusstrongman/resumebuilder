@@ -226,15 +226,16 @@
      through; without it the old value comes back. Both reject, with message 'gone' or 'changed' when another tab was first. */
   function createStore(o) {
     var sb = o.sb, uid = o.user.id, rows = o.rows || [], over = {}, line = {}, view = [], hear = [], tick = 0, columns = rows.length ? hasColumns(rows[0]) : null;
-    var STASH = 'atsJobsUnsaved', stuck = {};
+    var STASH = 'atsJobsUnsaved', stuck = {}, LEAVING = 'atsJobsLeaving', hidden = {}, gone = {}, notGone = {}, coming = {}, notBack = {}, closed = false;
     var s = { failed: !!o.error };
     function today() { return root.ATSDate.today(); }
     function rowOf(id) { return rows.filter(function (r) { return r.id === id; })[0]; }
     function put(row) { var i = rows.findIndex(function (r) { return r.id === row.id; }); if (i < 0) rows.push(row); else rows[i] = row; columns = hasColumns(row); }
-    function look() { view = rows.map(function (r) { var j = toJob(r), x = over[r.id]; for (var k in x || {}) j[k] = x[k].v == null ? '' : x[k].v; return j; }).sort(newest); }
+    function look() { view = rows.filter(function (r) { return !hidden[r.id]; }).map(function (r) { var j = toJob(r), x = over[r.id]; for (var k in x || {}) j[k] = x[k].v == null ? '' : x[k].v; return j; }).sort(newest); }
     function emit() { look(); hear.forEach(function (f) { f(view); }); }
     // what is not on the server yet survives a refresh of this tab, and only for this person
     function stash() {
+      if (closed) return;
       try {
         var out = {}, any = false; for (var id in over) { out[id] = {}; for (var k in over[id]) { out[id][k] = over[id][k].v; any = true; } }
         if (any) sessionStorage.setItem(STASH, JSON.stringify({ user: uid, jobs: out })); else sessionStorage.removeItem(STASH);
@@ -248,6 +249,7 @@
       for (var tries = 0; tries < 3; tries++) {
         var row = rowOf(id);
         if (!row) throw new Error('gone');
+        if (gone[id] && coming[id]) { row = await insert(gone[id]); delete gone[id]; delete coming[id]; delete notBack[id]; }      // undone while the line was down: it is not "deleted in another tab", it goes back first
         var patch = toPatch(row, changes, today());
         if (!Object.keys(patch).length) return row;
         // The live table has no clock of its own (checked 12-30), so every write brings a new stamp: without it an older tab would write over this one.
@@ -278,14 +280,32 @@
     s.onChange = function (f) { hear.push(f); };
     s.newId = function () { return root.crypto.randomUUID ? root.crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ root.crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); }); };
     s.save = function (id, changes, keep) {
+      if (closed) return new Promise(function () {});          // signed out: nothing is written any more, here or on the server
       var n = lay(id, changes); emit();
       return inTurn(id, function () { return write(id, changes); }).then(function () { lift(id, n); if (!over[id]) delete stuck[id]; emit(); }, function (e) {
-        if (!keep || e.message === 'gone') lift(id, n); else stuck[id] = true;
+        if (!keep || e.message === 'gone') lift(id, n); else stuck[id] = e.message === 'changed' ? 'changed' : true;
         emit(); throw e;
       });
     };
     // forget a kept change on purpose (the person chose to leave without it)
     s.forget = function (id) { delete stuck[id]; if (over[id]) { delete over[id]; stash(); emit(); } };
+    /* Signing out (assets/account-menu.js). unsaved(): the jobs with something that is not on the server, also one that was removed and brought back.
+       settle(): one more try for each; true when all is safe. A change another tab was faster with is not sent again: only the person may decide that.
+       conflict(id): it is such a change. quit(): the person let go of it. */
+    s.unsaved = function () { return Object.keys(over).filter(function (id) { return !hidden[id]; }).concat(Object.keys(coming).filter(function (id) { return !over[id]; })); };
+    s.conflict = function (id) { return !!over[id] && stuck[id] === 'changed'; };
+    s.settle = async function () {
+      await Promise.all(s.unsaved().map(async function (id) {
+        await line[id]; await new Promise(function (ok) { setTimeout(ok, 0); });
+        try {
+          if (coming[id] && notBack[id]) await s.undrop(id);
+          if (!over[id] || !stuck[id] || s.conflict(id)) return;
+          var again = {}; for (var k in over[id]) again[k] = over[id][k].v; await s.save(id, again, true);
+        } catch (e) {}
+      }));
+      return !s.unsaved().length;
+    };
+    s.quit = function () { closed = true; over = {}; stuck = {}; coming = {}; try { sessionStorage.removeItem(STASH); } catch (e) {} };
     s.add = async function (id, fields) {
       return (async function () {
         if (columns === null) { var c = await slow(sb.from('applications').select(COLUMNS.posting).eq('user_id', uid).limit(1)).catch(function (e) { return { error: e }; }); columns = !c.error; }   // an empty list cannot tell which columns there are
@@ -293,27 +313,73 @@
         emit(); return s.get(id);
       })();
     };
-    s.drop = function (id) {      // answers the row, for Undo
+    /* Removing. The job leaves the list at the press; the delete follows behind it and is tried again when the line is bad. What is on its way is noted in
+       this browser, so a reload in between cannot bring the job back. Only when the server really has not done it does the job return, with the reason on
+       its row (s.notRemoved). undrop() works at any moment of it. Answers when the server is done: the row, or null when it was already gone. */
+    function noteLeaving(id, on) {
+      try { var x = JSON.parse(localStorage.getItem(LEAVING) || 'null'); if (!x || x.user !== uid) x = { user: uid, ids: {} }; if (on) x.ids[id] = Date.now(); else delete x.ids[id]; if (Object.keys(x.ids).length) localStorage.setItem(LEAVING, JSON.stringify(x)); else localStorage.removeItem(LEAVING); } catch (e) {}
+    }
+    async function erase(id) {
+      for (var go = 0; ; go++) {
+        try {
+          var r = await slow(sb.from('applications').delete().eq('id', id).eq('user_id', uid).select('*')); if (r.error) throw r.error;
+          if (r.data && r.data[0]) return r.data[0];
+          var still = await slow(sb.from('applications').select('*').eq('id', id).eq('user_id', uid).maybeSingle()); if (still.error) throw still.error;      // "nothing deleted" is no yes: look
+          if (!still.data) return null;
+          throw new Error('not deleted');
+        } catch (e) { if (go >= 2 || !hidden[id] || !/fetch|network|load failed|time|abort/i.test((e.name || '') + ' ' + (e.message || ''))) throw e; await new Promise(function (ok) { setTimeout(ok, go ? 5000 : 1500); }); }
+      }
+    }
+    s.notRemoved = function (id) { return notGone[id] || null; };
+    s.notBack = function (id) { return notBack[id] || null; };         // undone, but not safe on the server yet
+    s.isLeaving = function (id) { return !!hidden[id]; };
+    s.drop = function (id) {
+      if (!rowOf(id)) return Promise.resolve(null);
+      var mine = hidden[id] = ++tick; delete notGone[id]; delete notBack[id]; delete coming[id]; delete stuck[id]; noteLeaving(id, true); emit();
       return inTurn(id, async function () {
-        var row = rowOf(id); if (!row) return null;
-        var r = await slow(sb.from('applications').delete().eq('id', id).eq('user_id', uid).select('*'));
-        if (r.error) throw r.error;
-        rows = rows.filter(function (x) { return x.id !== id; }); delete over[id]; stash(); emit();
-        return (r.data && r.data[0]) || row;
+        if (hidden[id] !== mine) return null;                    // Undo was faster
+        var was = rowOf(id), row = null;
+        try { row = await erase(id); } catch (e) {
+          if (hidden[id] === mine) { delete hidden[id]; notGone[id] = e; noteLeaving(id, false); emit(); throw e; }
+          row = null;      // undone meanwhile, and nobody knows whether the delete went through: keep our copy, undrop() puts it back if it did
+        }
+        gone[id] = row || was; delete over[id]; stash(); if (hidden[id] !== mine) return row;      // undone meanwhile: undrop() puts it back, the list keeps showing it
+        rows = rows.filter(function (x) { return x.id !== id; }); delete hidden[id]; noteLeaving(id, false); emit();
+        return row;
       });
     };
-    s.bringBack = function (row) { return insert(row).then(function () { emit(); }); };
-    s.reload = async function () { var got = await readAll(sb, uid); rows = got; if (rows.length) columns = hasColumns(rows[0]); s.failed = false; emit(); };
+    // Undo: back in the list at once, and on the server as soon as the delete is through
+    s.undrop = function (id) {
+      delete hidden[id]; delete notGone[id]; delete notBack[id]; noteLeaving(id, false); var back = gone[id]; if (back && !rowOf(id)) rows.push(back); emit();
+      var mine = coming[id] = ++tick;      // until it is safe on the server again, closing the tab asks first
+      return inTurn(id, async function () { var row = gone[id]; try { if (row) { await insert(row); delete gone[id]; } } catch (e) { notBack[id] = e; emit(); throw e; }      // it stays in the list with the reason, and closing the tab still asks
+        if (coming[id] === mine) delete coming[id]; if (row) emit(); });
+    };
+    s.reload = async function () { var had = !s.failed, got = await readAll(sb, uid); rows = got.filter(function (r) { return !gone[r.id]; }).concat(rows.filter(function (r) { return gone[r.id] && coming[r.id]; }));      // a reading that started before a delete still has the job; one that is not back on the server yet stays in the list
+      if (rows.length) columns = hasColumns(rows[0]); s.failed = false; if (!had) pickUp(); emit(); };
 
     look();
-    if (!s.failed) {
+    // what this tab still held: another member's goes at once, also when the list did not load; one's own is sent as soon as the list is there
+    function pickUp() {
       try {
         var left = JSON.parse(sessionStorage.getItem(STASH) || 'null');
         if (left && left.user !== uid) sessionStorage.removeItem(STASH);
-        else if (left) Object.keys(left.jobs).forEach(function (id) { if (rowOf(id)) s.save(id, left.jobs[id], true).catch(function () {}); });
+        else if (left && !s.failed) Object.keys(left.jobs).forEach(function (id) { if (rowOf(id)) s.save(id, left.jobs[id], true).catch(function () {}); });
       } catch (e) {}
     }
-    root.addEventListener('beforeunload', function (e) { if (Object.keys(stuck).some(function (id) { return over[id]; })) { e.preventDefault(); e.returnValue = ''; } });
+    pickUp();
+    // Another tab may still be at it, and may still be asked to undo it: wait a moment, and look at the note again right before the delete goes out.
+    function takeOver(id) {
+      var mine = hidden[id] = ++tick; look(); setTimeout(function () {
+        if (hidden[id] !== mine) return; delete hidden[id]; var still = null; try { still = JSON.parse(localStorage.getItem(LEAVING) || 'null'); } catch (e) {}
+        if (still && still.user === uid && still.ids[id]) s.drop(id).catch(function () {}); else s.reload().catch(emit);
+      }, 2500);
+    }
+    if (!s.failed) try {      // a delete that a reload cut short is finished now
+      var going = JSON.parse(localStorage.getItem(LEAVING) || 'null');
+      if (going && going.user === uid) Object.keys(going.ids).forEach(function (id) { if (Date.now() - going.ids[id] > 86400000 || !rowOf(id)) return noteLeaving(id, false); takeOver(id); });
+    } catch (e) {}
+    root.addEventListener('beforeunload', function (e) { if (Object.keys(stuck).some(function (id) { return over[id] && !hidden[id]; }) || Object.keys(coming).length) { e.preventDefault(); e.returnValue = ''; } });
     return s;
   }
 

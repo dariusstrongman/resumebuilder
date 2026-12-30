@@ -34,7 +34,8 @@
 .tp-foot { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 10px; box-sizing: border-box; min-height: 76px; padding: 12px 26px; background: #fff; border-top: 1px solid #e3e7f0; }
 .tp-downloads { display: flex; flex-wrap: wrap; gap: 8px; margin-right: auto; }
 .tp-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-height: 46px; box-sizing: border-box; padding: 0 16px; border: 1px solid #c4cfe0; border-radius: 10px; background: #fff; color: var(--tp-navy); cursor: pointer; text-decoration: none; font: 700 14.5px/1.2 var(--f-text, Figtree, system-ui, sans-serif); }
-@media (min-width: 621px) { .tp-downloads .tp-button:nth-last-child(n+4), .tp-downloads .tp-button:nth-last-child(n+4) ~ .tp-button { padding: 0 9px; } }
+/* resume and letter: two even rows, resume above, letter below */
+@media (min-width: 621px) { .tp-downloads:has(.tp-download:nth-child(4)) { display: grid; grid-template-columns: repeat(2, max-content); } .tp-downloads:has(.tp-download:nth-child(4)) .tp-button { padding: 0 14px; } }
 .tp-button:hover { border-color: var(--tp-navy); }
 .tp-button:focus-visible { outline: 3px solid var(--focus, #ffb547); outline-offset: 2px; }
 .tp-download:first-child { background: #ffb547; border-color: #ffb547; }

@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 process.env.TZ = 'America/Chicago';   // the browsers run in the same zone, so “today” is the same day on both sides
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
+// nothing leaves this computer: a page may load and ask only here. The Chromium driver refuses outside addresses too, the WebKit one cannot.
+const HERE = "default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' data: blob:; form-action 'self'";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // the page's side of the mock: the same calls supabase-js has, sent to /__db
@@ -31,10 +33,10 @@ function client() {
   window.supabase = { createClient: () => ({ from, storage: { from: () => ({}) }, auth: {
     getUser: async () => { const a = await post({ auth: 'user' }); return a.error ? { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'x' } } : { data: { user: a.user } }; },
     getSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: 'invented', user: a.user } : null } }; },
-    updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({})
+    updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => { localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
   } }) };
   const real = window.fetch;
-  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).includes('/functions/v1/job-feed') ? real('/__feed', o) : real(u, o);
+  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : String(u).startsWith('https://api.atshack.com/apply/') ? real('/__apply/' + String(u).slice(30), o) : real(u, o);
   try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
@@ -66,29 +68,37 @@ export async function world(seed = {}) {
     if (q.act === 'delete') { out = T.filter(hit); w.t[q.table] = T.filter((r) => !out.includes(r)); }
     out = out.map(cols); return { data: !q.ret ? null : q.one ? out[0] || null : out, error: null };
   }
-  const server = createServer(async (q, s) => {
-    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); s.end(body); };
+  // a page that closes in the middle of a request is no fault of the test: only that answer is dropped
+  const server = createServer((q, s) => answer(q, s).catch((e) => { if (e.code !== 'ECONNRESET') throw e; s.destroy(); }));
+  async function answer(q, s) {
+    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': HERE }); s.end(body); };
     if (path === '/__db' || path === '/__order') {
       let raw = ''; for await (const c of q) raw += c; const body = JSON.parse(raw || '{}'); w.log.push({ path, ...body });
       if (path === '/__order' && w.delay && w.delay(body)) await wait(w.delay(body));
       if (path === '/__order' && w.fail && w.fail(body)) return send('application/json', JSON.stringify({ error: 'busy' }), 500);
-      if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'B', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === (w.user || { id: 'u-1' }).id); const pdf = readFileSync(join(ROOT, 'tests/papers/one-page.pdf')).toString('base64'); return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, resume_pdf_base64: pdf, resume_docx_base64: 'UEsDBA==', ...(r.cover_letter_text && !w.noLetter ? { cover_pdf_base64: pdf, cover_docx_base64: 'UEsDBA==' } : {}) } : { ok: true })); }
+      if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'B', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === (w.user || { id: 'u-1' }).id); const pdf = readFileSync(join(ROOT, 'tests/papers/one-page.pdf')).toString('base64'); return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, ...(w.noPdf || { resume_pdf_base64: pdf }), resume_docx_base64: 'UEsDBA==', ...(r.cover_letter_text && !w.noLetter ? { cover_pdf_base64: pdf, cover_docx_base64: 'UEsDBA==' } : {}) } : { ok: true })); }
       const d = w.delay && w.delay(body); if (d) await wait(d);
       if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
       if (body.auth === 'user') return send('application/json', JSON.stringify({ user: w.user }));
       if (body.auth === 'update') { w.user.user_metadata = { ...w.user.user_metadata, ...body.v.data }; return send('application/json', JSON.stringify({ data: { user: w.user }, error: null })); }
+      if (w.refuse && w.refuse(body)) return send('application/json', JSON.stringify({ data: null, count: null, error: { message: w.refuse(body) } }));      // e.g. 'Error: signed-out', what assets/member-fetch.js makes of a sign-in that ran out
+      if (w.expired && w.expired(body)) return send('application/json', JSON.stringify(body.act === 'insert' ? { data: null, error: { code: '42501', message: 'row-level security' } } : { data: body.one ? null : [], count: null, error: null }));   // the sign-in ran out: the row rule matches nothing, and that is no error
+      if (w.lost && w.lost(body)) { db(body); return send('application/json', JSON.stringify({ drop: 1 })); }      // it was done, only the answer got lost
       return send('application/json', JSON.stringify(db(body)));
     }
+    if (path.startsWith('/__apply/')) {   // our apply server: w.apply(method, path, body) -> { status, body } or { pdf } or { html }
+      let raw = ''; for await (const c of q) raw += c; const a = w.apply ? await w.apply(q.method, decodeURIComponent(path.slice(9)), raw ? JSON.parse(raw) : undefined) : { status: 404, body: {} }; if (a.pdf) return send('application/pdf', a.pdf); if (a.html) return send('text/html', a.html); return send('application/json', JSON.stringify(a.body), a.status);
+    }
     if (path === '/__feed') {   // "Jobs for you": w.feed answers like the server function; without it the function is simply not there
-      let raw = ''; for await (const c of q) raw += c; const a = w.feed ? await w.feed(JSON.parse(raw || '{}'), w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
+      let raw = ''; for await (const c of q) raw += c; const said = JSON.parse(raw || '{}'); w.asked = (w.asked || []).concat({ ...said, bearer: q.headers.authorization || '' }); const a = w.feed ? await w.feed(said, w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
     }
     if (path === '/__health') return send('application/json', JSON.stringify(w.resting ? { ok: true, resting: true, message: w.resting } : { ok: true }));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
-    let f = join(ROOT, normalize(path)); if (f.endsWith('/')) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
+    let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
     if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
     send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
-  });
+  }
   await new Promise((r) => server.listen(w.port || 0, '127.0.0.1', r));
   w.url = 'http://127.0.0.1:' + server.address().port; w.close = () => { server.closeAllConnections(); server.close(); };
   return w;
@@ -113,7 +123,7 @@ async function viaPlaywright(type) {
   return { name: type.name() + ' ' + b.version(), close: () => b.close(), async tab(width) {
     const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: 2 }), p = await c.newPage();
     await c.route('**/*', (r) => (/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(r.request().url()) ? r.continue() : r.abort()));
-    return shared({ width, slow: async (x) => (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: x }), go: (u) => p.goto(u), reload: () => p.reload(), js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: async (s, v) => { await p.locator(s).first().fill(v); }, pick: (s, v) => p.locator(s).first().selectOption(v), key: (k) => p.keyboard.press(k), shot: (f, full) => p.screenshot({ path: f, fullPage: !!full }), close: () => c.close() });
+    return shared({ width, slow: async (x) => (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: x }), go: (u) => p.goto(u), reload: () => p.reload(), hover: (s) => p.locator(s).first().hover({ timeout: 6000 }), press: async (s) => { const r = await p.locator(s).first().boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); }, js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: async (s, v) => { await p.locator(s).first().fill(v); }, pick: (s, v) => p.locator(s).first().selectOption(v), key: (k) => p.keyboard.press(k), shot: (f, full) => p.screenshot({ path: f, fullPage: !!full }), close: () => c.close() });
   } };
 }
 async function viaDriver(lane) {
@@ -126,7 +136,9 @@ async function viaDriver(lane) {
   for (let i = 0; ; i++) { try { await call('GET', '/status'); break; } catch (e) { if (i > 60) throw e; await wait(100); } }
   return { name: 'WebKitGTK', close: () => { d.kill(); x.kill(); rmSync(home, { recursive: true, force: true }); }, async tab(width) {
     const made = await call('POST', '/session', { capabilities: { alwaysMatch: { 'webkitgtk:browserOptions': { binary: '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation'] } } } }), S = '/session/' + made.sessionId, tall = width < 600 ? 844 : 900;
-    const js = async (code) => { const v = await call('POST', S + '/execute/async', { script: 'const done = arguments[arguments.length - 1]; Promise.resolve().then(() => eval(arguments[0])).then((v) => done({ v: v === undefined ? null : v }), (e) => done({ e: String(e) }));', args: [code] }); if (v.e) throw new Error(v.e); return v.v; };
+    const send = (run, args) => call('POST', S + '/execute/async', { script: `const done = arguments[arguments.length - 1]; Promise.resolve().then(() => (${run})).then((v) => done({ v: v === undefined ? null : v }), (e) => done({ e: String(e) }));`, args });
+    // a page whose own script policy forbids eval (the Builder) gets the words as part of the script itself; there they must be one expression
+    const js = async (code) => { let v = await send('eval(arguments[0])', [code]); if (v.e && /^EvalError/.test(v.e)) v = await send(code.replace(/;\s*$/, ''), []); if (v.e) throw new Error(v.e); return v.v; };
     await call('POST', S + '/timeouts', { script: 20000 });
     let bw = width, bh = tall; for (let i = 0; i < 4; i++) { await call('POST', S + '/window/rect', { width: bw, height: bh }); await wait(120); const [iw, ih] = await js('[innerWidth, innerHeight]'); if (iw === width && ih === tall) break; bw += width - iw; bh += tall - ih; }
     const el = async (s) => { for (let i = 0; ; i++) { try { return Object.values(await call('POST', S + '/element', { using: 'css selector', value: s }))[0]; } catch (e) { if (i > 40) throw e; await wait(100); } } };

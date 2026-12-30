@@ -6,7 +6,7 @@
                                { error } counts as not saved. One save at a time; changes made meanwhile go together in the next one.
      tailor(job)               the main button while there is no tailored resume
      openResume(id, format)    format: 'pdf', 'word', 'edit', and for the letter 'letter-pdf', 'letter-word', 'letter-edit', 'letter-add'
-     remove(job)            -> Promise. When it resolves the page calls back(), unless the host has already destroyed it.
+     remove(job)            the host removes it at once, leaves this page and offers Undo.
      edit(job)                 optional: an "Edit details" button beside the posting's link (title, company, link, posting, resume)
      back()                    show the list again and call page.destroy()
    More options: price ('' or ', $1'), said after the main button; reasons [[key, words]], asked when a job is closed; thanks: true asks whether the
@@ -167,18 +167,9 @@
     on(fold, 'toggle', function () { set(sum.children[1], fold.open ? 'Hide' : 'Show'); });
     on(shut, 'click', function () { fold.open = false; sum.focus({ preventScroll: true }); post.scrollIntoView({ block: 'nearest' }); });
 
-    var end = el('div', 'jp__end'), del = button('jp__del', 'Remove this job'), sure = el('div', 'jp__sure'), yes = button('btn btn--navy jp__small', 'Remove'), no = button('btn btn--out jp__small', 'Keep it'), delSay = el('span', 'jp__suretext');
-    sure.hidden = true; sure.setAttribute('role', 'group'); delSay.id = id + 'sure'; delSay.setAttribute('role', 'status'); sure.setAttribute('aria-labelledby', delSay.id); sure.append(delSay, yes, no); end.append(del, sure);
-    on(del, 'click', function () { set(delSay, 'Remove this job from your list?'); set(yes.lastChild, 'Remove'); del.hidden = true; sure.hidden = false; no.focus(); });
-    on(no, 'click', function () { sure.hidden = true; del.hidden = false; del.focus(); });
-    on(sure, 'keydown', function (e) { if (e.key === 'Escape' && !yes.disabled) no.click(); });
-    on(yes, 'click', function () {
-      yes.disabled = no.disabled = true; set(delSay, 'Removing');
-      call(function () { return o.remove(Object.assign({}, job)); }).then(function (r) {
-        if (r === false || r && r.error) throw 0;
-        waiting = {}; clearTimeout(timers.save); if (!gone) o.back();
-      }).catch(function () { yes.disabled = no.disabled = false; if (gone) return; set(delSay, 'This job was not removed.'); set(yes.lastChild, 'Try again'); yes.focus(); });
-    });
+    // One press: the host takes the job out of the list, goes back there and offers Undo. What was typed last goes first, so Undo brings it back too.
+    var end = el('div', 'jp__end'), del = button('jp__del', 'Remove this job'); end.append(del);
+    on(del, 'click', function () { if (gone || del.disabled) return; del.disabled = true; send(true); waiting = {}; clearTimeout(timers.save); o.remove(Object.assign({}, job)); });
 
     var grid = el('div', 'jp__grid'); grid.append(docs, side, match, post, emails); page.append(bar, top, grid, end);
 
@@ -232,7 +223,7 @@
       return { box: box, fill: function (d) {
         box.hidden = !d; if (!d) return;
         var made = moment(d.created_at), text = words(d.text), key = text + '\u0000' + (d.pdf || '');
-        set(sub, [words(d.title), made ? 'Made ' + say(made) : ''].filter(Boolean).join(' \u00b7 ')); sub.hidden = !sub.textContent;
+        set(sub, [words(d.title), made ? 'Made ' + say(made) : ''].filter(Boolean).join('\u00a0\u00b7 ')); sub.hidden = !sub.textContent;
         if (key === last) return; last = key;
         desk.hidden = !text && !d.pdf; desk.classList.toggle('is-words', !d.pdf);
         if (d.pdf) root.ATSPaper.pages(sheet, { pdf: d.pdf, text: text, label: name }).then(function (r) { if (!r.ok && text && !gone && last === key) onPaper(sheet, text, !!pre); fit(); });
@@ -246,10 +237,11 @@
       btn.setAttribute('aria-disabled', 'true'); note.replaceChildren(); send();
       var late = setTimeout(function () { set(note, 'One moment'); }, 500);
       function end() { clearTimeout(late); btn.removeAttribute('aria-disabled'); note.replaceChildren(); }
-      call(fn).then(function (r) { if (r === false || r && r.error) throw 0; end(); }).catch(function () {
+      call(fn).then(function (r) { if (r === false || r && r.error) throw r && r.error || 0; end(); }).catch(function (e) {
         end(); if (gone) return;
         var again = el('button', 'jp__again', 'Try again'); again.type = 'button'; again.onclick = function () { btn.focus({ preventScroll: true }); btn.click(); };
-        note.append(el('span', '', root.navigator.onLine === false ? 'You are offline. ' : 'That did not work. '), again);
+        var late = e && e.message === 'no file' && /PDF/.test(btn.textContent) ? (e.answer && e.answer.pdf_notice && !/letter/.test(btn.getAttribute('aria-label') || '') ? String(e.answer.pdf_notice).slice(0, 400) : 'The PDF can\u2019t be made right now. You can download the Word file instead.') + ' ' : '';
+        note.append(el('span', '', root.navigator.onLine === false ? 'You are offline. ' : late || 'That did not work. '), again);
       });
     }
 
@@ -271,7 +263,7 @@
       if (!STAGES.some(function (s) { return s[0] === job.stage; })) job.stage = 'saved';
       var name = words(job.title), where = [words(job.company), words(job.place)].filter(Boolean), url = link(job.url), s = standing(job), has = !!job.resume, posting = words(job.posting);
       page.dataset.stage = job.stage; set(title, name || 'Untitled job'); title.classList.toggle('is-long', name.length > 70); if (name.length > 160) title.title = name; else title.removeAttribute('title');
-      set(who, where.join(' \u00b7 ')); who.hidden = !where.length; out.hidden = !url; if (url) out.href = url; else out.removeAttribute('href'); facts.hidden = !url && !where.length && !o.edit;
+      set(who, where.join('\u00a0\u00b7 ')); who.hidden = !where.length; out.hidden = !url; if (url) out.href = url; else out.removeAttribute('href'); facts.hidden = !url && !where.length && !o.edit;
       radios[job.stage].checked = true;
       set(standWords, s.now); stand.dataset.tone = s.tone || ''; set(nextLine, s.next); set(nextMore, s.more); next.dataset.tone = s.tone || '';
       ask.hidden = has; set(askBtn.firstChild, 'Tailor my resume for this job' + (o.price !== undefined ? o.price : o.plan === 'pro' ? '' : ', $1')); askBtn.classList.toggle('btn--main', job.stage !== 'closed'); askBtn.classList.toggle('btn--out', job.stage === 'closed');
@@ -300,6 +292,9 @@
         var kept = {}; KEYS.forEach(function (k) { if (k in waiting) kept[k] = waiting[k]; else if (sending && k in sending) kept[k] = sending[k]; });
         job = Object.assign({}, job, fresh, kept); draw(document.activeElement === follow.input || document.activeElement === meet.input);
       },
+      // signing out: words that are not saved yet, and one more try to save them (true: all saved)
+      waiting: function () { return !!sending || some(waiting); },
+      flush: async function () { for (var i = 0; i < 3 && (sending || some(waiting)); i++) { if (!sending) send(true); await flight; if (!sending && some(failed)) break; } return !sending && !some(waiting); },
       destroy: function () {
         if (gone) return; gone = true;
         if (sending) flight.then(function () { if (some(waiting)) return o.save(waiting); }).catch(function () {});     // after the one on its way, once

@@ -12,9 +12,9 @@
   // OURS (12-30): our own visits and our test browsers are not counted. Open any page once with #ours to mark a browser, #notours to undo it.
   try {
     if (/^#(not)?ours$/.test(location.hash)) { if (location.hash === '#ours') localStorage.setItem('ats:ours', '1'); else localStorage.removeItem('ats:ours'); history.replaceState(history.state, '', location.pathname + location.search); }
-    window.__atsOurs = navigator.webdriver === true || localStorage.getItem('ats:ours') === '1' || !/(^|\.)atshack\.com$/.test(location.hostname);
+    window.__atsOurs = navigator.webdriver === true || /Headless/.test(navigator.userAgent) || localStorage.getItem('ats:ours') === '1' || !/(^|\.)atshack\.com$/.test(location.hostname);
   } catch (e) { window.__atsOurs = navigator.webdriver === true; }
-  if (window.__atsOurs) window['ga-disable-G-RW4Z3ETF5P'] = window['ga-disable-AW-18121492223'] = true;
+  if (window.__atsOurs) window['ga-disable-G-RW4Z3ETF5P'] = window['ga-disable-G-B6Z6XV02RT'] = window['ga-disable-AW-18121492223'] = true;
   // CLEAN_ADDRESS (12-30): Google Analytics gets the page without private parts. Only the campaign marks stay; emails, keys, codes and # parts never go out.
   try {
     var asked = window.__atsQuery = new URLSearchParams(location.search), sent = new URLSearchParams(), from = '';

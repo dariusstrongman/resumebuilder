@@ -52,7 +52,7 @@ async function playwright(kind) {
   const b = await pw[kind].launch(); let p, ctx;
   return {
     name: kind + ' ' + b.version(),
-    size: async (width) => { if (ctx) await ctx.close(); ctx = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, timezoneId: 'America/Chicago' }); p = await ctx.newPage(); },
+    size: async (width) => { if (ctx) await ctx.close(); ctx = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, timezoneId: 'America/Chicago' }); await ctx.route('**/*', (r) => (/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(r.request().url()) ? r.continue() : r.abort())); p = await ctx.newPage(); },
     go: (u) => p.goto(u), ev: (f, ...a) => p.evaluate(([src, args]) => (0, eval)('(' + src + ')')(...args), [f.toString(), a]),
     click: (s) => p.locator(s).click(), type: async (s, t) => { await p.locator(s).focus(); await p.keyboard.type(t); }, key: (k) => p.keyboard.press(k),
     shot: (f) => p.screenshot({ path: f, fullPage: true }), close: () => b.close()
@@ -202,8 +202,8 @@ async function suite(b) {
     await open('new', '&save=never'); await b.type(BTN.area, 'Hang'); await b.click(BTN.back); await says('back during a slow save', '.jp__leave', 'Still saving. Leave now'); await b.click('.jp__leave .jp__again:nth-of-type(1)'); await until('leaves', () => b.ev(() => window.DEMO.backs === 1));
     await open('new'); await b.type(BTN.area, 'Last words'); await b.ev(() => window.DEMO.page.destroy()); await until('destroy sends the last words', async () => (await saves()).some((x) => x.notes === 'Last words')); ok('and empties the host', await b.ev(() => !document.getElementById('job').firstChild));
 
-    // remove: asked on the page
-    await open('new', '&save=fail'); await b.click('.jp__del'); ok('remove asks first', await text('.jp__suretext') === 'Remove this job from your list?' && !(await calls()).length); ok('on the safe button', await b.ev(() => document.activeElement.innerText.trim()) === 'Keep it'); await b.key('Escape'); ok('Escape keeps it', await text('.jp__sure') === null); await b.click('.jp__del'); await b.click('.jp__sure .btn--navy'); await says('failed remove', '.jp__suretext', 'This job was not removed.'); await shot('remove-failed'); await mode('ok'); await b.click('.jp__sure .btn--navy'); await until('removed, once back', () => b.ev(() => window.DEMO.backs === 1 && !window.DEMO.jobs.new));
+    // remove: one press, the last words first; the host does the rest (scripts/test-dashboard.mjs)
+    await open('new'); await b.type(BTN.area, 'Last thing'); await b.click('.jp__del'); await until('one press removes', async () => (await calls()).some((x) => /remove/.test(JSON.stringify(x)))); ok('what was typed last went first', (await saves()).some((x) => x.notes === 'Last thing')); ok('and no question', !(await b.ev(() => document.querySelector('.jp__sure'))));
 
     // the other pieces
     await open('ready', '&blocks=1'); ok('both mount points hold their blocks', await b.ev(() => ['[data-job-match]', '[data-job-emails]'].every((s) => document.querySelector(s + ' .demo-block').getClientRects().length))); await b.ev(() => { window.mark = document.querySelector('.demo-block'); window.DEMO.page.update(Object.assign({}, window.DEMO.jobs.ready, { stage: 'offer', resume: null })); }); ok('update keeps them and changes the rest', await b.ev(() => window.mark.isConnected) && await text('.jp__stand') === 'You have an offer.' && await text(BTN.tailor) === 'Tailor my resume for this job, $1'); await shot('blocks');

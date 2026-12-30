@@ -4,7 +4,7 @@
 html{-webkit-text-size-adjust:100%}
 body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
 .dash [hidden]{display:none!important}
-.dash a:not(.nav2 a){color:var(--kick)}
+.dash a:not(.nav2 a,.submit-btn){color:var(--kick)}
 .dash h1,.dash h2,.dash h3{color:var(--ink)}
 .dash-wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
 @media (max-width:640px){.dash-wrap{padding:0 18px}}
@@ -32,7 +32,7 @@ body.dash{margin:0;font:400 var(--fs-body)/1.55 var(--f-text);color:var(--ink);b
 .nav-cta{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;font:600 14px/1 var(--f-text);cursor:pointer;
   background:#fff;color:var(--ink);border:1.5px solid var(--line-2);text-decoration:none}
 .nav-cta:hover{border-color:var(--field)}
-.email-input,.dash input[type=text],.dash input[type=email],.dash input[type=password],.dash input[type=date],.dash input[type=url],.dash select,.dash textarea{
+.email-input,.dash input[type=text],.dash input[type=email],.dash input[type=password],.dash input[type=date],.dash input[type=url],.dash input[type=tel],.dash select,.dash textarea{
   width:100%;min-height:46px;padding:10px 14px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;color:var(--ink);font:400 16px/1.4 var(--f-text)}
 .dash textarea{min-height:110px;resize:vertical}
 .email-input:focus,.dash input:focus,.dash select:focus,.dash textarea:focus{border-color:var(--field);outline:none;box-shadow:0 0 0 3px rgba(255,181,71,.35)}

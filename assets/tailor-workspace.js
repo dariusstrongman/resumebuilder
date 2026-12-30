@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230h';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230h';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230pdf';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230pdf';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -59,13 +59,18 @@ function startTool(always = true) {
   window.ATSAnalytics?.toolStart(window.getResumeMode());
 }
 
+// JOB_LINK (12-30): started from a saved job on the dashboard, the finished resume goes back onto that job. The link holds while the posting is still
+// the one that came along (its first or last words are there); another posting in the box is another job.
+let jobLink = null;
+const flat = (value) => String(value || '').replace(/\s+/g, ' ').trim();
+const linkedJob = () => { const now = flat(job.value); return jobLink && (now.startsWith(jobLink.start) || now.endsWith(jobLink.end)) ? jobLink.id : ''; };
 function saveDraft() {
   lengthNote.soon();
   if (document.querySelector('.handoff-choice[open]')) return;
   session.setDraft(draftKey, {
     text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
-    cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden
+    cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden, jobLink
   }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
   syncReady();
 }
@@ -382,7 +387,8 @@ form.addEventListener('submit', async (event) => {
     try {
       await (pick === 'pro' ? window.ATSPro.start('pro_monthly', { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
     } catch (error) {
-      if (!error?.closed) pressError(error?.message || 'Stripe did not open. Nothing was charged.', [], again);
+      const words = error?.message || 'Stripe did not open. Nothing was charged.';
+      if (!error?.closed) pressError(words, [], window.ATSFriendlyError.retry(words) ? again : null);
     } finally {
       busy = false;
       working('');
@@ -468,7 +474,7 @@ form.addEventListener('submit', async (event) => {
     if (!code) await window.planAnswer?.();
     if (!code && !window.isProUnderCap()) {
       // STRAIGHT_TO_STRIPE (12-30): one press, one page. The checkout is asked for here instead of on a second page of ours in between.
-      const order = buildTailorBody({ resume: text.slice(0, window.MAX_RESUME_CHARS), job: posting, cover: wantsCover, pages: pages.value, email: address });
+      const order = buildTailorBody({ resume: text.slice(0, window.MAX_RESUME_CHARS), job: posting, cover: wantsCover, pages: pages.value, email: address, jobId: posting && linkedJob() });
       const slow = setTimeout(() => working('Still opening Stripe...'), 8000);
       const answer = await requestTailoring(order).finally(() => clearTimeout(slow));
       if (answer?.payment_url) {
@@ -478,12 +484,12 @@ form.addEventListener('submit', async (event) => {
       } else if (answer?.resume_text) {
         showWorkspaceProgress(order, false).done(answer);   // a plan covered it after all
       } else {
-        pressError(plainFail(answer), [], again);
+        pressError(plainFail(answer), [], canAgain(answer) ? again : null);
       }
       return;
     }
     const body = buildTailorBody({
-      resume: text, job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code
+      resume: text, job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code, jobId: posting && linkedJob()
     });
     progress = showWorkspaceProgress(body, true, { file: originalFile });
     window.addEventListener('beforeunload', warnLeaving);
@@ -505,7 +511,7 @@ form.addEventListener('submit', async (event) => {
     }
   } catch (error) {
     if (progress) progress.fail(form, error);
-    else pressError(plainFail(error), [], again);
+    else pressError(plainFail(error), [], canAgain(error) ? again : null);
   } finally {
     window.removeEventListener('beforeunload', warnLeaving);
     if (!leaving) {
@@ -516,6 +522,8 @@ form.addEventListener('submit', async (event) => {
 });
 
 // one plain sentence for whatever went wrong before Stripe opened; nothing was charged in any of these cases
+// pressing again is offered only where it can help (a code, a limit or a wrong file needs something else first)
+const canAgain = (error) => (window.ATSFail?.read(error || {}, {})?.act || 'retry') === 'retry';
 function plainFail(error) {
   const info = window.ATSFail?.read(error || {}, {});
   const words = info?.line || info?.title || '';
@@ -561,6 +569,7 @@ if (saved) {
     cv.value = saved.editorText;
     recoveringAsPaste = !!saved.recoveringAsPaste;
   }
+  jobLink = saved.jobLink || null;
   job.value = saved.job;
   job.dispatchEvent(new Event('input'));
   email.value = saved.email;
@@ -666,6 +675,8 @@ function chooseIncoming(checked, graded, saved) {
     return;
   }
   if (posting) {
+    const at = flat(posting), id = incoming.source === 'account' && incoming.jobId;
+    jobLink = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id || '') ? { id, start: at.slice(0, 60), end: at.slice(-60) } : null;
     job.value = posting;
     job.dispatchEvent(new Event('input', { bubbles: true }));
     if (!value) {
@@ -708,7 +719,7 @@ if (query.get('pro') === '1') {
       } catch (_) {}
       if (!done?.ok) await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
     }
-    if (!done?.ok) return void need.say(button, 'Your payment went through. Your plan shows on your account in a moment.', { tone: 'ok' });
+    if (!done?.ok) return void need.say(button, 'Your payment went through. Your plan shows on your account in a moment.', { tone: 'ok', stay: true });
     try { localStorage.removeItem('resumegoPendingUpgrade'); } catch (_) {}
     const yearly = done.plan === 'pro_yearly';
     window.ATSAnalytics?.trackPurchase(paid, 'pro', yearly ? 99 : 15, yearly ? 'resumego_pro_yearly' : 'resumego_pro_monthly', 'ATSHack Pro');
@@ -716,7 +727,7 @@ if (query.get('pro') === '1') {
     if (window.RESUMEGO_USER_ID) await window.updateProStatus(window.RESUMEGO_USER_ID);
     // said only when this browser really is on Pro: a phone can come back from Stripe signed out, or in another account
     if (!window.isProUnderCap()) {
-      const line = need.say(button, 'Your Pro plan is active. Use it with the email you signed up with. ', { tone: 'ok' });
+      const line = need.say(button, 'Your Pro plan is active. Use it with the email you signed up with. ', { tone: 'ok', stay: true });
       const link = document.createElement('a');
       link.href = '/login.html?next=/tailor/';
       link.textContent = 'Sign in';
