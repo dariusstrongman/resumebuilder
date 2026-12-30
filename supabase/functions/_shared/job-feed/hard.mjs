@@ -167,12 +167,13 @@ export function rung(title) {
   if (/ (senior|sr|snr) (?!living|care|center|citizen|home|housing|services|community|adult|helper|companion|dining|meal|resident)/.test(t) && !/ senior (living|care)/.test(t)) return Math.max(3, n.length ? Math.min(...n) + 1 : 3);
   return n.length ? Math.min(...n) : null;
 }
+const KIN_TITLE = { rn: /\bnurse\b/i, lpn: /\bnurse\b/i, np: /\bnurse\b/i, electrician: /\belectrician\b/i, plumber: /\bplumber\b/i, attorney: /\b(?:lawyer|counsel)\b/i, teacher: /\bteacher\b/i };      // the title names the trade, the text its license
 const RUNG_YEARS = [0, 0, 1.5, 4, 6, 8];                                   // what such a title usually means when the posting names no years. Only ever a soft gap
 
 export function asksOf(title, posting) {
   let opt = [[0, 0]], eq = false, clear = false, fld = null, open = false, loose = false, free = false, named = null, kind = false, pair = null; const lic = new Set(), any = new Set(), spare = new Set(), must = new Set(), soft = new Set(); let refuse = false, noNeed = false;
   if (/\bany (?:\w+ )?combination\b|\btypical way\b/i.test(String(posting || ''))) loose = true;      // public offices: many ways in
-  if (/(?:^|[.;)\n])\s*OR\s+[A-Z]/.test(String(posting || ''))) { loose = true; LIC.forEach((l) => l[4]?.test(String(title || '')) || spare.add(l[0])); }      // a list of ways in, one sentence each
+  if (/(?:^|[.;)\n])\s*OR\s+[A-Z0-9]/.test(String(posting || ''))) { loose = true; LIC.forEach((l) => l[4]?.test(String(title || '')) || spare.add(l[0])); }      // a list of ways in, one sentence each
   const wish = /\b(?:stated|above|listed) degree is preferred\b/i.test(String(posting || ''));
   for (const [sec, raw] of said(posting)) {
     if (/\?\s*$/.test(raw) || /^\W*(?:\d+[.)]\s*)?(?:do|did|are|have|will|can) you\b/i.test(raw)) continue;      // a question of the form, with every way in
@@ -205,7 +206,7 @@ export function asksOf(title, posting) {
   if (/\b(rn)\s*(?:\/|or)\s*(lpn|lvn)\b|\b(lpn|lvn)\s*(?:\/|or)\s*rn\b/i.test(t)) { lic.delete('rn'); lic.delete('lpn'); lic.add('rn|lpn'); }
   if (noNeed && opt.every((o) => o[0] <= 1)) opt = least(opt.map((o) => [0, o[1]]));
   opt = opt.some((o) => !o[0] && !o[1]) ? [] : opt; const lvl = rung(t);
-  const seen = [...lic].filter((a) => !a.split('|').some((x) => LIC_OF[x]?.[4]?.test(t)) && !(a.split('|').some((x) => LIC_OF[x][3].test(t))));      // read in the text only, not in the title
+  const seen = [...lic].filter((a) => !a.split('|').some((x) => LIC_OF[x]?.[4]?.test(t) || (KIN_TITLE[x] && KIN_TITLE[x].test(t)) || (x === 'cdl' && family(t) === 'truck-driver')) && !(a.split('|').some((x) => LIC_OF[x][3].test(t))));      // read in the text only, not in the title
   return opt.length || lic.size || clear || (lvl && lvl > 1) ? { ...(opt.length && { opt, ...(loose && { loose: 1 }), ...(free && !loose && { free: 1 }), ...(kind && opt.some((o) => o[0]) && { kind: 1 }) }), ...(eq && { eq: 1 }), ...(fld && opt.some((o) => o[1] > 1) && { fld, ...(named && named.length < 46 && /^[A-Za-z][\w\s,&\/'’.-]*$/.test(named) && { of: named }), ...((open || eq) && { rel: 1 }) }), ...(lic.size && { lic: [...lic] }), ...(seen.length && { text: seen }), ...(clear && { clear: 1 }), ...(lvl > 1 && { lvl }) } : null;
 }
 

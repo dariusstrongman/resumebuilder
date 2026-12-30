@@ -13,7 +13,7 @@ vm.runInThisContext(readFileSync(new URL('../assets/posting-match.js', import.me
 const bare = (h) => { if (!h) return h; const { kind, of, text, ...rest } = h; return rest; };      // kind: the years are asked in a named kind of work
 let n = 0, bad = 0; const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', name, JSON.stringify(seen ?? '').slice(0, 500)); } }, same = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
 const job = (title, posting) => { const fam = family(title, posting); return { id: 1, title, posting, family: fam, needs: needsOf(linesOf(posting, A.read), A.read, A.known, fam, title), hard: asksOf(title, posting), posted: '2026-12-29', step: 1 }; };
-const see = (who, j, search) => { const text = PEOPLE[who] || who; if (search) j.want = wanted(find(search), j); return whole(A.check, j, { text }, personOf(text, now)); };
+const see = (who, j, search) => { const text = PEOPLE[who] || who; if (search) j.want = wanted(find(search), j); return whole(A.check, j, { text }, personOf(text, now), true); };
 const req = (...l) => 'About the job\nWe are a team that builds things for customers in many towns.\nRequirements\n' + l.map((x) => '• ' + x).join('\n');
 
 for (const [who, [y, d]] of Object.entries(TRUE)) { const p = personOf(PEOPLE[who], now); ok('read: ' + who, Math.abs((p.years ?? -9) - y) < .6 && p.degree === d, [p.years, p.degree]); }
@@ -115,6 +115,8 @@ ok('the stated degree is preferred', low(asksOf('Store Manager', "Education\nBac
 { // what people get while the reasons are off
   const j = job('Senior AI Engineer', req("Master's degree", '10+ years of experience', 'Python', 'SQL')), r = whole(A.check, j, { text: PEOPLE['no years, no degree'] }, personOf(PEOPLE['no years, no degree'], now), false);
   ok('reasons off: the number stays, no words about years or school', r.pct < 25 && !r.gaps.length && !r.unsure.length && !r.over && ![...r.have, ...r.near, ...r.miss].some((x) => /years|degree|license/i.test(x)) && r.total === r.have.length + r.near.length + r.miss.length, r); }
+ok('a truck driver without a CDL', see('no years, no degree', job('Truck Driver', req('Valid CDL Class A required'))).pct < 40);
+{ const h = asksOf('Analyst', req("Master's degree in Finance. OR 5 years of experience")); ok('OR with a number', h?.loose || h?.opt?.length > 1, h); }
 ok('or military service: open', asks('3 years retail management experience or\n• 4+ years of US Military service').loose === 1);
 { const seen_ = []; for (const who of [...Object.values(PEOPLE), CV('Cook, 2 yrs'), CV('Barista | 2018 - Present')]) for (const l of [['10+ years of sales experience', "Master's degree"], ["Bachelor's degree in Nursing", 'Active RN license'], ['2 years of retail experience or military experience'], ['Doctorate in Biology', 'Active Secret clearance required']]) for (const t of ['Senior Analyst', 'Technician II', 'Cook']) { const r = see(who, job(t, req(...l))); seen_.push(...r.gaps.map((g) => g.text), ...r.unsure); } ok('every text speaks of the posting only', seen_.length > 50 && seen_.every((x) => /^From the posting: /.test(x) && !/\b(?:your|you|we|resume)\b/i.test(x) && x.length < 101), seen_.find((x) => /\b(?:your|you|we|resume)\b/i.test(x) || x.length > 100)); }
 for (const h of [{ opt: 'x' }, { opt: [] }, { opt: [[1]] }, { fld: ['zz'], opt: [[0, 3]] }, { lic: 'rn' }, { lic: ['zz'] }, 'x', 7]) ok('one odd row does not break a list', judge({ title: 'Cook', hard: h }, {}, P('Cook | Jan 2020 - Present')).pct > 0, h);

@@ -44,7 +44,7 @@ const number = (j, s, p) => { try { return judge(j, s, p); } catch { return { pc
 /** The reasons in words (gaps, unsure, over) and the years, degree and license lines in the lists. Off (12-30): on new postings about 1 in 12 had one wrong line, so people see the number and the order only. */
 export const REASONS = false;
 /** One job, one resume, everything together: the number for the bar, the reasons and the lists. */
-export function whole(check, job, r, person, reasons = true) {
+export function whole(check, job, r, person, reasons = REASONS) {
   const c = result(check, job.needs, r.text, job.hard), v = number(job, c, person), by = (s) => v.facts.filter((f) => f[0] === s).map((f) => f[1][0].toUpperCase() + f[1].slice(1));
   if (!reasons) return { have: c.have, near: c.near, miss: c.miss, total: c.total, pct: v.pct, gaps: [], unsure: [] };
   return { have: by('have').concat(c.have), near: by('near').concat(c.near), miss: by('miss').concat(c.miss), total: c.total + v.facts.length, pct: v.pct, gaps: v.gaps, unsure: v.unsure, over: v.over || undefined, low: v.low || undefined };
@@ -154,7 +154,7 @@ export async function answer(ctx, user, body) {
     if (act === 'check') {                                                // one other resume, picked by hand
       if (!uuid(body.resume)) return bad('resume');
       const r = await rpc('job_feed_resume', { p_user: user, p_id: body.resume }); if (!r) return bad('resume', 404);
-      if (looks_) j.want = wanted(looks_, j); return good({ match: { resume: r.id, ...whole(ctx.check, j, r, person(r)) } });
+      if (looks_) j.want = wanted(looks_, j); return good({ match: { resume: r.id, ...whole(ctx.check, j, r, person(r), ctx.reasons ?? REASONS) } });
     }
     // is it still open? The employer's page is asked once, then the answer is good for 6 hours, for everybody
     let state = j.closed_at ? 'closed' : 'open';
