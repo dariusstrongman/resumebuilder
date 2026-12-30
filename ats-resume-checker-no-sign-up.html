@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><link rel="expect" href="#first" blocking="render"><script src="/assets/so-attrib.js"></script><script data-ga-tag="G-RW4Z3ETF5P">/* Google tag after the page has loaded, so it never competes with it; earlier events wait in dataLayer */addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-RW4Z3ETF5P';document.head.appendChild(s)},1)})</script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RW4Z3ETF5P');gtag('config', 'AW-18121492223');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free ATS Resume Checker, No Sign-Up | ATSHack</title><meta name="description" content="Check your resume with no account, no email and no card. Get a score out of 100 and the top problems, then compare it with one job posting, free."><meta property="og:title" content="Free ATS Resume Checker, No Sign-Up | ATSHack"><meta property="og:description" content="Check your resume with no account, no email and no card. Get a score out of 100 and the top problems, then compare it with one job posting, free."><meta property="og:url" content="https://www.atshack.com/ats-resume-checker-no-sign-up.html"><meta property="og:site_name" content="ATSHack"><meta property="og:image" content="https://www.atshack.com/assets/brand/og.png"><meta name="twitter:image" content="https://www.atshack.com/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/ats-resume-checker-no-sign-up.html"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"><link rel="stylesheet" href="/assets/email-check.css"><link rel="stylesheet" href="/assets/grader-embed.css?v=20261228b"><!--tools6:head--><style id="tools6-css">
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RW4Z3ETF5P');gtag('config', 'AW-18121492223');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free ATS Resume Checker, No Sign-Up | ATSHack</title><meta name="description" content="Check your resume with no account, no email and no card. Get a score out of 100 and the top problems, then compare it with one job posting, free."><meta property="og:title" content="Free ATS Resume Checker, No Sign-Up | ATSHack"><meta property="og:description" content="Check your resume with no account, no email and no card. Get a score out of 100 and the top problems, then compare it with one job posting, free."><meta property="og:url" content="https://www.atshack.com/ats-resume-checker-no-sign-up.html"><meta property="og:site_name" content="ATSHack"><meta property="og:image" content="https://www.atshack.com/assets/brand/og.png"><meta name="twitter:image" content="https://www.atshack.com/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/ats-resume-checker-no-sign-up.html"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"><link rel="stylesheet" href="/assets/email-check.css"><link rel="stylesheet" href="/assets/grader-embed.css?v=20261230b"><!--tools6:head--><style id="tools6-css">
 .phead--tool .eyebrow{margin-bottom:18px}
 .toolbox .btn--out-l{border-color:#CDD5E4}
 .phead--tool .phead__vis{animation:none!important}
@@ -21,12 +21,13 @@
                     <button type="button" class="ri-tab" data-tab="paste" aria-pressed="false" onclick="switchGraderTab('paste')">Paste text</button>
                 </div>
                 <div id="graderUploadTab">
+                    <label class="grader-label" for="graderFileInput">Your resume file</label>
                     <div class="upload-zone" id="graderUploadZone">
-                        <input type="file" id="graderFileInput" accept=".pdf,.doc,.docx" hidden>
-                        <div class="upload-default" id="graderUploadDefault" role="button" tabindex="0" aria-label="Upload your resume, PDF or Word, up to 5 MB">
-                            <svg class="upload-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <input type="file" class="grader-file" id="graderFileInput" accept=".pdf,.doc,.docx" aria-describedby="graderUploadHint graderFileName">
+                        <div class="upload-default" id="graderUploadDefault">
+                            <svg class="upload-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                             <p class="upload-text">Drop your resume or <span class="upload-link">browse</span></p>
-                            <p class="upload-hint">PDF or Word &middot; Up to 5 MB</p>
+                            <p class="upload-hint" id="graderUploadHint">PDF or Word &middot; Up to 5 MB</p>
                         </div>
                         <div class="upload-done" id="graderUploadDone" style="display:none;">
                             <span class="upload-check" aria-hidden="true">&check;</span>
@@ -36,6 +37,7 @@
                     </div>
                 </div>
                 <div id="graderPasteTab" style="display:none;">
+                    <label class="grader-label" for="graderResumeText">Your resume text</label>
                     <textarea id="graderResumeText" placeholder="Paste your full resume text here&hellip;" rows="6"></textarea>
                 </div>
                 <button class="submit-btn" id="graderBtn" onclick="gradeResume()">
@@ -45,6 +47,9 @@
                 <p class="grader-note">We don’t keep your resume after grading. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.</p>
             </div>
 
+            <!-- Read out by screen readers: the wait, then that the grade is ready -->
+            <p class="grader-sr" id="graderSay" role="status"></p>
+
             <!-- Loading -->
             <div class="grader-loading" id="graderLoading" style="display:none;">
                 <div class="spinner-large"></div>
@@ -53,7 +58,7 @@
             </div>
 
             <!-- Result (populated by JS) -->
-            <div class="grader-result" id="graderResult" style="display:none;"></div><!--grader:end--></div><script src="/assets/grader-embed.js?v=20261228b"></script><p class="jm-after" data-jm-after hidden>Next, also free: the <a href="#against-a-posting">Resume-to-Job Check</a>. Your resume is already filled in.</p></section></div></div></section><section class="sec" aria-label="About the no-sign-up ATS checker" style="padding-top:clamp(48px,6vw,80px)"><div class="wrap"><div class="read"><article class="prose read__main"><h2 id="what-you-give">What do you have to give to get a result?</h2><p>Only the resume. The score and the top problems appear on this page without a login, and you can run 5 checks a day.</p><table tabindex="0"> <thead> <tr><th scope="col">What a checker might ask for</th><th scope="col">Needed here?</th></tr> </thead> <tbody> <tr><td><strong>An account or password</strong></td><td>No</td></tr>
+            <div class="grader-result" id="graderResult" style="display:none;"></div><!--grader:end--></div><script src="/assets/grader-embed.js?v=20261230b"></script><p class="jm-after" data-jm-after hidden>Next, also free: the <a href="#against-a-posting">Resume-to-Job Check</a>. Your resume is already filled in.</p></section></div></div></section><section class="sec" aria-label="About the no-sign-up ATS checker" style="padding-top:clamp(48px,6vw,80px)"><div class="wrap"><div class="read"><article class="prose read__main"><h2 id="what-you-give">What do you have to give to get a result?</h2><p>Only the resume. The score and the top problems appear on this page without a login, and you can run 5 checks a day.</p><table tabindex="0"> <thead> <tr><th scope="col">What a checker might ask for</th><th scope="col">Needed here?</th></tr> </thead> <tbody> <tr><td><strong>An account or password</strong></td><td>No</td></tr>
 <tr><td><strong>Your email</strong></td><td>No. You can add it if you want the full report sent to you.</td></tr>
 <tr><td><strong>A credit card</strong></td><td>No. The check has no paid trial.</td></tr>
 <tr><td><strong>Your resume</strong></td><td>Yes: a text PDF, a Word .docx file up to 5 MB, or pasted text</td></tr>
@@ -113,6 +118,6 @@ var els=[].filter.call(document.querySelectorAll(sel),function(e){return !e.clos
 els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style.setProperty('--rvd',(i*60)+'ms');e.classList.add('rv')});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
-els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><script src="/assets/email-check.js?v=20261224u"></script><script src="/assets/friendly-error.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="/app.js?v=20261230a"></script><script src="/assets/handoff-store.js"></script><!--/tools6:scripts--><script src="/assets/account-menu.js" defer></script>
+els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><script src="/assets/email-check.js?v=20261224u"></script><script src="/assets/friendly-error.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="/app.js?v=20261230b"></script><script src="/assets/handoff-store.js"></script><!--/tools6:scripts--><script src="/assets/account-menu.js" defer></script>
 <script src="/assets/posting-match.js?v=20261230a" defer></script>
 </body></html>

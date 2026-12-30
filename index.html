@@ -9,7 +9,7 @@
 <meta name="description" content="Tailor your resume to a job posting for $1. Get a PDF and an editable Word file by email in about 60 seconds. No account required.">
 <meta property="og:title" content="Tailor Your Resume to a Job Posting for $1 | ATSHack"><meta property="og:description" content="Tailor your resume to a job posting for $1. Get a PDF and an editable Word file by email in about 60 seconds. No account required."><meta property="og:url" content="https://www.atshack.com/"><meta property="og:site_name" content="ATSHack"><meta property="og:image" content="https://www.atshack.com/assets/brand/og.png"><meta name="twitter:image" content="https://www.atshack.com/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Tailor Your Resume to a Job Posting for $1 | ATSHack"><meta name="twitter:description" content="Tailor your resume to a job posting for $1. Get a PDF and an editable Word file by email in about 60 seconds. No account required."><link rel="canonical" href="https://www.atshack.com/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/grader-embed.css?v=20261228b"><link rel="preload" href="/assets/grader-embed.js?v=20261228b" as="script">
+<link rel="stylesheet" href="/assets/grader-embed.css?v=20261230b"><link rel="preload" href="/assets/grader-embed.js?v=20261230b" as="script">
 <link rel="stylesheet" href="/assets/home-steps.css">
 <style>@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
 @font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
@@ -1329,12 +1329,13 @@ html[data-again] .rv{opacity:1!important;translate:none!important}
                     <button type="button" class="ri-tab" data-tab="paste" aria-pressed="false" onclick="switchGraderTab('paste')">Paste text</button>
                 </div>
                 <div id="graderUploadTab">
+                    <label class="grader-label" for="graderFileInput">Your resume file</label>
                     <div class="upload-zone" id="graderUploadZone">
-                        <input type="file" id="graderFileInput" accept=".pdf,.doc,.docx" hidden>
-                        <div class="upload-default" id="graderUploadDefault" role="button" tabindex="0" aria-label="Upload your resume, PDF or Word, up to 5 MB">
-                            <svg class="upload-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <input type="file" class="grader-file" id="graderFileInput" accept=".pdf,.doc,.docx" aria-describedby="graderUploadHint graderFileName">
+                        <div class="upload-default" id="graderUploadDefault">
+                            <svg class="upload-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                             <p class="upload-text">Drop your resume or <span class="upload-link">browse</span></p>
-                            <p class="upload-hint">PDF or Word &middot; Up to 5 MB</p>
+                            <p class="upload-hint" id="graderUploadHint">PDF or Word &middot; Up to 5 MB</p>
                         </div>
                         <div class="upload-done" id="graderUploadDone" style="display:none;">
                             <span class="upload-check" aria-hidden="true">&check;</span>
@@ -1344,6 +1345,7 @@ html[data-again] .rv{opacity:1!important;translate:none!important}
                     </div>
                 </div>
                 <div id="graderPasteTab" style="display:none;">
+                    <label class="grader-label" for="graderResumeText">Your resume text</label>
                     <textarea id="graderResumeText" placeholder="Paste your full resume text here&hellip;" rows="6"></textarea>
                 </div>
                 <button class="submit-btn" id="graderBtn" onclick="gradeResume()">
@@ -1353,6 +1355,9 @@ html[data-again] .rv{opacity:1!important;translate:none!important}
                 <p class="grader-note">We don’t keep your resume after grading. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.</p>
             </div>
 
+            <!-- Read out by screen readers: the wait, then that the grade is ready -->
+            <p class="grader-sr" id="graderSay" role="status"></p>
+
             <!-- Loading -->
             <div class="grader-loading" id="graderLoading" style="display:none;">
                 <div class="spinner-large"></div>
@@ -1361,7 +1366,7 @@ html[data-again] .rv{opacity:1!important;translate:none!important}
             </div>
 
             <!-- Result (populated by JS) -->
-            <div class="grader-result" id="graderResult" style="display:none;"></div><!--grader:end--></div><script src="/assets/grader-embed.js?v=20261228b"></script><noscript><p class="grader-note"><a href="/resume-grader.html">Open the free resume grader</a></p></noscript></div>
+            <div class="grader-result" id="graderResult" style="display:none;"></div><!--grader:end--></div><script src="/assets/grader-embed.js?v=20261230b"></script><noscript><p class="grader-note"><a href="/resume-grader.html">Open the free resume grader</a></p></noscript></div>
 </div></section>
 <section class="gal" id="samples" data-hl="on" aria-labelledby="g-h"><div class="wrap">
 <h2 id="g-h">Eight people, eight postings, one clean format.</h2>
@@ -1572,7 +1577,7 @@ var els=[].filter.call(document.querySelectorAll(sel),function(e){return !e.clos
 els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style.setProperty('--rvd',(i*60)+'ms');e.classList.add('rv')});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
-els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/friendly-error.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="app.js?v=20261230a"></script>
+els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/friendly-error.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="app.js?v=20261230b"></script>
 <script>
 (function() {
     // The homepage links to the full tools. Load the shared app's file libraries only when called.

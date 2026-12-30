@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><link rel="expect" href="#first" blocking="render"><script src="/assets/so-attrib.js"></script><meta charset="utf-8">
 <script src="/assets/analytics.js" data-ga="G-RW4Z3ETF5P"></script>
 <link rel="stylesheet" href="/assets/email-check.css">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Resume Grader: ATS Score Out of 100 | ATSHack</title><meta name="description" content="Grade your resume free: a score out of 100, a letter grade and the top problems to fix, in about 10 seconds. PDF, Word or pasted text. No account."><meta property="og:title" content="Free Resume Grader: ATS Score Out of 100 | ATSHack"><meta property="og:description" content="Grade your resume free: a score out of 100, a letter grade and the top problems to fix, in about 10 seconds. PDF, Word or pasted text. No account."><meta property="og:url" content="https://www.atshack.com/resume-grader.html"><meta property="og:site_name" content="ATSHack"><meta property="og:image" content="https://www.atshack.com/assets/brand/og.png"><meta name="twitter:image" content="https://www.atshack.com/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/resume-grader.html"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"><link rel="stylesheet" href="/assets/grader-embed.css?v=20261228b"><!--tools6:head--><style id="tools6-css">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Resume Grader: ATS Score Out of 100 | ATSHack</title><meta name="description" content="Grade your resume free: a score out of 100, a letter grade and the top problems to fix, in about 10 seconds. PDF, Word or pasted text. No account."><meta property="og:title" content="Free Resume Grader: ATS Score Out of 100 | ATSHack"><meta property="og:description" content="Grade your resume free: a score out of 100, a letter grade and the top problems to fix, in about 10 seconds. PDF, Word or pasted text. No account."><meta property="og:url" content="https://www.atshack.com/resume-grader.html"><meta property="og:site_name" content="ATSHack"><meta property="og:image" content="https://www.atshack.com/assets/brand/og.png"><meta name="twitter:image" content="https://www.atshack.com/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://www.atshack.com/resume-grader.html"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/ats-site.css"><link rel="stylesheet" href="/assets/grader-embed.css?v=20261230b"><!--tools6:head--><style id="tools6-css">
 .phead--tool .eyebrow{margin-bottom:18px}
 .toolbox .btn--out-l{border-color:#CDD5E4}
 .phead--tool .phead__vis{animation:none!important}
@@ -22,12 +22,13 @@
                     <button type="button" class="ri-tab" data-tab="paste" aria-pressed="false" onclick="switchGraderTab('paste')">Paste text</button>
                 </div>
                 <div id="graderUploadTab">
+                    <label class="grader-label" for="graderFileInput">Your resume file</label>
                     <div class="upload-zone" id="graderUploadZone">
-                        <input type="file" id="graderFileInput" accept=".pdf,.doc,.docx" hidden>
-                        <div class="upload-default" id="graderUploadDefault" role="button" tabindex="0" aria-label="Upload your resume, PDF or Word, up to 5 MB">
-                            <svg class="upload-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <input type="file" class="grader-file" id="graderFileInput" accept=".pdf,.doc,.docx" aria-describedby="graderUploadHint graderFileName">
+                        <div class="upload-default" id="graderUploadDefault">
+                            <svg class="upload-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                             <p class="upload-text">Drop your resume or <span class="upload-link">browse</span></p>
-                            <p class="upload-hint">PDF or Word &middot; Up to 5 MB</p>
+                            <p class="upload-hint" id="graderUploadHint">PDF or Word &middot; Up to 5 MB</p>
                         </div>
                         <div class="upload-done" id="graderUploadDone" style="display:none;">
                             <span class="upload-check" aria-hidden="true">&check;</span>
@@ -37,6 +38,7 @@
                     </div>
                 </div>
                 <div id="graderPasteTab" style="display:none;">
+                    <label class="grader-label" for="graderResumeText">Your resume text</label>
                     <textarea id="graderResumeText" placeholder="Paste your full resume text here&hellip;" rows="6"></textarea>
                 </div>
                 <button class="submit-btn" id="graderBtn" onclick="gradeResume()">
@@ -46,6 +48,9 @@
                 <p class="grader-note">We don’t keep your resume after grading. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.</p>
             </div>
 
+            <!-- Read out by screen readers: the wait, then that the grade is ready -->
+            <p class="grader-sr" id="graderSay" role="status"></p>
+
             <!-- Loading -->
             <div class="grader-loading" id="graderLoading" style="display:none;">
                 <div class="spinner-large"></div>
@@ -54,7 +59,7 @@
             </div>
 
             <!-- Result (populated by JS) -->
-            <div class="grader-result" id="graderResult" style="display:none;"></div><!--grader:end--></div><script src="/assets/grader-embed.js?v=20261228b"></script><p class="jm-after" data-jm-after hidden>Next, also free: the <a href="#grade-against-a-job">Resume-to-Job Check</a>. Your resume is already filled in.</p></section></div></div></section><section class="sec" aria-label="About the resume grader" style="padding-top:clamp(48px,6vw,80px)"><div class="wrap"><div class="read"><article class="prose read__main"><h2 id="glance">The grader at a glance</h2><table tabindex="0"> <thead> <tr><th scope="col">Question</th><th scope="col">Answer</th></tr> </thead> <tbody> <tr><td><strong>Price</strong></td><td>Free. No card and no account.</td></tr>
+            <div class="grader-result" id="graderResult" style="display:none;"></div><!--grader:end--></div><script src="/assets/grader-embed.js?v=20261230b"></script><p class="jm-after" data-jm-after hidden>Next, also free: the <a href="#grade-against-a-job">Resume-to-Job Check</a>. Your resume is already filled in.</p></section></div></div></section><section class="sec" aria-label="About the resume grader" style="padding-top:clamp(48px,6vw,80px)"><div class="wrap"><div class="read"><article class="prose read__main"><h2 id="glance">The grader at a glance</h2><table tabindex="0"> <thead> <tr><th scope="col">Question</th><th scope="col">Answer</th></tr> </thead> <tbody> <tr><td><strong>Price</strong></td><td>Free. No card and no account.</td></tr>
 <tr><td><strong>Limit</strong></td><td>5 grades a day</td></tr>
 <tr><td><strong>What you can use</strong></td><td>A text PDF or a Word .docx file up to 5 MB, or pasted text</td></tr>
 <tr><td><strong>Time</strong></td><td>About 10 seconds</td></tr>
@@ -113,7 +118,7 @@ var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isInte
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
 els.forEach(function(e){io.observe(e)});})();</script><!--tools6:scripts--><script src="/assets/email-check.js?v=20261224u"></script>
 <script src="/assets/friendly-error.js?v=20261230a"></script>
-<script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="app.js?v=20261230a"></script>
+<script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="app.js?v=20261230b"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
