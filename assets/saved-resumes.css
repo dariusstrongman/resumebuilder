@@ -178,6 +178,7 @@
 .svr-win__side .svr-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .svr-win__side .svr-acts .svr-btn:first-child{grid-column:1/-1}
 .svr-win__side .svr-acts .svr-btn:nth-child(2){grid-column:1/-1}
+.svr-win__side > .resting{flex:0 0 auto;margin:0}
 .svr-win__side .svr-note{margin:0}
 .svr-win__side .svr-file{margin:4px 2px 0}
 
