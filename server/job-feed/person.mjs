@@ -10,7 +10,10 @@ export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
     let r; try { r = await get(url + path, { headers: { apikey: key, Authorization: 'Bearer ' + token, Accept: 'application/json' }, signal: AbortSignal.timeout(ms), redirect: 'error' }); } catch { throw Object.assign(new Error('supabase'), { code: 'supabase-away' }); }
     if (r.status === 401 || r.status === 403) { await r.body?.cancel(); throw Object.assign(new Error('supabase'), { code: 'sign-in' }); }
     if (!r.ok) { await r.body?.cancel(); throw Object.assign(new Error('supabase'), { code: 'supabase-' + r.status }); }
-    return r.json();
+    if (!most) return r.json();
+    const parts = []; let size = 0;      // a person can write long rows into their own table: over the limit only their own list fails, and the server's memory is safe
+    for await (const p of r.body) { size += p.length; if (size > most) throw Object.assign(new Error('supabase'), { code: 'too-much' }); parts.push(p); }      // leaving the loop closes the answer
+    return JSON.parse(Buffer.concat(parts).toString('utf8'));
   }
   return {
     /** { id, chosen }, or null when the sign-in is not good (any more). chosen: the account has the mark job_feed in app_metadata, which only our service key can write, never the person */

@@ -243,7 +243,7 @@ create or replace function public.job_feed_applied(p_user uuid, p jsonb) returns
   c as materialized (select j.id, j.firm, j.remote, j.closed_at, j.title as raw, job_feed_plain(j.title) as title, coalesce(j.city, '') || '|' || coalesce(j.state, '') || '|' || j.remote as place, case when few.met then job_feed_link(j.url) end as l1, case when few.met then job_feed_link(j.apply_url) end as l2, replace(lower(split_part(j.url, '/', 3)), 'www.', '') as h1, replace(lower(split_part(coalesce(j.apply_url, ''), '/', 3)), 'www.', '') as h2 from few join job_feed_jobs j on j.id = few.id),
   met as materialized (select distinct a.n, a.title as said, a.link = c.l1 as own, c.id, c.firm, c.raw, c.title, c.place from a join c on a.link <> '' and (a.link = c.l1 or a.link = c.l2)),
   near as materialized (select m.* from met m where m.own is true or not exists (select 1 from met x where x.n = m.n and x.own is true)),      -- the posting's own address before a shared page to apply on
-  same as materialized (select m.* from near m where m.title = m.said or not exists (select 1 from near x where x.n = m.n and x.title <> m.title)),
+  same as materialized (select m.* from near m where m.title = m.said or (m.own is true and not exists (select 1 from near x where x.n = m.n and x.title <> m.title))),      -- a shared page always needs the same title
   hit as materialized (select m.* from same m where not exists (select 1 from same x where x.n = m.n and x.place <> m.place)),
   one as materialized (select c.id from a join c on c.firm = a.firm and c.title = a.title and c.title <> '' and c.closed_at is null where not exists (select 1 from met where met.n = a.n)
     and (a.base is null or split_part(a.base, '/', 1) not in (c.h1, c.h2))
