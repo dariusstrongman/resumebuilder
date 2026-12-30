@@ -1,6 +1,6 @@
 # The job application extension, put together
 
-> **Newest state, December 30, 2026, 7:10 AM Central.** This branch now holds the newest engine from `apply-engine-check-1230`: the block facts for jobs and schools, work permit asked and answered in three parts, 30 more checked wordings, "Line them up" (`HANDOVER-DASHBOARD.md`), a page to start from job links, and the fixes from walking the line-up on 18 systems. All 104 test files pass. The table below is corrected to this version. Where the text below differs from this note, the note is right.
+> **Newest state, December 30, 2026, 7:10 AM Central.** This branch now holds the newest engine from `apply-engine-check-1230`: the block facts for jobs and schools, work permit asked and answered in three parts, 30 more checked wordings, "Line them up" (`HANDOVER-DASHBOARD.md`), a page to start from job links, and the fixes from walking the line-up on 18 systems. All 103 test files pass. The table below is corrected to this version. Where the text below differs from this note, the note is right.
 
 Branch `cloud/apply-all-1230`, December 30, 2026. All invented people and companies. Nothing was sent, no real company's page was opened, nothing was deployed.
 
