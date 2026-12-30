@@ -113,12 +113,13 @@ end $$;
 create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip int default 0) returns jsonb language sql stable set search_path = public as $$
   with f as materialized (select * from job_feed_fit(p_user))
   select jsonb_build_object('total', (select count(*) from f),
-    'jobs', coalesce((select jsonb_agg(to_jsonb(j) - 'posting' order by f.posted desc nulls last, f.id)
-      from (select * from f order by posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id), '[]'))
+    'jobs', coalesce((select jsonb_agg(to_jsonb(x) order by f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
+      from (select * from f order by posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
 $$;
 create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
-  select coalesce(jsonb_agg(to_jsonb(j) - 'posting' || jsonb_build_object('fits', exists (select 1 from job_feed_fit(p_user) f where f.id = j.id)) order by j.posted desc nulls last, j.id), '[]')
-  from job_feed_jobs j where j.id = any (p_ids)
+  with f as materialized (select id from job_feed_fit(p_user))
+  select coalesce(jsonb_agg(to_jsonb(x) || jsonb_build_object('fits', exists (select 1 from f where f.id = j.id)) order by j.posted desc nulls last, j.id), '[]')
+  from job_feed_jobs j cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x where j.id = any (p_ids)
 $$;
 create or replace function public.job_feed_job(p_id bigint) returns jsonb language sql stable set search_path = public as $$
   select to_jsonb(j) from job_feed_jobs j where j.id = p_id

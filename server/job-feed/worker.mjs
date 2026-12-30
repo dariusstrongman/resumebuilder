@@ -8,13 +8,16 @@ import '../../supabase/functions/_shared/job-feed/stub.mjs';
 import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
 import { look } from '../../supabase/functions/_shared/job-feed/open.mjs';
 import { supabase } from './person.mjs';
-vm.runInThisContext(readFileSync(fileURLToPath(new URL('../../assets/posting-match.js', import.meta.url)), 'utf8'));
+import { serve } from '../../scripts/job_feed/fast.mjs';
+vm.runInThisContext(serve(readFileSync(fileURLToPath(new URL('../../assets/posting-match.js', import.meta.url)), 'utf8').replace(/\r\n/g, '\n')));
 const check = globalThis.ATSPosting.check; delete globalThis.document;
 pg.types.setTypeParser(20, Number); pg.types.setTypeParser(1016, (v) => (v === '{}' ? [] : v.slice(1, -1).split(',').map(Number)));   // job numbers have 52 bits on purpose
-const db = new pg.Pool({ ...workerData.db, max: 8, connectionTimeoutMillis: 5000, idleTimeoutMillis: 60000 }); db.on('error', () => {});   // a restarted database: the next question opens a new line
+const db = new pg.Pool({ ...workerData.db, max: 8, connectionTimeoutMillis: 20000, idleTimeoutMillis: 60000 }); db.on('error', () => {});   // a restarted database: the next question opens a new line
 const people = supabase(workerData.supabase, workerData.key);
 const MAY = new Set(['who', 'was_here', 'forget', 'place', 'places_like', 'pool', 'jobs_by_id', 'job', 'save_prefs', 'take', 'today', 'scores_get', 'scores_put', 'seen', 'firm'].map((n) => 'job_feed_' + n));
 
+// Counting is the heavy part: one person at a time in each thread, with a breath every 20 ms so that small questions and answers from outside never wait for it
+let line = Promise.resolve(); const turn = () => { let done; const mine = line; line = new Promise((r) => { done = r; }); return mine.then(() => done); }, breathe = () => new Promise((r) => setImmediate(r));
 async function call(name, args) {
   if (!MAY.has(name)) throw Object.assign(new Error(name), { code: 'not-allowed' });
   const k = Object.keys(args), v = k.map((x) => (x === 'p' ? JSON.stringify(args[x]) : args[x]));
@@ -32,8 +35,8 @@ async function rpcFor(user, token) {
 parentPort.on('message', async ({ n, user, token, body }) => {
   let r; try {
     if (body?.action === 'forget') { await call('job_feed_forget', { p_user: user }); r = { status: 200, body: { ok: true } }; }
-    else r = await answer({ rpc: await rpcFor(user, token), check, stillOpen: (url, title) => look(url, title), clock: () => performance.now() }, user, body);
+    else r = await answer({ rpc: await rpcFor(user, token), check, stillOpen: (url, title) => look(url, title), clock: () => performance.now(), turn, breathe }, user, body);
   } catch (e) { r = e.code === 'sign-in' ? { status: 401, body: { ok: false, why: 'sign-in' } } : { status: 500, body: { ok: false, why: 'server' }, code: String(e.code || e.name).slice(0, 40) }; }   // the code only: a message can hold what a person typed
-  parentPort.postMessage({ n, ...r });
+  globalThis.ATSForgetResumes(); parentPort.postMessage({ n, ...r });
 });
 db.query('select 1').then(() => parentPort.postMessage({ up: true }), () => parentPort.postMessage({ up: false }));

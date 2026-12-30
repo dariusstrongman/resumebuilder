@@ -46,9 +46,15 @@ export async function answer(ctx, user, body) {
   const resumes = who.resumes;
 
   async function scores(jobs) {     // every job against every resume, remembered; stops when the time for one request is used up
-    const old = resumes.length ? await rpc('job_feed_scores_get', { p_user: user, p_ids: jobs.map((j) => j.id) }) : [], known = new Map(old.map((s) => [s.job + ':' + s.resume, s])), fresh = [], end = ctx.clock() + WORK_MS;
+    const old = resumes.length ? await rpc('job_feed_scores_get', { p_user: user, p_ids: jobs.map((j) => j.id) }) : [], known = new Map(old.map((s) => [s.job + ':' + s.resume, s])), fresh = [], is = (j, r) => { const s = known.get(j.id + ':' + r.id); return s && s.stamp === ENGINE + j.mark + r.stamp; };
+    const done = ctx.turn && jobs.some((j) => resumes.some((r) => !is(j, r))) ? await ctx.turn() : null;      // our own server: one after the other (worker.mjs)
+    let r; try { r = await count(); } finally { if (done) done(); }
+    if (fresh.length) await rpc('job_feed_scores_put', { p_user: user, p: fresh });
+    return r;
+    async function count() { const end = ctx.clock() + WORK_MS; let rest = ctx.clock() + 20;
     const of = new Map(); let left = 0;
     for (const j of jobs) {
+      if (done && ctx.clock() > rest) { await ctx.breathe(); rest = ctx.clock() + 20; }
       const mine = [];
       for (const r of resumes) {
         const stamp = ENGINE + j.mark + r.stamp; let s = known.get(j.id + ':' + r.id);
@@ -57,8 +63,7 @@ export async function answer(ctx, user, body) {
       }
       if (mine.length < resumes.length) left++; else if (mine.length) of.set(j.id, best(mine));
     }
-    if (fresh.length) await rpc('job_feed_scores_put', { p_user: user, p: fresh });
-    return { of, left };
+    return { of, left }; }
   }
 
   if (act === 'status') return good({ on: true, pro: who.pro });

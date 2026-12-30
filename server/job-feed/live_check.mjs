@@ -12,7 +12,7 @@ let bad = 0; const ok = (name, good, seen) => { console.log(good ? 'ok  ' : 'FAI
 const b64 = (x) => Buffer.from(x).toString('base64url'), sign = (head, who, key) => createHmac('sha256', key).update(head + '.' + who).digest('base64url');
 const token = (id, exp = Date.now() / 1000 + 3600, key = 'the stand-in\'s own secret') => { const h = b64('{"alg":"HS256"}'), p = b64(JSON.stringify({ sub: id, exp })); return [h, p, sign(h, p, key)].join('.'); }, MARK = 'zqxwordofaresume';
 const TOWNS = ['Dallas, TX', 'New York, NY', 'Los Angeles, CA', 'Chicago, IL', 'Houston, TX', 'Phoenix, AZ', 'Atlanta, GA', 'Miami, FL', 'Seattle, WA', 'Denver, CO', 'Columbus, OH', 'Boise, ID'], WORK = ['store manager', 'registered nurse', 'warehouse associate', 'software engineer', 'accountant', 'customer service representative', 'truck driver', 'project manager', 'medical assistant', 'data analyst'];
-const proOf = new Set(), packOf = new Set(), oldPro = new Set(), saw = { asked: 0, others: 0 }; resumes = [...PEOPLE.pro.resumes, ...PEOPLE.nurse.resumes];
+const proOf = new Set(), packOf = new Set(), oldPro = new Set(), saw = { asked: 0, others: 0 }, resumes = [...PEOPLE.pro.resumes, ...PEOPLE.nurse.resumes];
 createServer((q, s) => {
   const u = new URL(q.url, 'http://x'), id = JSON.parse(Buffer.from((q.headers.authorization || '').split('.')[1] || 'e30', 'base64url')).sub, out = (c, b) => setTimeout(() => { s.writeHead(c, { 'Content-Type': 'application/json' }); s.end(JSON.stringify(b)); }, 60);   // about what Supabase takes from here
   saw.asked++; const [h, p, sig] = (q.headers.authorization || '').slice(7).split('.');
@@ -61,8 +61,9 @@ ok('nothing about people in the log', !/store manager|Dallas|0000-4000|Bearer|ey
 { // the limits as they are for real, in a second copy of the service
   const k = door('127.0.0.1:8113', {}), to = 'http://127.0.0.1:8113/job-feed', go = (id, ip, body = { action: 'status' }) => fetch(to, { method: 'POST', headers: { Origin: HOME, Authorization: 'Bearer ' + token(id), 'X-Forwarded-For': ip }, body: JSON.stringify(body) }).then(async (r) => [r.status, r.headers.get('retry-after'), await r.text()]);
   for (let i = 0; i < 60; i++) { try { await fetch(to + '/health'); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
-  const a = []; for (let i = 0; i < 135; i++) a.push(await go(uid(7), '10.6.' + i + '.1')); const no = a.filter((x) => x[0] === 429); ok('one person, any address: about 120 a minute, then 429 and when to come back', a.slice(0, 119).every((x) => x[0] === 200) && no.length >= 5 && no[0][1] === '10', [no.length]);
-  const b = []; for (let i = 0; i < 330; i++) b.push(await go(uid(1000 + (i % 40)), '10.5.0.1')); ok('one address, many people: about 300 a minute', b.slice(0, 299).every((x) => x[0] === 200) && b.some((x) => x[0] === 429), b.filter((x) => x[0] !== 200).length);
+  const five = async (n, f) => { const out = []; for (let i = 0; i < n; i += 5) out.push(...await Promise.all([0, 1, 2, 3, 4].map((k) => f(i + k)))); return out; };      // five at a time: the minute's share fills up again while we ask
+  const a = await five(200, (i) => go(uid(7), '10.6.' + i + '.1')); const no = a.filter((x) => x[0] === 429); ok('one person, any address: about 120 a minute, then 429 and when to come back', a.slice(0, 119).every((x) => x[0] === 200) && no.length >= 5 && no[0][1] === '10', [no.length]);
+  const b = await five(500, (i) => go(uid(1000 + (i % 40)), '10.5.0.1')); ok('one address, many people: about 300 a minute', b.slice(0, 299).every((x) => x[0] === 200) && b.some((x) => x[0] === 429), b.filter((x) => x[0] !== 200).length);
   await go(uid(8), '10.4.0.1', { action: 'save', prefs: want }); const c = await Promise.all(Array.from({ length: 12 }, () => go(uid(8), '10.4.0.1', { action: 'list' }))); ok('one person, twelve at the same moment: at most six run', c.filter((x) => x[0] === 200).length <= 6 && c.some((x) => x[0] === 429), c.map((x) => x[0]));
   k.kill();
 }

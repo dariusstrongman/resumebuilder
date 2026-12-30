@@ -6,7 +6,7 @@
 #   undo                                                       everything out: address, services, list, people's saved searches, files
 # It never touches atshack-api, the watcher, rex-queue or the docker daemon's settings.
 set -euo pipefail
-HERE=/opt/job-feed; ETC=/etc/job-feed; SRV=/srv/job-feed; DISK=/var/lib/job-feed.img; DISK_GB=20; KEEP_GB=6; DB=job-feed-db; DB_UID=10030
+HERE=/opt/job-feed; ETC=/etc/job-feed; SRV=/srv/job-feed; DISK=/var/lib/job-feed.img; DISK_GB=${DISK_GB:-20}; KEEP_GB=6; DB=job-feed-db; DB_UID=10030
 IMAGE=${IMAGE:-postgres:17-bookworm}; NODE_IMAGE=${NODE_IMAGE:-node:22-bookworm-slim}
 LIVE=${LIVE:-/etc/caddy/Caddyfile}; KEPT=${KEPT:-/opt/atshack-api/Caddyfile}; SNIP=${SNIP:-/etc/caddy/job-feed.caddy}; RELOAD=${RELOAD:-systemctl reload caddy}; PROBE=${PROBE:-https://api.atshack.com}
 UNITS="job-feed.service job-feed-db.service job-feed-refresh.service job-feed-refresh.timer"
@@ -39,8 +39,9 @@ setup() {
   install -d -m 700 $ETC; secret app; secret load; secret admin
   # its own 20 GB disk in one file: the list can fill that, never the server
   if [ ! -e $DISK ]; then
-    fallocate -l ${DISK_GB}G $DISK.part; chmod 600 $DISK.part; mkfs.ext4 -q -m 0 -L job-feed $DISK.part; mv $DISK.part $DISK
+    fallocate -l ${DISK_GB}G $DISK.part; chmod 600 $DISK.part; mkfs.ext4 -q -m 0 -E nodiscard -L job-feed $DISK.part; mv $DISK.part $DISK
   fi
+  fallocate -l ${DISK_GB}G $DISK || die "NOT ENOUGH ROOM: the list's disk cannot be kept free in full"      # mkfs and fstrim can give the reserved room back: taken again, every time
   cat > /etc/systemd/system/srv-job\\x2dfeed.mount <<M
 [Unit]
 Description=Jobs for you: its own disk
@@ -83,14 +84,17 @@ S
 }
 database() {
   docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull -q "$IMAGE" >/dev/null
-  if ! docker container inspect $DB >/dev/null 2>&1; then
-    docker create --name $DB --network none --restart no --user $DB_UID:$DB_UID --read-only --tmpfs /tmp:rw,nosuid,nodev,noexec,size=64m --shm-size 1g \
+  # made again when a setting below or the image has changed; the list itself is on its own disk and stays
+  local conf; conf=$(declare -f database | md5sum | cut -c1-12)-$(docker image inspect -f '{{.Id}}' "$IMAGE" | cut -c8-19)
+  if [ "$(docker container inspect -f '{{index .Config.Labels "conf"}}' $DB 2>/dev/null)" != "$conf" ]; then
+    systemctl stop job-feed-db.service 2>/dev/null || true; docker rm -f $DB >/dev/null 2>&1 || true
+    docker create --name $DB --label conf="$conf" --network none --restart no --user $DB_UID:$DB_UID --read-only --tmpfs /tmp:rw,nosuid,nodev,noexec,size=64m --shm-size 1g \
       --cap-drop ALL --security-opt no-new-privileges --pids-limit 200 --cpus 1.5 --cpu-shares 256 --memory 5g --memory-swap 5g --stop-timeout 60 \
       --log-driver json-file --log-opt max-size=5m --log-opt max-file=2 \
       -e POSTGRES_PASSWORD_FILE=/run/admin.pass -e POSTGRES_DB=feed -e 'POSTGRES_INITDB_ARGS=--auth-local=scram-sha-256 --auth-host=reject --data-checksums' -e PGDATA=/var/lib/postgresql/data/db \
       -v $SRV/pg:/var/lib/postgresql/data -v $SRV/socket:/var/run/postgresql -v $SRV/admin.pass:/run/admin.pass:ro "$IMAGE" \
       -c listen_addresses= -c max_connections=40 -c shared_buffers=1536MB -c effective_cache_size=4GB -c work_mem=24MB -c random_page_cost=1.1 -c jit=off \
-      -c wal_level=minimal -c max_wal_senders=0 -c max_wal_size=2GB -c checkpoint_completion_target=0.9 -c max_parallel_workers_per_gather=0 -c max_parallel_maintenance_workers=1 -c temp_file_limit=4GB \
+      -c wal_level=minimal -c max_wal_senders=0 -c max_wal_size=2GB -c checkpoint_completion_target=0.9 -c backend_flush_after=1MB -c max_parallel_workers_per_gather=0 -c max_parallel_maintenance_workers=1 -c temp_file_limit=4GB \
       -c log_min_messages=fatal -c log_min_error_statement=panic -c log_statement=none -c log_parameter_max_length_on_error=0 >/dev/null
   fi
   install -m 644 $HERE/app/server/job-feed/units/* /etc/systemd/system/; systemctl daemon-reload; systemctl enable -q --now job-feed-db.service
