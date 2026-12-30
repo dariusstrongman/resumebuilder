@@ -34,7 +34,7 @@
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
       var feed = false; try { feed = !!window.ATS_JOB_FEED && localStorage.getItem('atsJobFeed') === 'on'; } catch (e) {}   // "Jobs for you" was on at the last visit (assets/job-feed.js); the server is asked again
       if (feed) d.setAttribute('data-feed', '');
-      d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs');
+      d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^(feed(\/|$)|(check|answers)$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
       if (/^edit\/./.test(h)) { d.setAttribute('data-view', 'edit'); d.setAttribute('data-tab', 'resumes'); }
       try {
@@ -65,7 +65,7 @@
                 // Tabs work from the first paint, before any account data. The address (#jobs, #resumes, #plan, #settings) says which tab is open; #job/... is the page of one job, and #api the API part of Settings.
                 (function () {
                   var root = document.documentElement, list = document.getElementById('accountTabs'), all = [].slice.call(list.querySelectorAll('[role="tab"]')), tabs = all;
-                  function fromHash() { var h = location.hash.slice(1); return /^edit\//.test(h) ? root.getAttribute('data-tab') || 'resumes' : h === 'check' && root.hasAttribute('data-feed') ? 'feed' : h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs'; }
+                  function fromHash() { var h = location.hash.slice(1); return /^edit\//.test(h) ? root.getAttribute('data-tab') || 'resumes' : /^(check|answers)$/.test(h) && root.hasAttribute('data-feed') ? 'feed' : h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs'; }
                   function mark(name) {
                     root.setAttribute('data-tab', name);
                     tabs.forEach(function (t) { var on = t.dataset.tabName === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
@@ -82,7 +82,7 @@
                     var t = e.target.closest('[role="tab"]');
                     if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
-                    if (t.getAttribute('aria-selected') === 'true' && !/^#(job|feed|edit)\/|^#check$/.test(location.hash)) return;   // from one job, Jobs goes back to the list
+                    if (t.getAttribute('aria-selected') === 'true' && !/^#(job|feed|edit)\/|^#(check|answers)$/.test(location.hash)) return;   // from one job, Jobs goes back to the list
                     location.hash = t.getAttribute('href');
                   });
                   list.addEventListener('keydown', function (e) {
@@ -94,7 +94,7 @@
                   });
                   // Back, Forward, the Account menu and links in the page.
                   window.addEventListener('hashchange', function (e) {
-                    var job = /^#(job|feed|edit)\/|^#check$/.test(location.hash), back = /#(edit\/|check$)/.test(e.oldURL) || /#job\//.test(e.oldURL) && fromHash() === 'jobs';      // from one job to the list: it stands where it was left (assets/jobs-page.js)
+                    var job = /^#(job|feed|edit)\/|^#(check|answers)$/.test(location.hash), back = /#(edit\/|(check|answers)$)/.test(e.oldURL) || /#job\//.test(e.oldURL) && fromHash() === 'jobs';      // from one job to the list: it stands where it was left (assets/jobs-page.js)
                     show(fromHash());
                     if (job) return;
                     if (window.scrollY > 0 && !root.hasAttribute('data-job') && !back) window.scrollTo(0, 0);
@@ -107,7 +107,7 @@
 <div class="nav__act bar__act"><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");}}catch(e){}})();</script></div>
 </div></header>
 <section class="view" id="viewHost" aria-label="Resume editor" hidden></section>
-<section class="view view--check" id="applyHost" aria-label="Check your applications" hidden></section>
+<section class="view view--check" id="applyHost" aria-label="Your applications" hidden></section>
 <main class="account-main">
         <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
         <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
@@ -1343,7 +1343,7 @@
         function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
         var state = null; try { state = await ask({ action: 'status' }); } catch (e) {}
         if (!state || !state.ok ? !was : !state.on) return on(false);        // a visit without an answer keeps the tab only for someone who had it: the tab then says what failed
-        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230z'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230z'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
+        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230zb'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230zb'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
             host: document.getElementById('feedView'), ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
             text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, files: getFiles, names: function(d) { return ATSFileNames.forOrder(d); },
@@ -1355,15 +1355,10 @@
         });
         // Applying from here (assets/apply.js): off until window.ATS_APPLY holds the address of our apply server.
         if (window.ATS_APPLY && isPro && canUse && !jobStore.failed) try {
-            await new Promise(function(yes, no) { var j = document.createElement('script'); j.src = '/assets/apply.js?v=1230a'; j.onload = yes; j.onerror = no; document.head.append(j); });
-            applying = ATSApply.mount({ card: feed.line, view: document.getElementById('applyHost'), feed: { choices: feed.choices, make: feed.make }, store: jobStore, nameOf: ATSJobs.model.nameOf, say: say, onChange: function() { feed.redraw(); jobsPage.draw(); },
-                paper: function(node, x) { return ATSPaper.pages(node, x); },
-                call: async function(method, path, body) {
-                    var s = await sb.auth.getSession(), token = s.data && s.data.session && s.data.session.access_token;
-                    var r = await fetch(window.ATS_APPLY + '/' + path, { method: method, headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
-                    if (/\/resume$/.test(path) && r.ok) { var bytes = new Uint8Array(await r.arrayBuffer()), text = ''; for (var i = 0; i < bytes.length; i += 8192) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return { status: 200, pdf: btoa(text) }; }
-                    return { status: r.status, body: await r.json().catch(function() { return {}; }) };
-                } });
+            await Promise.all(['apply-calls', 'apply'].map(function(name) { return new Promise(function(yes, no) { var j = document.createElement('script'); j.src = '/assets/' + name + '.js?v=1230b'; j.onload = yes; j.onerror = no; document.head.append(j); }); }));
+            applying = ATSApply.mount({ card: feed.line, tray: feed.tray, view: document.getElementById('applyHost'), feed: { best: feed.best, again: feed.again }, store: jobStore, say: say, paint: feed.paint, onChange: function() { jobsPage.draw(); },
+                resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, paper: function(node, x) { return ATSPaper.pages(node, x); },
+                calls: ATSApplyCalls.make({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } }) });
         } catch (eApply) { applying = null; }
         on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();

@@ -1,4 +1,4 @@
-// matches.mjs (12-30): the first 200 jobs our own ranking gives three invented people near Dallas, as JSON, for measuring Autopilot. Local only.
+// matches.mjs (12-30): the first 200 jobs our own ranking gives three invented people near Dallas, as JSON, for measuring the apply forms. Local only.
 //   node scripts/job_feed/matches.mjs JOBS.ndjson OUTDIR
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { database } from './local.mjs';

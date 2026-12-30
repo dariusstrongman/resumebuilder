@@ -12,7 +12,7 @@ const PORT = +process.argv[2] || 4390, dir = at('.job-feed/pg'), jobs = at('.job
 console.log(existsSync(dir) ? 'opening the job list' : 'loading the job list, a few minutes the first time');
 const d = await database({ dir, jobs, only: (j) => j.state === 'TX' }); await d.on(true);
 PEOPLE.apply = { ...PEOPLE.pro, id: '00000000-0000-4000-8000-000000000007', resumes: PEOPLE.pro.resumes.map((r, i) => ({ ...r, id: '00000000-0000-4000-8000-00000000012' + i })) };
-const names = Object.keys(PEOPLE), words = { apply: 'Pro, applying from here, with a stand-in for our server: nothing is opened or sent', pro: 'Pro, store manager', free: 'Free, store manager', nurse: 'Pro, registered nurse', new: 'New account, nothing set yet', noresume: 'Free, no resume yet, warehouse' };
+const names = Object.keys(PEOPLE), words = { apply: 'Pro, applying from the dashboard, with a stand-in for our server: nothing is opened or sent', pro: 'Pro, store manager', free: 'Free, store manager', nurse: 'Pro, registered nurse', new: 'New account, nothing set yet', noresume: 'Free, no resume yet, warehouse' };
 const stub = applyStub(); stub.pdf = readFileSync('tests/papers/one-page.pdf');
 for (const [i, k] of names.entries()) {
   const p = PEOPLE[k]; await d.person(p); if (p.search) await d.ask(p.id, { action: 'save', prefs: p.search });

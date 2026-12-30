@@ -85,6 +85,9 @@ export async function answer(ctx, user, body) {
     return good(r.answer === 'found' ? { answer: 'found', job: show(r.best) } : r.answer === 'maybe' ? { answer: 'maybe', jobs: r.options.map(show) } : { answer: 'only' });
   }
 
+  // for one line in the list: up to three things the job asks for that are on the resume. Only for the jobs that are shown
+  const inShort = (j, s) => { const r = s && s.have && resumes.find((x) => x.id === s.resume); return { system: j.system || undefined, top: r ? result(ctx.check, j.needs, r.text).have.slice(0, 3) : undefined }; };
+
   if (act === 'list') {
     if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro });
     const pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL }), s = await scores(pool.jobs), levels = levelsOf(who.prefs.title), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0)), sort = body.sort === 'new' ? 'new' : 'best';
@@ -95,11 +98,11 @@ export async function answer(ctx, user, body) {
       // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
       const from = page * PAGE, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE), of = s.of;
       if (jobs.length < PAGE && pool.total > pool.jobs.length) { const older = (await rpc('job_feed_pool', { p_user: user, p_max: PAGE - jobs.length, p_skip: Math.max(from, pool.jobs.length) })).jobs, theirs = await scores(older); of = new Map([...of, ...theirs.of]); jobs = jobs.concat(older); }
-      return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { level: levelSays(levels, j.title) || undefined })), more: Math.max(0, pool.total - from - jobs.length) });
+      return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { level: levelSays(levels, j.title) || undefined, ...inShort(j, of.get(j.id)) })), more: Math.max(0, pool.total - from - jobs.length) });
     }
     // free: the first of the same order, picked once a day
     const ids = await rpc('job_feed_take', { p_user: user, p_best: order.map((j) => j.id), p_cap: who.free_per_day }), today = await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: ids }), theirs = await scores(today);
-    return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { level: levelSays(levels, j.title) || undefined, other: j.fits ? undefined : true })), more: pool.total - today.filter((j) => j.fits).length, free: who.free_per_day });
+    return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { level: levelSays(levels, j.title) || undefined, other: j.fits ? undefined : true, ...inShort(j, theirs.of.get(j.id)) })), more: pool.total - today.filter((j) => j.fits).length, free: who.free_per_day });
   }
 
   if (act === 'job' || act === 'check' || act === 'needs') {

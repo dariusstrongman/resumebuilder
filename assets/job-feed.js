@@ -7,7 +7,8 @@
  *   tailor({ job, posting, resume }), plan(), say(text, actions) }
  * feed.show(id)   the tab was opened; id: one job (phone)      feed.stale()   the resumes changed: ask again when it is next shown
  *
- * Our own server fills in the application (assets/apply.js, off until it is open). A job is Applied when the company confirmed it or the person says so.
+ * With assets/apply.js (off until our apply server is open) every job has a tick and Apply, and the same button then says how it stands. Without it: the plain link.
+ * A job is Applied when the company confirmed it or the person says so.
  * The employer's own text is not shown here, only our short facts and a link to it. All job text is untrusted: it goes in as text, never as HTML. */
 (function (root) {
   'use strict';
@@ -35,7 +36,8 @@
 
   function mount(o) {
     var host = o.host, list = null, open = 0, jobs = {}, sort = 'best', adding = false, editing = false, turn = 0, seen = false, picked = {}, sent = {}, note = {}, top = 0, wide = root.matchMedia(PHONE);
-    var head = el('div', 'jf-head'), line = el('div', 'jf-how'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, line, body, live);
+    var head = el('div', 'jf-head'), line = el('div', 'jf-how'), tray = el('div'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); tray.hidden = true; host.replaceChildren(head, line, body, live, tray);
+    function ap() { return o.apply && o.apply(); }
     var phone = function () { return wide.matches; }, promise = function () { return !!(o.promise && o.promise()); };   // may we say that applications are filled in?
 
     async function ask(body) {
@@ -53,7 +55,7 @@
     function broken(e) {
       if (e.why === 'off') { o.on(false); return; }
       head.replaceChildren(el('h1', '', 'Jobs for you'));
-      body.replaceChildren(box('The jobs did not load', e.why === 'sign-in' ? 'You were signed out. Sign in again to see them.' : 'Your search is safe. Check your connection and try again.', [button('submit-btn submit-btn--inline', 'Try again', function () { load(); })]));
+      body.replaceChildren(box('The jobs did not load', e.why === 'sign-in' ? 'You were signed out. Sign in again to see them.' : 'Your search is safe. Check your connection and try again.', [e.why === 'sign-in' ? (function () { var a = el('a', 'submit-btn submit-btn--inline', 'Sign in'); a.href = '/login.html'; return a; })() : button('submit-btn submit-btn--inline', 'Try again', function () { load(); }), e.why === 'sign-in' && button('jf-second', 'Try again', function () { load(); })]));
     }
     async function load() {
       var mine = ++turn; seen = true; body.setAttribute('aria-busy', 'true');
@@ -76,7 +78,7 @@
       try {
         for (var go = 0, r; go < 30; go++) { r = await ask({ action: 'list', sort: sort, page: (list.page || 0) + 1 }); if (!r.checking) break; }
         if (mine !== turn || r.checking) return; var here = {}; list.jobs.forEach(function (j) { here[j.id] = 1; });
-        list.page = r.page; list.more = r.more; list.jobs = list.jobs.concat(r.jobs.filter(function (j) { return !here[j.id]; })); draw(); var next = host.querySelectorAll('.jf-job')[had]; if (next) next.focus({ preventScroll: true });
+        list.page = r.page; list.more = r.more; var fresh = r.jobs.filter(function (j) { return !here[j.id]; }), at = document.createDocumentFragment(); list.jobs = list.jobs.concat(fresh); fresh.forEach(function (j) { at.append(rowOf(j)); }); btn.before(at); if (list.more > 0) { btn.disabled = false; btn.textContent = 'Show more (' + n(list.more) + ' left)'; } else btn.remove(); var next = host.querySelectorAll('.jf-job')[had]; if (next) next.focus({ preventScroll: true });
       } catch (e) { btn.disabled = false; btn.textContent = 'Not loaded. Try again'; } finally { adding = false; }
     }
 
@@ -130,36 +132,54 @@
       return add(c, el('span', '', t.length > 1 ? t[0] + ' + ' + (t.length - 1) + ' more' : t[0]), p.remote === 'only' ? el('span', '', 'Remote only') : el('span', '', p.place + ', ' + p.miles + ' miles'),
         p.pay ? el('span', '', money(+p.pay, p.pay_unit) + (p.pay_unit === 'hour' ? ' an hour' : '') + ' or more') : null, button('jf-change', 'Change', function () { form(list.prefs); }));
     }
-    function matched(j) {
+    // one short line: how much of what the job asks for is on the resume, and what
+    function fits(j) {
       if (sent[j.id]) return el('span', 'jf-m jf-m--yes', 'Applied');
       if (j.have === null || j.have === undefined) return j.few ? el('span', 'jf-m jf-m--few', 'Few details in this posting') : null;
-      return el('span', 'jf-m' + (j.have / j.total >= .75 ? ' jf-m--yes' : ''), j.have + ' of ' + j.total + ' matched');
+      var m = el('span', 'jf-m' + (j.have / j.total >= .75 ? ' jf-m--yes' : ''), j.have + ' of ' + j.total + ' matched');
+      return (j.top || []).length ? add(el('span', 'jf-why'), m, document.createTextNode(': ' + j.top.join(', '))) : m;
     }
+    function canTake(j) { return !!(ap() && list.pro && list.resumes.length && !sent[j.id] && ap().takes(j.system)); }
+    function forApply(j) { return { feed: j.id, title: j.title, company: j.company, place: where(j), pay: pay(j) || '', system: j.system, strong: j.total >= 4 && j.have / j.total >= .8 && !j.level, make: function (how) { return ready(j, how && how.resume); } }; }
     function rowOf(j) {
-      var b = button('jf-job', null, function () { choose(j.id, true); }); b.dataset.id = j.id; if (!phone()) b.setAttribute('aria-current', j.id === open ? 'true' : 'false');
-      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), el('span', 'jf-when', posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : '')));
-      return b;
+      var b = button('jf-job', null, function () { choose(j.id, true); }), quick = canTake(j) && ap().quick(j.system); b.dataset.id = j.id; if (!phone()) b.setAttribute('aria-current', j.id === open ? 'true' : 'false');
+      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed')), fits(j), add(el('span', 'jf-when'), quick ? el('span', 'jf-quick', 'Few questions') : null, document.createTextNode(posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : ''))));
+      if (!ap() || !list.pro) return b;
+      var r = el('div', 'jf-row'), t = el('label', 'jf-tick'), c = el('input'), go = button('jf-go', 'Apply', function () { if (ap().stand(j.id)) ap().open(j.id); else ap().press(forApply(j)); }); r.dataset.row = j.id; c.type = 'checkbox'; c.setAttribute('aria-label', 'Pick ' + j.title + ' at ' + j.company);
+      c.addEventListener('change', function () { if (!ap().tick(forApply(j), c.checked)) c.checked = false; }); add(r, add(t, c), b, go); how(r, j); return r;
     }
+    // how one row stands: only what is different is touched, so a press shows at once, however long the list is
+    function how(r, j) {
+      var s = ap().stand(j.id), can = canTake(j), c = r.querySelector('.jf-tick input'), go = r.querySelector('.jf-go'), words = s ? s.word : 'Apply', kind = s ? s.kind : '', on = ap().picked(j.id), label = s ? s.word + '. ' + j.title + ' at ' + j.company : 'Apply to ' + j.title + ' at ' + j.company;
+      if (go.textContent !== words) go.textContent = words; if (go.dataset.kind !== kind) go.dataset.kind = kind; if (go.getAttribute('aria-label') !== label) go.setAttribute('aria-label', label);
+      go.hidden = !s && !can; c.disabled = !!s || !can; c.parentNode.classList.toggle('is-off', c.disabled); if (c.checked !== on) c.checked = on;
+    }
+    function paint() {
+      if (!list || editing || !ap()) return; var by = {}; list.jobs.forEach(function (j) { by[j.id] = j; }); host.querySelectorAll('.jf-row').forEach(function (r) { var j = by[r.dataset.row]; if (j) how(r, j); });
+      var bar = host.querySelector('.jf-bar'), d = open && jobs[open] && jobs[open].data, s = open && ap().stand(open), now = s ? s.word + s.why : String(!!(d && canFill(d))); if (bar && d && by[open] && bar.dataset.now !== now) { var had = bar.contains(document.activeElement), url = link(d.job.url), fresh = actions(by[open], d, url, picked[open] || d.best); bar.replaceWith(fresh); if (had) { var f = fresh.querySelector('button,a'); if (f) f.focus({ preventScroll: true }); } }
+    }
+    // the first of the list that we can fill in, one for each company, close enough to their level
+    function best(limit) { var firms = {}; return !list ? null : !list.pro ? [] : list.jobs.filter(function (j) { var f = String(j.company).toLowerCase(); if (firms[f] || j.level || !j.total || j.have / j.total < .5 || !canTake(j) || ap().stand(j.id) || ap().picked(j.id)) return false; return firms[f] = true; }).slice(0, limit).map(forApply); }
     function draw() {
       if (!list || editing) return;
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title');
       add(wrap, el('h1', '', l.total ? many(l.total, 'job') + ' for you' : 'No jobs fit yet'), l.total && el('p', '', l.resumes.length ? 'Each one checked against your resume' : 'Add a resume to see how you match'));
       head.replaceChildren(wrap, chips(p));
       if (!shown.length) {
-        body.replaceChildren(box('Nothing fits this search today', 'The list is new every morning. A wider area or a shorter job title finds more.', [wider(p, 'submit-btn submit-btn--inline'), p.remote === 'no' && button('jf-second', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('jf-second', 'Change my search', function () { form(p); })])); return;
+        body.replaceChildren(box('Nothing fits this search today', 'The list is new every morning. A wider area or a shorter job title finds more.', [wider(p, 'submit-btn submit-btn--inline'), p.remote === 'no' && button('jf-second', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('jf-second', 'Change my search', function () { form(p); })])); if (ap()) ap().redraw(); return;
       }
       if (!shown.some(function (j) { return j.id === open; })) open = phone() ? 0 : shown[0].id;
       var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), side = el('div', 'jf-side'), card = el('div', 'jf-card jf-list'), one = el('section', 'jf-card jf-one'); one.setAttribute('aria-label', 'The job you picked');
       if (!l.resumes.length) { var a = el('a', 'jf-second', 'Add my resume'); a.href = '/tailor/'; side.append(add(el('div', 'jf-card jf-few'), el('b', '', 'No saved resume yet'), el('p', '', 'Save one and every job here shows what you already have for it.'), a)); }
       if (l.pro && l.resumes.length) {
         var pickS = el('div', 'jf-sort'); pickS.setAttribute('role', 'group'); pickS.setAttribute('aria-label', 'Sort the jobs');
-        [['best', 'Best match'], ['new', 'Newest']].forEach(function (x) { var b = button('', x[1], function () { if (sort === x[0]) return; sort = x[0]; open = 0; load().then(function () { var q = host.querySelector('.jf-sort [aria-pressed=true]'); if (q) q.focus(); }); }); b.setAttribute('aria-pressed', String(sort === x[0])); pickS.append(b); }); card.append(pickS);
+        [['best', 'Best match'], ['new', 'Newest']].forEach(function (x) { var b = button('', x[1], function () { if (sort === x[0]) return; sort = x[0]; open = 0; load().then(function () { var q = host.querySelector('.jf-sort [aria-pressed=true]'); if (q) q.focus(); }); }); b.setAttribute('aria-pressed', String(sort === x[0])); pickS.append(b); }); card.append(pickS); if (ap()) card.append(ap().chooser());
       }
       shown.forEach(function (j) { card.append(rowOf(j)); });
       if (l.pro && l.more > 0) card.append(button('jf-more', 'Show more (' + n(l.more) + ' left)', function () { more(this); }));
       if (!l.pro && l.more > 0) card.append(add(el('div', 'jf-lock'), el('b', '', n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), el('p', '', promise() ? 'See them all, with applications filled in for you.' : 'Free shows ' + l.free + ' a day. Pro shows them all.'), button('submit-btn', PRO, o.plan)));
       else if (l.total <= 3) card.append(add(el('div', 'jf-few'), el('b', '', 'Only ' + many(l.total, 'job') + (l.total === 1 ? ' fits' : ' fit') + ' right now'), el('p', '', 'The list is new every morning.'), wider(p, 'jf-second')));
-      side.append(card); add(g, side, one); body.replaceChildren(g); if (open) detail(one, open);
+      side.append(card); add(g, side, one); body.replaceChildren(g); g.classList.toggle('jf-grid--apply', !!(ap() && l.pro)); if (open) detail(one, open); if (ap()) ap().redraw();
     }
 
     // ================================================================ one job
@@ -224,7 +244,7 @@
     }
 
     // ================================================================ Tailor and Apply
-    function canFill(r) { return !!(o.apply && o.apply() && o.apply().takes(r.job)); }
+    function canFill(r) { return !!(ap() && ap().takes(r.job.system)); }
     function saved(url) { return o.store && o.store.jobs().filter(function (x) { return x.url && link(x.url) === url; })[0]; }
     function needs(j) { var d = jobs[j.id]; return d.words ? Promise.resolve(d.words) : ask({ action: 'needs', id: j.id }).then(function (a) { return d.words = a; }); }
     async function keep(j, url, resume) {        // one row in My jobs, made once
@@ -245,9 +265,12 @@
         try { if (pro && o.store) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), posting: (await needs(j)).posting, resume: resume || undefined }); } else await o.tailor({ posting: (await needs(j)).posting, resume: resume || undefined }); } catch (e) { o.say('That did not work. Try again.'); }
         b.disabled = false; b.textContent = words;
       }); }
+      var how = ap() && ap().stand(j.id); bar.dataset.now = how ? how.word + how.why : String(!!(url && pro && resume && o.store && canFill(r)));
+      if (how) return add(bar, add(el('div', 'jf-now'), el('b', 'ap__state ap__state--' + how.kind, how.word), el('span', '', how.why)), how.sent ? null : add(main, button(how.check ? 'submit-btn' : 'jf-second', how.check ? 'Look at it' : 'See your applications', function () { ap().open(j.id); })));
+      if (url && pro && resume && o.store && canFill(r)) return add(bar, add(main, button('submit-btn', 'Apply', function () { ap().press(forApply(j)); }), el('span', 'jf-small', 'We fill it in. You look it over and press Send.')), r.job.state === 'unknown' ? el('p', 'jf-small', 'Check it\u2019s still open: we could not tell from here.') : null);
       if (!url) add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()));
       else if (!pro) { add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()), out('jf-second', 'Open the application', url)); if (promise()) under.append(el('p', 'jf-small', 'Pro fills it in for you.')); }
-      else { var b = button('submit-btn', canFill(r) && resume && o.store ? 'Apply' : 'Open the application', function () { apply(b, under, j, r, url, resume); }); if (note[j.id] === 'taken') { b.disabled = true; b.textContent = 'Getting ready'; } add(main, b, tailorB('jf-second', 'Tailor it to this job first' + o.price()), el('span', 'jf-small', o.cost())); }
+      else { var b = button('submit-btn', 'Open the application', function () { root.open(url, '_blank', 'noopener'); note[j.id] = 'plain'; after(under, j, url, resume); if (o.store) keep(j, url, resume).catch(function () { o.say('The application is open. The job was not saved to My jobs yet.'); }); }); add(main, b, tailorB('jf-second', 'Tailor it to this job first' + o.price()), el('span', 'jf-small', o.cost())); }
       if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'Check it\u2019s still open: we could not tell from here.'));
       add(bar, main, under); if (note[j.id]) after(under, j, url, resume); return bar;
     }
@@ -257,47 +280,19 @@
       if (f.cover_pdf_base64) a.letter = { name: names.cover_letter.pdf, type: 'application/pdf', base64: f.cover_pdf_base64, text: f.cover_letter_text || '' };
       return a;
     }
-    async function forJob(j, r, url, resume) {
-      var m = r.matches.filter(function (x) { return x.resume === resume; })[0];
-      return packet({ id: await keep(j, url, resume), url: url, title: r.job.original || j.title, company: j.company }, resume, { place: where(j), match: m && m.total ? Math.round(100 * m.have.length / m.total) : 0 });
+    // everything for one application, made after the press: is the job still there, which resume, its row in My jobs, the file
+    async function ready(j, resume) {
+      var d = jobs[j.id] = jobs[j.id] || {}; if (!d.data) { d.data = await ask({ action: 'job', id: j.id }).catch(function (e) { delete jobs[j.id]; throw e.why === 'gone' ? new Error('closed') : e.why === 'sign-in' ? new Error('signed-out') : e; }); if (jobs[j.id] !== d) jobs[j.id] = d; }
+      var r = d.data, url = link(r.job.url), use = picked[j.id] || resume || r.best; if (r.job.state === 'closed' || !url) throw new Error('closed'); if (!use) throw new Error('resume');
+      var m = r.matches.filter(function (x) { return x.resume === use; })[0]; return packet({ id: await keep(j, url, use), url: url, title: r.job.original || j.title, company: j.company }, use, { place: where(j), match: m && m.total ? Math.round(100 * m.have.length / m.total) : 0 });
     }
-    async function apply(b, under, j, r, url, resume) {
-      if (canFill(r) && resume && o.store) {       // our server fills it in; the person checks it before it goes
-        b.disabled = true; b.textContent = 'Handing it over'; var no = ''; try { var c = choice(j, r, url); no = await o.apply().add(await forJob(j, r, url, resume), c); } catch (e) { no = 'That did not work. Nothing was sent.'; }
-        if (no) { b.disabled = false; b.textContent = 'Apply'; return o.say(no, null, true); } note[j.id] = 'taken'; draw(); return;
-      }
-      root.open(url, '_blank', 'noopener'); note[j.id] = 'plain'; after(under, j, url, resume);
-      if (o.store) keep(j, url, resume).catch(function () { o.say('The application is open. The job was not saved to My jobs yet.'); });
-    }
+    // one that was handed over before, from its row in My jobs
+    function again(row) { return function (how) { return packet({ id: row.id, url: row.url, title: row.title, company: row.company }, row.resumeId || (how && how.resume) || (o.resumes()[0] || {}).id, {}); }; }
     function after(under, j, url, resume) {
-      var how = note[j.id], d = el('div', 'jf-after');
-      if (how === 'taken') add(d, el('b', '', 'We are filling it in'), el('p', '', 'It shows up at the top of this page when it is ready to check. Nothing goes out before you press Send.'));
-      else {
-        add(d, el('b', '', 'The application is in a new tab'), add(el('p', '', o.store ? 'Send it there, then tell us here. ' : 'Send it there. '), out('', 'Open it again', url)));
-        if (o.store) d.append(add(el('div', 'jf-acts'), button('jf-second', 'Yes, I applied', async function () { var b = this; b.disabled = true; if (await applied(j, url, resume) === false) b.disabled = false; }), button('jf-plain', 'Not yet', function () { delete note[j.id]; d.remove(); })));
-      }
+      var d = el('div', 'jf-after');
+      add(d, el('b', '', 'The application is in a new tab'), add(el('p', '', o.store ? 'Send it there, then tell us here. ' : 'Send it there. '), out('', 'Open it again', url)));
+      if (o.store) d.append(add(el('div', 'jf-acts'), button('jf-second', 'Yes, I applied', async function () { var b = this; b.disabled = true; if (await applied(j, url, resume) === false) b.disabled = false; }), button('jf-plain', 'Not yet', function () { delete note[j.id]; d.remove(); })));
       under.replaceChildren(d);
-    }
-    // At most 2 jobs of one company, and one job in several towns once, unless the person wants the towns too (still 2 at most: we send no more to one company in 30 days).
-    async function choices(rules, limit, fillable, towns) {
-      var firms = {}, same = {};
-      for (var go = 0, r; go < 30; go++) { r = await ask({ action: 'list', sort: 'best' }); if (!r.checking) break; }
-      var plain = function (t) { return ' ' + String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; }, out = [];
-      for (var i = 0; r.pro && i < (r.jobs || []).length && out.length < limit; i++) {
-        var j = r.jobs[i]; if (j.level) continue;      // far from the level they look for: never picked for them
-        var match = j.total ? Math.round(100 * j.have / j.total) : 0; if (match < (rules.lowest || 0) || (rules.skip || []).some(function (x) { return x && plain(j.company).indexOf(plain(x)) >= 0; })) continue;
-        var d; try { d = await ask({ action: 'job', id: j.id }); } catch (e) { continue; } var url = link(d.job.url), title = plain(d.job.original || j.title); if (!url || !d.best || d.job.state === 'closed' || saved(url) || (fillable && !canFill(d))) continue;
-        if (rules.titles && rules.titles.length && !rules.titles.some(function (x) { return plain(x).trim().split(' ').every(function (w) { return title.indexOf(' ' + w + ' ') >= 0; }); })) continue;
-        if (rules.places && rules.places.length && !rules.places.some(function (x) { return plain(where(j)).indexOf(plain(x)) >= 0; })) continue;
-        var firm = plain(j.company), town = plain(j.place.split(',')[0]).trim(), one = firm + '|' + plain(title.replace(town ? ' ' + town + ' ' : /$^/, ' ').replace(/ (tx|ca|ny|fl|store|location) *$/, ' '));
-        if (same[one] && !towns) { same[one].also.push(where(j)); continue; } if ((firms[firm] = (firms[firm] || 0) + 1) > 2) continue;
-        jobs[j.id] = jobs[j.id] || { data: d }; var x = choice(j, d, url); same[one] = same[one] || x; out.push(x);
-      }
-      return out;
-    }
-    function choice(j, d, url) {
-      var mine = o.resumes().filter(function (r) { return r.id === d.best; })[0];
-      return { key: String(j.id), also: [], title: j.title, company: j.company, place: where(j), pay: pay(j) || '', strong: j.total >= 4 && j.have / j.total >= .8 && !j.level, fit: j.total ? j.have + ' of ' + j.total + ' matched' : '', resume: mine ? o.nameOf(mine) : '', make: function () { return forJob(j, d, url, d.best); } };
     }
     wide.addEventListener('change', function () { if (!editing) draw(); });
 
@@ -312,8 +307,8 @@
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
       stale: function () { seen = false; },
-      // for assets/apply.js: the best jobs we can fill in. Nothing is saved or handed over until one is made.
-      line: line, redraw: function () { if (list && !editing) draw(); }, choices: function (limit, towns) { return choices({}, limit, true, towns); }, make: function (x) { return x.make(); }
+      // for assets/apply.js: where it draws, and what it needs from the list
+      line: line, tray: tray, paint: paint, best: best, again: again
     };
   }
   root.ATSJobFeed = { mount: mount };
