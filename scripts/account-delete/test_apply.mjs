@@ -40,6 +40,7 @@ try {
   const gone = await ask(HERS, true); ok('deleted: every count is 0', gone.code === 0 && sum(gone.v) === 0, gone);
   ok('only her open page was closed', same(dropped, [[HERS, 'forget']]), dropped);
   { const r = await ask(HERS, true); ok('again: no harm', r.code === 0 && sum(r.v) === 0, r); }
+  if (both) { store.run('insert into applied (id, person, what) values (?, ?, ?)', 'broken', HERS, Buffer.from('x')); const r = await ask(HERS, true); ok('a damaged row in the list of applications does not block it', r.code === 0 && sum(r.v) === 0, r); }
   ok('the other person lost nothing', same((await ask(HIS, false)).v, his.v) && sum(his.v) === (both ? 40 : 17), his);
   if (both) { const at2 = store.all('select * from tallies'); ok('what stays has nobody in it', !JSON.stringify(at2).includes(HERS) && !JSON.stringify(at2).includes(box.mark(HERS, 'effort')), at2); }
   else { store.db.exec(`vacuum into '${at('practice.db').replace(/'/g, "''")}'`); const r = await ask(HIS, true); ok('an older server leaves the second queue: that is reported', r.code === 0 && r.v.jobs === 0 && r.v['beside jobs'] === 3 && r.v['beside efforts'] === 3 && r.v.now.both === false, r); }
