@@ -1,0 +1,95 @@
+--- a/extension/src-apply/apply/fill.js
++++ b/extension/src-apply/apply/fill.js
+@@ -91,9 +91,11 @@
+     const items = [];
+     const groups = new Map();
+     let section = '', home = null;
+-    for (const el of form.querySelectorAll(HEADING + ',input,select,textarea')) {
+-      if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) { section = oneLine(el.textContent).slice(0, 160); home = el.closest('[class*="education--container"],[class*="employment--container"]'); continue; }
++    for (const el of form.querySelectorAll([HEADING, 'input,select,textarea', site.controls].filter(Boolean).join())) {
++      const list = !!site.controls && el.matches(site.controls);   // a list the page made itself, with no input in it
++      if (!list && !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) { section = (site.heading || String)(oneLine(el.textContent).slice(0, 160)); home = el.closest('[class*="education--container"],[class*="employment--container"]'); continue; }
+       if (home && !home.contains(el)) { home = null; section = ''; }   // the school block ends, the company's own questions go on
++      if (list) { if (seen(el)) items.push({ el, kind: 'list', ask: questionOf(el), section, name: el.id }); continue; }
+       const type = el.type;
+       if (/^(hidden|submit|button|image|reset|search|password)$/.test(type) || el.getAttribute('aria-hidden') === 'true' || el.disabled || el.readOnly) continue;
+       if (type !== 'file' && type !== 'checkbox' && type !== 'radio' && !isPick(el) && !seen(el)) continue;
+@@ -192,6 +194,9 @@
+       case 'jobStartYear': return text(job?.start?.year);
+       case 'jobEndMonth': return job?.end?.month ? text(MONTHS[job.end.month - 1]) : null;
+       case 'jobEndYear': return text(job?.end?.year);
++      // one box for "MM/YYYY". Only with both parts known
++      case 'jobStart': return job?.start?.month ? text(String(job.start.month).padStart(2, '0') + '/' + job.start.year) : null;
++      case 'jobEnd': return job?.end?.month && !job.current ? text(String(job.end.month).padStart(2, '0') + '/' + job.end.year) : null;
+     }
+     return null;
+   }
+@@ -260,12 +265,13 @@
+   for (const type of ['input', 'change']) document.addEventListener(type, (event) => { if (event.isTrusted && event.target?.nodeType === 1) theirs.add(event.target); }, true);
+ 
+   const valueNow = (item) => site.value?.(item) ?? (item.kind === 'pick' ? picked(item.el) : item.kind === 'select' ? oneLine(item.el.selectedOptions[0]?.value ? item.el.selectedOptions[0].textContent : '') :
+-    item.kind === 'choice' ? item.all.filter((el) => el.checked).map((el) => oneLine(el.closest('label')?.textContent || el.value)).join(', ') : item.kind === 'file' ? [...item.el.files].map((file) => file.name).join(', ') : item.el.value.trim());
++    item.kind === 'choice' ? item.all.filter((el) => el.checked).map((el) => oneLine(el.closest('label')?.textContent || el.value)).join(', ') : item.kind === 'file' ? [...item.el.files].map((file) => file.name).join(', ') : (item.el.value || '').trim());
+   const digits = (value) => value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+ 
+   async function fillOne(item, want, key, me) {
+     const { el } = item;
+     if (site.fill) { const done = await site.fill(item, want, key, tools); if (done !== undefined) return done; }   // a control only this system has
++    if (item.kind === 'list') return false;
+     if (item.kind === 'pick') return choose(el, want, key === 'cityLine' ? me.city : key === 'school' ? want.text : '');
+     if (item.kind === 'select') {
+       const options = [...el.options].filter((option) => option.value && !option.disabled);
+@@ -313,7 +319,9 @@
+       items = collect(form);
+       const plan = [];
+       const used = new Set();   // a second "Phone" further down is usually someone else's
+-      for (const item of items) {
++      const met = new Set();
++      const pass = async (now_) => { for (const item of now_) {
++        met.add(item.el.id || item.el);
+         const what = decide(item);
+         if (/^(first|last|full|email|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
+         if (done.has(what.key) && item.kind === 'file') continue;
+@@ -325,14 +333,40 @@
+           if (item.kind !== 'pick' && item.kind !== 'select' && !theirs.has(item.el) && valueNow(item) === want.text) put(item.el, '');
+         } else if (want && now) { plan.push({ item, want, key: what.key }); continue; }
+         report.left.push({ label: item.label, why: what.never || '', open: !!what.open, required: item.required, el: item.el, item, byPage: !!valueNow(item) && !theirs.has(item.el) });
+-      }
++      } };
++      await pass(items);
++      await wait(150);
++      await pass(collect(form).filter((item) => !met.has(item.el.id || item.el)));   // questions the page added after an answer
+       // read it all back once the page has settled: a field that did not keep its value is the person's
+       await wait(700);
++      // a page that built its form again has new boxes: find ours by name and question, and fill those once
++      const place = form.isConnected ? form : site.form?.() || form, fresh = collect(place);
++      const twin = (item) => fresh.find((each) => each.name === item.name && each.ask === item.ask && each.kind === item.kind);
++      for (const each of plan) if (!each.item.el.isConnected && twin(each.item)) each.item = { ...each.item, el: twin(each.item).el, all: twin(each.item).all };
++      for (const each of report.left) if (!each.el.isConnected && twin(each.item)) { each.item = twin(each.item); each.el = each.item.el; each.byPage = !!valueNow(each.item) && !theirs.has(each.el); }
++      for (const each of [...report.filled]) {   // a file that is gone is the person's. Not sent up twice
++        const slot = fresh.find((item) => item.kind === 'file' && decide(item).key === each.key);
++        if (!slot || slot.el.files.length || oneLine((slot.el.closest('[role="group"],.application-question,.field-wrapper') || slot.el.parentElement).textContent).includes(each.value) || each.el.isConnected) continue;
++        report.filled.splice(report.filled.indexOf(each), 1);
++        report.left.push({ label: slot.label, why: '', open: false, required: slot.required, el: slot.el, item: slot });
++      }
+       for (const { item, want, key } of plan) {
+         if (item.el.isConnected && !check(item, want, key) && !theirs.has(item.el)) await fillOne(item, want, key, me).catch(() => false);
+         if (item.el.isConnected && check(item, want, key)) report.filled.push({ key, label: item.label, value: valueNow(item), el: item.el });
+-        else report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item });
++        else report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item, byPage: !!valueNow(item) && !theirs.has(item.el) });
+       }
++      // once more just before the page is left: what is no longer there is the person's again. Never typed in twice
++      report.again = async () => {
++        const found = collect(place.isConnected ? place : site.form?.() || place);
++        for (const { item, want, key } of plan) {
++          const at = report.filled.findIndex((each) => each.el === item.el);
++          const same_ = item.el.isConnected ? item : found.find((each) => each.name === item.name && each.ask === item.ask);
++          if (at < 0 || (same_ && check(same_, want, key))) continue;
++          report.filled.splice(at, 1);
++          report.left.push({ label: item.label, why: '', open: false, required: item.required, el: same_?.el || item.el, item: same_ || item });
++        }
++        return report;
++      };
+     } finally {
+       window.removeEventListener('submit', stop, true);
+     }

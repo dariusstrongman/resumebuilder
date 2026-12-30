@@ -1,0 +1,17 @@
+{
+"jazzhr-01": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile"],
+"jazzhr-02": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave"],
+"jazzhr-03": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "highestEducation", "leave", "leave", "leave", "leave", "leave"],
+"jazzhr-04": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave"],
+"jazzhr-05": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "highestEducation", "leave", "leave", "leave", "leave", "leave", "leave"],
+"jazzhr-06": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "leave"],
+"jazzhr-07": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "leave", "country", "leave", "leave", "leave", "leave", "highestEducation", "field", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"jazzhr-08": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile"],
+"jazzhr-09": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"jazzhr-10": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"jazzhr-11": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave"],
+"jazzhr-12": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile"],
+"jazzhr-13": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "leave", "leave", "leave"],
+"jazzhr-14": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"jazzhr-15": ["first", "last", "email", "phone", "leave", "city", "state", "leave", "resumeFile"]
+}
