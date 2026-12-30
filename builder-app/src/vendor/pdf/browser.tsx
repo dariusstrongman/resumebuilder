@@ -1,6 +1,8 @@
 import { housePageTarget } from "../../page-choice";
 import { normalizeRenderDates } from "../../render-dates";
-import { houseLayouts, housePresetOrder } from "../../house-layouts";
+import { fitHouse, pageFills } from "../../house/fit";
+import { houseModel, longHeadings } from "../../house/blocks";
+import { houseLayouts, type HouseChoice } from "../../house/spec";
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import type { ResumeRenderOptions } from "./context";
 import type { PageMap } from "./page-map";
@@ -21,6 +23,8 @@ export type CreateResumePdfBlobOptions = {
 	renderOptions?: ResumeRenderOptions | undefined;
 	/** Receives the header, section and item boxes of this render (see `page-map.ts`). */
 	onPageMap?: ((pageMap: PageMap) => void) | undefined;
+	/** The size the ATSHack look was drawn at, so the Word file uses the same one. */
+	onHouse?: ((choice: HouseChoice) => void) | undefined;
 	/**
 	 * Receives the characters no font in the resume could draw (`"₹" (U+20B9)`), which print as "?"; empty when
 	 * Forme didn't name them. Not called when every character rendered.
@@ -59,6 +63,7 @@ export const preloadResumePdf = (data: ResumeData, fontMirrorUrl?: string) => {
 
 export const createResumePdfBlob = async ({
 	onPageMap,
+	onHouse,
 	onLostCharacters,
 	...input
 }: CreateResumePdfBlobOptions): Promise<Blob> => {
@@ -66,50 +71,28 @@ export const createResumePdfBlob = async ({
 	const ready = Promise.all([loadEngine(), loadFontPreparer()]);
 	// A failed engine download surfaces from the render; this only keeps it from being reported unhandled.
 	ready.catch(() => undefined);
-	let result = await renderResume(
-		{
-			renderSerializedDocWithLayout: async (document) => {
-				await ready;
-				return forme.renderSerializedDocWithLayout(document);
-			},
-			prepareFont: async (bytes, text) => (await ready)[1](bytes, text),
+	const engineOf = {
+		renderSerializedDocWithLayout: async (document: Record<string, unknown>) => {
+			await ready;
+			return forme.renderSerializedDocWithLayout(document);
 		},
-		{ ...input, data },
-	);
-    if (data.metadata.template === "atshack") {
-      // The same nine house presets as resume-core. Fitting never cuts the user's writing.
-      const extent = (r: typeof result) => {
-        const pages = r.layout.pages;
-        const p = pages[pages.length - 1];
-        let bottom = 0;
-        const visit = (e: (typeof p.elements)[number]) => {
-          if (e.kind === "Text") bottom = Math.max(bottom, e.y + e.height);
-          for (const c of e.children) visit(c);
-        };
-        for (const e of p.elements) visit(e);
-        return { pages: pages.length, fill: (bottom - 54) / (p.height - 108) };
-      };
-      // PAGE_CHOICE (12-10 rule, 12-21 fix): the person's page pick decides the target, 1 page unless 2 pages was picked.
-      // It used to be "however many pages the first render took", so a long import was spread out to 2 pages on a 1-page pick.
-      const wanted = housePageTarget(input.data);
-      let thin: typeof result | undefined;
-      for (const index of housePresetOrder(wanted)) {
-        const preset = houseLayouts[index];
-        data.metadata.typography.body.fontSize = preset.body;
-        data.metadata.typography.body.lineHeight = preset.lh;
-        const candidate = await renderResume({
-          renderSerializedDocWithLayout: async document => { await ready; return forme.renderSerializedDocWithLayout(document); },
-          prepareFont: async (bytes, text) => (await ready)[1](bytes, text),
-        }, { ...input, data, renderOptions: { ...input.renderOptions, houseLayout: index } });
-        const e = extent(candidate);
-        // 2 pages picked: a second page with only a few lines on it reads worse than one full page, so it is kept only as
-        // the fallback while tighter presets are tried for a clean 1 page (the page note then says there is not enough for two).
-        if (wanted === 2 && e.pages === 2 && e.fill < 0.15) { thin ??= candidate; continue; }
-        if (e.pages <= wanted) { result = candidate; thin = undefined; break; }
-        if (index === 8) result = candidate; // nothing fit: the tightest one, and the page note says how far over it is
-      }
-      if (thin) result = thin;
-    }
+		prepareFont: async (bytes: Uint8Array, text: string) => (await ready)[1](bytes, text),
+	};
+	const draw = (more: Partial<ResumeRenderOptions> = {}) =>
+		renderResume(engineOf, { ...input, data, renderOptions: { ...input.renderOptions, ...more } });
+	let result: Awaited<ReturnType<typeof renderResume>>;
+	if (data.metadata.template === "atshack") {
+		// Fitting never cuts the user's writing. The Word file is drawn with the same choice (house/docx.ts).
+		const model = houseModel(data, data.metadata.layout.pages.flatMap((page) => page.main)),
+			wide = data.metadata.page.format === "a4" ? 595.28 : 612;
+		const fitted = await fitHouse((house) => draw({ house }), housePageTarget(input.data), (index) => longHeadings(model, houseLayouts[index], wide));
+		result = fitted.result;
+		onHouse?.(fitted.choice);
+	} else {
+		result = await draw();
+		// A job moves to the next page whole; when that would leave a hole on page 1, it may stand on both pages.
+		if (result.pageMap.pages.length > 1 && pageFills(result)[0] < 0.7) result = await draw({ splitEntries: true });
+	}
 
 	assertPdfFonts(result, input.fontMirrorUrl);
 	const { pdf, pageMap, warnings } = result;

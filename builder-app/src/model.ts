@@ -30,7 +30,7 @@ export function blankResume(): ResumeData {
   data.metadata.layout.pages = [
     {
       fullWidth: true,
-      main: ["summary", "experience", "education", "skills"],
+      main: ["summary", "experience", "skills", "education"],
       sidebar: [],
     },
   ];

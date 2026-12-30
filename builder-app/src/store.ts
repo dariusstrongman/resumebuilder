@@ -13,6 +13,8 @@ export type JourneyState = {
   bulletIndex: number;
   lookChosen?: boolean;
   jobDateInputs?: Record<string, [start: string, end: string]>;
+  /** Every line of a bullet is its own bullet (since 12-30). Missing: an older draft that is mended once when it opens. */
+  bulletsSplit?: boolean;
   complete?: boolean;
   source?: "import";
   sortedOnDevice?: boolean;
@@ -20,6 +22,8 @@ export type JourneyState = {
   readFellBack?: boolean;
 };
 export type ResumePatch = {
+  /** Only for a copy that was not edited just now (read from the account): when it was. */
+  updatedAt?: string;
   hasSavedChanges?: boolean;
   name?: string;
   data: ResumeData;
@@ -28,6 +32,8 @@ export type ResumePatch = {
   pendingRemoteId?: string;
   syncPending?: boolean;
   remoteUserId?: string;
+  /** When the account copy this draft was last in step with was saved; a different one there means another device saved since. */
+  remoteSavedAt?: string;
 };
 export type ResumeListing = {
   id: string;
@@ -40,6 +46,7 @@ export type SavedResume = {
   hasSavedChanges?: boolean;
   syncPending?: boolean;
   remoteUserId?: string;
+  remoteSavedAt?: string;
   journey?: JourneyState;
   remoteId?: string;
   pendingRemoteId?: string;
@@ -48,6 +55,9 @@ export type SavedResume = {
   data: ResumeData;
   updatedAt: string;
 };
+/** Why a resume is only on this device right now. The first two can simply be tried again; the last two need a choice. */
+export type SaveIssue = "failed" | "signed-out" | "newer-copy" | "other-account";
+export type SaveChoice = "retry" | "keep-mine" | "use-account-copy" | "copy-to-my-account";
 export interface ResumeStore {
   load(id: string): Promise<SavedResume | null>;
   save(id: string, patch: ResumePatch): Promise<void>;
@@ -56,6 +66,10 @@ export interface ResumeStore {
   signedIn?: () => boolean;
   subscribe?: (listener: () => void) => () => void;
   flush?: () => Promise<void>;
+  /** What keeps this resume from being saved to the account, if anything. */
+  issue?: (id: string) => SaveIssue | undefined;
+  /** Carries out what the person picked. True: this device now holds the account copy, so the page must open it again. */
+  resolve?: (id: string, choice: SaveChoice) => Promise<boolean>;
   /** Supabase access token of the signed-in member, for the server-side Pro check. Guests have none. */
   accessToken?: () => Promise<string | undefined>;
   /** Deletes a resume everywhere this store keeps it and returns what is needed to put it back exactly. */
@@ -123,7 +137,7 @@ export class LocalResumeStore implements ResumeStore {
       id,
       name,
       data: enforceResumeStyle(parseResumeData(patch.data)),
-      updatedAt: new Date().toISOString(),
+      updatedAt: patch.updatedAt ?? new Date().toISOString(),
     };
     this.storage.setItem(prefix + id, JSON.stringify(record));
   }

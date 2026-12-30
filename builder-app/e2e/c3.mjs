@@ -156,14 +156,14 @@ try {
         .getByRole("button", { name: "Experienced professional", exact: true })
         .click();
       assert.equal(
-        await page.getByText("Step 1 of 9", { exact: true }).count(),
+        await page.getByText("Step 1 of 8", { exact: true }).count(),
         1,
       );
     },
   );
   let enabledStyle;
   for (let step = 1; step <= 9; step++) {
-    await page.getByText(`Step ${step} of 9`, { exact: true }).waitFor();
+    await page.getByText(`Step ${step > 4 ? step - 1 : step} of 8`, { exact: true }).waitFor();
     if (step === 3) {
       await page
         .getByLabel("Job title you want (optional)", { exact: true })
@@ -171,7 +171,7 @@ try {
     }
     if (step === 4) {
       await page
-        .getByRole("button", { name: "Add another job", exact: true })
+        .getByRole("button", { name: /^Add (a|another) job$/ })
         .click();
       await page.getByLabel("Job title", { exact: true }).fill("Coordinator");
       await page.getByLabel("Start date", { exact: true }).fill("Jan 2023");
@@ -537,7 +537,7 @@ try {
           bulletIndex: 0,
         });
         await page
-          .getByText(`Step ${step + 1} of 9`, { exact: true })
+          .getByText(`Step ${step} of 8`, { exact: true })
           .waitFor();
         const panel = await box(page.locator(".journey-live"));
         assert(

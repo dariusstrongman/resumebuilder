@@ -1,17 +1,23 @@
 import "./source-loader.mjs";
-// REAL pay flow against the test copy of the n8n workflow and Stripe TEST mode. Driven by _tools/atshack_builder_pay_check.py.
+// REAL pay flow against the test copy of the n8n workflow and Stripe TEST mode. Driven by _tools/n8n_v2/builder_pay_copy_test.py
+// (a throwaway copy of the live pay workflow; its address comes in PAY_ENDPOINT).
 //   PART=paid   seed -> Pay $1 -> Stripe test card -> back -> Paid -> PDF -> refresh -> Word; cancel path; replay on another resume
 //   PART=pro    signed-in member (PAY_QA_SESSION in env, never printed): expects PRO=1 "Included with Pro" or PRO=0 the $1 dialog
 // Prints one JSON result line per step: {"step":..,"ok":true|false,"note":..}. Screenshots go to OUT.
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { launchBrowser } from "./browser.mjs";
 import { serveBuilder } from "./server.mjs";
 const PART = process.env.PART || "paid";
+if (!process.env.PAY_ENDPOINT) throw new Error("PAY_ENDPOINT is required: run _tools/n8n_v2/builder_pay_copy_test.py");
 const OUT = process.env.OUT;
 await mkdir(OUT, { recursive: true });
 process.env.CAPTURE_PORT = process.env.CAPTURE_PORT || "8123";
 const server = await serveBuilder();
 const browser = await launchBrowser();
+// LOOK=atshack: the PDF is free there, so the payment is for the Word file.
+const LOOK = process.env.LOOK || "modern";
+const PRICE = LOOK === "atshack" ? "Word is $1, one time." : "$1 · PDF + Word";
+const PAY = LOOK === "atshack" ? "Word, $1" : "Pay $1 and download";
 const results = [];
 const step = (name, ok, note = "") => {
   results.push({ step: name, ok, note });
@@ -20,6 +26,7 @@ const step = (name, ok, note = "") => {
 const { sampleResume } = await import("../src/sample-resume.ts");
 async function seed(page, id, name, who) {
   const data = sampleResume();
+  data.metadata.template = LOOK;
   data.basics.name = who;
   await page.evaluate(
     ({ id, name, data }) =>
@@ -80,7 +87,7 @@ try {
       acceptDownloads: true,
     });
     // 12-12: the live checkout stays on; test runs use the TEST copy of the pay workflow
-    await context.route("**/webhook/builder-pay-v2", (route) => route.continue({ url: "https://n8n.stromation.com/webhook/builder-pay-v2-test" }));
+    await context.route("**/webhook/builder-pay-v2", (route) => route.continue({ url: process.env.PAY_ENDPOINT }));
     const page = await context.newPage();
     current = page;
     const calls = [];
@@ -115,9 +122,34 @@ try {
         const bytes = await readBytes(await wait);
         step(tag("pro member: included with Pro, no payment, PDF downloads"), bytes.subarray(0, 4).toString() === "%PDF" && calls.includes("verify_session+token") && !calls.includes("create_session"), `${bytes.length} bytes; calls=${calls.join(",")}`);
       } else {
-        await dialog.getByText("$1 · PDF + Word").waitFor({ timeout: 30000 });
+        await dialog.getByText(PRICE).waitFor({ timeout: 30000 });
         await shot("not-pro-dialog");
         step(tag("signed-in member without Pro still sees the $1 dialog (server was asked with the member token)"), calls.includes("verify_session+token"), `calls=${calls.join(",")}`);
+      }
+      await context.close();
+      continue;
+    }
+    if (PART === "cancel") {
+      // 12-29: one run in three came back from a cancelled checkout to an empty page; ten returns must all paint
+      await page.goto(base);
+      const id = crypto.randomUUID();
+      await seed(page, id, "Cancel check", "Cal Cancel");
+      for (let n = 1; n <= 10; n++) {
+        await page.goto(base + `#/r/${id}`);
+        await page.reload();
+        await page.getByRole("button", { name: "Download", exact: true }).click();
+        await page.getByRole("dialog").getByRole("button", { name: PAY }).click();
+        await page.waitForURL(/checkout\.stripe\.com/, { timeout: 60000 });
+        await page.waitForLoadState("domcontentloaded");
+        const link = page.locator("[data-testid='business-link'], a:has-text('Back'), a[href*='pay_cancel']").first();
+        await link.waitFor({ timeout: 30000 });
+        await link.click();
+        await page.waitForURL(/127\.0\.0\.1:8123\/builder\//, { timeout: 60000 });
+        await page.getByText("Checkout cancelled").waitFor({ timeout: 30000 });
+        await page.waitForTimeout(1500);
+        const frames = await page.evaluate(() => Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))), new Promise((r) => setTimeout(() => r(false), 3000))]));
+        const picture = await page.screenshot({ path: `${OUT}/cancel-${width}-${n}.png` });
+        step(tag(`return ${n} from a cancelled checkout paints the page`), frames && picture.length > 25000, `${picture.length} bytes, frames ${frames}`);
       }
       await context.close();
       continue;
@@ -129,11 +161,11 @@ try {
     await page.goto(base + `#/r/${R1}`);
     await page.getByRole("button", { name: "Download", exact: true }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByText("$1 · PDF + Word").waitFor({ timeout: 30000 });
+    await dialog.getByText(PRICE).waitFor({ timeout: 30000 });
     const text = await dialog.innerText();
     step(tag("dialog says $1 · PDF + Word, no test wording"), !/testing|not connected|free while/i.test(text), text.replace(/\s+/g, " ").slice(0, 120));
     await shot("1-dialog");
-    await dialog.getByRole("button", { name: "Pay $1 and download" }).click();
+    await dialog.getByRole("button", { name: PAY }).click();
     await stripePay(page);
     await page.waitForURL(/127\.0\.0\.1:8123\/builder\//, { timeout: 90000 });
     await dialog.getByText("Payment confirmed. Your resume is ready to download.").waitFor({ timeout: 40000 });
@@ -147,21 +179,18 @@ try {
     await dialog.getByRole("button", { name: "Download PDF" }).click();
     let bytes = await readBytes(await wait);
     step(tag("PDF unlocked and downloads"), bytes.subarray(0, 4).toString() === "%PDF", `${bytes.length} bytes`);
+    await writeFile(`${OUT}/paid-${width}.pdf`, bytes);
     await page.reload();
     await page.getByRole("button", { name: "Download", exact: true }).click();
     await dialog.getByText("Payment found. PDF and Word are unlocked for this resume.").waitFor({ timeout: 40000 });
     step(tag("refresh after paying still unlocks via the confirmed session"), true, "dialog says payment was found after reload");
     await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
-    await page.getByLabel("Download format", { exact: true }).selectOption("DOCX").catch(async () => {
-      await page.getByRole("button", { name: "More", exact: true }).click();
-      await page.getByLabel("Mobile download format", { exact: true }).selectOption("DOCX");
-      await page.keyboard.press("Escape");
-    });
     await page.getByRole("button", { name: "Download", exact: true }).click();
     wait = page.waitForEvent("download", { timeout: 60000 });
-    await page.getByRole("dialog").getByRole("button", { name: "Download DOCX" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Download Word" }).click();
     bytes = await readBytes(await wait);
     step(tag("Word unlocked with the same payment"), bytes.subarray(0, 2).toString() === "PK", `${bytes.length} bytes`);
+    await writeFile(`${OUT}/paid-${width}.docx`, bytes);
     // ---- replay: the same paid session cannot unlock another resume
     const R3 = crypto.randomUUID();
     await seed(page, R3, "Replay check", "Rae Replay");
@@ -169,7 +198,7 @@ try {
     await page.goto(base + `#/r/${R3}`);
     await page.reload();
     await page.getByRole("button", { name: "Download", exact: true }).click();
-    await page.getByRole("dialog").getByText("$1 · PDF + Word").waitFor({ timeout: 30000 });
+    await page.getByRole("dialog").getByText(PRICE).waitFor({ timeout: 30000 });
     step(tag("a paid session copied onto another resume does NOT unlock it"), true, "server answered locked");
     await shot("3-replay-locked");
     await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
@@ -179,7 +208,7 @@ try {
     await page.goto(base + `#/r/${R2}`);
     await page.reload();
     await page.getByRole("button", { name: "Download", exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Pay $1 and download" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: PAY }).click();
     await page.waitForURL(/checkout\.stripe\.com/, { timeout: 60000 });
     await page.waitForLoadState("domcontentloaded");
     await shot("4-stripe-page");
@@ -191,7 +220,7 @@ try {
     await shot("5-cancelled");
     const nm = await page.evaluate((id) => JSON.parse(localStorage.getItem("atshack.builder." + id)).data.basics.name, R2);
     await page.getByRole("button", { name: "Download", exact: true }).click();
-    await page.getByRole("dialog").getByText("$1 · PDF + Word").waitFor({ timeout: 30000 });
+    await page.getByRole("dialog").getByText(PRICE).waitFor({ timeout: 30000 });
     step(tag("cancelled checkout returns to the editor, resume intact, still locked"), nm === "Cal Cancel" && !page.url().includes("pay_cancel"), nm);
     step(tag("server calls seen"), calls.includes("create_session") && calls.filter((c) => c === "verify_session").length >= 2, calls.join(","));
     await context.close();

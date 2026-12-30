@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230a';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230a';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230d';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230d';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -618,7 +618,7 @@ function chooseIncoming(checked, graded) {
     }
   }
 
-  if (graded) window._checkoutSource = 'grader';
+  if (graded || incoming.source === 'builder') window._checkoutSource = incoming.source;
   if (incoming.mode !== 'cleanup' || graded) {
     select(`[name="resumeMode"][value="${incoming.mode === 'cleanup' ? 'cleanup' : 'tailor'}"]`).checked = true;
     window.applyModeUI();

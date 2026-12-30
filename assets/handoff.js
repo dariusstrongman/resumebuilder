@@ -212,7 +212,7 @@
 
     banner.hidden = !carried;
     bar.hidden = !carried || (!carried.resume && !carried.job);
-    if (carried?.source === 'grader') window._checkoutSource = 'grader';
+    if (['grader', 'builder'].includes(carried?.source)) window._checkoutSource = carried.source;
     syncHandoff();
     if (incoming && carried) {
       if (window.getResumeMode() === 'tailor' && !carried.job) job.focus();
@@ -275,11 +275,11 @@
     }
     if (workspace) {
       window.ATSHandoffMode = incoming?.mode || saved?.mode;
-      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261230a');
+      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261230d');
       startWorkspaceCheckout(form, !!incoming && !!incoming.email);
     }
     if (!incoming) {
-      const { restoreWorkspaceResult } = await import('./tailor-progress.js?v=20261230a');
+      const { restoreWorkspaceResult } = await import('./tailor-progress.js?v=20261230d');
       restoreWorkspaceResult();
       const inline = session.get('atshack:tailor:inline-result');
       if (inline && !document.querySelector('.tailor-progress')) window.showResult(inline);

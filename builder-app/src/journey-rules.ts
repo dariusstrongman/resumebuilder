@@ -62,6 +62,10 @@ export function applyCareerStage(data: ResumeData, stage: CareerStage) {
   page.main = order;
 }
 
+/** What the counter shows: adding jobs (3) and writing about them (4) are one step, so it is always "of 8". */
+export const JOURNEY_STEPS = 8;
+export const journeyStepNumber = (step: number) => (step <= 3 ? step + 1 : step);
+
 export function journeyStepOrder(jobCount: number): number[] {
   const steps = [0, 1, 2, 3, 4, 5, 6, 7, 8];
   return jobCount > 0 ? steps : steps.filter((step) => step !== 4);

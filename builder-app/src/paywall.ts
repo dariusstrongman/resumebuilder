@@ -55,6 +55,29 @@ export const rememberTailorSession = (resumeId: string, sessionId: string) =>
   localStorage.setItem(TAILOR_PREFIX + resumeId, sessionId);
 export const forgetTailorSession = (resumeId: string) =>
   localStorage.removeItem(TAILOR_PREFIX + resumeId);
+/** Which resumes the server called open last time. It only decides whether a price is SHOWN; every paid file still asks the server. */
+const OPEN_PREFIX = "atshack.open.";
+const rememberOpen = (resumeId: string, open: boolean) => {
+  try {
+    if (open) localStorage.setItem(OPEN_PREFIX + resumeId, "1");
+    else localStorage.removeItem(OPEN_PREFIX + resumeId);
+  } catch {
+    /* no storage: the price shows, and the dialog still asks the server */
+  }
+};
+export function looksCovered(resumeId: string): boolean {
+  if (typeof localStorage === "undefined") return false;
+  try {
+    return Boolean(
+      localStorage.getItem(OPEN_PREFIX + resumeId) ||
+        paidSession(resumeId) ||
+        tailorSession(resumeId) ||
+        JSON.parse(localStorage.getItem("atsPlan") || "{}")?.pro === true,
+    );
+  } catch {
+    return false;
+  }
+}
 /** Reasons that mean the Tailor payment can never unlock this resume (a transient bind_failed is not one). */
 const TAILOR_DEAD = new Set([
   "already_used",
@@ -99,6 +122,7 @@ export async function verifyAccess(
     json.source === "tailor" || json.source === "pack"
       ? json.source
       : undefined;
+  rememberOpen(resumeId, json.unlocked === true && via === "paid");
   return { unlocked: json.unlocked === true, via, source };
 }
 
@@ -147,6 +171,7 @@ export async function usePackCredit(
     json.source === "tailor" || json.source === "pack"
       ? json.source
       : undefined;
+  if (json.unlocked === true && via === "paid") rememberOpen(resumeId, true);
   return {
     unlocked: json.unlocked === true && via !== null,
     via,
@@ -188,6 +213,7 @@ export async function useCode(
   const via = json.via === "pro" || json.via === "paid" ? json.via : null;
   const source =
     json.source === "tailor" || json.source === "pack" ? json.source : undefined;
+  if (json.unlocked === true && via === "paid") rememberOpen(resumeId, true);
   return {
     unlocked: json.unlocked === true && via !== null,
     via,

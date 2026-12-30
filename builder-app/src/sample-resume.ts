@@ -74,17 +74,19 @@ function buildSample(): ResumeData {
   data.sections.skills.items = [
     {
       ...createEntry("skills"),
-      name: "Skills",
+      name: "Operations",
       keywords: [
         "Scheduling",
-        "Customer service",
-        "Record keeping",
-        "Microsoft Excel",
-        "Google Workspace",
-        "Written communication",
         "Team coordination",
+        "Record keeping",
         "Process documentation",
+        "Customer service",
       ],
+    } as SkillItem,
+    {
+      ...createEntry("skills"),
+      name: "Tools",
+      keywords: ["Microsoft Excel", "Google Workspace"],
     } as SkillItem,
   ];
   return data;
