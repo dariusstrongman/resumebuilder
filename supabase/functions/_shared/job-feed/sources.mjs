@@ -9,6 +9,10 @@ import { belongs, family } from './family.mjs';
 
 export const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', PR: 'Puerto Rico', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
 const CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v.toLowerCase(), k]));
+// Work done where the customers, patients or goods are. Many employers tick "remote" for it when they give no town: believed only when the title or the place says so too.
+const ON_SITE = new Set(['nursing-assistant', 'medical-assistant', 'caregiver', 'licensed-practical-nurse', 'registered-nurse', 'pharmacy-technician', 'store-manager', 'retail-supervisor', 'retail-associate', 'forklift-operator', 'warehouse-manager', 'warehouse-worker', 'truck-driver', 'electrician', 'construction-manager']);
+const SAYS_REMOTE = /\b(remote|work (from|at) home|wfh|virtual|tele(health|phonic|work|commute|triage))\b/i;
+const NO_COMPANY = /^(internal job board|(internal )?(careers?|jobs?)( (site|page|board|portal))?|company( name)?|n\/?a|unknown|test( company)?)$/i;      // the name of a page, not of an employer: the same jobs also come under the real one
 const NEVER = /(^|\.)(linkedin|indeed|ziprecruiter|glassdoor)\.[a-z.]+$/i;
 const UNIT = { YEAR: 'year', YEARLY: 'year', ANNUAL: 'year', HOUR: 'hour', HOURLY: 'hour', DAY: 'day', WEEK: 'week', MONTH: 'month' };
 const FAIR = { hour: [7, 500], day: [50, 4000], week: [200, 20000], month: [800, 80000], year: [12000, 1500000] };   // outside: a typing mistake or a placeholder
@@ -110,15 +114,16 @@ export function facts(title, text, type) {
 /** One row of the Stapply dataset. null: not good enough to show. */
 export function fromStapply(x, { towns, read, known, before = () => null, now = Date.now() }) {
   const title = str(x.title).slice(0, 160), company = str(x.company).slice(0, 120), url = link(x.apply_url) || link(x.url);
-  if (title.length < 3 || !/[a-z]/i.test(title) || !company || !url || !x.global_id) return null;
-  const at = placeOf(x.location, towns), remote = x.is_remote === true || /\bremote\b/i.test(x.location || '');
+  if (title.length < 3 || !/[a-z]/i.test(title) || !company || NO_COMPANY.test(company) || !url || !x.global_id) return null;
+  const id = hash(x.global_id, 13), old = before(id), fam = old ? old.family : family(title, x.body || '');
+  const at = placeOf(x.location, towns), remote = /\bremote\b/i.test(x.location || '') || (x.is_remote === true && (!ON_SITE.has(fam) || SAYS_REMOTE.test(title)));
   if (at.lat === null && !remote) return null;                                   // no place we can measure a distance to
   const posted = x.posted && +new Date(x.posted) <= now + 86400000 ? new Date(x.posted).toISOString().slice(0, 10) : null;
   if (x.deadline && +new Date(x.deadline) < now) return null;
   let unit = UNIT[str(x.salary_period).toUpperCase()] || null, min = +x.salary_min || null, max = +x.salary_max || null; const ok = (v) => v === null || (v >= FAIR[unit][0] && v <= FAIR[unit][1]);
   if (!unit || (x.salary_currency && x.salary_currency !== 'USD') || (!min && !max) || !ok(min) || !ok(max)) unit = min = max = null;
   if (min && max && min > max) [min, max] = [max, min];
-  const id = hash(x.global_id, 13), old = before(id), fam = old ? old.family : family(title, x.body || ''), needs = old ? old.needs : needsOf(linesOf(x.body, read), read, known, fam, title), posting = tidy(x.body).replace(/\n{3,}/g, '\n\n').trim().slice(0, 15000), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: fam, ...facts(title, posting, x.employment_type), system: str(x.ats_type), url, posted, needs, posting, firm: firm(company) };
+  const needs = old ? old.needs : needsOf(linesOf(x.body, read), read, known, fam, title), posting = tidy(x.body).replace(/\n{3,}/g, '\n\n').trim().slice(0, 15000), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: fam, ...facts(title, posting, x.employment_type), system: str(x.ats_type), url, posted, needs, posting, firm: firm(company) };
   const spot = at.city + '|' + at.state, same = squeeze(String(x.body || '').slice(0, 1500));
   // a copy: the same firm, title and town; or the same title, town and words under another company spelling
   return { id, mark: hash(JSON.stringify(j), 7), ...j, keys: ['id|' + id, firm(company) + '|' + fold(title) + '|' + spot].concat(same.length > 300 ? 'text|' + hash(fold(title) + '|' + spot + '|' + same, 13) : []) };
