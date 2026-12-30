@@ -44,7 +44,7 @@ One question per application, one tap. Needs no mail, no DNS and no setting. Nob
 | `GET replies` | `{ ok, jobs: [{ id, title, company, place, sentAt, by, status, statusBy, statusAt, reason, ask, again, undo }] }`. `ask: true` first, the longest waiting on top |
 | `POST replies/:id` | `{ status: "interview" \| "no" \| "nothing" \| "offer" }` or `{ undo: true }` -> `{ ok, job }`. Works at any time, also before we ask |
 | `POST replies` | `{ id: "<uuid>", title, company, place, appliedAt }`: the person marked a job as applied themselves -> `{ ok, job }` |
-| `DELETE replies/:id` | removes this application: here, in `GET jobs`, and what the server kept about it. At once, no undo on our side (send `POST replies` again for that). One that is still open is not touched: `{ ok: false, reason: "open" }`. Nothing here under that id: `{ ok: false, reason: "gone" }` |
+| `DELETE replies/:id` | removes this application: here, in `GET jobs`, and what the server kept about it. At once, no undo on our side (send `POST replies` again for that). One that is still open is not touched: `{ ok: false, reason: "open" }`. Nothing here under that id, or the second time: `{ ok: true, reason: "gone" }` |
 
 - `id` is the application's own id for what we sent, so `replies` and `jobs` fit together. **A sent card leaves `GET jobs` after 7 days; here it stays** (a year, or until the person deletes it).
 - `by`: `server` (we read the company's confirmation) or `person` (they told us). What ended as `not confirmed` is not here: the person can add it with `POST replies`.

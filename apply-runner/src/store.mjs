@@ -354,9 +354,9 @@ export class Store {
   removeSent(person, id) {
     return this.step(() => {
       if (this.get(`select 1 from jobs where id = ? and person = ? and step in ${LIVE}`, id, person)) return { ok: false, reason: 'open' };
-      if (!this.replies.remove(person, id)) return { ok: false, reason: 'gone' };
+      const known = this.replies.remove(person, id);   // not here, or the second time: gone is gone
       if (this.run("delete from jobs where id = ? and person = ? and step in ('sent','unconfirmed','held')", id, person).changes) this.fold('job = ?', this.box.mark(person, 'effort|' + id));
-      this.run('delete from presses where job = ? and person = ?', id, person); return { ok: true };
+      this.run('delete from presses where job = ? and person = ?', id, person); return known ? { ok: true } : { ok: true, reason: 'gone' };
     });
   }
   remove(person, id) {

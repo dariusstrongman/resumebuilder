@@ -103,7 +103,7 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
       if (!me) { byStranger(address); return no(401, 'link'); }
       if (!byPerson(me.id)) return no(429, 'often', { 'Retry-After': '10' });
       if (where === '/status' && method === 'GET') return say(200, { ok: true, on: me.chosen, only: me.chosen && real && only ? only.link : null });
-      if (!me.chosen && !(where === '/me' && method === 'DELETE')) return no(403, 'off');   // whoever is not chosen any more can still have everything deleted
+      if (!me.chosen && !(method === 'DELETE' && /^\/(me|replies\/[0-9a-f-]{36})$/i.test(where))) return no(403, 'off');   // whoever is not chosen any more can still have everything deleted, or one application
       const ask = ASK.find((each) => each.method === method && each.at.test(where));
       if (!ask) return no(404, 'path');
       const headers = { 'x-person': me.id }, body = ask.most ? await read(request, ask.most) : undefined, [, id = '', part = ''] = where.match(ask.at);

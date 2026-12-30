@@ -66,6 +66,7 @@ const cases = {
       t.ok(kinds.every((each) => each === 401), 'without a good sign-in: 401', kinds);
       const off = [await w.call(EVE, 'GET', 'status'), await w.call(EVE, 'GET', 'jobs'), await w.apply(EVE, 5101)];
       t.ok(off[0].on === false && off[1].status === 403 && off[1].reason === 'off' && off[2].status === 403 && !w.ways.size && !w.front.ways.size, 'a member without the mark, also one who wrote it into their own data: off', off.map(({ status }) => status));
+      const out = await w.call(EVE, 'DELETE', 'replies/55555555-5555-4555-8555-555555555555'), other = await w.call(EVE, 'GET', 'replies'); t.ok(out.status === 200 && out.ok === true && out.reason === 'gone' && other.status === 403, 'but they can still remove one application', [out, other]);
       t.ok((({ on, only }) => on === true && only === null)(await w.call(ANN, 'GET', 'status')), 'the chosen member: on, for every job');
       const other = await w.call(ANN, 'GET', 'status', undefined, { origin: 'https://evil.example' }), pre = await w.call('', 'OPTIONS', 'jobs');
       t.ok(other.status === 403 && !other.headers['access-control-allow-origin'] && pre.status === 200 && pre.headers['access-control-allow-origin'] === SITE, 'only our own site may ask');
