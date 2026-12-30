@@ -50,7 +50,7 @@ async function sendCase(answer) {
     track: (n, p) => events.push(n), toast: (m) => toasts.push(m), ATSFriendlyError: (e) => 'friendly', escapeHtml: esc,
     GRADER_EMAIL_VARIANT: 'v', GRADER_EMAIL_URL: 'https://relay.invalid/',
     fetch: () => answer.abort ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve({ ok: answer.status < 400, status: answer.status, json: () => (answer.body === undefined ? Promise.reject(new Error('no json')) : Promise.resolve(answer.body)) }) });
-  vm.runInContext(fnSrc(app, 'graderScoreBand') + ['displayText', 'graderFix', 'graderReport'].map((n) => fnSrc(app, n) || '').join('') + fnSrc(app, 'sendGraderReport'), ctx);
+  vm.runInContext(fnSrc(app, 'graderScoreBand') + ['displayText', 'graderFix', 'graderReport', 'reportFailed'].map((n) => fnSrc(app, n) || '').join('') + fnSrc(app, 'sendGraderReport'), ctx);
   ctx.sendGraderReport();
   await tick();
   return { events, toasts, sent: doc.els.graderEmailCapture.classList.contains('is-sent') };
@@ -101,7 +101,7 @@ for (const [name, ans] of [['HTTP 500 html', { status: 500 }], ['403 {message}',
 // ---- G-16 / G-17: bullet analyzer
 function runRba(text) {
   const doc = fakeDoc();
-  const ctx = vm.createContext({ document: doc, window: {}, console, Math, RegExp });
+  const ctx = vm.createContext({ document: doc, window: {}, console, Math, RegExp, ATSNeed: { say() {}, clear() {} } });
   vm.runInContext(inlineScript(read('resume-bullet-analyzer.html'), 'rbaBtn'), ctx);
   doc.els.rbaInput.value = text; doc.els.rbaBtn.listeners.click();
   const html = doc.els.rbaResults.innerHTML;

@@ -9,7 +9,7 @@
  * All stored text is set as text, never as HTML. */
 (function (root) {
   'use strict';
-  var M = root.ATSJobs.model, FEW = root.innerWidth < 640 ? 6 : 10, DUE_FEW = 3, SEARCH_FROM = 8, V = '?v=20261230t';
+  var M = root.ATSJobs.model, FEW = root.innerWidth < 640 ? 6 : 10, DUE_FEW = 3, SEARCH_FROM = 8, V = '?v=20261230u';
   var ICON = {
     go: 'M5 12h13M13 6l6 6-6 6', day: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4M16 3v4M4 10h16', mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
     find: 'M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5', check: 'm5 12 5 5 9-10', page: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5'

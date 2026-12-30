@@ -33,6 +33,7 @@ export function DownloadButton({
   className,
   describedBy,
   label,
+  onBlocked,
   onOpen,
 }: {
   data: ResumeData;
@@ -42,6 +43,8 @@ export function DownloadButton({
   describedBy?: string;
   /** Names the file and its price where the price is known before the click. */
   label?: string;
+  /** Pressed too early: say what is missing at the button and go to the empty box. */
+  onBlocked?: (missing: string[]) => void;
   onOpen: () => void;
 }) {
   const disabled = !readiness.ready || busy;
@@ -49,22 +52,21 @@ export function DownloadButton({
     const { ready, missing } = downloadReadiness(data);
     if (!ready) {
       trackDownloadBlocked(missing);
+      onBlocked?.(missing);
       return;
     }
     if (!busy) onOpen();
   };
   return (
-    <span
-      style={{ display: "grid", flex: label ? "1 1 auto" : 1 }}
-      onClick={!readiness.ready ? click : undefined}
-    >
+    <span style={{ display: "grid", flex: label ? "1 1 auto" : 1 }}>
       <button
         type="button"
         className={className}
-        disabled={disabled}
+        /* Not ready is not off: a press, or Enter, answers with what is missing. */
+        disabled={busy}
         aria-disabled={disabled}
+        data-blocked={!readiness.ready || undefined}
         aria-describedby={!readiness.ready ? describedBy : undefined}
-        style={!readiness.ready ? { pointerEvents: "none" } : undefined}
         onClick={click}
       >
         {label ?? "Download"}

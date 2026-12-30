@@ -432,15 +432,17 @@ def main():
         return f"samples/{name}" in site
 
     def draw(name, pdf, sizes):  # pictures are slow: drawn again only for a new PDF or size
-        key = hashlib.sha256(pdf.read_bytes()).hexdigest()[:16] + str(sizes)
-        if drawn.get(name) == key and all((SAMPLES / f"{name}{x}").exists() for x, _ in sizes):
+        # one record per picture file: an older branch that draws fewer sizes does not make the others look stale (12-30)
+        sha = hashlib.sha256(pdf.read_bytes()).hexdigest()[:16]
+        old = [(x, w) for x, w in sizes if drawn.get(f"{name}{x}") != f"{sha} {w}" or not (SAMPLES / f"{name}{x}").exists()]
+        if not old:
             return
         if check:
             stale.append(f"samples/{name}")
             return
-        for ext, data in pictures(pdf, sizes).items():
+        for ext, data in pictures(pdf, old).items():
             put(SAMPLES / f"{name}{ext}", data)
-        drawn[name] = key
+        drawn.update({f"{name}{x}": f"{sha} {w}" for x, w in old})
 
     for i, r in by_id.items():
         draw(i, r.pdf, [("-thumb.webp", 640)] + ([(".webp", W)] if shown(i + ".webp") else []))  # no file that no page shows

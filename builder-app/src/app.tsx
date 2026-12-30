@@ -625,7 +625,7 @@ function Workspace({
     if (next !== "write") setActive(null);
     if (next === "design" || (next === "page" && reveal)) setFlash(null);
   };
-  const selectBlock = ({ sectionId, itemId }: BlockTarget) => {
+  const selectBlock = ({ sectionId, itemId, field }: BlockTarget) => {
     if (sectionId !== "basics" && !sectionOrder(data).includes(sectionId))
       return;
     if (
@@ -637,9 +637,24 @@ function Workspace({
     setFlash({
       sectionId,
       itemId,
+      field,
       nonce: ++flashNonce.current,
       source: "preview",
     });
+  };
+  // Download pressed too early: the reason beside the button lights up and is read out, and the cursor goes to the empty box.
+  const [blockedPress, setBlockedPress] = useState(0);
+  const downloadBlocked = (missing: string[]) => {
+    setBlockedPress((n) => n + 1);
+    if (missing.includes("your name"))
+      selectBlock({ sectionId: "basics", field: "name" });
+    else if (missing.includes("email or phone"))
+      selectBlock({ sectionId: "basics", field: "email" });
+    else {
+      const order = sectionOrder(data);
+      const first = order.includes("summary") ? "summary" : order[0];
+      if (first) selectBlock({ sectionId: first });
+    }
   };
   async function newResume() {
     try {
@@ -913,7 +928,14 @@ function Workspace({
           </label>
           <div className="workspace-download">
             {downloadReason && (
-              <span id="workspace-download-reason">{downloadReason}</span>
+              <span
+                key={blockedPress}
+                id="workspace-download-reason"
+                className={blockedPress ? "is-pressed" : undefined}
+                role={blockedPress ? "alert" : undefined}
+              >
+                {downloadReason}
+              </span>
             )}
             <DownloadButton
               data={data}
@@ -921,6 +943,7 @@ function Workspace({
               busy={Boolean(busy)}
               className="primary"
               describedBy="workspace-download-reason"
+              onBlocked={downloadBlocked}
               onOpen={openDownload}
             />
           </div>
@@ -1145,8 +1168,10 @@ function Workspace({
       </main>
       {downloadReason && (
         <div
+          key={`note-${blockedPress}`}
           id="mobile-download-reason"
-          className="download-note workspace-mobile-download-note"
+          className={`download-note workspace-mobile-download-note${blockedPress ? " is-pressed" : ""}`}
+          role={blockedPress ? "alert" : undefined}
         >
           {downloadReason}
         </div>
@@ -1160,6 +1185,7 @@ function Workspace({
             readiness={readiness}
             busy={Boolean(busy)}
             describedBy="mobile-download-reason"
+            onBlocked={downloadBlocked}
             onOpen={openDownload}
           />
         }
