@@ -1,0 +1,156 @@
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { SAY, VERSION, WORDS, endOf } from '../src/autopilot.mjs';
+import { autopilotCall } from '../src/autopilot-web.mjs';
+import { check, firm, levelOf, misses, readRules } from '../src/autopilot-rules.mjs';
+import { KIT, PEOPLE, RULES, job, world } from './autopilot-stand.mjs';
+
+// Autopilot against a stand-in for the line and for the companies: no form, no page, no network, invented people only.
+let good = 0, bad = 0; const [A, B, C] = PEOPLE;
+const ok = (test, what, more) => { if (test) { good++; console.log('  ok   ' + what); } else { bad++; console.log('  FAIL ' + what + (more === undefined ? '' : ' ' + JSON.stringify(more).slice(0, 900))); } };
+const parts = {}, part = (name, work) => { parts[name] = work; }, rules = (more = {}) => readRules({ ...RULES, ...more }, 25).rules, no = (more, one) => misses(rules(more), job(1, one));
+const steps = async (w, person) => { const { sent, yours, skipped, going } = await w.p.log(person); return { sent: sent.length, unsure: sent.filter((each) => each.state !== 'sent').length, yours: yours.map(({ reason }) => reason), skipped: skipped.map(({ reason }) => reason), going: going.length }; };
+
+part('rules', async () => {
+  ok(no() === '', 'a job that fits, fits', check(rules(), job(1)));
+  for (const [what, want, one, more] of [
+    ['pay below the lowest', 'pay', { pay_min: 15, pay_max: 21 }], ['pay by the year is compared too', 'pay', { pay_min: 38000, pay_max: 45000, pay_unit: 'year' }], ['no pay named', 'pay', { pay_min: null, pay_max: null, pay_unit: null }], ['a pay without its unit', 'pay', { pay_unit: null }],
+    ['the wrong shift', 'shift', { shift: 'Nights' }], ['a rotating shift is also nights', 'shift', { shift: 'Rotating' }], ['no shift named', 'shift', { shift: null }],
+    ['part time', 'hours', { kind: 'Part time' }], ['a contract is not full time', 'hours', { kind: 'Contract' }], ['no hours named', 'hours', { kind: null }],
+    ['too far', 'distance', { miles: 26 }], ['distance not known', 'distance', { miles: null }], ['remote not wanted', 'remote', { remote: true, miles: null }, { remote: 'no' }], ['only remote wanted', 'remote', {}, { remote: 'only' }],
+    ['a company to avoid', 'company', { company: 'Example Hosting 1, Inc.' }, { skip: ['example hosting 1 LLC'] }], ['its other names too', 'company', { company: 'Amazon Web Services' }, { skip: ['Amazon.com, Inc.'] }],
+    ['match too low', 'match', { pct: 59 }], ['no match number', 'match', { pct: null }], ['a similar title', 'exact', { step: 2 }], ['farther away than asked', 'exact', { step: 3 }],
+    ['too senior', 'level', { title: 'Senior Data Center Technician' }, { titles: [{ title: 'data center technician', level: 'entry' }] }], ['too junior', 'level', { title: 'Data Center Intern' }, { titles: [{ title: 'data center', level: 'lead' }] }], ['no level in the title is no yes for a manager', 'level', { title: 'Data Center Operations' }, { titles: [{ title: 'data center', level: 'manager' }] }],
+  ]) ok(no(more, one) === want, `${what}: does not fit`, no(more, one));
+  ok(no({ pay_unknown: true }, { pay_min: null, pay_max: null, pay_unit: null }) === '' && no({ shift_unknown: true }, { shift: null }) === '' && no({ hours_unknown: true }, { kind: null }) === '', 'unknown pay, shift, hours fit when the person allows it');
+  ok(no({ pay_unknown: true, shift_unknown: true }, { pay_max: 20, pay_min: 18 }) === 'pay' && no({ shift_unknown: true }, { shift: 'Nights' }) === 'shift', 'allowing unknown does not allow wrong');
+  ok(no({ pay: 24, pay_unit: 'hour' }, { pay_min: 50000, pay_max: 60000, pay_unit: 'year' }) === '' && no({ remote: 'only', place: '' }, { remote: true, miles: null }) === '' && no({ skip: ['Exam'] }) === '', 'year against hour, remote only, half a company name is another company');
+  ok(no({ titles: [{ title: 'data center technician', level: 'entry' }] }) === '' && levelOf('Jr. Systems Admin') === 1 && levelOf('Regional Manager') === 4 && levelOf('Project Manager') === null, 'levels');
+  for (const [field, value] of [['titles', []], ['titles', [{ title: 'x y', level: 'boss' }]], ['titles', Array(6).fill('cook')], ['place', ''], ['miles', 7], ['remote', 'maybe'], ['pay', -1], ['pay', '22'], ['pay_unit', 'day'], ['shifts', ['noon']], ['hours', 'full'], ['skip', ['!!!']], ['match', 96], ['match', 1.5], ['most', 0], ['most', 26], ['pay_unknown', 'yes']]) ok(readRules({ ...RULES, [field]: value }, 25).field === field, `a wrong ${field} is named`, readRules({ ...RULES, [field]: value }, 25));
+  ok(readRules(null).field === 'rules' && firm('The Home Depot, Inc.') === firm('Home Depot'), 'nothing at all, and company names');
+});
+
+part('start', async () => {
+  const w = world({ jobs: Array.from({ length: 9 }, (_, i) => job(i + 1)) });
+  ok(w.p.state(A).state === 'new' && w.p.state(A).words === WORDS && w.p.state(A).agreed === null, 'nobody has agreed to anything at the start');
+  ok((await w.p.first(A)).reason === 'rules', 'no list without rules');
+  await w.p.put(A, { rules: { ...RULES, most: 5 } }); ok((await w.p.first(A)).reason === 'kit', 'and none without a resume');
+  await w.p.put(A, { kit: KIT }); ok(w.p.start(A, { words: WORDS, version: VERSION }).reason === 'first', 'no start before the list of five was seen');
+  const { jobs } = await w.p.first(A); ok(jobs.length === 5 && jobs[0].id === '1001' && jobs[0].pct === 89, 'five, best match first', jobs);
+  await w.rounds(3); ok(w.q.adds === 0 && w.q.arrived(A).length === 0, 'seeing the list sends nothing, however long it lasts');
+  const next = await w.p.first(A, { out: ['1001', '1003'] }); ok(next.jobs.map(({ id }) => id).join() === '1002,1004,1005,1006,1007', 'the ones left out are replaced', next);
+  ok(w.p.start(A, { words: WORDS.replace('without another tap', 'with your tap'), version: VERSION }).reason === 'words' && w.p.start(A, { words: WORDS, version: '2025' }).reason === 'words', 'other words or an old version: no');
+  ok(w.p.resume(A).reason === 'agree', 'resume is no way around the consent');
+  await w.p.put(A, { rules: { ...RULES, most: 4 } }); ok(w.p.start(A, { words: WORDS, version: VERSION }).reason === 'first', 'after a changed rule the list comes first again');
+  await w.p.first(A); ok(w.p.start(A, { words: WORDS, version: VERSION, out: ['1002'] }).ok && w.p.state(A).state === 'running', 'start');
+  const [yes] = w.p.consents(A); ok(yes.words === WORDS && yes.version === VERSION && yes.at === w.at && yes.rules.most === 4 && yes.ended === null, 'kept: words, version, time and the rules of that moment', yes);
+  await w.rounds(8); const sent = w.q.arrived(A).map(({ url }) => url.split('/').at(-1));
+  ok(sent.join() === '1004,1005,1006,1007', 'only those that were not left out, best first, four a day and no more', sent);
+  const { sent: log } = await w.p.log(A); ok(log.length === 4 && log.every((each) => each.state === 'sent' && each.proof === 'Thank you for applying' && each.copy) && w.p.state(A).today.sent === 4, 'the record: sent, with proof', log[0]);
+  const raw = JSON.parse(w.q.rows('select raw from jobs')[0].raw); ok(raw.consent.kind === 'rules' && raw.consent.words === WORDS && raw.consent.rules.most === 4 && raw.resume.name === KIT.resume.name && raw.match === 86, 'what the line gets says under which consent');
+  w.later(24 * 3600000); await w.rounds(3); ok(w.q.arrived(A).length === 6, 'the next day it goes on', w.q.arrived(A).length);
+  await w.p.put(A, { rules: { ...RULES, most: 25 } }); await w.rounds(6); ok(w.q.arrived(A).length === 6 && new Set(w.q.arrived(A).map(({ url }) => url)).size === 6, 'and nothing goes twice when the jobs run out');
+  ok(w.errors.length === 0, 'no errors', w.errors); w.end();
+});
+
+part('same', async () => {
+  const w = world({ jobs: [job(1), job(2, { company: 'Example Hosting 1 Inc', url: 'https://boards.greenhouse.io/other/jobs/7' }), job(3), job(4), job(5), job(6), job(7, { title: 'Data Center Technician II' })] });
+  await w.p.put(A, { applied: [{ url: 'https://boards.greenhouse.io/example3/jobs/1003?src=x', company: '', title: '' }, { url: '', company: 'Example Hosting 4, LLC', title: 'data center technician' }] });
+  w.q.run('insert into hand values (?, ?, ?)', A, 'Data Center Technician', 'Example Hosting 5');
+  const { first } = await w.ready(A, { most: 25 }); ok(first.jobs.map(({ id }) => id).join() === '1001,1002,1006,1007', 'applied before, closed by them, or sent by hand: not in the list', first);
+  await w.rounds(8); const sent = w.q.arrived(A).map(({ url }) => url.split('/').at(-1)); ok(sent.join() === '1001,1006,1007', 'the same title at the same company goes once', sent);
+  ok(w.asked.at(-1).applied.length === 2 && w.asked.at(-1).exact === true && w.asked.at(-1).resume === KIT.resumeText, 'the search is told what they applied to, and to stay exact');
+  w.q.refuse = 'duplicate'; w.jobs.push(job(8)); w.later(24 * 3600000); await w.rounds(3); ok((await steps(w, A)).skipped.join() === 'before', 'the line knows better: skipped, applied before', await steps(w, A)); w.end();
+});
+
+part('reasons', async () => {
+  const cases = [['question', { state: 'check', code: 'question', asks: ['How many racks have you built?'] }], ['about-you', { state: 'check', code: 'question', asks: ['Have you ever been convicted of a felony?'] }], ['sign', { state: 'check', code: 'question', agrees: [{ text: 'I release the company from any claim' }] }], ['sign', { code: 'sign' }], ['code', { code: 'nocode' }], ['code', { code: 'code' }], ['check', { code: 'captcha' }], ['account', { code: 'signin' }], ['by-hand', { code: 'chrome-only' }], ['look', { state: 'check', code: 'review' }], ['look', { code: 'honest' }]];
+  const skips = [['before', { code: 'twin' }], ['closed', { code: 'gone' }], ['system', { code: 'held' }], ['system', { code: 'off' }], ['trouble', { code: 'stuck' }], ['trouble', { code: 'something new' }]];
+  for (const [reason, end] of [...cases, ...skips]) {
+    const w = world({ jobs: [job(1), job(2)] }); w.q.does[job(1).url] = end; await w.ready(A); await w.rounds(3); const got = await steps(w, A), yours = cases.some(([, each]) => each === end);
+    ok((yours ? got.yours : got.skipped).join() === reason && w.q.arrived(A).length === 1 && w.q.arrived(A)[0].url === job(2).url, `${end.code}${end.asks ? ' (' + end.asks + ')' : ''}: ${yours ? 'theirs' : 'skipped'}, "${reason}", and the next one goes out`, got);
+    if (reason === 'question') { const { yours: [one] } = await w.p.log(A); ok(one.can === 'answer' && one.say === SAY.question && one.url === job(1).url, 'with the link and what is missing');
+      w.q.run("update jobs set state = 'sent', proof = 'Thanks' where id = ?", one.id); ok((await steps(w, A)).sent === 2 && (await steps(w, A)).yours.length === 0, 'when they finish it themselves it counts as sent'); }
+    w.end();
+  }
+  ok(endOf({ state: 'needs you', code: 'nocode', canAgain: true })[2] === 'answer' && endOf({ state: 'queued', code: '' }).length === 0, 'one press goes on after a missing code; on its way is no end');
+  const w = world({ jobs: [job(1), job(2)] }); w.q.does[job(1).url] = { state: 'not confirmed' }; await w.ready(A); await w.rounds(3); w.later(24 * 3600000); await w.rounds(3);
+  ok((await steps(w, A)).unsure === 1 && w.p.state(A).today.sent === 0 && w.q.adds === 2, 'not confirmed: never counted as sent, never tried again', await steps(w, A)); w.end();
+});
+
+part('stop', async () => {
+  for (const [how, act, reason] of [['pause', (w) => w.p.pause(A), 'stopped'], ['consent withdrawn', (w) => w.p.withdraw(A), 'stopped'], ['Autopilot switched off by us', (w) => w.switch({ on: false, systems: { greenhouse: true } }), 'system'], ['that system switched off', (w) => w.switch({ on: true, systems: { greenhouse: false, lever: true } }), 'system'], ['a broken switch file', (w) => w.switch('{"on": tr'), 'system'], ['not one of the chosen people any more', (w) => w.switch({ on: true, systems: { greenhouse: true }, people: [B] }), 'system'], ['the stop button for everything', (w) => { w.q.halted = true; }, 'system'], ['a rule that now says no', (w) => w.p.put(A, { rules: { ...RULES, pay: 40 } }), 'rules']]) {
+    const w = world({ jobs: [job(1), job(2), job(3)] }); await w.ready(A);
+    await w.p.tick(); await w.q.work(async () => { await act(w); }); const got = await steps(w, A);
+    ok(w.q.arrived(A).length === 0 && got.skipped.join() === reason, `${how}, while the form is being filled in: it does not go out`, got);
+    await w.rounds(5); ok(w.q.arrived(A).length === 0 && w.q.adds === 1, 'and nothing new is begun', w.q.adds); w.end();
+  }
+  const w = world({ jobs: Array.from({ length: 6 }, (_, i) => job(i + 1)) }); await w.ready(A, { most: 25 }); await w.p.tick(); await w.p.pause(A);
+  ok(w.q.rows("select 1 from jobs where state = 'queued'").length === 0, 'pause takes out what still waits'); await w.p.put(A, { rules: { ...RULES, most: 25, match: 10 } }); await w.rounds(2); ok(w.p.state(A).state === 'paused' && w.q.adds === 1, 'a changed rule does not end a pause');
+  ok(w.p.resume(A).ok, 'go on'); await w.rounds(2); ok(w.q.arrived(A).length === 2, 'and it goes on');
+  w.q.run("insert into jobs (id, person, url, state, step, raw) values ('x', ?, 'u', 'sending', 'submit', '{}')", A); w.p.run('update picks set id = ? , step = ? where id = ?', 'x2', 'sent', w.q.arrived(A)[0].id);
+  await w.p.withdraw(A); ok(w.p.resume(A).reason === 'agree' && w.p.start(A, { words: WORDS, version: VERSION }).reason === 'first' && w.p.consents(A)[0].ended === w.at, 'after a withdrawal only a new yes helps, and the old one is kept with its end'); w.end();
+  const v = world({ jobs: [job(1)] }); await v.ready(A); await v.p.tick(); v.q.run("update jobs set state = 'sending', step = 'submit'"); const { sending } = await v.p.pause(A);
+  ok(sending?.title === 'Data Center Technician' && v.q.rows("select 1 from jobs where code = 'stopped'").length === 0, 'what is being submitted right now is named and left alone'); v.end();
+  // the press comes at the worst moment: between the question of the store and nothing at all
+  const u = world({ jobs: [job(1)] }); await u.ready(A); await u.p.tick(); const [{ id }] = u.q.rows('select id from jobs'); ok(u.p.mayGo(A, id) === '' && u.p.mayGo(B, id) === 'stopped' && u.p.mayGo(A, 'no-such') === 'stopped', 'the question before Submit: only for its own person and its own number');
+  const wait = u.p.withdraw(A); ok(u.p.mayGo(A, id) === 'stopped', 'a withdrawal counts at once, before anything else has happened'); await wait; u.end();
+  // it comes while the search is still looking
+  const s = world({ jobs: [job(1)] }); await s.ready(A); s.p.found.clear(); let paused; s.slow = async () => { paused ||= s.p.pause(A); await paused; }; await s.p.tick(); ok(s.q.adds === 0, 'a pause during a slow search: nothing is put in'); s.end();
+});
+
+part('people', async () => {
+  const w = world({ jobs: Array.from({ length: 12 }, (_, i) => job(i + 1)) }); await w.ready(A, { most: 25 }); await w.ready(B, { most: 25 }); await w.ready(C, { most: 2, titles: ['data center'], match: 0 });
+  await w.p.tick(); ok(w.q.rows('select person from jobs').map(({ person }) => person).sort().join() === [A, B, C].sort().join(), 'each gets one turn before anybody gets a second');
+  await w.q.work(); w.later(60000); await w.p.tick(); ok(w.q.adds === 3, 'and not the next one within three minutes'); w.later(3 * 60000);
+  await w.rounds(3); ok(w.q.arrived(A).length === 4 && w.q.arrived(B).length === 4 && w.q.arrived(C).length === 2, 'the same job may go out for two people, each has an own ceiling', [A, B, C].map((each) => w.q.arrived(each).length));
+  await w.p.pause(A); await w.rounds(2); ok(w.q.arrived(A).length === 4 && w.q.arrived(B).length === 6, 'one pauses, the other goes on');
+  ok((await w.p.log(A)).sent.every(({ id }) => w.q.arrived(A).some((each) => each.id === id)) && !(await w.p.log(A)).sent.some(({ id }) => w.q.arrived(B).some((each) => each.id === id)), 'nobody sees the other one\'s record');
+  await w.p.forget(A); ok(['riders', 'kits', 'consents', 'picks', 'outs'].every((table) => w.p.get(`select count(*) n from ${table} where person = ?`, A).n === 0) && w.p.state(A).state === 'new' && w.p.state(B).state === 'running', 'delete everything: nothing is left of one, the other keeps all'); w.end();
+  const v = world({ jobs: [job(1), job(2)] }); await v.ready(A); await v.ready(B); let broken = true; v.answer = ({ applied }) => broken ? { ok: false, why: 'busy' } : null; v.p.found.clear(); await v.p.tick(); ok(v.errors.length === 2 && v.q.adds === 0, 'the search is down: nothing happens'); broken = false; v.later(16 * 60000); await v.p.tick(); ok(v.q.adds === 2, 'and later it goes on'); v.end();
+  // deleted while an application is on its way into the line
+  const u = world({ jobs: [job(1)] }); await u.ready(A); const { add } = u.q; let gone; u.q.add = async (...all) => { gone = u.p.forget(A); return add(...all); }; await u.p.tick(); await gone; ok(u.p.get('select count(*) n from picks').n === 0 && u.p.get('select count(*) n from riders').n === 0, 'deleted in the middle of an add: nothing comes back'); await u.q.work(); ok(u.q.arrived(A).length === 0, 'and that one does not go out'); u.end();
+});
+
+part('system', async () => {
+  const jobs = [1, 2, 3, 4, 5].map((n) => job(n)).concat([6, 7].map((n) => job(n, { system: 'lever', url: `https://jobs.lever.co/example/${n}` }))), w = world({ jobs }); for (const n of [1, 2, 3]) w.q.does[job(n).url] = { code: n === 2 ? 'chrome-only' : 'captcha' };
+  await w.ready(A, { most: 25 }); await w.rounds(9); const sent = w.q.arrived(A).map(({ url }) => url);
+  ok(sent.length === 2 && sent.every((url) => url.includes('lever')), 'three refusals or checks: that system rests by itself, the other one goes on', sent); ok(/Greenhouse/.test(w.p.state(A).note), 'the person is told', w.p.state(A).note);
+  w.later(24 * 3600000); await w.rounds(3); ok(w.q.arrived(A).length === 2, 'it does not start again by itself'); w.p.wake('greenhouse'); w.later(2 * 3600000); await w.rounds(3); ok(w.q.arrived(A).length === 4, 'only we wake it');
+  w.end(); const v = world({ jobs: [job(1), job(2, { system: 'workday' })] }); v.switch({ on: true, systems: { greenhouse: true } }); await v.ready(A); await v.rounds(3); ok(v.q.arrived(A).length === 1, 'a system without a switch of its own is off'); const fits = await v.p.fits(A, RULES); ok(fits.fits === 2 && fits.sendable === 0, 'the live count: two fit, none can go any more', fits);
+  const less = await v.p.fits(A, { ...RULES, pay: 35 }); ok(less.fits === 0 && less.out[0].rule === 'pay' && less.out[0].count === 2 && v.p.state(A).rules.pay === 22, 'which rule leaves out how many, and nothing is saved', less); ok((await v.p.fits(A, { ...RULES, miles: 1 })).field === 'miles', 'a wrong rule is named'); v.end();
+  const u = world({ jobs: [job(1)] }); fs.rmSync(u.switchFile); ok(!u.p.on(A) && (await autopilotCall(u.p, { method: 'POST', part: 'start', person: A, read: async () => ({ words: WORDS, version: VERSION }) }))[1].reason === 'off', 'no switch file: off'); u.end();
+  for (const reason of ['server-off', 'consent', 'limit']) { const x = world({ jobs: [job(1)] }); await x.ready(A); x.q.refuse = reason; await x.p.tick(); ok(x.p.get('select count(*) n from picks').n === 0, `${reason}: nothing is lost, the job is still there for later`); x.q.refuse = null; x.later(61 * 60000); x.p.found.clear(); await x.rounds(1); ok(x.q.arrived(A).length === 1, 'and goes out later'); x.end(); }
+  const y = world({ jobs: [job(1)] }); await y.ready(A); y.q.refuse = 'resume'; await y.p.tick(); ok(y.p.state(A).state === 'paused' && /resume/.test(y.p.state(A).note), 'a resume the line does not take: paused, in plain words'); y.end();
+});
+
+part('web', async () => {
+  const w = world({ jobs: [job(1), job(2)] }), call = (method, part, said, before) => autopilotCall(w.p, { method, part, person: A, read: async () => said, before });
+  ok((await call('PUT', '', { rules: { ...RULES, miles: 3 }, kit: KIT }))[1].field === 'miles' && w.p.state(A).kit === null, 'half a save is no save'); ok((await call('PUT', '', { kit: { ...KIT, resumeText: 'short' } }))[1].field === 'resumeText' && (await call('PUT', '', {}))[1].reason === 'fields', 'a wrong kit is named');
+  ok((await call('PUT', '', { rules: RULES, kit: KIT }))[1].ok, 'saved'); ok((await call('POST', 'first', {}))[1].jobs.length === 2 && (await call('POST', 'start', { words: WORDS, version: VERSION }))[1].state === 'running', 'first and start'); await w.rounds(2);
+  const [, log] = await call('GET', 'log'); ok(log.sent.length === 2 && log.more === null, 'the record'); ok((await call('GET', ''))[1].kit.resume === 'Sam Sample.pdf', 'the state never carries the resume itself'); w.answer = () => ({ ok: false, why: 'place' }); ok((await call('POST', 'fits', { rules: RULES }))[1].why === 'place', 'a place nobody knows');
+  w.switch({ on: false }); ok((await call('POST', 'pause'))[1].state === 'paused' && (await call('POST', 'withdraw'))[1].state === 'new' && (await call('POST', 'resume', {}))[1].reason === 'off', 'pause and withdraw work also when we have switched off'); w.switch({ on: true, systems: {} }); ok((await call('DELETE', 'log', {}))[0] === 404, 'a call that does not exist'); w.switch({ on: false }); ok((await autopilotCall(null, { method: 'GET', person: A }))[0] === 404, 'a server without Autopilot');
+  const disk = fs.readFileSync(path.join(w.dir, 'autopilot.db')).toString('latin1') + (fs.existsSync(path.join(w.dir, 'autopilot.db-wal')) ? fs.readFileSync(path.join(w.dir, 'autopilot.db-wal')).toString('latin1') : ''); ok(!/Sam Sample|sam@|Example Hosting|Technician|Plano|boards\.greenhouse/i.test(disk), 'no name, job, company or place stands readable on the disk'); w.end();
+});
+
+// the server is killed (no goodbye) at each moment, and starts again. Every company gets one application or none, never two
+part('killed', async () => {
+  for (const [moment, sent, unsure] of [['picked', 1, 0], ['added', 1, 0], ['claimed', 0, 1], ['submitted', 0, 1], ['withdrawn', 0, 0]]) {
+    const w = world({ jobs: [job(1)] }); await w.ready(A); w.p.db.close(); w.q.db.close();
+    const child = spawn(process.execPath, ['--no-warnings', import.meta.filename, 'child', moment, w.dir], { stdio: ['ignore', 'inherit', 'inherit'] }), code = await new Promise((done) => child.on('exit', (number, signal) => done(signal || number)));
+    const v = world({ dir: w.dir, jobs: [job(1)], start: w.at + 60000 }); v.q.recover(); await v.rounds(4); v.later(24 * 3600000); await v.rounds(3); const got = await steps(v, A), arrived = v.q.arrived(A).length;
+    ok(code !== 0 && got.sent - got.unsure === sent && got.unsure === unsure && arrived === (moment === 'submitted' ? 1 : sent), `killed when it was ${moment}: ${sent ? 'sent once' : unsure ? 'not confirmed, never again' : 'nothing goes out'}`, { code, got, arrived }); v.end();
+  }
+});
+if (process.argv[2] === 'child') {
+  const [, , , moment, dir] = process.argv, die = () => process.kill(process.pid, 'SIGKILL'), w = world({ dir, jobs: [job(1)], crash: (at) => { if (at === moment) die(); } });
+  if (moment === 'picked') w.q.add = async () => { die(); await new Promise(() => {}); };
+  await w.p.tick();
+  if (moment === 'withdrawn') { w.q.stop = async () => { die(); await new Promise(() => {}); }; await w.p.withdraw(A); }
+  await w.q.work(); process.exit(0);
+}
+
+const wanted = process.argv[2]?.split(',') || Object.keys(parts);
+for (const name of wanted) { console.log(name); try { await parts[name](); } catch (error) { bad++; console.log('  FAIL ' + name + ' broke: ' + error.stack); } }
+console.log(`autopilot: ${good} good, ${bad} bad`); process.exit(bad ? 1 : 0);

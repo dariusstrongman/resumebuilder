@@ -3,6 +3,7 @@ import { randomBytes, createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { autopilotCall } from './autopilot-web.mjs';
 import { asksAboutUs } from './rules-server.mjs';
 import { SAID, STANDING_WORDS, standingOf, withDefaults } from './standing.mjs';
 import { numbers } from './track.mjs';
@@ -17,7 +18,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const KIND = { tick: 'tick', pick: 'choice', sign: 'sign' }, STATE = { waiting: 'queued' };
 
 // ways: the open ways to real jobs by job id, filled from what the door says. null: against the fake company only
-export function dashboard({ store, beside = null, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, stopMs = 12000, site = 'https://www.atshack.com' }) {
+export function dashboard({ store, beside = null, pilot = null, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, stopMs = 12000, site = 'https://www.atshack.com' }) {
   // taken out by the person: it stops, we see that it has stopped, and only then it goes. all: also the line in "Did they get back to you?"
   async function takeOut(person, id, all = true) {
     const idle = store.takeOut(person, id), busy = () => runner?.sessions.get(id);
@@ -90,7 +91,8 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       const person = String(request.headers['x-person'] || '');
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(person)) return reply(401, {});
       store.person(person, { limit, mode: 'review' });
-      if (what === 'me' && method === 'DELETE') { for (const each of [...runner.sessions.values()]) if (each.held.row.person === person) await each.drop('forget'); for (const [key, each] of tickets) if (each.person === person) tickets.delete(key); beside?.forget(person); store.forget(person); return reply(200, { ok: true }); }
+      if (what === 'autopilot') { if (id === 'on') return reply(200, { on: !!pilot?.on(person) }); return reply(...await autopilotCall(pilot, { method, part: id, person, read: (most) => body(request, most), before: +url.searchParams.get('before') || 0 })); }
+      if (what === 'me' && method === 'DELETE') { await pilot?.forget(person); for (const each of [...runner.sessions.values()]) if (each.held.row.person === person) await each.drop('forget'); for (const [key, each] of tickets) if (each.person === person) tickets.delete(key); beside?.forget(person); store.forget(person); return reply(200, { ok: true }); }
       if (what === 'answers') {
         const kept = store.kept(person);
         if (method === 'GET') return reply(200, { answers: kept.answers || [] });

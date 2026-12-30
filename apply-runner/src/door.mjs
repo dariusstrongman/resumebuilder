@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
+import { AUTOPILOT_CALLS } from './autopilot-web.mjs';
 import { openGate } from './gate.mjs';
 import { hostsOf, jobOf } from './way.mjs';
 
@@ -33,7 +34,7 @@ export function supabase({ url, key, get = fetch, now = Date.now, keep = 30000 }
 }
 
 // what may be asked at all: [method, path, most bytes]
-const ONE = '/jobs/([0-9a-f-]{36})', ASK = [['GET', '/jobs', 0], ['POST', '/jobs', 8e6], ['GET', '/me', 0], ['PUT', '/me', 60000], ['DELETE', '/me', 100], ['GET', '/answers', 0], ['PUT', '/answers', 300000], ['DELETE', '/answers', 5000], ['POST', '/stop', 100],
+const ONE = '/jobs/([0-9a-f-]{36})', ASK = [...AUTOPILOT_CALLS, ['GET', '/jobs', 0], ['POST', '/jobs', 8e6], ['GET', '/me', 0], ['PUT', '/me', 60000], ['DELETE', '/me', 100], ['GET', '/answers', 0], ['PUT', '/answers', 300000], ['DELETE', '/answers', 5000], ['POST', '/stop', 100],
   ['GET', '/replies', 0], ['POST', '/replies', 3000], ['POST', '/replies/([0-9a-f-]{36})', 500], ['DELETE', '/replies/([0-9a-f-]{36})', 100],
   ['DELETE', ONE, 100], ['POST', ONE + '/(send)', 300000], ['POST', ONE + '/(live|again)', 100], ['POST', ONE + '/(code)', 300], ['POST', ONE + '/(later|effort)', 2000], ['POST', ONE + '/(answer)', 60000], ['GET', ONE + '/(resume|picture|copy)', 0]].map(([method, at, most]) => ({ method, at: new RegExp(`^${at}$`, 'i'), most }));
 const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 0], ['POST', '/live/open', 2000], ['POST', '/live/input', 20000], ['POST', '/live/done', 100], ['GET', '/live/stream', 0]];
@@ -103,8 +104,8 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
       const me = token && await who(token);
       if (!me) { byStranger(address); return no(401, 'link'); }
       if (!byPerson(me.id)) return no(429, 'often', { 'Retry-After': '10' });
-      if (where === '/status' && method === 'GET') return say(200, { ok: true, on: me.chosen, only: me.chosen && real && only ? only.link : null });
-      if (!me.chosen && !(method === 'DELETE' && /^\/(me|replies\/[0-9a-f-]{36})$/i.test(where))) return no(403, 'off');   // whoever is not chosen any more can still have everything deleted, or one application
+      if (where === '/status' && method === 'GET') return say(200, { ok: true, on: me.chosen, autopilot: me.chosen && await inside('GET', '/autopilot/on', { headers: { 'x-person': me.id } }).then(text).then((said) => JSON.parse(said).on === true).catch(() => false), only: me.chosen && real && only ? only.link : null });
+      if (!me.chosen && !(method === 'DELETE' && /^\/(me|replies\/[0-9a-f-]{36})$/i.test(where)) && !(method === 'POST' && /^\/autopilot\/(pause|withdraw)$/.test(where))) return no(403, 'off');   // whoever is not chosen any more can still have everything deleted, or one application
       const ask = ASK.find((each) => each.method === method && each.at.test(where));
       if (!ask) return no(404, 'path');
       const headers = { 'x-person': me.id }, body = ask.most ? await read(request, ask.most) : undefined, [, id = '', part = ''] = where.match(ask.at);
@@ -137,7 +138,8 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
         if (value.ok === true && one?.person === me.id) { one.gate.close(); ways.delete(id); }
         return say(reply.statusCode, value);
       }
-      return await pass(await inside(method, where, { headers, body }));
+      const before = where === '/autopilot/log' && /[?&]before=(\d{1,15})(&|$)/.exec(request.url)?.[1];
+      return await pass(await inside(method, where + (before ? '?before=' + before : ''), { headers, body }));
     } catch (error) { note({ failed: String(error.code || error.status || error.message).slice(0, 40) }); if (response.headersSent) response.end(); else no(error.status || 502, error.status ? 'size' : 'server'); }
   });
   server.maxConnections = 300;
