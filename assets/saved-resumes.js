@@ -801,7 +801,7 @@
         t.onclick = function () { pick(p[0]); }; panel.append(line, paper); tabs.append(t); papers.append(panel); parts[p[0]] = { tab: t, panel: panel, paper: paper, line: line, drawn: '' };
       });
       tabs.addEventListener('keydown', function (e) { if (/^Arrow(?:Left|Right)$/.test(e.key) && !parts.letter.tab.hidden) { e.preventDefault(); pick(now === 'resume' ? 'letter' : 'resume'); parts[now].tab.focus(); } });
-      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--main', 'Tailor it to another job', 'tailor'); side.append(go); }
+      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--main', 'Tailor it to another job', 'tailor'); go.setAttribute('data-pay', 'covered'); side.append(go); }
       var acts = actions(x); acts.querySelectorAll('[data-act]').forEach(function (b) { b.className = 'svr-btn'; b.removeAttribute('aria-label'); }); side.append(acts, note, file);
       d.append(head, tabs, papers, side); document.body.append(d);
 

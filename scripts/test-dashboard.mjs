@@ -91,6 +91,26 @@ async function walk(E, width) {
       await one.save('j-001', { notes: 'Typed in tab one' }); await two.save('j-001', { follow_up: '2027-01-09' }); try { await old.save('j-001', { notes: 'Typed in tab three' }); } catch (e) { return e.message; } return 'written'; })()`);
     const row = saved(w, 'j-001'); ok(n + 'the notes of the first tab stay, the date of the second is added', /Typed in tab one/.test(row.notes) && /2027-01-09/.test(JSON.stringify(row)), row); same(n + 'words over newer words are refused, never lost in silence', got, 'changed');
   });
+  // a resume's files: asked once in a visit, only in the page's memory, never in the browser's storage (12-30)
+  const asks = (w) => w.log.filter((q) => q.path === '/__order' && q.mode === 'get_resume').length, stored = "JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]).includes('JVBERi') || JSON.stringify(Object.values(sessionStorage)).length > 400000";
+  test('files are made once', { t: { ...NAME, ...PRO, resumes: [resume(1)], applications: [job(1, { resume_id: 'r-1' }), job(2)] } }, async (t, w, n) => {
+    const visit = async () => { await openJob(t, 'j-001'); await t.until("document.querySelector('.jp__paper--resume .jp__desk')"); await pause(700); };
+    await visit(); same(n + 'opening a job asks once', asks(w), 1); ok(n + 'and shows the real pages', await t.js("!document.querySelector('.jp__paper--resume .jp__desk').classList.contains('is-words')"));
+    await t.type('.jp textarea.jp__area', 'One'); await pause(900); await t.type('.jp textarea.jp__area', 'Two'); await pause(900); await t.js("location.hash = '#jobs'"); await pause(300); await visit(); same(n + 'notes and coming back make no new files', asks(w), 1);
+    same(n + 'nothing of the files is written to the browser', [await t.js(stored), await t.js("indexedDB.databases ? indexedDB.databases().then((d) => d.filter((x) => /file/.test(x.name)).length) : 0")], [false, 0]);
+  });
+  test('files: none today', { t: { ...NAME, ...PRO, resumes: [resume(1)], applications: [job(1, { resume_id: 'r-1' })] }, fail: (q) => q.mode === 'get_resume' }, async (t, w, n) => {
+    await openJob(t, 'j-001'); await t.until("document.querySelector('.jp__paper--resume .paper__own')"); await pause(500); await t.type('.jp textarea.jp__area', 'One'); await pause(1200);
+    ok(n + 'one try, then quietly the words', asks(w) === 1 && /Pinecrest/.test(await t.text('.jp__paper--resume')) && !(await t.js("!!document.querySelector('.toast.is-on, dialog[open]')")), asks(w));
+  });
+  test('files: a letter that failed once', { t: { ...NAME, ...PRO, resumes: [resume(0)], applications: [job(1, { resume_id: 'r-0' })] } }, async (t, w, n) => {
+    w.noLetter = true; await openJob(t, 'j-001'); await pause(900); w.noLetter = false; await t.js("[...document.querySelectorAll('.jp__paper--letter button')].find((b) => /Download/.test(b.innerText)).click()");
+    for (let i = 0; i < 40 && asks(w) < 2; i++) await pause(100); same(n + 'the next press asks again', asks(w), 2); await pause(400); await t.js("[...document.querySelectorAll('.jp__paper--resume button')].find((b) => /Download/.test(b.innerText)).click()"); await pause(500); same(n + 'and now the whole set is remembered', asks(w), 2);
+  });
+  test('files: an answer after sign-out', { t: { ...NAME, ...PRO, resumes: [resume(1)], applications: [job(1, { resume_id: 'r-1' })] } }, async (t, w, n) => {
+    w.delay = (q) => (q.mode === 'get_resume' ? 1500 : 0); await openJob(t, 'j-001'); await pause(300); w.user = null; await pause(2200); same(n + 'it is thrown away: not shown, not stored', [asks(w), await t.js("!!document.querySelector('.jp__paper--resume .is-words')"), await t.js(stored)], [1, true, false]);
+  });
+  test('greeting without a name', { t: { profiles: [{ id: 'u-1', display_name: null }], ...PACK } }, async (t, w, n) => { same(n + 'no piece of the email address', (await t.text('#welcomeTitle')).trim(), 'Welcome back'); ok(n + 'a letter is included with a code', /included with your code/.test(await t.text('#stepsPart')) && !/0\.50/.test(await t.text('#stepsPart')), await t.text('#stepsPart')); await t.js("(() => { const f = document.getElementById('settingsNameForm'); document.getElementById('settingsNameInput').value = 'Kim Lee'; f.requestSubmit(); })()"); await t.until("/Kim/.test(document.getElementById('welcomeTitle').textContent)"); same(n + 'a name saved in Settings joins the greeting', await t.js("document.getElementById('welcomeTitle').textContent.trim()"), 'Welcome back, Kim'); });
   // while the writer rests (assets/resting.js): the server's words, no way to Tailor, everything else as always
   test('resting', { t: { ...NAME, ...PRO, resumes: [resume(0)], applications: [job(1), job(2)] }, resting: 'We rest (invented words).' }, async (t, w, n) => {
     await t.until("window.ATSResting && ATSResting.words() === 'We rest (invented words).'"); const here = () => t.js("location.pathname === '/account.html'"), words = async () => { await t.until("/We rest \\(invented words\\)/.test((document.querySelector('.toast.is-on') || {}).innerText || '')"); return here(); };
