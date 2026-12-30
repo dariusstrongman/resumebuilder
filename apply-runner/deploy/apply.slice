@@ -1,0 +1,11 @@
+[Unit]
+Description=Everything of the apply runner together: at most 2 of the 4 cores and 8 GB, and last in line when the API wants the processor
+
+[Slice]
+CPUQuota=200%
+CPUWeight=20
+IOWeight=20
+MemoryHigh=7G
+MemoryMax=8G
+MemorySwapMax=0
+TasksMax=2500

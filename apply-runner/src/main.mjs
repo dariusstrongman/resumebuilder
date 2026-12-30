@@ -5,13 +5,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Box } from './box.mjs';
+import { browsers } from './boxes.mjs';
 import { loadEngine } from './engine.mjs';
 import { phone } from './phone.mjs';
 import { Runner } from './runner.mjs';
 import { Store } from './store.mjs';
 
 const env = process.env, num = (name, or) => env[name] === undefined ? or : +env[name];
-const { chromium } = createRequire(import.meta.url)('playwright');
+const chromium = browsers() || createRequire(import.meta.url)('playwright').chromium;   // RUNNER_LAUNCHER: every browser in a container of its own
 const engine = await loadEngine(path.resolve(env.RUNNER_ENGINE || path.join(import.meta.dirname, '../../extension-build/unpacked-apply')));
 const box = new Box(env.RUNNER_KEY);
 delete env.RUNNER_KEY;   // no child process inherits it

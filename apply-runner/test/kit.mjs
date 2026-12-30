@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Box } from '../src/box.mjs';
+import { browsers } from '../src/boxes.mjs';
 import { loadEngine } from '../src/engine.mjs';
 import { phone } from '../src/phone.mjs';
 import { Runner } from '../src/runner.mjs';
@@ -24,7 +25,7 @@ export async function world({ slots = 2, perHost = 50, lease = 6000, holdMs = 60
   w.store = new Store(w.file, new Box(key), engine, { switches: ON, lease, now });
   w.runner = async (options = {}) => {
     const store = new Store(w.file, new Box(key), engine, { switches: ON, lease, now });
-    const runner = new Runner({ store, engine, chromium, local: company.port, name: 'r' + (w.runners.length + 1), slots, perHost, holdMs, temp: path.join(dir, 'temp'), sandbox: process.getuid() !== 0, notify: (person, id, code) => told.push([person, id, code]), hooks: { error: (error) => errors.push(String(error.stack || error)), ...options.hooks }, ...more, ...options });
+    const runner = new Runner({ store, engine, chromium: browsers() || chromium, local: company.port, name: 'r' + (w.runners.length + 1), slots, perHost, holdMs, temp: path.join(dir, 'temp'), sandbox: process.getuid() !== 0, notify: (person, id, code) => told.push([person, id, code]), hooks: { error: (error) => errors.push(String(error.stack || error)), ...options.hooks }, ...more, ...options });
     const web = await phone({ store, runner });
     w.runners.push({ runner, web });
     runner.start();
