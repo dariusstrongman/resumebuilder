@@ -10,4 +10,4 @@ case "$1" in
   status) [ -S $D/search.sock ] && ls -ln $D/search.sock || echo "off"; exit 0;;
   *) echo "inside.sh on | off | status"; exit 1;;
 esac
-systemctl daemon-reload; systemctl restart job-feed.service; sleep 2; systemctl is-active job-feed.service; "$0" status
+systemctl daemon-reload; systemctl restart job-feed.service; sleep 2; systemctl is-active job-feed.service; bash "$0" status
