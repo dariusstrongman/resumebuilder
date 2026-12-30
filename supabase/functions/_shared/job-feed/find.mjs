@@ -113,8 +113,8 @@ export function closeness(found, title) {
   const flat = (x) => ' ' + String(x || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim() + ' ', t = flat(title), head = flat(String(title || '').split(/\s[-–—|]\s|[,(|:]/)[0]), in_ = (h, w) => h.includes(' ' + w + ' ') || h.includes(' ' + w + 's ');
   const own = (found.say || []).map((w) => flat(w).trim()), all = String(found.words || '').split(' or ').map((w) => flat(w.replace(/ -\S+/g, '')).trim()).filter(Boolean), off = found.must && !new RegExp(found.must.replace(/\\[mM]/g, '\\b')).test(title) ? .4 : 1;
   const other = own.some((w) => new RegExp(' ' + w.replace(/[+#]/g, '\\$&') + 's? (?:recruit\\w+|manager|supervisor|director|instructor|trainer|teacher|scheduler|coordinator|sales|company|assistant|aide|helper|consultant|student|intern) ').test(t));      // "truck driver recruiter" drives no truck
-  const c = other ? .35 : own.some((w) => in_(head, w)) ? 1 : all.some((w) => in_(head, w)) ? .85 : own.some((w) => in_(t, w)) ? .8 : all.some((w) => in_(t, w)) ? .6 : (found.families || []).includes(family(title)) ? .4 : .25;
-  const mine = new Set(own.join(' ').split(' ').filter((w) => w.length > 2)), part = c < .5 ? .35 * [...mine].filter((w) => in_(t, w)).length / (mine.size || 1) : 0;      // "Python Developer" before "Java Developer" for a python programmer
+  const c = other ? .35 : own.some((w) => in_(head, w)) ? 1 : all.some((w) => in_(head, w)) ? .85 : own.some((w) => in_(t, w)) ? .8 : all.some((w) => in_(t, w)) ? .6 : (found.families || []).includes(family(title)) ? .4 : .2;
+  const mine = new Set(own.join(' ').split(' ').filter((w) => w.length > 2)), part = c < .5 ? (c > .3 ? .35 : .1) * [...mine].filter((w) => in_(t, w)).length / (mine.size || 1) : 0;      // "Python Developer" before "Java Developer" for a python programmer
   return (c + part) * off;
 }
 /** The same for near titles. */
