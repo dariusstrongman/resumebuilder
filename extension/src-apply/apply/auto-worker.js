@@ -60,7 +60,7 @@ function finish(job, step, code, more = {}) {
 // The person's own record, on this computer only. Every job that ends is in it, with its reason, so the stops can be counted.
 async function record(job) {
   const { autoLog = [] } = await chrome.storage.local.get('autoLog');
-  const { nonce, at, ...rest } = job;
+  const { nonce, at, tab, ...rest } = job;
   await chrome.storage.local.set({ autoLog: [...autoLog, { ...rest, system: job.site.id, loggedAt: now() }].slice(-500) });
 }
 async function end(auto, job, step, code, more) {
@@ -126,10 +126,24 @@ async function next() {
   await chrome.alarms.clear('auto');
   await chrome.storage.session.remove(run.jobs.map((each) => packetKey(each.id)));
 }
+// A page that stopped for the person stays open for them, and a frozen one can't be used again: the next job gets its own tab.
+async function newTab(run, close) {
+  const old = run.tab;
+  const tab = await chrome.tabs.create({ windowId: run.window, url: 'about:blank', active: true });
+  chrome.tabs.update(tab.id, { autoDiscardable: false }).catch(() => {});
+  run.tab = tab.id;
+  if (close) run.close = old;
+}
 async function open(auto, job) {
   if (job.tries >= TRIES) { await end(auto, job, 'needs', 'stuck'); return next(); }
   Object.assign(job, { step: 'opening', tries: job.tries + 1, nonce: crypto.randomUUID(), at: now(), startedAt: job.startedAt || now(), pages: 0, moving: false, resumeIn: false, earlier: [] });
+  const { run } = auto, before = run.jobs[run.jobs.indexOf(job) - 1];
+  try { if (job.tries > 1) await newTab(run, true); else if (before && before.step !== 'sent' && before.tab === run.tab) await newTab(run); } catch (_) { /* the window is gone: found out below */ }
+  job.tab = run.tab;
+  const { close } = run;
+  delete run.close;
   await save(auto);
+  if (close) chrome.tabs.remove(close).catch(() => {});
   try { await chrome.tabs.update(auto.run.tab, { url: job.site.form }); } catch (_) { auto.run.state = 'paused'; job.step = 'queued'; job.tries--; await save(auto); }
 }
 // never awaited: Chrome answers only when that script is finished, and the script itself waits for its turn here

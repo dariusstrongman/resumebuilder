@@ -206,11 +206,16 @@ const cases = {
   },
   async 'a slow computer'(t, w, c) {
     const id = ++n;
-    w.kit.context.on('page', async (page) => { const cdp = await w.kit.context.newCDPSession(page).catch(() => null); await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 12 }).catch(() => {}); });
+const slow = [];
+    const brake = async (page) => { const cdp = await w.kit.context.newCDPSession(page).catch(() => null); await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 12 }).catch(() => {}); };
+    // set again on every load: a new address can get a new process, and that one starts at full speed
+    w.kit.context.on('page', (page) => { brake(page); page.on('framenavigated', async (frame) => { if (frame !== page.mainFrame() || !/greenhouse/.test(frame.url())) return; await brake(page); slow.push(await page.evaluate(() => { const from = performance.now(); for (let i = 0; i < 2e7; i++); return Math.round(performance.now() - from); }).catch(() => 0)); }); });
+    const plain = await w.dash.evaluate(() => { const from = performance.now(); for (let i = 0; i < 2e7; i++); return Math.round(performance.now() - from); });
     await w.begin(application('greenhouse', id));
     const job = await w.settled(0, 300000);
     t.ok((job.state === 'sent' && c.count(id) === 1) || (job.state === 'needs you' && job.why && !c.count(id)), 'sent once, or it says why not', [job, c.count(id)]);
-    console.log(`  12 times slower: ${job.state} ${job.why}`);
+    console.log(`  the same small sum took ${plain} ms at full speed and ${slow.join(', ')} ms here: ${job.state} ${job.why}`);
+    t.ok(slow.some((each) => each > plain * 4), 'the brake was really on', [plain, slow]);
     const { stops } = await w.status();
     t.ok(Object.values(stops).reduce((sum, each) => sum + each, 0) === 1, 'the ending is counted with its reason', stops);
   },
