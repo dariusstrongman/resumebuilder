@@ -24,6 +24,14 @@ bash /root/job-feed-src/server/job-feed/ctl.sh go
 
 `ctl.sh go --closed` does the same without the last step: no address, no daily run, switch off. While it works it asks the API's page every 15 seconds and stops itself when that is slow or wrong three times in a row. `ctl.sh timer on` starts the daily run.
 
+## Who gets it
+
+Chosen accounts only, until `JOB_FEED_FOR=everyone` is put in `/etc/job-feed/service.env` (then `systemctl restart job-feed`). An account is chosen when Supabase says `app_metadata.job_feed` is `true`. Only the service key can write that part of an account, so nobody can choose themselves. Everybody else gets the same answer as when the switch is off. A change counts within a minute.
+
+```sql
+update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}') || '{"job_feed": true}' where email = '...';      -- take it back: raw_app_meta_data - 'job_feed'
+```
+
 ## Measured
 
 **The list** (whole U.S., 30 days, source file of December 30, 14:30 UTC)

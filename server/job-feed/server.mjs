@@ -15,7 +15,7 @@ const env = process.env, need = (k) => env[k] || (console.error('missing ' + k),
 const secret = env.CREDENTIALS_DIRECTORY ? readFileSync(env.CREDENTIALS_DIRECTORY + '/app', 'utf8').trim() : env.PGPASSWORD;
 const DB = { host: need('PGHOST'), port: +(env.PGPORT || 5432), user: 'feed_app', database: 'feed', password: secret }, SUPA = need('SUPABASE_URL'), KEY = need('SUPABASE_KEY');
 const LIMIT = { address: +(env.PER_ADDRESS || 300), strangers: +(env.PER_STRANGER || 20), person: +(env.PER_PERSON || 120), atOnce: 6, all: +(env.AT_ONCE || 240) };
-const byAddress = limiter(LIMIT.address), byStranger = limiter(LIMIT.strangers), byPerson = limiter(LIMIT.person), busy = new Map(), people = supabase(SUPA, KEY);
+const byAddress = limiter(LIMIT.address), byStranger = limiter(LIMIT.strangers), byPerson = limiter(LIMIT.person), busy = new Map(), people = supabase(SUPA, KEY), EVERYONE = env.JOB_FEED_FOR === 'everyone';      // anything else: chosen accounts only (person.mjs)
 const note = (what) => console.log(JSON.stringify({ t: new Date().toISOString(), what }));
 
 // ---- the threads that answer
@@ -34,8 +34,8 @@ const known = new Map();
 async function who(token) {
   if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || token.length > 6000) return null;
   let ends; try { ends = JSON.parse(Buffer.from(token.split('.')[1], 'base64url')).exp * 1000; } catch { return null; } if (!(ends > Date.now())) return null;
-  const k = createHash('sha256').update(token).digest('base64'), was = known.get(k); if (was && was.till > Date.now()) return was.id;
-  const id = await people.user(token); known.delete(k); if (id) { known.set(k, { id, till: Math.min(ends, Date.now() + 60000) }); if (known.size > 5000) known.delete(known.keys().next().value); } return id;
+  const k = createHash('sha256').update(token).digest('base64'), was = known.get(k); if (was && was.till > Date.now()) return was;
+  const id = await people.user(token); known.delete(k); if (id) { known.set(k, { ...id, till: Math.min(ends, Date.now() + 60000) }); if (known.size > 5000) known.delete(known.keys().next().value); } return id;
 }
 
 const lookDb = new pg.Pool({ ...DB, max: 1, connectionTimeoutMillis: 3000 }); lookDb.on('error', () => {}); let healthy = { t: 0 };
@@ -61,13 +61,14 @@ const server = createServer({ requestTimeout: 15000, headersTimeout: 10000, keep
     if (q.method !== 'POST') return no(405, 'method');
     const token = /^Bearer (.+)$/.exec(q.headers.authorization || '')?.[1] || '';
     if (!byStranger(ip, true)) return no(429, 'often', { 'Retry-After': '20' });      // too many bad sign-ins from here: Supabase is not asked again
-    const id = token && await who(token); if (!id) { byStranger(ip); return no(401, 'sign-in'); }
+    const me = token && await who(token), id = me?.id; if (!id) { byStranger(ip); return no(401, 'sign-in'); }
     if (!byPerson(id) || (busy.get(id) || 0) >= LIMIT.atOnce) return no(429, 'often', { 'Retry-After': '10' });
     if (wait.size >= LIMIT.all) return no(503, 'busy', { 'Retry-After': '5' });
     user = id; busy.set(id, (busy.get(id) || 0) + 1);
     const parts = []; let size = 0; for await (const c of q) { size += c.length; if (size > 64000) return no(413, 'size', { Connection: 'close' }); parts.push(c); }
     const raw = Buffer.concat(parts).toString('utf8'); if (raw.length > 16000) return no(413, 'size');
     let body; try { body = JSON.parse(raw); } catch { return no(400, 'body'); } if (!body || typeof body !== 'object' || Array.isArray(body)) return no(400, 'body');
+    if (!EVERYONE && !me.chosen && body.action !== 'forget') return body.action === 'status' ? say(200, { ok: true, on: false }) : no(403, 'off');      // not chosen: the same answers as when the switch is off
     const r = await work({ user: id, token, body }); if (r.code) note('failed ' + r.code); return say(r.status, r.body);
   } catch (e) { if (e.code !== 'ECONNRESET') note('failed ' + String(e.code || e.name).slice(0, 40)); return no(500, 'server'); }
   finally { if (user) { const n = busy.get(user) - 1; if (n > 0) busy.set(user, n); else busy.delete(user); } }

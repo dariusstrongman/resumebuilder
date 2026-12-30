@@ -22,6 +22,8 @@ ok('the text cannot break out of its cell', line({ id: 1, mark: 2, title: 'a\tb\
   const r = await p.resumes('u', 'tok', 5); ok('blank resumes do not use up the five', r.map((x) => x.id).join() === 'r1,r2' && r[1].text.length === 50000 && r[0].stamp.length === 32, r.map((x) => x.id));
   ok('a stopped plan is not Pro, a missing one neither', !(await p.pro('u', 'tok')) && !(await supabase('https://s', 'k', { get: async () => new Response('[]') }).pro('u', 't')));
   ok('every question carries the visitor\'s own sign-in and asks for their rows only', asked.every(([u, h]) => h.Authorization === 'Bearer tok' && h.apikey === 'pub' && /user_id=eq\.u&/.test(u)));
+  const is = (u) => supabase('https://s', 'k', { get: async () => new Response(JSON.stringify({ id: '00000000-0000-4000-8000-000000000001', ...u })) }).user('t').then((x) => x.chosen);
+  ok('chosen: only the mark our service key writes counts, nothing a person can set', (await is({ app_metadata: { job_feed: true } })) && !(await is({ user_metadata: { job_feed: true }, job_feed: true })) && !(await is({ app_metadata: { job_feed: 'true' } })) && !(await is({})));
   const gone = (s) => supabase('https://s', 'k', { get: async () => new Response('{}', { status: s }) }); ok('a bad sign-in is nobody; a broken Supabase is an error, not "not signed in"', (await gone(401).user('t')) === null && (await gone(500).user('t').then(() => false, (e) => e.code === 'supabase-500')));
 }
 ok('the schema still fits the migration, and has no way to other people\'s tables', schema().includes('job_feed_fit') && !/service_role|auth\.users/.test(schema().replace(/--.*$/gm, '')));

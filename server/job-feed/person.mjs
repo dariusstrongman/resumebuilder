@@ -12,8 +12,8 @@ export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
     return r.json();
   }
   return {
-    /** the person's id, or null when the sign-in is not good (any more) */
-    async user(token) { try { const u = await ask('/auth/v1/user', token); return /^[\da-f-]{36}$/i.test(u?.id || '') ? u.id : null; } catch (e) { if (e.code === 'sign-in') return null; throw e; } },
+    /** { id, chosen }, or null when the sign-in is not good (any more). chosen: the account has the mark job_feed in app_metadata, which only our service key can write, never the person */
+    async user(token) { try { const u = await ask('/auth/v1/user', token); return /^[\da-f-]{36}$/i.test(u?.id || '') ? { id: u.id, chosen: u.app_metadata?.job_feed === true } : null; } catch (e) { if (e.code === 'sign-in') return null; throw e; } },
     // the newest row decides, exactly as job_feed_person does in migrations/job_feed.sql
     async pro(user, token) { const [s] = await ask(`/rest/v1/subscriptions?select=plan,status&user_id=eq.${user}&order=created_at.desc&limit=1`, token); return !!s && ['pro_monthly', 'pro_yearly'].includes(s.plan) && s.status === 'active'; },
     async start(user, token) { const [p] = await ask(`/rest/v1/profiles?select=target_role,target_location,target_salary_min&id=eq.${user}`, token); return p ? { title: p.target_role, place: p.target_location, pay: p.target_salary_min } : null; },
