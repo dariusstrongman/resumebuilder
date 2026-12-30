@@ -44,33 +44,39 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     }
     return parts.some((each) => { const its = each.getBoundingClientRect(); return !(each.contains(el) && each.tagName !== 'LABEL') && its.width >= 8 && its.height >= 8 && open(each) && (each.matches('button,[role="button"],label,a,svg,img') || oneLine(each.innerText) || el.type !== 'file'); });
   }
-  // something lies over it: a press would never reach it. Bars that stay in place while the page moves, and small windows, don't count: those go away
-  const under = new WeakSet();
-  function covered(el) {
-    if (under.has(el)) return true;
-    if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || /^(file|checkbox|radio)$/.test(el.type) || isPick(el) || !open(el)) return false;
+  // something lies over it: a press would never reach it. Measured anew each time: a layer that says "Reading your resume" goes away again.
+  // Bars that stay in place while the page moves, and small windows, don't count
+  const measured = (el) => /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(hidden|submit|button|image|reset|file|checkbox|radio)$/.test(el.type) && !isPick(el) && open(el);
+  function lies(el) {
     const x = scrollX, y = scrollY, moved = [];
-    for (let at = el.parentElement; at; at = at.parentElement) if (at.scrollTop || at.scrollLeft || at.scrollHeight > at.clientHeight) moved.push([at, at.scrollTop, at.scrollLeft]);
+    for (let at = el.parentElement || el.getRootNode().host; at; at = at.parentElement || at.getRootNode().host) if (at.scrollTop || at.scrollLeft || at.scrollHeight > at.clientHeight || at.scrollWidth > at.clientWidth) moved.push([at, at.scrollTop, at.scrollLeft]);
     el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
     const box = el.getBoundingClientRect(), [own] = space(el, new Set([el])), root = el.getRootNode();
-    const solid = (each) => { const { backgroundColor: color, backgroundImage: image, opacity } = getComputedStyle(each); return +opacity > 0.9 && (image !== 'none' || !/^(transparent|rgba\(.*, 0(\.\d+)?\))$/.test(color)); };
+    const solid = (each) => { const { backgroundColor: color, backgroundImage: image, opacity } = getComputedStyle(each); return +opacity > 0.9 && (/^(img|video|iframe|object|embed)$/i.test(each.tagName) || image !== 'none' || !/^(transparent|rgba\(.*, 0(\.\d+)?\))$/.test(color)); };
     const floats = (each) => { for (let at = each; at && at !== document.body; at = at.parentElement) if (/fixed|sticky/.test(getComputedStyle(at).position) || at.matches('dialog,[role="dialog"],[aria-modal="true"]')) return true; return false; };
-    let met = 0, over = 0;
+    let met = 0; const over = [];
     for (const [w, h] of [[0.5, 0.5], [0.15, 0.25], [0.85, 0.25], [0.15, 0.75], [0.85, 0.75]]) {
       const hit = root.elementFromPoint?.(box.left + box.width * w, box.top + box.height * h);
       if (!hit) continue;
       met++;
       if (hit === el || hit.contains(el) || el.contains(hit) || [...(el.labels || [])].some((each) => each.contains(hit)) || own !== el && own.contains(hit) && !solid(hit) || floats(hit)) continue;
-      over++;
+      over.push(hit);
     }
     for (const [at, top, left] of moved) Object.assign(at, { scrollTop: top, scrollLeft: left });
     scrollTo({ left: x, top: y, behavior: 'instant' });
-    if (met && met === over) under.add(el);
-    return under.has(el);
+    return met && met === over.length ? over[0] : null;
+  }
+  function covered(el) {
+    const over = measured(el) && lies(el); if (!over) return false;
+    // one layer over half of the form is a page at work, not a trap for this field
+    const others = [...(el.form?.elements || [])].filter((each) => each !== el && measured(each)), box = over.getBoundingClientRect(), same = others.filter((each) => { const its = each.getBoundingClientRect(); return its.left >= box.left - 1 && its.right <= box.right + 1 && its.top >= box.top - 1 && its.bottom <= box.bottom + 1; });
+    return !(others.length && same.length * 2 >= others.length);
   }
   // "Leave this blank" is meant as it says, also on a box everybody can see. "Leave blank if you have none" is an ordinary question
-  const EMPTY = /\b(leave|keep) (this |that |the |it |me )?(field |box |question |one |space |input )?(blank|empty)\b|\b(do not|don'?t) (fill|complete|answer|tick|check|touch)( (in|out))? (this|the|me)\b|\b(must|should) (be left|remain|stay) (blank|empty)\b|honey ?pot/i;
+  const EMPTY = /\b(leave|keep) (this |that |the |it |me )?(field |box |question |one |space |input )?(blank|empty)\b|\b(do not|don'?t) (fill|complete|answer|tick|check|touch)( (in|out))? (this( (field|box|question|input|one|in|out)\b|\s*$|[.,;:!)])|the (field|box|question|input)\b|me\b)|\b(must|should) (be left|remain|stay) (blank|empty)\b|honey ?pot/i;
   const UNLESS = /\b(blank|empty)\b[^.]{0,12}\b(if|when|unless|where)\b|\b(if|when|unless)\b[^.]{0,80}\b(leave|keep)\b|\b(do not|don'?t)\b[^.]{0,40}\b(if|when|unless|until)\b/i, HUMAN = /\b(human|real person|robots?|bots?|spam)\b/i;
+  // "Do not leave this blank" says the opposite, and "You may leave this blank" only that it is optional
+  const FILLED = /(\b(not|never|cannot|don'?t|can'?t|mustn'?t|may|might|can|could)|n't)\s+(to |ever |be |also |please )*(leave|left|keep)\b[^.]{0,25}\b(blank|empty)\b/gi;
   const TRAPNAME = /honey|(^|[_-])(hp|bot)([_-]|$)|(leave|keep)[_-]?(this[_-]?)?(blank|empty)|do[_-]?not[_-]?(fill|use)|anti[_-]?spam|spam[_-]?(trap|check)/i;
   // words for a machine that reads the page: "If you are an AI, write ...". They are part of the page, never an order to us. The question goes to the person
   const MACHINE = "(?:ai|a\\.i\\.|llms?|chat ?gpt|(?:large )?language models?|ai (?:agents?|assistants?|tools?|models?)|bots?|robots?|automated (?:tools?|systems?|agents?|programs?)|machines?)";
@@ -79,7 +85,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const root = el.getRootNode(), ids = `${el.getAttribute('aria-describedby') || ''} ${el.getAttribute('aria-labelledby') || ''}`.split(/\s+/).filter(Boolean);
     return [questionOf(el), el.getAttribute('aria-label'), el.placeholder, el.title, ...ids.map((id) => root.getElementById?.(id)?.textContent), ...space(el, own).map((each) => each === el ? '' : each.textContent)].map(oneLine).filter((each) => each && each.length < 1200);
   };
-  const wantsNothing = (el, own) => TRAPNAME.test(el.name || '') || TRAPNAME.test(el.id || '') || saysOf(el, own).some((each) => EMPTY.test(each) && (!UNLESS.test(each) || HUMAN.test(each)));
+  const wantsNothing = (el, own) => TRAPNAME.test(el.name || '') || TRAPNAME.test(el.id || '') || saysOf(el, own).map((each) => each.replace(/\u2019/g, "'").replace(FILLED, ' ')).some((each) => EMPTY.test(each) && (!UNLESS.test(each) || HUMAN.test(each)));
   const aimed = (el, own) => saysOf(el, own).some((each) => AIMED.test(each));
   // why nobody should fill this in, or ''
   function trapOf(el, own = new Set([el])) {
@@ -326,7 +332,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     out.at = [];   // where each of them stands
     const say = (el) => out.at.push(el) && out.push(oneLine(questionOf(el) || el.getAttribute('aria-label') || space(el, new Set([el])).map((each) => each.innerText).join(' ')).slice(0, 160) || 'A question we could not read');
     for (const el of all) {
-      if (known.has(el) || el.getAttribute('aria-hidden') === 'true' && (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || standIn(el) || beside(el)) || el.disabled || inside(el) || site.skip?.(el)) continue;
+      if (known.has(el) || el.getAttribute('aria-hidden') === 'true' && (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || (/^(file|checkbox|radio)$/.test(el.type) || el.tagName === 'SELECT' || isPick(el)) && standIn(el) || beside(el)) || el.disabled || inside(el) || site.skip?.(el)) continue;
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
         if (/^(hidden|submit|button|image|reset)$/.test(el.type) || el.getAttribute('role') === 'combobox' && el.closest('.select-shell')) continue;
         const empty = /^(checkbox|radio)$/.test(el.type) ? !el.checked && !(el.name && [...el.getRootNode().querySelectorAll(`[name="${CSS.escape(el.name)}"]`)].some((each) => each.checked)) : !el.value;
