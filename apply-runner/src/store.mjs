@@ -26,7 +26,10 @@ export class Store {
       create table if not exists claims (person text not null, key text not null, company text not null, at integer not null, by text not null, primary key (person, key));
       create table if not exists switches (name text primary key, state text not null, why text not null, at integer not null);
       create table if not exists events (at integer not null, job text not null, what text not null);`);
-    for (const [name, { server, why }] of Object.entries(switches)) this.run('insert or ignore into switches values (?, ?, ?, ?)', name, server, why, now());
+    for (const [name, { server, why }] of Object.entries(switches)) {
+      this.run('insert or ignore into switches values (?, ?, ?, ?)', name, server, why, now());
+      if (server !== 'on') this.run("update switches set state = ?, why = ?, at = ? where name = ? and state = 'on'", server, why, now(), name);   // the file can always switch off. It never switches on what was switched off here
+    }
   }
   run(sql, ...values) { return this.db.prepare(sql).run(...values); }
   get(sql, ...values) { return this.db.prepare(sql).get(...values); }

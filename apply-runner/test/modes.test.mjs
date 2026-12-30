@@ -23,6 +23,8 @@ const cases = {
     t.ok(store.mode('loc') === 'review' && store.setMode('loc', 'hybrid') === false && new Store(w.file, w.store.box, w.engine, { switches: ON }).mode('loc') === 'review', 'a locked mode can\'t be chosen, and whoever had it is back in Review');
     const { default: real } = { default: JSON.parse(fs.readFileSync(new URL('../switches.json', import.meta.url))) };
     t.ok(Object.values(real).every(({ server, restart }) => server !== 'on' && !restart), 'every real system is off');
+    const off = path.join(w.dir, 'off.db'), state = (switches) => new Store(off, w.store.box, w.engine, { switches }).switchOf('steps', 'steps.example').state;
+    t.ok(state({ steps: { server: 'on', why: '' } }) === 'on' && state({ steps: { server: 'off', why: '' } }) === 'off' && state({ steps: { server: 'on', why: '' } }) === 'off', 'a system set to off in the file is off at the next start, and does not come back by itself');
     t.ok(alone('hybrid', 85) && !alone('hybrid', 84) && !alone('hybrid', undefined) && !alone('hybrid', '99') && !alone('review', 100) && alone('auto', 1), 'strong starts at 85, and no number is not strong');
     const go = { shown: [['A', '1'], ['B', '2']], agreed: ['C'] };
     t.ok(covered(go, [['A', '1'], ['C', 'x']]) && !covered(go, [['A', '2']]) && !covered(go, [['A', '1'], ['A', '1']]) && !covered(go, [['A', '1'], ['D', '4']]) && !covered(null, []), 'Send covers what was on the screen and nothing more');
