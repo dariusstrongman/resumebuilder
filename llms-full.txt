@@ -4101,6 +4101,16 @@ Free tool
 
 Paste a job posting and your resume. You see which of its requirements your resume already shows, which are missing, and an honest next step for each one. The whole answer is free, with no account, and it all runs in your browser.
 
+Example result, from the invented posting below
+
+Already on the resume✓ cash handling✓ inventory counts✓ bilingual, Spanish
+
+Not clear2+ years of retail
+
+Missingloss preventionMicrosoft Excelvisual merchandising
+
+Add a missing one only if you have done it.
+
 Or choose a PDF or Word file
 
 Free, as often as you like, with the whole answer on this page. It runs in your browser, so neither text is sent to us. No resume at hand? Leave that box empty to see what the job asks for.
@@ -5349,7 +5359,7 @@ Once your bullets are sharp, tailor the whole resume to the posting in 60 second
 
 Source: <https://www.atshack.com/resume-examples/>
 
-8 exported samples · 12 role guides
+8 exported samples · 24 job guides
 
 Pick the resume example that matches the job you are applying for. Open a role guide for its keywords and where each one goes, or a field page when your work has rules of its own. The sample pictures show what a finished page looks like. Every person shown is made up.
 
@@ -12928,3 +12938,3259 @@ Related
 Resume up to date? Match it to a job.
 
 Upload it and paste the posting. Get a tailored PDF and Word file by email. Pay $1 once. No account, nothing renews.
+
+---
+
+## Administrative assistant resume example, with the reasons behind every line
+
+Source: <https://www.atshack.com/resume-examples/administrative-assistant.html>
+
+A good administrative assistant resume says how many people you support, how much paper or email you move, and which systems you move it through. Put purchasing, invoices, calendars and minutes in your job bullets with real counts, and list the software by its exact name.
+
+The job posting (invented)
+
+Maumee Ridge College, Facilities Department · Toledo, OH
+
+Support the director of facilities and a staff of 26. Keep the director's calendar and answer the department's shared inbox. Enter purchase requisitions and match vendor invoices to purchase orders in Workday. Take minutes at the monthly safety committee meeting. Keep contracts and drawings in order in SharePoint, order supplies, and greet contractors at the front counter. High school diploma and two years of office experience required. Notary public commission preferred.
+
+Invented posting. The one term her resume does not have is Workday, so it is not claimed.
+
+### Sample administrative assistant resume for a college facilities office
+
+Sample resume. This person is invented. The college, her employers and every count are made up too.
+
+Renata Kowalski
+
+Administrative Assistant
+
+Toledo, OH | 419-555-0142 | renata.kowalski@example.com
+
+Summary
+
+Administrative assistant with 7 years in utility and supply offices. Supports 3 managers, matches about 90 vendor invoices a month to purchase orders, and takes safety committee minutes. Ohio notary public.
+
+Experience
+
+Swan Creek Utility District, Toledo, OH
+
+- Enter purchase requisitions in Munis and match about 90 vendor invoices a month to purchase orders before they go to accounts payable.
+
+- Keep Outlook calendars for 3 managers, about 15 meetings a week, and book the room and send the agenda for each.
+
+- Answer the department’s shared inbox, about 40 emails a day, and send repair requests to the right crew the same day.
+
+- Take minutes for the monthly safety committee and send them out, usually within 2 business days.
+
+- Moved 6 years of paper contracts into SharePoint with one naming rule, so staff no longer go to the basement for files.
+
+- Serve as the office notary, mostly for easement forms and contractor affidavits.
+
+Harborview Dental Supply, Perrysburg, OH
+
+- Entered about 50 customer orders a day in QuickBooks.
+
+- Answered a 6-line phone and greeted about 20 visitors a day.
+
+- Ordered supplies on a $600 monthly budget and changed toner vendors, which cut the monthly bill by about $90.
+
+Skills
+
+Office systems: Outlook, SharePoint, Munis, QuickBooks, Word (mail merge), Excel (pivot tables, XLOOKUP)
+
+Office work: Purchase requisitions, invoice matching, calendars, meeting minutes, multi-line phones
+
+Notary: Notary public, State of Ohio, commission expires May 2029
+
+Typing: 68 net words per minute, tested Nov 2026
+
+Education
+
+Glass City Technical College, Toledo, OH
+
+### What each part of Renata’s resume is doing
+
+- Requisitions go firstCalendars feel like the heart of the job, but plenty of applicants keep a calendar. Fewer can match an invoice to a purchase order. The posting asks for both, so the rarer one leads.
+
+- Munis stays MunisThe college runs Workday. She has never used it. The resume names Munis, the finance system she does use, and lets the task show that she knows the steps. Writing Workday would fall apart at the first question.
+
+- Three managers, 26 staffSupport jobs are sized by headcount. “Supports 3 managers” in the summary lets a director of 26 people judge the jump.
+
+- Minutes have a deadlineAnyone can say they took notes. Two business days tells the committee chair that the notes arrive while people still remember the meeting.
+
+- The basement lineShe has no percentage for the SharePoint project, so she says what changed: nobody walks downstairs for a contract. A plain result beats a made-up number.
+
+- Notary and typing have datesA commission runs out and a typing score goes stale. The expiration month and test month answer that before anyone asks.
+
+### Eight office support bullets, weak and strong
+
+Use the shape and put in your own counts. The numbers here are made up.
+
+- Weak | Strong
+
+- Responsible for calendars | Kept calendars for a director and 2 deans, and cleared about 5 double bookings a week before anyone noticed.
+
+- Processed invoices | Coded and matched about 120 invoices a month to purchase orders, and sent mismatches back to the vendor the same day.
+
+- Helped with travel | Booked travel for 9 inspectors and turned in their reimbursement forms within a week of each trip.
+
+- Took notes in meetings | Wrote minutes for a 12-member advisory board and posted the approved copy to the public page each month.
+
+- Did filing | Rebuilt the personnel file index for 140 employees before a records audit; no file was reported missing.
+
+- Ordered supplies | Ran supply orders for 3 floors on a $1,100 monthly budget and kept a par list so copiers never ran out of toner.
+
+- Assisted with onboarding | Set up badge, desk, phone and logins for 18 new hires in 2025, all ready on day one.
+
+- Handled mail and phones | Covered the front counter at lunch, sorted two mail runs a day and logged every certified letter.
+
+### What 13 current office postings asked for
+
+We read 13 administrative assistant postings on December 30, 2026: four from universities, seven from public agencies, one from a nonprofit and one from an investment firm. This is a small set and it leans toward public employers, so treat it as a sample.
+
+- Money tasks were in 11 of 13. Purchase requests, invoices, reimbursements or expense reports. Harnett County lists purchase orders, journal entries, deposits and timecards. The ACLU names SAP Concur.
+
+- The front desk is often part of it. Eight of 13 included phones or reception. If you have covered a counter, say so.
+
+- Boards and committees come up at the higher end. Thurston 9-1-1 Communications wants agendas, board packets and notes. Forsyth County adds public notices and board member stipends.
+
+- Ten of 13 named Microsoft Office or its programs. Only one, Point72, flatly required a bachelor’s degree.
+
+O*NET agrees on the mix. Its task list for this job covers phones, calendars, files, mail, supplies, travel, minutes, payroll and bills. Half of the people it surveyed said a new hire needs a high school diploma, and 22% said an associate’s degree.
+
+### Typing tests, notary commissions and software: what needs proof
+
+- What | Do you need proof?
+
+- Typing speed | Often, for public jobs. Tustin, California wants a typing certificate for 50 net words a minute with the application. Harris County, Texas gives its own test: 40 words a minute at 85% accuracy. Write “net” only if errors were taken off.
+
+- Notary public | Yes. It is a state commission with an expiration date, and each state sets its own steps. Harnett County lets a new hire earn it within six months.
+
+- Driver’s license | Four of the 13 required one. Add a line only when the posting asks.
+
+- CAP | Yes. The Certified Administrative Professional exam from IAAP takes two to four years of work experience, depending on your degree. Do not list it while you are studying unless you say so.
+
+- Microsoft Office Specialist | Yes, it is an exam. Name the program and version, such as Excel Associate (Microsoft 365 Apps).
+
+- Outlook, SharePoint, Munis, Workday, Concur | No certificate needed. Name the task you did in each, because that is what you will be asked about.
+
+### No office job yet, or ten years in
+
+#### If you have never had the title
+
+Look for the office work inside other jobs. Making the shift schedule is calendar work. Counting stock and calling in the order is purchasing. A school club treasurer reconciles a small account. Give each its own bullet with a count. The University of Washington posting asks for two years of office support but says equal education or experience can stand in. Take a timed typing test this week, since a score is something you can earn without a job.
+
+#### If you are senior
+
+Drop the copier and the mail. Lead with the board you staff, the budget you watch, the people you train and the process you fixed. The University of Chicago asks for seven or more years and gives that person credentialing for doctors, onboarding and expense tracking. If you mostly support one top leader now, read the executive assistant example, because the title you search for may need to change.
+
+### Mistakes hiring managers spot on office resumes
+
+- “Proficient in Microsoft Office.” Name what you do in it: mail merge for 400 renewal letters, a pivot table of open purchase orders.
+
+- Calling yourself the office manager when you were not. If you ran the office without the title, keep the title and let a bullet show it.
+
+- “Approved invoices.” Most assistants code, match or route them. Someone with signing authority approves. Finance people notice this one first.
+
+- A typo in the first inch. Proofreading is on the task list for this job, so an error counts double here.
+
+- Leaving out who you supported. “Provided administrative support” to whom? One chair, 3 managers and 60 field staff are three different jobs.
+
+### Questions
+
+##### What is the difference between an administrative assistant and a secretary on a resume?
+
+Use the title your employer gave you. Federal job data puts them in one group, secretaries and administrative assistants, so you can add “(administrative assistant duties)” after an older title if the work matches.
+
+##### How fast do I need to type?
+
+Check the posting. Of the 13 we read, three set a speed: two asked for 40 words a minute and one asked for 50 net. The rest did not name a number.
+
+##### Should I list Workday if I used a different system?
+
+No. Name the system you used and the task, such as entering requisitions in Munis. The steps carry over, and you can say in the interview that you have learned a finance system before.
+
+##### Is one page enough?
+
+For most administrative assistants, yes. Go to two only when board work, budgets or many years in one agency need the room.
+
+### Where the administrative assistant facts come from
+
+Checked December 30, 2026: the O*NET page for this job (pay and job figures there come from the Bureau of Labor Statistics) and the 13 postings below. Public postings come down when they close, so a link may go dead.
+
+- University of Washington: Administrative Assistant 2
+
+- University of Washington: Administrative Assistant 3
+
+- Brown University: Administrative Assistant (part-time)
+
+- University of Chicago: Administrative Assistant
+
+- Thurston 9-1-1 Communications: Administrative Assistant (30 Hours Per Week, 0.75 FTE)
+
+- Harris County: Administrative Assistant
+
+- City of Tustin: Administrative Assistant
+
+- Colorado State Public Defender: Administrative Assistant
+
+- Forsyth County, North Carolina: Administrative Assistant
+
+- Harnett County, North Carolina: Administrative Assistant
+
+- City of Hawaiian Gardens: Administrative Assistant
+
+- ACLU: Administrative Assistant, Internal Operations
+
+- Point72: PM Administrative Assistant
+
+Related guides
+
+- Executive assistant resume example
+
+- Receptionist resume example
+
+- Excel on a resume: what to name
+
+- Operations manager resume example
+
+### Applying to a different office?
+
+Paste that posting with your own resume. You get a PDF and a Word file for $1, written from what you have actually done.
+
+---
+
+## Cashier resume example that shows you can be trusted with a drawer
+
+Source: <https://www.atshack.com/resume-examples/cashier.html>
+
+A cashier resume should show that you keep a drawer right, keep a line moving, and can work the shifts the store needs to fill. Half a page to one page is enough, and several stores hiring now take people who have never run a register.
+
+Sample job posting
+
+Front End Cashier (Part Time)
+
+Hartwell Grocery, Dayton, OH
+
+Ring up customers quickly and correctly on a full-service lane and watch over the self-checkout area. Take cash, cards, coupons, EBT and WIC. Count your drawer at the start and end of every shift. Check ID on alcohol and tobacco sales. Keep your lane clean and stocked, bag with care, and help at the service desk with returns. Evenings and weekends are required. Grocery cashier experience is a plus. Must be 18 or older.
+
+This employer is invented. The resume below answers this posting.
+
+### The sample: one cashier, one grocery posting
+
+The posting at the top asks for WIC, EBT, a clean drawer count and weekend work. This resume puts those four in view before the first job title.
+
+Sample resume. This person is invented.
+
+Tamika Boyd
+
+Cashier
+
+Dayton, OH | 937-555-0142 | tamika.boyd@example.com
+
+Summary
+
+Grocery cashier on full-service, express and self-checkout lanes since June 2023. Takes cash, coupons, EBT and WIC. Drawer within $2 on nearly every count this year. Can work evenings, weekends and holidays.
+
+Experience
+
+Miller's Fresh Market, Dayton, OH
+
+- Ring up about 150 customers on an 8-hour Saturday shift, on full-service and express lanes.
+
+- Count the drawer at the start and end of each shift; within $2 on nearly every count this year.
+
+- Take cash, cards, checks, coupons, EBT and WIC.
+
+- Watch 6 self-checkout machines, clear errors and help customers finish.
+
+- Check ID for beer, wine and tobacco.
+
+- Handle returns and rain checks at the service desk.
+
+- Showed 5 new cashiers how to use produce codes and ring up WIC.
+
+- Clean the lane and restock bags and the candy rack.
+
+Corner Grill Burgers, Dayton, OH
+
+- Took counter and drive-thru orders and handled cash and cards.
+
+- Counted the till with the shift lead at close.
+
+- Cleaned the dining room and stocked cups and sauces.
+
+Education
+
+Stonecreek High School, Dayton, OH
+
+Skills
+
+Cash register, POS, produce codes (PLU), WIC, EBT, returns, bagging, customer service
+
+Use your own facts and numbers. If your store never showed you a number, leave it out.
+
+### Why each line is there
+
+- Availability is in the summary. The posting says evenings and weekends are required. A manager with an open Saturday close needs that answer first, so it does not belong at the bottom.
+
+- The drawer gets a number. "Honest" and "good with money" are claims. "Within $2 on nearly every count this year" is something a front end manager can ask about.
+
+- 150 customers has a shift beside it. A count with no hours means nothing. "On an 8-hour Saturday shift" tells the reader it was a busy lane, not a quiet Tuesday.
+
+- WIC and EBT are named, not folded into "all payment types." WIC only covers approved foods, so it is slower and easier to get wrong than a card sale. Federal rules make stores train cashiers on the program. A cashier who has already done it is easier to start.
+
+- The burger job stays. It shows a till count at close and a drive-thru line. It gets three lines because the grocery job says more.
+
+- "Fast learner" and "hard worker" are gone. Training 5 new cashiers makes the same point.
+
+### Applying from a phone? This much can be enough
+
+Many store applications are a form with a small box for experience. You may not need a file at all. Save something like this in your notes app and paste it in:
+
+Cashier, Miller's Fresh Market, Dayton, June 2023 to now, 28 hours a week.
+
+Full-service, express and self-checkout. About 150 customers on a Saturday shift.
+
+Cash, coupons, EBT, WIC. Drawer within $2 on nearly every count this year.
+
+Check ID for beer, wine and tobacco.
+
+Can work evenings, weekends and holidays.
+
+If the form asks for a file, upload the one-page version as a PDF. If it asks for available hours, fill in every day you can truly work. Do not promise an open schedule you will have to take back in week two.
+
+### Eight register bullets, before and after
+
+The numbers here are examples. Swap in yours.
+
+WeakResponsible for cash register.
+
+BetterRan a full-service lane 5 shifts a week and closed the drawer within $3 on every count last quarter.
+
+Says which lane, how often, and whether the money was right.
+
+WeakProcessed payments.
+
+BetterTook cash, checks, coupons, EBT and WIC, and split WIC and other groceries into separate sales when the order needed it.
+
+WIC knowledge shows up in how you describe the order.
+
+WeakFast and accurate.
+
+BetterAveraged 24 items a minute on the weekly scan report; the store goal was 20.
+
+Only use a scan rate if your store tracks one and showed it to you.
+
+WeakHelped at self-checkout.
+
+BetterCovered 8 self-checkouts alone on weeknights, clearing weight errors and ID stops while watching for missed scans.
+
+Self-checkout is part help, part loss prevention. Say both.
+
+WeakFollowed alcohol policy.
+
+BetterChecked ID on every beer and wine sale and turned down sales when the ID was expired or did not match.
+
+Refusing a sale is the hard part, so say you did it.
+
+WeakDealt with angry customers.
+
+BetterFixed price disputes at the lane by checking the shelf tag, and called a lead only when a refund went over my limit.
+
+Shows you know what you can settle and what you cannot.
+
+WeakOpened and closed.
+
+BetterClosed the front end 3 nights a week: counted out 4 drawers with the lead, made the drop, and shut down the lanes.
+
+Closing means the store trusted you around the safe.
+
+WeakKept area clean.
+
+BetterBetween customers, wiped the belt, faced the candy rack, refilled bags and brought in carts.
+
+Eight of the 11 postings below list cleaning or stocking as part of the job.
+
+### What 11 cashier postings ask for right now
+
+These were open on employers' own job sites on December 30, 2026. They cover grocery, dollar, hardware, thrift, fast food, a pizza counter, wholesale and a casino.
+
+- Cleaning and stocking: 8 of 11. The register is only part of the shift at most stores.
+
+- Counting or balancing a drawer: 6 of 11. This is the skill most worth a number.
+
+- A minimum age: 6 of 11. Four say 16, Meijer says 18, and the casino cage says 21.
+
+- Years of cashier work: 2 of 11. The casino wants one to three years. A Phoenix pizza counter wants two. The rest prefer experience, call it helpful or do not name a number of years.
+
+O*NET, the Labor Department's job database, tells the same story. Its cashier page puts taking payment, greeting customers and giving receipts, refunds and change at the top of the task list. On schooling, 44% of the people it surveyed said a new hire needs a high school diploma and 37% said less than that is fine.
+
+### Register terms, and which ones you may have to prove
+
+- Term | What it tells the store
+
+- WIC and EBT | You know they are separate. Expect to be asked how you ring up a mixed order.
+
+- PLU codes | You can key produce without looking up every item.
+
+- Over/short | You know your count is tracked. Have your real record ready.
+
+- Cash drop | You move large bills out of the drawer during the shift.
+
+- Age-restricted sales | You must be old enough yourself. In Ohio, state law says no one under 18 may sell beer or liquor.
+
+- Alcohol seller certificate | A real card with a date. A Texas grocer asks for one where it applies. List it only if it is current.
+
+- Gaming registration | Casino cage only. The Las Vegas posting asks that you be able to get a Nevada registration.
+
+Most store cashier jobs we read ask for no license. The exception is an alcohol seller certificate, where the store or state wants one. Do not pay for a "cashier certificate" just to have something to list.
+
+### If you have never run a register
+
+Say so with your other proof, not with an apology. Look for times you handled money, a line, or a rule you had to enforce:
+
+- Sold tickets or snacks at school games and counted the cash box with a teacher at the end.
+
+- Worked a church, club or family sale and made change.
+
+- Babysat or did yard work on a set schedule for the same family for a year.
+
+Then put your availability, your age if the posting sets a minimum ("18 or older" is enough), and your school. Giant Eagle lists 0 to 6 months of experience and no diploma for a cashier. Half a page is honest and fine. Our guide to a resume with no experience has more of these.
+
+### If you want head cashier or front end lead
+
+Move the register speed down and the trust up. A lead approves refunds, sends breaks, counts other people's drawers and stays calm when three lanes back up. Write the parts you already do:
+
+- Which nights you hold the keys or close with the manager.
+
+- How many lanes and cashiers you cover, and who you send on break when.
+
+- What you are allowed to approve: voids, refunds, price changes, and up to what amount.
+
+- Who you trained, and on what.
+
+Do not give yourself the title early. "Cashier, covering front end lead 2 nights a week" is stronger than a title your manager will not back up.
+
+### Mistakes we would fix on a cashier resume
+
+- Writing down store secrets. Leave out how much is in the safe, when the drops happen or how the ID check can be skipped.
+
+- A drawer claim that is too clean. "Never short in 5 years" invites doubt. Use a period you can stand behind.
+
+- Hiding the hours you can work. If you have class until 3, write "Open after 3:30 on weekdays, any time on weekends."
+
+- "Processed 10,000 transactions." Nobody at a store counts that way. Use customers per shift.
+
+- Listing every short job. Three stores in one year is a question. Keep the ones that help and be ready to say why you left.
+
+### Quick answers
+
+##### How long should a cashier resume be?
+
+Half a page to one page. If you have one job and a diploma, half a page is right. Do not stretch it with a long objective.
+
+##### Do I put my cash shortages on it?
+
+No, but do not claim a perfect drawer if you had them. Say what you do: count in, count out, report differences right away. If you are asked, tell the truth.
+
+##### Can I use fast food as cashier experience?
+
+Yes. Name the counter or drive-thru, the payments you took and any till count. Keep the real job title, such as Crew Member.
+
+##### Should I list the register brand?
+
+Only if the posting names it. Stores teach their own system. "POS and self-checkout" covers most of it.
+
+### What was read for this page
+
+Read on December 30, 2026: the O*NET page for Cashiers, 41-2011.00, the federal WIC store rule, Ohio's alcohol sales law, and these postings. Postings close, so some links will stop working.
+
+- Meijer, South Bend, IN
+
+- Dollar Tree, Reynoldsburg, OH
+
+- Zaxbys, Selma, AL
+
+- Sysco Cash and Carry, Houston, TX
+
+- Ziggy's Magic Pizza Shop, Phoenix, AZ
+
+- Resorts World, Las Vegas, NV
+
+- Ace Hardware, Arkansas City, KS
+
+- Brookshire Grocery, Tyler, TX
+
+- Fresh Thyme Market, Cincinnati, OH
+
+- Giant Eagle, Washington store
+
+- Goodwill, Flagstaff, AZ
+
+### Related guides for store work
+
+- Customer service resume example, if the job is a service desk or call center.
+
+- Retail to corporate resume, if you want to leave the sales floor.
+
+- Explaining gaps between jobs, for time away from work.
+
+### Found a store that is hiring?
+
+Bring the posting and what you have. For $1 you get a PDF and a Word file, with only the shifts and skills you gave us.
+
+---
+
+## Cybersecurity analyst resume example
+
+Source: <https://www.atshack.com/resume-examples/cybersecurity-analyst.html>
+
+A cybersecurity analyst resume should show what you investigated, what you decided, and how fast the problem was contained or fixed. First check which job the posting means: SOC work, vulnerability management or compliance, because each needs different proof. Name your SIEM, your scripting and your certifications, and keep client details out.
+
+Sample resume. This person is invented.
+
+The full sample
+
+### A cybersecurity analyst resume, from sysadmin to SOC
+
+Naomi wants to leave a managed security provider for one company's own team. The invented posting follows the resume.
+
+Sample resume. This person is invented.
+
+Naomi Feldt
+
+Cybersecurity Analyst | CySA+ | SC-200
+
+Raleigh, NC | 919-555-0164 | naomi.feldt@example.com
+
+Professional Summary
+
+SOC analyst who moved up from systems administration. Investigates escalated alerts in Microsoft Sentinel and Defender for Endpoint for 14 client networks and led 31 confirmed incidents in 2026. Seeking a Cybersecurity Analyst role on an in-house team.
+
+Professional Experience
+
+- Investigate about 30 escalated alerts a week in Microsoft Sentinel and Defender for Endpoint across 14 client networks.
+
+- Led 31 confirmed incidents in 2026, mostly phishing and stolen session tokens: isolated hosts, revoked sessions, kept evidence and wrote the client timeline.
+
+- Wrote the incident response playbook for compromised accounts; median time to contain went from 70 minutes to 25.
+
+- Tuned 23 KQL detection rules and mapped each to MITRE ATT&CK. One impossible-travel rule went from about 60 false positives a week to 9.
+
+- Triaged about 45 alerts a shift on a rotation that included nights, and escalated with a scope, a timeline and a next step.
+
+- Worked a reported phishing queue of about 120 messages a week: checked headers and links, pulled copies from other mailboxes and blocked senders.
+
+- Wrote a PowerShell script that gathers a user's recent sign-ins, saving about 10 minutes per account alert.
+
+- Patched 60 Windows servers and 340 workstations every month and tracked each exception.
+
+- Ran monthly Nessus vulnerability scans; closed 118 of 130 critical and high findings within 30 days and logged an owner and date for the other 12.
+
+- Rolled out MFA to 340 staff in 10 weeks.
+
+Certifications
+
+Skills
+
+Detection and response: Microsoft Sentinel, Defender for Endpoint, KQL, incident response, phishing analysis, MITRE ATT&CK
+
+Vulnerability work: Nessus, patching, exception tracking
+
+Systems: Windows Server, Entra ID, PowerShell, TCP/IP, DNS
+
+Education
+
+The posting (invented)
+
+Cybersecurity Analyst
+
+Longleaf Community Credit Union, Raleigh, NC
+
+Monitor and investigate alerts in Microsoft Sentinel and Defender for Endpoint. Lead incident response for phishing and account compromise, write KQL detections mapped to MITRE ATT&CK, and automate triage with PowerShell. Track vulnerability findings to closure with IT and report open risk each month, using the NIST Cybersecurity Framework.
+
+2 to 4 years in a SOC or security role. Security+, CySA+ or SC-200 preferred. On-call one week in five.
+
+Read the posting first
+
+### "Cybersecurity analyst" covers three different jobs
+
+We read 12 US postings from 8 employers on December 30, 2026. They split cleanly, and a resume for one falls flat for another.
+
+- SOC and detection | Vulnerability management | Governance, risk and compliance
+
+- Postings | 6 of 12 | 2 of 12 | 4 of 12
+
+- The day | Alerts, investigations, containment | Scans, ranking, chasing owners | Audits, vendor reviews, risk register
+
+- Terms that repeat | SIEM, EDR, triage, playbooks | Scans, asset inventory, patching, remediation | SOC 2, ISO 27001, NIST
+
+- Best proof | Time to contain, false positives cut | Findings closed on time | Audits passed, gaps closed
+
+- Certificate named most | GIAC (3 of 6), then OSCP (2 of 6) | OSCP, GSEC, CISSP, CySA+ or Security+ | CISSP and CISA
+
+All six SOC postings name a SIEM. All four compliance postings name both CISSP and CISA. Watch one trap: "SOC" in a compliance posting often means a SOC 2 audit report, not a security operations center.
+
+Behind the resume
+
+### Why each part of Naomi's resume is there
+
+- Two titles at one company Split, with dates. A move from Analyst I to II in 15 months is proof that someone trusted the work.
+
+- Alerts drop from 45 a shift to 30 a week That looks smaller and is not. Tier 1 sorts. Tier 2 digs. The words "triaged" and "investigate" mark the change.
+
+- 31 confirmed incidents Confirmed is the key word. An alert is not an incident, and anyone who works in a SOC will check that you know it.
+
+- Median time to contain Median, because one bad weekend can wreck an average. Both the old and new figures are there.
+
+- False positives cut Turning a rule off also cuts false positives. The bullet says "tuned", so expect to be asked what the change could have missed.
+
+- 118 of 130, and the other 12 Leaving some findings open is normal. Having an owner and a date for each is what an auditor wants.
+
+- The sysadmin job keeps 3 bullets Patching, scans and MFA answer the vulnerability half of the posting.
+
+- NIST is missing The posting names the NIST framework. Naomi has not reported against it, so the resume does not say so.
+
+Bullets
+
+### Nine security analyst bullets, by type of work
+
+Example bullets, invented
+
+- SOCMonitored SIEM for threats.Worked a queue of 50 Splunk alerts a shift and closed 9 in 10 with a written reason, so the next analyst could check the call.
+
+- SOCResponded to malware.Isolated 3 laptops within 12 minutes of the first EDR alert, pulled the loader for analysis and found the same file on a file share.
+
+- SOCCreated detection rules.Wrote a rule for new inbox forwarding after a payroll fraud case; it caught 2 more accounts in its first month.
+
+- VulnerabilityPerformed vulnerability scans.Raised scan coverage from 71% to 96% of servers by matching scanner results to the asset list.
+
+- VulnerabilityWorked with IT to patch systems.Ranked findings by exploit activity and internet exposure, not score alone; the 14 that mattered were patched in 6 days.
+
+- ComplianceHelped with SOC 2 audit.Collected evidence for 62 controls for a SOC 2 Type II audit and closed 5 access review gaps before the auditor arrived.
+
+- ComplianceReviewed vendors.Reviewed 40 vendors a quarter, read the exceptions in their SOC 2 reports and sent 6 back for fixes before contract.
+
+- AnyDid security awareness training.Ran quarterly phishing tests for 900 staff; reports rose from 11% to 38%, which gave the SOC earlier warning.
+
+- EntryBuilt a home lab.Home lab: sent logs from 4 virtual machines to Elastic, ran 6 ATT&CK techniques against them and wrote up which 2 went unseen.
+
+What you can say
+
+### How to describe an incident without leaking it
+
+Security resumes have a problem most jobs do not: the best stories are confidential. A resume that spills one tells the reader you may do it again.
+
+- Leave out | Write instead
+
+- The client or the breach by name | "A regional healthcare client"
+
+- An open weakness or a missing tool | What you fixed, once it is fixed
+
+- Internal rule names, IP ranges, hostnames | The technique, such as phishing, T1566 in ATT&CK
+
+- Dollar loss from a private case | Hosts, accounts and minutes to contain
+
+- Program names behind a clearance | Level and status only, such as "Active Secret"
+
+What employers ask for
+
+### Other things those 12 postings share
+
+- Scripting: 7 of 12. Python, PowerShell or Bash, mostly to automate checks. One script with a use beats three languages in a list.
+
+- Vulnerability work: 9 of 12. It shows up in SOC and compliance jobs too, so keep a line on it.
+
+- Security+: 2 of 12. One serves federal clients and one supports a government program. The jobs here with no tie to government work did not name it at all.
+
+- Degree: several take experience in its place. SpaceX accepts two years in security for its analyst job.
+
+O*NET leans more toward a degree. For information security analysts, 53% of the people it surveyed said a new hire needs a bachelor's degree, 23% said a certificate taken after one, and 13% said an associate degree. It lists a 2025 median pay of $129,180. That figure covers all levels. Dragos lists $68,000 for its associate analyst.
+
+The 12 postings, SOC first, then vulnerability, then compliance. Links die when jobs fill:
+
+- SpaceX, Security Analyst (Threat Detection), Palo Alto, CA, posted Nov 24
+
+- SpaceX, Sr. Security Analyst, Redmond, WA, posted Sep 21
+
+- Vast, Information Security Analyst, Long Beach, CA, posted Nov 10
+
+- Dragos, Associate OT Security Analyst, US remote, posted Dec 14
+
+- Dragos, Staff OT Security Analyst, US, posted Dec 8
+
+- WINTrio, SOC Analyst, US remote, federal clients, posted Jul 7
+
+- SpaceX, Security Analyst (Vulnerability Management), Starbase, TX, posted Dec 9
+
+- Amazon, Vulnerability Management Analyst, Herndon, VA, posted Oct 27
+
+- Everpure (Pure Storage), Security Analyst, Compliance, Lehi, UT, posted Nov 16
+
+- Betterment, Sr. Information Security Analyst, New York, posted Sep 30
+
+- SpaceX, Sr. Security Analyst, Third Party Risk, New York, posted Nov 30
+
+- Lambda, Senior Security GRC Analyst, San Francisco, posted Dec 21
+
+Certifications and terms
+
+### Security certifications and terms, and what each one takes
+
+- CompTIA Security+ A pass. Two versions are live, and the English SY0-701 exam retires June 11, 2027. Check your study guide matches.
+
+- SC-200 A pass, then a free online renewal every 12 months. Show the renewal, as the sample does.
+
+- CISSP A pass and five years of full-time work in two or more of its eight domains. A related degree can cover one of them. Passed without the years? You are an Associate of ISC2. Do not write CISSP.
+
+- KQL No certificate needed. It is Microsoft's query language for Sentinel. If you list it, expect to read a query aloud.
+
+- MITRE ATT&CK Not a skill by itself. Say what you mapped or hunted with it.
+
+- Clearance Proof is checked. Eligible, active and expired are three different things.
+
+First job or senior
+
+### Breaking in, and what changes at senior level
+
+Breaking in. Vast's posting asks for one year and says internships, labs and school projects count. If you come from a help desk, you already do security work: lockouts, fake reset requests, offboarding, MFA. Put those first. Then add one lab write-up a stranger can read.
+
+Senior. Dragos's staff analyst sets methods, leads the hardest cases and reviews other people's detections. Alert counts should be gone by then. Show the call you made with half the facts, the standard others now follow, and who you trained.
+
+Mistakes
+
+### Mistakes a SOC lead notices first
+
+- 1 The firewall did that. Claim what needed your judgment.
+
+#### "Blocked 10,000 attacks a day"
+
+- 2 Nmap, Wireshark, Burp, Metasploit, Kali. Without one case, it reads like a course outline.
+
+#### Fifteen tools and no investigation
+
+- 3 If you spotted it and passed it on, say so. "Escalated the first alert in a ransomware case" is a good line, and it is true.
+
+#### "Led incident response" from a triage seat
+
+- 4 Capture-the-flag scores belong under Projects. Testing a live company needs written permission, and a reader will ask whose.
+
+#### Practice boxes written as pen testing
+
+- 5 Four of the 12 postings had "analyst" in the title and no alert queue at all. Lead with audits and controls there.
+
+#### Sending a SOC resume to a compliance job
+
+### Questions
+
+##### Is Security+ enough to get a cybersecurity analyst job?
+
+Rarely by itself. Only 2 of the 12 postings we read name it, and both sit close to government work. Pair it with real tasks: phishing reports you checked, scans you followed up, or a lab with a written result.
+
+##### Can I move from help desk to cybersecurity analyst?
+
+Yes. Lead with the security part of your support work, such as account lockouts, MFA, offboarding and suspicious emails, and give numbers. Then aim at SOC tier 1 postings.
+
+##### How do I write about incidents under an NDA?
+
+Describe the type of incident, your part and the time it took. Leave out the client, the date, the systems and anything still open. If you are not sure a detail is safe, cut it.
+
+##### Should I list TryHackMe or Hack The Box?
+
+Yes, early on, in one line under Projects. Rank matters less than what you learned. Link one short write-up. Drop it once you have a year of paid work.
+
+### Is it SOC, vulnerability or compliance?
+
+Paste the posting and your resume. $1 gets a PDF and a Word file aimed at that kind of job, from work you did.
+
+---
+
+## Data center technician resume example
+
+Source: <https://www.atshack.com/resume-examples/data-center-technician.html>
+
+A good data center technician resume shows how much hardware you handle, how you find a fault, and that you can work on-call and nights. Put tickets, cabinets, cable types and tools like iDRAC in the first job, and list Network+ or Server+ only if you passed it. Trades, military and IT support work all count when you describe them in data hall terms.
+
+Sample resume. This person is invented.
+
+The full sample
+
+### A data center technician resume, start to finish
+
+Ruben went from apprentice electrician to cabling to the data hall. The resume answers the invented posting below it.
+
+Sample resume. This person is invented.
+
+Ruben Castellano
+
+Data Center Technician | CompTIA Network+
+
+Columbus, OH | 614-555-0137 | ruben.castellano@example.com
+
+Professional Summary
+
+Data center technician with 6 years of hands-on work: electrical first, then structured cabling, now break/fix in a colocation site. Works 620 cabinets across 2 data halls and takes on-call. Seeking a Data Center Technician role in New Albany.
+
+Professional Experience
+
+- Close about 25 tickets a week in Jira across 2 data halls and 620 cabinets: drive, DIMM, power supply and optic swaps, cable traces and customer remote hands.
+
+- On servers we manage for customers, confirm the failed part with iDRAC, iLO and the Linux command line (ipmitool, smartctl, dmesg) before opening the chassis.
+
+- Racked, cabled and labeled 84 servers and 12 top-of-rack switches for one customer move-in with a crew of 3, in 11 days, with no failed links at handoff.
+
+- Clean and scope fiber, read light levels with a power meter and swap optics before calling the network team; layer 1 escalations fell from about 9 a month to 3.
+
+- Run the RMA shelf: log, ship and match serial numbers on about 15 parts a month, with no late-return charges in 2026.
+
+- Wrote 6 standard operating procedures, including optic cleaning and hot-swap drives. On call 1 week in 4 with a 30-minute arrival time.
+
+- Pulled, terminated and tested Cat6A and fiber in 9 buildings, 3 of them live data halls.
+
+- Certified about 2,600 copper links with a Fluke DSX tester; 98% passed on the first test.
+
+- Built overhead ladder tray and MPO trunk runs, labeled both ends and turned in as-built drawings.
+
+- Led 2 helpers on night cutovers.
+
+- Ran conduit and pulled branch circuits on 4 commercial builds under a journeyman electrician.
+
+- Applied lockout/tagout before panel work and kept the material count for a crew of 6.
+
+Skills
+
+Hardware: rack and stack, drive, DIMM, power supply and optic swaps, RMA, inventory, iDRAC, iLO
+
+Cabling: Cat6A, single-mode and OM4 fiber, MPO, Fluke DSX tester, fiber scope, power meter
+
+Systems: Linux command line (ipmitool, smartctl, dmesg), Jira
+
+Safety: lockout/tagout, server lift, 50 lb lifts
+
+Certifications
+
+Education
+
+The posting (invented)
+
+Data Center Technician
+
+Cedar Fork Cloud, New Albany, OH
+
+Rack, cable and label servers and switches. Work break/fix tickets, return failed parts through RMA and keep the parts inventory right. Trace Layer 1 faults with a light meter and check servers from the Linux command line. Follow our standard operating procedures and help write new ones.
+
+High school diploma and 1+ year in a data center or in structured cabling. On-call rotation, nights at times, lifts up to 50 lbs. Network+ and DCIM experience are a plus.
+
+Line by line
+
+### Why each part of this data center resume is written that way
+
+- Headline It carries the exact job title and Network+, because the posting names both.
+
+- Summary It explains the path in one line. Without it, a reader sees three trades and has to guess how they connect.
+
+- First bullet Tickets, halls and cabinets give the size of the site. "25 tickets a week" is believable for mixed remote hands work. A number like 200 would raise eyebrows.
+
+- Second bullet iDRAC, iLO and three Linux tools prove Ruben finds the bad part before pulling it. "On servers we manage" matters: in colocation, most customers never give you a login.
+
+- Move-in bullet It says "a crew of 3". Nobody racks 84 servers alone, and a lead will ask who else was there.
+
+- RMA bullet Matching serial numbers sounds dull. It is also where money gets lost, so it earns a line.
+
+- On-call The posting asks for a rotation. This line says how often, and how fast Ruben arrives.
+
+- Electrical job Two bullets only. Lockout/tagout stays, and the rest is short because the cabling job says more for this role.
+
+- What is missing The posting lists DCIM as a plus. Ruben has not used a DCIM tool, so the resume does not name one.
+
+Where people come from
+
+### Moving in from the trades, the military or IT support
+
+Each route brings half of the job. Name the half you have in the words a data center uses, then show one step toward the other half.
+
+- Your route | What already counts | What to add
+
+- Electrician | Panels, whips, UPS and generator work, lockout/tagout, reading one-line drawings | A server hardware or cabling line, even from a lab or a course
+
+- HVAC | CRAH and CRAC units, chilled water, alarms on a building system, EPA 608 | Fan and airflow work at rack level, plus the ticket system you used
+
+- Military | Shift handover, written procedures, maintenance logs, communications gear, a clearance | The civilian title beside the job code, and equipment counts that are cleared to share
+
+- IT support | Ticket notes, hardware swaps, imaging, basic networking | Rack work, fiber, server management cards, and proof you can handle nights and lifting
+
+Aim at the right opening too. One title covers two jobs. SpaceX's facilities technician posting is chillers, switchgear and generators. Lambda's posting is racks, labels and returned parts. An electrician or HVAC tech can often apply to the first with the resume they have. The second needs the server lines up top.
+
+Bullets
+
+### Nine data center bullets, weak and strong
+
+These are not Ruben's. They show how the same line changes by background.
+
+Example bullets, invented
+
+- Data hallRacked servers.Racked and cabled 40 GPU servers in 10 cabinets over 2 weeks, using a server lift and a second person on every install.
+
+- Data hallFixed hardware problems.Swapped about 60 drives, DIMMs and power supplies a month, checking the ticket against the chassis serial before pulling a part.
+
+- Data hallHelped with network issues.Traced 2 dark links to reversed MPO polarity, swapped the cassette and corrected the rack drawing on the same shift.
+
+- ElectricianDid electrical work in data centers.Landed 64 rack whips on 2 remote power panels, checked voltage and phase rotation at each receptacle and updated the panel schedule.
+
+- HVACMaintained AC units.Ran weekly rounds on 14 CRAH units, logged supply air temperature and filter pressure, and reported a worn fan bearing before the unit failed.
+
+- Military25B, responsible for comms equipment.Kept 48 servers and switches running at a field site as an Army IT specialist (25B), with a written handover every 12 hours.
+
+- MilitaryStood engineering watch.Stood watch on 3 diesel generators, logged readings every hour and ran weekly transfer tests from the written procedure.
+
+- IT supportFixed computers and servers.Replaced drives, memory and power supplies in 30 branch-office servers and checked firmware in iDRAC after each swap.
+
+- IT supportAnswered help desk tickets.Worked 15 hardware tickets a day against a 4-hour response target and wrote the part and serial number into every one.
+
+What employers ask for
+
+### What 12 data center postings ask for
+
+We read 12 US postings from 7 employers on December 30, 2026. Five are from SpaceX, so its habits weigh on these counts.
+
+- What the posting says | Postings | What to do with it
+
+- Cabling, copper or fiber | 10 of 12 | Name the cable type and how you tested it
+
+- A stated weight, from 25 to 50 lbs | 9 of 12 | One short line if you can do it safely
+
+- Linux | 8 of 12 | Name commands you use, not "Linux proficient"
+
+- Tickets | 8 of 12 | Weekly count and the system
+
+- On-call | 8 of 12 | Your rotation and arrival time
+
+- Returned parts (RMA or vendor returns) | 6 of 12 | Parts per month, serials matched
+
+- A CompTIA, Cisco or BICSI certificate | 4 of 12, never required | Helpful for a first job. It does not replace hands-on lines
+
+Only two of the 12 mention a college degree, and both treat it as preferred. The government job database does not help much here. Searching O*NET for "data center technician" gives no page with that name. The nearest useful one is computer network support specialists, which leans toward routers and software. Use the posting for your wording.
+
+The postings we read (they come down when filled):
+
+- CoreWeave, Data Center Technician, Cincinnati, OH, posted Dec 23
+
+- Nebius, Associate Data Center Technician, Minnesota, posted Oct 21
+
+- Nebius, Data Center Technician, Kansas City, MO, posted Sep 17
+
+- SpaceX, Data Center Technician, Bastrop, TX, posted Dec 29
+
+- SpaceX, Data Center Operations Technician, Memphis, TN, posted Nov 30
+
+- SpaceX, Data Center Operations Technician, nights, Atlanta, GA, posted Dec 8
+
+- SpaceX, Data Center Facilities Technician, Hawthorne, CA, posted Dec 28
+
+- SpaceX, Data Center Fiber Technician, Starbase, TX, posted Dec 7
+
+- Crusoe, Data Center Hardware Technician, Springfield, OH, posted Sep 22
+
+- Lambda, Data Center Operations System Engineer, Kansas City, MO, posted Sep 21
+
+- Cloudflare, Data Center Operations Engineer, US sites, posted Nov 10
+
+- Amazon, Data Center Operations Technician, Floydada, TX, posted Dec 29
+
+Certifications and terms
+
+### Data center certifications and terms, and which need proof
+
+- CompTIA Network+ Needs a pass. The current exam is N10-009, and CompTIA suggests A+ and 9 to 12 months of experience first. Give the month you earned it.
+
+- CompTIA Server+ Needs a pass. It is closer to this job than A+. CompTIA suggests two years in a server environment.
+
+- BICSI Installer 1 or Technician Needs a pass. Useful if cabling is your strong side. BICSI lists both levels.
+
+- EPA Section 608 Needs a pass, and it is the law if you open refrigerant circuits. The EPA says the credential does not expire.
+
+- Lockout/tagout Do not write "LOTO certified". Under the federal rule, your employer trains you and certifies that training. Write what you locked out.
+
+- Clearance Needs proof. Say active or inactive, with the level. Leave out the program.
+
+- iDRAC, iLO, OTDR, fiber scope No certificate needed. Expect to be handed one, or asked what a bad reading looks like.
+
+First job or lead
+
+### First data center job, or stepping up to senior
+
+First job. CoreWeave's posting accepts coursework in building and fixing hardware. So put a lab near the top if you have no site time: a used server, a drive swap in a RAID set, a Linux install, a fiber end you cleaned and checked. Say it was a lab.
+
+Senior. SpaceX's senior version of the operations job asks for 5+ years and ties the work to time to detect and time to repair. Bring your repair times, the spare parts stock you set, the vendors you managed and the people you trained. Rack counts matter less by then.
+
+Mistakes
+
+### Mistakes a shift lead spots on a data center resume
+
+- 1 Write "swapped optics and cleaned fiber". If you never touched a switch config, the interview will show it in two questions.
+
+#### Calling an optic swap network engineering
+
+- 2 Your site agreement may bar this. Write "a financial services tenant", and leave out camera spots, door types and exact floor plans.
+
+#### Naming the customers in the cages
+
+- 3 "Maintained 99.999% uptime" belongs to the design and the whole staff. Claim the tickets, the rounds and the repair times that were yours.
+
+#### Claiming the uptime as yours
+
+- 4 A manager filling a night shift looks for these. Leaving them out costs you a call you would have wanted.
+
+#### Hiding nights, on-call and lifting
+
+- 5 UPS, PDU, STS, ATS, CRAH in one line proves nothing. Pick the ones you worked on and say what you did to each.
+
+#### A wall of plant acronyms
+
+### Questions
+
+##### Can I get a data center technician job with no data center experience?
+
+Yes, some postings are open to it. CoreWeave's December 2026 posting accepts coursework in hardware, and Amazon's asks for one year of server hardware troubleshooting or data center operations. Lead with hands-on hardware, cabling or electrical work.
+
+##### Do I need a degree to work in a data center?
+
+Usually not for technician jobs. Of the 12 postings we read, two mentioned a college degree and both listed it as preferred. Four set a high school diploma as the floor.
+
+##### Which is better for a data center resume, A+ or Server+?
+
+Server+ is closer to the work, but it assumes server experience. If you have none, A+ or Network+ is a more honest first step. The postings we read named Network+ most often.
+
+##### Should I put that I can lift 50 pounds?
+
+Yes, if it is true and the posting gives a weight. One short phrase in the skills section is enough. Add "server lift" if you have used one, since heavy gear is a two-person job.
+
+### Applying to a data hall?
+
+Put the posting next to your trade, military or support history. A PDF and a Word file for $1, with no gear you have not touched.
+
+---
+
+## Executive assistant resume example for CEO and board support
+
+Source: <https://www.atshack.com/resume-examples/executive-assistant.html>
+
+An executive assistant resume should say which leaders you support by title, how complex their calendars and travel are, and what you own without being asked, such as the board book or the leadership offsite. Show discretion by describing confidential work without naming the secret.
+
+The job posting (invented)
+
+Halvorsen Pump & Valve · Minneapolis, MN
+
+Support the CEO and the CFO of a 900-person manufacturer. Own two complex calendars, plan domestic and international travel, and submit expense reports in SAP Concur. Build the quarterly board book in Diligent, take minutes for the board and audit committee, and handle confidential matters with care. Track action items from the weekly leadership meeting. Run the annual leadership offsite. Seven or more years supporting senior executives. CAP a plus.
+
+Invented posting. She has built board books in OnBoard, not Diligent, so Diligent stays off the page.
+
+### Sample executive assistant resume: COO support to the CEO’s office
+
+Sample resume. This person is invented. No company, deal or dollar figure in it is real.
+
+Simone Achterberg
+
+Executive Assistant | CAP
+
+St. Paul, MN | 612-555-0142 | simone.achterberg@example.com
+
+Summary
+
+Executive assistant with 6 years supporting a COO and General Counsel and 10 years in office support overall. Owns two calendars across 4 time zones, the quarterly board book, and minutes for the board and audit committee.
+
+Experience
+
+Ridgeway Cold Storage, St. Paul, MN (11 warehouses)
+
+- Own two calendars across 4 time zones, about 45 meetings a week, and hold two work blocks a week for each leader that no one books over.
+
+- Build the quarterly board book in OnBoard from 7 department heads and send it 7 days ahead, on time for the last 12 meetings.
+
+- Take minutes for 4 board and 4 audit committee meetings a year, with a draft to the General Counsel in 3 business days.
+
+- Plan about 30 trips a year, including about 5 with international travel, covering visas, cars and a backup flight.
+
+- Handled calendars and documents for a 2023 acquisition that 6 people in the company knew about before it was announced, and kept it confidential.
+
+- Track action items from the weekly meeting of 9 leaders and send the open list every Friday.
+
+- Submit monthly expense reports in SAP Concur; cleared a 4-month backlog in the first 6 weeks.
+
+- Run the annual leadership offsite for 24 people; finished $2,100 under a $38,000 budget in 2025.
+
+Pell & Orchard Insurance Services, Minneapolis, MN
+
+- Supported the VP of Finance and a team of 14 with calendars, travel and expenses.
+
+- Scheduled month-end close meetings and followed up on late numbers from 6 offices.
+
+Pell & Orchard Insurance Services, Minneapolis, MN
+
+- Ran the front desk and phones for an office of 80 people.
+
+- Took over booking for 5 conference rooms and was promoted after a year.
+
+Skills
+
+Executive support: Calendars, international travel, board books, minutes, action items, offsites, expense reports
+
+Software: Outlook, SAP Concur, OnBoard, PowerPoint, Excel, Word, Teams, Zoom
+
+Certification: Certified Administrative Professional (CAP), IAAP, earned Oct 2021, current through Oct 2027
+
+Education
+
+Lake Agassiz State University, Moorhead, MN
+
+### What Simone kept, cut and left unsaid
+
+#### Kept: the leaders’ titles, not their names
+
+“Executive Assistant to the COO and General Counsel” tells a CEO’s office the level at once. Names add nothing and can look careless.
+
+#### Kept: the two blocked work times
+
+Moving meetings is the easy half of a calendar. Defending time is the hard half, and it is what an executive will ask about.
+
+#### Kept: the acquisition, described safely
+
+It was announced in 2023, so it can be mentioned. The line gives the size of the circle, 6 people, and stops. No company name, no price. If a deal never became public, leave it out completely.
+
+#### Cut: “wears many hats” and “juggles”
+
+Her old summary had both. They were replaced with two calendars, four time zones and a board book, which say the same thing with proof.
+
+#### Left unsaid: Diligent
+
+The posting uses Diligent and she has used OnBoard. Both are board portals. Naming the one she knows is honest, and a general counsel would check. The posting also wants seven years. She has six with top executives, so the resume says six.
+
+#### Left in: the reception year
+
+It shows one company promoted her. It gets two short bullets and no more.
+
+### Scope: the four numbers an executive’s office looks for
+
+- Say this | Why it matters
+
+- How many leaders, and which titles | One CEO is a different job from four or five C-suite members at Maven Clinic or two to three VPs at Anduril.
+
+- Meetings a week and time zones | It is the quickest way to show how hard the calendar is.
+
+- Trips a year, and how many cross a border | Visas, passports and late changes are where travel goes wrong.
+
+- Board or council meetings a year | Minutes and board books are records. Not every assistant has been trusted with them.
+
+### Eight executive support bullets that show judgment
+
+Sample numbers only. If a figure is private, use a range or leave it out.
+
+- Weak | Strong
+
+- Managed the CEO’s calendar | Cut the CEO’s standing meetings from 19 to 12 a week by sorting them with her each quarter and handing 7 to deputies.
+
+- Booked travel | Planned a 9-day, 4-country investor trip and rebooked it from home at 2:00 a.m. when a strike closed one airport.
+
+- Prepared meeting materials | Wrote a one-page brief before each outside meeting: who, why now, last contact and what we want.
+
+- Assisted with board meetings | Managed the board calendar, book and signature pages for 9 directors, and had every signature back within a week.
+
+- Handled expenses | Reconciled two executive cards each month and caught $3,400 in duplicate hotel charges in 2025.
+
+- Acted as gatekeeper | Answered or redirected most requests for the president’s time, and flagged the few that could not wait.
+
+- Planned events | Ran a 60-person leadership offsite from venue bids to the final invoice, on budget.
+
+- Handled personal errands | Coordinated household and medical appointments for one executive, with written limits agreed on the first day.
+
+### What 14 executive assistant postings had in common
+
+We read these on December 30, 2026. Nine are companies, four are local governments or districts and one is a hospital system.
+
+- Discretion was in 13 of 14. They call it confidentiality, judgment with sensitive information, or discretion. One bullet that shows it is worth more than the word in a skills list.
+
+- Nine of 14 wanted at least five years. Anduril, General Atlantic and Clark Regional Wastewater District wanted seven.
+
+- Look at which office suite they use. Ro, Maven, Axios and Gusto name Google tools. Clark Regional, Redmond, SpaceX, Anduril and General Atlantic name Microsoft programs. a16z names both. List the one you can run at speed first.
+
+- Projects can be half the job. Axios splits the role about evenly between supporting the COO and coordinating projects.
+
+O*NET starts its task list with executives’ schedules and travel. On schooling, 34% of the people it surveyed said a new hire needs an associate’s degree and 24% said a high school diploma.
+
+### Certifications, portals and a notary commission
+
+- CAP, Certified Administrative Professional. An exam from IAAP. You need two years of related work with a four-year degree, three with a two-year degree, or four with none, and you renew it every three years. Show the date it runs through. Only one of the 14 postings, Clark Regional, named it, along with PACE from the American Society of Administrative Professionals.
+
+- Notary public. Clark Regional, Newark, California and Redmond, Oregon all want one or give you months to get it. All three are public employers. Private companies in our set did not ask.
+
+- Board portals. OnBoard, Diligent and similar tools need no certificate. Say whether you built the book or only uploaded files.
+
+- Travel and expense tools. SAP Concur, Navan and Expensify. Name the tool, then what you did: booked, submitted, reconciled or audited.
+
+### Moving up to EA, and moving past it
+
+#### First executive assistant job
+
+Few executives take someone with no office background, so the usual step is from administrative assistant, team coordinator or front desk. Find the times you worked for the top person: covered while the EA was on leave, built slides for the director, set up a client dinner. Put those bullets first and give them the leader’s title. Do not rename your job “Executive Assistant.”
+
+#### Senior EA or chief of staff track
+
+At this level, travel and expenses shrink to one line each. Lead with what the executive stopped having to do because of you: running the leadership meeting, writing first drafts, managing other assistants, closing out a project. Gusto calls the role Executive Operations Partner, so check the duties and not only the title.
+
+### Mistakes that cost an EA trust
+
+- Dropping famous names. If you would tell me about your last boss, you will tell others about me.
+
+- Hinting at a layoff, lawsuit or deal that is not public. Even a vague line can break an agreement you signed.
+
+- “Right hand to the CEO” with no example. Everyone writes it. Name a decision you could make alone, such as moving any internal meeting.
+
+- Hiding who you worked for when it was a vice president. State it. The gap shows up in the first reference call.
+
+- Mixed time formats, uneven dashes, two spellings of one company. Your resume is the first document they see you prepare.
+
+### Questions
+
+##### Should I name the executive I supported?
+
+Use the title, such as COO or managing partner. Give the name only when asked for a reference, and tell that person first.
+
+##### How is an executive assistant different from an administrative assistant?
+
+An executive assistant works for one or a few senior leaders and makes decisions about their time. An administrative assistant usually supports a team or department. Median pay in 2025 was $76,590 a year for executive assistants and $47,540 for administrative assistants, according to O*NET and the Bureau of Labor Statistics.
+
+##### Do I need a bachelor’s degree?
+
+It depends on the employer. In the 14 postings we read, SpaceX required one. Colorado Springs listed one but counts extra years of work in its place. Newark, California, asked for a high school diploma and five years of experience.
+
+##### Do I include personal assistant work?
+
+Yes, if the posting asks for it, and in one line. Ro and General Atlantic both mention occasional personal tasks. Leave out details about the family or home.
+
+### Executive assistant sources
+
+Checked December 30, 2026: the O*NET page for this job and the 14 postings below. Employers pull these pages once a role is filled.
+
+- Intermountain Health: Executive Assistant-Senior
+
+- Clark Regional Wastewater District: Executive Assistant
+
+- City of Colorado Springs: Executive Assistant
+
+- City of Newark, California: Executive Assistant
+
+- City of Redmond, Oregon: Executive Assistant
+
+- Zocdoc: Senior Executive Assistant
+
+- Ro: Senior Executive Assistant
+
+- Maven Clinic: Executive Assistant
+
+- Axios: Executive Assistant
+
+- Gusto: Senior Executive Assistant - R&D
+
+- SpaceX: Executive Assistant
+
+- Anduril: Senior Executive Assistant
+
+- a16z: Partner 6, Executive Assistant, Frontier
+
+- General Atlantic: Executive Assistant, Capital Solutions
+
+Related guides
+
+- Administrative assistant resume example
+
+- Project manager resume example
+
+- One page or two?
+
+- How to tailor a resume to a posting
+
+### Going after a specific executive’s office?
+
+Paste the posting next to your own history. $1 returns a PDF and a Word file, with nothing added that you did not do.
+
+---
+
+## Financial analyst resume example
+
+Source: <https://www.atshack.com/resume-examples/financial-analyst.html>
+
+A strong financial analyst resume shows the size of the budget you work on, how accurate your forecasts are, and a decision that came from your analysis. Put Excel and your planning system inside those lines, because most postings ask for them. Add SQL and Power BI if you use them. Then check that every number on the page adds up.
+
+Sample resume. This person is invented.
+
+The full sample
+
+### A financial analyst resume, all on one page
+
+Camille moved from accounting into FP&A, which is financial planning and analysis. Below the resume is the invented posting it was written for.
+
+Sample resume. This person is invented.
+
+Camille Arceneaux
+
+Financial Analyst | FP&A
+
+Nashville, TN | 615-555-0173 | camille.arceneaux@example.com
+
+Professional Summary
+
+Financial analyst with 4 years in corporate finance and accounting. Owns the monthly forecast for $28M in operating expense and brought the average forecast miss down from 6.1% to 2.4%. Builds in Excel, SQL and Power BI. Seeking a Financial Analyst role in FP&A.
+
+Professional Experience
+
+- Own the monthly forecast and budget vs. actual review for 6 departments and $28M in annual operating expense; the average monthly miss fell from 6.1% in 2024 to 2.4% in 2026.
+
+- Traced a $310K freight overrun in Q1 2026 mostly to a fuel surcharge billed twice; the carrier credited $212K.
+
+- Built an Excel model of warehouse labor, driven by cases per hour, that compared overtime with a second shift. Leaders added the shift and overtime fell from $96K to $61K a month.
+
+- Replaced 9 Excel tabs with one Power BI report fed by SQL queries on NetSuite data; monthly reporting takes 1 day instead of 3.
+
+- Keep the headcount plan for 164 positions with HR: start dates, open roles and raises.
+
+- Present results and next-quarter risks to 6 department heads each month.
+
+- Prepared 22 reconciliations and about 35 journal entries at each month-end; helped cut the close from 8 business days to 6.
+
+- Wrote the monthly explanation for every P&L line that moved more than $10K and 5%.
+
+- Loaded actuals into Adaptive Planning for the first annual budget built there and fixed 140 account mapping errors.
+
+Education
+
+Certifications
+
+Skills
+
+Modeling and planning: Excel (XLOOKUP, SUMIFS, Power Query, scenario models), Adaptive Planning, rolling forecast, headcount planning
+
+Data and reporting: SQL, Power BI, NetSuite, PowerPoint
+
+Accounting: month-end close, accruals, variance analysis, GAAP
+
+The posting (invented)
+
+Financial Analyst, FP&A
+
+Marlin Creek Medical Supply, Nashville, TN
+
+Own the monthly forecast and budget vs. actual reporting for operations. Explain variances to department heads, maintain the headcount plan, and build Excel models for staffing and pricing decisions. Pull data from NetSuite with SQL, keep Power BI dashboards current, and support the annual budget in Adaptive Planning.
+
+Bachelor's in finance, accounting or economics and 2 to 4 years of experience. Pricing experience is a plus.
+
+Behind the resume
+
+### Why each line of this finance resume is there
+
+- "$28M in operating expense" Size first. A forecast for $2M and one for $200M are different jobs.
+
+- 6.1% to 2.4% Forecast accuracy is the closest thing this job has to a score. If you track yours, use it.
+
+- "Mostly" a fuel surcharge $310K over, $212K credited. The gap is real, so the bullet does not claim the whole overrun was an error.
+
+- A model with a decision after it Leaders picked the second shift. The model matters because someone acted on it.
+
+- "Helped cut the close" A staff accountant does not shorten a close alone. A controller reading "cut close by 25%" would smile, and not kindly.
+
+- Accounting kept to three bullets They show Camille knows where the actuals come from. The reconciliations count backs it up.
+
+- CFA Level I gets one plain line One exam passed is worth a line, not letters after the name. The rule is below.
+
+- No pricing line The posting calls it a plus. Camille has not priced anything, so it stays out.
+
+Show the math
+
+### How to turn a variance into a resume bullet
+
+Finance readers check numbers. It is a habit. So build the bullet from a small table, and make sure it adds up. This is the invented freight case from the sample.
+
+- Q1 2026 freight | Amount
+
+- Budget | $1,420K
+
+- Actual | $1,730K
+
+- Over budget | $310K, or 21.8%
+
+- Fuel surcharge billed twice | $212K
+
+- More volume than planned | $61K
+
+- Higher carrier rates | $37K
+
+The three causes add to $310K. The finding is the double billing, and the result is the credit. That gives you: "Traced a $310K freight overrun mostly to a fuel surcharge billed twice; the carrier credited $212K." The volume and rate lines stay in your pocket for the interview.
+
+For forecast accuracy, take the forecast minus the actual for each month, drop the minus sign, divide by the actual, then average the year. Say which year. If you used another method, be ready to name it.
+
+Are the figures private? Use percentages, or a range such as "$25M to $30M". Public company numbers that are not yet released stay off the page entirely.
+
+Bullets
+
+### Eight financial analyst bullets, weak and strong
+
+Example bullets, invented
+
+- Prepared monthly reports.Cut the monthly package from 34 pages to 6 after asking 5 directors which pages they used; it now goes out on day 4.
+
+- Performed variance analysis.Split a $1.2M revenue miss into price, volume and mix, and showed that one customer's delayed order explained 70% of it.
+
+- Built financial models.Built a three-statement model with 3 cases for a $9M plant expansion; the board approved the smaller, $6M version.
+
+- Assisted with annual budget.Ran the budget calendar for 11 cost centers, caught $480K entered twice, and locked the budget 5 days early.
+
+- Analyzed headcount.Compared the payroll file with the hiring plan each month and found 7 open roles still in the forecast after they were canceled.
+
+- Used SQL and Tableau.Wrote 12 SQL queries that tie sales orders to the general ledger, with a check that flags any gap over $500.
+
+- Supported pricing decisions.Modeled a 3% price increase by customer group, flagged 14 accounts likely to leave, and tracked the real loss: 11.
+
+- Evaluated investments.Compared 4 lease and buy options for 22 trucks on net present value; the lease saved $190K over 5 years.
+
+Look at how they end: a decision, a cause, a recovered amount or a check that catches errors. That is what separates analysis from reporting.
+
+What employers ask for
+
+### What 11 financial analyst postings ask for
+
+We read 11 US postings from 10 employers on December 30, 2026. Most are in tech and manufacturing, and only one is a bank, so an investment job may ask for other things.
+
+- Asked for | Postings | On your resume
+
+- Excel | 10 of 11 | Name the model or function, not "advanced Excel"
+
+- Forecasting | 9 of 11 | What you forecast, how big, how close
+
+- A planning system | 8 of 11 | Anaplan, Pigment, Adaptive Planning or TM1. Write the one you used
+
+- A degree | 9 of 11 | Finance, accounting or economics come up most
+
+- Variance or budget vs. actual work | 6 of 11 | One real cause you found
+
+- Power BI, Tableau or Looker | 5 of 11 | Who opens the report, and how often
+
+- Comfort with AI tools | 6 of 11 | A named task, and how you checked the output
+
+- SQL | 4 of 11 | What you query and what you tie it to
+
+- CFA or CPA | 2 of 11 | Preferred both times, never required
+
+One warning about O*NET. Its page for financial and investment analysts describes valuing companies, advising clients and pricing securities. None of the 11 postings we read is that job. They are budget, forecast and business partner roles. If you copy your wording from a general job description, you may describe the wrong work. The same page gives a 2025 median of $102,740 for the whole group.
+
+Postings read. Some will be gone when you click:
+
+- Datadog, FP&A Analyst GTM, New York, posted Oct 22
+
+- Anduril, Financial Analyst, Corporate Finance, Costa Mesa, CA, posted Jul 27
+
+- Anduril, Financial Analyst II, Production, Costa Mesa, CA, posted Dec 18
+
+- SpaceX, Financial Analyst, Hawthorne, CA, posted Oct 26
+
+- Cohere Health, Financial Analyst, Commercial, US remote, posted Dec 7
+
+- Zoox, Financial Analyst, Foster City, CA, posted Dec 22
+
+- Discord, Strategic Finance Analyst, San Francisco Bay Area, posted Nov 10
+
+- MongoDB, Senior Financial Analyst, Austin, New York or Palo Alto, posted Dec 8
+
+- Okta, Senior Financial Analyst, San Francisco, posted Dec 3
+
+- Amazon, Financial Analyst, Central Finance, Irving, TX, posted Dec 15
+
+- Capital One, Principal Financial Analyst, McLean, VA, posted Dec 21
+
+Certifications and terms
+
+### CFA, CPA and other finance terms that need proof
+
+- CFA A charter needs three exams, 4,000 hours of relevant work and membership. "CFA, Level II" after your name is on the institute's own list of improper references. So is "CFA, Expected 2028". "Passed the Level II exam" is fine.
+
+- CPA A state license. Passing the exam is not the license. Say "CPA exam passed, license pending" if that is where you are.
+
+- FPAC The corporate FP&A certificate from AFP. None of our 11 postings names it. Useful to learn from, not a door opener here.
+
+- "Financial modeling" No paper proves it. Expect a timed Excel test. List three-statement or DCF models only if you can build one from a blank sheet.
+
+- "Owned the P&L" A manager with authority over it owns it. You forecast it, reported it or explained it.
+
+- Anaplan, SAP, NetSuite Say user or builder. Loading a template and building the model are different skills.
+
+First job or senior
+
+### Your first analyst job, and the senior version
+
+First job. Anduril's corporate finance posting takes 0 to 2 years and counts internships. Lead with your degree, then one project with real data: a public company's 10-K, your forecast, and how far off you were a quarter later. A student investment fund is fine. Say what you argued for, not just that you joined.
+
+From accounting. Lead with flux notes, accruals and budget loads. Drop invoice counts. They pull you back toward the job you are leaving.
+
+Senior. MongoDB's senior posting puts business partnering first and reporting fourth. Show the hire you argued against, the spend you moved, the leader who calls you before deciding. Reports should be one line.
+
+Mistakes
+
+### Mistakes a finance manager circles in red
+
+- 1 If savings by item do not add to your total, the page is done. Add them up before you send it.
+
+#### Numbers that do not foot
+
+- 2 Who approved it, and over what period? Say "identified", "recovered" or "avoided", and mean it.
+
+#### "Saved $4M"
+
+- 3 $1.2M, 850K and $400,000 in three bullets looks careless in this field. Pick one style.
+
+#### Mixed units
+
+- 4 "Raised margin 200%" may be 1% to 3%. Write points and dollars.
+
+#### A percent with no base
+
+- 5 DCF, comps and pitch books pull toward banking. For a budget job, lead with forecasts and department partners.
+
+#### Investment words on an FP&A resume
+
+### Questions
+
+##### How do I put CFA Level 1 on my resume?
+
+Write "Passed Level I of the CFA Program" with the month, under education or certifications. Do not put CFA after your name until you hold the charter. CFA Institute lists "CFA, Level II" as an improper reference.
+
+##### Do I need SQL to be a financial analyst?
+
+Not everywhere. Four of the 11 postings we read mention SQL, while 10 mention Excel. Learn enough to pull and join tables, and list it when you have used it on real data.
+
+##### Can I share company numbers on my resume?
+
+Share sizes and percentages that would not surprise a competitor. Leave out unreleased results, customer names and margins by product. A range such as "$25M to $30M" keeps the scale without the detail.
+
+##### Can an accountant become a financial analyst?
+
+Yes. Month-end work, variance notes and budget support all carry over. Add one forecast or model you built, even a small one, because that is the part an accounting resume usually lacks.
+
+### Applying to a finance team?
+
+Add the posting and your resume. The PDF and Word file cost $1, and your figures stay exactly as you gave them.
+
+---
+
+## IT support specialist resume example
+
+Source: <https://www.atshack.com/resume-examples/it-support-specialist.html>
+
+A strong IT support specialist resume says how many people you support, what problems you solve, and how often you solve them on the first try. Name the systems you really work in, such as Microsoft 365, Entra ID, Intune or Okta, inside those lines. Put CompTIA A+ near the top if you are early in your career.
+
+Sample resume. This person is invented.
+
+The full sample
+
+### An IT support specialist resume you can read in a minute
+
+Paige works the phones at a managed services company and wants an in-house job. The posting that this resume answers comes right after it.
+
+Sample resume. This person is invented.
+
+Paige Whitcomb
+
+IT Support Specialist | CompTIA A+
+
+Grand Rapids, MI | 616-555-0118 | paige.whitcomb@example.com
+
+Professional Summary
+
+IT support technician with CompTIA A+ and 2 years on a managed services help desk, plus 2 years in a college computer lab. Handles about 90 tickets a week across Windows 11, Microsoft 365 and Entra ID, and solves 74% on the first contact. Seeking an IT Support Specialist role.
+
+Certifications
+
+Professional Experience
+
+- Resolve about 90 tickets a week in ConnectWise for 31 client companies by phone, chat and remote session: sign-in, Outlook, VPN, printers and Wi-Fi.
+
+- Solve 74% of tickets on the first contact, with a 4.8 out of 5 rating from 610 user surveys in 2026.
+
+- Set up 140 new hires in 2026: Entra ID account, Microsoft 365 license, groups, MFA and a tested laptop before day one.
+
+- Close accounts the same day someone leaves: block sign-in, end sessions, convert the mailbox and log the returned laptop.
+
+- Enrolled 85 Windows 11 laptops with Intune and Autopilot; hands-on setup went from 2 hours to 35 minutes each.
+
+- Wrote 18 knowledge base articles. The one on moving MFA to a new phone cut those calls from about 25 a month to 10.
+
+- Set up and test Teams conference rooms at 4 client offices during on-site visits.
+
+- Kept 64 lab PCs and 5 printers working across 3 rooms and reimaged the PCs between terms.
+
+- Helped about 20 students a shift with logins, file recovery and Office.
+
+- Set up phones and moved data for about 12 customers a shift.
+
+- Explained backups and passwords in plain words to customers who were upset about lost photos.
+
+Skills
+
+Systems: Windows 11, macOS, iOS, Microsoft 365, Entra ID, Intune, Autopilot, MFA
+
+Tickets and remote: ConnectWise, remote support, knowledge base articles
+
+Hardware and network: laptop repair and imaging, printers, Wi-Fi, VPN, DNS and DHCP basics, conference rooms
+
+Education
+
+The posting (invented)
+
+IT Support Specialist
+
+Lakeshore Orthopedic Group, Grand Rapids, MI
+
+Support 260 staff at 6 clinics. Fix Windows 11, Microsoft 365, printer and Wi-Fi problems in person and by remote session. Create and close accounts in Entra ID, handle MFA resets, enroll laptops in Intune and run onboarding for new hires. Log all work in ServiceNow, keep the knowledge base current and get each conference room ready for meetings.
+
+1 to 3 years of help desk or desktop support. CompTIA A+ preferred. Travel between clinics.
+
+Behind the resume
+
+### Why this help desk resume is built this way
+
+- A+ sits above the jobs The posting prefers it, and it is fresh. After five years of support work it can drop to the bottom.
+
+- MD-102 says "exam booked" It is not earned yet, so the line says so and gives the month. Written without those words, it would be a false claim.
+
+- Tickets per week, then what kind 90 alone means little. Sign-in, Outlook, VPN and printers tell the manager these are the same problems the clinics have.
+
+- First contact and surveys together A high solve rate can hide rushed calls. A good survey score beside it answers that doubt.
+
+- Leaving staff get a bullet Most resumes only cover new hires. Closing accounts the same day is security work, and a medical group cares about it.
+
+- One article, one result "Wrote documentation" is on every support resume. Fewer calls about one named problem is not.
+
+- The phone counter stays Calming someone who lost their photos is close to the real job. Two lines are enough.
+
+- ServiceNow is missing The posting wants it and Paige has only used ConnectWise. The resume says ConnectWise and leaves the gap visible.
+
+Different tools
+
+### When the posting names a tool you have not used
+
+Support tools do the same few jobs under different names. Write the one you used, and add the job it does so the reader can connect it. Never swap the names.
+
+- The posting says | You used | Honest way to write it
+
+- ServiceNow | ConnectWise, Zendesk or Jira Service Management | "ConnectWise (ticketing, SLAs, knowledge base)"
+
+- Okta | Entra ID | "Entra ID: accounts, groups, single sign-on, MFA resets"
+
+- Jamf | Intune | "Intune for Windows and iOS". Say so if you never managed Macs
+
+- Active Directory | Entra ID only | "Entra ID (cloud only)". Local domain work is a separate skill
+
+- Intune | A manual image and a USB drive | "Imaged 60 laptops by hand from a standard build"
+
+Bullets
+
+### Eight IT support bullets, before and after
+
+Example bullets, invented
+
+- Provided technical support to end users.Supported 220 staff on two floors as the only on-site technician, with a 15-minute walk-up target.
+
+- Reset passwords.Handled about 30 lockouts a week, checked identity by callback before every reset, and reported 2 fake requests to security.
+
+- Troubleshot network issues.Traced a clinic's dropped calls to a full DHCP scope, sent the network team the evidence and confirmed the fix with users.
+
+- Fixed printers.Moved 38 printers to one print server and removed old drivers; printer tickets fell from 12 a week to 4.
+
+- Escalated tickets to tier 2.Escalated with steps tried, exact error and a screenshot; tier 2 sent back fewer than 1 in 20 for missing detail.
+
+- Managed inventory.Matched 410 laptops to owners in the asset list and recovered 23 that former staff still had.
+
+- Supported executives.Tested the board room 30 minutes before every meeting and kept a spare laptop ready; no meeting started late over equipment in 2026.
+
+- Helped with Windows upgrade.Moved 160 PCs to Windows 11 in 5 weekends, starting with a 10-person pilot that caught a broken label printer.
+
+Your numbers
+
+### Which help desk numbers to use, and which can backfire
+
+- First contact resolution Good. Say how you count it: closed without a transfer or a second call.
+
+- Survey score Good with the number of surveys. "4.9 out of 5" from 11 replies is thin.
+
+- Tickets per day Fine with the mix. Forty password resets and six laptop rebuilds are both a full day.
+
+- Reopened tickets Underused. A low number shows you fixed the cause and did not just close the ticket.
+
+- Average call time Careful. Very short calls can look like you hurried people off the phone.
+
+- Users supported Say if it was you or the team. "Supported 5,000 users" on a team of 40 will come out.
+
+No reports to look at? Open your ticket system, filter by your name and count one normal week. Multiply nothing. Write "about".
+
+What employers ask for
+
+### What 11 IT support postings ask for
+
+We read 11 US postings from 10 employers on December 30, 2026, from tech companies to a bank and a hospital.
+
+- Asked for | Postings | Worth knowing
+
+- A ticket system or ticket handling | 9 of 11 | The brand varies: Jira, ServiceNow, Zendesk
+
+- Writing notes or knowledge articles | 9 of 11 | Often its own line under duties
+
+- Macs, alone or beside Windows | 9 of 11 | Windows-only resumes should mention any iPhone or Mac work
+
+- Conference rooms and video gear | 8 of 11 | Easy to forget, so give it a line
+
+- CompTIA A+ | 7 of 11 | Always listed as a plus. All seven name Network+ as well
+
+- Scripting (PowerShell, Bash, Python) | 3 of 11 | A way to stand out early
+
+- Active Directory by name | 2 of 11 | Older resumes lead with it. Okta and Intune are each named in 2 of 11 too
+
+The outlook is a reason to show more than password resets. O*NET puts computer user support specialists at a median of $61,860 a year in 2025. It projects a decline in jobs through 2035, with about 39,700 openings a year still expected. Device management, account security and good documentation are the parts of the job that lead to the next one.
+
+Postings we read. They come down once filled:
+
+- Chime, IT Support Technician, New York, posted Dec 17
+
+- Vast, IT Support Specialist II, Long Beach, CA, posted Oct 16
+
+- SpaceX, IT Support Technician, Westminster, MD, posted Dec 11
+
+- SpaceX, IT Support Technician (Help Desk), Hawthorne, CA, posted Nov 20
+
+- Expel, IT Support Specialist, Herndon, VA, posted Oct 7
+
+- Axon, IT Support Technician III, Scottsdale, AZ, posted Nov 5
+
+- Axios, Part-Time IT Support Specialist, Arlington, VA, posted Dec 7
+
+- Stripe, IT Support Engineer, New York, posted Oct 14
+
+- Amazon, IT Support Engineer I, Tallahassee, FL, posted Dec 2
+
+- Huntington Bank, IT Support Specialist, Executive IT Support, Detroit, posted Nov 23
+
+- Hudson Regional Hospital, IT Support Specialist Service Desk, read on a job board, posted Nov 19, closed Dec 3
+
+Certifications and terms
+
+### IT support certifications, and claims you may have to prove
+
+- CompTIA A+ Two exams, Core 1 and Core 2. Passing one is not A+. Both must come from the same version, now 220-1201 and 220-1202. With one done, write "A+ Core 1 passed, Core 2 booked for March 2027".
+
+- CompTIA Network+ A pass, with the month. It helps most if you want to move toward networks.
+
+- Microsoft MD-102 Endpoint Administrator. Microsoft sets the renewal at every 12 months, so an old date invites a question.
+
+- MCSE Both SpaceX postings still print it. For laptops and phones today, the Microsoft exam to look at is MD-102. If you hold an MCSE, give the year.
+
+- Tier 1, Tier 2, Tier 3 Not proven by paper. Say what you could change without asking: accounts, devices, servers.
+
+- PowerShell Expect "show me one". List it if you can write or safely edit a short script.
+
+New or senior
+
+### No help desk job yet, or ready for the senior desk
+
+Starting out. SpaceX's posting wants a high school diploma and a year of professional work on computers, printers and networks in an enterprise setting. A school lab, a phone counter or a church office with 12 PCs may not meet that line, but list it anyway with how many machines and people. Put A+ first. List a home lab with one thing you broke and fixed in it.
+
+Senior. Huntington's executive support job asks for discretion, root causes and work with other IT teams. Cut the ticket types to one line. Use the space for the process you changed, the people you trained and the repeat problem you ended.
+
+Mistakes
+
+### Mistakes that sink a help desk resume
+
+- 1 Everyone you will support has those. List what you do behind them: licenses, shared mailboxes, OneDrive sync repairs.
+
+#### Listing Word and Excel as technical skills
+
+- 2 Name the ones you support now. Windows 11 matters. Windows 7 only helps if the posting has old machines.
+
+#### "All versions of Windows"
+
+- 3 A page of software names reads like a store shelf. Say who called, how many, and what they could do afterward.
+
+#### A resume with no people in it
+
+- 4 "31 client companies" is enough. Client names and their setups are not yours to share.
+
+#### Naming clients from a managed services job
+
+- 5 "Administered Entra ID" means you changed settings. If you only reset passwords there, write that.
+
+#### Claiming admin work you watched
+
+### Questions
+
+##### Do I need CompTIA A+ to get an IT support job?
+
+Often no. Seven of the 11 postings we read name A+, and each treats it as a plus. It helps most when you have little paid support work to show.
+
+##### How do I put customer service on an IT support resume?
+
+Show it inside the ticket work. A survey score with the number of replies, a walk-up desk or an angry caller you helped says more than "customer service skills" in a list.
+
+##### Is help desk different from IT support specialist?
+
+The titles overlap. Help desk usually means phone and chat first. IT support specialist often adds desk visits, laptops, accounts and meeting rooms. Check the duties and use the title from the posting only where it fits your work.
+
+##### Can I use a home lab as experience?
+
+Yes, in a Projects section, not under jobs. Say what you built, such as a small Microsoft 365 test tenant with 5 users, and one problem you solved in it.
+
+### Next desk in sight?
+
+Give us the posting and your resume. For $1 you get both files back, with your real tools and ticket numbers.
+
+---
+
+## Medical assistant resume example for a family medicine clinic
+
+Source: <https://www.atshack.com/resume-examples/medical-assistant.html>
+
+Put your certification and CPR or BLS card near the top of a medical assistant resume, each with an expiration date. Then show how many patients you room a day, which procedures you do yourself, and the name of the charting system you use.
+
+The job posting (invented)
+
+Linden Fork Family Medicine · Fort Wayne, IN
+
+Room patients for two providers who see about 40 patients a day between them. Take vital signs and update medication and allergy lists in Epic. Give vaccines and injections, do blood draws and EKGs, and run CLIA-waived tests. Handle refill requests and prior authorizations. Current CMA (AAMA), RMA (AMT) or CCMA (NHA) and BLS required. One year in a clinic preferred.
+
+Invented posting. She has not done prior authorizations, so the resume does not claim them.
+
+### Sample medical assistant resume, two years after certification
+
+Sample resume. This person is invented. The clinics, the school and the patient counts are invented as well.
+
+Danielle Okoro
+
+Certified Medical Assistant, CMA (AAMA)
+
+Fort Wayne, IN | 260-555-0142 | danielle.okoro@example.com
+
+Summary
+
+Certified medical assistant with 2 years in a family practice. Rooms 20 to 24 patients a day and gives vaccines, draws blood, and runs EKGs and CLIA-waived tests. Charts in athenaOne, with Epic from an externship.
+
+Certifications
+
+CMA (AAMA), American Association of Medical Assistants, earned Jul 2024, expires Jul 2029
+
+BLS Provider, American Heart Association, expires May 2028
+
+Experience
+
+Maple Run Pediatrics and Family Care, New Haven, IN
+
+- Room patients for one family physician, 20 to 24 a day: vital signs, reason for visit, medications and allergies in athenaOne.
+
+- Give about 45 vaccines and injections a week (IM and subcutaneous), checking the order, patient, lot number and expiration date, and record vaccines in CHIRP.
+
+- Do blood draws for about 8 patients a day and label tubes before the patient leaves the chair.
+
+- Run 12-lead EKGs and CLIA-waived tests (strep, flu, A1c, urine dip), and log daily controls.
+
+- Log vaccine fridge and freezer temperatures twice a day; moved stock to the backup fridge in a 2025 power outage with no doses lost.
+
+- Pull the chart and last visit for refill requests and send them to the physician the same day.
+
+Linwood Street Community Clinic, Fort Wayne, IN
+
+- Roomed patients and charted in Epic during a 180-hour externship.
+
+- Completed 30 blood draws and 25 injections with a nurse observing.
+
+Homestead Market, Fort Wayne, IN
+
+- Ran evening shifts with 6 cashiers and trained new hires.
+
+- Counted the safe every night.
+
+Education
+
+Summit City Career College, Fort Wayne, IN
+
+Skills
+
+Clinical: Vital signs, IM and subcutaneous injections, vaccines, blood draws, 12-lead EKGs, CLIA-waived tests
+
+Records: athenaOne, Epic (externship), CHIRP
+
+### Why a clinic manager can read Danielle’s resume quickly
+
+- Certificates sit above jobsThe posting will not move ahead without them. The full credential, CMA (AAMA), says who issued it, so the clinic can check it.
+
+- 20 to 24 patients, one physicianThat is the pace of the room. The new job has two providers and about 40 patients, so the manager can see what the step up looks like.
+
+- Lot number and expiration dateAnyone can write “gave vaccines.” The checks are what a nurse supervisor listens for in the interview.
+
+- Epic is marked “externship”She used it for 180 hours, not two years. One word keeps that clear and still gives the clinic the system name it wants.
+
+- Refills are sent, not approvedShe gathers the facts and the physician decides. The wording keeps her inside her role.
+
+- The grocery job staysIt covers three years and shows she can run a shift. Two bullets, no attempt to make cashiering sound clinical.
+
+### Tasks to claim, and tasks to leave to someone else
+
+What a medical assistant may do depends on the state, and the AAMA keeps a page on state laws. The wrong verb can make a careful person look unsafe.
+
+- Do not write | Write what you did
+
+- Assessed patients | Took vital signs and recorded the reason for the visit
+
+- Triaged calls | Took symptom calls by a written script and sent them to the nurse
+
+- Read TB skin tests as negative | Measured the reaction in millimeters and charted it
+
+- Prescribed or approved refills | Prepared refill requests for the provider
+
+California is a clear case. Its medical board says medical assistants may not start an IV, may not do telephone triage on their own, and may not interpret skin test results.
+
+### Eight clinical bullets, from vague to specific
+
+The numbers are examples. Use your own, and only procedures you were trained and allowed to do.
+
+- Weak | Strong
+
+- Took vitals | Roomed 25 patients a day for 2 providers and rechecked any high blood pressure before the visit began.
+
+- Drew blood | Drew about 15 patients a day, including older adults with hard-to-find veins, with 2 redraws sent back by the lab last quarter.
+
+- Gave shots | Gave childhood vaccines from birth to age 18 and gave each parent the Vaccine Information Statement first.
+
+- Assisted with procedures | Set up and assisted with about 6 skin biopsies a week, then labeled and logged each specimen.
+
+- Handled prior auths | Sent about 12 prior authorizations a week with chart notes attached and called on any still open after 3 days.
+
+- Cleaned instruments | Ran the autoclave each afternoon, logged every load and pulled any pack with a failed indicator.
+
+- Answered patient messages | Cleared the portal inbox twice a day and sent anything about symptoms to the nurse.
+
+- Stocked rooms | Restocked 5 exam rooms each evening and removed anything due to expire that month.
+
+### What 14 clinic postings asked for
+
+We read 14 medical assistant postings on December 30, 2026, from hospital systems, a university, county and state agencies, and private clinics.
+
+- Blood draws were in 12 of 14. If you draw, say how many patients a day. Habitat Health wants a phlebotomy certificate too.
+
+- A BLS or CPR card was in 9 of 14. Timing differs. Intermountain wants it before your start date. Geisinger gives you six months.
+
+- Certification rules vary a lot. Geisinger requires it and lists seven groups it accepts. One Medical takes a certificate from AAMA, AMT, NHA or NCCT and also wants an accredited program or military medical assistant training. Intermountain prefers it but will take a training program or a year of experience.
+
+- Front office work never went away. Sollis Health includes phones and check-in. Geisinger includes copays, referrals and pre-authorizations.
+
+- Another language came up in 3 of 14. Two list it as a plus. Santa Barbara County requires spoken Spanish for its current clinic openings.
+
+O*NET puts patient interviews and vital signs first on its list, then cleaning instruments and recording histories. It also lists wound dressings, supply orders and insurance forms.
+
+### CMA, RMA, CCMA, BLS: which ones need proof
+
+- Item | What to know
+
+- CMA (AAMA) | The main route is a CAAHEP- or ABHES-accredited program, and the AAMA lists a few others. It must be renewed every 60 months, and employers can verify your status with the AAMA.
+
+- CCMA (NHA) | Open to people who finished a program in the last five years, or who have one to two years of supervised work.
+
+- RMA (AMT), NCMA (NCCT) | Two more national exams that clinics accept. Write the letters and the issuer.
+
+- State credential | Washington law does not let you work as a medical assistant without state certification or registration. Check your own state before you apply.
+
+- BLS | Bring the card. List who issued it and when it expires.
+
+- Epic, athenaOne, eClinicalWorks | No proof needed, but you may be asked to show it. Say if you used it only in school.
+
+“CLIA-waived” is worth spelling right. CLIA is the federal lab program, and waived tests are the ones a clinic can run under a CLIA Certificate of Waiver.
+
+### Just out of school, or running the back office
+
+New graduates: the externship is a job on this page. Give the clinic name, the hours, the system and a count of draws and injections. If you have not taken the exam, write “CMA (AAMA) exam scheduled for March 2027,” and use the letters only after you pass. Some employers train. Intermountain runs a yearlong residency in Utah for certified assistants with less than a year of experience.
+
+Lead and senior MAs: move from patients roomed to how the clinic runs. Use the schedule you write, the new hires you sign off, the vaccine order, the supply budget and the inspection you got ready for. Georgia’s public health posting has its Medical Assistant II train students and new staff. If you work in one specialty, name its procedures, since a cardiology clinic and a skin clinic look for different hands.
+
+### Mistakes that get a medical assistant resume set aside
+
+- Writing only “Certified.” Certified by whom? A school certificate and a national exam are two different things.
+
+- An expired BLS card. Renew it before you apply, or leave the old date off and say when the class is.
+
+- Patient details. Do not describe a case so closely that a neighbor could guess who it was.
+
+- Calling yourself a nurse. “Nurse for Dr. Lee” is a common shortcut in a small office and a serious problem on paper.
+
+- Listing every skill from the school checklist. If you did one catheter on a practice model, it does not belong here.
+
+### Questions
+
+##### Is a CMA the same as a CCMA?
+
+No. CMA (AAMA) comes from the American Association of Medical Assistants and CCMA comes from the National Healthcareer Association. Many clinics accept either one, but use the exact letters you earned.
+
+##### Can I get hired without certification?
+
+Sometimes. It depends on the state and the clinic. Of the 14 postings we read, some required a national certificate and others took a training program or experience instead.
+
+##### Where do I put my externship?
+
+Under experience, with the title Medical Assistant Extern, the dates and the hours. Move it lower once you have about a year of paid clinic work.
+
+##### What do medical assistants earn?
+
+The median was $21.97 an hour, or $45,690 a year, in 2025, according to O*NET and the Bureau of Labor Statistics. O*NET also projects much faster than average growth through 2035.
+
+### Clinic postings and rules we checked
+
+Checked December 30, 2026: the O*NET page for this job with its federal pay data and the 14 postings below. Clinics take a posting down when the job is filled, so a link may fail.
+
+- Intermountain Health: Medical Assistant
+
+- Geisinger: Certified Medical Assistant - CMA - Part Time - Dermatology
+
+- University of Chicago: Medical Assistant
+
+- Banner Health: Medical Assistant MA Family Medicine Timnath
+
+- Harris County: Medical Assistant
+
+- County of Santa Barbara: Medical Assistant
+
+- Georgia Department of Public Health: Medical Assistant 3
+
+- Sevier County, Tennessee: Medical Assistant II
+
+- Georgia Department of Public Health: Medical Assistant II
+
+- One Medical: Certified Medical Assistant (Entry Level)
+
+- Sollis Health: Medical Assistant
+
+- Habitat Health: Certified Medical Assistant
+
+- Strive Health: Medical Assistant
+
+- Oula: Medical Assistant
+
+Related guides
+
+- Healthcare resume guide
+
+- Nursing resume guide
+
+- Receptionist resume example
+
+- US resume format
+
+### Applying to a clinic this week?
+
+Add the posting and your resume. For $1 you get a PDF and a Word file that keep your real certificates, dates and procedures.
+
+---
+
+## Receptionist resume example for a busy front desk
+
+Source: <https://www.atshack.com/resume-examples/receptionist.html>
+
+A receptionist resume should show how many calls and visitors you handle, what phone and booking systems you use, and that you can be trusted with what you hear. Hotel, clinic, school and store counters all count as front desk experience if you give the numbers.
+
+The job posting (invented)
+
+Larkmoor & Pell, Attorneys at Law · Boise, ID
+
+Be the first person clients see at our 45-person law office. Answer a multi-line phone and transfer calls to 18 attorneys. Greet clients, check in visitors and let staff know who has arrived. Book five conference rooms in Outlook and order lunch for all-day meetings. Sign for courier packages. Client names and matters are confidential, always. Open the front desk at 8:00 a.m. One year of front desk experience required. Spanish is a plus.
+
+Invented posting. He does not speak Spanish, so the resume does not mention it. A plus is not a must.
+
+### Sample receptionist resume: hotel desk to law office
+
+Sample resume. This person is invented. The law office, the hotel, the clinic and the call counts are made up too.
+
+Tobias Reed
+
+Receptionist
+
+Boise, ID | 208-555-0142 | tobias.reed@example.com
+
+Summary
+
+Front desk agent with 5 years at a 112-room hotel and a veterinary clinic. Handles about 90 calls a shift on a multi-line phone, books conference rooms in Outlook, and keeps guest details confidential.
+
+Experience
+
+Cottonwood Flats Hotel, Boise, ID
+
+- Answer a 4-line phone, about 90 calls a shift, and transfer calls to rooms, housekeeping or the manager.
+
+- Check in about 60 guests on a busy evening.
+
+- Keep guest details confidential: never tell a caller who is staying at the hotel or in which room.
+
+- Book 2 conference rooms in Outlook and order coffee and lunch for groups of up to 30.
+
+- Sign for FedEx, UPS and courier packages, log each one and get a signature at pickup.
+
+- Count a $300 cash drawer at the start and end of each shift, never off by more than $5 in the last 12 months.
+
+- Train new agents on phones and check-in, 5 so far.
+
+Bench Street Veterinary Clinic, Boise, ID
+
+- Booked about 35 appointments a day for 3 veterinarians in ezyVet.
+
+- Checked in clients, took payments and got emergencies to a room right away.
+
+- Started day-before reminder calls; no-shows went from about 6 a week to about 3.
+
+Skills
+
+Phones and front desk: Multi-line phone, call transfer, guest check-in, package log, cash drawer
+
+Software: Outlook calendar, OPERA Cloud, ezyVet, Word, Excel (basic)
+
+Typing: 52 words per minute
+
+Education
+
+Table Rock High School, Boise, ID
+
+### How a hotel resume was turned toward a law office
+
+- Calls come first. The posting opens with phones and 18 attorneys. Ninety calls a shift tells the office manager he will not freeze when three lines light up.
+
+- The privacy line does the heavy work. A law office worries most about a receptionist who confirms that someone is a client. Hotels have the same rule about guests. He says what he does, never tell a caller who is staying, so “confidential” is more than a word.
+
+- “Guests” stays “guests.” He did not check in clients at a hotel, and the resume does not pretend he did. The reader can make that step.
+
+- Conference rooms are small but present. Two rooms is not five. It is still the same calendar, the same double bookings and the same lunch order.
+
+- The cash drawer sits low. The law office has no drawer, but a year of clean counts says he is careful. One line is enough.
+
+- No sentence about wanting day hours. That was in his first draft. It is about his needs, so it moves to the phone screen.
+
+### Which front desk is it? The job changes more than the title
+
+Match your words to the kind of desk. These differences come from postings we read on December 30, 2026.
+
+- Desk | What the posting stresses | Bring forward
+
+- Corporate office | General Atlantic: meeting rooms back to back, catering, starting Zoom calls, guest offices | Room turnover, video setup, calm with executives
+
+- Clinic | Oula: check-in and check-out, copays, referrals, prior authorizations, late arrivals | Scheduling volume, insurance cards, payments, the records system by name
+
+- City or county | St. Charles, Illinois: main phone line, visitor sign-in, room bookings for community groups, parking permits | Sending people to the right department, public notices, patience
+
+- School district | Walnut Valley Unified: console switchboard, visitor badges, night phone settings, calling for help in an illness or injury | Switchboard, sign-in rules, staying steady with parents
+
+### Seven front desk bullets, before and after
+
+These numbers are examples. Count your own calls for one week and use that.
+
+- Weak | Strong
+
+- Answered phones | Answered about 70 calls a day on an 8-line phone and gave each transfer a name and a reason before connecting it.
+
+- Greeted visitors | Signed in about 40 visitors a day, checked photo ID and printed badges before calling the host.
+
+- Scheduled appointments | Booked for 4 dentists in Dentrix and kept a short-notice list that filled most same-day cancellations.
+
+- Handled mail | Sorted the morning mail for 60 staff by 10:00 a.m. and tracked every signature-required package.
+
+- Dealt with complaints | Took walk-in billing complaints at the counter and settled most of them without calling a supervisor.
+
+- Kept lobby clean | Reset the lobby and 3 meeting rooms between bookings, including screens, water and chairs.
+
+- Collected payments | Collected copays at check-in and balanced the day sheet to the card terminal every evening.
+
+### What front desk employers asked for in 11 postings
+
+- Phones or callers were in 10 of 11. The exact words differ: “multi-line,” “console telephone switchboard,” “main telephone line.” Use the one that is true for you.
+
+- The experience bar is low, with exceptions. Wyoming set no minimum. Douglas County, Colorado and St. Charles asked for one year. General Atlantic asked for three or more years of reception work.
+
+- Meeting rooms were in 4 of 11. Few applicants think to list room booking. If you did it, write it down.
+
+- Expect a background check in public jobs. Douglas County, St. Charles and Walnut Valley all mention fingerprints.
+
+O*NET puts the switchboard first and greeting people second on its task list for receptionists. It also lists taking payments, hearing complaints and keeping track of where staff are. In its survey, 49% said a new hire needs a high school diploma and 26% said some college.
+
+### Phone systems, software and the few things you must prove
+
+- No license is needed to be a receptionist. None of the 11 postings asked for one.
+
+- Name the phone. “Multi-line phone, 6 lines” or “switchboard console” is clear. A brand name such as RingCentral helps only if the office uses it.
+
+- Name the booking system. ezyVet for animal clinics, OPERA Cloud for hotels, Dentrix for dental offices, Outlook for office rooms. A manager who sees their own system knows you need less training.
+
+- Clinic desks may prefer a certificate. The CMAA from the National Healthcareer Association is an exam for medical office work. List it only once you have passed.
+
+- A second language gets used on day one. Say “conversational” or “fluent,” and only for calls you could take alone.
+
+### First front desk job, or lead receptionist
+
+With no reception job behind you, use the counter you did stand at. A host quotes wait times and seats people in order. A cashier greets everyone and settles a wrong price without a scene. A student office helper took messages. Put your busiest hour in numbers. The State of Michigan has a receptionist level that needs no set experience, so entry-level openings do exist.
+
+With many years, stop listing calls and list what you run: the opening checklist, the visitor policy, backup coverage, the vendor for the phones, the people you trained. If you now order supplies, handle invoices and take minutes, you may be doing administrative assistant work under a receptionist title, and that is worth a second version of your resume.
+
+### Small mistakes that hurt a receptionist more than others
+
+- An email address or voicemail greeting you would not want a client to hear. They will call you, and that call is the first test.
+
+- Naming clients, patients or guests. “Greeted celebrity guests such as...” tells an employer you talk.
+
+- “Director of First Impressions.” If that was your real title, add “(Receptionist)” after it so a search finds you.
+
+- Hiding your hours. Front desks are staffed by the clock. If you opened at 7:00 a.m. or worked every Saturday, say it once.
+
+- Claiming you gave advice. A receptionist takes the message and finds the right person. “Advised patients” or “explained legal options” worries a manager.
+
+### Questions
+
+##### Can I use hotel or restaurant work for a receptionist job?
+
+Yes. Both are front desk work: greeting, phones, bookings, payments and upset people. Keep your real title and give the number of calls, guests or covers you handled in a shift.
+
+##### Do I need Spanish?
+
+Only if the posting requires it. Of the 11 we read, one listed Spanish as a plus and none required it. If you do speak it, put it near the top and say how well.
+
+##### What do I put if I never counted my calls?
+
+Count for one normal week and take the daily average, then write “about.” If you have left the job, use something you know for sure, such as the number of phone lines, staff or rooms.
+
+##### How much do receptionists make?
+
+The median was $18.27 an hour, or $38,010 a year, in 2025, according to O*NET and the Bureau of Labor Statistics. Pay varies by place and kind of office. O*NET projects a decline in these jobs through 2035, with about 105,100 openings a year still expected.
+
+### Front desk postings and sources we read
+
+Checked December 30, 2026: the O*NET page for this job, which takes its pay figures from the Bureau of Labor Statistics, and the 11 postings below. A filled job loses its page, so expect a few dead links later.
+
+- Douglas County, Colorado: Receptionist
+
+- Hampton University: Receptionist
+
+- City of St. Charles: Receptionist - Part-Time
+
+- State of Wyoming: Receptionist Employee Contract 2026-03006
+
+- Sarasota County Government: Receptionist - Mosquito Management Services - R16429
+
+- State of Michigan: Receptionist (General Office Assistant 5-E7) - Limited-Term
+
+- Walnut Valley Unified School District: Education Center Receptionist
+
+- One Medical: Float Medical Receptionist
+
+- Sollis Health: Front Desk Coordinator - Per Diem
+
+- General Atlantic: Receptionist
+
+- Oula: Front Desk Associate
+
+Related guides
+
+- Customer service resume example
+
+- Administrative assistant resume example
+
+- Medical assistant resume example
+
+- Resume with no experience
+
+### Ready to apply for a front desk job?
+
+Bring your resume and the posting. For $1 you get a PDF and a Word file that keep to your own facts.
+
+---
+
+## Server resume example for a full-service restaurant
+
+Source: <https://www.atshack.com/resume-examples/server.html>
+
+A server resume should show how many tables and guests you handle, what you sell per guest, the POS you use, and your alcohol and food handler cards. One page is plenty. Put the cards and your weekend nights near the top, where a manager can find them between lunch and dinner.
+
+Sample job posting
+
+Server, Dinner
+
+Lantern & Vine, San Antonio, TX
+
+We are a 120-seat dinner restaurant looking for an experienced server. Take a 5-table section on weekend nights, guide guests through the menu, and suggest wine and cocktails. Enter orders in Toast, note every allergy, and tell the kitchen. Close your checks and cash out correctly. Share side work and help run food. 1+ year of full-service experience. TABC certification and Texas food handler card required. Friday and Saturday nights are a must. Spanish is a plus.
+
+This employer is invented. The resume below answers this posting.
+
+### A server's resume, written for one dinner house
+
+Elena works at a busy Tex-Mex place and wants a smaller dinner room with a wine list. Its posting is at the top. Notice that the old restaurant is described in one short phrase, so a manager who has never been there can picture the floor.
+
+Sample resume. This person is invented.
+
+Elena Vargas
+
+Server
+
+San Antonio, TX | 210-555-0142 | elena.vargas@example.com
+
+Summary
+
+Full-service server since April 2023, with a 5-table section on weekend nights. $31 check average against a house average of $27. English and Spanish. Free every Friday and Saturday night.
+
+Certificates
+
+- TABC Seller/Server certificate, expires Mar 2028
+
+- Texas food handler certificate, expires Apr 2027
+
+Experience
+
+Casa Olmo Kitchen, San Antonio, TX (full-service Tex-Mex, 170 seats)
+
+- Run a 5-table section on weekend nights and 6 tables on weekdays; about 70 guests on a busy Friday.
+
+- Averaged $31 a guest over the last 6 months; the house average is $27.
+
+- Ask every table about allergies, put them on the ticket and tell the kitchen.
+
+- Enter orders and split checks on Toast handhelds.
+
+- Sell margaritas, wine and beer. Card guests, and stop service and get the manager when needed.
+
+- Worked private parties of up to 40 people with one other server.
+
+- Trained 6 new servers and share opening and closing side work.
+
+Blue Heron Diner, San Antonio, TX
+
+- Seated guests and ran the wait list at Sunday brunch, with waits up to 45 minutes.
+
+- Cleared and reset tables, and ran food when servers were behind.
+
+Education
+
+Mission Ridge High School, San Antonio, TX
+
+Skills
+
+Toast POS, wine and cocktails, suggestive selling, allergy notes, cash out, English and Spanish
+
+Use the numbers from your own reports. If the manager will not share them, use tables and guests, which you can count yourself.
+
+### The thinking behind it
+
+- Style and seats are next to the restaurant's name. "Full-service Tex-Mex, 170 seats" says volume, pace and what kind of service she knows.
+
+- Check average is shown against the house. $31 alone could be low or high. Beside $27 it shows she sells. The gap is modest, and that makes it easy to believe.
+
+- Allergies get their own line. The posting asks for it. The line says all three steps: ask, write it on the ticket, tell the kitchen.
+
+- Cutting someone off is there in plain words. Any server can say "responsible alcohol service." She says she cards, stops service and gets the manager.
+
+- Friday and Saturday appear in the summary. Those are the nights the posting calls a must.
+
+- Tips are not mentioned. They depend on the room, the split and the season. Check average is the better measure of what you did.
+
+- Host work is short but kept. It shows she can run a door with a 45-minute wait.
+
+### Alcohol and food cards: what to list and when
+
+The rules change by state, and sometimes by county. Write the exact card, then its end date. If you are booked for a class, write "TABC class booked for January 12," not "TABC certified."
+
+- Card | What to know
+
+- TABC (Texas alcohol) | The state does not make every server get it, but TABC says many places hire only certified staff. The course can be done online in about two hours, and the certificate lasts two years.
+
+- Texas food handler | State rules call for an accredited course within 30 days of starting work. Having it already saves the manager a chase.
+
+- TIPS | A private alcohol service course. One Denver hotel prefers it.
+
+- Las Vegas cards | A private club there asks for a health card and a TAM card, which covers alcohol awareness.
+
+- Sommelier certificates | Worth a line for a wine-led room. Name the level you passed. Liking wine is not a level.
+
+### Eight table-side bullets, weak and better
+
+Every number below is made up to show the shape of a good line.
+
+WeakTook orders and served food.
+
+BetterRan a 6-table patio section with about 55 guests on a Saturday lunch, from greeting to check.
+
+Section, volume, shift.
+
+WeakGreat at upselling.
+
+BetterSold a dessert or after-dinner drink to about 1 in 3 tables by offering it before clearing the mains.
+
+Shows how you sell, not just that you do.
+
+WeakKnowledge of wine.
+
+BetterPoured and described a 24-bottle list, and paired by-the-glass wines with the chef's specials each night.
+
+A size and a habit beat "knowledge."
+
+WeakHandled complaints.
+
+BetterBrought wrong or cold plates back within a minute, told the manager, and checked the table again before the next course.
+
+Managers want the fix and the heads-up.
+
+WeakTeam player.
+
+BetterRan food and pre-bussed for other sections when mine was between courses.
+
+"Full hands in, full hands out," in your own words.
+
+WeakUsed POS system.
+
+BetterEntered orders by seat number in Toast, coursed them, and split checks up to 8 ways.
+
+Seat numbers and coursing show real floor skill.
+
+WeakHandled cash.
+
+BetterClosed out each night with card slips, cash and tip report matching the POS checkout.
+
+Cash-out is where trust gets tested.
+
+WeakTrained staff.
+
+BetterTrained 4 servers over 5 shadow shifts each, covering the menu test, table numbers and side work.
+
+Say how many and what you covered.
+
+### What 11 server postings ask for
+
+All were open on December 30, 2026. The list runs from a pinball bar to a private club, with hotels and stand-alone restaurants between.
+
+- Suggesting dishes or drinks: 9 of 11. Some call it upselling, some call it guiding the guest.
+
+- POS use: 8 of 11. Stardust Pinbar names Toast. The others do not name a system.
+
+- Weekend shifts: 8 of 11. Level99 in Tysons, VA puts "MUST" in capitals.
+
+- A card, license or alcohol certificate: 7 of 11. Some want it on day one. Others only ask that you can get it.
+
+- A set amount of experience: 7 of 11. It runs from six months at a Las Vegas sushi room to three years.
+
+- Age 21: 3 of 11. Two are in Las Vegas and one is in Memphis.
+
+On O*NET's page for waiters and waitresses, collecting payment and checking ID for alcohol tie for the top task, just ahead of getting the order to the kitchen right. Put the ID check on your resume, not only "friendly."
+
+### Match the resume to the room
+
+- Diner or breakfast spot: table count, turn time, carrying plates, opening at 5 a.m.
+
+- Casual chain: POS, menu tests, side work, covers per shift.
+
+- Fine dining: steps of service, wine, coursing, working with a back server. Use fewer numbers about speed.
+
+- Banquets and catering: plated or buffet, guest count, setup and breakdown, event order sheets.
+
+- Bar or music venue: late nights, tray service, carding, cutting off, noise.
+
+### No serving job yet
+
+Few restaurants hand a Friday section to someone new. Apply as a host, busser, food runner or server assistant, and say you want to serve. A server assistant posting in Los Olivos, CA prefers back server experience but does not require it.
+
+On the resume, show counter service, crowded shifts, heavy trays and anything with memory in it, such as a drive-thru headset or a coffee bar at 7 a.m. Get your food handler card before you apply if your state uses one. It is one of the few things a beginner can finish this week.
+
+### Going for lead server, trainer or floor manager
+
+Now the reader wants to know what happens to the room when you are on. Bring up the shifts you ran without a manager on the floor, how you cut the floor and set sections, the pre-shift you led, large parties you sold and planned, and the comps or voids you could approve. If you wrote the menu test or the side work chart, say so. Keep one sales number so they know you can still carry a section.
+
+### Lines that make a manager wince
+
+- "Served 300 guests a night" with a 5-table section. The math does not work. Tables times seats times turns should land near your number.
+
+- Yearly sales with no context. $400,000 means one thing at a steakhouse and another at a diner. Check average is easier to read.
+
+- Calling yourself a sommelier or mixologist. Someone will ask you a question at the interview.
+
+- A photo. Some nightlife jobs ask for one. For a restaurant job, leave it off unless they do.
+
+- Eight restaurants in three years with no word about why. Mark the seasonal ones "(seasonal)" and the closed ones "(closed)."
+
+### Short answers for servers
+
+##### Do I need a resume if I am just walking in?
+
+Bring one printed page anyway. Go between 2 and 4, not at dinner. The page gives the manager your number, your nights and your cards after you leave.
+
+##### Can I list a job I left on bad terms?
+
+Yes, with the true dates. Leaving a gap raises more questions. Give a different person as your reference, such as a shift lead who worked with you.
+
+##### Should I write server, waiter or waitress?
+
+Use the word in the posting. Most of the ones we read say server. If your old title was waitress, "Server" is the same job and fine to use.
+
+##### Do I list my allergen or wine training from work?
+
+Yes, if you finished it. Write who gave it and the year. In-house training is not a state card, so keep it apart from your certificates.
+
+### Sources, all opened December 30, 2026
+
+O*NET 35-3031.00, the Texas alcohol agency's certification page and FAQ, the Texas health department's food handler FAQ, and these 11 postings. A filled job may come down.
+
+- Stardust Pinbar, Phoenix, AZ
+
+- Punch Line, Houston, TX (cocktail server)
+
+- Kusa Nori, Las Vegas, NV
+
+- Amelia Gene's, Memphis, TN
+
+- The Summit Club, Las Vegas, NV
+
+- The Lytle Park Hotel, Cincinnati, OH
+
+- Level99, Tysons, VA
+
+- Ajax Downtown, Denver, CO
+
+- Element 47, Aspen, CO (back server)
+
+- Wynn in-room dining, Las Vegas, NV
+
+- The Inn at Mattei's Tavern, Los Olivos, CA
+
+### Keep going
+
+- Customer service resume example, if you want off your feet but still like people.
+
+- Career change resume, for leaving restaurants.
+
+- Sales resume guide, if check average is your favorite number.
+
+### Got your eye on a dining room?
+
+Paste its posting beside your resume. $1 gets you a PDF and a Word file you can print before you walk in.
+
+---
+
+## CDL truck driver resume example, with the license line done right
+
+Source: <https://www.atshack.com/resume-examples/truck-driver.html>
+
+A truck driver resume should open with your CDL class, endorsements, medical card date, tractor-trailer experience and safety record. Keep it to one page. The carrier will still need its own application, and every date on the two should match.
+
+Sample job posting
+
+CDL-A Delivery Driver, Food Service (Home Daily)
+
+Great Oak Grocers Supply, Indianapolis, IN
+
+Drive a tractor and refrigerated trailer on multi-stop routes in Indiana and nearby states. Unload by hand truck and ramp. Do pre-trip and post-trip inspections, keep your ELD logs right, check load temperatures, and get signed bills of lading. Class A CDL and current DOT medical card required. 2 years of tractor-trailer experience. Clean MVR with no preventable accidents in the last 3 years. Doubles endorsement and food delivery experience are a plus. You must be registered in the FMCSA Clearinghouse.
+
+This employer is invented. The resume below answers this posting.
+
+### The sample: a regional driver now running food routes
+
+The posting at the top is for a home-daily food route. Dale already does that work, so the license block and the current job do nearly all the talking.
+
+Sample resume. This person is invented.
+
+Dale Hutchins
+
+CDL-A Driver | Tanker (N) and Doubles/Triples (T)
+
+Indianapolis, IN | 317-555-0142 | dale.hutchins@example.com
+
+License and Safety
+
+- Class A CDL, Indiana, expires Aug 2028. N and T endorsements. No restrictions; tested in a 10-speed manual.
+
+- DOT medical card good through Sep 2027. Registered in the FMCSA Clearinghouse.
+
+- No preventable accidents and no moving violations since starting in 2019.
+
+- 4 roadside inspections at current job, none out of service.
+
+- Over 7 years and about 550,000 tractor-trailer miles.
+
+Experience
+
+Crossfield Food Service, Indianapolis, IN
+
+- Drive a day cab and 48-foot refrigerated trailer with 3 temperature zones; home daily.
+
+- Make 12 to 16 stops a day in Indiana and western Ohio, about 1,100 miles a week.
+
+- Unload up to 700 cases a day with a hand truck and ramp.
+
+- Do pre-trip and post-trip inspections every day, write up defects and keep ELD logs.
+
+- Check temperatures at loading and at the stop, get the bill of lading signed, and settle returns and shorts with the customer.
+
+- Took 3 new drivers on ride-along training.
+
+Halvorsen Freight Lines, Fort Wayne, IN
+
+- Pulled a 53-foot dry van through 7 Midwest states, out 5 days at a time, about 2,300 miles a week.
+
+- Handled drop and hook and live unloads; slid tandems and scaled loads.
+
+- Backed into tight docks and city stops at night.
+
+Training
+
+Wabash Ridge Truck Driving School, Fort Wayne, IN
+
+There is no summary and no skills list. Everything a skills list would say is already in the license block or beside a truck.
+
+### How it was built
+
+- License first, in one block. A recruiter can check class, endorsements, medical date and record without hunting. If one of those does not fit, nothing below it matters.
+
+- No CDL number. Leave off the license number, birth date and Social Security number. The application asks for those on the carrier's own form.
+
+- "No restrictions" is written out. If you test in an automatic, your CDL carries a code that keeps you out of manual trucks. Some fleets still run them, including one Orlando food route with a 10-speed.
+
+- Each job names the truck, trailer, area and miles. "Truck driver, 4 years" could be a box truck in town or a reefer across nine states.
+
+- Cases and stops are in the current job. The posting is touch freight. 700 cases by hand truck answers the real question, which is whether he will still want this job in week three.
+
+- Weekly miles are lower now, and it says so. 1,100 is a full week with 12 to 16 stops a day. It would look slow without the stop count beside it.
+
+### Endorsements and restrictions, written correctly
+
+Use the letter and the word together. The letters come from the federal CDL rule.
+
+- On your CDL | What it means on a resume
+
+- T, doubles and triples | A knowledge test. Useful for line haul. Say if you have really pulled sets or only hold the letter.
+
+- N, tank vehicle | Also a knowledge test. Say what you hauled, such as milk or fuel, if you have done it.
+
+- H, hazardous materials | Needs a knowledge test, and approved training if it is your first time. Give the end date.
+
+- X | Tank and hazmat together. Write "X (tanker and hazmat)."
+
+- P and S | Passenger and school bus. Leave them in, but low, on a freight resume.
+
+- E restriction | No manual transmission. If you have it, do not claim a 10-speed.
+
+- L or Z restriction | No air brakes, or no full air brakes. Air brakes are a restriction when you lack them, not an endorsement you earn, even though some postings word it that way.
+
+A TWIC card is separate from the CDL. List it with its end date if you go to ports or some chemical sites. A chemical hauler in St. Paul asks for one where the site needs it. You also need a current medical certificate, and for most drivers it lasts no more than 24 months. Since June 2025, CDL drivers no longer have to carry the paper card, but it must still be current.
+
+### The resume is short. The application is not.
+
+Under federal rules, a carrier's driver application has to ask for things most resumes leave out. Get these ready before you apply from your phone at a truck stop:
+
+- Every employer for the last 3 years, with dates and why you left.
+
+- Employers for the 7 years before that, if you drove a commercial vehicle for them. That makes 10 years in all.
+
+- Every accident in the last 3 years, and every traffic conviction or forfeited bond in the last 3 years, except parking.
+
+- Any time your license was denied, suspended or revoked.
+
+- Where you have lived for the last 3 years.
+
+The carrier then pulls your driving record and contacts past DOT employers. It must also check the Clearinghouse, which needs your consent. Many use FMCSA's screening program, which shows 5 years of crashes and 3 years of roadside inspections. So "clean record" on the resume must be true on all of them.
+
+Your resume can stop at the jobs that matter. The application cannot. If you leave a job off the resume, still put it on the form.
+
+### Eight driving bullets, plain and better
+
+Pick the ones that match your freight. The figures are invented.
+
+WeakDrove truck and made deliveries.
+
+BetterRan 9 to 11 grocery store stops a night with a 53-foot reefer and liftgate, home every morning.
+
+Stops, trailer, schedule.
+
+WeakOver the road experience.
+
+BetterRan 48 states solo in a sleeper with dry van, 2,500 to 2,800 miles a week, home every third weekend.
+
+Tells dispatch what life you already know.
+
+WeakSafe driver.
+
+BetterDrove 310,000 miles since 2022 with no preventable accidents or moving violations.
+
+Miles make a safety claim mean something.
+
+WeakDid inspections.
+
+BetterDid a full pre-trip and post-trip each shift and wrote up air leaks, tires and lights before they became roadside problems.
+
+Name what you look for.
+
+WeakKept logs.
+
+BetterKept ELD hours legal through dock delays by calling dispatch early and moving the appointment.
+
+Shows judgment, not just a device.
+
+WeakHauled flatbed.
+
+BetterHauled steel coils and lumber on a 48-foot flatbed; chained, strapped and tarped, and rechecked the load on the road.
+
+Securement is the job.
+
+WeakHazmat experience.
+
+BetterDelivered gasoline to 4 to 6 stations a shift in a 5-compartment tanker, with no spills or product mixes in 3 years.
+
+Product, compartments, result.
+
+WeakGood with customers.
+
+BetterKept keys and alarm codes for 11 stores and made night drops with no staff on site.
+
+Unattended delivery is a trust job.
+
+### What 14 CDL-A postings asked for
+
+These were live on December 30, 2026. They cover food, medical supplies, chemicals, packaging, waste, yard work and mobile MRI trailers.
+
+- Loading or unloading: 12 of 14. Food routes ask the most. Sysco in Cedar Rapids says 40 to 60 pounds on average and up to 100. If you want no-touch freight, say that too.
+
+- Age 21: 7 of 14. It is also the federal minimum for drivers under those rules, with a few exceptions.
+
+- Medical card or DOT physical: 6 of 14 name it. Federal rules call for it on road jobs that leave it out.
+
+- Clearinghouse registration: 4 of 14. You sign up on the FMCSA site.
+
+- Tractor-trailer time is counted differently by each fleet. McLane in Ontario, CA takes 1 year or 50,000 verifiable miles. Ryder’s Lexington, KY listing takes 9 months in the last 3 years, or a longer record further back. Schnucks wants 2 recent years.
+
+- The record has a number too. Blue Line allows up to 3 moving violations and 1 preventable accident in 3 years. Schnucks allows 2 and none.
+
+O*NET's driver page ranks load paperwork and load security at the top of its task list, followed by the vehicle check and landing gear. Those belong in your bullets as much as miles do.
+
+### Fresh out of CDL school
+
+Put the school, the finish date and your behind-the-wheel hours where the experience would go. First-time Class A drivers must train with a school on the federal registry, so name yours as it appears there. Then list what you drove: transmission, trailer length, backing moves you practiced, night hours.
+
+Keep your old jobs. Forklift, farm equipment, box truck, military vehicles, dock work and early start times all help. So does a clean personal driving record. Misfits Market in Kansas City says 2 years of tractor-trailer time and/or a licensed driving school, so read the line before you rule yourself out.
+
+### Going for line haul, trainer, tanker or the office
+
+- Line haul: sets pulled, night miles, on-time record, winter routes.
+
+- Driver trainer: how many you trained, how long each rode with you, and how many passed their road test.
+
+- Tanker or hazmat: products, compartments, loading rack cards, spill training with dates.
+
+- Dispatch or safety: the planning you already did, such as routing around hours or fixing log errors. Move miles down.
+
+- Leaving your own authority for a company seat: use your business name, your real dates, and "Owner-operator, leased to" if you were leased.
+
+### Resume mistakes that slow down a driver file
+
+- Dates that do not match the application. One month off can hold up the employment check. Use the same months on both.
+
+- "Clean MVR" with a ticket on it. Write the truth in numbers: "1 moving violation, 2024. No accidents."
+
+- Hiding a gap. The form will ask. "Off the road for family care, Mar 2023 to Sep 2023" is enough.
+
+- "CDL" with no class. A and B are different jobs.
+
+- Counting years from the day you got the permit. Fleets count time in the truck they can verify.
+
+- Million-mile claims in year six. At 2,500 miles a week you drive about 125,000 a year. Do the math before the recruiter does.
+
+### Driver questions
+
+##### Do truck drivers need a resume?
+
+Often the application is what counts, and some fleets start with a short phone form. A resume helps with private fleets, local routes and any job where several drivers want the same home-daily run.
+
+##### How do I list several carriers in a short time?
+
+List them all with true months. If you were laid off, or the carrier closed, say so in three words. On a driver application the reason for leaving is asked for each one.
+
+##### Should I put a DUI or failed test on my resume?
+
+The resume does not have to raise it, but never write anything that hides it. The application asks about violations, and the Clearinghouse check will show drug and alcohol program violations.
+
+##### Should I list my CSA score?
+
+You do not need to. List what a carrier can look up: your accidents and your roadside inspections with their results. Then add your miles.
+
+### What was opened, on December 30, 2026
+
+O*NET 53-3032.00, the federal rules linked above in 49 CFR parts 380, 382, 383 and 391, FMCSA's screening flyer, the training registry and Clearinghouse home pages, and these postings.
+
+- Blue Line Distribution, Anaheim, CA
+
+- Medline, Lincolnton, NC
+
+- Brenntag, St. Paul, MN
+
+- Altium Packaging, Turners Falls, MA
+
+- Schnucks, supply chain
+
+- McLane, Ontario, CA
+
+- Home Depot yard driver, McCalla, AL
+
+- Sysco, Cedar Rapids, IA
+
+- Ryder, Lexington, KY
+
+- Republic Services, Springfield, MO
+
+- Akumin mobile imaging, Albany, NY
+
+- Gordon Food Service, Wyoming, MI
+
+- Gordon Food Service, Orlando, FL
+
+- Misfits Market, Kansas City, MO
+
+### Useful next
+
+- Warehouse worker resume example, for dock and yard jobs.
+
+- Military to civilian resume, if you drove in the service.
+
+- How to explain resume gaps, for time off the road.
+
+### Sending a resume to a carrier?
+
+Add the posting and your resume. We keep your class, endorsements, dates and miles as you wrote them. $1, PDF and Word.
+
+---
+
+## Warehouse worker resume example, from order picker to reach truck
+
+Source: <https://www.atshack.com/resume-examples/warehouse-worker.html>
+
+A warehouse worker resume should name the equipment you run, your pick rate and accuracy, and the shifts you can work. Keep it to one page and put those near the top, because the person hiring is deciding where on the floor you can start.
+
+Sample job posting
+
+Warehouse Associate, Reach Truck (2nd Shift)
+
+Northgate Supply Logistics, Bolingbrook, IL
+
+Put away inbound pallets and refill pick slots on a stand-up reach truck. Pick orders with an RF scanner, build and wrap pallets, and load outbound trailers. Do cycle counts and report damaged product. Inspect your truck before every shift. Work safely and keep aisles clear. 1 year of warehouse experience required. Reach truck experience preferred; we train and evaluate every operator on site. Must be able to lift 50 pounds and work overtime.
+
+This employer is invented. The resume below answers this posting.
+
+### One selector's resume, aimed at a reach truck job
+
+The posting at the top wants someone who can put away and refill on a reach truck, not only pick. Luis spends most nights selecting, so the resume brings his two reach truck shifts a week up where they can be seen.
+
+Sample resume. This person is invented.
+
+Luis Ortega
+
+Order Selector | Reach Truck Operator
+
+Joliet, IL | 815-555-0142 | luis.ortega@example.com
+
+Summary
+
+Warehouse worker with grocery distribution and fulfillment experience since May 2021. Picks 165 cases an hour against a standard of 150 and runs a stand-up reach truck about 2 shifts a week. Looking for 2nd shift. OK with overtime.
+
+Equipment and Training
+
+- Stand-up reach truck: trained and evaluated at Prairie Line Foods, Feb 2025
+
+- Rider pallet jack: trained at Prairie Line Foods, Mar 2023; evaluated again Mar 2026
+
+- Also used: electric pallet jack, RF scanner, voice headset, WMS
+
+Experience
+
+Prairie Line Foods distribution center, Joliet, IL
+
+- Pick dry and cooler grocery orders by voice headset on a rider pallet jack, averaging 165 cases an hour against a standard of 150.
+
+- Held mispicks to about 1 per 1,000 cases over the last two quarters.
+
+- Put away pallets and refill pick slots on a stand-up reach truck about 2 shifts a week.
+
+- Build and wrap pallets with heavy cases on the bottom, then stage them by dock door and stop order.
+
+- Check the jack or reach truck before every shift and tag it out if something is wrong.
+
+- Trained 4 new selectors on voice picking and pallet building.
+
+Kestrel Fulfillment, Romeoville, IL
+
+- Unloaded 2 to 3 trailers a shift by hand and with an electric pallet jack.
+
+- Received freight against the PO with an RF scanner and wrote up shorts and damages.
+
+- Did cycle counts every week in the WMS.
+
+Education
+
+Desmond Park High School, Joliet, IL
+
+Languages
+
+English and Spanish
+
+These numbers belong to this invented person. Your building's standard may be half this or double it.
+
+### What this resume does on purpose
+
+- Equipment comes before job history. A lead with an empty reach truck reads that block first. Each machine has the place and date of the training, because that is what the next employer will ask about.
+
+- The rate sits beside the standard. 165 cases an hour means nothing alone. Case size, travel and freezer time change it from building to building. "Against a standard of 150" travels well.
+
+- Speed never appears without accuracy. A fast selector who mispicks costs the dock time and the customer a delivery. One line for each keeps it honest.
+
+- Two shifts a week is stated. He does not call himself a full-time reach operator. A test drive on day one would show the difference anyway.
+
+- "Stop order" and "heavy on the bottom" stay in plain words. Anyone who has loaded a multi-stop trailer knows why both matter.
+
+- "No lost time injuries" was cut. The daily truck check shows safe habits better, and injuries are private.
+
+- The pallet jack has two dates. His first training was more than three years ago, so the newer evaluation matters.
+
+### "Forklift certified": what that really means
+
+In the United States there is no government forklift license that follows you from job to job. OSHA's rule puts the duty on your employer. They must train you, watch you work and certify you for the kind of truck you will drive. The record has your name, the training date, the evaluation date and who did it. Your driving must be evaluated again at least every three years.
+
+So write the truck, the employer and the date: "Stand-up reach truck, trained and evaluated at Prairie Line Foods, Feb 2025." A new building can count that training, but it still has to see that you can run its trucks safely. A card from a one-day class shows interest. It does not replace that check.
+
+You also need to be 18 to run a forklift. Federal child labor rules keep 16 and 17 year olds off high-lift trucks.
+
+- If you ran this | Write it this way, and have this ready
+
+- Sit-down counterbalance | "Sit-down forklift," plus what you moved and the usual load. Training date.
+
+- Stand-up reach | "Stand-up reach truck," plus rack height if you know it. Training date.
+
+- Order picker or cherry picker | Say you work at height in a harness. One current posting lists lifts up to 40 feet.
+
+- Rider or walkie pallet jack | Powered jacks count under the same OSHA rule. Do not call one a forklift.
+
+- RF scanner, voice, WMS | No card needed. Name the system if you know it, such as Manhattan, SAP or Oracle.
+
+### Nine floor bullets, rewritten
+
+Weak lines name a task anyone could claim. Better ones carry a rate, a machine or a check. All numbers are examples.
+
+WeakPicked orders.
+
+BetterPicked 1,100 to 1,300 cases a night by RF scanner in a 34-degree cooler.
+
+Volume, tool and conditions in one line.
+
+WeakFast worker, exceeded quotas.
+
+BetterAveraged 112% of the engineered standard over the last 6 months.
+
+Use the percent on your own scorecard.
+
+WeakUnloaded trucks.
+
+BetterBroke down 2 floor-loaded 53-foot containers a shift with a partner and sorted cases to pallets by SKU.
+
+Floor-loaded tells a dock lead how hard it was.
+
+WeakResponsible for receiving.
+
+BetterChecked inbound pallets against the PO, logged shorts and damage, and held bad product off the shelf.
+
+Receiving is checking, not just lifting.
+
+WeakDrove forklift.
+
+BetterLoaded 8 to 10 outbound trailers a shift on a sit-down forklift, 24 to 26 pallets each.
+
+Truck type, trailers, pallets.
+
+WeakDid inventory.
+
+BetterCounted 60 bin locations a day and found the cause of repeat misses with the inventory clerk.
+
+The second half is what gets you off the dock.
+
+WeakPacked boxes.
+
+BetterPacked 45 to 55 parcel orders an hour with the right box size and void fill, scanning each item before sealing.
+
+Scan before seal shows how you prevent errors.
+
+WeakSafety minded.
+
+BetterChecked the forks, horn, brakes and battery before each shift and tagged out 3 trucks that failed.
+
+Name the check. Anyone can say safe.
+
+WeakTeam player.
+
+BetterMoved to loading twice a week when picks ran out, and learned the stretch wrapper to cover breaks.
+
+Cross-training is what "flexible" means here.
+
+### What 12 employers asked for on December 30, 2026
+
+They handle groceries, store goods, medical supplies, auto glass, motors and machine parts. All 12 were live on the employers' own job pages.
+
+- Powered equipment or willingness to learn it: 10 of 12. McKesson in Santa Fe Springs says it will certify you on the job.
+
+- A lifting weight: 9 of 12. The top number runs from 50 to 70 pounds. "Able to lift 50 pounds" is worth one short line if it is true.
+
+- A scanner, handheld or voice unit: 8 of 12. A ninth asks for data entry in a WMS.
+
+- Overtime: 5 of 12. At one refrigerated medical site it is mandatory when called.
+
+- Prior experience is often optional. Ryder in York, PA requires six months. Home Depot in Nashville asks for at least one year. Dollar Tree in Marietta, OK only prefers it.
+
+O*NET splits this work across two pages. Stockers and order fillers covers picking, receiving and counting. Hand freight and material movers covers loading, sorting cargo and bracing loads. Read the one closer to your posting and borrow only the words that fit your work.
+
+### First warehouse job
+
+You can skip the rate and still be specific. Show that you can stay on your feet, follow a count and turn up on time:
+
+- Moving furniture, landscaping, farm work, kitchen dish pit or stocking shelves. Say the weight, the hours and the weather.
+
+- Any job where you scanned, counted or read labels.
+
+- A start time you kept: "5:00 a.m. start, five days a week, for 8 months."
+
+- The shift you want, in the first line. Nights and weekends can be harder to fill, so say so if you want them.
+
+Temp agency work counts. List the agency as the employer and the site after it: "Material Handler, Brightline Staffing, at a parts warehouse in Aurora, IL."
+
+### Moving up to lead, inventory or receiving
+
+Rate gets you noticed on the floor. For a lead job, show what happens when things go wrong: a trailer that is late, a slot that is empty, a new hire who is falling behind. Say how many people you direct, what report you run at start of shift, and what you do in the WMS besides scan. For inventory, lead with counts, adjustments you researched and the cause you found. For receiving, lead with POs, carriers and claims.
+
+### What a dock supervisor would question
+
+- "Forklift certified" with no truck named. It leaves the reader guessing between a walkie and a turret truck.
+
+- A pick rate with no unit. Lines, eaches, cases and pallets are four different jobs.
+
+- 100% accuracy. Nobody picks for a year without a miss. Give the rate from your scorecard.
+
+- Lost names. Buildings change owners. If your site is now called something else, write "now Northgate" so the reference check works.
+
+- A paragraph about passion for logistics. Give that space to the shift, equipment and start date.
+
+### Answers in brief
+
+##### Do I need a resume for a warehouse job?
+
+Not always. Some employers only want an online form and a few questions. A one-page resume still helps at a staffing agency, a hiring event, or when you want equipment work instead of general labor.
+
+##### How do I list several temp jobs?
+
+Group them under the agency with one date range. Then give each site a short line with the work you did there. That reads as steady work, which it was.
+
+##### What if I do not know my pick rate?
+
+Ask your lead or look at your last review. If you cannot get it, use what you can count: trailers per shift, pallets per hour, orders per day.
+
+##### Should I mention a drug test or background check?
+
+No. Wait until the employer asks. Do not put medical details or an old injury on the page.
+
+### Where this comes from
+
+Read on December 30, 2026: both O*NET pages linked above, OSHA's powered truck rule, the federal rule on high-lift trucks and minors, and 12 postings. Links can expire when a job fills.
+
+- Home Depot, Nashville, TN
+
+- Dollar Tree, Marietta, OK
+
+- Dollar Tree, Ocala, FL
+
+- Edward Don (Sysco), Norcross, GA
+
+- Ryder, York, PA
+
+- Target, Fridley, MN
+
+- McKesson, Grapevine, TX
+
+- McKesson, Santa Fe Springs, CA
+
+- WEG, Indianapolis, IN
+
+- Safelite, Maryland Heights, MO
+
+- Dover Precision Components, Rosenberg, TX
+
+- Misfits Market, Hanover, MD
+
+### More guides for hands-on jobs
+
+- Truck driver resume example, if you are working toward a CDL.
+
+- Skilled trades resume, for maintenance, electrical or welding work.
+
+- Military to civilian resume, if your supply or motor pool time was in uniform.
+
+### Going for the equipment job?
+
+Paste the posting and your resume. $1 returns a PDF and a Word file built from the machines and rates you list.
+
+---
+
+## Upplai vs ATSHack: two ways to pay once.
+
+Source: <https://www.atshack.com/vs-upplai.html>
+
+Upplai gives you 3 tailored resumes free, then sells packs from $5, with a cover letter in each. ATSHack costs $1 for one resume, needs no account and sends a PDF and a Word file. Neither one needs a subscription. ATSHack is our tool, so we also say where Upplai is better.
+
+### How do the prices compare?
+
+Neither tool renews when you pay once. Upplai’s free plan comes first if you only need a few resumes. After that, the answer depends on whether you want a cover letter, because Upplai includes one and ATSHack charges $0.50 for it.
+
+- What you buy | ATSHack | Upplai
+
+- Free tailored resumes | None | 3, each with a cover letter
+
+- Smallest purchase | $1 for 1 resume | Packs start at $5
+
+- Price per resume | $1, or $0.50 in a 10-pack | $0.50 to $1 in a pack
+
+- Cover letter | $0.50 more | Included
+
+- 40 resumes, no letters | $20 (four 10-packs) | $29 (Boost)
+
+- 40 resumes with letters | $40 (four 10-packs) | $29 (Boost)
+
+- Unlimited | Not sold | $149 once (Lifetime)
+
+- Do they expire? | 10-pack never does | Boost after 2 years, packs after 1 to 2 years
+
+Source: Upplai’s pricing page, checked December 30, 2026. Our prices are on the pricing page. We could not confirm the size of each Upplai pack, because the page we read gives only the starting price and the range per resume.
+
+Our own subscription: ATSHack also sells Pro at $15 a month or $99 a year. It covers up to 50 resumes a month with a letter for each, and it renews until you cancel. Upplai says it sells no subscription at all.
+
+### Is Upplai free?
+
+Yes, up to a limit, and no card is needed. The free plan has 3 tailored resumes with cover letters, plus 200 resume scans a month. Downloads in PDF, Word and plain text are included.
+
+Two parts of the pricing page say you get the 3 resumes every month. The plan list says only “3 tailored resumes.” Check your account to see when yours reset. Upplai also gives extra credits for referrals and for following or posting about it on social media.
+
+ATSHack has no free tailored resume. Our resume grader is free for 5 grades a day with no sign up. On free scans, Upplai gives you more.
+
+Where each one wins
+
+### Where is Upplai better, and where is ATSHack better?
+
+Where Upplai wins
+
+- You can try 3 tailored resumes before you pay.
+
+- A cover letter comes with every resume.
+
+- Each change is explained, and you can keep or reject it.
+
+- The score updates while you edit.
+
+- The application tracker is part of every plan. Ours is only in Pro.
+
+- Boost and Lifetime have a 30-day money-back guarantee.
+
+Where ATSHack wins
+
+- No account. You give an email so we can send the files.
+
+- You can buy a single resume for $1.
+
+- The PDF and Word file arrive in about 60 seconds, with nothing to approve first.
+
+- A 10-pack never expires, and you can share the code.
+
+- Forty resumes without letters cost $20, against $29.
+
+### Side-by-side
+
+- Question | ATSHack | Upplai
+
+- Account needed? | No, except for Pro | Yes. The start buttons open a sign-up page
+
+- What you can upload | PDF, Word or pasted text | PDF or Word
+
+- What you download | PDF and Word | PDF, Word and plain text
+
+- Job posting | Paste the text | Paste the text or a link
+
+- Who checks the changes? | You read the finished file and edit it in Word | You review each change on screen
+
+- Time | About 60 seconds | Under 15 minutes for most users, by its own account
+
+- Refund | Redone free or refunded if it breaks. Otherwise final once delivered | 30 days on Boost and Lifetime
+
+Upplai facts come from its pricing page, resume optimizer page and resume checker page, checked December 30, 2026. We did not run the same resume through both tools, so nothing here ranks the quality of the writing.
+
+### How does each one tailor a resume?
+
+Upplai works like an editor. You upload a resume and add the posting. It marks each change it made and gives a reason. You accept, reject or rewrite it, watch the score move, then download.
+
+ATSHack works like an order. You upload a resume, paste the posting and pay. We send back a finished PDF and a Word file, with a report on what the posting asks for that your resume does not show. We never add jobs, skills or numbers you did not give us.
+
+Upplai’s way gives you more control. Ours takes fewer steps. Read the result line by line with either one, because your name is on it.
+
+### What happens to your resume?
+
+Upplai keeps your information while your account is active. It says it deletes it within 30 days if you ask to close the account, and that its providers may not train on your data. That is in its terms, checked December 30, 2026.
+
+ATSHack keeps files from a one-time order for 7 days, then deletes them. We do not use your resume to train any model. If you want a place that stores every version, Upplai or our Pro plan suits you better.
+
+### Which one should you pick?
+
+- You need up to three resumes: start with Upplai’s free plan.
+
+- You want to approve each edit: Upplai.
+
+- You want a cover letter with most applications: Upplai costs $0.50 to $1 per application in a pack. Ours is $1 with a letter from a 10-pack, or $1.50 bought singly.
+
+- You want one file now and no account: ATSHack, $1.
+
+- You send many resumes and few letters: an ATSHack 10-pack, at $0.50 each.
+
+- You have no resume yet: neither one first. FlowCV lets you build one resume free, with unlimited PDF downloads and no watermark (checked December 30, 2026).
+
+### More comparisons
+
+- Resume tools you pay for once
+
+- 7 Jobscan alternatives compared
+
+- Teal pricing and free plan
+
+- Rezi pricing and alternatives
+
+- How to cancel a resume builder
+
+- Prices and free plans for nine resume tools
+
+### Questions
+
+##### Is Upplai a subscription?
+
+No. Upplai says it has no subscriptions and no automatic renewals. Boost is $29 once for 40 resumes, and Lifetime is $149 once (checked December 30, 2026).
+
+##### Do Upplai credits expire?
+
+Yes, except on Lifetime. Boost credits last two years, and pack credits last one to two years. Its terms say “lifetime” means as long as your account exists and the service is offered.
+
+##### Can Upplai export a Word file?
+
+Yes. It lists PDF, DOCX and TXT downloads on every plan, including the free one. ATSHack sends a PDF and a Word file.
+
+##### Does ATSHack cost less than Upplai?
+
+Sometimes. ATSHack’s smallest purchase is $1, and Upplai’s is $5. Upplai’s first 3 resumes are free, though, and its paid resumes include a cover letter that costs $0.50 more here.
+
+Your resume, for this posting.
+
+Rewritten from what you have actually done. A PDF and a Word file by email in about 60 seconds.
+
+### Your next application deserves its own resume.
+
+Bring your experience and the posting. $1 for a PDF and a Word file, in about 60 seconds.
