@@ -45,7 +45,7 @@
 
   function mount(o) {
     var host = o.host, list = null, open = 0, jobs = {}, sort = 'best', adding = false, editing = false, turn = 0, seen = false, fills = null, picked = {}, sent = {}, note = {}, top = 0, wide = root.matchMedia(PHONE);
-    var head = el('div', 'jf-head'), how = el('div', 'jf-how'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, how, body, live);
+    var head = el('div', 'jf-head'), how = el('div', 'jf-how'), line = el('div', 'jf-how'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, how, line, body, live);
     var phone = function () { return wide.matches; }, promise = function () { return !!(fills || EXTENSION.page); };   // may we say that applications are filled in?
 
     async function ask(body) {
@@ -304,6 +304,23 @@
       if (!done.length) return; await tell({ type: 'apply.saved', ids: done }); list.jobs.forEach(function (j) { if (jobs[j.id] && done.indexOf(jobs[j.id].row) >= 0) { sent[j.id] = true; delete note[j.id]; } });
       draw(); o.say(done.length === 1 ? 'Marked as applied. It is in My jobs.' : done.length + ' jobs marked as applied.');
     }
+    async function choices(rules, limit, fillable) {
+      if (fillable && !fills) { var hello = await tell({ type: 'apply.hello' }); if (hello && hello.ok) fills = hello; }
+      for (var go = 0, r; go < 30; go++) { r = await ask({ action: 'list', sort: 'best' }); if (!r.checking) break; }
+      var plain = function (t) { return ' ' + String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; }, out = [];
+      for (var i = 0; r.pro && i < (r.jobs || []).length && out.length < limit; i++) {
+        var j = r.jobs[i], match = j.total ? Math.round(100 * j.have / j.total) : 0; if (match < (rules.lowest || 0) || (rules.skip || []).some(function (x) { return x && plain(j.company).indexOf(plain(x)) >= 0; })) continue;
+        var d; try { d = await ask({ action: 'job', id: j.id }); } catch (e) { continue; } var url = link(d.job.url), title = plain(d.job.original || j.title); if (!url || !d.best || d.job.state === 'closed' || saved(url) || (fillable && !canFill(d))) continue;
+        if (rules.titles && rules.titles.length && !rules.titles.some(function (x) { return plain(x).trim().split(' ').every(function (w) { return title.indexOf(' ' + w + ' ') >= 0; }); })) continue;
+        if (rules.places && rules.places.length && !rules.places.some(function (x) { return plain(where(j)).indexOf(plain(x)) >= 0; })) continue;
+        jobs[j.id] = jobs[j.id] || { data: d }; out.push(choice(j, d, url));
+      }
+      return out;
+    }
+    function choice(j, d, url) {
+      var mine = o.resumes().filter(function (r) { return r.id === d.best; })[0];
+      return { key: String(j.id), title: j.title, company: j.company, place: where(j), fit: j.total ? j.have + ' of ' + j.total + ' matched' : '', resume: mine ? o.nameOf(mine) : '', make: function () { return forJob(j, d, url, d.best); } };
+    }
     document.addEventListener('visibilitychange', function () { if (!document.hidden) news(); });
     wide.addEventListener('change', function () { if (!editing) draw(); });
 
@@ -320,18 +337,9 @@
       stale: function () { seen = false; },
       // for assets/autopilot.js: where the choice stands, one application, and the day's jobs inside the person's own rules
       choice: how, packet: packet, redraw: function () { if (list && !editing) draw(); },
-      day: async function (rules, limit) {
-        for (var go = 0, r; go < 30; go++) { r = await ask({ action: 'list', sort: 'best' }); if (!r.checking) break; }
-        var plain = function (t) { return ' ' + String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; }, out = [];
-        for (var i = 0; r.pro && i < (r.jobs || []).length && out.length < limit; i++) {
-          var j = r.jobs[i], match = j.total ? Math.round(100 * j.have / j.total) : 0; if (match < (rules.lowest || 0) || (rules.skip || []).some(function (x) { return x && plain(j.company).indexOf(plain(x)) >= 0; })) continue;
-          var d; try { d = await ask({ action: 'job', id: j.id }); } catch (e) { continue; } var url = link(d.job.url), title = plain(d.job.original || j.title); if (!url || !d.best || d.job.state === 'closed' || saved(url)) continue;
-          if (rules.titles && rules.titles.length && !rules.titles.some(function (x) { return plain(x).trim().split(' ').every(function (w) { return title.indexOf(' ' + w + ' ') >= 0; }); })) continue;
-          if (rules.places && rules.places.length && !rules.places.some(function (x) { return plain(where(j)).indexOf(plain(x)) >= 0; })) continue;
-          jobs[j.id] = jobs[j.id] || { data: d }; try { out.push(await forJob(j, d, url, d.best)); } catch (e) {}
-        }
-        return out;
-      }
+      day: async function (rules, limit) { var list = await choices(rules, limit, false), out = []; for (var i = 0; i < list.length; i++) { try { out.push(await list[i].make()); } catch (e) {} } return out; },
+      // for assets/lineup.js: the best jobs the extension can fill in. Nothing is saved until one is made.
+      line: line, news: news, choices: function (limit) { return choices({}, limit, true); }, make: function (x) { return x.make(); }
     };
   }
   root.ATSJobFeed = { mount: mount, tell: tell, extension: EXTENSION };

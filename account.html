@@ -1306,7 +1306,7 @@
         function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
         var state = null; try { state = await ask({ action: 'status' }); } catch (e) {}
         if (!state || !state.ok ? !was : !state.on) return on(false);        // a visit without an answer keeps the tab only for someone who had it: the tab then says what failed
-        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230w'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230w'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
+        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230x'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230x'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
             host: document.getElementById('feedView'), ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
             text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, files: getFiles, names: function(d) { return ATSFileNames.forOrder(d); },
@@ -1316,11 +1316,18 @@
             cost: function() { return isPro && proLeft > 0 && !planFailed ? proLeft + ' of 50 left this month' : ''; },
             tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, auto: function() { return autopilot && autopilot.on() ? autopilot : null; }
         });
-        // Autopilot (assets/autopilot.js): off until window.ATS_AUTOPILOT is set in the head of this page. Then the choice, "Needs you" and what was sent appear.
-        if (window.ATS_AUTOPILOT && isPro && canUse && !jobStore.failed) try {
-            await new Promise(function(yes, no) { var j = document.createElement('script'); j.src = '/assets/autopilot.js?v=1230a'; j.onload = yes; j.onerror = no; document.head.append(j); });
+        // "Line up my 10" (assets/lineup.js) and Autopilot (assets/autopilot.js), each off until its own switch is set in the head of this page.
+        var lineup = null, more = isPro && canUse && !jobStore.failed, script = function(src) { return new Promise(function(yes, no) { var j = document.createElement('script'); j.src = src; j.onload = yes; j.onerror = no; document.head.append(j); }); };
+        if (more && (window.ATS_LINEUP || window.ATS_AUTOPILOT)) try { await script('/assets/day-questions.js?v=1230a'); } catch (eAsk) { more = false; }
+        if (more && window.ATS_LINEUP) try {
+            await script('/assets/lineup.js?v=1230a'); var card = document.createElement('div'), first = document.createElement('section'); first.className = 'account-section part ap-questions'; first.hidden = true; feed.line.append(card, first);
+            lineup = ATSLineup.mount({ host: card, questions: first, feed: { choices: feed.choices, make: feed.make, news: feed.news }, store: jobStore, tell: ATSJobFeed.tell, packet: feed.packet, nameOf: ATSJobs.model.nameOf, page: ATSJobFeed.extension.page, say: say });
+        } catch (eLine) { lineup = null; }
+        // Autopilot: off until window.ATS_AUTOPILOT is set in the head of this page. Then the choice, "Needs you" and what was sent appear.
+        if (more && window.ATS_AUTOPILOT) try {
+            await script('/assets/autopilot.js?v=1230b');
             var needs = document.createElement('section'), questions = document.createElement('section'); needs.className = 'account-section part ap-needs'; questions.className = 'account-section part ap-questions'; needs.hidden = questions.hidden = true; document.getElementById('jobsHome').prepend(questions, needs);
-            autopilot = ATSAutopilot.mount({ choice: feed.choice, needs: needs, questions: questions, store: jobStore, tell: ATSJobFeed.tell, packet: feed.packet, day: feed.day, nameOf: ATSJobs.model.nameOf, page: ATSJobFeed.extension.page, say: say, fmtDate: fmtDate, onChange: function() { feed.redraw(); jobsPage.draw(); } });
+            autopilot = ATSAutopilot.mount({ choice: feed.choice, needs: needs, questions: questions, store: jobStore, tell: ATSJobFeed.tell, packet: feed.packet, day: feed.day, nameOf: ATSJobs.model.nameOf, page: ATSJobFeed.extension.page, say: say, fmtDate: fmtDate, taken: function(id) { return !!lineup && lineup.has(id); }, onChange: function() { feed.redraw(); jobsPage.draw(); } });
             if (new URLSearchParams(window.location.search).get('autopilot') === 'daily') autopilot.look().then(function() { autopilot.daily(); });
         } catch (eAuto) { autopilot = null; }
         on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); });
