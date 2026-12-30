@@ -47,13 +47,17 @@ function sampleThumbnail(look: Template, accent: string) {
 export function SamplePage({
   look,
   accent,
+  still = false,
 }: {
   look: Template;
   accent: string;
+  /** The landing page: the saved picture (public/samples) already is this look in this colour, so the PDF engine (4 MB) is not loaded to redraw it. */
+  still?: boolean;
 }) {
   const [result, setResult] = useState<Thumbnail>();
   const [error, setError] = useState(false);
   useEffect(() => {
+    if (still) return;
     let current = true;
     setResult(undefined);
     setError(false);
@@ -68,11 +72,11 @@ export function SamplePage({
     return () => {
       current = false;
     };
-  }, [look, accent]);
+  }, [look, accent, still]);
   return (
     <div
-      className={`sample-page ${result ? "" : "skeleton"}`}
-      aria-busy={!result && !error}
+      className={`sample-page ${result || still ? "" : "skeleton"}`}
+      aria-busy={!result && !error && !still}
     >
       {result ? (
         <img

@@ -551,6 +551,8 @@ function handleFile(file) {
     var nameEl = document.getElementById('graderFileName');
     var removeBtn = document.getElementById('graderRemoveFile');
 
+    // Voice control finds a button by the words on it: let the visible words name this one, not a different hidden label.
+    def.removeAttribute('aria-label');
     zone.addEventListener('click', function() { if (!graderFile) input.click(); });
     // Keyboard: the "Drop your resume or browse" area is a real tab stop (Enter or Space opens the file picker).
     def.addEventListener('keydown', function(e) {
