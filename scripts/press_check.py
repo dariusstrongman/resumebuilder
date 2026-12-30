@@ -19,6 +19,8 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*"}
 RESUME = "Jordan Avery\nAustin, TX | jordan@example.com\nExperience\nStore Supervisor, Corner Market, 2021 to now. Responsible for scheduling 12 people.\nSkills: Excel, POS"
+BARE = "Jordan Avery\n\nEXPERIENCE\nStore Supervisor | Corner Market  Jan 2021 - Dec 2024\n- Scheduled crew rotations across four sites\n- Trained new staff\n\nSKILLS\nExcel, POS"
+FULL = BARE.replace("Avery\n", "Avery\njordan@example.com | 312-555-0188 | Austin, TX\n")
 JOB = "Store Supervisor. Requirements: 2+ years of retail experience, cash handling and loss prevention, Microsoft Excel required. Class A CDL preferred, bilingual Spanish nice to have."
 GRADERS = ["index.html", "resume-grader.html", "ats-resume-checker-no-sign-up.html"]
 CHECKS = ["keyword-extractor.html", "resume-grader.html", "ats-resume-checker-no-sign-up.html", "tailor-resume-to-job-description.html", "workday-ats.html"]
@@ -27,7 +29,7 @@ SIGNED = json.dumps({"access_token": JWT, "refresh_token": "r", "token_type": "b
 
 # words that are on screen, readable and not covered: [text, announced]
 SEEN = r"""() => {const out=[],vis=e=>{const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.5};
- const sel='[role=alert],[role=status],[aria-live],.need,.email-feedback,.auth-msg,.fail,.err,.toast,dialog[open] h2,#rbaResults,.unsub-state.active,button[disabled],[aria-busy=true],[data-press-words]';
+ const sel='[role=alert],[role=status],[aria-live],.need,.email-feedback,.auth-msg,.fail,.err,.toast,dialog[open] h2,#rbaResults,.unsub-state.active,button[disabled],[aria-busy=true],[data-press-words],dialog[open] button[disabled],.is-pressed';
  for(const e of document.querySelectorAll(sel)){const t=(e.innerText||'').replace(/\s+/g,' ').trim();if(!t||!vis(e))continue;
   const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let ok=false;while(w.nextNode()){const n=w.currentNode;if(!n.data.trim())continue;const r=document.createRange();r.selectNodeContents(n);const b=r.getClientRects()[0];if(!b||b.width<2)continue;
    const x=b.left+Math.min(b.width/2,40),y=b.top+b.height/2;if(y<0||y>innerHeight||x<0||x>innerWidth||b.bottom>innerHeight+1||b.top<-1)break;const top=document.elementFromPoint(x,y);ok=!!top&&(e.contains(top)||top.contains(n));break}
@@ -129,6 +131,16 @@ def cases():
     add("contact: copy refused", K, "ok", lambda g: g.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('no'))},configurable:true})"), "#ct-copy")
     for m in ("500", "drop"):
         add(f"unsubscribe: server {m}", "unsubscribe.html?t=" + "a" * 32, m, None, "[data-unsub-again]")
+    def build(g, text):
+        g.get_by_role("tab", name="Paste text").click()
+        g.get_by_label("Your resume text").fill(text)
+        g.get_by_role("button", name="Keep it on my device").click()
+        g.wait_for_selector(".editor-layout", timeout=20000)
+        g.wait_for_timeout(1200)
+    B, down = "builder/#/import", ".workspace-download button:visible, .mobile-tab-bar > span button:visible"
+    add("builder download: no email yet", B, "ok", lambda g: build(g, BARE), down, True, lambda g: g.fill("[data-basic=email]", "jordan@example.com"))
+    for m in ("500", "drop", "hang"):
+        add(f"builder download, Word for $1: server {m}", B, "ok", lambda g, m=m: (build(g, FULL), g.click(down), g.wait_for_selector(".payment-checkout:enabled"), g.wait_for_timeout(400), g.state.update(mode=m)), "dialog .payment-checkout", False)
     return c
 
 
@@ -176,13 +188,14 @@ def main():
                     url = g.url
                     if press:
                         t = g.locator(press).first
+                        mode = state["mode"]
                         t.scroll_into_view_if_needed()
                         g.wait_for_timeout(150)
                         was = [] if name.startswith("unsub") else g.evaluate(SEEN)  # there the same words come back after "One sec"
-                        if t.is_disabled():
+                        if t.evaluate('e=>e.disabled'):
                             why.append("the button is off and says nothing")
                         else:
-                            t.click()
+                            t.click(force=True)  # aria-disabled buttons answer too
                     if "hang" in mode or "working" in name:
                         g.wait_for_timeout(700)
                     else:

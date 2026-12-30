@@ -424,7 +424,7 @@
 
   /** What a posting asks for: {skills: [{word, label, count, level}], words: [{word, count}]}. level: required, preferred or mentioned. */
   function read(posting) {
-    var section = 'mentioned', skills = {}, words = {}, asks = {}, askLines = {}, own = [];
+    var none = Object.create, section = 'mentioned', skills = none(null), words = none(null), asks = none(null), askLines = none(null), own = [];
     // The company and place are named in the opening lines: never a skill.
     var all = lines(posting), opening = flat(all.slice(0, 2).join(' '));
     all.forEach(function (line, at) {
@@ -465,7 +465,7 @@
         }
       });
     });
-    var many = {};
+    var many = none(null);
     Object.keys(skills).forEach(function (k) { var one = termTokens(skills[k].label, false).map(function (t) { return t.norm; }).join(' ') || k; if (many[one] && many[one] !== k) { skills[many[one]].count += skills[k].count; delete skills[k]; } else many[one] = k; });
     var rank = { required: 0, preferred: 1, mentioned: 2 };
     var by = function (a, b) { return b.count - a.count || a.word.localeCompare(b.word); };
@@ -712,7 +712,7 @@
     for (var i = 0; i + G.length <= T.length; i++) if (G.every(function (g, j) { return g.norm === T[i + j].norm; })) return i;
     return -1;
   }
-  var CACHE = {};
+  var CACHE = Object.create(null);
   function termTokens(s, asIs) {
     if (CACHE[s + asIs]) return CACHE[s + asIs];
     var T = tokens(s);
@@ -995,7 +995,7 @@
 
   // "Tableau or Power BI": with one of them on the resume, the other is not a gap.
   function oneOf(skills) {
-    var byLine = {};
+    var byLine = Object.create(null);
     skills.forEach(function (s) { (byLine[s.line] = byLine[s.line] || []).push(s); });
     Object.keys(byLine).forEach(function (line) {
       var low = line.toLowerCase(), row = byLine[line].map(function (s) { return { s: s, at: low.indexOf(s.label.toLowerCase()) }; }).filter(function (x) { return x.at >= 0; }).sort(function (a, b) { return a.at - b.at; });
