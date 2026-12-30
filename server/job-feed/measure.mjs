@@ -8,13 +8,13 @@ import { createServer } from 'node:http';
 const [what, a, b, c, ...dirs] = process.argv.slice(2);
 if (what === 'neighbour') {
   const [host, port] = a.split(':');
-  createServer((q, s) => { let h = 'x'; for (let i = 0; i < 1500; i++) h = createHash('sha256').update(h).digest('hex'); if (q.url === '/disk') { const f = openSync('/var/tmp/neighbour', 'w'); writeSync(f, h.repeat(60)); fsyncSync(f); closeSync(f); } s.end(h); }).listen(+port, host);
+  createServer((q, s) => { let h = 'x'; for (let i = 0; i < 1500; i++) h = createHash('sha256').update(h).digest('hex'); if (q.url === '/disk') { const f = openSync('/var/tmp/neighbour', 'w'); writeSync(f, h.repeat(60)); fsyncSync(f); closeSync(f); } if (q.url === '/v1/usage') s.statusCode = 401; s.end(h); }).listen(+port, host);
 } else if (what === 'ask') {
   const end = Date.now() + b * 1000, mb = (x) => Math.round(x / 1048576), free = () => mb(+/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1] * 1024), used = (d) => { try { const s = statfsSync(d); return mb((s.blocks - s.bfree) * s.bsize); } catch { return ''; } };
   writeFileSync(c, 't,ms,code,mem_free,' + dirs.join() + '\n');
   while (Date.now() < end) {
     const at = Date.now(), t = performance.now(); let code; try { const r = await fetch(a, { signal: AbortSignal.timeout(10000), headers: { Connection: 'close' } }); await r.text(); code = r.status; } catch (e) { code = 'none'; }
-    appendFileSync(c, [Math.round(at / 1000), (performance.now() - t).toFixed(1), code, free(), ...dirs.map(used)].join() + '\n'); await new Promise((ok) => setTimeout(ok, Math.max(0, 1000 - (Date.now() - at))));
+    appendFileSync(c, [Math.round(at / 1000), (performance.now() - t).toFixed(1), code, free(), ...dirs.map(used)].join() + '\n'); await new Promise((ok) => setTimeout(ok, Math.max(0, 1000 * (process.env.EVERY || 1) - (Date.now() - at))));
   }
 } else if (what === 'sum') {
   const [head, ...rows] = readFileSync(a, 'utf8').trim().split('\n').map((l) => l.split(',')), r = rows.filter((x) => (!b || +x[0] >= +b) && (!c || +x[0] <= +c)), ms = r.map((x) => +x[1]).sort((x, y) => x - y), p = (q) => ms[Math.min(ms.length - 1, Math.floor(ms.length * q))];
