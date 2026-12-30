@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 process.env.TZ = 'America/Chicago';   // the browsers run in the same zone, so “today” is the same day on both sides
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
+// nothing leaves this computer: a page may load and ask only here. The Chromium driver refuses outside addresses too, the WebKit one cannot.
+const HERE = "default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' data: blob:; form-action 'self'";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // the page's side of the mock: the same calls supabase-js has, sent to /__db
@@ -67,7 +69,7 @@ export async function world(seed = {}) {
     out = out.map(cols); return { data: !q.ret ? null : q.one ? out[0] || null : out, error: null };
   }
   const server = createServer(async (q, s) => {
-    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); s.end(body); };
+    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': HERE }); s.end(body); };
     if (path === '/__db' || path === '/__order') {
       let raw = ''; for await (const c of q) raw += c; const body = JSON.parse(raw || '{}'); w.log.push({ path, ...body });
       if (path === '/__order' && w.delay && w.delay(body)) await wait(w.delay(body));

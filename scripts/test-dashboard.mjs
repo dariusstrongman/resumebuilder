@@ -235,6 +235,9 @@ async function walk(E, width) {
     await t.click('#tabResumes'); await t.until("!!document.querySelector('.svr-row [data-act=open]')"); await pause(200); await t.js("document.querySelector('.svr-row [data-act=open]').focus()"); await t.key('Enter'); await t.until("!!document.querySelector('.svr-win[open] [data-act=edit]')"); await t.js("document.querySelector('.svr-win [data-act=edit]').focus()"); await t.key('Enter'); await inEditor(t);
     ok(n + 'the cursor is on the way back', await t.js("document.activeElement.classList.contains('view__back')")); await t.key('Enter'); await t.until("!document.documentElement.hasAttribute('data-view')"); await pause(300); ok(n + 'and then on the resume it came from', await t.js("document.activeElement.dataset.act === 'open' && !!document.activeElement.closest('.svr-row')"), await t.js("document.activeElement.outerHTML.slice(0, 120)"));
   });
+  test('nothing leaves this computer', { t: NAME }, async (t, w, n) => {
+    ok(n + 'an outside address is not reached', (await t.js("fetch('https://www.atshack.com/robots.txt', { mode: 'no-cors' }).then(() => 'reached', () => 'not reached')")) === 'not reached');
+  });
   test('new account', { t: NAME, user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, created_at: new Date().toISOString() } }, async (t, w, n) => {
     ok(n + 'Jobs is the first tab, the three steps stand where the list will be, no empty box', (await t.text('[role=tab][aria-selected=true]')) === 'My jobs' && (await t.js("document.querySelectorAll('.step').length")) === 3 && !(await t.seen('#listPart')) && !(await t.seen('#lastPart')) && !(await t.seen('#findPart')) && !(await t.seen('#todayPart')));
     ok(n + 'greeted as new, nothing shown as done, nothing opened by itself', /^Welcome,\s+Riley/.test(await t.text('#welcomeTitle')) && !(await t.seen('.step--done')) && !(await t.js("!!document.querySelector('dialog[open], .modal:not([hidden])')")));
