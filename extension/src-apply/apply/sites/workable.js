@@ -108,14 +108,14 @@
     history: async ({ form, me, tools }) => {
       const report = { filled: [], left: [] };
       for (const item of applySites.workable.extra(form).filter((each) => each.type === 'history')) {
-        const { el } = item, jobs = item.name === 'experience', list = jobs ? me.jobs : item.name === 'education' ? me.schools : [];
-        const skip = (label) => report.left.push({ label, required: item.required, el });
+        const live = () => applySites.workable.extra(applySites.workable.form() || form).find((each) => each.name === item.name)?.el || item.el, jobs = item.name === 'experience', list = jobs ? me.jobs : item.name === 'education' ? me.schools : [];
+        const skip = (label) => report.left.push({ label, required: item.required, el: live() });
         const heads = [], cards = () => { const now = applySites.workable.extra(applySites.workable.form() || form).find((each) => each.name === item.name); return now ? applySites.workable.value(now) : ''; };
-        if (cards()) { report.left.push({ label: item.ask, required: item.required, el, byPage: true }); continue; }
+        if (cards()) { report.left.push({ label: item.ask, required: item.required, el: live(), byPage: true }); continue; }
         for (const each of list) {
-          const add = el.querySelector('[data-ui="add-section"]'), head = jobs ? each.title : each.school;
-          const input = (label) => [...el.querySelectorAll('input,textarea')].find((field) => shown(field) && tools.same(tools.oneLine(field.labels?.[0]?.textContent || line(byId((field.getAttribute('aria-labelledby') || '-').split(' ')[0]))).replace(/\s*\(optional\)$/i, ''), label));
-          const save = () => el.querySelector('[data-ui="save-section"]');
+          const add = live().querySelector('[data-ui="add-section"]'), head = jobs ? each.title : each.school;
+          const input = (label) => [...live().querySelectorAll('input,textarea')].find((field) => shown(field) && tools.same(tools.oneLine(field.labels?.[0]?.textContent || line(byId((field.getAttribute('aria-labelledby') || '-').split(' ')[0]))).replace(/\s*\(optional\)$/i, ''), label));
+          const save = () => live().querySelector('[data-ui="save-section"]');
           if (!head || !shown(add) || !tools.press(add) || !await tools.until(() => save() && input(jobs ? 'Title' : 'School'), 2000)) { skip(`${item.ask}: ${head || 'one entry'}`); continue; }
           const wrote = [];
           const still = jobs && each.current && input('I currently work here');
@@ -125,14 +125,14 @@
             : { School: each.school, 'Field of study': each.field, Degree: DEGREE[each.kind], 'End date': each.open ? '' : date('End date', each.end) };
           for (const [label, value] of Object.entries(plan)) { const field = input(label); if (!field || !value || field.disabled) continue; tools.put(field, value); tools.send(field, 'blur', 'focusout'); wrote.push([label, value]); }
           await tools.wait(200);
-          const good = wrote.every(([label, value]) => input(label)?.value === value) && (!still || input('I currently work here').checked);
+          const good = wrote.every(([label, value]) => input(label)?.value === value) && (!still || input('I currently work here')?.checked);
           const before = cards();
           const saved = good && tools.press(save()) && await tools.until(() => cards() !== before && !shown(save()) && cards().includes(head), 2500);
           if (saved) heads.push(head);
-          else { const cancel = el.querySelector('[data-ui="cancel-section"]'); if (shown(cancel)) { tools.press(cancel); await tools.until(() => !shown(cancel), 1200); } skip(`${item.ask}: ${head}`); }
+          else { const cancel = live().querySelector('[data-ui="cancel-section"]'); if (shown(cancel)) { tools.press(cancel); await tools.until(() => !shown(cancel), 1200); } skip(`${item.ask}: ${head}`); }
         }
         const value = cards();
-        if (heads.length) report.filled.push({ key: 'history', label: item.ask, value, el, check: () => cards() === value && heads.every((head) => value.includes(head)) });
+        if (heads.length) report.filled.push({ key: 'history', label: item.ask, value, el: live(), check: () => cards() === value && heads.every((head) => value.includes(head)) });
       }
       return report;
     },
