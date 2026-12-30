@@ -94,7 +94,7 @@
     // ================================================================ Apply
     function readMe() {
       if (meAsk) return meAsk; meState = 'wait';
-      return meAsk = Promise.all([o.calls.me(), o.calls.answers()]).then(function (a) { me = a[0].me || null; yesWords = String(a[0].yesWords || ''); kept = (a[1].answers || []).filter(function (k) { return k && k.ask && typeof k.answer === 'string'; }); meState = 'ok'; }, function (e) { meState = 'bad'; throw e; }).finally(function () { meAsk = null; });
+      return meAsk = Promise.all([o.calls.me(), o.calls.answers()]).then(function (a) { me = a[0].me || null; yesWords = String(a[0].yesWords || ''); if (/that I have read the company.s privacy notice/.test(yesWords)) yesWords = ''; /* nobody can say that once for every company */ kept = (a[1].answers || []).filter(function (k) { return k && k.ask && typeof k.answer === 'string'; }); meState = 'ok'; }, function (e) { meState = 'bad'; throw e; }).finally(function () { meAsk = null; });
     }
     async function press(job) {
       if (signedOut) return o.say(NO.link, null, true);
