@@ -88,13 +88,15 @@ The one slow answer came while the big table was written to disk. The database n
 | The database killed in the middle | Answers again after 11 s, same list. 5 left-over files are swept away |
 | Disk short before the start | It does not start, and the alarm says how much is missing |
 | Disk short in the middle | Stopped within a second, same list |
-| Machine restarted, and once cut off hard, during a refresh | All back by itself, after 12 s when cut off hard, same list. @@BOOT@@ |
+| Machine restarted, and once cut off hard, during a refresh | All back by itself, after 12 s when cut off hard, same list. The cut-off refresh started again by itself 10 minutes later |
 
 **The alarm** is the second line of `/job-feed/health`. It is `list up to date`, or the reason why not.
 
 **Caddy**, tried here on port 8443 with Caddy 2.6.2: valid, and opening and shutting put back exactly the same Caddyfile. The rest of the API answers as before. With a broken piece, or when the API does not answer after the change, the old file comes back by itself. With the service down, only `/job-feed` answers 502.
 
-@@UNDO@@
+**Undo**, tried in the middle of a refresh: done in 6 s. Address, services, users, folders, the 20 GB and the database image were gone, the Caddyfile was the old one and the API answered. It also removes the Node image now, which it left behind in that try.
+
+@@GO@@
 
 ## Easy jobs first
 

@@ -173,7 +173,7 @@ undo() {
   shut; systemctl disable -q --now job-feed-refresh.timer job-feed-refresh.service job-feed.service job-feed-db.service 2>/dev/null || true
   docker rm -f $DB >/dev/null 2>&1 || true; systemctl disable -q --now 'srv-job\x2dfeed.mount' 2>/dev/null || true; mountpoint -q $SRV && die "the disk is still in use"
   local u; for u in $UNITS 'srv-job\x2dfeed.mount'; do rm -f "/etc/systemd/system/$u"; done; systemctl daemon-reload; systemctl reset-failed 'job-feed*' 2>/dev/null || true
-  rm -rf $DISK $ETC $SRV; for u in job-feed job-feed-load job-feed-db; do userdel $u 2>/dev/null || true; done; docker image rm "$IMAGE" >/dev/null 2>&1 || true
+  rm -rf $DISK $ETC $SRV; for u in job-feed job-feed-load job-feed-db; do userdel $u 2>/dev/null || true; done; docker image rm "$IMAGE" "$NODE_IMAGE" >/dev/null 2>&1 || true
   rm -rf $HERE; echo "gone: address, services, list, saved searches, files"
 }
 cmd=${1:-}; [ $# -gt 0 ] && shift
