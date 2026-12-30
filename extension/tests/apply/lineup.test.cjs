@@ -150,7 +150,7 @@ const press = async (page, label) => { const { buttons } = await nodes(page), na
     let last; for (let i = 0; i < 60 && !(last = kit.context.pages().find((page) => page.url().includes('4450' + 34))); i++) await sleep(150);
     now = await until(last, /in a row/);
     t.ok(!(await hidden(last)) && /Three jobs in a row on Greenhouse were not sent\. We go on with the other systems first\./.test(now.text), 'after three in a row it goes on with another system and says so', now.text);
-    await press(last, /^Later/); await sleep(700);
+    await until(last, /Later, next job/); await press(last, /^Later/); await sleep(700);
     t.ok(!(await hidden(await tab(33))), 'and comes back to the rest after', await steps());
     t.ok(posts.length === 2, 'and still nothing was sent by us', posts.length);
   } catch (error) { t.ok(false, 'it ran to the end', error.stack); }

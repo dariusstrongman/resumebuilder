@@ -30,6 +30,7 @@
     </style><section role="region" aria-label="Your applications"><header><h2 tabindex="-1"></h2><p class="at"></p><p class="note" role="status"></p></header><div class="body"></div><footer aria-live="polite"></footer></section>`;
   const title = root.querySelector('h2'), under = root.querySelector('.at'), body = root.querySelector('.body'), foot = root.querySelector('footer');
   chrome.runtime.onMessage.addListener((message) => { if (message?.type === 'lineup.note') { root.querySelector('.note').textContent = message.text; if (!host.isConnected) document.body.append(host); } });
+  root.querySelector('.note').textContent = job.note;
   const make = (tag, props = {}, ...inside) => { const el = Object.assign(document.createElement(tag), props); el.append(...inside); return el; };
   const button = (text, act, className = '') => { const el = make('button', { type: 'button', textContent: text, className }); el.addEventListener('click', act); return el; };
   const show = (head, parts = [], acts = []) => { if (!host.isConnected) document.body.append(host); title.textContent = head; under.textContent = `Job ${job.number} of ${job.of}: ${job.title}, ${job.company}`; body.replaceChildren(...parts); foot.replaceChildren(...acts); };

@@ -110,8 +110,9 @@ async function mouse(page, tries, add) {
         // one thing that is the person's
         const many = left(now), label = (page.open[0] || '').slice(0, 120);
         if (label === same) tries++; else { tries = 0; same = label; }
-        if (tries > 4) { row.end = 'stuck: ' + label; const at = await focused(page); stuck.push([name, label, JSON.stringify(at)]); break; }
+        if (tries > 4) { row.end = 'stuck: ' + label; const at = await focused(page); stuck.push([name, label, JSON.stringify(at), page.frame]); break; }
         await key('Alt+n'); await sleep(120);
+        page.frame = await page.evaluate(() => [...document.querySelectorAll('*')].find((el) => /3px solid/.test(el.style.outline))?.outerHTML.slice(0, 700) || 'no frame').catch(() => '');
         const at = await focused(page), native = at && (at.tag === 'SELECT' || at.tag === 'TEXTAREA' || /^(checkbox|radio|file)$/.test(at.type) || at.tag === 'INPUT' && at.role !== 'combobox' && !at.pop);
         if (!tries) { row.items++; add(1.35 + Math.min(20, (at?.words || '').split(/\s+/).length * 0.3)); }
         if (/not a robot/.test(label)) { add(8); await page.evaluate(() => { let el = document.querySelector('[name="g-recaptcha-response"]'); if (!el) { el = document.createElement('textarea'); el.name = 'g-recaptcha-response'; el.hidden = true; document.querySelector('form').append(el); } el.value = 'passed'; }); }   // the copy has no real check: 8 s is a guess
@@ -143,7 +144,7 @@ async function mouse(page, tries, add) {
   }
   const mid = (list) => list.sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? '';
   console.table([...new Set(rows.map((row) => row.system))].map((id) => { const mine = rows.filter((row) => row.system === id), good = mine.filter((row) => /asked|receipt/.test(row.end)); return { system: id, forms: mine.length, finished: good.length, 'things left (middle)': mid(good.map((row) => row.items)), 'seconds (middle)': mid(good.map((row) => row.seconds)), slowest: Math.max(0, ...good.map((row) => row.seconds)), 'waited (middle)': mid(mine.slice(1).map((row) => row.wait)) }; }));
-  for (const each of stuck) console.log('stuck', each.join(' | ').slice(0, 400));
+  for (const each of stuck) console.log('stuck', each.join(' | ').slice(0, 1100));
   if (process.env.OUT) fs.writeFileSync(process.env.OUT + `/walk.json`, JSON.stringify(rows));
   await kit.context.close(); process.exit(0);
 })().catch((error) => { console.error(error); process.exit(1); });

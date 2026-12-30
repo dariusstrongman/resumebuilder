@@ -71,6 +71,7 @@ async function goOn(now, from, note = '') {
   if (waits()[0] && tired(now, waits()[0]) && now.jobs.some((job) => job.step === 'waiting' && !tired(now, job))) await openNext(now);
   const ready = waits(), to = ready[0];
   if (to) await chrome.tabs.update(to.tab, { active: true }).catch(() => {});
+  if (to && note) to.note = note;   // for a page that is still loading
   if (to && note) chrome.tabs.sendMessage(to.tab, { type: 'lineup.note', text: note }).catch(() => {});   // said on the page the person sees now
   if (to && ready.length < 2) await openNext(now);
   await save(now);
@@ -90,7 +91,7 @@ export const lineupInside = {
     const at = siteOf(sender.url), same = !!at && (at.key === job.site.key || at.key === job.formKey);
     if (at && same === !!job.lost) { job.lost = !same; await save(now); }
     const here = same || !at && !job.lost && (!!job.moving || !!SITES.find((each) => each.id === job.site.id)?.inside?.(new URL(sender.url)));
-    const about = { title: job.title, company: job.company, number: now.jobs.indexOf(job) + 1, of: now.jobs.length, step: job.step, here, form: job.formUrl || job.site.form, key: job.formKey || job.site.key };
+    const about = { title: job.title, company: job.company, number: now.jobs.indexOf(job) + 1, of: now.jobs.length, step: job.step, here, note: job.note || '', form: job.formUrl || job.site.form, key: job.formKey || job.site.key };
     const packet = here && job.step === 'open' && await get(packed(job.id));
     if (!packet) return about;
     const auto = await load();
