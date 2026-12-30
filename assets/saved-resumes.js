@@ -17,6 +17,17 @@
   function titleOf(r) {
     return r.title || [r.target_role, r.target_company].filter(Boolean).join(' at ') || 'Untitled resume';
   }
+  /* What a row is called on screen (12-30). The job title and company when the data holds them; a name the person typed always wins.
+     builderNames: { resume id: the person's own name } for Builder resumes, whose saved title is that name and says nothing about the job. */
+  function nameOf(r, builderNames) {
+    var job = [r.target_role, r.target_company].filter(Boolean).join(' at '), title = (r.title || '').trim();
+    var built = builderNames && Object.prototype.hasOwnProperty.call(builderNames, r.id), said = title.toLowerCase();
+    var plain = !title || /^(my |untitled |tailored |saved )*(resume|cv)$/i.test(title) || (built && said === String(builderNames[r.id] || '').trim().toLowerCase());
+    if (plain && job) return { main: job, sub: built ? 'Made in the Builder' : '', renamed: false };
+    if (!title) return { main: 'Untitled resume', sub: '', renamed: false };
+    var rest = [r.target_role, r.target_company].filter(function (x) { return x && said.indexOf(String(x).trim().toLowerCase()) < 0; }).join(' at ');
+    return { main: title, sub: [rest, built ? 'Made in the Builder' : ''].filter(Boolean).join(' \u00b7 '), renamed: !!rest };
+  }
   function chunks(a, n) { var out = []; for (var i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; }
 
   /* One query for the member's saved resumes (no text columns, so it stays small): rows newest first + the true count. */
@@ -104,18 +115,19 @@
   /* esc() on the page only escapes & < >; a value inside a quoted attribute must also lose its quotes. */
   function attrOf(esc, v) { return esc(v).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
-  function rowHtml(r, esc, fmtDate, checked) {
-    var title = titleOf(r), date = r.created_at && fmtDate ? fmtDate(r.created_at) : '', A = function (v) { return attrOf(esc, v); };
+  function rowHtml(r, esc, fmtDate, checked, o, twin) {
+    var name = o.nameOf ? o.nameOf(r) : { main: titleOf(r), sub: '' }, title = name.main, date = r.created_at && fmtDate ? fmtDate(r.created_at) + (twin ? ', ' + new Date(r.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '') : '', A = function (v) { return attrOf(esc, v); };
     return '<div class="resume-row' + (checked ? ' resume-row--picked' : '') + '" data-resume-id="' + A(r.id) + '">'
       + '<label class="resume-row__check" title="Select"><input type="checkbox" data-action="select" aria-label="Select ' + A(title) + '"' + (checked ? ' checked' : '') + '></label>'
       + '<button type="button" class="resume-row__open" data-action="open">'
       +   '<span class="resume-row__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>'
       +   '<span class="resume-row__title">' + esc(title) + '</span>'
-      +   '<span class="resume-row__date">' + date + '</span>'
+      +   '<span class="resume-row__date">' + (name.sub ? '<span class="resume-row__sub">' + esc(name.sub) + '</span>' : '') + date + (o.tagOf ? o.tagOf(r) : '') + '</span>'
       +   '<span class="resume-row__perf" data-perf-for="' + A(r.id) + '" hidden></span>'
       + '</button>'
       + '<div class="resume-row__actions">'
       +   '<button type="button" class="resume-row__btn resume-row__btn--dl" data-action="download"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Download</button>'
+      +   (o.rowExtra ? o.rowExtra(r) : '')
       +   '<a class="resume-row__btn resume-row__btn--main" data-action="edit" href="/dashboard/edit/?id=' + encodeURIComponent(r.id) + '">Edit</a>'
       +   '<span class="row-menu">'
       +     '<button type="button" class="resume-row__btn resume-row__btn--more" data-action="more" aria-haspopup="true" aria-expanded="false" aria-label="More actions">'
@@ -154,7 +166,10 @@
         o.listEl.innerHTML = o.emptyHtml;
         o.retentionEl.hidden = true;
       } else {
-        o.listEl.innerHTML = shown.map(function (r) { return rowHtml(r, o.esc, o.fmtDate, !!picked[r.id]); }).join('');
+        // two resumes with the same name and day also show the time, so they can be told apart
+        var seen = {}, keyOf = function (r) { var n = o.nameOf ? o.nameOf(r) : { main: titleOf(r), sub: '' }; return [n.main, n.sub, o.fmtDate(r.created_at)].join('\n'); };
+        shown.forEach(function (r) { var k = keyOf(r); seen[k] = (seen[k] || 0) + 1; });
+        o.listEl.innerHTML = shown.map(function (r) { return rowHtml(r, o.esc, o.fmtDate, !!picked[r.id], o, seen[keyOf(r)] > 1); }).join('');
         o.retentionEl.hidden = false;
       }
       // Browse all / Show fewer: the same list, longer, never another screen.
@@ -270,8 +285,8 @@
     }
 
     render();
-    return { render: render, deleteIds: deleteIds, askRow: askRow, undoOpen: function () { return !!undo; } };
+    return { render: render, deleteIds: deleteIds, askRow: askRow, undoOpen: function () { return !!undo; }, expanded: function () { return expanded; } };
   }
 
-  global.ATSSavedResumes = { fetchList: fetchList, createStore: createStore, mount: mount, titleOf: titleOf, PREVIEW: PREVIEW };
+  global.ATSSavedResumes = { fetchList: fetchList, createStore: createStore, mount: mount, titleOf: titleOf, nameOf: nameOf, PREVIEW: PREVIEW };
 })(window);

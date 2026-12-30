@@ -1,0 +1,146 @@
+// dashboard_world.mjs: a copy of the site with an invented account behind it, and one small browser driver for Chromium and WebKit.
+// Used by scripts/test-dashboard.mjs. Nothing leaves this computer: the Supabase library, the order server and every outside address are answered here.
+// The mock keeps each table's rows on this side, filters them by the signed-in person like the real row rules do, and enforces the status rule of
+// migrations/applications.sql, so a write the real table would refuse is refused here too.
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+process.env.TZ = 'America/Chicago';   // the browsers run in the same zone, so “today” is the same day on both sides
+export const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// the page's side of the mock: the same calls supabase-js has, sent to /__db
+function client() {
+  const post = async (body) => { const r = await fetch('/__db', { method: 'POST', body: JSON.stringify(body) }); const a = await r.json(); if (a.drop) return { data: null, count: null, error: { message: 'TypeError: Failed to fetch' } }; return a; };
+  const from = (table) => {
+    const q = { table, act: 'select', f: [], order: [] };
+    const api = {
+      then: (ok, no) => post(q).then(ok, no),
+      select(cols, o) { q.cols = cols; if (o) q.opt = o; q.ret = true; return api; }, insert(v) { q.act = 'insert'; q.v = v; return api; }, update(v) { q.act = 'update'; q.v = v; return api; }, upsert(v) { q.act = 'upsert'; q.v = v; return api; }, delete() { q.act = 'delete'; return api; },
+      order(c, o) { q.order.push([c, !!(o && o.ascending)]); return api; }, limit(n) { q.limit = n; return api; }, range(a, b) { q.range = [a, b]; return api; }, single() { q.one = 1; return api; }, maybeSingle() { q.one = 1; return api; }, not(c, op, v) { q.f.push(['not', c, op, v]); return api; }
+    };
+    for (const k of ['eq', 'neq', 'gt', 'gte', 'in', 'like']) api[k] = (c, v) => { q.f.push([k, c, v]); return api; };
+    return api;
+  };
+  window.supabase = { createClient: () => ({ from, storage: { from: () => ({}) }, auth: {
+    getUser: async () => { const a = await post({ auth: 'user' }); return a.error ? { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'x' } } : { data: { user: a.user } }; },
+    getSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: 'invented', user: a.user } : null } }; },
+    updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({})
+  } }) };
+  const real = window.fetch;
+  window.fetch = (u, o) => String(u).includes('n8n.') ? real('/__order', o) : real(u, o);
+  window.__cls = 0; window.__errs = [];
+  addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
+  try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
+}
+
+export async function world(seed = {}) {
+  const w = { user: { id: 'u-1', email: 'riley@example.com', user_metadata: {} }, t: { profiles: [], subscriptions: [], resumes: [], resumego_sessions: [], resumego_packs: [], applications: [], ...seed.t }, fail: null, delay: null, log: [], clock: 0, ...seed };
+  delete w.seed; w.t = { profiles: [], subscriptions: [], resumes: [], resumego_sessions: [], resumego_packs: [], applications: [], ...seed.t };
+  const stamp = () => new Date(Date.now() + ++w.clock).toISOString();
+  function db(q) {
+    const mine = (r) => (q.table === 'profiles' ? r.id : r.user_id) === w.user.id;
+    const get = (r, c) => c.split('->').reduce((o, k) => (o == null ? o : o[k.replace(/^>/, '')]), r);
+    const hit = (r) => mine(r) && q.f.every(([k, c, v, x]) => { const a = get(r, c); return k === 'eq' ? a === v : k === 'neq' ? a != null && a !== v : k === 'gt' ? a > v : k === 'gte' ? a >= v : k === 'in' ? v.includes(a) : k === 'like' ? String(a || '').startsWith(v.replace('%', '')) : !(v === 'is' && a == x); });
+    const T = w.t[q.table], bad = (r) => (q.table === 'applications' && !['applied', 'interview', 'offer', 'rejected', 'ghosted', 'withdrawn'].includes(r.status) ? { code: '23514', message: 'violates check constraint' } : r.applied_at === null ? { code: '23502', message: 'null value' } : !mine(r) ? { code: '42501', message: 'row-level security' } : null);
+    const cols = (r) => { if (!q.cols || q.cols === '*') return { ...r }; const o = {}; q.cols.split(',').map((c) => c.trim()).forEach((c) => { const [as, src] = c.includes(':') ? c.split(':') : [c, c]; o[as] = get(r, src) ?? null; }); return o; };
+    let out;
+    if (q.act === 'select') {
+      out = T.filter(hit); q.order.slice().reverse().forEach(([c, up]) => out.sort((a, b) => String(a[c]).localeCompare(String(b[c])) * (up ? 1 : -1)));
+      const count = out.length; if (q.range) out = out.slice(q.range[0], q.range[1] + 1); if (q.limit) out = out.slice(0, q.limit);
+      out = out.map(cols); return { data: q.opt?.head ? null : q.one ? out[0] || null : out, count: q.opt?.count ? count : null, error: null };
+    }
+    if (q.act === 'insert') { out = [].concat(q.v).map((r) => ({ id: 'n-' + ++w.clock, created_at: stamp(), updated_at: stamp(), ...r })); for (const r of out) { const e = bad(r) || (T.some((x) => x.id === r.id) && { code: '23505', message: 'duplicate key' }); if (e) return { data: null, error: e }; } T.push(...out); }
+    if (q.act === 'upsert') { let r = T.find((x) => x.id === q.v.id); if (r) Object.assign(r, q.v); else T.push(r = { ...q.v }); out = [r]; }
+    if (q.act === 'update') { out = T.filter(hit); for (const r of out) { const e = bad({ ...r, ...q.v }); if (e) return { data: null, error: e }; } out.forEach((r) => Object.assign(r, q.v, 'updated_at' in r ? { updated_at: stamp() } : {})); }
+    if (q.act === 'delete') { out = T.filter(hit); w.t[q.table] = T.filter((r) => !out.includes(r)); }
+    out = out.map(cols); return { data: !q.ret ? null : q.one ? out[0] || null : out, error: null };
+  }
+  const server = createServer(async (q, s) => {
+    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); s.end(body); };
+    if (path === '/__db' || path === '/__order') {
+      let raw = ''; for await (const c of q) raw += c; const body = JSON.parse(raw || '{}'); w.log.push({ path, ...body });
+      if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'B', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === w.user.id); const pdf = readFileSync(join(ROOT, 'tests/papers/one-page.pdf')).toString('base64'); return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, resume_pdf_base64: pdf, resume_docx_base64: 'UEsDBA==' } : { ok: true })); }
+      const d = w.delay && w.delay(body); if (d) await wait(d);
+      if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
+      if (body.auth === 'user') return send('application/json', JSON.stringify({ user: w.user }));
+      if (body.auth === 'update') { w.user.user_metadata = { ...w.user.user_metadata, ...body.v.data }; return send('application/json', JSON.stringify({ data: { user: w.user }, error: null })); }
+      return send('application/json', JSON.stringify(db(body)));
+    }
+    if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
+    let f = join(ROOT, normalize(path)); if (f.endsWith('/')) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
+    if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
+    send(TYPES['.html'], readFileSync(f, 'utf8').replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  w.url = 'http://127.0.0.1:' + server.address().port; w.close = () => { server.closeAllConnections(); server.close(); };
+  return w;
+}
+
+// ---- one driver, two engines. tab: go, js, click, type, key, shot, until, close
+const { chromium, webkit } = createRequire(import.meta.url)('playwright');
+const KEY = { Enter: '\uE007', Escape: '\uE00C', Tab: '\uE004', Space: ' ', ArrowDown: '\uE015', ArrowUp: '\uE013', Backspace: '\uE003' };
+export async function engine(name, lane = 0) {   // lane: WebKitGTK runs one window per driver, so each lane has its own screen and port
+  const own = name === 'webkit' ? webkit : chromium;
+  if (existsSync(own.executablePath())) return viaPlaywright(own);
+  if (name === 'webkit' && existsSync('/usr/bin/WebKitWebDriver')) return viaDriver(lane);   // WebKitGTK: apt install webkit2gtk-driver xvfb
+  throw new Error(name + ' is not installed here');
+}
+const shared = (t) => Object.assign(t, {
+  async until(code, ms = 8000) { const end = Date.now() + ms; for (;;) { let v; try { v = await t.js(code); } catch (e) { v = false; } if (v) return v; if (Date.now() > end) throw new Error('never true: ' + code.slice(0, 200)); await wait(40); } },
+  async ready() { await t.until("document.getElementById('dashboard') && !document.getElementById('dashboard').classList.contains('is-loading')"); await wait(80); },
+  text: (sel) => t.js(`(document.querySelector(${JSON.stringify(sel)}) || {}).innerText || ''`),
+  seen: (sel) => t.js(`!!(document.querySelector(${JSON.stringify(sel)}) || { getClientRects: () => [] }).getClientRects().length`)
+});
+async function viaPlaywright(type) {
+  const b = await type.launch();
+  return { name: type.name() + ' ' + b.version(), close: () => b.close(), async tab(width) {
+    const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: 2 }), p = await c.newPage();
+    await c.route('**/*', (r) => (/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(r.request().url()) ? r.continue() : r.abort()));
+    return shared({ width, go: (u) => p.goto(u), js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: async (s, v) => { await p.locator(s).first().fill(v); }, pick: (s, v) => p.locator(s).first().selectOption(v), key: (k) => p.keyboard.press(k), shot: (f, full) => p.screenshot({ path: f, fullPage: !!full }), close: () => c.close() });
+  } };
+}
+async function viaDriver(lane) {
+  // the test browser's own toolbar would keep the window wider than a phone: its buttons are drawn small, the page is untouched
+  const home = mkdtempSync(join(tmpdir(), 'dash-webkit-')); mkdirSync(join(home, 'gtk-3.0')); writeFileSync(join(home, 'gtk-3.0/gtk.css'), 'headerbar *,toolbar *,box>button,entry{min-width:0;padding:0;margin:0;border:0;-gtk-icon-transform:none} image{-gtk-icon-size:4px} headerbar image,toolbar image,entry image{opacity:0;-gtk-icon-source:none}');
+  const screen = ':' + (90 + lane), port = 4990 + lane;
+  const env = { ...process.env, DISPLAY: screen, XDG_CONFIG_HOME: home, TZ: 'America/Chicago', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1', WEBKIT_DISABLE_COMPOSITING_MODE: '1', LIBGL_ALWAYS_SOFTWARE: '1' };
+  const x = spawn('Xvfb', [screen, '-screen', '0', '1600x1200x24'], { stdio: 'ignore' }), d = spawn('WebKitWebDriver', ['--port=' + port], { env, stdio: 'ignore' }), at = 'http://127.0.0.1:' + port;
+  const call = async (m, p, body) => { const r = await fetch(at + p, { method: m, body: body && JSON.stringify(body) }), v = (await r.json()).value; if (v && v.error) throw new Error(v.error + ': ' + v.message); return v; };
+  for (let i = 0; ; i++) { try { await call('GET', '/status'); break; } catch (e) { if (i > 60) throw e; await wait(100); } }
+  return { name: 'WebKitGTK', close: () => { d.kill(); x.kill(); rmSync(home, { recursive: true, force: true }); }, async tab(width) {
+    const made = await call('POST', '/session', { capabilities: { alwaysMatch: { 'webkitgtk:browserOptions': { binary: '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation'] } } } }), S = '/session/' + made.sessionId, tall = width < 600 ? 844 : 900;
+    const js = async (code) => { const v = await call('POST', S + '/execute/async', { script: 'const done = arguments[arguments.length - 1]; Promise.resolve().then(() => eval(arguments[0])).then((v) => done({ v: v === undefined ? null : v }), (e) => done({ e: String(e) }));', args: [code] }); if (v.e) throw new Error(v.e); return v.v; };
+    await call('POST', S + '/timeouts', { script: 20000 });
+    let bw = width, bh = tall; for (let i = 0; i < 4; i++) { await call('POST', S + '/window/rect', { width: bw, height: bh }); await wait(120); const [iw, ih] = await js('[innerWidth, innerHeight]'); if (iw === width && ih === tall) break; bw += width - iw; bh += tall - ih; }
+    const el = async (s) => { for (let i = 0; ; i++) { try { return Object.values(await call('POST', S + '/element', { using: 'css selector', value: s }))[0]; } catch (e) { if (i > 40) throw e; await wait(100); } } };
+    const mid = (s) => js(`(() => { const e = document.querySelector(${JSON.stringify(s)}); e.scrollIntoView({ block: 'center', behavior: 'instant' }); })()`);
+    const t = shared({ width, js, go: (u) => call('POST', S + '/url', { url: u }), async click(s) { const e = await el(s); await mid(s); await call('POST', `${S}/element/${e}/click`, {}); },
+      async type(s, v) { const e = await el(s); await mid(s); await js(`(() => { const e = document.querySelector(${JSON.stringify(s)}); e.focus(); if (e.type === 'date') e.value = ${JSON.stringify(v)}; else e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); })()`); if (v && !(await js(`document.querySelector(${JSON.stringify(s)}).type === 'date'`))) await call('POST', `${S}/element/${await el(s)}/value`, { text: v }); },
+      pick: (s, v) => js(`(() => { const e = document.querySelector(${JSON.stringify(s)}); e.focus(); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); })()`),
+      key: (k) => call('POST', S + '/actions', { actions: [{ type: 'key', id: 'k', actions: [{ type: 'keyDown', value: KEY[k] || k }, { type: 'keyUp', value: KEY[k] || k }] }] }), shot: async (f) => writeFileSync(f, Buffer.from(await call('GET', S + '/screenshot'), 'base64')), close: () => call('DELETE', S).catch(() => {}) });
+    t.size = await js('innerWidth'); return t;
+  } };
+}
+
+// ---- invented people and companies
+const dayAt = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
+export const day = (n) => { const d = dayAt(n), p = (x) => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+const ROLES = ['Operations Manager', 'Warehouse Supervisor', 'Logistics Coordinator', 'Inventory Analyst', 'Shift Lead', 'Supply Planner', 'Fleet Manager', 'Purchasing Agent', 'Store Manager', 'Project Coordinator'];
+const FIRMS = ['Larkspur Supply Co.', 'Bright Harbor Foods', 'Juniper Freight', 'Copperline Tools', 'Maple & Main', 'Redfern Medical', 'Oakhollow Homes', 'Tidewater Paper', 'Summit Lane Outfitters', 'Fernbrook Dairy'];
+export const TEXT = 'Riley Example\nDallas, Texas | riley@example.com\n\nEXPERIENCE\nWarehouse Lead, Pinecrest Goods, 2021 to 2026\nLed a team of 12 and cut picking errors by a third.\nTrained new hires and planned weekly shifts.\n\nEDUCATION\nAssociate degree, Invented College';
+export const resume = (i, more = {}) => ({ id: 'r-' + i, user_id: 'u-1', title: null, target_role: ROLES[i % 10], target_company: FIRMS[i % 10], created_at: dayAt(-i * 2 - 1).toISOString(), tailored_resume_text: TEXT, cover_letter_text: i % 2 ? null : 'Dear team, thank you.', builder_json: null, ...more });
+export const job = (i, more = {}) => ({ id: 'j-' + String(i).padStart(3, '0'), user_id: 'u-1', resume_id: null, company: FIRMS[(i * 3) % 10], role: ROLES[(i * 7) % 10], status: 'applied', applied_at: day(-i - 1) + 'T00:00:00+00:00', follow_up_at: null, notes: null, source_url: null, created_at: dayAt(-i - 1).toISOString(), updated_at: dayAt(-i - 1).toISOString(), ...more });
+export const PRO = { subscriptions: [{ id: 's-1', user_id: 'u-1', plan: 'pro_monthly', status: 'active', current_period_start: dayAt(-10).toISOString(), current_period_end: dayAt(20).toISOString(), created_at: dayAt(-10).toISOString() }] };
+export const PACK = { resumego_packs: [{ id: 'p-1', user_id: 'u-1', code: 'PACK-TEST-0000', uses_remaining: 7, uses_total: 10, created_at: dayAt(-9).toISOString() }] };
+export const NAME = { profiles: [{ id: 'u-1', display_name: 'Riley', target_role: 'Operations Manager' }] };
+export const sessions = (n) => Array.from({ length: n }, (_, i) => ({ id: 'x-' + i, user_id: 'u-1', status: 'complete', stripe_session_id: 'PRO:' + i, created_at: dayAt(-3).toISOString() }));
+export function manyJobs(n) {
+  const st = ['applied', 'applied', 'applied', 'interview', 'applied', 'rejected', 'applied', 'ghosted', 'offer', 'applied', 'withdrawn', 'applied'];
+  return Array.from({ length: n }, (_, i) => job(i, { status: st[i % 12], resume_id: i % 3 ? null : 'r-' + (i % 4), source_url: i % 2 ? 'https://jobs.example.com/' + i : null, notes: i % 5 ? null : 'Spoke with the hiring manager. Day shift, starts in February.' }));
+}

@@ -553,18 +553,18 @@ window.addEventListener('atshack:tailor-finished', () => setError(''));
 const lastRun = pendingRunNote();
 if (lastRun) setError(lastRun);
 
-// The Builder and the grader bring a resume; the posting check (assets/posting-match.js) brings a posting and maybe a resume.
-function chooseIncoming(checked, graded) {
+// The Builder, the grader and the dashboard bring a resume; the posting check (assets/posting-match.js) brings a posting and maybe a resume.
+function chooseIncoming(checked, graded, saved) {
   const dialog = document.createElement('dialog');
   dialog.className = 'handoff-choice';
   dialog.setAttribute('aria-labelledby', 'handoff-choice-title');
   dialog.setAttribute('aria-describedby', 'handoff-choice-description');
   dialog.innerHTML = `
-    <h2 id="handoff-choice-title">${checked ? 'Use what you just checked?' : graded ? 'Use the resume you just graded?' : 'Use your Builder resume?'}</h2>
+    <h2 id="handoff-choice-title">${checked ? 'Use what you just checked?' : graded ? 'Use the resume you just graded?' : saved ? 'Use your saved resume?' : 'Use your Builder resume?'}</h2>
     <p id="handoff-choice-description">${checked ? 'You already have a draft on this page. Using the new one replaces it.' : 'You already have a resume on this page. Which one should we use?'}</p>
     <div class="handoff-choice-actions">
       <button type="button" class="btn btn--out" value="keep" autofocus>Keep what's here</button>
-      <button type="button" class="btn btn--main" value="builder">${checked ? 'Use what I checked' : graded ? 'Use the graded resume' : 'Use my Builder resume'}</button>
+      <button type="button" class="btn btn--main" value="builder">${checked ? 'Use what I checked' : graded ? 'Use the graded resume' : saved ? 'Use my saved resume' : 'Use my Builder resume'}</button>
     </div>`;
   for (const button of dialog.querySelectorAll('button')) {
     button.addEventListener('click', () => dialog.close(button.value));
@@ -605,7 +605,7 @@ function chooseIncoming(checked, graded) {
     returnFocus = document.activeElement === document.body
       ? (!editor.hidden ? cv : select(preview.hidden ? '[data-cv-swap]' : '[data-edit-text]'))
       : document.activeElement;
-    if (!await chooseIncoming(!!posting, graded)) {
+    if (!await chooseIncoming(!!posting, graded, incoming.source === 'account')) {
       returnFocus.focus({ preventScroll: true });
       return;
     }

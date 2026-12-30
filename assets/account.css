@@ -55,7 +55,145 @@ html[data-tab=resumes] #resumesView,html[data-tab=api] #apiView,html[data-tab=pl
 .is-loading.is-stuck .acc-stuck,.plan-failed .acc-problem{display:flex}
 .plan-failed .plan-cards,.plan-failed #planTrust,.plan-failed .plan-total,.plan-failed [aria-labelledby=setPlanH]{display:none}
 
-/* resumes tab */
+/* dashboard tab: the last resume, the first steps, the jobs, the saved resumes (12-30) */
+.part{position:relative}
+.sk-in{display:none}
+.is-loading .sk-in{display:block}
+.is-loading .part{overflow:hidden}
+.is-loading .part__real{display:none}
+.is-loading .last{height:var(--h-last,164px)}
+.is-loading .steps{height:var(--h-steps,350px)}
+.is-loading .jobs{height:var(--h-jobs,170px)}
+.is-loading .resumes-section{height:var(--h-resumes,auto)}
+html[data-gone~=last] .is-loading .last,html[data-gone~=steps] .is-loading .steps,html[data-gone~=jobs] .is-loading .jobs,html[data-gone~=resumes] .is-loading .resumes-section{display:none}
+html:not([data-gone]) .is-loading .last{display:none} /* first visit on this device: the outline of a new account */
+.resumes-section.is-none.has-steps:not(:has(.resume-undo:not([hidden]))){display:none}
+
+.dash .job-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;color:var(--ink)!important;font:600 15px/1.1 var(--f-text);text-decoration:none;white-space:nowrap;cursor:pointer}
+.dash .job-btn:hover{border-color:var(--field)}
+.dash .job-btn:disabled{opacity:.6;cursor:default}
+.dash .job-btn svg{flex:none}
+.dash .job-btn--main{background:var(--field);border-color:var(--field);color:#fff!important}
+.dash .job-btn--main:hover{background:var(--field2)}
+.dash .job-btn--act{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:700}
+.dash .job-btn--bad{color:var(--bad)!important}
+
+.last .part__real{display:flex;align-items:center;justify-content:space-between;gap:18px 32px;flex-wrap:wrap}
+.last__text{flex:1 1 320px;min-width:0}
+.last__k{margin:0 0 6px;color:var(--ink-3);font:600 14.5px/1.3 var(--f-text)}
+.last h2{margin:0;font:600 28px/1.2 var(--f-disp);letter-spacing:-.015em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.last__sub{margin:8px 0 0;color:var(--ink-2);font-size:15.5px}
+.last__do{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 0 300px}
+.dash .last__do .btn--main{grid-column:1/-1;min-height:52px;font-size:16.5px;box-shadow:none}
+.last__cost{grid-column:1/-1;margin:0;text-align:center;color:var(--ink-2);font-size:14px}
+.last__cost:empty{display:none}
+
+.steps__hide{min-height:44px;margin:-10px -12px -10px 0;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink-2);font:600 14.5px/1 var(--f-text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px;cursor:pointer;white-space:nowrap}
+.steps__hide:hover{color:var(--ink);text-decoration-color:currentColor}
+.steps{padding-bottom:12px}
+.steps__list{list-style:none;margin:0;padding:0}
+.step{display:flex;align-items:center;gap:16px;min-height:76px;padding:12px 0;border-top:1px solid var(--line)}
+.step__mark{flex:none;display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--line-2);border-radius:50%;color:var(--ink-2);font:700 14.5px/1 var(--f-text)}
+.step--done .step__mark{border-color:var(--ok-soft);background:var(--ok-soft);color:var(--ok)}
+.step__text{flex:1;min-width:0;display:grid;gap:2px}
+.step__text strong{font-size:16.5px;line-height:1.35}
+.step__text span{color:var(--ink-2);font-size:15px;line-height:1.45}
+.step--done{min-height:52px;padding:8px 0}
+.step--done .step__text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.step--done strong{font-weight:600;color:var(--ink-2)}
+.dash .step .job-btn{min-width:104px}
+.steps__note{margin:0;padding-top:14px;border-top:1px solid var(--line);color:var(--ink-2);font-size:14.5px}
+
+/* jobs */
+.jobs-locked,.jobs-empty{display:flex;align-items:center;gap:16px}
+.jobs-locked p,.jobs-empty p{flex:1;margin:0;color:var(--ink-2);font-size:16px}
+.jobs-empty strong{color:var(--ink)}
+.jobs-locked__icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-md);background:var(--tint);color:var(--field)}
+.jobs-locked__icon svg{width:22px;height:22px}
+.jobs-locked a{font-weight:600;white-space:nowrap;text-underline-offset:3px}
+.jobs-next{margin-bottom:18px;border-radius:var(--r-md);background:var(--tint);padding:6px 18px}
+.jobs-next__h{margin:10px 0 2px;font:700 14.5px/1.3 var(--f-text);color:var(--ink-2)!important}
+.jobs-next ul,.jobs-list{list-style:none;margin:0;padding:0}
+.jobs-next__none{display:flex;align-items:center;gap:10px;min-height:36px;margin:0;color:var(--ink-2);font-size:15px}
+.jobs-next__none svg{color:var(--ok)}
+.due{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0}
+.due+.due{border-top:1px solid var(--line-2)}
+.due__icon{flex:none;display:grid;place-items:center;width:20px;color:var(--field)}
+.due__text{flex:1;min-width:0;display:grid;justify-items:start}
+.due__text strong{font-size:15.5px;line-height:1.35}
+.due__job{max-width:100%;min-height:26px;padding:0;border:0;background:none;color:var(--ink-2);font:400 15px/1.35 var(--f-text);text-align:left;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;cursor:pointer}
+.due__job:hover{color:var(--ink);text-decoration-color:currentColor}
+.dash .due .job-btn{min-height:40px;padding:0 14px}
+.stage-chips{display:flex;flex-wrap:wrap;gap:8px}
+.stage-chip{min-height:42px;padding:0 14px;border:1.5px solid var(--line-2);border-radius:var(--r-pill);background:#fff;color:var(--ink-2);font:600 14.5px/1 var(--f-text);cursor:pointer}
+.stage-chip b{margin-left:3px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.stage-chip:hover{border-color:var(--field)}
+.stage-chip[aria-pressed=true],.stage-chip[aria-pressed=true] b{background:var(--field);border-color:var(--field);color:#fff}
+.jobs-find{position:relative;display:block;margin-top:12px}
+.jobs-find svg{position:absolute;left:14px;top:15px;color:var(--ink-3);pointer-events:none}
+.dash .jobs-find input[type=text]{padding-left:40px}
+.jobs-list{margin-top:14px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 20px;padding:14px 0;border-top:1px solid var(--line)}
+.job:last-child{padding-bottom:4px}
+.job__main{min-width:0}
+.job__open{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;max-width:100%;min-height:28px;padding:0;border:0;background:none;color:var(--ink);font:400 16px/1.4 var(--f-text);text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.job__role{min-width:0;font-weight:700}
+.job__open:hover .job__role{text-decoration:underline;text-underline-offset:3px}
+.job__co{min-width:0;color:var(--ink-2)}
+.job__meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;color:var(--ink-2);font-size:14.5px;line-height:1.5}
+.job__meta>*{display:inline-flex;align-items:center;gap:6px;min-height:28px}
+.job__meta svg{width:15px;height:15px;flex:none}
+.job__due{color:var(--bad);font-weight:700}
+.job__due--interview{color:var(--field)}
+.job__meta a,.job__file{padding:0;border:0;background:none;color:var(--kick);font:500 14.5px/1.5 var(--f-text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;cursor:pointer}
+.job__note{display:flex;align-items:center;gap:6px;margin:2px 0 0;color:var(--ink-3);font-size:14.5px}
+.job__note svg{width:15px;height:15px;flex:none}
+.job__note span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job__do{display:grid;grid-template-columns:128px 172px;gap:8px}
+.dash .job__pick select{min-height:44px;padding:0 10px;font-size:15px;font-weight:600}
+.dash .job__next{padding:0 12px}
+.job--closed .job__role{font-weight:600;color:var(--ink-2)}
+.jobs-more{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0;border:0;background:none;color:var(--kick);font:600 15px/1.2 var(--f-text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px;cursor:pointer}
+.jobs-more:hover{text-decoration-color:currentColor}
+.jobs-next .jobs-more{margin:0}
+.jobs-more--in{min-height:0;margin:0;display:inline}
+.jobs-none{margin:0;padding:16px 0 6px;border-top:1px solid var(--line);color:var(--ink-2)}
+
+/* one job, open */
+.job-dlg{width:min(620px,100vw - 32px);max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:var(--r-lg);background:#fff;color:var(--ink);box-shadow:0 30px 80px -20px rgba(11,31,58,.5);overflow:hidden}
+.job-dlg::backdrop{background:rgba(11,31,58,.55)}
+.job-dlg form{display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}
+.job-dlg .modal__head{position:static;align-items:center;padding:16px 24px}
+.dash .job-dlg .modal__close{width:44px;height:44px}
+.job-dlg__body{flex:1;min-height:0;overflow:auto;padding:20px 24px 6px;overscroll-behavior:contain}
+.job-dlg__two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.dash .job-dlg textarea{min-height:84px}
+.dash .job-dlg [aria-invalid=true]{border-color:var(--bad)}
+.job-dlg__letter{margin:0;color:var(--ink-2);font-size:14.5px}
+.job-dlg__foot{padding:12px 24px 16px;border-top:1px solid var(--line)}
+.job-dlg__msg{margin:0 0 10px;color:var(--bad);font-weight:600;font-size:15px}
+.job-dlg__msg:empty{display:none}
+.job-dlg__acts{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.job-dlg__end{display:flex;gap:10px;margin-left:auto}
+
+/* what just happened, with Undo */
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:80;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;width:max-content;max-width:min(560px,100vw - 32px);padding:10px 20px;border-radius:var(--r-md);background:var(--field);color:#fff;font:500 15.5px/1.4 var(--f-text);box-shadow:0 18px 40px -14px rgba(11,31,58,.6);transform:translateX(-50%);visibility:hidden}
+.toast.is-on{visibility:visible}
+.toast span{padding:8px 0}
+.toast button{min-height:44px;padding:0;border:0;background:none;color:var(--act);font:700 15.5px/1.2 var(--f-text);cursor:pointer}
+.toast button:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* a saved resume is the start of the page: its button is the amber one, the band's steps back */
+html:is([data-rows="1"],[data-rows="2"],[data-rows="3"],[data-rows="4"],[data-rows="5"])[data-tab=resumes] .dash .hi a.btn--main,
+html:is([data-rows="1"],[data-rows="2"],[data-rows="3"],[data-rows="4"],[data-rows="5"])[data-tab=resumes] .hi a.btn--main{background:transparent;border:1.5px solid rgba(255,255,255,.45);color:#fff}
+
+/* saved resumes */
+.resume-row__date{display:flex;flex-wrap:wrap;gap:0 14px}
+.resume-row__sub{color:var(--ink-2)}
+.resume-row__perf{padding:0;background:none;font-size:13.5px;font-weight:600}
+.dash .resume-row__btn{gap:6px;white-space:nowrap}
+.resume-row__btn.is-in{color:var(--ok)}
+.is-loading #resumesPart .sk-in{display:none}
 .resumes-section .account-section-head{min-height:32px}
 .resumes-section .resume-list{border-top:0}
 .resumes-section .resume-row:last-child{border-bottom:0}
@@ -160,7 +298,7 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
   .hi__role{min-height:36px;line-height:36px}
   .hi .pop{left:-62px!important;width:calc(100vw - 48px)}
   .hi__do{grid-column:1/-1;grid-template-columns:auto auto;justify-content:stretch;justify-items:center;gap:4px 12px}
-  .hi .btn--main{min-width:0;width:100%}
+  .hi .btn--main{display:none} /* the page's own first button is right below, and the menu bar keeps Tailor */
   .dash .hi a.hi__quiet{min-height:44px}
   .acc-tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0;margin-top:6px}
   .dash .acc-tabs a.acc-tab{min-width:52px;font-size:16px}
@@ -172,6 +310,32 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
   .resume-empty{flex-direction:column;gap:14px;padding:20px 18px}
   .dash .resume-empty__go{width:100%;justify-content:center}
   .plan-line{padding:8px 18px}
+  .last .part__real{display:block}
+  .resume-row__btn{min-height:42px}
+  .resume-row__btn--dl svg{display:none}
+  .dash .resume-row__btn--main{padding:0 14px}
+  .resume-row__actions{flex:1 1 100%;justify-content:space-between;padding-left:0}
+  .last h2{font-size:25px}
+  .last__do{margin-top:18px}
+  .step{flex-wrap:wrap;gap:4px 14px;padding:14px 0}
+  .step--done{padding:8px 0}
+  .step__text{flex:1 1 calc(100% - 50px)}
+  .dash .step .job-btn{margin:8px 0 0 46px}
+  .jobs-next{padding:4px 14px}
+  .stage-chips{display:grid;grid-template-columns:repeat(3,1fr)}
+  .stage-chip{padding:0 4px;border-radius:10px;min-height:44px;font-size:14px}
+  .job{grid-template-columns:minmax(0,1fr);padding:16px 0}
+  .job__open{min-height:32px}
+  .job__meta>*{min-height:34px}
+  .job__do{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+  .job-dlg{width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}
+  .job-dlg form{max-height:none;height:100%}
+  .job-dlg .modal__head{padding:10px 18px}
+  .job-dlg__body{padding:16px 18px 4px}
+  .job-dlg__two{grid-template-columns:minmax(0,1fr);gap:0}
+  .job-dlg__foot{padding:10px 18px max(12px,env(safe-area-inset-bottom))}
+  .toast{width:calc(100vw - 24px);max-width:none;padding:6px 16px}
+  .toast span{flex:1 1 100%;padding:8px 0 0}
   .toolkit-row{flex-direction:column;align-items:flex-start;padding:4px 18px}
   .toolkit-row__label{margin-bottom:4px}
   .plan-card{min-height:236px;padding:20px 18px}
