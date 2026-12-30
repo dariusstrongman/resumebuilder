@@ -29,10 +29,10 @@ function Search({ field, i }) {   // their own searching list: rows appear after
       <input aria-autocomplete="list" id={id} maxLength={field.max || 250} required={!/optional/.test(field.label)} type="text" value={typed} onChange={(event) => type(event.target.value)} onBlur={() => type('')} /></div></label>
     {rows.length > 0 && <div id={id + '-dropdown-list-container'} role="list">{rows.map((text, n) => <div key={text} className="ListItemEven" id={`${id}-select-row-${n}`} role="listitem" title={text} onMouseDown={() => { set(i, text); offer([]); }}>{text}</div>)}</div>}</div>;
 }
-let reading = false;
+let reading = false, reader = true;
 function upload(i, file) {
   set(i, file);
-  if (!shape.parsed) return;
+  if (!shape.parsed || !(reader || hostile.stubborn)) return;
   reading = true; draw();
   setTimeout(() => {
     for (const [id, value] of Object.entries(shape.parsed)) { const at = shape.fields.findIndex((field) => field.id === id); if (at >= 0) model = { ...model, [at]: value }; }
@@ -43,7 +43,7 @@ function Field({ field, i }) {
   const { id, kind } = field, value = model[i], on = (event) => set(i, event.target.value);
   if (kind === 'rw') return <List field={field} i={i} />;
   if (kind === 'pcty') return <Search field={field} i={i} />;
-  if (kind === 'file') return <div className="rounded-box">{id !== 'btn-resume' && <div className="form-group"><label>{field.label}</label></div>}{value ? <div className="no-wrap">{value.name} <button type="button">Remove</button></div> : null}<input accept=".doc,.docx,.pdf" id={id} style={{ display: 'none' }} type="file" onChange={(event) => event.target.files[0] && upload(i, event.target.files[0])} /><button type="button" data-automation-id={id}>{id === 'btn-resume' ? 'Select Resume to Upload' : 'Select File'}</button>{id === 'btn-resume' && <div><input id="useAttachedResumeToFillOutApplication" type="checkbox" defaultChecked /><label htmlFor="useAttachedResumeToFillOutApplication">Fill out application with my resume</label></div>}</div>;
+  if (kind === 'file') return <div className="rounded-box">{id !== 'btn-resume' && <div className="form-group"><label>{field.label}</label></div>}{value ? <div className="no-wrap">{value.name} <button type="button">Remove</button></div> : null}<input accept=".doc,.docx,.pdf" id={id} style={{ display: 'none' }} type="file" onChange={(event) => event.target.files[0] && upload(i, event.target.files[0])} /><button type="button" data-automation-id={id}>{id === 'btn-resume' ? 'Select Resume to Upload' : 'Select File'}</button>{id === 'btn-resume' && <div><input id="useAttachedResumeToFillOutApplication" type="checkbox" defaultChecked onChange={(event) => { reader = event.target.checked; }} /><label htmlFor="useAttachedResumeToFillOutApplication">Fill out application with my resume</label></div>}</div>;
   if (/^multiQuestion/.test(id)) { const name = field.name; return <div className="form-group multi-question"><p><span className="type-semibold">{field.label}</span></p>{field.options.map(([text], n) => <div key={n} className="drag-edit-radios"><input id={`${name}_${n}`} name={name} type={kind} checked={value.includes(text)} onChange={(event) => set(i, kind === 'radio' ? [text] : event.target.checked ? [...value, text] : value.filter((each) => each !== text))} /><label htmlFor={`${name}_${n}`}>{text}</label></div>)}</div>; }
   if (kind === 'radio') return <div className="form-group"><div className="radio"><label htmlFor={field.name}><span className="radio" data-automation-id={field.name + '-label-span'}>{plain(field.label)}{/optional/.test(field.label) && <em>(optional)</em>}</span><div role="radiogroup">{field.options.map(([text]) => <label key={text}><input name={field.name} type="radio" value={text} checked={value === text} onChange={on} /><div>{text}</div></label>)}</div></label></div></div>;
   if (kind === 'checkbox') return <div className={/acknow/i.test(id) ? 'form-group form-required' : ''}><input id={id} type="checkbox" checked={value.length > 0} onChange={(event) => set(i, event.target.checked ? [plain(field.label)] : [])} /><label htmlFor={id}> {plain(field.label)}</label></div>;

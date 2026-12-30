@@ -24,9 +24,11 @@ module.exports = (id, shapes, keys) => {
   if (id === 'paylocity') {
     // its own resume reader: right, in another order, and half right
     const base = { 'info.firstName': 'ROBIN', 'info.lastName': 'VALE', 'public-site-address-city': 'Seattle' };
-    add('reader: same order', 'paylocity-two-1', { parsed: { ...base, 'workHistory.companyName.0': 'Fern Movers', 'workHistory.position.0': 'Dispatcher', 'workHistory.companyName.1': 'Juniper Freight', 'workHistory.responsibilities.1': 'Checked in 40 loads a week' } });
-    add('reader: other order', 'paylocity-two-1', { parsed: { ...base, 'workHistory.companyName.0': 'Juniper Freight', 'workHistory.position.0': 'Warehouse Clerk', 'workHistory.responsibilities.0': 'Checked in 40 loads a week', 'workHistory.companyName.1': 'Fern Movers' } });
-    add('reader: no company', 'paylocity-two-2', { parsed: { ...base, 'workHistory.position.0': 'Weekend Driver', 'info.phone': '555-0100' } });
+    add('its reader, switched off by us', 'paylocity-two-1', { parsed: { ...base, 'workHistory.companyName.0': 'Juniper Freight', 'txt-workHistory-startDate-0': '12/2026' } });
+    const on = { hostile: { stubborn: true } };   // and if the page reads the resume anyway
+    add('reader: same order', 'paylocity-two-1', { ...on, parsed: { ...base, 'workHistory.companyName.0': 'Fern Movers', 'workHistory.position.0': 'Dispatcher', 'workHistory.companyName.1': 'Juniper Freight', 'workHistory.responsibilities.1': 'Checked in 40 loads a week' } });
+    add('reader: other order', 'paylocity-two-1', { ...on, parsed: { ...base, 'workHistory.companyName.0': 'Juniper Freight', 'workHistory.position.0': 'Warehouse Clerk', 'workHistory.responsibilities.0': 'Checked in 40 loads a week', 'workHistory.companyName.1': 'Fern Movers' } });
+    add('reader: no company', 'paylocity-two-2', { ...on, parsed: { ...base, 'workHistory.position.0': 'Weekend Driver', 'info.phone': '555-0100' } });
   }
   if (id === 'hireology') for (const job of ['Medical Assistant', 'Shift Supervisor', 'Bank Teller']) add('job title sets off the guard', 'hireology-04', { job }, (shape) => { shape.fields.forEach((field) => { if (/^Apply for/.test(field.section || '')) field.section = 'Apply for ' + job; }); });
   return out;

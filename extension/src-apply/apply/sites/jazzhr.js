@@ -17,8 +17,8 @@
     return own(document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || above;
   },
   fields: ({ el }) => ({ firstname: 'first', lastname: 'last', email: 'email', phone: 'phone', city: 'city', state: 'state', linkedin: 'linkedin', education: 'highest' })[el.id.replace(/^resumator-|-value$/g, '')],
-  // "No answer" and the "Decline to answer" the page starts with are not answers
-  value: ({ el, kind }) => kind === 'select' && (/^(resumator_no_selection|0|)$/.test(el.value) || /^[-\s]*no answer[-\s]*$/i.test(el.selectedOptions[0]?.textContent || '')) ? '' : undefined,
+  // "No answer" and the "Decline to answer" the page starts with are not answers. The number behind a choice says nothing: "0" can be a real one
+  value: ({ el, kind }) => kind === 'select' && (/^resumator_no_selection|^$/.test(el.value) || /^[-\s]*(no answer|decline to answer)[-\s]*$/i.test(el.selectedOptions[0]?.textContent || '')) ? '' : undefined,
   // "College - Bachelor of Arts": the first word is theirs. A bachelor that can be three of their choices is left to the person
   fill: ({ el }, want, key, { put, oneLine }) => {
     if (el.id !== 'resumator-education-value') return undefined;

@@ -4,7 +4,7 @@ import { stage, once, again, esc, held as holds, hostile } from '../../small-bus
 
 const star = (label, need) => esc(label.replace(/\s*\*$/, '')) + (need ? '<i class="asterisk">*</i>' : '');
 const tag = (field, i) => `data-i="${i}" id="${esc(field.id)}" name="${esc(field.name)}"`;
-const selects = (field, i) => `<select ${tag(field, i)} class="form-control">${field.options.map(([text, value], n) => `<option value='${esc(value)}'${n ? '' : ' selected'}>${esc(text)}</option>`).join('')}</select>`;
+const selects = (field, i) => `<select ${tag(field, i)} class="form-control">${field.options.map(([text, value], n) => `<option value='${esc(value)}'${(field.preset ? text === field.preset : !n) ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>`;
 function control(field, i, all) {
   const group = (inner, id = field.id) => `<div class='form-group'><label id='${esc(id.replace(/-value$/, ''))}-label' for='${esc(id)}' class='control-label'>${star(field.label, field.required)}</label>${inner}</div>`;
   if (field.id === 'resumator-address-value') {

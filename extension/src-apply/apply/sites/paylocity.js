@@ -1,4 +1,4 @@
-// Paylocity: a React form of one to six pages, no account and no bot check on the 13 employers we opened. It reads the attached resume itself.
+// Paylocity: a React form of one to six pages, no account and no bot check on the 14 employers we opened. It reads the attached resume itself.
 // Its site has no terms for people who apply that we could find (December 30, 2026), so sending on its own stays off until someone asks them.
 (() => {
   const line = (part) => part ? part.textContent.replace(/\s+/g, ' ').trim() : '';
@@ -20,7 +20,17 @@
     }
     return must.has(title);
   };
-  const entries = new Map();   // the resume reader of the page may have put another job in a block than the one we would. Then all of it is the person's
+  // "Fill out application with my resume" is ticked from the start. Then their reader writes what it thinks it read, in its own order, and puts
+// this month where it found no date. We take the tick out before the file goes up, once. The engine has no moment for this yet, so it happens
+// when it first asks what the upload button is for (see tests/apply/small-business/REPORT.md, "beforeAttach").
+let asked = false;
+const readerOff = () => {
+  const tick = document.getElementById('useAttachedResumeToFillOutApplication');
+  if (asked || !tick) return;
+  asked = true;
+  if (tick.type === 'checkbox' && tick.checked) tick.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+};
+const entries = new Map();   // the resume reader of the page may have put another job in a block than the one we would. Then all of it is the person's
 
 (globalThis.applySites ||= {}).paylocity = {
   id: 'paylocity', name: 'Paylocity',
@@ -38,8 +48,9 @@
   options: '[id*="-select-row-"]',
   question: (el) => {
     if (el.type === 'file') {
-      const asked = seen(document.getElementById('forceUploadResumeModal'));   // some employers ask for the resume in a window first
-      if (el.id === 'btn-resume' || el.id === 'btn-forceResume') return (el.id === 'btn-forceResume') === asked ? 'Resume' : ' ';
+      // some employers ask for the resume in a window first. The button on the page takes it too, and the page then closes that window itself
+      if (el.id === 'btn-forceResume') return ' ';
+      if (el.id === 'btn-resume') { readerOff(); return 'Resume'; }
       return el.id === 'btn-coverLetter' ? 'Cover letter' : 'Additional files';
     }
     if (el.id === 'useAttachedResumeToFillOutApplication') return ' ';
@@ -83,7 +94,7 @@
     el.blur();
     return !!await until(() => want.test(shown(el)), 800);
   },
-  // the page sends the file off, reads it and writes in the form. Go on when nothing has moved for a while
+  // the page sends the file off, and if its reader is still on it writes in the form. Go on when nothing has moved for a while
   afterAttach: async (area, { wait }) => {
     const now = () => [...document.querySelectorAll('#app input[type="text"], #app textarea')].map((el) => el.id + el.value).join('|') + line(document.querySelector('#btn-resume')?.closest('.rounded-box'));
     let last = '', still = 0;
