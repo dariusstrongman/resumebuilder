@@ -1,7 +1,7 @@
 // Reads one application question and says which saved answer it asks for. Rules only: no server, no AI, nothing leaves the page.
 // A question is answered when three things hold: a rule knows its core, every single word in it is a word that rule expects, and no other
 // topic matches as well. One unknown word ("except", "in Canada", "as a client") and it is left for the person. An empty field is fine.
-//   applyQuestions.answer({ ask, options, many, kind }, saved, { company, country, state, city }) ->
+//   applyQuestions.answer({ ask, options, many, kind }, saved, { company, country, state, city, here }) ->
 //     { do: 'fill', topic, sure: true, pick: [2] or text: 'No', because }   or   { do: 'leave', topic, sure: false, why }
 globalThis.applyQuestions = (() => {
   const { CERTS, LANGUAGES, SPANISH } = applyQuestionData;
@@ -482,7 +482,7 @@ globalThis.applyQuestions = (() => {
       core: /\breferred\b|\brefer you\b/, not: /\bname\b|\bwho\b|\bif\b|\blist\b|\bagency\b|\bhow\b|\bemail\b|\bprovide\b/,
       words: set('referred refer current employee employees team member someone anyone works work former existing one'),
       read: (q, me) => me.referral === 'no' ? say('no') : leave('It wants the name too.') },
-    { topic: 'hear', needs: 'heard',
+    { topic: 'hear', needs: 'heard', here: true,
       core: /\bhow did you (first )?(hear|learn|find out|find|discover)\b|\bwhere did you (first )?(hear|learn|find|see)\b|\bhow (have|had) you heard\b/, not: /\bas an employer\b|\bwhy\b|\bculture\b|\bto (use|code|do|drive)\b|\bskill|\bother:|\bbefore applying\b.*\bwhat\b/,
       words: set('before applying listing how where hear heard learn learned find found out discover see first about us @co career careers before vacancy posting @co/@co advertised'),
       read(q, me) {
@@ -729,7 +729,7 @@ globalThis.applyQuestions = (() => {
     if (!found.rule) return left(found.topic, found.why, found.unknown);
     const { rule, q } = found;
     const me = { ...saved, ...(rule.here ? at.here || {} : {}), state: at.state };
-    for (const each of rule.here ? ['worked', 'applied', 'relatives', 'referral'] : []) me[each] = at.here?.[each];   // never from the standing answers
+    for (const each of rule.here ? ['heard', 'worked', 'applied', 'relatives', 'referral'] : []) me[each] = at.here?.[each];   // never from the standing answers
     if (UNSET(me[rule.needs])) return left(rule.topic, ASKED);
     if (rule.topic === 'permit' && UNSET(me.sponsor) && /\bwithout\b/.test(q.low)) return left(rule.topic, ASKED);
     if (me[rule.needs] === 'decline' && !q.options.length) return left(rule.topic, 'There is no way to decline here.');

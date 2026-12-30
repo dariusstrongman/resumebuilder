@@ -35,7 +35,7 @@ function score(name) {
 module.exports = { score };
 if (require.main === module) {
   const [name = 'work'] = process.argv.slice(2), out = score(name), arg = (flag) => process.argv.includes(flag);
-  if (arg('--json')) { console.log(JSON.stringify(out, null, 1)); process.exit(); }
+  if (arg('--json')) { fs.writeSync(1, JSON.stringify(out)); process.exit(); }
   console.table(out.topics); console.log(name, out.set, 'questions x 3 people', out.sum);
   const show = (line) => console.log(`${line.id} ${line.topic}${line.by !== line.topic ? '>' + line.by : ''} ${line.who} key=${JSON.stringify(line.key)} got=${JSON.stringify(line.got)}${line.unknown ? ' [' + line.unknown.slice(0, 6) + ']' : ''} | ${line.q.slice(0, 230)}${line.opts ? ' ' + JSON.stringify(line.opts.slice(0, 9).map((each) => each.slice(0, 50))) : ''}`);
   if (arg('--wrong')) out.wrong.forEach(show);

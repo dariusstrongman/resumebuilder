@@ -8,7 +8,6 @@ globalThis.applyQuestionData = (() => {
     { id: 'race', ask: 'Your race or ethnicity', many: true, options: { white: 'White', black: 'Black or African American', hispanic: 'Hispanic or Latino', asian: 'Asian', native: 'American Indian or Alaska Native', pacific: 'Native Hawaiian or Pacific Islander', mena: 'Middle Eastern or North African' }, decline: true },
     { id: 'veteran', ask: 'Have you served in the US military?', options: { never: 'No', protected: 'Yes, and I am a protected veteran', other: 'Yes, but I am not a protected veteran' }, decline: true },
     { id: 'sponsor', ask: 'Will you need a company to sponsor a visa for you in the US?', options: { never: 'No, not now and not later', later: 'Not now, but later', now: 'Yes, now' } },
-    { id: 'heard', ask: 'Where do you usually find jobs?', text: true, hint: 'For example Indeed or LinkedIn' },
     { id: 'workUS', ask: 'Are you allowed to work in the US right now, for any employer?', options: { yes: 'Yes', no: 'No' } },
     { id: 'pay', ask: 'What pay do you want?', pay: true, hint: 'An amount, per hour or per year, in US dollars' },
     { id: 'disability', ask: 'Do you have a disability, or have you had one?', options: { yes: 'Yes', no: 'No' }, decline: true },
@@ -42,6 +41,7 @@ globalThis.applyQuestionData = (() => {
   ];
   // Asked per company when the application starts, because the true answer changes with each one. Kept with that application, never as a standing answer.
   const PER_COMPANY = [
+    { id: 'heard', ask: 'Where did you find this job?', text: true, hint: 'We fill in the site it was saved from' },
     { id: 'worked', ask: 'Did you ever work for this company, its sister companies, or there through an agency?', options: { never: 'No', before: 'Yes, before, for the company itself', now: 'Yes, now', other: 'Only at a sister company or through an agency' } },
     { id: 'applied', ask: 'Did you apply or interview there before?', options: { yes: 'Yes', no: 'No' } },
     { id: 'relatives', ask: 'Does a relative or a friend of yours work there?', options: { no: 'No', relative: 'Yes, a relative', friend: 'Yes, a friend' } },
