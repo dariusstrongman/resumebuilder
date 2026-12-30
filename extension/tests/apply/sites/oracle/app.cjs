@@ -19,7 +19,7 @@ const LEVEL = { postalCode: 'GeoElement5', city: 'GeoElement4', region1: 'GeoEle
 
 // what: { token, draft, slowMs, failUpload, applied, codes, unverified, closed, visitor }
 async function serve(page, flow, link, what = {}) {
-  const url = new URL(link), HOST = url.origin, log = { drafts: [], files: [], sent: 0, posts: [], asked: [], errors: [] };
+  const url = new URL(link), HOST = url.origin, log = { drafts: [], files: [], sent: 0, posts: [], saved: [], asked: [], errors: [] };
   const settings = JSON.parse(read('settings.json'));
   Object.assign(settings.app, { apiBaseUrl: HOST, uiBaseUrl: '/hcmUI', faHostUrl: '', siteName: 'Harbor Co', siteNumber: 'CX_1', siteCode: 'CX_1', siteURLName: flow.site, cdnUrl: CDN, customHeaders: [], customWidgets: [], customIcons: [], images: {}, footerMode: 0, headerMode: 0,
     siteLang: flow.lang || 'en', languages: [{ code: 'en', label: 'English', direction: 'ltr', fusionCode: 'US' }, { code: 'es', label: 'Español', direction: 'ltr', fusionCode: 'E' }] });
@@ -65,6 +65,7 @@ async function serve(page, flow, link, what = {}) {
     if (/globalSettings/.test(where)) return json(global);
     if (/translations/.test(where)) return route.fulfill({ contentType: 'application/json', body: read(/language=es/.test(where) ? 'words-es.json' : 'words-en.json') });
     log.asked.push(method + ' ' + where.replace(/.*resources\/latest/, '').slice(0, 160));
+    if (method !== 'GET' && request.headers()['ora-irc-validation-mode'] !== 'Y' && /recruitingCECandidate(EducationItems|PreviousExpItems|s\b)/.test(where)) { try { log.saved.push([where.match(/recruitingCECandidate(\w+)/)[1], JSON.parse(request.postData() || '{}')]); } catch (_) {} }
     // Oracle checks a form by asking to save it in a trial mode, and says "good" with an error number and these words
     if (request.headers()['ora-irc-validation-mode'] === 'Y') return route.fulfill({ status: 400, contentType: 'text/plain', body: what.refuse || 'IRC-Candidate Data Validation Successful (IRC--1) IRC-PII Validation Successful (IRC--1) IRC-Education Validation Successful (IRC--1) IRC-PreviousExp Validation Successful (IRC--1) IRC-Certification Validation Successful (IRC--1) IRC-Candidate Citizenship Validation Successful' });
     if (/\/page\//.test(where)) return json({ pageCode: 1, sections: [], params: {} });

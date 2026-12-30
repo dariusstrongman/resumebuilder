@@ -31,7 +31,7 @@ const work = (required, ...only) => ({ code: 'ORA_EXPERIENCE', title: 'Work Expe
   { kind: 'month', name: 'startDate', label: 'Start Date', required: true }, { kind: 'month', name: 'endDate', label: 'End Date' }, { kind: 'flag', name: 'currentJobFlag', label: 'Current Job' }, ...only] });
 const others = (code, tiles, title, fields, required) => ({ code, title, required, tiles, fields });
 const licenses = (required) => others('ORA_LICENSE_CERTIFICATES', 103, 'Licenses and Certificates', [{ kind: 'text', name: 'title', label: 'Certificate Name', required: true }, { kind: 'text', name: 'certificationNumber', label: 'Certificate Number' }], required);
-const docs = (need = true) => ({ code: 'ORA_DOCUMENTS', title: 'Supporting Documents and URLs', fields: [{ kind: 'file', name: 'resume', label: 'Resume', required: need }, { kind: 'file', name: 'coverLetter', label: 'Cover Letter' }, { kind: 'url', name: 'siteLink-1', label: 'Link 1' }] });
+const docs = (need = true, es) => ({ code: 'ORA_DOCUMENTS', title: 'Supporting Documents and URLs', fields: [{ kind: 'file', name: 'resume', label: 'Resume', required: need }, { kind: 'file', name: 'coverLetter', label: 'Cover Letter' }, { kind: 'url', name: 'siteLink-1', label: es ? 'Enlace 1' : 'Link 1' }] });
 const misc = (title) => ({ code: 'ORA_MISC_DOCUMENTS', title, fields: [{ kind: 'file', name: 'misc', label: title }] });
 const race = { code: 'ORA_DIVERSITY', title: 'Diversity Information', fields: [{ kind: 'checks', name: 'US-STANDARD-ORA_ETHNICITY-STANDARD', label: 'Select the races you identify with.', options: ['Asian', 'White', 'I do not wish to answer'] }, { kind: 'select', name: 'US-STANDARD-ORA_GENDER-STANDARD', label: 'Gender', options: ['Male', 'Female', 'I do not wish to answer'] }] };
 const disability = { code: 'ORA_DISABILITY', title: 'Voluntary Self-Identification of Disability', fields: [{ kind: 'text', name: 'US-ORA_DISABILITY-NAME', label: 'Your Name' }, { kind: 'radio', name: 'US-ORA_DISABILITY-STATUS', label: 'Please check one of the boxes below', options: ['Yes, I have a disability, or have had one in the past', 'No, I do not have a disability and have not had one in the past', 'I do not want to answer'] }] };
@@ -112,7 +112,7 @@ module.exports = [
   flow('oracle-16', 'second', { like: 'supermarket chain, page in Spanish', job: 'Cajero', number: '240967', site: 'CX_2001', onePage: true, lang: 'es' }, [
     ['Información personal', [contact(['middle'], true), address('full', true)]],
     ['Preguntas', [ask(['radio', '¿Tiene autorización para trabajar en Estados Unidos?', ['Sí', 'No']], ['textarea', '¿Cuál es su salario deseado?'], ['checks', '¿Qué turnos puede trabajar?', ['Mañana', 'Tarde', 'Noche']])]],
-    ['Más información', [docs(false)]]])
+    ['Más información', [docs(false, true)]]])
 ];
 const HOST = 'harborco-test.fa.us2.oraclecloud.com';
 module.exports.linkOf = (f) => `https://${f.host || HOST}/hcmUI/CandidateExperience/${f.lang || 'en'}/sites/${f.site}/job/${f.number}`;

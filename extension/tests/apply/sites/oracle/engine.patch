@@ -65,7 +65,7 @@
        const done = new Set(report.filled.map((each) => each.key));
 -      items = collect(form);
 -      const plan = [];
-+      if (site.tiles) { const more = await site.tiles({ form, me, tools, files: [resume?.name, letter?.name] }); report.filled.push(...more.filled); report.left.push(...more.left); }   // jobs and schools that are saved one by one
++      if (site.tiles) { const more = await site.tiles({ form, me, tools }); report.filled.push(...more.filled); report.left.push(...more.left); }   // jobs and schools that are saved one by one
 +      const plan = [], met = new Set();
        const used = new Set();   // a second "Phone" further down is usually someone else's
 +      // an answer can bring new fields (another country, a follow-up question): look again until there are none, four times at most

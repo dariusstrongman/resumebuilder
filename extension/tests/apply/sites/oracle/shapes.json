@@ -456,7 +456,7 @@
   {"kind":"checks","name":"300000102","label":"¿Qué turnos puede trabajar?","options":["Mañana","Tarde","Noche"],"required":true,"section":"Job Application Questions"},
   {"kind":"file","name":"resume","label":"Resume","required":false,"section":"Supporting Documents and URLs"},
   {"kind":"file","name":"coverLetter","label":"Cover Letter","section":"Supporting Documents and URLs"},
-  {"kind":"url","name":"siteLink-1","label":"Link 1","section":"Supporting Documents and URLs"},
+  {"kind":"url","name":"siteLink-1","label":"Enlace 1","section":"Supporting Documents and URLs"},
   {"kind":"agree","name":"opt-in","label":"I agree to receive careers emails with news and events","section":""},
   {"kind":"text","name":"fullName","label":"Nombre completo","required":true,"section":"Firma electrónica"}
 ]}

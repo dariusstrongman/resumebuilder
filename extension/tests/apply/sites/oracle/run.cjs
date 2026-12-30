@@ -1,12 +1,11 @@
 // The whole way through sixteen Oracle flows: email step, every page, the small forms, send, thank-you page. Compared with key.json and tiles.json.
-//   node run.cjs [app|copy] [now|patched] [first|second|oracle-03 ...] [--slow] [--list]
-// app: Oracle's own page code run at home (ORACLE_APP=folder, see app.cjs). copy: our rebuilt page, needs nothing.
+//   ORACLE_APP=folder node run.cjs [now|patched] [first|second|oracle-03 ...] [robin|ana|devon] [--slow] [--list]      on Oracle's own page code, see app.cjs
 // now: the engine as it is. patched: with engine.patch, the change this system asks for.
 // Everything our script may not do (email, terms, code, private questions, signature, Next, Submit) is done by a test person with real clicks and keys.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
-const flows = require('./flows.cjs'), app = require('./app.cjs'), copy = fs.existsSync(path.join(__dirname, 'copy.cjs')) ? require('./copy.cjs') : null, people = require('../../people.cjs');
+const flows = require('./flows.cjs'), app = require('./app.cjs'), people = require('../../people.cjs');
 const key = require('./key.json'), tileKey = require('./tiles.json');
 const ROOT = path.join(__dirname, '../../../../..'), SRC = path.join(ROOT, 'extension/src-apply/apply');
 const COUNTY = { robin: ['Pierce'], ana: ['Sangamon'] };   // follows from the city, the page itself fills it in
@@ -51,7 +50,7 @@ const look = (page, fields) => page.evaluate((fields) => {
 async function person(page, fields, truth, who, flow) {
   const sign = () => page.evaluate(() => ['firstName', 'lastName'].map((name) => document.querySelector(`.apply-flow-section input[name="${name}"]`)?.value || '').join(' ')).catch(() => '');
   const words = (text) => new RegExp('^\\s*' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '\\s*\\*?\\s*$');
-  const rowOf = (field) => page.locator('.apply-flow-section:visible .input-row:visible', { has: page.locator('.input-row__linebreak, .input-row__label-text', { hasText: words(field.label) }) }).filter({ hasNot: page.locator('.input-row') }).first();
+  const rowOf = (field) => (field.section ? page.locator('.apply-flow-section:visible .apply-flow-block', { has: page.locator('.apply-flow-block__title', { hasText: words(field.section) }) }) : page.locator('.apply-flow-section:visible')).locator('.input-row:visible', { has: page.locator('.input-row__linebreak, .input-row__label-text', { hasText: words(field.label) }) }).filter({ hasNot: page.locator('.input-row') }).first();
   const choose = async (box, text, exact) => { await box.click(); await box.fill(text); const list = page.locator(`[id="${await box.getAttribute('aria-controls')}"] [role=option]`); await list.filter({ hasText: exact || text }).first().click({ timeout: 6000 }); };
   const place = { robin: ['98402', /98402/], ana: ['62704', /62704/], devon: ['78701', /78701/] }[who];
   for (const [i, field] of fields.entries()) {
@@ -117,7 +116,7 @@ async function one(browser, code, back, flow, who, what = {}) {
         else if (want && (kind === 'phone' ? want.some((each) => digits(each) === digits(value)) : want.some((each) => same(each, value)))) row.right++;
         else { row.wrong++; out.wrong.push(`${step.name} ${who} [${field.label}] (${kind}) holds ${JSON.stringify(value)}`); }
         // what we say must be what is there
-        const said = report.filled.find((each) => each.label === field.label && each.key !== 'tile');
+        const alone = step.fields.filter((each) => each.label === field.label).length === 1, said = alone && report.filled.find((each) => each.label === field.label && each.key !== 'tile');
         if (said && !value) out.wrong.push(`${step.name} ${who} [${field.label}] we said it is filled in and it is empty`);
         if (!value && field.required && !report.left.some((each) => each.label.includes(field.label) || each.label === field.label)) out.notes.push(`not on the list: ${step.name} ${who} ${field.label}`);
       });
@@ -157,7 +156,7 @@ async function one(browser, code, back, flow, who, what = {}) {
     const thanks = await page.waitForFunction(() => applyFill.site.received(), null, { timeout: 12000 }).then((hit) => hit.jsonValue()).catch(() => '');
     out.received = thanks;
     if (!thanks) { if (process.env.OUT) await page.screenshot({ path: process.env.OUT + '/end.png' }); out.html = await page.evaluate(() => [...document.querySelectorAll('.notifications, .cx-notifications, notifications, cx-notifications')].map((el) => el.outerHTML.replace(/ data-bind="[^"]*"/g, '')).join('\n').slice(0, 1500)); out.notes.push('no thank-you seen: ' + page.url().replace(/.*\/sites/, '') + ' ' + (await page.locator('.input-row__validation:visible, .notifications__item-message:visible').allInnerTexts()).join(' / ').slice(0, 200)); }
-    out.sent = log.sent; out.posts = log.posts; out.held = log.held?.(); out.files = log.files; out.errors = log.errors; out.asked = log.asked.slice(-14);
+    out.sent = log.sent; out.posts = log.posts; out.saved = log.saved || []; out.held = log.held?.(); out.files = log.files; out.errors = log.errors; out.asked = log.asked.slice(-14);
     if (out.held) check(out, who);
   } catch (error) { out.failed = error.message.split('\n')[0]; if (process.env.OUT) await page.screenshot({ path: `${process.env.OUT}/fail-${flow.id}-${who}.png`, fullPage: true }).catch(() => {}); }
   await context.close();
@@ -184,17 +183,31 @@ function check(out, who) {
   const mine = (value) => value && !/^draft-json|Typed by|^null$/.test(String(value));
   if (mine(basic.firstName) && !right.first?.includes(basic.firstName)) bad('first name', basic.firstName);
   if (mine(basic.lastName) && !right.last?.includes(basic.lastName)) bad('last name', basic.lastName);
+  // the jobs and schools Oracle was sent, value by value. What the test person added says so itself
+  const degree = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, 'lists.json'))).degrees), day = (value) => String(value || '').slice(0, 7);
+  const rows = (kind) => out.saved.filter(([name]) => name === kind).map(([, row]) => Object.fromEntries(Object.entries(row).map(([name, value]) => [name[0].toLowerCase() + name.slice(1), value]))).filter((row) => !/Typed by/.test(JSON.stringify(row)) && (row.employerName || row.educationalEstablishment || row.major));   // the rest is the test person's
+  out.checked = 0;
+  const match = (what, got, want, name) => { if (got === null || got === undefined || got === '') return; if (want === undefined || !(Array.isArray(want) ? want : [want]).some((each) => same(each, got))) bad(`${what} ${name}`, got); else out.checked++; };
+  for (const row of rows('PreviousExpItems')) {
+    const want = tileKey[who].work.find((each) => each.employerName.includes(row.employerName)); if (!want) { bad('a job', row); continue; }
+    match('job', row.jobTitle, want.jobTitle, 'title'); match('job', day(row.startDate), want.startDate, 'start'); match('job', day(row.endDate), want.endDate, 'end');
+    if ((row.currentJobFlag === 'Y' || row.currentJobFlag === true) !== !!want.currentJobFlag) bad('current job', row.currentJobFlag); else out.checked++;
+  }
+  for (const row of rows('EducationItems')) {
+    const want = tileKey[who].education.find((each) => each.educationalEstablishment.includes(row.educationalEstablishment)); if (!want) { bad('a school', row); continue; }
+    match('school', degree[row.contentItemId], want.contentItemId, 'degree'); match('school', row.major, want.major, 'major'); match('school', day(row.startDate), want.startDate, 'start'); match('school', day(row.endDate), want.endDate, 'end'); match('school', row.yearAcquired && String(row.yearAcquired).slice(0, 4), want.yearAcquired, 'year');
+  }
   out.model = { first: basic.firstName, last: basic.lastName, phone: basic.phoneNumber, address: held.address, work: held.experience || held.workExperience || held.previousEmployment, school: held.education, keys: Object.keys(held) };
 }
 module.exports = { one, engine, look };
 
 if (require.main === module) (async () => {
-  const args = process.argv.slice(2), back = args.includes('copy') ? copy : app, patched = !args.includes('now'), only = args.filter((arg) => /^(first|second|oracle-\d+)$/.test(arg)), whoOnly = args.filter((arg) => people[arg]);
-  if (back === app && !app.ready()) { console.error('Oracle\'s page code is not here. node app.cjs FOLDER, then ORACLE_APP=FOLDER'); process.exit(2); }
+  const args = process.argv.slice(2), patched = !args.includes('now'), only = args.filter((arg) => /^(first|second|oracle-\d+)$/.test(arg)), whoOnly = args.filter((arg) => people[arg]);
+  if (!app.ready()) { console.error('Oracle\'s page code is not here. node app.cjs FOLDER, then ORACLE_APP=FOLDER'); process.exit(2); }
   const code = engine(patched), browser = await chromium.launch(), work = [], results = [];
   for (const flow of flows) if (!only.length || only.includes(flow.from) || only.includes(flow.id)) for (const who of whoOnly.length ? whoOnly : Object.keys(people)) work.push([flow, who]);
   const what = { list: args.includes('--list'), ...(args.includes('--slow') ? { slowMs: 900 } : {}) };
-  await Promise.all(Array.from({ length: +process.env.JOBS || 6 }, async () => { while (work.length) { const [flow, who] = work.shift(); results.push(await one(browser, code, back, flow, who, what)); } }));
+  await Promise.all(Array.from({ length: +process.env.JOBS || 6 }, async () => { while (work.length) { const [flow, who] = work.shift(); results.push(await one(browser, code, app, flow, who, what)); } }));
   await browser.close();
   results.sort((a, b) => (a.flow + a.who).localeCompare(b.flow + b.who));
   const sum = {};
@@ -205,8 +218,9 @@ if (require.main === module) (async () => {
   console.log('notes:\n ' + [...new Set(results.flatMap((out) => out.notes))].join('\n '));
   console.log('WRONG:', wrongs.join('\n ') || 'none');
   console.log('did not get to the end:', failed.map((out) => `${out.flow} ${out.who}: ${out.failed}`).join('\n ') || 'none');
+  console.log('jobs and schools as Oracle got them:', results.reduce((all, out) => all + (out.checked || 0), 0), 'values right');
   console.log('thank-you seen:', results.filter((out) => out.received).length, 'of', results.length);
-  console.log(JSON.stringify({ back: back === app ? 'app' : 'copy', engine: patched ? 'patched' : 'now', runs: results.length, ...total, wrongs: wrongs.length }));
+  console.log(JSON.stringify({ engine: patched ? 'patched' : 'now', runs: results.length, ...total, wrongs: wrongs.length }));
   if (process.env.HELD) fs.writeFileSync(process.env.HELD, JSON.stringify(results, null, 1));
   process.exitCode = wrongs.length || failed.length ? 1 : 0;
 })().catch((error) => { console.error(error); process.exit(1); });

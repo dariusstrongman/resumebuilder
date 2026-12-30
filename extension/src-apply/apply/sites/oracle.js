@@ -15,7 +15,7 @@
   const blockOf = (el) => el.closest('.apply-flow-block')?.className.match(/apply-flow-block--([\w-]+)/)?.[1] || '';
   const rowOf = (el) => el.closest('.input-row');
   // Oracle adds a counter to every id on each load: lastName-14 is lastName, month-startDate-9 is startDate
-  const nameOf = (el) => String(el.id || el.name || '').replace(/^(month|day|year)-/, '').replace(/-\d+$/, '');
+  const nameOf = (el) => String(el.id || el.name || '').replace(/^(month|day|year|af-checkbox)-/, '').replace(/-\d+$/, '');
   const inTile = (el) => !!el.closest('.profile-item-content, .app-dialog__content');
   // blocks that are private whatever their headings say and in whatever language
   const PRIVATE = { 'apply-flow-e-signature': 'Signature', diversity: 'Diversity', disability: 'Disability', veteran: 'Veteran status', 'personal-identifying-information': 'National ID and date of birth',
@@ -41,8 +41,9 @@
     if (isPrefix(el)) text = 'Phone country code';
     const part = el.id?.match(/^(month|day|year)-/)?.[1];
     if (part) text += ': ' + part;
-    // Oracle has asked for name and phone in its own block. A second time, among the employer's questions, it is often a reference or a relative
-    if (/^(disqualification-questions|static-questionnaire)$/.test(kind) && /^(?:your )?(?:first|last|full|family|given)? ?name\b|\b(?:phone|mobile)\b/i.test(text)) text += ' (asked again)';
+    // Oracle has asked for name, phone and address in its own blocks. A second time, among the employer's questions, it is often a reference, a relative,
+    // or the state of a license. "What state do you live in?" says whose it is and is answered
+    if (/^(disqualification-questions|static-questionnaire)$/.test(kind) && /^(?:your )?(?:first|last|full|family|given)? ?name\b|\b(?:phone|mobile)\b|^(?:state|city|country|location|address|zip(?: code)?)$/i.test(text)) text += ' (asked again)';
     if (PRIVATE[kind]) text = PRIVATE[kind] + ': ' + text;
     return text + (needed(row) && !isPrefix(el) ? ' *' : '');
   }
@@ -215,7 +216,8 @@
   }
   const filledIn = (row) => all('input:not([type=hidden]), textarea', row).filter((el) => !el.closest('[aria-hidden="true"]') && el.getAttribute('aria-hidden') !== 'true').every((el) => el.type === 'checkbox' || el.type === 'radio' ? all('input', row).some((each) => each.checked) : el.value.trim());
   // Needs tools.tap from the engine (see REPORT.md). Without it the tiles are the person's
-  async function tiles({ form, me, tools, files = [] }) {
+  const sent = new Set();   // names of the files we attached on this visit
+  async function tiles({ form, me, tools }) {
     const report = { filled: [], left: [] };
     for (const block of all('.apply-flow-block--tile-profile-items, .apply-flow-block--unique-tile-profile-items, .apply-flow-block--skill, .apply-flow-block--work-and-education-timeline', form).filter(shows)) {
       const title = line(block.querySelector('.apply-flow-block__title')?.textContent) || 'Entries';
@@ -233,13 +235,16 @@
         const name = type === WORK ? `${entry.title}, ${entry.company}` : [entry.kind && entry.field || '', entry.school].filter(Boolean).join(', ');
         const has = () => tilesOf(block).some((tile) => { const text = line(tile.textContent).toLowerCase(); return (type === WORK ? [entry.title, entry.company] : [entry.school]).every((each) => text.includes(line(each).toLowerCase())); });
         const count = tilesOf(block).length;
+        let note = '';
         let good = !!add() && tools.tap(add()) && !!await tools.until(() => openForm(block)?.querySelector('.input-row'), 6000);
         if (good) {
           await tools.until(() => !first('.skeleton, .cx-select--loading', block), 5000);
           await tools.wait(200);
           const rows = () => all('.input-row', openForm(block)).filter((row) => !row.querySelector('.input-row') && shows(row));
           const mine = [];
-          for (const row of rows()) { const done = await fillRow(row, type, entry, tools).catch(() => false); if (done) mine.push([row, all('input, textarea', row).map((el) => el.type === 'checkbox' ? el.checked : el.value).join('|')]); else if (done === false) good = good && !needed(row); }
+          for (const row of rows()) { const done = await fillRow(row, type, entry, tools).catch(() => false); if (done) mine.push([row, all('input, textarea', row).map((el) => el.type === 'checkbox' ? el.checked : el.value).join('|')]); else if (done === false) good = good && !needed(row) && !row.querySelector('[type="checkbox"]'); }   // "Current job" left open would tell Oracle no
+          const graduated = rows().find((row) => /^graduatedFlag$/.test(nameOf(row.querySelector('input') || row)));
+          note = graduated && !entry.open && !filledIn(graduated) ? `${title}: ${name}. Tick "${labelOf(graduated) || line(graduated.textContent)}" if you finished` : '';
           await tools.wait(300);
           // read back before saving: every value still ours, and nothing that is needed is empty
           good = good && !!openForm(block) && mine.length > 1 && mine.every(([row, was]) => row.isConnected && all('input, textarea', row).map((el) => el.type === 'checkbox' ? el.checked : el.value).join('|') === was) && rows().every((row) => !needed(row) || filledIn(row));
@@ -249,13 +254,13 @@
           }
           if (!good && openForm(block)) { tools.tap(first('.cancel-btn', block)); await tools.until(() => !openForm(block), 3000); }
         }
-        if (good) { saved++; report.filled.push({ key: 'tile', label: title, value: name, el: block }); } else forPerson(`${title}: ${name}`, required && !saved, () => has() ? name : '');
+        if (good) { if (note) forPerson(note, false, () => ''); saved++; report.filled.push({ key: 'tile', label: title, value: name, el: block }); } else forPerson(`${title}: ${name}`, required && !saved, () => has() ? name : '');
       }
     }
     // a file from an earlier application stays until the person takes it away
     for (const old of all('.attachment-upload-button__download, .attachment-upload-button-mobile__download', form)) {
       const host = hostOf(old);
-      if (host && shows(old) && !files.includes(line(old.textContent))) report.left.push({ label: `${FILES[host.tagName]}: ${line(old.textContent)} is attached from before. Remove it to use the new one`, why: '', open: false, required: false, el: old, item: { el: old, kind: 'tile', all: [], holds: () => '' } });
+      if (host && shows(old) && !sent.has(line(old.textContent))) report.left.push({ label: `${FILES[host.tagName]}: ${line(old.textContent)} is attached from before. Remove it there to use the new one`, why: '', open: false, required: false, el: old, item: { el: old, kind: 'tile', all: [], holds: () => '' } });
     }
     return report;
   }
@@ -303,7 +308,9 @@
     const said = all('.notifications__item--success .notifications__item-message, .cx-notifications__item--success').filter(shows).map((each) => line(each.textContent));
     return said.find((text) => THANKS.includes(text)) || '';
   }
-  const isSend = (el) => !!el && el.matches('.apply-flow-pagination__submit-button, .apply-flow-fixer__button, .quick-apply-flow-pagination__submit-button');
+  // "Go to Next Issue" turns into the send button when no error is left
+  const SEND = '.apply-flow-pagination__submit-button, .fixer__go-to-next-button--submit';
+  const isSend = (el) => !!el && el.matches(SEND);
 
   return {
     id: 'oracle', name: 'Oracle',
@@ -326,10 +333,11 @@
       const bad = () => first('.upload-input-row__validation');
       await until(() => up() || bad(), 45000, 150);
       await wait(300);
+      if (up()) sent.add(name);
       return up();
     },
     next: () => { const hit = first('[data-qa="applyFlowPaginationNextButton"]'); return isSend(hit) ? null : hit; },
-    submit: () => all('.apply-flow-pagination__submit-button, .apply-flow-fixer__button').find((each) => shows(each) && isSend(each)) || null,
+    submit: () => first(SEND),
     done: (box) => !!box && !first('.profile-item-content, .input-row--invalid, .input-row__validation', box) && all('.input-row', box).filter((row) => !row.querySelector('.input-row') && shows(row) && needed(row)).every(filledIn) &&
       all('.apply-flow-block', box).filter((block) => shows(block) && block.querySelector('.apply-flow-block__title--required')).every((block) => !block.querySelector('.profile-item-container') || tilesOf(block).length) && !first('[class*="drag-and-drop-label--required"]', box)
   };
