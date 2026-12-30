@@ -77,7 +77,7 @@ async function run(name, width, lane) {
   await say('one', async () => { await open('n=1'); ok(at + 'one: no Select, no search', await t.js(`document.querySelector('.svr-link').hidden && document.querySelector('.svr-find').hidden`) && await rows() === 1); await well('one'); });
   await say('names', async () => {
     await open('n=4'); const got = await t.js(`[...document.querySelectorAll('.svr-row')].map((r) => [r.querySelector('.svr-name').textContent, (r.querySelector('.svr-firm') || {}).textContent || ''])`);
-    ok(at + 'named by job and company; a typed name wins; no made-up company', J(got) === J([['Operations Manager', 'Larkspur Supply Co.'], ['Operations Manager', 'Bright Harbor Foods'], ['The one for Dana\u2019s referral', 'Logistics Coordinator at Oakhollow Homes'], ['Inventory Analyst', '']]), got);
+    ok(at + 'named by job and company; a typed name wins; no made-up company', J(got) === J([['Operations Manager', 'Larkspur Supply Co.'], ['Operations Manager', 'Bright Harbor Foods'], ['The one for Dana\u2019s referral', 'Logistics Coordinator at Oakhollow Homes'], ['Inventory Analyst Resume', 'Tailored']]), got);
     ok(at + 'the file line only beside the file that goes soon', await t.js(`[...document.querySelectorAll('.svr-row')].map((r) => +!!r.querySelector('.svr-file')).join('')`) === '0001');
     ok(at + 'delete is only in the menu', await t.js(`[...document.querySelectorAll('.svr ${act('delete')}')].every((b) => b.closest('.svr-menu__list').hidden)`));
     await t.click(row(2) + act('tailor')); await t.click(row(2) + act('edit')); ok(at + 'tailor and edit reach the page', J(await log()) === J([['tailorAgain', 'r-1'], ['edit', 'r-1']]), await log());

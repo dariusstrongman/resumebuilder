@@ -110,7 +110,7 @@
   // the name of a resume without a known job. o: { text, tailored, company }
   function ownName(r, o) {
     var had = READ[r.id], role = had ? had.role : o.text ? latestTitle(o.text) : '', firm = o.company;
-    return { main: firm ? 'Resume for ' + firm : role ? role + ' Resume' : o.tailored ? 'Tailored Resume' : 'General Resume', sub: o.tailored ? (role || firm ? 'Tailored' : '') : role ? 'General' : '', pending: !had && !o.text };
+    return { main: firm ? 'Resume for ' + firm : role ? role + ' Resume' : o.tailored ? 'Tailored Resume' : 'General Resume', sub: o.tailored ? (role || firm ? 'Tailored' : '') : role || !had && !o.text ? 'General' : '', pending: !had && !o.text };
   }
 
   /* What a row is called on screen (12-30). The job title and company when the data holds them; a name the person typed always wins.
