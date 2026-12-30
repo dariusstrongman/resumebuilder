@@ -39,10 +39,11 @@ while True:
     for x in b: print(json.dumps({k:(None if v!=v else v) for k,v in zip(n,x)}))
 `], { stdio: ['ignore', 'pipe', 'inherit'] });
 
+const ASKS = 1;  // raise it when hard.mjs changes: the hard asks are read again, the rest is kept
 const HOW = 5;   // raise it when needsOf, linesOf, family or posting-match.js changes: every posting is then read again
 const n = { read: 0, dropped: 0, copies: 0, kept: 0, noDate: 0, pay: 0, needsBytes: 0, noNeeds: 0 }, best = new Map(), out = writer(DIR + '/' + NAME + '.part', PACK), groups = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, 0])), groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((f) => [f, g])));
 const read = once(globalThis.ATSPosting.read);   // the chosen lines are read twice in a row (sources.mjs): the second time from here
-if (existsSync(DIR + '/jobs' + END) && !process.argv.includes('--fresh')) for await (const l of lines(DIR + '/jobs' + END)) { const j = JSON.parse(l); known.set(j.id, { size: j.size, how: j.how, needs: j.needs, family: j.family, hard: j.hard }); }
+if (existsSync(DIR + '/jobs' + END) && !process.argv.includes('--fresh')) for await (const l of lines(DIR + '/jobs' + END)) { const j = JSON.parse(l); known.set(j.id, { size: j.size, how: j.how, needs: j.needs, family: j.family, hard: j.hard, asks: j.asks }); }
 for await (const line of createInterface({ input: rows.stdout })) {
   const x = JSON.parse(line); n.read++;
   if (n.read % 100000 === 0) console.log(n.read.toLocaleString('en-US'), 'read,', n.kept.toLocaleString('en-US'), 'kept,', Math.round((Date.now() - started) / 1000), 's');
@@ -50,7 +51,7 @@ for await (const line of createInterface({ input: rows.stdout })) {
   if (!j) { n.dropped++; continue; }
   if (j.keys.some((k) => best.has(k))) { n.copies++; for (const k of j.keys) best.set(k, 1); continue; }
   for (const k of j.keys) best.set(k, 1);
-  const was = known.get(j.id); j.hard = was && was.how === HOW && was.size === (x.body || '').length && was.hard !== undefined ? was.hard : asksOf(j.title, j.posting); delete j.keys; j.size = (x.body || '').length; j.how = HOW; n.kept++; if (!j.posted) n.noDate++; if (j.pay_unit) n.pay++; n.needsBytes += j.needs.length + j.posting.length; if (!j.needs) n.noNeeds++; if (groupOf[j.family]) groups[groupOf[j.family]]++;
+  const was = known.get(j.id); j.hard = was && was.asks === ASKS && was.size === (x.body || '').length && was.hard !== undefined ? was.hard : asksOf(j.title, j.posting); j.asks = ASKS; delete j.keys; j.size = (x.body || '').length; j.how = HOW; n.kept++; if (!j.posted) n.noDate++; if (j.pay_unit) n.pay++; n.needsBytes += j.needs.length + j.posting.length; if (!j.needs) n.noNeeds++; if (groupOf[j.family]) groups[groupOf[j.family]]++;
   await out.put(JSON.stringify(j));
 }
 await out.end(); renameSync(DIR + '/' + NAME + '.part', DIR + '/' + NAME + END);

@@ -1,6 +1,7 @@
 // load.mjs (12-30): today's file -> a new jobs table beside the live one -> checks -> one swap. Until the swap nobody sees any of it, and whatever
 // goes wrong before it (a kill, a full disk, a bad list) leaves the live list as it was. The list from before stays as job_feed_jobs_old until the next run.
 //   node server/job-feed/load.mjs FILE.ndjson.gz [--accept]      --accept: a person looked, load it although it looks wrong
+//        --hold: only build the new table, --swap puts it live later; --reread: the file is older than the reading rules of hard.mjs, read them again on the way in
 //   node server/job-feed/load.mjs --back                          the list from before is live again, in one step
 import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
@@ -9,11 +10,12 @@ import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { from as copyFrom } from 'pg-copy-streams';
 import { lines } from '../../scripts/job_feed/lines.mjs';
+import { asksOf } from '../../supabase/functions/_shared/job-feed/hard.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
 const COLS = 'id mark title company firm city state lat lon remote pay_min pay_max pay_unit family system url posted needs posting kind shift hard'.split(' '), TEXT = new Set(['firm', 'city', 'state', 'system', 'needs', 'posting']);
 const cell = (v) => (v === null || v === undefined ? '\\N' : typeof v === 'boolean' ? (v ? 't' : 'f') : (typeof v === 'object' ? JSON.stringify(v) : String(v)).replace(/\0/g, '').replace(/[\\\n\r\t]/g, (c) => ({ '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t' })[c]));
 export const line = (j) => COLS.map((c) => cell(c === 'firm' ? j.firm ?? firm(j.company) : j[c] ?? (TEXT.has(c) ? '' : null))).join('\t') + '\n';
-async function* rows(file) { let part = '', n = 0; for await (const l of lines(file)) { part += line(JSON.parse(l)); if (++n % 200 === 0) { yield part; part = ''; } } if (part) yield part; }
+async function* rows(file, reread) { let part = '', n = 0; for await (const l of lines(file)) { const j = JSON.parse(l); if (reread) j.hard = asksOf(j.title, j.posting); part += line(j); if (++n % 200 === 0) { yield part; part = ''; } } if (part) yield part; }
 
 /** null when today's list is good, else the plain reason. was: the live list's numbers (n 0: the first load). */
 export function wrong(now, was) {
@@ -29,7 +31,7 @@ const NUMBERS = (t) => `select count(*)::int n, count(*) filter (where lat is no
 
 /** The whole load is build and swap. hold: only the new table, warm and checked, beside the live one; swap() later puts it live. */
 export async function load(db, file, o = {}) { const made = await build(db, file, o); return o.hold ? made : { ...await swap(db, o), seconds: made.seconds }; }
-export async function build(db, file, { accept = false, log = () => {}, room = () => {} } = {}) {
+export async function build(db, file, { accept = false, reread = false, log = () => {}, room = () => {} } = {}) {
   const q = (s, v) => db.query(s, v), t0 = Date.now(), took = () => Math.round((Date.now() - t0) / 1000);
   if (!(await q("select pg_try_advisory_lock(1230) as mine")).rows[0].mine) throw new Error('another load is running');
   await q('drop table if exists job_feed_jobs_next; drop table if exists job_feed_jobs_old');           // a run that was killed; and the list before the live one: room for the new one
@@ -38,7 +40,7 @@ export async function build(db, file, { accept = false, log = () => {}, room = (
   await q("set maintenance_work_mem = '768MB'; set max_parallel_maintenance_workers = 0");      // one processor at most: the database has one and a half, and people search meanwhile (12-30: a search ran into its 8 seconds here)
   await q('begin');
   await q('create table job_feed_jobs_next (like job_feed_jobs including defaults including constraints); alter table job_feed_jobs_next add column if not exists hard jsonb');
-  await pipeline(Readable.from(rows(file)), db.query(copyFrom(`copy job_feed_jobs_next (${COLS.join(', ')}) from stdin with (freeze)`)));   // one transaction with the table: nothing goes to the log twice
+  await pipeline(Readable.from(rows(file, reread)), db.query(copyFrom(`copy job_feed_jobs_next (${COLS.join(', ')}) from stdin with (freeze)`)));   // one transaction with the table: nothing goes to the log twice
   await q(`alter table job_feed_jobs_next add constraint job_feed_jobs_${tag}_key primary key (id)`);
   await q(`create index job_feed_jobs_${tag}_words on job_feed_jobs_next using gin (to_tsvector('english', title))`);
   await q(`create index job_feed_jobs_${tag}_firm on job_feed_jobs_next (firm text_pattern_ops)`);
@@ -89,6 +91,6 @@ export async function back(db) {
 export const connect = async () => { const db = new pg.Client({ host: process.env.PGHOST, port: +(process.env.PGPORT || 5432), user: 'feed_load', database: 'feed', password: process.env.CREDENTIALS_DIRECTORY ? readFileSync(process.env.CREDENTIALS_DIRECTORY + '/load', 'utf8').trim() : process.env.PGPASSWORD }); db.on('error', () => {}); await db.connect(); return db; };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const db = await connect();
-  try { console.log(JSON.stringify(process.argv.includes('--back') ? await back(db) : process.argv.includes('--swap') ? await swap(db, { log: console.log }) : await load(db, process.argv[2], { hold: process.argv.includes('--hold'), accept: process.argv.includes('--accept'), log: console.log }))); await db.end(); }
+  try { console.log(JSON.stringify(process.argv.includes('--back') ? await back(db) : process.argv.includes('--swap') ? await swap(db, { log: console.log }) : await load(db, process.argv[2], { hold: process.argv.includes('--hold'), reread: process.argv.includes('--reread'), accept: process.argv.includes('--accept'), log: console.log }))); await db.end(); }
   catch (e) { console.error('STOP: ' + e.message + '. The live list was not changed.'); process.exit(e.looks ? 4 : 1); }
 }
