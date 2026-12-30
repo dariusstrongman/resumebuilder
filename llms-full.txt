@@ -11,7 +11,7 @@ Key facts that often come up in answers:
 - Speed: 60 seconds end to end on the $1 path.
 - Privacy: $1-path resumes are kept for 7 days for re-download, then deleted. Saved-account resumes are stored in the user's dashboard until deleted; files are kept while the user is a Pro member; without Pro, files older than 30 days are deleted.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 ## Facts
 
@@ -45,9 +45,37 @@ Only the resume. The score and the top problems appear on this page without a lo
 
 - Your resume | Yes: a text PDF, a Word .docx file up to 5 MB, or pasted text
 
-- A job posting | No. The check reads the resume on its own.
+- A job posting | Not for the score. Paste one in the second check if you want to compare.
 
-Updated December 25, 2026.
+Updated December 29, 2026.
+
+### How does your resume compare with one job?
+
+The score above reads your resume on its own. This second check reads the posting too. It lists the skills the job asks for and marks the ones your resume already names. If you just graded a resume, it is already in the box.
+
+Or choose a PDF or Word file
+
+Free, as often as you like. The check runs in your browser, so neither text is sent to us.
+
+Only add a missing skill if you really have it. If you have used it, say where and how in a bullet, because a bare word in a list proves little.
+
+### What does the score measure?
+
+Six things, and they are the same whatever your job is:
+
+- Results with numbers: counts, dollars, percentages or team size.
+
+- Clear verbs: “trained” and “reduced” say more than “responsible for”.
+
+- Standard headings: Experience, Education, Skills.
+
+- Text that reads in order, with dates and contact details in place.
+
+- Current, relevant skills: tools, methods and certifications.
+
+- Length that fits your experience.
+
+It is our own score. No employer sees it, and no hiring system uses it. The score guide explains each band.
 
 ### Which resume checkers need an account?
 
@@ -95,7 +123,7 @@ If nothing pastes at all, the PDF is probably a scan. Export a fresh one from Wo
 
 - Whether one employer will call you. No outside checker can see a company’s own system or what its recruiter wants.
 
-- How well you match one job. This check never sees the posting. Use the free Keyword Extractor for that.
+- How strong your experience is for one job. The posting check compares words. It can’t judge how well you did the work.
 
 - What you scored last time. With no account there is no history, so write the score down before you close the page.
 
@@ -126,6 +154,14 @@ After a free check we do not keep it. If you ask for the emailed report, we keep
 ##### Will you email me if I only use the free check?
 
 No. We only have your email if you type it in to get the full report. That report comes with up to three follow-up tips, and you can unsubscribe anytime.
+
+##### Can I use this if I am applying to US jobs from another country?
+
+Yes. The score does not depend on where you live. US employers usually expect a resume without a photo, birth date or marital status, which differs from many CVs. See how to turn a CV into a US resume.
+
+##### My score is good. Why am I still not getting interviews?
+
+A clean resume is one part of it. The jobs you pick, the questions on the form, timing and the number of applicants matter too. Find where your search is getting stuck.
 
 ##### Can I check a resume on my phone?
 
@@ -479,7 +515,41 @@ It depends on how you apply. For a few jobs, ATSHack rewrites your resume for $1
 
 - Jobscan, for comparison | $49.95 a month or $89.95 a quarter | 5 resume scans a month | Detailed match reports
 
-Prices checked December 25, 2026 on each company’s own pricing page: Jobscan, Teal, SkillSyncer, Resume Worded, Rezi, Enhancv, Kickresume. They change often, so confirm before you pay.
+Prices come from each company’s own pricing page. Checked December 29, 2026: SkillSyncer, Resume Worded, Rezi, Enhancv, Kickresume. Checked December 25, 2026: Jobscan, Teal. They change often, so confirm before you pay.
+
+Free, no sign up
+
+Paste a job posting and your resume. You see which skills the job names, which are on your resume and which are not. It runs in your browser.
+
+### What do 1, 5 and 20 applications cost?
+
+This is the cost in one month if you want each application checked or rewritten for its own posting. Some tools rewrite the resume. Others only scan it.
+
+- Tool and what you get | 1 job | 5 jobs | 20 jobs
+
+- ATSHack Rewritten resume, PDF and Word | $1 | $5 | $10
+
+- Suited Resume Rewritten resume. The first one is free. | $1 | $4 | $12
+
+- resumerewrite.io Rewritten resume, Word or text | $3 | $7 | $22
+
+- ApplyMate Rewritten resume and cover letter. Tax is extra. | $9.99 | $9.99 | $19.99
+
+- SkillSyncer Match scan. You make the edits. | $0 | $0 or $14.95 | $14.95
+
+- Jobscan Match report. You make the edits. | $0 | $0 | $49.95
+
+We added up the published prices, using the packs that cost least for each number of jobs. SkillSyncer’s free plan has 2 scans a week, so 5 jobs are free only if you spread them over three weeks, and Jobscan’s has 5 a month. After a first $3 rewrite, resumerewrite.io’s result page offers each further job for $1. Checked December 29, 2026: Suited Resume, resumerewrite.io, ApplyMate and SkillSyncer. Jobscan was checked December 25, 2026.
+
+### How did we compare them?
+
+- Prices and limits: we read each company’s own page on the dates shown.
+
+- Best for: our opinion, based on what each plan includes.
+
+- Not tested: we did not run one resume through every tool, so nothing here ranks the quality of the results. Most have a free plan or a free first try, so test your own resume.
+
+- Our interest: we make ATSHack, and we earn money when you buy it.
 
 ### Is Jobscan free?
 
@@ -499,7 +569,19 @@ Partly. Jobscan’s free plan includes 5 resume scans a month, a resume builder 
 
 ### Which Jobscan alternative charges a one-time fee?
 
-Two on this list. ATSHack charges $1 per tailored resume, or $5 for a 10-pack that never expires. Rezi sells a lifetime plan for $149. For a career change, ATSHack is the lower-risk start: it rewrites the experience you have around the new role’s wording, and it never adds jobs or skills you do not have.
+Two of the seven. ATSHack charges $1 per tailored resume, or $5 for a 10-pack that never expires. Rezi sells a lifetime plan for $149.
+
+Three smaller tools also charge once instead of monthly (as of Dec 29, 2026):
+
+- Suited Resume: $1 for one resume, up to $25 for 50. The first one is free after you verify an email.
+
+- resumerewrite.io: $3 for one, then $1 for each further job from the result page, or $7 for 3 and $19 for 10. One rewrite needs no account.
+
+- ApplyMate: $9.99 plus tax for 10, with a cover letter for each. Its credits never expire.
+
+With any one-time offer, check whether the credits expire, whether you get a Word file you can edit, and whether you need an account. See resume tools you pay for once for all of them side by side.
+
+For a career change, ATSHack rewrites the experience you have around the new role’s wording. It never adds jobs or skills you do not have.
 
 ### 1. ATSHack: $1 per resume, rewritten for you
 
@@ -515,31 +597,31 @@ Where it falls short: the free AI credits run out quickly, and you need an accou
 
 ### 3. Resume Worded: best for feedback
 
-Resume Worded scores your resume out of 100 for free and explains which issues matter. It also reviews LinkedIn profiles. Pro is $49 a month, $99 a quarter or $229 a year (as of Dec 25, 2026).
+Resume Worded scores your resume out of 100 for free and explains which issues matter. It also reviews LinkedIn profiles. Pro is $49 a month, $99 a quarter or $229 a year (as of Dec 29, 2026).
 
 Where it falls short: the monthly price is about the same as Jobscan’s.
 
 ### 4. SkillSyncer: closest to Jobscan for less
 
-SkillSyncer compares your resume with a posting and lists the missing keywords, which is the core of what Jobscan does. Premium has unlimited scans for $14.95 a month or $34.86 a quarter (as of Dec 25, 2026).
+SkillSyncer compares your resume with a posting and lists the missing keywords, which is the core of what Jobscan does. Premium has unlimited scans for $14.95 a month or $34.86 a quarter (as of Dec 29, 2026).
 
 Where it falls short: two free scans a week go quickly in an active search.
 
 ### 5. Rezi: AI builder with a lifetime plan
 
-Rezi helps you write a resume from scratch with AI. The free plan covers 1 resume and 3 PDF downloads. Pro is $29 a month, and the lifetime plan is $149 once (as of Dec 25, 2026).
+Rezi helps you write a resume from scratch with AI. The free plan covers 1 resume and 3 PDF downloads. Pro is $29 a month, and the lifetime plan is $149 once (as of Dec 29, 2026).
 
 Where it falls short: it is more than you need if your resume is already written.
 
 ### 6. Enhancv: designed templates
 
-Enhancv is a builder for resumes that look distinctive, and it has a free resume checker. Plans are $39 a month, $69 a quarter or $99 for 6 months, after a 7-day free plan (as of Dec 25, 2026).
+Enhancv is a builder for resumes that look distinctive, and it has a free resume checker. Plans are $39 a month, $69 a quarter or $99 for 6 months, after a 7-day free plan (as of Dec 29, 2026).
 
 Where it falls short: layouts with columns and graphics can be harder for hiring software to read.
 
 ### 7. Kickresume: free downloads and examples
 
-Kickresume’s free plan has 4 basic resume templates with unlimited downloads, plus a library of example resumes. Premium is $24 a month, $54 a quarter or $96 a year, and free for verified students (as of Dec 25, 2026).
+Kickresume’s free plan has 4 basic resume templates with unlimited downloads, plus a library of example resumes. Premium is $24 a month, $54 a quarter or $96 a year, and free for verified students (as of Dec 29, 2026).
 
 Where it falls short: a template does not match itself to a posting. That work is still yours.
 
@@ -583,9 +665,9 @@ Where it falls short: a template does not match itself to a posting. That work i
 
 For a quick score, ATSHack’s free resume grader needs no sign up and allows 5 grades a day. For a full free plan with a resume builder and job tracker, Teal gives you the most. SkillSyncer’s free plan is closest to Jobscan’s scan.
 
-##### What is the cheapest Jobscan alternative?
+##### How much do Jobscan alternatives cost?
 
-For single resumes, ATSHack at $1 each. For a month-to-month plan with unlimited scans, SkillSyncer at $14.95 a month (as of Dec 25, 2026).
+From free to about the same as Jobscan. Paying per resume starts at $1 with ATSHack and with Suited Resume. A monthly plan with unlimited scans is $14.95 at SkillSyncer. Resume Worded is $49 a month (as of Dec 29, 2026).
 
 ##### Is there a Jobscan alternative with no sign up?
 
@@ -618,6 +700,10 @@ Tactics for getting past ATS filters and onto a recruiter's desk. No generic flu
 ### Why Sending the Same Resume to Every Job is Costing You Interviews
 
 88% of employers admit their hiring tech filters out qualified candidates. Not because you are unqualified. Because your wording doesn't match. Here is the fix that takes 60 seconds.
+
+#### Why Am I Not Getting Interviews? Find Your Likely Reason
+
+Five quick questions point to where it stops: the jobs, the resume, the form or the interview. Then one thing to fix.
 
 #### How to Put ChatGPT and AI Skills on Your Resume (2026)
 
@@ -1072,6 +1158,8 @@ Related
 - Workday resume tips
 
 - How to explain resume gaps
+
+- Why am I not getting interviews?
 
 Match your resume to one posting.
 
@@ -1627,6 +1715,8 @@ Related
 
 - How to pass ATS screening
 
+- US resume format
+
 Fix your resume in 60 seconds.
 
 Upload your resume. Paste the job posting. Get a tailored, ATS-optimized PDF with matched keywords. $1. No account needed.
@@ -1749,6 +1839,8 @@ This matters even more during a career change. Every job posting uses slightly d
 
 Related
 
+- Retail manager to corporate job
+
 - Free ATS resume grader
 
 - JD keyword extractor
@@ -1758,6 +1850,8 @@ Related
 - Keywords that get interviews
 
 - How to pass ATS screening
+
+- Hottest jobs of 2027
 
 Fix your resume in 60 seconds.
 
@@ -2502,6 +2596,8 @@ Related
 - Keywords that get interviews
 
 - How to pass ATS screening
+
+- Why am I not getting interviews?
 
 Fix your resume in 60 seconds.
 
@@ -3933,19 +4029,29 @@ Source: <https://www.atshack.com/keyword-extractor.html>
 
 Free Tool
 
-Paste a job description and get its keywords: known skills first, then the terms it repeats most. Free, no account, and the text never leaves your browser.
+Paste a job description to see the skills it names, required ones first. Add your resume and see which are already there and which are missing. Free, no account, and it all runs in your browser.
 
-#### Recognized skills (lift these into your Skills section)
+Or choose a PDF or Word file
 
-#### Other frequent terms (likely role-specific)
-
-Want the full tailored resume, not just keywords?
-
-ATSHack rewrites your existing resume to mirror this posting and delivers a PDF + DOCX in 60 seconds. $1, no account.
+Free, as often as you like. The check runs in your browser, so neither text is sent to us.
 
 ### How do you extract keywords from a job description?
 
-Paste the full posting into the box above and click Extract keywords. You get up to 25 recognized skills and up to 15 other terms, each with a count when it appears more than once. Check the list against your resume, then add the ones you can back up with real work.
+Paste the full posting into the first box and click Check the posting. You get the skills it names, split into required, preferred and also mentioned, then a short line for years, lifting, shifts and licenses, and its requirements in its own words. Add your resume in the second box and each skill is marked as already there, close in other words, or not found.
+
+#### An example
+
+We wrote a short posting for a store supervisor and a short resume to go with it, and ran both through the tool. It found 9 skills.
+
+- Result | Skills | What to do
+
+- Required, not found | Loss prevention | Add it only if you did it
+
+- Other skills not found | Scheduling, cash reconciliation, customer escalations | The resume says “Set shifts for 12 associates”. That is scheduling, so use the posting’s word.
+
+- Close, in other words | Inventory management | The resume says “Managed inventory counts”
+
+- Already there | Customer service, Microsoft Excel, bilingual, Spanish | Move them up if they sit near the bottom
 
 ### Which keywords belong on your resume?
 
@@ -3965,27 +4071,31 @@ Paste the full posting into the box above and click Extract keywords. You get up
 
 Read the posting twice. On the first pass, underline every noun under “requirements” or “qualifications”. On the second, circle anything that appears more than once or in the job title. Those are strong candidates for what a recruiter will search. Required items come first, and “nice to have” items come last.
 
-### How the extractor works
+### How does the extractor work?
 
-The tool tokenizes the job description, removes English stopwords (the, of, with, etc.), filters out filler verbs (work, help, support), and ranks the remaining tokens by frequency. Words that match a curated dictionary of recognized skills (programming languages, ATS-tracked tools, certifications, methodologies) get a boost so they surface first.
+It looks for about 1,600 skills, tools and job tasks by name, from patient care and forklift to payroll and Python. It also picks out full certificate names, such as CompTIA Network+, and short duties such as “schedule meetings”. A skill counts as required when it sits under a heading such as “Requirements” or in a sentence with “must” or “required”. It counts as preferred when the posting says “preferred”, “nice to have” or “a plus”. It also knows common short forms, so AWS on the posting matches Amazon Web Services on your resume.
 
-It does not call any backend. The job description never leaves your browser. There is no upload, no log, no cookie record of the text you paste.
+Both texts stay in your browser while you check. If you go on to Tailor my resume, they are carried to our order page in your own browser and sent to us only when you order.
 
-### What to do with the keywords
+### What should you do with the missing keywords?
 
-For each recognized skill in the result: check whether your resume already contains that exact string in the Skills section or a recent role bullet. If it's missing and you've actually used the skill, add it. If you haven't used it, leave it off. Fabricated skills cost you offers when they get verified.
+- Start with the required ones. Ask of each: have I really done this?
 
-For the frequent role-specific terms: these are usually the verbs and nouns that describe the work. Make sure your bullets use the same language. "Built and shipped" beats "helped develop" if the posting says "build and ship."
+- Yes? Add it to a bullet that shows where you used it, then to your skills list.
 
-### Limits of keyword extraction
+- Yes, under another name? Use the posting’s wording if it means the same thing.
 
-A keyword extractor is a starting point, not a finishing line. It can't tell you which keywords are mandatory vs nice-to-have. It can't read between the lines ("strong communicator" implies things the literal string doesn't capture). And it can't tell you the structure your resume should be in to actually score well. For that, use the free resume grader, which scores your resume from 0 to 100 with no sign up.
+- No? Leave it off. An interview question will find it.
 
-Use this to find the gaps. Use ATSHack's $1 tailor to fix them.
+The full method is in how to tailor your resume to a job description.
+
+### What can’t it tell you?
+
+It misses some. When we tried it on 20 made-up postings it had not seen before, it found a little over half of the skills a careful reader marked. That is why the result also shows the requirements word for word. Read those yourself, above all for anything specific to your field. It compares words, not how good your experience is. The count is not a score, and no employer sees it. To check the writing and headings, use the free resume grader, which scores your resume from 0 to 100 with no sign up.
 
 ### Is this job real? Check before you tailor
 
-There is no sure way to spot a ghost job from the posting alone, and this tool does not check for them. These five checks take a few minutes:
+There is no sure way to spot a ghost job, a posting with no real opening behind it, from the text alone. This tool does not check for them. These five checks take a few minutes:
 
 - Find it on the employer’s own careers page. If it is missing there, it may be filled or closed.
 
@@ -3999,7 +4109,7 @@ There is no sure way to spot a ghost job from the posting alone, and this tool d
 
 ### Related
 
-Keywords work differently in each system. Read how Taleo keywords work, how to get past Workday ATS, how Greenhouse ATS works and how Lever ATS works. More on wording: resume keywords that get interviews, how to pass ATS screening, what an ATS is and the ATS glossary.
+Keywords work differently in each system. Read how Taleo keywords work, how to get past Workday ATS, how Greenhouse ATS works and how Lever ATS works. More on wording: resume keywords that get interviews, how to pass ATS screening, what an ATS is and the ATS glossary. Choosing a field? See the hottest jobs of 2027.
 
 ---
 
@@ -4165,6 +4275,12 @@ How applicant tracking systems read a resume, system by system, and what changes
 
 - Check a resume free, with no sign-up
 
+- Retail manager to corporate job
+
+- US resume format: turn your CV into a US resume
+
+- Hottest jobs of 2027 and their resume words
+
 - Workday
 
 - Greenhouse
@@ -4271,6 +4387,8 @@ ATSHack beside the tools people weigh it against, with where each one is the bet
 
 - Jobscan alternatives, ranked
 
+- Resume tools you pay for once
+
 ### Glossary
 
 Recruiting and ATS terms in plain words, each shown on a real resume line.
@@ -4290,6 +4408,8 @@ Straight answers to the questions a job search raises.
 - How to Put ChatGPT and AI Skills on Your Resume (2026)
 
 - Rejected by ATS but Qualified? What the Timing Tells You
+
+- Why am I not getting interviews?
 
 - 5 Resume Mistakes That Make Hiring Managers Skip Yours
 
@@ -4823,7 +4943,7 @@ Yes, anytime, from the Account page. You keep access through the period you have
 
 ##### Does the 10-pack code expire?
 
-Never. It sits in your inbox until you redeem all ten. Share it with a friend if you do not use them all.
+Never. It sits in your inbox until you redeem all ten. Share it with a friend if you do not use them all. Comparing first? See other resume tools you pay for once.
 
 ##### How does the annual saving work?
 
@@ -9911,9 +10031,15 @@ Before Hard worker, team player, cash register, counting money, Word, Excel, bil
 
 - Line up your skills. List the skills the posting names first, spelled the way it spells them. If it says “customer relationship management (CRM)”, use both forms once.
 
-To speed up step 2, paste the posting into the free Keyword Extractor. It lists the skills and repeated terms, and the posting never leaves your browser.
+Updated December 29, 2026.
 
-Updated December 25, 2026.
+### Which words does your posting ask for?
+
+Steps 2 and 3, done for you. Paste the posting to see the skills it lists as required and preferred. Add your resume and you also see which ones it already names.
+
+Or choose a PDF or Word file
+
+Free, as often as you like. The check runs in your browser, so neither text is sent to us.
 
 ### What if you do not match every requirement?
 
@@ -9955,6 +10081,12 @@ Made-up experience tends to surface in an interview or a reference check. More o
 
 For a job close to your last one, the summary, the skills line and the order of a few bullets are usually enough. For a different kind of role, rewrite the bullets in your last two jobs around the skills that carry over, and shorten the rest. If you find yourself changing every line, the posting may be too far from your experience.
 
+### What if you are overqualified or underqualified?
+
+Overqualified: lead with the hands-on work this job needs, not with the size of your last team. Shorten or group older senior roles. Keep your real titles and dates, and use the cover letter to say in one line why you want this job.
+
+Underqualified: show the closest thing you have done, including school, volunteer or side work, and say what it was. Name a course or certificate you have started as “in progress”. If a license or a degree is a legal requirement, wording won’t replace it.
+
 ### What should you check before you send it?
 
 - Read only the top third. Can a stranger tell which job you are applying for?
@@ -9969,6 +10101,16 @@ For a job close to your last one, the summary, the skills line and the order of 
 
 For a last look, grade the finished resume free. It scores the writing and layout out of 100 with no account.
 
+### By hand, with ChatGPT, or with ATSHack?
+
+- Way | Good for | Watch out for
+
+- By hand | One job you really want. It is free, and you know every line is true. | It takes the most time, and it is easy to skip on the tenth application.
+
+- ChatGPT | New wording for a bullet, if you write the instructions. | OpenAI says it can be confident and wrong. Compare every number, tool and date with your original. You also do the layout.
+
+- ATSHack | A finished PDF and Word file for one posting, in about 60 seconds, for $1. | It needs a resume to start from, and it won’t fill a gap you really have. Read it before you send it.
+
 ### How does ATSHack do it for you?
 
 - Upload your resume. A PDF or Word .docx file, or pasted text.
@@ -9978,6 +10120,10 @@ For a last look, grade the finished resume free. It scores the writing and layou
 - Pay $1 and check your email. A PDF and an editable Word file arrive in about 60 seconds, with an ATS gap report. No account and no subscription.
 
 ATSHack makes the same four moves shown above. It only uses what is already on your resume, and it will not invent a job, a date, a certification, a number or a skill. Applying to a lot of jobs? A 10-pack code is $5. Comparing tools first? See the best Jobscan alternatives and ATSHack vs Jobscan.
+
+### Tailored it and still no interviews?
+
+Then the resume may not be the problem. Look at the jobs you pick, how soon you apply, and the questions on the form. When a no is automatic, it is often tied to an answer there, such as a required license or work permit. Find where your applications stop.
 
 ### Questions
 
@@ -10703,6 +10849,8 @@ Enhancv is great if your priority is a polished, distinctive-looking resume that
 
 ### More comparisons
 
+- Resume tools you pay for once
+
 - 7 Jobscan alternatives compared
 
 - How much Jobscan costs
@@ -11247,6 +11395,8 @@ Rezi is a strong builder if you are creating a resume from zero and want a long-
 
 ### More comparisons
 
+- Resume tools you pay for once
+
 - 7 Jobscan alternatives compared
 
 - How much Jobscan costs
@@ -11717,6 +11867,8 @@ Zety suits someone starting from nothing who will finish within the trial and ca
 
 ### More comparisons
 
+- Resume tools you pay for once
+
 - 7 Jobscan alternatives compared
 
 - How much Jobscan costs
@@ -11805,6 +11957,22 @@ Workday also says candidates graded C or D might still be a fit, and that no gra
 
 What to do with that: find the required qualifications in the posting and make sure each one you meet is stated plainly on the page. By those definitions, one missing required item can be the difference between a B and a C.
 
+### Is there a Workday ATS resume checker?
+
+Not one that shows you what Workday or the employer sees. No outside tool can. You can check the three parts you control:
+
+- How it was read: the fields Workday fills in. If one is wrong, the layout is the likely cause, and a single column with clear dates is the usual fix.
+
+- How it is written: our free resume grader scores it from 0 to 100 with no sign up. It is our own score, not Workday’s.
+
+- What the job asks for: paste the Workday posting below. Add your resume to see which required skills it already names.
+
+Or choose a PDF or Word file
+
+Free, as often as you like. The check runs in your browser, so neither text is sent to us.
+
+This compares words only. It does not predict a HiredScore grade.
+
 ### 8 Workday ATS tips
 
 - Use one column. No tables, text boxes or sidebars.
@@ -11822,6 +11990,20 @@ What to do with that: find the required qualifications in the posting and make s
 - Read every field Workday filled in. A wrong title or date stays wrong until you fix it.
 
 - Keep the form and the resume the same, so nothing looks like a mistake.
+
+### How do you upload a resume to Workday?
+
+- Pick how to start. The form may offer Autofill with Resume, Apply Manually and Use My Last Application. Autofill fills in your jobs and education for you.
+
+- Fix My Experience. Check each job: title, employer, start and end date, and the description. Add any job or school it missed.
+
+- Attach the file here too. At some employers the My Experience page is the only place to add documents, so add your cover letter before you move on.
+
+- Fill every box. Do not write “see resume”. One college district says applications with that in them are treated as incomplete.
+
+- Read the review page, then submit. You may not be able to change anything afterward.
+
+Steps come from the applicant guides of Washington and Lee University and the South Orange County Community College District (April 2022), read December 29, 2026. Each employer sets up its own form, so yours may look different.
 
 ### What should you put in the Workday skills section?
 
@@ -12035,7 +12217,7 @@ Dates are a common place for fields to go wrong. Use one clear style for every r
 
 ### Formatting Workday actually likes
 
-Single column. No tables. No text boxes. No headers or footers (those are sometimes ignored entirely). Use Heading styles (H1 for your name, H2 for sections, H3 for job titles) only if exporting to PDF; in DOCX the styles are ignored anyway and the parser sees raw text.
+Single column. No tables. No text boxes. No headers or footers (those are sometimes ignored entirely).
 
 Standard section headers: Summary, Experience, Education, Skills, Certifications. Standard names are the safest; "Career Highlights" or "Engagement" as a header is unreliable.
 
@@ -12055,21 +12237,35 @@ Custom bullets (chevrons, arrows, em-dashes used as bullets): these can show up 
 
 Header/footer with name and contact info: some parsers ignore those regions, which means your contact info can disappear from the parsed application. Put name and contact in the document body.
 
+### What does your Workday application status mean?
+
+Each employer picks its own status names, so the same word can mean different things. Two that publish theirs:
+
+- Status and employer | What the employer says it means
+
+- In Progress University of Washington | HR has your application and is checking it against the minimum qualifications
+
+- Sent to dept University of Washington | HR has reviewed it and sent it to the hiring manager
+
+- Application Under Review City and County of Denver | First review of the application
+
+- Under Consideration City and County of Denver | You are interviewing and are a finalist
+
+- Not Selected Both | You are no longer being considered for this job
+
+Sources: University of Washington and Denver’s candidate guide (January 2020), read December 29, 2026. For any other employer, look for its own applicant guide. Do not read an interview into “Under Consideration” alone.
+
+Hearing nothing at all from many employers? See why you may not be getting interviews.
+
 ### How to tell a job runs on Workday
 
 Look at the application link. A job that runs on Workday usually has myworkdayjobs.com in the address. Which employers use it changes, and each one configures its own forms, so check the link instead of guessing from the company name.
 
 If the link says Workday, the advice above applies.
 
-### Is there a Workday ATS resume checker?
-
-The form is your best check. When Workday fills fields from your resume, read them before you submit. If a field is wrong, the layout is the likely cause, and a single column with clean dates is the usual fix.
-
-To test a resume without starting an application, run it through ATSHack’s free resume grader. It needs no sign up and scores your resume from 0 to 100. It is our own check, not Workday’s.
-
 ### Tailor a resume for a Workday role
 
-If the role is on Workday, the resume needs to be parser-clean and keyword-matched to the posting. ATSHack rewrites your existing resume against the specific posting and exports an ATS-safe PDF and Word file in 60 seconds.
+If the role is on Workday, the resume needs to be parser-clean and keyword-matched to the posting. ATSHack rewrites your existing resume for that posting, using only what is already on it, and emails you a PDF and a Word file in about 60 seconds.
 
 ### Guides to other applicant tracking systems
 
@@ -12097,6 +12293,14 @@ Not necessarily. But the parsed work history can come out garbled, which makes r
 
 Yes, and you should. Plain round bullets are fine. The advice to avoid "fancy formatting" means avoid tables and columns, not avoid bullets.
 
+##### Does Workday reject resumes automatically?
+
+An employer can turn down applications based on answers to its own questions, such as work authorization or a required license. A HiredScore grade is information for the recruiter: Workday says candidates graded C or D might still be a fit.
+
+##### Can I apply through Workday from another country?
+
+If the employer accepts applicants from your country, yes. Expect a question about work authorization and answer it truthfully. For the resume itself, see how to turn a CV into a US resume.
+
 ##### Is Workday an ATS?
 
 Workday is a larger HR and finance system, and its recruiting product works as an applicant tracking system. When a job link contains myworkdayjobs.com, your application goes through it.
@@ -12108,3 +12312,159 @@ Rewritten from what you have actually done. A PDF and a Word file by email in ab
 ### Your next application deserves its own resume.
 
 Bring your experience and the posting. $1 for a PDF and a Word file, in about 60 seconds.
+
+---
+
+## Why Am I Not Getting Interviews? Find Your Likely Reason
+
+Source: <https://www.atshack.com/blog/why-am-i-not-getting-interviews.html>
+
+Short answer: Look at where it stops. No replies at all usually points to the jobs you pick or a resume that does not match them. Rejections within minutes usually point to an answer on the form. If you get interviews and no offers, your resume is working and the interview needs practice. Answer five questions to see your most likely reason.
+
+### Find your likely reason
+
+Five questions, about a minute. It runs on this page only, and nothing you pick is saved or sent. It is a guide, not a diagnosis.
+
+### What you see and what it usually means
+
+- What you see | Most likely reason | First thing to fix
+
+- Silence after 20 or more applications | The jobs ask for things you do not have, or your resume does not show that you have them. | Count the must-haves you meet in your last five postings. If you meet most, fix the resume.
+
+- A no within minutes | An answer on the form, such as a license, location or right to work. | Read what the timing of a rejection tells you.
+
+- Recruiter calls that go nowhere | Pay, location, start date, or an answer that did not match your resume. | Check the pay range and location before you apply. Practice a one-minute answer to "tell me about yourself."
+
+- Interviews and no offer | The interview. Your resume already got you in. | Write down every question you were asked, then practice with common interview questions.
+
+- Fewer than 20 applications so far | Too early to tell. | Keep going with jobs that fit, and check your resume once now.
+
+### How many replies is normal?
+
+Fewer than you might expect. These numbers come from companies that sell hiring software, so they describe their own customers.
+
+- 4.3% of candidates were interviewed for US jobs in SmartRecruiters data from September 2023 to August 2024 (2025-2026 benchmarks, page 49).
+
+- 3.6% to 4.7% of applications led to an interview in Ashby’s report, which runs to March 2026. In 2021 it was about 7% to 8% (Ashby).
+
+- 244 applications per job in 2025, up from about 115 in 2022, at North American companies using Greenhouse (March 2026 benchmark, page 10).
+
+#### When does silence start to mean something?
+
+We did the math at 4.3%, as if every application had the same chance. Real chances differ from person to person, so use it as a rough ruler.
+
+- Applications sent | People who would get no interview by luck alone
+
+- 10 applications | About 64 in 100
+
+- 20 applications | About 42 in 100
+
+- 50 applications | About 11 in 100
+
+- 100 applications | About 1 in 100
+
+Ten silent applications prove almost nothing. Fifty are a sign to change something. At 100, stop sending the same thing.
+
+### The reasons, and how to fix each
+
+#### You send the same resume to every job
+
+Recruiters can search and filter by the words in the posting. In a 2020 survey for Harvard Business School, 88% of employers said qualified, high-skill candidates get screened out because they do not match the exact criteria in the job description (Hidden Workers, page 5). Use the posting’s own words for work you have done. Our guide shows how to tailor a resume to a job description.
+
+#### The jobs are the wrong level or place
+
+Mark each must-have in your last five postings with yes or no. If you say no to two or more in most of them, change what you apply for before you touch the resume. Do the same check for location and years of experience.
+
+#### Your resume lists duties and hides results
+
+"Responsible for inventory" names a duty. "Counted stock every week and cut missing items from 3% to 1%" shows what you did. That second line is an example, so use your own true numbers. Put the strongest one in the first third of page one.
+
+Grade my resume free
+
+You get a score out of 100 and your top problems in about 10 seconds, with no account. Employers never see the score.
+
+#### An answer on the form ends it
+
+Companies can set yes or no questions that reject an application. Answer truthfully and skip jobs where the honest answer is no. More in rejected but qualified.
+
+#### The job was old, or never going to be filled
+
+Greenhouse says 18% to 22% of the jobs posted on its platform in any given quarter are classed as ghost jobs, which it describes as positions advertised with no intent to hire (December 2024). You cannot see this from outside. Apply in the first few days, check that the job is on the company’s own site, and spend less time on old postings.
+
+### A two-week test: 20 good applications, one change
+
+- Pick 20 postings where you meet nearly every must-have. Ten a week is enough.
+
+- Change one thing: match the top third of your resume to each posting.
+
+- Write down the date, the job and any reply from a person, even a no.
+
+- Wait three weeks after the last one and count those replies. If there are none, change the kind of job next, then test again.
+
+Twenty is still a small test. By the math above, about 42 in 100 average applicants would get no interview from it. A real conversation is a good sign that the change is working.
+
+### If one of these is you
+
+- Laid off or with a gap: say it in one plain line with dates. See exact wording for resume gaps.
+
+- Little or no experience: use school, volunteer and informal work. See a full example.
+
+- Changing fields: describe your skills in the new field’s words. See career change resumes.
+
+- Applying from abroad: your CV may carry details US employers do not want. See the US resume format.
+
+- Overqualified or over 50: lead with the last 10 to 15 years and say in one line why you want this level of job.
+
+### Questions people ask
+
+##### I applied to 100 jobs and got no interviews. Is that normal?
+
+It is rare. If each application had the 4.3% average chance, about 1 person in 100 would get no interview from 100 applications. Look first at whether you meet the must-haves, then at a resume that is the same for every job.
+
+##### How many applications does it take to get one interview?
+
+At the 4.3% US average in the SmartRecruiters data, about 23. Your number depends on your field, your level and how well the jobs fit.
+
+##### How long should I wait to hear back?
+
+SmartRecruiters reports 6 days to review, 14 to interview and 35 to hire for US jobs. If you have heard nothing after three weeks, send one short follow-up and move on.
+
+##### Am I being rejected by a robot?
+
+Sometimes a form rejects you on an answer, such as a missing license, and that tends to come fast. Otherwise a person passed, or nobody opened your application.
+
+##### Should I hide old jobs to look less overqualified?
+
+You can shorten old jobs or leave off very early ones. Do not change dates or titles, because a background check can compare them.
+
+### Sources
+
+Opened December 29, 2026. The luck table is our own math from the 4.3% figure. Advice without a link is our own.
+
+- SmartRecruiters, Recruiting Benchmarks 2025-2026: US scorecard and method. Built on 89 million applications in 95 countries.
+
+- Ashby, Recruiter Productivity report: 109 million applications, January 2021 to March 2026.
+
+- Greenhouse, Benchmark Report, North America, March 2026: applications per job.
+
+- Greenhouse, State of Job Hunting, December 2024: ghost jobs.
+
+- Harvard Business School and Accenture, Hidden Workers (2021): the 88% figure.
+
+Related
+
+- Free resume grader
+
+- Rejected but qualified
+
+- Tailor a resume to a posting
+
+- Free keyword extractor
+
+- Follow-up email examples
+
+- Hottest jobs of 2027
+
+Test it on one good job.
+
+Paste your resume and the posting. Get a PDF and a Word file reworded for that job, from what you have actually done. $1, no account needed.

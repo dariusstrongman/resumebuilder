@@ -1084,3 +1084,6 @@ html.pm-open{overflow:hidden}
 .rz-roles>b+span{white-space:nowrap;font-size:12px;color:#4A4D52}
 .rz-roles>span+b{margin-top:4px}
 .rz-roles>span+b+span{margin-top:4px}
+/* PHONE_MENU_REACHABLE (12-29): the inline rule that shows "Account" once signed in (an id selector) beat the rule that hides it on small screens and
+   pushed the menu button off the page. "Account" is inside the menu there. */
+@media (max-width:1100px){.nav2 .nav2__act #navAuthLink{display:none}}

@@ -1,0 +1,3655 @@
+[
+{
+"id": 1,
+"field": "trades",
+"title": "HVAC Service Technician",
+"text": "Northwind Comfort Systems - HVAC Service Technician\n\nAbout us: Northwind Comfort Systems keeps homes in the Dayton area warm in winter and cool in summer. We are a family-owned shop with a safe, supportive crew.\n\nWhat you will do\n- Diagnose and repair residential furnaces, heat pumps and air conditioners\n- Perform refrigerant recovery and charging\n- Install thermostats and ductwork\n- Explain repair options to homeowners\n\nRequirements\n- EPA 608 certification\n- 3 years of HVAC field experience\n- Valid driver's license with a clean driving record\n- Ability to lift 60 lbs and work in attics and crawl spaces\n\nNice to have: NATE certification, brazing experience.\n\nPay $28 to $38 per hour plus overtime. On-call rotation one week in five. We are an equal opportunity employer.",
+"skills": [
+{
+"name": "furnaces",
+"level": "mentioned"
+},
+{
+"name": "heat pumps",
+"level": "mentioned"
+},
+{
+"name": "air conditioners",
+"level": "mentioned"
+},
+{
+"name": "refrigerant recovery",
+"level": "mentioned"
+},
+{
+"name": "thermostats",
+"level": "mentioned"
+},
+{
+"name": "ductwork",
+"level": "mentioned"
+},
+{
+"name": "EPA 608 certification",
+"level": "required"
+},
+{
+"name": "HVAC",
+"level": "required"
+},
+{
+"name": "NATE certification",
+"level": "preferred"
+},
+{
+"name": "brazing",
+"level": "preferred"
+}
+],
+"conditions": [
+"3 years of HVAC field experience",
+"Valid driver's license with a clean driving record",
+"lift 60 lbs",
+"On-call rotation one week in five"
+]
+},
+{
+"id": 2,
+"field": "nursing",
+"title": "Registered Nurse - Med/Surg",
+"text": "Mercy Ridge Medical Center is hiring a Registered Nurse for our 32-bed medical-surgical unit, night shift, 7p-7a, three 12-hour shifts a week. You will assess patients, administer medications, perform wound care, manage IV therapy and chart in Epic. A current RN license in Ohio and BLS from the American Heart Association are required, along with a BSN or an associate degree in nursing and one year of acute care experience. ACLS is a plus. You must be able to stand and walk for long periods and lift 50 pounds with assistance. Every other weekend is required. We offer a $5,000 sign-on bonus, tuition help, and a friendly team that will help you excel in this role. Offers depend on a background check and a drug test. Mercy Ridge is an equal opportunity employer.",
+"skills": [
+{
+"name": "RN license",
+"level": "required"
+},
+{
+"name": "BLS",
+"level": "required"
+},
+{
+"name": "BSN",
+"level": "required"
+},
+{
+"name": "associate degree in nursing",
+"level": "required"
+},
+{
+"name": "ACLS",
+"level": "preferred"
+},
+{
+"name": "medications",
+"level": "mentioned"
+},
+{
+"name": "wound care",
+"level": "mentioned"
+},
+{
+"name": "IV therapy",
+"level": "mentioned"
+},
+{
+"name": "Epic",
+"level": "mentioned"
+},
+{
+"name": "acute care",
+"level": "required"
+}
+],
+"conditions": [
+"one year of acute care experience",
+"stand and walk for long periods",
+"lift 50 pounds",
+"Every other weekend",
+"background check",
+"drug test",
+"three 12-hour shifts a week"
+]
+},
+{
+"id": 3,
+"field": "retail",
+"title": "Sales Associate - Home Goods",
+"text": "Maple & Birch Home is looking for a Sales Associate for our busy Tulsa store!! You will greet customers, run the register, restock shelves, build seasonal displays and keep the floor safe and tidy. Must be comfortable with POS systems and have basic cash handling skills. Spanish is a plus. Experience with visual merchandising or planogram resets is nice to have. Must be 18 or older, able to stand for 8 hours and lift 25 lbs. Weekends and holidays required. Pay is $15-$17/hr, 20% employee discount, flexible scheduling. Maple & Birch is an equal opportunity employer and a drug-free workplace.",
+"skills": [
+{
+"name": "register",
+"level": "mentioned"
+},
+{
+"name": "restock shelves",
+"level": "mentioned"
+},
+{
+"name": "seasonal displays",
+"level": "mentioned"
+},
+{
+"name": "POS systems",
+"level": "required"
+},
+{
+"name": "cash handling",
+"level": "required"
+},
+{
+"name": "Spanish",
+"level": "preferred"
+},
+{
+"name": "visual merchandising",
+"level": "preferred"
+},
+{
+"name": "planogram resets",
+"level": "preferred"
+}
+],
+"conditions": [
+"18 or older",
+"stand for 8 hours",
+"lift 25 lbs",
+"Weekends and holidays required"
+]
+},
+{
+"id": 4,
+"field": "warehouse",
+"title": "Forklift Operator - Second Shift",
+"text": "Gateway Distribution Co.\nSecond shift, 2:00 PM - 10:30 PM, Monday to Friday\n\nResponsibilities:\n* Operate sit-down and stand-up forklifts and pallet jacks\n* Load and unload trailers\n* Scan inbound freight with RF scanners\n* Perform cycle counts and inventory management tasks\n* Keep aisles clear and lead safety huddles when asked\n\nQualifications:\n* Current forklift certification\n* 1 year of warehouse experience\n* Comfortable with a WMS\n* Ability to lift 50 lbs repeatedly\n* High school diploma or GED\n\nPreferred: reach truck experience, OSHA 10 card.\n\n$19.50/hr with a shift differential. Mandatory overtime during peak. Pre-employment drug test and background check.",
+"skills": [
+{
+"name": "sit-down and stand-up forklifts",
+"level": "mentioned"
+},
+{
+"name": "pallet jacks",
+"level": "mentioned"
+},
+{
+"name": "load and unload trailers",
+"level": "mentioned"
+},
+{
+"name": "RF scanners",
+"level": "mentioned"
+},
+{
+"name": "cycle counts",
+"level": "mentioned"
+},
+{
+"name": "inventory management",
+"level": "mentioned"
+},
+{
+"name": "forklift certification",
+"level": "required"
+},
+{
+"name": "WMS",
+"level": "required"
+},
+{
+"name": "reach truck",
+"level": "preferred"
+},
+{
+"name": "OSHA 10 card",
+"level": "preferred"
+}
+],
+"conditions": [
+"Second shift",
+"1 year of warehouse experience",
+"lift 50 lbs",
+"High school diploma or GED",
+"Mandatory overtime",
+"drug test",
+"background check"
+]
+},
+{
+"id": 5,
+"field": "office",
+"title": "Administrative Assistant",
+"text": "Our law-adjacent consulting firm, Harbor & Finch Advisory, needs a full-time administrative assistant. Duties: answer phones, schedule meetings, book travel, prepare expense reports, maintain filing systems, and draft correspondence. You should know Microsoft Outlook, Word and Excel well and be able to type 55 words per minute. QuickBooks experience is a plus. We need someone with a high school diploma and two years of office experience. Hours are 8 to 5, Monday through Friday, no weekends. Salary $42,000 to $48,000, health insurance, 401(k) match, 15 days paid time off. Candidates must pass a background check.",
+"skills": [
+{
+"name": "answer phones",
+"level": "mentioned"
+},
+{
+"name": "schedule meetings",
+"level": "mentioned"
+},
+{
+"name": "book travel",
+"level": "mentioned"
+},
+{
+"name": "expense reports",
+"level": "mentioned"
+},
+{
+"name": "filing systems",
+"level": "mentioned"
+},
+{
+"name": "Microsoft Outlook, Word and Excel",
+"level": "required"
+},
+{
+"name": "type 55 words per minute",
+"level": "required"
+},
+{
+"name": "QuickBooks",
+"level": "preferred"
+}
+],
+"conditions": [
+"high school diploma",
+"two years of office experience",
+"8 to 5, Monday through Friday",
+"background check"
+]
+},
+{
+"id": 6,
+"field": "it",
+"title": "Help Desk Technician (Tier 1)",
+"text": "Cedar Valley Logistics IT is hiring a Tier 1 Help Desk Technician.\n\nRequirements: CompTIA A+, Windows 11 and Active Directory administration, password resets, ticketing in ServiceNow, and basic networking (DHCP, DNS, VPN). Must have 1 year of IT support experience. Associate degree in IT or equivalent experience.\n\nPreferred: Microsoft 365 administration, Intune, CompTIA Network+.\n\nYou will troubleshoot hardware and software issues, image laptops, set up new hires and escalate hard problems to Tier 2. Occasional after-hours patching, one weekend a month on call. Hybrid, 3 days on site. Pay $24-$29/hr. We are an equal opportunity employer and we protect the safe handling of customer data.",
+"skills": [
+{
+"name": "CompTIA A+",
+"level": "required"
+},
+{
+"name": "Windows 11",
+"level": "required"
+},
+{
+"name": "Active Directory",
+"level": "required"
+},
+{
+"name": "password resets",
+"level": "required"
+},
+{
+"name": "ServiceNow",
+"level": "required"
+},
+{
+"name": "DHCP, DNS, VPN",
+"level": "required"
+},
+{
+"name": "Microsoft 365",
+"level": "preferred"
+},
+{
+"name": "Intune",
+"level": "preferred"
+},
+{
+"name": "CompTIA Network+",
+"level": "preferred"
+},
+{
+"name": "image laptops",
+"level": "mentioned"
+}
+],
+"conditions": [
+"1 year of IT support experience",
+"Associate degree in IT",
+"one weekend a month on call",
+"after-hours patching"
+]
+},
+{
+"id": 7,
+"field": "teaching",
+"title": "Lead Preschool Teacher",
+"text": "Little Acorn Learning Center is looking for a lead teacher for our 4-year-old classroom. Lead lesson planning, run circle time, track developmental milestones and share daily updates with families. Requirements: Associate degree in early childhood education or a CDA credential, 2 years of childcare experience, current CPR and First Aid certification, and a clean background check, including fingerprinting. Knowledge of state licensing ratios and Creative Curriculum is helpful. Bilingual English and Spanish preferred. Must be able to lift 40 pounds, sit on the floor and keep up with active kids. Hours 7:30 to 4:00, Monday to Friday. Paid training, health benefits and a warm, caring team.",
+"skills": [
+{
+"name": "lesson planning",
+"level": "mentioned"
+},
+{
+"name": "circle time",
+"level": "mentioned"
+},
+{
+"name": "developmental milestones",
+"level": "mentioned"
+},
+{
+"name": "early childhood education",
+"level": "required"
+},
+{
+"name": "CDA credential",
+"level": "required"
+},
+{
+"name": "CPR",
+"level": "required"
+},
+{
+"name": "First Aid certification",
+"level": "required"
+},
+{
+"name": "state licensing ratios",
+"level": "preferred"
+},
+{
+"name": "Creative Curriculum",
+"level": "preferred"
+},
+{
+"name": "English and Spanish",
+"level": "preferred"
+}
+],
+"conditions": [
+"Associate degree",
+"2 years of childcare experience",
+"background check",
+"fingerprinting",
+"lift 40 pounds",
+"7:30 to 4:00, Monday to Friday"
+]
+},
+{
+"id": 8,
+"field": "driving",
+"title": "CDL Class A Regional Driver",
+"text": "Redline Freight Carriers needs regional CDL Class A drivers. Home every weekend. Pay is 62 cents per mile with weekly settlements, plus a $3,000 sign-on bonus.\n\nYou must have: a valid CDL Class A, a doubles/triples or tanker endorsement is a plus, 2 years of tractor-trailer experience, a clean MVR with no major violations in 3 years, DOT medical card. Experience with ELD logging, pre-trip inspections and hazmat is welcome. You will haul dry van freight across the Southeast, load-secure cargo and keep logs current. Must pass a DOT drug screen and background check. Minimum age 23. No touch freight on most loads. Equal opportunity employer.",
+"skills": [
+{
+"name": "CDL Class A",
+"level": "required"
+},
+{
+"name": "doubles/triples",
+"level": "preferred"
+},
+{
+"name": "tanker endorsement",
+"level": "preferred"
+},
+{
+"name": "tractor-trailer",
+"level": "required"
+},
+{
+"name": "DOT medical card",
+"level": "required"
+},
+{
+"name": "ELD logging",
+"level": "preferred"
+},
+{
+"name": "pre-trip inspections",
+"level": "preferred"
+},
+{
+"name": "hazmat",
+"level": "preferred"
+},
+{
+"name": "dry van",
+"level": "mentioned"
+}
+],
+"conditions": [
+"2 years of tractor-trailer experience",
+"clean MVR with no major violations in 3 years",
+"drug screen",
+"background check",
+"Minimum age 23",
+"Home every weekend"
+]
+},
+{
+"id": 9,
+"field": "food",
+"title": "Line Cook",
+"text": "BISTRO 44 is hiring LINE COOKS - evenings and weekends!!!\n\nWhat we need:\n- grill and saute station experience\n- knife skills\n- ability to follow recipes and prep lists\n- ServSafe Food Handler card (we'll pay for it if you don't have one)\n- 1 year in a fast kitchen\n\nYou will prep vegetables, break down proteins, run the flat-top, plate dishes to spec, label and date everything and keep the line clean and safe. Weekend and holiday shifts are a must. Must be able to lift 40 lbs and stand for 8 hours in a hot kitchen. $18 to $22/hour plus tips pool, free staff meals. Equal opportunity employer.",
+"skills": [
+{
+"name": "grill and saute",
+"level": "required"
+},
+{
+"name": "knife skills",
+"level": "required"
+},
+{
+"name": "recipes",
+"level": "required"
+},
+{
+"name": "prep lists",
+"level": "required"
+},
+{
+"name": "ServSafe Food Handler card",
+"level": "required"
+},
+{
+"name": "break down proteins",
+"level": "mentioned"
+},
+{
+"name": "flat-top",
+"level": "mentioned"
+},
+{
+"name": "plate dishes",
+"level": "mentioned"
+},
+{
+"name": "label and date",
+"level": "mentioned"
+}
+],
+"conditions": [
+"1 year in a fast kitchen",
+"Weekend and holiday shifts",
+"lift 40 lbs",
+"stand for 8 hours"
+]
+},
+{
+"id": 10,
+"field": "finance",
+"title": "Accounts Payable Specialist",
+"text": "Summit Peak Manufacturing seeks an Accounts Payable Specialist to join our finance team in Denver. You will process vendor invoices, match purchase orders, run weekly payment batches, reconcile vendor statements, and help with month-end close. Required: 2 years of accounts payable experience, strong Excel skills (VLOOKUP, pivot tables), and experience with an ERP such as NetSuite or SAP. Associate or bachelor's degree in accounting or finance preferred. Knowledge of 1099 reporting and three-way match is a plus. This role will not lead others but you will lead small cleanup projects. Monday to Friday, with extra hours at quarter end. Salary $52,000-$60,000, bonus, 401(k).",
+"skills": [
+{
+"name": "vendor invoices",
+"level": "mentioned"
+},
+{
+"name": "purchase orders",
+"level": "mentioned"
+},
+{
+"name": "payment batches",
+"level": "mentioned"
+},
+{
+"name": "reconcile vendor statements",
+"level": "mentioned"
+},
+{
+"name": "month-end close",
+"level": "mentioned"
+},
+{
+"name": "accounts payable",
+"level": "required"
+},
+{
+"name": "Excel",
+"level": "required"
+},
+{
+"name": "VLOOKUP, pivot tables",
+"level": "required"
+},
+{
+"name": "NetSuite or SAP",
+"level": "required"
+},
+{
+"name": "1099 reporting",
+"level": "preferred"
+},
+{
+"name": "three-way match",
+"level": "preferred"
+}
+],
+"conditions": [
+"2 years of accounts payable experience",
+"bachelor's degree in accounting or finance",
+"extra hours at quarter end"
+]
+},
+{
+"id": 11,
+"field": "trades",
+"title": "Journeyman Electrician",
+"text": "Brightline Electric is hiring a journeyman electrician for commercial tenant build-outs around Phoenix. You will pull wire, bend conduit, install panels, lighting and receptacles, and read blueprints to lay out circuits. Troubleshooting and service calls are part of the week. You need a journeyman electrician license in Arizona, 4 years of commercial experience, working knowledge of the NEC, and your own hand tools. OSHA 30 is a plus, and so is experience with fire alarm systems. A valid driver's license is required because you will drive a company van. We work Monday to Friday, with occasional Saturday work. Climbing ladders and lifting 70 lbs is part of the job. Pay $34-$45 an hour based on experience. Safe jobsites, paid training, equal opportunity employer.",
+"skills": [
+{
+"name": "pull wire",
+"level": "mentioned"
+},
+{
+"name": "bend conduit",
+"level": "mentioned"
+},
+{
+"name": "panels",
+"level": "mentioned"
+},
+{
+"name": "lighting and receptacles",
+"level": "mentioned"
+},
+{
+"name": "blueprints",
+"level": "mentioned"
+},
+{
+"name": "journeyman electrician license",
+"level": "required"
+},
+{
+"name": "NEC",
+"level": "required"
+},
+{
+"name": "OSHA 30",
+"level": "preferred"
+},
+{
+"name": "fire alarm systems",
+"level": "preferred"
+},
+{
+"name": "service calls",
+"level": "mentioned"
+}
+],
+"conditions": [
+"4 years of commercial experience",
+"valid driver's license",
+"occasional Saturday work",
+"lifting 70 lbs"
+]
+},
+{
+"id": 12,
+"field": "nursing",
+"title": "Certified Nursing Assistant",
+"text": "CNA - Sunrise Gardens Senior Living\n\nSunrise Gardens is a 90-bed assisted living community. Join a caring team!\n\nDuties\n- Help residents with bathing, dressing and toileting\n- Take vital signs and record them\n- Transfer residents using gait belts and mechanical lifts\n- Assist with meals and feeding\n\nMust have\n- Active state CNA certification\n- BLS or CPR card\n- Ability to lift and turn residents, stand on your feet all shift\n- Patience and a kind attitude\n\nPreferred: dementia care training, Spanish.\n\nShifts: days, evenings and weekends available. Minimum age 18. TB test, background check and drug screen required. $17.50 - $20.00/hr. EEO.",
+"skills": [
+{
+"name": "bathing, dressing and toileting",
+"level": "mentioned"
+},
+{
+"name": "vital signs",
+"level": "mentioned"
+},
+{
+"name": "gait belts and mechanical lifts",
+"level": "mentioned"
+},
+{
+"name": "feeding",
+"level": "mentioned"
+},
+{
+"name": "CNA certification",
+"level": "required"
+},
+{
+"name": "BLS or CPR",
+"level": "required"
+},
+{
+"name": "dementia care",
+"level": "preferred"
+},
+{
+"name": "Spanish",
+"level": "preferred"
+}
+],
+"conditions": [
+"Minimum age 18",
+"TB test",
+"background check",
+"drug screen",
+"weekends",
+"stand on your feet all shift"
+]
+},
+{
+"id": 13,
+"field": "retail",
+"title": "Cashier and Visual Merchandiser",
+"text": "We are Pinecone Outfitters, a small chain of outdoor gear stores in Boise. Seasonal Cashier / Visual Merchandiser wanted. Ring up sales, process returns, count the till, and help set mannequins and window displays each season. You need one year of retail experience, comfort with Square POS, and decent math. Knowledge of camping, hiking or fishing gear helps you excel in this role, and so does Adobe Photoshop for signage. Open availability including nights, weekends and holidays. Lift up to 30 pounds. Background check. $14 to $16 an hour plus commission. We lead with respect for our crew.",
+"skills": [
+{
+"name": "ring up sales",
+"level": "mentioned"
+},
+{
+"name": "process returns",
+"level": "mentioned"
+},
+{
+"name": "count the till",
+"level": "mentioned"
+},
+{
+"name": "mannequins",
+"level": "mentioned"
+},
+{
+"name": "window displays",
+"level": "mentioned"
+},
+{
+"name": "Square POS",
+"level": "required"
+},
+{
+"name": "camping, hiking or fishing gear",
+"level": "preferred"
+},
+{
+"name": "Adobe Photoshop",
+"level": "preferred"
+}
+],
+"conditions": [
+"one year of retail experience",
+"nights, weekends and holidays",
+"30 pounds",
+"Background check"
+]
+},
+{
+"id": 14,
+"field": "warehouse",
+"title": "Order Picker / Packer",
+"text": "Order Picker / Packer - Brightwater Fulfillment\n\nBrightwater ships housewares for online sellers, and we need dependable pickers and packers on day shift.\n\n- Pick orders from a pick list or handheld scanner\n- Pack boxes, apply labels, seal cartons\n- Use a pallet jack and stretch wrap pallets\n- Keep inventory counts accurate\n- Meet daily rate targets\n\nWe want: 6 months warehouse or fulfillment experience, basic computer skills, ability to stand all day and lift 35 lbs. No degree needed. Forklift license a plus. Must be 18+. Overtime in November and December. Weekly pay, $17/hr.",
+"skills": [
+{
+"name": "pick orders",
+"level": "mentioned"
+},
+{
+"name": "handheld scanner",
+"level": "mentioned"
+},
+{
+"name": "pack boxes",
+"level": "mentioned"
+},
+{
+"name": "apply labels",
+"level": "mentioned"
+},
+{
+"name": "pallet jack",
+"level": "mentioned"
+},
+{
+"name": "stretch wrap pallets",
+"level": "mentioned"
+},
+{
+"name": "inventory counts",
+"level": "mentioned"
+},
+{
+"name": "fulfillment",
+"level": "required"
+},
+{
+"name": "Forklift license",
+"level": "preferred"
+}
+],
+"conditions": [
+"6 months warehouse or fulfillment experience",
+"stand all day",
+"lift 35 lbs",
+"18+",
+"Overtime in November and December"
+]
+},
+{
+"id": 15,
+"field": "office",
+"title": "Front Desk Receptionist",
+"text": "Receptionist needed at Lakeshore Dental Group. You will welcome patients, answer a multi-line phone, verify insurance, schedule appointments in Dentrix and collect copays. Requirements: 1 year front desk or medical office experience, Dentrix or similar practice software, friendly voice, typing 40 wpm. Bilingual Spanish and English strongly preferred. HIPAA training will be provided. Hours Tuesday through Saturday 8-5. Salary $18-$21 per hour. Health, dental, PTO.",
+"skills": [
+{
+"name": "welcome patients",
+"level": "mentioned"
+},
+{
+"name": "multi-line phone",
+"level": "mentioned"
+},
+{
+"name": "verify insurance",
+"level": "mentioned"
+},
+{
+"name": "schedule appointments",
+"level": "mentioned"
+},
+{
+"name": "Dentrix",
+"level": "required"
+},
+{
+"name": "copays",
+"level": "mentioned"
+},
+{
+"name": "front desk",
+"level": "required"
+},
+{
+"name": "Spanish and English",
+"level": "preferred"
+},
+{
+"name": "HIPAA",
+"level": "mentioned"
+},
+{
+"name": "typing 40 wpm",
+"level": "required"
+}
+],
+"conditions": [
+"1 year front desk or medical office experience",
+"Tuesday through Saturday 8-5"
+]
+},
+{
+"id": 16,
+"field": "it",
+"title": "Network Administrator",
+"text": "Ironclad Managed Services is looking for a Network Administrator to support about 40 small business clients.\n\nRequirements:\n- 4+ years administering Cisco and Meraki networks\n- Firewall configuration (Fortinet, SonicWall)\n- VLANs, routing, site-to-site VPN\n- CCNA required; CompTIA Security+ preferred\n- Experience with Windows Server and VMware\n- Scripting in PowerShell or Python is a plus\n\nYou will monitor uptime, lead migrations, patch devices, document changes in IT Glue and take part in an on-call rotation (one week in four). Some travel to client sites, up to 20%. Bachelor's degree or equal experience. Background check required. $78,000 - $95,000.",
+"skills": [
+{
+"name": "Cisco and Meraki networks",
+"level": "required"
+},
+{
+"name": "Firewall configuration",
+"level": "required"
+},
+{
+"name": "Fortinet, SonicWall",
+"level": "required"
+},
+{
+"name": "VLANs",
+"level": "required"
+},
+{
+"name": "site-to-site VPN",
+"level": "required"
+},
+{
+"name": "CCNA",
+"level": "required"
+},
+{
+"name": "CompTIA Security+",
+"level": "preferred"
+},
+{
+"name": "Windows Server",
+"level": "required"
+},
+{
+"name": "VMware",
+"level": "required"
+},
+{
+"name": "PowerShell or Python",
+"level": "preferred"
+},
+{
+"name": "IT Glue",
+"level": "mentioned"
+},
+{
+"name": "patch devices",
+"level": "mentioned"
+}
+],
+"conditions": [
+"4+ years",
+"on-call rotation (one week in four)",
+"travel to client sites, up to 20%",
+"Bachelor's degree",
+"Background check"
+]
+},
+{
+"id": 17,
+"field": "teaching",
+"title": "Substitute Teacher and Tutor",
+"text": "Oakmont School District is building its sub pool for grades K-12. Subs follow lesson plans, take attendance, manage classroom behavior and leave notes for the teacher. Required: a state substitute teaching permit or teaching license, or 60 college credit hours, plus a cleared fingerprint background check and TB screening. Experience tutoring math or reading is helpful, as is Google Classroom and Canvas. Special education aides and bilingual candidates are encouraged to apply. You choose your days. Pay $120 per day; $150 for long-term assignments. Candidates must be able to stand, walk and supervise students during recess duty.",
+"skills": [
+{
+"name": "lesson plans",
+"level": "mentioned"
+},
+{
+"name": "take attendance",
+"level": "mentioned"
+},
+{
+"name": "classroom behavior",
+"level": "mentioned"
+},
+{
+"name": "substitute teaching permit",
+"level": "required"
+},
+{
+"name": "teaching license",
+"level": "required"
+},
+{
+"name": "tutoring math or reading",
+"level": "preferred"
+},
+{
+"name": "Google Classroom and Canvas",
+"level": "preferred"
+}
+],
+"conditions": [
+"60 college credit hours",
+"fingerprint background check",
+"TB screening",
+"stand, walk and supervise students"
+]
+},
+{
+"id": 18,
+"field": "driving",
+"title": "Local Delivery Driver",
+"text": "Quick Fern Courier needs local delivery drivers with their own SUV or van. Deliver parcels and small furniture in the Austin area, 8-hour shifts, five days a week. Use our Android driver app for routing and proof of delivery. Requirements: valid Texas driver's license, clean driving record for the past 3 years, proof of insurance, 21 or older, smartphone. Must lift 50 lbs and handle stairs. Experience with Amazon Flex, DoorDash or similar is a plus. Pass a background check and drug test. Weekends rotate. Pay $20 an hour plus mileage. We care about safe driving first.",
+"skills": [
+{
+"name": "Deliver parcels",
+"level": "mentioned"
+},
+{
+"name": "small furniture",
+"level": "mentioned"
+},
+{
+"name": "driver app",
+"level": "mentioned"
+},
+{
+"name": "routing",
+"level": "mentioned"
+},
+{
+"name": "proof of delivery",
+"level": "mentioned"
+},
+{
+"name": "Amazon Flex",
+"level": "preferred"
+},
+{
+"name": "DoorDash",
+"level": "preferred"
+}
+],
+"conditions": [
+"valid Texas driver's license",
+"clean driving record for the past 3 years",
+"21 or older",
+"lift 50 lbs",
+"background check",
+"drug test",
+"Weekends rotate"
+]
+},
+{
+"id": 19,
+"field": "food",
+"title": "Bartender / Server",
+"text": "Copper Kettle Tavern - Server / Bartender (full or part time). We are a busy gastropub with 24 taps and a scratch kitchen. Responsibilities: take orders and ring them into Toast, pour draft beer, mix classic cocktails, run food, close out checks, cut limes and stock the bar. Must have: TABC alcohol seller-server certification (or be willing to get one in 30 days), 1 year of bar or serving experience, and a good memory for specials. Knowledge of craft beer and wine pairings is a plus. Evenings, weekends and holidays. Must be 21+. Wages $5 plus tips, which average $28 an hour. Staff meal each shift.",
+"skills": [
+{
+"name": "Toast",
+"level": "mentioned"
+},
+{
+"name": "draft beer",
+"level": "mentioned"
+},
+{
+"name": "cocktails",
+"level": "mentioned"
+},
+{
+"name": "TABC alcohol seller-server certification",
+"level": "required"
+},
+{
+"name": "craft beer",
+"level": "preferred"
+},
+{
+"name": "wine pairings",
+"level": "preferred"
+},
+{
+"name": "bar or serving",
+"level": "required"
+},
+{
+"name": "close out checks",
+"level": "mentioned"
+},
+{
+"name": "stock the bar",
+"level": "mentioned"
+}
+],
+"conditions": [
+"1 year",
+"Evenings, weekends and holidays",
+"21+"
+]
+},
+{
+"id": 20,
+"field": "finance",
+"title": "Bookkeeper",
+"text": "Part-time bookkeeper for a three-person landscaping company in Madison. About 20 hours a week, schedule is flexible. You will enter bills, send customer invoices, reconcile bank and credit card accounts, run payroll in Gusto, prepare sales tax filings and give the owner a clean monthly profit and loss statement. We use QuickBooks Online. We prefer someone with an associate degree in accounting and 3 years of bookkeeping experience. Experience with job costing is nice to have. Must be trustworthy with money and pass a credit and background check. $26 to $32 per hour.",
+"skills": [
+{
+"name": "enter bills",
+"level": "mentioned"
+},
+{
+"name": "customer invoices",
+"level": "mentioned"
+},
+{
+"name": "reconcile bank and credit card accounts",
+"level": "mentioned"
+},
+{
+"name": "payroll",
+"level": "mentioned"
+},
+{
+"name": "Gusto",
+"level": "mentioned"
+},
+{
+"name": "sales tax filings",
+"level": "mentioned"
+},
+{
+"name": "profit and loss statement",
+"level": "mentioned"
+},
+{
+"name": "QuickBooks Online",
+"level": "required"
+},
+{
+"name": "job costing",
+"level": "preferred"
+},
+{
+"name": "bookkeeping",
+"level": "required"
+}
+],
+"conditions": [
+"associate degree in accounting",
+"3 years of bookkeeping experience",
+"20 hours a week",
+"credit and background check"
+]
+},
+{
+"id": 21,
+"field": "trades",
+"title": "Residential Plumber",
+"text": "Clearwater Plumbing & Drain, Tacoma WA. We need a residential service plumber. Day to day you will repair leaks, replace water heaters, clear drains with a sewer machine, install fixtures and garbage disposals, and run PEX and copper supply lines. Washington journey-level plumber license strongly preferred; apprentices with 2 years of experience will be considered. Must have a clean driver's license and be comfortable talking with homeowners. Camera inspection and hydro jetting experience are a plus. Required: ability to crawl, kneel and carry 75 lbs, and to take after-hours calls every fourth week. Company truck, tools allowance, medical, 401(k). Drug test required.",
+"skills": [
+{
+"name": "repair leaks",
+"level": "mentioned"
+},
+{
+"name": "water heaters",
+"level": "mentioned"
+},
+{
+"name": "sewer machine",
+"level": "mentioned"
+},
+{
+"name": "fixtures",
+"level": "mentioned"
+},
+{
+"name": "garbage disposals",
+"level": "mentioned"
+},
+{
+"name": "PEX and copper supply lines",
+"level": "mentioned"
+},
+{
+"name": "journey-level plumber license",
+"level": "preferred"
+},
+{
+"name": "camera inspection",
+"level": "preferred"
+},
+{
+"name": "hydro jetting",
+"level": "preferred"
+}
+],
+"conditions": [
+"2 years of experience",
+"clean driver's license",
+"carry 75 lbs",
+"after-hours calls every fourth week",
+"Drug test"
+]
+},
+{
+"id": 22,
+"field": "nursing",
+"title": "Medical Assistant",
+"text": "Medical Assistant - Riverbend Family Clinic\n\nRooming patients, taking vitals, giving injections, drawing blood, EKGs, updating charts in eClinicalWorks, refilling prescriptions per provider orders, and cleaning exam rooms.\n\nQualifications:\nCMA (AAMA) or RMA credential; phlebotomy skills; 1 year clinic experience; current BLS card; Spanish speaking a big plus; EHR experience.\n\nMonday-Friday 7:30-4:30, no nights, no weekends. Must lift 30 lbs. Immunization records and a background check are required. $20-$24 per hour, benefits after 60 days. Riverbend is an equal opportunity employer and a smoke-free campus.",
+"skills": [
+{
+"name": "taking vitals",
+"level": "mentioned"
+},
+{
+"name": "giving injections",
+"level": "mentioned"
+},
+{
+"name": "drawing blood",
+"level": "mentioned"
+},
+{
+"name": "EKGs",
+"level": "mentioned"
+},
+{
+"name": "eClinicalWorks",
+"level": "mentioned"
+},
+{
+"name": "refilling prescriptions",
+"level": "mentioned"
+},
+{
+"name": "CMA (AAMA)",
+"level": "required"
+},
+{
+"name": "RMA",
+"level": "required"
+},
+{
+"name": "phlebotomy",
+"level": "required"
+},
+{
+"name": "BLS",
+"level": "required"
+},
+{
+"name": "Spanish",
+"level": "preferred"
+},
+{
+"name": "EHR",
+"level": "required"
+}
+],
+"conditions": [
+"1 year clinic experience",
+"Monday-Friday 7:30-4:30",
+"lift 30 lbs",
+"Immunization records",
+"background check"
+]
+},
+{
+"id": 23,
+"field": "retail",
+"title": "Store Manager - Specialty Grocery",
+"text": "Greenfield Market is hiring a Store Manager for our new specialty grocery in Raleigh. You will lead a team of 25, manage the P&L, order inventory, control shrink, set the weekly schedule, run payroll approvals, and keep the store safe and inspection-ready. Requirements: 3+ years of retail or grocery management, strong budgeting and merchandising skills, working knowledge of food safety and ServSafe Manager (or willingness to earn it), and Microsoft Excel. A bachelor's degree is preferred. Must work nights, weekends and holidays as the business needs, and be able to lift 40 lbs. Salary $62,000-$72,000 plus quarterly bonus.",
+"skills": [
+{
+"name": "P&L",
+"level": "mentioned"
+},
+{
+"name": "order inventory",
+"level": "mentioned"
+},
+{
+"name": "shrink",
+"level": "mentioned"
+},
+{
+"name": "schedule",
+"level": "mentioned"
+},
+{
+"name": "payroll approvals",
+"level": "mentioned"
+},
+{
+"name": "budgeting",
+"level": "required"
+},
+{
+"name": "merchandising",
+"level": "required"
+},
+{
+"name": "food safety",
+"level": "required"
+},
+{
+"name": "ServSafe Manager",
+"level": "required"
+},
+{
+"name": "Microsoft Excel",
+"level": "required"
+}
+],
+"conditions": [
+"3+ years of retail or grocery management",
+"bachelor's degree",
+"nights, weekends and holidays",
+"lift 40 lbs"
+]
+},
+{
+"id": 24,
+"field": "warehouse",
+"title": "Shipping and Receiving Clerk",
+"text": "Shipping & Receiving Clerk - Delta Tool & Die (first shift, 6 AM to 2:30 PM). You'll check in deliveries against purchase orders, inspect for damage, enter receipts in SAP, build outbound pallets, print bills of lading and book LTL carriers. Must have 2 years of shipping or receiving experience, good math, and basic Microsoft Office. Forklift certification required (sit-down). Preference to those with hazmat shipping training or experience with FedEx and UPS Ship Manager. Lifting up to 50 lbs. Steel-toed boots required. We pay $21.00 an hour plus profit sharing. Random drug screening. Equal opportunity employer.",
+"skills": [
+{
+"name": "check in deliveries",
+"level": "mentioned"
+},
+{
+"name": "purchase orders",
+"level": "mentioned"
+},
+{
+"name": "SAP",
+"level": "mentioned"
+},
+{
+"name": "outbound pallets",
+"level": "mentioned"
+},
+{
+"name": "bills of lading",
+"level": "mentioned"
+},
+{
+"name": "LTL carriers",
+"level": "mentioned"
+},
+{
+"name": "Microsoft Office",
+"level": "required"
+},
+{
+"name": "Forklift certification",
+"level": "required"
+},
+{
+"name": "hazmat shipping",
+"level": "preferred"
+},
+{
+"name": "UPS Ship Manager",
+"level": "preferred"
+}
+],
+"conditions": [
+"first shift, 6 AM to 2:30 PM",
+"2 years of shipping or receiving experience",
+"lifting up to 50 lbs",
+"drug screening"
+]
+},
+{
+"id": 25,
+"field": "office",
+"title": "Office Manager",
+"text": "Office Manager wanted for a growing architecture studio in Portland (12 people). Manage vendors and office supplies, coordinate with our landlord, onboard new hires, track timesheets in Harvest, handle accounts payable and receivable, organize client events and keep our calendar, Google Workspace and Slack tidy. Experience with HR basics and benefits enrollment is helpful. You need 3 years in an office manager or executive assistant role, an associate or bachelor's degree, and excellent Excel and Google Sheets skills. Bonus: knowledge of Bluebeam or AutoCAD. In-office, Monday to Friday. $60,000-$70,000. We are an equal opportunity employer and welcome all.",
+"skills": [
+{
+"name": "vendors",
+"level": "mentioned"
+},
+{
+"name": "office supplies",
+"level": "mentioned"
+},
+{
+"name": "onboard new hires",
+"level": "mentioned"
+},
+{
+"name": "timesheets",
+"level": "mentioned"
+},
+{
+"name": "Harvest",
+"level": "mentioned"
+},
+{
+"name": "accounts payable and receivable",
+"level": "mentioned"
+},
+{
+"name": "Google Workspace",
+"level": "mentioned"
+},
+{
+"name": "Slack",
+"level": "mentioned"
+},
+{
+"name": "HR basics",
+"level": "preferred"
+},
+{
+"name": "benefits enrollment",
+"level": "preferred"
+},
+{
+"name": "Excel and Google Sheets",
+"level": "required"
+},
+{
+"name": "Bluebeam or AutoCAD",
+"level": "preferred"
+}
+],
+"conditions": [
+"3 years",
+"associate or bachelor's degree",
+"Monday to Friday"
+]
+},
+{
+"id": 26,
+"field": "it",
+"title": "Junior Software Developer",
+"text": "Tallgrass Apps builds scheduling software for clinics. We need a junior developer to join a team of six, working mainly in TypeScript, React and Node.js with a PostgreSQL database. Must have: a bachelor's degree in computer science or a coding bootcamp certificate, 1 year of professional or internship experience, familiarity with Git, REST APIs and unit testing with Jest. Nice to have: AWS, Docker, GraphQL. You will build features, fix bugs, review pull requests and lead the occasional demo. Remote in the US, with a quarterly trip to our Omaha office. Salary $75,000 - $90,000, stock options.",
+"skills": [
+{
+"name": "TypeScript",
+"level": "required"
+},
+{
+"name": "React",
+"level": "required"
+},
+{
+"name": "Node.js",
+"level": "required"
+},
+{
+"name": "PostgreSQL",
+"level": "required"
+},
+{
+"name": "Git",
+"level": "required"
+},
+{
+"name": "REST APIs",
+"level": "required"
+},
+{
+"name": "Jest",
+"level": "required"
+},
+{
+"name": "AWS",
+"level": "preferred"
+},
+{
+"name": "Docker",
+"level": "preferred"
+},
+{
+"name": "GraphQL",
+"level": "preferred"
+},
+{
+"name": "fix bugs",
+"level": "mentioned"
+},
+{
+"name": "review pull requests",
+"level": "mentioned"
+}
+],
+"conditions": [
+"bachelor's degree in computer science",
+"1 year of professional or internship experience",
+"quarterly trip"
+]
+},
+{
+"id": 27,
+"field": "teaching",
+"title": "ESL Teaching Assistant",
+"text": "Bayview Adult Education Center needs a part-time ESL teaching assistant for evening classes. You will help the lead teacher run small-group conversation practice, grade quizzes, prepare handouts and answer student questions. We want someone with a bachelor's degree, a TESOL or TEFL certificate, and at least 6 months of tutoring or classroom experience. Fluency in Spanish, Mandarin or Vietnamese is highly desired. Comfort with Zoom and Google Docs is a must. Classes meet Monday, Wednesday and Thursday from 6 to 9 PM. $19 an hour. Fingerprint background check required. We value patience and warmth.",
+"skills": [
+{
+"name": "small-group conversation practice",
+"level": "mentioned"
+},
+{
+"name": "grade quizzes",
+"level": "mentioned"
+},
+{
+"name": "handouts",
+"level": "mentioned"
+},
+{
+"name": "TESOL or TEFL certificate",
+"level": "required"
+},
+{
+"name": "Spanish, Mandarin or Vietnamese",
+"level": "preferred"
+},
+{
+"name": "Zoom and Google Docs",
+"level": "required"
+},
+{
+"name": "tutoring",
+"level": "required"
+}
+],
+"conditions": [
+"bachelor's degree",
+"6 months",
+"Monday, Wednesday and Thursday from 6 to 9 PM",
+"Fingerprint background check"
+]
+},
+{
+"id": 28,
+"field": "driving",
+"title": "School Bus Driver",
+"text": "Cedar Springs Transit is hiring school bus drivers for the new school year. Paid CDL training is offered, but a CDL Class B with passenger (P) and school bus (S) endorsements is a plus. Drive a morning and afternoon route, perform pre-trip and post-trip inspections, keep students safe and calm, and run the wheelchair lift when needed. Requirements: be at least 21 years old, pass a DOT physical, drug screen and fingerprint background check, and keep a clean driving record. Split shifts, about 25 hours a week, no weekends. Starting at $22 an hour, with paid holidays. EOE.",
+"skills": [
+{
+"name": "CDL Class B",
+"level": "preferred"
+},
+{
+"name": "passenger (P)",
+"level": "preferred"
+},
+{
+"name": "school bus (S) endorsements",
+"level": "preferred"
+},
+{
+"name": "pre-trip and post-trip inspections",
+"level": "mentioned"
+},
+{
+"name": "wheelchair lift",
+"level": "mentioned"
+},
+{
+"name": "DOT physical",
+"level": "required"
+}
+],
+"conditions": [
+"at least 21 years old",
+"drug screen",
+"fingerprint background check",
+"clean driving record",
+"Split shifts",
+"no weekends"
+]
+},
+{
+"id": 29,
+"field": "food",
+"title": "Baker and Kitchen Lead",
+"text": "Early-morning baker for Honeycomb Bakehouse. We make sourdough, croissants, cakes and cookies from scratch. You will mix and shape dough, run the deck oven and proofer, laminate pastry, decorate cakes and keep the production schedule on track. Lead a small prep crew of two. We are looking for 2 years of bakery experience, knowledge of scaling and baker's percentages, and a current food handler card. Cake decorating or gluten-free baking experience is welcome. Hours 3 AM to 11 AM, weekends included. Must lift 50 lb flour sacks. $19-$24 an hour, free bread, health insurance.",
+"skills": [
+{
+"name": "sourdough",
+"level": "mentioned"
+},
+{
+"name": "croissants",
+"level": "mentioned"
+},
+{
+"name": "cakes",
+"level": "mentioned"
+},
+{
+"name": "mix and shape dough",
+"level": "mentioned"
+},
+{
+"name": "deck oven",
+"level": "mentioned"
+},
+{
+"name": "proofer",
+"level": "mentioned"
+},
+{
+"name": "laminate pastry",
+"level": "mentioned"
+},
+{
+"name": "production schedule",
+"level": "mentioned"
+},
+{
+"name": "scaling",
+"level": "required"
+},
+{
+"name": "baker's percentages",
+"level": "required"
+},
+{
+"name": "food handler card",
+"level": "required"
+},
+{
+"name": "cake decorating",
+"level": "preferred"
+},
+{
+"name": "gluten-free baking",
+"level": "preferred"
+}
+],
+"conditions": [
+"2 years of bakery experience",
+"3 AM to 11 AM, weekends included",
+"lift 50 lb flour sacks"
+]
+},
+{
+"id": 30,
+"field": "finance",
+"title": "Loan Processor",
+"text": "Prairie State Credit Union - Mortgage Loan Processor. Package and process residential mortgage files from application to closing. Order appraisals, title and flood certifications, verify income and assets, review credit reports, clear underwriting conditions and keep borrowers updated. Must know Fannie Mae and Freddie Mac guidelines, FHA and VA loans, and the Encompass loan origination system. NMLS registration preferred. Two years of mortgage processing experience and a high school diploma are required; a bachelor's degree is a plus. Attention to compliance rules like TRID is essential. Monday through Friday, extra hours at month end. $50,000-$65,000 plus bonus. A background and credit check will be run.",
+"skills": [
+{
+"name": "residential mortgage",
+"level": "mentioned"
+},
+{
+"name": "appraisals",
+"level": "mentioned"
+},
+{
+"name": "flood certifications",
+"level": "mentioned"
+},
+{
+"name": "verify income and assets",
+"level": "mentioned"
+},
+{
+"name": "credit reports",
+"level": "mentioned"
+},
+{
+"name": "underwriting conditions",
+"level": "mentioned"
+},
+{
+"name": "Fannie Mae and Freddie Mac",
+"level": "required"
+},
+{
+"name": "FHA and VA loans",
+"level": "required"
+},
+{
+"name": "Encompass",
+"level": "required"
+},
+{
+"name": "NMLS registration",
+"level": "preferred"
+},
+{
+"name": "TRID",
+"level": "required"
+},
+{
+"name": "mortgage processing",
+"level": "required"
+}
+],
+"conditions": [
+"Two years",
+"high school diploma",
+"bachelor's degree",
+"Monday through Friday",
+"extra hours at month end",
+"background and credit check"
+]
+},
+{
+"id": 101,
+"field": "trades",
+"title": "Structural Welder",
+"text": "IRONBRIDGE FABRICATORS - WELDER (1st SHIFT)\n\nWe build steel frames for warehouses and need a welder who takes pride in clean beads. You will fit up and weld beams, columns and plates from shop drawings, using MIG and flux-core on mild steel. Grinding, cutting with a plasma torch and basic layout with a tape and square are part of the day. AWS D1.1 certification is required, plus 2 years of structural welding experience. Stick (SMAW) and TIG are a plus. Must read a weld symbol and a tape measure without help. Steel-toe boots and a hood are on you; we supply the rest. Overtime most weeks, Saturdays now and then. Lift 60 lbs. $25-$33/hr. Drug test after offer.",
+"skills": [
+{
+"name": "fit up and weld",
+"level": "mentioned"
+},
+{
+"name": "MIG and flux-core",
+"level": "mentioned"
+},
+{
+"name": "grinding",
+"level": "mentioned"
+},
+{
+"name": "plasma torch",
+"level": "mentioned"
+},
+{
+"name": "layout",
+"level": "mentioned"
+},
+{
+"name": "AWS D1.1 certification",
+"level": "required"
+},
+{
+"name": "structural welding",
+"level": "required"
+},
+{
+"name": "Stick (SMAW)",
+"level": "preferred"
+},
+{
+"name": "TIG",
+"level": "preferred"
+},
+{
+"name": "weld symbol",
+"level": "required"
+},
+{
+"name": "shop drawings",
+"level": "mentioned"
+}
+],
+"conditions": [
+"2 years of structural welding experience",
+"Overtime most weeks",
+"Saturdays now and then",
+"Lift 60 lbs",
+"Drug test after offer"
+]
+},
+{
+"id": 102,
+"field": "trades",
+"title": "Finish Carpenter",
+"text": "Finish carpenter wanted by Oakline Custom Homes. Install interior trim, baseboard, crown molding, doors, cabinets and stair parts. Build built-ins from plans. You need your own tools: miter saw, nail guns, laser level. Requirements: 5 years of finish carpentry, ability to read blueprints, tight scribing and coping skills, and a truck for hauling your gear. Preferred: experience with scribing countertops, a lead carpenter background, and a valid first aid card. Work is Monday through Thursday, ten hours, on active job sites in the Charlotte area, so a driver's license is a must. Must be able to climb ladders and lift 50 lbs. Pay by experience, $30 to $42.",
+"skills": [
+{
+"name": "interior trim",
+"level": "mentioned"
+},
+{
+"name": "baseboard",
+"level": "mentioned"
+},
+{
+"name": "crown molding",
+"level": "mentioned"
+},
+{
+"name": "doors",
+"level": "mentioned"
+},
+{
+"name": "cabinets",
+"level": "mentioned"
+},
+{
+"name": "stair parts",
+"level": "mentioned"
+},
+{
+"name": "built-ins",
+"level": "mentioned"
+},
+{
+"name": "miter saw",
+"level": "required"
+},
+{
+"name": "nail guns",
+"level": "required"
+},
+{
+"name": "finish carpentry",
+"level": "required"
+},
+{
+"name": "blueprints",
+"level": "required"
+},
+{
+"name": "coping",
+"level": "required"
+},
+{
+"name": "first aid card",
+"level": "preferred"
+}
+],
+"conditions": [
+"5 years",
+"Monday through Thursday, ten hours",
+"driver's license",
+"lift 50 lbs"
+]
+},
+{
+"id": 103,
+"field": "nursing",
+"title": "Dental Assistant",
+"text": "Bright Smile Family Dentistry is adding an RDA to our Omaha team. Chairside assisting for fillings, crowns and extractions, taking digital X-rays, making impressions, sterilizing instruments, preparing treatment rooms and explaining aftercare. Requirements: dental assisting certificate or current RDA, radiology certification, CPR. Know Dentrix or Eaglesoft? Great, we will train the rest. Four-handed dentistry experience preferred. 4 days a week, no weekends, 1 year of experience preferred. Immunization proof and a background check are needed. $22-$27 an hour, bonuses for sealants and whitening. Come excel with us.",
+"skills": [
+{
+"name": "fillings, crowns and extractions",
+"level": "mentioned"
+},
+{
+"name": "digital X-rays",
+"level": "mentioned"
+},
+{
+"name": "impressions",
+"level": "mentioned"
+},
+{
+"name": "sterilizing instruments",
+"level": "mentioned"
+},
+{
+"name": "RDA",
+"level": "required"
+},
+{
+"name": "dental assisting certificate",
+"level": "required"
+},
+{
+"name": "radiology certification",
+"level": "required"
+},
+{
+"name": "CPR",
+"level": "required"
+},
+{
+"name": "Dentrix",
+"level": "preferred"
+},
+{
+"name": "Eaglesoft",
+"level": "preferred"
+},
+{
+"name": "Four-handed dentistry",
+"level": "preferred"
+}
+],
+"conditions": [
+"4 days a week",
+"no weekends",
+"1 year of experience",
+"Immunization proof",
+"background check"
+]
+},
+{
+"id": 104,
+"field": "nursing",
+"title": "Pharmacy Technician",
+"text": "Pharmacy Technician - Valley Health Outpatient Pharmacy\n\nRole: fill and label prescriptions, count and pour, process insurance claims, call prescribers for refills, handle the drive-up window, run the cash register, and rotate stock. \n\nMust have:\n- State pharmacy technician license\n- PTCB or ExCPT certification\n- 6 months retail or hospital pharmacy experience\n- Typing ability and basic math\n\nPlus: sterile compounding (USP 797), Spanish, immunization-certified.\n\nFull-time, 4 ten-hour shifts, rotating Saturdays. Must pass drug testing and a background check, and keep your license current. $19-$23.",
+"skills": [
+{
+"name": "fill and label prescriptions",
+"level": "mentioned"
+},
+{
+"name": "insurance claims",
+"level": "mentioned"
+},
+{
+"name": "drive-up window",
+"level": "mentioned"
+},
+{
+"name": "pharmacy technician license",
+"level": "required"
+},
+{
+"name": "PTCB or ExCPT certification",
+"level": "required"
+},
+{
+"name": "sterile compounding (USP 797)",
+"level": "preferred"
+},
+{
+"name": "Spanish",
+"level": "preferred"
+},
+{
+"name": "immunization-certified",
+"level": "preferred"
+},
+{
+"name": "refills",
+"level": "mentioned"
+}
+],
+"conditions": [
+"6 months retail or hospital pharmacy experience",
+"4 ten-hour shifts",
+"rotating Saturdays",
+"drug testing",
+"background check"
+]
+},
+{
+"id": 105,
+"field": "retail",
+"title": "Grocery Stocker",
+"text": "Hillcrest Foods, overnight stocker. Unload the truck, break down pallets, stock shelves and coolers, face and rotate product by date, build end caps and flag damaged goods. Be careful with the box cutter and the pallet jack. No experience needed, but a stocking or grocery background helps. Spanish is welcome. Hours: 10 PM to 6:30 AM, five nights a week including weekends. You must be 18, able to lift 50 lbs all night and pass a background check. $16.50 an hour, plus a 10% overnight bonus and free parking.",
+"skills": [
+{
+"name": "Unload the truck",
+"level": "mentioned"
+},
+{
+"name": "break down pallets",
+"level": "mentioned"
+},
+{
+"name": "stock shelves and coolers",
+"level": "mentioned"
+},
+{
+"name": "rotate product by date",
+"level": "mentioned"
+},
+{
+"name": "end caps",
+"level": "mentioned"
+},
+{
+"name": "pallet jack",
+"level": "mentioned"
+},
+{
+"name": "stocking",
+"level": "preferred"
+},
+{
+"name": "Spanish",
+"level": "preferred"
+}
+],
+"conditions": [
+"10 PM to 6:30 AM",
+"five nights a week including weekends",
+"18",
+"lift 50 lbs",
+"background check"
+]
+},
+{
+"id": 106,
+"field": "retail",
+"title": "Mattress Sales Consultant",
+"text": "Sleep Haven is looking for commission sales consultants. Meet shoppers, ask about how they sleep, demo mattresses and adjustable bases, write up orders on our tablet, set up financing and schedule delivery. Requirements: 1+ year in commissioned sales, a talent for closing, and working knowledge of CRM tools like Salesforce. We would love someone with furniture or big-ticket retail experience, plus Spanish. High school diploma. Saturdays and Sundays are our biggest days, so weekends are required. Base $14 plus uncapped commission; top earners hit $75k. Must pass a background check and be at least 19.",
+"skills": [
+{
+"name": "demo mattresses",
+"level": "mentioned"
+},
+{
+"name": "adjustable bases",
+"level": "mentioned"
+},
+{
+"name": "financing",
+"level": "mentioned"
+},
+{
+"name": "commissioned sales",
+"level": "required"
+},
+{
+"name": "closing",
+"level": "required"
+},
+{
+"name": "Salesforce",
+"level": "required"
+},
+{
+"name": "furniture",
+"level": "preferred"
+},
+{
+"name": "big-ticket retail",
+"level": "preferred"
+},
+{
+"name": "Spanish",
+"level": "preferred"
+},
+{
+"name": "schedule delivery",
+"level": "mentioned"
+}
+],
+"conditions": [
+"1+ year",
+"High school diploma",
+"weekends are required",
+"background check",
+"at least 19"
+]
+},
+{
+"id": 107,
+"field": "warehouse",
+"title": "Inventory Control Clerk",
+"text": "Inventory Control Clerk, Redwood Parts Supply. Cycle count bins, reconcile differences, investigate variances, adjust records in our WMS, label locations, and report damaged stock. Support quarterly physical inventory. Requirements: 1 year inventory control or stockroom experience; solid Excel; barcode scanner skills; good eye for detail. Prefer APICS CPIM coursework or Lean Six Sigma Yellow Belt. Some walking and standing, plus occasional lifting to 35 lbs. Monday-Friday, 7:00 to 3:30. $20-$24. Must pass a pre-employment drug screen.",
+"skills": [
+{
+"name": "Cycle count",
+"level": "mentioned"
+},
+{
+"name": "reconcile differences",
+"level": "mentioned"
+},
+{
+"name": "variances",
+"level": "mentioned"
+},
+{
+"name": "WMS",
+"level": "mentioned"
+},
+{
+"name": "label locations",
+"level": "mentioned"
+},
+{
+"name": "physical inventory",
+"level": "mentioned"
+},
+{
+"name": "inventory control",
+"level": "required"
+},
+{
+"name": "Excel",
+"level": "required"
+},
+{
+"name": "barcode scanner",
+"level": "required"
+},
+{
+"name": "APICS CPIM",
+"level": "preferred"
+},
+{
+"name": "Lean Six Sigma Yellow Belt",
+"level": "preferred"
+}
+],
+"conditions": [
+"1 year",
+"lifting to 35 lbs",
+"Monday-Friday, 7:00 to 3:30",
+"drug screen"
+]
+},
+{
+"id": 108,
+"field": "warehouse",
+"title": "Dock Worker / Material Handler",
+"text": "Great Plains Cold Storage needs dock workers on 3rd shift. \nLoad and unload refrigerated trailers\nOperate an electric pallet jack and a clamp truck\nWrap, label and stage pallets\nCheck temperatures and record them\nFollow food safety rules and GMP\n\nCold-tolerant (35 degree freezer work) and ready to lift 55 lbs. Prior dock or warehouse work is a plus; OSHA forklift certification is a plus. Must work weekends. Hours 11 PM - 7:30 AM. Pays $18.75 with shift premium and overtime. Background check required. Equal opportunity employer. Work safe, go home safe.",
+"skills": [
+{
+"name": "Load and unload refrigerated trailers",
+"level": "mentioned"
+},
+{
+"name": "electric pallet jack",
+"level": "mentioned"
+},
+{
+"name": "clamp truck",
+"level": "mentioned"
+},
+{
+"name": "label and stage pallets",
+"level": "mentioned"
+},
+{
+"name": "food safety",
+"level": "required"
+},
+{
+"name": "GMP",
+"level": "required"
+},
+{
+"name": "OSHA forklift certification",
+"level": "preferred"
+},
+{
+"name": "freezer",
+"level": "required"
+}
+],
+"conditions": [
+"lift 55 lbs",
+"weekends",
+"11 PM - 7:30 AM",
+"Background check"
+]
+},
+{
+"id": 109,
+"field": "office",
+"title": "Executive Assistant",
+"text": "Executive Assistant to the CEO, Lumen Ridge Capital. This is a high-trust job. You will manage a busy calendar, arrange board meetings, prepare slide decks, book international travel, process expenses in Concur, screen calls and handle confidential files. Candidates need 5+ years supporting senior executives, expert Outlook and PowerPoint, strong writing and the poise to lead a room full of impatient people. Experience with Zoom Rooms and DocuSign is a plus. Bachelor's degree preferred. Some evenings and about 10% travel. Salary $85,000 to $100,000, bonus, full benefits. Offer is contingent on a background check.",
+"skills": [
+{
+"name": "calendar",
+"level": "mentioned"
+},
+{
+"name": "board meetings",
+"level": "mentioned"
+},
+{
+"name": "slide decks",
+"level": "mentioned"
+},
+{
+"name": "international travel",
+"level": "mentioned"
+},
+{
+"name": "Concur",
+"level": "mentioned"
+},
+{
+"name": "confidential files",
+"level": "mentioned"
+},
+{
+"name": "Outlook and PowerPoint",
+"level": "required"
+},
+{
+"name": "Zoom Rooms",
+"level": "preferred"
+},
+{
+"name": "DocuSign",
+"level": "preferred"
+}
+],
+"conditions": [
+"5+ years",
+"Bachelor's degree",
+"Some evenings",
+"10% travel",
+"background check"
+]
+},
+{
+"id": 110,
+"field": "office",
+"title": "Data Entry Clerk",
+"text": "Data entry clerk wanted, remote after 90 days. Type invoices, claims and customer forms into our system with 98% accuracy, scan paperwork, verify names and numbers, fix errors and file records. 10-key by touch required. Speed of 8,000 keystrokes per hour. Know Excel, and Google Sheets? Even better. Any medical coding or billing knowledge is a plus. High school diploma or GED. Six months of data entry. Full time, 8 AM - 4:30 PM, Monday to Friday. Hourly rate $16 to $18. Must pass a background check.",
+"skills": [
+{
+"name": "Type invoices",
+"level": "mentioned"
+},
+{
+"name": "scan paperwork",
+"level": "mentioned"
+},
+{
+"name": "10-key",
+"level": "required"
+},
+{
+"name": "keystrokes per hour",
+"level": "required"
+},
+{
+"name": "Excel",
+"level": "required"
+},
+{
+"name": "Google Sheets",
+"level": "preferred"
+},
+{
+"name": "medical coding",
+"level": "preferred"
+},
+{
+"name": "billing",
+"level": "preferred"
+}
+],
+"conditions": [
+"98% accuracy",
+"High school diploma or GED",
+"Six months",
+"8 AM - 4:30 PM, Monday to Friday",
+"background check"
+]
+},
+{
+"id": 111,
+"field": "it",
+"title": "Cloud Engineer",
+"text": "Strata Cloud Solutions is hiring a Cloud Engineer for client migrations.\n\nCore skills\n* AWS (EC2, S3, IAM, VPC) - certification such as AWS Solutions Architect Associate strongly preferred\n* Infrastructure as code with Terraform\n* Containers: Docker and Kubernetes\n* CI/CD pipelines in GitHub Actions\n* Monitoring with Datadog\n\nYou will design landing zones, cut costs, harden security and mentor junior staff. 3+ years in a DevOps or cloud role and a bachelor's degree or equivalent. Python or Bash scripting a plus. Remote, US time zones, occasional on-call. $120,000-$145,000.",
+"skills": [
+{
+"name": "AWS",
+"level": "required"
+},
+{
+"name": "EC2, S3, IAM, VPC",
+"level": "required"
+},
+{
+"name": "AWS Solutions Architect Associate",
+"level": "preferred"
+},
+{
+"name": "Terraform",
+"level": "required"
+},
+{
+"name": "Docker and Kubernetes",
+"level": "required"
+},
+{
+"name": "GitHub Actions",
+"level": "required"
+},
+{
+"name": "Datadog",
+"level": "required"
+},
+{
+"name": "landing zones",
+"level": "mentioned"
+},
+{
+"name": "Python or Bash",
+"level": "preferred"
+}
+],
+"conditions": [
+"3+ years",
+"bachelor's degree",
+"occasional on-call"
+]
+},
+{
+"id": 112,
+"field": "it",
+"title": "Cybersecurity Analyst",
+"text": "Our SOC at Fortis Health needs a Cybersecurity Analyst who can triage alerts, hunt threats, run vulnerability scans with Nessus, investigate phishing, write incident reports and tune the SIEM (Splunk). A passion for security is great, but we need proof: CompTIA Security+ or CySA+ required, GIAC certification preferred, CISSP a plus. Know the MITRE ATT&CK framework, endpoint detection tools like CrowdStrike, and basic scripting. Healthcare or HIPAA background is welcome. 2 years in a SOC, associate degree or higher. Rotating weekend coverage and 24/7 on-call every sixth week. Must clear a background check. $82,000 - $98,000.",
+"skills": [
+{
+"name": "triage alerts",
+"level": "mentioned"
+},
+{
+"name": "hunt threats",
+"level": "mentioned"
+},
+{
+"name": "Nessus",
+"level": "mentioned"
+},
+{
+"name": "phishing",
+"level": "mentioned"
+},
+{
+"name": "incident reports",
+"level": "mentioned"
+},
+{
+"name": "Splunk",
+"level": "mentioned"
+},
+{
+"name": "CompTIA Security+ or CySA+",
+"level": "required"
+},
+{
+"name": "GIAC certification",
+"level": "preferred"
+},
+{
+"name": "CISSP",
+"level": "preferred"
+},
+{
+"name": "MITRE ATT&CK",
+"level": "required"
+},
+{
+"name": "CrowdStrike",
+"level": "required"
+},
+{
+"name": "HIPAA",
+"level": "preferred"
+}
+],
+"conditions": [
+"2 years in a SOC",
+"associate degree",
+"weekend coverage",
+"on-call every sixth week",
+"background check"
+]
+},
+{
+"id": 113,
+"field": "teaching",
+"title": "Special Education Aide",
+"text": "Special Education Paraprofessional - Willow Creek Elementary. Work one-on-one and in small groups with students who have IEPs. Reinforce lessons, use visual schedules and communication boards, assist with toileting and feeding when needed, track behavior data and support de-escalation. Required: high school diploma plus 48 college credits or a passing ParaPro score. CPI or Crisis Prevention training and CPR are welcome. Experience with autism, ABA or sign language is a plus. Must lift up to 50 pounds for safe transfers. School-year calendar, 7:45 to 3:15. $18.20 an hour with district benefits. Fingerprinting required.",
+"skills": [
+{
+"name": "IEPs",
+"level": "mentioned"
+},
+{
+"name": "visual schedules",
+"level": "mentioned"
+},
+{
+"name": "communication boards",
+"level": "mentioned"
+},
+{
+"name": "toileting and feeding",
+"level": "mentioned"
+},
+{
+"name": "behavior data",
+"level": "mentioned"
+},
+{
+"name": "de-escalation",
+"level": "mentioned"
+},
+{
+"name": "ParaPro",
+"level": "required"
+},
+{
+"name": "CPI",
+"level": "preferred"
+},
+{
+"name": "CPR",
+"level": "preferred"
+},
+{
+"name": "autism",
+"level": "preferred"
+},
+{
+"name": "ABA",
+"level": "preferred"
+},
+{
+"name": "sign language",
+"level": "preferred"
+}
+],
+"conditions": [
+"high school diploma",
+"48 college credits",
+"lift up to 50 pounds",
+"7:45 to 3:15",
+"Fingerprinting"
+]
+},
+{
+"id": 114,
+"field": "teaching",
+"title": "After-School Program Leader",
+"text": "Sunnyside Kids Club needs a program leader for grades K-5, Monday to Friday 2:30-6:00. Plan games, crafts and homework help, supervise up to 20 children, take attendance, sign kids out to approved adults and write incident notes. We ask for 6 months working with kids, CPR and First Aid (we can certify you), and a positive attitude. Tutoring, coaching or art skills are a plus. Must be 19+, pass a background check and TB test, and stay on your feet outside in all weather. Part time, $16 per hour. Summer camp hours available.",
+"skills": [
+{
+"name": "homework help",
+"level": "mentioned"
+},
+{
+"name": "supervise up to 20 children",
+"level": "mentioned"
+},
+{
+"name": "take attendance",
+"level": "mentioned"
+},
+{
+"name": "incident notes",
+"level": "mentioned"
+},
+{
+"name": "CPR and First Aid",
+"level": "required"
+},
+{
+"name": "Tutoring",
+"level": "preferred"
+},
+{
+"name": "coaching",
+"level": "preferred"
+},
+{
+"name": "art",
+"level": "preferred"
+}
+],
+"conditions": [
+"6 months",
+"Monday to Friday 2:30-6:00",
+"19+",
+"background check",
+"TB test"
+]
+},
+{
+"id": 115,
+"field": "driving",
+"title": "Dump Truck Driver",
+"text": "Now hiring dump truck drivers for Granite State Excavating. CDL-A or CDL-B with air brakes required. Haul gravel, asphalt millings and fill between pits and job sites, tarp loads, complete pre-trip inspections and keep a DOT log. Knowledge of tri-axle and quad-axle trucks is preferred, and a lowboy trailer background is a plus. Must have 2 years of dump truck experience and a clean record. Seasonal overtime, 50-60 hours a week from April to November. Drug and alcohol testing plus DOT physical. $26 to $32 an hour. We run safe equipment and a tidy yard.",
+"skills": [
+{
+"name": "CDL-A or CDL-B",
+"level": "required"
+},
+{
+"name": "air brakes",
+"level": "required"
+},
+{
+"name": "gravel, asphalt millings and fill",
+"level": "mentioned"
+},
+{
+"name": "tarp loads",
+"level": "mentioned"
+},
+{
+"name": "pre-trip inspections",
+"level": "mentioned"
+},
+{
+"name": "DOT log",
+"level": "mentioned"
+},
+{
+"name": "tri-axle and quad-axle trucks",
+"level": "preferred"
+},
+{
+"name": "lowboy trailer",
+"level": "preferred"
+}
+],
+"conditions": [
+"2 years of dump truck experience",
+"clean record",
+"50-60 hours a week",
+"Drug and alcohol testing",
+"DOT physical"
+]
+},
+{
+"id": 116,
+"field": "driving",
+"title": "Airport Shuttle Driver",
+"text": "Part-time and full-time shuttle drivers for Skyway Transport at Louisville International. Greet passengers, load luggage, drive 14-passenger vans on set loops, help with wheelchair boarding and keep the van clean. You need a valid driver's license for at least 3 years, a clean MVR, and comfort with GPS and tablet check-ins. Experience driving a 15-passenger van is a plus. CDL not needed. Customer service background and Spanish helpful. Must be 21 or older, lift 50 lb bags, pass drug screening and background checks. Early mornings, late nights and weekends vary. $17 an hour plus tips.",
+"skills": [
+{
+"name": "load luggage",
+"level": "mentioned"
+},
+{
+"name": "14-passenger vans",
+"level": "mentioned"
+},
+{
+"name": "wheelchair boarding",
+"level": "mentioned"
+},
+{
+"name": "GPS",
+"level": "required"
+},
+{
+"name": "15-passenger van",
+"level": "preferred"
+},
+{
+"name": "Customer service",
+"level": "preferred"
+},
+{
+"name": "Spanish",
+"level": "preferred"
+}
+],
+"conditions": [
+"valid driver's license for at least 3 years",
+"clean MVR",
+"21 or older",
+"lift 50 lb bags",
+"drug screening",
+"background checks",
+"weekends"
+]
+},
+{
+"id": 117,
+"field": "food",
+"title": "Barista",
+"text": "Daybreak Roasters, a neighborhood coffee shop, wants a barista. Pull espresso shots, steam milk, pour latte art, run the register, restock the bar, grind beans and clean the machines each close. Know the difference between a cortado and a flat white? We'll teach you the rest. Prior barista or cafe experience is preferred, and a food handler card is required within 30 days. Open availability for 5 AM opens or 8 PM closes, including weekends. Lift 25 lb milk crates. $15 an hour plus shared tips.",
+"skills": [
+{
+"name": "espresso shots",
+"level": "mentioned"
+},
+{
+"name": "steam milk",
+"level": "mentioned"
+},
+{
+"name": "latte art",
+"level": "mentioned"
+},
+{
+"name": "register",
+"level": "mentioned"
+},
+{
+"name": "grind beans",
+"level": "mentioned"
+},
+{
+"name": "barista",
+"level": "preferred"
+},
+{
+"name": "cafe",
+"level": "preferred"
+},
+{
+"name": "food handler card",
+"level": "required"
+}
+],
+"conditions": [
+"Open availability",
+"weekends",
+"25 lb milk crates"
+]
+},
+{
+"id": 118,
+"field": "food",
+"title": "Sous Chef",
+"text": "SOUS CHEF - Harvest & Vine (farm-to-table, 90 seats). You will run the line on busy nights, write the prep list, order from vendors, cost menu items, train cooks and keep our walk-in organized and labeled to health code. Qualifications: 3 years in a professional kitchen with 1 year as a lead, ServSafe Manager certification, strong butchery and sauce skills, and knowledge of allergen protocols. Wine knowledge and pastry experience are a plus. Evenings, weekends and holidays are a must. Stand for long shifts, lift 50 lbs. Salary $58,000-$66,000 with bonus.",
+"skills": [
+{
+"name": "run the line",
+"level": "mentioned"
+},
+{
+"name": "prep list",
+"level": "mentioned"
+},
+{
+"name": "cost menu items",
+"level": "mentioned"
+},
+{
+"name": "health code",
+"level": "mentioned"
+},
+{
+"name": "ServSafe Manager certification",
+"level": "required"
+},
+{
+"name": "butchery",
+"level": "required"
+},
+{
+"name": "sauce",
+"level": "required"
+},
+{
+"name": "allergen protocols",
+"level": "required"
+},
+{
+"name": "Wine",
+"level": "preferred"
+},
+{
+"name": "pastry",
+"level": "preferred"
+}
+],
+"conditions": [
+"3 years in a professional kitchen",
+"1 year as a lead",
+"Evenings, weekends and holidays",
+"lift 50 lbs"
+]
+},
+{
+"id": 119,
+"field": "finance",
+"title": "Tax Preparer",
+"text": "Seasonal tax preparer needed January through April at Compass Tax & Accounting. Interview clients, prepare individual returns (1040) with schedules A, C and E, e-file, answer IRS notices and review returns for accuracy. We want an active PTIN, an IRS Annual Filing Season Program record or EA/CPA credential, and 2 seasons of tax prep. Software: Drake or UltraTax. Experience with small business returns and state filings is a plus. Busy season is 50 hours a week including Saturdays. Pay $27-$38 an hour. Background check and IRS suitability check required.",
+"skills": [
+{
+"name": "individual returns (1040)",
+"level": "mentioned"
+},
+{
+"name": "schedules A, C and E",
+"level": "mentioned"
+},
+{
+"name": "e-file",
+"level": "mentioned"
+},
+{
+"name": "IRS notices",
+"level": "mentioned"
+},
+{
+"name": "PTIN",
+"level": "required"
+},
+{
+"name": "Annual Filing Season Program",
+"level": "required"
+},
+{
+"name": "EA/CPA",
+"level": "required"
+},
+{
+"name": "Drake or UltraTax",
+"level": "required"
+},
+{
+"name": "small business returns",
+"level": "preferred"
+},
+{
+"name": "state filings",
+"level": "preferred"
+}
+],
+"conditions": [
+"2 seasons",
+"50 hours a week including Saturdays",
+"Background check",
+"suitability check"
+]
+},
+{
+"id": 120,
+"field": "finance",
+"title": "Payroll Specialist",
+"text": "Payroll Specialist | Cobalt Staffing Group\n\nWe pay 900 temporary workers every week and need a pro to keep it right.\n\n- Process weekly payroll in ADP Workforce Now\n- Audit timesheets and fix errors\n- Handle garnishments, wage levies and tax withholdings\n- Prepare quarterly 941 filings and year-end W-2s\n- Answer employee pay questions\n\nRequirements: 3 years of multi-state payroll experience, strong Excel (pivot tables), knowledge of FLSA overtime rules. CPP or FPC certification preferred. Associate degree preferred. Deadlines are strict; Thursday cutoffs mean occasional late days. Confidentiality is a must. $58,000 to $68,000.",
+"skills": [
+{
+"name": "weekly payroll",
+"level": "mentioned"
+},
+{
+"name": "ADP Workforce Now",
+"level": "required"
+},
+{
+"name": "garnishments",
+"level": "mentioned"
+},
+{
+"name": "wage levies",
+"level": "mentioned"
+},
+{
+"name": "tax withholdings",
+"level": "mentioned"
+},
+{
+"name": "941 filings",
+"level": "mentioned"
+},
+{
+"name": "W-2s",
+"level": "mentioned"
+},
+{
+"name": "multi-state payroll",
+"level": "required"
+},
+{
+"name": "Excel",
+"level": "required"
+},
+{
+"name": "pivot tables",
+"level": "required"
+},
+{
+"name": "FLSA",
+"level": "required"
+},
+{
+"name": "CPP or FPC certification",
+"level": "preferred"
+}
+],
+"conditions": [
+"3 years",
+"Associate degree",
+"Thursday cutoffs",
+"occasional late days"
+]
+},
+{
+"id": 201,
+"field": "trades",
+"title": "Roofer",
+"text": "Summit Shield Roofing is hiring roofers and a crew lead for the spring rush. Tear off old shingles, replace decking, lay underlayment and ice and water shield, install architectural shingles, flash chimneys and vents, and clean up the yard each day. Metal roofing and TPO flat roof experience is a plus. We need at least 1 year of roofing experience for roofers and 4 years to lead a crew. OSHA fall protection training is provided. You must be comfortable working at height in summer heat, lift bundles of 70 lbs and have reliable transportation to job sites. Start $20, up to $32 for leads. Daily pay is possible. Drug test required.",
+"skills": [
+{
+"name": "Tear off old shingles",
+"level": "mentioned"
+},
+{
+"name": "decking",
+"level": "mentioned"
+},
+{
+"name": "underlayment",
+"level": "mentioned"
+},
+{
+"name": "ice and water shield",
+"level": "mentioned"
+},
+{
+"name": "architectural shingles",
+"level": "mentioned"
+},
+{
+"name": "flash chimneys and vents",
+"level": "mentioned"
+},
+{
+"name": "Metal roofing",
+"level": "preferred"
+},
+{
+"name": "TPO flat roof",
+"level": "preferred"
+},
+{
+"name": "roofing",
+"level": "required"
+},
+{
+"name": "fall protection",
+"level": "mentioned"
+}
+],
+"conditions": [
+"1 year of roofing experience",
+"4 years",
+"working at height",
+"lift bundles of 70 lbs",
+"reliable transportation",
+"Drug test"
+]
+},
+{
+"id": 202,
+"field": "trades",
+"title": "Auto Mechanic",
+"text": "Mechanic - Elm Street Auto Care\n\nWe are a 6-bay independent shop looking for a general service technician. Typical day: oil changes, brake jobs, suspension work, check engine diagnostics with a scan tool, tire rotations, AC recharge and timing belts. ASE certifications (A1-A8) preferred; we pay for testing. Need 3 years of hands-on repair and your own tool set. Hybrid and EV service skills are a plus. Valid driver's license for test drives. Saturdays every other week. Flat rate pay, around $30 to $45 an hour depending on speed. Uniforms provided, health insurance after 90 days.",
+"skills": [
+{
+"name": "oil changes",
+"level": "mentioned"
+},
+{
+"name": "brake jobs",
+"level": "mentioned"
+},
+{
+"name": "suspension work",
+"level": "mentioned"
+},
+{
+"name": "scan tool",
+"level": "mentioned"
+},
+{
+"name": "tire rotations",
+"level": "mentioned"
+},
+{
+"name": "AC recharge",
+"level": "mentioned"
+},
+{
+"name": "timing belts",
+"level": "mentioned"
+},
+{
+"name": "ASE certifications",
+"level": "preferred"
+},
+{
+"name": "Hybrid and EV",
+"level": "preferred"
+}
+],
+"conditions": [
+"3 years of hands-on repair",
+"Valid driver's license",
+"Saturdays every other week"
+]
+},
+{
+"id": 203,
+"field": "nursing",
+"title": "Phlebotomist",
+"text": "Lab Phlebotomist, Northgate Diagnostics. Perform venipuncture and capillary sticks on adults, children and seniors, label and track specimens, enter orders into our LIS, centrifuge samples and keep the draw station stocked and clean. You must hold a phlebotomy technician certification (PBT, CPT or RPT) and have 6 months of draw experience; pediatric or geriatric draw experience is a plus. Know your HIPAA and OSHA bloodborne pathogen rules. Early shifts, 6 AM to 2:30 PM, with a Saturday every third week. Must stand for long periods. $19 to $23 an hour, health benefits, and a supportive lab team.",
+"skills": [
+{
+"name": "venipuncture",
+"level": "mentioned"
+},
+{
+"name": "capillary sticks",
+"level": "mentioned"
+},
+{
+"name": "label and track specimens",
+"level": "mentioned"
+},
+{
+"name": "LIS",
+"level": "mentioned"
+},
+{
+"name": "centrifuge",
+"level": "mentioned"
+},
+{
+"name": "phlebotomy technician certification",
+"level": "required"
+},
+{
+"name": "pediatric or geriatric draw",
+"level": "preferred"
+},
+{
+"name": "HIPAA",
+"level": "required"
+},
+{
+"name": "OSHA bloodborne pathogen",
+"level": "required"
+}
+],
+"conditions": [
+"6 months of draw experience",
+"6 AM to 2:30 PM",
+"Saturday every third week",
+"stand for long periods"
+]
+},
+{
+"id": 204,
+"field": "nursing",
+"title": "Licensed Practical Nurse",
+"text": "LPN needed for a long-term care unit at Heron Pointe Rehabilitation. Pass meds, treat pressure injuries, monitor blood sugar and insulin, change dressings, update care plans and supervise CNAs on your hall. Active LPN license in good standing, IV certification a plus, and 1 year in long-term care or skilled nursing preferred. Experience with PointClickCare is welcome. Rotating weekends, 8 or 12 hour shifts, and holiday rotation. Lifting residents with assistance up to 50 lbs. Pay $29-$34/hr with shift differentials. We run a drug-free workplace and require a background check and TB test. Come lead with us.",
+"skills": [
+{
+"name": "Pass meds",
+"level": "mentioned"
+},
+{
+"name": "pressure injuries",
+"level": "mentioned"
+},
+{
+"name": "blood sugar and insulin",
+"level": "mentioned"
+},
+{
+"name": "change dressings",
+"level": "mentioned"
+},
+{
+"name": "care plans",
+"level": "mentioned"
+},
+{
+"name": "LPN license",
+"level": "required"
+},
+{
+"name": "IV certification",
+"level": "preferred"
+},
+{
+"name": "long-term care",
+"level": "preferred"
+},
+{
+"name": "skilled nursing",
+"level": "preferred"
+},
+{
+"name": "PointClickCare",
+"level": "preferred"
+}
+],
+"conditions": [
+"1 year",
+"Rotating weekends",
+"holiday rotation",
+"50 lbs",
+"background check",
+"TB test"
+]
+},
+{
+"id": 205,
+"field": "retail",
+"title": "Jewelry Sales Associate",
+"text": "Gleam & Gold, a family jeweler in Scottsdale, seeks a sales associate. Help customers choose engagement rings, watches and gifts, clean and inspect pieces, process repairs and special orders, and keep cases spotless and secure. Knowledge of diamond grading (the 4Cs) is a big advantage; GIA coursework a plus. We need 1 year of retail sales, comfort with a POS system and inventory counts, and a polished appearance. Saturdays and late hours before holidays are required. Must pass a background check and a credit check. Base $15 plus commission and a generous employee discount.",
+"skills": [
+{
+"name": "engagement rings",
+"level": "mentioned"
+},
+{
+"name": "watches",
+"level": "mentioned"
+},
+{
+"name": "repairs and special orders",
+"level": "mentioned"
+},
+{
+"name": "diamond grading",
+"level": "preferred"
+},
+{
+"name": "GIA coursework",
+"level": "preferred"
+},
+{
+"name": "retail sales",
+"level": "required"
+},
+{
+"name": "POS system",
+"level": "required"
+},
+{
+"name": "inventory counts",
+"level": "required"
+}
+],
+"conditions": [
+"1 year",
+"Saturdays and late hours before holidays",
+"background check",
+"credit check"
+]
+},
+{
+"id": 206,
+"field": "retail",
+"title": "Key Holder - Shoe Store",
+"text": "KEY HOLDER wanted at Stride Footwear Mall store, 25-35 hrs a week. You will open and close, make the bank deposit, do the daily till reconciliation, manage the sales floor, size feet with a Brannock device, build displays, receive freight and train new hires. Needs 2 years in retail, 6 months leading a team, and strong customer service. Experience in a footwear or apparel store and Shopify POS is a plus. Must be able to lift 30 lbs from the stockroom, climb a ladder, stand all shift and work any day the mall is open. $17 an hour plus monthly bonus.",
+"skills": [
+{
+"name": "bank deposit",
+"level": "mentioned"
+},
+{
+"name": "till reconciliation",
+"level": "mentioned"
+},
+{
+"name": "Brannock device",
+"level": "mentioned"
+},
+{
+"name": "build displays",
+"level": "mentioned"
+},
+{
+"name": "receive freight",
+"level": "mentioned"
+},
+{
+"name": "train new hires",
+"level": "mentioned"
+},
+{
+"name": "customer service",
+"level": "required"
+},
+{
+"name": "Shopify POS",
+"level": "preferred"
+},
+{
+"name": "footwear",
+"level": "preferred"
+}
+],
+"conditions": [
+"2 years in retail",
+"6 months",
+"lift 30 lbs",
+"stand all shift",
+"any day the mall is open"
+]
+},
+{
+"id": 207,
+"field": "warehouse",
+"title": "Production Line Packer",
+"text": "Production Packer - Sweetfield Snack Co., second shift. Work on a fast-moving line weighing, bagging, boxing and labeling granola bars. Operate a case sealer and a shrink wrapper, stack cases on pallets, check weights against spec, and keep records on a clipboard log. Follow good manufacturing practices (GMP), wear a hairnet and gloves, and wash up as required. A packaging or food plant background is a plus, and so is a forklift card. You must be able to stand at a line for 8 hours, lift 40 lbs and work overtime and Saturdays when needed. $16.80 an hour, $1 shift premium. Pre-hire drug screen.",
+"skills": [
+{
+"name": "weighing, bagging, boxing and labeling",
+"level": "mentioned"
+},
+{
+"name": "case sealer",
+"level": "mentioned"
+},
+{
+"name": "shrink wrapper",
+"level": "mentioned"
+},
+{
+"name": "stack cases on pallets",
+"level": "mentioned"
+},
+{
+"name": "good manufacturing practices (GMP)",
+"level": "required"
+},
+{
+"name": "packaging",
+"level": "preferred"
+},
+{
+"name": "forklift card",
+"level": "preferred"
+}
+],
+"conditions": [
+"second shift",
+"stand at a line for 8 hours",
+"lift 40 lbs",
+"overtime and Saturdays",
+"drug screen"
+]
+},
+{
+"id": 208,
+"field": "warehouse",
+"title": "Warehouse Team Lead",
+"text": "Team Lead, Distribution Center - Cascade Home Supply\nShift: Nights, Sunday to Thursday\n\nWhat you'll do:\n- Lead a crew of 12 pickers and loaders\n- Assign tasks, track productivity on a dashboard\n- Run daily safety talks and report incidents\n- Cycle count and fix inventory errors in the WMS\n- Operate a reach truck and order picker as needed\n\nWhat you need:\n- 3 years of warehouse work, 1 year of supervisory experience\n- Reach truck and order picker certification\n- Microsoft Excel\n- Lean or 5S knowledge is a plus\n\nMust lift 50 lbs. High school diploma or GED. Background check and drug test. $24-$27.",
+"skills": [
+{
+"name": "Lead a crew",
+"level": "mentioned"
+},
+{
+"name": "productivity",
+"level": "mentioned"
+},
+{
+"name": "safety talks",
+"level": "mentioned"
+},
+{
+"name": "Cycle count",
+"level": "mentioned"
+},
+{
+"name": "WMS",
+"level": "mentioned"
+},
+{
+"name": "reach truck",
+"level": "required"
+},
+{
+"name": "order picker",
+"level": "required"
+},
+{
+"name": "Microsoft Excel",
+"level": "required"
+},
+{
+"name": "5S",
+"level": "preferred"
+}
+],
+"conditions": [
+"Nights, Sunday to Thursday",
+"3 years of warehouse work",
+"1 year of supervisory experience",
+"lift 50 lbs",
+"High school diploma or GED",
+"Background check",
+"drug test"
+]
+},
+{
+"id": 209,
+"field": "office",
+"title": "Medical Biller",
+"text": "Medical Biller needed at Pacific Orthopedics. You will review charges, assign CPT and ICD-10 codes, submit claims through a clearinghouse, post payments, work denials, appeal rejected claims, call patients about balances and keep an eye on the A/R aging report. We need 2 years of medical billing experience, knowledge of Medicare and commercial payers, and good Excel skills. CPC or CPB certification is preferred. Experience with Athenahealth is a plus. Remote after training, but must be available for the occasional in-office day. Monday to Friday. HIPAA rules apply to everything you do. $22-$28 an hour.",
+"skills": [
+{
+"name": "CPT and ICD-10 codes",
+"level": "mentioned"
+},
+{
+"name": "clearinghouse",
+"level": "mentioned"
+},
+{
+"name": "post payments",
+"level": "mentioned"
+},
+{
+"name": "work denials",
+"level": "mentioned"
+},
+{
+"name": "appeal rejected claims",
+"level": "mentioned"
+},
+{
+"name": "A/R aging report",
+"level": "mentioned"
+},
+{
+"name": "medical billing",
+"level": "required"
+},
+{
+"name": "Medicare and commercial payers",
+"level": "required"
+},
+{
+"name": "Excel",
+"level": "required"
+},
+{
+"name": "CPC or CPB certification",
+"level": "preferred"
+},
+{
+"name": "Athenahealth",
+"level": "preferred"
+},
+{
+"name": "HIPAA",
+"level": "mentioned"
+}
+],
+"conditions": [
+"2 years",
+"Monday to Friday"
+]
+},
+{
+"id": 210,
+"field": "office",
+"title": "Customer Service Representative",
+"text": "Customer Service Rep - Tidewater Insurance Agency. Take inbound calls and emails from policyholders about billing, coverage changes and certificates of insurance; update records in AMS360; process endorsements and payments; and hand off complex claims to agents. High school diploma required. Prior call center or insurance office work is a plus. State insurance license (property and casualty) is preferred or must be earned within 90 days; we pay for the course. Bilingual in Spanish is welcome. Typing, multitasking and a calm voice help you excel. Monday-Friday 8-5, one Saturday a month. Pay $18-$21. Background check.",
+"skills": [
+{
+"name": "billing",
+"level": "mentioned"
+},
+{
+"name": "coverage changes",
+"level": "mentioned"
+},
+{
+"name": "certificates of insurance",
+"level": "mentioned"
+},
+{
+"name": "AMS360",
+"level": "mentioned"
+},
+{
+"name": "endorsements",
+"level": "mentioned"
+},
+{
+"name": "call center",
+"level": "preferred"
+},
+{
+"name": "insurance license (property and casualty)",
+"level": "preferred"
+},
+{
+"name": "Spanish",
+"level": "preferred"
+}
+],
+"conditions": [
+"High school diploma",
+"Monday-Friday 8-5",
+"one Saturday a month",
+"Background check"
+]
+},
+{
+"id": 211,
+"field": "it",
+"title": "QA Tester",
+"text": "We are Pixelharbor, makers of a budgeting app, and we need a QA tester. Write and run test cases, log bugs in Jira, test on iOS and Android devices, check API responses in Postman, and retest fixes before each release. Required: 2 years of software testing, knowledge of agile sprints and SQL queries. Selenium or Cypress test automation experience is a plus, as is the ISTQB Foundation certificate. You will work with our developers, share clear bug reports and lead the weekly bug triage. Fully remote in US time zones. Bachelor's degree in computer science or equal experience. $68,000 to $82,000.",
+"skills": [
+{
+"name": "test cases",
+"level": "mentioned"
+},
+{
+"name": "Jira",
+"level": "mentioned"
+},
+{
+"name": "iOS and Android",
+"level": "mentioned"
+},
+{
+"name": "Postman",
+"level": "mentioned"
+},
+{
+"name": "software testing",
+"level": "required"
+},
+{
+"name": "agile",
+"level": "required"
+},
+{
+"name": "SQL",
+"level": "required"
+},
+{
+"name": "Selenium or Cypress",
+"level": "preferred"
+},
+{
+"name": "ISTQB Foundation",
+"level": "preferred"
+},
+{
+"name": "bug triage",
+"level": "mentioned"
+}
+],
+"conditions": [
+"2 years",
+"Bachelor's degree in computer science"
+]
+},
+{
+"id": 212,
+"field": "it",
+"title": "Database Administrator",
+"text": "Database Administrator - Keystone Retail Group\n\nKeep our SQL Server and PostgreSQL databases fast, backed up and secure. Duties include query tuning, index design, replication and failover, backups and restores, user permissions, and migrating legacy servers to Azure SQL. Required: 5 years of DBA experience, strong T-SQL, experience with Always On availability groups, and a working knowledge of disaster recovery planning. Preferred: Microsoft Certified Azure Database Administrator, Oracle, and Ansible. Participation in a 24/7 on-call rotation every fourth week. Bachelor's degree preferred. Hybrid, 2 days on site. $105,000-$130,000. Background and credit check required.",
+"skills": [
+{
+"name": "SQL Server",
+"level": "required"
+},
+{
+"name": "PostgreSQL",
+"level": "required"
+},
+{
+"name": "query tuning",
+"level": "mentioned"
+},
+{
+"name": "index design",
+"level": "mentioned"
+},
+{
+"name": "replication and failover",
+"level": "mentioned"
+},
+{
+"name": "Azure SQL",
+"level": "mentioned"
+},
+{
+"name": "T-SQL",
+"level": "required"
+},
+{
+"name": "Always On availability groups",
+"level": "required"
+},
+{
+"name": "disaster recovery planning",
+"level": "required"
+},
+{
+"name": "Microsoft Certified Azure Database Administrator",
+"level": "preferred"
+},
+{
+"name": "Oracle",
+"level": "preferred"
+},
+{
+"name": "Ansible",
+"level": "preferred"
+}
+],
+"conditions": [
+"5 years of DBA experience",
+"24/7 on-call rotation every fourth week",
+"Bachelor's degree",
+"Background and credit check"
+]
+},
+{
+"id": 213,
+"field": "teaching",
+"title": "High School Math Teacher",
+"text": "Ridgeview High School seeks a math teacher for Algebra I, Geometry and one section of AP Statistics. Plan standards-aligned lessons, assess learning with quizzes and projects, use Desmos and Google Classroom, collaborate in a professional learning community and sponsor one club. Required: bachelor's degree in mathematics or math education, a valid state teaching license with a math endorsement, and student teaching or classroom experience. Special education co-teaching, or a Gifted endorsement, is a plus. Candidates complete a fingerprint background check. Contract days 187, salary schedule $48,000 to $72,000 based on experience, plus district benefits. Ridgeview is an equal opportunity employer.",
+"skills": [
+{
+"name": "Algebra I",
+"level": "mentioned"
+},
+{
+"name": "Geometry",
+"level": "mentioned"
+},
+{
+"name": "AP Statistics",
+"level": "mentioned"
+},
+{
+"name": "lessons",
+"level": "mentioned"
+},
+{
+"name": "Desmos",
+"level": "mentioned"
+},
+{
+"name": "Google Classroom",
+"level": "mentioned"
+},
+{
+"name": "teaching license",
+"level": "required"
+},
+{
+"name": "math endorsement",
+"level": "required"
+},
+{
+"name": "co-teaching",
+"level": "preferred"
+},
+{
+"name": "Gifted endorsement",
+"level": "preferred"
+}
+],
+"conditions": [
+"bachelor's degree in mathematics or math education",
+"student teaching or classroom experience",
+"fingerprint background check"
+]
+},
+{
+"id": 214,
+"field": "teaching",
+"title": "Infant Room Caregiver",
+"text": "Tiny Steps Early Learning in Spokane needs a caregiver for the infant room (ages 6 weeks to 12 months). Feed, change and soothe babies, follow safe sleep rules, log naps and bottles, play and read with the children, and keep a clean, safe room. Requirements: at least 18, high school diploma, 6 months of infant care (family or professional), infant and child CPR, and a food handler card. Early childhood coursework and sign language for babies are a plus. Must lift and carry children, sit on the floor and pass a fingerprint background check. 6:30 AM to 3:00 PM, Monday through Friday. $16.50 an hour with paid breaks.",
+"skills": [
+{
+"name": "Feed, change and soothe babies",
+"level": "mentioned"
+},
+{
+"name": "safe sleep",
+"level": "mentioned"
+},
+{
+"name": "log naps and bottles",
+"level": "mentioned"
+},
+{
+"name": "infant care",
+"level": "required"
+},
+{
+"name": "CPR",
+"level": "required"
+},
+{
+"name": "food handler card",
+"level": "required"
+},
+{
+"name": "Early childhood coursework",
+"level": "preferred"
+},
+{
+"name": "sign language",
+"level": "preferred"
+}
+],
+"conditions": [
+"at least 18",
+"high school diploma",
+"6 months",
+"lift and carry children",
+"fingerprint background check",
+"6:30 AM to 3:00 PM, Monday through Friday"
+]
+},
+{
+"id": 215,
+"field": "driving",
+"title": "Tow Truck Driver",
+"text": "Rapid Hook Towing & Recovery is hiring tow truck drivers for nights and weekends. Drive a flatbed or wheel-lift truck, hook up and secure cars, light trucks and motorcycles, handle roadside help such as jump starts, lockouts and tire changes, and fill out dispatch paperwork on a tablet. You must have a valid driver's license with a clean record, and be comfortable working beside traffic in all weather. A CDL and towing certification (WreckMaster or TRAA) are preferred, as is heavy-duty recovery experience. Must pass a background check and drug test. Be 21 or older. On-call every other weekend. $20 to $28 an hour plus commission.",
+"skills": [
+{
+"name": "flatbed",
+"level": "mentioned"
+},
+{
+"name": "wheel-lift truck",
+"level": "mentioned"
+},
+{
+"name": "jump starts",
+"level": "mentioned"
+},
+{
+"name": "lockouts",
+"level": "mentioned"
+},
+{
+"name": "tire changes",
+"level": "mentioned"
+},
+{
+"name": "dispatch paperwork",
+"level": "mentioned"
+},
+{
+"name": "CDL",
+"level": "preferred"
+},
+{
+"name": "towing certification",
+"level": "preferred"
+},
+{
+"name": "WreckMaster or TRAA",
+"level": "preferred"
+},
+{
+"name": "heavy-duty recovery",
+"level": "preferred"
+}
+],
+"conditions": [
+"valid driver's license with a clean record",
+"background check",
+"drug test",
+"21 or older",
+"nights and weekends",
+"On-call every other weekend"
+]
+},
+{
+"id": 216,
+"field": "driving",
+"title": "Box Truck Driver",
+"text": "Box truck driver for Evergreen Appliance Delivery, route work around Portland. Drive a 26-foot box truck (no CDL needed under 26,001 lbs), load appliances with a liftgate and dolly, deliver and set up in homes, haul away old units and collect signatures on a handheld device. Two-person team with a helper, so you will lead the day. 1 year of delivery or driving experience, good map skills, and a DMV record with no more than 2 points. Must lift 75 lbs with a partner, climb stairs and pass a drug test and a background check. Four 10-hour days, Tuesday to Friday. $21 per hour plus bonuses.",
+"skills": [
+{
+"name": "26-foot box truck",
+"level": "required"
+},
+{
+"name": "liftgate and dolly",
+"level": "mentioned"
+},
+{
+"name": "deliver and set up",
+"level": "mentioned"
+},
+{
+"name": "haul away old units",
+"level": "mentioned"
+},
+{
+"name": "handheld device",
+"level": "mentioned"
+},
+{
+"name": "delivery",
+"level": "required"
+}
+],
+"conditions": [
+"1 year",
+"DMV record with no more than 2 points",
+"lift 75 lbs with a partner",
+"drug test",
+"background check",
+"Four 10-hour days, Tuesday to Friday"
+]
+},
+{
+"id": 217,
+"field": "food",
+"title": "Pizza Cook",
+"text": "LUCIA'S PIZZERIA is looking for a pizza cook! Stretch dough by hand, sauce and top pies, run a gas deck oven, cut and box slices, make salads and calzones, restock the make table and wash pans. If you've worked a pizza oven before, good, but we train. Must be reliable and fast on Friday nights. Food handler card needed in 2 weeks. Lift 50 lb sacks of flour. Weekends and holidays are required. Start $16-$18 an hour, and a free pie on every shift. Ages 17 and up.",
+"skills": [
+{
+"name": "Stretch dough",
+"level": "mentioned"
+},
+{
+"name": "sauce and top pies",
+"level": "mentioned"
+},
+{
+"name": "gas deck oven",
+"level": "mentioned"
+},
+{
+"name": "calzones",
+"level": "mentioned"
+},
+{
+"name": "pizza oven",
+"level": "preferred"
+},
+{
+"name": "food handler card",
+"level": "required"
+}
+],
+"conditions": [
+"Friday nights",
+"50 lb sacks of flour",
+"Weekends and holidays",
+"17 and up"
+]
+},
+{
+"id": 218,
+"field": "food",
+"title": "Banquet Server",
+"text": "Bella Terra Event Hall is hiring banquet servers for weddings, galas and corporate dinners. Carry plates three at a time, set tables, fold napkins, pour wine and champagne, clear courses, work the buffet line and break down the room at the end. Experience in fine dining or catering is a plus. TIPS or alcohol server certification must be current by your first event. Black pants, shirt and apron, and non-slip shoes. Be able to carry a loaded tray of 30 lbs, stand for 6 hours and work evenings and weekends. Reliable transportation is a must. $14 hourly plus gratuity share, around $25 an hour overall.",
+"skills": [
+{
+"name": "Carry plates",
+"level": "mentioned"
+},
+{
+"name": "set tables",
+"level": "mentioned"
+},
+{
+"name": "pour wine and champagne",
+"level": "mentioned"
+},
+{
+"name": "buffet line",
+"level": "mentioned"
+},
+{
+"name": "fine dining",
+"level": "preferred"
+},
+{
+"name": "catering",
+"level": "preferred"
+},
+{
+"name": "TIPS",
+"level": "required"
+},
+{
+"name": "alcohol server certification",
+"level": "required"
+}
+],
+"conditions": [
+"30 lbs",
+"stand for 6 hours",
+"evenings and weekends",
+"Reliable transportation"
+]
+},
+{
+"id": 219,
+"field": "finance",
+"title": "Bank Teller",
+"text": "Harbor Federal Credit Union is hiring a full-time bank teller. Process deposits, withdrawals, cashier's checks and wire requests, balance your drawer to the penny, open basic accounts, and refer members to our loan officers. We prefer 6 months of cash handling or teller experience, knowledge of BSA/AML rules and the Symitar core system. High school diploma or GED required. Spanish or Vietnamese skills are welcome. You must pass a fingerprint background check and a credit check, and work some Saturdays from 9 to 1. Weekday hours 9-6. Pay $17.75 an hour. Strong training, 401(k) and tuition help.",
+"skills": [
+{
+"name": "deposits, withdrawals, cashier's checks and wire requests",
+"level": "mentioned"
+},
+{
+"name": "balance your drawer",
+"level": "mentioned"
+},
+{
+"name": "open basic accounts",
+"level": "mentioned"
+},
+{
+"name": "cash handling",
+"level": "preferred"
+},
+{
+"name": "BSA/AML",
+"level": "preferred"
+},
+{
+"name": "Symitar",
+"level": "preferred"
+},
+{
+"name": "Spanish or Vietnamese",
+"level": "preferred"
+}
+],
+"conditions": [
+"6 months",
+"High school diploma or GED",
+"fingerprint background check",
+"credit check",
+"some Saturdays from 9 to 1",
+"Weekday hours 9-6"
+]
+},
+{
+"id": 220,
+"field": "finance",
+"title": "Claims Adjuster",
+"text": "Claims Adjuster (Property) at Redstone Mutual\n\nYou will inspect wind and hail damage, measure roofs, write estimates in Xactimate, review policies, interview insureds, negotiate settlements and document files. Some field work, some desk work.\n\nRequirements: a valid adjuster license in Texas (or the ability to get one within 60 days), 2 years of property claims experience, and Xactimate certification. Knowledge of Symbility is a plus. Must climb ladders, walk roofs and drive your own vehicle to scenes. Clean driving record required. Travel up to 25%, and catastrophe deployment on short notice. Bachelor's degree preferred. $65,000 to $85,000, company car allowance. Background check.",
+"skills": [
+{
+"name": "wind and hail damage",
+"level": "mentioned"
+},
+{
+"name": "measure roofs",
+"level": "mentioned"
+},
+{
+"name": "Xactimate",
+"level": "required"
+},
+{
+"name": "review policies",
+"level": "mentioned"
+},
+{
+"name": "negotiate settlements",
+"level": "mentioned"
+},
+{
+"name": "adjuster license",
+"level": "required"
+},
+{
+"name": "property claims",
+"level": "required"
+},
+{
+"name": "Symbility",
+"level": "preferred"
+}
+],
+"conditions": [
+"2 years",
+"Clean driving record",
+"Travel up to 25%",
+"catastrophe deployment on short notice",
+"Bachelor's degree",
+"Background check"
+]
+}
+]

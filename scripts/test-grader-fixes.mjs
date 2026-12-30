@@ -1,6 +1,7 @@
 // test-grader-fixes.mjs (12-24): the grader / free-tool bug-hunt fixes. No browser: the page scripts run in node:vm against a tiny fake DOM.
 // Covers G-01 (email sent only on a real ok), G-02 (capture/given fire once, only after success), G-09 (upload rules + specific read errors),
-// G-13 (api.html uses the shared email check), G-14/15 (keyword extractor), G-16/17 (bullet analyzer), G-24 (email check dots).
+// G-13 (api.html uses the shared email check), G-16/17 (bullet analyzer), G-24 (email check dots).
+// G-14/15 (the old keyword tool) retired 12-29: that engine is assets/posting-match.js now, tested in tests/posting-match.test.mjs.
 // Run: node scripts/test-grader-fixes.mjs        (ROOT=<dir> tests another checkout, e.g. one made from origin/main, to see it fail)
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -95,36 +96,6 @@ for (const [name, ans] of [['HTTP 500 html', { status: 500 }], ['403 {message}',
   vm.runInContext(read('assets/email-check.js'), vm.createContext({ window: win, document: doc, setTimeout, Object, WeakMap, Event: class {} }));
   const c = (v) => win.ATSEmail.check(v).ok;
   ok(!c('a..b@x.com') && !c('.a@x.com') && !c('a.@x.com') && c('a.b@x.com') && c('a+tag@x.co'), 'G-24 consecutive, leading and trailing dots in the local part are refused');
-}
-
-// ---- G-14 / G-15: keyword extractor
-async function runKx(text) {
-  const doc = fakeDoc(); const events = [];
-  const ctx = vm.createContext({ document: doc, window: { gtag: () => {} }, gtag: (...a) => events.push(a), Set, RegExp, console });
-  vm.runInContext(inlineScript(read('keyword-extractor.html'), 'kxRun'), ctx);
-  doc.els.kxInput.value = text;
-  doc.els.kxRun.listeners.click();
-  const word = (c) => c.innerHTML.replace(/<.*$/, '');
-  return { skills: doc.els.kxSkills.children.map(word), freq: doc.els.kxFreq.children.map(word), status: doc.els.kxStatus.textContent, visible: doc.els.kxResults.classList.contains('visible') };
-}
-{
-  const r = await runKx('Estamos buscando un ingeniero con experiencia en gestión de proyectos y comunicación efectiva. Café con equipo en Zürich. Müller GmbH busca desarrollador con experiencia.');
-  const all = [...r.skills, ...r.freq];
-  ok(all.includes('gestión') && all.includes('comunicación') && all.includes('café') && !all.includes('gesti') && !all.includes('caf'), 'G-14 accented words stay whole');
-  const s = await runKx('We use Python, R, SQL, .NET, C# and React.js with Go in a big team building products for customers every single day, with C++/C# tools too.');
-  ok(['r', '.net', 'c#', 'react.js', 'go', 'python', 'sql', 'c++'].every((k) => s.skills.includes(k)) && !s.freq.includes('net'), 'G-15 R, .NET, C#, React.js, Go and C++/C# count as skills: ' + s.skills.join(','));
-  const g = await runKx('Go to market strategy and go live with the new product launch plan to deliver value for our customers this quarter fully committed.');
-  ok(!g.skills.includes('go') && !g.freq.includes('go'), 'G-15 plain English "go" is not a skill');
-  const rd = await runKx('Lead the R&D group and plan the research budget for the next fiscal year across every single product line we make here today.');
-  ok(!rd.skills.includes('r'), 'G-15 "R&D" is not the R language');
-  const one = await runKx('We are hiring a careful person who can write clear notes, plan the week, and talk to customers every day, using Python only when needed for reports.');
-  ok(/^1 skill \+/.test(one.status), 'G-15 status says "1 skill": ' + one.status);
-  const doc = fakeDoc(); // short paste after a good run hides the old results
-  const ctx = vm.createContext({ document: doc, window: {}, gtag() {}, Set, RegExp, console });
-  vm.runInContext(inlineScript(read('keyword-extractor.html'), 'kxRun'), ctx);
-  doc.els.kxInput.value = 'Python and SQL and Docker '.repeat(6); doc.els.kxRun.listeners.click();
-  doc.els.kxInput.value = 'too short'; doc.els.kxRun.listeners.click();
-  ok(!doc.els.kxResults.classList.contains('visible'), 'G-15 a too-short paste hides the old results');
 }
 
 // ---- G-16 / G-17: bullet analyzer

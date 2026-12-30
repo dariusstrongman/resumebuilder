@@ -35,3 +35,4 @@ builder-app/local-builds/
 
 # Local Playwright screenshots for the home step previews
 /_steps_shots/*.png
+scripts/hottest_jobs/*.json
