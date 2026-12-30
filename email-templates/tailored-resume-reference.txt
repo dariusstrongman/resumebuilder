@@ -1,5 +1,9 @@
-# Fixed delivery-email copy transcribed from _email_ref.png.
-# Refresh these lines from the email kit when the delivery email changes.
-Your tailored resume is ready
-Attached files
-ATS match for this job
+# Fixed delivery-email copy, from _tools/n8n_v2/order_mail.js (the live order email since 12-29).
+# Refresh these lines when the order email changes. {first} and {role} are the sample person and the job.
+{first}, your resume is ready
+Tailored for the {role} job.
+Download your files
+They’re attached to this email too.
+Resume
+PDF
+Word

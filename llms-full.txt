@@ -3899,13 +3899,25 @@ Email contact@atshack.com. We are a small operation in Dallas, Texas, and we get
 
 Source: <https://www.atshack.com/how-it-works.html>
 
-Three steps · about a minute
+Three steps · files in about 60 seconds
 
-There is no account to make and nothing to install. The whole thing takes about a minute, and most of that is the rewriting.
+There is no account to make and nothing to install. Your files arrive about 60 seconds after you pay.
 
-In your inbox
+The job asks for
 
-### Three steps. About a minute.
+build the weekly schedule within payroll budget
+
+You wrote
+
+Did the schedule every week for everybody (32 people) and tried to stay in payroll hours, made it within 1% most weeks (46 of 52 last year)
+
+We wrote
+
+Built the weekly schedule for all 32 employees, landing within 1% of payroll hours in 46 of 52 weeks last year.
+
+PDF and Word, by email
+
+### Three steps. Files in about 60 seconds.
 
 The screens below are the real ATSHack form, the same one you will fill in. Pricing is on its own page.
 
@@ -3915,7 +3927,7 @@ The screens below are the real ATSHack form, the same one you will fill in. Pric
 
 A PDF or Word file up to 5MB, or pasted text, read exactly as written. Paste the job description itself, not the link: any job board, any industry.
 
-- No target job yet? Choose “Clean up my resume” for a polish and ATS format without a posting. You can add a cover letter there too, a general one for your line of work
+- No target job yet? Choose “Clean up” for a polish and ATS format without a posting. You can add a cover letter there too, a general one for your line of work
 
 - A PDF needs to be text-based, not a scan
 
