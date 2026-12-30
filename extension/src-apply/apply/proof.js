@@ -57,6 +57,6 @@ globalThis.applyProof = (() => {
     return said && text.includes(said) ? text.slice(0, 600) : '';
   }
   // The application is in, but it only counts after the person enters a code. Only a system that is known to do this has site.held
-  const held = (site, form) => site.held && location.hostname === new URL(form).hostname ? String(site.held(words()) || '').slice(0, 300) : '';
+  const held = (site, form) => { const here = site.key?.(new URL(location.href)); return site.held && location.hostname === new URL(form).hostname && !(here && here !== site.key(new URL(form))) ? String(site.held(words()) || '').slice(0, 300) : ''; };
   return { read, held, words };
 })();
