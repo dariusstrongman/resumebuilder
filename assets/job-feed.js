@@ -323,13 +323,19 @@
       }));
       // applying from here (assets/apply.js): only for accounts that can, and only where our server fills in the form
       var ap = o.apply && o.apply(), at = ap && url && ap.takes(url) && o.store ? url : '', how = at && have && ap.stand(have.id), start = null;
-      if (at && !how && (!have || have.stage === 'saved') && resume) { start = button('submit-btn', 'Apply for me'); tailor.className = 'jf-second'; start.addEventListener('click', busy(start, 'Starting', function () { return ap.press({ feed: j.id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, row: function () { return keep(j, url, resume); } }); })); var own = el('a', '', 'My answers'); own.href = '#answers'; under.append(add(el('p', 'jf-small jf-kept', 'We fill in the form with your resume and '), own, '. You press Send.')); }
+      if (at && !how && (!have || have.stage === 'saved') && resume) { start = button('submit-btn', 'Apply for me'); tailor.className = 'jf-second'; start.addEventListener('click', busy(start, 'Adding', async function () { var after = function () { onto(j.id); }; if (await ap.press({ fresh: !have, after: after, feed: j.id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, row: function () { return keep(j, url, resume); } }) === true) after(); })); var own = el('a', '', 'My answers'); own.href = '#answers'; under.append(add(el('p', 'jf-small jf-kept', 'We fill in the form with your resume and '), own, '. You press Send.')); }
       if (how) { start = button('submit-btn', how.kind === 'you' ? 'Finish applying' : 'See how it stands', function () { ap.open(have.id); }); tailor = null; under.append(add(el('p', 'jf-small'), 'Your application: ', el('b', '', how.word))); }
       if (save) save.addEventListener('click', busy(save, 'Saving', async function () { await keep(j, url, resume); draw(); var a = host.querySelector('.jf-kept a'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to My jobs.'; }));
       add(main, start, tailor, save, url ? out('jf-second', 'Open the company\u2019s page', url) : null);
       if (have) { var a = el('a', '', 'See it there'); a.href = '#job/' + encodeURIComponent(have.id); under.append(add(el('p', 'jf-small jf-kept', 'This job is in My jobs. '), a)); }
       if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'We could not check if this job is still open. The company\u2019s page says so.'));
       return add(bar, main, under);
+    }
+    // after "Apply for me": the job stays in the list with how it stands, and the next one opens
+    function onto(id) {
+      if (open !== id || !list || editing || !host.getClientRects().length) return; var i = list.jobs.findIndex(function (x) { return x.id === id; }), to = list.jobs.slice(i + 1).filter(function (x) { return !markOf(x); })[0]; if (!to) return;
+      if (phone()) { root.history.replaceState(root.history.state, '', '#feed/' + to.id); open = to.id; draw(); root.scrollTo(0, 0); } else choose(to.id);
+      var h = host.querySelector('.jf-one h2'); if (h) h.focus({ preventScroll: true });
     }
     out_ = past(); wide.addEventListener('change', function () { if (!editing) draw(); });
 
