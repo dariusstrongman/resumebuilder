@@ -74,6 +74,8 @@ def main():
                         fails.append(f"{at}: nothing opened")
                         continue
                     opened += 1
+                    if pg.evaluate(STATE)["v"] == "before":  # the home hero opens the side it is showing
+                        pg.click('dialog.rdr [data-to="after"]')
                     s = pg.evaluate(STATE)
                     alt = btn.evaluate("b=>{const f=b.closest('figure');const i=f&&f.querySelector('img');return i?i.alt:''}")
                     if a.shots:

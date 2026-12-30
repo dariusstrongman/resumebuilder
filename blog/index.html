@@ -217,11 +217,12 @@ if(m)m.addEventListener('toggle',function(){document.documentElement.classList.t
     if (!grid || !pag) return;
     var cards = Array.from(grid.querySelectorAll('.blog-card'));
     var perPage = 6;
-    var totalPages = Math.ceil(cards.length / perPage);
+    // one or two leftover cards join the last page instead of getting an almost empty page of their own
+    var totalPages = Math.max(1, Math.ceil((cards.length - 2) / perPage));
     var current = 1;
     function renderPag() {
         var start = (current - 1) * perPage;
-        cards.forEach(function(c, i) { c.style.display = (i >= start && i < start + perPage) ? '' : 'none'; });
+        cards.forEach(function(c, i) { c.style.display = (i >= start && (i < start + perPage || current === totalPages)) ? '' : 'none'; });
         if (totalPages <= 1) { pag.innerHTML = ''; return; }
         var html = '';
         if (current > 1) html += '<button onclick="blogPage(' + (current-1) + ')">Previous</button>';

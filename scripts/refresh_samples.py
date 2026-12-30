@@ -118,6 +118,8 @@ class Resume:
             elif "\t" in t:
                 label, _, items = t.partition("\t")
                 self.rows.append(("skill", clean(label), clean(items)))
+            elif next((r[1] for r in reversed(self.rows) if r[0] == "h"), "").startswith("SKILLS"):
+                self.rows.append(("skill", "", clean(t)))  # a second licence: no label, under the first one
             else:
                 self.rows.append(("p", clean(t)))
         self.bullets = [r[1] for r in self.rows if r[0] == "li"]

@@ -37,7 +37,7 @@ dialog.rdr:focus{outline:none}
 .rdr .doc ul{list-style:none;padding:0}
 .rdr .doc li{position:relative;padding-left:15.6px;margin:0 0 2.7px}
 .rdr .doc li::before{content:"\2022";position:absolute;left:0}
-.rdr .doc .doc__k{display:grid;grid-template-columns:28% minmax(0,1fr)!important;column-gap:0!important;margin:0 0 2.7px}
+.rdr .doc .doc__k{display:grid;grid-template-columns:var(--k,28%) minmax(0,1fr)!important;column-gap:0!important;margin:0 0 2.7px}
 .rdr .doc .doc__k span:first-child{color:#484848!important}
 .rdr .doc ul+p{margin-top:7px}
 /* original: the plain or messy file the person sent */
