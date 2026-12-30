@@ -1,0 +1,62 @@
+diff --git a/extension-privacy.html b/extension-privacy.html
+index db0ace5..76777e6 100644
+--- a/extension-privacy.html
++++ b/extension-privacy.html
+@@ -25,39 +25,28 @@
+     <h2>The short version</h2>
+-    <p>The ATSHack browser extension reads the job description text from the job posting you are currently viewing, stores it temporarily in your browser, and pre-fills it into the ATSHack tailor form when you click "Tailor with ATSHack." That is it. No accounts. No tracking pixels. No selling data.</p>
++    <p>The ATSHack extension reads the job posting on the page you are on when you click its icon, shows it to you, and fills it in on the ATSHack Tailor page when you press "Tailor my resume." It has no account, no tracking and no ads, and it does not sell data.</p>
+ 
+-    <h2>What the extension accesses</h2>
+-    <p>The extension is granted permission to run only on these specific sites:</p>
++    <h2>What it reads</h2>
+     <ul>
+-        <li><strong>linkedin.com/jobs</strong>, <strong>indeed.com</strong>, <strong>boards.greenhouse.io</strong>, <strong>jobs.lever.co</strong>, <strong>*.myworkdayjobs.com</strong>. To detect a job posting page and read the job description text and the job title.</li>
+-        <li><strong>atshack.com</strong>. To deliver the saved job description text into the tailor form on our own site.</li>
++      <li><strong>The page you are on, when you click the ATSHack icon.</strong> It looks for the job title, company, location and description. If you selected text on the page, it may use that text.</li>
++      <li><strong>Job pages on a site where you turned on the button.</strong> This is off until you turn it on, one site at a time: linkedin.com, indeed.com, glassdoor.com, ziprecruiter.com or dice.com. There it checks if a job is showing, so it knows when to show the button.</li>
++      <li><strong>The ATSHack Tailor page.</strong> It checks if a posting is already in the box, so it can ask before it replaces it, and if a resume is there. It does not read the resume or your email address.</li>
+     </ul>
+-    <p>It does not access any other site, your browser history, your bookmarks, your downloads, or your cookies.</p>
++    <p>It does not read your browsing history, bookmarks, downloads or cookies.</p>
+ 
+-    <h2>What the extension stores</h2>
+-    <p>When you click "Tailor with ATSHack" on a job posting, the extension saves the job description text and job title into your browser's local extension storage (chrome.storage.local). This storage is on your device only. It is never transmitted to ATSHack servers or anyone else's servers by the extension itself.</p>
+-    <p>The saved job description is automatically discarded as soon as it is pre-filled into the ATSHack tailor form, or after 10 minutes if you never opened ATSHack, whichever comes first.</p>
++    <h2>What it keeps</h2>
++    <p>When you press "Tailor my resume," the posting is held in your browser's memory until your ATSHack tab has it. Then it is deleted. It is also deleted when you close that tab, after 10 minutes, or when you close the browser. It is not saved to your disk by the extension.</p>
+ 
+-    <h2>What the extension sends</h2>
+-    <p>Nothing, automatically. The extension does not phone home, does not log analytics, and does not connect to any backend on its own.</p>
+-    <p>When you click the "Tailor with ATSHack" button on a job posting, the extension opens a new tab to <strong>atshack.com</strong>. Your browser sends a normal HTTP request to load that page. ATSHack's web app then receives the pre-filled job description text the same way it would if you had pasted it manually. From that point forward, the website's own privacy practices apply (see <a href="/privacy.html">site privacy policy</a>).</p>
+-    <p>If you do not click the button, no data leaves your browser. Period.</p>
++    <h2>What it sends</h2>
++    <p>The extension sends nothing to us or to anyone else. It puts the posting into your own ATSHack tab, the same as if you had pasted it. When you place an order there, the website handles your posting and resume under the <a href="/privacy.html">site privacy policy</a>.</p>
+ 
+-    <h2>What the extension does NOT do</h2>
+-    <ul>
+-        <li>Does not collect or sell personal information.</li>
+-        <li>Does not track you across the web.</li>
+-        <li>Does not show ads.</li>
+-        <li>Does not read your messages, emails, or any non-job-posting content.</li>
+-        <li>Does not require an account to use.</li>
+-        <li>Does not modify the job posting pages beyond adding the "Tailor with ATSHack" button.</li>
+-        <li>Does not run on any site other than the ones listed above.</li>
+-    </ul>
++    <h2>Limited use</h2>
++    <p>The extension's use of information follows the Chrome Web Store User Data Policy, including the Limited Use requirements. It uses the posting only to fill in the Tailor page. It does not transfer it for any other purpose, does not use it for ads, does not sell it, and no person at ATSHack reads it through the extension.</p>
+ 
+-    <h2>Permissions, justified</h2>
+-    <p>Chrome Web Store requires us to declare permissions. Here is exactly why each one exists.</p>
++    <h2>Permissions</h2>
+     <ul>
+-        <li><strong>host_permissions for job boards.</strong> Required so the extension can detect job posting pages and inject the button. Read-only access to the page content.</li>
+-        <li><strong>host_permissions for atshack.com.</strong> Required to deliver the saved job description to the tailor form on our site.</li>
+-        <li><strong>storage.</strong> Required to temporarily hold the job description between the job board page and the ATSHack tab. Stored locally, never synced or transmitted.</li>
+-        <li><strong>activeTab.</strong> Required so the extension can read the content of the tab you are actively viewing when you click the button.</li>
++      <li><strong>activeTab and scripting:</strong> read the posting on the page you are on when you click the icon.</li>
++      <li><strong>storage:</strong> hold the posting in memory until your ATSHack tab has it.</li>
++      <li><strong>alarms:</strong> delete an unused posting after 10 minutes.</li>
++      <li><strong>atshack.com/tailor:</strong> fill in the posting on the Tailor page.</li>
++      <li><strong>Job sites (optional):</strong> show the button where you turned it on. Hiding the button gives the permission back.</li>
+     </ul>

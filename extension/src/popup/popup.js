@@ -165,7 +165,7 @@ async function setUpSwitch() {
   const paint = (on) => {
     button.setAttribute('aria-checked', String(on));
     $('site-name').textContent = `Show a button on ${site.domain}`;
-    $('site-why').textContent = on ? 'It shows on job pages there.' : 'Chrome will ask to let ATSHack read that site.';
+    $('site-why').textContent = on ? 'It shows on job pages there.' : 'It shows on job pages. Chrome asks you first.';
   };
   paint(await chrome.permissions.contains({ origins: [site.origin] }));
   $('site').hidden = false;

@@ -19,8 +19,8 @@
     *{box-sizing:border-box}
     :host{color-scheme:light}
     .note,dialog{font-family:Figtree,system-ui,sans-serif;color:#141a2c;background:#fff;border:1px solid #d5dce7;box-shadow:0 18px 44px -18px rgba(11,31,58,.45)}
-    .note{position:fixed;z-index:2147483000;left:50%;top:84px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(560px,calc(100vw - 24px));padding:10px 8px 10px 16px;border-radius:12px;font-size:15px;line-height:21px;animation:in .22s ease-out}
-    @keyframes in{from{opacity:0;transform:translate(-50%,-8px)}}
+    .note{position:fixed;z-index:2147483000;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(620px,calc(100vw - 24px));padding:10px 8px 10px 16px;border-radius:12px;font-size:15px;line-height:21px;animation:in .22s ease-out}
+    @keyframes in{from{opacity:0;transform:translate(-50%,8px)}}
     .note svg{flex:none;color:#1f7a4a}
     .note p{margin:0;min-width:0}
     b{font-weight:700;overflow-wrap:anywhere}
@@ -117,5 +117,5 @@
   const hasResume = shown('[data-resume-preview]');
   const next = hasResume ? shown('#userEmail') : shown('#go-cv') || shown('[data-file-label]');
   next?.focus({ preventScroll: true });
-  note(hasResume ? 'is in. Your resume is still here.' : 'is in. Now add your resume.');
+  note(hasResume ? 'is in, next to your resume.' : 'is in. Now add your resume.');
 })();

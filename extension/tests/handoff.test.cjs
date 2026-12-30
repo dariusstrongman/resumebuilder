@@ -204,6 +204,18 @@ const tests = {
     await again.waitForFunction(() => document.querySelector('#go-job')?.value.length > 50);
     t.ok((await box(again)) === 'Kite Tester\n\nWe test kites on the coast. <b>Bring gloves</b> & a hat. You will write down wind speed and line wear every hour.', 'pasted text arrives as typed', await box(again));
   },
+  async 'an update while Tailor is open'(kit, t) {
+    const tailor = await kit.open('https://www.atshack.com/tailor/');
+    await tailor.locator('[data-cv-swap]').click();
+    await tailor.locator('#go-cv').fill(RESUME);
+    await kit.update();
+    const page = await kit.open(A);
+    const popup = await kit.popup(page);
+    await popup.until('found');
+    await popup.click('go');
+    await tailor.waitForFunction(() => document.querySelector('#go-job').value.length > 200);
+    t.ok(kit.tailorPages().length === 1 && await tailor.locator('#go-cv').inputValue() === RESUME, 'the open tab still takes the posting');
+  },
   async 'speed, blocked pages, other senders'(kit, t) {
     const page = await kit.open(A);
     const times = [];

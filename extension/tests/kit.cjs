@@ -89,6 +89,14 @@ async function start({ headless = true, live = false, src = SRC, scheme = 'light
     await cdp.send('Extensions.triggerAction', { id: kit.id, targetId: targetInfos.find((each) => each.url === page.url()).targetId });
     return kit.findPopup();
   };
+  // a reload, which is what an update does to pages that are already open (Chrome wants developer mode for an unpacked one)
+  kit.update = async () => {
+    const page = await context.newPage();
+    await page.goto('chrome://extensions');
+    await page.evaluate(async (id) => { await chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true }); await chrome.developerPrivate.reload(id, { failQuietly: true }); }, kit.id);
+    await sleep(1500);
+    await page.close();
+  };
   kit.tailorPages = () => context.pages().filter((page) => page.url().startsWith('https://www.atshack.com/tailor/'));
   kit.waitTailor = async (count = 1, ms = 6000) => { const end = Date.now() + ms; while (kit.tailorPages().length < count && Date.now() < end) await sleep(50); return kit.tailorPages(); };
   kit.stored = () => kit.worker().evaluate(async () => ({ session: await chrome.storage.session.get(null), local: await chrome.storage.local.get(null) }));

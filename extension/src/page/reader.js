@@ -217,7 +217,7 @@ globalThis.atshackReader = (() => {
       id: 'lever', host: /(^|\.)lever\.co$/,
       title: ['.posting-headline h2'], place: ['.posting-categories .location'],
       companyFrom: () => logoName('.main-header-logo img') || fromTitle(/^(.+?) - /),
-      text: ['.section-wrapper .section.page-centered:not(.last-section-apply)', '[data-qa="job-description"]'], join: true
+      text: ['.section-wrapper .section.page-centered:not(.last-section-apply):not(.posting-header)', '[data-qa="job-description"]'], join: true
     },
     {
       id: 'ashby', host: /(^|\.)ashbyhq\.com$/,

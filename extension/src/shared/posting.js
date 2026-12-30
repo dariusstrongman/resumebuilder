@@ -19,11 +19,11 @@ export function compose({ title = '', company = '', place = '', text = '' }) {
 export function excerpt({ title = '', company = '', place = '', text = '' }) {
   const lines = text.split('\n').map((line) => line.trim()).filter(Boolean);
   while (lines.length > 1 && [title, company, place].some((part) => part && same(part, lines[0]))) lines.shift();
-  return lines.join(' ').slice(0, 420);
+  return lines.slice(0, 5).join('\n').replace(/^- /gm, '\u2022 ').slice(0, 420);
 }
 
 export function wordCount(text) {
   const spaced = text.match(/[^\s\u3040-\u30ff\u3400-\u9fff]+/g)?.length || 0;
   const unspaced = text.match(/[\u3040-\u30ff\u3400-\u9fff]/g)?.length || 0;   // Japanese and Chinese have no spaces between words
-  return unspaced > spaced ? { count: unspaced, unit: 'characters' } : { count: spaced, unit: spaced === 1 ? 'word' : 'words' };
+  return unspaced > spaced ? { count: text.replace(/\s/g, '').length, unit: 'characters' } : { count: spaced, unit: spaced === 1 ? 'word' : 'words' };
 }
