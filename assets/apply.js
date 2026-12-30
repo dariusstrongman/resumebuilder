@@ -229,7 +229,7 @@
           if (k[0] === 'email' && !/^\S+@\S+\.\S{2,}$/.test(v) || k[0] === 'phone' && v.replace(/\D/g, '').length < 10) return o.say(k[0] === 'email' ? 'That email looks incomplete.' : 'That phone number looks incomplete.');
           p.profile[k[0]] = v; p.need = p.need.slice(1); me = Object.assign({ facts: {}, yes: null }, me); me.profile = Object.assign({}, me.profile); me.profile[k[0]] = v; o.calls.saveMe(me).catch(function () {}); paint(); if (!p.need.length) handOver(p); });
       } else if (s === 'ask') {
-        add(c, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); c.append(el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
+        add(c, note ? el('p', 'ln__why', note) : null, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); c.append(el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
         var going = s === 'sending'; words(going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
         add(c, h, facts, steps((x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', going ? 'This takes up to a minute.' : 'This takes about a minute. You can leave this page. Nothing is sent before you press Send.'), acts);
@@ -266,7 +266,7 @@
       try { a = await o.calls.send(x.id, { seen: d.seen || x.seen, answers: answers, agreed: agreed }); } catch (e) { a = { ok: false, lost: true, why: /signed-out/.test(e.message) ? NO.link : lost(e) ? 'No connection. It was not sent, as far as we know. Try again.' : 'Our server did not answer. Try again.' }; }
       if (a.ok) return soon();
       d.seen = ''; delete busy[x.id]; why = a.why || NO[a.reason] || 'It was not sent. Look at it once more.'; if (a.job && a.job.id === x.id) jobs = jobs.map(function (z) { return z.id === x.id ? a.job : z; }); else if (a.lost) await look();       // the answer got lost: it may be on its way already
-      shown = ''; if (card(x.id) && card(x.id).state !== 'check') return paint(); paint(); if (view === 'apply' && now === x.id) { if (!todo(card(x.id) || x).length) page(true, why); else o.say(why); } else o.say(name(x) + ' was not sent. ' + why, null, true);
+      shown = ''; if (card(x.id) && card(x.id).state !== 'check') return paint(); paint(); if (view === 'apply' && now === x.id) page(true, why); else o.say(name(x) + ' was not sent. ' + why, null, true);
     }
     function dialog(title) { var d = el('dialog', 'ap__dlg ck__paper'), h = el('h2', '', title), box = el('div'); h.id = 'ckPaper'; d.setAttribute('aria-labelledby', h.id); add(d, add(el('header'), h, button('jf-second', 'Close', function () { d.close(); })), box); d.box = box; return d; }
     async function shows(b, title, f) { b.disabled = true; var words = b.textContent; b.textContent = 'Opening'; var d = dialog(title); try { await f(d.box, function () { d.addEventListener('close', function () { d.remove(); if (b.isConnected) b.focus({ preventScroll: true }); }); document.body.append(d); d.showModal(); }); } catch (e) { d.remove(); o.say('It did not open. Try again.', null, true); } b.disabled = false; b.textContent = words; }

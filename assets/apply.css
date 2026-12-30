@@ -1,5 +1,5 @@
 /* assets/apply.css (12-30): applying from the dashboard (assets/apply.js). Loaded only for accounts that can apply. The buttons jf-* are in job-feed.css. */
-.ap__dlg{width:min(640px,94vw);max-height:88vh;padding:24px 26px;border:0;border-radius:18px;color:var(--ink)}.ap__dlg::backdrop{background:rgba(11,31,58,.6)}.ap__dlg header{display:flex;justify-content:space-between;align-items:center;gap:12px}.ap__dlg h2{margin:0}.ck__paper{width:min(860px,94vw)}
+.ap__dlg{width:min(640px,94vw);max-height:88vh;padding:24px 26px;border:0;border-radius:18px;color:var(--ink)}.ap__dlg::backdrop{background:rgba(11,31,58,.6)}.ap__dlg header{display:flex;justify-content:space-between;align-items:center;gap:12px}.ap__dlg h2{margin:0;font:600 22px/1.25 var(--f-disp)}.ck__paper{width:min(860px,94vw)}
 html:is([data-view=apply],[data-view=answers]) .toast{top:calc(var(--bar) + 10px);bottom:auto}      /* never over Send */
 .view--check{height:auto;min-height:calc(100dvh - 68px)}
 .ck{width:min(720px,100% - 32px);margin:8px auto 0;padding-bottom:40px}
