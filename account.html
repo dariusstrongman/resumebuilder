@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=20261230zz5">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=20261230r">
+    <link rel="stylesheet" href="/assets/account.css?v=20261230t">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230z">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230o">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
@@ -36,6 +36,7 @@
       if (feed) d.setAttribute('data-feed', '');
       d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
+      if (/^edit\/./.test(h)) { d.setAttribute('data-view', 'edit'); d.setAttribute('data-tab', 'resumes'); }
       try {
         var s = JSON.parse(localStorage.getItem('atsDashShape') || 'null');
         if (s && s.v === 2 && s.w === innerWidth && s.h) {
@@ -52,7 +53,7 @@
 <body class="dash dash--account">
 <!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
 <header class="bar"><div class="bar__in">
-<a class="logo logo--owner" href="/" aria-label="ATSHack home"><img src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"></a>
+<a class="logo logo--owner" href="#jobs" aria-label="ATSHack, your dashboard"><img src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"></a>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
                     <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs for you<span class="feed-n" id="feedCount"></span></a>
                     <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">My jobs</a>
@@ -64,7 +65,7 @@
                 // Tabs work from the first paint, before any account data. The address (#jobs, #resumes, #plan, #settings) says which tab is open; #job/... is the page of one job, and #api the API part of Settings.
                 (function () {
                   var root = document.documentElement, list = document.getElementById('accountTabs'), all = [].slice.call(list.querySelectorAll('[role="tab"]')), tabs = all;
-                  function fromHash() { var h = location.hash.slice(1); return h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs'; }
+                  function fromHash() { var h = location.hash.slice(1); return /^edit\//.test(h) ? root.getAttribute('data-tab') || 'resumes' : h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs'; }
                   function mark(name) {
                     root.setAttribute('data-tab', name);
                     tabs.forEach(function (t) { var on = t.dataset.tabName === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
@@ -81,7 +82,7 @@
                     var t = e.target.closest('[role="tab"]');
                     if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
-                    if (t.getAttribute('aria-selected') === 'true' && !/^#(job|feed)\//.test(location.hash)) return;   // from one job, Jobs goes back to the list
+                    if (t.getAttribute('aria-selected') === 'true' && !/^#(job|feed|edit)\//.test(location.hash)) return;   // from one job, Jobs goes back to the list
                     location.hash = t.getAttribute('href');
                   });
                   list.addEventListener('keydown', function (e) {
@@ -93,7 +94,7 @@
                   });
                   // Back, Forward, the Account menu and links in the page.
                   window.addEventListener('hashchange', function (e) {
-                    var job = /^#(job|feed)\//.test(location.hash), back = /#job\//.test(e.oldURL) && fromHash() === 'jobs';      // from one job to the list: it stands where it was left (assets/jobs-page.js)
+                    var job = /^#(job|feed|edit)\//.test(location.hash), back = /#edit\//.test(e.oldURL) || /#job\//.test(e.oldURL) && fromHash() === 'jobs';      // from one job to the list: it stands where it was left (assets/jobs-page.js)
                     show(fromHash());
                     if (job) return;
                     if (window.scrollY > 0 && !root.hasAttribute('data-job') && !back) window.scrollTo(0, 0);
@@ -105,6 +106,7 @@
                 </script>
 <div class="nav__act bar__act"><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");}}catch(e){}})();</script></div>
 </div></header>
+<section class="view" id="viewHost" aria-label="Resume editor" hidden></section>
 <main class="account-main">
         <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
         <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
@@ -233,12 +235,12 @@
                     <div class="usage-bar" id="packBar" hidden><span id="packBarFill"></span></div>
                     <p class="account-card__detail" id="packDetail"></p>
                     <div class="account-card__ctas">
-                        <button data-pay="covered" type="button" class="account-card__cta" id="buyPackBtn">Buy a 10-pack code &middot; $5</button>
+                        <button data-pay="covered" type="button" class="account-card__cta" id="buyPackBtn">Buy a 10-pack code&nbsp;&middot; $5</button>
                         <button type="button" class="account-card__cta account-card__cta--quiet" id="packCreditsView" hidden>View 10-pack codes</button>
                     </div>
                 </div>
                 </div>
-                <p class="trust-line" id="planTrust">Secure checkout by Stripe &middot; Free fix or refund if it breaks &middot; Questions? <a href="mailto:contact@atshack.com">contact@atshack.com</a></p>
+                <p class="trust-line" id="planTrust">Secure checkout by Stripe&nbsp;&middot; Free fix or refund if it breaks&nbsp;&middot; Questions? <a href="mailto:contact@atshack.com">contact@atshack.com</a></p>
                 <div class="account-section settings-card claim-card">
                         <form class="account-row account-row--form" id="settingsClaimForm">
                             <label class="account-row__field"><span class="account-row__label">Have a 10-pack code?</span>
@@ -340,7 +342,7 @@
                     <span class="plan-opt__body">
                         <span class="plan-opt__top"><span class="plan-opt__label">Annual</span><span class="plan-picker__badge">Save 45%</span></span>
                         <span class="plan-opt__price">$99<small> billed annually</small></span>
-                        <span class="plan-opt__sub">$8.25/month &middot; 10-day money-back guarantee</span>
+                        <span class="plan-opt__sub">$8.25/month&nbsp;&middot; 10-day money-back guarantee</span>
                     </span>
                 </label>
             </fieldset>
@@ -409,16 +411,16 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
+<footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack&nbsp;&middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230zz5"></script>
-<script src="/assets/saved-resumes.js?v=20261230z"></script>
-<script src="/assets/jobs.js?v=20261230s"></script>
-<script src="/assets/jobs-page.js?v=20261230r"></script>
-<script src="/assets/handoff-store.js?v=20261230a"></script>
-<script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230a"></script>
+<script src="/assets/saved-resumes.js?v=20261230p"></script>
+<script src="/assets/jobs.js?v=20261230v"></script>
+<script src="/assets/jobs-page.js?v=20261230w"></script>
+<script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
+<script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
 <script>
 (async function() {
@@ -566,6 +568,8 @@
         // 12-13: packs belong to the account (user_id), never to an e-mail address (the project auto-confirms signups, so an e-mail proves nothing)
         q.packs = Promise.resolve(sb.from('resumego_packs').select('code, uses_remaining, uses_total, created_at').eq('user_id', uid).gt('uses_remaining', 0).order('created_at', { ascending: true }));
         q.letters = quietly(sb.from('resumes').select('id').eq('user_id', uid).not('cover_letter_text', 'is', null).neq('cover_letter_text', '').limit(500));
+        // a resume without a posting is called by the job title in its own words: the newest few come with the page, the rest right after it (learnNames)
+        quietly(sb.from('resumes').select('id, tailored_resume_text, job_description').eq('user_id', uid).in('title', ['Resume cleanup', 'Tailored resume']).order('created_at', { ascending: false }).limit(3)).then(function(r) { if (!r.error) ATSSavedResumes.learn(r.data); });
         q.builder = quietly(sb.from('resumes').select('id, name:builder_json->data->basics->>name').eq('user_id', uid).not('builder_json', 'is', null).limit(500));
         // The jobs are read only for a person who can use them (the switch is at the top of assets/jobs.js). Pro counts over the billing period.
         function jobs() { return quietly(ATSJobs.readAll(sb, uid).then(function(rows) { return { rows: rows }; })); }
@@ -585,7 +589,8 @@
     var letters = {}, builderNames = {};
     (lettersR.error ? [] : lettersR.data || []).forEach(function(r) { letters[r.id] = true; });
     (builderR.error ? [] : builderR.data || []).forEach(function(r) { builderNames[r.id] = r.name || ''; });
-    function resumeName(r) { return ATSSavedResumes.nameOf(r, builderNames); }
+    function resumeName(r) { return ATSSavedResumes.nameOf(r, builderNames, function() { return jobStore ? jobLinks() : []; }); }
+    window.ATSDashName = function(id) { var r = store && store.find(id); return r ? resumeName(r).main : ''; };      // the editor inside the dashboard says the same name
 
     var packsArr = packsListR.data || [];
     var packsR = {
@@ -1025,7 +1030,7 @@
             return '<div class="pack-list__row">'
                 + '<div class="pack-list__main">'
                 +   '<code class="pack-list__code">' + esc(p.code) + '</code>'
-                +   '<span class="pack-list__uses">' + p.uses_remaining + ' of ' + (p.uses_total || 10) + ' uses remaining · Never expires</span>'
+                +   '<span class="pack-list__uses">' + p.uses_remaining + ' of ' + (p.uses_total || 10) + ' uses remaining\u00a0· Never expires</span>'
                 + '</div>'
                 + '<button type="button" class="pack-list__copy" data-code="' + esc(p.code) + '">Copy code</button>'
                 + '</div>';
@@ -1070,14 +1075,14 @@
         document.getElementById('packBar').hidden = !hasPack || isPro;
         document.getElementById('packBarFill').style.width = Math.round(totalCredits / packTotalUses * 100) + '%';
         document.getElementById('packDetail').hidden = isPro && !hasPack;
-        document.getElementById('packDetail').textContent = hasPack ? 'Never expire · 1 credit per tailoring' : 'Packs of 10 never expire.';
+        document.getElementById('packDetail').textContent = hasPack ? 'Never expire\u00a0· 1 credit per tailoring' : 'Packs of 10 never expire.';
         document.getElementById('buyPackBtn').hidden = isPro;
-        document.getElementById('buyPackBtn').textContent = hasPack ? 'Buy another 10-pack code · $5' : 'Buy a 10-pack code · $5';
+        document.getElementById('buyPackBtn').textContent = hasPack ? 'Buy another 10-pack code\u00a0· $5' : 'Buy a 10-pack code\u00a0· $5';
         document.getElementById('packCreditsView').hidden = !hasPack;
         // plan card
         document.getElementById('planValue').textContent = isPro ? 'Pro' : (hasPack ? packName : 'Free');
-        document.getElementById('planDetail').textContent = isPro ? price + (renew ? (sub.cancel_at_period_end ? ' · Ends ' : ' · Renews ') + renew : '')
-            : (hasPack ? 'Pay as you go with a 10-pack code' : 'Pay as you go · $1 per tailoring');
+        document.getElementById('planDetail').textContent = isPro ? price + (renew ? (sub.cancel_at_period_end ? '\u00a0· Ends ' : '\u00a0· Renews ') + renew : '')
+            : (hasPack ? 'Pay as you go with a 10-pack code' : 'Pay as you go\u00a0· $1 per tailoring');
         planCta.textContent = isPro ? 'Manage subscription' : 'Upgrade to Pro';
         planCta.classList.toggle('account-card__cta--quiet', isPro || hasPack);
         document.getElementById('planMore').textContent = isPro ? 'Receipts, your card and canceling are in the Stripe billing portal.' : 'Pro is $15 a month: 50 tailorings, and your files are saved to your account.';
@@ -1085,8 +1090,8 @@
         // the one plan line, in the band
         var packLeft = totalCredits + ' of ' + packTotalUses + ' pack uses left';
         document.getElementById('planLine').textContent = planFailed ? 'We could not load your plan.'
-            : isPro ? proLeft + ' of 50 tailorings left' + (hasPack ? ' · ' + packLeft : '')
-            : hasPack ? packName + ' · ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Pay as you go · $1 per tailoring';
+            : isPro ? proLeft + ' of 50 tailorings left' + (hasPack ? '\u00a0· ' + packLeft : '')
+            : hasPack ? packName + '\u00a0· ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Pay as you go\u00a0· $1 per tailoring';
         if (jobsPage) jobsPage.draw();
     }
     paintPlan();
@@ -1118,7 +1123,15 @@
             (r.data || []).forEach(function(x) { words[x.id] = x.tailored_resume_text || ''; letterWords[x.id] = x.cover_letter_text || ''; if (letterWords[x.id].trim()) letters[x.id] = true; });
         }
     }
-    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: r.id in builderNames && (r.title || '').trim() === String(builderNames[r.id] || '').trim() ? false : undefined }); }
+    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: ATSSavedResumes.byBuilder(r, builderNames) ? false : undefined }); }
+    // The words of the rows that carry one of our own labels, for their names. Only those rows, after the page is on the screen. A read that fails settles them too.
+    var namesRead = Promise.resolve();
+    function learnNames() {
+        var ids = ATSSavedResumes.toRead(store.rows, builderNames), all = []; if (!ids.length) return;
+        for (var at = 0; at < ids.length; at += 40) all.push(ids.slice(at, at + 40));
+        namesRead = Promise.all(all.map(function(part) { return quietly(sb.from('resumes').select('id, tailored_resume_text, job_description').in('id', part).eq('user_id', user.id)).then(function(r) { ATSSavedResumes.learn(r.error ? [] : r.data, part); }); })).then(paintResumes);
+    }
+    learnNames(); store.onChange(learnNames);
 
     // The files are made by our server (a stored link stops working after 30 days, 12-29). Two askers share one request, and this open page remembers
     // them. They are only ever in this page's memory: nothing is written to the browser's storage, so nobody finds them after sign-out (12-30).
@@ -1145,14 +1158,32 @@
         a.href = url; a.download = names[letter ? 'cover_letter' : 'resume'][pdf ? 'pdf' : 'docx']; document.body.append(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
         window.ATSAnalytics?.track('download', { tool: 'tailor', source: 'account', file_extension: pdf ? 'pdf' : 'docx' });
     }
-    function editResume(id) { window.location.href = '/dashboard/edit/?id=' + encodeURIComponent(id); }
+    var backTo = '';
+    function editResume(id) { backTo = placeName(); window.location.hash = '#edit/' + encodeURIComponent(id); }      // inside the dashboard: assets/dash-view.js
+    // where the person is, in words: for "Back to ..." in the editor and on the pages outside
+    function placeName() {
+        var m = /^#job\/(.+)$/.exec(window.location.hash || ''), j = null; try { j = m && jobStore.get(decodeURIComponent(m[1])); } catch (e) {}
+        return j ? (j.title || j.company || 'the job') : { feed: 'Jobs for you', resumes: 'your resumes', plan: 'your plan', settings: 'settings' }[window.ATSDashTabs.name()] || 'your jobs';
+    }
+    // Leaving for one of the few pages outside: they show the dashboard's bar and a way back to this very place (assets/from-dash.js).
+    window.addEventListener('pagehide', function() {
+        try { if (!localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')) return sessionStorage.removeItem('atshack:from-dash');      // signed out, also in another tab: nothing about the last job stays in this one
+            var h = window.location.hash, ed = /^#edit\//.test(h); if (ed) h = '#resumes'; sessionStorage.setItem('atshack:from-dash', JSON.stringify({ user: user.id, back: h, name: ed ? 'your resumes' : placeName(), y: Math.round(window.scrollY), feed: document.documentElement.hasAttribute('data-feed'), at: Date.now() })); } catch (e) {}
+    });
+
+    // saved in the editor: its words and files are read anew, everywhere it is shown
+    async function resumeEdited(id) {
+        delete filesOf[id]; delete words[id]; delete letterWords[id];
+        try { await readTexts([id]); if (id in words && ATSSavedResumes.learned(id)) ATSSavedResumes.learn([{ id: id, tailored_resume_text: words[id] }]); } catch (e) {}
+        if (jobsPage) jobsPage.changed(id); paintResumes();
+    }
 
     // The list and its window (assets/saved-resumes.js), made when the Resumes tab is first opened.
     var resumeList = null, making = null;
     function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
     function makeResumes() {
         return making = making || (async function() {
-            if (store.loaded) await readTexts(store.rows.slice(0, 40).map(function(r) { return r.id; })).catch(function() {});
+            if (store.loaded) await Promise.all([readTexts(store.rows.slice(0, 40).map(function(r) { return r.id; })).catch(function() {}), namesRead]);
             var host = document.getElementById('resumeHost'); host.replaceChildren();
             resumeList = ATSSavedResumes.mount(host, {
                 resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), plan: planFailed ? undefined : isPro ? 'pro' : 'free', failed: !store.loaded,
@@ -1216,7 +1247,7 @@
                 readTexts([r.id]).then(jobsPage.refresh, function() {});
                 say('Your tailored resume is now with ' + ATSJobs.model.nameOf(j) + '.', [['Undo', function() { jobStore.save(j.id, { resumeId: o.had || '' }).catch(function() {}); writeOrders(readOrders().concat(Object.assign({}, o, { no: (o.no || []).concat(r.id) }))); }]]);
                 if (!told) bringResumesHome();
-            }, function(e) { writeOrders(readOrders().filter(function(x) { return x.job !== j.id; }).concat(o)); say('The resume was not put with the job yet. ' + ATSFriendlyError(e, 'save'), [['Try again', function() { link(o, j, r, told); }]]); });
+            }, function(e) { writeOrders(readOrders().filter(function(x) { return x.job !== j.id; }).concat(o)); say('The resume was not put with the job yet. ' + ATSFriendlyError(e, 'save'), [['Try again', function() { link(o, j, r, told); }]], true); });
         }
     }
     // back on this tab after an order in another one, or with the browser's Back button
@@ -1266,7 +1297,8 @@
     // ── JOBS (assets/jobs.js holds them, assets/jobs-page.js draws them) ──────────────────────────────────────────────
     // One line at the bottom of the screen says what just happened and offers Undo. It moves nothing on the page.
     var toast = document.getElementById('toast'), toastTimer = null;
-    function say(text, actions) {
+    // It has a close button. A word that only informs goes after 6 seconds, one with a way back after 10, a real trouble (stays) when it is closed or solved.
+    function say(text, actions, stays) {
         toast = toast || document.getElementById('toast');   // also when something speaks before this line was reached
         clearTimeout(toastTimer);
         toast.replaceChildren();
@@ -1276,9 +1308,10 @@
             b.onclick = function() { quiet(); a[1](); };
             toast.append(b);
         });
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'toast__x'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>'; x.onclick = quiet; toast.append(x);
         toast.classList.add('is-on');
-        wait();
-        function wait() { clearTimeout(toastTimer); toastTimer = setTimeout(function() { if (toast.matches(':hover') || toast.contains(document.activeElement)) wait(); else quiet(); }, actions && actions.length ? 10000 : 4000); }
+        if (!stays) wait();
+        function wait() { clearTimeout(toastTimer); toastTimer = setTimeout(function() { if (toast.matches(':hover') || toast.contains(document.activeElement)) wait(); else quiet(); }, actions && actions.length ? 10000 : 6000); }
     }
     function quiet() { clearTimeout(toastTimer); toast.classList.remove('is-on'); toast.replaceChildren(); }
     var canUse = ATSJobs.canUse(isPro) && !(planFailed && !isPro && !ATSJobs.canUse(false));
@@ -1343,6 +1376,9 @@
     document.addEventListener('atshack:tab', keepHeights);
     revealDashboard();
     jobsPage.route();
+    // back from one of the pages outside: the list stands where it was left
+    try { var was = JSON.parse(sessionStorage.getItem('atshack:from-dash') || 'null'); if (was && was.user === user.id && was.y > 0 && was.back === window.location.hash && !/^#job/.test(was.back) && Date.now() - was.at < 6 * 3600000 && !window.scrollY) window.scrollTo({ top: was.y, left: 0, behavior: 'instant' }); } catch (e) {}
+    ATSDashView.mount({ host: document.getElementById('viewHost'), back: function() { var h = window.location.hash; return backTo || (/^#edit\//.test(h) ? 'your resumes' : placeName()); }, changed: resumeEdited });
     performance.mark('jobs-shown');
     if (window.ATSDashTabs.name() === 'resumes') makeResumes();
     window.ATSDashLandApi();
@@ -1400,5 +1436,5 @@
     });
 })();
 </script>
-<script src="/assets/account-menu.js?v=1228" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
+<script src="/assets/account-menu.js?v=20261230w" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
 </html>

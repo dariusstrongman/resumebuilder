@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 process.env.TZ = 'America/Chicago';   // the browsers run in the same zone, so “today” is the same day on both sides
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
+// nothing leaves this computer: a page may load and ask only here. The Chromium driver refuses outside addresses too, the WebKit one cannot.
+const HERE = "default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' data: blob:; form-action 'self'";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // the page's side of the mock: the same calls supabase-js has, sent to /__db
@@ -31,7 +33,7 @@ function client() {
   window.supabase = { createClient: () => ({ from, storage: { from: () => ({}) }, auth: {
     getUser: async () => { const a = await post({ auth: 'user' }); return a.error ? { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'x' } } : { data: { user: a.user } }; },
     getSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: 'invented', user: a.user } : null } }; },
-    updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({})
+    updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => { localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
   } }) };
   const real = window.fetch;
   window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).includes('/functions/v1/job-feed') ? real('/__feed', o) : real(u, o);
@@ -66,8 +68,10 @@ export async function world(seed = {}) {
     if (q.act === 'delete') { out = T.filter(hit); w.t[q.table] = T.filter((r) => !out.includes(r)); }
     out = out.map(cols); return { data: !q.ret ? null : q.one ? out[0] || null : out, error: null };
   }
-  const server = createServer(async (q, s) => {
-    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); s.end(body); };
+  // a page that closes in the middle of a request is no fault of the test: only that answer is dropped
+  const server = createServer((q, s) => answer(q, s).catch((e) => { if (e.code !== 'ECONNRESET') throw e; s.destroy(); }));
+  async function answer(q, s) {
+    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': HERE }); s.end(body); };
     if (path === '/__db' || path === '/__order') {
       let raw = ''; for await (const c of q) raw += c; const body = JSON.parse(raw || '{}'); w.log.push({ path, ...body });
       if (path === '/__order' && w.delay && w.delay(body)) await wait(w.delay(body));
@@ -87,11 +91,11 @@ export async function world(seed = {}) {
     }
     if (path === '/__health') return send('application/json', JSON.stringify(w.resting ? { ok: true, resting: true, message: w.resting } : { ok: true }));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
-    let f = join(ROOT, normalize(path)); if (f.endsWith('/')) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
+    let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
     if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
     send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
-  });
+  }
   await new Promise((r) => server.listen(w.port || 0, '127.0.0.1', r));
   w.url = 'http://127.0.0.1:' + server.address().port; w.close = () => { server.closeAllConnections(); server.close(); };
   return w;
@@ -129,7 +133,9 @@ async function viaDriver(lane) {
   for (let i = 0; ; i++) { try { await call('GET', '/status'); break; } catch (e) { if (i > 60) throw e; await wait(100); } }
   return { name: 'WebKitGTK', close: () => { d.kill(); x.kill(); rmSync(home, { recursive: true, force: true }); }, async tab(width) {
     const made = await call('POST', '/session', { capabilities: { alwaysMatch: { 'webkitgtk:browserOptions': { binary: '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation'] } } } }), S = '/session/' + made.sessionId, tall = width < 600 ? 844 : 900;
-    const js = async (code) => { const v = await call('POST', S + '/execute/async', { script: 'const done = arguments[arguments.length - 1]; Promise.resolve().then(() => eval(arguments[0])).then((v) => done({ v: v === undefined ? null : v }), (e) => done({ e: String(e) }));', args: [code] }); if (v.e) throw new Error(v.e); return v.v; };
+    const send = (run, args) => call('POST', S + '/execute/async', { script: `const done = arguments[arguments.length - 1]; Promise.resolve().then(() => (${run})).then((v) => done({ v: v === undefined ? null : v }), (e) => done({ e: String(e) }));`, args });
+    // a page whose own script policy forbids eval (the Builder) gets the words as part of the script itself; there they must be one expression
+    const js = async (code) => { let v = await send('eval(arguments[0])', [code]); if (v.e && /^EvalError/.test(v.e)) v = await send(code.replace(/;\s*$/, ''), []); if (v.e) throw new Error(v.e); return v.v; };
     await call('POST', S + '/timeouts', { script: 20000 });
     let bw = width, bh = tall; for (let i = 0; i < 4; i++) { await call('POST', S + '/window/rect', { width: bw, height: bh }); await wait(120); const [iw, ih] = await js('[innerWidth, innerHeight]'); if (iw === width && ih === tall) break; bw += width - iw; bh += tall - ih; }
     const el = async (s) => { for (let i = 0; ; i++) { try { return Object.values(await call('POST', S + '/element', { using: 'css selector', value: s }))[0]; } catch (e) { if (i > 40) throw e; await wait(100); } } };

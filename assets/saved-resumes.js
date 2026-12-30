@@ -14,19 +14,120 @@
   var META = 'id, title, target_role, target_company, created_at';
   var MAX_ROWS = 500, CHUNK = 40, PREVIEW = 5, UNDO_MS = 10000;
 
-  function titleOf(r) {
-    return r.title || [r.target_role, r.target_company].filter(Boolean).join(' at ') || 'Untitled resume';
+  function titleOf(r) { return nameOf(r).main; }
+
+  /* ---- names (12-30) ----
+     A tailored resume is called by its job. A resume without a posting was saved as "Resume cleanup", one whose job title was not found as
+     "Tailored resume": those are the service's words, not a name. Such a row is called by the latest job title written in the resume itself,
+     "Operations Manager Resume", with "General" or "Tailored" on the second line; when that title cannot be read surely it is "General Resume".
+     Nothing is written back: the saved title stays as it is, and a name the person typed always wins. */
+  // what the service itself has ever written as a title, and machine words that are never a name
+  var LABEL = /^(?:resume (?:clean ?-?up|tailor(?:ing)?|session)|(?:clean(?:ed)? ?-?up|tailor(?:ed|ing)?|session|pro_tailor|promo_redeem|pack_redeem|tailor_inline)(?: resume| session)?|untitled resume(?: \d+)?|undefined|null|n\/?a|(?:cs_(?:live|test)|promo|pack|pro)[_:][\w:-]{8,}|[0-9a-f]{8}-[0-9a-f-]{27})$/i;
+  // the title finder's answer when a posting names no job
+  var NO_TITLE = /^(?:i(?:'|\u2019)m |im (?:sorry|unable|not) |i am |i cannot |i can(?:'|\u2019)t |sorry|there (?:is|was) no|no (?:job|title|posting|specific)|the (?:job |given )?(?:posting|text)|please |unable |not (?:specified|stated|provided|found|given|available|mentioned)|unknown|unspecified|job title$|title$|none$)/i;
+  function clean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function storedRole(v) { v = clean(v); return LABEL.test(v) || NO_TITLE.test(v) ? '' : v; }
+  function isLabel(r) { var t = clean(r.title); return !t || LABEL.test(t) || NO_TITLE.test(t) && t === clean(r.target_role); }      // such an answer was saved as both
+  function plainName(t) { return /^(?:(?:my|saved|new)\s+)*(?:resume|cv|r\u00e9sum\u00e9)(?:\s*\(?\d+\)?)?$/i.test(clean(t)); }
+
+  // the last word of a job title. A line that does not end in one is never taken for a title.
+  var ROLE_END = new RegExp('^(?:' + 'accountant|actor|actuary|adjuster|administrator|admin|advisor|adviser|aide|agent|ambassador|analyst|animator|apprentice|appraiser|arborist|architect|artist|assembler|assessor|assistant|associate|attendant|attorney|auditor|baker|banker|barber|barista|bartender|bookkeeper|bricklayer|broker|busser|butcher|buyer|captain|caregiver|caretaker|carpenter|cashier|ceo|cfo|chef|chemist|chief|cio|clerk|clinician|cmo|cna|coach|concierge|conductor|consultant|contractor|controller|cook|coo|coordinator|copywriter|cosmetologist|counselor|courier|cpa|cto|custodian|dentist|designer|detailer|detective|developer|dietitian|director|dishwasher|dispatcher|doctor|drafter|driver|economist|editor|educator|electrician|emt|engineer|esthetician|estimator|examiner|executive|fabricator|facilitator|fellow|firefighter|florist|foreman|forewoman|founder|co-founder|cofounder|framer|freelancer|gardener|generalist|geologist|glazier|groomer|grower|guard|guide|hairdresser|hairstylist|handler|handyman|helper|host|hostess|housekeeper|hygienist|illustrator|inspector|installer|instructor|interpreter|intern|investigator|ironworker|janitor|journalist|laborer|landscaper|lawyer|lead|leader|lecturer|librarian|lieutenant|lifeguard|lineman|loader|locksmith|lpn|lvn|machinist|manager|marketer|mason|mechanic|mentor|merchandiser|messenger|midwife|millwright|nanny|nurse|nutritionist|officer|operator|optician|optometrist|organizer|owner|packer|painter|paralegal|paramedic|paraprofessional|pharmacist|phlebotomist|photographer|physician|picker|pilot|pipefitter|planner|plumber|porter|practitioner|preparer|president|principal|processor|producer|professor|programmer|psychologist|radiographer|realtor|receiver|receptionist|recruiter|registrar|rep|reporter|representative|researcher|rn|roofer|sales(?:man|woman|person)|scheduler|scientist|secretary|sergeant|server|shopper|sonographer|specialist|statistician|steward|stocker|strategist|stylist|superintendent|supervisor|surgeon|surveyor|tailor|teacher|tech|technician|technologist|teller|tester|therapist|trainee|trainer|translator|treasurer|tutor|underwriter|valet|veterinarian|videographer|vp|waiter|waitress|warehouseman|welder|worker|writer|chair(?:man|woman|person)?|dean|head|dba' + ')$', 'i');
+  var FIRM = /\b(?:inc|llc|llp|ltd|corp|corporation|co|company|companies|group|holdings)\.?$/i;
+  var PROSE = /^(?:work(?:ed|s|ing)|serv(?:ed|ing)|led|leading|acted|acting as|promoted|hired|report(?:ed|ing)|assisted|supported|managed|helped|trained|hold|i|my|was|as) /i;
+  var DEPTS = /^(?:operations|sales|marketing|finance|hr|human resources|engineering|product|it|information technology|logistics|security|accounting|communications|customer (?:service|success|support)|supply chain|quality|facilities|procurement|compliance|nursing|business development)$/i;
+  var ACR = /^(?:rn|lpn|lvn|cna|cma|emt|bsn|msn|np|pa|pt|ot|icu|er|nicu|picu|pacu|rbt|bcba|cdl|otr|ltl|hvac|it|hr|qa|qc|ui|ux|ui\/ux|vp|svp|evp|avp|ceo|cfo|coo|cto|cio|cmo|cpa|cna|sql|aws|gcp|sap|erp|crm|seo|sem|pr|ar|ap|cad|cnc|gis|b2b|b2c|usps|ups|us|usa|uk|tv|av|osha|ehs|hse|ii|iii|iv|vi|api|ai|ml|bi|etl|dba|sre|pmo|plc|fp&a|r&d|l&d|dsp|bpo|sdr|bdr|k12|k-12)$/i;
+  var SMALL = /^(?:an|and|at|by|for|in|of|on|or|the|to|with|de|la)$/i;
+  // The resume's own words with capitals as on a business card. A word the person already wrote with capitals inside keeps them (iOS, McDonald).
+  function titleCase(t) {
+    var loud = t === t.toUpperCase();
+    return t.split(' ').map(function (w, i) {
+      if (ACR.test(w)) return w.toUpperCase();
+      if (/^or$/i.test(w) && (i === 0 || w === 'OR' && !loud)) return 'OR';      // the operating room, never the word
+      if (i && SMALL.test(w)) return w.toLowerCase();
+      return w.split(/([\-\/&(])/).map(function (x) {
+        if (!/[A-Za-z\u00C0-\u024F]/.test(x)) return x;
+        if (ACR.test(x)) return x.toUpperCase();
+        if (loud && x.length > 1 && x.length < 6 && !/[AEIOUY]/.test(x) && !/^(?:MGR|MGMT|SR|JR|DR|MR|MRS|MS|SVC|SVCS|MKTG|WHS)\.?$/.test(x)) return x;      // letters that spell nothing are an abbreviation
+        if (!loud && /[A-Z\u00C0-\u00DE]/.test(x.slice(1))) return x;
+        return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase();
+      }).join('');
+    }).join(' ');
   }
+  // "WAREHOUSE LEAD, Pinecrest Goods" -> "Warehouse Lead"; '' when these words are not surely a job title
+  function readRole(words, line) {      // line: a line of its own, not the head of an entry, so it may be a sentence
+    if (line && /^(?:(?:direct|immediate|line) )?(?:supervisor|manager|director|report(?:s|ed|ing)? to|contact|reference|client)\s*:/i.test(clean(String(words).replace(/\*+/g, '')))) return '';      // the boss, not the person
+    var parts = clean(String(words).replace(/\*+|_{2,}/g, '').replace(/\([^)]*\)/g, ' ')).split(/\s+[-\u2013\u2014:\u00B7\u2022]\s+|\s*[,;]\s*|:\s+| (?:at|@) /i), i, p, core, end;
+    for (i = 0; i < parts.length; i++) {
+      p = clean(parts[i]).replace(/[.:]+$/, ''); if (p.length < 2 || p.length > 100 || /@|https?:|\b(?:19|20)\d\d\b/.test(p) || FIRM.test(p) || line && PROSE.test(p)) continue;
+      core = p.replace(/ (?:I{1,3}|IV|V|\d)$/i, ''); end = core.split(/ (?:of|for|to|in|on) /i)[0].split(/[\s\/]+/).pop();
+      if (!ROLE_END.test(end) || /^(?:admin|lead|head|chief|assistant|associate|fellow|executive|helper|worker|chair|guide|rep)$/i.test(p) || core.split(' ').length > 12) continue;
+      if (/^(?:senior |assistant |associate )?(?:manager|director|supervisor|vp|vice president|coordinator|specialist|analyst|engineer)$/i.test(p) && DEPTS.test(clean(parts[i + 1]))) p += ', ' + clean(parts[i + 1]);
+      return titleCase(p);
+    }
+    return '';
+  }
+  var JOB_HEAD = /^(?:(?:professional|work|relevant|related|career|clinical|nursing|driving|teaching|industry|management|selected|recent|military|employment|job|paid) )*(?:experience|employment|work history|employment history|career history|job history|history)(?: (?:and|&) .+)?$/i;
+  var ANY_HEAD = /^(?:[\w&,\/ ]+ )?(?:summary|profile|objective|skills|competenc(?:y|ies)|education|training|certifications?|certificates?|licen[sc](?:es?|ures?)|projects?|volunteer(?:ing)?|experience|languages?|achievements?|accomplishments|awards?|honors|interests|hobbies|references|publications|leadership|activities|affiliations|memberships|coursework|development|technologies|additional|history|employment|about me|contact)$/i;
+  function endOf(line) {     // when the job ended, as months; Infinity = still there; 0 = no dates on this line
+    var dated = /\b(?:19|20)\d\d\b/.test(line); if (dated && /\b(?:present|current(?:ly)?|now|today|ongoing)\b/i.test(line)) return Infinity;
+    if (!dated) return 0;
+    var last = 0, re = /(?:\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,? ?|\b(\d{1,2})[\/.])?((?:19|20)\d\d)\b/gi, m;
+    while ((m = re.exec(line))) last = Math.max(last, +m[3] * 12 + (m[1] ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[1].toLowerCase()) / 3 + 1 : Math.min(12, +m[2] || 0)));
+    return last;
+  }
+  /* The latest job title in the words of a resume, or ''. Only the work experience counts, each entry's own first lines, the entry that ended last.
+     When that entry's title cannot be read, an older job is never used in its place. */
+  function latestTitle(text) {
+    var lines = String(text || '').slice(0, 30000).split(/\r?\n/), inside = false, jobs = [], cur = null, i, raw, l, bare, head;
+    for (i = 0; i < lines.length; i++) {
+      raw = lines[i].trim(); if (!raw) { if (cur && cur.named && !cur.bare) cur.shut = true; continue; }
+      bare = clean(raw.replace(/^#{1,6}\s+/, '').replace(/\*\*|__/g, '').replace(/:$/, ''));
+      if (bare.length < 60 && !/[|@\t\d]/.test(raw) && ANY_HEAD.test(bare) && (raw !== bare || bare === bare.toUpperCase() || JOB_HEAD.test(bare) || bare.split(' ').length < 3)) { inside = JOB_HEAD.test(bare); cur = null; continue; }
+      if (!inside) continue;
+      if (/^[-*\u2022\u25CF\u25AA\u2013]\s/.test(raw)) { if (cur) cur.shut = true; continue; }
+      l = raw.replace(/^#{1,6}\s+/, ''); head = /^\*\*.+\*\*/.test(l) || /\t| \| /.test(l) || l.length < 140 && endOf(l) > 0 && !/[.!?]$/.test(l);
+      if (!head && (l.length > 100 || /[.!?;]$/.test(l))) { if (cur) cur.shut = true; continue; }      // a sentence
+      var bold = /^\*\*(.+?)\*\*/.exec(l), role = bold && readRole(bold[1]) || '';
+      if (!role) l.split(/\t+| \| /).some(function (x) { return (role = readRole(x, !head)); });
+      if (!cur || cur.shut || cur.n > 2 || role && cur.role) { if (!head && !role && cur) continue; cur = { role: '', end: 0, n: 0, shut: false }; jobs.push(cur); }
+      cur.n++; cur.role = cur.role || role; cur.end = Math.max(cur.end, endOf(l)); cur.named = !!cur.role; cur.bare = !cur.end;
+    }
+    if (!jobs.length) return '';
+    var best = jobs[0];
+    if (jobs.some(function (j) { return j.end; })) { if (!best.end) return ''; jobs.forEach(function (j) { if (j.end > best.end) best = j; }); }
+    return best.role;
+  }
+
+  // What was read for the rows that need it, in this page's memory only: { resume id: { role, posting } }
+  var READ = {};
+  function learn(rows, ids) {      // rows: id, tailored_resume_text, job_description. ids: what was asked for; one that did not come is settled as unknown
+    (rows || []).forEach(function (x) { var had = READ[x.id] || {}; READ[x.id] = { role: latestTitle(x.tailored_resume_text), posting: 'job_description' in x ? x.job_description || '' : had.posting }; });
+    (ids || []).forEach(function (id) { if (!READ[id]) READ[id] = { role: '', posting: '' }; });
+  }
+  // does this row's name come from its own words? The Builder saves a resume under the person's name, which says nothing about the job.
+  function byBuilder(r, names) { return !!names && Object.prototype.hasOwnProperty.call(names, r.id) && (plainName(r.title) || clean(r.title).toLowerCase() === clean(names[r.id]).toLowerCase()); }
+  function needsWords(r, names) { return !storedRole(r.target_role) && (isLabel(r) || byBuilder(r, names)); }
+  function toRead(rows, names) { return rows.filter(function (r) { return needsWords(r, names) && !READ[r.id]; }).map(function (r) { return r.id; }); }
+  // the name of a resume without a known job. o: { text, tailored, company }
+  function ownName(r, o) {
+    var had = READ[r.id], role = had ? had.role : o.text ? latestTitle(o.text) : '', firm = o.company;
+    return { main: firm ? 'Resume for ' + firm : role ? role + ' Resume' : o.tailored ? 'Tailored Resume' : 'General Resume', sub: o.tailored ? (role || firm ? 'Tailored' : '') : role || !had && !o.text ? 'General' : '', pending: !had && !o.text };
+  }
+
   /* What a row is called on screen (12-30). The job title and company when the data holds them; a name the person typed always wins.
-     builderNames: { resume id: the person's own name } for Builder resumes, whose saved title is that name and says nothing about the job. */
-  function nameOf(r, builderNames) {
-    var job = [r.target_role, r.target_company].filter(Boolean).join(' at '), title = (r.title || '').trim();
-    var built = builderNames && Object.prototype.hasOwnProperty.call(builderNames, r.id), said = title.toLowerCase();
-    var plain = !title || /^(my |untitled |tailored |saved )*(resume|cv)$/i.test(title) || (built && said === String(builderNames[r.id] || '').trim().toLowerCase());
-    if (plain && job) return { main: job, sub: built ? 'Made in the Builder' : '', renamed: false };
-    if (!title) return { main: 'Untitled resume', sub: '', renamed: false };
-    var rest = [r.target_role, r.target_company].filter(function (x) { return x && said.indexOf(String(x).trim().toLowerCase()) < 0; }).join(' at ');
-    return { main: title, sub: [rest, built ? 'Made in the Builder' : ''].filter(Boolean).join(' \u00b7 '), renamed: !!rest };
+     builderNames: { resume id: the person's own name } for Builder resumes, whose saved title is that name and says nothing about the job.
+     jobs: the saved jobs, so a row without its own job title is called by the job it belongs to. pending: its words are not here yet. */
+  function nameOf(r, builderNames, jobs) {
+    var role = storedRole(r.target_role), firm = storedCompany(r.target_company), job = [role, firm].filter(Boolean).join(' at '), title = clean(r.title), said = title.toLowerCase();
+    var built = !!builderNames && Object.prototype.hasOwnProperty.call(builderNames, r.id), mine = byBuilder(r, builderNames);
+    if (isLabel(r) || mine) {
+      if (role) return { main: job, sub: built ? 'Made in the Builder' : '', renamed: false };
+      var d = global.ATSSavedResumes.describe(Object.assign({}, r, mine ? { renamed: false } : {}), (typeof jobs === 'function' ? jobs() : jobs) || []);
+      return { main: d.own || d.derived ? d.main : d.full, sub: built ? 'Made in the Builder' : d.second, renamed: false, derived: d.derived, pending: d.pending };
+    }
+    if (job && plainName(title)) return { main: job, sub: built ? 'Made in the Builder' : '', renamed: false };
+    var rest = [role, firm].filter(function (x) { return x && said.indexOf(x.toLowerCase()) < 0; }).join(' at ');
+    return { main: title, sub: [rest, built ? 'Made in the Builder' : ''].filter(Boolean).join('\u00a0\u00b7 '), renamed: !!rest };
   }
   function chunks(a, n) { var out = []; for (var i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; }
 
@@ -41,7 +142,9 @@
     function emit() { subs.forEach(function (f) { try { f(s); } catch (e) {} }); }
     function take(r) {
       if (!r || r.error) return false;
-      s.rows = r.data || [];
+      s.rows = (r.data || []).map(function (x) {      // a job title that is not one ("Resume cleanup") is no job title, for whatever reads the rows
+        return !x.target_role || storedRole(x.target_role) ? x : Object.assign({}, x, { title: clean(x.title) === clean(x.target_role) ? null : x.title, target_role: null });
+      });
       s.total = r.count != null ? r.count : s.rows.length;
       s.loaded = true;
       return true;
@@ -406,7 +509,7 @@
     return '';
   }
 
-  global.ATSSavedResumes = { fetchList: fetchList, createStore: createStore, mount: mount, titleOf: titleOf, nameOf: nameOf, PREVIEW: PREVIEW,
+  global.ATSSavedResumes = { fetchList: fetchList, createStore: createStore, mount: mount, titleOf: titleOf, nameOf: nameOf, latestTitle: latestTitle, isLabel: isLabel, byBuilder: byBuilder, storedRole: storedRole, learn: learn, learned: function (id) { return READ[id]; }, toRead: toRead, ownName: ownName, PREVIEW: PREVIEW,
     readCompany: readCompany, readTitle: readTitle, storedCompany: storedCompany };
 })(window);
 
@@ -463,11 +566,6 @@
 
   /* ---- what a resume is called ---- */
   var PLAIN = /^(?:(?:my|untitled|tailored|saved|new)\s+)*(?:resume|cv|r\u00e9sum\u00e9)(?:\s*\(?\d+\)?)?$/i;
-  function headline(text) {     // "OPERATIONS MANAGER | LOGISTICS": the line under the name on a finished resume
-    var line = str(text.split(/\r?\n/).map(str).filter(Boolean)[1]).replace(/[*#]/g, '').split(/\s*[|\u00b7\u2022]\s*/)[0];
-    if (!line || line.length > 48 || line !== line.toUpperCase() || !/[A-Z]{3}/.test(line) || /[@\d,]/.test(line) || /^(?:(?:PROFESSIONAL|CAREER|WORK) )?(?:SUMMARY|PROFILE|OBJECTIVE|EXPERIENCE|EDUCATION|SKILLS|CONTACT)\b/.test(line)) return '';
-    return line.toLowerCase().replace(/(^|[\s\-/(&])([a-z\u00e0-\u00fe])/g, function (x, a, b) { return a + b.toUpperCase(); }).replace(/\b(?:Hr|It|Rn|Lpn|Cna|Qa|Ui|Ux|Vp|Cdl|Hvac|Ceo|Cfo)\b/g, function (x) { return x.toUpperCase(); }).replace(/ (?:Of|And|The|For|In|At|To) /g, function (x) { return x.toLowerCase(); });
-  }
   function describe(r, jobs) {
     var linked = jobs.filter(function (j) { return j && (j.resume_id === r.id || r.job_id && j.id === r.job_id); }), stored = lib.storedCompany(r.target_company), posting = postingOf(r);
     var firms = linked.map(function (j) { return same(lib.storedCompany(j.company)); }).filter(function (x, i, all) { return x && all.indexOf(x) === i; });
@@ -479,7 +577,9 @@
       var read = posting ? lib.readCompany(posting) : '';
       company = stored && (!posting || same(posting).indexOf(same(stored)) >= 0) ? stored : read;
     }
-    var role = str(r.target_role) || str(job && job.role), title = str(r.title), t = same(title), auto = !title || PLAIN.test(title);
+    var read_ = lib.learned(r.id); if (!posting && read_) posting = read_.posting || '';
+    if (!company && posting) company = stored && same(posting).indexOf(same(stored)) >= 0 ? stored : lib.readCompany(posting);
+    var role = lib.storedRole(r.target_role) || str(job && job.role), title = str(r.title), t = same(title), label = lib.isLabel(r), auto = label || PLAIN.test(title);
     if (!auto) {     // a title the service made says only what the row already says; anything else is the person's own
       var roles = [r.target_role].concat(linked.map(function (j) { return j.role; })).map(same).filter(Boolean), names = [r.target_company].concat(linked.map(function (j) { return j.company; })).map(same).filter(Boolean);
       auto = roles.some(function (a) { return t === a || names.some(function (b) { return t === a + ' at ' + b || t === a + ' ' + b || t === b + ' ' + a; }); });
@@ -488,17 +588,18 @@
     }
     if (r.renamed === true && title) auto = false; else if (r.renamed === false) auto = true;
     if (!role && posting) role = lib.readTitle(posting);
-    if (!role) role = headline(textOf(r));
-    var when = day(r.created_at), about, main;
-    if (auto) { main = role || (company ? 'Resume for ' + company : when ? 'Resume from ' + when : 'Resume'); about = role ? company : ''; }
+    if (auto && !label && !role && r.renamed !== false && !(top && t === top)) auto = false;      // "My resume", typed by the person, and nothing better is known
+    var when = day(r.created_at), about, main, own = null;
+    if (auto && !role) { own = lib.ownName(r, { text: textOf(r), tailored: !!(posting || stored || /^tailor/i.test(title)), company: company }); main = own.main; about = own.pending ? '' : own.sub; }
+    else if (auto) { main = role; about = company; }
     else { main = title; about = [role, company].filter(function (x) { return x && (' ' + t + ' ').indexOf(' ' + same(x) + ' ') < 0; }).join(' at '); }
     var used = '';
     if (linked.length === 1) used = { applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Not selected', ghosted: 'No reply', withdrawn: 'Withdrawn' }[linked[0].status] || '';
     else if (linked.length > 1) {
-      var n = function (s, w) { var c = linked.filter(function (j) { return j.status === s; }).length; return c ? ' \u00b7 ' + c + ' ' + w + (c > 1 ? 's' : '') : ''; };
+      var n = function (s, w) { var c = linked.filter(function (j) { return j.status === s; }).length; return c ? '\u00a0\u00b7 ' + c + ' ' + w + (c > 1 ? 's' : '') : ''; };
       used = 'Used for ' + linked.length + ' jobs' + n('interview', 'interview') + n('offer', 'offer');
     }
-    return { main: main, about: about, when: when, used: used, role: role, company: company, own: !auto, full: main + (auto && about ? ' at ' + about : '') };
+    return { main: main, about: about, when: when, used: used, role: role, company: company, own: !auto, derived: !!own, second: own ? own.sub : '', pending: !!(own && own.pending), full: main + (auto && about ? (own ? ', ' : ' at ') + about : '') };
   }
   function firstLines(text) {
     var lines = text.split(/\r?\n/).map(function (l) { return str(l.replace(/\*\*/g, '').replace(/^\s*[-*\u2022]\s+/, '')); }).filter(Boolean), at = lines.findIndex(function (l) { return /^(?:professional |career )?(?:summary|profile|objective)$/i.test(l); });
@@ -575,7 +676,7 @@
       function tell(x) { return [x.d.main, x.d.about, x.d.when].join('\n').toLowerCase(); }
       function twins(change) { keys = {}; list.forEach(function (x) { (keys[tell(x)] = keys[tell(x)] || []).push(x); }); Object.keys(keys).forEach(function (key) { if (keys[key].length > 1) keys[key].forEach(change); }); }
       twins(function (x) { x.d.when = day(x.r.created_at, true); });                                       // same name, same day: the time tells them apart
-      twins(function (x, i, group) { x.d.when += (x.d.when ? ' \u00b7 ' : '') + 'copy ' + (group.length - i); });   // same minute: a number does
+      twins(function (x, i, group) { x.d.when += (x.d.when ? '\u00a0\u00b7 ' : '') + 'copy ' + (group.length - i); });   // same minute: a number does
       list.forEach(function (x) {
         x.d.first = firstLines(textOf(x.r)); x.d.file = fileLine(x.r, str(o.plan)); x.d.letter = !!(letterOf(x.r) || x.r.has_letter);
         x.find = fold([x.d.main, x.d.about, x.d.role, x.d.company, x.d.when].join(' '));
@@ -591,15 +692,15 @@
       var line = el('div', 'svr-acts'), who = x.d.full + ', ' + x.d.when;
       function add(name, text, spoken, format) { var b = button('svr-link', text, name); if (format) b.dataset.format = format; b.setAttribute('aria-label', spoken + ': ' + who); line.append(b); return b; }
       if (can('download')) { add('download', 'Download PDF', 'Download PDF', 'pdf'); add('download', 'Word', 'Word, download', 'docx'); }
-      if (can('edit')) { var a = el('a', 'svr-link', 'Edit'); a.href = '/dashboard/edit/?id=' + encodeURIComponent(x.r.id); a.dataset.act = 'edit'; a.setAttribute('aria-label', 'Edit: ' + who); line.append(a); }
+      if (can('edit')) { var a = el('a', 'svr-link', 'Edit'); a.href = '#edit/' + encodeURIComponent(x.r.id); a.dataset.act = 'edit'; a.setAttribute('aria-label', 'Edit: ' + who); line.append(a); }
       if (can('rename')) add('rename', 'Rename', 'Rename');
       return line;
     }
     function nameLines(x) {
       var box = el('span', 'svr-who'), sub = el('span', 'svr-sub');
-      box.append(el('span', 'svr-name', x.d.main));
+      box.append(el('span', 'svr-name' + (x.d.pending ? ' name-wait' : ''), x.d.main));
       if (x.d.about) sub.append(el('span', 'svr-firm', x.d.about));
-      [/^Resume from /.test(x.d.main) && !x.d.about && x.d.main.slice(12) === x.d.when ? '' : x.d.when, x.d.used].forEach(function (t) { if (t) sub.append(el('span', '', t)); });
+      [x.d.when, x.d.used].forEach(function (t) { if (t) sub.append(el('span', '', t)); });
       box.append(sub); return box;
     }
     function fill(row, x) {
@@ -746,7 +847,7 @@
       if (ids.length === 1 && can('restore')) go(); else ask(x, ids, go);
     }
     function remove(ids) {
-      var after = null; for (var i = 0; i < listed.length; i++) if (ids.indexOf(listed[i].r.id) >= 0) { for (var j = i + 1; j < listed.length && ids.indexOf(listed[j].r.id) >= 0; j++); after = (listed[j] || listed[i - 1] || {}).r; break; }
+      var first = byId(ids[0]), one = first ? first.d.main : 'Resume', after = null; for (var i = 0; i < listed.length; i++) if (ids.indexOf(listed[i].r.id) >= 0) { for (var j = i + 1; j < listed.length && ids.indexOf(listed[j].r.id) >= 0; j++); after = (listed[j] || listed[i - 1] || {}).r; break; }
       ids.forEach(function (id) { var row = rows[id]; if (row) { row.node.classList.add('is-going'); row.node.inert = true; row.hold++; } });
       hush(); say('Deleting');
       return settle(function () { return o.remove(ids.slice()); }).then(function (a) {
@@ -758,27 +859,33 @@
         draw();
         if (after && !left.length) focusRow(after.id);
         if (left.length) { tell(done.length ? done.length + ' of ' + ids.length + ' were deleted. The rest are still here.' : (offline() ? 'You\u2019re offline. ' : '') + (ids.length > 1 ? 'They were not deleted.' : 'It was not deleted.') + ' Nothing was lost.', 'Try again', function () { remove(left); }); return; }
-        if (can('restore')) tell(done.length > 1 ? many(done.length) + ' deleted' : 'Resume deleted', 'Undo', function () { undo(a.value, done); }, UNDO);
-        else tell(done.length > 1 ? many(done.length) + ' deleted' : 'Resume deleted', '', null, 5000);
+        if (can('restore')) tell(done.length > 1 ? many(done.length) + ' deleted' : [one, ' deleted'], 'Undo', function () { undo(a.value, done, one); }, UNDO);
+        else tell(done.length > 1 ? many(done.length) + ' deleted' : [one, ' deleted'], '', null, 5000);
       });
     }
-    function undo(answer, ids) {
+    function undo(answer, ids, one) {
       tell('Bringing it back', '', null);
       settle(function () { return o.restore(answer, ids); }).then(function (a) {
         if (dead) return;
         if (!a.ok) {
           var rest = a.value && Array.isArray(a.value.left) && a.value.left.length < ids.length ? a.value.left : null, again = answer;
           if (rest) { var missing = rest.map(function (r) { return r.id; }); ids.filter(function (id) { return missing.indexOf(id) < 0; }).forEach(back); ids = missing; again = Object.assign({}, answer, { backup: rest }); draw(); }
-          tell((ids.length > 1 ? many(ids.length) + ' did' : 'It did') + ' not come back yet.', 'Try again', function () { undo(again, ids); }); return;
+          tell((ids.length > 1 ? many(ids.length) + ' did' : 'It did') + ' not come back yet.', 'Try again', function () { undo(again, ids, one); }); return;
         }
-        ids.forEach(back); draw(); tell(ids.length > 1 ? many(ids.length) + ' are back' : 'Your resume is back', '', null, 4000); focusRow(ids[0]);
+        ids.forEach(back); draw(); tell(ids.length > 1 ? many(ids.length) + ' are back' : [one, ' is back'], '', null, 4000); focusRow(ids[0]);
       });
     }
     function back(id) { delete gone[id]; if (kept[id] && !(o.resumes || []).some(function (r) { return r.id === id; })) o.resumes = (o.resumes || []).concat(kept[id]); delete kept[id]; }
     function hush() { if (toast) { clearTimeout(toast.timer); toast = null; } float.hidden = true; float.replaceChildren(); }
     // a small note at the bottom of the screen: nothing on the page moves for it, and it waits while someone is on it
+    // [name, words]: a very long name is cut on the screen only, a screen reader gets all of it
+    function said(line) {
+      if (typeof line === 'string') return el('span', '', line);
+      var name = line[0]; if (name.length <= 60) return el('span', '', name + line[1]);
+      var s = el('span'), seen = el('span', '', name.slice(0, 57).replace(/\s+\S*$/, '') + '\u2026' + line[1]); seen.setAttribute('aria-hidden', 'true'); s.append(seen, el('span', 'svr-sr', name + line[1])); return s;
+    }
     function tell(line, word, act, ms) {
-      hush(); var t = toast = {}; float.append(el('span', '', line));
+      hush(); var t = toast = {}; float.append(said(line));
       if (word) { var b = button('svr-toast__btn', word); b.onclick = function () { hush(); act(); }; float.append(b); }
       if (!ms || word) { var x = button('svr-toast__x', ''); x.setAttribute('aria-label', 'Close'); x.append(icon(CLOSE)); x.onclick = hush; float.append(x); }
       float.hidden = false;

@@ -36,7 +36,7 @@
     try { var spec = await fetch('/assets/editor/look-spec.json'); if (!spec.ok) throw new Error('look'); RC.setLook(await spec.json()); } catch (e) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
     await Promise.all([frame, probe].map(function (f) { return new Promise(function (res) { f.addEventListener('load', res, { once: true }); f.srcdoc = baseDoc(); }); }));
     doc = frame.contentDocument; bindDoc();
-    if (window.supabase && window.SUPABASE_URL) { S.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY); try { var r = await S.sb.auth.getSession(); S.session = r && r.data && r.data.session; } catch (e) {} }
+    if (window.supabase && window.SUPABASE_URL) { S.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY, window.ATSMemberFetch ? { global: { fetch: ATSMemberFetch(window.SUPABASE_PUBLISHABLE_KEY) } } : undefined); try { var r = await S.sb.auth.getSession(); S.session = r && r.data && r.data.session; } catch (e) {} if (window.ATSMemberFetch) ATSMemberFetch.who(S.session && S.session.user && S.session.user.id); }
     var draft = null; try { draft = JSON.parse(localStorage.getItem('atshack_edit_draft_' + (S.id || 'new')) || 'null'); } catch (e) {}
     if (S.demo) { S.d = clean(clone(DEMO)); S.title = 'Sample resume'; $('edDemo').hidden = false; document.body.classList.add('ed-sample'); }
     else if (!S.session) { var next = encodeURIComponent(location.pathname + location.search); return setGate('<h1>Sign in to edit</h1><p>Your saved resumes live in your account. Sign in and we bring you straight back here.</p><a class="btn" href="/login.html?next=' + next + '">Sign in</a>'); }
@@ -55,21 +55,27 @@
     render(); updatePrefUi(); setState(S.dirty ? 'dirty' : 'saved', S.dirty ? 'Unsaved' : 'Saved');
     if (S.demo) $('scoreSub').textContent = 'Sample mode: made-up resume, nothing is saved.';
   }
+  // the name the dashboard shows for it: a label of ours ("Resume cleanup") is never one (assets/saved-resumes.js)
+  function nameIt(row) {
+    var R = window.ATSSavedResumes, up = ''; try { up = /[?&]in=dash/.test(location.search) && window.parent.ATSDashName ? window.parent.ATSDashName(row.id) : ''; } catch (e) {} if (up) return up;
+    if (R.toRead([row]).length && 'tailored_resume_text' in row) R.learn([row]); return R.nameOf(row).main;
+  }
   async function openRow(draft) {
     var row = null;
-    try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text, page_pref').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
+    try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text, job_description, page_pref').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
     if (!row || !row.tailored_resume_text) { setGate('<h1 class="is-err">We could not open that resume</h1><p>It may have been deleted, or it belongs to another account.</p><a class="btn" href="/account.html">Back to dashboard</a>'); return false; }
-    S.title = (row.title || row.target_role || 'Resume') + (row.target_company ? ' at ' + row.target_company : '');
-    S.saved = row.page_pref; S.d = clean(RC.textToResume(row.tailored_resume_text));
-    if (draft && draft.text && draft.text !== RC.resumeToText(S.d)) { S.d = clean(RC.textToResume(draft.text)); S.dirty = true; toast('Restored your unsaved edits from this browser.'); }
+    S.title = nameIt(row);
+    S.base = row.tailored_resume_text; S.saved = row.page_pref; S.d = clean(RC.textToResume(row.tailored_resume_text));
+    if (draft && draft.text && draft.text !== RC.resumeToText(S.d)) { S.d = clean(RC.textToResume(draft.text)); S.dirty = true; if (draft.base) S.base = draft.base; toast('Restored your unsaved edits from this browser.'); }
     return true;
   }
   async function boot2() { var draft = null; try { draft = JSON.parse(localStorage.getItem('atshack_edit_draft_' + S.id) || 'null'); } catch (e) {} if (await openRow(draft)) finishBoot(); }
   async function pickList() {
     var h = '<h1>Pick a resume to edit</h1><p>Your saved resumes, newest first.</p>', items = [];
-    try { var q = await window.ATSSavedResumes.fetchList(S.sb, S.session.user.id); items = ((q && q.data) || []).slice(0, 20); } catch (e) {}  /* one saved-resumes data source: assets/saved-resumes.js */
+    try { var q = await window.ATSSavedResumes.fetchList(S.sb, S.session.user.id); items = ((q && q.data) || []).slice(0, 20);
+      var R = window.ATSSavedResumes, ids = R.toRead(items); if (ids.length) { var w = null; try { w = await S.sb.from('resumes').select('id, tailored_resume_text, job_description').in('id', ids).eq('user_id', S.session.user.id); } catch (e) {} R.learn(w && w.data, ids); } } catch (e) {}  /* one saved-resumes data source: assets/saved-resumes.js */
     var fmt = function (iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
-    h += items.length ? '<ul class="ed-pick">' + items.map(function (r) { return '<li><a href="/dashboard/edit/?id=' + encodeURIComponent(r.id) + '"><span>' + esc(r.title || r.target_role || 'Resume') + (r.target_company ? ' at ' + esc(r.target_company) : '') + '</span><span class="ed-pick__sub">' + esc(fmt(r.created_at)) + '</span></a></li>'; }).join('') + '</ul><p style="margin-top:1rem"><a class="btn btn-outline btn-sm" href="/#tailor">Tailor a new resume</a></p>' : '<p>You have no saved resumes yet.</p><a class="btn" href="/#tailor">Tailor a resume</a>';
+    h += items.length ? '<ul class="ed-pick">' + items.map(function (r) { return '<li><a href="/dashboard/edit/?id=' + encodeURIComponent(r.id) + '"><span>' + esc(window.ATSSavedResumes.nameOf(r).main) + '</span><span class="ed-pick__sub">' + esc(fmt(r.created_at)) + '</span></a></li>'; }).join('') + '</ul><p style="margin-top:1rem"><a class="btn btn-outline btn-sm" href="/#tailor">Tailor a new resume</a></p>' : '<p>You have no saved resumes yet.</p><a class="btn" href="/#tailor">Tailor a resume</a>';
     setGate(h);
   }
 
@@ -235,9 +241,12 @@
     else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
   });
   var saveTimer = null;
+  function whoIsIn() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t = t && (t.currentSession || t); return t && t.user && t.user.id || ''; } catch (e) { return ''; } }
+  // the words on this computer, only while their owner is signed in: after a sign-out in another tab nothing is written down any more
+  function keepDraft() { if (!S.session || !S.session.user || whoIsIn() !== S.session.user.id) return false; try { localStorage.setItem('atshack_edit_draft_' + (S.id || 'new'), JSON.stringify({ text: RC.resumeToText(S.d), base: S.base, at: Date.now() })); return true; } catch (e) { return false; } }      // true: they really are kept
   function touch(typing) {
     S.dirty = true; S.exp = null; setState('dirty', 'Unsaved');
-    clearTimeout(saveTimer); saveTimer = setTimeout(function () { try { localStorage.setItem('atshack_edit_draft_' + (S.id || 'new'), JSON.stringify({ text: RC.resumeToText(S.d), at: Date.now() })); } catch (e) {} }, 800);
+    clearTimeout(saveTimer); saveTimer = setTimeout(keepDraft, 800);
     if (typing && doc) { clearTimeout(touch._f); touch._f = setTimeout(fit, 300); }
     scheduleGrade();
   }
@@ -342,19 +351,35 @@
   $('btnGrade').onclick = function () { grade(true); };
 
   /* ---------- save ---------- */
-  async function save() {
-    if (S.demo) { toast('Demo mode: nothing is saved.'); return; }
-    if (!S.sb || !S.session || !S.id) { toast('Sign in to save.', 'err'); return; }
-    if (S.saving) return; S.saving = true; setState('dirty', 'Saving...'); $('btnSave').disabled = true;
-    S.d = RC.cleanData(S.d).data; var text = RC.resumeToText(S.d);
+  var going = null, CHANGED = 'This resume was also changed in another tab. Your words are still here. Save again to keep yours.';
+  function save() { return going || (going = saveNow().finally(function () { going = null; })); }
+  // true only when the words are on the server: after a refused save nobody may save again by itself, that would write over the other tab
+  async function saveNow() {
+    if (S.demo) { toast('Demo mode: nothing is saved.'); return false; }
+    if (!S.sb || !S.session || !S.id) { toast('Sign in to save.', 'err'); return false; }
+    if (S.saving) return false; S.saving = true; var good = false; setState('dirty', 'Saving...'); $('btnSave').disabled = true;
+    S.d = RC.cleanData(S.d).data; var text = RC.resumeToText(S.d), pref = S.pref;
     try {
-      var q = await S.sb.from('resumes').update({ tailored_resume_text: text, page_pref: S.pref }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
+      // saved in another tab since it was opened here: say so once, and write over it only when Save is pressed again
+      var now = await S.sb.from('resumes').select('tailored_resume_text').eq('id', S.id).eq('user_id', S.session.user.id).maybeSingle(); if (now.error || !now.data) throw now.error || new Error('not saved');
+      if (now.data.tailored_resume_text !== S.base && now.data.tailored_resume_text !== text) { S.base = now.data.tailored_resume_text; S.clash = Date.now(); throw new Error('changed'); }
+      var q = await S.sb.from('resumes').update({ tailored_resume_text: text, page_pref: pref }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
       if (q.error || !q.data || !q.data.length) throw q.error || new Error('not saved');
-      S.dirty = false; try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} setState('saved', 'Saved'); toast('Saved.');
-    } catch (e) { setState('err', 'Not saved'); toast('Could not save. Your edits are kept in this browser.', 'err'); }
-    S.saving = false; $('btnSave').disabled = false;
+      S.base = text; S.clash = 0; good = true;
+      if (RC.resumeToText(RC.cleanData(S.d).data) !== text || S.pref !== pref) setState('dirty', 'Unsaved');      // typed on while it was saving: those words are not saved yet
+      else { clean_(); setState('saved', 'Saved'); toast('Saved.'); }
+      if (window.parent !== window) window.parent.postMessage({ ats: 'resume-saved', id: S.id }, location.origin);
+    } catch (e) {
+      var kept = keepDraft(); setState('err', 'Not saved');
+      toast(e && e.message === 'changed' ? CHANGED : kept ? 'Could not save. Your edits are kept in this browser.' : whoIsIn() !== S.session.user.id ? 'Could not save, because you are signed out. Your edits are only on this page. Sign in again in another tab, then press Save.' : 'Could not save. Your edits are only on this page, so keep it open and try again.', 'err');
+    }
+    S.saving = false; $('btnSave').disabled = false; return good;
   }
+  function clean_() { S.dirty = false; clearTimeout(saveTimer); try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} }      // and no late draft: it would come back over newer words
   $('btnSave').onclick = save;
+  // inside the dashboard (assets/dash-view.js): it asks before it leaves unsaved words behind
+  // asked: when its question was put. A save refused since then was refused behind the question: this press says so first, it does not write over the other tab.
+  window.ATSEditor = { dirty: function () { return !!(S.dirty && !S.demo); }, save: async function (asked) { if (S.clash > asked) { S.clash = 0; toast(CHANGED, 'err'); return false; } var before = going, good = await save(); if (!good) S.clash = 0; if (before && good && S.dirty) await save(); return !S.dirty; }, forget: clean_ };
 
   /* ---------- downloads (the export webhook builds the real PDF and Word file from the same template) ---------- */
   function b64blob(b64, type) { var bin = atob(b64), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type }); }
