@@ -123,6 +123,11 @@ export class Store {
       return { ok: true, token: randomBytes(16).toString('hex'), expiresAt: now + engine.TOKEN_MS };
     });
   }
+  // Sent before, by any way we know of? Asked before the page is even opened: on some forms a "Next" already sends, and no gate stands in front of that
+  known({ job, row }) {
+    const { engine, box } = this, mark = (text) => text && box.mark(row.person, text);
+    return !!this.get('select 1 from claims where person = ? and key = ?', row.person, engine.keyOf({ system: job.site.id, jobKey: mark(job.site.key), place: mark(engine.placeOf(job.site)) }));
+  }
   // sent by the person's own hand in the live view, or by a "Next" that sent
   note(held, by) {
     const { engine, box } = this, { job, row } = held, mark = (text) => text && box.mark(row.person, text);

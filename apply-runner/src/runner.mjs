@@ -75,6 +75,7 @@ class Session {
       if (state !== 'on') return this.end('needs', state === 'chrome' ? 'chrome-only' : 'server-off');
       this.packet = this.held.packet();
       if (!this.packet) return this.end('needs', 'broken');
+      if (this.store.known(this.held)) return this.end('needs', 'duplicate');
       for (;;) {
         this.engine.begin(job);
         this.save();
@@ -272,7 +273,9 @@ const PAGE = {
     return { press: true, token: yes.token, expiresAt: Math.min(yes.expiresAt, Date.now() + 10000), until: job.clickedAt + this.engine.CONFIRM_MS };
   },
   async 'auto.detail'(message) {
-    this.job.detail = { asks: (message.asks || []).slice(0, 60).map(({ ask, kind, options, max }) => ({ ask: String(ask).slice(0, 2000), kind, options: (options || []).slice(0, 80).map((each) => String(each).slice(0, 300)), max: max > 0 ? max : 0 })), stops: (message.stops || []).slice(0, 40).map((each) => String(each).slice(0, 300)) };
+    // Some questions stop every time, whatever was answered before ("Did a bot fill this in?"). The person answers those on the page itself
+    const told = new Set(this.packet.given.map((each) => each.ask)), again = (message.asks || []).filter((each) => told.has(each.ask)).map((each) => each.ask);
+    this.job.detail = { asks: (message.asks || []).filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, kind, options, max }) => ({ ask: String(ask).slice(0, 2000), kind, options: (options || []).slice(0, 80).map((each) => String(each).slice(0, 300)), max: max > 0 ? max : 0 })), stops: [...again, ...(message.stops || [])].slice(0, 40).map((each) => String(each).slice(0, 300)) };
   },
   async 'auto.end'(message) {
     const { job } = this;
