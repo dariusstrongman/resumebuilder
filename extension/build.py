@@ -9,7 +9,7 @@
 Files in src/ and store/ hold {{NAME}}, {{STORE_NAME}}, {{SITE}}, {{PRICE}}, {{MARK}} and {{LOGO}}. The build fills them in, checks the
 store's length limits, checks the files against a fixed list, and refuses code the store does not allow.
 """
-import json, os, re, shutil, sys, zipfile
+import json, os, re, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('EXT_OUT') or os.path.join(HERE, '..', 'extension-build')
 quiet = '--quiet' in sys.argv
@@ -66,11 +66,14 @@ for key, most in (('name', 75), ('short_name', 12), ('description', 132)):
     if len(manifest[key]) > most: sys.exit(f'Not built. {key} is {len(manifest[key])} characters, the most is {most}: {manifest[key]}')
 
 unpacked = os.path.join(OUT, 'unpacked')
-shutil.rmtree(unpacked, ignore_errors=True)
+# written in place: Chrome may have this very folder loaded, so it must never be gone, not even for a moment
+for d, _, fs in os.walk(unpacked):
+    for f in fs:
+        if os.path.relpath(os.path.join(d, f), unpacked).replace(os.sep, '/') not in files: os.remove(os.path.join(d, f))
 for name, data in files.items():
     path = os.path.join(unpacked, name)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    open(path, 'wb').write(data)
+    if not os.path.exists(path) or open(path, 'rb').read() != data: open(path, 'wb').write(data)
 texts = os.path.join(OUT, 'store')
 os.makedirs(texts, exist_ok=True)
 for name in ('LISTING.md', 'PRIVACY-ANSWERS.md', 'OWNER-STEPS.md', 'privacy-page.html'):

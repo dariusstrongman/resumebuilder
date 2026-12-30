@@ -19,7 +19,7 @@ globalThis.jobReader = (() => {
   const APPLY = /^submit (a |your |my )?(resume|cv|application)$|^(easy |quick )?apply( now| here| today| online| for .{1,60}| on .{1,40}| with .{1,40})?$|^(jetzt |online )?bewerben$|^(postular|inscribirme|solicitar|aplicar)( ahora)?$|^postuler$|^candidat(ar|e)-se$|^candidati( ora)?$|^solliciteer( nu)?$|^aplikuj( teraz)?$|\u5fdc\u52df\u3059\u308b|\u7533\u8bf7\u804c\u4f4d|\u6295\u9012\u7b80\u5386|\uc9c0\uc6d0\ud558\uae30/i;
 
   // ---- a part of the page as text: paragraphs, line breaks and bullets stay ----
-  function textOf(root, live = true) {
+  function textOf(root, live = true, skip = '') {
     let out = '';
     let nodes = 0;
     // blocks inside blocks share one break instead of adding up
@@ -40,7 +40,7 @@ globalThis.jobReader = (() => {
       const tag = node.nodeType === 1 ? node.tagName.toUpperCase() : '';
       let block = PARAGRAPH.has(tag) ? 2 : LINE.has(tag) ? 1 : 0;
       if (tag) {
-        if (SKIP.has(tag)) return;
+        if (SKIP.has(tag) || (skip && node.matches(skip))) return;
         if (tag === 'BR') { out += '\n'; return; }
         if (tag === 'A' && live && APPLY.test(oneLine(node.textContent))) return;
         if (node !== root) {
@@ -170,11 +170,13 @@ globalThis.jobReader = (() => {
     },
     {
       id: 'indeed', host: /(^|\.)indeed\.com$/, many: true,
-      panel: ['#jobsearch-ViewjobPaneWrapper', '.jobsearch-RightPane', '.jobsearch-ViewJobLayout'],
-      title: ['[data-testid="jobsearch-JobInfoHeader-title"]', '.jobsearch-JobInfoHeader-title', 'h1'], tail: /\s*-?\s*job post$/i,
+      panel: ['#jobsearch-ViewjobPaneWrapper', '.jobsearch-RightPane', '.jobsearch-ViewJobLayout', '[data-testid="viewjob-main-content"]'],
+      title: ['[data-testid="jobsearch-JobInfoHeader-title"]', '.jobsearch-JobInfoHeader-title', '[data-testid="vj-job-title"]', '[data-testid="vj-job-title-compact"]', 'h1'], tail: /\s*-?\s*job post$/i,
       company: ['[data-testid="inlineHeader-companyName"]', '[data-company-name="true"]', '.jobsearch-CompanyInfoContainer a'],
       place: ['[data-testid="inlineHeader-companyLocation"]', '[data-testid="job-location"]'],
-      text: ['#jobDescriptionText', '.jobsearch-JobComponent-description']
+      meta: '[data-testid="company-info-metadata"]',   // company, rating and place with no names of their own
+      text: ['#jobDescriptionText', '.jobsearch-JobComponent-description', '[data-testid="viewjob-job-content"]'],
+      skip: '[data-testid="additionalLinks"],[data-testid="company-conquesting-placeholder"],[data-testid="vj-job-description-heading"]'
     },
     {
       id: 'glassdoor', host: /(^|\.)glassdoor\.[a-z.]+$/, many: true,
@@ -269,18 +271,37 @@ globalThis.jobReader = (() => {
     return [first(site.text, scope) || (site.heading && underHeading(site.heading, scope)) || (site.id === 'linkedin' && underHeading(/^about the job$/i, scope))].filter(Boolean);
   }
 
+  // A link's label can be a sentence about the company: "Learn more about Harbor Co"
+  const cleanName = (name) => name.replace(/^(?:learn more about|(?:view|see|browse|search)(?: all)?(?: open)? jobs (?:at|from|with)|more jobs (?:at|from)|about|at)\s+/i, '').replace(/\s+(?:company )?(?:logo|profile)$/i, '');
+
+  // The place often has no name in the page's code: a short line such as "Tacoma, WA \u00b7 On-site" between the title and the text.
+  function placeNear(title, text, scope) {
+    if (!title || !text) return '';
+    const PLACE = /^(?:(?:remote|hybrid|on-?site)(?: (?:in|from))? ?)?[\p{L}][\p{L} .'\u2019-]{1,40}, (?:[A-Z]{2}|[A-Z][a-z]{3,20})(?: \d{5})?(?: ?[\u00b7\u2022(|-] ?(?:remote|hybrid|on-?site)\)?)?$|^(?:remote|hybrid)(?: ?[\u00b7\u2022-] ?.{2,40})?$/iu;
+    for (const element of [...scope.querySelectorAll('p,span,div,li,a,dd')].slice(0, 6000)) {
+      if (element.childElementCount > 4 || element.textContent.length > 70) continue;
+      if (!(title.compareDocumentPosition(element) & 4) || !(element.compareDocumentPosition(text) & 4) || title.contains(element)) continue;
+      const words = oneLine(textOf(element));
+      if (PLACE.test(words) && seen(element)) return words;
+    }
+    return '';
+  }
+
   function fromBoard(site) {
     if (site.path && !site.path.test(location.pathname)) return null;
     const scope = panelOf(site);
     const nodes = textNodesOf(site, scope);
     if (!nodes.length) return null;
     const word = (selectors) => oneLine(first(selectors, scope) && textOf(first(selectors, scope)));
-    let text = nodes.map((node) => textOf(node)).join('\n\n');
+    let text = nodes.map((node) => textOf(node, true, site.skip)).join('\n\n');
+    // "Harbor Co \u00b7 3.1", then "Tacoma, WA": what is left after ratings and review counts is the company, then the place
+    const meta = site.meta && first([site.meta], scope);
+    const facts = meta ? textOf(meta).split(/\n|\s[\u00b7\u2022|/]\s/).map(oneLine).map((part) => part.replace(/\s+\d[.,]\d$/, '')).filter((part) => part && !/^(\d([.,]\d)?( out of .*)?|\(?[\d,.]+k?\+? reviews?\)?)$/i.test(part)) : [];
     if (site.drop) text = text.replace(site.drop, '');
     return {
       title: (word(site.title) || site.titleFrom?.() || '').replace(site.tail || /$^/, ''),
-      company: (word(site.company) || site.companyFrom?.() || '').replace(/^at /, ''),
-      place: word(site.place), text
+      company: cleanName(word(site.company) || facts[0] || site.companyFrom?.() || ''),
+      place: word(site.place) || facts[1] || placeNear(first(site.title, scope), nodes[0], scope), text
     };
   }
 
@@ -363,6 +384,43 @@ globalThis.jobReader = (() => {
       (signs >= 3 || (signs === 2 && address && plain(document.title).includes(plain(title)))) };
   }
 
+  // A list of jobs with one job open beside it, on a page whose names we don't know (a new layout, a new site). The biggest block of
+  // reading text that has the signs of a posting and holds no list itself. It is a careful guess, so the person always checks it.
+  function fromPanel(site) {
+    const isCard = (a) => /job|clk|position|opening|vacan|career/i.test(a.pathname) && a.textContent.trim().length > 5;
+    const cards = [...document.querySelectorAll('a[href]')].filter((a) => isCard(a) && seen(a));
+    if (new Set(cards.map((a) => a.pathname + a.search)).size < 5) return null;
+    const links = new Map();   // how many different jobs each element links to
+    for (const a of cards) for (let up = a.parentElement; up; up = up.parentElement) { if (!links.has(up)) links.set(up, new Set()); links.get(up).add(a.pathname + a.search); }
+    let best = null, most = 0, nodes = 0;
+    const measure = (element) => {
+      if (++nodes > MAX_NODES || SKIP.has(element.tagName.toUpperCase()) || element.tagName === 'A' || !seen(element)) return 0;
+      let total = 0;
+      for (const child of (element.shadowRoot || element).childNodes) {
+        if (child.nodeType === 3) total += child.data.trim().length;
+        else if (child.nodeType === 1) total += measure(child);
+      }
+      if (total > most && total >= 600 && (links.get(element)?.size || 0) <= 3) { best = element; most = total; }
+      return total;
+    };
+    measure(document.body);
+    if (!best || best === document.body) return null;
+    // the title and company sit in the same panel, above the text: keep the panel for them, and only the text for the posting
+    const panel = best;
+    const usable = [...panel.querySelectorAll('h1,h2,h3,h4,h5,[role="heading"]')].filter((el) => seen(el) && oneLine(el.textContent).length > 2);
+    const heading = usable.find((el) => !SIGNS.some((sign) => sign.test(oneLine(el.textContent))) && !/^(full )?(job )?(description|details|summary|overview)$|^about /i.test(oneLine(el.textContent)));
+    let box = panel;
+    for (;;) {
+      const next = [...box.children].filter((el) => !SKIP.has(el.tagName.toUpperCase()) && seen(el)).sort((a, b) => b.textContent.length - a.textContent.length)[0];
+      if (!next || next.textContent.trim().length < box.textContent.trim().length * 0.8 || (heading && !next.contains(heading) && signsIn(next.textContent) < 2)) break;
+      box = next;
+    }
+    const text = textOf(box);
+    if (weight(text) < 600 || signsIn(text) < (site ? 2 : 3)) return null;
+    const title = heading ? oneLine(textOf(heading)).slice(0, 160) : '';
+    return { title, company: '', place: heading ? placeNear(heading, box.contains(heading) ? box.lastElementChild || box : box, panel) : '', text, sure: false };
+  }
+
   // ---- does the structured data belong to the job on screen? Single-page sites often leave the last job's data behind ----
   function shows(job, where, headings) {
     const words = plain(job.text);
@@ -424,7 +482,9 @@ globalThis.jobReader = (() => {
     const site = board();
     const own = site && fromBoard(site);
     const data = structured();
-    const page = own ? null : fromPageUnlessList(site);
+    const allowed = !site?.path || site.path.test(location.pathname);
+    let page = own ? null : fromPageUnlessList(site);
+    if (!own && allowed && !page?.title) page = fromPanel(site) || page;
     let job = null;
     let from = '';
     let why = '';
