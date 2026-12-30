@@ -7,7 +7,7 @@
  * var apply = ATSApply.mount({ line: element (the short line over the list), view: element (over the dashboard, like the editor), calls: ATSApplyCalls.make(..),
  *   store: the person's jobs, resumes() -> [{ id, name }], best() -> id of the resume to start with, file(id) -> Promise of { name, type, base64 }, text(id) -> Promise,
  *   setup({ job, me, yesWords, about() -> Promise of the profile read from the resume, save(me), next() }) the one-time setup, may be left out; saved with approved: <ms> it never opens again,
- *   who() -> { name, email }, paper(node, { pdf }), say, paint() -> the list and the job's page show how things stand })
+ *   only: address of the one job the server takes, or null for all of them, who() -> { name, email }, paper(node, { pdf }), say, paint() -> the list and the job's page show how things stand })
  * job = { title, company, place, pay, url, feed, resume, row() -> Promise of its id in My jobs }
  *   apply.takes(url)   apply.press(job)   apply.stand(id or url) -> { word, kind, id, done } or null   apply.open(id)   apply.slot(node, job of My jobs)
  * Every text from the server, a form or a job goes in as text, never as HTML. */
@@ -242,7 +242,7 @@
         add(c, note ? el('p', 'ln__why', note) : null, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); c.append(el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
         var going = s === 'sending'; words(going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
-        add(c, h, facts, steps((x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', going ? 'This takes up to a minute.' : 'This takes about a minute. You can leave this page. Nothing is sent before you press Send.'), acts);
+        add(c, h, facts, steps(going && x.step !== 'submit' ? 'attach' : (x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', going ? 'This takes up to a minute.' : 'This takes about a minute. You can leave this page. Nothing is sent before you press Send.'), acts);
       } else if (s === 'refused') {
         words('It did not start'); add(c, h, facts, el('p', '', p.why), add(acts, button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Back', function () { mine = null; paint(); leave(); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
       } else if (s === 'check') foot = check(x, c, h, note);
@@ -263,7 +263,7 @@
     function check(x, c, h, note) {
       var d = draft(x), foot = el('div', 'ck__foot'), send = button('submit-btn', 'Send', function () { sendNow(x); }, 'send'), co = x.company || 'the company', given = (x.asks || []).map(function (q) { return [q.ask, d.answers[q.ask]]; }), rows = (x.rows || []).filter(function (r) { return !given.some(function (g) { return g[0] === r[0]; }); }).concat(given).map(function (r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : String(r[1] || '')]; });
       h.textContent = 'Ready to send'; send.setAttribute('aria-describedby', 'ckGoes');
-      add(c, note || x.why ? el('p', 'ln__why', note || x.why) : null, h, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), el('p', '', 'This is everything we send.'));
+      add(c, note || x.fileOut && x.why ? el('p', 'ln__why', note || x.why) : null, h, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), el('p', '', 'This is everything we send.'));
       if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Look at it', function (b) { showResume(b, x); }))); c.append(table(rows));
       (x.later || []).forEach(function (t) { c.append(el('p', 'ck__empty', 'After Send, on the company\u2019s page: ' + t)); });
       c.append(add(el('p', 'ck__empty'), document.createTextNode('Something not right? '), button('jf-plain', 'Change it in My answers', function () { go('#answers'); }), document.createTextNode(', then '), button('jf-plain', 'fill it in again', function () { again(x); }), document.createTextNode('.')));
@@ -339,7 +339,9 @@
     }
 
     // ================================================================ for the list and My jobs
-    function takes(url) { return greenhouse(url) && (!sites || sites.indexOf('greenhouse') >= 0); }
+    // only: the server takes just this one job for now (GET status), so the button stands on no other
+    function place(url) { var m = /^https:\/\/(?:job-boards|boards)\.greenhouse\.io\/([\w-]+)\/jobs\/(\d+)/.exec(String(url)); return m ? m[1].toLowerCase() + '/' + m[2] : ''; }
+    function takes(url) { return greenhouse(url) && (!o.only || place(url) === place(o.only)) && (!sites || sites.indexOf('greenhouse') >= 0); }
     function stand(id) { if (!id) return null; if (mine && mine.id === id && !card(id)) { var q = mine.why ? ['Not sent', 'bad'] : WORDS.queued; return { word: q[0], kind: q[1], id: id }; } var x = card(id); if (!x || busy[x.id] === 'out') return null; var w = word(x); return { word: w[0], kind: w[1], id: id }; }
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else report(); });
     look().then(route); if (/^#(apply\/|answers$)/.test(root.location.hash)) route();

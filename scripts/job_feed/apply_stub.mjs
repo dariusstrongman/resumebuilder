@@ -35,7 +35,7 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
   S.answer = async (method, path, body) => {
     S.log.push([method, path, body]); tick(); const [what, id, part] = path.split('/'), ok = (b, status = 200) => ({ status, body: b }), no = S.fail && S.fail(method, path); if (no) return ok({}, no);
     if (what === 'fake-page') return { html: PAGE }; if (what === 'fake-code') { for (const j of jobs.values()) if (j.live) Object.assign(j, { state: 'sent', live: false, proof: 'Application received.', at: Date.now(), copy: true }); return ok({}); }
-    if (what === 'status') return ok({ ok: true, on: !S.off });
+    if (what === 'status') return ok({ ok: true, on: !S.off, ...(S.only !== undefined ? { only: S.only } : {}) });
     if (what === 'me') { if (method === 'PUT') { if (body.me.yes && body.me.yes.words !== YES) return ok({ ok: false }, 400); me = body.me; return ok({ ok: true }); } if (method === 'DELETE') { me = null; kept.clear(); jobs.clear(); return ok({ ok: true }); } return ok({ me, yesWords: YES }); }
     if (what === 'answers') { if (method === 'PUT') body.answers.forEach((k) => kept.set(k.ask, k)); if (method === 'DELETE') { if (body.all) kept.clear(); else kept.delete(body.ask); } return ok(method === 'GET' ? { answers: [...kept.values()] } : { ok: true }); }
     if (what === 'stop') { for (const j of jobs.values()) if (['queued', 'working', 'sending'].includes(j.state)) Object.assign(j, { state: 'needs you', code: 'stopped', why: '' }); return ok({ ok: true }); }
