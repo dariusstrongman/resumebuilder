@@ -24,7 +24,7 @@
   function n(count, one, more) { return count + ' ' + (count === 1 ? one : more || one + 's'); }
 
   function mount(o) {
-    var jobs = [], sites = null, view = 'home', choices = [], left = {}, towns = false, busy = {}, timer = 0, trouble = '', shown = '', given = {}, drafts = {}, line = [], total = 0, now = '', y = 0, came = false, mode = 'review', back = {};
+    var jobs = [], sites = null, view = 'home', choices = [], left = {}, towns = false, busy = {}, timer = 0, trouble = '', shown = '', given = {}, drafts = {}, line = [], aside = {}, total = 0, now = '', y = 0, came = false, mode = 'review', back = {};
     function card(id) { return jobs.filter(function (x) { return x.id === id; })[0] || null; }
     function by(states) { return jobs.filter(function (x) { return states.indexOf(x.state) >= 0; }); }
     function ready() { return jobs.filter(function (x) { return x.state === 'check' && !busy[x.id]; }); }
@@ -114,7 +114,7 @@
       var list = chosen(), made = [], lost = 0; if (view === 'making' || !list.length) return; view = 'making'; draw();
       for (var i = 0; i < list.length; i++) { try { made.push(dress(await o.feed.make(list[i]), list[i])); } catch (e) { lost++; } }
       if (!made.length) { view = 'pick'; draw(); return o.say('Your files could not be made just now. Nothing was handed over. Try again.', null, true); }
-      var no = await hand(made); view = 'home'; draw(); if (no) o.say(no, null, true); else if (lost) o.say(n(lost, 'job') + ' left out: the files could not be made.', null, true);
+      var no = await hand(made); view = 'home'; draw(); var box = o.card.getBoundingClientRect(); if (box.top < 60) root.scrollBy(0, box.top - 120); if (no) o.say(no, null, true); else if (lost) o.say(n(lost, 'job') + ' left out: the files could not be made.', null, true);
     }
 
     // ================================================================ the check, one job at a time
@@ -123,13 +123,13 @@
     function openLeft(x) { var d = draft(x); return (x.asks || []).map(function (q, i) { return (d.answers[q.ask] || '').length ? '' : 'a' + i; }).concat((x.agrees || []).map(function (a) { return d.agreed[a.id] ? '' : 'v' + a.id; })).filter(Boolean); }
     function openCheck() { came = true; root.location.hash = '#check'; }
     function route() {
-      if (root.location.hash === '#check') { if (html.getAttribute('data-view') !== 'check') { y = root.scrollY; html.setAttribute('data-view', 'check'); o.view.hidden = false; line = ready().map(function (x) { return x.id; }); total = line.length; now = line[0] || ''; root.scrollTo(0, 0); check(true); } return; }
+      if (root.location.hash === '#check') { if (html.getAttribute('data-view') !== 'check') { y = root.scrollY; html.setAttribute('data-view', 'check'); o.view.hidden = false; aside = {}; line = ready().map(function (x) { return x.id; }); total = line.length; now = line[0] || ''; root.scrollTo(0, 0); check(true); } return; }
       if (html.getAttribute('data-view') !== 'check') { came = false; return; }
       html.removeAttribute('data-view'); o.view.hidden = true; o.view.replaceChildren(); root.scrollTo({ top: y, left: 0, behavior: 'instant' }); draw(); var b = o.card.querySelector('[data-key=check],[data-key=pick]'); if (b) b.focus({ preventScroll: true }); came = false;
     }
     function leave() { if (came) root.history.back(); else root.location.hash = '#feed'; }
     // new cards that got ready meanwhile join the end; a card whose form changed is drawn anew
-    function refresh() { ready().forEach(function (x) { if (line.indexOf(x.id) < 0) { line.push(x.id); total++; } }); if (!now) { now = line[0] || ''; if (now) return check(true); } var x = card(now), at = o.view.dataset.seen; if (x && x.state === 'check' && x.seen !== at) check(false, 'The company\u2019s form changed. Look at it once more.'); else counts(); }
+    function refresh() { ready().forEach(function (x) { if (line.indexOf(x.id) < 0 && !aside[x.id]) { line.push(x.id); total++; } }); if (!now) { now = line[0] || ''; if (now) return check(true); } var x = card(now), at = o.view.dataset.seen; if (x && x.state === 'check' && x.seen !== at) check(false, 'The company\u2019s form changed. Look at it once more.'); else counts(); }
     function counts() { var c = o.view.querySelector('.ck__count'); if (c) c.textContent = line.length ? (total - line.length + 1) + ' of ' + total : ''; var s = o.view.querySelector('.ck__sending'), k = by(['sending']).length + Object.keys(busy).filter(function (id) { return !card(id) || card(id).state === 'check'; }).length; if (s) s.textContent = k ? n(k, 'application') + ' being sent' : ''; }
     function next() { line = line.filter(function (id) { return id !== now; }); now = line[0] || ''; check(true); }
 
@@ -164,7 +164,7 @@
         o.view.replaceChildren(bar, page); counts(); page.querySelector('h1').tabIndex = -1; page.querySelector('h1').focus({ preventScroll: true }); return;
       }
       var c = el('section', 'ck__card'), h = el('h1', '', x.title || 'Your application'), foot = el('div', 'ck__foot'), said = el('p', 'ap__left'), go = button('submit-btn', 'Send', function () { sendNow(x); }), asks = x.asks || [], agrees = x.agrees || [], rows = x.rows || []; h.tabIndex = -1; said.setAttribute('role', 'status');
-      function count() { var k = openLeft(x).length; said.textContent = k ? n(k, 'thing') + ' left for you' : 'Everything is answered.'; go.classList.toggle('is-off', !!k); go.setAttribute('aria-disabled', k ? 'true' : 'false'); }
+      function count() { var k = openLeft(x).length; said.textContent = k ? n(k, 'thing') + ' left for you' : 'Everything is answered.'; go.classList.toggle('is-off', !!k); }
       add(c, note ? el('p', 'ln__why', note) : null, h, el('p', 'ck__facts', [x.company, x.place, x.pay].filter(Boolean).join(' \u00b7 ')));
       if (x.resume) c.append(add(el('div', 'ck__resume'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Look at it', function (z) { showResume(z, x); })));
       if (asks.length) { c.append(el('h2', '', asks.length === 1 ? 'One question is open' : asks.length + ' questions are open')); asks.forEach(function (q, i) { c.append(question(x, q, i, count)); }); }
@@ -183,8 +183,8 @@
       if (html.getAttribute('data-view') === 'check' && card(x.id) && card(x.id).state === 'check') { line.push(x.id); if (!now) { now = x.id; check(true, why); } else { o.say(name(x) + ' was not sent. ' + why, null, true); counts(); } } else { o.say(name(x) + ' was not sent. ' + why, null, true); draw(); }
     }
     async function put(x, what) {
-      next(); if (what === 'later') { try { await call('POST', 'jobs/' + encodeURIComponent(x.id) + '/later'); } catch (e) {} return look(); }
-      busy[x.id] = 1; o.say(name(x) + ' is taken out. It stays in My jobs as Saved.', [['Undo', function () { delete busy[x.id]; clearTimeout(t); line.push(x.id); if (!now) { now = x.id; check(true); } else counts(); }]]);
+      aside[x.id] = 1; next(); if (what === 'later') { try { await call('POST', 'jobs/' + encodeURIComponent(x.id) + '/later'); } catch (e) {} return look(); }
+      busy[x.id] = 1; o.say(name(x) + ' is taken out. It stays in My jobs as Saved.', [['Undo', function () { delete busy[x.id]; delete aside[x.id]; clearTimeout(t); line.push(x.id); if (!now) { now = x.id; check(true); } else counts(); }]]);
       var t = setTimeout(async function () { try { await call('DELETE', 'jobs/' + encodeURIComponent(x.id)); } catch (e) { o.say(name(x) + ' could not be taken out. ' + root.ATSFriendlyError(e, 'save'), null, true); } delete busy[x.id]; look(); }, 10000);
     }
     async function showResume(b, x) {

@@ -264,7 +264,7 @@
     async function apply(b, under, j, r, url, resume) {
       if (canFill(r) && resume && o.store) {       // our server fills it in; the person checks it before it goes
         b.disabled = true; b.textContent = 'Handing it over'; var no = ''; try { var c = choice(j, r, url); no = await o.apply().add(await forJob(j, r, url, resume), c); } catch (e) { no = 'That did not work. Nothing was sent.'; }
-        if (no) { b.disabled = false; b.textContent = 'Apply'; return o.say(no, null, true); } note[j.id] = 'taken'; b.textContent = 'Getting ready'; after(under, j, url, resume); return;
+        if (no) { b.disabled = false; b.textContent = 'Apply'; return o.say(no, null, true); } note[j.id] = 'taken'; draw(); return;
       }
       root.open(url, '_blank', 'noopener'); note[j.id] = 'plain'; after(under, j, url, resume);
       if (o.store) keep(j, url, resume).catch(function () { o.say('The application is open. The job was not saved to My jobs yet.'); });
