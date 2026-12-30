@@ -1,5 +1,5 @@
 // Rebuilds a Lever form from its shape: plain HTML, the site's own resume reader and its list of places.
-import { shape, lists, siteGuess, held, ready } from '../../held.js';
+import { shape, lists, siteGuess, held, ready, deliver } from '../../held.js';
 
 const esc = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 function lever() {
@@ -23,7 +23,7 @@ function lever() {
   form.id = 'application-form'; form.method = 'POST';
   form.innerHTML = html + '</ul></div><div class="section last-section-apply"><button id="btn-submit" type="submit" class="postings-btn">Submit application</button></div>';
   document.getElementById('root').append(form);
-  form.addEventListener('submit', (event) => { event.preventDefault(); window.sent++; });
+  form.addEventListener('submit', (event) => { event.preventDefault(); deliver((text) => form.insertAdjacentHTML('beforeend', `<p class="error-message">${text}</p>`)); });
   shape.fields.forEach((field, i) => {
     const all = [...form.querySelectorAll(`[data-i="${i}"]`)];
     held[i] = () => field.kind === 'file' ? [...all[0].files].map((file) => file.name).join('') : /checkbox|radio/.test(field.kind) ? all.filter((el) => el.checked).map((el) => el.closest('label').textContent).join('; ') : field.kind === 'select' ? (all[0].value ? all[0].selectedOptions[0].textContent : '') : all[0].value;

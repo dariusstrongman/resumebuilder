@@ -1,0 +1,98 @@
+// An invented company with a server that counts every application it gets, and a Chrome that can be killed. Used by auto.test.cjs.
+const fs = require('fs'), os = require('os'), path = require('path');
+const BUILD = path.join(__dirname, '../../../extension-build/unpacked-apply');
+// the permission question has its own test (flow.test.cjs). Here the two systems are allowed from the start, in a copy of the build
+const COPY = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-build-'));
+fs.cpSync(BUILD, COPY, { recursive: true });
+const manifest = JSON.parse(fs.readFileSync(COPY + '/manifest.json'));
+manifest.host_permissions.push('https://job-boards.greenhouse.io/*', 'https://jobs.lever.co/*');
+fs.writeFileSync(COPY + '/manifest.json', JSON.stringify(manifest));
+process.env.BUILT = COPY;
+const { start, report, sleep } = require('../kit.cjs');
+const people = require('./people.cjs');
+const { id: EXT } = JSON.parse(fs.readFileSync(path.join(__dirname, '../../apply-key.json')));
+const shape = (id, name) => JSON.parse(fs.readFileSync(path.join(__dirname, 'sites', id, 'shapes.json')))[name];
+const lists = JSON.parse(fs.readFileSync(path.join(__dirname, 'lists.json')));
+const bundle = (id) => require('esbuild').buildSync({ entryPoints: [path.join(__dirname, 'sites', id, 'render.jsx')], bundle: true, write: false, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } })
+  .outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+const code = { greenhouse: bundle('greenhouse'), lever: bundle('lever') };
+const FORM = { greenhouse: 'greenhouse-03', lever: 'lever-02' };
+const css = `body{margin:0;background:#f4f6fa;font:16px/24px Arial,sans-serif;color:#1b2333}main{max-width:720px;margin:0 auto;padding:28px 32px 60px;background:#fff}.flag{padding:10px 32px;background:#fff3d6;font-size:14px;text-align:center}
+label,legend,.upload-label,.application-label{display:block;margin:18px 0 6px;font-weight:600}input[type=text],input[type=tel],input[type=email],textarea{box-sizing:border-box;width:100%;padding:9px 10px;border:1px solid #c7cedb;border-radius:4px;font:inherit}
+.select__input-container input{width:auto;border:0;padding:0}ul{list-style:none;padding:0}fieldset{border:0;padding:0;margin:0}.checkbox__wrapper{display:flex;gap:8px}.checkbox__wrapper label{margin:0;font-weight:400}
+button.btn,button.postings-btn{margin-top:20px;padding:12px 22px;border:0;border-radius:4px;background:#22543d;color:#fff;font:600 16px Arial}.button-container button{margin:0;background:#e5e9f0;color:#1b2333}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}`;
+const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${css}</style></head><body>
+<div class="flag">Test copy of an application form. Invented company, invented person. Nothing leaves this computer.</div><main>${body}</main></body></html>`;
+
+class Company {
+  constructor() { this.got = {}; this.plan = {}; this.onPost = null; }
+  count(job) { return this.got[job]?.length || 0; }
+  async serve(route) {
+    const url = new URL(route.request().url()), site = /lever/.test(url.hostname) ? 'lever' : 'greenhouse';
+    const job = url.pathname.match(/jobs\/(\d+)|\/([0-9a-f-]{36})/)?.slice(1).find(Boolean), plan = this.plan[job] || {};
+    if (route.request().method() === 'POST') {
+      (this.got[job] ||= []).push(JSON.parse(route.request().postData()));
+      if (this.onPost) { const act = this.onPost; this.onPost = null; await act(); }
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ go: plan.go || 'thanks', wait: plan.wait || 0 }) }).catch(() => {});
+    }
+    const html = (body, status = 200) => route.fulfill({ status, contentType: 'text/html; charset=utf-8', body }).catch(() => {});
+    if (/\/(confirmation|thanks)$/.test(url.pathname)) return html(page('Thank you for applying', plan.thanks || '<h1>Thank you for applying!</h1><p>Your application has been received by Harbor Co. We will be in touch.</p>'));
+    if (/oops$/.test(url.pathname)) return html(page('Error', '<h1>Something went wrong</h1><p>Please try again later. Thank you for applying.</p>'), 500);
+    if (plan.closed) return html(page('Closed', '<h1>The job you are looking for is no longer open.</h1>'));
+    const thanks = plan.thanksUrl || (site === 'lever' ? url.pathname.replace(/\/apply$/, '/thanks') : url.pathname + '/confirmation');
+    const form = JSON.stringify({ shape: plan.shape || shape(site, FORM[site]), lists, receiver: true, thanks }).replace(/</g, '\\u003c');
+    return html(page('Dispatch Coordinator', `<h1>Dispatch Coordinator</h1><p>Harbor Co, Tacoma, WA</p><div id="root"></div><script>window.__form=${form}</script><script>${code[site]}</script>`));
+  }
+}
+
+const uuid = (n) => `${String(n).padStart(8, '0')}-2222-4333-8444-555555555555`;
+const ANSWERS = {
+  greenhouse: [
+    { ask: 'Why do you want to work at Harbor Co?', answer: 'You keep small shops stocked on time, and routing vans well is what I have done for the last five years.' },
+    { ask: 'Describe the last piece of code, config, or IaC you personally wrote or debugged in the last 30-60 days. What was it, why did you pick it up yourself instead of delegating, and what was your actual approach?',
+      answer: 'A route sheet formula in Excel that dropped the last stop. I found the wrong range, fixed it and checked it against two days of routes.' },
+    { ask: 'Are you currently located in the US?', answer: 'Yes' },
+    { ask: 'Are you currently based in or willing to relocate to the Bay Area for this position?', answer: 'Yes' }
+  ],
+  lever: [{ ask: 'Where did you first hear about this job?', answer: 'Indeed' }, { ask: 'Where do you currently live?', answer: 'Tacoma, WA' }, { ask: 'What are your salary expectations for this position?', answer: '$60,000 a year' }]
+};
+for (const field of shape('lever', FORM.lever).fields) {
+  if (field.required && field.kind === 'radio' && !/authori|sponsor|petition/i.test(field.label)) ANSWERS.lever.push({ ask: field.label, answer: field.options[0][0] });
+}
+for (const field of shape('lever', FORM.lever).fields) if (/petition/.test(field.label)) ANSWERS.lever.push({ ask: field.label, answer: 'No' });   // worded for the person, so the person answers it
+const link = (site, n) => site === 'lever' ? `https://jobs.lever.co/acme/${uuid(n)}` : `https://job-boards.greenhouse.io/acme/jobs/${n}`;
+const application = (site, n, more = {}) => ({
+  id: uuid(n), url: link(site, n), title: 'Dispatch Coordinator', company: 'Harbor Co ' + n, resume: people.robin.resume, resumeText: people.robin.text, letter: people.robin.letter, answers: ANSWERS[site], approvedAt: Date.now(), ...more
+});
+const ask = (tab, message) => tab.evaluate(([to, what]) => new Promise((done) => { setTimeout(done, 15000, 'no answer in 15 s'); chrome.runtime.sendMessage(to, { v: 1, ...what }, (answer) => done(answer ?? 'refused: ' + chrome.runtime.lastError?.message)); }), [EXT, message]);
+const FACTS = { authorized: 'yes', sponsor: 'no', gender: 'decline', race: 'decline', veteran: 'decline', disability: 'decline', hispanic: 'decline' };
+
+class World {
+  constructor(company) { this.company = company; this.profile = fs.mkdtempSync(path.join(os.tmpdir(), 'chrome-')); }
+  async open({ on = true, video } = {}) {
+    this.kit = await start({ headless: !video, size: [1280, 900], profile: this.profile });
+    await this.kit.context.route((url) => /^(job-boards\.greenhouse\.io|jobs\.lever\.co)$/.test(url.hostname), (route) => this.company.serve(route));
+    this.dash = await this.kit.open('https://www.atshack.com/account.html');
+    if (on) await this.store((facts) => chrome.storage.local.get('auto').then(({ auto = {} }) => chrome.storage.local.set({ auto: { ...auto, on: true, facts } })), FACTS);
+    return this;
+  }
+  store(work, input) { return this.kit.worker().evaluate(work, input); }
+  begin(...applications) { return ask(this.dash, { type: 'auto.start', applications }); }
+  status() { return ask(this.dash, { type: 'auto.status' }); }
+  async until(test, ms = 60000) { const end = Date.now() + ms; let now; do { now = await this.status().catch(() => null); if (now?.jobs && test(now)) return now; await sleep(300); } while (Date.now() < end); return now; }
+  settled(i = 0, ms = 60000) { return this.until((now) => now.jobs[i] && !['waiting', 'working'].includes(now.jobs[i].state), ms).then((now) => now?.jobs?.[i] || {}); }
+  async kill() {   // as when the power goes: no goodbye
+    const { processInfo } = await this.kit.cdp.send('SystemInfo.getProcessInfo');
+    process.kill(processInfo.find((each) => each.type === 'browser').id, 'SIGKILL');
+    await sleep(1500);
+    for (const lock of ['SingletonLock', 'SingletonCookie', 'SingletonSocket']) fs.rmSync(path.join(this.profile, lock), { force: true });
+  }
+  async stopWorker() {
+    const { targetInfos } = await this.kit.cdp.send('Target.getTargets', { filter: [{}] });
+    for (const each of targetInfos.filter((one) => one.type === 'service_worker')) await this.kit.cdp.send('Target.closeTarget', { targetId: each.targetId }).catch(() => {});
+  }
+  runPage() { return this.kit.context.pages().filter((each) => /greenhouse|lever/.test(each.url())).at(-1); }
+  shut() { return this.kit.stop().catch(() => {}); }
+}
+module.exports = { Company, World, application, uuid, link, ask, shape, FORM, ANSWERS, people, report, sleep };

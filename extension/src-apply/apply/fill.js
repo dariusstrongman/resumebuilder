@@ -108,6 +108,8 @@ globalThis.applyFill = (() => {
       items.push({ el, kind: type === 'file' ? 'file' : isPick(el) ? 'pick' : el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'long' : 'text', ask, section, name: el.name || el.id });
     }
     for (const item of items) {
+      const frame = item.el.closest('fieldset,[role="group"]');
+      item.group = item.kind === 'choice' || !frame ? '' : oneLine(frame.querySelector('legend')?.textContent || document.getElementById(frame.getAttribute('aria-labelledby') || '-')?.textContent || frame.getAttribute('aria-label') || '').slice(0, 160);
       const box = item.el.closest('.application-question,fieldset,[role="group"],.field-wrapper');
       item.required = item.el.required || item.el.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$/.test(item.ask) || box?.getAttribute('aria-required') === 'true' ||
         !!item.el.parentElement?.closest('.required-field');
@@ -129,7 +131,9 @@ globalThis.applyFill = (() => {
       return {};
     }
     if (item.kind === 'choice') return {};
-    if (/reference|emergency|referr|supervisor|manager|spouse|parent|guardian|relative|next of kin/i.test(item.section)) return {};   // someone else's name and phone
+    // someone else's name and phone: the heading, the frame around it or the name in the code says whose it is
+    const code = item.name.replace(/[[\]_.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+    if (/\breferences?\b|emergency|referr|recommend|supervisor|\bmanager\b|spouse|partner|\bparent|guardian|relative|next of kin|\bkin\b|witness|dependent|recruiter/i.test([item.section, item.group, code].join(' | '))) return {};
     const inSchool = /^education/i.test(item.section), inWork = /^(employment|work (experience|history)|experience)/i.test(item.section);
     const number = +(item.name.match(/-(\d+)$/)?.[1] || 0);
     // the code can name another site than the question does ("Other website", saved as Stack Overflow)
@@ -137,6 +141,8 @@ globalThis.applyFill = (() => {
     if (sure) return { key: sure, number: +(item.name.match(/-(\d+)$/)?.[1] || 0) };
     const slot = site.slot?.(item.name);
     if (slot && !WORDS.some(([key, pattern]) => /^(linkedin|github|website)$/.test(key) && pattern.test(norm(slot))) && !/^other$/i.test(slot.trim())) return {};
+    // two clues that disagree: a question about you, stored under a school or a company
+    if (!inSchool && !inWork && /\b(school|university|college|employer|company|org)\b/i.test(code) && /^(first|last|full|given|family)? ?name$|phone|e-?mail|^city$|^state$/.test(ask)) return {};
     const hit = (inSchool ? SCHOOL : inWork ? WORK : WORDS).find(([, pattern]) => pattern.test(ask));
     if (hit) return { key: hit[0], number };
     if (item.kind === 'long' || /^(why|how|what|describe|tell|please (describe|explain|tell)|explain|share|in \d+)/i.test(ask) && item.kind === 'text') return { open: item.kind === 'long' };
@@ -203,7 +209,7 @@ globalThis.applyFill = (() => {
     return rest.length === 1 && (rest[0] === norm(me.state) || rest[0] === norm(me.stateName));
   };
 
-  // ---- the only four ways it touches the page ----
+  // ---- the only ways it touches the page ----
   const send = (el, ...types) => types.forEach((type) => el.dispatchEvent(new Event(type, { bubbles: true })));
   function put(el, value) {   // as typing does, also where a page's own code holds the value
     const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement;
@@ -215,6 +221,11 @@ globalThis.applyFill = (() => {
     if (!area || el.closest('button,a,input[type="submit"]')) return false;
     for (const type of ['mousedown', 'mouseup', 'click']) area.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, view: window }));
     return true;
+  }
+  function mark(el) {   // one round button, for an answer the person saved. Never a lone tick box: those are consent
+    if (el.type !== 'radio' || el.disabled) return false;
+    if (!el.checked) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    return el.checked;
   }
   function attach(el, file) {
     const bytes = Uint8Array.from(atob(file.base64), (char) => char.charCodeAt(0));
@@ -230,7 +241,7 @@ globalThis.applyFill = (() => {
 
   const pickShell = (el) => el.closest('.select-shell') || el.closest('.select__container') || el.parentElement;
   const picked = (el) => oneLine(pickShell(el)?.querySelector('.select__single-value')?.textContent);
-  async function choose(el, want, remote) {
+  async function choose(el, want, remote, item = {}) {
     if (picked(el)) return want.test(picked(el));
     const shell = pickShell(el);
     const control = shell?.querySelector('.select__control');
@@ -245,8 +256,11 @@ globalThis.applyFill = (() => {
       hits = await until(() => { const now = options().filter((option) => want.test(oneLine(option.textContent))); return now.length ? now : null; }, 4000) || [];
     }
     if (!hits.length && want.also) hits = list.filter((option) => want.also(oneLine(option.textContent)));
-    if (new Set(hits.map((option) => norm(option.textContent))).size === 1) press(hits[0]);
+    const right = new Set(hits.map((option) => norm(option.textContent))).size === 1 ? oneLine(hits[0].textContent) : '';
+    if (right) press(hits[0]);
     await until(() => picked(el), 600);
+    // a list can show less than the choice said: "United States +1" becomes a flag and "+1"
+    if (right && picked(el) && right.endsWith(picked(el))) { item.shown = picked(el); return true; }
     if (picked(el) && want.test(picked(el))) return true;
     if (picked(el) && want.also?.(picked(el))) return true;
     if (el.value) put(el, '');
@@ -259,14 +273,19 @@ globalThis.applyFill = (() => {
   const theirs = new WeakSet();
   for (const type of ['input', 'change']) document.addEventListener(type, (event) => { if (event.isTrusted && event.target?.nodeType === 1) theirs.add(event.target); }, true);
 
+  const choiceText = (el) => oneLine(el.closest('label')?.textContent || (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)?.textContent) || el.value);
   const valueNow = (item) => site.value?.(item) ?? (item.kind === 'pick' ? picked(item.el) : item.kind === 'select' ? oneLine(item.el.selectedOptions[0]?.value ? item.el.selectedOptions[0].textContent : '') :
-    item.kind === 'choice' ? item.all.filter((el) => el.checked).map((el) => oneLine(el.closest('label')?.textContent || el.value)).join(', ') : item.kind === 'file' ? [...item.el.files].map((file) => file.name).join(', ') : item.el.value.trim());
+    item.kind === 'choice' ? item.all.filter((el) => el.checked).map(choiceText).join(', ') : item.kind === 'file' ? [...item.el.files].map((file) => file.name).join(', ') : item.el.value.trim());
   const digits = (value) => value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 
   async function fillOne(item, want, key, me) {
     const { el } = item;
     if (site.fill) { const done = await site.fill(item, want, key, tools); if (done !== undefined) return done; }   // a control only this system has
-    if (item.kind === 'pick') return choose(el, want, key === 'cityLine' ? me.city : key === 'school' ? want.text : '');
+    if (item.kind === 'choice') {
+      const hits = item.all.filter((each) => each.type === 'radio' && want.test(choiceText(each)));
+      return hits.length === 1 && mark(hits[0]) && check(item, want, key);
+    }
+    if (item.kind === 'pick') return choose(el, want, key === 'cityLine' ? me.city : key === 'school' ? want.text : '', item);
     if (item.kind === 'select') {
       const options = [...el.options].filter((option) => option.value && !option.disabled);
       let hits = options.filter((option) => want.test(oneLine(option.textContent)));
@@ -285,12 +304,13 @@ globalThis.applyFill = (() => {
   function check(item, want, key) {
     const now = valueNow(item);
     if (!now) return false;
+    if (item.shown) return now === item.shown;
     return key === 'phone' ? digits(now) === digits(want.text) : want.test(now) || !!want.also?.(now);
   }
 
   const tools = { until, wait, press, put, send, seen, oneLine, norm, same };
 
-  async function run({ form, me, resume, letter }) {
+  async function run({ form, me, resume, letter, answers }) {
     const stop = (event) => { event.preventDefault(); event.stopImmediatePropagation(); };
     window.addEventListener('submit', stop, true);
     const report = { filled: [], left: [] };
@@ -317,7 +337,8 @@ globalThis.applyFill = (() => {
         const what = decide(item);
         if (/^(first|last|full|email|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
         if (done.has(what.key) && item.kind === 'file') continue;
-        const want = what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null;
+        let want = what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null;
+        if (!want && answers && item.kind !== 'file' && (want = answers(item))) what.key = 'answer';   // Autopilot only: what the person answered themselves
         const now = valueNow(item);
         if (want && !theirs.has(item.el) && !(now && check(item, want, what.key))) {
           const good = await fillOne(item, want, what.key, me).catch(() => false);

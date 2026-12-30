@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import Select from 'react-select';
-import { shape, lists, held, ready } from '../../held.js';
+import { shape, lists, held, ready, deliver } from '../../held.js';
 
 const byText = (list) => list.map((text, i) => ({ label: text, value: String(i) }));
 
@@ -20,7 +20,7 @@ function Pick({ field, i }) {
   };
   return <div className="select"><div className="select__container"><label id={field.id + '-label'} htmlFor={field.id} className="label select__label">{field.label}{field.required && <span aria-hidden="true">*</span>}</label>
     <Select inputId={field.id} instanceId={field.id} className="select-shell" classNamePrefix="select" aria-labelledby={field.id + '-label'} aria-required={!!field.required} placeholder="" options={options} value={value}
-      onChange={setValue} onInputChange={find} isMulti={!!field.multi} filterOption={remote ? () => true : undefined} /></div></div>;
+      onChange={setValue} onInputChange={find} isMulti={!!field.multi} formatOptionLabel={field.id === 'country' ? (option, { context }) => context === 'value' ? option.label.match(/\+\d+$/)?.[0] || option.label : option.label : undefined} filterOption={remote ? () => true : undefined} /></div></div>;
 }
 function Line({ field, i }) {
   const [value, setValue] = useState('');
@@ -46,7 +46,7 @@ function Greenhouse() {
   // runs of fields with the same heading; schools and jobs sit in a box of their own
   const runs = [];
   shape.fields.forEach((field, i) => { if (!runs.length || runs.at(-1).section !== field.section) runs.push({ section: field.section, list: [] }); runs.at(-1).list.push([field, i]); });
-  return <form id="application-form" className="application--form" onSubmit={(event) => { event.preventDefault(); window.sent++; }}><div className="application--questions">
+  return <form id="application-form" className="application--form" onSubmit={(event) => { event.preventDefault(); deliver((text) => { const p = document.createElement('p'); p.className = 'helper-text--error'; p.textContent = text; document.querySelector('.field-wrapper').append(p); }); }}><div className="application--questions">
     {runs.map(({ section, list }, r) => <div key={r} className={/^education$/i.test(section) ? 'education--container' : /^employment$/i.test(section) ? 'employment--container' : 'application--questions'}>
       {section && (/^(education|employment)$/i.test(section) ? <div className={section.toLowerCase() + '--header'}><p>{section}</p></div> : <h2 className="section-header">{section}</h2>)}
       {list.map(([field, i]) => {

@@ -48,7 +48,7 @@ popup/logo-dark.svg popup/logo-light.svg popup/popup.css popup/popup.html popup/
 shared/posting.js shared/sites.js shared/trim.js""".split())
 src = os.path.join(HERE, 'src')
 APPLY = '--apply' in sys.argv
-APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js'.split()
+APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js apply/answers.js apply/auto.css apply/auto.html apply/auto.js apply/auto-page.js apply/auto-submit.js apply/auto-worker.js apply/gate.js apply/proof.js'.split()
 if APPLY: APPLY_FILES += ['apply/sites/' + f for f in sorted(os.listdir(src + '-apply/apply/sites')) if f.endswith('.js')]   # one file per application system
 have = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/') for d, _, fs in os.walk(src) for f in fs)
 if have != WANT:
@@ -68,7 +68,8 @@ for name in want:
         text = fill(text, name)
         for bad in (r'\beval\(', r'new Function', r'\bfetch\(', r'XMLHttpRequest', r'sendBeacon', r'WebSocket', r'<script[^>]+src="http', r'import\(', r'console\.log', '\u2014'):
             if re.search(bad, text): sys.exit(f'Not built. {name} contains {bad}')
-        if name.startswith('apply/') and re.search(r'\.submit\(|requestSubmit|\.click\(|KeyboardEvent|[\'"]Enter[\'"]', text):
+        # auto-submit.js is the only file that may press a button, and only Autopilot loads it
+        if name.startswith('apply/') and name != 'apply/auto-submit.js' and re.search(r'\.submit\(|requestSubmit|\.click\(|KeyboardEvent|[\'"]Enter[\'"]', text):
             sys.exit(f'Not built. {name} has a way to send a form or press a key')
         data = text.encode('utf-8')
     files[name] = data
