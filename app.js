@@ -263,7 +263,13 @@ function planUnknown() { return planState !== 'known'; }
 async function planAnswer() {
     if (!window.RESUMEGO_USER_ID && !savedSignIn()) return;
     if (planState === 'failed' && window.RESUMEGO_USER_ID) updateProStatus(window.RESUMEGO_USER_ID);
-    for (var until = Date.now() + 10000; !planState && Date.now() < until;) await new Promise(function(done) { setTimeout(done, 100); });
+    // PLAN_LINE (12-30): nobody looks at a dimmed button without a word. After half a second the button says what it waits for.
+    var label = document.querySelector('[data-main-action] .go__lab:not([hidden]), #submitBtn .submit-btn__label'), said = label && label.textContent, began = Date.now();
+    for (var until = began + 10000; !planState && Date.now() < until;) {
+        await new Promise(function(done) { setTimeout(done, 100); });
+        if (label && Date.now() - began > 500) label.textContent = 'Checking your plan…';
+    }
+    if (label && label.textContent === 'Checking your plan…') label.textContent = said;
 }
 
 async function updateProStatus(userId) {
@@ -1373,10 +1379,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261229s');
+        var flow = await import('/assets/tailor-flow.js?v=20261230a');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261229s');
+            var view = await import('/assets/tailor-progress.js?v=20261230a');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
