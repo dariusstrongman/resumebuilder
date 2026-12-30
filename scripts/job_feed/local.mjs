@@ -8,6 +8,7 @@ import '../../supabase/functions/_shared/job-feed/stub.mjs';
 import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
 import { look } from '../../supabase/functions/_shared/job-feed/open.mjs';
+const SERVER = process.env.JOB_FEED_HOME === 'server';
 export const at = (p) => fileURLToPath(new URL('../../' + p, import.meta.url));
 vm.runInThisContext(readFileSync(at('assets/posting-match.js'), 'utf8'));
 export const check = globalThis.ATSPosting.check; delete globalThis.document;   // only the check needed the stand-in page
@@ -22,10 +23,27 @@ export async function database(o = {}) {
       create table public.resumes (id uuid primary key, user_id uuid, tailored_resume_text text, created_at timestamptz default now());
       create table public.subscriptions (id uuid default gen_random_uuid(), user_id uuid, plan text, status text, created_at timestamptz default now());
       create table public.profiles (id uuid primary key, target_role text, target_location text, target_salary_min int);`);
-    await db.exec(readFileSync(at('migrations/job_feed.sql'), 'utf8'));
+    const sqlFile = readFileSync(at('migrations/job_feed.sql'), 'utf8').replace(/\r\n/g, '\n');
+    if (SERVER) {      // JOB_FEED_HOME=server: the same rules on the database of our own server (server/job-feed/schema.mjs), with the row by row load kept for the tests' own jobs
+      const { schema } = await import('../../server/job-feed/schema.mjs'); await db.exec('create role feed_app; create role feed_load;'); await db.exec(schema(sqlFile));
+      for (const f of ['marks', 'put', 'drop', 'loaded']) await db.exec(new RegExp(`create or replace function public\\.job_feed_${f}\\([\\s\\S]*?\\n\\$\\$;`).exec(sqlFile)[0]);
+    } else await db.exec(sqlFile);
     await db.query("copy public.job_feed_places from '/dev/blob' with (format csv, header true)", [], { blob: new Blob([readFileSync(at('supabase/seed/us_places.csv'))]) });
   }
-  const rpc = async (name, args) => { const k = Object.keys(args), r = await db.query(`select public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join(', ')}) as v`, k.map((x) => args[x])); return r.rows[0].v; };
+  const inside = async (name, args) => { const k = Object.keys(args), r = await db.query(`select public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join(', ')}) as v`, k.map((x) => args[x])); return r.rows[0].v; };
+  let rpc = inside;
+  if (SERVER) {        // person.mjs with a stand-in for Supabase's web address: the three tables above, own rows only
+    const { supabase } = await import('../../server/job-feed/person.mjs'), page = async (url, h) => {
+      const u = new URL(url), me = h.headers.Authorization.slice(7), t = u.pathname.split('/').pop(), v = (k) => u.searchParams.get(k), id = v('id')?.slice(3), own = t === 'profiles' ? 'id' : 'user_id';
+      const rows = await sql(`select ${v('select')} from public.${t} where ${own} = $1${id && own !== 'id' ? ' and id = $2' : ''}${v('tailored_resume_text') ? ' and tailored_resume_text is not null' : ''}${v('order') ? ' order by created_at desc' : ''} limit ${+(v('limit') || 100)} offset ${+(v('offset') || 0)}`, id && own !== 'id' ? [me, id] : [me]);
+      return new Response(JSON.stringify(rows), { status: 200 });
+    }, people = supabase('http://local.test', 'k', { get: page });
+    rpc = async (name, args) => {
+      if (name === 'job_feed_resume') return people.resume(args.p_user, args.p_user, args.p_id); if (name !== 'job_feed_person') return inside(name, args);
+      const who = await inside('job_feed_who', { p_user: args.p_user }); if (!who.on) return { ...who, pro: false, start: null, resumes: [] };
+      return { ...who, pro: await people.pro(args.p_user, args.p_user), start: who.prefs ? null : await people.start(args.p_user, args.p_user), resumes: args.p_resumes ? await people.resumes(args.p_user, args.p_user, args.p_resumes) : [] };
+    };
+  }
   if (o.jobs && existsSync(o.jobs) && !(await sql('select 1 from job_feed_jobs limit 1')).length) {
     let part = [];
     for await (const l of createInterface({ input: createReadStream(o.jobs) })) { const j = JSON.parse(l); if (o.only && !o.only(j)) continue; j.firm ??= firm(j.company); part.push(j); if (part.length === 500) { await rpc('job_feed_put', { p: part }); part = []; } }

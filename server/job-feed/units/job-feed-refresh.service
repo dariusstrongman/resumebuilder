@@ -1,0 +1,42 @@
+[Unit]
+Description=Jobs for you: today's list
+After=job-feed-db.service network-online.target
+Wants=job-feed-db.service network-online.target
+RequiresMountsFor=/srv/job-feed
+# three tries a day, an hour apart; the live list stays whatever happens
+StartLimitIntervalSec=20h
+StartLimitBurst=4
+[Service]
+Type=oneshot
+User=job-feed-load
+Group=job-feed-load
+Environment=PATH=/opt/job-feed/venv/bin:/usr/bin:/bin HOME=/srv/job-feed/work FEED_HOME=/srv/job-feed PGHOST=/srv/job-feed/socket PYTHONUTF8=1
+LoadCredential=load:/etc/job-feed/load.pass
+ExecStart=/opt/job-feed/node/bin/node /opt/job-feed/app/server/job-feed/refresh.mjs
+Restart=on-failure
+RestartSec=1h
+TimeoutStartSec=3h
+CPUWeight=10
+CPUQuota=200%
+IOWeight=20
+MemoryMax=8G
+OOMScoreAdjust=900
+TasksMax=200
+Nice=15
+IPAddressAllow=127.0.0.53
+IPAddressDeny=127.0.0.0/8 169.254.0.0/16 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 224.0.0.0/4 ::1/128 fe80::/10 fc00::/7 ff00::/8
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+ReadWritePaths=/srv/job-feed/work /srv/job-feed/state
+InaccessiblePaths=-/etc/atshack-api -/srv/atshack-api -/var/backups/atshack-api -/var/run/docker.sock
+UMask=0022

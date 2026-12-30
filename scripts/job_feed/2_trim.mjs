@@ -5,6 +5,7 @@
 import { existsSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { lines, writer } from './lines.mjs';
+import { fast } from './fast.mjs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import '../../supabase/functions/_shared/job-feed/stub.mjs';
@@ -16,7 +17,7 @@ const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? proces
 if (process.argv.includes('--join')) { console.log((await together()).size, 'jobs'); process.exit(0); }
 if (PARTS > 1 && PART === '') await all();
 const at = (p) => fileURLToPath(new URL('../../' + p, import.meta.url));
-vm.runInThisContext(readFileSync(at('assets/posting-match.js'), 'utf8'));
+vm.runInThisContext(fast(readFileSync(at('assets/posting-match.js'), 'utf8').replace(/\r\n/g, '\n')));
 export function townsFrom(csv) {
   const m = new Map();
   for (const l of csv.split('\n').slice(1)) { const [name, state, lat, lon] = l.split(','); if (state) m.set(name.toLowerCase() + '|' + state, [/^\d/.test(name) ? '' : name, +lat, +lon]); }
@@ -38,7 +39,7 @@ while True:
 
 const HOW = 4;   // raise it when needsOf, linesOf, family or posting-match.js changes: every posting is then read again
 const n = { read: 0, dropped: 0, copies: 0, kept: 0, noDate: 0, pay: 0, needsBytes: 0, noNeeds: 0 }, best = new Map(), out = writer(DIR + '/' + NAME + '.part', PACK), groups = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, 0])), groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((f) => [f, g])));
-const read = globalThis.ATSPosting.read;
+const read = once(globalThis.ATSPosting.read);   // the chosen lines are read twice in a row (sources.mjs): the second time from here
 if (existsSync(DIR + '/jobs' + END) && !process.argv.includes('--fresh')) for await (const l of lines(DIR + '/jobs' + END)) { const j = JSON.parse(l); known.set(j.id, { size: j.size, how: j.how, needs: j.needs, family: j.family }); }
 for await (const line of createInterface({ input: rows.stdout })) {
   const x = JSON.parse(line); n.read++;
@@ -53,6 +54,7 @@ for await (const line of createInterface({ input: rows.stdout })) {
 await out.end(); renameSync(DIR + '/' + NAME + '.part', DIR + '/' + NAME + END);
 console.log(JSON.stringify({ ...n, needsBytesEach: Math.round(n.needsBytes / n.kept), groups, seconds: Math.round((Date.now() - started) / 1000) }));
 
+function once(f) { const last = []; return (t) => { const hit = last.find((x) => x[0] === t); if (hit) return hit[1]; const v = f(t); last.unshift([t, v]); last.length = Math.min(last.length, 4); return v; }; }
 async function all() {
   const from = process.argv.slice(1), done = await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise((yes) => { let said = ''; const c = spawn(process.execPath, [...from, '--part', String(i)], { stdio: ['ignore', 'pipe', 'inherit'] }); c.stdout.on('data', (b) => { said += b; }); c.on('close', (code) => yes([code, said.trim().split('\n').pop()])); })));
   if (done.some((d) => d[0])) { console.error('STOP: a part failed. Yesterday\'s jobs stay.'); process.exit(1); }

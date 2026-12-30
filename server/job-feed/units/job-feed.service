@@ -1,0 +1,46 @@
+[Unit]
+Description=Jobs for you: the door and the counting
+After=job-feed-db.service network-online.target
+Wants=job-feed-db.service network-online.target
+StartLimitIntervalSec=0
+[Service]
+User=job-feed
+Group=job-feed
+RuntimeDirectory=job-feed
+RuntimeDirectoryMode=0755
+EnvironmentFile=/etc/job-feed/service.env
+LoadCredential=app:/etc/job-feed/app.pass
+ExecStart=/opt/job-feed/node/bin/node --max-old-space-size=512 /opt/job-feed/app/server/job-feed/server.mjs
+Restart=always
+RestartSec=2
+TimeoutStopSec=15
+# The API on this machine goes first: weight 25 against its 100, and never more than one and a half of the four processors
+CPUWeight=25
+CPUQuota=150%
+MemoryMax=1500M
+TasksMax=80
+Nice=5
+# It opens employers' pages: it may reach the internet and the name service, and nothing on this machine or inside the network
+IPAddressAllow=127.0.0.53
+IPAddressDeny=127.0.0.0/8 169.254.0.0/16 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 224.0.0.0/4 ::1/128 fe80::/10 fc00::/7 ff00::/8
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+InaccessiblePaths=-/etc/atshack-api -/srv/atshack-api -/var/backups/atshack-api -/var/run/docker.sock -/run/caddy
+UMask=0077
+[Install]
+WantedBy=multi-user.target

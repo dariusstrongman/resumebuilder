@@ -1,0 +1,31 @@
+// person.mjs (12-30): who is asking, read from Supabase with the visitor's OWN sign-in and the public key. This server holds no key that opens anybody
+// else's row: Supabase's row rules ("own rows only") decide. Resume text lives in memory for one request: never stored, never logged.
+import { createHash } from 'node:crypto';
+const md5 = (t) => createHash('md5').update(t, 'utf8').digest('hex'), left = (t, n) => (t.length <= n ? t : [...t].slice(0, n).join(''));
+const trimmed = (t) => [...String(t ?? '').replace(/^ +| +$/g, '')].length >= 50;   // the same test as length(trim(...)) >= 50 in SQL
+
+export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
+  async function ask(path, token) {
+    let r; try { r = await get(url + path, { headers: { apikey: key, Authorization: 'Bearer ' + token, Accept: 'application/json' }, signal: AbortSignal.timeout(ms), redirect: 'error' }); } catch { throw Object.assign(new Error('supabase'), { code: 'supabase-away' }); }
+    if (r.status === 401 || r.status === 403) { await r.body?.cancel(); throw Object.assign(new Error('supabase'), { code: 'sign-in' }); }
+    if (!r.ok) { await r.body?.cancel(); throw Object.assign(new Error('supabase'), { code: 'supabase-' + r.status }); }
+    return r.json();
+  }
+  return {
+    /** the person's id, or null when the sign-in is not good (any more) */
+    async user(token) { try { const u = await ask('/auth/v1/user', token); return /^[\da-f-]{36}$/i.test(u?.id || '') ? u.id : null; } catch (e) { if (e.code === 'sign-in') return null; throw e; } },
+    // the newest row decides, exactly as job_feed_person does in migrations/job_feed.sql
+    async pro(user, token) { const [s] = await ask(`/rest/v1/subscriptions?select=plan,status&user_id=eq.${user}&order=created_at.desc&limit=1`, token); return !!s && ['pro_monthly', 'pro_yearly'].includes(s.plan) && s.status === 'active'; },
+    async start(user, token) { const [p] = await ask(`/rest/v1/profiles?select=target_role,target_location,target_salary_min&id=eq.${user}`, token); return p ? { title: p.target_role, place: p.target_location, pay: p.target_salary_min } : null; },
+    async resumes(user, token, want) {
+      const good = [];
+      for (let from = 0; good.length < want && from < 200; from += 10) {
+        const part = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&tailored_resume_text=not.is.null&order=created_at.desc&limit=10&offset=${from}`, token);
+        for (const r of part) if (good.length < want && trimmed(r.tailored_resume_text)) good.push({ id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) });
+        if (part.length < 10) break;
+      }
+      return good;
+    },
+    async resume(user, token, id) { const [r] = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&id=eq.${encodeURIComponent(id)}&limit=1`, token); return r && trimmed(r.tailored_resume_text) ? { id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) } : null; }
+  };
+}
