@@ -20,19 +20,28 @@
   }
 
   // ---- the words that differ. Without jsdiff the two lines simply stand side by side.
+  // The line itself is written letter for letter as it is; jsdiff only says which of its words to mark (capitals and end marks don't count).
+  function bits(text) { var out = [], find = /\S+/g, m; while ((m = find.exec(text))) { var w = m[0].toLowerCase().replace(/^[("'“‘]+|[)"'”’.,;:]+$/g, ''); out.push({ at: m.index, end: m.index + m[0].length, key: w || m[0], mark: false }); } return out; }
   function marked(host, before, after, side) {
-    var parts = null; try { parts = root.Diff && before && after ? root.Diff.diffWords(before, after, { ignoreCase: true }) : null; } catch (_) {}
-    if (!parts) { host.textContent = side === 'was' ? before : after; return; }
-    var same = parts.reduce(function (n, p) { return n + (p.added || p.removed ? 0 : p.value.trim().length); }, 0);
-    if (same < Math.max(before.length, after.length) * 0.25) { host.textContent = side === 'was' ? before : after; return; }   // written anew: marking every word helps nobody
+    var mine = side === 'was' ? before : after, a = bits(before), b = bits(after), here = side === 'was' ? a : b, parts = null;
+    try { parts = root.Diff && before && after ? root.Diff.diffArrays(a.map(function (x) { return x.key; }), b.map(function (x) { return x.key; })) : null; } catch (_) {}
+    if (!parts) { host.textContent = mine; return; }
+    var i = 0, j = 0, same = 0;
     parts.forEach(function (p) {
-      if (side === 'was' ? p.added : p.removed) return;
-      if (!(p.added || p.removed) || !/[^\s.,;:]/.test(p.value)) { host.append(p.value); return; }
-      var m = el(side === 'was' ? 'del' : 'ins'), lead = /^\s*/.exec(p.value)[0], tail = /\s*$/.exec(p.value)[0]; m.textContent = p.value.trim(); host.append(lead, m, tail);
+      p.value.forEach(function (w) { if (p.removed) a[i++].mark = true; else if (p.added) b[j++].mark = true; else { same += w.length; i++; j++; } });
     });
+    if (same < Math.max(before.length, after.length) * 0.25) { host.textContent = mine; return; }   // written anew: marking every word helps nobody
+    var from = 0;
+    here.forEach(function (x, n) {
+      if (!x.mark || !/[a-z0-9\u00c0-\uffff%$+#]/i.test(x.key) || (n && here[n - 1].mark && here[n - 1].on)) return;
+      var last = n; while (here[last + 1] && here[last + 1].mark) here[++last].on = true; x.on = true;
+      var end = here[last].end; while (/[.,;:]/.test(mine.charAt(end - 1))) end--;
+      var m = el(side === 'was' ? 'del' : 'ins'); m.textContent = mine.slice(x.at, end); host.append(mine.slice(from, x.at), m); from = end;
+    });
+    host.append(mine.slice(from));
   }
   function lines(host, list, other, side) {
-    if (list.length < 2) { var p = el('p', ''); marked(p, side === 'was' ? list[0] || '' : other, side === 'was' ? other : list[0] || '', side); host.append(p); return; }
+    if (list.length < 2) { var p = el('p', ''); if (host.dataset.plain) p.textContent = list[0] || ''; else marked(p, side === 'was' ? list[0] || '' : other, side === 'was' ? other : list[0] || '', side); host.append(p); return; }
     var ul = el('ul'); list.forEach(function (t) { var li = el('li'); if (host.dataset.plain) li.textContent = t; else marked(li, side === 'was' ? t : other, side === 'was' ? other : t, side); ul.append(li); }); host.append(ul);
   }
 
@@ -47,6 +56,7 @@
       if (busy) return; var i = undone.indexOf(c.id); if (i >= 0) undone.splice(i, 1); else undone.push(c.id);
       paint(); tell();
     });
+    if (c.words && c.words.length) { var from = el('p', 'chg__job'); from.append(el('b', '', 'From the job: '), c.words.join(', ')); now.append(from); }
     act.setAttribute('aria-describedby', name); top.append(where, state, act); box.append(top, el('div', 'chg__pair')); box.lastChild.append(was, now);
     function paint() {
       back = undone.indexOf(c.id) >= 0; var late = back !== (saved.indexOf(c.id) >= 0);
@@ -94,8 +104,12 @@
 
   // ---- open and close
   function draw() {
-    var list = el('ul', 'chgs'); data.changes.forEach(function (c, n) { list.append(card(c, n)); });
-    view.replaceChildren(el('p', 'chg__intro', data.changes.length === 1 ? 'One line is not word for word yours. Undo puts your own words back.' : 'These ' + data.changes.length + ' parts are not word for word yours. Undo puts your own words back.'), list); tell();
+    // the server puts the biggest first; one-word fixes stand in one closed line at the end, each still with its Undo
+    var list = el('ul', 'chgs'), few = el('ul', 'chgs'), fold = el('details', 'chg-small'), tiny = 0;
+    data.changes.forEach(function (c, n) { if (c.small) tiny++; (c.small ? few : list).append(card(c, n)); });
+    fold.append(el('summary', '', many(tiny, 'small wording fix', 'small wording fixes')), few);
+    if (tiny && few.querySelector('.is-back')) fold.open = true;      // a line put back earlier is never hidden
+    var head = el('h2', 'chg__told', data.told || many(data.changes.length, 'change', 'changes') + '.'); view.replaceChildren(head, el('p', 'chg__intro', 'Your words stand beside the new ones. Undo puts yours back.'), list); if (tiny) view.append(fold); if (!list.childElementCount) list.remove(); tell();
   }
   function load(again) {
     var mine = turn;

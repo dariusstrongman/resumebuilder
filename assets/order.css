@@ -126,6 +126,13 @@
 .chg ins { border-radius: 3px; background: #d8f0dc; text-decoration: none; }
 /* undone: their own words are the ones that count, ours are struck */
 .order__see:disabled, .order__tabs button:disabled { opacity: .55; cursor: default; }
+.chg__told { max-width: none !important; margin: 0 0 6px !important; color: var(--field); font: 600 24px/1.25 var(--f-disp) !important; text-wrap: balance; }
+.chg__job { margin: 10px 0 0; color: var(--ink-2); font-size: 14px; line-height: 20px; }
+.chg-small { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.chg-small summary { min-height: 48px; padding: 13px 18px; color: var(--ink); font-size: 16px; font-weight: 650; line-height: 22px; cursor: pointer; }
+.chg-small summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 14px; }
+.chg-small[open] summary { border-bottom: 1px solid var(--line); }
+.chg-small .chgs { padding: 12px; }
 .chg.is-back del { background: #d8f0dc; text-decoration: none; }
 .chg.is-back ins { background: #fbe3df; text-decoration: line-through; text-decoration-color: #b3472f; text-decoration-thickness: 1px; }
 /* the side that is not used steps back, in words (the button and the label) and in strength */

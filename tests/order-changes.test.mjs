@@ -27,6 +27,18 @@ for (const { id, source, finished } of people) {   // no line of a block may los
   all.forEach((l, n) => { if (n > 3 && l && l === l.toUpperCase() && !/^[*|]/.test(l) && l.length < 48) { ok(!head || after, id + ': "' + head + '" has lines'); head = l; after = 0; } else if (l) { ok(n < 4 || head, id + ': a line without a heading', l); after++; } });
   ok(!all.some((l, n) => /^(?:Languages|Certifications|Training): /.test(l) && !all.slice(Math.max(0, n - 8), n).some((x) => /^SKILLS/.test(x))), id + ': certificates and languages stay under their heading', all.slice(-14));
 }
+// what is shown first, what is folded, and the sentence on top
+for (const { id, source, finished } of people) {
+  const list = C.list(source, finished), r = C.rate(source, finished, ''), ids = (l) => l.map((c) => c.id).sort().join();
+  ok(ids(list) === ids(r.changes) && r.changes.every((c, i, a) => !i || !a[i - 1].small || c.small), id + ': every change once, the small ones last');
+  ok(r.changes.filter((c) => c.small).every((c) => c.kind === 'changed' && c.size <= 2 * c.before.length) && r.small === r.changes.filter((c) => c.small).length, id + ': small is really small');
+  const n = r.changes.filter((c) => !c.small && c.kind === 'changed' && !/^(Summary|Skills)$/.test(c.where)).flatMap((c) => c.after).length; ok(!n || r.told.includes(n + (n === 1 ? ' line' : ' lines') + ' reworked'), id + ': the sentence counts what is there', [n, r.told]);
+  ok(!/job/.test(r.told) && r.changes.every((c) => !c.words.length), id + ': no posting, no word from the job');
+}
+{ const src = 'Pat Lee\nExperience\nCook, Blue Door, Austin TX, 2019 - 2021\n- Made soup for guests\n- Kept the kitchen clean\n', fin = 'PAT LEE\n\nPROFESSIONAL EXPERIENCE\n**Cook** | Blue Door | Austin, TX\t2019 - 2021\n* Made soup for the guests.\n* Kept the kitchen clean and sanitized under HACCP rules.\n';
+  const only = C.rate(src, fin.replace(' and sanitized under HACCP rules', ''), 'HACCP'), job = C.rate(src, fin, 'Line cook\nFollow HACCP rules. Strong team player.');
+  ok(only.told === 'Only 1 small wording fix. The rest of your words were kept as they were.', 'only small fixes: said plainly', only.told); ok(/1 word from the job added|2 of the job’s words added/.test(job.told) && job.changes[0].words.includes('HACCP') && job.small === 1, 'a word of the job is marked', [job.told, job.changes]);
+  ok(!C.rate(src + '- HACCP certified\n', fin, 'HACCP rules')?.changes.some((c) => c.words.includes('HACCP')), 'a word they had themselves is not ours'); }
 const small = 'Pat Lee\nExperience\nCook, Blue Door, Austin TX, 2019 - 2021\n- made soup\n', done = 'PAT LEE\n\nPROFESSIONAL EXPERIENCE\n**Cook** | Blue Door | Austin, TX\t2019 - 2021\n* Made soup.\n';
 ok(C.list(small, done).length === 0, 'only a capital and a full stop: nothing to show', C.list(small, done));
 ok(C.list('', done).every((c) => c.kind === 'added') && C.list(small, '').length === 0 && C.apply(small, done, ['nope']) === done, 'no source, no result, a made-up name: no crash, nothing changes');

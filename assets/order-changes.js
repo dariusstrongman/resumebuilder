@@ -103,6 +103,44 @@
 
   function list(source, text) { return read(source, text).list.map(function (c) { return { id: c.id, kind: c.kind, where: c.where, before: c.before, after: c.after }; }); }
 
+  // ---- how much a change is worth looking at. small = at most two words differ in place, no number, no word of the job: "in", "and", "staff".
+  // moved = how many words differ when both lines are laid beside each other in order, so a sentence that was turned around counts in full.
+  function plainWords(t) { return same(t).match(/[a-z0-9%$+#\u00c0-\uffff]+/g) || []; }
+  function moved(a, b) {
+    var x = plainWords(a), y = plainWords(b), row = []; for (var j = 0; j <= y.length; j++) row[j] = 0;
+    for (var i = 1; i <= x.length; i++) { var old = 0; for (j = 1; j <= y.length; j++) { var up = row[j]; row[j] = x[i - 1] === y[j - 1] ? old + 1 : Math.max(row[j], row[j - 1]); old = up; } }
+    return x.length + y.length - 2 * row[y.length];
+  }
+  var EVERY_AD = /^(?:experience|experienced|team|teams|work|working|worker|role|job|jobs|skill|skills|skilled|strong|ability|able|year|years|people|person|company|business|include|including|includes|required|requirements|preferred|excellent|good|great|help|support|need|needs|needed|join|looking|candidate|position|full|time|part|day|days|week|weekly|month|monthly|daily|new|key|across|within|level|high|well|make|clear|write|offices?|small|large|take|keep|provide|ensure|responsible|responsibilities|duties|must|plus|etc|knowledge|understanding|professional|results|detail|environment|related|relevant|various|based|own|use|local|area|office|manage|managed|manager|management|assist|assisted|perform|performed|complete|completed|prepare|prepared|maintain|maintained|develop|developed|create|created|lead|led|staff|service|services|first|per|hour|hours|shift|two|three|four|five|one)$/;
+  // words that stand in the posting and in the new lines, and nowhere in what the person sent: shown as "word from the job"
+  function jobWords(source, posting, lines) {
+    if (!posting) return []; var had = words(source), ad = words(posting), out = [], seen = {}, about = {};
+    String(posting).split('\n').slice(0, 2).join(' ').replace(/[A-Za-z]+/g, function (w) { about[stem(w.toLowerCase())] = 1; return w; });
+    lines.join(' ').replace(/[A-Za-z\u00c0-\u024f][A-Za-z0-9\u00c0-\u024f+#]{2,}/g, function (w) { var k = w.toLowerCase(), s = stem(k); if (!seen[s] && ad[s] && !had[s] && !STOP.test(k) && !EVERY_AD.test(k)) { seen[s] = 1; out.push(w); } return w; });
+    return out;
+  }
+  // the same list with the biggest first, and one true sentence about it
+  function rate(source, text, posting) {
+    var all = list(source, text), used = {}, n = { reworked: 0, added: 0, out: 0, small: 0, words: 0 }, parts = [];
+    all.forEach(function (c) {
+      var was = c.before.join(' '), now = c.after.join(' '); c.words = jobWords(source, posting, c.after);
+      c.words.forEach(function (w) { var s = stem(w.toLowerCase()); if (!used[s]) { used[s] = 1; n.words++; } });
+      c.size = moved(was, now); var digits = function (t) { return (t.match(/\d+/g) || []).sort().join(' '); };
+      c.small = c.kind === 'changed' && c.where !== 'Summary' && c.where !== 'Skills' && c.before.length === c.after.length && !c.words.length && c.size <= 2 * c.before.length && digits(was) === digits(now);
+      if (c.small) n.small++; else if (c.where === 'Summary' || c.where === 'Skills') return; else if (c.kind === 'left_out') n.out++; else if (c.kind === 'added') n.added += c.after.length; else n.reworked += c.after.length;
+    });
+    function rank(c) { return c.small ? 0 : c.where === 'Summary' ? 1e6 : c.where === 'Skills' ? 1e5 : c.kind === 'left_out' ? 1 + c.size / 1e3 : 100 + c.size + c.words.length * 5; }
+    var order = all.map(function (c, i) { return [rank(c), i, c]; }).sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+    function many(k, one, more) { return k + ' ' + (k === 1 ? one : more); }
+    var sum = all.filter(function (c) { return c.where === 'Summary'; })[0], sk = all.filter(function (c) { return c.where === 'Skills'; })[0];
+    if (n.reworked) parts.push(many(n.reworked, 'line', 'lines') + ' reworked'); if (n.added) parts.push(many(n.added, 'line', 'lines') + ' added');
+    if (sum) parts.push(sum.kind === 'added' ? 'a summary written' : 'summary rewritten');
+    if (sk) { var a = words(sk.before.join(' ')), b = words(sk.after.join(' ')); parts.push(sk.kind === 'added' ? 'a skills list made' : share(b, a) >= 0.95 && share(a, b) >= 0.8 ? 'skills regrouped' : 'skills list reworked'); }
+    if (n.words) parts.push(n.words === 1 ? '1 word from the job added' : n.words + ' of the job’s words added'); if (n.out) parts.push(many(n.out, 'line', 'lines') + ' left out');
+    var told = parts.length ? parts.join(', ') + '.' : n.small ? 'Only ' + many(n.small, 'small wording fix', 'small wording fixes') + '. The rest of your words were kept as they were.' : '';
+    return { changes: order, small: n.small, told: told.charAt(0).toUpperCase() + told.slice(1) };
+  }
+
   function apply(source, text, undone) {
     var r = read(source, text), out = r.f.lines.slice(), late = {}, gone = {};
     r.list.filter(function (c) { return (undone || []).indexOf(c.id) >= 0; }).forEach(function (c) {
@@ -118,6 +156,6 @@
     var lines = []; out.forEach(function (line, n) { if (!gone[n]) lines.push(line); else if (gone[n] !== 1) lines = lines.concat(gone[n]); if (late[n]) lines = lines.concat(late[n]); });
     return lines.join('\n').replace(/\n{4,}/g, '\n\n\n');
   }
-  root.ATSChanges = { list: list, apply: apply };
+  root.ATSChanges = { list: list, apply: apply, rate: rate };
   if (typeof module === 'object' && module.exports) module.exports = root.ATSChanges;
 })(typeof window === 'object' ? window : {});
