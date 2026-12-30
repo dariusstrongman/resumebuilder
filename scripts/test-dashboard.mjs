@@ -91,6 +91,19 @@ async function walk(E, width) {
       await one.save('j-001', { notes: 'Typed in tab one' }); await two.save('j-001', { follow_up: '2027-01-09' }); try { await old.save('j-001', { notes: 'Typed in tab three' }); } catch (e) { return e.message; } return 'written'; })()`);
     const row = saved(w, 'j-001'); ok(n + 'the notes of the first tab stay, the date of the second is added', /Typed in tab one/.test(row.notes) && /2027-01-09/.test(JSON.stringify(row)), row); same(n + 'words over newer words are refused, never lost in silence', got, 'changed');
   });
+  // the server draws a resume's files once: not again for every change, visit or failure (12-30)
+  test('files are made once', { t: { ...NAME, ...PRO, resumes: [resume(1)], applications: [job(1, { resume_id: 'r-1' }), job(2)] } }, async (t, w, n) => {
+    const made = () => w.log.filter((q) => q.path === '/__order' && q.mode === 'get_resume').length, visit = async () => { await openJob(t, 'j-001'); await t.until("document.querySelector('.jp__paper--resume .jp__desk')"); await pause(700); };
+    await visit(); same(n + 'opening a job asks once', made(), 1); ok(n + 'and shows the real pages', await t.js("!document.querySelector('.jp__paper--resume .jp__desk').classList.contains('is-words')"));
+    await t.type('.jp textarea.jp__area', 'One'); await pause(900); await t.type('.jp textarea.jp__area', 'Two'); await pause(900); same(n + 'notes make no new files', made(), 1);
+    await t.go(w.url + '/account.html?again=1'); await t.ready(); await visit(); same(n + 'the next visit makes no new files', made(), 1);
+    w.t.resumes[0].tailored_resume_text += '\nEdited'; await t.go(w.url + '/account.html?again=2'); await t.ready(); await visit(); same(n + 'an edited resume is made anew, once', made(), 2);
+    await t.js("ATSAccountMenu.signOut()").catch(() => {}); await pause(1200); await t.go(w.url + '/account.html?again=3'); await t.ready(); same(n + 'sign-out takes the files along', await t.js("ATSMadeFiles.get('u-1', 'r-1', " + JSON.stringify(w.t.resumes[0].tailored_resume_text + '\u0000' + (w.t.resumes[0].cover_letter_text || '')) + ").then((v) => v === null)"), true);
+  });
+  test('no files today', { t: { ...NAME, ...PRO, resumes: [resume(1)], applications: [job(1, { resume_id: 'r-1' })] }, fail: (q) => q.mode === 'get_resume' }, async (t, w, n) => {
+    await openJob(t, 'j-001'); await t.until("document.querySelector('.jp__paper--resume .paper__own')"); await pause(500); await t.type('.jp textarea.jp__area', 'One'); await pause(1200); const asked = w.log.filter((q) => q.mode === 'get_resume').length;
+    ok(n + 'one try, then quietly the words', asked === 1 && /Pinecrest/.test(await t.text('.jp__paper--resume')) && !(await t.js("!!document.querySelector('.toast.is-on, dialog[open]')")), asked);
+  });
   test('new account', { t: NAME, user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, created_at: new Date().toISOString() } }, async (t, w, n) => {
     ok(n + 'Jobs is the first tab, the three steps stand where the list will be, no empty box', (await t.text('[role=tab][aria-selected=true]')) === 'My jobs' && (await t.js("document.querySelectorAll('.step').length")) === 3 && !(await t.seen('#listPart')) && !(await t.seen('#lastPart')) && !(await t.seen('#findPart')) && !(await t.seen('#todayPart')));
     ok(n + 'greeted as new, nothing shown as done, nothing opened by itself', /^Welcome,\s+Riley/.test(await t.text('#welcomeTitle')) && !(await t.seen('.step--done')) && !(await t.js("!!document.querySelector('dialog[open], .modal:not([hidden])')")));
