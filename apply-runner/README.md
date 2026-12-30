@@ -62,7 +62,7 @@ Still Chrome's own: tabs, windows, alarms, permissions, the panel, the line-up, 
 ## 5. People's data
 
 - Names, links, answers, files and proof are encrypted, with a key per job and per person. System, step and times are readable.
-- **Resume and answers are deleted the moment a job ends.** What was sent and its proof: 7 days. A job that waits for the person: 7 days.
+- **Resume and answers are deleted the moment a job ends, but for the copy of what was sent.** That copy is locked, is for the person only, and goes with the proof after 7 days. A job that waits for the person: 7 days.
 - What stays is an unreadable mark per sent job, so it is never sent twice, until the person presses "Delete everything about me".
 - Words of a page are only shown or compared. No AI reads them, and nothing in them can start an action.
 

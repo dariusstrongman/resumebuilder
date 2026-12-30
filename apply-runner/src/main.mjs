@@ -19,7 +19,7 @@ const box = new Box(env.RUNNER_KEY);
 delete env.RUNNER_KEY;   // no child process inherits it
 const switches = JSON.parse(fs.readFileSync(env.RUNNER_SWITCHES || path.join(import.meta.dirname, '../switches.json')));
 const modes = JSON.parse(fs.readFileSync(env.RUNNER_MODES || path.join(import.meta.dirname, '../modes.json')));
-const store = new Store(env.RUNNER_DB, box, engine, { switches, modes, stopFile: env.RUNNER_STOP || '', lease: num('RUNNER_LEASE', 30000) });
+const store = new Store(env.RUNNER_DB, box, engine, { switches, modes, stopFile: env.RUNNER_STOP || '', applyFile: env.RUNNER_APPLY || path.join(import.meta.dirname, '../apply-sends.json'), lease: num('RUNNER_LEASE', 30000) });
 const runner = new Runner({ store, engine, chromium, local: num('RUNNER_LOCAL', 0), name: env.RUNNER_NAME || undefined, slots: num('RUNNER_SLOTS', 4), perHost: num('RUNNER_PER_HOST', 2), holdMs: num('RUNNER_HOLD', 600000), sandbox: env.RUNNER_SANDBOX !== 'off',
   temp: env.RUNNER_TEMP || path.join(os.tmpdir(), 'apply-runner'), hooks: { ...(env.RUNNER_MAIL ? { code: codes({ socket: env.RUNNER_MAIL }) } : {}), error: (error) => console.error(JSON.stringify({ error: String(error.message).split('\n')[0].slice(0, 200) })) } });
 const web = await phone({ store, runner, port: num('RUNNER_PORT', 0), ...(env.RUNNER_MAIL ? { mail: notes({ socket: env.RUNNER_MAIL }) } : {}) });

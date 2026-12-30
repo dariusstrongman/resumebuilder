@@ -45,7 +45,8 @@
   };
   applyFill.run = async (input) => {
     await applyBridge.say({ type: 'auto.form' });   // there is a form to fill in, so the "Next" before it did not send the application
-    const report = await run(input), agreed = globalThis.applyAgreed || [];
+    const report = applyFill.report = await run(input), agreed = globalThis.applyAgreed || [];
+    await applyBridge.say({ type: 'auto.files', files: (report.filled || []).filter(({ key }) => /File$/.test(key)).map(({ value }) => value) });
     if (!agreed.length) return report;
     for (const item of collect(formOf() || input.form)) {
       if (input.halted?.() || valueNow(item)) continue;
@@ -60,4 +61,25 @@
     }
     return report;
   };
+
+  // ---- "Apply" as the go-ahead (apply-sends.mjs): what is on this page right now, all of it, also what nobody has to fill in. It decides nothing ----
+  const AGREE = /\b(agree|consent|acknowledg|certif|accept|understand|confirm|authori[sz]e|attest|swear|declare)/i;
+  const BYCLICK = /\bby (clicking|submitting|pressing|applying|selecting|sending|continuing|completing)\b[^.]{0,160}\b(agree|certif|consent|acknowledg|accept|confirm|authori[sz]e|attest)/i;
+  const seen = (el) => el.checkVisibility?.() ?? true;
+  function scan() {
+    const form = formOf();
+    if (!form) return null;
+    const items = collect(form), filled = applyFill.report?.filled || [], near = (el) => clean(el.closest('label')?.innerText || el.labels?.[0]?.innerText || el.getAttribute('aria-label') || el.parentElement?.innerText);
+    const sourceOf = (item, value) => filled.find((each) => /File$/.test(each.key) ? each.value === value && each.el.contains(item.el) : each.value === value && each.label === item.label)?.key || '';
+    const promises = items.filter((item) => item.pledge || /signature|consent/i.test(item.el && !item.trap ? decide(item).never || '' : '')).map((item) => item.label);
+    for (const box of document.querySelectorAll('input[type="checkbox"],[role="checkbox"],[role="switch"]')) if ((seen(box) || box.labels?.length && seen(box.labels[0])) && AGREE.test(near(box))) promises.push(near(box).slice(0, 200));
+    const fields = items.filter((item) => !item.trap).map((item) => { const value = valueNow(item) || ''; return { ask: item.label, words: [item.ask, item.label, item.group, item.section, ...(item.all && item.kind === 'choice' ? options(item) : item.el?.options ? [...item.el.options].map((each) => each.textContent) : item.options || []).slice(0, 40)].join(' ').slice(0, 3000), value, required: !!item.required, source: value ? sourceOf(item, value) : '' }; });
+    return { fields, unread: applyFill.unread(form, items), promises, sign: [...document.querySelectorAll('canvas')].some(seen) || items.some((item) => /signature|\bsign\b/i.test(item.ask || '')), byClick: BYCLICK.test(clean(document.body.innerText)), page: `${document.title}\n${document.body.innerText}`.slice(0, 40000) };
+  }
+  const print = () => { const now = scan(); return now && JSON.stringify({ ...now, page: '' }); };
+  applyFill.look2 = () => { applyFill.sure = print(); return scan(); };
+  applyFill.still = async (link) => { try { const reply = await fetch(link, { cache: 'no-store', credentials: 'same-origin' }), page = new DOMParser().parseFromString(await reply.text(), 'text/html'); page.querySelectorAll('script,style,noscript').forEach((each) => each.remove()); return { status: reply.status, url: reply.url, text: `${page.title}\n${page.body?.textContent || ''}`.slice(0, 40000) }; } catch (_) { return null; } };
+  // Between that look and the click: one field, one word, one box more, and the button is not pressed
+  const { send } = globalThis.applySend || {};
+  if (send) applySend.send = (...all) => (!applyFill.sure || print() === applyFill.sure) && send(...all);
 })();
