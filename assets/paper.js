@@ -56,7 +56,8 @@
   async function pages(host, o) {
     var turn = host.__paperTurn = (host.__paperTurn || 0) + 1, label = o.label || 'Your resume';
     if (!host.firstElementChild) { var blank = el('div', 'paper paper--blank'); blank.append(el('div', 'paper__page')); host.append(blank); }
-    var width = Math.min(816, Math.max(280, (host.querySelector('.paper__page') || host).clientWidth || host.clientWidth || 640));
+    for (var look = 0; look < 60 && !host.clientWidth; look++) await new Promise(function (r) { requestAnimationFrame(r); });   // drawn at its real size, once it is on screen
+    var width = Math.min(816, Math.max(280, (host.querySelector('.paper__page') || host).clientWidth || host.clientWidth || 620));
     try {
       if (!o.pdf) throw new Error('no file');
       var data = bytes(o.pdf), sheets = await draw(data, width);
@@ -82,7 +83,7 @@
   function own(text) {
     var sheet = el('div', 'paper__page paper__own'), lines = String(text || '').split(/\r\n?|\n/), first = true, shown = 0;
     lines.forEach(function (raw) {
-      var line = raw.replace(/\s+/g, ' ').trim(); if (!line || shown > 90) return;
+      var line = raw.replace(/\*\*/g, '').replace(/^#{1,6}\s+/, '').replace(/\s+/g, ' ').trim(); if (!line || shown > 90) return;
       var bullet = /^(?:[-*–—•●▪◦‣]\s*)(\S.*)$/.exec(line), head = !bullet && !first && line.length < 46 && line === line.toUpperCase() && /[A-ZÀ-Þ]{3}/.test(line);
       sheet.append(el('p', first ? 'own-name' : head ? 'own-head' : bullet ? 'own-item' : '', bullet ? bullet[1] : line)); first = false; shown++;
     });

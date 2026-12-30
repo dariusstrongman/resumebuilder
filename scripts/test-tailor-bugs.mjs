@@ -62,9 +62,9 @@ for (const f of ['success.html', 'tailor/index.html', 'index.html']) ok(!/about 
 
 // 7 (12-24, money review) a customer who leaves the slow dialog keeps the order; the page says "email" only when there is one
 const prog = rd('assets/tailor-progress.js');
-ok(/done\(result, next\) \{\s*(\/\/[^\n]*\n\s*)?if \(!dialog\.isConnected && !paid/.test(prog), 'done() keeps a late answer after the dialog was left (saved and shown again)', '');
-ok(/body\.user_email \? 'Close and check my email' : 'Close'/.test(prog), 'the close button mentions email only when there is one', '');
-ok(/atshack:tailor-left', \{ detail: \{ email: !!body\.user_email \}/.test(prog) && /Keep this page open/.test(ws), 'the left-the-page message has a no-email wording', '');
+ok(/if \(!dialog\.isConnected && !result\?\.pending && text\) \{[\s\S]{0,420}return restoreWorkspaceResult\(\)/.test(prog), 'done() keeps a late answer after the dialog was left (saved and offered again)', '');
+ok(/email \? 'Close and check my email' : 'Close'/.test(prog), 'the close button mentions email only when there is one', '');
+ok(/atshack:tailor-left', \{ detail: \{ email: !!email \}/.test(prog) && /Keep this page open/.test(ws), 'the left-the-page message has a no-email wording', '');
 // 8 strip-pay-ids: only a fresh visit drops the saved order id; reload, back and unknown navigation types (old Safari) keep it
 function stripRun(navType, stored, url = 'https://x.test/success.html') {
   const store = new Map(stored ? [['atshack.paysid:/success.html', stored]] : []);

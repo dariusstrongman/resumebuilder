@@ -83,7 +83,7 @@ def run(browser, w):
             ok(tag + ": the kept answer is not thrown away first", any(b.get("discard") for b in g.sent), False)
             a = below(g); release(g, good); g.wait_for_timeout(400); ok(tag + ": report shown, nothing moved", (state(g), below(g) == a), ("ready", True)); path == "/tailor/" and who == "Pro" and shot(g, "dialog")
             n = len(g.gaps)
-            if path == "/tailor/": g.reload(); g.wait_for_selector(".tailor-progress .gap[data-state=ready]", timeout=9000)
+            if path == "/tailor/": g.reload(); g.click(".tp-last__open"); g.wait_for_selector(".tailor-progress .gap[data-state=ready]", timeout=9000)
             else: g.click(".tp-close"); g.wait_for_url("**/success.html?promo=1"); g.wait_for_selector(".gap[data-state=ready]"); g.reload(); g.wait_for_selector(".gap[data-state=ready]")
             ok(tag + ": still there after a refresh, not asked again", len(g.gaps), n); ok(tag + ": no script errors", g.errs, [])
     g = page([good]); g.goto(B + "/tailor/"); g.wait_for_timeout(700); g.click("[data-cv-swap]"); g.fill("#go-cv", TEXT); g.click("[data-save-text]"); g.click("[data-choice=cleanup]"); g.fill("#userEmail", "pat@example.com"); g.click("#promoToggle"); g.fill("#promoCode", "PACK-TEST-0001"); g.wait_for_timeout(900)

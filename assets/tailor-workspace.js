@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261229q';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261229q';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261229r';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261229r';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -76,7 +76,8 @@ function setError(message, field, paste) {
     field.setAttribute('aria-invalid', 'true');
     field.focus();
   }
-  window.showTailorError(form, message, paste);
+  // beside the field on a wide screen; on a phone the field and the message are far apart, so the message is shown and read first
+  window.showTailorError(form, message, paste, { focus: !field || innerWidth <= 820 });
 }
 
 // MAIN_ACTION_REACHABLE: keep the same submit button above the on-screen keyboard.
@@ -413,8 +414,6 @@ form.addEventListener('submit', async (event) => {
   button.disabled = true;
   let progress;
   let leaving = false;
-  const kind = mode === 'cleanup' ? 'cleanup' : undefined;
-  const runContext = code || window.isProUnderCap() ? 'tailorRun' : 'tailor';
   const warnLeaving = (event) => { event.preventDefault(); event.returnValue = ''; };
   // a button that stays off while the page leaves is released after 20 s in case the browser stayed
   const releaseLater = () => setTimeout(() => { busy = false; button.disabled = false; }, 20000);
@@ -430,7 +429,7 @@ form.addEventListener('submit', async (event) => {
     const body = buildTailorBody({
       resume: text, job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code
     });
-    progress = showWorkspaceProgress(body);
+    progress = showWorkspaceProgress(body, true, { file: originalFile });
     window.addEventListener('beforeunload', warnLeaving);
     const result = await requestTailoring(body);
     window.removeEventListener('beforeunload', warnLeaving);
@@ -446,13 +445,11 @@ form.addEventListener('submit', async (event) => {
     } else if (result?.resume_text) {
       progress.done(result);
     } else {
-      const message = window.ATSFriendlyError(result?.error, runContext, kind);
-      progress.fail(form, message, window.tailorErrorAllowsPaste(message) ? () => pasteInstead() : null);
+      progress.fail(form, result || {}, window.tailorErrorAllowsPaste(result?.error) ? () => pasteInstead() : null);
     }
   } catch (error) {
-    const message = window.ATSFriendlyError(error, runContext, kind);
-    if (progress) progress.fail(form, message);
-    else setError(message);
+    if (progress) progress.fail(form, error);
+    else setError(error);
   } finally {
     window.removeEventListener('beforeunload', warnLeaving);
     if (!leaving) {

@@ -22,9 +22,9 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css">
-    <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261229q">
+    <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261229r">
     <link rel="stylesheet" href="/assets/menubar.css">
-<link rel="stylesheet" href="/assets/gap-report.css?v=20261229q"></head>
+<link rel="stylesheet" href="/assets/gap-report.css?v=20261229r"><link rel="stylesheet" href="/assets/paper.css?v=20261229r"></head>
 <body class="dash dash--success">
 <!-- ats-menubar:start (stamped from /assets/menubar.html by _tools/atshack_menubar_stamp.py; edit menubar.html, then re-stamp) -->
 <style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
@@ -42,14 +42,10 @@
 
         <!-- LOADING -->
         <div id="loading" class="success-state success-state--loading">
-            <div class="spinner-large"></div>
-            <h1 class="success-h">Preparing your resume&hellip;</h1>
-            <p class="success-sub">This usually takes about 60 seconds. Please don't close this page.</p>
-            <ul class="success-steps">
-                <li data-step="1"><span class="success-step-dot"></span>Reading your resume</li>
-                <li data-step="2"><span class="success-step-dot"></span>Strengthening your bullet points</li>
-                <li data-step="3"><span class="success-step-dot"></span>Building your ATS-ready PDF</li>
-            </ul>
+            <h1 class="success-h" id="waitTitle">Writing your resume</h1>
+            <p class="success-sub" id="waitLine" role="status">This usually takes about a minute. Please keep this page open.</p>
+            <div class="success-buttons success-buttons--soon" aria-hidden="true"><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Download Resume PDF</span></span><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Download Word</span></span><span class="soon-slot"></span><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Open in the builder</span></span><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Copy resume text</span></span></div>
+            <div id="waitPaper" class="success-paper"></div>
         </div>
 
         <!-- NEEDS RESUME (12-22): a paid order whose "resume" was a job posting; the customer sends the real resume, no second charge -->
@@ -69,6 +65,12 @@
             </form>
         </div>
 <style>
+.success-paper{width:100%;max-width:620px;margin:22px auto 0}
+.success-state .success-h{margin-top:0}#loading .success-sub,#success>.success-sub{box-sizing:border-box;min-height:52px;line-height:26px}
+#loading .success-buttons,#success .success-buttons{width:100%;margin:0}#success .success-preview{width:100%;margin:0}
+@media (max-width:640px){#loading .success-sub,#success>.success-sub{min-height:104px}}
+.success-preview .gap{max-width:816px;margin:24px auto 0}
+.is-soon{color:transparent!important;background:#eef1f8!important;border-color:#e3e7f0!important;box-shadow:none!important;pointer-events:none}
 /* CLS: the footer starts below the first screen, so it does not jump when the result replaces the short loading card */
 .success-main{min-height:100svh}
 .need-resume__form{width:100%;max-width:560px;margin:0 auto;text-align:left}
@@ -86,9 +88,6 @@
 
         <!-- SUCCESS -->
         <div id="success" class="success-state success-state--done" style="display:none;">
-            <div class="success-check">
-                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l2.5 2.5L16 9"/></svg>
-            </div>
             <h1 class="success-h">Your resume is ready.</h1>
             <p class="success-sub">Download below.<span data-delivery hidden> A copy was also sent to <strong id="deliveryEmail"></strong>. Check your spam folder if you don't see it.</span></p>
             <div id="packBanner" class="pack-banner" style="display:none;">
@@ -189,19 +188,20 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth-config.js"></script>
-<script src="/assets/file-names.js?v=20261229q"></script><script src="/assets/gap-report.js?v=20261229q"></script><script src="/assets/edit-link.js"></script>
-<script src="/assets/friendly-error.js?v=20261229q"></script>
-<script src="/assets/handoff-store.js?v=20261229q"></script>
+<script src="/assets/file-names.js?v=20261229r"></script><script src="/assets/paper.js?v=20261229r"></script><script src="/assets/fail.js?v=20261229r"></script><script src="/assets/gap-report.js?v=20261229r"></script><script src="/assets/edit-link.js"></script>
+<script src="/assets/friendly-error.js?v=20261229r"></script>
+<script src="/assets/handoff-store.js?v=20261229r"></script>
 <script>
 (function() {
-    // Animate loading steps
-    var stepEls = document.querySelectorAll('.success-steps li');
-    var currentStep = 0;
-    var stepTimer = setInterval(function() {
-        stepEls.forEach(function(el, i) { el.classList.toggle('active', i === currentStep); });
-        currentStep = (currentStep + 1) % stepEls.length;
-    }, 1800);
-
+    // THE_WAIT (12-29): their own resume on paper with a light moving down it, from the first second (paper.js). Nothing here pretends to be a step.
+    var stepTimer = null, waitView = null, waitedFrom = Date.now();
+    function showWait(text, title) {
+        if (title) document.getElementById('waitTitle').textContent = title;
+        waitView = ATSPaper.wait(document.getElementById('waitPaper'), { text: text, say: document.getElementById('waitLine') });
+        setTimeout(function() {
+            if (document.getElementById('loading').style.display !== 'none') waitView.say('This one is taking a bit longer. It will also arrive in your email, so you can close this page.');
+        }, 45000);
+    }
     var params = new URLSearchParams(window.location.search);
     var sessionId = window.__atshackSid || params.get('session_id');
     var isPromo = params.get('promo') === '1';
@@ -215,6 +215,10 @@
     };
 
     var fetchBody = null;
+    var typed = null;   // what this tab sent to checkout
+    try { typed = JSON.parse(sessionStorage.getItem('atshack:workspace:' + sessionId)); } catch (e) {}
+    if (isPack) { document.getElementById('waitTitle').textContent = 'Getting your 10-pack code'; document.getElementById('waitLine').textContent = 'One moment.'; document.getElementById('waitPaper').hidden = true; }
+    else showWait(typed && typed.resume);
     if (isPack) {
         if (!sessionId) {
             clearInterval(stepTimer);
@@ -257,13 +261,7 @@
     }
 
     var polls = 0, fails = 0;
-    function startSteps() {
-        clearInterval(stepTimer);
-        stepTimer = setInterval(function() {
-            stepEls.forEach(function(el, i) { el.classList.toggle('active', i === currentStep); });
-            currentStep = (currentStep + 1) % stepEls.length;
-        }, 1800);
-    }
+    function startSteps() {}   // the sheet keeps moving by itself (paper.js); nothing to restart
     function go() {
     fetch('https://n8n.stromation.com/webhook/resume-tailor', {
         method: 'POST',
@@ -489,39 +487,19 @@
         var preview = document.getElementById('preview');
         // GAP_REPORT: files first; the report has its own box above the preview and is asked for after the page is drawn
         var gapBox = !isPack && resumeTool !== 'cleanup' ? '<section class="gap" id="gapReport"></section>' : '';
-        preview.innerHTML = gapBox + '<div class="success-preview-label">PREVIEW</div><div class="resume-preview">' + formatResume(data.resume_text) + '</div>';
+        // the finished page takes the place of the sheet they were looking at; the report and the letter follow below it
+        preview.innerHTML = '<div id="resultPaper" class="success-paper"></div>' + gapBox;
+        ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' });
         if (data.cover_letter_text) {
-            preview.innerHTML += '<details class="success-cover"><summary>View cover letter</summary><div class="resume-preview" style="margin-top:.8rem;">' + formatResume(data.cover_letter_text) + '</div></details>';
+            preview.insertAdjacentHTML('beforeend', '<details class="success-cover"><summary>View cover letter</summary><div id="letterPaper" class="success-paper"></div></details>');
+            preview.querySelector('.success-cover').addEventListener('toggle', function() {
+                var box = document.getElementById('letterPaper');
+                if (!box.dataset.paper) ATSPaper.pages(box, { pdf: data.cover_pdf_base64, text: data.cover_letter_text, label: 'Your cover letter' });
+            });
         }
         if (gapBox) ATSGapReport.mount(document.getElementById('gapReport'), { result: data, session: isPromo ? '' : sessionId });
     }
 
-    function formatResume(text) {
-        var lines = text.split('\n');
-        var h = '';
-        for (var i = 0; i < lines.length; i++) {
-            var l = lines[i].trim();
-            if (!l) { h += '<div style="height:6px;"></div>'; continue; }
-            if (i === 0) { h += '<div class="rp-name">' + esc(l) + '</div>'; continue; }
-            if (i <= 2 && (l.indexOf('|') !== -1 || l.indexOf('@') !== -1)) { h += '<div class="rp-contact">' + esc(l) + '</div>'; continue; }
-            if (l.match(/^[A-Z][A-Z &]+$/) && l.length > 3) { h += '<div class="rp-section">' + esc(l) + '</div>'; continue; }
-            // Role line: "**Title** | Company | Location ............ Dates" split into left/right
-            var roleMatch = l.match(/^\*\*(.+?)\*\*\s*(.*?)\s*(?:\.{2,}|\s{4,})\s*(.+)$/);
-            if (roleMatch) {
-                var rTitle = esc(roleMatch[1]);
-                var rDetail = esc((roleMatch[2] || '').replace(/^\|\s*/, ''));
-                var rDate = esc(roleMatch[3]);
-                var leftHtml = '<strong>' + rTitle + '</strong>' + (rDetail ? ' | ' + rDetail : '');
-                h += '<div class="rp-role"><span class="rp-role-left">' + leftHtml + '</span><span class="rp-role-date">' + rDate + '</span></div>';
-                continue;
-            }
-            var escaped = esc(l).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-            if (l.startsWith('* ') || l.startsWith('- ')) { h += '<div class="rp-bullet">' + escaped.substring(2) + '</div>'; continue; }
-            if (l.indexOf(':') !== -1 && l.match(/^[A-Z]/)) { escaped = escaped.replace(/^([^:]+:)/, '<strong>$1</strong>'); }
-            h += '<div class="rp-line">' + escaped + '</div>';
-        }
-        return h;
-    }
 
     function escTxt(s) { if (s && typeof s === 'object') { var a = s.title || s.text || s.name || s.label || s.skill || s.issue || s.message || s.headline || ''; var b = s.description || s.detail || s.why || ''; s = (a && b) ? a + ': ' + b : (a || b || ''); } return s == null ? '' : s; }
     function esc(s) { var d = document.createElement('div'); d.textContent = escTxt(s); return d.innerHTML; }

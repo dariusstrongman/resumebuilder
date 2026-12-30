@@ -37,7 +37,7 @@
       } catch (e) {}
     })();
     </script>
-</head>
+<link rel="stylesheet" href="/assets/paper.css?v=20261229r"></head>
 <body class="dash dash--account">
 <!-- ats-menubar:start (stamped from /assets/menubar.html by _tools/atshack_menubar_stamp.py; edit menubar.html, then re-stamp) -->
 <style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
@@ -548,8 +548,8 @@
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/friendly-error.js?v=20261229q"></script>
-<script src="/assets/file-names.js?v=20261229q"></script>
+<script src="/assets/friendly-error.js?v=20261229r"></script>
+<script src="/assets/file-names.js?v=20261229r"></script><script src="/assets/paper.js?v=20261229r"></script><script src="/assets/fail.js?v=20261229r"></script>
 <script src="/assets/saved-resumes.js"></script>
 <script src="auth-config.js"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -1503,32 +1503,6 @@
 
     // Render markdown-ish resume text as the same paper-style HTML the
     // success page uses, so the modal preview matches the actual output.
-    function formatResume(text) {
-        if (!text) return '';
-        var lines = text.split('\n');
-        var h = '';
-        for (var i = 0; i < lines.length; i++) {
-            var l = lines[i].trim();
-            if (!l) { h += '<div style="height:6px;"></div>'; continue; }
-            if (i === 0) { h += '<div class="rp-name">' + esc(l) + '</div>'; continue; }
-            if (i <= 2 && (l.indexOf('|') !== -1 || l.indexOf('@') !== -1)) { h += '<div class="rp-contact">' + esc(l) + '</div>'; continue; }
-            if (l.match(/^[A-Z][A-Z &]+$/) && l.length > 3) { h += '<div class="rp-section">' + esc(l) + '</div>'; continue; }
-            var roleMatch = l.match(/^\*\*(.+?)\*\*\s*(.*?)\s*(?:\.{2,}|\s{4,})\s*(.+)$/);
-            if (roleMatch) {
-                var rTitle = esc(roleMatch[1]);
-                var rDetail = esc((roleMatch[2] || '').replace(/^\|\s*/, ''));
-                var rDate = esc(roleMatch[3]);
-                var leftHtml = '<strong>' + rTitle + '</strong>' + (rDetail ? ' | ' + rDetail : '');
-                h += '<div class="rp-role"><span class="rp-role-left">' + leftHtml + '</span><span class="rp-role-date">' + rDate + '</span></div>';
-                continue;
-            }
-            var escaped = esc(l).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-            if (l.startsWith('* ') || l.startsWith('- ')) { h += '<div class="rp-bullet">' + escaped.substring(2) + '</div>'; continue; }
-            if (l.indexOf(':') !== -1 && l.match(/^[A-Z]/)) { escaped = escaped.replace(/^([^:]+:)/, '<strong>$1</strong>'); }
-            h += '<div class="rp-line">' + escaped + '</div>';
-        }
-        return h;
-    }
 
     // ── RESUME VIEWER (carousel) ───────────────────────────────────────────
     var modal = document.getElementById('resumeModal');
@@ -1618,6 +1592,16 @@
         }
     }
 
+    // The real pages of the saved file, drawn when it has been made again; a quiet sheet until then (paper.js).
+    function showSavedPages(d, waiting) {
+        [['savedPaper', d.resume_pdf_base64, d.resume_text, 'Your saved resume'], ['savedLetter', d.cover_pdf_base64, d.cover_letter_text, 'Your cover letter']].forEach(function(x) {
+            var host = document.getElementById(x[0]);
+            if (!host) return;
+            if (waiting && !x[1]) ATSPaper.wait(host, { text: '' });
+            else ATSPaper.pages(host, { pdf: x[1], text: x[2], label: x[3] });
+        });
+    }
+
     function applyDownloadFiles(d) {
         var dlRow = modalBody.querySelector('.modal__downloads');
         if (!dlRow) return;
@@ -1628,6 +1612,7 @@
             + dlButton('Cover PDF', d.cover_pdf_base64, 'application/pdf', names.cover_letter.pdf)
             + dlButton('Cover DOCX', d.cover_docx_base64, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.cover_letter.docx);
         dlRow.innerHTML = html || '<span class="modal__dl modal__dl--empty">No downloads available.</span>';
+        showSavedPages(d);
     }
 
     function applyAtsReport(rep) {
@@ -1845,13 +1830,14 @@
                 + '</div>';
         }
         var resumeBlock = d.resume_text
-            ? '<div class="modal__paper"><div class="resume-preview">' + formatResume(d.resume_text) + '</div></div>'
+            ? '<div class="modal__paper" id="savedPaper"></div>'
             : '<p style="color:var(--ink-2);">No resume content saved.</p>';
         var coverBlock = d.cover_letter_text
-            ? '<h3 class="modal__section-title">Cover letter</h3><div class="modal__paper"><div class="resume-preview">' + formatResume(d.cover_letter_text) + '</div></div>'
+            ? '<h3 class="modal__section-title">Cover letter</h3><div class="modal__paper" id="savedLetter"></div>'
             : '';
         var deleteBlock = '<div class="modal__danger"><button type="button" class="modal__delete" id="modalDeleteBtn">Delete this resume</button></div>';
         modalBody.innerHTML = dlRow + resumeBlock + coverBlock + deleteBlock;
+        showSavedPages(d, !hasFiles);
 
         var dangerBlock = modalBody.querySelector('.modal__danger');
         var deleteBtn = document.getElementById('modalDeleteBtn');

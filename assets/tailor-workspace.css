@@ -358,10 +358,6 @@ body {
 .action-card { position: relative; }
 .go__email { position: relative; display: grid; grid-template-rows: auto auto; }
 .workspace [data-pay-bar] { position: relative; }
-.workspace [data-pay-bar] .tailor-error { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 8px); left: 0; margin: 0; }
-.workspace [data-pay-bar] .tailor-error:has(p:not([hidden]):not(:empty)) {
-  margin: 0; padding: 10px 12px; border: 1px solid var(--bad); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-card);
-}
 /* Anchor feedback to the helper row so it stays above the field at every width. */
 .go__email .email-feedback {
   position: absolute;
@@ -559,9 +555,6 @@ select { cursor: pointer; }
 .go__btn { min-height: 50px; }
 .action-card .trust-line { margin-top: 9px; }
 .promo-row { margin-top: 10px; }
-.workspace [data-pay-bar] .tailor-error:has(button:not([hidden])) { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 12px; }
-.workspace [data-pay-bar] .tailor-error p { margin: 0; font-size: 14px; line-height: 19px; }
-.workspace [data-pay-bar] .tailor-error button { flex: none; margin: 0; }
 .workspace-options { margin-top: 0; }
 @media (min-width: 821px) {
   /* short windows: the button rides at the bottom edge until its own place comes into view */
@@ -599,3 +592,16 @@ select { cursor: pointer; }
 .go__email .email-feedback button::after { content: ""; position: absolute; inset: -13px -6px; }
 @container (max-width: 270px) { .go__email { grid-template-rows: 42px auto; } }
 
+
+/* ONE_FAILED_STATE: a message stands in the place kept for the page advice, which steps aside. It covers nothing and moves nothing. */
+.go__slot { position: relative; min-height: 66px; margin-top: 6px; }
+.go__slot .go__advice { margin: 0; }
+.go__slot:has(> .fail:not([hidden])) .go__advice { visibility: hidden; }
+.go__slot > .fail { position: absolute; inset: 0 0 auto; }
+.go__addons + .go__row { margin-top: 8px; }
+@container (max-width: 270px) { .go__slot { min-height: 84px; } }
+/* while an order starts the button shows it is working and cannot be pressed again */
+.go__btn:disabled { position: relative; overflow: hidden; cursor: default; }
+.go__btn:disabled::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .55) 50%, transparent 80%); animation: go-busy 1.1s linear infinite; }
+@keyframes go-busy { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .go__btn:disabled { opacity: .7; } .go__btn:disabled::after { animation: none; } }

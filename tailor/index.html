@@ -11,11 +11,11 @@
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/ats-tokens.css">
 <link rel="stylesheet" href="/assets/menubar.css">
-<link rel="stylesheet" href="/assets/tailor-workspace.css?v=20261229q">
+<link rel="stylesheet" href="/assets/tailor-workspace.css?v=20261229r">
 <link rel="stylesheet" href="/assets/email-check.css">
-<link rel="stylesheet" href="/assets/tailor-progress.css?v=20261229q">
+<link rel="stylesheet" href="/assets/tailor-progress.css?v=20261229r">
 <script src="/assets/analytics.js"></script>
-<script type="application/ld+json" data-seo="atshack-1">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.atshack.com/"},{"@type":"ListItem","position":2,"name":"Resume Tailor: Match Your Resume to a Job, $1","item":"https://www.atshack.com/tailor/"}]},{"@type":"WebPage","url":"https://www.atshack.com/tailor/","name":"Resume Tailor: Match Your Resume to a Job, $1","description":"Upload or paste your resume, paste the job posting, and get it tailored to that job. $1 for a PDF and a Word file by email, no account.","isPartOf":{"@type":"WebSite","@id":"https://www.atshack.com/#website","url":"https://www.atshack.com/"}}]}</script><link rel="stylesheet" href="/assets/gap-report.css?v=20261229q"><style id="trust-line-css">.trust-line{display:block;flex:0 0 100%;grid-column:1/-1;width:100%;box-sizing:border-box;margin:8px 0 0;font-size:13px;line-height:1.45;font-weight:500;color:var(--trust-line-ink,inherit);text-align:inherit}.trust-wrap>.btn,.trust-wrap>button{width:100%}.trust-line a{color:inherit!important;text-decoration:underline;text-underline-offset:2px}[data-free-tailoring] .trust-line,[data-free-tailoring] [data-tailor-payment-note]{display:none}</style></head>
+<script type="application/ld+json" data-seo="atshack-1">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.atshack.com/"},{"@type":"ListItem","position":2,"name":"Resume Tailor: Match Your Resume to a Job, $1","item":"https://www.atshack.com/tailor/"}]},{"@type":"WebPage","url":"https://www.atshack.com/tailor/","name":"Resume Tailor: Match Your Resume to a Job, $1","description":"Upload or paste your resume, paste the job posting, and get it tailored to that job. $1 for a PDF and a Word file by email, no account.","isPartOf":{"@type":"WebSite","@id":"https://www.atshack.com/#website","url":"https://www.atshack.com/"}}]}</script><link rel="stylesheet" href="/assets/gap-report.css?v=20261229r"><style id="trust-line-css">.trust-line{display:block;flex:0 0 100%;grid-column:1/-1;width:100%;box-sizing:border-box;margin:8px 0 0;font-size:13px;line-height:1.45;font-weight:500;color:var(--trust-line-ink,inherit);text-align:inherit}.trust-wrap>.btn,.trust-wrap>button{width:100%}.trust-line a{color:inherit!important;text-decoration:underline;text-underline-offset:2px}[data-free-tailoring] .trust-line,[data-free-tailoring] [data-tailor-payment-note]{display:none}</style><link rel="stylesheet" href="/assets/paper.css?v=20261229r"></head>
 <body>
 <a class="sr" href="#main">Skip to content</a>
 <!-- ats-menubar:start (stamped from /assets/menubar.html by _tools/atshack_menubar_stamp.py; edit menubar.html, then re-stamp) -->
@@ -99,13 +99,9 @@
         <div class="go__email"><p class="email-hint" id="email-hint">PDF + Word, usually here in about 60 seconds.</p><input type="text" inputmode="email" id="userEmail" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="email-hint" required></div>
         <div class="go__addons">
           <label class="go__cover" id="coverLetterWrap"><input type="checkbox" id="coverLetter"><span class="go__cover-txt"><span>Add a cover letter <span class="go__price" id="coverLetterPrice">+$0.50</span></span><small data-cover-note="Written for your job posting">Written for your job posting</small></span></label>
-          <div class="go__len"><label for="go-pages">Resume length</label><select id="go-pages"><option value="1">1 page (best for most people)</option><option value="2">2 pages (long career, more detail)</option></select><p class="go__advice" data-page-advice><span data-advice-text role="status"></span> <button type="button" data-advice-take hidden>Use 2 pages</button></p></div>
+          <div class="go__len"><label for="go-pages">Resume length</label><select id="go-pages"><option value="1">1 page (best for most people)</option><option value="2">2 pages (long career, more detail)</option></select><div class="go__slot"><p class="go__advice" data-page-advice><span data-advice-text role="status"></span> <button type="button" data-advice-take hidden>Use 2 pages</button></p><div data-fail-host data-tailor-error data-fail hidden></div></div></div>
         </div>
         <div class="go__row" data-pay-bar>
-          <div class="tailor-error" data-tailor-error>
-            <p role="alert" hidden></p>
-            <button class="small-button" type="button" hidden>Paste text instead</button>
-          </div>
           <button data-pay type="submit" class="btn btn--main go__btn" data-main-action>
             <span class="go__lab" data-lab="tailor">Tailor my resume</span><span class="go__lab" data-lab="cleanup" hidden>Clean up my resume</span>
             <span aria-hidden="true">·</span> <span id="btnPrice">$1.00</span>
@@ -159,12 +155,12 @@
 <script src="/assets/menubar.js" defer></script>
 <script src="/assets/account-menu.js" defer></script>
 <script src="/assets/trust-line.js" defer></script>
-<script src="/assets/handoff-store.js?v=20261229q"></script>
-<script src="/assets/tailor-session.js?v=20261229q"></script>
+<script src="/assets/handoff-store.js?v=20261229r"></script>
+<script src="/assets/tailor-session.js?v=20261229r"></script>
 <script src="/assets/email-check.js?v=20261224u" defer></script>
-<script src="/assets/friendly-error.js?v=20261229q" defer></script>
-<script src="/assets/job-ad-detect.js?v=20261222a"></script><script src="/app.js?v=20261229q" defer></script>
-<script src="/assets/file-names.js?v=20261229q"></script><script src="/assets/gap-report.js?v=20261229q"></script><script src="/assets/page-advice.js?v=20261229q"></script>
-<script src="/assets/tailor-workspace.js?v=20261229q" type="module"></script>
+<script src="/assets/friendly-error.js?v=20261229r" defer></script>
+<script src="/assets/job-ad-detect.js?v=20261222a"></script><script src="/app.js?v=20261229r" defer></script>
+<script src="/assets/file-names.js?v=20261229r"></script><script src="/assets/paper.js?v=20261229r"></script><script src="/assets/fail.js?v=20261229r"></script><script src="/assets/gap-report.js?v=20261229r"></script><script src="/assets/page-advice.js?v=20261229r"></script>
+<script src="/assets/tailor-workspace.js?v=20261229r" type="module"></script>
 </body>
 </html>
