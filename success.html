@@ -22,9 +22,9 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css">
-    <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261230a">
+    <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261230zz5">
     <link rel="stylesheet" href="/assets/menubar.css">
-<link rel="stylesheet" href="/assets/sell.css?v=20261230p"><link rel="stylesheet" href="/assets/gap-report.css?v=20261230a"><link rel="stylesheet" href="/assets/paper.css?v=20261230p"></head>
+<link rel="stylesheet" href="/assets/sell.css?v=20261230zz5"><link rel="stylesheet" href="/assets/gap-report.css?v=20261230a"><link rel="stylesheet" href="/assets/paper.css?v=20261230zz5"></head>
 <body class="dash dash--success">
 <!-- ats-menubar:start (stamped from /assets/menubar.html by _tools/atshack_menubar_stamp.py; edit menubar.html, then re-stamp) -->
 <style>/* 12-12: the bar paints only once it is fully parsed (slow networks stream HTML in chunks; a half-parsed bar painted "Sign in", then moved when the menu button arrived) */.nav2__in{visibility:hidden}</style>
@@ -44,14 +44,14 @@
         <div id="loading" class="success-state success-state--loading">
             <h1 class="success-h" id="waitTitle">Writing your resume</h1>
             <p class="success-sub" id="waitLine" role="status">This usually takes about a minute. Please keep this page open.</p>
-            <div class="success-buttons success-buttons--soon" aria-hidden="true"><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Download Resume PDF</span></span><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Download Word</span></span><span class="soon-slot"></span><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Open in the builder</span></span><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Copy resume text</span></span></div>
+            <div class="success-buttons success-buttons--soon" aria-hidden="true"><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Download resume PDF</span></span><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Download resume Word</span></span><span class="soon-slot"></span><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Open in the builder</span></span><span class="submit-btn submit-btn--inline submit-btn--light is-soon"><span class="submit-btn__label">Copy resume text</span></span></div>
             <div id="waitPaper" class="success-paper"></div>
         </div>
 
         <!-- NEEDS RESUME (12-22): a paid order whose "resume" was a job posting; the customer sends the real resume, no second charge -->
         <div id="needResume" class="success-state need-resume" style="display:none;">
             <h1 class="success-h" id="needResumeTitle" tabindex="-1">We got a job posting instead of your resume.</h1>
-            <p class="success-sub">Send your resume here and we'll finish your order. You won't be charged again.</p>
+            <p class="success-sub">Send your resume here and we’ll finish your order. You won’t be charged again.</p>
             <form id="needResumeForm" class="need-resume__form" novalidate>
                 <p id="needResumeMsg" class="need-resume__msg" role="alert" hidden></p>
                 <button type="button" id="needResumeUpload" class="submit-btn submit-btn--inline need-resume__upload"><span class="submit-btn__label">Upload a PDF or Word file</span></button>
@@ -67,7 +67,7 @@
 <style>
 .success-paper{width:100%;max-width:620px;margin:22px auto 0}
 .success-state .success-h{margin-top:0}#loading .success-sub,#success>.success-sub{box-sizing:border-box;min-height:52px;line-height:26px}
-#loading .success-buttons,#success .success-buttons{width:100%;margin:0}#success .success-preview{width:100%;margin:0}
+#loading .success-buttons,#success .success-buttons{width:100%;margin:0}@media (min-width:641px){#loading .success-buttons--soon,#downloadBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#downloadBtns:has([onclick*="cover_"]){grid-template-columns:repeat(3,minmax(0,1fr))}#downloadBtns > *,#loading .success-buttons--soon > *{box-sizing:border-box;width:100%;margin:0;padding-left:8px;padding-right:8px;justify-content:center;text-align:center;white-space:nowrap}#loading .soon-slot:empty{display:none}}#success .success-preview{width:100%;margin:0}
 @media (max-width:640px){#loading .success-sub,#success>.success-sub{min-height:104px}}
 .success-preview .gap{max-width:816px;margin:24px auto 0}
 .is-soon{color:transparent!important;background:#eef1f8!important;border-color:#e3e7f0!important;box-shadow:none!important;pointer-events:none}
@@ -89,7 +89,7 @@
         <!-- SUCCESS -->
         <div id="success" class="success-state success-state--done" style="display:none;">
             <h1 class="success-h">Your resume is ready.</h1>
-            <p class="success-sub">Download below.<span data-delivery hidden> A copy was also sent to <strong id="deliveryEmail"></strong>. Check your spam folder if you don't see it.</span></p>
+            <p class="success-sub">Download below.<span data-delivery hidden> A copy was also sent to <strong id="deliveryEmail"></strong>. Check your spam folder if you don’t see it.</span></p>
             <div id="packBanner" class="pack-banner" style="display:none;">
                 <span class="pack-banner__label">10-pack code applied</span>
                 <span class="pack-banner__code" id="packBannerCode"></span>
@@ -137,7 +137,7 @@
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l2.5 2.5L16 9"/></svg>
             </div>
             <h1 class="success-h">Your 10-pack code is ready.</h1>
-            <p class="success-sub">A copy was emailed to <strong id="packDeliveryEmail">your email</strong>. If you don't see it within a few minutes, please check your spam folder. Save this code, it never expires.</p>
+            <p class="success-sub">A copy was emailed to <strong id="packDeliveryEmail">your email</strong>. If you don’t see it within a few minutes, please check your spam folder. Save this code, it never expires.</p>
             <div class="pack-code-box">
                 <div class="pack-code-label">Your 10-pack code</div>
                 <div class="pack-code" id="packCode">--</div>
@@ -169,7 +169,7 @@
             <div class="success-x">
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
             </div>
-            <h1 class="success-h" id="errorTitle">We couldn't confirm a payment.</h1>
+            <h1 class="success-h" id="errorTitle">We couldn’t confirm a payment.</h1>
             <p id="errorMsg" class="success-sub"></p>
             <div class="success-buttons">
                 <a href="/account.html" id="errorHomeBtn" class="submit-btn submit-btn--inline">
@@ -186,13 +186,13 @@
 
     </div>
 <script src="/assets/trust-line.js"></script></main>
-<script>/* pre-paint (12-11): a page opened without a payment session shows its error in the first frame, not a loading screen that swaps a moment later (atshack_load_check.py). Same messages as showError() below. */(function(){try{var q=new URLSearchParams(location.search),sid=window.__atshackSid||q.get('session_id'),m=null;if(q.get('pack')==='1'&&!sid)m='This page was opened without a payment, so there is nothing to confirm.';else if(q.get('pack')!=='1'&&q.get('promo')!=='1'&&!sid)m='No payment session found. Please go back and try again.';if(!m)return;document.getElementById('loading').style.display='none';document.getElementById('error').style.display='flex';document.getElementById('errorMsg').textContent=m;}catch(e){}})();</script>
+<script>/* pre-paint (12-11): a page opened without a payment session shows its error in the first frame, not a loading screen that swaps a moment later (atshack_load_check.py). Same messages as showError() below. */(function(){try{var q=new URLSearchParams(location.search),sid=window.__atshackSid||q.get('session_id'),m=null;if(q.get('pack')==='1'&&!sid)m='This page was opened without a payment, so there is nothing to confirm.';else if(q.get('pack')!=='1'&&q.get('promo')!=='1'&&!sid)m='This page was opened without a payment, so there is nothing to confirm.';if(!m)return;document.getElementById('loading').style.display='none';document.getElementById('error').style.display='flex';document.getElementById('errorMsg').textContent=m;}catch(e){}})();</script>
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth-config.js"></script>
-<script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230p"></script><script src="/assets/gap-report.js?v=20261230a"></script><script src="/assets/edit-link.js"></script>
-<script src="/assets/friendly-error.js?v=20261230t"></script>
-<script src="/assets/need.js?v=20261230p"></script><script src="/assets/pro-step.js?v=20261230p"></script><script src="/assets/sell.js?v=20261230p"></script><script src="/assets/next-job.js?v=20261230a"></script>
+<script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230zz5"></script><script src="/assets/gap-report.js?v=20261230a"></script><script src="/assets/edit-link.js"></script>
+<script src="/assets/friendly-error.js?v=20261230zz5"></script>
+<script src="/assets/need.js?v=20261230zz5"></script><script src="/assets/pro-step.js?v=20261230zz5"></script><script src="/assets/sell.js?v=20261230zz5"></script><script src="/assets/next-job.js?v=20261230a"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script>
 (function() {
@@ -248,12 +248,12 @@
         try { stashed = sessionStorage.getItem('resumegoPromoPayload'); } catch(e) {}
         if (!stashed) {
             clearInterval(stepTimer);
-            showError('Your test submission expired. Go back and tailor again.', 'expired');
+            showError('This page has expired. Go to Tailor and start again.', 'expired');
             return;
         }
         try { fetchBody = JSON.parse(stashed); } catch(e) {
             clearInterval(stepTimer);
-            showError('Submission was corrupted. Tailor again from the home page.', 'expired');
+            showError('We couldn’t read your order. Go to Tailor and start again.', 'expired');
             return;
         }
         resumeTool = fetchBody.job_posting ? 'tailor' : 'cleanup';
@@ -289,7 +289,7 @@
         }
         if (isPack) {
             if (data && data.code) showPack(data);
-            else showError(ATSFriendlyError(data?.error, 'packReturn'), 'pack');
+            else showError(ATSFriendlyError(data?.error, 'packReturn'), 'pack', data?.error);
             return;
         }
         // BUTTON_PRICE_TRUTH: confirm the price if the server returns checkout for a free submission.
@@ -322,7 +322,7 @@
             }
             showSuccess(data);
         }
-        else showError(ATSFriendlyError(data?.error, isPromo ? 'tailorRun' : 'tailorReturn', resumeTool === 'cleanup' ? 'cleanup' : undefined), 'build');
+        else showError(ATSFriendlyError(data?.error, isPromo ? 'tailorRun' : 'tailorReturn', resumeTool === 'cleanup' ? 'cleanup' : undefined), 'build', data?.error);
     })
     .catch(function(error) {
         clearInterval(stepTimer);
@@ -465,18 +465,18 @@
         var btns = document.getElementById('downloadBtns');
         var html = '';
         if (data.resume_pdf_base64) {
-            html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="' + names.resume.pdf + '" class="submit-btn submit-btn--inline" onclick="trackDownload(\'resume_pdf\')"><span class="submit-btn__label">Download Resume PDF</span></a>';
+            html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="' + names.resume.pdf + '" class="submit-btn submit-btn--inline" onclick="trackDownload(\'resume_pdf\')"><span class="submit-btn__label">Download resume PDF</span></a>';
         } else {
-            html += '<button onclick="downloadPdfFallback()" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Download Resume PDF</span></button>';
+            html += '<button onclick="downloadPdfFallback()" class="submit-btn submit-btn--inline"><span class="submit-btn__label">Download resume PDF</span></button>';
         }
         if (data.resume_docx_base64) {
-            html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.resume_docx_base64 + '" download="' + names.resume.docx + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'resume_docx\')"><span class="submit-btn__label">Download Word</span></a>';
+            html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.resume_docx_base64 + '" download="' + names.resume.docx + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'resume_docx\')"><span class="submit-btn__label">Download resume Word</span></a>';
         }
         if (data.cover_pdf_base64) {
-            html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="' + names.cover_letter.pdf + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_pdf\')"><span class="submit-btn__label">Cover Letter PDF</span></a>';
+            html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="' + names.cover_letter.pdf + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_pdf\')"><span class="submit-btn__label">Download letter PDF</span></a>';
         }
         if (data.cover_docx_base64) {
-            html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.cover_docx_base64 + '" download="' + names.cover_letter.docx + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_docx\')"><span class="submit-btn__label">Cover Letter Word</span></a>';
+            html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.cover_docx_base64 + '" download="' + names.cover_letter.docx + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_docx\')"><span class="submit-btn__label">Download letter Word</span></a>';
         }
         html += '<span id="editLinkSlot"></span>';
         // 12-12: a resume paid here ($1) opens in the free builder with NO second $1. The paid Checkout session id rides with the text;
@@ -599,23 +599,33 @@
     }
 
     // the heading says what failed: only a missing payment says "confirm a payment"
-    function showError(msg, kind) {
+    function showError(msg, kind, raw) {
+        var unpaid = /payment not completed/i.test(raw || ''), over = /no longer stored/i.test(raw || ''), gone = over || /session|expired/i.test(raw || '');
+        if (over) kind = 'expired';   // delivered long ago and the files are gone: trying again can never help, so the server's own words stay
+        if (unpaid) { kind = ''; msg = 'Stripe says this payment isn’t complete yet. Try again in a minute.'; }
         var errorHeadings = {
-            build: "We couldn't finish your resume.",
-            pack: "We couldn't finish your 10-pack code.",
-            expired: "We couldn't show your resume.",
+            build: 'We couldn’t finish your resume.',
+            pack: 'We couldn’t finish your 10-pack code.',
+            expired: 'We couldn’t show your resume.',
             canceled: 'Checkout canceled.'
         };
         document.getElementById('loading').style.display = 'none';
         document.getElementById('error').style.display = 'flex';
-        document.getElementById('errorTitle').textContent = errorHeadings[kind] || "We couldn't confirm a payment.";
+        document.getElementById('errorTitle').textContent = errorHeadings[kind] || 'We couldn’t confirm a payment.';
+        var paidSid = new URLSearchParams(window.location.search).get('session_id') || window.__atshackSid, retry = !!paidSid && !gone && (kind === 'build' || kind === 'pack');
+        msg = String(msg || '').replace(/^(?:We )?(?:Could not|Couldn['’]t) (?:finish|show|confirm)[^.]*\.\s*/i, '');    // the heading says that already
+        // PAID_RETRY: the order is there and paid; opening this page again finishes it, and nothing is charged twice
+        if (retry) msg = 'Your order is saved, and you won’t be charged again. Try again in a minute. If it still doesn’t work, email us and we’ll finish it for you.';
         document.getElementById('errorMsg').textContent = msg;
+        var home = document.getElementById('errorHomeBtn'), check = document.getElementById('errorCheckBtn');
+        if (!readAuth()) { home.href = '/tailor/'; home.querySelector('span').textContent = 'Go to Tailor'; }
+        if (retry || unpaid) { check.querySelector('span').textContent = 'Try again'; check.classList.remove('submit-btn--light'); home.classList.add('submit-btn--light'); home.before(check); }
         // Self-identifying support email: include the Stripe session id so
         // support can find the charge without back-and-forth.
         try {
             var sid = new URLSearchParams(window.location.search).get('session_id') || window.__atshackSid;
             var chk = document.getElementById('errorCheckBtn');
-            if (chk) chk.hidden = !sid;
+            if (chk) chk.hidden = !sid || over;
             var link = document.getElementById('errorSupportLink');
             if (sid && link) {
                 link.href = 'mailto:contact@atshack.com?subject=' + encodeURIComponent('Order issue, session ' + sid);

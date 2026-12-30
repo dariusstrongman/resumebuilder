@@ -31,7 +31,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         for w, h in ((1440, 900), (390, 844)):
-            def page(who, path, signed=True, late=False):
+            def page(who, path, signed=True, late=False, used=3):
                 c = b.new_context(viewport={"width": w, "height": h})
                 if signed:
                     c.add_init_script(f"localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token',{json.dumps(SIGNED)})")
@@ -44,7 +44,7 @@ def main():
                         return r.continue_()
                     if q.method == "OPTIONS":
                         return r.fulfill(status=204, headers=CORS)
-                    js = lambda o, s=200: r.fulfill(status=s, headers={**CORS, "content-range": "0-0/3"}, content_type="application/json", body=o if isinstance(o, str) else json.dumps(o))
+                    js = lambda o, s=200: r.fulfill(status=s, headers={**CORS, "access-control-expose-headers": "content-range", "content-range": f"0-0/{used}"}, content_type="application/json", body=o if isinstance(o, str) else json.dumps(o))
                     if "/rest/v1/subscriptions" in u:
                         rows = WHO[g.who["v"]]
                         return js(rows[0] if rows and "pgrst.object" in (q.headers.get("accept") or "") else rows)
@@ -67,7 +67,7 @@ def main():
                 g.route("**/*", handle)
                 g.on("pageerror", lambda e: g.errs.append(str(e)[:120]))
                 g.set_default_timeout(8000)
-                g.goto(base + path, wait_until="load")
+                g.goto(base + path, wait_until="load", timeout=30000)
                 g.wait_for_timeout(1200)
                 return g
 
@@ -159,6 +159,13 @@ def main():
             g.wait_for_timeout(2500)
             t = g.locator("body").inner_text()
             check("dashboard, member follows a Go Pro link", g, g.url.endswith("#plan") and "This is your plan." in t and "$15/month" in t and not g.sent and "intent" not in g.url, g.url + " " + t[:120])
+            g.context.close()
+            g = page("monthly", "tailor/", used=50)   # this month's 50 are used: singles and the pack are sold, Pro is not
+            t = g.locator("form").first.inner_text()
+            check("tailor member, 50 used", g, t.count("You have Pro") == 1 and "50 are used" in t and "New ones start" in t and "See your plan" in t and "10 resumes" in t and not g.locator("label:has(input[value=pro]):visible").count(), t[:260])
+            g.context.close()
+            g = page("over", "tailor/")
+            check("tailor, period over, the order waits like a Pro run", g, g.evaluate("window.planUnknown()") is True, "planUnknown is false")
             g.context.close()
             g = page("none", "tailor/", late="monthly")
             g.locator("label:has(input[value=pro])").click()

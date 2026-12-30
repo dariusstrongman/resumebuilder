@@ -180,6 +180,8 @@ function refreshPriceLabel() {
     var code = getPromoCode();
     var free = !!code || isProUnderCap();
     if (tailorForm) tailorForm.toggleAttribute('data-free-tailoring', free);
+    // PRO_USED_UP (12-30): a Pro member whose 50 are used is told so where the price stands, and is never offered Pro again (sell.js)
+    if (tailorForm) { if (proStatus.isPro && !free) tailorForm.dataset.proUsed = proResetText(); else delete tailorForm.dataset.proUsed; }
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
         coverPrice.textContent = code ? 'Free with code' : (free || (window.ATSSell && ATSSell.price && ATSSell.price()) ? 'included' : '+$0.50');
@@ -299,7 +301,8 @@ async function updateProStatus(userId) {
         var isPro = !!(sub && !over && sub.status === 'active' && (sub.plan === 'pro_monthly' || sub.plan === 'pro_yearly'));
         if (!isPro) {
             proStatus.isPro = false;
-            planState = 'known';
+            // an active row past its period: the server may find it renewed and run the order at once, so the page waits as for a plan it could not read
+            planState = over && sub.status === 'active' ? 'over' : 'known';
             cacheProStatus();
             refreshPriceLabel();
             if (!promoChecking) endPriceHold();
@@ -1386,10 +1389,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261230h');
+        var flow = await import('/assets/tailor-flow.js?v=20261230zz5');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261230p');
+            var view = await import('/assets/tailor-progress.js?v=20261230zz5');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);

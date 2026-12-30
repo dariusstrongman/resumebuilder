@@ -95,17 +95,20 @@
     alone: 'Your code comes right after you pay, by email and on the page. It never expires.',
     pro: 'No resume needed yet. $15 renews each month. Cancel anytime.'
   };
-  // someone with Pro is not sold Pro: the tile goes, and the plan is named where the choice stood (12-30)
+  // The ONE place that decides about the Pro tile: someone with Pro is not sold Pro, whether this month's 50 are used or not. The plan is named
+  // where the choice stood. True when the choice had to change, so everything is drawn again (12-30)
   function member() {
-    var has = !!(window.proStatus && proStatus.isPro || window.ATSMember && ATSMember.now()), line = form.querySelector('.buy__member'), tile = box.querySelector('[value="pro"]');
-    if (has && tile.checked) box.querySelector('[value="single"]').checked = true;
+    var has = !!(form.dataset.proUsed || window.proStatus && proStatus.isPro || window.ATSMember && ATSMember.now()), line = form.querySelector('.buy__member'), tile = box.querySelector('[value="pro"]');
+    var used = form.dataset.proUsed || '', moved = has && tile.checked;
+    if (moved) box.querySelector('[value="single"]').checked = true;
     tile.closest('label').hidden = has; box.toggleAttribute('data-two', has);
-    if (!has) { if (line) line.remove(); return; }
+    if (!has) { if (line) line.remove(); return moved; }
     if (!line) { line = document.createElement('p'); line.className = 'buy__member'; line.innerHTML = '<b></b> <a href="/account.html#plan">See your plan</a>'; box.before(line); if (window.ATSMember) ATSMember.get().then(member); }
-    line.firstChild.textContent = window.ATSMember ? ATSMember.words(ATSMember.now()) : 'You have Pro.';
+    line.firstChild.textContent = used ? 'You have Pro, and this month\u2019s ' + (window.proStatus && proStatus.periodLimit || 50) + ' are used. New ones start ' + used + '.' : window.ATSMember ? ATSMember.words(ATSMember.now()) : 'You have Pro.';
+    return moved;
   }
   function draw() {
-    member();
+    if (member()) { redraw(); return; }
     var code = !!(window.getPromoCode && window.getPromoCode());
     box.hidden = free() && !code;                 // Pro covers it: nothing to choose
     box.toggleAttribute('data-covered', code);    // a code covers it: the cards give way to "Code applied, 9 left"
@@ -120,7 +123,7 @@
   if (box) {
     box.addEventListener('change', function () { ATSSell.count('click', 'choice', { choice: ATSSell.pick() }); redraw(); });
     form.addEventListener('change', function (e) { if (e.target.id === 'coverLetter') draw(); });
-    new MutationObserver(draw).observe(form, { attributes: true, attributeFilter: ['data-free-tailoring', 'data-ready'] });
+    new MutationObserver(draw).observe(form, { attributes: true, attributeFilter: ['data-free-tailoring', 'data-ready', 'data-pro-used'] });
     document.addEventListener('atshack:promo', draw); document.addEventListener('atshack:member', draw);
     if (!free()) ATSSell.count('shown', 'choice');
   }

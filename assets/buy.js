@@ -3,7 +3,7 @@
    A press always shows something: the button says it is opening, and a failed answer puts one line at the button (need.js), with "Try again" only where that can help.
    A person who already has Pro gets their plan instead (have-pro.js), never an error. */
 (function () {
-  var STEPS = ['/assets/need.js?v=20261230p', '/assets/friendly-error.js?v=20261230t', '/auth-config.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', '/assets/pro-step.js?v=20261230p', '/assets/have-pro.js?v=20261230p'];
+  var STEPS = ['/assets/need.js?v=20261230zz5', '/assets/friendly-error.js?v=20261230zz5', '/auth-config.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', '/assets/pro-step.js?v=20261230zz5', '/assets/have-pro.js?v=20261230zz5'];
   var ready = null, busy = null;
   function load(src) {
     return new Promise(function (ok, no) {

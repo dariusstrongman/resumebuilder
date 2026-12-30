@@ -54,7 +54,7 @@
     if (after && after.matches('.trust-line')) { after.hidden = true; undo.push(function () { after.hidden = false; }); }
     b.memberLink = a; b.replaceWith(a); undo.push(function () { a.replaceWith(b); }); return a;
   }
-  function say(at, text) { if (window.ATSNeed) return ATSNeed.say(at, text + ' ', { tone: 'info', stay: true }); load('/assets/need.js?v=20261230p').then(function () { ATSNeed.say(at, text + ' ', { tone: 'info', stay: true }); }); }
+  function say(at, text) { if (window.ATSNeed) return ATSNeed.say(at, text + ' ', { tone: 'info', stay: true }); load('/assets/need.js?v=20261230zz5').then(function () { ATSNeed.say(at, text + ' ', { tone: 'info', stay: true }); }); }
   function draw() {
     if (!info) return [];
     var made = [];
