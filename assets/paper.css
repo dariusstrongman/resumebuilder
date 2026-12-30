@@ -53,3 +53,10 @@
 .fail--slim .fail__btn, .fail--slim .fail__btn:first-child { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: #0b1f3a; font: inherit; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; position: relative; }
 .fail--slim .fail__btn::after { content: ""; position: absolute; inset: -13px -6px; }
 .fail--slim .fail__line .fail__btn { margin-left: 4px; }
+
+.fail-box { box-sizing: border-box; width: min(420px, calc(100vw - 32px)); padding: 22px 24px; border: 0; border-radius: 16px; background: #fff; color: #26324a; box-shadow: 0 24px 70px #0b1f3a4d; font: 400 15px/1.5 var(--f-text, Figtree, system-ui, sans-serif); }
+.fail-box::backdrop { background: #0b1f3a73; }
+.fail-box__title { margin: 0 0 6px; color: #0b1f3a; font: 600 21px/1.25 var(--f-disp, Newsreader, Georgia, serif); }
+.fail-box__line { margin: 0 0 18px; text-wrap: pretty; }
+.fail-box .fail__btn { min-width: 96px; border-color: #0b1f3a; background: #0b1f3a; color: #fff; }
+.fail-box .fail__btn:focus-visible { outline: 3px solid var(--focus, #ffb547); outline-offset: 2px; }

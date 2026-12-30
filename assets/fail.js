@@ -69,5 +69,12 @@
     host.hidden = false; host.replaceChildren(icon, title, line); if (row.childElementCount) host.append(row);
     if (o.focus !== false) { host.focus({ preventScroll: true }); var r = host.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) host.scrollIntoView({ block: 'center', behavior: 'instant' }); }
   }
-  root.ATSFail = { read: read, show: show, support: support };
+  // box: the same words in a small window, for a page with no place beside the button. Never the browser's own grey alert (12-29).
+  function box(line, title) {
+    var d = el('dialog', 'fail-box'), ok = el('button', 'fail__btn', 'OK'), h = el('h2', 'fail-box__title', title || 'That didn’t go through.');
+    h.id = 'failBoxTitle'; d.setAttribute('aria-labelledby', h.id); ok.type = 'button'; ok.onclick = function () { d.close(); };
+    d.addEventListener('close', function () { d.remove(); });
+    d.append(h, el('p', 'fail-box__line', line), ok); document.body.append(d); d.showModal();
+  }
+  root.ATSFail = { read: read, show: show, support: support, box: box };
 })(window);

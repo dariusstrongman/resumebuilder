@@ -651,12 +651,12 @@
                         window.location.href = d.payment_url;
                         return;
                     }
-                    alert(ATSFriendlyError(d?.error, 'pay'));
+                    ATSFail.box(ATSFriendlyError(d?.error, 'pay'));
                     btn.disabled = false;
                     if (label) label.textContent = origText;
                 })
                 .catch(function(error) {
-                    alert(ATSFriendlyError(error, 'pay'));
+                    ATSFail.box(ATSFriendlyError(error, 'pay'));
                     btn.disabled = false;
                     if (label) label.textContent = origText;
                 });
