@@ -1,6 +1,6 @@
 // Fills every rebuilt form for the invented people and compares with keys written before the adapters: ../sites/<id>/key.json, saved.json, history.json.
 //   node run.cjs ashby [first|second|form-name] [--mode=plain,slow,redraw,rewrite,odd,lose,abroad] [--who=robin] [--list] [--break]
-// --break swaps names and answers questions that only look alike: the score has to fail, or it could not see a mistake.
+// --break swaps names and mail addresses: the score has to fail, or it could not see a mistake.
 // right: what a careful person would put. empty: known, but left to the person. wrong: anything else we put there. yours: rightly left to the person.
 const { chromium } = require('playwright');
 const { read, site, code, bundle, lists, open } = require('./kit.cjs');
@@ -9,7 +9,7 @@ const id = process.argv[2], flag = (name) => process.argv.find((arg) => arg.star
 const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), LIST = process.argv.includes('--list');
 const modes = flag('mode') || ['plain'], whos = flag('who') || Object.keys(people);
 const shapes = read(site(id, 'shapes.json')), key = read(site(id, 'key.json')), all = lists(id), scripts = code(id), js = bundle(id);
-if (process.argv.includes('--break')) scripts[2] = scripts[2].replace("case 'last': return text(me.last)", "case 'last': return text(me.first)").replace('answers.filter((each) => same(each.question, item.ask))', "answers.filter((each) => norm(item.ask).split(' ').slice(0, 5).join() === norm(each.question).split(' ').slice(0, 5).join())");
+if (process.argv.includes('--break')) scripts[2] = scripts[2].replace("case 'last': return text(me.last)", "case 'last': return text(me.first)").replace('items.filter((each) => same(each.ask, item.ask)).length !== 1', 'false').replace('case \'email\':', 'case \'email\': return text(\'wrong@example.com\'); case \'email2\':');
 const flat = (text) => String(text).toLowerCase().replace(/\s+/g, ' ').replace(/[\s*]+$/, '').trim(), same = (a, b) => flat(a) === flat(b);
 const digits = (text) => text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 const WRONG = { first: 'Dispatch', last: 'Coordinator', full: 'Dispatch Coordinator', email: 'wrong@example.com' };   // what a site's own resume reader typically makes of a headline
@@ -28,17 +28,18 @@ const MODES = { plain: {}, slow: { slow: 900, late: 1200 }, redraw: { redraw: [9
         let form;
         for (let i = 0; i < 80 && !(form = applyFill.formOf()); i++) await new Promise((done) => setTimeout(done, 100));
         if (!form) return { none: true };
-        const report = await applyFill.run({ form, me: applyPerson.read(text, profile), resume, letter, answers });
+        const report = await applyFill.run({ form, me: applyPerson.read(text, profile), resume, letter, answers: applyAnswers.maker({ given: answers }) });
         timers.forEach(clearTimeout);
         if (hostile.rewrite) wrong.forEach(([i, value]) => window.pageWrites(i, value));   // and once more after we were done
         await new Promise((done) => setTimeout(done, 300));
         const lost = await applyFill.look();   // the look before the page is left
-        return { filled: report.filled.map(({ label, value }) => ({ label, value })), left: report.left.map(({ label, why, required, byPage }) => ({ label, why, required: !!required, byPage: !!byPage })), truth: window.truth(), sent: window.sent, touched: window.touched || [], send: (await applyFill.send()).state, lost };
+        return { filled: report.filled.map(({ label, value }) => ({ label, value })), left: report.left.map(({ label, why, required, byPage }) => ({ label, why, required: !!required, byPage: !!byPage })), truth: window.truth(), sent: window.sent, touched: window.touched || [], proof: applyProof.read(applyFill.site, location.href), lost };
       }, { ...person, answers: saved.answers[who], hostile: MODES[mode], wrong: shape.fields.map((field, i) => [i, WRONG[key[name][i]]]).filter(([, value]) => value) });
       if (LIST) console.log(tag, JSON.stringify(out, null, 1));
       for (const error of page.errors) wrongs.push(`${tag} page error ${error}`);
       if (out.none) { wrongs.push(`${tag} no form`); return page.done(); }
-      if (out.sent || out.send !== 'off') wrongs.push(`${tag} SENT`);
+      if (out.sent) wrongs.push(`${tag} SENT`);
+      if (out.proof) wrongs.push(`${tag} read as received: ${out.proof}`);
       if (out.touched.length) wrongs.push(`${tag} touched ${out.touched}`);
       const bad = (text) => { sum.wrong++; wrongs.push(`${tag} ${text}`); }, miss = (kind, label) => { sum.empty++; misses[`${kind}: ${label.slice(0, 80)}`] = (misses[`${kind}: ${label.slice(0, 80)}`] || 0) + 1; };
       shape.fields.forEach((field, i) => {
@@ -60,7 +61,7 @@ const MODES = { plain: {}, slow: { slow: 900, late: 1200 }, redraw: { redraw: [9
           return;
         }
         if (own !== undefined) {   // the person's saved answer to this very question
-          const now = value ? value.split('; ').sort() : [], goal = [].concat(own).sort();
+          const now = value ? value.split('; ').sort() : [], goal = own.split('; ').sort();
           if (!now.length) return miss('saved', field.label);
           return now.length === goal.length && now.every((each, n) => same(each, goal[n]) || (/^[\d,.]+$/.test(each) && each.replace(/,/g, '') === goal[n])) ? sum.right++ : bad(`[${field.label}] (saved) got ${JSON.stringify(value)}`);
         }

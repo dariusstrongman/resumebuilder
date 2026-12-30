@@ -135,16 +135,18 @@
         if (still && student && !student.checked) { tools.press(student); await tools.wait(60); if (student.checked) wrote.push('Still a student'); }
         const [month, year] = part(root, 'endDate')?.querySelectorAll('select') || [];
         if (!school.open && school.end?.month && month && year) { tools.put(month, String(school.end.month)); tools.put(year, String(school.end.year)); wrote.push(`${school.end.month}/${school.end.year}`); }   // a year alone is not a date here
-        report.filled.push({ key: 'school', label: item.ask, value: wrote.join(', '), el: root, check: () => tools.norm(search.value) === tools.norm(wrote[0]) });
+        report.filled.push({ label: item.ask, check: () => tools.same((list()[i]?.querySelector('input[role="combobox"]') || search).value, wrote[0]) });
       }
       return report;
     },
     submit: () => document.querySelector(A + 'submit-button'),
-    // same address before and after. Ashby puts its success box in the place of the form
+    // Same address before and after: Ashby puts its success box in the place of the form.
+    // The words can be the company's own, so the box is the sign and its words are only passed on
     received: () => {
       const done = document.querySelector(A + 'success-container [role="status"]');
-      return done && !document.querySelector(A + 'submit-button') && !document.querySelector(ENTRY) && !document.querySelector(A + 'failure-container') ? line(done) : '';
+      return done && !document.querySelector(A + 'submit-button') && !document.querySelector(ENTRY) && !document.querySelector(A + 'failure-container') ? line(done.querySelector('p') || done) : '';
     },
+    closed: () => !document.querySelector(ENTRY) && !document.querySelector(A + 'success-container') && /job not found|no longer (open|available|accepting)/i.test(line(document.body).slice(0, 900)),
     refused: () => {
       const no = document.querySelector(`${A}blocked-application-container [role="alert"],${A}failure-container [role="alert"],${A}failure-container`);
       return no ? line(no) : '';

@@ -233,7 +233,7 @@
           const button = (what) => one(form.querySelector(`[data-test="${plan.what}-${what}"]`) || document.createElement('i'), 'button');
           const before = entries().length;
           const saved = !wrong && button('save') && tools.press(button('save')) && await tools.until(() => !editor() && entries().length === before + 1, 3000);
-          if (saved && entries().some((card) => line(card).includes(head))) report.filled.push({ key: name, label: title, value: [...Object.values(wrote), on ? 'current' : ''].filter(Boolean).join(', '), el: section, check: () => entries().some((card) => line(card).includes(head)) });
+          if (saved && entries().some((card) => line(card).includes(head))) report.filled.push({ label: title, check: () => [...document.querySelectorAll(`${plan.css}-entry`)].some((card) => line(card).includes(head)) });
           else { if (editor() && button('cancel')) { tools.press(button('cancel')); await tools.until(() => !editor(), 1500); } skip(`${title}: ${head}`); }   // an open small form would hold up the page
         }
       }
@@ -248,6 +248,7 @@
       const done = document.querySelector('oc-success-page,[data-test="success-page"]');
       return done && /\/publication\/[0-9a-f-]{36}\/success\b/.test(location.pathname) && !about() && !asks() && !footer('submit') ? line(document.querySelector('[data-test="success-page-confirmation"]') || done) : '';
     },
+    closed: () => !main() && /no longer (open|available|accepting)|job (ad )?(has )?expired/i.test(line(document.body).slice(0, 900)),
     refused: () => { const no = [...document.querySelectorAll('oc-validation-summary li,oc-validation-summary [data-test="validation-summary-message"],spl-toaster [role="alert"],oc-error-page')].filter((el) => shown(el) && line(el)); return no.map(line).join(' '); },
     stop: () => document.querySelector('iframe[src*="captcha-delivery.com"]') ? 'captcha' : [...document.querySelectorAll('iframe[src*="recaptcha"][src*="bframe"]')].some((frame) => frame.getBoundingClientRect().height > 100 && shown(frame)) ? 'captcha' : null
   };

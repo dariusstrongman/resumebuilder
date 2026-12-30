@@ -128,7 +128,7 @@
           const good = wrote.every(([label, value]) => input(label)?.value === value) && (!still || input('I currently work here').checked);
           const before = cards();
           const saved = good && tools.press(save()) && await tools.until(() => cards() !== before && !shown(save()) && cards().includes(head), 2500);
-          if (saved) report.filled.push({ key: item.name, label: item.ask, value: [...wrote.map(([, value]) => value), still ? 'current' : ''].filter(Boolean).join(', '), el, check: () => cards().includes(head) });
+          if (saved) report.filled.push({ label: item.ask, check: () => { const now = applySites.workable.extra(applySites.workable.form() || form).find((each) => each.name === item.name); return !!now && applySites.workable.value(now).includes(head); } });
           else { const cancel = el.querySelector('[data-ui="cancel-section"]'); if (shown(cancel)) { tools.press(cancel); await tools.until(() => !shown(cancel), 1200); } skip(`${item.ask}: ${head}`); }
         }
       }
@@ -136,10 +136,8 @@
     },
     submit: (form) => form?.querySelector?.('[data-ui="apply-button"]') || document.querySelector('[data-ui="apply-button"]'),
     // the thank-you takes the place of the form, on the same page
-    received: () => {
-      const text = line(document.querySelector('main,[role="main"]') || document.body);
-      return !document.querySelector(FORM) && !document.querySelector('[data-ui="apply-button"]') && /thank you/i.test(text) ? text.match(/[^.!]*thank you[!.]?\s*your application (has been|was) submitted[^.!]*[.!]?/i)?.[0].trim() || '' : '';
-    },
+    received: (text) => !document.querySelector(FORM) && !document.querySelector('[data-ui="apply-button"]') && text.match(/thank you[!.]?\s*your application (has been|was) submitted( successfully)?/i)?.[0] || '',
+    closed: () => !document.querySelector(FORM) && /no longer (available|open|accepting)|this job (has been|is) (closed|archived)/i.test(line(document.body).slice(0, 900)),
     refused: () => [...document.querySelectorAll('[role="alert"],[data-ui="form-error"],[data-ui="toast"]')].filter((el) => shown(el) && /issues? with your application|could not|couldn't|went wrong|required|failed/i.test(line(el))).map(line).join(' '),
     stop: () => [...document.querySelectorAll('[id^="turnstile-container"],iframe[src*="challenges.cloudflare.com"]')].some((el) => { const area = el.getBoundingClientRect(); return shown(el) && area.height > 30 && area.width > 100; }) ? 'captcha' : null
   };

@@ -88,10 +88,8 @@
       await wait(200);
     },
     submit: () => last(),
-    received: () => {
-      const words = line(document.querySelector('main,[role="main"]') || document.body).match(/thank you[.!]?\s*your application was submitted successfully[.!]?/i);
-      return words && !applySites.bamboohr.form() && !last() ? words[0] : '';
-    },
+    received: (text) => !applySites.bamboohr.form() && !last() && text.match(/thank you[.!]?\s*your application was submitted successfully/i)?.[0] || '',
+    closed: () => !applySites.bamboohr.form() && /no longer (available|open|accepting)|(has been|is) (closed|filled)/i.test(line(document.body).slice(0, 900)),
     refused: () => [...document.querySelectorAll('[role="alert"],[data-fabric-component="Banner"],[data-fabric-component="Toast"]')].filter((el) => shown(el) && /required|error|problem|robot|unable|missing/i.test(line(el))).map(line).join(' '),
     stop: () => [...document.querySelectorAll('iframe[src*="recaptcha"]')].some((frame) => { const area = frame.getBoundingClientRect(); return shown(frame) && area.width > 200 && area.height > 60 && !/size=invisible/.test(frame.src); }) ? 'captcha' : null
   };

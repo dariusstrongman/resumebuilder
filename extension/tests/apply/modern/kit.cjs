@@ -7,7 +7,7 @@ const read = (file, or) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file
 const site = (id, file) => path.join(__dirname, '../sites', id, file);
 function engine() {
   const own = fs.readFileSync(APPLY + '/fill.js', 'utf8');
-  if (/const MAY_SEND/.test(own)) return own;   // the patch is in
+  if (/async function look\(/.test(own)) return own;   // the patch is in
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-')), file = path.join(dir, 'fill.js');
   fs.writeFileSync(file, own);
   execFileSync('patch', ['-s', file, path.join(__dirname, 'engine.patch')]);
@@ -15,7 +15,7 @@ function engine() {
   fs.rmSync(dir, { recursive: true });
   return text;
 }
-const code = (id) => [fs.readFileSync(APPLY + '/person.js', 'utf8'), fs.readFileSync(`${APPLY}/sites/${id}.js`, 'utf8'), engine()];
+const code = (id) => [fs.readFileSync(APPLY + '/person.js', 'utf8'), fs.readFileSync(`${APPLY}/sites/${id}.js`, 'utf8'), engine(), ...['answers', 'proof', 'auto-submit'].map((file) => fs.readFileSync(`${APPLY}/${file}.js`, 'utf8'))];
 const bundle = (id) => require('esbuild').buildSync({ entryPoints: [site(id, 'render.jsx')], bundle: true, write: false, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } }).outputFiles[0].text;
 const lists = (id) => ({ ...read(path.join(__dirname, '../lists.json')), ...read(site(id, 'lists.json'), {}) });
 // a rebuilt form under its real-looking address. Nothing leaves the browser

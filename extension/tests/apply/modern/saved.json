@@ -2,132 +2,129 @@
  "answers": {
   "robin": [
    {
-    "question": "Are you legally authorized to work in the United States?",
+    "ask": "Are you legally authorized to work in the United States?",
     "answer": "Yes"
    },
    {
-    "question": "Are you currently legally authorized to work in the United States?",
+    "ask": "Are you currently legally authorized to work in the United States?",
     "answer": "Yes"
    },
    {
-    "question": "Will you now or in the future require visa sponsorship to work in the United States?",
+    "ask": "Will you now or in the future require visa sponsorship to work in the United States?",
     "answer": "No"
    },
    {
-    "question": "Will you now or will you in the future require employment visa sponsorship?",
+    "ask": "Will you now or will you in the future require employment visa sponsorship?",
     "answer": "No, I do not require sponsorship."
    },
    {
-    "question": "Are you willing to relocate?",
+    "ask": "Are you willing to relocate?",
     "answer": "No"
    },
    {
-    "question": "How did you hear about us?",
+    "ask": "How did you hear about us?",
     "answer": "Job board"
    },
    {
-    "question": "Are you a protected veteran? (definitions)",
+    "ask": "Are you a protected veteran? (definitions)",
     "answer": "No"
    },
    {
-    "question": "What is your gender?",
+    "ask": "What is your gender?",
     "answer": "Prefer not to answer"
    },
    {
-    "question": "Have you ever been convicted of a felony or any criminal offense?",
+    "ask": "Have you ever been convicted of a felony or any criminal offense?",
     "answer": "No"
    },
    {
-    "question": "What are your salary expectations?",
+    "ask": "What are your salary expectations?",
     "answer": "52000"
    },
    {
-    "question": "Salary expectation per year",
+    "ask": "Salary expectation per year",
     "answer": "52000"
    },
    {
-    "question": "Are you at least 18 years old?",
+    "ask": "Are you at least 18 years old?",
     "answer": "Yes"
    },
    {
-    "question": "What work set up are you open to?",
-    "answer": [
-     "Onsite",
-     "Hybrid"
-    ]
+    "ask": "What work set up are you open to?",
+    "answer": "Onsite; Hybrid"
    },
    {
-    "question": "Do you have a current driver's license?",
+    "ask": "Do you have a current driver's license?",
     "answer": "Yes"
    },
    {
-    "question": "Pronouns",
+    "ask": "Pronouns",
     "answer": "They/them"
    },
    {
-    "question": "What is your notice period?",
+    "ask": "What is your notice period?",
     "answer": "Two weeks"
    },
    {
-    "question": "Will you require sponsorship?",
+    "ask": "Will you require sponsorship?",
     "answer": "No"
    },
    {
-    "question": "Are you authorized to work in the United States without sponsorship?",
+    "ask": "Are you authorized to work in the United States without sponsorship?",
     "answer": "Yes"
    },
    {
-    "question": "What is your earliest potential start date?",
+    "ask": "What is your earliest potential start date?",
     "answer": "2027-02-01"
    },
    {
-    "question": "Do you own a reliable car?",
+    "ask": "Do you own a reliable car?",
     "answer": "Yes"
    },
    {
-    "question": "Are you authorized to work in the United States?",
+    "ask": "Are you authorized to work in the United States?",
     "answer": "Yes"
    },
    {
-    "question": "Are you 18 years of age or older?",
+    "ask": "Are you 18 years of age or older?",
     "answer": "Yes"
    },
    {
-    "question": "I have attached both a cover letter and resume.",
+    "ask": "I have attached both a cover letter and resume.",
     "answer": "Confirmed"
    },
    {
-    "question": "Gender",
+    "ask": "Gender",
     "answer": "Decline to answer"
    },
    {
-    "question": "Are you at least 18 years of age?",
+    "ask": "Are you at least 18 years of age?",
     "answer": "Yes"
    },
    {
-    "question": "Desired Pay",
+    "ask": "Desired Pay",
     "answer": "52000"
    }
   ],
   "devon": [
    {
-    "question": "Are you legally authorized to work in the United States?",
+    "ask": "Are you legally authorized to work in the United States?",
     "answer": "Maybe"
    },
    {
-    "question": "Will you now or in the future require sponsorship for employment visa status (e.g., H-1B visa status)?",
+    "ask": "Will you now or in the future require sponsorship for employment visa status (e.g., H-1B visa status)?",
     "answer": "No"
    },
    {
-    "question": "Are you willing to relocate?",
+    "ask": "Are you willing to relocate?",
     "answer": "Yes"
    },
    {
-    "question": "Have you ever worked for Harbor Co before?",
+    "ask": "Have you ever worked for Harbor Co before?",
     "answer": "No"
    },
    {
-    "question": "Do you require sponsorship to work in the United States?",
+    "ask": "Do you require sponsorship to work in the United States?",
     "answer": "No"
    }
   ],
@@ -174,10 +171,7 @@
     "4": "Yes"
    },
    "sr-08-questions": {
-    "5": [
-     "Onsite",
-     "Hybrid"
-    ],
+    "5": "Onsite; Hybrid",
     "6": "Yes"
    },
    "sr-09-questions": {
@@ -269,12 +263,22 @@
    }
   },
   "devon": {
+   "ashby-05": {
+    "20": "No"
+   },
+   "ashby-20": {
+    "17": "No"
+   },
    "sr-01-questions": {
     "1": "No"
    },
+   "sr-09-questions": {
+    "3": "No"
+   },
    "sr-11-questions": {
     "1": "No",
-    "4": "Yes"
+    "4": "Yes",
+    "6": "No"
    },
    "sr-12-questions": {
     "6": "Yes"
