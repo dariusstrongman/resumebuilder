@@ -931,14 +931,14 @@
       }
       function said(part, line, again) { part.line.hidden = !line; part.line.replaceChildren(); if (line) { part.line.append(el('span', '', line)); if (again) { var b = button('svr-link', 'Try again'); b.onclick = load; part.line.append(b); } } }
       function paint(name) {
-        var part = parts[name], letter = name === 'letter', pdf = details && details[letter ? 'cover_pdf_base64' : 'resume_pdf_base64'], text = letter ? letterOf(details) || letterOf(x.r) : textOf(details) || textOf(x.r), key = !details && !failed ? 'wait' : pdf ? 'pdf' : 'text';
+        var part = parts[name], letter = name === 'letter', pdf = details && details[letter ? 'cover_pdf_base64' : 'resume_pdf_base64'], text = letter ? letterOf(details) || letterOf(x.r) : textOf(details) || textOf(x.r), key = !details && !failed ? (text ? 'wait words' : 'wait') : pdf ? 'pdf' : 'text';
         if (part.drawn === key) return; part.drawn = key;
         function plain(line, again) {
           said(part, line, again); part.paper.__paperTurn = (part.paper.__paperTurn || 0) + 1;
           if (text) part.paper.replaceChildren(sheet(text, 0, letter)); else { part.paper.replaceChildren(); said(part, 'This ' + (letter ? 'letter' : 'resume') + ' did not load. It is still saved.', true); }
           part.paper.dataset.paper = 'words';
         }
-        if (key === 'wait') { said(part, ''); if (root.ATSPaper) root.ATSPaper.wait(part.paper, { text: '' }); return; }
+        if (!details && !failed) { said(part, ''); if (root.ATSPaper) root.ATSPaper.wait(part.paper, { text: text }); return; }      // the words at once, the real pages when the file is there
         if (key === 'text') return plain(failed ? 'The file did not load, so here is the text.' : 'This is the text of your ' + (letter ? 'letter' : 'resume') + '.', failed);
         if (!root.ATSPaper) return plain('This is the text of your ' + (letter ? 'letter' : 'resume') + '. The file itself is complete.');
         var mine = turn; said(part, '');
