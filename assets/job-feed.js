@@ -9,7 +9,7 @@
 (function (root) {
   'use strict';
   var PRO = 'Go Pro, $15 a month', PHONE = '(max-width:900px)', WRONG = {
-    title: 'Type the job title you want, like "store manager".', nowhere: 'Type your city and state, or a ZIP code. For jobs from home, pick "Remote only" below.', place: 'We could not find that place. Type a U.S. city and state, like "Dallas, TX", or a ZIP code.', pay: 'Type the pay as a number, or leave it empty.' };
+    title: 'Type the job title you want, like "store manager".', nowhere: 'Type your city and state, or a ZIP code. For jobs from home, pick "Only remote jobs" below.', place: 'We could not find that place. Type a U.S. city and state, like "Dallas, TX", or a ZIP code.', pay: 'Type the pay as a number, or leave it empty.' };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.append(arguments[i]); return p; }
   function button(cls, words, f) { var b = el('button', cls, words); b.type = 'button'; if (f) b.addEventListener('click', f); return b; }
@@ -96,7 +96,7 @@
       add(f, field('title', 'Job title', text(p.title, 'store manager', 120), 'More than one? Put a comma between them.'),
         add(el('div', 'jf-two'), field('place', 'City or ZIP code', place), field('miles', 'How far', pick([[10, '10 miles'], [25, '25 miles'], [50, '50 miles'], [100, '100 miles']], p.miles || 25))),
         add(el('div', 'jf-two'), field('pay', 'Lowest pay (optional)', amount, 'Most jobs do not list their pay. Those still show.'), field('pay_unit', 'Paid by the', pick([['year', 'Year'], ['hour', 'Hour']], p.pay_unit || 'year'))),
-        field('remote', 'Remote jobs', pick([['also', 'Show them too'], ['no', 'No remote jobs'], ['only', 'Only remote jobs']], p.remote || 'also')), towns);
+        field('remote', 'Remote jobs', pick([['also', 'Show them too'], ['no', 'No remote jobs'], ['only', 'Only remote jobs']], p.remote || 'no')), towns);
       var go = el('button', 'submit-btn', had ? 'Save and show jobs' : 'Show my jobs'), oops = el('p', 'jf-bad'); go.type = 'submit'; oops.hidden = true; oops.setAttribute('role', 'alert');
       add(f, oops, add(el('div', 'jf-acts'), go, had && button('jf-plain', 'Cancel', function () { editing = false; draw(); head.querySelector('.jf-change').focus(); })));
       add(f, had ? add(el('p', 'jf-hint jf-keeps', 'We keep this search for your next visit. '), button('jobs-more jobs-more--in', 'Clear my search', clear)) : el('p', 'jf-hint jf-keeps', 'We keep your search for your next visit. You can change or clear it here at any time.'));
