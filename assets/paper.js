@@ -3,9 +3,10 @@
                                                a plain card with an Open PDF button, never a redrawn copy in another style.
    ATSPaper.wait(host, { text, file, say })    the person's own resume on paper with a light moving down it. Only CSS moves, so it keeps moving
                                                while the page is busy. .say(words) changes the one line of text; .stop() ends the movement.
-   pdf.js is the copy the upload already uses, loaded only when a page is drawn. */
+   pdf.js is the copy the upload already uses, loaded only when a page is drawn. A page that takes no outside script (order.html) sets
+   window.ATSPaperBase to the same version kept in this repo. */
 (function (root) {
-  var BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', loading, number = 0;
+  var BASE = root.ATSPaperBase || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', loading, number = 0;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function reader() {
     if (root.pdfjsLib) return Promise.resolve(ready());
