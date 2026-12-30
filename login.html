@@ -61,7 +61,6 @@
                 <span class="submit-btn__label">Sign in</span>
             </button>
 
-            <div class="auth-msg" id="signinMsg" aria-live="polite"></div>
         </form>
 
         <form id="signupForm" class="auth-form" novalidate hidden>
@@ -86,14 +85,13 @@
                 <span class="submit-btn__label">Create account</span>
             </button>
 
-            <div class="auth-msg" id="signupMsg" aria-live="polite"></div>
         </form>
     </div>
 </main>
 <footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-config.js"></script>
-<script src="/assets/friendly-error.js"></script>
+<script src="/assets/need.js?v=20261230a"></script><script src="/assets/friendly-error.js"></script>
 <script src="/assets/email-check.js"></script>
 <script src="/assets/safe-next.js"></script>
 <script>
@@ -127,74 +125,78 @@
             var mode = b.dataset.mode;
             document.getElementById('signinForm').hidden = (mode !== 'signin');
             document.getElementById('signupForm').hidden = (mode !== 'signup');
-            clearMsg('signinMsg'); clearMsg('signupMsg');
+            clearAll();
         });
     });
 
-    function setMsg(id, text, isError) {
-        var el = document.getElementById(id);
-        el.textContent = text;
-        el.className = 'auth-msg ' + (isError ? 'auth-msg--error' : 'auth-msg--ok');
+    // PRESS_SAYS (12-30): a press always answers at the button (need.js). ask() waits 25 seconds at most and never throws.
+    function ask(work) {
+        return Promise.race([Promise.resolve().then(work), new Promise(function(_, no) { setTimeout(function() { no(new Error('timed out')); }, 25000); })])
+            .catch(function(err) { return { error: err || new Error('network') }; });
     }
-    function clearMsg(id) { document.getElementById(id).textContent = ''; }
+    function failed(btn, error, context, again) {
+        var ours = !error.status || error.status >= 500;   // our side or the connection: the same press may work now
+        ATSNeed.say(btn, ATSFriendlyError(error, context).replace(ours ? /(\.?\s*(Please )?try again| and try again)\.$/i : /$^/, '.') + ' ', { filled: function() { return true; }, retry: ours ? again : null });
+    }
+    function missing(btn, field, words, filled) { ATSNeed.say(btn, words, { fields: [field], filled: filled }); }
+    var signin = document.getElementById('signinForm'), signup = document.getElementById('signupForm');
+    var signinBtn = signin.querySelector('button[type="submit"]'), signupBtn = signup.querySelector('button[type="submit"]'), forgot = document.getElementById('forgotLink');
+    function clearAll() { [signinBtn, signupBtn, forgot].forEach(ATSNeed.clear); }
 
-    document.getElementById('signinForm').addEventListener('submit', async function(e) {
+    signin.addEventListener('submit', async function(e) {
         e.preventDefault();
-        clearMsg('signinMsg');
-        if (!window.ATSEmail.validateField(e.target.elements.email) || !e.target.reportValidity()) return;
-        var fd = new FormData(e.target);
-        var btn = e.target.querySelector('button[type="submit"]');
-        var label = btn.querySelector('.submit-btn__label');
-        btn.disabled = true; label.textContent = 'Signing in...';
-        var res = await sb.auth.signInWithPassword({
-            email: fd.get('email'),
-            password: fd.get('password') || ''
-        });
-        if (res.error) {
-            setMsg('signinMsg', ATSFriendlyError(res.error, 'signIn'), true);
-            btn.disabled = false; label.textContent = 'Sign in';
-        } else {
-            window.location.href = safeNext();
-        }
+        clearAll();
+        var pass = signin.elements.password;
+        if (!window.ATSEmail.validateField(signin.elements.email)) return;
+        if (!pass.value) return missing(signinBtn, pass, 'Add your password to sign in.', function() { return !!pass.value; });
+        var label = signinBtn.querySelector('.submit-btn__label');
+        signinBtn.disabled = true; label.textContent = 'Signing in...';
+        var res = await ask(function() { return sb.auth.signInWithPassword({ email: signin.elements.email.value, password: pass.value }); });
+        if (!res.error) { window.location.href = safeNext(); return; }
+        signinBtn.disabled = false; label.textContent = 'Sign in';
+        failed(signinBtn, res.error, 'signIn', function() { signin.requestSubmit(); });
     });
 
-    document.getElementById('signupForm').addEventListener('submit', async function(e) {
+    signup.addEventListener('submit', async function(e) {
         e.preventDefault();
-        clearMsg('signupMsg');
-        if (!window.ATSEmail.validateField(e.target.elements.email) || !e.target.reportValidity()) return;
-        var fd = new FormData(e.target);
-        var btn = e.target.querySelector('button[type="submit"]');
-        var label = btn.querySelector('.submit-btn__label');
-        btn.disabled = true; label.textContent = 'Creating account...';
-        var res = await sb.auth.signUp({
-            email: fd.get('email'),
-            password: fd.get('password') || '',
-            options: {
-                data: { display_name: (fd.get('name') || '').trim() },
-                emailRedirectTo: window.location.origin + safeNext()
-            }
+        clearAll();
+        var name = signup.elements.name, pass = signup.elements.password;
+        if (!name.value.trim()) return missing(signupBtn, name, 'Add your name first.', function() { return !!name.value.trim(); });
+        if (!window.ATSEmail.validateField(signup.elements.email)) return;
+        if (pass.value.length < 8) return missing(signupBtn, pass, 'Choose a password with at least 8 characters.', function() { return pass.value.length >= 8; });
+        var label = signupBtn.querySelector('.submit-btn__label');
+        signupBtn.disabled = true; label.textContent = 'Creating account...';
+        var res = await ask(function() {
+            return sb.auth.signUp({
+                email: signup.elements.email.value,
+                password: pass.value,
+                options: {
+                    data: { display_name: name.value.trim() },
+                    emailRedirectTo: window.location.origin + safeNext()
+                }
+            });
         });
+        if (!res.error && res.data && res.data.session) { window.location.href = safeNext(); return; }
         if (res.error) {
-            setMsg('signupMsg', ATSFriendlyError(res.error, 'signUp'), true);
-            btn.disabled = false; label.textContent = 'Create account';
-        } else if (res.data && res.data.session) {
-            window.location.href = safeNext();
+            signupBtn.disabled = false; label.textContent = 'Create account';
+            failed(signupBtn, res.error, 'signUp', function() { signup.requestSubmit(); });
         } else {
-            setMsg('signupMsg', 'Check your email to confirm your account, then sign in.', false);
             label.textContent = 'Account created';
+            ATSNeed.say(signupBtn, 'Check your email to confirm your account, then sign in.', { tone: 'ok' });
         }
     });
 
-    document.getElementById('forgotLink').addEventListener('click', async function() {
-        var emailInput = document.querySelector('#signinForm input[name="email"]');
-        clearMsg('signinMsg');
-        if (!window.ATSEmail.validateField(emailInput)) return;
-        var res = await sb.auth.resetPasswordForEmail(emailInput.value, {
-            redirectTo: window.location.origin + '/reset-password.html'
-        });
-        if (res.error) setMsg('signinMsg', ATSFriendlyError(res.error, 'resetLink'), true);
-        else setMsg('signinMsg', 'Reset link sent. Check your email.', false);
-    });
+    async function sendLink() {
+        var email = signin.elements.email;
+        clearAll();
+        if (!window.ATSEmail.validateField(email)) return;
+        forgot.disabled = true; forgot.textContent = 'Sending the link...';
+        var res = await ask(function() { return sb.auth.resetPasswordForEmail(email.value, { redirectTo: window.location.origin + '/reset-password.html' }); });
+        forgot.disabled = false; forgot.textContent = 'Forgot password?';
+        if (res.error) failed(forgot, res.error, 'resetLink', sendLink);
+        else ATSNeed.say(forgot, 'Reset link sent. Check your email.', { tone: 'ok' });
+    }
+    forgot.addEventListener('click', sendLink);
 })();
 </script>
 <script src="/assets/menubar.js" defer></script>
