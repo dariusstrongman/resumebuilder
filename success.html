@@ -474,7 +474,7 @@
         note.textContent = late; note.hidden = !late;
         if (!data.resume_pdf_base64 && !data.resume_docx_base64) document.getElementById('fileSub').hidden = true;      // no file: nothing to download, and nothing was sent
         // a paid order opened again asks the server again, so the PDF can be fetched here; when it comes by email there is nothing to press
-        if (!data.resume_pdf_base64 && !data.pdf_email && !isPromo) {
+        if (!data.resume_pdf_base64 && !data.pdf_email && !/email the PDF/.test(late) && !isPromo) {
             var retry = document.createElement('button'); retry.type = 'button'; retry.id = 'pdfRetry'; retry.className = 'grader-reset'; retry.textContent = 'Try again';
             retry.onclick = function() { retry.disabled = true; retry.textContent = 'Checking'; window.location.reload(); };
             note.append(' ', retry);

@@ -19,12 +19,13 @@ const CASES = {
   both: { ...base, resume_pdf_base64: PDF, resume_docx_base64: WORD }, 'both and a letter': { ...base, resume_pdf_base64: PDF, resume_docx_base64: WORD, cover_letter_text: 'Dear team, thank you.', cover_pdf_base64: PDF, cover_docx_base64: WORD },
   'word only, the server of today': { ...base, resume_docx_base64: WORD }, 'word only, empty field': { ...base, resume_pdf_base64: '', resume_docx_base64: WORD },
   'word only, by email': { ...base, resume_docx_base64: WORD, pdf_delayed: true, pdf_email: true, pdf_notice: COMING }, 'word only, not by email': { ...base, resume_docx_base64: WORD, pdf_delayed: true, pdf_email: false, pdf_notice: LATER },
+  'word only, by email, two names': { ...base, resume_docx_base64: WORD, pdf_delayed: true, pdf_notice: COMING },
   'word only and a letter': { ...base, resume_docx_base64: WORD, cover_letter_text: 'Dear team, thank you.', cover_pdf_base64: PDF, cover_docx_base64: WORD }, 'pdf only': { ...base, resume_pdf_base64: PDF }, neither: { ...base }
 };
-const NOTE = { 'word only, by email': COMING, neither: 'Your files aren\u2019t ready yet. All the words of your resume are on this page. Need the files? Write to contact@atshack.com.' };
+const NOTE = { 'word only, by email': COMING, 'word only, by email, two names': COMING, neither: 'Your files aren\u2019t ready yet. All the words of your resume are on this page. Need the files? Write to contact@atshack.com.' };
 async function run(type, width) {
   const b = await type.launch(), me = `${type.name()} ${width} `;
-  for (const [name, answer] of Object.entries(CASES)) for (const page of ['success', 'sheet', 'box']) {
+  for (const [name, answer] of Object.entries(structuredClone(CASES))) for (const page of ['success', 'sheet', 'box']) {
     const n = me + page + ', ' + name + ': ', c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, deviceScaleFactor: 2, timezoneId: 'America/Chicago' });
     let asked = 0; const outside = [], errs = [];
     await c.route('**/*', (r) => {
@@ -46,11 +47,11 @@ async function run(type, width) {
       const want = [answer.resume_pdf_base64 && 'download resume pdf', answer.resume_docx_base64 && 'download resume word', ...(page === 'box' ? [answer.cover_pdf_base64 && 'download cover letter pdf'] : [answer.cover_pdf_base64 && 'download letter pdf', answer.cover_docx_base64 && 'download letter word'])].filter(Boolean);
       ok(n + 'only the files that are there', JSON.stringify(got.links.map((x) => x[0])) === JSON.stringify(want) && got.links.every(([w, f]) => f.endsWith(/pdf/.test(w) ? '.pdf' : '.docx')), got.links); ok(n + 'no other button says PDF', !got.pdfWords.filter((x) => !(x === 'Open PDF' && (answer.resume_pdf_base64 || answer.cover_pdf_base64))).length, got.pdfWords);
       const note = answer.resume_pdf_base64 ? '' : NOTE[name] || LATER; ok(n + 'says so in plain words', note ? got.text.includes(note) : !/PDF can|PDF is taking|aren\u2019t ready/.test(got.text), got.text.slice(0, 400));
-      ok(n + 'an email is promised only when the server does', /email the PDF/.test(got.text) === !!answer.pdf_email); if (name === 'neither') ok(n + 'nothing to download, nothing sent', !/Download (?:below|your files)|sent to/i.test(page === 'box' ? '' : got.text), got.text.slice(0, 300));
+      ok(n + 'an email is promised only when the server does', /email the PDF/.test(got.text) === (answer.pdf_notice === COMING)); if (name === 'neither') ok(n + 'nothing to download, nothing sent', !/Download (?:below|your files)|sent to/i.test(page === 'box' ? '' : got.text), got.text.slice(0, 300));
       if (!answer.resume_pdf_base64) { const last = TEXT.replace(/\*\*|\t/g, ' ').trim().split('\n').pop().replace(/^[-*]\s*/, '').replace(/\s+/g, ' ').trim().slice(0, 40); ok(n + 'the whole resume can be read', got.text.includes(last) && !/no preview/.test(got.text), [last, got.text.slice(-200)]); }
       ok(n + 'nothing wider than the screen', got.wide <= 1, got.wide); if (page === 'success' && answer.resume_docx_base64) ok(n + 'the first file is the main button', !/--light/.test(got.first), got.first);
-      if (page === 'success' && answer.resume_docx_base64 && !answer.resume_pdf_base64) { const r = await p.locator('#pdfRetry').count(); ok(n + 'Try again only when it does not come by email', r === (answer.pdf_email ? 0 : 1), r); }
-      if (SHOTS && type.name() === 'chromium' && (/^word only, (by|the)/.test(name) || name === 'neither')) await p.screenshot({ path: join(SHOTS, `${width}-${page}-${name.replace(/[ ,]+/g, '-')}.png`) });
+      if (page === 'success' && answer.resume_docx_base64 && !answer.resume_pdf_base64) { const r = await p.locator('#pdfRetry').count(); ok(n + 'Try again only when it does not come by email', r === (answer.pdf_notice === COMING ? 0 : 1), r); }
+      if (SHOTS && type.name() === 'chromium' && (/^word only, (by email$|the)/.test(name) || name === 'neither')) await p.screenshot({ path: join(SHOTS, `${width}-${page}-${name.replace(/[ ,]+/g, '-')}.png`) });
       if (page === 'success' && name === 'word only, not by email') { const before = asked; answer.resume_pdf_base64 = PDF; await p.click('#pdfRetry'); await p.waitForSelector('#downloadBtns a[download$=".pdf"]', { timeout: 15000 }); delete answer.resume_pdf_base64; ok(n + 'Try again brings the PDF', asked === before + 1 && await p.locator('#pdfNote').isHidden(), asked); }
       ok(n + 'no print, no window, no order, no Stripe', !outside.length && !(await p.evaluate(() => window.__printed)), outside); ok(n + 'no script errors', !errs.filter((e) => !/supabase/i.test(e)).length, errs);
     } catch (e) { ok(n + 'finished', false, String(e.message)); }
