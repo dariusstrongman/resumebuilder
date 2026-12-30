@@ -108,7 +108,8 @@ refresh() {  # waits for the end and shows it
   local ok=0 u=job-feed-refresh.service; case "$(systemctl is-active $u)" in activating|active) [ "$(systemctl show -p SubState --value $u)" = auto-restart ] || die "a refresh is running";; esac
   systemctl stop $u 2>/dev/null || true; systemctl reset-failed $u 2>/dev/null || true
   echo "${1:-run}" | install -m 644 -o job-feed-load -g job-feed-load /dev/stdin $SRV/state/now
-  systemctl start $u || ok=1; cat $SRV/state/refresh.json; echo; return $ok
+  mind /run/job-feed-mind-refresh.txt & local m=$!
+  systemctl start $u || ok=1; kill $m 2>/dev/null || true; cat $SRV/state/refresh.json; echo; return $ok
 }
 # After a hard stop of Postgres in the middle of a load, the unfinished table's files (up to 3 GB) stay on the disk and no table knows them. Postgres never
 # cleans these. Taken away here: numbered files of this database that no table has, older than 10 minutes, and only while no load is running.

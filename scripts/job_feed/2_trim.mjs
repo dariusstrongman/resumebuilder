@@ -6,6 +6,7 @@ import { existsSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { lines, writer } from './lines.mjs';
 import { fast } from './fast.mjs';
+import { find } from './twins.mjs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import '../../supabase/functions/_shared/job-feed/stub.mjs';
@@ -64,7 +65,8 @@ async function all() {
 }
 // the parts become one file; they go only when it is whole, so this step alone can be done again (--join)
 async function together() {
+  const each = async function* () { for (let i = 0; i < PARTS; i++) yield* lines(`${DIR}/jobs-${i}${END}`); }, twin = await find(each), why = {}; for (const w of twin.values()) why[w] = (why[w] || 0) + 1; console.log('twins taken out:', JSON.stringify({ all: twin.size, ...why }));
   const ids = new Set(), o = writer(DIR + '/jobs.part', PACK);
-  for (let i = 0; i < PARTS; i++) for await (const l of lines(`${DIR}/jobs-${i}${END}`)) { const id = +/^\{"id":(\d+)/.exec(l)[1]; if (ids.has(id)) continue; ids.add(id); await o.put(l); }
+  for (let i = 0; i < PARTS; i++) for await (const l of lines(`${DIR}/jobs-${i}${END}`)) { const id = +/^\{"id":(\d+)/.exec(l)[1]; if (ids.has(id) || twin.has(id)) continue; ids.add(id); await o.put(l); }
   await o.end(); renameSync(DIR + '/jobs.part', DIR + '/jobs' + END); for (let i = 0; i < PARTS; i++) unlinkSync(`${DIR}/jobs-${i}${END}`); return ids;
 }

@@ -13,6 +13,7 @@ const CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v.toLowe
 const ON_SITE = new Set(['nursing-assistant', 'medical-assistant', 'caregiver', 'licensed-practical-nurse', 'registered-nurse', 'pharmacy-technician', 'store-manager', 'retail-supervisor', 'retail-associate', 'forklift-operator', 'warehouse-manager', 'warehouse-worker', 'truck-driver', 'electrician', 'construction-manager']);
 const SAYS_REMOTE = /\b(remote|work (from|at) home|wfh|virtual|tele(health|phonic|work|commute|triage))\b/i;
 const NO_COMPANY = /^(internal job board|(internal )?(careers?|jobs?)( (site|page|board|portal))?|company( name)?|n\/?a|unknown|test( company)?)$/i;      // the name of a page, not of an employer: the same jobs also come under the real one
+const STAFF_ONLY = /^https:\/\/(job-)?boards(\.eu)?\.greenhouse\.io\/internal|\/(internal[-_]?(jobs?|careers?|applicants?)[-_a-z]*|careers?[-_]internal)(\/|$)/i;      // a board for the employer's own staff
 const NEVER = /(^|\.)(linkedin|indeed|ziprecruiter|glassdoor)\.[a-z.]+$/i;
 const UNIT = { YEAR: 'year', YEARLY: 'year', ANNUAL: 'year', HOUR: 'hour', HOURLY: 'hour', DAY: 'day', WEEK: 'week', MONTH: 'month' };
 const FAIR = { hour: [7, 500], day: [50, 4000], week: [200, 20000], month: [800, 80000], year: [12000, 1500000] };   // outside: a typing mistake or a placeholder
@@ -114,7 +115,7 @@ export function facts(title, text, type) {
 /** One row of the Stapply dataset. null: not good enough to show. */
 export function fromStapply(x, { towns, read, known, before = () => null, now = Date.now() }) {
   const title = str(x.title).slice(0, 160), company = str(x.company).slice(0, 120), url = link(x.apply_url) || link(x.url);
-  if (title.length < 3 || !/[a-z]/i.test(title) || !company || NO_COMPANY.test(company) || !url || !x.global_id) return null;
+  if (title.length < 3 || !/[a-z]/i.test(title) || !company || NO_COMPANY.test(company) || !url || STAFF_ONLY.test(url) || !x.global_id) return null;
   const id = hash(x.global_id, 13), old = before(id), fam = old ? old.family : family(title, x.body || '');
   const at = placeOf(x.location, towns), remote = /\bremote\b/i.test(x.location || '') || (x.is_remote === true && (!ON_SITE.has(fam) || SAYS_REMOTE.test(title)));
   if (at.lat === null && !remote) return null;                                   // no place we can measure a distance to
