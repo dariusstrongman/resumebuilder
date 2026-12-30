@@ -53,14 +53,16 @@ with sync_playwright() as p:
             g=page(); g.goto(B+path); g.evaluate("([r,k])=>sessionStorage.setItem(k,JSON.stringify(r))",[dict(F,resume_text=T,file_names=fn('Zoe-Muller')),'x']); g.wait_for_timeout(600)
             g.evaluate("""async r=>{const m=await import('/assets/tailor-progress.js');const p=m.showWorkspaceProgress({resume:r.resume_text,job_posting:'job',include_cover_letter:true,user_email:'a@example.com'});p.done(r)}""",dict(F,resume_text=T,file_names=fn('Zoe-Muller'))); g.wait_for_timeout(2500); eq(f'{w} result on {path}',names(g,'a.tp-download'),want('Zoe-Muller'))
         g=page(lambda body:dict(F,id=body.get('resume_id'),resume_text=next((x['tailored_resume_text'] for x in ROWS if x['id']==body.get('resume_id')),'')) if body.get('mode')=='get_resume' else {'ok':True})
-        g.goto(B+'/account.html'); g.wait_for_timeout(2500); n=g.locator('[data-resume-id] [data-action=open]').count(); print('   account rows',n,g.url,g.errs[:2])
+        g.goto(B+'/account.html#resumes'); g.wait_for_timeout(2500); print('   account rows',g.locator('.svr-row').count(),g.url,g.errs[:2])
         for i,exp in(('r1','Zoe-Muller'),('r2','Jose-De-La-Cruz'),('r3',None),('r4',None)):
             try:
-                g.evaluate("i=>document.querySelector(`[data-resume-id=\"${i}\"] [data-action=open]`).click()",i); g.wait_for_timeout(900)
-                got=names(g,'.modal__downloads a[download]'); 
-                if i=='r4': print('   html in the name line ->',got[0], 'script ran:',g.evaluate('window.__pwn||false')); eq(f'{w} account {i} safe',all(x.replace('-','').replace('.','').isalnum() for x in got) and not g.evaluate('window.__pwn||false'),True)
+                row=g.locator('.svr-row',has_text='Saved '+i); got=[]
+                for f in('pdf','docx','letter-pdf','letter-docx'):
+                    if f[0]=='l': row.locator('[data-act=menu]').click(timeout=4000)
+                    with g.expect_download() as d: row.locator(f'[data-act=download][data-format={f}]').click(timeout=4000)
+                    got.append(d.value.suggested_filename); g.wait_for_timeout(120)
+                if i=='r4': eq(f'{w} account {i} safe',all(x.replace('-','').replace('.','').isalnum() for x in got) and not g.evaluate('window.__pwn||false'),True)
                 else: eq(f'{w} account {i}',got,want(exp) if exp else ['Resume.pdf','Resume.docx','Cover-Letter.pdf','Cover-Letter.docx'])
-                eq(f'{w} account {i}: no redrawn copy of the resume',(g.locator('.resume-preview').count(),g.locator('#savedPaper[data-paper]').count()),(0,1)); g.keyboard.press('Escape'); g.wait_for_timeout(300)
             except Exception as e: bad+=1; print('FAIL',w,i,str(e)[:200])
     b.close()
 print('BAD',bad); sys.exit(1 if bad else 0)

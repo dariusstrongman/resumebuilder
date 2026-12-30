@@ -1060,7 +1060,7 @@
         // the one plan line, in the band
         var packLeft = totalCredits + ' of ' + packTotalUses + ' pack uses left';
         document.getElementById('planLine').textContent = planFailed ? 'We could not load your plan.'
-            : isPro ? proLeft + ' of 50 tailorings left' + (renew ? ' · Resets ' + renew : '') + (hasPack ? ' · ' + packLeft : '')
+            : isPro ? proLeft + ' of 50 tailorings left' + (hasPack ? ' · ' + packLeft : '')
             : hasPack ? packName + ' · ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Pay as you go · $1 per tailoring';
         if (jobsPage) jobsPage.draw();
     }
@@ -1092,7 +1092,7 @@
             (r.data || []).forEach(function(x) { words[x.id] = x.tailored_resume_text || ''; letterWords[x.id] = x.cover_letter_text || ''; if (letterWords[x.id].trim()) letters[x.id] = true; });
         }
     }
-    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: r.id in builderNames ? false : undefined }); }
+    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: r.id in builderNames && (r.title || '').trim() === String(builderNames[r.id] || '').trim() ? false : undefined }); }
 
     // The files are made fresh each time: a stored link stops working after 30 days (12-29).
     var filesOf = {};
@@ -1126,7 +1126,7 @@
                 rename: async function(id, name) {
                     var r = await sb.from('resumes').update({ title: name }).eq('id', id).eq('user_id', user.id).select('id');
                     if (r.error || !(r.data && r.data.length)) return { error: r.error || 'not saved' };
-                    var row = store.find(id); if (row) row.title = name; delete builderNames[id]; if (jobsPage) jobsPage.refresh();
+                    var row = store.find(id); if (row) row.title = name; if (jobsPage) jobsPage.refresh();
                 },
                 remove: async function(ids) { var a = await store.remove(ids); await jobStore.reload().catch(function() {}); return a; },
                 restore: async function(a) { var b = await store.restore(a.backup, a.links); await jobStore.reload().catch(function() {}); return b; },
@@ -1255,7 +1255,7 @@
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
         hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
         price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ', $1'; },
-        cost: function() { return planFailed ? '' : isPro && proLeft > 0 ? proLeft + ' of 50 left on Pro' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; },
+        cost: function() { return planFailed ? '' : isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; },
         tailor: startTailor, show: showResume, download: downloadFile, edit: editResume, plan: function() { window.location.hash = '#plan'; }, fmtDate: fmtDate, say: say,
         steps: { on: stepsOn, draw: paintSteps }
     });

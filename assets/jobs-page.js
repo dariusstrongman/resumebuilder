@@ -65,6 +65,7 @@
     // ================================================================ what needs doing today
     var todayPart = $('todayPart'), todayList = $('todayList'), asks = [];
     function dueWords(j, d, brief) {
+      if (brief && d.kind === 'interview' && j.stage === 'interview') return d.days ? 'Tomorrow' : 'Today';
       if (d.kind === 'interview') { var t = !brief && j.interview_at.length > 10 ? ' at ' + M.moment(j.interview_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ') : ''; return (d.days ? 'Interview tomorrow' : 'Interview today') + t; }
       if (d.kind === 'thank') return 'Send a thank-you note';
       return d.days ? 'Follow up, ' + (d.days === -1 ? '1 day' : -d.days + ' days') + ' late' : 'Follow up today';
