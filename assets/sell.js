@@ -1,6 +1,6 @@
 /* sell.js (12-30): the offers around an order. One switch per offer; nothing here decides a price or a deadline, the server does. */
 (function () {
-  var ON = { deal: true, choice: true };
+  var ON = { deal: true, choice: true, third: true };
   var TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function count(step, offer, more) { if (window.ATSAnalytics) ATSAnalytics.track('sell_' + step, Object.assign({ offer: offer }, more || {})); }
   function spots(used, light) {
@@ -35,7 +35,42 @@
     box.hidden = false; count('shown', 'deal');
     return true;
   }
-  window.ATSSell = { on: ON, deal: deal, spots: spots, count: count, when: when };
+  /* Pro needs an account: signed in goes to Stripe, everyone else signs in first and the account page opens the checkout */
+  async function startPro(source) {
+    var saved = null, plan = 'pro_monthly';
+    try { saved = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); saved = saved && (saved.currentSession || saved); } catch (e) {}
+    if (!saved || !saved.access_token) return location.assign('/login.html?next=' + encodeURIComponent('/account.html?intent=' + plan));
+    if (!saved.user || !saved.user.id || !(saved.expires_at * 1000 > Date.now() + 30000)) return location.assign('/account.html?intent=' + plan);
+    var res = await fetch('https://n8n.stromation.com/webhook/resume-tailor', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'create_subscription', plan: plan, user_id: saved.user.id, user_email: saved.user.email, site_url: location.origin, access_token: saved.access_token }) });
+    var out = await res.json().catch(function () { return {}; });
+    if (!out.payment_url) throw new Error(out.error || 'Checkout did not open. Nothing was charged. Try again.');
+    if (window.ATSAnalytics) ATSAnalytics.track('begin_checkout', { tool: 'pro', plan: plan, source: source || 'checkout_choice' });
+    location.assign(out.payment_url);
+  }
+  /* third: this person's third single in 7 days, as the server counted it. Pro first, the pack beside it. One offer on the page. */
+  function third(box, offer, buyPack) {
+    if (!box || !ON.third || !offer || !(offer.bought >= 3)) return false;
+    box.className = 'offer'; box.dataset.sell = 'third'; box.setAttribute('aria-labelledby', 'thirdTitle');
+    box.innerHTML = '<div><h2 id="thirdTitle">You’ve bought ' + Number(offer.bought) + ' this week.</h2>'
+      + '<p class="offer__lead">Pro is 50 tailored resumes a month, letters included, plus every job email.</p></div>'
+      + '<div class="offer__buy"><p class="offer__price"><b>$15</b><span><strong>a month</strong>$0.30 each</span></p>'
+      + '<button type="button" class="offer__btn" data-pay>Get Pro for $15 a month</button>'
+      + '<button type="button" class="offer__btn offer__btn--line" data-pay>Or 10 resumes, $5 once</button>'
+      + '<p class="offer__err" role="alert" hidden></p><p class="offer__pay">Pro renews each month. Cancel anytime. The 10-pack never renews.</p></div>';
+    var buttons = box.querySelectorAll('button'), error = box.querySelector('.offer__err');
+    [function () { return startPro('third_single'); }, buyPack].forEach(function (go, i) {
+      buttons[i].addEventListener('click', function () {
+        buttons[0].disabled = buttons[1].disabled = true; error.hidden = true; count('click', 'third', { choice: i ? 'pack' : 'pro' });
+        Promise.resolve(go()).catch(function (e) {
+          error.textContent = (e && e.message) || 'Checkout did not open. Nothing was charged. Try again.'; error.hidden = false; buttons[0].disabled = buttons[1].disabled = false;
+        });
+      });
+    });
+    box.hidden = false; count('shown', 'third');
+    return true;
+  }
+  window.ATSSell = { on: ON, deal: deal, third: third, startPro: startPro, spots: spots, count: count, when: when };
 })();
 /* choice: how many resumes. On /tailor/ the three tiles; on the checkout page behind it (tailor.html) the choice made there, with a way back to one.
    Single stays chosen until the person taps another one, and a choice is carried one step only: a reload starts at single again. */
@@ -54,19 +89,6 @@
   ATSSell.price = function () { var p = ATSSell.pick(); return LABEL[p] ? LABEL[p][2] : ''; };
   ATSSell.label = function (cleanup) { var p = ATSSell.pick(); return LABEL[p] ? LABEL[p][cleanup ? 1 : 0] : ''; };
   ATSSell.carry = function () { try { if (ATSSell.pick() === 'pack') sessionStorage.setItem(CARRY, 'pack'); else sessionStorage.removeItem(CARRY); } catch (e) {} };
-  /* Pro needs an account: signed in goes to Stripe, everyone else signs in first and the account page opens the checkout */
-  ATSSell.startPro = async function () {
-    var saved = null, plan = 'pro_monthly';
-    try { saved = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); saved = saved && (saved.currentSession || saved); } catch (e) {}
-    if (!saved || !saved.access_token) return location.assign('/login.html?next=' + encodeURIComponent('/account.html?intent=' + plan));
-    if (!saved.user || !saved.user.id || !(saved.expires_at * 1000 > Date.now() + 30000)) return location.assign('/account.html?intent=' + plan);
-    var res = await fetch('https://n8n.stromation.com/webhook/resume-tailor', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'create_subscription', plan: plan, user_id: saved.user.id, user_email: saved.user.email, site_url: location.origin, access_token: saved.access_token }) });
-    var out = await res.json().catch(function () { return {}; });
-    if (!out.payment_url) throw new Error(out.error || 'Checkout did not open. Nothing was charged. Try again.');
-    if (window.ATSAnalytics) ATSAnalytics.track('begin_checkout', { tool: 'pro', plan: plan, source: 'checkout_choice' });
-    location.assign(out.payment_url);
-  };
   if (!box) {   // the checkout page: what was chosen, and one press back to a single
     var line = document.createElement('p'), back = document.createElement('button');
     line.className = 'buy__note'; line.textContent = 'You chose 10 resumes: this one + 9 more, letters included. ';

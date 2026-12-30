@@ -429,8 +429,9 @@
         }
         wireUpsell();
         // ONE_OFFER: 9 more for $4 while this order's deal runs; Pro stands there only when there is no deal
-        dealAnswer.then(function(deal) {
-            if (window.ATSSell && ATSSell.deal(document.getElementById('dealOffer'), deal, buyDeal)) document.getElementById('successUpsell').hidden = true;
+        dealAnswer.then(function(answer) {
+            var box = document.getElementById('dealOffer');
+            if (window.ATSSell && answer && (ATSSell.third(box, answer.pro, buyPack) || ATSSell.deal(box, answer.deal, buyDeal))) document.getElementById('successUpsell').hidden = true;
         });
         var another = document.querySelector('#anotherResume .submit-btn__label');
         if (another && resumeTool === 'cleanup') another.textContent = 'Clean up another resume';
@@ -571,7 +572,7 @@
             document.querySelector('#pack .pack-code-label').textContent = 'Your code for 9 resumes';
             document.querySelector('#pack a.submit-btn .submit-btn__label').textContent = 'Tailor my next resume';
             document.querySelectorAll('#pack .success-upsell').forEach(function(n) { n.hidden = true; });   // they just bought: no second offer
-            if (params.get('letter') === '1') document.querySelector('#pack .success-sub').insertAdjacentHTML('afterend', '<p class="success-sub"><strong>The cover letter for your first job</strong> comes by email in about 10 minutes.</p>');
+            if (params.get('letter') === '1') document.querySelector('#pack .success-sub').insertAdjacentHTML('afterend', '<p class="success-sub"><strong>The cover letter for your first job</strong> comes soon, by email.</p>');
         }
         window.ATSAnalytics?.trackPurchase(sessionId, 'pack', more ? 4.00 : 5.00, more ? 'resume_deal_9' : 'resume_pack_10', more ? '9 more resumes' : '10-pack code');
         var btn = document.getElementById('packCopyBtn');
@@ -628,13 +629,15 @@
     // asked while the resume is being written, so the card is there when the result is. No answer in time = no offer, never an error.
     var dealAnswer = isPromo || isPack || !sessionId ? Promise.resolve(null) : fetch('https://n8n.stromation.com/webhook/resume-tailor', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'pack_status', deal_session: sessionId })
-    }).then(function(r) { return r.json(); }).then(function(a) { return a.deal || null; }).catch(function() { return null; });
+    }).then(function(r) { return r.json(); }).then(function(a) { return a; }).catch(function() { return null; });
 
     // DEAL: the server checks that this order's deal still runs and makes the $4 checkout; this page only opens it
-    async function buyDeal() {
+    function buyDeal() { return openCheckout({ mode: 'buy_pack', deal_session: sessionId }); }
+    function buyPack() { var auth = readAuth(); return openCheckout({ mode: 'buy_pack', access_token: auth ? auth.access_token : '', site_url: window.location.origin }); }
+    async function openCheckout(order) {
         var res = await fetch('https://n8n.stromation.com/webhook/resume-tailor', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mode: 'buy_pack', deal_session: sessionId })
+            body: JSON.stringify(order)
         });
         var out = await res.json().catch(function() { return {}; });
         if (!out.payment_url) throw new Error(out.error || '');

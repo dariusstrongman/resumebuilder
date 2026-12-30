@@ -8,6 +8,8 @@
 .offer__buy{display:grid;gap:10px}
 .offer__btn{width:100%;min-height:56px;border:0;border-radius:var(--r-md);background:var(--act);color:var(--act-ink);font:750 18px/1.1 var(--f-text);cursor:pointer;box-shadow:0 14px 28px -14px rgba(255,181,71,.8);transition:box-shadow .2s ease,filter .2s ease}
 .offer__btn:hover{filter:brightness(1.04);box-shadow:0 18px 32px -14px rgba(255,181,71,.95)}
+.offer__btn--line{min-height:48px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:16px;box-shadow:none}
+.offer__btn--line:hover{border-color:#fff;box-shadow:none}
 .offer__btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .offer__btn:disabled{cursor:wait;filter:saturate(.6)}
 .offer__price{display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.35;color:rgba(255,255,255,.84)}
