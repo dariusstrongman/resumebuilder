@@ -149,7 +149,7 @@ No. You upload your resume, paste the posting, pay $1 once, and get the PDF and 
 
 ##### What happens to my resume if I do not have an account?
 
-After a free check we do not keep it. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. On the $1 path it is kept for 7 days so you can download it again, then deleted.
+After a free check we do not keep it. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. On the $1 path it is kept for 7 days so you can download it again, then deleted. If you are signed in, a copy stays in your account until you delete it.
 
 ##### Will you email me if I only use the free check?
 
@@ -2805,7 +2805,7 @@ PDF, Word (.docx), or pasted plain text. PDFs need to be text-based, not scanned
 
 ##### What happens to my data?
 
-On the $1 path, your resume is kept for 7 days so you can download it again, then deleted. Pro saves your tailored resumes to your dashboard so you can rename, download or delete them later. We do not sell data and do not run ad targeting.
+On the $1 path, your resume is kept for 7 days so you can download it again, then deleted. If you are signed in, a copy stays in your account until you delete it. Pro saves your tailored resumes to your dashboard so you can rename, download or delete them later. We do not sell data and do not run ad targeting.
 
 ##### How do I delete my account?
 
@@ -3797,7 +3797,7 @@ Signed out
 
 - DeliveredA PDF and a Word file, emailed to you.
 
-- After deliveryKept for 7 days so you can download it again, then deleted.
+- After deliveryKept for 7 days so you can download it again, then deleted. If you are signed in, a copy stays in your account until you delete it.
 
 #### Pro, or signed in
 
@@ -3879,7 +3879,7 @@ Your file, your data.
 
 ##### What happens to my data?
 
-On the $1 path, your resume is kept for 7 days so you can download it again, then deleted. Pro saves your tailored resumes to your dashboard so you can rename, download or delete them later. We do not sell data and do not run ad targeting. Full details are in the Privacy Policy. A resume you grade free is not kept. Every time limit, in one list.
+On the $1 path, your resume is kept for 7 days so you can download it again, then deleted. If you are signed in, a copy stays in your account until you delete it. Pro saves your tailored resumes to your dashboard so you can rename, download or delete them later. We do not sell data and do not run ad targeting. Full details are in the Privacy Policy. A resume you grade free is not kept. Every time limit, in one list.
 
 ##### Is my resume used to train AI models?
 
@@ -3947,7 +3947,7 @@ A single charge, with no recurring billing and no auto-renew. A matching cover l
 
 In about 60 seconds. The PDF goes to the employer. The Word file is yours to keep editing in Word, Google Docs or LibreOffice. Review both before you apply.
 
-- On the $1 path your resume is kept for 7 days so you can download it again, then deleted
+- On the $1 path your resume is kept for 7 days so you can download it again, then deleted, unless you are signed in: then a copy stays in your account
 
 ### Four things you decide on the form.
 
@@ -15559,7 +15559,7 @@ Upplai’s way gives you more control. Ours takes fewer steps. Read the result l
 
 Upplai keeps your information while your account is active. It says it deletes it within 30 days if you ask to close the account, and that its providers may not train on your data. That is in its terms, checked December 30, 2026.
 
-ATSHack keeps files from a one-time order for 7 days, then deletes them. We do not use your resume to train any model. If you want a place that stores every version, Upplai or our Pro plan suits you better.
+ATSHack keeps files from a one-time order for 7 days, then deletes them. If you are signed in, a copy stays in your account until you delete it. We do not use your resume to train any model. If you want a place that stores every version, Upplai or our Pro plan suits you better.
 
 ### Which one should you pick?
 
