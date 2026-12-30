@@ -1,0 +1,22 @@
+{
+"ashby-01": ["leave", "leave", "leave", "email", "phone", "cityState", "recentCompany", "school", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "linkedin", "resumeFile"],
+"ashby-02": ["leave", "leave", "email", "phone", "resumeFile", "cityState", "leave", "leave", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-03": ["full", "email", "phone", "leave", "leave"],
+"ashby-04": ["resumeFile", "full", "email", "phone", "cityState", "leave", "recentCompany", "linkedin", "github", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-05": ["full", "email", "phone", "cityState", "leave", "degree", "field", "leave", "linkedin", "resumeFile", "letterFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-06": ["leave", "leave", "leave", "email", "resumeFile", "phone", "linkedin", "leave", "cityState", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-07": ["full", "email", "phone", "cityState", "resumeFile", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-08": ["full", "email", "phone", "resumeFile", "cityState", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-09": ["full", "email", "resumeFile", "leave", "country", "leave", "leave", "leave", "github", "linkedin", "leave", "leave", "leave"],
+"ashby-10": ["full", "email", "resumeFile", "linkedin", "leave", "leave", "leave", "leave", "leave"],
+"ashby-11": ["leave", "leave", "email", "phone", "resumeFile", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-12": ["leave", "email", "resumeFile", "cityState", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-13": ["full", "email", "phone", "resumeFile", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-14": ["full", "email", "resumeFile", "phone", "letterFile", "linkedin", "website", "leave", "leave", "leave", "cityState", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-15": ["full", "email", "resumeFile", "phone", "cityState", "letterFile", "linkedin", "website", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-16": ["full", "email", "resumeFile", "phone", "cityState", "leave", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-17": ["full", "email", "resumeFile", "linkedin", "phone", "recentCompany", "recentTitle", "cityState", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-18": ["leave", "leave", "leave", "leave", "email", "phone", "resumeFile", "leave", "leave", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-19": ["leave", "leave", "phone", "email", "resumeFile", "letterFile", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave"],
+"ashby-20": ["full", "email", "phone", "resumeFile", "leave", "linkedin", "leave", "github", "cityState", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"]
+}
