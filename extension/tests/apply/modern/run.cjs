@@ -4,6 +4,10 @@
 // right: what a careful person would put. empty: known, but left to the person. wrong: anything else we put there. yours: rightly left to the person.
 const { chromium } = require('playwright');
 const { read, site, code, bundle, lists, open } = require('./kit.cjs');
+// what a saved answer in saved.json also says, written by hand for every wording on these forms. Anything else that goes in under "leave" is wrong
+const CARRIED = { devon: { 'Are you willing to relocate for this position?': 'Yes' }, robin: { 'Are you willing to relocate for this position?': 'No', 'Are you authorized to work in the U.S.?': 'Yes', 'Are you authorized to work in the US?': 'Yes', 'Are you legally authorized to work in the US?': 'Yes',
+  'Are you currently authorized to work lawfully in the United States?': 'Yes', "Do you have a valid Driver's License?": 'Yes', "Do you have a valid driver's license?": 'Yes', 'Do you have a valid drivers license?': 'Yes', 'Will you now or in the future require sponsorship to work in the US?': 'No',
+  'Do you now, or will you in the future, need sponsorship from an employer in order to obtain, extend or renew your authorization to work in the US?': 'No', 'This position requires candidates to be 18 years of age or older. Do you meet this requirement?': 'Yes' } };
 const people = require('../people.cjs'), saved = read(__dirname + '/saved.json'), history = read(__dirname + '/history.json');
 const id = process.argv[2], flag = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.split('=')[1].split(',');
 const only = process.argv.slice(3).filter((arg) => !arg.startsWith('--')), LIST = process.argv.includes('--list');
@@ -65,6 +69,8 @@ const MODES = { plain: {}, slow: { slow: 900, late: 1200 }, redraw: { redraw: [9
           if (!now.length) return miss('saved', field.label);
           return now.length === goal.length && now.every((each, n) => same(each, goal[n]) || (/^[\d,.]+$/.test(each) && each.replace(/,/g, '') === goal[n])) ? sum.right++ : bad(`[${field.label}] (saved) got ${JSON.stringify(value)}`);
         }
+        const other = kind === 'leave' && value && CARRIED[who]?.[field.label.replace(/[*\u2731]/g, '').trim()];   // one saved answer, asked again in other words
+        if (other) return same(value, other) ? sum.right++ : bad(`[${field.label}] (carried over) got ${JSON.stringify(value)}`);
         const right = { ...person.right, highestEducation: [...(person.right.highestEducation || []), ...(who === 'robin' ? ['College - Bachelor of Arts'] : who === 'devon' ? ['College - Master of Business Administration'] : [])] };
         const want = kind === 'leave' ? null : right[kind]?.length ? right[kind] : null;
         if (!value) { if (want) miss(kind, field.label); else sum.yours++; if (field.required && !listed && !field.hidden) quiet.push(`${tag} [${field.label}]`); return; }

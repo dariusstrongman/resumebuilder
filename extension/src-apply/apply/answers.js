@@ -58,9 +58,8 @@ globalThis.applyAnswers = (() => {
   // Three answers the person gave: may work in the US now, for any employer or one, needs a sponsor. A question is answered from the part it asks and
   // from no other. Parts that can't all be true are answered from none of them: then the person decides.
   function permit(facts) {
-    const now = [facts.workUS, facts.authorized].find((each) => /^(yes|no)$/.test(each)) || '', said = { any: 'yes', one: 'no' }[facts.anyEmployer] || '';
+    const now = [facts.workUS, facts.authorized].find((each) => /^(yes|no)$/.test(each)) || '', any = { any: 'yes', one: 'no' }[facts.anyEmployer] || '';
     const sponsor = { never: 'no', later: 'yes', now: 'yes' }[facts.sponsor] || (/^(yes|no)$/.test(facts.sponsor) ? facts.sponsor : '');
-    const any = said || (now === 'yes' && sponsor === 'no' ? 'yes' : '');   // a permit for one employer only needs the next employer to sponsor
     const odd = now === 'no' && (any || sponsor === 'no') || any === 'no' && sponsor === 'no' || any === 'yes' && facts.sponsor === 'now'
       || now === 'no' && facts.sponsor === 'now' && !any;   // the older question was "for any employer?": this No may only mean "not for any"
     return odd ? { now: '', any: '', sponsor: '' } : { now, any, sponsor };
@@ -94,9 +93,11 @@ globalThis.applyAnswers = (() => {
   };
   function fromStatements(item, facts, { company, country }) {
     const options = item.options || [], here = wording([item.ask, ...options].join(' '), company);
-    if (options.length < 2 || country !== 'US' && !/\busa\b/.test(here) || /\b(canada|canadian|mexico|uk|united kingdom|europe|eu)\b/.test(here)) return null;
+    if (joined(item.ask, company) || options.length < 2 || country !== 'US' && !/\busa\b/.test(here) || /\b(canada|canadian|mexico|uk|united kingdom|europe|eu)\b/.test(here)) return null;
     const known = { ...permit(facts), when: /^(never|later|now)$/.test(facts.sponsor) ? facts.sponsor : '', status: /^(citizen|resident|refugee|other)$/.test(facts.status) ? facts.status : '' };
-    const said = options.map((option) => STATES[wording(option, company)]?.(known));
+    const read = new Set(), one = new Proxy(known, { get: (all, key) => { read.add(key === 'when' ? 'sponsor' : key); return all[key]; } });
+    const said = options.map((option) => STATES[wording(option, company)]?.(one));
+    if (read.size > 1) return null;   // choices that join the permit, the sponsor, the employer or the status are the person's
     if (!known.now || said.includes(undefined) || said.filter(Boolean).length !== 1) return null;
     const text = options[said.indexOf(true)];
     return { text, test: (option) => plain(option) === plain(text) };
@@ -105,6 +106,10 @@ globalThis.applyAnswers = (() => {
   // word of it, and these never pass: anything about citizenship (a permit to work says nothing about it), a "not" of any kind, two questions in one
   const CITIZEN = /\bcitizen|\bnational(s|ity)?\b|\bresident\b|\bgreen card\b|\bclearance\b|\bitar\b|\bexport\b/;
   const TURNED = /\bnot?\b|n't\b|\bnever\b|\bunable\b|\bunless\b|\bexcept\b|\bother than\b|\bneither\b|\bnor\b|\binelig|\bunauth|\brefus|\bden(y|ied)\b|\bfree of\b/;
+  // The permit and the sponsor in one question ("Can you work here without sponsorship?"), or the permit and "for any employer". Two saved answers don't make one
+  // answer to that: only their own answer to that same joined question does
+  const joined = (text, company) => { const low = wording(text, company); return /\b(any|all|every) (?:\w+ )?(employers?|company|companies)\b/.test(low) || /\bwithout\b/.test(low) || /\b(authorized|eligible|permitted|entitled|allowed|able|right) to (?:\w+ )?work\b/.test(low) && /sponsor|\bvisa\b|immigration/.test(low); };
+  const JOINED = /^(authorizedAny|worksNeverSponsor|worksWithoutSponsor)$/;
   const PROOF = /^(?:if (?:you are )?(?:hired|selected|offered (?:a|the|this) (?:job|position)) )?(?:(?:can|could|will|would) you (?:be able to )?|are you able to )(?:provide|present|supply|furnish|submit|show) (?:the )?(?:(?:required|necessary|proper|legal) )*(?:proof|evidence|documentation|documents|verification) (?:of |that |to (?:verify|prove|show|establish) (?:that )?)(?:you are |you have )?(?:your |the |a )?(?:(?:legal|lawful|legally|lawfully|current) )*(?:right|eligibility|authorization|eligible|authorized) to (?:legally |lawfully )?work (?:and remain )?in (?:the )?usa$/;
   function byRule(item, facts, at) {
     if (!globalThis.applyQuestions) return null;
@@ -115,19 +120,20 @@ globalThis.applyAnswers = (() => {
     if (CITIZEN.test(low) || TURNED.test(low) || (ask.match(/\?/g) || []).length > 1 || /\b(and|or|also|if|so)\b.*\b(do|does|will|would|are|is|can|could|have) you\b/.test(low)) return null;
     if (/\b(authorized|eligible|permitted|entitled|allowed|right)\b.*\b(and|or)\b.*\b(sponsor\w*|visa|immigration)\b/.test(low) && !/\bwithout\b/.test(low)) return null;
     if ((ask.match(/\b[A-Z]{2,6}\b/g) || []).some((word) => !/^(US|USA|OPT|CPT|STEM|TN|EAD|VISA|YES|NO|NOW|OR|AND|THE|WORK|DO|YOU|ARE)$/.test(word) && !String(at.company || '').includes(word))) return null;   // letters we do not know
-    const { now, any, sponsor } = permit(facts);
+    if (joined([ask, ...item.options].join(' '), at.company)) return null;
+    const { now, sponsor } = permit(facts);
     if (!now || !sponsor || !/\byou\b/.test(low)) return null;   // "Work authorization" alone is a heading
-    if (/\b(any|all|every) (?:\w+ )?(employers?|company|companies)\b/.test(low) && any !== 'yes') return any === 'no' && now === 'yes' ? yesNo('no') : null;
-    if (/\bvisa\b/.test(low) && !/sponsor|support|assist|immigration/.test(low) && !/^(citizen|resident)$/.test(facts.status)) return null;   // one may need a visa and no sponsor
+    if (/\bvisa\b/.test(low) && !/sponsor|support|assist|immigration/.test(low) || /\b(unrestricted|permanent)\b/.test(low)) return null;   // one may need a visa and no sponsor, and a permit may have limits: the status and the permit together don't make an answer
     const when = facts.sponsor === 'no' ? 'never' : facts.sponsor;   // an older "yes" does not say if it means now or later
     if (!/^(never|later|now)$/.test(when)) return null;
     const said = applyQuestions.answer({ ask, options: item.options, many: false, kind: item.kind }, { ...facts, sponsor: when, workUS: now }, at);
-    return said.do === 'fill' && /^(permit|sponsor)$/.test(said.topic) && said.pick?.length === 1 ? { ...yesNo(plain(item.options[said.pick[0]])), text: item.options[said.pick[0]], topic: said.topic } : null;
+    return said.do === 'fill' && /^(permit|sponsor)$/.test(said.topic) && !(said.topic === 'permit' && /sponsor|\bvisa\b|immigration|\bwithout\b/.test(wording([ask, ...item.options].join(' '), at.company))) && said.pick?.length === 1 ? { ...yesNo(plain(item.options[said.pick[0]])), text: item.options[said.pick[0]], topic: said.topic } : null;
   }
   const WORK = /authori[sz]|eligib|sponsor|\bvisa\b|immigration|\bright to work\b|\b(allowed|permitted|entitled|able) to (legally |lawfully )?work\b/i;
   function fromFacts(item, facts, { company, country, ...more }) {
-    const { now: authorized, any, sponsor } = permit(facts);
+    const { now: authorized, sponsor } = permit(facts);
     const what = meaning(item.ask, company);
+    if (JOINED.test(what) || what && joined(item.ask, company)) return null;
     if (item.kind === 'text' || item.kind === 'long') {
       const said = what ? null : WORK.test(item.ask) && byRule({ ...item, kind: 'select', options: ['Yes', 'No'] }, facts, { ...more, company, country });
       return what ? inWords(what, facts, { company, country }, item) : said ? { ...said, test: (now) => plain(now) === plain(said.text) } : null;
@@ -139,11 +145,8 @@ globalThis.applyAnswers = (() => {
     if (what && what !== 'authorized' && country !== 'US' && !/\busa\b/.test(wording(item.ask, company))) return null;
     switch (what) {
       case 'authorized': case 'authorizedThere': return /^(yes|no)$/.test(authorized) ? yesNo(authorized) : null;
-      case 'authorizedAny': return authorized === 'no' ? yesNo('no') : authorized && any ? yesNo(any) : null;
       case 'sponsor': return /^(yes|no)$/.test(sponsor) ? yesNo(sponsor) : null;
       case 'sponsorPart': return sponsor === 'no' ? yesNo('no') : null;   // "yes" does not say if it is now or later
-      case 'worksNeverSponsor': return authorized === 'yes' && sponsor === 'no' && any !== 'no' ? yesNo('yes') : authorized === 'no' || sponsor === 'yes' ? yesNo('no') : null;   // "now or in the future": a sponsor at any time means no
-      case 'worksWithoutSponsor': return authorized === 'yes' && sponsor === 'no' && any !== 'no' ? yesNo('yes') : authorized === 'no' ? yesNo('no') : null;   // needs a sponsor, now OR later: that doesn't say if they can work without one today
     }
     const self = SELF.find(([, pattern]) => pattern.test(plain(item.ask.replace(/\(optional\)/i, ''))))?.[0];
     const said = self && facts[self];
@@ -176,7 +179,7 @@ globalThis.applyAnswers = (() => {
       if (answer.length !== 1 || ALWAYS_STOP.test(ask)) continue;
       const low = plain(answer[0]), what = meaning(ask, at.company), usa = at.country === 'US' || /\busa\b/.test(wording(ask, at.company));
       if (what) {   // the checked wordings about a work permit
-        if (!usa || !/^(yes|no)$/.test(low)) continue;
+        if (!usa || joined(ask, at.company) || !/^(yes|no)$/.test(low)) continue;
         const [key, value] = what === 'authorized' ? ['workUS', low] : what === 'sponsor' ? ['sponsor', low === 'no' ? 'never' : 'yes'] : [];
         if (key && unset(facts[key]) && !(key === 'workUS' && !unset(facts.authorized))) more[key] = key in more && more[key] !== value ? 'ask' : value;
         continue;
@@ -230,6 +233,13 @@ globalThis.applyAnswers = (() => {
     ['reach', /^(?:what is )?(?:the best way (?:and time )?to (?:reach|contact) you|your preferred (?:method|way|form) of (?:contact|communication))$/, 'text']
   ];
   const same = (ask) => { const low = plain(String(ask ?? '').replace(/\(\s*(?:e\.? ?g|for example)[^)]*\)/gi, ' ')).replace(/ ?(?:please )?(?:check|select|choose) all that apply$/, '').replace(/\bdays \/ ?/g, 'days '); return TWINS.find(([, pattern]) => pattern.test(low)) || (PROOF.test(wording(ask).replace(/^if (?:you are )?(?:hired|selected|offered (?:a|the|this) (?:job|position)) /, '')) ? ['proof'] : undefined); };   // papers that show the right to work: only from their own answer about those papers, never from the permit
+  function fromJoined(item, own, at) {
+    const what = meaning(item.ask, at.company), usa = (ask) => at.country === 'US' || /\busa\b/.test(wording(ask, at.company));
+    const said = [...new Set(own.filter((each) => meaning(each.ask, at.company) === what && usa(each.ask)).map((each) => plain(each.answer.join(' '))))];
+    if (said.length !== 1 || !/^(yes|no)$/.test(said[0]) || !usa(item.ask)) return null;
+    const list = item.kind !== 'text' && item.kind !== 'long';
+    return list && (item.options || []).map(plain).sort().join() !== 'no,yes' ? null : { text: said[0] === 'yes' ? 'Yes' : 'No', topic: 'permit', test: (now) => plain(now) === said[0] };
+  }
   const REACH = { email: /\be-?mail\b/, text: /\b(text|sms)\b/, phone: /\b(phone|call|calls)\b/, whatsapp: /\bwhatsapp\b/ };
   function fromTwin(item, own) {
     const kind = same(item.ask);
@@ -325,6 +335,7 @@ globalThis.applyAnswers = (() => {
       if (item.others || twice || item.never && item.note) return null;
       const mind = own.length ? { ...facts, ...known().more } : facts;
       const said = fromFacts(item, mind, at) || (meaning(item.ask, company) ? null : fromSettings(item, mind, at));
+      if (!said && JOINED.test(meaning(item.ask, company))) return fromJoined(item, own, at);
       if (said || meaning(item.ask, company)) return said;
       return (own.length ? fromLearned(item, mind, at, known().left) || fromTwin(item, own) || fromLicence(item, own) : null) || notMine(item, others, at, match);
     };

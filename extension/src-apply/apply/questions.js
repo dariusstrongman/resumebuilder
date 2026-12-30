@@ -281,7 +281,7 @@ globalThis.applyQuestions = (() => {
         if (/\bdate\b/.test(q.low) && me.age === 'under18') return leave('It asks about a later day.');
         const all = [...new Set(numbers(q.low))];
         if (all.length !== 1) return leave('It names more than one age.');
-        const [limit] = all, over = /\bover \d/.test(q.low), under = /\b(under|younger)\b/.test(q.low);
+        const [limit] = all, over = /\bover (?:the age of )?\d/.test(q.low), under = /\b(under|younger)\b/.test(q.low);
         if (under && (/\bor (over|older|above)\b|\bleast\b|\bover\b/.test(q.low) || q.options.some((option) => !/^(yes|no|y|n|si)$/.test(plainOption(option))))) return leave('It can be read two ways.');
         const least = { under18: 0, '18to20': 18, '21plus': 21 }[me.age], most = { under18: 17, '18to20': 20, '21plus': 200 }[me.age];
         const value = least > limit || (least === limit && !over) ? 'yes' : most < limit ? 'no' : '';
