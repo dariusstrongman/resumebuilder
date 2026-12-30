@@ -2,7 +2,7 @@
    Any element with data-buy="pack" or data-buy="pro" (+ data-plan) works. #buyPackBtn and #goProBtn too: home and pricing.
    A press always shows something: the button says it is opening, and a failed answer puts one line with "Try again" at the button (need.js). */
 (function () {
-  var STEPS = ['/assets/need.js?v=20261230a', '/assets/friendly-error.js', '/auth-config.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', '/assets/pro-step.js?v=20261230a'];
+  var STEPS = ['/assets/need.js?v=20261230a', '/assets/friendly-error.js', '/auth-config.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', '/assets/pro-step.js?v=20261230z'];
   var ready = null, busy = null;
   function load(src) {
     return new Promise(function (ok, no) {

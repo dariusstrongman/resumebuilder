@@ -99,8 +99,11 @@
     var code = !!(window.getPromoCode && window.getPromoCode());
     box.hidden = free() && !code;                 // Pro covers it: nothing to choose
     box.toggleAttribute('data-covered', code);    // a code covers it: the cards give way to "Code applied, 9 left"
+    var used = form.dataset.proUsed || '', plan = box.querySelector('[value="pro"]');
+    if (used && plan.checked) { box.querySelector('[value="single"]').checked = true; redraw(); return; }
+    plan.closest('label').hidden = !!used; box.toggleAttribute('data-two', !!used);
     var pick = ATSSell.pick() || 'single', letter = form.querySelector('#coverLetter');
-    box.querySelector('.buy__note').textContent = NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick === 'pack' && alone() ? 'alone' : pick];
+    box.querySelector('.buy__note').textContent = (used ? 'You have Pro, and this month\u2019s ' + (window.proStatus && proStatus.periodLimit || 50) + ' are used. New ones start ' + used + '. ' : '') + NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick === 'pack' && alone() ? 'alone' : pick];
     form.dataset.pick = pick;
     form.querySelectorAll('[data-lab]').forEach(function (lab) {
       if (!lab.dataset.plain) lab.dataset.plain = lab.textContent;
@@ -110,7 +113,7 @@
   if (box) {
     box.addEventListener('change', function () { ATSSell.count('click', 'choice', { choice: ATSSell.pick() }); redraw(); });
     form.addEventListener('change', function (e) { if (e.target.id === 'coverLetter') draw(); });
-    new MutationObserver(draw).observe(form, { attributes: true, attributeFilter: ['data-free-tailoring', 'data-ready'] });
+    new MutationObserver(draw).observe(form, { attributes: true, attributeFilter: ['data-free-tailoring', 'data-ready', 'data-pro-used'] });
     document.addEventListener('atshack:promo', draw);
     if (!free()) ATSSell.count('shown', 'choice');
   }
