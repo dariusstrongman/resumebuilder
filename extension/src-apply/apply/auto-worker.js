@@ -97,11 +97,12 @@ async function begin(jobs, limit) {
     list.push({ id: packet.id, title: packet.title, company: packet.company, site, step: 'queued', tries: 0, approved: { at: packet.approvedAt, answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64) } });
   }
   const { gate = {} } = await chrome.storage.local.get('gate');
-  await chrome.storage.local.set({ gate: { ...gate, limit: Math.min(Math.max(1, limit || gate.limit || 10), HARD_DAILY) } });
+  // the person's own limit, set in our page. The site may ask for less, never for more
+  const most = Math.min(gate.limit || 10, HARD_DAILY, limit >= 1 ? Math.floor(limit) : HARD_DAILY);
   const window_ = await chrome.windows.create({ url: 'about:blank', type: 'normal', focused: true, width: 1200, height: 860 });
   const [tab] = window_.tabs;
   chrome.tabs.update(tab.id, { autoDiscardable: false }).catch(() => {});
-  auto.run = { id: crypto.randomUUID(), state: 'running', tab: tab.id, window: window_.id, at: now(), jobs: list };
+  auto.run = { id: crypto.randomUUID(), state: 'running', tab: tab.id, window: window_.id, at: now(), limit: most, jobs: list };
   await save(auto);
   await chrome.alarms.create('auto', { periodInMinutes: 0.5 });
   await next();

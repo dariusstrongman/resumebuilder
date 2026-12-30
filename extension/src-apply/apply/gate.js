@@ -37,7 +37,7 @@ export async function claimSubmit(ask) {
   if (claims.some((each) => sameJob(each, ask))) return no('duplicate');
   if (claims.filter((each) => flat(each.company) === flat(ask.company) && now - each.at < COMPANY_DAYS * DAY).length >= PER_COMPANY) return no('company-limit');
   const today = new Date().toDateString();
-  if (claims.filter((each) => each.by !== 'person' && new Date(each.at).toDateString() === today).length >= Math.min(limit, HARD_DAILY)) return no('daily');
+  if (claims.filter((each) => each.by !== 'person' && new Date(each.at).toDateString() === today).length >= Math.min(limit || 10, auto.run.limit || HARD_DAILY, HARD_DAILY)) return no('daily');
   const token = crypto.randomUUID();
   await chrome.storage.local.set({ gate: { ...gate, claims: [...claims, { v: 2, key, company: ask.company, at: now, token }] } });
   return { ok: true, token, expiresAt: now + TOKEN_MS };
