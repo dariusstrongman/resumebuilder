@@ -7,7 +7,7 @@ const read = (file, or) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file
 const site = (id, file) => path.join(__dirname, '../sites', id, file);
 function engine() {
   const own = fs.readFileSync(APPLY + '/fill.js', 'utf8');
-  if (/async function look\(/.test(own)) return own;   // the patch is in
+  if (process.env.ENGINE === 'today' || /async function look\(/.test(own)) return own;   // the patch is in
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-')), file = path.join(dir, 'fill.js');
   fs.writeFileSync(file, own);
   execFileSync('patch', ['-s', file, path.join(__dirname, 'engine.patch')]);

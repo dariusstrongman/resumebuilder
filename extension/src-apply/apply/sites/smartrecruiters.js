@@ -242,7 +242,8 @@
     step: () => asks() ? 'questions' : about() ? 'profile' : '',
     next: () => footer('next'),
     submit: () => footer('submit'),
-    done: () => { const root = main(); return !!root && !all(root, '[aria-invalid="true"]').some(shown); },
+    // no required question of our own kinds is open. Also holds Autopilot back on an engine that does not know extra()
+    done: () => { const own = applySites.smartrecruiters, form = own.form(); return !!form && own.extra(form).every((each) => each.drop || !each.required || !!own.value({ kind: 'own', ...each })) && !all(main(), '[aria-invalid="true"]').some(shown); },
     // its own address and its own element, and no form left
     received: () => {
       const done = document.querySelector('oc-success-page,[data-test="success-page"]');

@@ -139,6 +139,8 @@
       }
       return report;
     },
+    // no required question of our own kinds is open. Also holds Autopilot back on an engine that does not know extra()
+    done: () => { const own = applySites.ashby, form = own.form(); return !!form && own.extra(form).every((each) => each.drop || !each.required || !!own.value({ kind: 'own', ...each })); },
     submit: () => document.querySelector(A + 'submit-button'),
     // Same address before and after: Ashby puts its success box in the place of the form.
     // The words can be the company's own, so the box is the sign and its words are only passed on

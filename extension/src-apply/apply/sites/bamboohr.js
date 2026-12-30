@@ -87,6 +87,8 @@
       await until(() => holder.querySelector('input[type="hidden"]')?.value, 15000);
       await wait(200);
     },
+    // no required question of our own kinds is open. Also holds Autopilot back on an engine that does not know extra()
+    done: () => { const own = applySites.bamboohr, form = own.form(); return !!form && own.extra(form).every((each) => each.drop || !each.required || !!own.value({ kind: 'own', ...each })); },
     submit: () => last(),
     received: (text) => !applySites.bamboohr.form() && !last() && text.match(/thank you[.!]?\s*your application was submitted successfully/i)?.[0] || '',
     closed: () => !applySites.bamboohr.form() && /no longer (available|open|accepting)|(has been|is) (closed|filled)/i.test(line(document.body).slice(0, 900)),

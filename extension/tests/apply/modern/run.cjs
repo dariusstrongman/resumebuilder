@@ -1,5 +1,6 @@
 // Fills every rebuilt form for the invented people and compares with keys written before the adapters: ../sites/<id>/key.json, saved.json, history.json.
 //   node run.cjs ashby [first|second|form-name] [--mode=plain,slow,redraw,rewrite,odd,lose,abroad] [--who=robin] [--list] [--break]
+// ENGINE=today leaves engine.patch out: that is how the adapters do on the engine as it is.
 // --break swaps names and mail addresses: the score has to fail, or it could not see a mistake.
 // right: what a careful person would put. empty: known, but left to the person. wrong: anything else we put there. yours: rightly left to the person.
 const { chromium } = require('playwright');
@@ -32,7 +33,7 @@ const MODES = { plain: {}, slow: { slow: 900, late: 1200 }, redraw: { redraw: [9
         timers.forEach(clearTimeout);
         if (hostile.rewrite) wrong.forEach(([i, value]) => window.pageWrites(i, value));   // and once more after we were done
         await new Promise((done) => setTimeout(done, 300));
-        const lost = await applyFill.look();   // the look before the page is left
+        const lost = await applyFill.look?.();   // the look before the page is left
         return { filled: report.filled.map(({ label, value }) => ({ label, value })), left: report.left.map(({ label, why, required, byPage }) => ({ label, why, required: !!required, byPage: !!byPage })), truth: window.truth(), sent: window.sent, touched: window.touched || [], proof: applyProof.read(applyFill.site, location.href), lost };
       }, { ...person, answers: saved.answers[who], hostile: MODES[mode], wrong: shape.fields.map((field, i) => [i, WRONG[key[name][i]]]).filter(([, value]) => value) });
       if (LIST) console.log(tag, JSON.stringify(out, null, 1));
@@ -80,7 +81,7 @@ const MODES = { plain: {}, slow: { slow: 900, late: 1200 }, redraw: { redraw: [9
   await browser.close();
   console.log(id, jobs, 'runs'); console.table(totals);
   console.log('empty though known:', JSON.stringify(misses, null, 1));
-  console.log('required, empty, and NOT on the person\'s list:', quiet.length ? quiet.slice(0, 30).join('\n') : 'none');
+  console.log('required, empty, and NOT on the person\'s list:', quiet.length ? `${quiet.length}\n` + quiet.slice(0, 30).join('\n') : 'none');
   console.log('WRONG:', wrongs.length ? wrongs.slice(0, 40).join('\n') + (wrongs.length > 40 ? `\n... ${wrongs.length}` : '') : 'none');
   process.exitCode = wrongs.length || quiet.length ? 1 : 0;
 })().catch((error) => { console.error(error); process.exit(1); });

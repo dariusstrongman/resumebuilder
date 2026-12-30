@@ -63,6 +63,10 @@ async function forSystem(browser, id) {
     ok(out.sent === 1 && out.state === state && !!out.proof === (state === 'received') && !other.proof && (how !== 'blank' || id !== 'workable' || out.closed), tag(`after "${how}" the page is read as ${state}`), out);
   }, { outcome: how });
 
+  // Autopilot asks done() before it sends: with an own yes/no question open the answer is no, also without engine.patch
+  test('done', async (page) => { await run(page); const before = await page.evaluate(() => applyFill.site.done(applyFill.formOf())); ok(before === false, tag('a form with an open yes/no question is not done'), before); }, { use: asked });
+  test('done after all', async (page) => { const out = await run(page, { answers: [{ ask: 'Do you have a car?', answer: 'Yes' }] }); const done = await page.evaluate(() => applyFill.site.done(applyFill.formOf())); ok(out.truth.includes('Yes') && done === true, tag('with it answered it is'), [out.truth, done]); }, { use: { ...asked, fields: [...(id === 'smartrecruiters' ? [] : asked.fields.slice(0, first).filter((field) => !field.options && !/Boolean|boolean|yesno|Value|dropdown|radio|checks|group/.test(field.kind))), questions[8]] } });
+
   // the person's own hand
   const typed = id === 'smartrecruiters' ? shapes['sr-02-profile'] : shape;
   test('the person typed first', async (page) => {

@@ -134,6 +134,8 @@
       }
       return report;
     },
+    // no required question of our own kinds is open. Also holds Autopilot back on an engine that does not know extra()
+    done: () => { const own = applySites.workable, form = own.form(); return !!form && own.extra(form).every((each) => each.drop || !each.required || !!own.value({ kind: 'own', ...each })); },
     submit: (form) => form?.querySelector?.('[data-ui="apply-button"]') || document.querySelector('[data-ui="apply-button"]'),
     // the thank-you takes the place of the form, on the same page
     received: (text) => !document.querySelector(FORM) && !document.querySelector('[data-ui="apply-button"]') && text.match(/thank you[!.]?\s*your application (has been|was) submitted( successfully)?/i)?.[0] || '',
