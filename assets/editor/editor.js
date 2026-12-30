@@ -60,8 +60,8 @@
     try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text, page_pref').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
     if (!row || !row.tailored_resume_text) { setGate('<h1 class="is-err">We could not open that resume</h1><p>It may have been deleted, or it belongs to another account.</p><a class="btn" href="/account.html">Back to dashboard</a>'); return false; }
     S.title = (row.title || row.target_role || 'Resume') + (row.target_company ? ' at ' + row.target_company : '');
-    S.saved = row.page_pref; S.d = clean(RC.textToResume(row.tailored_resume_text));
-    if (draft && draft.text && draft.text !== RC.resumeToText(S.d)) { S.d = clean(RC.textToResume(draft.text)); S.dirty = true; toast('Restored your unsaved edits from this browser.'); }
+    S.base = row.tailored_resume_text; S.saved = row.page_pref; S.d = clean(RC.textToResume(row.tailored_resume_text));
+    if (draft && draft.text && draft.text !== RC.resumeToText(S.d)) { S.d = clean(RC.textToResume(draft.text)); S.dirty = true; if (draft.base) S.base = draft.base; toast('Restored your unsaved edits from this browser.'); }
     return true;
   }
   async function boot2() { var draft = null; try { draft = JSON.parse(localStorage.getItem('atshack_edit_draft_' + S.id) || 'null'); } catch (e) {} if (await openRow(draft)) finishBoot(); }
@@ -237,7 +237,7 @@
   var saveTimer = null;
   function whoIsIn() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t = t && (t.currentSession || t); return t && t.user && t.user.id || ''; } catch (e) { return ''; } }
   // the words on this computer, only while their owner is signed in: after a sign-out in another tab nothing is written down any more
-  function keepDraft() { if (!S.session || !S.session.user || whoIsIn() !== S.session.user.id) return; try { localStorage.setItem('atshack_edit_draft_' + (S.id || 'new'), JSON.stringify({ text: RC.resumeToText(S.d), at: Date.now() })); } catch (e) {} }
+  function keepDraft() { if (!S.session || !S.session.user || whoIsIn() !== S.session.user.id) return; try { localStorage.setItem('atshack_edit_draft_' + (S.id || 'new'), JSON.stringify({ text: RC.resumeToText(S.d), base: S.base, at: Date.now() })); } catch (e) {} }
   function touch(typing) {
     S.dirty = true; S.exp = null; setState('dirty', 'Unsaved');
     clearTimeout(saveTimer); saveTimer = setTimeout(keepDraft, 800);
@@ -353,12 +353,16 @@
     if (S.saving) return; S.saving = true; setState('dirty', 'Saving...'); $('btnSave').disabled = true;
     S.d = RC.cleanData(S.d).data; var text = RC.resumeToText(S.d), pref = S.pref;
     try {
+      // saved in another tab since it was opened here: say so once, and write over it only when Save is pressed again
+      var now = await S.sb.from('resumes').select('tailored_resume_text').eq('id', S.id).eq('user_id', S.session.user.id).maybeSingle(); if (now.error || !now.data) throw now.error || new Error('not saved');
+      if (now.data.tailored_resume_text !== S.base && now.data.tailored_resume_text !== text) { S.base = now.data.tailored_resume_text; throw new Error('changed'); }
       var q = await S.sb.from('resumes').update({ tailored_resume_text: text, page_pref: pref }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
       if (q.error || !q.data || !q.data.length) throw q.error || new Error('not saved');
+      S.base = text;
       if (RC.resumeToText(RC.cleanData(S.d).data) !== text || S.pref !== pref) setState('dirty', 'Unsaved');      // typed on while it was saving: those words are not saved yet
       else { clean_(); setState('saved', 'Saved'); toast('Saved.'); }
       if (window.parent !== window) window.parent.postMessage({ ats: 'resume-saved', id: S.id }, location.origin);
-    } catch (e) { keepDraft(); setState('err', 'Not saved'); toast('Could not save. Your edits are kept in this browser.', 'err'); }
+    } catch (e) { keepDraft(); setState('err', 'Not saved'); toast(e && e.message === 'changed' ? 'This resume was also changed in another tab. Your words are still here. Save again to keep yours.' : 'Could not save. Your edits are kept in this browser.', 'err'); }
     S.saving = false; $('btnSave').disabled = false;
   }
   function clean_() { S.dirty = false; clearTimeout(saveTimer); try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} }      // and no late draft: it would come back over newer words
