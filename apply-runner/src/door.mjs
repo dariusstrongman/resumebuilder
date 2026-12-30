@@ -97,7 +97,7 @@ export function door({ who, runner, secret, real = false, only = null, systems =
       const me = token && await who(token);
       if (!me) { byStranger(address); return no(401, 'link'); }
       if (!byPerson(me.id)) return no(429, 'often', { 'Retry-After': '10' });
-      if (where === '/status' && method === 'GET') return say(200, { ok: true, on: me.chosen });
+      if (where === '/status' && method === 'GET') return say(200, { ok: true, on: me.chosen, only: me.chosen && real && only ? only.link : null });
       if (!me.chosen && !(where === '/me' && method === 'DELETE')) return no(403, 'off');   // whoever is not chosen any more can still have everything deleted
       const ask = ASK.find((each) => each.method === method && each.at.test(where));
       if (!ask) return no(404, 'path');

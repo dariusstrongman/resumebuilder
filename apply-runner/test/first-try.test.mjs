@@ -66,7 +66,7 @@ const cases = {
       t.ok(kinds.every((each) => each === 401), 'without a good sign-in: 401', kinds);
       const off = [await w.call(EVE, 'GET', 'status'), await w.call(EVE, 'GET', 'jobs'), await w.apply(EVE, 5101)];
       t.ok(off[0].on === false && off[1].status === 403 && off[1].reason === 'off' && off[2].status === 403 && !w.ways.size && !w.front.ways.size, 'a member without the mark, also one who wrote it into their own data: off', off.map(({ status }) => status));
-      t.ok((await w.call(ANN, 'GET', 'status')).on === true, 'the chosen member: on');
+      t.ok((({ on, only }) => on === true && only === null)(await w.call(ANN, 'GET', 'status')), 'the chosen member: on, for every job');
       const other = await w.call(ANN, 'GET', 'status', undefined, { origin: 'https://evil.example' }), pre = await w.call('', 'OPTIONS', 'jobs');
       t.ok(other.status === 403 && !other.headers['access-control-allow-origin'] && pre.status === 200 && pre.headers['access-control-allow-origin'] === SITE, 'only our own site may ask');
       const straight = await new Promise((done) => http.get({ socketPath: w.inner, path: '/jobs', headers: { 'x-person': ANN, 'x-door': 'x'.repeat(64) } }, (reply) => { reply.resume(); done(reply.statusCode); })), pretend = await w.call(EVE, 'GET', 'jobs', undefined, { 'x-person': ANN, 'x-door': w.secret });
@@ -117,6 +117,7 @@ const cases = {
     const w = await setup({ only: jobOf('https://job-boards.greenhouse.io/acme/jobs/5801') }); try {
       const say = [await w.apply(ANN, 5802), await w.apply(ANN, 58011), await w.apply(ANN, 5801, { url: 'https://job-boards.greenhouse.io/other/jobs/5801' })].map(({ refused }) => refused?.[0]?.reason);
       t.ok(say.every((each) => each === 'server-off') && !w.front.ways.size && !w.company.log.length, 'open for one job: every other job is refused and no way opens', say);
+      const told = [await w.call(ANN, 'GET', 'status'), await w.call(EVE, 'GET', 'status')]; t.ok(told[0].only === 'https://job-boards.greenhouse.io/acme/jobs/5801' && told[1].on === false && told[1].only === null, 'the page is told which job, a member who is not chosen is not', told.map(({ on, only }) => [on, only]));
       await w.apply(ANN, 5801); const now = await w.comes(ANN, 5801, ['check']); await w.send(ANN, 5801); const end = await w.comes(ANN, 5801, ['sent']);
       t.ok(now?.state === 'check' && end?.state === 'sent' && w.company.count(5801) === 1, 'that one job goes through, once', [now?.state, end?.state]);
     } finally { await w.shut(); }

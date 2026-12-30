@@ -13,7 +13,7 @@ For the site side. Base address: `https://api.atshack.com/apply` (`window.ATS_AP
 
 ## First: is it on for this member?
 
-**`GET status`** -> `{ ok: true, on: true | false }`. Ask it once after sign-in and load `apply.js` only when `on` is true. A member who is not chosen gets `on: false`, never an error.
+**`GET status`** -> `{ ok: true, on: true | false, only: null | link }`. `only`: the server takes this one job and refuses every other with `server-off`. Show "Apply for me" only on the job with the same board and number (`/<board>/jobs/<number>`; the host may be `boards.` or `job-boards.`). `null`: every Greenhouse job. Ask it once after sign-in and load `apply.js` only when `on` is true. A member who is not chosen gets `on: false`, never an error.
 
 ## The calls
 
