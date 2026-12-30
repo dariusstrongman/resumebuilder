@@ -3941,10 +3941,6 @@ A single charge, with no recurring billing and no auto-renew. A matching cover l
 
 - Have a code? It goes in here too
 
-- No account needed
-
-- Have a 10-pack code? It goes in here too
-
 3Check your inbox
 
 #### A PDF to send and a Word file to edit.
