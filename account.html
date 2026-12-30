@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=20261230w">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230w">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230z">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
@@ -413,10 +413,10 @@
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230a"></script>
-<script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/made-files.js?v=20261230x"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
-<script src="/assets/saved-resumes.js?v=20261230w"></script>
+<script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
+<script src="/assets/saved-resumes.js?v=20261230z"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
-<script src="/assets/jobs-page.js?v=20261230y"></script>
+<script src="/assets/jobs-page.js?v=20261230z"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script src="auth-config.js"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -439,7 +439,6 @@
         document.getElementById('dashboard').classList.add('is-stuck');
         return;
     }
-    ATSMadeFiles.only(user ? user.id : '');   // files kept in this tab belong to this person, or go: also when the sign-in has expired
     if (!user) {
         window.location.href = '/login.html' + (wantsApi || wantsCancel ? '?next=' + encodeURIComponent('/account.html?view=' + (wantsApi ? 'api' : 'cancel')) : '');
         return;
@@ -612,9 +611,10 @@
 
     var profile = profileR.data || {};
     var emailName = (user.email || '').split('@')[0];
-    var firstName = profile.display_name || emailName.charAt(0).toUpperCase() + emailName.slice(1) || 'there';
-    document.getElementById('userName').textContent = firstName.split(' ')[0];
+    // no name given: a greeting without one, never the start of the email address
+    document.getElementById('userName').textContent = (profile.display_name || '').trim().split(/\s+/)[0];
     if (user.created_at && Date.now() - Date.parse(user.created_at) < 86400000) document.getElementById('welcomeWord').textContent = 'Welcome, ';
+    if (!(profile.display_name || '').trim()) document.getElementById('welcomeWord').textContent = document.getElementById('welcomeWord').textContent.replace(/, $/, '');
 
     // Avatar: presets, uploaded image, or generated initial.
     // profile.avatar value: null | "preset:<key>" | image URL string.
@@ -812,7 +812,7 @@
             if (!v) { msg.textContent = "Name can't be empty."; msg.classList.add('is-err'); return; }
             save(nameF, { display_name: v }, function() {
                 profile.display_name = v;
-                document.getElementById('userName').textContent = v.split(' ')[0];
+                document.getElementById('userName').textContent = v.split(' ')[0]; document.getElementById('welcomeWord').textContent = document.getElementById('welcomeWord').textContent.replace(/(, )?$/, ', ');
                 renderAvatar(profile.avatar);
             });
         });
@@ -1108,20 +1108,21 @@
     }
     function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: r.id in builderNames && (r.title || '').trim() === String(builderNames[r.id] || '').trim() ? false : undefined }); }
 
-    // The files are made by our server (a stored link stops working after 30 days, 12-29). Made once: two askers share one request, and this tab keeps
-    // them until it closes, as long as the resume's words stay the same (assets/made-files.js).
+    // The files are made by our server (a stored link stops working after 30 days, 12-29). Two askers share one request, and this open page remembers
+    // them. They are only ever in this page's memory: nothing is written to the browser's storage, so nobody finds them after sign-out (12-30).
     var filesOf = {};
     function getFiles(id) {
         return filesOf[id] = filesOf[id] || makeFiles(id).catch(function(e) { delete filesOf[id]; throw e; });
     }
     async function makeFiles(id) {
-        await readTexts([id]).catch(function() {});
-        var said = (words[id] || '') + '\u0000' + (letterWords[id] || ''), kept = words[id] ? ATSMadeFiles.get(user.id, id, said) : null;
-        if (kept) return kept;
         var r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: id, with_files: true, access_token: await packToken() }) });
         var d = await r.json();
         if (!d || d.error) throw d && d.error || new Error('no file');
-        if (words[id] && d.resume_pdf_base64 && d.resume_docx_base64) ATSMadeFiles.put(user.id, id, said, d);
+        // an answer that comes after sign-out, or for somebody else, is thrown away
+        var now = await sb.auth.getSession(), who = now && now.data && now.data.session && now.data.session.user;
+        if (!who || who.id !== user.id) throw new Error('signed out');
+        // only a whole set is remembered: with a letter, its two files too. Anything less is asked for again at the next press.
+        if (!(d.resume_pdf_base64 && d.resume_docx_base64 && (!(d.cover_letter_text || '').trim() || (d.cover_pdf_base64 && d.cover_docx_base64)))) delete filesOf[id];
         return d;
     }
     async function downloadFile(id, format) {
@@ -1236,7 +1237,7 @@
         var steps = [
             ['grade', 'Grade your resume', 'Free. See your score and what to fix first.', '/resume-grader.html', 'Grade it'],
             ['tailor', 'Tailor it to a job', 'Paste a posting above. You get a PDF and a Word file for that job.', '', ''],
-            ['letter', 'Add a cover letter', isPro ? 'Turn it on when you tailor. It is part of Pro.' : 'Turn it on when you tailor. It adds $0.50.', '', '']
+            ['letter', 'Add a cover letter', isPro ? 'Turn it on when you tailor. It is part of Pro.' : totalCredits > 0 ? 'Turn it on when you tailor. It is included with your code.' : 'Turn it on when you tailor. It adds $0.50.', '', '']
         ], next = steps.filter(function(s) { return !done[s[0]]; })[0];
         document.getElementById('stepsList').innerHTML = steps.map(function(s, i) {
             var ok = done[s[0]];
@@ -1254,6 +1255,7 @@
     // One line at the bottom of the screen says what just happened and offers Undo. It moves nothing on the page.
     var toast = document.getElementById('toast'), toastTimer = null;
     function say(text, actions) {
+        toast = toast || document.getElementById('toast');   // also when something speaks before this line was reached
         clearTimeout(toastTimer);
         toast.replaceChildren();
         var p = document.createElement('span'); p.textContent = text; toast.append(p);

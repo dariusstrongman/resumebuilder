@@ -725,7 +725,7 @@ Five quick questions point to where it stops: the jobs, the resume, the form or 
 
 #### How to Put ChatGPT and AI Skills on Your Resume (2026)
 
-Which AI keywords actually score, which ones get your resume skipped, and 10 ready-to-paste bullet examples. The honest version.
+Which AI skills to list by role, how to word them truthfully, and 7 before and after bullets. The honest version.
 
 #### Rejected by ATS but Qualified? What the Timing Tells You
 
@@ -733,7 +733,7 @@ Rejected in minutes, days or never heard back? What most ATS really do, what pro
 
 #### Is My Resume ATS-Friendly? How to Check in 2 Minutes
 
-Seven fast checks to tell if your resume is readable by ATS software, plus the quickest way to test your match against a real job posting.
+Ten quick tests to tell if your resume is readable by ATS software, plus the quickest way to test your match against a real job posting.
 
 #### Effective Resume Design Tips for Job Seekers
 
@@ -883,7 +883,7 @@ Checked December 25, 2026: Indeed's guide says to use past tense for previous ro
 
 I found no ATS vendor documentation that scores verb choice. Jobscan's guide ties ATS to keywords: it says recruiters search the ATS database using keywords from the job description, usually skills and qualifications (checked December 25, 2026). So the verb matters most to the human reading your bullet, and the nouns matter most to the search.
 
-You can serve both. When the posting says "manage vendor relationships" and you did that, write "Managed vendor relationships for 6 suppliers." The verb and the phrase match the posting, and the number shows scale. Use the keyword extractor to pull the posting's own phrases, and read resume keywords that get interviews for where to place them.
+You can serve both. When the posting says "manage vendor relationships" and you did that, write "Managed vendor relationships for 6 suppliers." The verb and the phrase match the posting, and the number shows scale. Use the Resume-to-Job Check to pull the posting's own phrases, and read resume keywords that get interviews for where to place them.
 
 ### How do I turn a verb into a full bullet?
 
@@ -1015,7 +1015,7 @@ Use class projects, case competitions, student clubs and internships, and say wh
 
 - Finance Club: summarized 10 earnings-call transcripts with Claude, cross-checked every number against the filing, and shared a one-page brief with 25 members.
 
-These three lines are made-up examples. Replace the details with your own. Short courses such as Google AI Essentials or Microsoft Azure AI Fundamentals can sit in a Certifications line after the projects, which carry the weight. Our guide to a resume with no experience shows where each section goes.
+These two lines are made-up examples. Replace the details with your own. Short courses such as Google AI Essentials or Microsoft Azure AI Fundamentals can sit in a Certifications line after the projects, which carry the weight. Our guide to a resume with no experience shows where each section goes.
 
 ### What should I leave off my resume about AI?
 
@@ -1043,7 +1043,7 @@ An applicant tracking system reads AI skills the same way it reads any skill: as
 
 - Put the same terms in a bullet as well as the skills line, so the match comes with context.
 
-The free keyword extractor pulls the terms out of a posting, and the free resume grader scores your resume with no sign-up. For how screening works end to end, read how to pass ATS screening. ATSHack's Tailor only rewords and reorders what is already on your resume, so write the true AI bullets first and let the tool match them to each posting.
+The free Resume-to-Job Check pulls the terms out of a posting, and the free resume grader scores your resume with no sign-up. For how screening works end to end, read how to pass ATS screening. ATSHack's Tailor only rewords and reorders what is already on your resume, so write the true AI bullets first and let the tool match them to each posting.
 
 ### Questions people ask about AI skills on a resume
 
@@ -1125,7 +1125,7 @@ Companies choose the questions, for example a license, a right to work or a mini
 
 #### 2. Different words than the posting
 
-Search tools look for words. If the posting says "Kubernetes" and your resume says "container orchestration," a search for the first may miss you. Use the posting's words for work you really did, in your bullets and not only in a skills list. Write credentials in full and short, such as Project Management Professional (PMP). The Harvard report notes that rules for very specific credentials can screen out people who have the right experience. Our free keyword extractor lists the terms in any posting.
+Search tools look for words. If the posting says "Kubernetes" and your resume says "container orchestration," a search for the first may miss you. Use the posting's words for work you really did, in your bullets and not only in a skills list. Write credentials in full and short, such as Project Management Professional (PMP). The Harvard report notes that rules for very specific credentials can screen out people who have the right experience. Our free Resume-to-Job Check lists the terms in any posting.
 
 #### 3. A file that is hard to read
 
@@ -1185,7 +1185,7 @@ Paste your resume and the posting. Get a PDF and a Word file reworded for that j
 
 Source: <https://www.atshack.com/blog/biggest-resume-mistakes.html>
 
-Hiring managers spend 6-7 seconds scanning a resume before deciding whether to keep reading. That means small mistakes have outsized consequences. Here are the five that cost the most interviews.
+Recruiters spend about 7 seconds scanning a resume before deciding whether to keep reading. That means small mistakes have outsized consequences. Here are the five that cost the most interviews.
 
 ### 1. Generic professional summary
 
@@ -1197,7 +1197,7 @@ Hiring managers spend 6-7 seconds scanning a resume before deciding whether to k
 
 ### 3. One resume for every application
 
-Sending the same generic resume to every job is the single biggest reason for low callback rates. ATS systems filter based on keyword matching. Learn how in our guide on why tailoring your resume matters. ATS systems filter based on keyword matching against the specific job description. A resume tailored to a "Data Analyst" posting will score completely differently than one written for a "Business Intelligence Analyst" role, even if you are qualified for both.
+Sending the same generic resume to every job is the single biggest reason for low callback rates. Learn how in our guide on why tailoring your resume matters. ATS systems filter based on keyword matching against the specific job description. A resume tailored to a "Data Analyst" posting will score completely differently than one written for a "Business Intelligence Analyst" role, even if you are qualified for both.
 
 ### 4. Wrong format
 
@@ -1229,7 +1229,7 @@ Upload your resume. Paste the job posting. Get a tailored, ATS-optimized PDF wit
 
 Source: <https://www.atshack.com/blog/how-ats-systems-work.html>
 
-You click submit on a job application and your resume disappears into a system. Not a persons inbox. A software system. Here's what actually happens next.
+You click submit on a job application and your resume disappears into a system. Not a person's inbox. A software system. Here's what actually happens next.
 
 ### What an ATS does
 
@@ -1239,7 +1239,7 @@ If your score is below the threshold the recruiter set, your resume never gets s
 
 ### How the scoring works
 
-The ATS looks for specific keywords and phrases from the job description in your resume. Its not sophisticated. It doesn't understand context. If the job says "project management" and you wrote "managed projects," some systems won't count that as a match.
+The ATS looks for specific keywords and phrases from the job description in your resume. It's not sophisticated. It doesn't understand context. If the job says "project management" and you wrote "managed projects," some systems won't count that as a match.
 
 The scoring is literal. We break down exactly which keywords to target in resume keywords that get interviews. The more exact keyword matches between your resume and the job description, the higher your score.
 
@@ -1255,9 +1255,9 @@ The scoring is literal. We break down exactly which keywords to target in resume
 
 ### What works
 
-Single column. Standard section headers (Professional Experience, Education, Skills). Plain text. Standard fonts. Bullet points for achievements. This format works with every ATS. Not sure whether to go one page or two? Read one page vs two page resume. This format works with every ATS on the market.
+Single column. Standard section headers (Professional Experience, Education, Skills). Plain text. Standard fonts. Bullet points for achievements. This format works with every ATS. Not sure whether to go one page or two? Read one page vs two page resume.
 
-The goal isn't to trick the ATS. Its to make sure your real qualifications are visible to the system that decides whether a human sees them.
+The goal isn't to trick the ATS. It's to make sure your real qualifications are visible to the system that decides whether a human sees them.
 
 Related
 
@@ -1285,7 +1285,7 @@ Most people treat their resume like a fire extinguisher. They only reach for it 
 
 ### Update it every 3-6 months
 
-Even if you're not looking for a new job, set a reminder to review your resume every quarter or at least twice a year. This isn't about job hunting. Its about keeping a running record of your accomplishments while they are still fresh. That project you crushed in January is going to be hard to describe in detail by December.
+Even if you're not looking for a new job, set a reminder to review your resume every quarter or at least twice a year. This isn't about job hunting. It's about keeping a running record of your accomplishments while they are still fresh. That project you crushed in January is going to be hard to describe in detail by December.
 
 ### Update immediately after big wins
 
@@ -1305,7 +1305,7 @@ Start with the easy stuff. Add new skills, tools, or certifications. Then look a
 
 ### Clean up as you go
 
-Each update is also a chance to tighten your resume. Remove bullet points that don't add value. Consolidate older roles. Cut skills you no longer use or care about. A resume isn't a full history of everything you've ever done. Its a marketing document. Keep it lean.
+Each update is also a chance to tighten your resume. Remove bullet points that don't add value. Consolidate older roles. Cut skills you no longer use or care about. A resume isn't a full history of everything you've ever done. It's a marketing document. Keep it lean.
 
 ### Keep a master copy
 
@@ -1381,7 +1381,7 @@ Jordan's posting asks for renewals, quarterly business reviews (QBRs), Salesforc
 
 - Before: Used our CRM to stay organized. After: Tracked renewal dates and account notes in Salesforce.
 
-Every After line says the same thing as its Before line. The words changed. The facts did not. The free keyword extractor pulls the posting's terms into a list, and resume keywords that get interviews covers which ones to put first.
+Every After line says the same thing as its Before line. The words changed. The facts did not. The free Resume-to-Job Check pulls the posting's terms into a list, and resume keywords that get interviews covers which ones to put first.
 
 ### Step 4: Should you copy the posting's job title?
 
@@ -1469,7 +1469,7 @@ Upload your resume. Paste the job posting. Get a tailored, ATS-optimized PDF wit
 
 Source: <https://www.atshack.com/blog/how-to-write-professional-summary.html>
 
-Your professional summary sits at the top of your resume. Its the first thing a recruiter reads and often the only thing they read before deciding whether to keep going. Most people waste this space with generic filler. Don't be most people.
+Your professional summary sits at the top of your resume. It's the first thing a recruiter reads and often the only thing they read before deciding whether to keep going. Most people waste this space with generic filler. Don't be most people.
 
 ### What a professional summary should do
 
@@ -1577,7 +1577,7 @@ A resume can pass all ten and still not get a call, because of knockout question
 
 One option is ATSHack's free resume grader. It costs nothing, needs no sign-up, and allows 5 grades a day. You can paste the text, or upload a PDF or Word file of up to 5 MB. It gives a 0 to 100 score and the main things pulling it down. That score is ATSHack's own number and no employer sees it. Use it as a second pair of eyes after the plain-text paste, not instead of it. The no sign-up checker page explains the free score and the optional paid fix.
 
-To see which of the posting's terms are missing, the keyword extractor lists them from the posting text.
+To see which of the posting's terms are missing, the Resume-to-Job Check lists them from the posting text.
 
 ### In what order should I fix the failures?
 
@@ -1851,7 +1851,7 @@ Hiring managers will notice you don't have a traditional background. That's okay
 
 ### Tailor every single application
 
-This matters even more during a career change. Every job posting uses slightly different language. When you're already fighting the perception gap, you can't afford to send generic applications. Match your skills and language to the specific posting. Its the difference between "this person doesn't have the right background" and "this person has exactly what we need, just from a different angle." Need help identifying the right keywords to target? Start there.
+This matters even more during a career change. Every job posting uses slightly different language. When you're already fighting the perception gap, you can't afford to send generic applications. Match your skills and language to the specific posting. It's the difference between "this person doesn't have the right background" and "this person has exactly what we need, just from a different angle." Need help identifying the right keywords to target? Start there.
 
 Related
 
@@ -2069,13 +2069,13 @@ Keywords are the bridge between your resume and the job you want. Without the ri
 
 Every job posting is a keyword map. The requirements section is the most important part. Read it line by line and write down every specific skill, tool, certification, and qualification mentioned.
 
-Pay attention to how many times something is mentioned. If "Python" appears 3 times in the posting, its a priority keyword. If "Excel" appears once at the bottom, its less important.
+Pay attention to how many times something is mentioned. If "Python" appears 3 times in the posting, it's a priority keyword. If "Excel" appears once at the bottom, it's less important.
 
 ### Hard skills vs soft skills
 
 ATS systems weight hard skills (Python, Salesforce, CCNA, AutoCAD) much higher than soft skills (communication, teamwork, leadership). Focus your keyword matching on the technical requirements first.
 
-Soft skills matter to the human. To understand why, read about what recruiters look for in the first 7 seconds. Soft skills matter to the human reading your resume later, but they won't get you past the initial ATS screen.
+To see what a person looks for, read about what recruiters look for in the first 7 seconds. Soft skills matter to the human reading your resume later, but they won't get you past the initial ATS screen.
 
 ### Where to place keywords
 
@@ -2087,7 +2087,7 @@ Soft skills matter to the human. To understand why, read about what recruiters l
 
 ### The biggest mistake
 
-Keyword stuffing. Listing 50 skills you barely know or cramming every term from the job posting into random bullets. ATS might score you higher, but the human who reads it next will immediately see its forced. Match keywords you can actually back up in an interview.
+Keyword stuffing. Listing 50 skills you barely know or cramming every term from the job posting into random bullets. ATS might score you higher, but the human who reads it next will immediately see it's forced. Match keywords you can actually back up in an interview.
 
 Related
 
@@ -2097,7 +2097,7 @@ Related
 
 - What is an ATS?
 
-- Keywords that get interviews
+- What recruiters look for
 
 - How to pass ATS screening
 
@@ -2249,7 +2249,7 @@ Name who you are, the two or three skills you can prove, and the role you want. 
 
 ### How do I choose skills for a resume with no experience?
 
-Open the posting and underline the skills it names. Keep the ones you can back up with something above, and cut the rest. Soft-skill words such as "hard worker" prove nothing on their own, so show them through a bullet instead. The free keyword extractor pulls the terms out of a posting for you, and how to pass ATS screening explains why matching the posting's own wording matters. ATSHack's Tailor only rewords and reorders what is already on your resume, so get your true entries down first.
+Open the posting and underline the skills it names. Keep the ones you can back up with something above, and cut the rest. Soft-skill words such as "hard worker" prove nothing on their own, so show them through a bullet instead. The free Resume-to-Job Check pulls the terms out of a posting for you, and how to pass ATS screening explains why matching the posting's own wording matters. ATSHack's Tailor only rewords and reorders what is already on your resume, so get your true entries down first.
 
 ### What mistakes hurt a resume with no experience?
 
@@ -2471,7 +2471,7 @@ Read together, the numbers say one thing: a first pass takes seconds, and the re
 
 ### What do recruiters look at first on a resume?
 
-The Ladders' study is the source of a common list. A summary of it on resumeheatmap.com says the six main fixation points were, in order, name, current job title, current company, employment dates, previous job title and company, and education. That page does not link the original report, so treat the order as indicative and not exact.
+TheLadders' study is the source of a common list. A summary of it on resumeheatmap.com says the six main fixation points were, in order, name, current job title, current company, employment dates, previous job title and company, and education. That page does not link the original report, so treat the order as indicative and not exact.
 
 HR Dive's write-up adds what held attention and what lost it. Resumes with simple layouts and clear sections and heading titles did well. So did resumes with bold titles and bulleted accomplishments that suit an E or F reading pattern. Resumes did poorly with cluttered layouts, little white space, multiple columns, long sentences and missing section or job headers.
 
@@ -2577,7 +2577,7 @@ Upload your resume. Paste the job posting. Get a tailored, ATS-optimized PDF wit
 
 Source: <https://www.atshack.com/blog/why-tailoring-your-resume-matters.html>
 
-You spent hours perfecting your resume. It looks clean, professional, covers all your experience. So you send it to 50 jobs and wait. Nothing. Maybe one callback out of 50 applications. The problem isn't your experience. Its your resume.
+You spent hours perfecting your resume. It looks clean, professional, covers all your experience. So you send it to 50 jobs and wait. Nothing. Maybe one callback out of 50 applications. The problem isn't your experience. It's your resume.
 
 ### 88% of employers admit qualified candidates get filtered out
 
@@ -2589,7 +2589,7 @@ When you send the same generic resume to every job, you are rolling the dice on 
 
 A job posting for a "Project Coordinator" and one for a "Program Manager" might describe the exact same role. But if your resume says "Project Coordinator" and the ATS is scanning for "Program Manager," you get filtered.
 
-This isn't about lying on your resume. (If you're not sure how ATS filtering works, read how ATS systems actually work.) Its about matching the language the employer uses to describe skills you already have. Different companies call the same things by different names.
+This isn't about lying on your resume. (If you're not sure how ATS filtering works, read how ATS systems actually work.) It's about matching the language the employer uses to describe skills you already have. Different companies call the same things by different names.
 
 ### What tailoring actually means
 
@@ -2603,7 +2603,7 @@ Tailoring doesn't mean rewriting your resume from scratch for every application.
 
 - Rephrasing your experience using the same language as the job description
 
-Your facts stay the same. The presentation changes to match. Finding the right keywords is key, and we cover that in the resume keywords that get interviews. The presentation changes to match what each employer is specifically looking for.
+Your facts stay the same. Finding the right keywords is key, and we cover that in the resume keywords that get interviews. Only the presentation changes, to match what each employer is specifically looking for.
 
 ### The math is simple
 
@@ -3085,7 +3085,7 @@ Thanks again.
 
 ### Status check after an interview (5+ days of silence)
 
-Use when you haven't heard back after the interview's promised timeline has passed. Tone: friendly, no pressure, slight urgency only if you have a real other offer.
+Use when the date they gave you has passed, or when no date was given and 5 days have gone by. Tone: friendly, no pressure, slight urgency only if you have a real other offer.
 
 Subject: Checking in on [Role]
 
@@ -3221,11 +3221,11 @@ Within 24 hours, and the same day if you can. An early note reaches the intervie
 
 ##### How long should I wait to follow up after applying?
 
-About three days for a first short note and about a week for a second one. If the posting gives a closing date, wait until it passes before you write.
+About three days for a first short note and about a week for a second one. If the posting gives a closing date, wait until that date has passed instead.
 
 ##### How many times can I follow up?
 
-Two per stage is the limit: two after applying, and a thank-you plus one status check after an interview. After a rejection, send one polite close. Then stop.
+Two per stage is the limit: two after applying, and a thank-you plus one status check after an interview, with a second check only if another week goes by. After a rejection, send one polite close. Then stop.
 
 ##### Should I follow up if the posting says no calls or emails?
 
@@ -3329,7 +3329,7 @@ National Center for Construction Education and Research credential. A constructi
 
 ### Cover letter
 
-A 200 to 400 word document explaining why you're applying to this specific role and why you're a fit. Most ATS accept a cover letter, and many recruiters read it after your resume. Including the ATSHack tailor's cover-letter add-on costs $0.50.
+A 200 to 400 word document explaining why you're applying to this specific role and why you're a fit. Most ATS accept a cover letter, and many recruiters read it after your resume. With an ATSHack order, a cover letter is $0.50 more, or included with a 10-pack code or Pro.
 
 ### Professional summary
 
@@ -3655,7 +3655,7 @@ Where it goes
 
 - Externship or clinical hours | Experience, under the site name, with the hours and the duties you did under supervision.
 
-- An active credential with a number | Directly under your name, on one line, with issuer and expiration.
+- An active credential with a number | On one line, with issuer and expiration: under your name, or at the top of the certifications block.
 
 - A CPR or BLS card | Certifications, with the expiration date.
 
@@ -3925,9 +3925,9 @@ The screens below are the real ATSHack form, the same one you will fill in. Pric
 
 #### Upload the resume you have. Paste the job you want.
 
-A PDF or Word file up to 5MB, or pasted text, read exactly as written. Paste the job description itself, not the link: any job board, any industry.
+A PDF or Word file up to 5 MB, or pasted text, read exactly as written. Paste the job description itself, not the link: any job board, any industry.
 
-- No target job yet? Choose “Clean up” for a polish and ATS format without a posting. You can add a cover letter there too, a general one for your line of work
+- No target job yet? Choose “Clean up” for a polish and ATS format without a posting. You can add a cover letter there too, a general one for your line of work.
 
 - A PDF needs to be text-based, not a scan
 
@@ -3935,7 +3935,7 @@ A PDF or Word file up to 5MB, or pasted text, read exactly as written. Paste the
 
 #### $1 through Stripe. Add a cover letter if you like.
 
-A single charge, with no recurring billing and no auto-renew. A matching cover letter is $0.50 more. Choose one page or two, and the email the files go to.
+A single charge, with no recurring billing and no auto-renew. A matching cover letter is $0.50 more, or included with a 10-pack code or Pro. Choose one page or two, and the email the files go to.
 
 - No account needed
 
@@ -4067,7 +4067,7 @@ Hospitality: customer-facing metrics, language skills, and service-quality signa
 
 ### Check or tailor a resume for an iCIMS role
 
-The free keyword extractor shows the terms a posting repeats, and the free resume grader scores your resume with no sign up. To have it rewritten for one posting, tailoring costs $1 and comes back as a PDF and a Word file.
+The free Resume-to-Job Check shows the terms a posting repeats, and the free resume grader scores your resume with no sign up. To have it rewritten for one posting, tailoring costs $1 and comes back as a PDF and a Word file.
 
 ### Guides to other applicant tracking systems
 
@@ -4181,7 +4181,7 @@ The full method is in how to tailor your resume to a job description.
 
 ### What can’t it tell you?
 
-It misses some. We tested it on 12 made-up pairs of postings and resumes it had not seen before, with 80 requirements marked by hand. It agreed with the marks on 65. It counted 2 that the resume did not fully show, and it left 4 out. That is why the result also shows the posting’s requirements word for word. Read those yourself, above all for anything specific to your field. It compares words, not how good your experience is. The count is not a score, and no employer sees it. To check the writing and headings, use the free resume grader, which scores your resume from 0 to 100 with no sign up.
+It misses some. We tested it on 12 made-up pairs of postings and resumes it had not seen before, with 80 requirements marked by hand. It agreed with the marks on 65. It counted 2 that the resume did not fully show and left 4 out. The other 9 it called not clear, or we had marked them not clear. That is why the result also shows the posting’s requirements word for word. Read those yourself, above all for anything specific to your field. It compares words, not how good your experience is. The count is not a score, and no employer sees it. To check the writing and headings, use the free resume grader, which scores your resume from 0 to 100 with no sign up.
 
 ### Is this job real? Check before you tailor
 
@@ -4791,7 +4791,7 @@ Each credential lives in one place, with its date. Nothing is repeated across th
 
 - ACLS | American Heart Association | exp. 09/2027 | ACLS, American Heart Association | Skills and Certifications
 
-- BSN | Lone Pine State University | no date | BSN, Lone Pine State University, 2018 | Education
+- BSN | Lone Pine State University | 2018 | BSN, Lone Pine State University, 2018 | Education
 
 We never add an NCLEX date, a certification or floor experience that is not in your source resume.
 
@@ -4815,11 +4815,11 @@ ATSHack moves these to the front when they are on your resume; it never adds a u
 
 ### Five places a nursing resume loses its screen.
 
-No duplicating the same cert across three places. Each one lives in its own section.
+Each of these is quick to check before you send.
 
 - Where it goes wrong | How we set it
 
-- 01 Credentials buried at the bottom | RN, BSN, BLS and ACLS go in a credentials block at the top, under your name and contact line, with the state, license number and expiration on one line so a recruiter scans it first.
+- 01 Credentials spread over the page | RN, BLS and ACLS go in one block, each on its own line with the state or issuer, license number and expiration, so a recruiter finds them in one place.
 
 - 02 Clinical rotations formatted as “jobs” | Your med-surg rotation isn't employment. It belongs in a clinical experience section with hours and preceptor info, not a Work History entry that confuses recruiters. Paid RN jobs stay under Experience.
 
@@ -4949,7 +4949,7 @@ Paid once, no auto-renew. A 10-use code by email.
 
 - Share it with a friend
 
-- Cover letter +$0.50 on any of them
+- A matching cover letter with any of them
 
 - Have a code? Enter it on the Tailor page
 
@@ -4991,7 +4991,7 @@ Five tailorings cost $5, the same as a 10-pack code, and nothing is left over.
 
 From your 6th
 
-$0.50 each instead of $1, and unused tailorings never expire.
+$0.50 each instead of $1, cover letters included, and unused tailorings never expire.
 
 From 31 in one month
 
@@ -5001,11 +5001,11 @@ $15 covers up to 50 a month, and adds a cover letter with each, the application 
 
 This is the real checkout step on atshack.com, after you add your resume and the posting.
 
-- A cover letter, if you want one$0.50 more, with a job posting or without one. Pro includes it.
+- A cover letter, if you want one$0.50 more, with a job posting or without one. A 10-pack code and Pro include it.
 
 - Where to send the filesYour email. A 10-pack code goes in here too.
 
-- One page or twoOne page is the default, and what most recruiters prefer.
+- One page or twoOne page is the default and suits most people. Two is there for a longer history.
 
 - Pay $1.00 through StripeA single charge. No recurring billing, no auto-renew.
 
@@ -5015,7 +5015,7 @@ This is the real checkout step on atshack.com, after you add your resume and the
 
 - Tailored resume, PDF and Word | Yes | Yes | Yes
 
-- Matching cover letter | +$0.50 | +$0.50 | Included
+- Matching cover letter | +$0.50 | Included | Included
 
 - ATS gap report on every tailoring | Yes | Yes | Yes
 
@@ -5287,21 +5287,21 @@ Or $99 a year ($8.25 a month), with a 10-day money-back guarantee.
 
 ### When is Pro cheaper than paying per resume?
 
-With a cover letter each time, Pro costs less once you send more than 10 applications a month, or more than 15 if you use 10-pack codes. Below that, pay per resume.
+With a cover letter each time, Pro costs less once you send more than 10 applications a month, or more than 30 if you use 10-pack codes. Below that, pay per resume.
 
 - Resumes a month, each with a cover letter | Paying one at a time | Using 10-pack codes | Pro, monthly
 
 - 5 | $7.50 | $5.00 | $15.00
 
-- 10 | $15.00 | $10.00 | $15.00
+- 10 | $15.00 | $5.00 | $15.00
 
-- 15 | $22.50 | $15.00 | $15.00
+- 15 | $22.50 | $10.00 | $15.00
 
-- 30 | $45.00 | $30.00 | $15.00
+- 30 | $45.00 | $15.00 | $15.00
 
-- 50 | $75.00 | $50.00 | $15.00
+- 50 | $75.00 | $25.00 | $15.00
 
-One resume is $1. A 10-pack code is $5, or $0.50 a resume. A cover letter adds $0.50 to either, and Pro includes it. If you never need a cover letter, Pro passes single resumes after 15 a month and 10-pack codes after 30.
+One resume is $1. A 10-pack code is $5, or $0.50 a resume. A cover letter adds $0.50 to a single resume, and comes with a 10-pack code or Pro. If you never need a cover letter, Pro passes single resumes after 15 a month.
 
 ### Before you sign up.
 
@@ -5357,7 +5357,7 @@ Action verb + what you did + quantified result. Compare "Responsible for improvi
 
 ### Then tailor it to the job
 
-Strong bullets are step one. Step two is making sure they use the keywords from the specific posting you are applying to. That is what gets you past the ATS. Run your resume through the free ATS grader to see your match score, or tailor it to the job description for $1.
+Strong bullets are step one. Step two is making sure they use the keywords from the specific posting you are applying to. Compare the two with the free Resume-to-Job Check, get a score for the whole resume from the free grader, or tailor it to the job description for $1.
 
 ### FAQ
 
@@ -5505,9 +5505,9 @@ The table covers the first 12 guides. It shows three terms each example carries 
 
 - Operations manager | P&L, Lean, WMS | Skills line; P&L in bullet 1, WMS in bullet 4 | Open
 
-Two kinds of example
+Three kinds of example
 
-### What is the difference between a sample resume and a role guide?
+### What is the difference between a sample resume, a role guide and a field page?
 
 - Sample resume A picture of a finished page for a made-up person, tailored to one made-up posting. Use it to see the order of sections and the length.
 
@@ -5763,7 +5763,7 @@ Increasingly yes, especially in tech and financial services. Even non-technical 
 
 ##### What about CBAP or PMI-PBA certifications?
 
-List them at the top in a Certifications block. Both are verified by recruiter and matter for senior BA roles in regulated industries.
+List them at the top in a Certifications block. Recruiters can check both, and they matter for senior BA roles in regulated industries.
 
 ##### Does ATSHack work for healthcare or financial services BA?
 
@@ -6173,7 +6173,7 @@ Free tool
 
 Paste your bullets and see which ones are weak, and why.
 
-### Common ATS pitfalls for hr manager resumes
+### Common ATS pitfalls for HR manager resumes
 
 HR resumes often list compliance areas ("FLSA, ADA, FMLA") without showing them in action. Pair each compliance keyword with a verb ("investigated 12 ER cases under Title VII," "administered FMLA leave for 28 employees over 14 months"). ATS parsers reward both the keyword presence and the sentence-level context.
 
@@ -6515,7 +6515,7 @@ An operations posting names its tools and methods in plain words, and the screen
 
 - throughput Skills block
 
-- Cost reduction Skills block
+- cost reduction Skills block
 
 - vendor management Skills block
 
@@ -7255,7 +7255,7 @@ A software engineer resume is read by four different readers in turn. The rows s
 
 - Parser The screen reads Standard headings in one column, text it can extract. Nina Petrov's resume shows Experience, Education and Skills as plain headings, with no text locked inside images. See how Workday and Greenhouse read a resume.
 
-- Keyword search The screen reads The posting's languages and frameworks, as exact words. Nina Petrov's resume shows Python, TypeScript, React and Node.js in the Skills block, and again inside bullets 1 to 3. A search compares words. “Backend development” does not match “Node.js”.
+- Keyword search The screen reads The posting's languages and frameworks, as exact words. Nina Petrov's resume shows Python, TypeScript, React and Node.js in the Skills block. The last three stand again inside bullets 1 to 3. A search compares words. “Backend development” does not match “Node.js”.
 
 - Engineer on the loop The screen reads Which system, what scale, what you owned. Nina Petrov's resume shows 4M events a day, 6 services, 200k monthly users: the size sits next to the verb. Expect questions on every item listed, so cut what you cannot talk through.
 
@@ -7429,7 +7429,7 @@ Free tool
 
 Paste your bullets and see which ones are weak, and why.
 
-### Common ATS pitfalls for ux designer resumes
+### Common ATS pitfalls for UX designer resumes
 
 UX resumes fail when they describe deliverables ("created wireframes, ran research, made prototypes") without naming the user or the product. Every bullet should answer "what shipped, who used it, what changed." If the project never shipped, frame it as research that informed a decision. Even unfinished work has measurable outcomes if you frame it as influence.
 
@@ -8037,7 +8037,7 @@ Leave it off. Zendesk stays off this sample because her resume has no help-desk 
 
 A lead posting adds scheduling, onboarding and escalations to the front-line work. Here those come from her shift supervisor job, and the register work comes from Valley Grocery. For the general rep version, see the customer service resume example.
 
-The same applicant tailored for other postings: assistant store manager and inventory control lead. To pull the keywords out of a posting yourself, try the free keyword extractor.
+The same applicant tailored for other postings: assistant store manager and inventory control lead. To pull the keywords out of a posting yourself, try the free Resume-to-Job Check.
 
 ### Want yours rewritten like this?
 
@@ -8219,7 +8219,7 @@ Only when you have used one. If you have, name it exactly as the posting does. I
 
 ##### Should an inventory control resume list Excel?
 
-List it when the posting does and you use it. Add one example, such as a count sheet or a weekly report. Excel on its own line says little. The free keyword extractor shows which tools a posting names.
+List it when the posting does and you use it. Add one example, such as a count sheet or a weekly report. Excel on its own line says little. The free Resume-to-Job Check shows which tools a posting names.
 
 The same applicant tailored for other postings: assistant store manager and customer service lead. For the shape of a resume built around operations, see the operations manager example.
 
@@ -8617,7 +8617,7 @@ Agile is a widely used keyword in software, IT, and product postings. ATS parser
 
 ### Sample bullet templates that prove Agile
 
-Use these as a structural template: verb, scope, outcome. Replace the bracketed numbers with your own (verifiable) figures.
+Use these as a structural template: verb, scope, outcome. Replace the numbers with your own (verifiable) figures.
 
 - Replaced quarterly waterfall releases with 2-week Scrum sprints across 4 squads (28 engineers), cutting time-to-production from 90 days to 11 days.
 
@@ -9789,7 +9789,7 @@ Before and after
 
 ### What do good Salesforce bullets look like?
 
-Each pair keeps the same facts and changes only the order and the wording. The lead words that changed are bold. The four applicants (a rep, an admin, a developer and a sales ops analyst) are made up, and so are their numbers. Use your own figures, or no figure at all.
+Each pair keeps the same facts and changes only the order and the wording. The lead words that changed are bold. The applicants (a rep, a support agent, an admin, a developer and a sales ops analyst) are made up, and so are their numbers. Use your own figures, or no figure at all.
 
 Example bullets from made-up applicants: before, then after
 
@@ -10395,7 +10395,7 @@ For a last look, grade the finished resume free. It scores the writing and layou
 
 - Paste the job description. The full posting works better than a link.
 
-- Pay $1 and check your email. A PDF and an editable Word file arrive in about 60 seconds, with an ATS gap report. No account and no subscription.
+- Pay $1 and check your email. A PDF and an editable Word file arrive by email in about 60 seconds. The order page also shows an ATS gap report. No account and no subscription.
 
 ATSHack makes the same four moves shown above. It only uses what is already on your resume, and it will not invent a job, a date, a certification, a number or a skill. Applying to a lot of jobs? A 10-pack code is $5. Comparing tools first? See the best Jobscan alternatives and ATSHack vs Jobscan.
 
@@ -10427,7 +10427,7 @@ No. It rephrases and reorders what is on the resume you upload. It does not add 
 
 ##### How long does ATSHack take and what does it cost?
 
-About 60 seconds and $1 per resume, paid once. A cover letter for the same posting adds $0.50.
+About 60 seconds and $1 per resume, paid once. A cover letter for the same posting adds $0.50, or comes with a 10-pack code or Pro.
 
 Your resume, for this posting.
 
@@ -10475,7 +10475,7 @@ Source: Oracle Taleo, Using Recruiting (24C), checked December 25, 2026.
 
 - Write both forms once: Certified Public Accountant (CPA), Project Manager (PM).
 
-The free keyword extractor does the first pass: paste the posting and it lists the skills and repeated terms.
+The free Resume-to-Job Check does the first pass: paste the posting and it lists the skills and repeated terms.
 
 ### What is an ACE candidate in Taleo?
 
@@ -10531,7 +10531,7 @@ Use standard section headers: Summary, Experience, Education, Skills, Certificat
 
 USAJOBS limits federal resumes to two pages (an OPM rule since 27 Sept 2025). A long resume does not fit that limit, and a short private-sector one often leaves out details federal announcements ask for, such as hours per week. A federal resume is built to the limit and still carries those details.
 
-ATSHack's federal resume tailorer at /federal-resume.html handles this format specifically. The resume comes out at 2 pages by design, with the fields federal applications ask for.
+ATSHack handles this format too: see our federal resume guide. The resume comes out at 2 pages by design, with the fields federal applications ask for.
 
 ### Tailor a resume for a Taleo role
 
@@ -10597,7 +10597,7 @@ Name the state, the certificate type, the grade band and subject, and any endors
 
 - Exams passed, certificate not yet issued | Core Subjects 4-8: all required exams passed, certificate expected June 2027
 
-- License from another state | Valid [state] license, [grade band], [subject]. Texas application filed March 2027
+- License from another state | Valid [state] license, [grade band], [subject]. Texas application filed March 2026
 
 - Extra endorsement | Add it on the same line, after the main certificate, such as an ESL, reading or special education endorsement.
 
@@ -10853,7 +10853,7 @@ Start with the Resume Grader if you already have a resume, the Resume Builder if
 
 - Resume Builder | Your work history | A finished resume. The PDF is free in the ATSHack look; Word or another look is $1.
 
-- Behavioral Questions | Nothing | 40+ interview questions, grouped by skill
+- Behavioral Questions | Nothing | 42 interview questions, grouped by skill
 
 - Follow-up Emails | Nothing | Five email templates to copy
 
@@ -11967,13 +11967,13 @@ Teal’s bundle, item by item
 
 ### What you would use Teal for, and what ATSHack does instead.
 
-Hover or focus a Teal feature to see ATSHack’s honest counterpart. Taken from the comparison below.
+Each Teal feature is paired with ATSHack’s honest counterpart. Taken from the comparison below.
 
 - TealResume builderATSHack Bring your own resume. We tailor the one you have.free to bring
 
 - TealApplication tracker and Chrome extensionATSHack Pro includes an application tracker with reminders and linked resume versions.Pro
 
-- TealAI cover lettersATSHack A cover letter for $0.50 with a tailored resume, or included in Pro.
+- TealAI cover lettersATSHack A cover letter for $0.50 with a single resume, or included in a 10-pack or Pro.
 
 - TealLinkedIn analysisATSHack None. We do not analyze LinkedIn profiles.none
 
@@ -12051,7 +12051,7 @@ Yes for the resume tailor specifically. Teal is a fuller platform with a tracker
 
 ##### Does ATSHack include cover letters like Teal?
 
-Yes. Add a cover letter to a one-off tailoring for an additional $0.50, or get cover letters included with the optional Pro plan. Teal’s free plan includes 2 cover letter credits, and its letters can be exported as a PDF.
+Yes. A cover letter adds $0.50 to a single tailoring. A 10-pack code and the optional Pro plan include it. Teal’s free plan includes 2 cover letter credits, and its letters can be exported as a PDF.
 
 ##### Can I track applications on ATSHack like I can on Teal?
 
@@ -12151,7 +12151,7 @@ Zety shows its prices on its pricing page, and paid plans renew until you cancel
 
 - Model | Tailor an existing resume for one upfront fee | Build free, pay for PDF or Word
 
-- Free download | None. The free grader gives a score | TXT only
+- Free download | A PDF from our free builder. A tailored resume is $1 | TXT only
 
 - Account required | No (for one-off path) | Yes
 
@@ -14631,7 +14631,7 @@ Sample resume. This person is invented. The law office, the hotel, the clinic an
 
 - Calls come first. The posting opens with phones and 18 attorneys. Ninety calls a shift tells the office manager he will not freeze when three lines light up.
 
-- The privacy line does the heavy work. A law office worries most about a receptionist who confirms that someone is a client. Hotels have the same rule about guests. He says what he does, never tell a caller who is staying, so “confidential” is more than a word.
+- The privacy line does the heavy work. A law office worries most about a receptionist who confirms that someone is a client. Hotels have the same rule about guests. He says what he does: he never tells a caller who is staying. That makes “confidential” more than a word.
 
 - “Guests” stays “guests.” He did not check in clients at a hotel, and the resume does not pretend he did. The reader can make that step.
 
@@ -15465,7 +15465,7 @@ Upplai gives you 3 tailored resumes free, then sells packs from $5, with a cover
 
 ### How do the prices compare?
 
-Neither tool renews when you pay once. Upplai’s free plan comes first if you only need a few resumes. After that, the answer depends on whether you want a cover letter, because Upplai includes one and ATSHack charges $0.50 for it.
+Neither tool renews when you pay once. Upplai’s free plan comes first if you only need a few resumes. After that, it depends on how many you buy. ATSHack includes the cover letter in a 10-pack and charges $0.50 for it on a single resume. Upplai always includes it.
 
 - What you buy | ATSHack | Upplai
 
@@ -15475,11 +15475,11 @@ Neither tool renews when you pay once. Upplai’s free plan comes first if you o
 
 - Price per resume | $1, or $0.50 in a 10-pack | $0.50 to $1 in a pack
 
-- Cover letter | $0.50 more | Included
+- Cover letter | $0.50 more on a single resume, included in a 10-pack | Included
 
 - 40 resumes, no letters | $20 (four 10-packs) | $29 (Boost)
 
-- 40 resumes with letters | $40 (four 10-packs) | $29 (Boost)
+- 40 resumes with letters | $20 (four 10-packs) | $29 (Boost)
 
 - Unlimited | Not sold | $149 once (Lifetime)
 
@@ -15525,7 +15525,7 @@ Where ATSHack wins
 
 - A 10-pack never expires, and you can share the code.
 
-- Forty resumes without letters cost $20, against $29.
+- Forty resumes cost $20 with or without letters, against $29.
 
 ### Side-by-side
 
@@ -15567,11 +15567,11 @@ ATSHack keeps files from a one-time order for 7 days, then deletes them. We do n
 
 - You want to approve each edit: Upplai.
 
-- You want a cover letter with most applications: Upplai costs $0.50 to $1 per application in a pack. Ours is $1 with a letter from a 10-pack, or $1.50 bought singly.
+- You want a cover letter with most applications: Upplai costs $0.50 to $1 per application in a pack. Ours is $0.50 with a letter from a 10-pack, or $1.50 bought singly.
 
 - You want one file now and no account: ATSHack, $1.
 
-- You send many resumes and few letters: an ATSHack 10-pack, at $0.50 each.
+- You send many resumes: an ATSHack 10-pack, at $0.50 each.
 
 - You have no resume yet: neither one first. FlowCV lets you build one resume free, with unlimited PDF downloads and no watermark (checked December 30, 2026).
 
@@ -15605,7 +15605,7 @@ Yes. It lists PDF, DOCX and TXT downloads on every plan, including the free one.
 
 ##### Does ATSHack cost less than Upplai?
 
-Sometimes. ATSHack’s smallest purchase is $1, and Upplai’s is $5. Upplai’s first 3 resumes are free, though, and its paid resumes include a cover letter that costs $0.50 more here.
+Sometimes. ATSHack’s smallest purchase is $1, and Upplai’s is $5. Upplai’s first 3 resumes are free, though, and a cover letter costs $0.50 more here on a single resume. Both include it in a pack.
 
 Your resume, for this posting.
 
