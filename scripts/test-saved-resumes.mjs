@@ -26,7 +26,7 @@ const ok = (name, good, seen) => { count++; if (!good) { bad++; console.log('FAI
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const site = createServer((q, s) => { const f = join(ROOT, normalize(decodeURIComponent(q.url.split('?')[0]))); if (!existsSync(f) || f.endsWith('/')) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' }); s.end(readFileSync(f)); });
+const site = createServer((q, s) => { const f = join(ROOT, normalize(decodeURIComponent(q.url.split('?')[0]))); if (!existsSync(f) || f.endsWith('/')) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Security-Policy': "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:", 'Content-Type': TYPES[extname(f)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' }); s.end(readFileSync(f)); });
 await new Promise((r) => site.listen(0, '127.0.0.1', r));
 const HOME = 'http://127.0.0.1:' + site.address().port, DEMO = HOME + '/reports/dash-resumes-1230/demo.html?slow=60&';
 
@@ -34,7 +34,7 @@ const HOME = 'http://127.0.0.1:' + site.address().port, DEMO = HOME + '/reports/
 const KEY = { Enter: '\uE007', Escape: '\uE00C', Tab: '\uE004', ArrowDown: '\uE015', ArrowRight: '\uE014' };
 async function engine(name, lane) { const own = pw[name]; return existsSync(own.executablePath()) ? viaPlaywright(own) : viaDriver(lane); }
 async function viaPlaywright(type) {
-  const b = await type.launch();
+  const b = await type.launch(type.name() === 'chromium' ? { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] } : {});
   return { name: type.name() + ' ' + b.version(), close: () => b.close(), async tab(width) {
     const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: SHOTS ? 2 : 1 }), p = await c.newPage();
     return { go: (u) => p.goto(u), js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: (s, v) => p.locator(s).first().fill(v), key: (k) => p.keyboard.press(k), shot: (f) => p.screenshot({ path: f }) };
@@ -77,7 +77,7 @@ async function run(name, width, lane) {
   await say('one', async () => { await open('n=1'); ok(at + 'one: no Select, no search', await t.js(`document.querySelector('.svr-link').hidden && document.querySelector('.svr-find').hidden`) && await rows() === 1); await well('one'); });
   await say('names', async () => {
     await open('n=4'); const got = await t.js(`[...document.querySelectorAll('.svr-row')].map((r) => [r.querySelector('.svr-name').textContent, (r.querySelector('.svr-firm') || {}).textContent || ''])`);
-    ok(at + 'named by job and company; a typed name wins; no made-up company', J(got) === J([['Operations Manager', 'Larkspur Supply Co.'], ['Operations Manager', 'Bright Harbor Foods'], ['The one for Dana\u2019s referral', 'Logistics Coordinator at Oakhollow Homes'], ['Inventory Analyst', '']]), got);
+    ok(at + 'named by job and company; a typed name wins; no made-up company', J(got) === J([['Operations Manager', 'Larkspur Supply Co.'], ['Operations Manager', 'Bright Harbor Foods'], ['The one for Dana\u2019s referral', 'Logistics Coordinator at Oakhollow Homes'], ['Inventory Analyst Resume', 'Tailored']]), got);
     ok(at + 'the file line only beside the file that goes soon', await t.js(`[...document.querySelectorAll('.svr-row')].map((r) => +!!r.querySelector('.svr-file')).join('')`) === '0001');
     ok(at + 'delete is only in the menu', await t.js(`[...document.querySelectorAll('.svr ${act('delete')}')].every((b) => b.closest('.svr-menu__list').hidden)`));
     await t.click(row(2) + act('tailor')); await t.click(row(2) + act('edit')); ok(at + 'tailor and edit reach the page', J(await log()) === J([['tailorAgain', 'r-1'], ['edit', 'r-1']]), await log());
@@ -86,8 +86,8 @@ async function run(name, width, lane) {
       n({ title: 'Resume', target_role: 'Cook', target_company: 'Maple & Main' }).full, n({ title: 'My pick', target_role: 'Cook' }).full, n({ title: 'Cook', target_role: 'Cook', renamed: true, target_company: 'Maple & Main' }).full,
       n({ title: null }).full, n({ target_role: 'Cook', target_company: 'Unknown' }).full, n({ target_role: 'Cook', target_company: 'Staffwell Partners', posting_text: 'Maple & Main is hiring a cook.' }).full,
       n({ target_role: 'Cook', target_company: 'Old Name' }, [{ id: 'j', resume_id: 'a', company: 'Fernbrook Dairy' }]).full, n({ target_role: 'Cook' }, [{ id: 'j', resume_id: 'a', company: 'A Foods' }, { id: 'k', resume_id: 'a', company: 'B Foods' }]).full,
-      n({ title: 'Riley Example', tailored_resume_text: 'RILEY EXAMPLE\\nLINE COOK | GRILL\\nx' }).full]; })()`);
-    ok(at + 'naming rules', J(d) === J(['Cook at Maple & Main', 'My pick', 'Cook', 'Resume from Dec 20, 2026', 'Cook', 'Cook at Maple & Main', 'Cook at Fernbrook Dairy', 'Cook', 'Line Cook']), d);
+      n({ title: 'Riley Example', tailored_resume_text: 'RILEY EXAMPLE\\n\\nEXPERIENCE\\n**LINE COOK** | Grill\\t2020 to Present' }).full]; })()`);
+    ok(at + 'naming rules', J(d) === J(['Cook at Maple & Main', 'My pick', 'Cook', 'General Resume', 'Cook', 'Cook at Maple & Main', 'Cook at Fernbrook Dairy', 'Cook', 'Line Cook Resume, General']), d);
     const f = await t.js(`(() => { const l = ATSSavedResumes, r = (days) => ({ created_at: new Date(Date.now() - days * 864e5).toISOString() }); return [l.fileLine(r(26), 'pro_monthly'), l.fileLine(r(26), ''), l.fileLine(r(5), 'free'), l.fileLine(r(31), 'free'), l.fileLine(r(26), 'free')]; })()`);
     ok(at + 'files: nothing for Pro, unknown plan, a new file or one already gone', f.slice(0, 4).join('') === '' && /30|deleted after/.test(f[4]), f);
     const twin = await t.js(`(() => { const h = document.createElement('div'); document.body.append(h); const r = (id, at) => ({ id, target_role: 'Cook', target_company: 'Maple & Main', created_at: at }); const m = ATSSavedResumes.mount(h, { resumes: [r(1, '2026-12-20T15:04:00Z'), r(2, '2026-12-20T18:09:00Z'), r(3, '2026-12-20T18:09:20Z')] }); const v = [...h.querySelectorAll('.svr-who')].map((x) => x.textContent); m.destroy(); const left = h.childNodes.length; h.remove(); return [new Set(v).size, left]; })()`);

@@ -55,11 +55,16 @@
     render(); updatePrefUi(); setState(S.dirty ? 'dirty' : 'saved', S.dirty ? 'Unsaved' : 'Saved');
     if (S.demo) $('scoreSub').textContent = 'Sample mode: made-up resume, nothing is saved.';
   }
+  // the name the dashboard shows for it: a label of ours ("Resume cleanup") is never one (assets/saved-resumes.js)
+  function nameIt(row) {
+    var R = window.ATSSavedResumes, up = ''; try { up = /[?&]in=dash/.test(location.search) && window.parent.ATSDashName ? window.parent.ATSDashName(row.id) : ''; } catch (e) {} if (up) return up;
+    if (R.toRead([row]).length && 'tailored_resume_text' in row) R.learn([row]); return R.nameOf(row).main;
+  }
   async function openRow(draft) {
     var row = null;
-    try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text, page_pref').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
+    try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text, job_description, page_pref').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
     if (!row || !row.tailored_resume_text) { setGate('<h1 class="is-err">We could not open that resume</h1><p>It may have been deleted, or it belongs to another account.</p><a class="btn" href="/account.html">Back to dashboard</a>'); return false; }
-    S.title = (row.title || row.target_role || 'Resume') + (row.target_company ? ' at ' + row.target_company : '');
+    S.title = nameIt(row);
     S.base = row.tailored_resume_text; S.saved = row.page_pref; S.d = clean(RC.textToResume(row.tailored_resume_text));
     if (draft && draft.text && draft.text !== RC.resumeToText(S.d)) { S.d = clean(RC.textToResume(draft.text)); S.dirty = true; if (draft.base) S.base = draft.base; toast('Restored your unsaved edits from this browser.'); }
     return true;
@@ -67,9 +72,10 @@
   async function boot2() { var draft = null; try { draft = JSON.parse(localStorage.getItem('atshack_edit_draft_' + S.id) || 'null'); } catch (e) {} if (await openRow(draft)) finishBoot(); }
   async function pickList() {
     var h = '<h1>Pick a resume to edit</h1><p>Your saved resumes, newest first.</p>', items = [];
-    try { var q = await window.ATSSavedResumes.fetchList(S.sb, S.session.user.id); items = ((q && q.data) || []).slice(0, 20); } catch (e) {}  /* one saved-resumes data source: assets/saved-resumes.js */
+    try { var q = await window.ATSSavedResumes.fetchList(S.sb, S.session.user.id); items = ((q && q.data) || []).slice(0, 20);
+      var R = window.ATSSavedResumes, ids = R.toRead(items); if (ids.length) { var w = null; try { w = await S.sb.from('resumes').select('id, tailored_resume_text, job_description').in('id', ids).eq('user_id', S.session.user.id); } catch (e) {} R.learn(w && w.data, ids); } } catch (e) {}  /* one saved-resumes data source: assets/saved-resumes.js */
     var fmt = function (iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
-    h += items.length ? '<ul class="ed-pick">' + items.map(function (r) { return '<li><a href="/dashboard/edit/?id=' + encodeURIComponent(r.id) + '"><span>' + esc(r.title || r.target_role || 'Resume') + (r.target_company ? ' at ' + esc(r.target_company) : '') + '</span><span class="ed-pick__sub">' + esc(fmt(r.created_at)) + '</span></a></li>'; }).join('') + '</ul><p style="margin-top:1rem"><a class="btn btn-outline btn-sm" href="/#tailor">Tailor a new resume</a></p>' : '<p>You have no saved resumes yet.</p><a class="btn" href="/#tailor">Tailor a resume</a>';
+    h += items.length ? '<ul class="ed-pick">' + items.map(function (r) { return '<li><a href="/dashboard/edit/?id=' + encodeURIComponent(r.id) + '"><span>' + esc(window.ATSSavedResumes.nameOf(r).main) + '</span><span class="ed-pick__sub">' + esc(fmt(r.created_at)) + '</span></a></li>'; }).join('') + '</ul><p style="margin-top:1rem"><a class="btn btn-outline btn-sm" href="/#tailor">Tailor a new resume</a></p>' : '<p>You have no saved resumes yet.</p><a class="btn" href="/#tailor">Tailor a resume</a>';
     setGate(h);
   }
 

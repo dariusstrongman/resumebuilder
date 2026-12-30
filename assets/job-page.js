@@ -223,7 +223,7 @@
       return { box: box, fill: function (d) {
         box.hidden = !d; if (!d) return;
         var made = moment(d.created_at), text = words(d.text), key = text + '\u0000' + (d.pdf || '');
-        set(sub, [words(d.title), made ? 'Made ' + say(made) : ''].filter(Boolean).join(' \u00b7 ')); sub.hidden = !sub.textContent;
+        set(sub, [words(d.title), made ? 'Made ' + say(made) : ''].filter(Boolean).join('\u00a0\u00b7 ')); sub.hidden = !sub.textContent;
         if (key === last) return; last = key;
         desk.hidden = !text && !d.pdf; desk.classList.toggle('is-words', !d.pdf);
         if (d.pdf) root.ATSPaper.pages(sheet, { pdf: d.pdf, text: text, label: name }).then(function (r) { if (!r.ok && text && !gone && last === key) onPaper(sheet, text, !!pre); fit(); });
@@ -262,7 +262,7 @@
       if (!STAGES.some(function (s) { return s[0] === job.stage; })) job.stage = 'saved';
       var name = words(job.title), where = [words(job.company), words(job.place)].filter(Boolean), url = link(job.url), s = standing(job), has = !!job.resume, posting = words(job.posting);
       page.dataset.stage = job.stage; set(title, name || 'Untitled job'); title.classList.toggle('is-long', name.length > 70); if (name.length > 160) title.title = name; else title.removeAttribute('title');
-      set(who, where.join(' \u00b7 ')); who.hidden = !where.length; out.hidden = !url; if (url) out.href = url; else out.removeAttribute('href'); facts.hidden = !url && !where.length && !o.edit;
+      set(who, where.join('\u00a0\u00b7 ')); who.hidden = !where.length; out.hidden = !url; if (url) out.href = url; else out.removeAttribute('href'); facts.hidden = !url && !where.length && !o.edit;
       radios[job.stage].checked = true;
       set(standWords, s.now); stand.dataset.tone = s.tone || ''; set(nextLine, s.next); set(nextMore, s.more); next.dataset.tone = s.tone || '';
       ask.hidden = has; set(askBtn.firstChild, 'Tailor my resume for this job' + (o.price !== undefined ? o.price : o.plan === 'pro' ? '' : ', $1')); askBtn.classList.toggle('btn--main', job.stage !== 'closed'); askBtn.classList.toggle('btn--out', job.stage === 'closed');

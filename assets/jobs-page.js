@@ -9,7 +9,7 @@
  * All stored text is set as text, never as HTML. */
 (function (root) {
   'use strict';
-  var M = root.ATSJobs.model, FEW = root.innerWidth < 640 ? 6 : 10, DUE_FEW = 3, SEARCH_FROM = 8, V = '?v=20261230v';
+  var M = root.ATSJobs.model, FEW = root.innerWidth < 640 ? 6 : 10, DUE_FEW = 3, SEARCH_FROM = 8, V = '?v=20261230w';
   var ICON = {
     go: 'M5 12h13M13 6l6 6-6 6', day: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4M16 3v4M4 10h16', mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
     find: 'M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5', check: 'm5 12 5 5 9-10', page: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5'
@@ -101,7 +101,7 @@
     $('todayMore').addEventListener('click', function () { allDue = !allDue; drawToday(); });
     // a resume that may belong to a job: the person says so
     function askItem(q) {
-      var li = el('li', 'due due--ask'), text = el('span', 'due__text'), acts = el('span', 'due__acts'), pic = el('span', 'due__icon'), n = o.nameOf(q.resume), a = button('due__job', [n.main, n.sub].filter(Boolean).join(', ') + ', ' + o.fmtDate(q.resume.created_at), function () { o.show(q.resume.id); });
+      var li = el('li', 'due due--ask'), text = el('span', 'due__text'), acts = el('span', 'due__acts'), pic = el('span', 'due__icon'), n = o.nameOf(q.resume), a = button('due__job', [n.main, n.sub].filter(Boolean).join(', ') + ', ' + o.fmtDate(q.resume.created_at), function () { o.show(q.resume.id); }); a.classList.toggle('name-wait', !!n.pending);
       pic.append(icon('page')); text.append(el('strong', '', 'Is this your resume for ' + M.nameOf(q.job) + '?'), a);
       acts.append(button('job-btn job-btn--main', 'Yes, add it', function () { q.yes(); }), button('job-btn', 'No', function () { q.no(); }));
       li.append(pic, text, acts); return li;
@@ -248,15 +248,15 @@
     function linkedJob(id) { return store.jobs().filter(function (j) { return j.resumeId === id; })[0]; }
     function drawLast() {
       var r = o.lastResume(), part = $('lastPart'), second = $('lastSecond'); part.hidden = !r; if (!r) return;
-      var n = o.nameOf(r), j = o.open && !store.failed ? linkedJob(r.id) : null, can = o.open && !store.failed && !o.trouble;
-      $('lastTitle').textContent = n.main; $('lastSub').textContent = [n.sub, 'Saved ' + o.fmtDate(r.created_at), o.hasLetter(r.id) ? 'With cover letter' : ''].filter(Boolean).join(' \u00b7 '); $('lastCost').textContent = o.cost();
+      var n = o.nameOf(r), j = o.open && !store.failed ? linkedJob(r.id) : null, can = o.open && !store.failed && !o.trouble && !n.derived;      // a resume for no job in particular is not a job
+      $('lastTitle').textContent = n.main; $('lastTitle').classList.toggle('name-wait', !!n.pending); $('lastSub').textContent = [n.sub, 'Saved ' + o.fmtDate(r.created_at), o.hasLetter(r.id) ? 'With cover letter' : ''].filter(Boolean).join('\u00a0\u00b7 '); $('lastCost').textContent = o.cost();
       second.textContent = j ? 'Open the job' : can ? 'Save it as a job' : 'Open it';
       second.onclick = function () { if (j) location.hash = hash(j.id); else if (can) hold(second, function () { return fromResume(r); }); else o.show(r.id); };
     }
     $('lastTailor').addEventListener('click', function () { var b = this; hold(b, function () { return o.tailor({ resume: o.lastResume().id }); }); });
     async function fromResume(r) {
       if (linkedJob(r.id)) return;
-      var n = o.nameOf(r), id = store.newId(), title = r.target_role || n.main || '';
+      var n = o.nameOf(r), id = store.newId(), title = ATSSavedResumes.storedRole(r.target_role) || n.main || '';
       try { await store.add(id, { title: title.slice(0, 200), company: r.target_company || '', stage: 'saved', resumeId: r.id }); o.say('Saved to your jobs.', [['Open it', function () { location.hash = hash(id); }]]); }
       catch (e) { o.say('The job was not saved. ' + trouble(e), [['Try again', function () { fromResume(r); }]]); }
     }

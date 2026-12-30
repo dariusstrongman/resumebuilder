@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=20261230t">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230z">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230o">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
@@ -235,12 +235,12 @@
                     <div class="usage-bar" id="packBar" hidden><span id="packBarFill"></span></div>
                     <p class="account-card__detail" id="packDetail"></p>
                     <div class="account-card__ctas">
-                        <button data-pay="covered" type="button" class="account-card__cta" id="buyPackBtn">Buy a 10-pack code &middot; $5</button>
+                        <button data-pay="covered" type="button" class="account-card__cta" id="buyPackBtn">Buy a 10-pack code&nbsp;&middot; $5</button>
                         <button type="button" class="account-card__cta account-card__cta--quiet" id="packCreditsView" hidden>View 10-pack codes</button>
                     </div>
                 </div>
                 </div>
-                <p class="trust-line" id="planTrust">Secure checkout by Stripe &middot; Free fix or refund if it breaks &middot; Questions? <a href="mailto:contact@atshack.com">contact@atshack.com</a></p>
+                <p class="trust-line" id="planTrust">Secure checkout by Stripe&nbsp;&middot; Free fix or refund if it breaks&nbsp;&middot; Questions? <a href="mailto:contact@atshack.com">contact@atshack.com</a></p>
                 <div class="account-section settings-card claim-card">
                         <form class="account-row account-row--form" id="settingsClaimForm">
                             <label class="account-row__field"><span class="account-row__label">Have a 10-pack code?</span>
@@ -342,7 +342,7 @@
                     <span class="plan-opt__body">
                         <span class="plan-opt__top"><span class="plan-opt__label">Annual</span><span class="plan-picker__badge">Save 45%</span></span>
                         <span class="plan-opt__price">$99<small> billed annually</small></span>
-                        <span class="plan-opt__sub">$8.25/month &middot; 10-day money-back guarantee</span>
+                        <span class="plan-opt__sub">$8.25/month&nbsp;&middot; 10-day money-back guarantee</span>
                     </span>
                 </label>
             </fieldset>
@@ -411,14 +411,14 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack &middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
+<footer class="dash-foot"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack&nbsp;&middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer>
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230zz5"></script>
-<script src="/assets/saved-resumes.js?v=20261230t"></script>
+<script src="/assets/saved-resumes.js?v=20261230o"></script>
 <script src="/assets/jobs.js?v=20261230v"></script>
-<script src="/assets/jobs-page.js?v=20261230v"></script>
+<script src="/assets/jobs-page.js?v=20261230w"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -568,6 +568,8 @@
         // 12-13: packs belong to the account (user_id), never to an e-mail address (the project auto-confirms signups, so an e-mail proves nothing)
         q.packs = Promise.resolve(sb.from('resumego_packs').select('code, uses_remaining, uses_total, created_at').eq('user_id', uid).gt('uses_remaining', 0).order('created_at', { ascending: true }));
         q.letters = quietly(sb.from('resumes').select('id').eq('user_id', uid).not('cover_letter_text', 'is', null).neq('cover_letter_text', '').limit(500));
+        // a resume without a posting is called by the job title in its own words: the newest few come with the page, the rest right after it (learnNames)
+        quietly(sb.from('resumes').select('id, tailored_resume_text, job_description').eq('user_id', uid).in('title', ['Resume cleanup', 'Tailored resume']).order('created_at', { ascending: false }).limit(3)).then(function(r) { if (!r.error) ATSSavedResumes.learn(r.data); });
         q.builder = quietly(sb.from('resumes').select('id, name:builder_json->data->basics->>name').eq('user_id', uid).not('builder_json', 'is', null).limit(500));
         // The jobs are read only for a person who can use them (the switch is at the top of assets/jobs.js). Pro counts over the billing period.
         function jobs() { return quietly(ATSJobs.readAll(sb, uid).then(function(rows) { return { rows: rows }; })); }
@@ -587,7 +589,8 @@
     var letters = {}, builderNames = {};
     (lettersR.error ? [] : lettersR.data || []).forEach(function(r) { letters[r.id] = true; });
     (builderR.error ? [] : builderR.data || []).forEach(function(r) { builderNames[r.id] = r.name || ''; });
-    function resumeName(r) { return ATSSavedResumes.nameOf(r, builderNames); }
+    function resumeName(r) { return ATSSavedResumes.nameOf(r, builderNames, function() { return jobStore ? jobLinks() : []; }); }
+    window.ATSDashName = function(id) { var r = store && store.find(id); return r ? resumeName(r).main : ''; };      // the editor inside the dashboard says the same name
 
     var packsArr = packsListR.data || [];
     var packsR = {
@@ -1027,7 +1030,7 @@
             return '<div class="pack-list__row">'
                 + '<div class="pack-list__main">'
                 +   '<code class="pack-list__code">' + esc(p.code) + '</code>'
-                +   '<span class="pack-list__uses">' + p.uses_remaining + ' of ' + (p.uses_total || 10) + ' uses remaining · Never expires</span>'
+                +   '<span class="pack-list__uses">' + p.uses_remaining + ' of ' + (p.uses_total || 10) + ' uses remaining\u00a0· Never expires</span>'
                 + '</div>'
                 + '<button type="button" class="pack-list__copy" data-code="' + esc(p.code) + '">Copy code</button>'
                 + '</div>';
@@ -1072,14 +1075,14 @@
         document.getElementById('packBar').hidden = !hasPack || isPro;
         document.getElementById('packBarFill').style.width = Math.round(totalCredits / packTotalUses * 100) + '%';
         document.getElementById('packDetail').hidden = isPro && !hasPack;
-        document.getElementById('packDetail').textContent = hasPack ? 'Never expire · 1 credit per tailoring' : 'Packs of 10 never expire.';
+        document.getElementById('packDetail').textContent = hasPack ? 'Never expire\u00a0· 1 credit per tailoring' : 'Packs of 10 never expire.';
         document.getElementById('buyPackBtn').hidden = isPro;
-        document.getElementById('buyPackBtn').textContent = hasPack ? 'Buy another 10-pack code · $5' : 'Buy a 10-pack code · $5';
+        document.getElementById('buyPackBtn').textContent = hasPack ? 'Buy another 10-pack code\u00a0· $5' : 'Buy a 10-pack code\u00a0· $5';
         document.getElementById('packCreditsView').hidden = !hasPack;
         // plan card
         document.getElementById('planValue').textContent = isPro ? 'Pro' : (hasPack ? packName : 'Free');
-        document.getElementById('planDetail').textContent = isPro ? price + (renew ? (sub.cancel_at_period_end ? ' · Ends ' : ' · Renews ') + renew : '')
-            : (hasPack ? 'Pay as you go with a 10-pack code' : 'Pay as you go · $1 per tailoring');
+        document.getElementById('planDetail').textContent = isPro ? price + (renew ? (sub.cancel_at_period_end ? '\u00a0· Ends ' : '\u00a0· Renews ') + renew : '')
+            : (hasPack ? 'Pay as you go with a 10-pack code' : 'Pay as you go\u00a0· $1 per tailoring');
         planCta.textContent = isPro ? 'Manage subscription' : 'Upgrade to Pro';
         planCta.classList.toggle('account-card__cta--quiet', isPro || hasPack);
         document.getElementById('planMore').textContent = isPro ? 'Receipts, your card and canceling are in the Stripe billing portal.' : 'Pro is $15 a month: 50 tailorings, and your files are saved to your account.';
@@ -1087,8 +1090,8 @@
         // the one plan line, in the band
         var packLeft = totalCredits + ' of ' + packTotalUses + ' pack uses left';
         document.getElementById('planLine').textContent = planFailed ? 'We could not load your plan.'
-            : isPro ? proLeft + ' of 50 tailorings left' + (hasPack ? ' · ' + packLeft : '')
-            : hasPack ? packName + ' · ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Pay as you go · $1 per tailoring';
+            : isPro ? proLeft + ' of 50 tailorings left' + (hasPack ? '\u00a0· ' + packLeft : '')
+            : hasPack ? packName + '\u00a0· ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Pay as you go\u00a0· $1 per tailoring';
         if (jobsPage) jobsPage.draw();
     }
     paintPlan();
@@ -1120,7 +1123,15 @@
             (r.data || []).forEach(function(x) { words[x.id] = x.tailored_resume_text || ''; letterWords[x.id] = x.cover_letter_text || ''; if (letterWords[x.id].trim()) letters[x.id] = true; });
         }
     }
-    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: r.id in builderNames && (r.title || '').trim() === String(builderNames[r.id] || '').trim() ? false : undefined }); }
+    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: ATSSavedResumes.byBuilder(r, builderNames) ? false : undefined }); }
+    // The words of the rows that carry one of our own labels, for their names. Only those rows, after the page is on the screen. A read that fails settles them too.
+    var namesRead = Promise.resolve();
+    function learnNames() {
+        var ids = ATSSavedResumes.toRead(store.rows, builderNames), all = []; if (!ids.length) return;
+        for (var at = 0; at < ids.length; at += 40) all.push(ids.slice(at, at + 40));
+        namesRead = Promise.all(all.map(function(part) { return quietly(sb.from('resumes').select('id, tailored_resume_text, job_description').in('id', part).eq('user_id', user.id)).then(function(r) { ATSSavedResumes.learn(r.error ? [] : r.data, part); }); })).then(paintResumes);
+    }
+    learnNames(); store.onChange(learnNames);
 
     // The files are made by our server (a stored link stops working after 30 days, 12-29). Two askers share one request, and this open page remembers
     // them. They are only ever in this page's memory: nothing is written to the browser's storage, so nobody finds them after sign-out (12-30).
@@ -1163,7 +1174,7 @@
     // saved in the editor: its words and files are read anew, everywhere it is shown
     async function resumeEdited(id) {
         delete filesOf[id]; delete words[id]; delete letterWords[id];
-        try { await readTexts([id]); } catch (e) {}
+        try { await readTexts([id]); if (id in words && ATSSavedResumes.learned(id)) ATSSavedResumes.learn([{ id: id, tailored_resume_text: words[id] }]); } catch (e) {}
         if (jobsPage) jobsPage.changed(id); paintResumes();
     }
 
@@ -1172,7 +1183,7 @@
     function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
     function makeResumes() {
         return making = making || (async function() {
-            if (store.loaded) await readTexts(store.rows.slice(0, 40).map(function(r) { return r.id; })).catch(function() {});
+            if (store.loaded) await Promise.all([readTexts(store.rows.slice(0, 40).map(function(r) { return r.id; })).catch(function() {}), namesRead]);
             var host = document.getElementById('resumeHost'); host.replaceChildren();
             resumeList = ATSSavedResumes.mount(host, {
                 resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), plan: planFailed ? undefined : isPro ? 'pro' : 'free', failed: !store.loaded,
