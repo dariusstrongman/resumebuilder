@@ -143,7 +143,7 @@ function applyModeUI() {
     if (formCardLabel) formCardLabel.textContent = cleanup ? 'CLEAN UP A RESUME' : 'TAILOR A RESUME';
     if (formCardStep)  formCardStep.textContent  = cleanup ? '2 STEPS · 60 SECONDS' : '3 STEPS · 60 SECONDS';
     var submitBtnLabel = document.querySelector('#submitBtn .submit-btn__label');
-    if (submitBtnLabel) submitBtnLabel.textContent = cleanup ? 'Clean up my resume' : 'Tailor my resume';
+    if (submitBtnLabel) submitBtnLabel.textContent = (window.ATSSell && ATSSell.label && ATSSell.label(cleanup)) || (cleanup ? 'Clean up my resume' : 'Tailor my resume');
     if (typeof refreshPriceLabel === 'function') refreshPriceLabel();
     syncTailorPosting();
 }
@@ -1394,7 +1394,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
         if (resp?.payment_url) {
             progress?.close();
             if (resp.pro_cap_reached) {
-                var amt = data.include_cover_letter ? '$1.50' : '$1.00';
+                var amt = data.buy === 'pack' ? '$5.00 (10 resumes)' : data.include_cover_letter ? '$1.50' : '$1.00';
                 var ok = confirm(
                     "You've used your 50 monthly Pro tailorings. Resets " + proResetText() + ".\n\n" +
                     "Continue with this one for " + amt + "? You can also buy a 10-pack code for $5 from the Pricing page."

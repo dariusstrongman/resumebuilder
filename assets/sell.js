@@ -13,14 +13,14 @@
     var d = new Date(iso);
     return d.toLocaleDateString('en-US', { weekday: 'long' }) + ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   }
-  /* deal: { until, credit: '$1' | '$1.50' } from the server's answer for this order, or nothing. buy(): starts the $4 checkout. */
+  /* deal: { until, letter: true when the letter for this job comes with it } from the server's answer for this order, or nothing. buy(): starts the $4 checkout. */
   function deal(box, offer, buy) {
     if (!box || !ON.deal || !offer || !(new Date(offer.until) > new Date())) return false;
     box.className = 'offer'; box.dataset.sell = 'deal';
     box.setAttribute('aria-labelledby', 'dealTitle');
-    box.innerHTML = '<div><h2 id="dealTitle">That’s 1 job. Most people need more than 1.</h2>'
-      + '<p class="offer__lead">Your ' + (offer.credit || '$1') + ' counts toward a 10-pack, today only. The code never expires.</p>' + spots(1) + '</div>'
-      + '<div class="offer__buy"><p class="offer__price"><b>$4</b><span><strong>9 more resumes</strong>$0.44 each, letters included</span></p>'
+    box.innerHTML = '<div><h2 id="dealTitle">That’s 1 job. Do your next 9 for $0.44 each.</h2>'
+      + '<p class="offer__lead">' + (offer.letter ? 'We also write the matching letter for this job. ' : '') + 'One code for 9 more resumes. It never expires.</p>' + spots(1) + '</div>'
+      + '<div class="offer__buy"><p class="offer__price"><b>$4</b><span><strong>9 more resumes</strong>letters included</span></p>'
       + '<button type="button" class="offer__btn" data-pay>Get 9 more for $4</button>'
       + '<p class="offer__err" role="alert" hidden></p><p class="offer__end">Ends ' + when(offer.until) + '. After that a 10-pack is $5.</p>'
       + '<p class="offer__pay">Pay once. Nothing renews. Free fix or refund if it breaks.</p></div>';
@@ -37,38 +37,65 @@
   }
   window.ATSSell = { on: ON, deal: deal, spots: spots, count: count, when: when };
 })();
-/* choice: how many resumes, on /tailor/. Single stays chosen until the person taps another one. */
+/* choice: how many resumes. On /tailor/ the three tiles; on the checkout page behind it (tailor.html) the choice made there, with a way back to one.
+   Single stays chosen until the person taps another one, and a choice is carried one step only: a reload starts at single again. */
 (function () {
-  var box = document.querySelector('[data-buy]');
-  if (!box) return;
-  if (!ATSSell.on.choice) { box.hidden = true; return; }
-  var form = box.closest('form'), note = box.querySelector('.buy__note');
-  var NOTES = {
-    single: 'Pay once. Nothing renews.',
-    pack: 'This resume is the first of your 10. Pay once. Nothing renews. Your code never expires.',
-    pro: 'This resume is included. $15 renews each month. Cancel anytime.'
-  };
+  var CARRY = 'atshack:buy';
   var LABEL = { pack: ['Tailor this + 9 more', 'Clean up this + 9 more', '$5.00'], pro: ['Start Pro', 'Start Pro', '$15 a month'] };
+  var form = document.querySelector('form[data-go]') || document.getElementById('resumeForm');
+  if (!form) return;
+  var box = form.querySelector('[data-buy]'), carried = null;
+  if (!ATSSell.on.choice) { if (box) box.hidden = true; return; }
+  try { if (!box) carried = sessionStorage.getItem(CARRY) === 'pack' ? 'pack' : null; sessionStorage.removeItem(CARRY); } catch (e) {}
+  if (!box && !carried) return;
   function free() { return form.hasAttribute('data-free-tailoring'); }
   /* null while a code or a plan already covers this order: then nobody is asked how many to buy */
-  ATSSell.pick = function () { return free() ? null : box.querySelector('input:checked').value; };
-  ATSSell.price = function () { var p = ATSSell.pick(); return p && p !== 'single' ? LABEL[p][2] : ''; };
-  ATSSell.label = function (cleanup) { var p = ATSSell.pick(); return p && p !== 'single' ? LABEL[p][cleanup ? 1 : 0] : ''; };
+  ATSSell.pick = function () { return free() ? null : box ? box.querySelector('input:checked').value : carried || 'single'; };
+  ATSSell.price = function () { var p = ATSSell.pick(); return LABEL[p] ? LABEL[p][2] : ''; };
+  ATSSell.label = function (cleanup) { var p = ATSSell.pick(); return LABEL[p] ? LABEL[p][cleanup ? 1 : 0] : ''; };
+  ATSSell.carry = function () { try { if (ATSSell.pick() === 'pack') sessionStorage.setItem(CARRY, 'pack'); else sessionStorage.removeItem(CARRY); } catch (e) {} };
+  /* Pro needs an account: signed in goes to Stripe, everyone else signs in first and the account page opens the checkout */
+  ATSSell.startPro = async function () {
+    var saved = null, plan = 'pro_monthly';
+    try { saved = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); saved = saved && (saved.currentSession || saved); } catch (e) {}
+    if (!saved || !saved.access_token) return location.assign('/login.html?next=' + encodeURIComponent('/account.html?intent=' + plan));
+    if (!saved.user || !saved.user.id || !(saved.expires_at * 1000 > Date.now() + 30000)) return location.assign('/account.html?intent=' + plan);
+    var res = await fetch('https://n8n.stromation.com/webhook/resume-tailor', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'create_subscription', plan: plan, user_id: saved.user.id, user_email: saved.user.email, site_url: location.origin, access_token: saved.access_token }) });
+    var out = await res.json().catch(function () { return {}; });
+    if (!out.payment_url) throw new Error(out.error || 'Checkout did not open. Nothing was charged. Try again.');
+    if (window.ATSAnalytics) ATSAnalytics.track('begin_checkout', { tool: 'pro', plan: plan, source: 'checkout_choice' });
+    location.assign(out.payment_url);
+  };
+  if (!box) {   // the checkout page: what was chosen, and one press back to a single
+    var line = document.createElement('p'), back = document.createElement('button');
+    line.className = 'buy__note'; line.textContent = 'You chose 10 resumes: this one + 9 more, letters included. ';
+    back.type = 'button'; back.className = 'buy__back'; back.textContent = 'Only this one';
+    back.addEventListener('click', function () { carried = null; line.remove(); redraw(); });
+    line.append(back); document.getElementById('submitBtn').before(line);
+  }
+  function redraw() { if (window.applyModeUI) window.applyModeUI(); else if (window.refreshPriceLabel) window.refreshPriceLabel(); if (box) draw(); }
+  var NOTES = {
+    single: '',
+    letter: 'With the letter that is $1.50. All 10 with letters are $5.',
+    pack: 'This resume is the first of your 10. The code for the rest never expires.',
+    pro: 'This resume is included. $15 renews each month. Cancel anytime.'
+  };
   function draw() {
     box.hidden = free();
-    var pick = ATSSell.pick() || 'single';
-    note.textContent = NOTES[pick];
+    var pick = ATSSell.pick() || 'single', letter = form.querySelector('#coverLetter');
+    box.querySelector('.buy__note').textContent = NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick];
+    form.dataset.pick = pick;
     form.querySelectorAll('[data-lab]').forEach(function (lab) {
       if (!lab.dataset.plain) lab.dataset.plain = lab.textContent;
       lab.textContent = ATSSell.label(lab.dataset.lab === 'cleanup') || lab.dataset.plain;
     });
   }
-  box.addEventListener('change', function () {
-    ATSSell.count('click', 'choice', { choice: ATSSell.pick() });
-    if (window.refreshPriceLabel) window.refreshPriceLabel();
-    draw();
-  });
-  new MutationObserver(draw).observe(form, { attributes: true, attributeFilter: ['data-free-tailoring'] });
-  draw();
-  if (!box.hidden) ATSSell.count('shown', 'choice');
+  if (box) {
+    box.addEventListener('change', function () { ATSSell.count('click', 'choice', { choice: ATSSell.pick() }); redraw(); });
+    form.addEventListener('change', function (e) { if (e.target.id === 'coverLetter') draw(); });
+    new MutationObserver(draw).observe(form, { attributes: true, attributeFilter: ['data-free-tailoring'] });
+    if (!free()) ATSSell.count('shown', 'choice');
+  }
+  redraw();
 })();

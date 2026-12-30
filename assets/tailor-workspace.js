@@ -441,6 +441,13 @@ form.addEventListener('submit', async (event) => {
     // a code or a Pro plan runs here (an empty email is fine for them); everyone else pays on the checkout page
     if (!code) await window.planAnswer?.();
     if (!code && !window.isProUnderCap()) {
+      if (window.ATSSell?.pick?.() === 'pro') {
+        leaving = true;
+        releaseLater();
+        await window.ATSSell.startPro();
+        return;
+      }
+      window.ATSSell?.carry?.();
       await window.ATSHandoff.putTailor(data);
       location.assign('/tailor.html#from-home');
       leaving = true;
