@@ -271,7 +271,7 @@
     }
     function dialog(title) { var d = el('dialog', 'ap__dlg ck__paper'), h = el('h2', '', title), box = el('div'); h.id = 'ckPaper'; d.setAttribute('aria-labelledby', h.id); add(d, add(el('header'), h, button('jf-second', 'Close', function () { d.close(); })), box); d.box = box; return d; }
     async function shows(b, title, f) { b.disabled = true; var words = b.textContent; b.textContent = 'Opening'; var d = dialog(title); try { await f(d.box, function () { d.addEventListener('close', function () { d.remove(); if (b.isConnected) b.focus({ preventScroll: true }); }); document.body.append(d); d.showModal(); }); } catch (e) { d.remove(); o.say('It did not open. Try again.', null, true); } b.disabled = false; b.textContent = words; }
-    function showResume(b, x) { shows(b, 'The resume we send', async function (box, up) { var pdf = await o.calls.resume(x.id); up(); await o.paper(box, { pdf: pdf, label: 'Your resume' }); }); }
+    function showResume(b, x) { shows(b, 'The resume we send', async function (box, up) { var a = await o.calls.resume(x.id), get; if (a.pdf) { up(); return o.paper(box, { pdf: a.pdf, label: 'Your resume' }); } get = el('a', 'jf-second', 'Open the Word file'); get.href = URL.createObjectURL(a.file); get.download = x.resume; add(box, el('p', '', 'It goes out as a Word file.'), get); up(); }); }
     function picture(b, x) { shows(b, 'The company\u2019s page', async function (box, up) { var i = el('img', 'ap-pic'); i.alt = 'The company\u2019s page after Send'; i.src = URL.createObjectURL(await o.calls.picture(x.id)); box.append(i); up(); }); }
 
     // ================================================================ the company's page, live, for a step only the person can do
