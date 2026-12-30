@@ -62,6 +62,28 @@ globalThis.applyFill = (() => {
     ['schoolEndMonth', /^(end date month|graduation month)$/i], ['schoolEndYear', /^(end date year|graduation year|year of graduation)$/i]];
   const WORK = [['jobCompany', all(ORG)], ['jobTitle', all(JOB)], ['jobStartMonth', /^start date month$/i], ['jobStartYear', /^start date year$/i], ['jobEndMonth', /^end date month$/i], ['jobEndYear', /^end date year$/i]];
 
+  // ---- somebody else's name, phone or city ----
+  const OTHERS = /\breferences?\b|emergency|referr|recommend|supervisor|\bmanager\b|spouse|partner|\bparent|guardian|relative|next of kin|\bkin\b|witness|dependent|recruiter|\b(husband|wife|mother|father|sibling|brother|sister|landlord|doctor|physician|co-?applicant|colleague|co-?worker|roommate|friend)\b|family member|beneficiar|(person|who|someone)( (to|we|can|should|could|may))+ (call|contact|notify|reach)|\b(alternat\w*|second(ary)?|other|additional) contact|contact person/i;
+  // Every frame around a field counts, and any short line that works as a title, however it is made
+  function around(form, items) {
+    for (const item of items) {
+      const names = [];
+      for (let box = item.el.parentElement; box && box !== form.parentElement; box = box.parentElement) {
+        if (!box.matches('fieldset,section,[role="group"],[role="radiogroup"],[role="region"]') || item.all && box.contains(item.all.at(-1)) && box.querySelector('legend')?.textContent === item.ask) continue;
+        names.push(box.querySelector(':scope > legend')?.textContent, document.getElementById(box.getAttribute('aria-labelledby') || '-')?.textContent, box.getAttribute('aria-label'));
+      }
+      item.others = OTHERS.test(item.section) || names.some((name) => name && !same(name, item.ask) && OTHERS.test(name));
+    }
+    for (const title of form.querySelectorAll('p,div,span,strong,b,h1,h2,h3,h4,h5,h6,legend,[role="heading"]')) {
+      const text = title.textContent.length < 200 ? oneLine(title.textContent) : '';
+      if (!text || text.length > 70 || /[.?!]$/.test(text) || !OTHERS.test(text) || title.closest('label,a,button,[role="option"]') || title.querySelector('input,select,textarea,label')) continue;
+      let box = title;
+      while (box !== form && !box.querySelector('input,select,textarea')) box = box.parentElement;
+      const after = (el, than) => !!(than.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      for (const item of items) if (box.contains(item.el) && after(item.el, title) && !(item.head && item.head !== title && after(item.head, title) && !title.contains(item.head))) item.others = true;   // up to the next heading
+    }
+  }
+
   // ---- reading the form ----
   const HEADING = 'h1,h2,h3,h4,h5,legend.section,.education--header,.employment--header,[data-automation-id$="Section"] h3';
   function questionOf(el) {
@@ -90,10 +112,10 @@ globalThis.applyFill = (() => {
   function collect(form) {
     const items = [];
     const groups = new Map();
-    let section = '', home = null;
+    let section = '', head = null, home = null;
     for (const el of form.querySelectorAll(HEADING + ',input,select,textarea')) {
-      if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) { section = oneLine(el.textContent).slice(0, 160); home = el.closest('[class*="education--container"],[class*="employment--container"]'); continue; }
-      if (home && !home.contains(el)) { home = null; section = ''; }   // the school block ends, the company's own questions go on
+      if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) { section = oneLine(el.textContent).slice(0, 160); head = el; home = el.closest('[class*="education--container"],[class*="employment--container"]'); continue; }
+      if (home && !home.contains(el)) { home = null; section = ''; head = null; }   // the school block ends, the company's own questions go on
       const type = el.type;
       if (/^(hidden|submit|button|image|reset|search|password)$/.test(type) || el.getAttribute('aria-hidden') === 'true' || el.disabled || el.readOnly) continue;
       if (type !== 'file' && type !== 'checkbox' && type !== 'radio' && !isPick(el) && !seen(el)) continue;
@@ -101,11 +123,11 @@ globalThis.applyFill = (() => {
       if (type === 'checkbox' || type === 'radio') {
         const key = el.name || ask || el.id;
         if (groups.has(key)) { groups.get(key).all.push(el); continue; }
-        groups.set(key, { el, all: [el], kind: 'choice', ask, section, name: el.name || el.id });
+        groups.set(key, { el, all: [el], kind: 'choice', ask, section, head, name: el.name || el.id });
         items.push(groups.get(key));
         continue;
       }
-      items.push({ el, kind: type === 'file' ? 'file' : isPick(el) ? 'pick' : el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'long' : 'text', ask, section, name: el.name || el.id });
+      items.push({ el, kind: type === 'file' ? 'file' : isPick(el) ? 'pick' : el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'long' : 'text', ask, section, head, name: el.name || el.id });
     }
     for (const item of items) {
       const frame = item.el.closest('fieldset,[role="group"]');
@@ -115,6 +137,7 @@ globalThis.applyFill = (() => {
         !!item.el.parentElement?.closest('.required-field');
       item.label = oneLine(item.ask.replace(/\s*[*\u2731]\s*$/, ''));
     }
+    around(form, items);
     return items;
   }
 
@@ -133,7 +156,7 @@ globalThis.applyFill = (() => {
     if (item.kind === 'choice') return {};
     // someone else's name and phone: the heading, the frame around it or the name in the code says whose it is
     const code = item.name.replace(/[[\]_.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
-    if (/\breferences?\b|emergency|referr|recommend|supervisor|\bmanager\b|spouse|partner|\bparent|guardian|relative|next of kin|\bkin\b|witness|dependent|recruiter/i.test([item.section, item.group, code].join(' | '))) return {};
+    if (item.others || OTHERS.test([item.section, item.group, code].join(' | '))) return {};
     const inSchool = /^education/i.test(item.section), inWork = /^(employment|work (experience|history)|experience)/i.test(item.section);
     const number = +(item.name.match(/-(\d+)$/)?.[1] || 0);
     // the code can name another site than the question does ("Other website", saved as Stack Overflow)

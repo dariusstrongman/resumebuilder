@@ -59,7 +59,7 @@ globalThis.applyAnswers = (() => {
       if (ALWAYS_STOP.test(item.ask) || /signature/i.test(item.section)) return null;
       const own = given.filter((each) => plain(each.ask) === plain(item.ask));
       if (own.length) return own.length === 1 && own[0].answer && !twice ? { text: own[0].answer, test: (option) => plain(option) === plain(own[0].answer), own: true } : null;
-      return item.kind === 'text' || item.kind === 'long' ? null : fromFacts(item, facts);
+      return item.kind === 'text' || item.kind === 'long' || item.others ? null : fromFacts(item, facts);
     }
   };
 })();
