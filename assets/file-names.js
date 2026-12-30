@@ -47,5 +47,14 @@
     }
     return { resume: { pdf: pick('resume', 'pdf'), docx: pick('resume', 'docx') }, cover_letter: { pdf: pick('cover_letter', 'pdf'), docx: pick('cover_letter', 'docx') } };
   }
-  root.ATSFileNames = { fromName: fromName, nameLine: nameLine, forOrder: forOrder };
+  // A finished order without its resume PDF (12-30): what is true, in one place. '' when the PDF is there. The server's own sentence (pdf_notice) wins,
+  // because only the server knows that the PDF comes by email; without it nothing is promised. No page makes a PDF of its own.
+  function lateNote(result) {
+    var r = result || {}, said = typeof r.pdf_notice === 'string' ? r.pdf_notice.trim().slice(0, 400) : '', word = !!r.resume_docx_base64;
+    var letter = r.cover_docx_base64 && !r.cover_pdf_base64 ? 'Your cover letter is here as a Word file' + (r.resume_pdf_base64 ? ', without a PDF for now.' : '.') : '';
+    if (r.resume_pdf_base64) return letter;
+    if (!word) return 'Your files aren\u2019t ready yet. All the words of your resume are on this page. Need the files? Write to contact@atshack.com.';
+    return [said || 'The PDF can\u2019t be made right now. Your Word file is ready. Try again in a few minutes for the PDF.', letter].filter(Boolean).join(' ');
+  }
+  root.ATSFileNames = { fromName: fromName, nameLine: nameLine, forOrder: forOrder, lateNote: lateNote };
 })(typeof window !== 'undefined' ? window : globalThis);

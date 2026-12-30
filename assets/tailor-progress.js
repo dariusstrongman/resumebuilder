@@ -136,9 +136,11 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
     window.ATSPageAdvice?.choice.done();
     const to = [result.email, email].find((value) => typeof value === 'string' && value.trim())?.trim();
     // FILES_FIRST: the files are here, so the buttons are too. The picture of the pages follows when it is drawn.
-    const where = to ? 'Files sent to ' + to + '. Not there? Check your spam folder.' : 'Download your files below.';
+    const late = extra(() => window.ATSFileNames.lateNote(result), '');      // no PDF: the server's words about it, or our own plain ones
+    const some = result.resume_pdf_base64 || result.resume_docx_base64;
+    const where = (late ? late + ' ' : '') + (!some ? '' : to ? 'Files sent to ' + to + '. Not there? Check your spam folder.' : 'Download your files below.').trim();
     title.textContent = 'Your resume is ready';
-    say(where);
+    say(where.trim());
     dialog.dataset.done = '';
     addDownloads(downloads, result, tailoring ? 'tailor' : 'cleanup');
     downloads.hidden = !downloads.childElementCount;
@@ -202,7 +204,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (paste) acts.paste = paste;
       if (ticket) acts.check = async (button) => {
         button.textContent = 'Checking…';
-        const { checkOrder } = await import('./tailor-flow.js?v=20261230zz5');
+        const { checkOrder } = await import('./tailor-flow.js?v=20261230pdf');
         const answer = await checkOrder(ticket);
         if (answer?.resume_text) { window.showTailorFailure(form, null); this.done(answer); } else this.fail(form, answer, paste);
       };
