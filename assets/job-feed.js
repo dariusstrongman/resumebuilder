@@ -140,13 +140,21 @@
     // other titles, when we did not understand the words or found nothing: one tap looks for that one instead
     function offers(list_) { if (!Array.isArray(list_) || !list_.length) return null; var d = el('div', 'jf-offer'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Other job titles'); list_.slice(0, 5).forEach(function (t) { d.append(button('jf-second', String(t), function () { widen({ title: String(t) }); })); }); return d; }
     function away(j) { return j.far > 0 ? many(Math.round(j.far), 'mile') + ' away' : ''; }
+    // the match number, when the server gives one: words, number and a thin bar, so it reads without the colour too. Without it the count stands there as before
+    function pctOf(x) { return x && typeof x.pct === 'number' && x.pct >= 0 && x.pct <= 100 ? Math.round(x.pct) : null; }
+    function step(p) { return p >= 70 ? ['strong', 'Strong match'] : p >= 40 ? ['fair', 'Fair match'] : ['low', 'Low match']; }
+    function score(p) { return el('span', 'jf-pct jf-pct--' + step(p)[0], step(p)[1] + ' ' + p + '%'); }
+    function meter(p) { var b = el('span', 'jf-meter jf-meter--' + step(p)[0]), i = el('i'); i.style.width = p + '%'; b.setAttribute('aria-hidden', 'true'); b.append(i); return b; }
+    // only what is quoted as the posting's own words, never a verdict about the person
+    function reasons(m) { var l = [].concat(Array.isArray(m.gaps) ? m.gaps.map(function (g) { return g && g.text; }) : [], Array.isArray(m.unsure) ? m.unsure : []).filter(function (t) { return typeof t === 'string' && /^From the posting: \S/.test(t); }).slice(0, 3); if (!l.length) return null; var u = el('ul', 'jf-why'); l.forEach(function (t) { u.append(el('li', '', t)); }); return u; }
     function matched(j) {
+      if (pctOf(j) !== null) return score(pctOf(j));
       if (j.have === null || j.have === undefined) return j.few ? el('span', 'jf-m jf-m--few', 'Few details in this posting') : null;
       return el('span', 'jf-m' + (j.have / j.total >= .75 ? ' jf-m--yes' : ''), j.have + ' of ' + j.total + ' matched');
     }
     function rowOf(j) {
       var b = button('jf-job', null, function () { choose(j.id, true); }); b.dataset.id = j.id; if (!phone()) b.setAttribute('aria-current', j.id === open ? 'true' : 'false');
-      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j), away(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), el('span', 'jf-when', (j.near === true ? 'Similar job. ' : '') + posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : '')));
+      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j), away(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), pctOf(j) !== null && meter(pctOf(j)), el('span', 'jf-when', (pctOf(j) !== null && j.few ? 'Few details in this posting. ' : '') + (j.near === true ? 'Similar job. ' : '') + posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : '')));
       return b;
     }
     function draw(calm) {
@@ -203,15 +211,16 @@
       one.removeAttribute('aria-busy');
       var id = j.id, url = link(r.job.url), closed = r.job.state === 'closed', use = picked[id] || r.best, m = r.matches.filter(function (x) { return x.resume === use; })[0], split = el('div', 'jf-split'), left = el('div'), right = el('div', 'jf-resume');
       if (closed) one.append(add(el('div', 'jf-closed'), el('b', '', 'This job has closed'), el('p', '', 'The company has taken it down.' + (list.pro ? '' : ' It does not count as one of your free jobs.')), button('jf-second', 'Show my list again', function () { root.location.hash = '#feed'; open = 0; load(); })));
+      var p = m ? pctOf(m) : null; if (p !== null) left.append(add(el('div', 'jf-score'), add(el('div', 'jf-score__line'), score(p), m.total ? el('span', 'jf-count', m.have.length + ' of ' + m.total + ' matched') : null), meter(p), reasons(m)));
       if (m && m.total) add(left, tags('On your resume', m.have, 'jf-tags--yes'), tags('Not clear on your resume', m.near, 'jf-tags--near'), tags('Not on your resume', m.miss, 'jf-tags--no'));
       else if (!m && r.asks && r.asks.length) left.append(tags('What this job asks for', r.asks, ''));
       else left.append(add(el('div', 'jf-tags'), el('h3', '', 'Few details in this posting'), el('p', '', 'It names no skills, licenses or years we can check. Read it on the company\u2019s page before you decide.')));
       left.append(short(r, m)); if (url) left.append(add(el('p', 'jf-read'), out('', 'Read the full posting', url), el('span', '', ' on the company\u2019s page')));
       if (m) {
         var s = el('select'), l = el('label', '', r.matches.length > 1 && use === r.best ? 'Best resume for this job' : 'Resume for this job'); s.id = 'jfResume'; l.htmlFor = s.id;
-        o.resumes().forEach(function (x) { var got = r.matches.filter(function (q) { return q.resume === x.id; })[0], p = el('option', '', o.nameOf(x) + (got && got.total ? ' (' + got.have.length + ' of ' + got.total + ')' : '')); p.value = x.id; s.append(p); });
+        o.resumes().forEach(function (x) { var got = r.matches.filter(function (q) { return q.resume === x.id; })[0], q = el('option', '', o.nameOf(x) + (pctOf(got) !== null ? ' (' + pctOf(got) + '%)' : got && got.total ? ' (' + got.have.length + ' of ' + got.total + ')' : '')); q.value = x.id; s.append(q); });
         s.value = use; s.addEventListener('change', function () { swap(one, j, r, s.value); });
-        add(right, l, s, m.total ? el('p', 'jf-count', m.have.length + ' of ' + m.total + ' matched') : null, paper(use));
+        add(right, l, s, p === null && m.total ? el('p', 'jf-count', m.have.length + ' of ' + m.total + ' matched') : null, paper(use));
       }
       if (m) add(split, left, right); else { split.className = 'jf-split jf-split--one'; add(split, left); }
       if (!closed) one.append(actions(j, r, url, use)); one.append(split);      // what to do stands under the title, never below the fold
@@ -223,7 +232,7 @@
     }
     async function swap(one, j, r, to) {
       if (!r.matches.some(function (m) { return m.resume === to; })) {
-        var s = one.querySelector('select'), c = one.querySelector('.jf-count'); s.disabled = true; if (c) c.textContent = 'Checking this resume';
+        var s = one.querySelector('select'), now = one.querySelector('.jf-score .jf-pct'), c = now || one.querySelector('.jf-count'); s.disabled = true; if (now) { now.className = 'jf-pct jf-pct--low'; one.querySelectorAll('.jf-score .jf-count, .jf-score .jf-meter, .jf-score .jf-why').forEach(function (x) { x.hidden = true; }); } if (c) c.textContent = 'Checking this resume';
         try { var a = await ask({ action: 'check', id: j.id, resume: to }); r.matches.push(a.match); } catch (e) { o.say(e.why === 'resume' ? 'That resume has no text to check.' : 'That resume was not checked. Try again.'); if (open === j.id) detail(host.querySelector('.jf-one'), j.id); return; }
       }
       picked[j.id] = to; if (open === j.id) { detail(host.querySelector('.jf-one'), j.id); var q = host.querySelector('#jfResume'); if (q) q.focus(); }
