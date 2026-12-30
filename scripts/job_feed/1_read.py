@@ -54,7 +54,7 @@ for name in names:
         continue
     try:
         c.execute(f"""COPY (SELECT global_id, title, company, ats_type, location, is_remote, salary_min, salary_max, salary_currency, salary_period,
-              try_cast(posted_at AS timestamptz) AS posted, try_cast(application_deadline AS timestamptz) AS deadline, coalesce(apply_url, url) AS apply_url, url, left(description, 15000) AS body
+              try_cast(posted_at AS timestamptz) AS posted, try_cast(application_deadline AS timestamptz) AS deadline, coalesce(apply_url, url) AS apply_url, url, employment_type, left(description, 15000) AS body
             FROM read_parquet('{f['parquet']}')
             WHERE country_iso = 'US' AND NOT coalesce(try_cast(is_stale AS boolean), false) AND title IS NOT NULL AND company IS NOT NULL
               AND (try_cast(posted_at AS timestamptz) IS NULL OR try_cast(posted_at AS timestamptz) > now() - INTERVAL {a.days} DAY)

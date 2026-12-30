@@ -10,7 +10,7 @@ export async function sync(file, send, { log = console.log, dry = false } = {}) 
   const lines = () => createInterface({ input: createReadStream(file) }); let today = 0; for await (const l of lines()) if (l) today++;
   if (!today || (old.size > 1000 && today < old.size * .6)) throw new Error(`STOP: ${today} jobs today, ${old.size} yesterday. Nothing was changed.`);
   let part = [], bytes = 0, sent = 0; const flush = async () => { if (part.length && !dry) await send({ do: 'put', jobs: part }); sent += part.length; part = []; bytes = 0; };
-  for await (const l of lines()) { if (!l) continue; const j = JSON.parse(l), was = old.get(j.id); old.delete(j.id); if (was === j.mark) continue; delete j.size; part.push(j); bytes += l.length; if (part.length >= 400 || bytes > 700000) await flush(); }
+  for await (const l of lines()) { if (!l) continue; const j = JSON.parse(l), was = old.get(j.id); old.delete(j.id); if (was === j.mark) continue; delete j.size; delete j.how; part.push(j); bytes += l.length; if (part.length >= 400 || bytes > 700000) await flush(); }
   await flush(); const gone = [...old.keys()]; for (let i = 0; i < gone.length && !dry; i += 5000) await send({ do: 'drop', ids: gone.slice(i, i + 5000) });
   if (!dry) await send({ do: 'done' }); log(JSON.stringify({ today, changed: sent, removed: gone.length, dry })); return { today, changed: sent, removed: gone.length };
 }

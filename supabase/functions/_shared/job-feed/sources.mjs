@@ -1,11 +1,11 @@
 // sources.mjs (12-30): every job source ends in ONE shape, so another source is one more adapter here and nothing else changes.
-//   { id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs, lines }  + keys (only for finding copies)
-// Source today: the free daily Stapply dataset (CC0 for their part; the posting text belongs to the employers, so only the lines the match reads
-// are kept, for the person's own Tailor order, and never shown).
-//   needs   our own short list of what the job asks for: named skills, licenses, years, schooling. The match counts this and nothing else.
-//   lines   the posting's requirement lines, handed over only when a person presses Tailor. Never LinkedIn, Indeed, ZipRecruiter or Glassdoor.
+//   { id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, kind, shift, system, url, posted, needs, posting }  + keys (only for finding copies)
+// Source today: the free daily Stapply dataset (CC0 for their part; the posting text belongs to the employers, so it
+// is kept only to tailor a person's resume to that job, and never shown).
+//   needs     our own short list of what the job asks for: named skills, licenses, years, schooling. The match counts this and nothing else.
+//   posting   the posting's own text, handed over only when a person presses Tailor. Never LinkedIn, Indeed, ZipRecruiter or Glassdoor.
 import { createHash } from 'node:crypto';
-import { family } from './family.mjs';
+import { belongs, family } from './family.mjs';
 
 export const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', PR: 'Puerto Rico', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
 const CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v.toLowerCase(), k]));
@@ -78,10 +78,8 @@ export function linesOf(body, read) {
   // drop the lines nothing was read from
   return best.split('\n').filter((l) => /^(Requirements|Preferred|Responsibilities)$/.test(l) || want.some((w) => squeeze(l).includes(w))).join('\n').slice(0, 5000);
 }
-// Words the list of skills knows and a posting mostly uses for something else.
-const VAGUE = new Set('transfer scale alignment server r go attendance vendor vendors negotiation ai brake lean recruiting temperature react reacts closing opening register reading writing'.split(' '));
 /** Our own short list, in plain words. A word is only taken when the check knows it by name, or when it is a license, a certificate, years or schooling. */
-export function needsOf(lines, read, known) {
+export function needsOf(lines, read, known, fam = null, title = '') {
   if (!lines) return '';
   const r = read(lines), out = { required: [], preferred: [], mentioned: [] }, seen = new Set();
   const put = (level, text) => { const k = squeeze(text); if (k.length > 1 && !seen.has(k)) { seen.add(k); out[level].push(text); } };
@@ -89,12 +87,21 @@ export function needsOf(lines, read, known) {
     const { text, level } = r.askLines[a.toLowerCase()], at = text.toLowerCase().indexOf(a.toLowerCase()), rest = at < 0 ? '' : text.slice(at + a.length).split(/[.;:,(]| and | or | with | who | that /)[0];
     put(level, (a + (/years?|yrs?|months?/i.test(a) && rest.length < 60 ? rest : '')).trim());
   }
-  for (const s of r.skills) if ((known(s.label) && !VAGUE.has(s.label.toLowerCase())) || (/\b(licen[sc]es?|licensure|certifi\w+|certificates?)\b/i.test(s.label) && s.label.split(' ').length <= 6)) put(s.level, s.label);
+  for (const s of r.skills) if ((known(s.label) && belongs(s.label, fam, s.line, title)) || (/\b(licen[sc]es?|licensure|certifi\w+|certificates?)\b/i.test(s.label) && s.label.split(' ').length <= 6)) put(s.level, s.label);
   let room = 16; const part = (head, list) => { const l = list.slice(0, room); room -= l.length; return l.length ? head + '\n' + l.map((x) => '\u2022 ' + x).join('\n') : ''; };
   const main = out.required.length + out.preferred.length >= 3 ? [out.required, out.preferred] : [out.required.concat(out.mentioned), out.preferred];
   return [part('Requirements', main[0]), part('Preferred', main[1])].filter(Boolean).join('\n');
 }
 const squeeze = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/** Full or part time, and the shift: only when the source or the posting says it plainly. */
+export function facts(title, text, type) {
+  const all = title + '\n' + text, one = (list, v) => { const hit = list.filter((x) => x[1].test(v)).map((x) => x[0]); return hit.length === 1 ? hit[0] : null; };
+  const KIND = [['Full time', /\bfull[- ]?time\b|\bFT\b/i], ['Part time', /\bpart[- ]?time\b|\bPT\b(?! ?A)/i], ['Seasonal', /\bseasonal\b/i], ['Temporary', /\btemporary\b|\btemp\b/i], ['Contract', /\bcontract(or)?\b/i], ['Internship', /\bintern(ship)?\b/i]], given = { FULL_TIME: 'Full time', PART_TIME: 'Part time', CONTRACT: 'Contract', CONTRACTOR: 'Contract', TEMPORARY: 'Temporary', INTERN: 'Internship', INTERNSHIP: 'Internship', SEASONAL: 'Seasonal', PER_DIEM: 'As needed' }[str(type).toUpperCase().replace(/[ -]/g, '_')];
+  const said = (text.match(/(?:job|employment|position|schedule|work) ?(?:type|status|schedule|time)?\s*[:\-]\s*[^\n]{0,50}/gi) || []).join('\n');
+  const SHIFT = [['Nights', /\b(night|overnight|third|3rd|graveyard)[- ]shift\b|\bovernights?\b|\bnights\b(?! and| or|,|\/)/i], ['Evenings', /\b(evening|second|2nd|swing)[- ]shift\b/i], ['Days', /\b(day|first|1st|morning)[- ]shift\b|\bdays\b(?= *$|\))/im], ['Weekends', /\bweekend[- ]shift\b|\bweekends only\b/i], ['Rotating', /\brotating[- ]shifts?\b/i]];
+  return { kind: one(KIND.slice(0, 5), title) || (/\bPRN\b|\bper diem\b/i.test(title) ? 'As needed' : null) || given || one(KIND.slice(0, 2), said) || one(KIND.slice(0, 2), all), shift: one(SHIFT, title) || one(SHIFT.map((x) => [x[0], x[1]]), text) };
+}
 
 /** One row of the Stapply dataset. null: not good enough to show. */
 export function fromStapply(x, { towns, read, known, before = () => null, now = Date.now() }) {
@@ -107,7 +114,7 @@ export function fromStapply(x, { towns, read, known, before = () => null, now = 
   let unit = UNIT[str(x.salary_period).toUpperCase()] || null, min = +x.salary_min || null, max = +x.salary_max || null; const ok = (v) => v === null || (v >= FAIR[unit][0] && v <= FAIR[unit][1]);
   if (!unit || (x.salary_currency && x.salary_currency !== 'USD') || (!min && !max) || !ok(min) || !ok(max)) unit = min = max = null;
   if (min && max && min > max) [min, max] = [max, min];
-  const id = hash(x.global_id, 13), old = before(id), lines = old ? old.lines : linesOf(x.body, read), needs = old ? old.needs : needsOf(lines, read, known), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: family(title, x.body || ''), system: str(x.ats_type), url, posted, needs, lines };
+  const id = hash(x.global_id, 13), old = before(id), fam = old ? old.family : family(title, x.body || ''), needs = old ? old.needs : needsOf(linesOf(x.body, read), read, known, fam, title), posting = tidy(x.body).replace(/\n{3,}/g, '\n\n').trim().slice(0, 15000), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: fam, ...facts(title, posting, x.employment_type), system: str(x.ats_type), url, posted, needs, posting };
   const spot = at.city + '|' + at.state, same = squeeze(String(x.body || '').slice(0, 1500));
   // a copy: the same firm, title and town; or the same title, town and words under another company spelling
   return { id, mark: hash(JSON.stringify(j), 7), ...j, keys: ['id|' + id, firm(company) + '|' + fold(title) + '|' + spot].concat(same.length > 300 ? 'text|' + hash(fold(title) + '|' + spot + '|' + same, 13) : []) };

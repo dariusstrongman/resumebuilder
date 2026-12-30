@@ -26,7 +26,7 @@ const rows = spawn('python', ['-c', `
 import duckdb,sys,json
 sys.stdout.reconfigure(encoding='utf-8')
 c=duckdb.connect(); c.execute("SET enable_progress_bar=false; SET memory_limit='1500MB'; SET threads=2; SET preserve_insertion_order=false; SET TimeZone='UTC'; SET temp_directory='${DIR}/tmp${PART}'")
-r=c.execute("SELECT global_id,title,company,ats_type,location,is_remote,salary_min,salary_max,salary_currency,salary_period,strftime(posted,'%Y-%m-%dT%H:%M:%SZ') posted,strftime(deadline,'%Y-%m-%dT%H:%M:%SZ') deadline,apply_url,url,body FROM read_parquet('${DIR}/raw/*.parquet')${` WHERE hash(lower(title)) % ${PARTS} = ${PART || 0}`}${STATE ? ` AND (regexp_matches(location,'\\\\b(${STATE}|${STATES[STATE]})\\\\b') OR is_remote)` : ''}")
+r=c.execute("SELECT * REPLACE (strftime(posted,'%Y-%m-%dT%H:%M:%SZ') AS posted, strftime(deadline,'%Y-%m-%dT%H:%M:%SZ') AS deadline) FROM read_parquet('${DIR}/raw/*.parquet', union_by_name=true)${` WHERE hash(lower(title)) % ${PARTS} = ${PART || 0}`}${STATE ? ` AND (regexp_matches(location,'\\\\b(${STATE}|${STATES[STATE]})\\\\b') OR is_remote)` : ''}")
 n=[d[0] for d in r.description]
 while True:
     b=r.fetchmany(2000)
@@ -34,17 +34,18 @@ while True:
     for x in b: print(json.dumps({k:(None if v!=v else v) for k,v in zip(n,x)}))
 `], { stdio: ['ignore', 'pipe', 'inherit'] });
 
+const HOW = 3;   // raise it when needsOf, linesOf, family or posting-match.js changes: every posting is then read again
 const n = { read: 0, dropped: 0, copies: 0, kept: 0, noDate: 0, pay: 0, needsBytes: 0, noNeeds: 0 }, best = new Map(), out = createWriteStream(DIR + '/' + NAME + '.part'), groups = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, 0])), groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((f) => [f, g])));
 const read = globalThis.ATSPosting.read;
-if (existsSync(DIR + '/jobs.ndjson') && !process.argv.includes('--fresh')) for await (const l of createInterface({ input: createReadStream(DIR + '/jobs.ndjson') })) { const j = JSON.parse(l); known.set(j.id, { size: j.size, needs: j.needs, lines: j.lines }); }
+if (existsSync(DIR + '/jobs.ndjson') && !process.argv.includes('--fresh')) for await (const l of createInterface({ input: createReadStream(DIR + '/jobs.ndjson') })) { const j = JSON.parse(l); known.set(j.id, { size: j.size, how: j.how, needs: j.needs, family: j.family }); }
 for await (const line of createInterface({ input: rows.stdout })) {
   const x = JSON.parse(line); n.read++;
   if (n.read % 100000 === 0) console.log(n.read.toLocaleString('en-US'), 'read,', n.kept.toLocaleString('en-US'), 'kept,', Math.round((Date.now() - started) / 1000), 's');
-  const j = fromStapply(x, { towns, read, known: globalThis.ATSPosting.known, before: (id) => { const k = known.get(id); return k && k.size === (x.body || '').length ? k : null; } });
+  const j = fromStapply(x, { towns, read, known: globalThis.ATSPosting.known, before: (id) => { const k = known.get(id); return k && k.how === HOW && k.size === (x.body || '').length ? k : null; } });
   if (!j) { n.dropped++; continue; }
   if (j.keys.some((k) => best.has(k))) { n.copies++; for (const k of j.keys) best.set(k, 1); continue; }
   for (const k of j.keys) best.set(k, 1);
-  delete j.keys; j.size = (x.body || '').length; n.kept++; if (!j.posted) n.noDate++; if (j.pay_unit) n.pay++; n.needsBytes += j.needs.length + j.lines.length; if (!j.needs) n.noNeeds++; if (groupOf[j.family]) groups[groupOf[j.family]]++;
+  delete j.keys; j.size = (x.body || '').length; j.how = HOW; n.kept++; if (!j.posted) n.noDate++; if (j.pay_unit) n.pay++; n.needsBytes += j.needs.length + j.posting.length; if (!j.needs) n.noNeeds++; if (groupOf[j.family]) groups[groupOf[j.family]]++;
   if (!out.write(JSON.stringify(j) + '\n')) await new Promise((r) => out.once('drain', r));
 }
 await new Promise((r) => out.end(r)); renameSync(DIR + '/' + NAME + '.part', DIR + '/' + NAME + '.ndjson');
