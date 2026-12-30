@@ -2,7 +2,7 @@
 
 Fills in and sends applications on a server, with the extension's own engine. The person's computer can be off; what only they can do, they do on a phone. **It runs against local copies only, nothing is deployed, and every system is switched off for real use.**
 
-The decision for the owner is in `DECISION.md`.
+The decision for the owner is in `DECISION.md`. **The newest state, with numbers, go-live and undo: `SERVER-FREE.md`.** The mailbox: `deploy/MAIL.md`. Employer accounts, on paper: `ACCOUNTS.md`.
 
 ## What works
 
@@ -11,9 +11,10 @@ The decision for the owner is in `DECISION.md`.
 | Greenhouse, Lever, Hireology and an invented four-page form, as copies | sent once each, with the receipt read |
 | 200 applications in the line at once | 200 sent, none twice, 54 seconds |
 | Runner killed while filling in | another one starts over, sent once |
+| Runner killed right after a "Next" that may have sent | "Not confirmed", never opened again |
 | Runner killed right after the click | "Not confirmed", never sent again |
 | Runner frozen, then awake again | the other one sent it, the first sends nothing |
-| Two runners, same job, 300 tries | exactly one gets it every time |
+| Two runners as two processes, same job, 300 tries | exactly one gets it every time |
 | Same job twice in the line | sent once |
 | Question, bot check, sign-in, code, consent box | done on a phone-sized browser, then the run goes on |
 | Password typed in the live view | not in the database, a file, the log or the job |
@@ -38,12 +39,16 @@ Still Chrome's own: tabs, windows, alarms, permissions, the panel, the line-up, 
 `src/runner.mjs` takes a job, starts a new browser for it, and throws the browser away after it. `src/store.mjs` writes every step to disk first. The mark "this was sent" and the step before the click are written together or not at all. After a crash, a job at that step is never opened again.
 
 - **States:** Sent, Not confirmed, Confirm with employer, Needs you, Failed. A receipt nobody has seen on a system yet never counts as Sent.
+- **Who presses Send** (`src/modes.mjs`, `modes.json`): Review by default, the person taps Send on every application. Hybrid and Auto are built, tested and locked. The question is asked inside the same database step that records a send.
+- **Agreements** (`src/page-more.js`): the full text goes to the phone, the person ticks there, and exactly that tick is put on the page, only under the very same words.
+- **After a "Next"** a job only starts over on systems marked `restart` in `switches.json`, and only when the form went on. No real system has that mark.
+- **Our own trouble is not the job's:** no disk, no browser, no launcher means the line waits.
 - **Limits:** the extension's own. The person's daily limit (25 at most), two per company in 30 days, one job at a time per person, and two at a time per job site.
 - **Switches:** `switches.json`, one per system: `on`, `chrome` or `off`.
 
 ## 3. Needs you, on a phone
 
-`web/` and `src/phone.mjs`. Questions show with the form's own choices. For a check, a code, a sign-in or a consent box, the person sees and uses the page of their own session. The browser waits 10 minutes, then closes; it opens again when they come. For consent boxes and signatures they press Submit themselves.
+`web/` and `src/phone.mjs`. One card per job: job, company, pay, the resume that goes, open questions as big buttons, agreements in full, Send. The next card is there at once. For a check, a code, a sign-in or a consent box, the person sees and uses the page of their own session. The browser waits 10 minutes, then closes; it opens again when they come. Where we can't show an agreement in full, or a tick from here would not be true ("I filled this in myself"), they do it on the page and press Submit there.
 
 **Passwords:** never stored or logged. But they pass through our server's memory on the way to the page, so "never seen" is only true for people and files. Only leaving sign-ins to Chrome avoids that, and that is what I recommend.
 
@@ -86,14 +91,14 @@ This machine: 4 cores at 2.3 GHz, 15 GB. Greenhouse copies, everybody a differen
 
 ```
 cd extension/tests && npm ci        once
-sh apply-runner/test/run.sh         all runner tests, about 3 minutes
+cd apply-runner && npm ci               once
+sh apply-runner/test/run.sh         all runner tests, about 4 minutes. With 1, 2, 3 or 4: one part
+sh apply-runner/test/walls.sh       what the browser container can reach (Docker)
+sh apply-runner/deploy/here.sh up   the containers without the server, for test/power.mjs
 sh apply-runner/test/no-way-out.sh node apply-runner/test/bench.mjs --jobs=200 --slots=50
 ```
 
-Last run, on this state with the newest engine merged in:
-
-- **Runner:** all 81 checks good.
-- **Extension:** 101 of 104 test files pass, so the shared engine still works as before. The three others (`reader button`, `reader resume`, `reader handoff`) fail in the same way on the code from before my change on this machine. They test the job reader, which I did not touch. The likely reason is the older Playwright here (1.63 instead of 1.66); I did not prove that.
+The last results are in `SERVER-FREE.md`.
 
 ## What went wrong, and what I found
 

@@ -24,6 +24,7 @@ const READ = [
   ['Thank you for applying', 'We got your application for Dispatch Coordinator, requisition code 482913. Our zip code is 60601.', null],
   ['Interview on May 14, 2027', 'Your interview is at 10:30 in room 4120. Call 312-555-0142 with questions.', null],
   ['Your code', 'Your verification code is 482913. Your old verification code was 118204.', null],
+  ['Reset your password', 'Your verification code is 482913.', null],
   ['Sale', 'Use promo code 20262026 for 50% off', null],
   ['Verify your address', 'Click https://steps-mail.com/verify?code=482913 to verify your address.', null],
   ['Welcome', 'Enter your access code below. Office hours 2026.', null]

@@ -65,7 +65,7 @@ const cases = {
   async 'folded text'() {
     await add('fol', 505, 'auto', { extraHtml: '<div><p>Terms</p><p style="display:none">You pay us 500 dollars if you leave within a year of your first day.</p><label><input type="checkbox" id="c3" required> I agree to the terms*</label></div>' });
     const s = await w.settled(505); t.ok(s.wait === 'live' && s.code === 'sign' && !count(505), 'a text that is folded away is not shown as the full text: they see the page itself', s);
-    w.store.stopAll('fol');
+    w.store.stopAll('fol'); t.ok(await until(() => w.state(505).code === 'stopped' && !runner.sessions.has(uuid(505)), 8000), 'and Stop closes that page too', w.state(505));
   },
   async 'hybrid'() {
     await add('hya', 506, 'hybrid', {}, { match: 91 }); await add('hyb', 507, 'hybrid', {}, { match: 70 }); await add('hyc', 508, 'hybrid', { ask: 'Which gate?' }, { match: 95 }); await add('hyd', 509, 'hybrid', {}, { match: undefined });

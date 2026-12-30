@@ -222,7 +222,7 @@ export class Store {
   }
   stopAll(person) {
     this.step(() => {
-      this.run(`update jobs set stop = 1 where person = ? and step in ${LIVE}`, person);
+      this.run(`update jobs set stop = 1 where person = ? and (step in ${LIVE} or step = 'needs' and live != '')`, person);
       for (const row of this.all("select * from jobs where person = ? and step = 'queued'", person)) {
         const held = this.read(row);
         this.run("update jobs set runner = 'stop', lease = ? where id = ?", this.now() + this.lease, row.id);
