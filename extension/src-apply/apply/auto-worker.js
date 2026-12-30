@@ -51,6 +51,7 @@ const WHY = {
   'company-limit': 'You applied to this company twice in the last 30 days.',
   'no-server': 'We could not check with {{SITE}}, so nothing was sent.',
   approval: 'The answers changed after you approved them.',
+  old: 'You approved this one more than a day ago. Look at the answers again and start it once more.',
   off: 'Autopilot is switched off for this one.',
   held: 'We held this one back, because the last one on this system was not confirmed.',
   cut: 'Autopilot was cut off while this one was being sent. Check your email or the page. We will not send it again.',

@@ -33,6 +33,7 @@ export async function claimSubmit(ask) {
   // the person approved these answers and this file for this job, and nothing else
   if (!job?.approved || job.approved.answers !== ask.answers || job.approved.resume !== ask.resume) return no('approval');
   const now = Date.now(), key = keyOf(ask);
+  if (!(now - job.approved.at < DAY)) return no('old');   // a computer that slept for days
   if (claims.some((each) => sameJob(each, ask))) return no('duplicate');
   if (claims.filter((each) => flat(each.company) === flat(ask.company) && now - each.at < COMPANY_DAYS * DAY).length >= PER_COMPANY) return no('company-limit');
   const today = new Date().toDateString();
