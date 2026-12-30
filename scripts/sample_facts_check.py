@@ -76,8 +76,8 @@ def not_a_picture(pdf, *pics):
     import pypdfium2 as pdfium
     from PIL import Image, ImageChops
     d = pdfium.PdfDocument(str(pdf))
-    img = d[0].render(scale=300 / 72).to_pil().convert("RGB")
-    d.close()
+    page = d[0]
+    img = page.render(scale=300 / 72).to_pil().convert("RGB")
     out = []
     for p in pics:
         used = p.relative_to(ROOT).as_posix() in SITE
@@ -86,8 +86,8 @@ def not_a_picture(pdf, *pics):
         if not (p.exists() and used):
             continue
         q = Image.open(p).convert("RGB")
-        t = img.resize(q.size, Image.LANCZOS)
-        if sum(ImageChops.difference(t, q).convert("L").histogram()[70:]) > 0.003 * q.size[0] * q.size[1]:
+        same = (img.resize(q.size, Image.LANCZOS), page.render(scale=q.size[0] / page.get_width()).to_pil().convert("RGB").resize(q.size))
+        if min(sum(ImageChops.difference(t, q).convert("L").histogram()[70:]) for t in same) > 0.003 * q.size[0] * q.size[1]:
             out.append(p.name)
     return out
 
@@ -225,11 +225,29 @@ for e in IN + ROLE:
 for e in ROLE:
     for bad in not_a_picture(SRC / f"{e['id']}.pdf", ROOT / "samples" / f"{e['id']}.webp", ROOT / "samples" / f"{e['id']}-thumb.webp"):
         fails.append(f"samples/role/{bad} is not a picture of its PDF")
-for side, pdf in (("before", PRIV / "original/junior-data-analyst.pdf"), ("after", SRC / "junior-data-analyst.pdf")):
+for side, pdf, words_of in (("before", PRIV / "hero/before.pdf", PRIV / "original/junior-data-analyst.pdf"), ("after", PRIV / "hero/after.pdf", SRC / "junior-data-analyst.pdf")):
+    if squash(pdf_text(pdf)).replace("-", "") != squash(pdf_text(words_of)).replace("-", ""):
+        fails.append(f"the home hero's {side} page says other words than the {words_of.name} sample")
     for bad in not_a_picture(pdf, ROOT / "samples/hero" / f"{side}.webp", ROOT / "samples/hero" / f"{side}-sm.webp"):
         fails.append(f"samples/hero/{bad} is not a picture of {pdf.name}")
 if not seen_pics or not seen_count:
     fails.append(f"found {seen_pics} sample pictures and {seen_count} term counts on the site, the check is not reading the pages")
+
+# the hero's yellow marks lie on posting terms (placed in % of the paper box, or of the whole page inside .hy-pg)
+box = re.search(r"\.hp-paper\{[^}]*width:calc\((\d+)\*[^}]*height:calc\((\d+)\*", idx)
+scale = 1 if 'class="hy-pg"' in idx else int(box[2]) / int(box[1]) / (11 / 8.5)
+import pypdfium2 as pdfium  # noqa: E402
+d = pdfium.PdfDocument(str(PRIV / "hero/after.pdf"))
+tp, (pw, ph) = d[0].get_textpage(), d[0].get_size()
+hits = re.findall(r'class="hy-m" style="left:([\d.]+)%;top:([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%', idx)
+terms = next(s["matched"] for s in FACTS["samples"] if s["id"] == "junior-data-analyst")
+for left, top, wide, high in (map(float, h) for h in hits):
+    y = (top + high / 2) / 100 * scale * ph
+    under = tp.get_text_bounded(left / 100 * pw, ph - y - 1, (left + wide) / 100 * pw, ph - y + 1).strip()
+    if not any(t.lower() in under.lower() for t in terms) or len(under) > 24:
+        fails.append(f"index.html: a yellow mark on the hero lies on '{under}', not on a posting term")
+if len(hits) < 5:
+    fails.append(f"index.html: {len(hits)} yellow marks on the hero")
 
 # 6b. home, before and after lines: the person wrote the old line, ATSHack wrote the new one
 rows = re.findall(r'<div class="lrow" [^>]*data-sample=.*?(?=<div class="lrow|</section>)', idx, re.S)
@@ -246,6 +264,12 @@ for r in rows:
 run = subprocess.run([sys.executable, str(ROOT / "scripts" / "samples_are_pictures.py")], capture_output=True, text=True, encoding="utf-8")
 if run.returncode:
     fails += [x[5:] for x in run.stdout.splitlines() if x.startswith("FAIL ")]
+
+# 7b. no sample picture is cut off by its frame (all pages: py scripts/sample_frame_check.py)
+run = subprocess.run([sys.executable, str(ROOT / "scripts" / "sample_frame_check.py"), "index.html", "library/index.html", "resume-examples/index.html", "how-it-works.html",
+                      "trades-resume.html"], capture_output=True, text=True, encoding="utf-8")
+if run.returncode:
+    fails += [x[5:] for x in run.stdout.splitlines() if x.startswith("FAIL ")] or ["sample_frame_check.py did not run: " + run.stderr.strip()[-200:]]
 
 # 8. one name is one person, and no resume shows a placeholder number (PMP #000000, Local 000)
 people = {}
