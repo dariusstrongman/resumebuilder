@@ -1122,7 +1122,7 @@ table.stack-table,.prose table.stack-table{display:block;overflow:visible;border
 .cta-card--img img{width:92px;right:-18px;top:22px;bottom:auto}
 /* four cards stand two by two, never three and one */
 .prose .gb-grid:has(>:nth-child(4):last-child),.prose .gb-grid:has(>:nth-child(8):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
-.prose .gb-note+p{margin-top:14px}
+.prose .gb-note+p:not(.kicker){margin-top:14px}
 .gb-faq+p{margin-top:26px}.gb-faq>h2:first-child{margin-top:52px}
 @media (min-width:400px){.chips li span b{white-space:nowrap}}
 @media (max-width:640px){.chips li>span{display:inline}.chips li span span{display:inline;margin-left:6px}.close h2{max-width:none}}
