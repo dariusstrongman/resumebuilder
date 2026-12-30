@@ -1,112 +1,24 @@
 {
-  "adp": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "adpmyjobs": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "apploi": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "ashby": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "bamboohr": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "careerplug": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "dayforce": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "greenhouse": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "hireology": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "icims": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "jazzhr": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "lever": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "oracle": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "paycor": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "paylocity": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "phenom": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "smartrecruiters": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "successfactors": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "taleo": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "ukg": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "workable": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  },
-  "workday": {
-    "submit": true,
-    "autopilot": false,
-    "why": "to be scored"
-  }
+  "adp": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "adpmyjobs": {"submit": false, "autopilot": false, "why": "Only recognised, there is nothing to score. Its first Apply button can already send"},
+  "apploi": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "ashby": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "bamboohr": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "careerplug": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "dayforce": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "greenhouse": {"submit": false, "autopilot": false, "why": "One wrong answer on the sealed form G21 that nobody has explained yet (tests/apply/UNSEEN.md)"},
+  "hireology": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "icims": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "jazzhr": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "lever": {"submit": false, "autopilot": false, "why": "Seven wrong answers on the sealed forms L33 and L57 that nobody has explained yet (tests/apply/UNSEEN.md)"},
+  "oracle": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "paycor": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "paylocity": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "phenom": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "smartrecruiters": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "successfactors": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "taleo": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "ukg": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "workable": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"},
+  "workday": {"submit": true, "autopilot": false, "why": "0 wrong in its own tests. Never tried on a real page"}
 }

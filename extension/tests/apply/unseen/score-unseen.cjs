@@ -104,5 +104,11 @@ if (require.main === module) (async () => {
   await Promise.all(Array.from({ length: +arg('at', 5) }, async () => { while (work.length) await work.shift()(); }));
   await browser.close();
   fs.writeFileSync(arg('out', 'unseen-results.json'), JSON.stringify({ out, errors }));
-  console.log(`${total} fills, ${errors.length} page errors, ${out.reduce((s, r) => s + r.sent, 0)} forms sent`);
+  const sum = {}, wrongs = [];
+  for (const run of out) for (const row of run.rows) { (sum[`${run.system}, ${run.level} saved`] ||= { right: 0, empty: 0, asked: 0, wrong: 0 })[row.got]++; if (row.got === 'wrong') wrongs.push(`${run.no} ${run.who} ${run.level}` + (process.env.SEALED_KEY ? '' : ` [${row.label.slice(0, 120)}] got ${JSON.stringify(row.value)}`)); }
+  console.table(sum);
+  console.log('WRONG:', wrongs.length ? wrongs.slice(0, 40).join('\n') : 'none');
+  const sent = out.reduce((s, r) => s + r.sent, 0);
+  console.log(`${total} fills, ${errors.length} page errors, ${sent} forms sent`);
+  process.exitCode = wrongs.length || errors.length || sent ? 1 : 0;
 })().catch((error) => { console.error(error); process.exit(1); });

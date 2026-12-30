@@ -17,7 +17,7 @@ const ask = (message) => new Promise((done) => {
 
 | Message | Send | Answer |
 |---|---|---|
-| `apply.hello` | `{ type, v: 1 }` | `{ ok: true, v: 1, sites: ['greenhouse', 'lever', ...] }`. `null` means: no extension |
+| `apply.hello` | `{ type, v: 1 }` | `{ ok: true, v: 1, sites: ['greenhouse', 'lever', ...] }`. Only systems that are switched on are in `sites`. `null` means: no extension |
 | `apply.start` | `{ type, v: 1, application }` | `{ ok: true, id, site, step: 'opened' }`, or `step: 'ask'` when the extension first shows its own small window to ask for that site. Or `{ ok: false, reason }` |
 | `apply.results` | `{ type, v: 1 }` | `{ ok: true, results: [{ id, answer: 'sent', at }] }` |
 | `apply.saved` | `{ type, v: 1, ids: [...] }` | `{ ok: true }`. The extension forgets those results |
@@ -33,6 +33,11 @@ const ask = (message) => new Promise((done) => {
 | `resumeText` | yes | the text of that same resume exactly as stored in `resumes.tailored_resume_text`, with its `**` marks and upright-bar parts |
 | `letter` | no | `{ name, type, base64, text }` |
 | `profile` | no | what the person confirmed on their account: `{ firstName, lastName, email, phone, city, state, country, linkedin, github, website }`, all plain strings. **Send it when you have it.** It beats anything read from the resume text |
+
+| `country` | no | `'US'` when the job is in the United States. Without it, a work permit question that doesn't name the country stays with the person |
+| `answers` | no | the person's own words for exactly these questions of this job: `[{ ask, answer }]`, 60 at most. `answer` is text, or a list when several choices may be picked |
+| `about` | no | what they answered about this one company: `{ heard: 'Indeed', worked: 'never', applied: 'no', relatives: 'no', referral: 'no' }`. The choices are `PER_COMPANY` in `src-apply/apply/questions-data.js`. Never send a standing answer here |
+| `saved` | no | what they confirmed on their account beyond `profile`: `{ middle, street, street2, zip, startDate: '2027-01-18', licenses: [{ name, short, number, state, issued, expires }], languages: [{ name, fluent, levels }], availability: { Monday: { from, to } or { all: true } } }`. Anything of another shape is dropped |
 
 `reason`: `'site'` (we don't fill in that site), `'resume'` (missing, wrong type or too big), `'link'`, `'fields'`, `'version'`. For every one of them, open the plain link.
 
@@ -64,6 +69,8 @@ Move a job to **Applied** only on `sent`. Show `confirm with employer` as urgent
 New fields in every `application`, needed for Autopilot: `country: 'US'` when the job is in the United States (without it, questions that don't name the country stay with the person), `place` (text) and `match` (0 to 100).
 
 **Every day, on its own.** The person sets the rules in the extension's own page. Once a day the extension opens `/account.html?autopilot=daily` in a window behind the others. When that address is open and the person is signed in: send `auto.pick`, pick new jobs that fit (not applied yet, at most `limit`), and send `auto.start` with `standing: true` and no `approvedAt`. The answer has `jobs`, `skipped: [{ id, reason }]` (`title`, `place`, `match`, `permission`, `person-only`) and `step: 'approve'` when the person first gets the list to send with one press, which is the normal setting. The extension checks every job against the rules again. No answer within 3 minutes, for example when nobody is signed in: the window closes, and it tries again later, three times a day at most.
+
+**Autopilot is switched off for every system in this build**, so `auto.start` answers `off` or `person-only` for every job.
 
 `auto.start` can also answer `person-only`: on that system the person always sends it themselves. `auto.status` has `daily: { on, when, waiting, summary: { day, sent, held, unconfirmed, needs, failed, skipped } }`.
 
