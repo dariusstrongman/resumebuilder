@@ -26,7 +26,7 @@ bash /root/job-feed-src/server/job-feed/ctl.sh go
 
 ### Only the last code back (near / remote filter, 12-30)
 
-Order when it goes live: the tables and functions first, then the service restarts, as `ctl.sh setup` does. Before that, keep the running code: `cp -a /opt/job-feed/app /opt/job-feed/undo-where`.
+Order when it goes live: the tables and functions first, then the service restarts, as `ctl.sh setup` does. Before `install` (it replaces the app folder and deletes `app.old`), keep the running code: `cp -a /opt/job-feed/app /opt/job-feed/undo-where`.
 
 Back: put only the code back and leave the functions. The code from before calls `job_feed_pool` with three values and gets what it always got (tested).
 
@@ -34,15 +34,7 @@ Back: put only the code back and leave the functions. The code from before calls
 mv /opt/job-feed/app /opt/job-feed/app.where && mv /opt/job-feed/undo-where /opt/job-feed/app && systemctl restart job-feed
 ```
 
-Do not run the old `job_feed.sql` over the new functions: it stops, because `job_feed_fit` returns one column less there, or leaves two `job_feed_pool` side by side. If the old file must run again, as it also does in every `setup` from the old code, first drop both and run it in the same go:
-
-```sql
-begin;
-drop function public.job_feed_pool(uuid, int, int, text, boolean);
-drop function public.job_feed_fit(uuid);
-\i migrations/job_feed.sql   -- the old one
-commit;
-```
+Do not run the old `job_feed.sql`, or `setup` from the old code, over the new functions: it stops, or leaves two `job_feed_pool` side by side.
 
 ## Who gets it
 
