@@ -8,7 +8,7 @@ import { PEOPLE } from './job_feed/people.mjs';
 import { facts, firm, fromStapply, linesOf, needsOf, placeOf } from '../supabase/functions/_shared/job-feed/sources.mjs';
 import { levelFit, levelOf, levelSays, levelsOf } from '../supabase/functions/_shared/job-feed/level.mjs';
 import { belongs, family, families } from '../supabase/functions/_shared/job-feed/family.mjs';
-import { stillOpen } from '../supabase/functions/_shared/job-feed/open.mjs';
+import { look, stillOpen, systemAt } from '../supabase/functions/_shared/job-feed/open.mjs';
 let bad = 0, n = 0; const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', name, JSON.stringify(seen ?? '').slice(0, 300)); } }, same = (name, a, b) => ok(name, JSON.stringify(a) === JSON.stringify(b), { got: a, want: b });
 const { read, known } = globalThis.ATSPosting, towns = new Map(readFileSync(at('supabase/seed/us_places.csv'), 'utf8').split('\n').slice(1).filter(Boolean).map((l) => { const [a, s, x, y] = l.split(','); return [a.toLowerCase() + '|' + s, [/^\d/.test(a) ? '' : a, +x, +y]]; }));
 
@@ -66,6 +66,11 @@ let one1 = (await d.ask(free.id, { action: 'job', id: day1[0] }, open('open'))).
 await d.ask(free.id, { action: 'job', id: day1[0] }, open('open')); same('the employer page is asked once in 6 hours', asked, 1);
 one1 = (await d.ask(free.id, { action: 'job', id: day1[1] }, open('closed'))).body; l = await list(free); ok('a closed job makes room for another one', one1.job.state === 'closed' && l.jobs.length === 3 && !l.jobs.some((j) => j.id === day1[1]) && l.total === 12, l);
 one1 = (await d.ask(free.id, { action: 'job', id: day1[2] }, open('unknown'))).body; same('not sure is not closed', one1.job.state, 'unknown');
+{ const wd = 'https://acme.wd5.myworkdayjobs.com/en-US/jobs/job/Dallas/Store-Manager_R1/apply', row = async () => (await d.sql('select apply_url, url, checked_at from job_feed_jobs where id = ' + day1[2]))[0];
+  one1 = (await d.ask(free.id, { action: 'job', id: day1[2] }, open({ state: 'unknown', apply: wd }))).body; same('the application is on another system: that address and that system', [one1.job.url, one1.job.system, one1.job.state, (await row()).checked_at], [wd, 'workday', 'unknown', null]);
+  one1 = (await d.ask(free.id, { action: 'job', id: day1[2] }, open('unknown'))).body; same('and it is remembered', one1.job.url, wd); }
+{ const html = (a) => ({ get: async () => new Response('<title>Store Manager</title><script>phApp.ddo={"jobDetail":{"externalApply":true,"applyUrl":"' + a + '"}}</script>') }), at = async (a) => (await look('https://careers.example.com/us/en/job/R1', 'Store Manager', html(a).get)).apply;
+  same('where the page sends the person', [await at('https:\\/\\/acme.wd5.myworkdayjobs.com\\/jobs\\/job\\/R1\\/apply?a=1\\u0026b=2'), await at('https://careers.example.com/apply/R1'), await at('http://10.0.0.1/apply/now'), await at('javascript:alert(1)//')], ['https://acme.wd5.myworkdayjobs.com/jobs/job/R1/apply?a=1&b=2', '', '', '']); same('its system', [systemAt('https://careers-acme.icims.com/jobs/1/x/job'), systemAt('https://evil-greenhouse.io/x'), systemAt('https://job-boards.greenhouse.io/a/jobs/1')], ['icims', '', 'greenhouse']); }
 same('another person\'s resume is not used', (await d.ask(free.id, { action: 'check', id: day1[0], resume: pro.resumes[0].id })).body.why, 'resume');
 ok('requirement lines only on request', /^Store Manager at Firm \d+, Dallas, TX\n\n/.test((await d.ask(free.id, { action: 'needs', id: day1[0] })).body.posting));
 await save(free, { title: '"; drop table job_feed_jobs; --, store manager' }); ok('a search is only words', (await list(free)).total > 0);

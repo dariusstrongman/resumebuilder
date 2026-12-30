@@ -32,6 +32,7 @@ create table if not exists public.job_feed_jobs (
   posted date,                             -- null: the employer gives no date
   needs text not null default '', posting text not null default '',
   kind text, shift text,                   -- 'Full time', 'Nights': only when the posting says so
+  apply_url text,                          -- where the application really is, when the job page only points to it
   closed_at timestamptz, checked_at timestamptz      -- what we saw when a person opened it
 );
 create index if not exists job_feed_jobs_words on public.job_feed_jobs using gin (to_tsvector('english', title));
@@ -174,8 +175,8 @@ create or replace function public.job_feed_scores_put(p_user uuid, p jsonb) retu
   on conflict (user_id, job_id, resume_id) do update set stamp = excluded.stamp, have = excluded.have, total = excluded.total
 $$;
 -- The employer's page was asked: remembered, so the next person does not ask again for 6 hours.
-create or replace function public.job_feed_seen(p_id bigint, p_open boolean) returns void language sql set search_path = public as $$
-  update job_feed_jobs set checked_at = now(), closed_at = case when p_open then null else now() end where id = p_id
+create or replace function public.job_feed_seen(p_id bigint, p_open boolean, p_apply text default null) returns void language sql set search_path = public as $$
+  update job_feed_jobs set checked_at = case when p_open is null then checked_at else now() end, closed_at = case when p_open is null then closed_at when p_open then null else now() end, apply_url = coalesce(left(p_apply, 1500), apply_url) where id = p_id
 $$;
 
 -- The same job on the company's own site (supabase/functions/_shared/job-feed/same.mjs): that company's open jobs in that state, the likeliest titles first.
@@ -196,7 +197,7 @@ create or replace function public.job_feed_put(p jsonb) returns int language sql
     select id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, coalesce(needs, ''), coalesce(posting, ''), kind, shift, coalesce(firm, '')
     from jsonb_to_recordset(p) as r(id bigint, mark int, title text, company text, city text, state text, lat real, lon real, remote boolean, pay_min real, pay_max real, pay_unit text, family text, system text, url text, posted date, needs text, posting text, kind text, shift text, firm text)
     on conflict (id) do update set mark = excluded.mark, title = excluded.title, company = excluded.company, city = excluded.city, state = excluded.state, lat = excluded.lat, lon = excluded.lon, remote = excluded.remote,
-      pay_min = excluded.pay_min, pay_max = excluded.pay_max, pay_unit = excluded.pay_unit, family = excluded.family, system = excluded.system, url = excluded.url, posted = excluded.posted, needs = excluded.needs, posting = excluded.posting, kind = excluded.kind, shift = excluded.shift, firm = excluded.firm
+      pay_min = excluded.pay_min, pay_max = excluded.pay_max, pay_unit = excluded.pay_unit, family = excluded.family, system = excluded.system, url = excluded.url, apply_url = case when job_feed_jobs.url = excluded.url then job_feed_jobs.apply_url end, posted = excluded.posted, needs = excluded.needs, posting = excluded.posting, kind = excluded.kind, shift = excluded.shift, firm = excluded.firm
     returning 1) select count(*)::int from x
 $$;
 create or replace function public.job_feed_drop(p_ids bigint[]) returns int language sql set search_path = public as $$

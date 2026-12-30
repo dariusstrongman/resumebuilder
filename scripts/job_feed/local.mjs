@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import '../../supabase/functions/_shared/job-feed/stub.mjs';
 import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
-import { stillOpen } from '../../supabase/functions/_shared/job-feed/open.mjs';
+import { look } from '../../supabase/functions/_shared/job-feed/open.mjs';
 export const at = (p) => fileURLToPath(new URL('../../' + p, import.meta.url));
 vm.runInThisContext(readFileSync(at('assets/posting-match.js'), 'utf8'));
 export const check = globalThis.ATSPosting.check; delete globalThis.document;   // only the check needed the stand-in page
@@ -39,6 +39,6 @@ export async function database(o = {}) {
     for (const r of p.resumes || []) await sql('insert into resumes values ($1, $2, $3, $4)', [r.id, p.id, r.tailored_resume_text, r.created_at || new Date().toISOString()]);
   }
   const on = (yes) => sql('update job_feed_settings set enabled = $1', [yes]);
-  const ask = (user, body, more = {}) => answer({ rpc, check, stillOpen: o.stillOpen || stillOpen, clock: () => performance.now(), ...more }, user, body);
+  const ask = (user, body, more = {}) => answer({ rpc, check, stillOpen: o.stillOpen || look, clock: () => performance.now(), ...more }, user, body);
   return { db, sql, rpc, person, on, ask, close: () => db.close() };
 }

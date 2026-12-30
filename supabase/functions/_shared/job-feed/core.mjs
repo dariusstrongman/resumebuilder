@@ -6,6 +6,7 @@ import { families } from './family.mjs';
 import { firm } from './sources.mjs';
 import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
+import { systemAt } from './open.mjs';
 export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230c', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
 const MILES = [10, 25, 50, 100], bad = (why, status = 400) => ({ status, body: { ok: false, why } });
@@ -114,9 +115,9 @@ export async function answer(ctx, user, body) {
     }
     // is it still open? The employer's page is asked once, then the answer is good for 6 hours, for everybody
     let state = j.closed_at ? 'closed' : 'open';
-    if (!j.closed_at && !(j.checked_at && Date.now() - Date.parse(j.checked_at) < CHECKED_FOR)) { state = await ctx.stillOpen(j.url, j.title); if (state !== 'unknown') await rpc('job_feed_seen', { p_id: id, p_open: state === 'open' }); }
+    if (!j.closed_at && !(j.checked_at && Date.now() - Date.parse(j.checked_at) < CHECKED_FOR)) { const seen = await ctx.stillOpen(j.url, j.title); state = seen.state || seen; if (seen.apply) j.apply_url = seen.apply; if (state !== 'unknown' || seen.apply) await rpc('job_feed_seen', { p_id: id, p_open: state === 'unknown' ? null : state === 'open', p_apply: seen.apply || null }); }
     const matches = resumes.map((r) => ({ resume: r.id, ...result(ctx.check, j.needs, r.text) })), top = best(matches.map((m) => ({ resume: m.resume, have: m.have.length, total: m.total })));
-    return good({ job: { ...row(j, null), original: j.title, url: j.url, system: j.system, state, miles: miles(who.prefs, j) }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
+    return good({ job: { ...row(j, null), original: j.title, url: j.apply_url || j.url, system: (j.apply_url && systemAt(j.apply_url)) || j.system, state, miles: miles(who.prefs, j) }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
   }
   return bad('action');
 }

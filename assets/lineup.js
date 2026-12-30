@@ -98,14 +98,14 @@
 
     // ================================================================ how the line stands
     function words(x) {
-      if (x.step === 'sent') return x.by === 'page' ? 'Sent, the company confirmed it' : 'Sent, you told us'; if (x.step === 'already') return 'Sent before';
+      if (x.step === 'sent') return x.by === 'page' ? 'Sent, the company confirmed it' : 'Sent, you told us'; if (x.step === 'already') return 'You already sent this one';
       if (x.step === 'pressed') return 'You pressed Submit. Waiting for their answer'; if (x.step === 'closed') return 'Closed, not sent'; if (x.step === 'waiting') return 'Up next';
       return x.later ? 'For later' : x.now ? 'Open now' + (x.left > 0 ? ', ' + n(x.left, 'thing') + ' left for you' : x.left === 0 ? ', check it and press Submit' : '') : 'Open';
     }
     function running(d) {
-      var jobs = last && last.jobs || [], sent = jobs.filter(function (x) { return x.step === 'sent' || x.step === 'already'; }).length, ul = el('ol', 'ln__list'), over = last && !last.on, more = rest();
+      var jobs = last && last.jobs || [], sent = jobs.filter(function (x) { return x.step === 'sent'; }).length, ul = el('ol', 'ln__list'), over = last && !last.on, more = rest();
       add.apply(null, [d].concat(head(over ? (sent ? n(sent, 'application') + ' sent' : 'Nothing was sent') : sent + ' of ' + jobs.length + ' sent', over ? (more.length ? n(more.length, 'job') + ' left. They are in My jobs.' : 'All done for today.') : 'The applications are in the other window. This list follows along.')));
-      jobs.forEach(function (x) { var j = row(x.id); if (j) ul.append(add(el('li', 'ln__row' + (x.now ? ' is-now' : '')), add(el('span', 'ln__what'), el('b', '', j.title || 'Job'), el('span', '', j.company || '')), el('span', 'ln__state ln__state--' + (x.step === 'sent' || x.step === 'already' ? 'done' : x.now ? 'now' : 'wait'), words(x)))); });
+      jobs.forEach(function (x) { var j = row(x.id); if (j) ul.append(add(el('li', 'ln__row' + (x.now ? ' is-now' : '')), add(el('span', 'ln__what'), el('b', '', j.title || 'Job'), el('span', '', j.company || '')), el('span', 'ln__state ln__state--' + (x.step === 'sent' || x.step === 'already' ? 'done' : x.now ? 'now' : 'wait'), words(x)), x.step === 'already' && j.stage === 'saved' ? button('jf-second ln__mark', 'Mark as applied', async function (b) { b.disabled = true; try { await o.store.save(x.id, { stage: 'applied' }); shown = ''; draw(); } catch (e) { b.disabled = false; o.say('Not saved. Try again.'); } }) : null)); });
       var focus = button('submit-btn', 'Go to the open application', async function () { var a = await o.tell({ type: 'lineup.focus' }); if (!a || !a.ok) { o.say('That window is closed.'); look(); } }), stop = button('jf-second', 'Stop here', async function (b) { b.disabled = true; shown = ''; await o.tell({ type: 'lineup.stop' }, 4000); o.say('Stopped. Pages that are open stay open.'); await look(); view = 'offer'; draw(); }); focus.dataset.key = 'focus'; stop.dataset.key = 'stop';
       add(d, over ? add(el('div', 'jf-acts'), more.length ? button('submit-btn', 'Line up the rest', function () { again(rest()); }) : null, button('jf-plain', 'Done', function () { if (!rest().length) keep([]); view = 'offer'; last = null; draw(); })) : add(el('div', 'jf-acts'), focus, stop), ul);
     }
