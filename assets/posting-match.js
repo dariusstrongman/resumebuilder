@@ -5,7 +5,7 @@
    - The tool's markup is TEMPLATE below. Pages carry a static copy between posting:start and posting:end:
      after a change run py scripts/posting_match_embed.py --write.
    - A page adds <div class="jm toolbox" data-posting-match data-page="NAME"></div>, posting-match.css and this script (defer).
-   - "Tailor my resume" hands both texts to /tailor.html through assets/handoff-store.js, the same way the grader does. */
+   - "Tailor my resume" hands both texts to /tailor/ through assets/handoff-store.js. A draft already there is replaced only after a yes. */
 (function (root) {
   'use strict';
 
@@ -289,7 +289,7 @@
 
     function tailor() {
       if (root.gtag) root.gtag('event', 'posting_check_tailor', { page: page, with_resume: !!cv.value.trim() });
-      var go = function () { location.assign('/tailor.html'); };
+      var go = function () { location.assign('/tailor/'); };
       var send = function () {
         root.ATSHandoff.putTailor({ source: 'tools', mode: 'tailor', job: job.value.trim(), resumeText: cv.value.trim(), file: file, fileName: file ? file.name : '', at: Date.now() }).then(go, go);
       };
