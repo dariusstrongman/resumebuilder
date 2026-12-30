@@ -7,7 +7,7 @@ import { Mailbox } from './mailbox.mjs';
 const env = process.env, box = new Box(env.MAIL_KEY);
 delete env.MAIL_KEY;
 const systems = JSON.parse(fs.readFileSync(env.MAIL_SYSTEMS || path.join(import.meta.dirname, '../mail-systems.json')));
-const mailbox = new Mailbox({ file: env.MAIL_DB, box, domain: env.MAIL_DOMAIN, systems, out: { host: '127.0.0.1', port: +env.MAIL_OUT_PORT, secure: false }, tell: (person, id, what) => console.log(JSON.stringify({ mail: id, what })) });
+const mailbox = new Mailbox({ file: env.MAIL_DB, box, domain: env.MAIL_DOMAIN, systems, tls: env.MAIL_TLS_KEY ? { key: fs.readFileSync(env.MAIL_TLS_KEY), cert: fs.readFileSync(env.MAIL_TLS_CERT) } : { hideSTARTTLS: true }, out: { host: '127.0.0.1', port: +env.MAIL_OUT_PORT, secure: false }, tell: (person, id, what) => console.log(JSON.stringify({ mail: id, what })) });
 const port = await mailbox.listen(+(env.MAIL_PORT || 2525));
 await mailbox.serve(env.MAIL_SOCKET);
 console.log(JSON.stringify({ ready: 'mailbox', port }));
