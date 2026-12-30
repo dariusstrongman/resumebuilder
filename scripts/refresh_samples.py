@@ -11,7 +11,7 @@ resume. From those files it writes:
     pages fit the hero's paper box, which shows the top 89% of a page; else the pair on the site stays as it is and this says so
   - names, headlines, alt texts, marks and "N of M posting terms" on every card (rule: scripts/sample_terms.py)
   - the after lines on home: the bullet that carries the same facts as the before line (sample_facts.json)
-  - the reading-size page and the step pictures on the home page and How it works (scripts/story_pictures.py)
+  - the real lines in the pictures on How it works and beside the 88% on the home page (scripts/story_lines.py)
   - the example's own text on each role and field guide (<!--sample-text-->), which search engines read
   - ?v=<engine folder date> on every sample picture; samples_are_pictures.py takes off anything that opens a full sample
 Then, if the check names words it does not know, a person reads the new line against the old one and lists them under
@@ -38,8 +38,6 @@ FACTS_FILE = PRIV / "sample_facts.json"
 DRAWN = PRIV / "drawn.json"  # which PDF each picture was drawn from
 PICTURES = "b"  # goes up when the pictures change but the engine files do not
 ALIAS = {"registered-nurse-med-surg-ec": ["registered-nurse-med-surg"]}  # one nurse, one resume, two file names
-CROP_ID, CROP_BULLETS = "instructional-coordinator", 4
-CROP = re.compile(r'(<div class="doc crop__doc"[^>]*>).*?(</div></div><figcaption>)', re.S)
 HERO_ID = "junior-data-analyst"
 SEP = '<i class="sep">|\u00a0</i>'
 esc = lambda t: html.escape(t, quote=False)
@@ -321,7 +319,7 @@ def rewrite(page, doc, by_id, old_after, facts, ver, roles):
             sys.exit(f"index.html: hero marks {h}, expected 1")
     if HERO_NEW[0]:
         doc = re.sub(r"(samples/hero/[\w-]+\.webp)(?:\?v=\w+)?", rf"\1?v={ver}", doc)
-    return re.sub(r"(samples/(?:old/)?(?:%s)(?:-thumb)?\.webp)(?:\?v=\w+)?(?![\w-])" % ids, rf"\1?v={ver}", doc)
+    return re.sub(r"(samples/(?:%s)(?:-thumb)?\.webp)(?:\?v=\w+)?(?![\w-])" % ids, rf"\1?v={ver}", doc)
 
 
 def sample_text(r):
@@ -479,8 +477,8 @@ def main():
         if new.count(b"\n") < raw.count(b"\n") * .8:  # a page that loses its line breaks loses its scripts (// comments)
             sys.exit(f"{f}: would go from {raw.count(b'\n')} to {new.count(b'\n')} lines; stopped")
         put(ROOT / f, new)
-    import story_pictures  # it imports this file
-    stale += story_pictures.run(check)
+    import story_lines  # it imports this file
+    stale += story_lines.run(check)
     if check:
         print("\n".join("STALE " + s for s in stale) or "samples: every page and file is current")
         sys.exit(1 if stale else 0)

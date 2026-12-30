@@ -1,78 +1,109 @@
-/* Home page: the three steps and Priya's page (parts shared with How it works are in story.css). */
-#how .step{padding-bottom:0}
-#how .step h3{min-height:0}
-#how .step>p:not(.step__n):not(.step__files){min-height:2lh;margin:0}
-#how .step__files{min-height:0;margin:auto 0 0;padding:14px 0 20px}
-.sv{--h:440px;position:relative;box-sizing:border-box;height:var(--h);margin:18px 0 0;border-radius:14px;overflow:hidden;background:#E6EBF5;box-shadow:inset 0 0 0 1px var(--line)}
-.sv--in{display:grid;justify-items:center;align-content:center;padding:0 14px}
-.sv--in .pg{width:222px}
-.sv--in .post{position:relative;width:100%;box-sizing:border-box;margin-top:-46px}
-#how .post p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
-.sv--pay{display:grid;align-items:center;padding:0 20px}
-.sv--pay .tp__pane{box-shadow:0 22px 40px -26px rgba(6,18,40,.55)}
-.sv--pay .tp__h{padding:19px 20px}
-.sv--pay .tp__h strong{font-size:22px}
-.sv--pay .tp__body{gap:22px;padding:24px 20px 26px}
-.sv--pay .tp__cover{padding:26px 16px;font-size:17px;column-gap:12px}
-.sv--pay .tp__cover i{width:22px;height:22px}
-.sv--pay .tp__cover{grid-template-columns:24px 1fr auto}
-.sv--pay .tp__cover small{font-size:14.5px}
-.sv--pay .tp__pay{padding:22px 10px;font-size:19px}
-.sv--out .mail{height:100%}
-.sv--out::after{content:"";position:absolute;inset:0;border:1px solid #D5DCE7;border-radius:14px;pointer-events:none}
-.sv--out .mail__top{padding:10px 18px}
-.sv--out .mail__top img{width:100px}
-.sv--out .mail__navy{height:204px;box-sizing:border-box;padding:17px 14px 0;text-align:center}
-.sv--out .mail__navy strong{white-space:nowrap}
-.sv--out .mail__go{margin-top:12px;padding:10px 20px;font-size:15px}
-.sv--out .pg{position:absolute;left:50%;bottom:14px;width:226px;margin-left:-113px}
-.sv{container-type:inline-size}
-.sv--out .mail__navy strong{font-size:min(25px,calc((100cqw - 32px)/12.2))}
-@container (max-width:328px){
-  .sv--pay .tp__pane{margin:0 -8px}
-  .sv--pay .tp__body{padding:22px 13px 24px}
-  .sv--pay .tp__cover{padding:24px 12px;column-gap:9px;grid-template-columns:20px 1fr auto;font-size:15px}
-  .sv--pay .tp__cover i{width:19px;height:19px}
-  .sv--pay .tp__cover small{font-size:13.5px}
-  .sv--pay .tp__pay{font-size:17.5px;padding:21px 4px}
+/* Home page: the three steps, and Priya's page with what software reads from it (the lines come from scripts/story_lines.py). */
+.o3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:0;padding:0;list-style:none}
+.o3>li{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 14px 26px}
+.st{position:relative;display:grid;place-items:center;height:290px;margin:0;border-radius:12px;background:#EAEFF8;color:var(--field);overflow:hidden}
+.o3 .tx{padding:22px 12px 0}
+.o3 .tx p{margin:0;color:var(--ink-2);font-size:16.5px;line-height:1.5}
+.o3 .tx .n{font:800 15px/1 var(--f-text);color:var(--kick);margin:0 0 12px}
+.o3 h3{font:600 25px/1.18 var(--f-disp);letter-spacing:-.01em;margin:0 0 8px}
+.o3__more{display:flex;flex-wrap:wrap;gap:8px 26px;margin:24px 0 0;font-size:16px}
+.o3__more a{color:var(--field);font-weight:700}
+.duo{display:flex;align-items:center;gap:20px;font:300 46px/1 var(--f-text)}
+.duo>span{filter:drop-shadow(0 16px 14px rgba(11,31,58,.2))}
+.sh{position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:132px;height:170px;padding:20px 18px;border-radius:10px;background:#fff}
+.sh u{height:7px;margin:0 0 9px;border-radius:4px;background:#C5D0E4;text-decoration:none}
+.sh b{margin-top:auto;font:700 17px/1.2 var(--f-text)}
+.sh--file{clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%)}
+.sh--file::after{content:"";position:absolute;right:0;top:0;width:34px;height:34px;background:#C5D0E4;border-radius:0 0 0 8px}
+.sh--post{background:var(--field);color:#fff}
+.sh--post u{background:#4A628A}
+.sh--post u.a{background:var(--act)}
+.dol{text-align:center}
+.dol b{display:block;font:600 136px/.9 var(--f-disp);letter-spacing:-.05em}
+.dol span{display:block;margin-top:26px;font:600 19px/1.3 var(--f-text);color:#3B4B69}
+.ph{position:absolute;left:50%;top:30px;box-sizing:border-box;width:246px;height:300px;margin-left:-123px;padding:44px 0 0;border:9px solid var(--field);border-bottom:0;border-radius:42px 42px 0 0;background:linear-gradient(#FFE3AE,#FFF6E4 58%,#fff);text-align:center;font:600 46px/1 var(--f-disp);letter-spacing:-.02em}
+.ph::before{content:"";position:absolute;left:50%;top:11px;width:70px;height:17px;margin-left:-35px;border-radius:12px;background:var(--field)}
+.nt{position:absolute;left:50%;top:146px;transform:translateX(-50%);display:grid;grid-template-columns:46px 1fr;gap:0 13px;box-sizing:border-box;width:min(326px,calc(100% - 28px));padding:16px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(11,31,58,.06),0 22px 34px -16px rgba(6,18,40,.45)}
+.nt img{width:46px;height:46px;border-radius:12px;grid-row:span 2}
+.nt b{font:700 18px/1.28 var(--f-text);text-wrap:balance}
+.nt span{display:flex;gap:7px;margin-top:8px}
+.nt i{border-radius:7px;padding:7px 11px;background:#C2362B;color:#fff;font:750 15px/1 var(--f-text)}
+.nt i+i{background:#2B5BD7}
+@media (641px <= width <= 1250px){
+  .duo{gap:14px;font-size:38px}
+  .sh{width:108px;height:142px;padding:17px 14px}
+  .sh b{font-size:16px}
+  .dol b{font-size:112px}
+  .dol span{margin-top:18px}
 }
-@media (max-width:1400px){.sv{--h:462px}}
-@media (641px <= width <= 1350px){
-  #how .steps{grid-template-columns:1fr;grid-auto-rows:auto}
-  #how .step{position:relative;justify-content:center;min-height:506px;box-sizing:border-box;padding:22px 424px 22px 28px}
-  #how .step .sv{position:absolute;top:22px;right:22px;width:372px;margin:0}
-  #how .step>p:not(.step__n):not(.step__files){min-height:0}
-  #how .step .step__files{margin:0;padding:16px 0 0}
+@media (641px <= width <= 1000px){
+  .o3{grid-template-columns:1fr;gap:16px}
+  .o3>li{display:grid;grid-template-columns:330px 1fr;align-items:center;gap:20px;padding:14px}
+  .o3 .st{height:236px}
+  .o3 .tx{padding:0 14px 0 0}
+  .ph{top:18px;padding-top:36px;font-size:36px}
+  .nt{top:104px}
 }
 @media (max-width:640px){
-  #how .step{padding:20px 16px 0}
-  #how .step h3{min-height:0}
-  #how .step>p:not(.step__n):not(.step__files){min-height:3lh}
-  #how .step__files{min-height:2lh}
+  .o3{grid-template-columns:1fr;gap:14px}
+  .o3>li{padding:10px 10px 18px;border-radius:18px}
+  .st{height:152px}
+  .o3 .tx{padding:16px 8px 0}
+  .o3 .tx .n{margin-bottom:8px}
+  .o3 h3{font-size:23px;margin-bottom:5px}
+  .o3 .tx p{font-size:16px}
+  .duo{gap:16px;font-size:36px}
+  .sh{width:104px;height:118px;padding:14px 13px}
+  .sh u{height:6px;margin-bottom:7px}
+  .sh b{font-size:15px}
+  .sh--file{clip-path:polygon(0 0,calc(100% - 25px) 0,100% 25px,100% 100%,0 100%)}
+  .sh--file::after{width:25px;height:25px}
+  .dol b{font-size:84px}
+  .dol span{margin-top:12px;font-size:17px}
+  .ph{top:12px;width:216px;margin-left:-108px;padding-top:19px;border-width:7px;border-radius:32px 32px 0 0;font-size:24px}
+  .ph::before{top:7px;width:46px;height:9px}
+  .nt{top:64px;grid-template-columns:40px 1fr;gap:0 11px;padding:10px 12px;border-radius:16px}
+  .nt img{width:40px;height:40px;align-self:center}
+  .nt b{font-size:15.5px}
+  .nt span{margin-top:5px}
+  .nt i{font-size:14px;padding:5px 9px}
 }
 
-.rpage .win .doc__top .doc__h{font-size:12.8px;text-wrap:balance}
-/* Priya's page behind a window: it ends under a full line, and the numbers tie the list to the page */
-.fmt .rpage{--n:26px}
-.rpage .win{display:block;overflow:hidden;border-radius:18px;background:#1C3963;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);padding:24px 24px 0}
-.rpage .win .crop__doc.doc{border-radius:6px 6px 0 0;box-shadow:0 0 40px rgba(3,10,25,.45);padding:32px 34px 11px 40px;overflow:visible;max-height:none}
-.rpage .win .crop__doc.doc::after{content:"";position:absolute;inset:36px auto 0 -1px;width:3px;height:auto;border-radius:0;background:var(--act)}
-.rpage .crop__doc :is(.doc__top,h5,.doc__r,li:first-child){position:relative}
-.rpage .crop__doc .doc__top::before,.rpage .crop__doc h5:first-of-type::before,.rpage .crop__doc .doc__r::before,.rpage .crop__doc li:first-child::after,.checks--n li::before{
-  display:grid;place-items:center;box-sizing:border-box;width:var(--n);height:var(--n);border-radius:50%;background:var(--act);color:var(--field);font:800 14px/1 var(--f-text)}
-.rpage .crop__doc .doc__top::before,.rpage .crop__doc h5:first-of-type::before,.rpage .crop__doc .doc__r::before,.rpage .crop__doc li:first-child::after{
-  position:absolute;z-index:2;left:calc(-40px - var(--n)/2);top:50%;margin-top:calc(var(--n)/-2);box-shadow:0 0 0 3px #1C3963}
-.rpage .crop__doc .doc__top::before{content:"1";top:18px}
-.rpage .crop__doc h5:first-of-type::before{content:"2"}
-.rpage .crop__doc .doc__r::before{content:"3"}
-.rpage .crop__doc li:first-child::after{content:"4"}
-.fmt .checks--n{counter-reset:n}
-.fmt .checks--n li{counter-increment:n}
-.fmt .checks--n li::before{content:counter(n);background:var(--act);flex:0 0 26px;height:26px;margin-top:-1px;--n:26px}
+.an mark{background:#FFDC94;color:var(--field);border-radius:5px;padding:0 .16em;margin:0 -.04em}
+/* Priya's page: tags name what software reads from it */
+#features .fmt{align-items:stretch}
+#features .fmt__l{align-content:center}
+.an{display:flex;flex-direction:column;margin:0;color:#202020;font:400 20px/1.5 Arial,"Liberation Sans",Helvetica,sans-serif}
+.an__pg{--tag:186px;--out:158px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:22px;box-sizing:border-box;margin-right:var(--out);padding:46px 0 46px 40px;border-radius:12px;background:#fff}
+.an__r{display:flex;align-items:center;gap:14px;margin-right:calc(var(--out)*-1)}
+.an__r i{flex:1 0 22px;height:2px;margin-right:-14px;background:var(--act)}
+.an b{flex:0 0 var(--tag);box-sizing:border-box;padding:10px 13px;border-radius:9px;background:var(--act);color:var(--field);font:700 16px/1.25 var(--f-text)}
+.an__n{font-size:40px;line-height:1.1;font-weight:700}
+.an__j{font-size:21px;line-height:1.3;font-weight:700}
+.an__l>b{display:none}
+.an__l>span{display:block;padding-right:26px}
+.an figcaption{margin:14px 0 0;color:#C2CCDD;font:400 15px/1.5 var(--f-text)}
+@media (min-width:1341px){#features .fmt{grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:60px}#features .h2{font-size:44px}
+  .an{font-size:clamp(20px,calc((100vw - 812px)/24.5),24px)}
+  .an__pg{padding-block:58px}
+  .an__n{font-size:54px}
+  .an__j{font-size:clamp(20px,calc((100vw - 860px)/22.4),26px)}
+  .an b{padding:12px 15px;font-size:17.5px}
+}
+@media (760px <= width <= 860px){.an__j{font-size:20px}}
+@media (min-width:760px){.an__j{white-space:nowrap}}
+@media (1001px <= width <= 1340px){
+  #features .fmt{grid-template-columns:minmax(0,1fr);gap:44px}
+  #features .fmt__l{grid-template-columns:1fr 1fr;align-items:start}
+}
 @media (max-width:640px){
-  .fmt .rpage{--n:22px}
-  .rpage .win{padding:18px 12px 0 18px;border-radius:14px}
-  .rpage .win .crop__doc.doc{padding:22px 16px 9px 20px}
-  .rpage .crop__doc .doc__top::before,.rpage .crop__doc h5:first-of-type::before,.rpage .crop__doc .doc__r::before,.rpage .crop__doc li:first-child::after{left:calc(-20px - var(--n)/2);font-size:12.5px}
-  .rpage .crop__doc li:nth-child(n+3){display:none}
+  .an{font-size:16.5px}
+  .an__pg{margin:0;padding:24px 18px;gap:17px}
+  .an__r{flex-direction:column;align-items:flex-start;gap:7px;margin:0}
+  .an__r i,.an__l .an__r b{display:none}
+  .an b,.an__l>b{display:inline-block;flex:none;order:-1;padding:5px 10px;font-size:14px}
+  .an .an__l>b{display:table;margin-bottom:7px}
+  .an__l>b+span,.an__l>span,.an__l .an__r{display:inline;padding:0}
+  .an__n{font-size:29px}
+  .an__j{font-size:19px}
 }

@@ -14,7 +14,7 @@ from private_samples import PRIV  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
 COPY_ATTRIBUTES = {"alt", "placeholder", "title"}
-PAGES = (("index.html", "junior-data-analyst"), ("how-it-works.html", "assistant-store-manager"))
+PAGES = (("how-it-works.html", "assistant-store-manager"),)
 
 
 def normalize(text):
@@ -101,7 +101,7 @@ def check(page, sample_id, product):
     for region, allowed, required in (
             ("workspace", workspace, {posting}),
             ("checkout", product["action-card"] | {t.removesuffix(" +$0.50") for t in product["action-card"]}, {"Add a cover letter", "+$0.50", "Tailor my resume \u00b7 $1.00"}),
-            ("inbox", email | {"Sample resume"}, {f"{name.split()[0]}, your resume is ready", "Download your files"})):
+            ("inbox", email , {f"{name.split()[0]}, your resume is ready", "Download your files"})):
         labels = {t for t in examples[region] if not re.search(r"one-page resume: " + re.escape(name), t, re.I)}
         for label in sorted(labels - allowed):
             print(f"FAIL {page} {region}: {label!r} is not in the product, the email or the sample")
@@ -112,11 +112,31 @@ def check(page, sample_id, product):
     return passed
 
 
+def check_home(product):
+    """The home page's three drawings: the names, the prices and the subject line are the real ones."""
+    first = next(s["name"] for s in json.loads((PRIV / "sample_originals.json").read_text(encoding="utf-8"))["samples"]
+                 if s["id"] == "junior-data-analyst").split()[0]
+    got = PreviewCopy("index.html", lambda attrs: attrs.get("data-step-preview")).labels
+    want = {"workspace": {"Your resume", "The job posting"}, "checkout": {"$1", "+ $0.50 cover letter"},
+            "inbox": {f"{first}, your resume is ready", "PDF", "Word", "9:41"}}
+    passed = True
+    for region, words in want.items():
+        found = {t for t in got.get(region, ()) if "+" not in t or "$" in t}
+        if found != words:
+            print(f"FAIL index.html {region}: shows {sorted(found)}, expected {sorted(words)}")
+            passed = False
+    if not {"Your resume", "The job posting"} <= product["resume-pane"] | product["posting-pane"] or "+$0.50" not in product["action-card"] \
+            or not any("$1.00" in t for t in product["action-card"]):
+        print("FAIL index.html: a name or a price on the Tailor page has changed")
+        passed = False
+    return passed
+
+
 def main():
     product = PreviewCopy("tailor/index.html", tailor_region, source=True).labels
     replace = PreviewCopy("tailor/index.html", lambda attrs: "replace" if "data-replace" in attrs else None, source=True).labels
     product["resume-pane"] |= replace.get("replace", set())
-    results = [check(page, sample, product) for page, sample in PAGES]
+    results = [check(page, sample, product) for page, sample in PAGES] + [check_home(product)]
     if all(results):
         print("The step pictures on both pages match the Tailor page, the order email and the sample facts.")
     return 0 if all(results) else 1
