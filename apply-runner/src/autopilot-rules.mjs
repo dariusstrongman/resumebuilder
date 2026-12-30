@@ -1,7 +1,7 @@
 // What a person wants (rules) against one job from the job server's search. Nothing here sends, saves or asks anybody.
 // The one principle: nobody looks at the job before it goes out. So what the posting does not say is a no, unless the person said that unknown is fine.
 export const LEVELS = { any: null, intern: [0], entry: [1], lead: [2], manager: [3], director: [4, 5] };
-const SHIFTS = ['day', 'evening', 'night', 'weekend'], HOURS = ['full', 'part'], MILES = [5, 10, 25, 50, 100], REMOTE = ['no', 'also', 'only'];
+const SHIFTS = ['day', 'evening', 'night', 'weekend'], HOURS = ['full', 'part'], MILES = [10, 25, 50, 100], REMOTE = ['no', 'also', 'only'];
 const YEAR = { hour: 2080, day: 260, week: 52, month: 12, year: 1 };
 const line = (value, most) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '';
 export const flat = (text) => String(text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -29,6 +29,11 @@ export function levelOf(title) {
   return null;
 }
 
+// Who has the last word. auto: every job that fits goes out. hybrid: from "alone" percent on it goes out, the other fitting ones wait for one tap. review: each one waits
+export const MODES = { auto: 'Every job that fits your rules is sent without asking you.', hybrid: 'Strong matches are sent without asking you. The other jobs that fit wait for one tap.', review: 'Nothing is sent before you tap it.' };
+export const barOf = ({ mode, alone }) => mode === 'auto' ? 0 : mode === 'hybrid' ? alone : 101;   // the percent from which nobody is asked
+export const goes = (bar, job) => bar <= 100 && (bar === 0 || Number.isFinite(job.pct) && job.pct >= bar);
+
 // -> { rules } in one fixed shape, or { field } that is wrong. Nothing is repaired in silence: a rule they did not mean is worse than an error
 export function readRules(raw, maxDay = 3) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { field: 'rules' };
@@ -41,14 +46,16 @@ export function readRules(raw, maxDay = 3) {
   if (!MILES.includes(miles)) return no('miles');
   if (!['hour', 'year'].includes(pay_unit)) return no('pay_unit');
   if (pay !== null && !(Number.isFinite(pay) && pay > 0 && pay < (pay_unit === 'hour' ? 1000 : 2e6))) return no('pay');
-  const shifts = list(raw.shifts ?? [], SHIFTS), hours = list(raw.hours ?? [], HOURS), match = raw.match ?? 0, most = raw.most ?? 1;
+  const shifts = list(raw.shifts ?? [], SHIFTS), hours = list(raw.hours ?? [], HOURS), match = raw.match ?? 0, mode = raw.mode ?? 'hybrid', alone = raw.alone ?? Math.max(85, Number.isInteger(match) ? match : 0), most = raw.most ?? 1;
   if (!shifts) return no('shifts');
   if (!hours) return no('hours');
   if (raw.skip !== undefined && !(Array.isArray(raw.skip) && raw.skip.length <= 100 && raw.skip.every((each) => line(each, 120) && firm(each)))) return no('skip');
   if (!(Number.isInteger(match) && match >= 0 && match <= 95)) return no('match');
+  if (!Object.hasOwn(MODES, mode)) return no('mode');
+  if (!(Number.isInteger(alone) && alone >= Math.max(1, match) && alone <= 100)) return no('alone');
   if (!(Number.isInteger(most) && most >= 1 && most <= maxDay)) return no('most');
   const flags = {}; for (const name of ['pay_unknown', 'shift_unknown', 'hours_unknown']) { if (![undefined, true, false].includes(raw[name])) return no(name); flags[name] = raw[name] === true; }
-  return { rules: { titles, place, miles, remote, pay, pay_unit, shifts, hours, skip: (raw.skip || []).map((each) => line(each, 120)), match, most, ...flags } };
+  return { rules: { titles, place, miles, remote, pay, pay_unit, shifts, hours, skip: (raw.skip || []).map((each) => line(each, 120)), match, mode, alone, most, ...flags } };
 }
 
 const SAYS = { Days: ['day'], Evenings: ['evening'], Nights: ['night'], Weekends: ['weekend'], Rotating: ['day', 'evening', 'night'] };
@@ -58,7 +65,7 @@ export function check(rules, job, want = null) {
   const wants = (want ? [want] : rules.titles).map(({ level }) => LEVELS[level]), level = levelOf(job.title);
   // a title without a word for it is a worker's job; it is no yes for somebody who wants to lead
   say('level', wants.some((all) => !all || all.includes(level ?? 1)));
-  say('exact', job.step === undefined || job.step === 1);   // a similar title, or farther away than asked: only the person can want that
+  say('exact', job.step === undefined ? null : job.step === 1);   // a similar title, or farther away than asked: only the person can want that
   if (job.remote === true) say('remote', rules.remote !== 'no');
   else say('remote', rules.remote !== 'only'), say('distance', !Number.isFinite(job.miles) ? null : job.miles <= rules.miles);
   if (rules.pay) {

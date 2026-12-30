@@ -26,35 +26,58 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
   "rules": null,
   "start": { "titles": [], "place": "Plano, TX", "miles": 25, "remote": "also",
              "pay": null, "pay_unit": "hour", "pay_unknown": false, "shifts": [], "shift_unknown": false,
-             "hours": [], "hours_unknown": false, "skip": [], "match": 60, "most": 3 },
+             "hours": [], "hours_unknown": false, "skip": [], "match": 60, "mode": "hybrid", "alone": 85, "most": 3 },
   "maxDay": 3,
   "kit": { "resume": "Sam Sample Resume.pdf", "at": 1798672000000 },
   "words": "I authorize ATSHack to find and submit ...", "version": "2026-12-30",
-  "agreed": null,
-  "today": { "sent": 0, "waiting": 0, "skipped": 0 },
+  "modes": { "auto": "...", "hybrid": "...", "review": "..." },
+  "agreed": null, "agree": false,
+  "today": { "asking": 0, "sent": 0, "waiting": 0, "skipped": 0 },
   "note": "" }
 ```
 
-`state`: `new` (no consent), `paused` (by them or by us), `running`. `agreed`: `{ version, at }` or null. `note`: one plain sentence when we paused it ourselves, or when a hiring system is resting. `words`: always show the text from here, never one of your own.
+`state`: `new` (no consent), `paused` (by them or by us), `running`. `agreed`: `{ version, at, mode, alone }` or null. `note`: one plain sentence when we paused it ourselves, (plan ended, account locked, the plan could not be checked for a day, new consent words), or when a hiring system is resting. After such a pause the person presses resume. `words`: always show the text from here, never one of your own.
 `rules: null`: nothing saved yet, fill the form from `start`. `start` knows only the place from the setup and sensible defaults: take title and pay from the job search.
+
+### The three modes
+
+| `mode` | The sentence (`modes` in the state has it) |
+|---|---|
+| `auto` | Every job that fits your rules is sent without asking you. |
+| `hybrid`, the default | Strong matches are sent without asking you. The other jobs that fit wait for one tap. |
+| `review` | Nothing is sent before you tap it. |
+
+`alone` is the "send by itself" percent of `hybrid`, from `match` to 100, 85 when missing. "Today: about N would go by themselves, M would ask you" comes from `fits`: `modes: { auto: { alone, ask }, hybrid: {...}, review: {...} }`, all three for the rules you sent, so each card can show its own line.
+
+**Switching:** `PUT` with the new mode; it counts from the next job on, nothing pauses. A freer mode (review < hybrid < auto, and also a lower `alone`) needs the consent again: `PUT` answers ok, and `GET autopilot` says `agree: true`. Until the person ticks the words again (`start`, no new list of five needed) it works as they agreed before. Show that, do not hide it. Stricter needs nothing.
+
+**What waits for a tap** stands in `asks` of the log's first page: `[{ id, title, company, place, miles, remote, pay_min, pay_max, pay_unit, shift, hours, pct, url, at, till, yes }]`. At most 10 at once, each for a week. `yes: true`: tapped, on its turn.
+
+| Call | Answer |
+|---|---|
+| `POST autopilot/yes` `{ ids: [...] }` | `{ ok: true, ids }`; reasons `paused`, `gone`, `off`, `plan`, ... They go out one after the other, inside the day's ceiling |
+| `POST autopilot/no` `{ ids: [...] }` | `{ ok: true, ids }`. Never offered again |
 
 ### rules
 
 | Field | Values |
 |---|---|
 | `titles` | 1 to 5 of `{ title, level }`. `level`: `any`, `intern`, `entry`, `lead`, `manager`, `director`. A plain text counts as level `any` |
-| `place`, `miles`, `remote` | `miles` 5, 10, 25, 50 or 100. `remote`: `no`, `also`, `only`. `place` may be empty only with `only` |
+| `place`, `miles`, `remote` | `miles` 10, 25, 50 or 100. `remote`: `no`, `also`, `only`. `place` may be empty only with `only` |
 | `pay`, `pay_unit` | lowest pay, `hour` or `year`; null = any pay. A range fits when its top reaches it |
 | `shifts` | any of `day`, `evening`, `night`, `weekend`; empty = any |
 | `hours` | any of `full`, `part`; empty = any |
 | `pay_unknown`, `shift_unknown`, `hours_unknown` | **true = also jobs that do not say it.** False when missing |
 | `skip` | company names, 100 at most |
+| `mode`, `alone` | see above |
 | `match` | lowest match percent, 0 to 95. A job without a percent fits only at 0 |
-| `most` | a day, 1 to `maxDay`. A ceiling, never a goal |
+| `most` | a day, 1 to `maxDay`. A ceiling, never a goal. Sent and not confirmed count, skipped and left to the person do not |
 
 `PUT` answers for a wrong one: `{ "ok": false, "field": "miles", "reason": "fields" }`. `field` is the name above, for titles `titles`.
 
 **A change while it runs counts from the next job on.** What is already in the line and not started is looked at again under the new rules, and taken out when it no longer fits. Nothing pauses, no new consent.
+
+**Most postings do not name these.** Counted on the live list 12-30, Greenhouse jobs without it: pay 96%, shift 90%, full or part time 66%. So a pay rule with `pay_unknown: false` leaves almost nothing. `fits` tells how many each rule leaves out: show it right at that switch.
 
 ### kit
 
@@ -82,7 +105,7 @@ An empty list is an honest answer: nothing fits right now. `{ ok: false, reason:
 
 `words` and `version` exactly as `GET autopilot` gave them, after the person ticked the box. We keep the words, the version, the time and the rules of that moment. `first` and `fits` can also answer `{ ok: false, reason: 'search', why: 'place' | 'title' | 'pay' | 'busy' | 'server' }`: the search did not take it, `place` means we do not know that place.
 
-Reasons for `start`: `words` (not ours: load again), `rules`, `kit`, `first` (the list of 5 was not asked for with these rules), `off`. `resume` can also say `agree`: no consent on file, or the words have changed since; then show them again and call `start`.
+Reasons for `start`: `words` (not ours: load again), `rules`, `kit`, `first` (the list of 5 was not asked for with these rules), `off`, `plan` (the plan has ended), `locked`, `mark`, `unchecked` (we can't look up the plan right now). `resume` can also say `agree`: no consent on file, or the words have changed since; then show them again and call `start`.
 
 ### `GET autopilot/log`
 
@@ -114,6 +137,7 @@ Always show `say`; use the code only for icons and groups.
 | `check` | a "are you human" check |
 | `account` | the company wants an account or a sign-in |
 | `by-hand` | this company takes no applications from a server |
+| `again` | our time ran out, one press goes on (`POST jobs/:id/again`) |
 | `look` | we could not read the whole form, or a rule of ours stopped it |
 
 | `skipped` | Means |
