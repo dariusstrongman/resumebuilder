@@ -1,9 +1,9 @@
 // What the person settled once, at the start, so that no form stops for it again. Both are theirs to change at any time.
-//   private questions   "Decline to answer" unless they chose something else
+//   private questions   "Decline to answer" unless they chose something else, also "ask": ask me every time
 //   standard boxes      ticked for them ONLY after a yes of their own, given under exactly these words. The words, the time and the choice are kept
-export const PRIVATE_FACTS = ['gender', 'race', 'hispanic', 'veteran', 'disability', 'orientation', 'trans'];
+export const PRIVATE_FACTS = ['gender', 'race', 'hispanic', 'veteran', 'disability', 'orientation', 'trans', 'pronouns'];
 export const STANDING_WORDS = 'Tick these standard boxes for me on every application: that my information is true and complete, and that I have read the company\'s privacy notice. I see each one before I press Send.';
-export const withDefaults = (facts) => ({ ...Object.fromEntries(PRIVATE_FACTS.map((id) => [id, 'decline'])), ...Object.fromEntries(Object.entries(facts || {}).filter(([, value]) => value !== 'ask' && value !== '')) });
+export const withDefaults = (facts) => ({ ...Object.fromEntries(PRIVATE_FACTS.map((id) => [id, 'decline'])), ...Object.fromEntries(Object.entries(facts || {}).filter(([, value]) => value !== '' && value !== null && value !== undefined)) });
 
 // "what I said is true" and "I have read the notice". Not a fact about them ("I have the correct license") and no consent ("I consent to the processing")
 const SAY = /\b(certif(y|ies)|confirm|declare|attest|acknowledge|affirm)\b/i, WHAT = /\b(information|answers|statements|application|details|responses)\b/i, SO = /\b(true|accurate|correct|truthful)\b/i;

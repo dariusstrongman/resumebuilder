@@ -137,8 +137,8 @@ const cases = {
       t.ok(words.every(([text, yes]) => standard({ kind: 'tick', text, ask: '' }) === !!yes) && !standard({ kind: 'sign', text: words[0][0], ask: '' }), 'only the two standard boxes, never a waiver, a check, a signature or text messages', words.filter(([text, yes]) => standard({ kind: 'tick', text, ask: '' }) !== !!yes));
       const first = await w.call(ANN, 'GET', 'me'), wrong = await w.call(ANN, 'PUT', 'me', { me: { profile: {}, facts: {}, yes: { words: 'Agree to everything' } } });
       t.ok(first.me === null && first.yesWords === STANDING_WORDS && wrong.status === 400, 'a standing yes under other words is no yes');
-      await w.call(ANN, 'PUT', 'me', { me: { profile: { firstName: 'Robin' }, facts: { gender: 'woman' }, approved: 1700000000000, yes: { words: STANDING_WORDS } } }); const mine = (await w.call(ANN, 'GET', 'me')).me;
-      t.ok(mine.facts.gender === 'woman' && mine.facts.race === 'decline' && mine.yes.words === STANDING_WORDS && mine.yes.at > 0 && mine.approved === 1700000000000 && (await w.call(BEN, 'GET', 'me')).me === null, 'their own choices are kept, everything private else is "decline", and nobody else sees it', mine);
+      await w.call(ANN, 'PUT', 'me', { me: { profile: { firstName: 'Robin' }, facts: { gender: 'woman', veteran: 'ask' }, approved: 1700000000000, yes: { words: STANDING_WORDS } } }); const mine = (await w.call(ANN, 'GET', 'me')).me;
+      t.ok(mine.facts.gender === 'woman' && mine.facts.race === 'decline' && mine.facts.veteran === 'ask' && mine.yes.words === STANDING_WORDS && mine.yes.at > 0 && mine.approved === 1700000000000 && (await w.call(BEN, 'GET', 'me')).me === null, 'their own choices are kept, everything private else is "decline", and nobody else sees it', mine);
       const got = []; for (const n of [5601, 5602, 5603, 5604]) got.push((await w.apply(ANN, n)).refused?.[0]?.reason || 'taken');
       t.ok(got.join() === 'taken,taken,taken,limit', 'three a day', got);
       await w.comes(ANN, 5601, ['check'], 60000); w.company.log.length = 0;
