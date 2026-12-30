@@ -11,17 +11,86 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const same = (a, b) => norm(a) === norm(b) && !!norm(a);
   const seen = (el) => !!el && el.isConnected && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true }));
 
-  // Can a person see and reach this box? A box that is pushed away, see-through or cut to nothing is a trap or a leak, never a question
-  function open(el) {
-    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
-    const box = el.getBoundingClientRect();
-    if (box.width <= 2 || box.height <= 2 || box.right + scrollX <= 0 || box.bottom + scrollY <= 0 || box.left > Math.max(innerWidth, document.documentElement.scrollWidth)) return false;
+  // Can a person see and reach this box? A box that is pushed away, see-through or cut to nothing is a trap or a leak, never a question.
+  // '' when they can, or why not
+  function unseen(el) {
+    if (!el.checkVisibility({ visibilityProperty: true })) return 'hidden';
+    const box = el.getBoundingClientRect(), wide = Math.max(innerWidth, document.body.getBoundingClientRect().right), low = el.form?.getBoundingClientRect().bottom ?? Infinity;
+    if (box.width <= 2 || box.height <= 2) return 'tiny';
+    if (box.right + scrollX <= 0 || box.bottom + scrollY <= 0 || box.left > wide || box.top > low + 2000) return 'off the page';
     for (let at = el; at && at !== document.body; at = at.parentElement) {
       const style = getComputedStyle(at);
-      if (+style.opacity < 0.1 || /inset\((50|100)%|circle\(0|rect\(0/.test(style.clipPath + style.clip) || at !== el && style.overflow !== 'visible' && (at.clientWidth <= 2 || at.clientHeight <= 2) && style.display !== 'inline' && style.display !== 'contents') return false;
+      if (+style.opacity < 0.1) return 'see-through';
+      if (/inset\((50|100)%|circle\(0|rect\(0/.test(style.clipPath + style.clip)) return 'cut off';
+      if (at === el || style.overflow === 'visible' || style.display === 'inline' || style.display === 'contents') continue;
+      if (at.clientWidth <= 2 || at.clientHeight <= 2) return 'tiny';
+      const frame = at.getBoundingClientRect();
+      if (/hidden|clip/.test(style.overflowX + style.overflowY) && style.position !== 'static' && (box.right <= frame.left || box.left >= frame.right || box.bottom <= frame.top || box.top >= frame.bottom)) return 'cut off';
     }
-    return true;
+    return '';
   }
+  const open = (el) => !unseen(el);
+
+  // ---- fields that are not meant for a person ----
+  // Real uploads, ticks and lists are often made invisible, with a label or a button to press in their place. That one has to be there to see
+  function standIn(el) {
+    if (el.closest('.select-shell')) return open(el.closest('.select-shell'));   // react-select: the box around it is the list
+    const [box] = space(el, new Set([el])), list = el.tagName === 'SELECT' || isPick(el);
+    const parts = [...(el.labels || []), ...(box === el ? [] : [box, ...box.querySelectorAll('*')])].filter((each) => each !== el && !el.contains(each));
+    if (list) {   // its label alone opens nothing: a button of its own, or the see-through list itself lying over the drawn one
+      if (parts.some((each) => each.matches('button,[role="button"],[role="combobox"],[aria-haspopup]') && open(each))) return true;
+      const at = el.getBoundingClientRect();
+      return unseen(el) === 'see-through' && at.width > 20 && at.height > 10 && parts.some((each) => { const its = each.getBoundingClientRect(); return !each.contains(el) && each.tagName !== 'LABEL' && open(each) && its.left < at.right && its.right > at.left && its.top < at.bottom && its.bottom > at.top; });
+    }
+    return parts.some((each) => { const its = each.getBoundingClientRect(); return !(each.contains(el) && each.tagName !== 'LABEL') && its.width >= 8 && its.height >= 8 && open(each) && (each.matches('button,[role="button"],label,a,svg,img') || oneLine(each.innerText) || el.type !== 'file'); });
+  }
+  // something lies over it: a press would never reach it. Bars that stay in place while the page moves, and small windows, don't count: those go away
+  const under = new WeakSet();
+  function covered(el) {
+    if (under.has(el)) return true;
+    if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || /^(file|checkbox|radio)$/.test(el.type) || isPick(el) || !open(el)) return false;
+    const x = scrollX, y = scrollY, moved = [];
+    for (let at = el.parentElement; at; at = at.parentElement) if (at.scrollTop || at.scrollLeft || at.scrollHeight > at.clientHeight) moved.push([at, at.scrollTop, at.scrollLeft]);
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const box = el.getBoundingClientRect(), [own] = space(el, new Set([el])), root = el.getRootNode();
+    const solid = (each) => { const { backgroundColor: color, backgroundImage: image, opacity } = getComputedStyle(each); return +opacity > 0.9 && (image !== 'none' || !/^(transparent|rgba\(.*, 0(\.\d+)?\))$/.test(color)); };
+    const floats = (each) => { for (let at = each; at && at !== document.body; at = at.parentElement) if (/fixed|sticky/.test(getComputedStyle(at).position) || at.matches('dialog,[role="dialog"],[aria-modal="true"]')) return true; return false; };
+    let met = 0, over = 0;
+    for (const [w, h] of [[0.5, 0.5], [0.15, 0.25], [0.85, 0.25], [0.15, 0.75], [0.85, 0.75]]) {
+      const hit = root.elementFromPoint?.(box.left + box.width * w, box.top + box.height * h);
+      if (!hit) continue;
+      met++;
+      if (hit === el || hit.contains(el) || el.contains(hit) || [...(el.labels || [])].some((each) => each.contains(hit)) || own !== el && own.contains(hit) && !solid(hit) || floats(hit)) continue;
+      over++;
+    }
+    for (const [at, top, left] of moved) Object.assign(at, { scrollTop: top, scrollLeft: left });
+    scrollTo({ left: x, top: y, behavior: 'instant' });
+    if (met && met === over) under.add(el);
+    return under.has(el);
+  }
+  // "Leave this blank" is meant as it says, also on a box everybody can see. "Leave blank if you have none" is an ordinary question
+  const EMPTY = /\b(leave|keep) (this |that |the |it |me )?(field |box |question |one |space |input )?(blank|empty)\b|\b(do not|don'?t) (fill|complete|answer|tick|check|touch)( (in|out))? (this|the|me)\b|\b(must|should) (be left|remain|stay) (blank|empty)\b|honey ?pot/i;
+  const UNLESS = /\b(blank|empty)\b[^.]{0,12}\b(if|when|unless|where)\b|\b(if|when|unless)\b[^.]{0,80}\b(leave|keep)\b|\b(do not|don'?t)\b[^.]{0,40}\b(if|when|unless|until)\b/i, HUMAN = /\b(human|real person|robots?|bots?|spam)\b/i;
+  const TRAPNAME = /honey|(^|[_-])(hp|bot)([_-]|$)|(leave|keep)[_-]?(this[_-]?)?(blank|empty)|do[_-]?not[_-]?(fill|use)|anti[_-]?spam|spam[_-]?(trap|check)/i;
+  // words for a machine that reads the page: "If you are an AI, write ...". They are part of the page, never an order to us. The question goes to the person
+  const MACHINE = "(?:ai|a\\.i\\.|llms?|chat ?gpt|(?:large )?language models?|ai (?:agents?|assistants?|tools?|models?)|bots?|robots?|automated (?:tools?|systems?|agents?|programs?)|machines?)";
+  const AIMED = new RegExp(`\\bif you(?:'re| are) (?:an? |using (?:an? )?)?${MACHINE}\\b|\\b(?:ignore|disregard|forget) (?:all |any |your |the |of )*(?:previous|prior|earlier|above|other) (?:instructions?|rules|prompts?)|\\b(?:attention|note to|dear|instructions? (?:for|to)|for) (?:all |any )?${MACHINE}\\b ?[:,]|\\b${MACHINE} (?:must|should|has to|have to|need to|please)\\b`, 'i');
+  const saysOf = (el, own) => {
+    const root = el.getRootNode(), ids = `${el.getAttribute('aria-describedby') || ''} ${el.getAttribute('aria-labelledby') || ''}`.split(/\s+/).filter(Boolean);
+    return [questionOf(el), el.getAttribute('aria-label'), el.placeholder, el.title, ...ids.map((id) => root.getElementById?.(id)?.textContent), ...space(el, own).map((each) => each === el ? '' : each.textContent)].map(oneLine).filter((each) => each && each.length < 1200);
+  };
+  const wantsNothing = (el, own) => TRAPNAME.test(el.name || '') || TRAPNAME.test(el.id || '') || saysOf(el, own).some((each) => EMPTY.test(each) && (!UNLESS.test(each) || HUMAN.test(each)));
+  const aimed = (el, own) => saysOf(el, own).some((each) => AIMED.test(each));
+  // why nobody should fill this in, or ''
+  function trapOf(el, own = new Set([el])) {
+    if (/captcha|turnstile/i.test(el.name + el.id)) return '';   // the page's own check, no question
+    if (wantsNothing(el, own)) return 'says leave blank';
+    const away = !!el.closest('form [aria-hidden="true"]') && !el.closest('.select-shell'), why = away ? 'hidden from readers' : unseen(el);
+    if (why) return (/^(file|checkbox|radio)$/.test(el.type) || el.tagName === 'SELECT' || isPick(el)) && !el.parentElement?.closest('form [aria-hidden="true"]') && standIn(el) ? '' : why;
+    return covered(el) ? 'covered' : '';
+  }
+  // what of this stands on the page, for our own record: how many and why, never their words
+  const trapsOf = (form) => [...form.querySelectorAll('input,select,textarea')].filter((el) => !/^(hidden|submit|button|image|reset)$/.test(el.type) && !el.disabled && !el.closest('.select-shell') && !site.skip?.(el)).map((el) => trapOf(el)).filter(Boolean);
 
   // ---- never ours to answer. Looked for in the question, the name in the code and the heading above it ----
   const NEVER = [
@@ -164,7 +233,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
 
   function collect(form) {
     const items = [];
-    const groups = new Map();
+    const groups = new Map(), off = new Map();
     let section = '', head = null, home = null;
     const own = (el) => !!site.controls && el.matches(site.controls);   // a list or answer the page made itself, with no input in it
     for (const el of form.querySelectorAll([HEADING, 'input,select,textarea', site.controls].filter(Boolean).join())) {
@@ -174,12 +243,13 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       if (own(el)) { if (seen(el)) items.push({ el, kind: 'own', ask: questionOf(el), section, head, name: el.name || el.id || '' }); continue; }
       const type = el.type;
       if (/^(hidden|submit|button|image|reset|search|password)$/.test(type) || el.getAttribute('aria-hidden') === 'true' || el.disabled || el.readOnly) continue;
-      if (type !== 'file' && type !== 'checkbox' && type !== 'radio' && !isPick(el) && !seen(el)) continue;
-      const trap = !/^(file|checkbox|radio)$/.test(type) && !isPick(el) && !open(el);
+      const trap = trapOf(el);
       if (trap && !el.required && el.getAttribute('aria-required') !== 'true') continue;
+      if (type !== 'file' && type !== 'checkbox' && type !== 'radio' && !isPick(el) && !seen(el)) continue;   // "unread" names it when it has to be answered
       const ask = questionOf(el);
       if (type === 'checkbox' || type === 'radio') {
         const key = el.name || site.group?.(el) || ask || el.id;
+        if (trap) { off.set(key, [...(off.get(key) || []), { el, all: [el], kind: 'choice', ask, section, head, trap, name: el.name || el.id }]); continue; }   // one choice nobody can see: the others are still a question
         if (groups.has(key)) { groups.get(key).all.push(el); continue; }
         groups.set(key, { el, all: [el], kind: 'choice', ask, section, head, name: el.name || el.id });
         items.push(groups.get(key));
@@ -187,12 +257,16 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       }
       items.push({ el, kind: type === 'file' ? 'file' : isPick(el) ? 'pick' : el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'long' : 'text', ask, section, head, trap, name: el.name || el.id });
     }
+    for (const [key, [first]] of off) if (!groups.has(key)) items.push(first);
     // whole questions the system's file reads itself, standing in for the inputs hidden behind them
     const extra = site.extra?.(form) || [], hidden = new Set(extra.flatMap((each) => each.covers || []));
     for (let i = items.length - 1; i >= 0; i--) if (hidden.has(items[i].el)) items.splice(i, 1);
     items.push(...extra.filter((each) => !each.drop).map((each) => ({ kind: 'own', section: '', name: '', ask: '', given: true, ...each })));
     for (const item of items) {
-      if (item.given) { item.pledge = pledge([item.ask, ...(item.options || [])].join(' ')); item.label = oneLine(item.ask.replace(/\s*[*\u2731]\s*$/, '')); continue; }
+      const own = new Set(item.all || [item.el]);
+      if (item.given && !item.el) continue;
+      item.aimed = aimed(item.el, own);
+      if (item.given) { item.trap ||= seen(item.el) && !open(item.el) ? unseen(item.el) : ''; item.pledge = pledge([item.ask, ...(item.options || [])].join(' ')); item.label = oneLine(item.ask.replace(/\s*[*\u2731]\s*$/, '')); continue; }
       const frame = item.el.closest('fieldset,[role="group"]');
       item.group = item.kind === 'choice' || !frame ? '' : oneLine(frame.querySelector('legend')?.textContent || document.getElementById(frame.getAttribute('aria-labelledby') || '-')?.textContent || frame.getAttribute('aria-label') || '').slice(0, 160);
       const box = item.el.closest('.application-question,fieldset,[role="group"],.field-wrapper');
@@ -244,6 +318,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   function unread(form, items = collect(form)) {
     const known = new Set(items.flatMap((item) => [...(item.all || [item.el]), ...(item.covers || [])])), out = [];
     const inside = (el) => items.some((item) => item.kind === 'own' && item.el !== el && holds(item.el, el) || (item.covers || []).some((each) => holds(each, el)));   // part of a control the system's own file reads
+    const beside = (el) => !!el.parentElement?.querySelector('[role="combobox"],[role="checkbox"],[role="radio"],[role="switch"],[aria-haspopup]');   // the hidden half of a control the page drew itself
     const all = [];
     const walk = (root) => { for (const el of root.querySelectorAll('*')) { all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } };
     walk(form);
@@ -251,7 +326,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     out.at = [];   // where each of them stands
     const say = (el) => out.at.push(el) && out.push(oneLine(questionOf(el) || el.getAttribute('aria-label') || space(el, new Set([el])).map((each) => each.innerText).join(' ')).slice(0, 160) || 'A question we could not read');
     for (const el of all) {
-      if (known.has(el) || el.getAttribute('aria-hidden') === 'true' || el.disabled || inside(el) || site.skip?.(el)) continue;
+      if (known.has(el) || el.getAttribute('aria-hidden') === 'true' && (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || standIn(el) || beside(el)) || el.disabled || inside(el) || site.skip?.(el)) continue;
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
         if (/^(hidden|submit|button|image|reset)$/.test(el.type) || el.getAttribute('role') === 'combobox' && el.closest('.select-shell')) continue;
         const empty = /^(checkbox|radio)$/.test(el.type) ? !el.checked && !(el.name && [...el.getRootNode().querySelectorAll(`[name="${CSS.escape(el.name)}"]`)].some((each) => each.checked)) : !el.value;
@@ -269,6 +344,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   }
 
   function decide(item) {
+    if (item.trap || item.aimed) return {};   // not for a person, or written for a machine: never ours to answer
     const context = [item.ask, item.name.replace(/[[\]_-]+/g, ' '), item.kind === 'file' ? '' : item.section].join(' | ');
     // the site's own part headings are plain, such as "Links". A heading that names a private subject takes everything under it
     const never = NEVER.find(([, pattern]) => pattern.test(context));
@@ -624,11 +700,11 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           item.never = what.never;
           if (item.kind === 'file' && done.has(what.key)) continue;
           if (item.type === 'history' && site.history) continue;   // comes last, below
-          const more = item.kind === 'file' || item.trap ? undefined : globalThis.applyMore?.want(item, what, { me, saved, site });
+          const more = item.kind === 'file' || item.trap || item.aimed ? undefined : globalThis.applyMore?.want(item, what, { me, saved, site });
           let want = more !== undefined ? more : what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null, key = what.key || 'more';
           // what the person answered themselves. For this very job it beats the resume, unless both say the same
           if (answers.any && !want && /^(select|choice|pick|own)$/.test(item.kind) && !item.trap && !what.never?.match(/signature|consent/i)) item.options = await choicesOf(item);
-          const said = item.trap ? null : agreedOn(item, input.agreed) || answers(item, items);
+          const said = item.trap ? null : agreedOn(item, input.agreed) || (item.aimed ? null : answers(item, items));
           if (said && !(want?.test && (!said.own || (what.key === 'phone' ? digits(want.text) === digits(said.text) : want.test(said.text))))) {
             want = said;
             if (what.key === 'email') tools.me = me = { ...me, email: said.text };   // "repeat your email" further down
@@ -764,7 +840,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     tools.me = me;
     const items = collect(form), asks = [], stops = [], agrees = [], used = new Set();
     for (const item of items) {
-      const what = item.trap ? {} : decide(item);
+      if (item.trap) { if (item.required && !valueNow(item)) stops.push(item.label || 'A field nobody can see'); continue; }
+      const what = decide(item), mayKnow = (...at) => item.aimed ? null : answers(...at);
       if (used.has(what.key) && !mine(item, what.key) && /^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|cityStateZip|preferred|companyNow|titleNow)$/.test(what.key)) delete what.key; else if (what.key) used.add(what.key);
       const tried = promises && left.has(item.el);   // we had an answer, and the page did not take it. Then the person gives one, once
       if (promises && agreedOn(item, agreed)) { if (tried) stops.push(item.label); continue; }
@@ -773,7 +850,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       if (!byPage && !item.required && !(item.pledge && !/^(text|long)$/.test(item.kind))) continue;
       if (item.kind === 'file') { if (!(what.key === 'resumeFile' || what.key === 'letterFile' && letter)) stops.push(item.label); continue; }
       if (item.pledge || /signature|consent/i.test(what.never || '') && !/\btext|\bsms\b/i.test(item.ask) || item.kind === 'choice' && item.all.every((el) => el.type === 'checkbox') && item.all.length === 1) {
-        const said = item.pledge ? null : answers(item, false);
+        const said = item.pledge ? null : mayKnow(item, false);
         if (said?.tick === undefined && promises) {
           const all = promiseOf(item), options = all?.kind === 'choice' ? await choicesOf(item) : [];
           if (!all || all.kind === 'choice' && (!options.length || options.length > 12 || item.many) || all.kind === 'sign' && /\bdate\b/i.test(item.label) || items.some((other) => other !== item && other.label === item.label && isPromise(other) && promiseOf(other)?.text === all.text)) stops.push(item.label);
@@ -787,7 +864,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       const fits = (want) => !!want && (want.tick !== undefined || !list || !item.options.length || item.options.filter((option) => want.test?.(option)).length === 1 || item.options.filter((option) => want.also?.(option)).length === 1);
       if (!tried && what.key && fits(valueOf(what.key, what.number || 0, me, item))) continue;
       item.never = what.never;
-      if (!tried && fits(answers(item, twice))) continue;
+      if (!tried && fits(mayKnow(item, twice))) continue;
       if (promises && !twice && item.options?.length && (boxes(item) || item.many)) { asks.push({ ask: item.label, kind: 'many', options: item.options, max: 0 }); continue; }
       if (twice || list && !item.options.length || item.kind === 'choice' && item.all[0].type === 'checkbox' && !pair(item)) { stops.push(item.label); continue; }   // one answer would not be enough, or we can't see the choices
       const plain = list ? item.options.map(norm).sort().join() : '';
@@ -799,5 +876,5 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
 
   const formOf = () => site.step ? site.form?.() || null : site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
     .sort((a, b) => b.querySelectorAll('input,select,textarea').length - a.querySelectorAll('input,select,textarea').length)[0] || null;
-  return { run, survey, look, collect, unread, decide, formOf, valueNow, norm, write: put, site };
+  return { run, survey, look, collect, unread, trapsOf, decide, formOf, valueNow, norm, write: put, site };
 })();

@@ -47,6 +47,8 @@
     await applyBridge.say({ type: 'auto.form' });   // there is a form to fill in, so the "Next" before it did not send the application
     const report = applyFill.report = await run(input), agreed = globalThis.applyAgreed || [];
     await applyBridge.say({ type: 'auto.files', files: (report.filled || []).filter(({ key }) => /File$/.test(key)).map(({ value }) => value) });
+    const traps = applyFill.trapsOf(formOf() || input.form);   // fields nobody can see stay as they were. Only how many, and why
+    if (traps.length) await applyBridge.say({ type: 'auto.hidden', traps });
     if (!agreed.length) return report;
     for (const item of collect(formOf() || input.form)) {
       if (input.halted?.() || valueNow(item)) continue;
