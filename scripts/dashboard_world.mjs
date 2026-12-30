@@ -36,7 +36,7 @@ function client() {
     updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => { localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
   } }) };
   const real = window.fetch;
-  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).includes('/functions/v1/job-feed') ? real('/__feed', o) : real(u, o);
+  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : real(u, o);
   try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
@@ -87,7 +87,7 @@ export async function world(seed = {}) {
       return send('application/json', JSON.stringify(db(body)));
     }
     if (path === '/__feed') {   // "Jobs for you": w.feed answers like the server function; without it the function is simply not there
-      let raw = ''; for await (const c of q) raw += c; const a = w.feed ? await w.feed(JSON.parse(raw || '{}'), w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
+      let raw = ''; for await (const c of q) raw += c; const said = JSON.parse(raw || '{}'); w.asked = (w.asked || []).concat({ ...said, bearer: q.headers.authorization || '' }); const a = w.feed ? await w.feed(said, w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
     }
     if (path === '/__health') return send('application/json', JSON.stringify(w.resting ? { ok: true, resting: true, message: w.resting } : { ok: true }));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');

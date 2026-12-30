@@ -32,7 +32,7 @@
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
-      var feed = false; try { feed = !!window.ATS_JOB_FEED && localStorage.getItem('atsJobFeed') === 'on'; } catch (e) {}   // "Jobs for you" was on at the last visit (assets/job-feed.js); the server is asked again
+      var feed = false; try { var mine = localStorage.getItem('atsJobFeed'); if (mine) { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); t = t.currentSession || t; feed = t.user.id === mine; } } catch (e) {}   // "Jobs for you" was on at this member's last visit (assets/job-feed.js); the server is asked again
       if (feed) d.setAttribute('data-feed', '');
       d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
@@ -1320,35 +1320,36 @@
     jobStore.onChange(function() { if (resumeList) resumeList.update({ jobs: jobLinks() }); setTimeout(keepHeights); });
 
     // ── JOBS FOR YOU (assets/job-feed.js) ──────────────────────────────────
-    // The server's switch decides if the tab is there at all. No answer or "off": the page is exactly as it was.
-    // window.ATS_JOB_FEED (auth-config.js) is not set until that server function exists: without it nothing is loaded and nothing is asked.
-    if (window.ATS_JOB_FEED) (async function() {
+    // Chosen accounts first. The mark job_feed is in the part of an account that only our server key can write (app_metadata), and it came with the
+    // sign-in check above, so nobody else's page loads or asks anything. It only decides who asks: the job server reads the same mark itself and answers no one else.
+    if (!window.ATS_JOB_FEED || !(user.app_metadata && user.app_metadata.job_feed === true)) { try { localStorage.removeItem('atsJobFeed'); } catch (e) {} if (document.documentElement.hasAttribute('data-feed')) { document.documentElement.removeAttribute('data-feed'); window.ATSDashTabs.again(); } }
+    else (async function() {
         var root = document.documentElement, was = root.hasAttribute('data-feed'), feed = null;
         async function ask(body) {
             var s = await sb.auth.getSession(), token = s.data && s.data.session && s.data.session.access_token;
-            var r = await fetch(window.SUPABASE_URL + '/functions/v1/job-feed', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: window.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
-            return r.json();
+            var stop = new AbortController(), late = false, clock = setTimeout(function() { late = true; stop.abort(); }, body.action === 'status' ? 8000 : 30000);
+            try { return await (await fetch(window.ATS_JOB_FEED, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body), signal: stop.signal })).json(); }
+            catch (e) { throw late ? Object.assign(new Error('slow'), { why: 'slow' }) : e; } finally { clearTimeout(clock); }
         }
         function on(yes, total) {
-            try { if (yes) localStorage.setItem('atsJobFeed', 'on'); else localStorage.removeItem('atsJobFeed'); } catch (e) {}
+            try { if (yes) localStorage.setItem('atsJobFeed', user.id); else localStorage.removeItem('atsJobFeed'); } catch (e) {}
             if (yes) root.setAttribute('data-feed', ''); else root.removeAttribute('data-feed');
             if (total !== undefined) document.getElementById('feedCount').textContent = total ? total.toLocaleString('en-US') : '';
             if (!yes) window.ATSDashTabs.again();
         }
         function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
-        var state = null; try { state = await ask({ action: 'status' }); } catch (e) {}
-        if (!state || !state.ok ? !was : !state.on) return on(false);        // a visit without an answer keeps the tab only for someone who had it: the tab then says what failed
-        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230w'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230w'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
+        // Only a clear no takes the tab away. Without an answer it stays, and says what failed. Someone who had it does not wait for the answer.
+        var no = false, state = ask({ action: 'status' }).then(function(r) { no = r && (r.why === 'off' || r.ok && !r.on); if (no) on(false); }, function() {});
+        if (!was) await state; if (no) return;
+        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230y'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230y'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
             host: document.getElementById('feedView'), ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
-            text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, files: getFiles, names: function(d) { return ATSFileNames.forOrder(d); },
-            profile: function() { var n = (profile && profile.display_name || '').trim().split(/\s+/), p = { email: user.email || '' }; if (n.length === 2) { p.firstName = n[0]; p.lastName = n[1]; } return p; },
+            text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); },
             store: canUse && !jobStore.failed ? jobStore : null,
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },
-            cost: function() { return isPro && proLeft > 0 && !planFailed ? proLeft + ' of 50 left this month' : ''; },
             tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say
         });
-        on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); });
+        if (no) return; on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
         open();
     })();
