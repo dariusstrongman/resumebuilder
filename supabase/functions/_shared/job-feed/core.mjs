@@ -72,12 +72,12 @@ export const wanted = (looks, j) => Math.max(closeness(looks, j.title), .8 * nea
 /** Somebody who typed "junior" does not want staff, senior or level III jobs near the top. */
 const tier = (looks, title, sr) => (looks.level === 1 && ((rung(title) || 0) >= 3 || sr || /\b(?:director|vp|vice president|chief|head of)\b/i.test(title)) ? 30 : [0, 2, 8][levelTier(looks, title)]);
 export const rank = (m, j, fit, looks, now = Date.now()) => (m && m.pct ? m.pct : 40) - (m && m.low ? 15 : m && (m.miss || (m.gaps && m.gaps.length)) ? 5 : 0) - 6 * (1 - .5 ** ((j.posted ? Math.max(0, now - Date.parse(j.posted)) / 86400000 : 30) / 15)) - tier(typeOf(looks, j.title), j.title, !!(j.hard && j.hard.sr)) - 15 * (1 - fit) + (looks.remote && j.remote ? 10 : 0) + (lift(j, m, fit) > 1 ? 2 : 0);
-/** Near and remote jobs take turns where they match about as well (3 points); a clearly better match still goes first, and one that misses something hard never goes before one that does not.
- *  list: [job, points, step, misses], best first; the steps stay in order. */
+/** Near and remote jobs take turns where they match about as well (3 points, their age left out); a clearly better match still goes first, and one that misses something hard never goes before one that does not.
+ *  list: [job, points, step, misses, points without age], best first; the steps stay in order. */
 export function turns(list, close = 3) {
   const out = []; let last = null; const sides = new Map(); for (const x of list) { const k = x[0].step; if (!sides.has(k)) sides.set(k, [[], []]); sides.get(k)[x[0].remote ? 1 : 0].push(x); }
   for (const k of [...sides.keys()].sort((a, b) => a - b)) { const [near, far] = sides.get(k); let a = 0, b = 0;
-    while (a < near.length || b < far.length) { const take = a >= near.length ? 1 : b >= far.length ? 0 : Math.abs(near[a][1] - far[b][1]) > close || !near[a][3] !== !far[b][3] || last === null ? (far[b][1] > near[a][1] ? 1 : 0) : 1 - last; out.push(take ? far[b++] : near[a++]); last = take; } }
+    while (a < near.length || b < far.length) { const take = a >= near.length ? 1 : b >= far.length ? 0 : Math.abs((near[a][4] ?? near[a][1]) - (far[b][4] ?? far[b][1])) > close || !near[a][3] !== !far[b][3] || last === null ? (far[b][1] > near[a][1] ? 1 : 0) : 1 - last; out.push(take ? far[b++] : near[a++]); last = take; } }
   return out;
 }
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
@@ -153,7 +153,7 @@ export async function answer(ctx, user, body) {
     const away = (j) => { const m = j.remote ? null : miles(who.prefs, j); return { miles: m, far: j.step > 2 ? m : undefined }; };
     if (s.left) return good({ checking: s.left });                       // the page asks again; nothing is shown half-checked
     const same = looks.level ? pool.jobs.filter((j) => j.step === 1 && levelTier(looks, j.title) === 0).length : null, text = told(looks, { ...pool, same }, who.prefs.miles), base = { prefs, note: text || undefined, offer: looks.offer && !(pool.total - pool.near - pool.far) ? looks.offer : pool.total ? undefined : like(who.prefs.title, 4).concat(mine).slice(0, 5), wider: pool.near || pool.far ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
-    const sorted = pool.jobs.map((j) => { const m = s.of.get(j.id); return [j, rank(m, j, levelFit(levels(j), j.title), looks), j.step, !!(m && (m.low || m.miss)) || !!(j.hard && j.hard.sr)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id), mixed = mix(sorted, looks, (x) => x[2], (x) => x[0].title), order = (from_ === 'all' ? turns(mixed) : mixed).map((x) => x[0]);
+    const sorted = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels(j), j.title); return [j, rank(m, j, fit, looks), j.step, !!(m && (m.low || m.miss)) || !!(j.hard && j.hard.sr), rank(m, { ...j, posted: null }, fit, looks)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id), mixed = mix(sorted, looks, (x) => x[2], (x) => x[0].title), order = (from_ === 'all' ? turns(mixed) : mixed).map((x) => x[0]);
     if (who.pro) {
       // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
       const from = page * PAGE, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE), of = s.of;
