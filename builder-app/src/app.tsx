@@ -102,11 +102,16 @@ async function mended(store: ResumeStore, saved: SavedResume | null) {
     job.description = html;
   }
   if (!changed) return saved;
-  await store.save(saved.id, {
-    data,
-    journey: { ...saved.journey, bulletsSplit: true },
-  });
-  return (await store.load(saved.id)) ?? saved;
+  try {
+    await store.save(saved.id, {
+      data,
+      journey: { ...saved.journey, bulletsSplit: true },
+    });
+    return (await store.load(saved.id)) ?? saved;
+  } catch {
+    // the browser's storage is full: the draft still opens, mended on the screen, and saving says so as it always does
+    return { ...saved, data };
+  }
 }
 /** Resumes "New resume" just made: their address is new on purpose, so it is not reported as not found. */
 const fresh = new Set<string>();

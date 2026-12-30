@@ -19,7 +19,9 @@
   const reported = new Set();
   const checkoutPrefix = 'atshack.ga.checkout:';
 
+  const log = [];   // read once by path.js, which loads later
   function track(event, params) {
+    if (window.ATSPath) window.ATSPath.heard(event, params); else if (log.length < 40) log.push([event, params]);
     try { window.gtag?.('event', event, params); } catch (_) {}
   }
 
@@ -72,5 +74,5 @@
     } catch (_) {}
   }
 
-  window.ATSAnalytics = { track, toolStart, rememberCheckout, checkoutDetails, startTailorCheckout, trackPurchase };
+  window.ATSAnalytics = { log, track, toolStart, rememberCheckout, checkoutDetails, startTailorCheckout, trackPurchase };
 })();
