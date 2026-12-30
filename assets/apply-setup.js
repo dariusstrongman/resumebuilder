@@ -1,5 +1,5 @@
 /* assets/apply-setup.js (12-30): the one-time setup before the first application. One screen, filled in from ALL saved resumes, one Approve.
- * ATSApplySetup.open({ me, yesWords, who, resumes() -> Promise of [{ name, at, text }], save(me) -> Promise, next() })      assets/apply.js calls it, account.html adds who and resumes
+ * ATSApplySetupScreen.open({ me, yesWords, who, resumes() -> Promise of [{ name, at, text }], save(me) -> Promise, next() })      assets/apply.js calls ATSApplySetup.open of account.html, which fetches this file and adds who and resumes
  * WHAT is asked, in which words and with which choices, is not here: extension/src-apply/apply/questions-data.js (SETUP, SETTINGS), the one list of the engine and the site.
  * How a resume is read: extension/src-apply/apply/person.js, the engine's own reader. What it can read two ways it leaves out, and so do we.
  * With edit: true it is the same screen for later: Save and Cancel, next() is not called.
@@ -229,5 +229,5 @@
     }
     read();
   }
-  root.ATSApplySetup = { open: open, collect: collect, make: make, items: items, result: result, certName: certName };
+  root.ATSApplySetupScreen = { open: open, collect: collect, make: make, items: items, result: result, certName: certName };
 })(window);
