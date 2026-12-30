@@ -3,7 +3,7 @@
  * (auto.questions). The answers go to the extension (auto.answer) and nowhere else: nothing is stored here. Off with its two callers.
  * var q = ATSDayQuestions.mount({ host, tell, say, name(id), mine(id) is this job the caller's, go(ready) -> Promise of '' or what went wrong (true: the usual words),
  *   stop() "not today" was pressed, no: its words, send(ready) the button's words, left(open, ready) the line above it, alone(n) words before the jobs only the person can finish,
- *   partly: may go on with open questions })   q.read() ask the extension and draw
+ *   self(jobs) a line about jobs that need nobody, or '', partly: may go on with open questions })   q.read() ask the extension and draw
  * Every text from the extension or a job goes in as text, never as HTML. */
 (function (root) {
   'use strict';
@@ -31,6 +31,7 @@
       list.slice(0, 200).forEach(function (q, i) { f.append(question(q, i)); });
       var alone = (asked.jobs || []).filter(function (j) { return j.state === 'needs you' && o.name(j.id); }), later = (asked.jobs || []).filter(function (j) { return j.more && j.state !== 'needs you' && o.name(j.id); });
       if (alone.length) f.append(el('p', 'ap__aside', o.alone(alone.length) + alone.map(function (j) { return o.name(j.id) + (j.why ? ' (' + String(j.why).replace(/[.\s]+$/, '') + ')' : ''); }).join(', ') + '.'));
+      var self = o.self && o.self(asked.jobs || []); if (self) f.append(el('p', 'ap__aside', self));
       if (later.length) f.append(el('p', 'ap__aside', 'May ask more on the way: ' + later.map(function (j) { return o.name(j.id); }).join(', ') + '. Anything new waits for you.'));
       var foot = el('div', 'ap__foot'), said = el('p', 'ap__left'); said.setAttribute('role', 'status'); var send = el('button', 'submit-btn'); send.type = 'submit'; add(f, add(foot, said, add(el('div', 'jf-acts'), send, button('jf-plain', o.no, function () { asked = null; drawQuestions(); o.stop(); }))));
       f.addEventListener('submit', function (e) { e.preventDefault(); goNow(send); }); box.replaceChildren(f); progress();

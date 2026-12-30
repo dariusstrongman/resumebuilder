@@ -1,10 +1,10 @@
 // 2_trim.mjs (12-30): the raw daily read -> the rows we keep. Drops copies (also under a second company spelling), jobs without a place, and all
 // posting text except the lines the match reads. Work already done for an unchanged posting is taken from yesterday's result.
-//   node scripts/job_feed/2_trim.mjs [--dir .job-feed] [--state TX] [--days 30] [--parts 4]      writes DIR/jobs.ndjson and prints the counts
+//   node scripts/job_feed/2_trim.mjs [--dir .job-feed] [--state TX] [--days 30] [--parts 4] [--pack]      writes DIR/jobs.ndjson (with --pack jobs.ndjson.gz) and prints the counts
 // --parts: that many processes, each with its own share of the titles, so copies of a job always meet in the same share.
-import { createWriteStream, existsSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { lines } from './lines.mjs';
+import { lines, writer } from './lines.mjs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import '../../supabase/functions/_shared/job-feed/stub.mjs';
@@ -12,7 +12,7 @@ import vm from 'node:vm';
 import { STATES, fromStapply } from '../../supabase/functions/_shared/job-feed/sources.mjs';
 import { GROUPS } from '../../supabase/functions/_shared/job-feed/family.mjs';
 
-const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, DIR = arg('--dir', '.job-feed'), STATE = arg('--state', ''), PARTS = +arg('--parts', 1), PART = arg('--part', ''), DAYS = +arg('--days', 0);
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, DIR = arg('--dir', '.job-feed'), STATE = arg('--state', ''), PARTS = +arg('--parts', 1), PART = arg('--part', ''), DAYS = +arg('--days', 0), PACK = process.argv.includes('--pack'), END = '.ndjson' + (PACK ? '.gz' : '');
 if (process.argv.includes('--join')) { console.log((await together()).size, 'jobs'); process.exit(0); }
 if (PARTS > 1 && PART === '') await all();
 const at = (p) => fileURLToPath(new URL('../../' + p, import.meta.url));
@@ -37,9 +37,9 @@ while True:
 `], { stdio: ['ignore', 'pipe', 'inherit'] });
 
 const HOW = 4;   // raise it when needsOf, linesOf, family or posting-match.js changes: every posting is then read again
-const n = { read: 0, dropped: 0, copies: 0, kept: 0, noDate: 0, pay: 0, needsBytes: 0, noNeeds: 0 }, best = new Map(), out = createWriteStream(DIR + '/' + NAME + '.part'), groups = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, 0])), groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((f) => [f, g])));
+const n = { read: 0, dropped: 0, copies: 0, kept: 0, noDate: 0, pay: 0, needsBytes: 0, noNeeds: 0 }, best = new Map(), out = writer(DIR + '/' + NAME + '.part', PACK), groups = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, 0])), groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((f) => [f, g])));
 const read = globalThis.ATSPosting.read;
-if (existsSync(DIR + '/jobs.ndjson') && !process.argv.includes('--fresh')) for await (const l of lines(DIR + '/jobs.ndjson')) { const j = JSON.parse(l); known.set(j.id, { size: j.size, how: j.how, needs: j.needs, family: j.family }); }
+if (existsSync(DIR + '/jobs' + END) && !process.argv.includes('--fresh')) for await (const l of lines(DIR + '/jobs' + END)) { const j = JSON.parse(l); known.set(j.id, { size: j.size, how: j.how, needs: j.needs, family: j.family }); }
 for await (const line of createInterface({ input: rows.stdout })) {
   const x = JSON.parse(line); n.read++;
   if (n.read % 100000 === 0) console.log(n.read.toLocaleString('en-US'), 'read,', n.kept.toLocaleString('en-US'), 'kept,', Math.round((Date.now() - started) / 1000), 's');
@@ -48,9 +48,9 @@ for await (const line of createInterface({ input: rows.stdout })) {
   if (j.keys.some((k) => best.has(k))) { n.copies++; for (const k of j.keys) best.set(k, 1); continue; }
   for (const k of j.keys) best.set(k, 1);
   delete j.keys; j.size = (x.body || '').length; j.how = HOW; n.kept++; if (!j.posted) n.noDate++; if (j.pay_unit) n.pay++; n.needsBytes += j.needs.length + j.posting.length; if (!j.needs) n.noNeeds++; if (groupOf[j.family]) groups[groupOf[j.family]]++;
-  if (!out.write(JSON.stringify(j) + '\n')) await new Promise((r) => out.once('drain', r));
+  await out.put(JSON.stringify(j));
 }
-await new Promise((r) => out.end(r)); renameSync(DIR + '/' + NAME + '.part', DIR + '/' + NAME + '.ndjson');
+await out.end(); renameSync(DIR + '/' + NAME + '.part', DIR + '/' + NAME + END);
 console.log(JSON.stringify({ ...n, needsBytesEach: Math.round(n.needsBytes / n.kept), groups, seconds: Math.round((Date.now() - started) / 1000) }));
 
 async function all() {
@@ -62,7 +62,7 @@ async function all() {
 }
 // the parts become one file; they go only when it is whole, so this step alone can be done again (--join)
 async function together() {
-  const ids = new Set(), o = createWriteStream(DIR + '/jobs.part');
-  for (let i = 0; i < PARTS; i++) for await (const l of lines(`${DIR}/jobs-${i}.ndjson`)) { const id = +/^\{"id":(\d+)/.exec(l)[1]; if (ids.has(id)) continue; ids.add(id); if (!o.write(l + '\n')) await new Promise((r) => o.once('drain', r)); }
-  await new Promise((r) => o.end(r)); renameSync(DIR + '/jobs.part', DIR + '/jobs.ndjson'); for (let i = 0; i < PARTS; i++) unlinkSync(`${DIR}/jobs-${i}.ndjson`); return ids;
+  const ids = new Set(), o = writer(DIR + '/jobs.part', PACK);
+  for (let i = 0; i < PARTS; i++) for await (const l of lines(`${DIR}/jobs-${i}${END}`)) { const id = +/^\{"id":(\d+)/.exec(l)[1]; if (ids.has(id)) continue; ids.add(id); await o.put(l); }
+  await o.end(); renameSync(DIR + '/jobs.part', DIR + '/jobs' + END); for (let i = 0; i < PARTS; i++) unlinkSync(`${DIR}/jobs-${i}${END}`); return ids;
 }

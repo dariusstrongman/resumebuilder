@@ -4,6 +4,7 @@
 // The employer's text is never sent to be shown: the page gets our short facts, our own list of what it asks for and the link to the posting.
 import { families } from './family.mjs';
 import { firm } from './sources.mjs';
+import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
 export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230c', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
@@ -31,7 +32,7 @@ export function readable(title) {
   return t.length >= 3 ? t : title;
 }
 const miles = (p, j) => { if (!p || p.lat === null || p.lat === undefined || j.lat === null) return null; const r = Math.PI / 180, a = Math.sin(p.lat * r) * Math.sin(j.lat * r) + Math.cos(p.lat * r) * Math.cos(j.lat * r) * Math.cos((j.lon - p.lon) * r); return Math.round(3959 * Math.acos(Math.min(1, a))); };
-/** Best match first, but a posting loses half its weight in 30 days, and 3 of 3 does not beat 10 of 11. No date counts as 30 days, few details as a weak match. */
+/** Best match first, but a posting loses half its weight in 30 days, and 3 of 3 does not beat 10 of 11. The level of the job counts on top (level.mjs). No date counts as 30 days, few details as a weak match. */
 export const weight = (s, posted, now = Date.now()) => (s && s.total ? (s.have + 1) / (s.total + 3) : .25) * .5 ** ((posted ? Math.max(0, now - Date.parse(posted)) / 86400000 : 30) / 30);
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
   have: score && score.total ? score.have : null, total: score ? score.total : null, kind: j.kind, shift: j.shift, few: !j.needs || undefined, ...extra });
@@ -85,19 +86,19 @@ export async function answer(ctx, user, body) {
 
   if (act === 'list') {
     if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro });
-    const pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL }), s = await scores(pool.jobs), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0)), sort = body.sort === 'new' ? 'new' : 'best';
+    const pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL }), s = await scores(pool.jobs), levels = levelsOf(who.prefs.title), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0)), sort = body.sort === 'new' ? 'new' : 'best';
     if (s.left) return good({ checking: s.left });                       // the page asks again; nothing is shown half-checked
     const base = { prefs: who.prefs, pro: who.pro, total: pool.total, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
-    const order = pool.jobs.map((j) => [j, weight(s.of.get(j.id), j.posted)]).sort((a, b) => b[1] - a[1] || a[0].id - b[0].id).map((x) => x[0]);
+    const order = pool.jobs.map((j) => [j, weight(s.of.get(j.id), j.posted) * levelFit(levels, j.title)]).sort((a, b) => b[1] - a[1] || a[0].id - b[0].id).map((x) => x[0]);
     if (who.pro) {
       // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
       const from = page * PAGE, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE), of = s.of;
       if (jobs.length < PAGE && pool.total > pool.jobs.length) { const older = (await rpc('job_feed_pool', { p_user: user, p_max: PAGE - jobs.length, p_skip: Math.max(from, pool.jobs.length) })).jobs, theirs = await scores(older); of = new Map([...of, ...theirs.of]); jobs = jobs.concat(older); }
-      return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id))), more: Math.max(0, pool.total - from - jobs.length) });
+      return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { level: levelSays(levels, j.title) || undefined })), more: Math.max(0, pool.total - from - jobs.length) });
     }
     // free: the first of the same order, picked once a day
     const ids = await rpc('job_feed_take', { p_user: user, p_best: order.map((j) => j.id), p_cap: who.free_per_day }), today = await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: ids }), theirs = await scores(today);
-    return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), j.fits ? {} : { other: true })), more: pool.total - today.filter((j) => j.fits).length, free: who.free_per_day });
+    return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { level: levelSays(levels, j.title) || undefined, other: j.fits ? undefined : true })), more: pool.total - today.filter((j) => j.fits).length, free: who.free_per_day });
   }
 
   if (act === 'job' || act === 'check' || act === 'needs') {

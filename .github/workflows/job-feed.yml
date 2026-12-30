@@ -19,14 +19,14 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install duckdb==1.4.* pytz
       - uses: actions/cache/restore@v4       # yesterday's result, so an unchanged posting is not read again
-        with: { path: .job-feed/jobs.ndjson, key: 'jobs-${{ github.run_id }}', restore-keys: jobs- }
+        with: { path: .job-feed/jobs.ndjson.gz, key: 'jobs-${{ github.run_id }}', restore-keys: jobs- }
       - id: read
         run: python scripts/job_feed/1_read.py --days 30
         continue-on-error: true              # exit 3: a source was missing. The rest still loads, and the last step fails the run so somebody is told
-      - run: test -f .job-feed/state.json && node scripts/job_feed/2_trim.mjs --parts 4
-      - run: node scripts/job_feed/3_send.mjs
+      - run: test -f .job-feed/state.json && node scripts/job_feed/2_trim.mjs --parts 4 --pack
+      - run: node scripts/job_feed/3_send.mjs --pack
         env: { JOB_FEED_LOAD_URL: '${{ secrets.JOB_FEED_LOAD_URL }}', JOB_FEED_LOAD_SECRET: '${{ secrets.JOB_FEED_LOAD_SECRET }}' }
       - uses: actions/cache/save@v4
-        with: { path: .job-feed/jobs.ndjson, key: 'jobs-${{ github.run_id }}' }
+        with: { path: .job-feed/jobs.ndjson.gz, key: 'jobs-${{ github.run_id }}' }
       - if: steps.read.outcome == 'failure'
         run: grep -A9 kept_old .job-feed/state.json; exit 1

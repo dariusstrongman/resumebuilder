@@ -15,7 +15,7 @@
   function n(count, one) { return count + ' ' + one + (count === 1 ? '' : 's'); }
 
   function mount(o) {
-    var there = null, view = 'offer', choices = [], left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, shown = '', wide = root.matchMedia('(min-width:900px)');
+    var there = null, view = 'offer', choices = [], towns = false, left = {}, ready = null, last = null, ids = [], timer = 0, told = 0, asking = false, shown = '', wide = root.matchMedia('(min-width:900px)');
     try { var kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); if (kept && Array.isArray(kept.ids) && Date.now() - kept.at < 86400000) ids = kept.ids.filter(function (x) { return typeof x === 'string'; }).slice(0, MOST); } catch (e) {}
     function keep(list) { ids = list; try { if (list.length) localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), ids: list })); else localStorage.removeItem(KEEP); } catch (e) {} }
     function row(id) { return o.store.get(id); }
@@ -26,6 +26,7 @@
     var today = root.ATSDayQuestions.mount({ host: o.questions, tell: o.tell, say: o.say, name: name, mine: function (id) { return asking && ids.indexOf(id) >= 0; }, partly: true, no: 'Answer them on the page instead',
       alone: function (k) { return 'We could not read ' + (k === 1 ? 'this form' : 'these forms') + ', you answer on the page: '; },
       left: function (open, r) { return open ? open + ' left. What you leave open, you answer on the page.' : 'All answered.'; },
+      self: function (jobs) { var k = o.auto && o.auto() ? jobs.filter(function (j) { return j.alone === true; }).length : 0; return k ? k + ' of these can go by ' + (k === 1 ? 'itself' : 'themselves') + ' with Autopilot.' : ''; },
       send: function () { return 'Open the first job'; }, stop: function () { start(); }, go: function () { return start(); } });
 
     // ================================================================ the pages of this card
@@ -44,10 +45,10 @@
     function link(words, url) { var a = el('a', 'jf-second', words); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
     function offer(d) {
       var more = rest(); add.apply(null, [d].concat(head('Apply to your ' + MOST + ' best jobs in one go', 'Each application opens filled in, one after the other. You check it, sign where it asks, and press Submit. We never press it for you.')));
-      add(d, add(el('div', 'jf-acts'), more.length ? button('submit-btn', 'Line up the ' + (more.length === 1 ? 'one' : more.length) + ' left from last time', function () { again(rest()); }) : null, button(more.length ? 'jf-second' : 'submit-btn', 'Pick my ' + MOST, read)));
+      d.classList.add('ln--row'); var texts = add(el('div'), d.firstChild, d.lastChild); add(d, texts, add(el('div', 'jf-acts'), more.length ? button('submit-btn', 'Line up the ' + (more.length === 1 ? 'one' : more.length) + ' left from last time', function () { again(rest()); }) : null, button(more.length ? 'jf-second' : 'submit-btn', 'Pick my ' + MOST, read)));
     }
     async function read() {
-      view = 'reading'; draw(); try { choices = await o.feed.choices(MOST); } catch (e) { view = 'offer'; draw(); return o.say('Your jobs did not load. Try again.'); }
+      view = 'reading'; draw(); try { choices = await o.feed.choices(MOST, towns); } catch (e) { view = 'offer'; draw(); return o.say('Your jobs did not load. Try again.'); }
       left = {}; view = choices.length ? 'pick' : 'offer'; draw(); if (!choices.length) o.say('No job in today\u2019s list can be filled in for you. Open them one by one.');
     }
     function chosen() { return choices.filter(function (x) { return !left[x.key]; }); }
@@ -57,9 +58,10 @@
       add.apply(null, [d].concat(head(choices.length === 1 ? 'One job for today' : 'Your ' + choices.length + ' best for today', 'Untick what you don\u2019t want. The rest goes into My jobs as Saved.')));
       choices.forEach(function (x) {
         var i = el('input'), words = el('span', 'ln__what'); i.type = 'checkbox'; i.checked = !left[x.key]; i.addEventListener('change', function () { left[x.key] = !i.checked; count(); });
-        add(words, el('b', '', x.title), el('span', '', [x.company, x.place].filter(Boolean).join(', ')), el('small', '', [x.fit, x.resume && 'Resume: ' + x.resume].filter(Boolean).join('. '))); ul.append(add(el('li'), add(el('label', 'ln__pick'), i, words)));
+        add(words, el('b', '', x.title), el('span', '', [x.company, x.place].filter(Boolean).join(', ')), el('small', '', [x.fit, x.resume && 'Resume: ' + x.resume].filter(Boolean).join('. ')), x.also.length ? el('small', '', 'Also open in ' + x.also.slice(0, 3).join('; ') + (x.also.length > 3 ? ' and ' + (x.also.length - 3) + ' more' : '')) : null); ul.append(add(el('li'), add(el('label', 'ln__pick'), i, words)));
       });
-      count(); add(d, ul, add(el('div', 'jf-acts'), go, first, button('jf-plain', 'Not now', function () { view = 'offer'; draw(); })));
+      var again = null; if (towns || choices.some(function (x) { return x.also.length; })) { var t = el('input'); t.type = 'checkbox'; t.checked = towns; t.addEventListener('change', function () { towns = t.checked; read(); }); again = add(el('label', 'ln__pick ln__towns'), t, el('span', '', 'Show the same job in other towns too')); }
+      count(); add(d, ul, again, add(el('div', 'jf-acts'), go, first, button('jf-plain', 'Not now', function () { view = 'offer'; draw(); })));
     }
 
     // ================================================================ from the chosen jobs to the open line

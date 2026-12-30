@@ -1,9 +1,9 @@
 // 3_send.mjs (12-30): yesterday's list -> today's list, sending only what changed. The job-feed-load function is the only door it can use.
-//   JOB_FEED_LOAD_URL=... JOB_FEED_LOAD_SECRET=... node scripts/job_feed/3_send.mjs [--dir .job-feed] [--try]       --try: count, send nothing
+//   JOB_FEED_LOAD_URL=... JOB_FEED_LOAD_SECRET=... node scripts/job_feed/3_send.mjs [--dir .job-feed] [--pack] [--try]       --try: count, send nothing
 // STOPS and keeps yesterday's jobs when today's list is under 60 percent of yesterday's: that is a broken source, not a quiet day.
 import { lines } from './lines.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
-const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, FILE = arg('--dir', '.job-feed') + '/jobs.ndjson', TRY = process.argv.includes('--try');
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, FILE = arg('--dir', '.job-feed') + '/jobs.ndjson' + (process.argv.includes('--pack') ? '.gz' : ''), TRY = process.argv.includes('--try');
 /** send(body) -> data. Exported so the test can put a local database behind it. */
 export async function sync(file, send, { log = console.log, dry = false } = {}) {
   const old = new Map(); for (let after = 0; ;) { const part = await send({ do: 'marks', after }); for (const [id, mark] of part) old.set(id, mark); if (!part.length) break; after = part.at(-1)[0]; }

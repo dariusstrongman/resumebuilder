@@ -147,7 +147,7 @@
     }
     function rowOf(j) {
       var b = button('jf-job', null, function () { choose(j.id, true); }); b.dataset.id = j.id; if (!phone()) b.setAttribute('aria-current', j.id === open ? 'true' : 'false');
-      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), el('span', 'jf-when', posted(j.posted) + (j.other ? '. From your earlier search today' : '')));
+      add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), el('span', 'jf-when', posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : '')));
       return b;
     }
     function draw() {
@@ -304,7 +304,9 @@
       if (!done.length) return; await tell({ type: 'apply.saved', ids: done }); list.jobs.forEach(function (j) { if (jobs[j.id] && done.indexOf(jobs[j.id].row) >= 0) { sent[j.id] = true; delete note[j.id]; } });
       draw(); o.say(done.length === 1 ? 'Marked as applied. It is in My jobs.' : done.length + ' jobs marked as applied.');
     }
-    async function choices(rules, limit, fillable) {
+    // At most 2 jobs of one company, and one job in several towns once, unless the person wants the towns too.
+    async function choices(rules, limit, fillable, towns) {
+      var firms = {}, same = {};
       if (fillable && !fills) { var hello = await tell({ type: 'apply.hello' }); if (hello && hello.ok) fills = hello; }
       for (var go = 0, r; go < 30; go++) { r = await ask({ action: 'list', sort: 'best' }); if (!r.checking) break; }
       var plain = function (t) { return ' ' + String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; }, out = [];
@@ -313,13 +315,15 @@
         var d; try { d = await ask({ action: 'job', id: j.id }); } catch (e) { continue; } var url = link(d.job.url), title = plain(d.job.original || j.title); if (!url || !d.best || d.job.state === 'closed' || saved(url) || (fillable && !canFill(d))) continue;
         if (rules.titles && rules.titles.length && !rules.titles.some(function (x) { return plain(x).trim().split(' ').every(function (w) { return title.indexOf(' ' + w + ' ') >= 0; }); })) continue;
         if (rules.places && rules.places.length && !rules.places.some(function (x) { return plain(where(j)).indexOf(plain(x)) >= 0; })) continue;
-        jobs[j.id] = jobs[j.id] || { data: d }; out.push(choice(j, d, url));
+        var firm = plain(j.company), town = plain(j.place.split(',')[0]).trim(), one = firm + '|' + plain(title.replace(town ? ' ' + town + ' ' : /$^/, ' ').replace(/ (tx|ca|ny|fl|store|location) *$/, ' '));
+        if (same[one]) { if (!towns) { same[one].also.push(where(j)); continue; } } else if ((firms[firm] = (firms[firm] || 0) + 1) > 2) continue;
+        jobs[j.id] = jobs[j.id] || { data: d }; var x = choice(j, d, url); same[one] = same[one] || x; out.push(x);
       }
       return out;
     }
     function choice(j, d, url) {
       var mine = o.resumes().filter(function (r) { return r.id === d.best; })[0];
-      return { key: String(j.id), title: j.title, company: j.company, place: where(j), fit: j.total ? j.have + ' of ' + j.total + ' matched' : '', resume: mine ? o.nameOf(mine) : '', make: function () { return forJob(j, d, url, d.best); } };
+      return { key: String(j.id), also: [], title: j.title, company: j.company, place: where(j), fit: j.total ? j.have + ' of ' + j.total + ' matched' : '', resume: mine ? o.nameOf(mine) : '', make: function () { return forJob(j, d, url, d.best); } };
     }
     document.addEventListener('visibilitychange', function () { if (!document.hidden) news(); });
     wide.addEventListener('change', function () { if (!editing) draw(); });
@@ -339,7 +343,7 @@
       choice: how, packet: packet, redraw: function () { if (list && !editing) draw(); },
       day: async function (rules, limit) { var list = await choices(rules, limit, false), out = []; for (var i = 0; i < list.length; i++) { try { out.push(await list[i].make()); } catch (e) {} } return out; },
       // for assets/lineup.js: the best jobs the extension can fill in. Nothing is saved until one is made.
-      line: line, news: news, choices: function (limit) { return choices({}, limit, true); }, make: function (x) { return x.make(); }
+      line: line, news: news, choices: function (limit, towns) { return choices({}, limit, true, towns); }, make: function (x) { return x.make(); }
     };
   }
   root.ATSJobFeed = { mount: mount, tell: tell, extension: EXTENSION };

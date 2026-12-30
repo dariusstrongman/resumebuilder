@@ -1321,7 +1321,7 @@
         if (more && (window.ATS_LINEUP || window.ATS_AUTOPILOT)) try { await script('/assets/day-questions.js?v=1230a'); } catch (eAsk) { more = false; }
         if (more && window.ATS_LINEUP) try {
             await script('/assets/lineup.js?v=1230a'); var card = document.createElement('div'), first = document.createElement('section'); first.className = 'account-section part ap-questions'; first.hidden = true; feed.line.append(card, first);
-            lineup = ATSLineup.mount({ host: card, questions: first, feed: { choices: feed.choices, make: feed.make, news: feed.news }, store: jobStore, tell: ATSJobFeed.tell, packet: feed.packet, nameOf: ATSJobs.model.nameOf, page: ATSJobFeed.extension.page, say: say });
+            lineup = ATSLineup.mount({ host: card, questions: first, feed: { choices: feed.choices, make: feed.make, news: feed.news }, store: jobStore, tell: ATSJobFeed.tell, packet: feed.packet, nameOf: ATSJobs.model.nameOf, page: ATSJobFeed.extension.page, say: say, auto: function() { return !!autopilot && autopilot.on(); } });
         } catch (eLine) { lineup = null; }
         // Autopilot: off until window.ATS_AUTOPILOT is set in the head of this page. Then the choice, "Needs you" and what was sent appear.
         if (more && window.ATS_AUTOPILOT) try {
