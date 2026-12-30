@@ -96,6 +96,7 @@ function switchGraderTab(tab) {
     if (target) { target.classList.add('active'); target.setAttribute('aria-pressed', 'true'); }
     document.getElementById('graderUploadTab').style.display = tab === 'upload' ? 'block' : 'none';
     document.getElementById('graderPasteTab').style.display = tab === 'paste' ? 'block' : 'none';
+    if (window.ATSNeed && document.getElementById('graderBtn')) ATSNeed.clear(document.getElementById('graderBtn')); // the other way in: its own message, if any
 }
 
 // Mobile menu
@@ -586,8 +587,9 @@ function handleFile(file) {
 
     function handleGraderFile(file) {
         var problem = graderFileProblem(file);
-        if (problem) { toast(problem, 'error'); return; }
+        if (problem) { if (window.ATSNeed) ATSNeed.say(document.getElementById('graderBtn'), problem, { fields: [{ box: zone, focus: input }], filled: function() { return graderMode === 'paste' || !!graderFile; } }); else toast(problem, 'error'); return; }
         graderFile = file;
+        if (window.ATSNeed) ATSNeed.clear(document.getElementById('graderBtn'));
         nameEl.textContent = file.name;
         def.style.display = 'none';
         done.style.display = 'flex';
@@ -646,16 +648,27 @@ function showGraderRefusal(data) {
     graderFailed(/job|posting/i.test(String(data.not_resume)) ? 'That looks like a job posting, not a resume.' : 'That does not look like a resume.');
     track('grader_not_resume', { kind: displayText(data.not_resume) });
 }
+// Nothing in it yet: the line stands at the button, the empty box is outlined and gets the cursor (need.js)
+function graderNeed(words) {
+    var btn = document.getElementById('graderBtn'), text = document.getElementById('graderResumeText'), paste = graderMode === 'paste';
+    if (!window.ATSNeed) { graderNote(words); return; }
+    ATSNeed.say(btn, words, {
+        fields: [paste ? text : { box: document.getElementById('graderUploadZone'), focus: document.getElementById('graderFileInput') }],
+        filled: function() { return graderMode === 'paste' ? text.value.trim().length >= 50 : !!graderFile; }
+    });
+}
 function gradeResume() {
     graderNote('');
     var btn = document.getElementById('graderBtn');
+    if (window.ATSNeed) ATSNeed.clear(btn);
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span>Reading&hellip;';
 
     function submit(text) {
         if (!text || text.length < 50) {
             resetGraderBtn();
-            graderNote('Paste or upload a resume (at least 50 characters).');
+            if (graderMode === 'paste') graderNeed(text ? 'That is too short to grade. Paste your whole resume.' : 'Paste your resume first.');
+            else graderNote('Paste or upload a resume (at least 50 characters).');
             return;
         }
         if (text.length > MAX_GRADE_CHARS) {
@@ -702,7 +715,7 @@ function gradeResume() {
     } else {
         if (!graderFile) {
             resetGraderBtn();
-            graderNote('Paste or upload a resume first.');
+            graderNeed('Choose your resume file first.');
             return;
         }
         extractTextFromFile(graderFile).then(submit).catch(function(err) {
@@ -974,6 +987,11 @@ function graderReport(grade) {
     else delete out.fix;
     return out;
 }
+// The report did not go out: said at the button, with a way to try again
+function reportFailed(btn, error) {
+    if (!window.ATSNeed) { toast(ATSFriendlyError(error, 'email'), 'error'); return; }
+    ATSNeed.say(btn, ATSFriendlyError(error, 'email').replace(/(\.? (Please )?try again| and try again)\.$/i, '.') + ' ', { retry: function() { sendGraderReport(); } });
+}
 function sendGraderReport(e) {
     if (e && e.preventDefault) e.preventDefault();
     var capture = document.getElementById('graderEmailCapture');
@@ -981,6 +999,7 @@ function sendGraderReport(e) {
     var btn = document.getElementById('graderEmailBtn');
     if (!capture || !input || !btn) return;
 
+    if (window.ATSNeed) ATSNeed.clear(btn);
     if (!window.ATSEmail.validateField(input)) return;
     var email = input.value;
 
@@ -1015,7 +1034,7 @@ function sendGraderReport(e) {
         if (!res.ok || !data || data.ok !== true || data.error) {
             btn.disabled = false;
             if (label && prevLabel) label.textContent = prevLabel;
-            toast(ATSFriendlyError(data && data.error, 'email'), 'error');
+            reportFailed(btn, data && data.error);
             track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
             return;
         }
@@ -1038,7 +1057,7 @@ function sendGraderReport(e) {
     .catch(function(error) {
         btn.disabled = false;
         if (label && prevLabel) label.textContent = prevLabel;
-        toast(ATSFriendlyError(error, 'email'), 'error');
+        reportFailed(btn, error);
         track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
     });
 }
@@ -1493,72 +1512,7 @@ function checkBackendHealth(again) {
 
 document.addEventListener('DOMContentLoaded', function() {
     checkBackendHealth();
-    var packBtn = document.getElementById('buyPackBtn');
-    var proBtn = document.getElementById('goProBtn');
-
-    // signed-in members send their access token with a pack purchase so the pack is saved on the account (verified server-side; no token = a code-only pack)
-    function tokenFresh(t) { try { var p = JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return !!p.exp && p.exp * 1000 > Date.now() + 60000; } catch (e) { return false; } }
-    function packToken() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); return (t && (t.access_token || (t.currentSession && t.currentSession.access_token))) || ''; } catch (e) { return ''; } }
-
-    function startCheckout(btn, body, anonRedirect) {
-        var origHTML = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = '<span class="submit-btn__label">Redirecting…</span>';
-        fetch(WEBHOOK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-        })
-        .then(function(r) { return r.json(); })
-        .then(function(resp) {
-            if (resp.payment_url) {
-                window.ATSAnalytics?.track('begin_checkout', {
-                    tool: body.mode === 'buy_pack' ? 'pack' : 'pro', plan: body.plan, source: 'home'
-                });
-                window.location.href = resp.payment_url;
-            } else {
-                toast(ATSFriendlyError(resp?.error, 'pay'), 'error');
-                btn.disabled = false;
-                btn.innerHTML = origHTML;
-            }
-        })
-        .catch(function(error) {
-            toast(ATSFriendlyError(error, 'pay'), 'error');
-            btn.disabled = false;
-            btn.innerHTML = origHTML;
-        });
-    }
-
-    if (packBtn) {
-        packBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            // Stripe Checkout collects the email itself. No upfront prompt needed.
-            startCheckout(packBtn, { mode: 'buy_pack', access_token: packToken() });
-        });
-    }
-
-    if (proBtn) {
-        proBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            var plan = (proBtn.dataset.plan === 'pro_yearly') ? 'pro_yearly' : 'pro_monthly';
-            if (!window.RESUMEGO_USER_ID) {
-                // Carry the chosen plan through login inside `next` so
-                // account.html can auto-fire checkout on arrival.
-                window.location.href = '/login.html?next=' + encodeURIComponent('/account.html?intent=' + plan);
-                return;
-            }
-            // an expired stored sign-in would be refused (401): account.html refreshes it and starts this checkout itself
-            if (!tokenFresh(packToken())) { window.location.href = '/account.html?intent=' + plan; return; }
-            startCheckout(proBtn, {
-                mode: 'create_subscription',
-                plan: plan,
-                user_id: window.RESUMEGO_USER_ID,
-                user_email: window.RESUMEGO_USER_EMAIL,
-                site_url: window.location.origin,
-                access_token: packToken()
-            });
-        });
-    }
+    // the pack and Pro buttons: assets/buy.js
 });
 
 function showResult(data) {

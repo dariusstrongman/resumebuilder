@@ -21,7 +21,8 @@
     keep: 'projects|key projects|selected projects|personal projects|academic projects|volunteer|volunteering|volunteer experience|volunteer work|community involvement|community service|leadership|leadership experience|activities|extracurricular activities|internships|internship|internship experience|proyectos|voluntariado|projets|bénévolat|projekte|ehrenamt|praktika|projetos|voluntariado|progetti|volontariato|projecten|vrijwilligerswerk|projekty|wolontariat|proyek|organisasi|pengalaman organisasi|dự án|hoạt động|projeler|проекты|项目经历|프로젝트',
     drop: 'references|referees|reference|hobbies|interests|hobbies and interests|interests and hobbies|personal interests|personal details|personal information|personal data|personal|bio data|declaration|contact|contact details|contact information|additional information|referencias|intereses|datos personales|aficiones|contacto|références|centres d\'intérêt|loisirs|coordonnées|referenzen|interessen|hobbys|persönliche daten|kontakt|referências|interesses|dados pessoais|contato|referenze|interessi|dati personali|contatti|referenties|interesses|persoonlijke gegevens|zainteresowania|dane osobowe|referencje|hobi|data pribadi|data diri|referensi|sở thích|thông tin cá nhân|người tham chiếu|hobiler|kişisel bilgiler|referanslar|хобби|личные данные|兴趣爱好|个人信息|趣味'
   };
-  var MONTHS = {};
+  // Lists asked with a person's own words have no built-in names: "constructor" is a word like any other (12-30)
+  var MONTHS = Object.create(null);
   ('jan january januar janvier enero ene janeiro gennaio januari styczeń stycznia ocak tháng|feb february februar février fév fevrier febrero fevereiro fev febbraio februari luty lutego şubat|mar march märz maerz mär mrz mars marzo março marco maart maret marzec marca mart|apr april avril avr abril abr aprile kwiecień kwietnia nisan|may mai mayo maio maggio mag mei maj maja mayıs|jun june juni juin junio junho giugno giu czerwiec czerwca haziran|jul july juli juillet juil julio julho luglio lug lipiec lipca temmuz|aug august août aout agosto ago augustus agustus sierpień sierpnia ağustos|sep sept september septembre septiembre setembro set settembre wrzesień września eylül|oct okt october oktober octobre octubre outubro out ottobre ott październik października ekim|nov november novembre noviembre novembro listopad listopada kasım|dec dez des december dezember décembre decembre diciembre dic dezembro dicembre desember grudzień grudnia aralık|')
     .split('|').forEach(function (names, i) { names.split(' ').forEach(function (n) { if (n) MONTHS[n] = i + 1; }); });
   delete MONTHS['tháng'];
@@ -45,7 +46,7 @@
   var STATED = /(\d{1,2})\s*\+?\s*(?:years|yrs|años|ans d|jahre|anos|anni|jaar|lat|tahun|năm|yıl)/ig;
   var CJK = /[぀-ヿ㐀-鿿가-힯]/g;
 
-  var headOf = {};
+  var headOf = Object.create(null);
   Object.keys(HEADS).forEach(function (kind) { HEADS[kind].split('|').forEach(function (name) { headOf[name] = headOf[name] || kind; }); });
 
   function wordsIn(text) {
@@ -140,7 +141,7 @@
     var date = today ? new Date(today) : new Date(), now = date.getFullYear() + date.getMonth() / 12;
     var lines = linesOf(raw), section = 'top', heads = 0, kinds = {}, seen = [], ranges = [], allRanges = 0;
     var used = { summary: 0, skills: 0, course: 0, other: 0 }, stated = 0, unsure = false, item = null, groups = 0, plain = [], bulletBefore = false, endedWell = true;
-    var skillSeen = {}, blank = true;
+    var skillSeen = Object.create(null), blank = true;
 
     function close() {
       if (!item) return;
@@ -149,7 +150,7 @@
       if (!body || FILLER.test(body) || PERSONAL.test(body) || SOFT.test(body)) return;
       if (it.kind === 'drop') return;
       if (it.kind === 'top' && (EMAIL.test(it.text) || PHONE.test(it.text) || wordsIn(body) < 14)) return;   // name, title, address
-      var tokens = body.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [], set = {}, size = 0;
+      var tokens = body.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [], set = Object.create(null), size = 0;
       tokens.forEach(function (w) { if (!set[w]) { set[w] = 1; size++; } });
       if (it.kind === 'skills') {
         body.split(/[,;|•·/\n]+/).forEach(function (part) {

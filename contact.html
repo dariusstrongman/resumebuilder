@@ -336,7 +336,7 @@ a.f4-card:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 <div><label for="ct-e">Email</label><input id="ct-e" name="email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></div></div>
 <div><label for="ct-t2">What it is about <small>optional</small></label><select id="ct-t2" name="topic"><option value="">Choose a topic</option><option>A tailoring that failed or looks wrong</option><option>A 10-pack code that will not redeem</option><option>An annual Pro refund</option><option>Deleting my account</option><option>Something else</option></select></div>
 <div><label for="ct-m">Message <small>a line or two is plenty</small></label><textarea id="ct-m" name="message" maxlength="3000"></textarea></div>
-<p class="err" role="alert"></p><button class="btn btn--navy" type="submit">Prepare the email draft</button>
+<button class="btn btn--navy" type="submit">Prepare the email draft</button>
 <div class="ready" role="status"><b>Your draft is ready.</b> Open it, review it and send it from your own email account.<div class="acts"><a class="btn btn--main" id="ct-gmail" href="#" target="_blank" rel="noopener">Open draft in Gmail</a><a class="btn btn--out-l" id="ct-mailto" href="#">Open in your mail app</a></div></div></form><div class="ct-steps"><h3 style="font:var(--h3-weight) 26px/1.15 var(--f-disp);margin:0">What happens next</h3><ol>
 <li><b>1</b><div><strong>Your email lands in one inbox</strong><span>contact@atshack.com, read by people in Dallas, Texas.</span></div></li>
 <li><b>2</b><div><strong>A person replies within a day</strong><span>To the address you wrote from, and nowhere else.</span></div></li>
@@ -359,18 +359,18 @@ document.addEventListener('click',function(e){if(!h.contains(e.target)){close(nu
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=its.filter(function(i){return i.classList.contains('open')})[0];
  if(o){close(null);o.querySelector('.nav2__trig').focus()}else if(m&&m.open){m.open=false;m.querySelector('summary').focus()}});
 if(m)m.addEventListener('toggle',function(){document.documentElement.classList.toggle('pm-open',m.open)});
-})();</script><script src="/assets/friendly-error.js"></script><script>
-(function(){var f=document.getElementById('ct-form');if(f){var err=f.querySelector('.err'),ready=f.querySelector('.ready'),g=document.getElementById('ct-gmail'),m=document.getElementById('ct-mailto');
+})();</script><script src="/assets/need.js?v=20261230a"></script><script src="/assets/friendly-error.js"></script><script>
+(function(){var f=document.getElementById('ct-form');if(f){var go=f.querySelector('button[type=submit]'),ready=f.querySelector('.ready'),g=document.getElementById('ct-gmail'),m=document.getElementById('ct-mailto');
 ['input','change'].forEach(function(t){f.addEventListener(t,function(){ready.classList.remove('on')})});
 f.addEventListener('submit',function(e){e.preventDefault();var n=f.elements.name.value.trim(),em=f.elements.email,t=f.elements.topic.value,msg=f.elements.message.value.trim(),bad=[];
-if(!window.ATSEmail.validateField(em)){err.textContent='';ready.classList.remove('on');return}
+ATSNeed.clear(go);if(!window.ATSEmail.validateField(em)){ready.classList.remove('on');return}
 if(!n)bad.push('your name');if(!msg)bad.push('a line about what happened');
-if(bad.length){err.textContent='Add '+bad.join(', ')+' first.';ready.classList.remove('on');return}err.textContent='';
+if(bad.length){ready.classList.remove('on');var nf=f.elements.name,mf=f.elements.message;ATSNeed.say(go,'Add '+bad.join(' and ')+' first.',{fields:[!n&&nf,!msg&&mf],filled:function(){return nf.value.trim()&&mf.value.trim()}});return}
 var sub=(t||'Question for ATSHack'),body=msg+'\n\n'+n+'\n'+em.value,to='contact@atshack.com';
 g.href='https://mail.google.com/mail/?view=cm&fs=1&to='+to+'&su='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
 m.href='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);ready.classList.add('on');ready.querySelector('a').focus()});}
 document.querySelectorAll('[data-topic]').forEach(function(a){a.addEventListener('click',function(){var s=document.getElementById('ct-t2');if(s){s.value=a.getAttribute('data-topic')}})});
-var c=document.getElementById('ct-copy');if(c)c.addEventListener('click',function(){var done=function(ok,error){c.textContent=ok?'Copied':'Select and copy';document.getElementById('ct-copied').textContent=ok?'Email address copied.':ATSFriendlyError(error,'copyEmail')};
+var c=document.getElementById('ct-copy');if(c)c.addEventListener('click',function(){var done=function(ok,error){c.textContent=ok?'Copied':'Select and copy';document.getElementById('ct-copied').textContent=ok?'Email address copied.':'';ATSNeed.clear(c.parentNode);if(!ok){getSelection().selectAllChildren(c.parentNode.querySelector('b'));ATSNeed.say(c.parentNode,'We could not copy it. The address is selected, so you can copy it yourself.')}};
 if(navigator.clipboard){navigator.clipboard.writeText('contact@atshack.com').then(function(){done(true)},function(error){done(false,error)})}else done(false)});})();
 </script><script>(function(){
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;

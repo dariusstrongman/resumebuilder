@@ -424,7 +424,7 @@
 
   /** What a posting asks for: {skills: [{word, label, count, level}], words: [{word, count}]}. level: required, preferred or mentioned. */
   function read(posting) {
-    var section = 'mentioned', skills = {}, words = {}, asks = {}, askLines = {}, own = [];
+    var none = Object.create, section = 'mentioned', skills = none(null), words = none(null), asks = none(null), askLines = none(null), own = [];
     // The company and place are named in the opening lines: never a skill.
     var all = lines(posting), opening = flat(all.slice(0, 2).join(' '));
     all.forEach(function (line, at) {
@@ -465,7 +465,7 @@
         }
       });
     });
-    var many = {};
+    var many = none(null);
     Object.keys(skills).forEach(function (k) { var one = termTokens(skills[k].label, false).map(function (t) { return t.norm; }).join(' ') || k; if (many[one] && many[one] !== k) { skills[many[one]].count += skills[k].count; delete skills[k]; } else many[one] = k; });
     var rank = { required: 0, preferred: 1, mentioned: 2 };
     var by = function (a, b) { return b.count - a.count || a.word.localeCompare(b.word); };
@@ -712,7 +712,7 @@
     for (var i = 0; i + G.length <= T.length; i++) if (G.every(function (g, j) { return g.norm === T[i + j].norm; })) return i;
     return -1;
   }
-  var CACHE = {};
+  var CACHE = Object.create(null);
   function termTokens(s, asIs) {
     if (CACHE[s + asIs]) return CACHE[s + asIs];
     var T = tokens(s);
@@ -995,7 +995,7 @@
 
   // "Tableau or Power BI": with one of them on the resume, the other is not a gap.
   function oneOf(skills) {
-    var byLine = {};
+    var byLine = Object.create(null);
     skills.forEach(function (s) { (byLine[s.line] = byLine[s.line] || []).push(s); });
     Object.keys(byLine).forEach(function (line) {
       var low = line.toLowerCase(), row = byLine[line].map(function (s) { return { s: s, at: low.indexOf(s.label.toLowerCase()) }; }).filter(function (x) { return x.at >= 0; }).sort(function (a, b) { return a.at - b.at; });
@@ -1044,6 +1044,8 @@
     return r;
   }
 
+  // Postings hold every word there is: "constructor" is not a name in these lists (12-30, a real posting stopped the check).
+  [SHORTHAND, PAST, ROOTS, LABEL, TALK, NEIGHBORS, BY_FORM, WORDS].forEach(function (d) { Object.setPrototypeOf(d, null); });
   root.ATSPosting = { read: read, check: check };
   if (!root.document) return;
 
@@ -1064,6 +1066,13 @@
     var page = box.getAttribute('data-page') || 'keyword-extractor', file = null, readId = 0;
 
     function tell(text, bad) { say.textContent = text; say.classList.toggle('is-bad', !!bad); }
+    // What is missing is said at the empty box itself: on a phone the button is a screen below it (need.js)
+    function need(field, words, filled) {
+      hide(); tell('');
+      if (!root.ATSNeed) { tell(words, true); field.focus(); return; }
+      root.ATSNeed.say(field, words, { fields: [field], filled: filled });
+    }
+    function clearNeeds() { if (root.ATSNeed) [job, cv, $('jmPick')].forEach(function (n) { root.ATSNeed.clear(n); }); }
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
     function hide() { out.hidden = true; out.replaceChildren(); }
 
@@ -1237,8 +1246,9 @@
 
     function run() {
       var text = job.value.trim(), mine = cv.value.trim();
-      if (text.length < 100) { hide(); tell('Paste the full job posting first, at least a paragraph.', true); job.focus(); return; }
-      if (mine && mine.length < 50) { hide(); tell('That resume text is very short. Paste all of it, or leave the box empty.', true); cv.focus(); return; }
+      clearNeeds();
+      if (text.length < 100) return need(job, 'Paste the full job posting first, at least a paragraph.', function () { return job.value.trim().length >= 100; });
+      if (mine && mine.length < 50) return need(cv, 'That resume text is very short. Paste all of it, or leave the box empty.', function () { var n = cv.value.trim().length; return !n || n >= 50; });
       var r = check(text, mine);
       render(r);
       tell('');
@@ -1264,7 +1274,8 @@
     async function readFile(f) {
       var id = ++readId;
       if (!f) return;
-      var no = function (m) { file = null; fileSay.textContent = m; };
+      clearNeeds();
+      var no = function (m) { file = null; if (!root.ATSNeed) { fileSay.textContent = m; return; } fileSay.textContent = ''; root.ATSNeed.say($('jmPick'), m, { filled: function () { return cv.value.trim().length >= 50; } }); };
       if (/\.doc$/i.test(f.name)) return no('Save this Word file as .docx or PDF.');
       if (!/\.(pdf|docx)$/i.test(f.name)) return no('Please choose a PDF or Word file.');
       if (f.size > 5 * 1024 * 1024) return no('That file is over 5 MB.');
@@ -1290,7 +1301,7 @@
 
     $('jmRun').addEventListener('click', run);
     $('jmClear').addEventListener('click', function () {
-      readId++; file = null; job.value = ''; cv.value = ''; input.value = ''; fileSay.textContent = ''; hide(); tell(''); job.focus();
+      readId++; file = null; job.value = ''; cv.value = ''; input.value = ''; fileSay.textContent = ''; hide(); tell(''); clearNeeds(); job.focus();
     });
     $('jmPick').addEventListener('click', function () { input.value = ''; input.click(); });
     input.addEventListener('change', function () { readFile(input.files[0]); });
