@@ -439,8 +439,8 @@ function getPromoCode() {
                 if (response.ok && result && result.valid === true) {
                     validatedPromoCode = code;
                     var left = result.uses_remaining;
-                    var message = code + ' applied';
-                    if (left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
+                    var message = workspace ? 'Code applied' + (left != null ? ', ' + left + ' left' : '') : code + ' applied';
+                    if (!workspace && left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
                     setUI(message, true);
                 } else {
                     setUI(result?.reason === 'try_again' ? ATSFriendlyError('', 'codeCheck') : 'Code not found', false, true);

@@ -56,7 +56,7 @@
             <button class="small-button small-button--navy" type="button" data-file-label>Choose file</button>
             <button class="small-button" type="button" data-cv-swap aria-controls="go-cv-box"><span data-swap-lab>Paste text</span></button>
           </div>
-          <a class="quiet-link scratch-link" id="go-blank" data-blank href="/builder/#/start">No resume yet? <strong>Build one from scratch</strong></a>
+          <p class="scratch-links">No resume? <a class="quiet-link" id="go-blank" data-blank href="/builder/#/start">Build one free</a> <span aria-hidden="true">·</span> <a class="quiet-link" href="/#free-demo">Try a sample</a></p>
           <p class="resume-kept">Deleted after 7 days unless you are signed in.</p>
         </div>
         <div class="resume-edit" data-resume-edit hidden>
@@ -102,7 +102,18 @@
           <div class="go__len"><label for="go-pages">Resume length</label><select id="go-pages"><option value="1">1 page (best for most people)</option><option value="2">2 pages (long career, more detail)</option></select><div class="go__slot"><p class="go__advice" data-page-advice><span data-advice-text role="status"></span> <button type="button" data-advice-take hidden>Use 2 pages</button></p><div data-fail-host data-tailor-error data-fail hidden></div></div></div>
         </div>
         <fieldset class="buy" data-buy>
-          <legend>How many jobs?</legend>
+          <legend class="sr">How many jobs?</legend>
+          <div class="buy__top"><span aria-hidden="true">How many jobs?</span><button type="button" class="buy__code" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a code?</button></div>
+          <div class="promo-row">
+            <!-- ONE_PRODUCT_NAME: call this a 10-pack code wherever customers see it. -->
+            <div class="go__promo" id="promoInputWrap" hidden>
+              <label class="sr" for="promoCode">10-pack code</label>
+              <input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+              <span id="promoStatus" aria-live="polite"></span>
+              <span class="promo-separator" aria-hidden="true">·</span>
+              <button type="button" class="small-button" id="promoClose">Cancel</button>
+            </div>
+          </div>
           <div class="buy__row">
             <label class="buy__o"><input class="sr" type="radio" name="buy" value="single" checked><strong>1 resume</strong><span class="buy__n"><b>$1</b> once</span></label>
             <label class="buy__o buy__o--best"><span class="buy__tag">Best value</span><input class="sr" type="radio" name="buy" value="pack"><strong>10 resumes</strong><span class="buy__n"><b>$5</b> once</span><span class="buy__n"><b>$0.50</b> each</span><small>letters included</small></label>
@@ -123,21 +134,6 @@
           <p class="pay-bar-note"><span data-once>No account needed · Nothing renews · </span>Free fix or refund</p>
         </div>
         <p class="trust-line">Secure checkout by Stripe · Free fix or refund if it breaks · Questions? <a href="mailto:contact@atshack.com">contact@atshack.com</a></p>
-        <div class="promo-row">
-          <!-- ONE_PRODUCT_NAME: call this a 10-pack code wherever customers see it. -->
-          <button type="button" class="quiet-link" id="promoToggle" aria-expanded="false" aria-controls="promoInputWrap">Have a 10-pack code?</button>
-          <div class="go__promo" id="promoInputWrap" hidden>
-            <label class="sr" for="promoCode">10-pack code</label>
-            <input type="text" id="promoCode" placeholder="PACK-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
-            <span id="promoStatus" aria-live="polite"></span>
-            <span class="promo-separator" aria-hidden="true">·</span>
-            <button type="button" class="small-button" id="promoClose">Cancel</button>
-          </div>
-        </div>
-        <div class="workspace-options">
-          <a class="quiet-link" href="/builder/#/import" data-builder-go>Edit my resume for free</a>
-          <a class="quiet-link go__alt" href="/#free-demo">Try it free on a sample</a>
-        </div>
       </div>
     </section>
   </form>
