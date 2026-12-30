@@ -1,4 +1,5 @@
 import type { PageMap } from "@reactive-resume/pdf/page-map";
+import type { HouseChoice } from "../house/spec";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { createResumePdfBlob } from "@reactive-resume/pdf/browser";
 
@@ -11,6 +12,7 @@ export type RenderInput = {
 export type Rendered = {
   blob: Blob;
   pageMap: PageMap | undefined;
+  house: HouseChoice | undefined;
   lostCharacters: string[] | undefined;
 };
 
@@ -21,6 +23,7 @@ export async function renderResumePdf({
   fontMirrorUrl,
 }: RenderInput): Promise<Rendered> {
   let pageMap: PageMap | undefined;
+  let house: HouseChoice | undefined;
   let lostCharacters: string[] | undefined;
   const blob = await createResumePdfBlob({
     data,
@@ -29,9 +32,12 @@ export async function renderResumePdf({
     onPageMap: (map) => {
       pageMap = map;
     },
+    onHouse: (choice) => {
+      house = choice;
+    },
     onLostCharacters: (characters) => {
       lostCharacters = characters;
     },
   });
-  return { blob, pageMap, lostCharacters };
+  return { blob, pageMap, house, lostCharacters };
 }

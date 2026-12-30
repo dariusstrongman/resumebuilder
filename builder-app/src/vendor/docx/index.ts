@@ -1,5 +1,8 @@
 import { normalizeRenderDates } from "../../render-dates";
 import type { DocxRenderOptions, SectionTitleResolver } from "./builder";
+import type { HouseChoice } from "../../house/spec";
+import type { PageMap } from "../pdf/page-map";
+import { houseDocument, secondPageStart } from "../../house/docx";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
 import { Packer } from "docx";
@@ -15,7 +18,12 @@ export async function buildDocx(
 	data: ResumeData,
 	resolveTitle?: SectionTitleResolver,
 	options?: DocxRenderOptions,
+	drawn?: { house?: HouseChoice | undefined; pageMap?: PageMap | undefined },
 ): Promise<Blob> {
-	const doc = buildDocument(normalizeRenderDates(enforceResumeStyle(parseResumeData(data))), resolveTitle, options);
+	const ready = normalizeRenderDates(enforceResumeStyle(parseResumeData(data)));
+	const doc =
+		ready.metadata.template === "atshack"
+			? houseDocument(ready, drawn?.house, drawn?.pageMap)
+			: buildDocument(ready, resolveTitle, { ...options, opensPageTwo: secondPageStart(drawn?.pageMap) });
 	return Packer.toBlob(doc);
 }

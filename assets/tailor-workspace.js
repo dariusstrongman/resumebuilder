@@ -611,7 +611,7 @@ function chooseIncoming(checked, graded, saved) {
     }
   }
 
-  if (graded) window._checkoutSource = 'grader';
+  if (graded || incoming.source === 'builder') window._checkoutSource = incoming.source;
   if (incoming.mode !== 'cleanup' || graded) {
     select(`[name="resumeMode"][value="${incoming.mode === 'cleanup' ? 'cleanup' : 'tailor'}"]`).checked = true;
     window.applyModeUI();

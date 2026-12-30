@@ -58,8 +58,10 @@ async function resumes() {
   for (const f of ["joined-headings.txt", "import-audit.txt", "import-c.txt", "import-a.pdf", "import-b.docx"])
     files.push(path.join(fixtures, f));
   for (const f of await readdir(path.join(fixtures, "okafor"))) files.push(path.join(fixtures, "okafor", f));
-  const samples = path.resolve(fixtures, "../../../samples");
-  for (const f of await readdir(samples)) if (/\.docx$/.test(f)) files.push(path.join(samples, f));
+  // Finished resumes of made-up people, as our own engine writes them: customers upload those too. (Until 12-30 this read the
+  // site's sample files; the site only keeps pictures of them now.)
+  const finished = path.join(fixtures, "finished");
+  for (const f of await readdir(finished)) files.push(path.join(finished, f));
   const real = process.env.ATSHACK_REAL_DIR;
   if (real) for (const f of await readdir(real)) if (/\.(txt|docx|pdf)$/i.test(f)) files.push(path.join(real, f));
   return files;
@@ -111,6 +113,21 @@ test("the planted 12-21 upload keeps Education on the device sort", async () => 
   assert.equal(fromAi.other.find((o) => o.heading === "Certifications")?.lines.length, 4);
 });
 
+test("the one-line list of earlier jobs on our own finished resume comes back as jobs, once", () => {
+  const source = ["AVERY SAMPLE", "Dayton, OH | 312-555-0142 | avery@example.test", "", "PROFESSIONAL EXPERIENCE", "Shift Lead | Made Up Freight | Dayton, OH\tJan 2020 - Present", "• Ran an evening team of 14.",
+    "Earlier experience: Statistics Tutor, Learning Center, Made Up University (Aug 2013 - Dec 2014): Tutored 8-12 students weekly; Cashier, Oakline Grocers (2010 - 2012)", "", "EDUCATION", "B.S. in Statistics, minor in Computer Science | Made Up University | GPA 3.6\tDec 2012"].join("\n");
+  const ai = parseResumeText(source);
+  for (const { resume } of [reconcileImport(source, ai), reconcileImport(source, { ...ai, experience: ai.experience.map((job) => ({ ...job })) })]) {
+    assert.deepEqual(resume.experience.map((j) => [j.title, j.company, j.dates, j.bullets]), [
+      ["Shift Lead", "Made Up Freight", "Jan 2020 - Present", ["Ran an evening team of 14."]],
+      ["Statistics Tutor", "Learning Center, Made Up University", "Aug 2013 - Dec 2014", ["Tutored 8-12 students weekly"]],
+      ["Cashier", "Oakline Grocers", "2010 - 2012", []],
+    ]);
+    assert.deepEqual(resume.education[0].details, ["minor in Computer Science", "GPA 3.6"]);
+    assert.deepEqual(resume.other, []);
+  }
+});
+
 test("every source section survives both sort paths, nothing is added", async (t) => {
   const files = await resumes();
   assert.ok(files.length >= 10, "too few resumes to check");
@@ -151,6 +168,6 @@ test("an empty summary draws no heading; 1 page unless 2 pages was picked", () =
 
 test("the house fit aims at the picked page count, never at the first render's", async () => {
   const src = await readFile(here("../src/vendor/pdf/browser.tsx"), "utf8");
-  assert.match(src, /const wanted = housePageTarget\(input\.data\)/);
+  assert.match(src, /fitHouse\([^;]*housePageTarget\(input\.data\)/);
   assert.doesNotMatch(src, /wanted = extent\(result\)\.pages/);
 });

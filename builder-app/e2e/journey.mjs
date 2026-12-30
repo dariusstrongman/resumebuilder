@@ -146,7 +146,7 @@ export async function journeyChecks({
         label,
         "Jobs, two original bullets and reload keeps step/data",
         async () => {
-          await page.getByRole("button", { name: "Add another job" }).click();
+          await page.getByRole("button", { name: /^Add (a|another) job$/ }).click();
           for (const [name, value] of [
             ["Job title", "Operations Analyst"],
             ["Company", "Example Company"],

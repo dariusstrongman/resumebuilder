@@ -348,3 +348,11 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
   .api-part .api-body{padding:4px 18px 20px}
   .is-loading .plan-card{background-position:18px 24px,18px 54px}
 }
+
+/* "Jobs for you" (assets/job-feed.js): the tab is only there when the server says the switch is on (html[data-feed]) */
+html:not([data-feed]) #tabFeed{display:none!important}
+html[data-tab=feed] #feedView{display:flex;flex-direction:column;gap:20px}
+.feed-n{margin-left:8px;padding:3px 8px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font:700 12px/1.2 var(--f-text);font-variant-numeric:tabular-nums}.feed-n:empty{display:none}
+@media (max-width:640px){
+  html[data-feed] .dash .acc-tabs a.acc-tab{min-width:0;padding:0 3px;font-size:15px}.feed-n{display:none}
+}

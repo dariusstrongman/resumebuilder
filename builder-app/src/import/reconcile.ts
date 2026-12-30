@@ -3,6 +3,7 @@ import {
   type PeriodEndpoint,
 } from "../vendor/schema/resume/period";
 import {
+  earlierJobsLabel,
   getHeadingKind,
   joinWrappedText,
   parseResumeText,
@@ -39,7 +40,7 @@ const tokens = (s: string) =>
   normalizeImport(s).match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? [];
 const contactLabels = new Set(["email", "e", "mail", "phone", "mobile", "cell", "tel", "contact", "linkedin", "github", "portfolio", "website", "address", "location"]);
 export function sourceLineCovered(line: string, values: string[]) {
-  const normalized = normalizeImport(line);
+  const normalized = normalizeImport(line.trim().replace(earlierJobsLabel, ""));
   if (!normalized || getHeadingKind(line)) return true;
   if (values.some((v) => normalizeImport(v).includes(normalized))) return true;
   // Split headers, contact and date rows may live in several separate fields.

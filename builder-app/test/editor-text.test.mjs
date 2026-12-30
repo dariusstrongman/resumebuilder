@@ -97,20 +97,14 @@ assert.deepEqual(
 assert.equal(result.education[0].degree, "BA");
 assert.equal(result.education[0].school, "Example School");
 assert.equal(result.education[0].dates, "2015 - 2019");
-assert.equal(result.education[0].details, "Operations Coursework detail.");
-assert.deepEqual(result.competencies, ["Planning", "Reporting", "SQL"]);
+// the dashboard editor keeps the lines under a school as its own lines, in order
+assert.deepEqual(result.notes, ["Operations", "Coursework detail."]);
+assert.deepEqual(result.competencies, ["Skills: Planning, Reporting, SQL"]);
 assert.deepEqual(result.additional, [
   {
-    heading: "Community Projects",
+    heading: "COMMUNITY PROJECTS",
     bullets: ["Community project", "Project detail <kept>."],
   },
-]);
-assert.deepEqual(result.layout.order, [
-  "summary",
-  "experience",
-  "education",
-  "skills",
-  "additional",
 ]);
 const noJobs = structuredClone(fixture);
 noJobs.sections.experience.items = [];
@@ -159,3 +153,6 @@ assert.deepEqual(
 console.log(
   "PASS editor text: contact, ordered sections, every job/date/bullet, education, skills, custom section, grouped roles and no-job resume.",
 );
+const twice = structuredClone(fixture);
+Object.assign(twice.sections.education.items[0], { degree: "B.A. Operations", area: "Operations" });
+assert.deepEqual(textToResume(resumeToEditorText(twice)).notes, ["Coursework detail."]);

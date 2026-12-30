@@ -1,3 +1,4 @@
+import { areaBeside } from "./education-line";
 import { htmlToText, sectionOrder, titleOf, type Entry } from "./model";
 import type { ResumeData, RoleItem } from "./vendor/schema/resume/data";
 
@@ -20,7 +21,7 @@ function entryText(entry: Entry) {
     [
       fields.position,
       fields.degree,
-      fields.area,
+      areaBeside(fields.degree, fields.area),
       fields.name,
       fields.title,
       fields.language,

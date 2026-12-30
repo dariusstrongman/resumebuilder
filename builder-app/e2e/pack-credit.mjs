@@ -26,6 +26,7 @@ const cors = {
 };
 async function seed(page, id, who) {
   const data = sampleResume();
+  data.metadata.template = "modern"; // a look whose PDF is not free
   data.basics.name = who;
   await page.evaluate(
     ({ id, data }) =>
