@@ -4,8 +4,8 @@
 
 `github.com/shbernal/atsfill`, commit `ef176ce12e7abe2dbc39bd00c70b4ca2cd63cbf1`, MIT License. No file was copied. Its notes on how Phenom, UKG Pro Recruiting, ADP Workforce Now and Dayforce behave, and the element names it lists, shaped these files:
 
-- `src-apply/apply/sites/phenom.js`, `src-apply/apply/sites/ukg.js`
-- `tests/apply/sites/phenom/render.jsx`, `tests/apply/sites/ukg/render.jsx`, `tests/apply/sites/ukg/common.json`
+- `src-apply/apply/sites/`: `phenom.js`, `ukg.js`, `adp.js`, `dayforce.js`
+- `tests/apply/sites/`: the forms in `phenom`, `ukg`, `adp`, `dayforce`
 
 > MIT License. Copyright (c) 2026 shbernal
 >

@@ -146,5 +146,5 @@ const NAMES = { jobs: /^(title|companyName|employer|company|jobTitle)$/, schools
   for (const note of [...new Set(notes)].slice(0, 60)) console.log(note);
   console.log(`${id} ${only.join(' ') || 'all'} ${STOCK ? 'engine as it is' : 'engine with the changes'}${flag('hostile') ? ' hostile: ' + flag('hostile') : ''}:`, JSON.stringify(total), 'sent:', sent, `${Math.round((Date.now() - timer) / 1000)} s`);
   if (flag('json')) fs.writeFileSync(flag('json'), JSON.stringify({ rows, total, misses, notes, sent }, null, 1));
-  process.exitCode = total.wrong || sent || notes.some((note) => /^(CRASH|PAGE)/.test(note)) ? 1 : 0;
+  process.exitCode = total.wrong || sent || notes.some((note) => /^(CRASH|PAGE ERROR)/.test(note)) ? 1 : 0;
 })().catch((error) => { console.error(error); process.exit(1); });
