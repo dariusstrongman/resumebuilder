@@ -35,10 +35,10 @@ export function boxes({ launcher, companies, log = (why) => console.error(JSON.s
     } catch (error) { far.destroy(); near.close(); throw error; }
   };
   return {
-    async launch({ args = [], timeout = 60000 } = {}) {
+    async launch({ args = [], timeout = 60000, company = '' } = {}) {
       const port = +args.join(' ').match(/MAP \* 127\.0\.0\.1:(\d+)/)?.[1];
       if (!port) throw new Error('A browser container only opens the fake company server');
-      const job = { port, company: await door(port), args };
+      const job = { port, company: company || await door(port), args };
       // No launcher is our problem, not the job's: no page was opened. The job waits, and with it the line. Otherwise one restart hands the whole line to the people
       for (let turn = 0; ; turn++) {
         try { return await once(job, timeout); } catch (error) { if (turn % 20 === 0) log(String(error.message).split('\n')[0]); await new Promise((done) => setTimeout(done, Math.min(5000, 500 * (turn + 1)))); }

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The company's page</title>
+<link rel="stylesheet" href="live.css">
+</head>
+<body>
+<header><div><strong id="where">The company's page</strong><span id="note"></span></div><button id="close" type="button">Close</button></header>
+<main id="screen"><img id="picture" alt="The page as it looks right now" hidden><p id="wait" role="status">Opening the page. This takes a few seconds.</p></main>
+<form id="type" autocomplete="off"><input id="text" type="text" aria-label="Type into the page" placeholder="Tap a box above, then type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Put in</button></form>
+<div class="keys"><button type="button" data-key="Backspace">Delete</button><button type="button" data-key="Tab">Next box</button><button type="button" data-key="Enter">Enter</button><button type="button" id="done">I'm done</button></div>
+<script src="live.js"></script>
+</body>
+</html>

@@ -4,6 +4,8 @@ import { randomBytes } from 'node:crypto';
 import { doubt } from './apply-sends.mjs';
 import { Live } from './live.mjs';
 import { ours } from './store.mjs';
+import { standard } from './standing.mjs';
+import { mayGo } from './way.mjs';
 import { AGENT, asksAboutUs, refusedStatus, refusedWords, robotsAllow, untrue, WHY } from './rules-server.mjs';
 
 // Takes jobs from the queue. Each one gets a browser of its own, started for it and thrown away after it. What happens on the page is the
@@ -19,9 +21,10 @@ const BRIDGE = `globalThis.applyBridge = (() => { let n = 0; const open = new Ma
 
 export class Runner {
   // local: the port of the fake company server. This prototype has no other way out: without it nothing starts, and every name leads there
-  constructor({ store, engine, chromium, local, name = `runner-${process.pid}`, slots = 4, perHost = 2, holdMs = 10 * 60000, mostWaiting = slots, address = '', temp, notify = () => {}, sandbox = true, robots = true, args = [], hooks = {} }) {
-    if (!Number.isInteger(local) || local < 1) throw new Error('This prototype only runs against the fake company server on this machine');
-    Object.assign(this, { store, engine, chromium, local, name, slots, perHost, holdMs, mostWaiting, address, temp, notify, sandbox, robots, args, hooks, sessions: new Map(), robotsSeen: new Map(), done: 0, tired: 0, restUntil: 0 });
+  // ways: instead of "local", the way to one real job at a time: ways(job id) -> { port or socket, until, system, path } or null (door.mjs opens them). Exactly one of the two
+  constructor({ store, engine, chromium, local, ways = null, trust = false, name = `runner-${process.pid}`, slots = 4, perHost = 2, holdMs = 10 * 60000, mostWaiting = slots, address = '', temp, notify = () => {}, sandbox = true, robots = true, args = [], hooks = {} }) {
+    if (ways ? local !== undefined || typeof ways !== 'function' : !Number.isInteger(local) || local < 1) throw new Error('This prototype only runs against the fake company server on this machine');
+    Object.assign(this, { store, engine, chromium, local, ways, trust, name, slots, perHost, holdMs, mostWaiting, address, temp, notify, sandbox, robots, args, hooks, sessions: new Map(), robotsSeen: new Map(), done: 0, tired: 0, restUntil: 0 });
     this.folder = path.join(temp, `${name}-${randomBytes(4).toString('hex')}`);   // two of the same name, such as an old one that is still shutting down, never share a folder
     this.sweep();
     fs.rmSync(this.folder, { recursive: true, force: true });
@@ -87,6 +90,11 @@ class Session {
       if (!this.packet) return this.end('needs', 'broken');
       if (this.store.known(this.held)) return this.end('needs', 'duplicate');
       if (this.store.twin(this.held)) return this.end('needs', 'twin');
+      if (runner.ways) {
+        this.way = runner.ways(job.id);
+        if (!this.way || this.way.until < Date.now() + 5000) return this.end('needs', 'late');
+        this.withheld = !this.packet.give;   // the file stays here until they have seen everything else and pressed Send
+      }
       for (;;) {
         this.engine.begin(job);
         this.looks = []; this.files = new Set();
@@ -121,12 +129,13 @@ class Session {
     const ended = new Promise((done) => { this.leave = done; });
     try {
       this.browser = await runner.chromium.launch({ headless: true, chromiumSandbox: runner.sandbox, env: bare(temp),
-        args: ['--no-proxy-server', `--host-resolver-rules=MAP * 127.0.0.1:${runner.local}`, '--disable-dev-shm-usage', '--renderer-process-limit=2', '--disk-cache-size=1', ...runner.args], timeout: 60000 });
+        ...(this.way?.socket ? { company: this.way.socket } : {}),
+        args: ['--no-proxy-server', `--host-resolver-rules=MAP * 127.0.0.1:${this.way ? this.way.port || 8443 : runner.local}`, '--disable-dev-shm-usage', '--renderer-process-limit=2', '--disk-cache-size=1', ...runner.args], timeout: 60000 });
       runner.hooks.browser?.(this);
       const plain = await this.browser.newContext();
       const agent = await plain.newPage().then((page) => page.evaluate(() => navigator.userAgent));
       await plain.close();
-      const context = await this.browser.newContext({ userAgent: `${agent} ${AGENT}`, viewport: { width: 1280, height: 900 }, acceptDownloads: false, ignoreHTTPSErrors: true });   // the fake server's own certificate. Goes away with "local"
+      const context = await this.browser.newContext({ userAgent: `${agent} ${AGENT}`, viewport: { width: 1280, height: 900 }, acceptDownloads: false, serviceWorkers: this.way ? 'block' : 'allow', ignoreHTTPSErrors: !this.way || runner.trust === 'fake' });   // the fake server's own certificate. On a real way every certificate has to be good
       const page = this.page = await context.newPage(), cdp = this.cdp = await context.newCDPSession(page);
       this.browser.on('disconnected', () => this.leave('cut'));
       page.on('crash', () => this.leave('crash'));
@@ -134,8 +143,11 @@ class Session {
       page.on('response', (response) => { if (response.request().isNavigationRequest() && response.frame() === page.mainFrame() && refusedStatus(response.status()) || response.request().method() === 'POST' && new URL(response.url()).host === job.site.host && [403, 429].includes(response.status())) this.refused(); });
       // The lock of the prototype: a name that can't exist has to be answered by the fake company server. If anything else answers, or nothing, no page is opened
       const lock = await page.goto(LOCK, { timeout: 20000 }).then((reply) => reply.text(), () => '');
+      if (this.way) { if (lock) throw Object.assign(new Error('The way out is not closed. Nothing was opened'), { theirs: true }); await this.fence(context, page); }
+      else {
       if (lock !== 'fake company server') await sleep(1500);   // a browser that has just died looks the same for a moment. That is ours, and the job goes back into the line
       if (lock !== 'fake company server') throw Object.assign(new Error('The browser does not reach the fake company server. Nothing was opened'), { theirs: this.browser?.isConnected() });
+      }
       if (!(await this.allowed(page))) return this.chromeOnly('robots.txt asks programs to stay away');
       await cdp.send('Runtime.enable'); await cdp.send('Page.enable');
       await cdp.send('Runtime.addBinding', { name: 'applySay', executionContextName: WORLD });
@@ -147,7 +159,7 @@ class Session {
       this.clock = setInterval(() => this.watch(), 1000);
       const why = await ended;
       if (why === 'crash' || why === 'cut') this.crashed(why);
-    } finally { clearInterval(this.clock); await this.close(); }
+    } finally { clearInterval(this.clock); if (runner.ways) this.store.effort(this.held.row.person, job.id, { ours: (Date.now() - job.startedAt) / 1000, stop: [job.step, job.code].filter(Boolean).join(':'), outside: this.outside }); await this.close(); }
   }
   async close() {
     clearInterval(this.clock);
@@ -157,6 +169,20 @@ class Session {
     this.browser = null;
     if (browser) await Promise.race([browser.close().catch(() => {}), sleep(5000)]);
     if (temp) fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });   // cookies, sign-in, the page: all of it was in here or in memory
+  }
+  // every request the page makes, looked at once more on this side: this job's own pages, and the names its form needs. The gate outside asks the same again
+  async fence(context, page) {
+    const { way } = this, refused = this.outside = {};
+    context.on('page', (other) => { if (other !== page) other.close().catch(() => {}); });
+    await context.routeWebSocket(/.*/, (socket) => mayGo(way, socket.url()) ? void socket.connectToServer() : void socket.close());
+    await context.route(() => true, (route) => {
+      const request = route.request(), main = request.isNavigationRequest() && request.frame() === page.mainFrame();
+      if (Date.now() < way.until && mayGo(way, request.url(), main)) return route.continue().catch(() => {});
+      let name = 'other'; try { name = new URL(request.url()).hostname; } catch (_) { /* no address */ }
+      if (Object.keys(refused).length < 60) refused[name] = (refused[name] || 0) + 1;
+      return route.abort('blockedbyclient').catch(() => {});
+    });
+    page.on('framenavigated', (frame) => { if (frame === page.mainFrame() && !mayGo(way, frame.url(), true) && !this.engine.DONE.has(this.job.step) && this.job.step !== 'SUBMITTING') this.inTurn(async () => { if (!this.engine.DONE.has(this.job.step)) this.end('needs', 'lost'); }).catch(() => {}); });
   }
   async drop(why) { this.gone = why; this.finished(false); this.leave?.('drop'); await this.close(); }   // no goodbye to the database: the next runner's recover() decides
 
@@ -209,6 +235,19 @@ class Session {
     return { id: job.id, title: job.title, company: job.company, link: job.site.form, at: Date.now(), answers: plan, files, ...(job.press ? { press: job.press } : {}), ...(job.by === 'person' ? { byPerson: true } : {}) };
   }
 
+  // Everything is filled in but the file, or something is still open. They see all of it, with a picture, and the page closes. Nothing was given to the company but what was typed
+  async preview() {
+    const { job, packet } = this, said = await this.ask(`(() => { const { formOf, collect, decide, valueNow } = applyFill, items = collect(formOf()); return { plan: items.map((item) => [item.label, valueNow(item)]).filter(([, value]) => value), files: items.filter((item) => item.kind === 'file' && !item.trap).map((item) => [decide(item).key || '', item.label]) }; })()`).catch(() => null);
+    const files = (said?.files || []).flatMap(([key, label]) => key === 'resumeFile' ? [[label, packet.resume.name]] : key === 'letterFile' && packet.letter ? [[label, packet.letter.name]] : []);
+    if (!said || !files.some(([, name]) => name === packet.resume.name)) return this.end('needs', 'resume');
+    const names = new Set(files.map(([label]) => label)), card = this.card || { asks: [], agreements: [], stops: [] };
+    for (const each of card.agreements) if (standard(each)) each.standing = true;   // a box their standing yes covers, if they gave one (standing.mjs, dashboard.mjs)
+    this.card = { ...card, plan: [...said.plan, ...files], stops: card.stops.filter((each) => !names.has(each)) };
+    await this.shoot();
+    this.end('needs', this.card.asks.length || this.card.agreements.length ? 'question' : 'review');
+  }
+  async shoot() { const picture = await this.page.screenshot({ type: 'jpeg', quality: 60, fullPage: true, animations: 'disabled', timeout: 8000 }).catch(() => null); if (picture && picture.length < 4e6) this.store.shot(this.held, picture); }
+
   // ---- how it ends ----
   end(step, code, more) {
     const { job, store } = this;
@@ -226,7 +265,8 @@ class Session {
     delete job.earlier; delete job.card;
     const park = step === 'needs' && this.parked;
     let wait = '';
-    if (step === 'needs' && (code === 'question' || code === 'review') && card) {
+    if (step === 'needs' && this.withheld && (code === 'question' || code === 'review') && card) { wait = 'review'; job.card = card; }   // what only they can do on the page comes after Send: a form without the file is no use to them
+    else if (step === 'needs' && (code === 'question' || code === 'review') && card) {
       if (code === 'question' && !card.asks.length && !card.agreements.length) { if (card.stops.length) { job.code = 'sign'; job.why = WHY.sign; this.hold('sign'); return; } }   // only the person can do it, on the page itself. It stays open for them
       else { wait = 'review'; job.card = card; }
     } else if (park) wait = 'live';
@@ -253,6 +293,7 @@ class Session {
     if (job.step === 'SUBMITTING') return this.unconfirmed('cut');
     if (this.asked) { const { asked } = this; this.end('needs', 'review'); return asked(false); }   // it only waited for Send. It still does, without a browser
     if (!this.store.mayRestart(job)) return this.turned();
+    if (this.way) return this.end('needs', 'stuck');   // a real page is opened once for every press, never again by itself
     this.again = true;
     if (why === 'cut' && (job.cuts = (job.cuts || 0) + 1) <= 5) { job.tries = Math.max(0, job.tries - 1); this.opened = false; }   // the whole browser went, not the page. Most likely that is us
   }
@@ -264,6 +305,7 @@ class Session {
     const row = this.holding && job.step !== 'held' && this.store.get('select stop, go from jobs where id = ?', job.id);
     if (row?.stop && job.step !== 'SUBMITTING') return void this.inTurn(async () => { if (!this.holding || job.step === 'SUBMITTING') return; await this.release('Stopped.'); this.end('needs', 'stopped'); this.asked?.(false); }).catch(() => {});
     if (row?.go && this.asked) { this.holding = 0; return this.asked(true); }
+    if (this.holding && this.way && Date.now() > this.way.until) return void this.inTurn(async () => { this.live?.stop('The time for this page is over.'); this.park(); }).catch(() => {});
     if (this.holding) {
       const quiet = Date.now() - Math.max(this.holding, this.live?.used || 0);
       if (quiet > this.runner.holdMs) this.inTurn(async () => this.park()).catch(() => {});
@@ -271,10 +313,11 @@ class Session {
       return;
     }
     if (engine.DONE.has(job.step)) return;
+    if (this.way && Date.now() > this.way.until) return void this.inTurn(async () => { if (engine.DONE.has(job.step)) return; if (job.step === 'SUBMITTING') this.unconfirmed('cut'); else this.end('needs', 'late'); }).catch(() => {});
     if (this.store.get('select stop from jobs where id = ?', job.id)?.stop && job.step !== 'SUBMITTING') return void this.inTurn(async () => { if (job.step !== 'SUBMITTING') this.end('needs', 'stopped'); }).catch(() => {});
     if (job.step === 'SUBMITTING') { if (Date.now() - job.clickedAt > engine.CONFIRM_MS + 15000) this.inTurn(async () => this.unconfirmed('cut')).catch(() => {}); return; }
     if (engine.tooSlow(job)) return void this.inTurn(async () => this.end('needs', 'slow')).catch(() => {});
-    if (engine.jammed(job)) { if (!this.store.mayRestart(job)) return void this.inTurn(async () => this.turned()).catch(() => {}); this.again = true; this.leave('jam'); }
+    if (engine.jammed(job)) { if (!this.store.mayRestart(job)) return void this.inTurn(async () => this.turned()).catch(() => {}); if (this.way) return void this.inTurn(async () => this.end('needs', 'stuck')).catch(() => {}); this.again = true; this.leave('jam'); }
   }
 
   // ---- the person's turn: the page stays as it is, and they see it on their phone ----
@@ -346,7 +389,9 @@ const PAGE = {
     if (may.mode !== 'fill') return { ...place(), ...may };
     if (this.holding) { await this.release(); job.code = ''; }   // a sign-in that brought a new page
     this.save();
-    const { facts, agreed = [], ...packet } = this.packet;   // only their answers go to the filler. Ticks and signatures are page-more.js's, word for word
+    if (this.way && !this.withheld && !job.fileOut) { job.fileOut = Date.now(); this.save(); }   // from here on the file is in the page's hands: both systems take it the moment it is attached
+    const { facts, agreed = [], give, standing, ...packet } = this.packet;
+    if (this.withheld) { delete packet.resume; delete packet.letter; }   // only their answers go to the filler. Ticks and signatures are page-more.js's, word for word
     return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts, agreed: agreed.filter((each) => each.kind === 'own') } };
   },
   async 'auto.alive'(message) { if (this.mine(message)) this.job.at = Date.now(); },
@@ -365,6 +410,7 @@ const PAGE = {
       const yes = await this.store.claim(this.held, message, { runner: '0.1' }, applies);
       if (!yes.ok) this.held.copy = null;
       if (yes.reason === 'lost') { this.drop('lost'); return { press: false }; }
+      if (yes.reason === 'review' && this.way) await this.shoot();
       if (yes.reason === 'review') { await this.ask("applyFill.sure = ''").catch(() => {}); return { ask: plan }; }
       if (!yes.ok) { this.end('needs', yes.reason, { gate: yes.reason }); return { press: false, why: job.why }; }
       await runner.hooks.submitting?.(this);
@@ -391,6 +437,7 @@ const PAGE = {
   async 'auto.end'(message) {
     const { job } = this;
     if (!this.mine(message)) return null;
+    if (this.withheld && message.end === 'needs' && /^(question|resume)$/.test(message.code)) { await this.preview(); return { ok: true }; }
     if (message.code === 'no-form' && refusedWords(await this.page.evaluate(() => document.body?.innerText || '').catch(() => ''))) { this.chromeOnly('its page says no to programs'); return null; }
     const said = this.engine.ending(job, message, this.link);
     if (said?.note) this.store.note(this.held, 'next');

@@ -6,6 +6,8 @@ const world = require('../../extension/tests/apply/world.cjs');   // builds the 
 const ENGINE = process.env.BUILT, { Company } = world;
 const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const html = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{margin:0;background:#f4f6fa;font:16px/24px Arial,sans-serif;color:#1b2333}main{max-width:640px;margin:0 auto;padding:22px;background:#fff}label{display:block;margin:14px 0 4px;font-weight:600}input,select{box-sizing:border-box;width:100%;padding:10px;font:inherit}input[type=checkbox]{width:22px;height:22px}button{margin-top:18px;padding:13px 22px;border:0;border-radius:4px;background:#22543d;color:#fff;font:600 16px Arial}.flag{padding:8px 22px;background:#fff3d6;font-size:14px}iframe{border:1px solid #c7cedb;display:block;margin-top:16px}</style></head><body><div class="flag">Test copy. Invented company. Nothing leaves this computer.</div><main>${body}</main></body></html>`;
+// as the real form does it: the file goes out when it is attached, long before Submit. And one name that no form needs
+const UPLOAD = `<script>document.addEventListener('change', (event) => { const file = event.target.files && event.target.files[0]; if (file) fetch('https://grnhse-prod-jben-us-east-1.s3.amazonaws.com/', { method: 'POST', body: file }).catch(() => {}); }, true); fetch('https://tracker.example/seen').catch(() => {});</script>`;
 const CHECK = 'https://newassets.hcaptcha.com/captcha/v1/checkbox?for=';
 
 function form(job, plan) {
@@ -35,6 +37,7 @@ async function start() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fake-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=fake', '-keyout', dir + '/k', '-out', dir + '/c'], { stdio: 'ignore' });
   const company = new Company(), signed = new Set(), log = [];
+  company.uploads = [];
   Object.assign(company, { robots: '', passwords: [], codes: [], log, all: {}, onReach: null });
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const server = https.createServer({ key: fs.readFileSync(dir + '/k'), cert: fs.readFileSync(dir + '/c') }, async (request, response) => {
@@ -43,6 +46,7 @@ async function start() {
     const url = new URL(request.url, 'https://' + request.headers.host), say = (text, status = 200, more = {}) => response.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', ...more }).end(text);
     log.push({ host: url.host, path: url.pathname, method: request.method, agent: request.headers['user-agent'], at: Date.now() });
     if (url.hostname === 'way-out.invalid') return say('fake company server');
+    if (url.hostname.endsWith('amazonaws.com')) { if (request.method === 'POST') company.uploads.push({ at: Date.now(), size: body.length }); return say('', 204, { 'Access-Control-Allow-Origin': '*' }); }   // where Greenhouse's form takes a file the moment it is attached
     if (url.pathname === '/robots.txt') return company.robots ? say(company.robots, 200, { 'Content-Type': 'text/plain' }) : say('', 404);
     if (url.hostname.endsWith('hcaptcha.com')) return say('<button style="font:16px Arial;padding:18px" onclick="parent.postMessage(\'person\', \'*\')">I am a person</button>');
     if (url.pathname === '/favicon.ico') return say('', 404);
@@ -64,7 +68,7 @@ async function start() {
     if (plan.wait && request.method === 'POST') await wait(plan.wait);
     // the forms of the extension's own tests answer through Playwright's "route" there. Here the same code answers real requests
     let answered = false;
-    await company.serve({ request: () => ({ url: () => url.href, method: () => request.method, postData: () => body }), fulfill: async ({ status = 200, contentType, body: text }) => { answered = true; say(text, status, { 'Content-Type': contentType }); } });
+    await company.serve({ request: () => ({ url: () => url.href, method: () => request.method, postData: () => body }), fulfill: async ({ status = 200, contentType, body: text }) => { answered = true; if (/greenhouse/.test(url.hostname) && /html/.test(contentType || '')) text += UPLOAD + (plan.tail || ''); say(text, status, { 'Content-Type': contentType }); } });
     if (!answered) say('', 404);
   });
   server.keepAliveTimeout = 5000;

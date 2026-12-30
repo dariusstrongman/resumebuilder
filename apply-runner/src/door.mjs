@@ -1,0 +1,136 @@
+import { createHash, randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { openGate } from './gate.mjs';
+import { hostsOf, jobOf } from './way.mjs';
+
+// The only part with a network. Caddy passes https://api.atshack.com/apply here over a local socket. It checks who is asking, and it opens the way to
+// one real job when that person presses Apply, presses Send or opens the page, for some minutes. It holds no key to anybody's data and logs no bodies.
+const MARK = 'apply', UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const limiter = (perMinute, now = Date.now) => { const seen = new Map(); return (key, look = false) => { const at = now(), one = seen.get(key) || { left: perMinute, at }; one.left = Math.min(perMinute, one.left + (at - one.at) * perMinute / 60000); one.at = at; const good = one.left >= 1; if (good && !look) one.left--; seen.delete(key); seen.set(key, one); if (seen.size > 20000) seen.delete(seen.keys().next().value); return good; }; };
+
+// Who is it? Supabase says so, asked with the visitor's own sign-in. Chosen: the mark in app_metadata, which only our service key can write
+export function supabase({ url, key, get = fetch, now = Date.now, keep = 30000 }) {
+  const known = new Map();
+  return async (token) => {
+    if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || token.length > 6000) return null;
+    let ends; try { ends = JSON.parse(Buffer.from(token.split('.')[1], 'base64url')).exp * 1000; } catch (_) { return null; }
+    if (!(ends > now())) return null;
+    const mark = createHash('sha256').update(token).digest('base64'), was = known.get(mark);
+    if (was && was.till > now()) return was;
+    known.delete(mark);
+    const reply = await get(`${url}/auth/v1/user`, { headers: { apikey: key, Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: AbortSignal.timeout(8000), redirect: 'error' });
+    if (reply.status === 401 || reply.status === 403) return null;
+    if (!reply.ok) throw new Error('supabase');
+    const user = await reply.json();
+    if (!UUID.test(user?.id || '')) return null;
+    const one = { id: user.id.toLowerCase(), chosen: user.app_metadata?.[MARK] === true, till: Math.min(ends, now() + keep) };
+    known.set(mark, one); if (known.size > 2000) known.delete(known.keys().next().value);
+    return one;
+  };
+}
+
+// what may be asked at all: [method, path, most bytes]
+const ONE = '/jobs/([0-9a-f-]{36})', ASK = [['GET', '/jobs', 0], ['POST', '/jobs', 8e6], ['GET', '/me', 0], ['PUT', '/me', 60000], ['DELETE', '/me', 100], ['GET', '/answers', 0], ['PUT', '/answers', 300000], ['DELETE', '/answers', 5000], ['POST', '/stop', 100],
+  ['DELETE', ONE, 100], ['POST', ONE + '/(send)', 300000], ['POST', ONE + '/(live)', 100], ['POST', ONE + '/(later|effort)', 2000], ['POST', ONE + '/(answer)', 60000], ['GET', ONE + '/(resume|picture|copy)', 0]].map(([method, at, most]) => ({ method, at: new RegExp(`^${at}$`, 'i'), most }));
+const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 0], ['POST', '/live/open', 2000], ['POST', '/live/input', 20000], ['POST', '/live/done', 100], ['GET', '/live/stream', 0]];
+
+// real: false = no way to a real job is ever opened; the runner behind it talks to the fake company
+export function door({ who, runner, secret, real = false, systems = ['greenhouse'], folder, minutes = 20, most = 4, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', base = '/apply', dial, note = () => {}, now = Date.now }) {
+  const ways = new Map(), byAddress = limiter(300, now), byStranger = limiter(20, now), byPerson = limiter(120, now);
+  const inside = (method, at, { headers = {}, body } = {}) => new Promise((done, no) => { const to = http.request({ socketPath: runner, path: at, method, headers: { ...headers, 'x-door': secret, ...(body ? { 'content-length': body.length, 'content-type': 'application/json' } : {}) } }, done); to.on('error', no); to.setTimeout(60000, () => to.destroy(new Error('slow'))); to.end(body); });
+  const text = async (reply) => { const all = []; for await (const part of reply) all.push(part); return Buffer.concat(all); };
+  const read = async (request, limit) => { const all = []; let size = 0; for await (const part of request) { if ((size += part.length) > limit) throw Object.assign(new Error('size'), { status: 413 }); all.push(part); } return Buffer.concat(all); };
+
+  // the way to this one job. A second press gives the same way more time, never another address
+  async function open(id, person, link) {
+    if (!real) return null;
+    const job = jobOf(link);
+    if (!job || !systems.includes(job.system)) return null;
+    const until = now() + minutes * 60000, was = ways.get(id);
+    if (was?.gate.open) { if (was.person !== person || was.job.path !== job.path) return null; was.gate.extend(until); return was; }
+    if ([...ways.values()].filter(({ gate }) => gate.open).length >= most) return null;
+    const socket = randomBytes(8).toString('hex') + '.sock';
+    const gate = await openGate({ hosts: hostsOf(job.system), until, listen: ports ? 0 : path.join(folder, socket), dial, now, note: (seen) => note({ closed: job.system, names: seen }) });
+    const one = { person, job, socket, gate, since: now() }; ways.set(id, one); note({ opened: job.system, minutes });
+    return one;
+  }
+  const told = (one) => one ? { 'x-way': JSON.stringify({ ...(one.gate.port ? { port: one.gate.port } : { socket: one.socket }), until: one.gate.until, system: one.job.system, path: one.job.path }) } : {};
+  // nobody works on that job any more: its way closes at once, not after its minutes
+  const watch = setInterval(async () => {
+    for (const [id, one] of ways) if (!one.gate.open) ways.delete(id);
+    if (!ways.size) return;
+    let going; try { going = JSON.parse(await text(await inside('GET', '/going'))).ids; } catch (_) { return; }
+    for (const [id, one] of ways) if (now() - one.since > 15000 && !going.includes(id)) { one.gate.close(); ways.delete(id); }
+  }, 3000); watch.unref();
+
+  const server = http.createServer({ requestTimeout: 60000, headersTimeout: 10000, maxHeaderSize: 16384 }, async (request, response) => {
+    const from = request.headers.origin, head = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' };
+    if (from === site) Object.assign(head, { 'Access-Control-Allow-Origin': site, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Max-Age': '3600', 'Access-Control-Expose-Headers': 'Retry-After' });
+    const say = (status, value, more) => { if (!response.headersSent) response.writeHead(status, { ...head, ...more }).end(JSON.stringify(value)); if (!request.complete) request.resume(); }, no = (status, reason, more) => say(status, { ok: false, reason }, more);
+    const pass = async (reply, change) => {
+      const more = { 'Content-Type': reply.headers['content-type'] || 'application/json', ...Object.fromEntries(['content-security-policy', 'referrer-policy'].filter((name) => reply.headers[name]).map((name) => [name, reply.headers[name]])) };
+      if (change) { const value = change(JSON.parse(await text(reply))); return response.writeHead(reply.statusCode, { ...head, ...more }).end(JSON.stringify(value)); }
+      response.writeHead(reply.statusCode, { ...head, ...more }); reply.pipe(response); response.on('close', () => reply.destroy());
+    };
+    try {
+      const at = request.url.split('?')[0], { method } = request, address = String(request.headers['x-forwarded-for'] || '').split(',').at(-1).trim() || 'none';
+      if (!at.startsWith(base + '/')) return no(404, 'path');
+      const where = at.slice(base.length);
+      if (!byAddress(address)) return no(429, 'often', { 'Retry-After': '20' });
+      if (where === '/health' && method === 'GET') { const reply = await inside('GET', '/going').catch(() => null); reply?.resume(); return say(reply?.statusCode === 200 ? 200 : 503, { ok: reply?.statusCode === 200, real }); }
+      // ---- the live view: its own page, with a key for one job that only its owner was given ----
+      const live = LIVE.find(([how, path_]) => how === method && path_ === where);
+      if (live) {
+        if (from && from !== self) return no(403, 'origin');
+        const key = /^Ticket [\w-]{43}$/.exec(request.headers.authorization || '')?.[0];
+        if (where.startsWith('/live/') && !key) return no(401, 'link');
+        return await pass(await inside(method, where, { headers: key ? { authorization: key } : {}, body: method === 'POST' ? await read(request, live[2]) : undefined }));
+      }
+      if (from && from !== site) return no(403, 'origin');
+      if (method === 'OPTIONS') return say(200, {});
+      const token = /^Bearer (.+)$/.exec(request.headers.authorization || '')?.[1] || '';
+      if (!byStranger(address, true)) return no(429, 'often', { 'Retry-After': '20' });
+      const me = token && await who(token);
+      if (!me) { byStranger(address); return no(401, 'link'); }
+      if (!byPerson(me.id)) return no(429, 'often', { 'Retry-After': '10' });
+      if (where === '/status' && method === 'GET') return say(200, { ok: true, on: me.chosen });
+      if (!me.chosen && !(where === '/me' && method === 'DELETE')) return no(403, 'off');   // whoever is not chosen any more can still have everything deleted
+      const ask = ASK.find((each) => each.method === method && each.at.test(where));
+      if (!ask) return no(404, 'path');
+      const headers = { 'x-person': me.id }, body = ask.most ? await read(request, ask.most) : undefined, [, id = '', part = ''] = where.match(ask.at);
+      if (method === 'POST' && where === '/jobs') {
+        let raw; try { [raw] = JSON.parse(body).applications; } catch (_) { return no(400, 'fields'); }
+        const refuse = (reason) => say(200, { ok: false, jobs: [], refused: [{ id: String(raw?.id || ''), reason }] }), job = jobOf(raw?.url);
+        if (!UUID.test(raw?.id || '')) return no(400, 'fields');
+        if (!job || !systems.includes(job.system)) return refuse('site');
+        if (ways.has(raw.id)) return refuse('busy');   // the same press from a second device, or somebody else's number
+        const one = await open(raw.id, me.id, raw.url);
+        if (real && !one) return refuse('server-off');
+        const reply = await inside(method, where, { headers: { ...headers, ...told(one) }, body }), value = JSON.parse(await text(reply));
+        if (!value.ok && one) { one.gate.close(); ways.delete(raw.id); }
+        return say(reply.statusCode, value);
+      }
+      if (part === 'send' || part === 'live') {
+        const reply = await inside('GET', `/jobs/${id}`, { headers }), value = JSON.parse(await text(reply));
+        if (reply.statusCode !== 200) return no(404, 'closed');
+        const one = await open(id, me.id, value.link);
+        if (real && !one) return no(200, 'server-off');
+        return await pass(await inside(method, where, { headers: { ...headers, ...told(one) }, body }), (answer) => answer.key ? { ok: true, url: `${self}${base}/live#${answer.key}` } : answer);
+      }
+      return await pass(await inside(method, where, { headers, body }));
+    } catch (error) { note({ failed: String(error.code || error.status || error.message).slice(0, 40) }); if (response.headersSent) response.end(); else no(error.status || 502, error.status ? 'size' : 'server'); }
+  });
+  server.maxConnections = 300;
+  return { server, ways, listen: (at) => new Promise((done, fail) => { if (typeof at === 'string') fs.rmSync(at, { force: true }); server.once('error', fail); server.listen(at, () => { if (typeof at === 'string') fs.chmodSync(at, 0o666); done(server); }); }), stop: () => { clearInterval(watch); for (const { gate } of ways.values()) gate.close(); ways.clear(); server.closeAllConnections(); server.close(); } };
+}
+
+// on the server: node door.mjs
+if (import.meta.main) {
+  const env = process.env, need = (name) => env[name] || (console.error('missing ' + name), process.exit(2)), note = (what) => console.log(JSON.stringify({ t: new Date().toISOString(), ...what }));
+  const secret = fs.readFileSync(path.join(need('CREDENTIALS_DIRECTORY'), 'secret'), 'utf8').trim(), real = env.APPLY_REAL === 'yes';
+  const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note });
+  await one.listen(need('LISTEN')); note({ listening: true, real });
+  for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { one.stop(); setTimeout(() => process.exit(0), 300); });
+}

@@ -17,7 +17,7 @@ export class Store {
   constructor(file, box, engine, { switches = {}, modes = {}, now = Date.now, lease = LEASE_MS, stopFile = '', applyFile = '' } = {}) {
     Object.assign(this, { box, engine, now, lease, modes, stopFile, applyFile, systems: switches });
     this.db = new DatabaseSync(file);
-    this.db.exec(`pragma busy_timeout = 10000; pragma journal_mode = wal; pragma synchronous = full; pragma secure_delete = on;
+    this.db.exec(`pragma busy_timeout = 10000; pragma foreign_keys = on; pragma journal_mode = wal; pragma synchronous = full; pragma secure_delete = on;
       create table if not exists people (id text primary key, tz text not null default 'America/New_York', day_limit integer not null default 10, skip blob, link text, link_until integer, mode text not null default 'review');
       create table if not exists jobs (id text primary key, person text not null, system text not null, host text not null, step text not null, code text not null default '', wait text not null default '',
         wrapped blob not null, packet blob, state blob not null, tries integer not null default 0, runner text not null default '', lease integer not null default 0, live text not null default '', stop integer not null default 0,
@@ -26,6 +26,9 @@ export class Store {
       create index if not exists jobs_person on jobs (person);
       create table if not exists claims (person text not null, key text not null, company text not null, at integer not null, by text not null, primary key (person, key));
       create table if not exists presses (job text primary key, person text not null, key text not null, at integer not null, got_at integer not null, words text not null, what blob not null, sent_at integer);
+      create table if not exists shots (job text primary key references jobs (id) on delete cascade, what blob not null);
+      create table if not exists kept (person text primary key, what blob not null);
+      create table if not exists efforts (job text primary key, person text not null, system text not null, at integer not null, seconds integer not null default 0, taps integer not null default 0, ours integer not null default 0, stops text not null default '', outside text not null default '');
       create table if not exists switches (name text primary key, state text not null, why text not null, at integer not null);
       create table if not exists events (at integer not null, job text not null, what text not null);`);
     for (const [name, { server, why }] of Object.entries(switches)) {
@@ -64,7 +67,7 @@ export class Store {
   who(token) { return this.get('select id from people where link = ? and link_until > ?', sha(String(token)), this.now())?.id || ''; }
   // "Delete everything about me", also the list that keeps us from sending twice
   forget(id) {
-    this.step(() => { for (const table of ['jobs', 'claims', 'presses']) this.run(`delete from ${table} where person = ?`, id); this.run('delete from people where id = ?', id); });
+    this.step(() => { for (const table of ['jobs', 'claims', 'presses', 'kept']) this.run(`delete from ${table} where person = ?`, id); this.run('delete from efforts where person = ?', this.box.mark(id, 'effort')); this.run('delete from people where id = ?', id); });
     this.db.exec('pragma wal_checkpoint(truncate)');
   }
 
@@ -73,7 +76,7 @@ export class Store {
   open() { return this.all("select name from switches where state = 'on' and name not like 'host:%'").map(({ name }) => name); }
   setSwitch(name, state, why) { this.run('insert into switches values (?, ?, ?, ?) on conflict (name) do update set state = excluded.state, why = excluded.why, at = excluded.at', name, state, why, this.now()); }
   // raw: the application as the dashboard hands it to the extension (HANDOVER-DASHBOARD.md), with "approvedAt" and the standing answers in "facts"
-  async add(person, raw, { facts = {}, limit = 0 } = {}) {
+  async add(person, raw, { facts = {}, limit = 0, standing = false } = {}) {
     const packet = this.engine.packetOf(raw);
     if (packet.reason) return { ok: false, reason: packet.reason };
     if (!(raw.approvedAt > this.now() - DAY && raw.approvedAt <= this.now() + 60000)) return { ok: false, reason: 'approval' };
@@ -85,12 +88,13 @@ export class Store {
     // A press made while the switch is off was made under other words, whatever it says. It does not wake up later
     const { press, reason = '' } = this.applySends ? pressOf(raw, this.now()) : { reason: 'off' };
     if (press) job.press = press;
+    if (/^[\w-]{1,40}$/.test(String(raw.show?.feed ?? ''))) job.feed = raw.show.feed;
     delete packet.site;
     try {
       this.step(() => {
       if (press) this.run('insert into presses values (?, ?, ?, ?, ?, ?, ?, null)', packet.id, person, this.keyOf(person, job), press.at, this.now(), press.words, this.box.seal(this.box.key('press', person), 'press|' + packet.id, { title: job.title, company: job.company, url: raw.url }));
       this.run('insert into jobs (id, person, system, host, step, wrapped, packet, state, queued_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)', packet.id, person, site.id, this.box.mark('', site.host), 'queued', wrapped,
-        this.box.seal(key, 'packet|' + packet.id, { ...packet, facts }), this.box.seal(key, 'state|' + packet.id, job), this.now());
+        this.box.seal(key, 'packet|' + packet.id, { ...packet, facts, ...(standing ? { standing } : {}) }), this.box.seal(key, 'state|' + packet.id, job), this.now());
       });
     } catch (error) { if (/UNIQUE/.test(error.message)) return { ok: false, reason: 'busy' }; throw error; }
     return { ok: true, id: packet.id, applies: !!press, ...(reason ? { applyReason: reason } : {}) };
@@ -132,6 +136,21 @@ export class Store {
     if (held.copy && !held.copied) { this.run('update jobs set copy = ? where id = ?', this.box.seal(key, 'copy|' + job.id, held.copy), job.id); held.copied = !this.db.isTransaction; }
     this.event(job.id, [job.step, job.code, wait].filter(Boolean).join(' '));
   }
+  // what the person settled once: their answers, their choices, their standing yes
+  kept(person) { const row = this.get('select what from kept where person = ?', person); return row ? this.box.open(this.box.key('person', person), 'kept|' + person, row.what) : {}; }
+  keep(person, what) { this.run('insert or replace into kept values (?, ?)', person, this.box.seal(this.box.key('person', person), 'kept|' + person, what)); }
+  // How much of a person's time one application took, how much of ours, where it stopped and which names the page asked for. No words, no name, no address
+  effort(person, id, { seconds = 0, taps = 0, ours: mine = 0, stop = '', outside = null } = {}) {
+    const row = this.get('select system from jobs where id = ? and person = ?', id, person), whole = (value) => Math.max(0, Math.round(Number.isFinite(value) ? value : 0));
+    if (!row) return;
+    const job = this.box.mark(person, 'effort|' + id);
+    this.run('insert or ignore into efforts (job, person, system, at) values (?, ?, ?, ?)', job, this.box.mark(person, 'effort'), row.system, this.now());
+    this.run("update efforts set seconds = seconds + ?, taps = taps + ?, ours = ours + ?, stops = substr(trim(stops || ' ' || ?), 1, 400) where job = ?", whole(seconds), whole(taps), whole(mine), stop, job);
+    if (outside) this.run('update efforts set outside = ? where job = ?', JSON.stringify(outside).slice(0, 3000), job);
+  }
+  // how the filled-in form looked, for the person. Locked like the rest, and gone with the job
+  shot({ job, key }, picture) { this.run('insert or replace into shots values (?, ?)', job.id, this.box.seal(key, 'shot|' + job.id, picture)); }
+  shotOf(id, person) { const held = this.one(id, person), row = held && this.get('select what from shots where job = ?', id); return row ? this.box.open(held.key, 'shot|' + id, row.what, true) : null; }
   back(runner, held) { held.job.step = 'queued'; this.write(runner, held, { free: true }); }
 
   // ---- the gate: the extension's own decide(), with this person's list, inside one step. The claim and SUBMITTING are on disk together, or neither ----
@@ -255,17 +274,33 @@ export class Store {
     const go = { at: this.now(), shown: [...card.plan.filter(([ask]) => !given.some((each) => each.ask === ask)), ...given.map(({ ask, answer }) => [ask, answer]), ...signed.filter(({ kind }) => kind !== 'tick').map(({ ask, answer }) => [ask, answer])], agreed: [...(packet.agreed || []), ...signed].filter(({ kind }) => kind === 'tick').map(({ ask }) => ask) };
     // the page is still open and only waits for this
     if (held.row.step === 'filling') return { ok: this.run("update jobs set go = ? where id = ? and step = 'filling' and wait = 'review' and go is null", this.box.seal(held.key, 'go|' + id, go), id).changes === 1 };
+    packet.give = true;   // they have seen everything and pressed Send: from now on the file may go to the page
     packet.given = [...packet.given.filter((each) => !given.some(({ ask }) => ask === each.ask)), ...given.map(({ ask, answer }) => ({ ask, answer: [].concat(answer).join(', ') }))];
     // kind "own": their answer to exactly this question, given while they looked at it. It also counts where a saved answer would not
     packet.agreed = [...(packet.agreed || []).filter((each) => each.kind === 'own' ? !given.some(({ ask }) => ask === each.ask) : !signed.some(({ ask, text }) => ask === each.ask && text === each.text)), ...signed, ...given.map(({ ask, answer, many }) => ({ ask, kind: 'own', said: answer, ...(many ? { many } : {}) }))];
     return this.again(held, packet, go);
   }
+  // One answer, kept with the job the moment it is given: a closed page or a locked phone loses nothing. Nothing is sent by it, and it can be given again
+  answer(person, id, { ask, answer, agree, value } = {}) {
+    return this.step(() => {
+      const held = this.one(id, person), card = held?.job.card;
+      if (!card || held.row.wait !== 'review' || held.row.go || held.row.step !== 'needs') return { ok: false, reason: 'closed' };
+      const open = ask !== undefined && card.asks.find((each) => each.ask === ask), box = Number.isInteger(agree) && card.agreements[agree], said = (text, most) => typeof text === 'string' ? text.trim().slice(0, most) : '';
+      let good;
+      if (open) good = open.kind === 'many' ? Array.isArray(answer) && answer.length && answer.every((each) => open.options.includes(each)) && open.options.filter((each) => answer.includes(each)) : (!open.options.length || open.options.includes(answer)) && said(answer, open.max || 5000);
+      else if (box) good = box.kind === 'tick' ? value === true : box.kind === 'pick' ? box.options.includes(value) && value : said(value, 200);
+      if (!good) return { ok: false, reason: 'questions' };
+      if (open) card.said = [...(card.said || []).filter(([name]) => name !== ask), [ask, good]]; else card.vows = [...(card.vows || []).filter(([at]) => at !== agree), [agree, good]];
+      this.run('update jobs set state = ? where id = ?', this.box.seal(held.key, 'state|' + id, held.job), id);
+      return { ok: true };
+    });
+  }
   // the page is opened again, for something the person does on it
   reopen(person, id) { const held = this.one(id, person), packet = held?.packet(); return packet && held.row.step === 'needs' && held.row.wait === 'live' && !held.row.live ? this.again(held, packet) : { ok: false, reason: 'closed' }; }
   async again({ row, key, job }, packet, go = null) {
-    const { id, title, company, site, limit, match, pay, place, nexted, turning, press } = job;
+    const { id, title, company, site, limit, match, pay, place, nexted, turning, press, feed, fileOut } = job;
     // once they had the card, only what they saw there counts, never the press from before
-    const next = { id, title, company, site, limit, match, pay, place, nexted, turning, ...(press && !go ? { press } : {}), step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
+    const next = { id, title, company, site, limit, match, pay, place, nexted, turning, ...(feed === undefined ? {} : { feed }), ...(fileOut ? { fileOut } : {}), ...(press && !go ? { press } : {}), step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
     const done = this.run("update jobs set step = 'queued', code = '', wait = '', live = '', runner = '', stop = 0, ended_at = null, purge_at = null, tries = 0, packet = ?, state = ?, go = ?, queued_at = ? where id = ? and step = 'needs' and packet is not null",
       this.box.seal(key, 'packet|' + row.id, packet), this.box.seal(key, 'state|' + row.id, next), go && this.box.seal(key, 'go|' + row.id, go), row.queued_at, row.id);
     return done.changes ? { ok: true } : { ok: false, reason: 'closed' };

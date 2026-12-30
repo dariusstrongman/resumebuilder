@@ -19,6 +19,8 @@ export const WHY = {
   once: 'This form can only be opened once by us, and it still needs something from you. Finish it in Chrome with our extension.',
   review: 'Everything is filled in. Look at it and press Send.',
   twin: 'The same job is already open in another application of yours. We only go on with that one.',
+  late: 'The time for this page ran out before it was finished. Nothing was sent. Press Apply once more.',
+  resume: 'We did not find the place for the resume on this form. Please finish this one yourself.',
   off: 'Sending is stopped for everybody right now. Nothing was sent.',
   broken: 'We could not read this one any more. Start it again from your job list.',
   sign: 'Something on this form is only yours to sign or agree to. Do it on the page, then press Submit there yourself.',

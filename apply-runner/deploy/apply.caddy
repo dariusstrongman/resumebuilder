@@ -1,0 +1,22 @@
+# /etc/caddy/apply.caddy: applying from "Jobs for you", on api.atshack.com/apply. One import line inside the api.atshack.com block reads it:
+#     import /etc/caddy/apply*.caddy
+# Take the file away and reload, and the address is gone. Everything else on the address goes to the API as before.
+@apply path /apply/*
+handle @apply {
+	request_body {
+		max_size 8MB
+	}
+	reverse_proxy unix//run/apply-door/http.sock {
+		header_up X-Forwarded-For {http.request.remote.host}
+		header_up -Forwarded
+		header_up -X-Real-IP
+		header_up -X-Door
+		header_up -X-Person
+		header_up -X-Way
+		flush_interval -1
+		transport http {
+			dial_timeout 2s
+			response_header_timeout 65s
+		}
+	}
+}

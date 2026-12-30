@@ -1,0 +1,166 @@
+// The first real try, against the fake company at Greenhouse's own names: the door, the way to one job, and what the dashboard gets.
+//   node first-try.test.mjs [parts of names, with commas]
+import { randomBytes } from 'node:crypto';
+import http from 'node:http';
+import net from 'node:net';
+import tls from 'node:tls';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { chromium, fake, application, FACTS, report, sleep, until, uuid } from './kit.mjs';
+import { Box } from '../src/box.mjs';
+import { dashboard } from '../src/dashboard.mjs';
+import { door, supabase } from '../src/door.mjs';
+import { loadEngine } from '../src/engine.mjs';
+import { dialPublic, isPublic, nameOf, openGate } from '../src/gate.mjs';
+import { Runner } from '../src/runner.mjs';
+import { STANDING_WORDS, standard } from '../src/standing.mjs';
+import { Store } from '../src/store.mjs';
+import { jobOf, mayGo } from '../src/way.mjs';
+const only = process.argv[2]?.split(','), t = report('first try ' + (only || '')), SITE = 'https://www.atshack.com', BASE = '/apply', errors = [];
+const ANN = '11111111-1111-4111-8111-111111111111', BEN = '22222222-2222-4222-8222-222222222222', EVE = '33333333-3333-4333-8333-333333333333';
+const token = (id, ends = Date.now() / 1000 + 3600) => ['e30', Buffer.from(JSON.stringify({ sub: id, exp: ends })).toString('base64url'), 'sig' + id.slice(0, 4)].join('.');
+const users = { [token(ANN)]: { id: ANN, app_metadata: { apply: true } }, [token(BEN)]: { id: BEN, app_metadata: { apply: true } }, [token(EVE)]: { id: EVE, app_metadata: { apply: 'true' }, user_metadata: { apply: true }, apply: true } }, TOKEN = Object.fromEntries(Object.entries(users).map(([key, { id }]) => [id, key]));
+const temp = (name) => path.join(os.tmpdir(), `${name}-${randomBytes(4).toString('hex')}`);
+
+async function setup({ minutes = 20 } = {}) {
+  const company = await fake.start(), engine = await loadEngine(fake.ENGINE), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dash-')), ways = new Map(), secret = randomBytes(32).toString('hex'), notes = [], asked = [];
+  const store = new Store(path.join(dir, 'queue.db'), new Box(randomBytes(32).toString('hex')), engine, { switches: { greenhouse: { server: 'on', why: 'test' } }, modes: { review: { open: true } }, stopFile: path.join(dir, 'STOP') });
+  const runner = new Runner({ store, engine, chromium, ways: (id) => ways.get(id) || null, trust: 'fake', name: 'dash', slots: 1, perHost: 1, mostWaiting: 2, holdMs: 45000, temp: path.join(dir, 'temp'), sandbox: process.getuid() !== 0, hooks: { error: (error) => errors.push(String(error.stack || error)) } });
+  const web = dashboard({ store, runner, secret, ways }), inner = temp('in') + '.sock'; await web.listen(inner); runner.start();
+  const get = async (url, { headers }) => { asked.push(url); const user = users[headers.Authorization.slice(7)]; return user ? Response.json(user) : new Response('{}', { status: 401 }); };
+  const front = door({ who: supabase({ url: 'https://supabase.example', key: 'public', get, keep: 0 }), runner: inner, secret, real: true, ports: true, folder: dir, minutes, dial: async () => net.connect(company.port, '127.0.0.1'), note: (what) => notes.push(what) });
+  await front.listen(0); const port = front.server.address().port;
+  const call = (who, method, at, body, more = {}) => new Promise((done, no) => { const data = body === undefined ? null : Buffer.from(JSON.stringify(body)); const to = http.request({ host: '127.0.0.1', port, path: BASE + '/' + at, method, headers: { ...(who ? { authorization: who.includes(' ') ? who : 'Bearer ' + (TOKEN[who] || who) } : {}), origin: SITE, 'x-forwarded-for': '9.9.9.9', ...(data ? { 'content-length': data.length } : {}), ...more } }, async (reply) => { const all = []; for await (const part of reply) all.push(part); const raw = Buffer.concat(all); let value = {}; try { value = JSON.parse(raw); } catch (_) { /* a file */ } done({ status: reply.statusCode, headers: reply.headers, raw, ...value }); }); to.on('error', no); to.end(data); });
+  const apply = (who, n, more = {}) => { const { match, place, ...raw } = application('greenhouse', n); return call(who, 'POST', 'jobs', { facts: FACTS, applications: [{ ...raw, show: { place: 'Dallas, TX', pay: '$22', feed: 'f' + n }, mode: 'review', ...more }] }); };
+  const card = async (who, n) => (await call(who, 'GET', 'jobs')).jobs?.find((each) => each.id === uuid(n)), comes = (who, n, states, ms = 45000) => until(async () => { const now = await card(who, n); return now && states.includes(now.state) && (now.state !== 'needs you' || now.live || now.why) && now; }, ms);
+  const send = async (who, n, more = {}) => { const now = await card(who, n); return call(who, 'POST', `jobs/${uuid(n)}/send`, { seen: now.seen, answers: Object.fromEntries(now.asks.map(({ ask, options, kind }) => [ask, kind === 'many' ? [options[0]] : options[0] || 'Yes'])), agreed: Object.fromEntries(now.agrees.map(({ id, kind, options }) => [id, kind === 'tick' ? true : kind === 'sign' ? 'Robin Vale' : options[0]])), ...more }); };
+  return { company, store, runner, ways, front, notes, asked, dir, inner, secret, call, apply, card, comes, send, async shut() { await runner.stop(); web.stop(); front.stop(); company.stop(); store.db.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
+}
+const WITHOUT = { answers: application('greenhouse', 5000).answers.filter(({ ask }) => !/sponsorship/.test(ask)) };   // one question stays open
+
+const cases = {
+  async 'addresses'() {
+    const good = ['https://job-boards.greenhouse.io/acme/jobs/5001', 'https://boards.greenhouse.io/acme/jobs/5001/', 'https://job-boards.greenhouse.io/acme/jobs/5001?gh_src=x'], bad = ['http://job-boards.greenhouse.io/acme/jobs/5001', 'https://job-boards.greenhouse.io/acme', 'https://job-boards.greenhouse.io:8443/acme/jobs/5001', 'https://a@job-boards.greenhouse.io/acme/jobs/5001', 'https://job-boards.greenhouse.io.evil.example/acme/jobs/5001', 'https://evil.example/https://job-boards.greenhouse.io/acme/jobs/5001', 'https://job-boards.greenhouse.io/acme/jobs/5001/../5002x', 'https://127.0.0.1/acme/jobs/5001', 'https://my.greenhouse.io/acme/jobs/5001', 'javascript:1', '', null];
+    t.ok(good.every(jobOf) && !bad.some(jobOf), 'only a full job address at Greenhouse counts', [good.map(jobOf), bad.filter(jobOf)]);
+    const way = { system: 'greenhouse', path: '/acme/jobs/5001' }, H = 'https://job-boards.greenhouse.io';
+    t.ok(['/acme/jobs/5001', '/acme/jobs/5001/confirmation', '/robots.txt', '/acme/jobs/5001?x=1'].every((at) => mayGo(way, H + at, true)), 'this job\'s own pages open');
+    t.ok(!['/acme/jobs/5002', '/acme/jobs/50012', '/acme', '/other/jobs/5001', '/'].some((at) => mayGo(way, H + at, true)) && !mayGo(way, 'https://www.google.com/recaptcha/x', true) && !mayGo(way, 'https://www.google.com/search') && !mayGo(way, 'https://tracker.example/') && !mayGo(way, 'http://job-boards.greenhouse.io/acme/jobs/5001') && mayGo(way, 'https://www.recaptcha.net/recaptcha/enterprise.js'), 'no other job, no other page, no other name');
+    t.ok(['10.0.0.5', '127.0.0.1', '169.254.169.254', '192.168.1.1', '172.17.0.1', '100.100.1.1', '0.0.0.0', '224.0.0.1', '::1'].every((each) => !isPublic(each)) && isPublic('104.18.1.1'), 'the gate never dials into our own network');
+    t.ok(await dialPublic('localhost').then((to) => { to.destroy(); return false; }, () => true), 'also not when a name points there');
+  },
+  async 'gate'() {
+    const company = await fake.start(), dialed = []; const gate = await openGate({ hosts: ['good.example'], until: Date.now() + 4000, dial: async (name) => { dialed.push(name); return net.connect(company.port, '127.0.0.1'); } });
+    const go = (servername) => new Promise((done) => { const to = tls.connect({ port: gate.port, host: '127.0.0.1', servername, rejectUnauthorized: false }, () => { done(true); }); to.on('error', () => done(false)); to.on('close', () => done(false)); }), held = tls.connect({ port: gate.port, host: '127.0.0.1', servername: 'good.example', rejectUnauthorized: false }); held.on('error', () => {});
+    t.ok(await go('good.example') && !await go('evil.example') && !await go('good.example.evil.example') && !await go(undefined) && dialed.every((name) => name === 'good.example'), 'only the names on the list get a connection', [dialed, gate.seen]);
+    const raw = await new Promise((done) => { const to = net.connect(gate.port, '127.0.0.1', () => to.write('GET / HTTP/1.1\r\nHost: good.example\r\n\r\n')); let got = ''; to.on('data', (part) => { got += part; }); to.on('close', () => done(got)); to.on('error', () => {}); });
+    t.ok(raw === '' && nameOf(Buffer.from('GET /')) === '' && nameOf(Buffer.from([22, 3, 1])) === null, 'what is no TLS gets nothing');
+    const cut = new Promise((done) => held.on('close', () => done(Date.now()))); const at = await cut;
+    t.ok(at >= gate.until - 50 && at < gate.until + 1500 && !await go('good.example') && !gate.open, 'after its time it closes by itself, open connections too');
+    company.stop();
+  },
+  async 'sign-in'() {
+    const w = await setup(); try {
+      const kinds = await Promise.all([['no sign-in', ''], ['nonsense', 'Bearer x'], ['somebody unknown', token('44444444-4444-4444-8444-444444444444')], ['an old one', token(ANN, Date.now() / 1000 - 5)]].map(async ([, who]) => (await w.call(who, 'GET', 'jobs')).status));
+      t.ok(kinds.every((each) => each === 401), 'without a good sign-in: 401', kinds);
+      const off = [await w.call(EVE, 'GET', 'status'), await w.call(EVE, 'GET', 'jobs'), await w.apply(EVE, 5101)];
+      t.ok(off[0].on === false && off[1].status === 403 && off[1].reason === 'off' && off[2].status === 403 && !w.ways.size && !w.front.ways.size, 'a member without the mark, also one who wrote it into their own data: off', off.map(({ status }) => status));
+      t.ok((await w.call(ANN, 'GET', 'status')).on === true, 'the chosen member: on');
+      const other = await w.call(ANN, 'GET', 'status', undefined, { origin: 'https://evil.example' }), pre = await w.call('', 'OPTIONS', 'jobs');
+      t.ok(other.status === 403 && !other.headers['access-control-allow-origin'] && pre.status === 200 && pre.headers['access-control-allow-origin'] === SITE, 'only our own site may ask');
+      const straight = await new Promise((done) => http.get({ socketPath: w.inner, path: '/jobs', headers: { 'x-person': ANN, 'x-door': 'x'.repeat(64) } }, (reply) => { reply.resume(); done(reply.statusCode); })), pretend = await w.call(EVE, 'GET', 'jobs', undefined, { 'x-person': ANN, 'x-door': w.secret });
+      t.ok(straight === 404 && pretend.status === 403, 'nobody gets past the door, and nobody says who they are by themselves', [straight, pretend.status]);
+      let last; for (let i = 0; i < 30; i++) last = await w.call('Bearer x', 'GET', 'jobs', undefined, { 'x-forwarded-for': '8.8.8.8' });
+      t.ok(last.status === 429, 'too many bad sign-ins from one address: later');
+    } finally { await w.shut(); }
+  },
+  async 'one job'() {
+    const w = await setup(); try {
+      w.company.plan[5201] = { tail: '<script>addEventListener("load", () => { const a = document.createElement("iframe"); a.src = "https://evil.example/x"; document.body.append(a); });</script>' };
+      const taken = await w.apply(ANN, 5201, WITHOUT);
+      t.ok(taken.ok && taken.jobs[0].feed === 'f5201' && w.front.ways.size === 1, 'Apply takes the job and opens one way', taken);
+      let now = await w.comes(ANN, 5201, ['check']);
+      t.ok(now && now.asks.length === 1 && /sponsorship/.test(now.asks[0].ask) && now.fileOut === 0 && !w.company.uploads.length && now.rows.some(([, value]) => value === now.resume) && now.rows.some(([, value]) => /@/.test(value)), 'the card comes: everything that goes out, one open question, and the resume is still here', now && [now.asks, now.rows, now.fileOut, w.company.uploads]);
+      const picture = await w.call(ANN, 'GET', `jobs/${uuid(5201)}/picture`);
+      t.ok(picture.headers['content-type'] === 'image/jpeg' && picture.raw[0] === 0xff && picture.raw.length > 5000, 'and a picture of the filled-in form');
+      t.ok((await w.call(BEN, 'GET', `jobs/${uuid(5201)}/picture`)).status === 404 && (await w.call(BEN, 'POST', `jobs/${uuid(5201)}/send`, {})).status === 404 && !(await w.call(BEN, 'GET', 'jobs')).jobs.length, 'another member sees nothing of it and can\'t send it');
+      t.ok(await until(() => !w.front.ways.size, 25000), 'nothing to do on the page any more: the way closes before its time');
+      t.ok((await w.send(ANN, 5201, { answers: {} })).reason === 'questions' && (await w.send(ANN, 5201, { seen: 'x' })).reason === 'changed' && !w.company.count(5201), 'no Send with an open question, or for something else than they saw');
+      const id = uuid(5201), { ask, options } = now.asks[0], wrong = await w.call(ANN, 'POST', `jobs/${id}/answer`, { ask, answer: 'Perhaps' }), right = await w.call(ANN, 'POST', `jobs/${id}/answer`, { ask, answer: options[0], remember: true }), then = await w.call(ANN, 'POST', `jobs/${id}/answer`, { ask, answer: 'No' });
+      t.ok(!wrong.ok && right.ok && !right.job.asks.length && then.job.rows.some(([name, value]) => name === ask && value === 'No') && then.job.rows.filter(([name]) => name === ask).length === 1 && (await w.call(ANN, 'GET', 'answers')).answers[0].answer === options[0] && !w.company.count(5201), 'an answer is kept at once, can be changed, is remembered if they want it, and sends nothing', [wrong, right.job?.rows, then.job?.rows]);
+      const sent = await w.send(ANN, 5201); now = await w.comes(ANN, 5201, ['sent', 'not confirmed', 'needs you', 'check'], 60000);
+      t.ok(sent.ok && now?.state === 'sent' && /thank you/i.test(now.proof) && w.company.count(5201) === 1 && w.company.uploads.length === 1 && now.fileOut > 0 && now.copy, 'one press on Send: the resume goes, it is sent once, and the receipt is read', [sent, now?.state, now?.why, now?.rows, w.company.count(5201), w.company.uploads, errors]);
+      const copy = await w.call(ANN, 'GET', `jobs/${uuid(5201)}/copy`);
+      t.ok(copy.files?.length >= 1 && copy.answers.some(([ask, answer]) => /sponsorship/.test(ask) && answer === 'No'), 'the person gets a copy of every answer and file', copy.files?.length);
+      const names = w.company.log.map(({ host, path: at }) => host + at), out = w.store.get('select * from efforts');
+      t.ok(!names.some((each) => /tracker|evil/.test(each)) && /tracker\.example/.test(out.outside) && /sent/.test(out.stops), 'names the form does not need were never reached, and the log says so', [names, out]);
+      t.ok(!/Robin|Vale|greenhouse\.io\/|sponsor|@/.test(JSON.stringify([out, w.notes])), 'the log holds nothing about the person or the job', [out, w.notes]);
+      const twice = [await w.apply(ANN, 5201), await w.apply(ANN, 5201, { id: uuid(95201) })]; now = await w.comes(ANN, 95201, ['needs you']);
+      t.ok(twice[0].refused[0].reason === 'busy' && /already/i.test(now?.why || '') && w.company.count(5201) === 1, 'the same job again: never sent twice', [twice, now]);
+    } finally { await w.shut(); }
+  },
+  async 'other address'() {
+    const w = await setup(); try {
+      const say = [];
+      for (const url of ['https://jobs.lever.co/acme/' + uuid(1), 'https://job-boards.greenhouse.io/acme', 'https://evil.example/acme/jobs/5001', 'https://steps.example/job/1']) say.push((await w.apply(ANN, 5301, { url })).refused?.[0]?.reason);
+      t.ok(say.every((each) => each === 'site') && !w.front.ways.size && !w.company.log.length, 'any other address: refused, and no way opens', say);
+      w.company.plan[5302] = { tail: '<script>addEventListener("load", () => setTimeout(() => { location.href = "/acme/jobs/5399"; }, 50));</script>' };
+      await w.apply(ANN, 5302); const now = await w.comes(ANN, 5302, ['needs you', 'check'], 40000);
+      t.ok(now?.state === 'needs you' && !w.company.log.some(({ path: at }) => /5399/.test(at)) && !w.company.uploads.length, 'a page that goes on to another job: that one never opens, and it ends there', [now?.state, now?.code, now?.why]);
+    } finally { await w.shut(); }
+  },
+  async 'late'() {
+    const w = await setup({ minutes: 0.35 }); try {
+      w.company.plan[5401] = { slow: 4000 };
+      await w.apply(ANN, 5401); let now = await w.comes(ANN, 5401, ['check', 'needs you'], 40000);
+      if (now?.state === 'check') { await until(() => !w.front.ways.size, 30000); t.ok(!w.front.ways.size, 'the way is closed after its time'); } else t.ok(now?.code === 'late', 'the time ran out while filling in: nothing sent', now);
+      w.company.plan[5401] = { slow: 30000 }; await w.send(ANN, 5401); now = await w.comes(ANN, 5401, ['needs you', 'failed', 'not confirmed', 'sent'], 45000);
+      t.ok(now?.state === 'needs you' && !w.company.count(5401), 'a page that is not ready in time: it closes, nothing was sent', [now?.state, now?.code, now?.why]);
+      const past = await w.call(ANN, 'POST', `jobs/${uuid(5401)}/send`, { seen: 'x', answers: {}, agreed: {} }); await sleep(1000);
+      t.ok(past.ok === false && !w.company.count(5401), 'a press after that is refused', past);
+    } finally { await w.shut(); }
+  },
+  async 'unclear end'() {
+    const w = await setup(); try {
+      w.company.plan[5501] = { go: 'error' }; await w.apply(ANN, 5501); await w.comes(ANN, 5501, ['check']); w.company.plan[5501] = { thanks: '<h1>Hello</h1>' }; await w.send(ANN, 5501);
+      const now = await w.comes(ANN, 5501, ['not confirmed', 'sent', 'needs you', 'check'], 110000);
+      t.ok(now?.state === 'not confirmed' && w.company.count(5501) === 1, 'no clear receipt: not confirmed', [now?.state, now?.why]);
+      const again = await w.send(ANN, 5501), other = await w.apply(ANN, 5501, { id: uuid(95501) }); await sleep(8000);
+      t.ok(!again.ok && w.company.count(5501) === 1, 'and never a second try', [again, other]);
+    } finally { await w.shut(); }
+  },
+  async 'limits and settings'() {
+    const w = await setup(); try {
+      const words = [['I certify that the information provided is true and complete.', 1], ['I have read the Privacy Notice.', 1], ['I certify that this is true and agree to binding arbitration of any claim.', 0], ['I authorize a background check and certify my answers are true.', 0], ['I certify this is true. False statements may lead to termination.', 0], ['I agree to receive text messages. See our privacy policy.', 0], ['I waive my right to a jury trial', 0], ['I agree', 0]];
+      t.ok(words.every(([text, yes]) => standard({ kind: 'tick', text, ask: '' }) === !!yes) && !standard({ kind: 'sign', text: words[0][0], ask: '' }), 'only the two standard boxes, never a waiver, a check, a signature or text messages', words.filter(([text, yes]) => standard({ kind: 'tick', text, ask: '' }) !== !!yes));
+      const first = await w.call(ANN, 'GET', 'me'), wrong = await w.call(ANN, 'PUT', 'me', { me: { profile: {}, facts: {}, yes: { words: 'Agree to everything' } } });
+      t.ok(first.me === null && first.yesWords === STANDING_WORDS && wrong.status === 400, 'a standing yes under other words is no yes');
+      await w.call(ANN, 'PUT', 'me', { me: { profile: { firstName: 'Robin' }, facts: { gender: 'woman' }, yes: { words: STANDING_WORDS } } }); const mine = (await w.call(ANN, 'GET', 'me')).me;
+      t.ok(mine.facts.gender === 'woman' && mine.facts.race === 'decline' && mine.yes.words === STANDING_WORDS && mine.yes.at > 0 && (await w.call(BEN, 'GET', 'me')).me === null, 'their own choices are kept, everything private else is "decline", and nobody else sees it', mine);
+      const got = []; for (const n of [5601, 5602, 5603, 5604]) got.push((await w.apply(ANN, n)).refused?.[0]?.reason || 'taken');
+      t.ok(got.join() === 'taken,taken,taken,limit', 'three a day', got);
+      await w.comes(ANN, 5601, ['check'], 60000); w.company.log.length = 0;
+      t.ok((await w.call(ANN, 'DELETE', 'me')).ok && !(await w.call(ANN, 'GET', 'jobs')).jobs.length && (await w.call(ANN, 'GET', 'me')).me === null, 'delete everything');
+      await sleep(1500); w.store.db.exec('pragma wal_checkpoint(truncate)');
+      const left = ['jobs', 'claims', 'presses', 'kept', 'shots', 'efforts'].map((table) => w.store.get(`select count(*) as n from ${table}`).n);
+      t.ok(left.every((each) => !each) && !fs.readFileSync(path.join(w.dir, 'queue.db')).includes('Robin') && fs.readdirSync(w.runner.folder).join() === 'pid', 'and nothing of them is left', left);
+    } finally { await w.shut(); }
+  },
+  async 'live'() {
+    const w = await setup(); try {
+      w.company.plan[5701] = { go: 'thanks', tail: '<iframe id="check" title="checkbox" src="https://www.recaptcha.net/recaptcha/enterprise/anchor?x=1" width="300" height="90"></iframe>' };
+      await w.apply(ANN, 5701); const now = await w.comes(ANN, 5701, ['needs you', 'check'], 40000);
+      t.ok(now?.live && now.code === 'captcha', 'a human check waits for the person', [now?.state, now?.code, now?.live]);
+      const said = await w.call(ANN, 'POST', `jobs/${uuid(5701)}/live`, {}), key = 'Ticket ' + said.url?.split('#')[1], self = { origin: 'https://api.atshack.com' };
+      t.ok(/^https:\/\/api\.atshack\.com\/apply\/live#[\w-]{43}$/.test(said.url) && !(await w.call(BEN, 'POST', `jobs/${uuid(5701)}/live`, {})).ok, 'its owner gets a key, nobody else');
+      const page = await w.call('', 'GET', 'live', undefined, { origin: '' }); t.ok(page.status === 200 && /frame-ancestors https:\/\/www\.atshack\.com/.test(page.headers['content-security-policy']), 'the page may only stand inside our own site');
+      t.ok((await w.call(key, 'POST', 'live/open', { width: 390, height: 700 }, self)).ok && (await w.call(key, 'POST', 'live/input', { kind: 'scroll', x: 5, y: 5, dy: 10 }, self)).host === 'job-boards.greenhouse.io', 'with the key the page opens');
+      t.ok((await w.call('Ticket ' + 'x'.repeat(43), 'POST', 'live/open', {}, self)).status === 401 && (await w.call(key, 'POST', 'live/open', {})).status === 403 && (await w.call(key, 'GET', 'jobs')).status === 401, 'another key, another site, or the key anywhere else: no');
+      const second = await w.call(ANN, 'POST', `jobs/${uuid(5701)}/live`, {}); t.ok(second.ok && (await w.call(key, 'POST', 'live/open', {}, self)).status === 401, 'a new key ends the old one');
+      await w.call(ANN, 'POST', 'stop', {}); t.ok(await until(async () => (await w.card(ANN, 5701)).code === 'stopped', 10000) && !w.company.uploads.length, 'Stop ends it, and the resume never left');
+    } finally { await w.shut(); }
+  }
+};
+for (const [name, work] of Object.entries(cases)) if (!only || only.includes(name)) { console.log(name); try { await work(); } catch (error) { t.ok(false, name, String(error.stack)); } }
+t.ok(!errors.length, 'no errors', errors);
+process.exit(t.end() ? 1 : 0);
