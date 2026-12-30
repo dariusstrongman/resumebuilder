@@ -1,4 +1,4 @@
-import { siteOf } from './sites.js';
+import { sameJob, siteOf } from './sites.js';
 import { claimSubmit, HARD_DAILY } from './gate.js';
 import { cleanRules, dayOf, due, inside } from './daily.js';
 
@@ -275,7 +275,7 @@ export const pageMessages = {
     const { [packetKey(job.id)]: packet } = await chrome.storage.session.get(packetKey(job.id));
     if (!packet) { await end(auto, job, 'needs', 'closed'); soon(); return null; }
     const moving = job.moving;   // the next page of the same form
-    if (!moving && siteOf(sender.url)?.key !== job.site.key) return { ...place, mode: 'lost' };
+    if (!moving && !sameJob(sender.url, job.site)) return { ...place, mode: 'lost' };
     // a page that loads again while it was being filled in starts over from an empty form
     if (job.step === 'filling' && !moving) {
       if (job.tries >= TRIES) { await end(auto, job, 'needs', 'restarted'); soon(); return null; }
@@ -333,7 +333,7 @@ export const pageMessages = {
       if (!/^(needs|failed)$/.test(message.end)) return null;
       await end(auto, job, message.end, code, more);
     } else if (message.end === 'sent' || message.end === 'held') {
-      if (!message.proof || siteOf(sender.url)?.key !== job.site.key && !message.sameForm) return null;   // the receipt of another job
+      if (!message.proof || !sameJob(sender.url, job.site) && !message.sameForm) return null;   // the receipt of another job
       // nobody has seen this system's real receipt yet: what it says is kept, but it does not count as proof
       if (message.end === 'sent' && job.site.receipt === 'guess') await unconfirmed(auto, job, 'unseen', { proof: message.proof, proofUrl: message.url });
       else await end(auto, job, message.end, message.end === 'held' ? 'employer' : '', { ...more, proof: message.proof, proofUrl: message.url });
@@ -374,7 +374,7 @@ async function look(name) {
   const kept = job || autoLog.findLast((each) => each.id === id && each.step === 'unconfirmed');
   if (!kept) return;
   for (const tab of await chrome.tabs.query({ url: kept.site.origin })) {
-    if (siteOf(tab.url)?.key !== kept.site.key) continue;
+    if (!sameJob(tab.url, kept.site)) continue;
     const target = { tabId: tab.id };
     const seen = await chrome.scripting.executeScript({ target, files: [`apply/sites/${kept.site.id}.js`, 'apply/proof.js'] })
       .then(() => chrome.scripting.executeScript({ target, func: (system, form) => applyProof.read(applySites[system], form), args: [kept.site.id, kept.site.form] })).catch(() => []);
