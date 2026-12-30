@@ -30,7 +30,7 @@ const ask = (message) => new Promise((done) => {
 | `url` | yes | the job's own link or its application link, https |
 | `title`, `company` | yes | shown in the panel |
 | `resume` | yes | `{ name: 'Robin-Vale.pdf', type: 'application/pdf', base64: '...' }`, PDF or DOCX, 5 MB at most |
-| `resumeText` | yes | the plain text of that same resume |
+| `resumeText` | yes | the text of that same resume exactly as stored in `resumes.tailored_resume_text`, with its `**` marks and upright-bar parts |
 | `letter` | no | `{ name, type, base64, text }` |
 | `profile` | no | what the person confirmed on their account: `{ firstName, lastName, email, phone, city, state, country, linkedin, github, website }`, all plain strings. **Send it when you have it.** It beats anything read from the resume text |
 

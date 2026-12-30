@@ -105,7 +105,7 @@ const answers = {
     return chrome.storage.local.set({ remember: true, resume: { text, name: String(message.name || '').slice(0, 120), at: Date.now() } }).then(() => ({ ok: true }));
   },
   never: (_, sender) => isTailor(sender) && chrome.storage.local.set({ remember: false }).then(() => ({ ok: true })),
-  forget: (_, sender) => isTailor(sender) && chrome.storage.local.clear().then(() => ({ ok: true })),
+  forget: (_, sender) => isTailor(sender) && chrome.storage.local.remove(['remember', 'resume']).then(() => ({ ok: true })),
   open: (_, sender) => sender.tab && openPopup(sender.tab),
   hide: (_, sender) => {
     const site = SITES.find((each) => sender.tab && each.host.test(new URL(sender.url).hostname));

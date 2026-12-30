@@ -5,6 +5,7 @@
   py extension/build.py --quiet      the same, one line
   py extension/build.py --privacy FILE   also puts the privacy text into that page, between its <!--extension:start--> and <!--extension:end--> marks
   py extension/build.py --page-check     also writes extension-build/page-check.js, a check to paste in a real job page (needs npx)
+  py extension/build.py --apply          builds extension-build/unpacked-apply only: the same extension plus filling in applications (src-apply)
   EXT_BRAND=other.json EXT_OUT=folder  build another name without touching this one
 
 Files in src/ and store/ hold {{NAME}}, {{STORE_NAME}}, {{SITE}}, {{PRICE}}, {{MARK}} and {{LOGO}}. The build fills them in, checks the
@@ -46,13 +47,19 @@ page/button.js page/read-now.js page/reader.js page/tailor.js
 popup/logo-dark.svg popup/logo-light.svg popup/popup.css popup/popup.html popup/popup.js
 shared/posting.js shared/sites.js shared/trim.js""".split())
 src = os.path.join(HERE, 'src')
+APPLY = '--apply' in sys.argv
+APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js'.split()
 have = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/') for d, _, fs in os.walk(src) for f in fs)
 if have != WANT:
     sys.exit(f'Not built. Extra files: {sorted(set(have) - set(WANT))}. Missing files: {sorted(set(WANT) - set(have))}')
 want = [n for n in WANT if own_logo or not n.startswith('popup/logo-')]
 files = {}
+if APPLY:
+    have = sorted(os.path.relpath(os.path.join(d, f), src + '-apply').replace(os.sep, '/') for d, _, fs in os.walk(src + '-apply') for f in fs)
+    if have != sorted(APPLY_FILES + ['manifest-add.json']): sys.exit(f'Not built. src-apply holds {have}')
+    want = sorted(want + APPLY_FILES)
 for name in want:
-    data = open(os.path.join(src, name), 'rb').read()
+    data = open(os.path.join(src + '-apply' if name.startswith('apply/') else src, name), 'rb').read()
     if name.endswith(('.js', '.html', '.css', '.json')):
         text = data.decode('utf-8').replace('\r\n', '\n')
         left = re.findall(r'(?i)(?<!www\.)atshack(?!\.com|:tailor:)', text)
@@ -60,13 +67,24 @@ for name in want:
         text = fill(text, name)
         for bad in (r'\beval\(', r'new Function', r'\bfetch\(', r'XMLHttpRequest', r'sendBeacon', r'WebSocket', r'<script[^>]+src="http', r'import\(', r'console\.log', '\u2014'):
             if re.search(bad, text): sys.exit(f'Not built. {name} contains {bad}')
+        if name.startswith('apply/') and re.search(r'\.submit\(|requestSubmit|\.click\(|KeyboardEvent|[\'"]Enter[\'"]', text):
+            sys.exit(f'Not built. {name} has a way to send a form or press a key')
         data = text.encode('utf-8')
     files[name] = data
+if APPLY:
+    add = json.load(open(os.path.join(src + '-apply', 'manifest-add.json'), encoding='utf-8'))
+    whole = json.loads(files['manifest.json'])
+    whole['optional_host_permissions'] += add['optional_host_permissions']
+    whole['externally_connectable'] = add['externally_connectable']
+    whole['key'] = json.load(open(os.path.join(HERE, 'apply-key.json'), encoding='utf-8'))['key']   # a fixed ID for the test build
+    whole['version'] = '2.1.0'
+    files['manifest.json'] = json.dumps(whole, indent=2, ensure_ascii=False).encode('utf-8')
+    files['worker.js'] += b"\nimport './apply/worker.js';\n"
 manifest = json.loads(files['manifest.json'])
 for key, most in (('name', 75), ('short_name', 12), ('description', 132)):
     if len(manifest[key]) > most: sys.exit(f'Not built. {key} is {len(manifest[key])} characters, the most is {most}: {manifest[key]}')
 
-unpacked = os.path.join(OUT, 'unpacked')
+unpacked = os.path.join(OUT, 'unpacked-apply' if APPLY else 'unpacked')
 # written in place: Chrome may have this very folder loaded, so it must never be gone, not even for a moment
 for d, _, fs in os.walk(unpacked):
     for f in fs:
@@ -75,6 +93,9 @@ for name, data in files.items():
     path = os.path.join(unpacked, name)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if not os.path.exists(path) or open(path, 'rb').read() != data: open(path, 'wb').write(data)
+if APPLY:
+    print(f'{manifest["name"]} {manifest["version"]} with filling in: {len(files)} files: {os.path.normpath(unpacked)}')
+    sys.exit()
 texts = os.path.join(OUT, 'store')
 os.makedirs(texts, exist_ok=True)
 for name in ('LISTING.md', 'PRIVACY-ANSWERS.md', 'OWNER-STEPS.md', 'privacy-page.html'):

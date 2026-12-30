@@ -212,7 +212,7 @@ async function setUpResume() {
     paint();
   });
   $('mine-remove').addEventListener('click', async () => {
-    await chrome.storage.local.clear();
+    await chrome.storage.local.remove(['remember', 'resume']);
     await paint(true);
     $('mine-switch').focus();
   });

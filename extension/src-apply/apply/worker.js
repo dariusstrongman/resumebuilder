@@ -1,0 +1,132 @@
+import { SITES, siteOf } from './sites.js';
+
+// Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
+// script in that one tab. See HANDOVER-DASHBOARD.md.
+const HOME = 'https://www.atshack.com';
+const KEEP_MS = 2 * 60 * 60 * 1000;
+const FILE_MAX = 5 * 1024 * 1024;
+const TYPES = { 'application/pdf': /\.pdf$/i, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': /\.docx$/i };
+const PROFILE = ['firstName', 'lastName', 'email', 'phone', 'city', 'state', 'country', 'linkedin', 'github', 'website'];
+const key = (tabId) => 'apply:' + tabId;
+
+let line = Promise.resolve();
+const inTurn = (work) => { const run = line.then(work, work); line = run.catch(() => {}); return run; };
+
+const words = (value, most, least = 1) => typeof value === 'string' && value.trim().length >= least && value.length <= most;
+function file(value) {
+  if (!value || typeof value !== 'object' || !words(value.name, 150) || !TYPES[value.type]?.test(value.name) || typeof value.base64 !== 'string') return null;
+  if (!value.base64 || value.base64.length > FILE_MAX * 4 / 3 + 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value.base64)) return null;
+  return { name: value.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-'), type: value.type, base64: value.base64 };
+}
+
+async function start(raw) {
+  if (!raw || typeof raw !== 'object' || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(raw.id || '') || !words(raw.title, 200) || !words(raw.company, 200)) return { ok: false, reason: 'fields' };
+  if (!words(raw.url, 2000)) return { ok: false, reason: 'link' };
+  const resume = file(raw.resume);
+  if (!resume || !words(raw.resumeText, 50000, 50)) return { ok: false, reason: 'resume' };
+  const site = siteOf(raw.url);
+  if (!site) return { ok: false, reason: /^https:/.test(raw.url) ? 'site' : 'link' };
+  const profile = Object.fromEntries(PROFILE.filter((name) => words(raw.profile?.[name], 200)).map((name) => [name, raw.profile[name].trim()]));
+  const entry = { id: raw.id, site, title: raw.title.trim(), company: raw.company.trim(), resume, letter: file(raw.letter), text: raw.resumeText, profile, at: Date.now(), state: 'open' };
+  if (await chrome.permissions.contains({ origins: [site.origin] })) {
+    const opened = await open(entry);
+    return opened ? { ok: true, id: entry.id, site: site.id, step: 'opened' } : { ok: false, reason: 'resume' };
+  }
+  // the first job on this system: say what happens, then ask Chrome. Chrome only shows that question after a click in our own window
+  try { await chrome.storage.session.set({ 'apply:ask': entry }); } catch (_) { return { ok: false, reason: 'resume' }; }
+  await chrome.windows.create({ url: 'apply/ask.html', type: 'popup', width: 460, height: 640 });
+  return { ok: true, id: entry.id, site: site.id, step: 'ask' };
+}
+
+async function open(entry) {
+  const tab = await chrome.tabs.create({ url: 'about:blank', active: true });
+  try {
+    await chrome.storage.session.set({ [key(tab.id)]: entry });
+  } catch (_) {   // the browser's memory for this is full: older applications make room once
+    await dropOld(0);
+    try { await chrome.storage.session.set({ [key(tab.id)]: entry }); } catch (_) { await chrome.tabs.remove(tab.id); return false; }
+  }
+  await chrome.alarms.create(key(tab.id), { delayInMinutes: KEEP_MS / 60000 });
+  await chrome.tabs.update(tab.id, { url: entry.site.form });
+  return true;
+}
+
+async function dropOld(most = KEEP_MS) {
+  const kept = await chrome.storage.session.get(null);
+  const old = Object.keys(kept).filter((name) => /^apply:/.test(name) && Date.now() - kept[name].at >= most);
+  if (old.length) await chrome.storage.session.remove(old);
+}
+const entryOf = async (tabId) => { const entry = (await chrome.storage.session.get(key(tabId)))[key(tabId)]; return entry && Date.now() - entry.at < KEEP_MS ? entry : null; };
+const change = async (tabId, more) => { const entry = await entryOf(tabId); if (entry) await chrome.storage.session.set({ [key(tabId)]: { ...entry, ...more } }); return !!entry; };
+
+// ---- from our own site only. Chrome lets no other address in (externally_connectable), and this checks again ----
+const outside = {
+  'apply.hello': () => ({ ok: true, v: 1, sites: SITES.map((site) => site.id) }),
+  'apply.start': (message) => inTurn(() => start(message.application)),
+  'apply.results': async () => ({ ok: true, results: (await chrome.storage.local.get('applySent')).applySent || [] }),
+  'apply.saved': (message) => inTurn(async () => {
+    const ids = Array.isArray(message.ids) ? message.ids : [];
+    const { applySent = [] } = await chrome.storage.local.get('applySent');
+    await chrome.storage.local.set({ applySent: applySent.filter((each) => !ids.includes(each.id)) });
+    return { ok: true };
+  })
+};
+chrome.runtime.onMessageExternal.addListener((message, sender, reply) => {
+  const url = URL.canParse(sender.url || '') ? new URL(sender.url) : null;
+  const ours = sender.origin === HOME && url?.origin === HOME && /^\/account(\.html)?(\/|$)/.test(url.pathname) && sender.tab && sender.frameId === 0 && !sender.id;
+  if (!ours || !Object.hasOwn(outside, message?.type)) return false;
+  if (message.v !== 1) { reply({ ok: false, reason: 'version' }); return false; }
+  Promise.resolve(outside[message.type](message, sender)).then(reply, () => reply({ ok: false, reason: 'fields' }));
+  return true;
+});
+
+// ---- from our own window and our own script in the application tab ----
+const fromTab = async (sender) => {
+  if (!sender.tab || sender.frameId !== 0) return null;
+  const entry = await entryOf(sender.tab.id);
+  return entry && new URL(sender.url).hostname === entry.site.host ? entry : null;
+};
+const isAsk = (sender) => sender.url === chrome.runtime.getURL('apply/ask.html');
+const inside = {
+  'apply.ask': async (_, sender) => { if (!isAsk(sender)) return null; const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask'); return entry ? { title: entry.title, company: entry.company, site: entry.site, file: entry.resume.name, letter: entry.letter?.name || '' } : null; },
+  'apply.answer': (message, sender) => isAsk(sender) && inTurn(async () => {
+    const { 'apply:ask': entry } = await chrome.storage.session.get('apply:ask');
+    await chrome.storage.session.remove('apply:ask');
+    if (!entry) return { ok: false };
+    if (message.plain) { await chrome.tabs.create({ url: entry.site.form }); return { ok: true }; }   // "Just open the page"
+    return { ok: await chrome.permissions.contains({ origins: [entry.site.origin] }) && await open(entry) };
+  }),
+  'apply.claim': async (_, sender) => {
+    const entry = await fromTab(sender);
+    if (!entry) return null;
+    const here = siteOf(sender.url)?.key === entry.site.key;
+    const { title, company, state } = entry;
+    // the details only go to the page of this very job
+    return here && state !== 'pressed' ? { title, company, state, here, text: entry.text, profile: entry.profile, resume: entry.resume, letter: entry.letter } : { title, company, state, here };
+  },
+  'apply.pressed': async (_, sender) => (await fromTab(sender)) && change(sender.tab.id, { state: 'pressed' }),
+  'apply.notyet': async (_, sender) => (await fromTab(sender)) && change(sender.tab.id, { state: 'open' }),
+  'apply.sent': (_, sender) => inTurn(async () => {
+    const entry = await fromTab(sender);
+    if (!entry) return { ok: false };
+    const { applySent = [] } = await chrome.storage.local.get('applySent');
+    await chrome.storage.local.set({ applySent: [...applySent.filter((each) => each.id !== entry.id), { id: entry.id, answer: 'sent', at: Date.now() }].slice(-200) });
+    await chrome.storage.session.remove(key(sender.tab.id));
+    return { ok: true };
+  })
+};
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (sender.id !== chrome.runtime.id || !Object.hasOwn(inside, message?.type)) return false;
+  Promise.resolve(inside[message.type](message, sender)).then((value) => reply(value ?? null), () => reply(null));
+  return true;
+});
+
+// Our script goes into a page only when that tab holds an application the person started, and only on that system.
+chrome.tabs.onUpdated.addListener(async (tabId, info) => {
+  if (info.status !== 'complete') return;
+  const entry = await entryOf(tabId);
+  if (!entry) return;
+  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', 'apply/fill.js', 'apply/panel.js'] }).catch(() => {});
+});
+chrome.tabs.onRemoved.addListener((tabId) => { chrome.storage.session.remove(key(tabId)); chrome.alarms.clear(key(tabId)); });
+chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name.startsWith('apply:')) dropOld(); });

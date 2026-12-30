@@ -1,0 +1,345 @@
+// Fills in an application form with what we know for sure, and lists the rest for the person.
+// It works from a short list of questions it may answer. Everything else stays empty, whatever it says.
+// It has no way to send the form: it never clicks a button or a link, never presses a key, and while it works a send is stopped.
+globalThis.applyFill = (() => {
+  const { STATES, MONTHS } = applyPerson;
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const oneLine = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+  const norm = (value) => oneLine(value).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\((required|optional)\)|[*\u2731:?!.()"]|\brequired$/g, ' ').replace(/\s+/g, ' ').trim();
+  const same = (a, b) => norm(a) === norm(b) && !!norm(a);
+  const seen = (el) => !!el && el.isConnected && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true }));
+
+  // ---- never ours to answer. Looked for in the question, the name in the code and the heading above it ----
+  const NEVER = [
+    ['Your signature', /signature|\bsign (here|below|your)|initials|certif(y|ication that)|today'?s date|attest|electronic(ally)? sign/i],
+    ['Work permit or visa', /sponsor|\bvisa\b|work(ing)? (permit|authori[sz]|eligib|status)|authori[sz](ed|ation)|legally|lawful|citizen|right to work|eligible to work|immigration|\bh-?1b\b|green card|permanent resident|nationality/i],
+    ['Disability', /disab|accommodat|impairment|adjustments? we can/i],
+    ['Military service', /veteran|military|armed forces|national guard|reservist/i],
+    ['Race or ethnicity', /\brac(e|ial)\b|ethnic|hispanic|latin[oax]|indigenous|tribal/i],
+    ['Gender or identity', /gender|\bsex\b|sexual|pronoun|transgender|lgbt|\bqueer\b|\bhe\/him|\bself[- ]identif|\beeo|equal (employment|opportunity)|voluntary|demographic|diversity|religio|marital|pregnan/i],
+    ['Your age', /\bage\b|birth|\b(at least|over|under) \d\d|\b\d\d (years )?(of age|or older|years old)|\bminor\b/i],
+    ['Criminal record', /convict|criminal|felon|misdemeanor|background check|arrest|\bcrime|pending charges|probation/i],
+    ['Pay', /salar|compensation|\bpay\b|wage|hourly|remuneration|\bctc\b|rate expect|expected rate|desired (rate|pay)|bonus|\bote\b/i],
+    ['Private number', /social security|\bssn\b|driver'?s licen|passport|national id|tax id|bank/i],
+    ['Your consent', /consent|\bagree|acknowledg|privacy|\bterms\b|polic(y|ies)|i understand|i confirm|gdpr|opt[- ]?in|text messages|\bsms\b|marketing|talent (community|pool|network)|future (job|opportunit)|contact me/i],
+    ['Health', /vaccin|covid|drug (test|screen)|medical|health condition/i]
+  ];
+
+  // ---- the only questions we answer. The whole question has to match ----
+  const NOW = "(?:current|present)", LAST = "(?:most recent|last|latest|previous)";
+  const ORG = '(?:company|employer|organi[sz]ation|workplace)(?: name)?', JOB = '(?:job )?(?:title|role|position)';
+  const ASK = '(?:please )?(?:provide |enter |share |include |list |add )?(?:the name of |a link to |link to )?(?:what is |what\'s )?(?:the name of )?(?:your )?';
+  const all = (body) => new RegExp('^' + ASK + '(?:' + body + ')$', 'i');
+  const WORDS = [
+    ['first', all('first name|given name|forename')],
+    ['last', all('last name|family name|surname')],
+    ['full', all('full name|name|first and last name|first & last name')],
+    ['email', all('e-?mail(?: address| id)?|personal e-?mail(?: address)?|contact e-?mail')],
+    ['emailAgain', /^(confirm|re-?enter|repeat|verify)( your)? e-?mail( address)?$/i],
+    ['phone', all('(?:mobile |cell |tele|contact |primary |home )?phone(?: number| no)?|mobile(?: number)?|contact number')],
+    ['cityLine', all('(?:current )?location(?: city,? state| city)?|(?:current )?city,? (?:and |& |\\/ ?)?state(?: of residence)?|current city')],
+    ['cityLine', /^what city or region are you currently (located|based|living) in$/i],
+    ['cityLine', /^(where|what city( and state)?) (do|are) you (currently |presently )?(live|living|located|based|reside|residing)( in)?$/i],
+    ['city', all('city|city of residence')],
+    ['state', /^(in )?(which|what) (us |u s )?state (do|are) you (currently )?(live|living|located|based|reside|residing)( in)?$/i],
+    ['state', all('state|state ?\\/ ?province|state or province|state of residence')],
+    ['country', all('(?:current )?country(?: of residence)?|country\\/region')],
+    ['country', /^(in )?(which|what) country (do|are) you (currently )?(live|living|located|based|reside|residing)( in)?$/i],
+    ['linkedin', all('linked ?in(?: profile)?(?: ?\\/? ?(?:url|link|page|address|profile))*')],
+    ['linkedin', /^please (post|share|provide|add|include|paste|enter) (a |the )?(link|url) to your linked ?in( profile| page)?( here| below)?$/i],
+    ['github', all('git ?hub(?: profile| account)?(?: ?\\/? ?(?:url|link|page|address|profile))*')],
+    ['website', all('(?:personal |other |your )?(?:web ?site|web site|site|blog)(?: (?:url|link|address))*|personal url')],
+    ['companyNow', all(`${NOW} ${ORG}`)],
+    ['companyLast', all(`(?:${NOW} ?(?:or|\\/|,)? ?${LAST}|${LAST}|${LAST} ?(?:or|\\/) ?${NOW}) ${ORG}`)],
+    ['titleNow', all(`${NOW} ${JOB}`)],
+    ['titleLast', all(`(?:${NOW} ?(?:or|\\/|,)? ?${LAST}|${LAST}|${LAST} ?(?:or|\\/) ?${NOW}) ${JOB}`)],
+    ['highest', /^(education )?(what is (the|your) )?highest (level of |degree of )?(education|degree)( level)?( you have)?( completed| achieved| obtained| attained| earned)?$/i],
+    ['school1', /^(what|which) (university|college|school|college or university) did you (last )?attend$/i],
+    ['major', all('major|major field of study|field of study|what was your major(?: field of study)?|course of study')]
+  ];
+  const SCHOOL = [['school', all('school|school name|university|college|school or university|institution')], ['degree', all('degree|degree type')], ['major', all('discipline|major|field of study')],
+    ['schoolEndMonth', /^(end date month|graduation month)$/i], ['schoolEndYear', /^(end date year|graduation year|year of graduation)$/i]];
+  const WORK = [['jobCompany', all(ORG)], ['jobTitle', all(JOB)], ['jobStartMonth', /^start date month$/i], ['jobStartYear', /^start date year$/i], ['jobEndMonth', /^end date month$/i], ['jobEndYear', /^end date year$/i]];
+
+  // ---- reading the form ----
+  const HEADING = 'h1,h2,h3,h4,h5,legend.section,.education--header,.employment--header,[data-automation-id$="Section"] h3';
+  function questionOf(el) {
+    const box = el.closest('.application-question');   // Lever: the question is in its own box
+    const own = box?.querySelector('.application-label');
+    if (own) return oneLine((own.querySelector('.text') || own).textContent);
+    if (el.type === 'file') {
+      const group = el.closest('[role="group"][aria-labelledby]');
+      const name = group && document.getElementById(group.getAttribute('aria-labelledby'));
+      if (name) return oneLine(name.textContent);
+    }
+    if (el.type === 'checkbox' || el.type === 'radio') {
+      const set = el.closest('fieldset,[role="group"],[role="radiogroup"]');
+      const name = set?.querySelector('legend') || document.getElementById(set?.getAttribute('aria-labelledby') || '-');
+      if (name) return oneLine(name.textContent);
+    }
+    const root = el.getRootNode();
+    const ids = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean).map((id) => root.getElementById?.(id)).filter(Boolean);
+    const label = (el.id && root.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || (ids.length ? { textContent: ids.map((each) => each.textContent).join(' ') } : null);
+    if (label) return oneLine(label.textContent);
+    const around = el.closest('label');
+    if (around) { const copy = around.cloneNode(true); copy.querySelectorAll('input,select,textarea,button').forEach((each) => each.remove()); return oneLine(copy.textContent); }
+    return oneLine(el.getAttribute('aria-label') || '');
+  }
+  const isPick = (el) => el.getAttribute('role') === 'combobox' && el.tagName === 'INPUT';
+
+  function collect(form) {
+    const items = [];
+    const groups = new Map();
+    let section = '', home = null;
+    for (const el of form.querySelectorAll(HEADING + ',input,select,textarea')) {
+      if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) { section = oneLine(el.textContent).slice(0, 160); home = el.closest('[class*="education--container"],[class*="employment--container"]'); continue; }
+      if (home && !home.contains(el)) { home = null; section = ''; }   // the school block ends, the company's own questions go on
+      const type = el.type;
+      if (/^(hidden|submit|button|image|reset|search|password)$/.test(type) || el.getAttribute('aria-hidden') === 'true' || el.disabled || el.readOnly) continue;
+      if (type !== 'file' && type !== 'checkbox' && type !== 'radio' && !isPick(el) && !seen(el)) continue;
+      const ask = questionOf(el);
+      if (type === 'checkbox' || type === 'radio') {
+        const key = el.name || ask || el.id;
+        if (groups.has(key)) { groups.get(key).all.push(el); continue; }
+        groups.set(key, { el, all: [el], kind: 'choice', ask, section, name: el.name || el.id });
+        items.push(groups.get(key));
+        continue;
+      }
+      items.push({ el, kind: type === 'file' ? 'file' : isPick(el) ? 'pick' : el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'long' : 'text', ask, section, name: el.name || el.id });
+    }
+    for (const item of items) {
+      const box = item.el.closest('.application-question,fieldset,[role="group"],.field-wrapper');
+      item.required = item.el.required || item.el.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$/.test(item.ask) || box?.getAttribute('aria-required') === 'true' ||
+        !!item.el.parentElement?.closest('.required-field');
+      item.label = oneLine(item.ask.replace(/\s*[*\u2731]\s*$/, ''));
+    }
+    return items;
+  }
+
+  function decide(item) {
+    const context = [item.ask, item.name.replace(/[[\]_-]+/g, ' '), item.kind === 'file' ? '' : item.section].join(' | ');
+    // the site's own part headings are plain, such as "Links". A heading that names a private subject takes everything under it
+    const never = NEVER.find(([, pattern]) => pattern.test(context));
+    if (never) return { never: never[0] };
+    // "LinkedIn Profile (please write N/A if you do not have one)": the note in brackets is not part of the question
+    const ask = norm(item.ask.replace(/\((?:please|if|n\/a|optional|e\.?g)[^)]*\)/gi, ' '));
+    if (item.kind === 'file') {
+      if (/^(attach )?(your )?(resume|cv|resume ?\/ ?cv|cv ?\/ ?resume|resume or cv)$/.test(ask)) return { key: 'resumeFile' };
+      if (/^(attach )?(your )?(cover letter|letter of interest)$/.test(ask)) return { key: 'letterFile' };
+      return {};
+    }
+    if (item.kind === 'choice') return {};
+    if (/reference|emergency|referr|supervisor|manager|spouse|parent|guardian|relative|next of kin/i.test(item.section)) return {};   // someone else's name and phone
+    const inSchool = /^education/i.test(item.section), inWork = /^(employment|work (experience|history)|experience)/i.test(item.section);
+    const number = +(item.name.match(/-(\d+)$/)?.[1] || 0);
+    // the code can name another site than the question does ("Other website", saved as Stack Overflow)
+    const slot = item.name.match(/^urls\[(.+)\]$/)?.[1];
+    if (slot && !WORDS.some(([key, pattern]) => /^(linkedin|github|website)$/.test(key) && pattern.test(norm(slot))) && !/^other$/i.test(slot.trim())) return {};
+    const hit = (inSchool ? SCHOOL : inWork ? WORK : WORDS).find(([, pattern]) => pattern.test(ask));
+    if (hit) return { key: hit[0], number };
+    if (item.kind === 'long' || /^(why|how|what|describe|tell|please (describe|explain|tell)|explain|share|in \d+)/i.test(ask) && item.kind === 'text') return { open: item.kind === 'long' };
+    return {};
+  }
+
+  // ---- what goes in ----
+  const DEGREES = {
+    phd: /^(ph ?d|doctor of philosophy( ph ?d)?|doctorate|doctoral degree|doctorate degree)$/, md: /^(m ?d|doctor of medicine( m ?d)?)$/, jd: /^(j ?d|juris doctor( j ?d)?)$/,
+    mba: /^(mba|m ?b ?a|master of business administration( m ?b ?a)?)$/, master: /^(masters?|master's|masters? degree|master's degree)$/,
+    bachelor: /^(bachelors?|bachelor's|bachelors? degree|bachelor's degree)$/, associate: /^(associates?|associate's|associates? degree|associate's degree)$/,
+    highschool: /^(high school|high school diploma|high school graduate|high school diploma or (ged|equivalent)|high school or equivalent)$/
+  };
+  const RANK = ['highschool', 'associate', 'bachelor', 'master', 'mba', 'md', 'jd', 'phd'];
+  const text = (value) => value ? { text: String(value), test: (option) => same(option, value) } : null;
+  const degreeOf = (kind) => kind ? { test: (option) => DEGREES[kind].test(norm(option).replace(/-/g, ' ')) } : null;
+
+  function valueOf(key, number, me, item) {
+    const now = me.jobs.filter((job) => job.current);
+    const school = me.schools[number], job = me.jobs[number];
+    switch (key) {
+      case 'first': return text(me.first);
+      case 'last': return text(me.last);
+      case 'full': return text(me.full);
+      case 'email': case 'emailAgain': return text(me.email);
+      case 'phone': return text(me.phone);
+      case 'city': return text(me.city);
+      case 'cityLine': return me.city && me.state ? { text: `${me.city}, ${me.state}`, test: isMyCity(me) } : null;
+      case 'state': return me.state ? { text: me.state, test: (option) => same(option, me.state) || same(option, me.stateName) } : null;
+      case 'country': return me.country === 'US' ? { text: 'United States', test: (option) => /^(united states( of america)?|usa?|u s a?)( \+1)?$/.test(norm(option)) } : null;
+      case 'linkedin': return text(me.linkedin);
+      case 'github': return text(me.github);
+      case 'website': return text(me.website);
+      case 'companyNow': return now.length === 1 ? text(now[0].company) : null;
+      case 'titleNow': return now.length === 1 ? text(now[0].title) : null;
+      case 'companyLast': return now.length > 1 ? null : text(me.jobs[0]?.company);
+      case 'titleLast': return now.length > 1 ? null : text(me.jobs[0]?.title);
+      case 'highest': {
+        const done = me.schools.filter((each) => each.kind && !each.open);
+        if (!done.length || me.schools.some((each) => !each.kind)) return null;
+        const top = done.sort((a, b) => RANK.indexOf(b.kind) - RANK.indexOf(a.kind))[0].kind;
+        return item.kind === 'text' || item.kind === 'long' ? null : { test: (option) => DEGREES[top].test(norm(option)), also: top === 'mba' ? (option) => DEGREES.master.test(norm(option)) : null };
+      }
+      case 'major': return number || me.schools.filter((each) => each.field).length === 1 || /^education/i.test(item.section) ? text((school?.field ? school : /^education/i.test(item.section) ? null : me.schools.find((each) => each.field))?.field) : null;
+      case 'school1': return me.schools.length === 1 ? text(me.schools[0].school) : null;
+      case 'school': return text(school?.school);
+      case 'degree': return degreeOf(school?.kind);
+      case 'schoolEndMonth': return school?.end?.month && !school.open ? text(MONTHS[school.end.month - 1]) : null;
+      case 'schoolEndYear': return school?.end && !school.open ? text(school.end.year) : null;
+      case 'jobCompany': return text(job?.company);
+      case 'jobTitle': return text(job?.title);
+      case 'jobStartMonth': return job?.start?.month ? text(MONTHS[job.start.month - 1]) : null;
+      case 'jobStartYear': return text(job?.start?.year);
+      case 'jobEndMonth': return job?.end?.month ? text(MONTHS[job.end.month - 1]) : null;
+      case 'jobEndYear': return text(job?.end?.year);
+    }
+    return null;
+  }
+  // "Tacoma, Washington, United States", "Tacoma, WA, USA", "Tacoma, Pierce County, WA"
+  const isMyCity = (me) => (option) => {
+    const parts = oneLine(option).split(/\s*,\s*/).map(norm);
+    if (parts[0] !== norm(me.city) || parts.length < 2) return false;
+    const rest = parts.slice(1).filter((part) => !/ (county|parish)$/.test(part) && !/^(united states( of america)?|usa?)$/.test(part));
+    return rest.length === 1 && (rest[0] === norm(me.state) || rest[0] === norm(me.stateName));
+  };
+
+  // ---- the only four ways it touches the page ----
+  const send = (el, ...types) => types.forEach((type) => el.dispatchEvent(new Event(type, { bubbles: true })));
+  function put(el, value) {   // as typing does, also where a page's own code holds the value
+    const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement;
+    Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, value);
+    send(el, 'input', 'change');
+  }
+  function press(el) {   // a list or one of its options, never a button or a link
+    const area = el.closest('.select__control,[role="option"],.dropdown-results > *');
+    if (!area || el.closest('button,a,input[type="submit"]')) return false;
+    for (const type of ['mousedown', 'mouseup', 'click']) area.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, view: window }));
+    return true;
+  }
+  function attach(el, file) {
+    const bytes = Uint8Array.from(atob(file.base64), (char) => char.charCodeAt(0));
+    const box = new DataTransfer();
+    box.items.add(new File([bytes], file.name, { type: file.type }));
+    el.files = box.files;
+    send(el, 'input', 'change');
+  }
+  async function until(test, ms, step = 60) {
+    for (const end = Date.now() + ms; Date.now() < end; await wait(step)) { const value = test(); if (value) return value; }
+    return test();
+  }
+
+  const pickShell = (el) => el.closest('.select-shell') || el.closest('.select__container') || el.parentElement;
+  const picked = (el) => oneLine(pickShell(el)?.querySelector('.select__single-value')?.textContent);
+  async function choose(el, want, remote) {
+    if (picked(el)) return want.test(picked(el));
+    const shell = pickShell(el);
+    const control = shell?.querySelector('.select__control');
+    if (!control) return false;
+    const options = () => [...(shell.querySelectorAll('[role="option"]').length ? shell : document).querySelectorAll(`[id^="react-select-${CSS.escape(el.id)}-option"],.select__option`)].filter((option) => shell.contains(option) || option.id.startsWith(`react-select-${el.id}-option`));
+    if (el.getAttribute('aria-expanded') !== 'true') press(control);
+    await wait(40);
+    let list = options();
+    let hits = list.filter((option) => want.test(oneLine(option.textContent)));
+    if (!hits.length && want.text && (remote || list.length > 60 || !list.length)) {
+      put(el, remote || want.text);
+      hits = await until(() => { const now = options().filter((option) => want.test(oneLine(option.textContent))); return now.length ? now : null; }, 4000) || [];
+    }
+    if (!hits.length && want.also) hits = list.filter((option) => want.also(oneLine(option.textContent)));
+    if (new Set(hits.map((option) => norm(option.textContent))).size === 1) press(hits[0]);
+    await until(() => picked(el), 600);
+    if (picked(el) && want.test(picked(el))) return true;
+    if (picked(el) && want.also?.(picked(el))) return true;
+    if (el.value) put(el, '');
+    if (el.getAttribute('aria-expanded') === 'true') press(control);
+    el.blur();
+    return false;
+  }
+
+  // What a person did themselves is never changed.
+  const theirs = new WeakSet();
+  for (const type of ['input', 'change']) document.addEventListener(type, (event) => { if (event.isTrusted && event.target?.nodeType === 1) theirs.add(event.target); }, true);
+
+  const valueNow = (item) => item.kind === 'pick' ? picked(item.el) : item.kind === 'select' ? oneLine(item.el.selectedOptions[0]?.value ? item.el.selectedOptions[0].textContent : '') :
+    item.kind === 'choice' ? item.all.filter((el) => el.checked).map((el) => oneLine(el.closest('label')?.textContent || el.value)).join(', ') : item.kind === 'file' ? [...item.el.files].map((file) => file.name).join(', ') : item.el.value.trim();
+  const digits = (value) => value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+
+  async function fillOne(item, want, key, me) {
+    const { el } = item;
+    if (item.kind === 'pick') return choose(el, want, key === 'cityLine' ? me.city : key === 'school' ? want.text : '');
+    if (item.kind === 'select') {
+      const options = [...el.options].filter((option) => option.value && !option.disabled);
+      let hits = options.filter((option) => want.test(oneLine(option.textContent)));
+      if (!hits.length && want.also) hits = options.filter((option) => want.also(oneLine(option.textContent)));
+      if (hits.length !== 1) return false;
+      put(el, hits[0].value);
+      return el.value === hits[0].value;
+    }
+    if (!want.text || (el.maxLength > 0 && want.text.length > el.maxLength)) return false;
+    if (el.type === 'number' && !/^\d+$/.test(want.text)) return false;
+    put(el, want.text);
+    const menu = key === 'cityLine' && el.closest('.application-field')?.querySelector('.dropdown-results');
+    if (menu) {   // Lever offers places under the box; choosing one is what makes it count
+      const hits = await until(() => { const now = [...menu.children].filter((option) => want.test(oneLine(option.textContent))); return now.length ? now : null; }, 3000) || [];
+      if (hits.length === 1) { press(hits[0]); await wait(60); }
+    }
+    send(el, 'blur', 'focusout');
+    return check(item, want, key);
+  }
+  function check(item, want, key) {
+    const now = valueNow(item);
+    if (!now) return false;
+    return key === 'phone' ? digits(now) === digits(want.text) : want.test(now) || !!want.also?.(now);
+  }
+
+  async function run({ form, me, resume, letter }) {
+    const stop = (event) => { event.preventDefault(); event.stopImmediatePropagation(); };
+    window.addEventListener('submit', stop, true);
+    const report = { filled: [], left: [] };
+    try {
+      let items = collect(form);
+      // Files first: some forms read the resume themselves and write in the other fields
+      for (const [key, file] of [['resumeFile', resume], ['letterFile', letter]]) {
+        const slots = items.filter((item) => decide(item).key === key);
+        if (!file || slots.length !== 1 || theirs.has(slots[0].el) || slots[0].el.files.length) continue;
+        const [slot] = slots;
+        const accept = (slot.el.accept || '').toLowerCase();
+        if (accept && !accept.split(',').some((part) => file.name.toLowerCase().endsWith(part.trim()) || part.trim() === file.type)) continue;
+        const area = slot.el.closest('[role="group"],.application-question,.field-wrapper') || slot.el.parentElement;
+        attach(slot.el, file);
+        await until(() => slot.el.files?.[0]?.name === file.name || area.textContent.includes(file.name), 3000);
+        if ((slot.el.isConnected && slot.el.files?.[0]?.name === file.name) || area.textContent.includes(file.name)) { slot.sent = true; report.filled.push({ key, label: slot.label, value: file.name, el: area }); }
+        const busy = area.querySelector('.resume-upload-working');
+        if (busy) { await wait(300); await until(() => !seen(busy), 12000); await wait(300); }
+      }
+      const done = new Set(report.filled.map((each) => each.key));
+      items = collect(form);
+      const plan = [];
+      const used = new Set();   // a second "Phone" further down is usually someone else's
+      for (const item of items) {
+        const what = decide(item);
+        if (/^(first|last|full|email|phone|city|cityLine|state|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
+        if (done.has(what.key) && item.kind === 'file') continue;
+        const want = what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null;
+        const now = valueNow(item);
+        if (want && !theirs.has(item.el) && !(now && check(item, want, what.key))) {
+          const good = await fillOne(item, want, what.key, me).catch(() => false);
+          if (good) { plan.push({ item, want, key: what.key }); continue; }
+          if (item.kind !== 'pick' && item.kind !== 'select' && !theirs.has(item.el) && valueNow(item) === want.text) put(item.el, '');
+        } else if (want && now) { plan.push({ item, want, key: what.key }); continue; }
+        report.left.push({ label: item.label, why: what.never || '', open: !!what.open, required: item.required, el: item.el, item, byPage: !!valueNow(item) && !theirs.has(item.el) });
+      }
+      // read it all back once the page has settled: a field that did not keep its value is the person's
+      await wait(700);
+      for (const { item, want, key } of plan) {
+        if (item.el.isConnected && !check(item, want, key) && !theirs.has(item.el)) await fillOne(item, want, key, me).catch(() => false);
+        if (item.el.isConnected && check(item, want, key)) report.filled.push({ key, label: item.label, value: valueNow(item), el: item.el });
+        else report.left.push({ label: item.label, why: '', open: false, required: item.required, el: item.el, item });
+      }
+    } finally {
+      window.removeEventListener('submit', stop, true);
+    }
+    return report;
+  }
+
+  const formOf = () => [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
+    .sort((a, b) => b.querySelectorAll('input,select,textarea').length - a.querySelectorAll('input,select,textarea').length)[0] || null;
+  return { run, collect, decide, formOf, valueNow, norm, write: put };
+})();
