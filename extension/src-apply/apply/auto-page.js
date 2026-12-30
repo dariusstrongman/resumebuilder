@@ -56,6 +56,9 @@
   const seen = (el) => { const box = el.getBoundingClientRect(); return el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && box.height > 60 && box.width > 60 && box.top > -500; };
   const blocked = () => site.stop?.() || ([...document.querySelectorAll(WIDGET)].some((frame) => /challenge|bframe|turnstile|cloudflare|arkose/i.test(frame.src + frame.title) && seen(frame)) ? 'captcha' : null);
 
+  // the address names another job: a page can turn into one without loading again
+  const elsewhere = () => { const now = site.key?.(new URL(location.href)); return !!(job.key && now && now !== job.key); };
+
   if (job.mode === 'confirm') return confirm(Math.max(job.until, Date.now() + 1500));
 
   let over = false, sending = false, moves = false;   // over: this page's work is done, whoever ended it
@@ -86,6 +89,7 @@
       if ((form = applyFill.formOf())) break;
     }
     if (over || stopped) return;
+    if (elsewhere()) return needs('lost', 'The page went to another job.');
     if (!form) return needs('no-form', 'We could not find the form on this page.');
     await wait(500);
 
@@ -120,6 +124,7 @@
     if (strange.length) return needs('page-answer', 'The page holds an answer that is not ours.', strange);
     const block = blocked();
     if (block) return needs(block, BLOCK[block]);
+    if (elsewhere()) return needs('lost', 'The page went to another job.');
     if (site.done && !site.done(form)) return needs('page-error', site.refused?.() || 'The page is not happy with an answer.');
 
     // ---- a page of several: keep its answers, then "Next" ----
@@ -147,7 +152,7 @@
     if (!yes?.press) return stopHere('This one was not sent', yes?.why || 'Autopilot stopped.');
     sending = true;
     clearInterval(alive);
-    if (stopped || JSON.stringify(read()) !== JSON.stringify(plan) || openNow().length || !applySend.send(final, yes.token, yes.expiresAt)) {
+    if (stopped || JSON.stringify(read()) !== JSON.stringify(plan) || openNow().length || elsewhere() || blocked() || !applySend.send(final, yes.token, yes.expiresAt)) {
       stopHere('This one was not sent', name);
       return tell('auto.end', { end: 'notpressed', code: 'changed', why: 'Something changed on the page at the last moment, so we did not send it.' });
     }
