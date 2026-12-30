@@ -248,6 +248,7 @@
       for (var tries = 0; tries < 3; tries++) {
         var row = rowOf(id);
         if (!row) throw new Error('gone');
+        if (gone[id] && coming[id]) { row = await insert(gone[id]); delete gone[id]; delete coming[id]; delete notBack[id]; }      // undone while the line was down: it is not "deleted in another tab", it goes back first
         var patch = toPatch(row, changes, today());
         if (!Object.keys(patch).length) return row;
         // The live table has no clock of its own (checked 12-30), so every write brings a new stamp: without it an older tab would write over this one.
@@ -335,7 +336,7 @@
       return inTurn(id, async function () { var row = gone[id]; try { if (row) { await insert(row); delete gone[id]; } } catch (e) { notBack[id] = e; emit(); throw e; }      // it stays in the list with the reason, and closing the tab still asks
         if (coming[id] === mine) delete coming[id]; if (row) emit(); });
     };
-    s.reload = async function () { var got = await readAll(sb, uid); rows = got.filter(function (r) { return !gone[r.id]; });      // a reading that started before a delete still has the job
+    s.reload = async function () { var got = await readAll(sb, uid); rows = got.filter(function (r) { return !gone[r.id]; }).concat(rows.filter(function (r) { return gone[r.id] && coming[r.id]; }));      // a reading that started before a delete still has the job; one that is not back on the server yet stays in the list
       if (rows.length) columns = hasColumns(rows[0]); s.failed = false; emit(); };
 
     look();
