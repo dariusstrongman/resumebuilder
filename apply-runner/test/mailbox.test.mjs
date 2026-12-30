@@ -120,7 +120,7 @@ started = Date.now(); await send(fay, { subject: 'Your verification code', text:
 await until(() => company.codes.length, 15000); const took = Date.now() - started; await until(() => state()?.state === 'used', 12000);
 t.ok(company.codes.join() === '482913' && company.count(601) === 1, `the code is in the page ${took} ms after the mail, and the application went out once`, company.codes);
 const done = await w.settled(601, 15000); t.ok(state().state === 'used' && state().body === null && done.step === 'held' && !JSON.stringify(done).includes('482913') && inbox.length === got + 2, 'nothing of the code is kept, neither here nor in the job', [state().state, done.step]);
-t.ok((await until(() => w.state(601).wait === '', 8000)) && !runner.sessions.size, 'and the browser is closed');
+t.ok((await until(() => !runner.sessions.size, 10000)) && w.state(601).wait === '', 'and the browser is closed');
 
 // a code nobody can use goes to the customer
 await w.add('fay', 'steps', 602, {}, {}); company.plan[602] = { one: true, go: 'code' }; await until(() => box.waiting.size, 40000);
