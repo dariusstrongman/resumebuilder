@@ -5,15 +5,19 @@ export const PRIVATE_FACTS = ['gender', 'race', 'hispanic', 'veteran', 'disabili
 export const STANDING_WORDS = 'Tick this standard box for me on every application: that my information is true and complete. I see it each time before I press Send.';
 export const withDefaults = (facts) => ({ ...Object.fromEntries(PRIVATE_FACTS.map((id) => [id, 'decline'])), ...Object.fromEntries(Object.entries(facts || {}).filter(([, value]) => value !== '' && value !== null && value !== undefined)) });
 
-// "what I said is true", and nothing else. Not a fact about them ("I have the correct license"), no consent, and no "I have read the notice": that is only true
-// for a notice they had in front of them, so a privacy box is theirs to tick every time
-const SAY = /\b(certif(y|ies)|confirm|declare|attest|acknowledge|affirm)\b/i, WHAT = /\b(information|answers|statements|application|details|responses)\b/i, SO = /\b(true|accurate|correct|truthful)\b/i;
-const NOTICE = /privacy|data protection|personal data|\bnotice\b|\bpolicy\b|\bterms\b/i, MORE = /\b(consent|agree|accept|permission|allow)\b/i, FACT = /\bI (am|can|have (?!(read|reviewed|provided|given|submitted|supplied|entered|made)\b)|will|possess|hold|meet)\b/i;
-// Anything here, in the box's own text, and the person reads and ticks it themselves
-const HEAVY = /arbitrat|waiv|class action|jury|release|background|investigat|credit (report|check)|consumer report|drug|alcohol|polygraph|medical|examination|non-?compet|non-?solicit|confidential|indemnif|liab(le|ility)|at-?will|terminat|dismiss|perjury|penalt|prosecut|legal(ly)? (binding|action)|sign(ed|ature|ing)\b|\bsms\b|text messag|phone calls?|marketing|newsletter|talent (pool|community)|future (opportunit|opening|position|role)|share (my|your)|third part|contact (my|your)|(former|previous|current) employer|reference|authori[sz]e|only applicant|myself|personally (complet|fill|wrot)|without (the )?(help|assistance|use)|artificial|\bAI\b|\bbots?\b|automat|salary|relocat/i;
+// "what I said is true", and nothing else. The WHOLE text has to be such a sentence: a list of bad words would always miss one ("... and I live within 30 miles"),
+// and that would be a statement to an employer that the person never made. A wording this does not know is one tap for the person
+const V = '(?:certify|confirm|declare|attest|acknowledge|affirm)', W = '(?:information|answers|statements|application|details|responses)', S = '(?:true|accurate|correct|complete|truthful)';
+const ONLY = new RegExp(`^(?:by (?:checking|ticking|selecting) this box,? )?i (?:hereby )?${V}(?: and ${V})? (?:that )?(?:(?:all|any|of|the|my|this|these|above|foregoing) )*(?:${W})(?:(?:,| and|,? or) (?:my )?${W})*` +
+  `(?: (?:that )?(?:i have |i've |i )?(?:provided|given|submitted|supplied|entered|made|contained|stated)(?: by me)?)?(?: (?:in|on|with|within|above|here|herein)(?: (?:this|my|the))?(?: (?:job|employment|online))?(?: (?:application|form|resume))?)?` +
+  `,? (?:is|are) ${S}(?:(?:,| and|, and) ${S})*(?: to the best of my knowledge(?: and belief)?)?$`, 'i');
+const flat = (text) => String(text || '').replace(/[*\u2022]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.!]$/, '');
+// a short name above the box ("Certification") may stand there, but no name that speaks of anything else
+const NAME = /^[\w ]{1,40}$/, OTHER = /\b(i|my|me|you|your|consent|agree)\b|arbitrat|waiv|release|background|privacy|policy|terms|notice|signature|authori[sz]|marketing/i;
 export function standard({ kind, text, ask }) {
-  const all = `${ask}\n${text}`;
-  return kind === 'tick' && all.length <= 1500 && !HEAVY.test(all) && !MORE.test(all) && !FACT.test(all) && !NOTICE.test(all) && SAY.test(all) && WHAT.test(all) && SO.test(all);
+  const box = flat(text), name = flat(ask);
+  if (kind !== 'tick' || box.length > 400 || name.length > 400 || !ONLY.test(box)) return false;
+  return !name || name === box || ONLY.test(name) || (NAME.test(name) && !OTHER.test(name));
 }
 // only under our own words, letter for letter. Anything else is no yes
 export const standingOf = (raw, now = Date.now()) => raw && raw.words === STANDING_WORDS ? { on: true, words: STANDING_WORDS, at: now } : { on: false, at: now };
