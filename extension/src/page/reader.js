@@ -6,7 +6,7 @@ globalThis.jobReader = (() => {
     'SELECT', 'TEXTAREA', 'NAV', 'FOOTER', 'DIALOG', 'IMG', 'PICTURE', 'HEAD', 'TAILOR-BUTTON', 'TAILOR-NOTE']);
   const PARAGRAPH = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'DL', 'TABLE', 'SECTION', 'ARTICLE', 'BLOCKQUOTE', 'PRE', 'HR']);
   const LINE = new Set(['DIV', 'LI', 'TR', 'DT', 'DD', 'MAIN', 'HEADER', 'ASIDE', 'FORM', 'FIGURE', 'FIGCAPTION', 'ADDRESS', 'DETAILS', 'SUMMARY']);
-  const MAX_NODES = 40000;
+  const MAX_NODES = 250000;   // a list of hundreds of jobs can be 60,000 on its own
 
   const tidy = (value) => String(value ?? '').replace(/[\u200b\ufeff\u00ad]/g, '').replace(/[^\S\n]+/g, ' ').trim();
   const oneLine = (value) => tidy(value).replace(/\s+/g, ' ');
@@ -331,7 +331,9 @@ globalThis.jobReader = (() => {
       return total;
     };
     measure(document.body);
-    let box = document.body;
+    // a page that marks its one main part, with a posting in it, saves the search through a menu or list that is bigger than the job
+    const mains = [...document.querySelectorAll('main,[role="main"]')].filter((el) => size.get(el) >= 600);
+    let box = mains.length === 1 && signsIn(mains[0].textContent) >= 3 ? mains[0] : document.body;
     for (;;) {
       const next = [...(box.shadowRoot || box).children].sort((a, b) => (size.get(b) || 0) - (size.get(a) || 0))[0];
       const share = next ? (size.get(next) || 0) / (size.get(box) || 1) : 0;
@@ -483,17 +485,29 @@ globalThis.jobReader = (() => {
     const own = site && fromBoard(site);
     const data = structured();
     const allowed = !site?.path || site.path.test(location.pathname);
-    let page = own ? null : fromPageUnlessList(site);
-    if (!own && allowed && !page?.title) page = fromPanel(site) || page;
+    // walking a whole big page is the slow part, so it only happens when the data and the board's layout don't settle it
+    let guess;
+    const getPage = () => {
+      if (guess === undefined) {
+        guess = own ? null : fromPageUnlessList(site);
+        if (!own && allowed && !guess?.title) guess = fromPanel(site) || guess;
+      }
+      return guess;
+    };
     let job = null;
     let from = '';
     let why = '';
 
     if (data.length) {
-      const where = plain(own ? own.text : document.body.textContent.length < 400000 ? textOf(document.body) : page?.text || '');
+      let where = plain(own ? own.text : document.body.innerText);
       const headings = (own?.title ? [own.title] : [document.title, ...[...document.querySelectorAll('h1,h2,[role="heading"]')].filter(seen).map((el) => el.textContent)]).map(plain).filter((h) => h.length > 2);
-      const [best] = data.map((each) => ({ ...each, ...(each.onPage ? { hits: 3, named: true, score: 9 } : shows(each, where, headings)) })).sort((a, b) => b.score - a.score);
-      const belongs = best.hits >= 2 || (best.named && (best.hits === 1 || (!own && !page && data.length === 1)));
+      const pick = () => data.map((each) => ({ ...each, ...(each.onPage ? { hits: 3, named: true, score: 9 } : shows(each, where, headings)) })).sort((a, b) => b.score - a.score)[0];
+      let best = pick();
+      if (best.hits < 2 && !own) {   // text in web components, or hidden behind a "Show more"
+        where = plain(textOf(document.body));
+        best = pick();
+      }
+      const belongs = best.hits >= 2 || (best.named && (best.hits === 1 || (!own && data.length === 1 && !getPage())));
       if (belongs) {
         from = 'data';
         // the page itself wins when the data is cut short or has lost its line breaks
@@ -503,12 +517,13 @@ globalThis.jobReader = (() => {
           place: best.place || own?.place || '', text: fuller ? own.text : best.text };
         const more = fuller ? '' : missingParts(job.text);
         if (more) job.text += '\n\n' + more;
-      } else if (!own && !page && data.length === 1) {
+      } else if (!own && data.length === 1 && !getPage()) {
         job = best; from = 'data'; why = 'other';   // it does not match what is showing: ask
       }
     }
     if (!job && own) { job = own; from = 'board'; }
-    if (!job && page) { job = page; from = 'page'; if (!page.sure || site) why = 'unsure'; }
+    const page = job ? null : getPage();
+    if (page) { job = page; from = 'page'; if (!page.sure || site) why = 'unsure'; }
 
     const picked = tidy(String(getSelection() || '')).replace(/\n{3,}/g, '\n\n');
     if (picked.length >= 200 && (!job || why || weight(job.text) < 400)) {

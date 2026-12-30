@@ -15,6 +15,8 @@ const states = { found: 'https://job-boards.greenhouse.io/harborpine/jobs/400000
     if (name === 'edit') await popup.click('edit');
     if (name === 'none') await popup.run(`document.getElementById('paste').focus()`);
     await new Promise((done) => setTimeout(done, 200));
+    const tall = await popup.run('document.documentElement.scrollHeight');
+    console.log(`${name} ${tall}px${tall > 600 ? ' FAIL: taller than Chrome shows (600)' : ''}`);
     for (const zoom of [1, 2]) await popup.shot(`${out}/${name}-${scheme}-${zoom}x.png`, zoom);
     await page.close();
   }

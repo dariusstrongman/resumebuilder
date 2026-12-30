@@ -31,12 +31,14 @@ GOOD TO KNOW
 - It works on job sites and on company career pages.
 - If the posting is hard to read, you can fix it, select the text on the page, or paste your own.
 - If you already have a posting on the Tailor page, it asks before it replaces it. Your resume stays as it is.
+- Say yes once and your resume is there for the next job too. It is saved on your device only, and you can remove it any time.
 - On some job sites you can turn on a small button on the page. It is off until you turn it on, and you can hide it any time.
 
 YOUR PRIVACY
 - It reads a job page only when you click the icon, or on a job site where you turned on the button.
 - The posting goes to one place: your own {{SITE}} tab.
 - The posting is held in memory, then deleted.
+- Your resume is saved only if you say yes, on your device only. It is never synced.
 - No tracking and no ads in the extension.
 
 {{NAME}} is not connected to any job site or employer.

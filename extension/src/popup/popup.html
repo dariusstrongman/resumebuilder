@@ -52,7 +52,7 @@
   <section data-for="sent">
     <svg class="tick" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20"/><path d="m12 20.500 5.500 5.500L28 14.500"/></svg>
     <h1 class="mid">Posting sent</h1>
-    <p class="why">It is in your {{SITE}} tab. Add your resume there.</p>
+    <p class="why">It is in your {{SITE}} tab. <span id="sent-why">Add your resume there.</span></p>
   </section>
 
   <div class="go" data-for="found edit">
@@ -61,6 +61,11 @@
     <p class="price">{{PRICE}}, no account needed</p>
   </div>
 </main>
+<footer id="mine" hidden>
+  <p><strong id="mine-name"></strong><span id="mine-why"></span></p>
+  <button type="button" class="switch" id="mine-switch" role="switch" aria-checked="false" aria-labelledby="mine-name" aria-describedby="mine-why"><i></i></button>
+  <button type="button" class="link" id="mine-remove" hidden>Remove my resume</button>
+</footer>
 <footer id="site" hidden>
   <p id="site-text"><strong id="site-name"></strong><span id="site-why"></span></p>
   <button type="button" class="switch" id="site-switch" role="switch" aria-checked="false" aria-labelledby="site-name" aria-describedby="site-why"><i></i></button>

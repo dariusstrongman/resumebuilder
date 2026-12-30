@@ -19,7 +19,8 @@ Run `py extension/build.py`. Open `chrome://extensions`, turn on Developer mode,
 | `popup/` | What a person sees: the job title, company and first lines, a way to fix them, and one button. |
 | `page/reader.js` | Finds the posting showing right now. Order: JobPosting data, the board's own layout, the main text of the page, the selected text. It only counts as sure when it matches what is on screen. If the data leaves out a requirements or duties section that shows on the page, that section is added. |
 | `worker.js` | Keeps the posting in memory for one Tailor tab, then deletes it: after use, when the tab closes, or after 10 minutes. |
-| `page/tailor.js` | Runs on the Tailor page only. Puts the posting in the box like a paste. Asks before it replaces another posting. Never touches the resume. |
+| `page/tailor.js` | Runs on the Tailor page only. Puts the posting in the box like a paste. Asks before it replaces another posting. Never touches a resume that is there. If the person said yes, it fills in the saved one when the page has none. |
+| `shared/trim.js` | Leaves out tracking tags, job ID lines, "Learn more" labels, paragraphs that come twice, and pay rows for other places. In doubt, a line stays. |
 | `page/button.js` | The optional button. It runs only on a job site where the person turned it on. |
 | `shared/sites.js` | The five sites that can have the button. |
 
@@ -31,10 +32,14 @@ Needs Node, Python 3, and Playwright with its Chromium. The tests build first, l
 
 ```
 node extension/tests/boards.test.cjs      # every board and general pages. PART=1/3 runs a third
+node extension/tests/trim.test.mjs         # what is left out of a posting and what must stay
+node extension/tests/resume.test.cjs      # the saved resume, very big pages, the page check. OUT=folder saves pictures
 node extension/tests/handoff.test.cjs     # new tab, open tab, drafts, slow page, offline, time limit
 xvfb-run -a -s "-screen 0 1280x900x24" node extension/tests/button.test.cjs    # needs python-xlib
 OUT=some/folder node extension/tests/looks.cjs dark                            # pictures of every state
 node extension/tests/live.cjs sites.json  # by hand: a few real public pages, slowly, stops at the first block
 ```
+
+To check a real page by hand: `py extension/build.py --page-check`, paste `extension-build/page-check.js` in the page's console, then call `jobCheck()` for each job. It compares what the extension reads with what the page shows, word by word.
 
 All jobs and companies in the tests and pictures are invented.

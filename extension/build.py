@@ -4,6 +4,7 @@
                                      and extension-build/NAME-extension-VERSION.zip
   py extension/build.py --quiet      the same, one line
   py extension/build.py --privacy FILE   also puts the privacy text into that page, between its <!--extension:start--> and <!--extension:end--> marks
+  py extension/build.py --page-check     also writes extension-build/page-check.js, a check to paste in a real job page (needs npx)
   EXT_BRAND=other.json EXT_OUT=folder  build another name without touching this one
 
 Files in src/ and store/ hold {{NAME}}, {{STORE_NAME}}, {{SITE}}, {{PRICE}}, {{MARK}} and {{LOGO}}. The build fills them in, checks the
@@ -43,7 +44,7 @@ fonts/Figtree-OFL.txt fonts/Newsreader-OFL.txt fonts/figtree.woff2 fonts/newsrea
 icons/icon16.png icons/icon32.png icons/icon48.png icons/icon128.png
 page/button.js page/read-now.js page/reader.js page/tailor.js
 popup/logo-dark.svg popup/logo-light.svg popup/popup.css popup/popup.html popup/popup.js
-shared/posting.js shared/sites.js""".split())
+shared/posting.js shared/sites.js shared/trim.js""".split())
 src = os.path.join(HERE, 'src')
 have = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/') for d, _, fs in os.walk(src) for f in fs)
 if have != WANT:
@@ -54,7 +55,7 @@ for name in want:
     data = open(os.path.join(src, name), 'rb').read()
     if name.endswith(('.js', '.html', '.css', '.json')):
         text = data.decode('utf-8').replace('\r\n', '\n')
-        left = re.findall(r'(?i)(?<!www\.)atshack(?!\.com)', text)
+        left = re.findall(r'(?i)(?<!www\.)atshack(?!\.com|:tailor:)', text)
         if left: sys.exit(f'Not built. {name} spells the name itself. Use {{{{NAME}}}} or {{{{SITE}}}}.')
         text = fill(text, name)
         for bad in (r'\beval\(', r'new Function', r'\bfetch\(', r'XMLHttpRequest', r'sendBeacon', r'WebSocket', r'<script[^>]+src="http', r'import\(', r'console\.log', '\u2014'):
@@ -87,6 +88,12 @@ if '--privacy' in sys.argv:
     new, times = re.subn(r'(<!--extension:start-->).*?(<!--extension:end-->)', lambda m: m[1] + chr(10) + text + m[2], old, flags=re.S)
     if times != 1: sys.exit(f'{page} needs the two extension marks exactly once')
     open(page, 'w', encoding='utf-8', newline='').write(new)
+if '--page-check' in sys.argv:
+    import shutil, subprocess
+    parts = [files['page/reader.js'].decode('utf-8'), files['shared/trim.js'].decode('utf-8').replace('export function', 'function'), open(os.path.join(HERE, 'tests', 'page-check.js'), encoding='utf-8').read()]
+    small = subprocess.run([shutil.which('npx'), '--yes', 'esbuild@0.25.0', '--minify', '--charset=utf8', '--format=iife'], input='\n'.join(parts), capture_output=True, text=True, encoding='utf-8')
+    if small.returncode or 'jobCheck' not in small.stdout: sys.exit('Page check not built. ' + small.stderr[-300:])
+    open(os.path.join(OUT, 'page-check.js'), 'w', encoding='utf-8', newline='\n').write(small.stdout)
 out = os.path.join(OUT, f'{slug}-extension-{manifest["version"]}.zip')
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for name in want:

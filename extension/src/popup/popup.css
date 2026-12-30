@@ -38,7 +38,7 @@ label{display:block;margin:0 0 6px;color:var(--ink-2);font-size:13px;font-weight
 .pair label{margin:0;min-width:0}
 input,textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line-2);border-radius:10px;background:var(--page);color:var(--ink);font:400 14px/20px Figtree,system-ui,sans-serif}
 input{height:40px;padding:0 12px}
-textarea{height:168px;margin-top:0;padding:10px 12px;resize:none;scrollbar-width:thin}
+textarea{height:160px;margin-top:0;padding:10px 12px;resize:none;scrollbar-width:thin}
 textarea::placeholder{color:var(--ink-3)}
 button{font-family:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
@@ -64,8 +64,11 @@ input:focus-visible,textarea:focus-visible{outline-offset:0}
 .tick circle{fill:var(--ok)}
 .tick path{fill:none;stroke:var(--page);stroke-width:3}
 footer{display:flex;align-items:center;gap:16px;padding:12px 20px 14px;border-top:1px solid var(--line)}
-footer[hidden]{display:none}
-footer p{flex:1;margin:0;color:var(--ink-3);font-size:13px;line-height:18px}
+footer[hidden],footer [hidden]{display:none}
+footer .link{flex:none}
+main[data-view=edit]~#mine{display:none}   /* Chrome shows 600 pixels at most */
+#mine-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer p{flex:1;min-width:0;margin:0;color:var(--ink-3);font-size:13px;line-height:18px}
 footer strong{display:block;color:var(--ink);font-size:14px;line-height:20px;font-weight:600}
 .switch{position:relative;flex:none;width:44px;height:26px;padding:0;border:0;border-radius:13px;background:var(--ink-3);transition:background-color .15s}
 .switch::after{content:"";position:absolute;inset:-9px 0}

@@ -4,6 +4,11 @@ const TAILOR = 'https://www.atshack.com/tailor/';
 const KEEP_MS = 10 * 60 * 1000;
 const key = (tabId) => 'job:' + tabId;
 
+// The saved resume is on this device only (storage.local never syncs) and only after a yes. Scripts on web pages can't read it:
+// the Tailor page gets it from here, by asking.
+chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+const RESUME_MIN = 100, RESUME_MAX = 50000;   // what the Tailor page takes
+
 // One at a time: a Tailor tab that asks for its posting waits until the posting is stored.
 let line = Promise.resolve();
 function inTurn(work) {
@@ -92,6 +97,15 @@ const answers = {
     const { title, company, text } = entry?.id === message.id ? entry : message.job;
     await send({ title, company, text }, sender.tab.id, true);
   }),
+  // a private window neither saves a resume nor shows a saved one
+  resume: (_, sender) => isTailor(sender) && !sender.tab.incognito && chrome.storage.local.get(['remember', 'resume']),
+  keep: (message, sender) => {
+    const text = String(message.text || '').trim();
+    if (!isTailor(sender) || sender.tab.incognito || text.length < RESUME_MIN || text.length > RESUME_MAX) return false;
+    return chrome.storage.local.set({ remember: true, resume: { text, name: String(message.name || '').slice(0, 120), at: Date.now() } }).then(() => ({ ok: true }));
+  },
+  never: (_, sender) => isTailor(sender) && chrome.storage.local.set({ remember: false }).then(() => ({ ok: true })),
+  forget: (_, sender) => isTailor(sender) && chrome.storage.local.clear().then(() => ({ ok: true })),
   open: (_, sender) => sender.tab && openPopup(sender.tab),
   hide: (_, sender) => {
     const site = SITES.find((each) => sender.tab && each.host.test(new URL(sender.url).hostname));
