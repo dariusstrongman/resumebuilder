@@ -46,9 +46,10 @@ function tally(now, job, sent) {
   return now.jobs.some((each) => /^(waiting|open)$/.test(each.step) && !each.later && each !== job && !tired(now, each)) ? `Three jobs in a row on ${job.site.name} were not sent. We go on with the other systems first.` : '';
 }
 
-// A new tab can still be busy with its empty page and lose the address on a slow computer: look again, and give it once more.
+// A safety net: a tab that never got its address gets it once more. We saw such tabs only in tests where Playwright holds every new tab. In plain
+// Chrome, 240 of 240 opened at once, half of them without this (tests/apply/lineup-tabs.cjs).
 // Chrome shows us a tab's address only on sites the person allowed, so no address means it is not there yet
-const arrive = (tab, url, turns) => turns && setTimeout(async () => { const now = await chrome.tabs.get(tab).catch(() => null); if (now && !now.url && !now.pendingUrl && now.status === 'complete') { chrome.tabs.update(tab, { url }).catch(() => {}); arrive(tab, url, turns - 1); } }, 2500);
+const arrive = (tab, url, turns) => turns && setTimeout(async () => { const now = await chrome.tabs.get(tab).catch(() => null); if (now && !now.url && !now.pendingUrl && now.status !== 'loading') { chrome.tabs.update(tab, { url }).catch(() => {}); arrive(tab, url, turns - 1); } }, 2500);
 
 // opens the next waiting job. Without a tab it is made ready in the background
 async function openNext(now, tabId) {
@@ -63,7 +64,7 @@ async function openNext(now, tabId) {
     await store.set({ [key(job.tab)]: job.id });
     await save(now);   // before the page loads: the page asks who it is
     await chrome.tabs.update(job.tab, { url: job.site.form });
-    arrive(job.tab, job.site.form, 2);
+    arrive(job.tab, job.site.form, 4);
     return job;
   }
   return null;

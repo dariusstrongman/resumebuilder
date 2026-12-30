@@ -37,6 +37,13 @@ globalThis.applyQuestions = (() => {
       .replace(new RegExp(`\\b(do|will|would) you,? ${NOW},?(?: or| and| and/or|/or)?,? ?(?:do|will|would) you,? ?(?:${LATER}),?`, 'g'), '$1 you now or in the future')
       .replace(new RegExp(`\\b(do|will|would) you,? ${NOW},? (?:or|and/or),? in the future,? will you,?`, 'g'), '$1 you now or in the future')
       .replace(/\b(do) you (require|need),? or will you (require|need)( in the future)?,?/g, 'will you now or in the future require');
+    // more words, the same question: "If hired, would you ..." asks what "Would you ..." asks. Only for a job offer, never for another "if"
+    low = low.replace(/^\s*if (?:you (?:are|were) )?(?:hired|selected|offered(?: (?:this|the|a))?(?: (?:job|position|role))?),? (?=(?:would|will|do|are|can|could) you\b)/, '')
+      .replace(/\b(?:consistent|dependable),? (?:and )?reliable\b/g, 'reliable').replace(/\bto and from work everyday\b/g, 'to and from work every day')
+      .replace(/(\brelocate) if (?:needed|necessary|required)\b/g, '$1')
+      .replace(/^(?:what is your )?dates? (?:you are )?available (?:for|to (?:begin|start)) ?(?:work|employment|this (?:job|position|role))?\s*:?\s*$/, 'what is your earliest start date')
+      .replace(/^what is your (?:ideal|availability to) start (?:date )?(?:in (?:this|the) role|a new role|a new (?:job|position)|date)?\s*\??$/, 'what is your earliest start date')
+      .replace(/ if (?:you (?:are|were) )?(?:presented with|given|extended|made) (?:a|an|the|this) (?:job )?offer\b/, ' if offered');
     let follow = '';
     low = low.replace(/[?.;,]?\s*(?!^)\(?(?<=\S.*)\bif (?:so|yes|you do|applicable|you answered yes|you have|(?:you were |you are )?referred|(?:an )?employee referral|(?:by )?a referral|referral|someone referred you)\b(.*)$/, (all, rest) => { follow = rest || ' '; return ' ?'; });
     if (/\bif not\b|\bif no\b/.test(follow) && !/\btype no\b|\bn\/a\b/.test(follow)) follow += ' BOTH';

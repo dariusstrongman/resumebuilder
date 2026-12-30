@@ -1,8 +1,10 @@
 # The job application extension, put together
 
+> **Newest state, December 30, 2026, 8:58 AM Central.** This branch now holds the newest engine from `apply-engine-check-1230`: the block facts for jobs and schools, work permit asked and answered in three parts, 44 more checked wordings, choices that are whole sentences, "Line them up" (`HANDOVER-DASHBOARD.md`), a page to start from job links, and the fixes from walking the line-up on all 22 systems but ADP MyJobs. All 104 test files pass. The table below is corrected to this version. Where the text below differs from this note, the note is right.
+
 Branch `cloud/apply-all-1230`, December 30, 2026. All invented people and companies. Nothing was sent, no real company's page was opened, nothing was deployed.
 
-**In short: 20 of 22 systems are ready for "You submit" by the rule you set. Lever is not: one wrong answer on a sealed form is still unexplained. ADP MyJobs is only recognised. Autopilot is off for all of them. None of the 22 has ever filled in a real application, so "ready" means ready for your own first try, not for customers.**
+**In short: 21 of 22 systems are ready for "You submit" by the rule you set: zero wrong answers in their own tests, and Greenhouse and Lever also on both sealed sets. ADP MyJobs is only recognised. Autopilot is off for all of them. None of the 22 has ever filled in a real application, so "ready" means ready for your own first try, not for customers.**
 
 ## The table
 
@@ -14,10 +16,10 @@ Every answer key was scored again on the finished code, 103 of 103 test files pa
 | System | Right | Empty | Asked | WRONG | Account needed | Bot check | You submit | Missing for Autopilot, besides your yes |
 |---|---|---|---|---|---|---|---|---|
 | Greenhouse, own forms | 732 | 16 | 1,181 | **0** | No, sometimes a code by email | Hidden | Yes | A real receipt |
-| Greenhouse, 52 forms of the first unseen set, now open, 40 saved answers | 3,294 | 1,379 | 1,819 | **0** (G21 was the 1: 0 now) | | | | |
-| Lever, own forms | 796 | 33 | 1,425 | **0** | Not stated | Not stated | **No** | The sealed mistake explained, a real receipt |
-| Lever, 42 forms of the first unseen set, now open, 40 saved answers | 2,024 | 1,585 | 1,233 | **0** (L33 and L57 were the 7: 0 now) | | | | |
-| Lever, 108 forms of the second unseen set, now open, 40 saved answers | 818 | 683 | 728 | **0 open** (3 on its first run). **1 sealed, unexplained** | | | | |
+| Greenhouse, 53 forms of the first unseen set, now open, 40 saved answers | 3,374 | 1,412 | 1,832 | **0** (G21, the 1 that was wrong, is one of them) | | | | |
+| Lever, own forms | 796 | 33 | 1,425 | **0** | Not stated | Not stated | Yes | A real receipt |
+| Lever, 44 forms of the first unseen set, now open, 40 saved answers | 2,149 | 1,716 | 1,241 | **0** (L33 and L57, the 7 that were wrong, are among them) | | | | |
+| Lever, 108 forms of the second unseen set, now open, 40 saved answers | 873 | 679 | 677, of those 298 with a known answer | **0** (3 on its first run, `UNSEEN2.md`) | | | | |
 | Ashby | 316 | 11 | 661 | **0** | Not stated | Hidden score at Submit, may refuse | Yes | Whether Ashby takes it. Thank-you page never seen |
 | SmartRecruiters, invented questions | 565 | 5 | 807 | **0** | Not stated | **Yes, on the first page** | Yes | The bot check is the person's |
 | Workable, invented questions | 410 | 1 | 617 | **0** | Not stated | At Submit | Yes | The bot check is the person's |
@@ -41,18 +43,18 @@ Every answer key was scored again on the finished code, 103 of 103 test files pa
 
 **How far to trust a zero.** For most systems one author wrote the forms, the key and the adapter. Several were rebuilt from other people's notes. Only Greenhouse and Lever were also tested on forms from outside, and that is where the wrong answers showed up. The others have not passed that test, they have not taken it.
 
-**About Greenhouse and Lever.** On the first unseen set there were 30 wrong answers on open forms and 8 on sealed ones (G21, L33, L57). The three sealed forms are opened now, and all 38 are explained and gone. The second unseen set, only Lever, had 3 wrong on its open half, also gone, and **1 on its sealed half. Nobody has explained that one, so Lever is not ready.** The passphrase is with you. The other 44 sealed forms of the first set had no wrong answer with the old engine, but have not been scored with the new one. That includes 25 of Greenhouse. **The code that uses saved answers is shared by all systems, so a mistake found on Lever could be in any of them.**
+**About Greenhouse and Lever.** On the first unseen set there were 30 wrong answers on open forms and 8 on sealed ones (G21, L33, L57). The three sealed forms are opened now, and all 38 are explained and gone. The second unseen set, only Lever, had 3 wrong on its open half, also gone, and 1 on its sealed half. That one came from an older engine (`9e57de85`); on `5edd738e` and `ed41c134` both sealed halves have 0 wrong. **The code that uses saved answers is shared by all systems, so such a mistake could be in any of them.**
 
 ## What a person can really use today
 
 - **Customers: nothing.** The extension is not in the store and this branch is not released.
-- **You, on your own computer:** load `extension-build/unpacked-apply` in Chrome (`py extension/build.py --apply` makes it). For a job on one of the 20 systems it opens the form, fills in name, contact, jobs, schools, links and files, repeats the answers you saved, and lists the rest. You check it and press Submit. Lever links just open as plain pages. To start without the dashboard: right-click our icon, Options, "Fill in jobs from links".
+- **You, on your own computer:** load `extension-build/unpacked-apply` in Chrome (`py extension/build.py --apply` makes it). For a job on one of the 21 systems it opens the form, fills in name, contact, jobs, schools, links and files, repeats the answers you saved, and lists the rest. You check it and press Submit. To start without the dashboard: right-click our icon, Options, "Fill in jobs from links".
 - **Hands-free: nothing.** The switch can't be turned on in this build.
 - On the first unseen set, 89 of 564 applications (16%) need no question, with saved answers or without. With 40 saved answers a person still answers 5.2 required questions on average, instead of 6.8. It saves typing, it does not replace the person.
 
 ## The ten most important open points, in order
 
-1. **Score both sealed sets again on this branch** (`SEALED_KEY`, `unseen/` and `unseen2/`). If the one Lever mistake is still there, open that form and explain it. Then set `lever` to `true` in `switches.json`.
+1. **The sealed halves are scored, 0 wrong** (by the owner's coordinator on `5edd738e` and again on `ed41c134`, totals only). Second set, 108 Lever forms with 40 saved answers: 860 right, 762 empty, 826 asked (395 with a known answer), 0 wrong, 9 would go, none with a mistake. With nothing saved: 696 right, 955 asked, 0 wrong. First set, 44 forms: 0 wrong on both systems, no question needed on 8% of Greenhouse and 18% of Lever. The engine has changed since: on the open half we now ask 298 known answers instead of 349, still 0 wrong.
 2. **The first real applications**, your own, with you pressing every button. Hireology or Paycor first: no account. Only that shows if real pages keep what we write.
 3. **A test on unseen forms for the 19 others**, with keys by someone who has not seen the code.
 4. **Where private answers are kept** (record, disability, orientation). Until you decide, the settings page does not ask them. The plain ones stay on the person's computer.

@@ -1,7 +1,7 @@
 // "Line them up" with the real built extension: the question window, one job ahead, the person's own press, receipt or question, later, closed, stopped.
 //   xvfb-run -a -s "-screen 0 1280x900x24" node lineup.test.cjs
 // Everything is a local copy under an invented company. Nothing leaves the browser.
-if (!process.env.BUILT) { process.env.BUILT = require('path').join(__dirname, '../../../extension-build/unpacked-apply'); require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [require('path').join(__dirname, '../../build.py'), '--apply'], { stdio: ['ignore', 'ignore', 'inherit'] }); }
+if (!process.env.BUILT) { process.env.BUILT = require('path').join(__dirname, '../../../extension-build/unpacked-apply-tests'); require('child_process').execFileSync(process.platform === 'win32' ? 'py' : 'python3', [require('path').join(__dirname, '../../build.py'), '--apply', '--tests'], { stdio: ['ignore', 'ignore', 'inherit'] }); }
 const path = require('path'), { execFileSync } = require('child_process');
 const { start, report, sleep } = require('../kit.cjs');
 const { robin } = require('./people.cjs');
@@ -36,7 +36,7 @@ const press = async (page, label) => { const { buttons } = await nodes(page), na
     const dash = await kit.open('https://www.atshack.com/account.html');
     const ask = (message) => dash.evaluate(([to, what]) => new Promise((done) => chrome.runtime.sendMessage(to, what, (answer) => done(answer ?? 'refused'))), [EXT, { v: 1, ...message }]);
     const steps = async () => (await ask({ type: 'lineup.status' })).jobs.map((each) => each.step).join();
-    const tab = async (n) => { for (let i = 0; i < 100; i++) { const page = kit.context.pages().find((each) => each.url().includes('/jobs/' + n)); if (page) return page; await sleep(100); } };
+    const tab = async (n) => { for (let i = 0; i < 300; i++) { const page = kit.context.pages().find((each) => each.url().includes('/jobs/' + n)); if (page) return page; await sleep(100); } throw new Error(`job ${n} did not open. ${JSON.stringify(await steps())} ${JSON.stringify(await kit.worker().evaluate(() => chrome.tabs.query({}).then((all) => all.map((tab) => [tab.id, tab.active, tab.status, tab.url || tab.pendingUrl || 'no address']))))} pages ${kit.context.pages().map((page) => page.url())}`); };
     // Playwright tells every page that it is in front, so Chrome itself is asked which tab is
     const hidden = async (page) => !(await kit.worker().evaluate((url) => chrome.tabs.query({ active: true }).then((tabs) => tabs.some((tab) => tab.url === url)), page.url()));
 

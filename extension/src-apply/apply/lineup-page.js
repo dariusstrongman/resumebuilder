@@ -69,24 +69,30 @@
   let report = null, form = null, rows = [], since = 0, seconds = 0, pressed = false, filling = false, readyShown = false;
   setInterval(() => { if (!document.hidden && !ended) seconds++; }, 1000);
   // the question with its field. Never a whole form: then the field itself is what we frame
-  const area = (el) => { const box = el.matches('[data-automation-id^="formField"],button,[type="submit"],[data-automation="btn-submit"]') ? el : el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el; return box.getBoundingClientRect().height > 320 ? el : box; };
+  const area = (el) => { const box = el.matches('[data-automation-id^="formField"],button,[type="submit"],[data-automation="btn-submit"]') || el.querySelector('label,legend,[class*="uestion"]') ? el : el.closest('.application-question,.field-wrapper,fieldset,.select') || el.parentElement || el; return box.getBoundingClientRect().height > 320 ? el : box; };
   let unframe = () => {};
+  // a field inside a frame of the same site: its place on the screen, not in the frame
+  const onScreen = (el) => { const box = el.getBoundingClientRect(), frame = el.ownerDocument.defaultView?.frameElement; if (!frame) return box; const out = frame.getBoundingClientRect(); return { left: box.left + out.left, right: box.right + out.left, top: box.top + out.top, bottom: box.bottom + out.top }; };
   function goTo(el) {
     const around = area(el);
-    const target = el.matches('input,select,textarea,button,a,iframe,[tabindex]') ? el : el.querySelector('input:not([type="hidden"]),select,textarea,button,[tabindex]') || el;
+    const target = el.matches('input,select,textarea,button,a,iframe,[tabindex]') ? el : el.querySelector('input:not([type="hidden"]),select,textarea,button,[tabindex]') || (el.closest('a[href],[tabindex],[role="combobox"]')?.tabIndex >= 0 ? el.closest('a[href],[tabindex],[role="combobox"]') : el);
     around.scrollIntoView({ block: 'center', behavior: 'auto' });   // at once: the next key already belongs to the field
     // our panel does not stand on the field: it goes to the other side when there is room
-    const box = root.querySelector('section'), b = target.getBoundingClientRect(), covers = () => { const a = box.getBoundingClientRect(); return b.width > 0 && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top; };
-    box.style.left = box.style.right = '';
-    if (covers()) { box.style.right = 'auto'; box.style.left = '20px'; if (covers()) box.style.left = box.style.right = ''; }
+    // Right, left, or small at the top: where it hides the least of the question and its field
+    const box = root.querySelector('section'), spots = [{}, { right: 'auto', left: '20px' }, { bottom: 'auto', top: '20px', maxHeight: '300px' }];
+    const hides = () => { const a = box.getBoundingClientRect(); return [around, target].reduce((sum, el) => { const b = onScreen(el); return sum + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)); }, 0); };
+    const place = (spot) => Object.assign(box.style, { left: '', right: '', top: '', bottom: '', maxHeight: '' }, spot);
+    let best = [Infinity, spots[0]];
+    for (const spot of spots) { place(spot); const now = hides(); if (now < best[0]) best = [now, spot]; if (!now) break; }
+    place(best[1]);
     unframe();   // one frame at a time
     const before = around.style.outline, off = setTimeout(() => unframe(), 2500);
     around.style.outline = '3px solid #ffb547';
     unframe = () => { clearTimeout(off); around.style.outline = before; unframe = () => {}; };
     target.focus({ preventScroll: true });
     // a control that takes no focus: then nothing has it, so no key can land in the field before
-    let at = document.activeElement; while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
-    if (at && at !== document.body && at !== target && !around.contains(at) && !target.contains(at)) at.blur?.();
+    let at = target.ownerDocument.activeElement; while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+    if (at && at !== target.ownerDocument.body && at !== target && !around.contains(at) && !target.contains(at)) at.blur?.();
   }
   const send = () => site.submit?.(form) || (site.isSend ? [...document.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')].find((el) => site.isSend(el) && el.checkVisibility()) : null) || null, forward = () => !site.submit?.(form) && site.next?.(form);
   const why = (each) => each.byPage ? 'The page filled this in itself. Check it.' : /sign/i.test(each.why || '') ? 'Sign here yourself.' : each.item?.pledge ? 'Read it. Tick it only if you agree.' : each.item?.kind === 'file' ? 'The page asks for a file we do not have.' : 'Your answer.';
@@ -135,6 +141,7 @@
   const nice = (label) => /^[a-z]+([A-Z][a-z]+)+$/.test(label) ? label.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (one) => one.toUpperCase()) : label.replace(/<[^<>]{1,200}>/g, ' ').replace(/\s+/g, ' ').trim() || label;
   // one step on: the next thing that is the person's, then the next page, then the Submit button. Pressing that is theirs
   async function step(which) {
+    if (blank && !ended && !pressed) return void (await turnPage() && (blank = false));
     if (!report || filling || ended || pressed) return;
     all = openNow();   // as it is this moment: the person may have answered a blink ago
     const to = which || all.find((each) => !each.done);
@@ -143,19 +150,21 @@
     const button = send();
     if (button) goTo(button);
   }
+  // turned: we are past the first page. blank: this one has nothing to fill in, such as a last look at everything
+  let turned = false, blank = false;
   async function turnPage() {
     const next = forward(), at = site.step?.() || '';
     if (!next || !(await say('lineup.page')) || !applySend.next(next)) return false;
-    for (const end = Date.now() + 20000; Date.now() < end; await wait(250)) { if (site.refused?.()) return false; if ((site.step?.() || '') !== at) return true; }
+    for (const end = Date.now() + 20000; Date.now() < end; await wait(250)) { if (site.refused?.()) return false; if ((site.step?.() || '') !== at) { turned = true; return true; } }
     return false;
   }
 
   // ---- the person's own hand ----
-  document.addEventListener('keydown', (event) => { if (event.isTrusted && event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyN' && !ended) { event.preventDefault(); event.stopImmediatePropagation(); step(); } }, true);
+  const byKey = (event) => { if (event.isTrusted && event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyN' && !ended) { event.preventDefault(); event.stopImmediatePropagation(); step(); } };
   const byHand = async (event) => {
     if (!event.isTrusted || pressed || ended || !form) return;
     const button = site.submit?.(applyFill.formOf() || form);
-    const hit = site.isSend ? event.type === 'click' && site.isSend(event.target) : button && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target));
+    const hit = event.type === 'click' && site.isSend?.(event.target) || button && (!site.isSend || event.type === 'click') && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target));
     if (!hit) return;
     // Chrome holds a form back when something required is empty: that was no send
     if (event.type === 'click' && button?.form && !button.form.noValidate && !button.formNoValidate && button.type === 'submit' && !button.form.checkValidity()) return;
@@ -163,7 +172,15 @@
     await say('lineup.pressed', { seconds });
     receipt();
   };
-  for (const type of ['submit', 'click']) window.addEventListener(type, byHand, true);
+  // also in a frame of the same site, where some systems keep the whole form. A frame that loads again is a new one
+  const heard = new WeakSet();
+  const listen = () => { for (const view of [window, ...[...document.querySelectorAll('iframe')].map((el) => { try { return el.contentDocument && el.contentWindow; } catch (_) { return null; } })]) {
+    if (!view || heard.has(view.document)) continue;
+    heard.add(view.document);
+    view.document.addEventListener('keydown', byKey, true);
+    for (const type of ['submit', 'click']) view.document.addEventListener(type, byHand, true);
+  } };
+  listen(); setInterval(listen, 1000);
   async function receipt() {
     show('Waiting for the receipt', [text('This takes a moment.')]);
     for (const end = Date.now() + 9000; Date.now() < end; await wait(300)) {
@@ -195,9 +212,13 @@
     if (block || state) { const head = block || state; if (shown !== head) show(block ? BLOCK[block][0] : state, block ? [text(BLOCK[block][1])] : [], [make('div', { className: 'row' }, later())]); shown = head; report = null; continue; }
     if (!job.packet) { if (++slow === 20) show('Go on to the form', [text('When it shows, we fill it in.')], [make('div', { className: 'row' }, later())]); await wait(500); continue; }
     const step_ = site.step?.() || '', found = applyFill.formOf();
-    if (!found) { if (!report && ++slow === 40) show('We could not find the form', [text('Fill it in on the page as usual, or leave it for later.')], [make('div', { className: 'row' }, later(), problem())]); if (report && applyProof.read(site, job.form)) { pressed = true; await say('lineup.pressed', { seconds }); return receipt(); } continue; }   // sent in a way we did not see
+    if (!found && turned && !report && ++slow === 12) {
+      blank = true;
+      show('Nothing to fill in here', [text(site.next?.() ? 'Read this page, then go on.' : 'Read this page, then go on with its own button.')], [...(site.next?.() ? [button('Next page', () => step(), 'main')] : []), make('div', { className: 'row' }, later(), problem())]);
+    }
+    if (!found) { if (!report && !turned && ++slow === 40) show('We could not find the form', [text('Fill it in on the page as usual, or leave it for later.')], [make('div', { className: 'row' }, later(), problem())]); if (report && applyProof.read(site, job.form)) { pressed = true; await say('lineup.pressed', { seconds }); return receipt(); } continue; }   // sent in a way we did not see
     if (report && since === step_) { form = found; const now = openNow(); all = now; if (drawn() !== last) list(); continue; }
-    slow = 0; shown = ''; since = step_; form = found; filling = true; rows = [];
+    slow = 0; shown = ''; blank = false; since = step_; form = found; filling = true; rows = [];
     show('Filling in', [text('This takes a few seconds.')]);
     await wait(500);
     const { packet } = job, me = applyPerson.read(packet.text, packet.profile);

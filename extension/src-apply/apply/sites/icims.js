@@ -35,12 +35,13 @@
     key: (url) => url.pathname.match(PATH)?.[1] || '',
     page: doc,   // where the words and the person's typing are
     form: () => { listen(doc()); return gate() || checks() ? null : body(); },   // nothing at all before the person is through the email step and its check
-    step: () => { const page = doc(); return !page || gate() ? '' : `${path()} ${body()?.querySelector('[name^="P"],[name^="rcf"]')?.name || ''}${page.location.search.includes('resumeSubmitted=1') ? ' read' : ''}`; },
+    step: () => { const page = doc(); return !page || gate() ? '' : `${path()} ${body()?.querySelector('[name^="P"],[name^="rcf"]')?.name || ''}${page.location.search.includes('resumeSubmitted=1') ? ' read ' + kept() : ''}`; },   // another resume chosen by the person loads the page again, empty: fill it in again
     next: (form) => [...form.querySelectorAll('button,input[type="submit"]')].find((el) => shows(el) && /^(next|continue|save and continue)$/i.test((el.value || words(el)).trim())) || null,
     submit: () => null,   // the last page's button looks like the others, and what follows it was never seen. The person sends it
     done: () => !doc()?.querySelector('.iCIMS_ErrorMsg,.iCIMS_Error'),
     refused: () => words([...(doc()?.querySelectorAll('.iCIMS_ErrorMsg,.iCIMS_Error') || [])].find((el) => shows(el) && words(el))),
     closed: () => !body() && /no longer (accepting|available|open)|job (you are looking for )?(is|has been) (closed|filled)/i.test(doc()?.body?.innerText.slice(0, 3000) || ''),
+    where: () => !body() && !gate() && doc()?.querySelector('.iCIMS_ApplyOnlineButton') ? 'posting' : '',   // the job itself, before Apply
     stop: () => checks() ? 'captcha' : doc()?.querySelector('input[autocomplete="one-time-code"]') ? 'code' : gate() ? 'signin' : null,
     isSend: () => false,   // a press inside the frame is not heard out here. The page after it is seen
     received: () => !body() && !gate() && !!doc() && words(doc().body).match(/(your )?application (was|has been) (successfully )?submitted( successfully)?|thank you for (applying|submitting your application)|you have successfully applied/i)?.[0] || '',

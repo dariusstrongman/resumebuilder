@@ -27,6 +27,8 @@ Written by `py extension/build.py --apply --permissions`. Systems that are switc
 | `https://careers.hireology.com/*` | when used | Open and fill in an application on Hireology. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://*.icims.com/*` | when used | Open and fill in an application on iCIMS. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://*.applytojob.com/*` | when used | Open and fill in an application on JazzHR. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://jobs.lever.co/*` | when used | Open and fill in an application on Lever. Asked in our own window when the person starts a job there for the first time, for that one address only |
+| `https://jobs.eu.lever.co/*` | when used | Open and fill in an application on Lever. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://*.oraclecloud.com/*` | when used | Open and fill in an application on Oracle. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://recruitingbypaycor.com/*` | when used | Open and fill in an application on Paycor. Asked in our own window when the person starts a job there for the first time, for that one address only |
 | `https://recruiting.paylocity.com/*` | when used | Open and fill in an application on Paylocity. Asked in our own window when the person starts a job there for the first time, for that one address only |
