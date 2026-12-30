@@ -1,6 +1,6 @@
 {
   "_what": "The 8 sample resumes' 'before' line (what the person wrote) and 'after' line (the engine's own bullet for it, word for word on the page). 'terms' are the posting's terms, 'matched' the ones really on the page (rule: scripts/sample_terms.py). Written by scripts/refresh_samples.py from the 'engine' folder; by hand only: before, posting, role, retired, and 'rephrase', which lists every word or number of the after that is not in the before, with the before words it stands for. Checked by scripts/sample_facts_check.py.",
-  "engine": "samples/engine-1228",
+  "engine": "samples/engine-1229",
   "retired": [
     "unit admissions and discharges",
     "5 bedside RNs",
@@ -16,7 +16,10 @@
     "Coached 4 new teachers through 6-week coaching cycles of classroom observations, feedback and co-planning; all 4 were rehired.",
     "Prepared 12 balance sheet reconciliations a month (cash, prepaids, accrued payroll) across all 14 clinics, clearing $38,000 in aged reconciling items.",
     "Built an account health scores report in Salesforce from ticket spikes and login drops; it flagged churn risk at 31 accounts in 2025, and the team saved 26 of them.",
-    "Held property accountability for $12.4M in vehicles, generators and communications equipment across 4 companies, with zero losses in 3 annual inventories."
+    "Held property accountability for $12.4M in vehicles, generators and communications equipment across 4 companies, with zero losses in 3 annual inventories.",
+    "Minh Tran",
+    "minh.tran@example.com",
+    "Built 4 Tableau dashboards on weekly sales, margin and backlog, which the sales team reviews every Monday in its pipeline meeting."
   ],
   "samples": [
     {
@@ -92,8 +95,8 @@
       "pdfs": [
         "junior-data-analyst"
       ],
-      "before": "Made dashboards in Tableau for the sales team (30 people) on weekly sales, margin and backlog, 4 total, they look at them every Monday in the pipeline meeting",
-      "after": "Built 4 Tableau dashboards on weekly sales, margin and backlog, which the sales team reviews every Monday in its pipeline meeting.",
+      "before": "I made dashboards in Tableau for the sales team, which is 30 people, on weekly sales, margin and backlog. I made 4 total and they look at them every Monday in the pipeline meeting.",
+      "after": "Built 4 Tableau dashboards on weekly sales, margin and backlog for the 30-person sales team, reviewed every Monday in the pipeline meeting.",
       "posting": "Write SQL queries against our Snowflake warehouse and build Tableau dashboards for the product and sales teams. Clean and join data in Python (pandas), run A/B test readouts, and present findings to stakeholders. Bachelor's in a quantitative field; 0 to 2 years of experience, internships count.",
       "terms": [
         "SQL",
@@ -116,8 +119,8 @@
       ],
       "rephrase": {
         "built": "made",
-        "which": "they",
-        "reviews": "look at them"
+        "reviewed": "look at them",
+        "person": "people"
       }
     },
     {
