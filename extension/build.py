@@ -48,7 +48,7 @@ popup/logo-dark.svg popup/logo-light.svg popup/popup.css popup/popup.html popup/
 shared/posting.js shared/sites.js shared/trim.js""".split())
 src = os.path.join(HERE, 'src')
 APPLY = '--apply' in sys.argv
-APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js apply/answers.js apply/auto.css apply/auto.html apply/auto.js apply/auto-page.js apply/auto-submit.js apply/auto-worker.js apply/gate.js apply/proof.js'.split()
+APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js apply/answers.js apply/auto.css apply/auto.html apply/auto.js apply/auto-page.js apply/auto-submit.js apply/auto-worker.js apply/daily.js apply/today.html apply/today.js apply/gate.js apply/proof.js apply/work-wordings.js'.split()
 if APPLY: APPLY_FILES += ['apply/sites/' + f for f in sorted(os.listdir(src + '-apply/apply/sites')) if f.endswith('.js')]   # one file per application system
 have = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/') for d, _, fs in os.walk(src) for f in fs)
 if have != WANT:
@@ -88,6 +88,7 @@ if APPLY:
             if origin not in whole['optional_host_permissions']: whole['optional_host_permissions'].append(origin)
     files['apply/sites/index.js'] = ''.join(f"import './{n[12:]}';\n" for n in systems).encode('utf-8')
     whole['externally_connectable'] = add['externally_connectable']
+    whole['optional_permissions'] = add['optional_permissions']
     whole['key'] = json.load(open(os.path.join(HERE, 'apply-key.json'), encoding='utf-8'))['key']   # a fixed ID for the test build
     whole['version'] = '2.1.0'
     files['manifest.json'] = json.dumps(whole, indent=2, ensure_ascii=False).encode('utf-8')

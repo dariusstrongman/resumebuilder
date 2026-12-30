@@ -2,6 +2,7 @@
 (globalThis.applySites ||= {}).lever = {
   id: 'lever', name: 'Lever',
   origins: ['https://jobs.lever.co/*', 'https://jobs.eu.lever.co/*'],
+  receipt: 'reported',   // /thanks: read in open-source projects. We have not sent one ourselves
   host: /^jobs(\.eu)?\.lever\.co$/,
   open: (url) => /^\/[^/]+\/[0-9a-f-]{36}/.test(url.pathname) ? url.origin + url.pathname.match(/^\/[^/]+\/[0-9a-f-]{36}/)[0] + '/apply' : '',
   key: (url) => url.pathname.match(/[0-9a-f]{8}-[0-9a-f-]{27}/)?.[0] || '',

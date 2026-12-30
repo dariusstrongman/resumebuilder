@@ -6,7 +6,8 @@
   const job = await say('auto.claim');
   if (!job) return;
   const { nonce } = job;
-  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+  const wait = globalThis.applyWait = (ms) => document.hidden ? Promise.race([say('auto.wait', { ms }).then((good) => good || sleep(ms)), sleep(ms + 1500)]) : sleep(ms);
   const { site } = applyFill;
   const tell = (type, more) => say(type, { nonce, ...more });
 
@@ -70,7 +71,7 @@
   }, true);
   const limit = (work, ms) => Promise.race([work, wait(ms).then(() => 'slow')]);
   const head = `Autopilot, job ${job.number} of ${job.of}`;
-  const me = applyPerson.read(packet.text, packet.profile), answers = applyAnswers.maker({ given: packet.given, facts: packet.facts });
+  const me = applyPerson.read(packet.text, packet.profile), answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country });
   let resumeIn = !!job.resumeIn;
 
   for (let turn = 0; turn < 15 && !over && !stopped; turn++) {

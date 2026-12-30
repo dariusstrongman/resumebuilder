@@ -4,7 +4,8 @@
 globalThis.applyFill ||= (() => {   // the address can change without a reload: our script comes again and must not forget what the person typed
   const { MONTHS } = applyPerson;
   const site = Object.values(globalThis.applySites || {}).find((each) => each.host.test(location.hostname)) || {};   // what is special on this system
-  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  // the program around it can bring its own clock: a page in a window behind others has slow timers
+  const wait = (ms) => globalThis.applyWait ? globalThis.applyWait(ms) : new Promise((done) => setTimeout(done, ms));
   const oneLine = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
   const norm = (value) => oneLine(value).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\((required|optional)\)|[*\u2731:?!.()"]|\brequired$/g, ' ').replace(/\s+/g, ' ').trim();
   const same = (a, b) => norm(a) === norm(b) && !!norm(a);
@@ -352,6 +353,12 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const { el } = item;
     if (site.fill) { const done = await site.fill(item, want, key, tools); if (done !== undefined) return done; }   // a control only this system has
     if (item.kind === 'own') return false;
+    if (item.kind === 'choice' && want.tick !== undefined) {   // one box the person decided about in their own settings, on or off
+      const [box] = item.all;
+      if (item.all.length !== 1 || box.type !== 'checkbox' || box.disabled) return false;
+      if (box.checked !== want.tick) mouse(box, 'click');
+      return box.checked === want.tick;
+    }
     if (item.kind === 'choice') {
       const hits = item.all.filter((each) => each.type === 'radio' && want.test(choiceText(each)));
       return hits.length === 1 && mark(hits[0]) && check(item, want, key);
@@ -373,6 +380,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     return check(item, want, key);
   }
   function check(item, want, key) {
+    if (want.tick !== undefined) return item.all?.[0]?.checked === want.tick;
     const now = valueNow(item);
     if (!now) return false;
     if (item.shown) return now === item.shown;
@@ -438,14 +446,14 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           };
           if (want && !want.test) { await undo(); want = null; }
           const now = valueNow(item);
-          if (want && !theirs.has(item.el) && !(now && check(item, want, key))) {
+          if (want && !theirs.has(item.el) && !((now || want.tick === false) && check(item, want, key))) {
             let good = await fillOne(item, want, key, me).catch(() => false);
             if (!item.el.isConnected) { again(item); good = item.el.isConnected && (check(item, want, key) || await fillOne(item, want, key, me).catch(() => false)); }
             if (good) { plan.push({ item, want, key }); continue; }
             await undo();
             if (/^(text|long)$/.test(item.kind) && !theirs.has(item.el) && valueNow(item) === want.text) put(item.el, '');
             failed.push({ item, want, key });
-          } else if (want && now) { plan.push({ item, want, key }); continue; }
+          } else if (want && (now || want.tick === false)) { plan.push({ item, want, key }); continue; }
           report.left.push({ label: item.label, why: what.never || '', open: !!what.open, required: item.required, el: item.el, item, byPage: !!valueNow(item) && !theirs.has(item.el) });
         }
         await wait(150);

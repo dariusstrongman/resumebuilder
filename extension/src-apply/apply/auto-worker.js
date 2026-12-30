@@ -1,5 +1,6 @@
 import { siteOf } from './sites.js';
 import { claimSubmit, HARD_DAILY } from './gate.js';
+import { cleanRules, dayOf, due, inside } from './daily.js';
 
 // Autopilot: one visible window, one job at a time. Every step is on disk before it happens, because this worker can stop at any moment.
 // Two rules above all. Once a job says SUBMITTING, nothing here ever sends it again. And no job stays "working" without an end.
@@ -12,6 +13,7 @@ const TURN_MS = 20000;            // no single piece of work here may hold up th
 const TRIES = 2;
 const LOOKS = [2, 15, 120, 24 * 60];   // minutes after "not confirmed": look again, read only
 const now = () => Date.now();
+const HOME = 'https://www.atshack.com';
 
 // One at a time. A piece of work that never answers loses its turn, so a stuck one can't freeze everything behind it.
 let line = Promise.resolve();
@@ -52,6 +54,7 @@ const WHY = {
   off: 'Autopilot is switched off for this one.',
   held: 'We held this one back, because the last one on this system was not confirmed.',
   cut: 'Autopilot was cut off while this one was being sent. Check your email or the page. We will not send it again.',
+  unseen: 'The page looks like it was sent, but we have not seen a real confirmation on this system before. Please check your email.',
   noproof: 'The page showed no confirmation. Check your email or the page. We will not send it again.'
 };
 function finish(job, step, code, more = {}) {
@@ -71,29 +74,79 @@ async function end(auto, job, step, code, more) {
 
 // ---- start, stop ----
 // jobs: checked by worker.js. The person pressed Start on exactly these answers and files.
-export const startRun = (jobs, limit) => inTurn(() => begin(jobs, limit));
-async function begin(jobs, limit) {
+// from: the picker tab, when Autopilot started by itself today. Then the approval is the one the person gave to the rules.
+export const startRun = (jobs, limit, from) => inTurn(() => begin(jobs, limit, from));
+async function begin(jobs, limit, from) {
   const auto = await load();
   if (!auto.on) return { ok: false, reason: 'off' };
+  const daily = from ? auto.daily : null, skipped = [];
+  if (from) {
+    if (!daily || !auto.pick || auto.pick.tab !== from) return { ok: false, reason: 'approval' };
+    limit = daily.limit;
+    // the site picked these. Each one is checked again against what the person approved, and what does not fit is left out, not sent
+    const keep = [];
+    for (const job of jobs) {
+      const why = inside(daily, job) || (job.site.autopilot ? '' : 'person-only') || (await chrome.permissions.contains({ origins: [job.site.origin] }) ? '' : 'permission');
+      if (why) skipped.push({ id: job.id, reason: why }); else keep.push({ ...job, approvedAt: daily.approvedAt });
+    }
+    jobs = keep.slice(0, daily.limit);
+    if (auto.run?.state === 'paused' && !active(auto)) {   // yesterday's run never ended: Chrome was closed. Today starts clean
+      const old = auto.run.jobs.filter((job) => job.step === 'queued');
+      for (const job of old) finish(job, 'needs', 'closed');
+      auto.run.state = 'done';
+    }
+    Object.assign(daily, { lastDay: dayOf(now()), tries: 0, tryAt: 0 });
+    delete auto.today;
+    if (!jobs.length) { daily.summary = { day: daily.lastDay, sent: 0, held: 0, unconfirmed: 0, needs: 0, failed: 0, skipped: skipped.length }; const { window: shut } = auto.pick; delete auto.pick; await save(auto); chrome.windows.remove(shut).catch(() => {}); return { ok: true, jobs: 0, skipped }; }
+    if (daily.mode !== 'rules') {   // the normal way: the list is ready, and the person sends it with one press
+      for (const job of jobs) await chrome.storage.session.set({ [packetKey(job.id)]: job });
+      auto.today = { at: now(), skipped, list: jobs.map(({ id, title, company, place, match, resume, letter }) => ({ id, title, company, place, match, files: [resume.name, letter?.name].filter(Boolean) })) };
+      delete auto.pick;
+      await save(auto);
+      setTimeout(() => chrome.tabs.update(from, { url: 'apply/today.html' }).catch(() => {}), 800);
+      await chrome.action.setBadgeText({ text: String(jobs.length) });
+      await chrome.action.setTitle({ title: `${jobs.length} jobs are ready. Look at them and send.` });
+      if (chrome.notifications) chrome.notifications.create('auto-today', { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: `${jobs.length} ${jobs.length === 1 ? 'job is' : 'jobs are'} ready`, message: 'Look at the list and send them with one press.' }).catch(() => {});
+      return { ok: true, jobs: jobs.length, step: 'approve', skipped };
+    }
+  }
   if (auto.run && auto.run.state !== 'done' && auto.run.state !== 'stopped') return { ok: false, reason: 'busy' };
   if (active(auto)) return { ok: false, reason: 'busy' };
+  return go(auto, jobs, limit, { from, daily, skipped });
+}
+// the person pressed Send on today's list, on our own page: exactly these jobs, exactly now
+export const approveToday = (ids, tab) => inTurn(async () => {
+  const auto = await load(), { today, daily } = auto;
+  if (!auto.on || !today || active(auto) || auto.run?.state === 'running') return { ok: false, reason: today ? 'busy' : 'closed' };
+  const kept = await chrome.storage.session.get(today.list.map((each) => packetKey(each.id)));
+  const jobs = today.list.filter((each) => ids.includes(each.id)).map((each) => kept[packetKey(each.id)]);
+  if (!jobs.length || jobs.some((job) => !job)) return { ok: false, reason: 'closed' };   // Chrome was closed since: the list is made again
+  delete auto.today;
+  auto.pick = { tab: tab.id, window: tab.windowId, at: now() };
+  await chrome.action.setBadgeText({ text: '' });
+  return go(auto, jobs.map((job) => ({ ...job, approvedAt: now() })), daily.limit, { from: tab.id, daily, skipped: today.skipped });
+});
+async function go(auto, jobs, limit, { from, daily, skipped }) {
   const list = [];
   for (const packet of jobs) {
     const site = siteOf(packet.url);
+    if (site && !site.autopilot) return { ok: false, reason: 'person-only', id: packet.id };   // this system is "You submit" only
     if (!site || !(await chrome.permissions.contains({ origins: [site.origin] }))) return { ok: false, reason: site ? 'permission' : 'site', id: packet.id };
     await chrome.storage.session.set({ [packetKey(packet.id)]: packet });   // resume and answers stay in memory only
     list.push({ id: packet.id, title: packet.title, company: packet.company, site, step: 'queued', tries: 0, approved: { at: packet.approvedAt, answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64) } });
   }
   const { gate = {} } = await chrome.storage.local.get('gate');
   await chrome.storage.local.set({ gate: { ...gate, limit: Math.min(Math.max(1, limit || gate.limit || 10), HARD_DAILY) } });
-  const window_ = await chrome.windows.create({ url: 'about:blank', type: 'normal', focused: true, width: 1200, height: 860 });
-  const [tab] = window_.tabs;
+  // started by the person: in front. Started by itself: the window it already has, which never took the focus
+  const window_ = daily ? { id: auto.pick.window } : await chrome.windows.create({ url: 'about:blank', type: 'normal', focused: true, width: 1200, height: 860 });
+  const tab = daily ? { id: from } : window_.tabs[0];
+  delete auto.pick;
   chrome.tabs.update(tab.id, { autoDiscardable: false }).catch(() => {});
-  auto.run = { id: crypto.randomUUID(), state: 'running', tab: tab.id, window: window_.id, at: now(), jobs: list };
+  auto.run = { id: crypto.randomUUID(), state: 'running', tab: tab.id, window: window_.id, at: now(), jobs: list, ...(daily ? { daily: true, skipped } : {}) };
   await save(auto);
   await chrome.alarms.create('auto', { periodInMinutes: 0.5 });
-  await next();
-  return { ok: true, jobs: list.length };
+  if (daily) setTimeout(() => inTurn(next), 800); else await next();   // the picker page gets its answer before its tab moves on
+  return { ok: true, jobs: list.length, ...(daily ? { skipped } : {}) };
 }
 export const stopRun = () => inTurn(async () => {
   const auto = await load();
@@ -106,13 +159,56 @@ export const stopRun = () => inTurn(async () => {
   return { ok: true, finishing: !!active(auto) };   // one that is being sent can't be called back
 });
 // the switch and the saved answers, from our own page only
-export const setAuto = ({ on, facts }) => inTurn(async () => {
+export const setAuto = ({ on, facts, daily }) => inTurn(async () => {
   const auto = await load();
   if (typeof on === 'boolean') auto.on = on;
+  // new or changed rules are a new yes: the date of the approval goes with them
+  if (daily) auto.daily = { ...auto.daily, ...cleanRules(daily), on: !!daily.on, approvedAt: now(), tries: 0, tryAt: 0 };
   if (facts) { auto.facts = { ...auto.facts, ...facts }; auto.factsAt = now(); }
   await save(auto);
+  if (auto.on && auto.daily?.on) await chrome.alarms.create('auto-day', { delayInMinutes: 1, periodInMinutes: 5 }); else await chrome.alarms.clear('auto-day');
   return { ok: true };
 });
+
+// ---- hands-free: once a day, on its own ----
+const summaryOf = (run) => { const count = (step) => run.jobs.filter((job) => job.step === step).length; return { day: dayOf(now()), sent: count('sent'), held: count('held'), unconfirmed: count('unconfirmed'), needs: count('needs'), failed: count('failed'), skipped: run.skipped?.length || 0 }; };
+export const sayDone = ({ sent, held, unconfirmed, needs, failed }) => [`${sent} sent`, held && `${held} to confirm with the employer`, unconfirmed && `${unconfirmed} not confirmed`, needs && `${needs} need you`, failed && `${failed} failed`].filter(Boolean).join(', ') + '.';
+async function tellDone(sum, run) {
+  const yours = sum.needs + sum.held + sum.unconfirmed;
+  await chrome.action.setBadgeText({ text: yours ? String(yours) : '' });
+  await chrome.action.setTitle({ title: 'Autopilot today: ' + sayDone(sum) });
+  if (!yours && !sum.failed) chrome.windows.remove(run.window).catch(() => {});   // nothing left to look at
+  // only if the person allowed notifications on our own page
+  if (chrome.notifications) chrome.notifications.create('auto-day', { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: 'Autopilot is done for today', message: sayDone(sum) }).catch(() => {});
+}
+const PICK_MS = 3 * 60000;
+// The jobs come from the person's own account page, opened in a window that stays behind. Not signed in: no jobs, and nothing is sent.
+async function day() {
+  const auto = await load(), { daily } = auto;
+  if (!auto.on || !daily?.on) return;
+  if (auto.pick) {
+    if (now() - auto.pick.at < PICK_MS) return;
+    const { window: shut } = auto.pick;
+    delete auto.pick;
+    if (daily.tries >= 3) Object.assign(daily, { lastDay: dayOf(now()), tries: 0, tryAt: 0, summary: { day: dayOf(now()), sent: 0, held: 0, unconfirmed: 0, needs: 0, failed: 0, skipped: 0, problem: 'signin' } });
+    await save(auto);
+    chrome.windows.remove(shut).catch(() => {});
+    if (daily.lastDay === dayOf(now())) await chrome.action.setTitle({ title: 'Autopilot could not get your jobs today. Sign in on {{SITE}}.' }).then(() => chrome.action.setBadgeText({ text: '!' }));
+    return;
+  }
+  if (due(daily, now()) || /^(running|stopped)$/.test(auto.run?.state) && active(auto) || auto.run?.state === 'running') return;
+  const window_ = await chrome.windows.create({ url: HOME + '/account.html?autopilot=daily', type: 'normal', focused: false, width: 1200, height: 860 });
+  auto.pick = { tab: window_.tabs[0].id, window: window_.id, at: now() };
+  Object.assign(daily, { tries: (daily.tries || 0) + 1, tryAt: now() + 45 * 60000 });
+  await save(auto);
+}
+// the account page asks what to pick. Only the tab we opened gets an answer
+export async function pick(tabId) {
+  const { on, daily, pick: open_ } = await load();
+  if (!on || !daily?.on || open_?.tab !== tabId) return { ok: false, reason: 'approval' };
+  const { titles, places, lowest, limit } = daily;
+  return { ok: true, rules: { titles, places, lowest }, limit };
+}
 
 // ---- the steps ----
 async function next() {
@@ -122,7 +218,9 @@ async function next() {
   const job = run.jobs.find((each) => each.step === 'queued');
   if (job) return open(auto, job);
   run.state = 'done';
+  if (run.daily && auto.daily) auto.daily.summary = summaryOf(run);
   await save(auto);
+  if (run.daily) await tellDone(auto.daily.summary, run);
   await chrome.alarms.clear('auto');
   await chrome.storage.session.remove(run.jobs.map((each) => packetKey(each.id)));
 }
@@ -148,7 +246,7 @@ async function open(auto, job) {
 }
 // never awaited: Chrome answers only when that script is finished, and the script itself waits for its turn here
 function inject(tabId, job) {
-  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', `apply/sites/${job.site.id}.js`, 'apply/fill.js', 'apply/answers.js', 'apply/proof.js', 'apply/auto-submit.js', 'apply/auto-page.js'] }).catch(() => {});
+  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', `apply/sites/${job.site.id}.js`, 'apply/fill.js', 'apply/work-wordings.js', 'apply/answers.js', 'apply/proof.js', 'apply/auto-submit.js', 'apply/auto-page.js'] }).catch(() => {});
 }
 chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status !== 'complete') return;
@@ -236,7 +334,9 @@ export const pageMessages = {
       await end(auto, job, message.end, code, more);
     } else if (message.end === 'sent' || message.end === 'held') {
       if (!message.proof || siteOf(sender.url)?.key !== job.site.key && !message.sameForm) return null;   // the receipt of another job
-      await end(auto, job, message.end, message.end === 'held' ? 'employer' : '', { ...more, proof: message.proof, proofUrl: message.url });
+      // nobody has seen this system's real receipt yet: what it says is kept, but it does not count as proof
+      if (message.end === 'sent' && job.site.receipt === 'guess') await unconfirmed(auto, job, 'unseen', { proof: message.proof, proofUrl: message.url });
+      else await end(auto, job, message.end, message.end === 'held' ? 'employer' : '', { ...more, proof: message.proof, proofUrl: message.url });
     } else if (message.end === 'refused' || message.end === 'notpressed') {
       await end(auto, job, 'needs', code, { ...more, pressed: message.end === 'refused' });
     } else if (message.end === 'unconfirmed') await unconfirmed(auto, job, 'noproof');
@@ -244,6 +344,8 @@ export const pageMessages = {
     soon();
     return { ok: true };
   }),
+  // a page in a window behind others has slow timers. This worker has not, so it keeps the time for it
+  'auto.wait': (message) => new Promise((done) => setTimeout(done, Math.min(5000, Math.max(0, +message.ms || 0)), true)),
   'auto.stop': async (_, sender) => sender.tab?.id === (await load()).run?.tab && stopRun(),
   'auto.takeover': (message, sender) => inTurn(async () => {
     const { auto, job } = await current(message, sender);
@@ -254,8 +356,8 @@ export const pageMessages = {
 };
 
 // We pressed, and saw no proof. It is never sent again. The other jobs on that system wait until the person has looked.
-async function unconfirmed(auto, job, code) {
-  finish(job, 'unconfirmed', code);
+async function unconfirmed(auto, job, code, more) {
+  finish(job, 'unconfirmed', code, more);
   const back = auto.run.jobs.filter((each) => each.step === 'queued' && each.site.id === job.site.id);
   for (const each of back) finish(each, 'needs', 'held');
   await save(auto);
@@ -314,20 +416,21 @@ async function check(started) {
 const watch = (started) => inTurn(() => check(started)).catch(() => {});
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === 'auto') watch(false);
+  if (alarm.name === 'auto-day') inTurn(day).catch(() => {});
   if (alarm.name.startsWith('auto-look:')) inTurn(() => look(alarm.name)).catch(() => {});
 });
-chrome.runtime.onStartup.addListener(() => watch(true));
+chrome.runtime.onStartup.addListener(() => { watch(true); setTimeout(() => inTurn(day).catch(() => {}), 20000); });   // Chrome has just opened: let the person start first
 chrome.runtime.onInstalled.addListener(() => watch(false));
 chrome.tabs.onRemoved.addListener((tabId) => inTurn(async () => { if ((await load()).run?.tab === tabId) await check(false); }).catch(() => {}));
 
 // What the dashboard and our own page may see: no answers, no resume. "stops" counts every ending and its reason.
 let looked = 0;
 export async function status() {
-  const { on, run } = await load();
+  const { on, run, daily } = await load();
   if (run?.state === 'running' && now() - looked > 15000) { looked = now(); watch(false); }   // a second watch, in case the alarm is late
   const { autoLog = [] } = await chrome.storage.local.get('autoLog');
   const STATE = { sent: 'sent', held: 'confirm with employer', unconfirmed: 'not confirmed', needs: 'needs you', failed: 'failed', queued: 'waiting' };
   const stops = {};
   for (const each of autoLog) { const name = [each.system, STATE[each.step], each.code].filter(Boolean).join(' / '); stops[name] = (stops[name] || 0) + 1; }
-  return { ok: true, on: !!on, state: run?.state || 'none', stops, jobs: (run?.jobs || []).map(({ id, step, code, why, endedAt, asks }) => ({ id, state: STATE[step] || 'working', reason: code || '', why: why || '', at: endedAt || 0, asks: asks || [] })) };
+  return { ok: true, on: !!on, daily: daily ? { on: !!daily.on, when: daily.when, waiting: due(daily, now()), summary: daily.summary || null } : null, state: run?.state || 'none', stops, jobs: (run?.jobs || []).map(({ id, step, code, why, endedAt, asks }) => ({ id, state: STATE[step] || 'working', reason: code || '', why: why || '', at: endedAt || 0, asks: asks || [] })) };
 }

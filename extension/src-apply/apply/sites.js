@@ -7,5 +7,6 @@ export function siteOf(link) {
   if (url.protocol !== 'https:' || url.username || url.port) return null;
   const site = SITES.find((each) => each.host.test(url.hostname));
   const form = site?.open(url);
-  return form ? { id: site.id, name: site.name, host: new URL(form).hostname, origin: new URL(form).origin + '/*', form, key: site.key(url) } : null;
+  return form ? { id: site.id, name: site.name, host: new URL(form).hostname, origin: new URL(form).origin + '/*', form, key: site.key(url),
+    autopilot: site.autopilot !== false, receipt: site.receipt || 'guess' } : null;   // 'guess': nobody has seen the page after a send, so it can never say "sent"
 }
