@@ -1,19 +1,19 @@
 # Ashby, SmartRecruiters, Workable, BambooHR
 
-Four adapters, 70 employers' forms rebuilt, invented people only. **Nothing wrong was filled in, in any run.** Nothing was typed into, sent to or signed up for on a real site.
+Four adapters, 70 employers' forms rebuilt, invented people only. **No wrong answer in any of the final runs.** Nothing was typed into, sent to or signed up for on a real site.
 
-**Do not switch SmartRecruiters, Workable or BambooHR on before `engine.patch` is in.** Without it their yes/no buttons and lists are missing from the person's list, and the panel can say "Every required question has an answer" when that is not so. Autopilot is safe either way: `done()` in each adapter says no while such a question is open.
+Built on the shared engine of apply-proof-1230 at 950ae31d. My own engine patch is gone, its hooks are in the shared engine.
 
 ## Scores
 
-Three invented people on every form, with `engine.patch`. *Yours* = rightly left to the person.
+Three invented people on every form. *Yours* = rightly left to the person.
 
 | System | Employers | Runs | Right | Empty, though known | Wrong | Yours |
 |---|---|---|---|---|---|---|
-| Ashby, built against | 10 | 30 | 159 | 13 | **0** | 318 |
-| Ashby, unseen half | 10 | 30 | 152 | 4 | **0** | 342 |
+| Ashby, built against | 10 | 30 | 158 | 13 | **0** | 319 |
+| Ashby, unseen half | 10 | 30 | 151 | 5 | **0** | 342 |
 | SmartRecruiters, built against | 8 (16 pages) | 48 | 259 | 12 | **0** | 380 |
-| SmartRecruiters, unseen half | 9 (17 pages) | 51 | 296 | 5 | **0** | 425 |
+| SmartRecruiters, unseen half | 9 (17 pages) | 51 | 294 | 5 | **0** | 427 |
 | Workable, built against | 9 | 27 | 216 | 2 | **0** | 241 |
 | Workable, unseen half | 10 | 30 | 191 | 2 | **0** | 376 |
 | BambooHR, built against | 7 | 21 | 197 | 18 | **0** | 439 |
@@ -21,11 +21,12 @@ Three invented people on every form, with `engine.patch`. *Yours* = rightly left
 
 - **The very first run on the unseen half, before any fix (right / empty / wrong):** Ashby 151 / 4 / 0, SmartRecruiters 294 / 5 / 0, Workable 191 / 2 / 0, BambooHR 163 / 5 / 0.
 - **Stopped, as it should:** a bot check after Submit on all four, a bot check in front of the form on SmartRecruiters, and refusals after Submit (Ashby: spam, limit, corrections; the others: corrections). None was read as sent.
-- **On today's engine, without the patch** (one person): also 0 wrong, but fewer answers. Right falls from 61 to 58, 106 to 74, 84 to 60 and 85 to 76 on the first halves. Required questions missing from the list: Ashby 0, SmartRecruiters 66, Workable 93, BambooHR 18.
 
-Hostile copies, one person, every form, **0 wrong**: slow pages, fields drawn anew twice while we fill, the page's own resume reader writing wrong names over ours (also after we finished), odd spaces in labels, a first press that gets lost, a phone country guessed from abroad (SmartRecruiters, Workable).
+Hostile copies, one person, every form, **0 wrong**, and every open required question on the person's list except in 12 cases (see 1 below): slow pages, fields drawn anew twice while we fill, the page's own resume reader writing wrong names over ours (also after we finished), odd spaces in labels, a first press that gets lost, a phone country guessed from abroad (SmartRecruiters, Workable).
 
-`guards.test.cjs`, 161 checks: questions worded the other way round, the same question twice, a text below that turns it round, "I certify" with a saved answer, emergency contacts, the person's own typing and pressing, the trap field, postal code box, an entry the page refuses, look-alike links, Submit out of reach.
+`guards.test.cjs`, 170 checks, all pass: questions worded the other way round, the same question twice, a text below that turns it round, "I certify" with a saved answer, emergency contacts, the person's own typing and pressing, the trap field, postal code box, an entry the page refuses, look-alike links, Submit out of reach. The reversed questions are also tried the way Autopilot hands answers over.
+
+Mistakes the hostile copies and guards found on the way, all fixed: a name the page overwrote late, a list with two answers left half chosen, an answer the person had pressed on BambooHR changed by us, a phone number that lost its country.
 
 ## Is the test itself any good?
 
@@ -43,6 +44,8 @@ Hostile copies, one person, every form, **0 wrong**: slow pages, fields drawn an
 | Workable | Markup of 19 employers from public captures | **The small forms for jobs and schools** (names from Workable's field list). The choices of closed lists, marked `guess` in shapes.json |
 | BambooHR | Public job data of 14 employers, live | All markup: from atsfill's notes and test page, not from a page we saw |
 
+The Ashby pages were opened as any visitor would. Its robots.txt keeps crawlers out of `/api/`; the page calls that address itself when it opens, I did not call it.
+
 Company names are replaced. The invented numbers in links lead nowhere.
 
 ## Bot checks and terms
@@ -58,29 +61,23 @@ I am not a lawyer and read these once. No `autopilot: false` is set, because non
 
 ## Needed in the engine
 
-`engine.patch` (for `fill.js` on apply-proof-1230 at ddd5a6b6) does 1 to 6. With it Greenhouse 732/0 and Lever 796/0 score as before, and flow, look-alike and Autopilot tests pass.
-
-1. **`extra(form)`**: an adapter lists controls that are not plain inputs. They take part in everything, and stand on the person's list.
-2. **`buttons`**: `press` may use answer buttons an adapter names ("Yes", "+ Add", "Save" of a small form), never `submit()` or `next()`. **This widens rule 2 of ADAPTERS.md. The owner should agree to it.**
-3. **`history()`**: jobs and schools, after the other fields. Only into an empty section, never with a made-up month.
-4. **`look()`**: compares every value again. Runs after filling; `panel.js` and `auto-page.js` should also call it right before Next and Submit.
-5. Fields that were drawn anew are found again, questions that appear later are answered, and what did not hold gets one more try.
-6. A saved answer is not used when the page asks the same thing twice, or when a text stands below a private question.
-
-Not in the patch:
-
-7. **SmartRecruiters cannot start from a job link yet.** The form has another number than the job, so `worker.js` gives nothing to that page. `link()` finds the form's address on the job page: the worker should go there in the same tab and accept its number.
-8. `panel.js` notices a send only on `button[type="submit"]`. Ashby and SmartRecruiters have no such button: use `site.submit()`.
-9. `answers.js` drops text in brackets before it compares. "Authorized to work? (Answer No if you need a visa)" then equals the plain question.
-10. Known answers left empty because the wording is not on the engine's list: "Degree", "Discipline/Field of Study", "LinkedIn Profile, if available", "Please advise which city you currently reside in", "College - Bachelor of Arts", "Please attach cover letter".
+1. **`look()` in `fill.js` loses questions.** When the page draws itself anew at the wrong moment, or two questions have the same words, the last line (`report.left.filter(...)`, "rows the page has taken away") drops required questions that are still there. Seen 12 times: 10 on BambooHR, 2 on SmartRecruiters. The panel then does not show them. Autopilot is safe, it counts open questions again. Fix, tried here and undone: before a row is dropped, look for a question with the same label that is not on the list yet, and point the row at it. With it all 12 are gone.
+2. **SmartRecruiters cannot start from a job link yet.** The form has another number than the job, so `worker.js` gives nothing to that page. `link()` in the adapter finds the form's address on the job page: the worker should go there in the same tab and accept its number.
+3. `answers.js` (Autopilot) drops text in brackets before it compares. "Authorized to work? (Answer No if you need a visa)" then equals the plain question. It also answers a question that stands on the page twice, and does not look at `item.note`. The list form in `fill.js` does all three right. The Ashby adapter covers the note itself.
+4. Known answers left empty because the wording is not on the engine's list: "Degree", "Discipline/Field of Study", "LinkedIn Profile, if available", "Please advise which city you currently reside in", "College - Bachelor of Arts", "Please attach cover letter".
 
 ## Only a real page can show
 
 - If each site keeps what we write, above all Ashby, which saves every change on its side.
 - The small job and school forms of SmartRecruiters and Workable, and their dates.
+- The whole way inside the installed extension: these four were tried on rebuilt pages, not from a dashboard click.
 - The thank-you pages. Ashby's is certain from its code, the others come from notes.
 - If SmartRecruiters' bot check also stops a normal person's Chrome.
 - BambooHR as a whole.
+
+## Existing tests, after the merge
+
+All pass: Greenhouse 732, Lever 796, look-alikes 78, flow 37, Autopilot 62. Before the merge also button 58, handoff 47, boards 243, resume 39, trim 64.
 
 ## Run it
 
@@ -88,6 +85,6 @@ Not in the patch:
 cd extension/tests/apply/modern
 node run.cjs ashby                       # also smartrecruiters, workable, bamboohr
 node run.cjs ashby --mode=slow,redraw,rewrite,odd,lose --who=robin
-ENGINE=today node run.cjs workable       # without engine.patch
+node run.cjs workable --break            # has to fail
 node guards.test.cjs
 ```
