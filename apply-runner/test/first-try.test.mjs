@@ -23,13 +23,13 @@ const token = (id, ends = Date.now() / 1000 + 3600) => ['e30', Buffer.from(JSON.
 const users = { [token(ANN)]: { id: ANN, app_metadata: { apply: true } }, [token(BEN)]: { id: BEN, app_metadata: { apply: true } }, [token(EVE)]: { id: EVE, app_metadata: { apply: 'true' }, user_metadata: { apply: true }, apply: true } }, TOKEN = Object.fromEntries(Object.entries(users).map(([key, { id }]) => [id, key]));
 const temp = (name) => path.join(os.tmpdir(), `${name}-${randomBytes(4).toString('hex')}`);
 
-async function setup({ minutes = 20 } = {}) {
+async function setup({ minutes = 20, only = null } = {}) {
   const company = await fake.start(), engine = await loadEngine(fake.ENGINE), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dash-')), ways = new Map(), secret = randomBytes(32).toString('hex'), notes = [], asked = [];
   const store = new Store(path.join(dir, 'queue.db'), new Box(randomBytes(32).toString('hex')), engine, { switches: { greenhouse: { server: 'on', why: 'test' } }, modes: { review: { open: true } }, stopFile: path.join(dir, 'STOP') });
   const runner = new Runner({ store, engine, chromium, ways: (id) => ways.get(id) || null, trust: 'fake', name: 'dash', slots: 1, perHost: 1, mostWaiting: 2, holdMs: 45000, temp: path.join(dir, 'temp'), sandbox: process.getuid() !== 0, hooks: { error: (error) => errors.push(String(error.stack || error)) } });
   const web = dashboard({ store, runner, secret, ways }), inner = temp('in') + '.sock'; await web.listen(inner); runner.start();
   const get = async (url, { headers }) => { asked.push(url); const user = users[headers.Authorization.slice(7)]; return user ? Response.json(user) : new Response('{}', { status: 401 }); };
-  const front = door({ who: supabase({ url: 'https://supabase.example', key: 'public', get, keep: 0 }), runner: inner, secret, real: true, ports: true, folder: dir, minutes, dial: async () => net.connect(company.port, '127.0.0.1'), note: (what) => notes.push(what) });
+  const front = door({ who: supabase({ url: 'https://supabase.example', key: 'public', get, keep: 0 }), runner: inner, secret, real: true, only, ports: true, folder: dir, minutes, dial: async () => net.connect(company.port, '127.0.0.1'), note: (what) => notes.push(what) });
   await front.listen(0); const port = front.server.address().port;
   const call = (who, method, at, body, more = {}) => new Promise((done, no) => { const data = body === undefined ? null : Buffer.from(JSON.stringify(body)); const to = http.request({ host: '127.0.0.1', port, path: BASE + '/' + at, method, headers: { ...(who ? { authorization: who.includes(' ') ? who : 'Bearer ' + (TOKEN[who] || who) } : {}), origin: SITE, 'x-forwarded-for': '9.9.9.9', ...(data ? { 'content-length': data.length } : {}), ...more } }, async (reply) => { const all = []; for await (const part of reply) all.push(part); const raw = Buffer.concat(all); let value = {}; try { value = JSON.parse(raw); } catch (_) { /* a file */ } done({ status: reply.statusCode, headers: reply.headers, raw, ...value }); }); to.on('error', no); to.end(data); });
   const apply = (who, n, more = {}) => { const { match, place, ...raw } = application('greenhouse', n); return call(who, 'POST', 'jobs', { facts: FACTS, applications: [{ ...raw, show: { place: 'Dallas, TX', pay: '$22', feed: 'f' + n }, mode: 'review', ...more }] }); };
@@ -112,6 +112,18 @@ const cases = {
       await w.apply(ANN, 5302); const now = await w.comes(ANN, 5302, ['needs you', 'check'], 40000);
       t.ok(now?.state === 'needs you' && !w.company.log.some(({ path: at }) => /5399/.test(at)) && !w.company.uploads.length, 'a page that goes on to another job: that one never opens, and it ends there', [now?.state, now?.code, now?.why]);
     } finally { await w.shut(); }
+  },
+  async 'only one'() {
+    const w = await setup({ only: jobOf('https://job-boards.greenhouse.io/acme/jobs/5801') }); try {
+      const say = [await w.apply(ANN, 5802), await w.apply(ANN, 58011), await w.apply(ANN, 5801, { url: 'https://job-boards.greenhouse.io/other/jobs/5801' })].map(({ refused }) => refused?.[0]?.reason);
+      t.ok(say.every((each) => each === 'server-off') && !w.front.ways.size && !w.company.log.length, 'open for one job: every other job is refused and no way opens', say);
+      await w.apply(ANN, 5801); const now = await w.comes(ANN, 5801, ['check']); await w.send(ANN, 5801); const end = await w.comes(ANN, 5801, ['sent']);
+      t.ok(now?.state === 'check' && end?.state === 'sent' && w.company.count(5801) === 1, 'that one job goes through, once', [now?.state, end?.state]);
+    } finally { await w.shut(); }
+    // the program itself, as on the server: open, but without the job written down, it does not start
+    const { spawnSync } = await import('node:child_process'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'only-')); fs.writeFileSync(path.join(dir, 'secret'), 'x');
+    const start = (more) => spawnSync(process.execPath, ['--no-warnings', new URL('../src/door.mjs', import.meta.url).pathname], { env: { PATH: process.env.PATH, CREDENTIALS_DIRECTORY: dir, APPLY_REAL: 'yes', ...more }, encoding: 'utf8', timeout: 10000 }), ends = [{}, { APPLY_ONLY: '' }, { APPLY_ONLY: 'none' }, { APPLY_ONLY: 'https://evil.example/acme/jobs/5801' }].map(start);
+    t.ok(ends.every(({ status, stderr }) => status === 2 && /APPLY_ONLY is no job/.test(stderr)), 'open without a job written down: the door does not start', ends.map(({ status, stderr }) => [status, stderr])); fs.rmSync(dir, { recursive: true, force: true });
   },
   async 'late'() {
     const w = await setup({ minutes: 0.35 }); try {

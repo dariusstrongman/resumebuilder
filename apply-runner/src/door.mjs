@@ -37,7 +37,8 @@ const ONE = '/jobs/([0-9a-f-]{36})', ASK = [['GET', '/jobs', 0], ['POST', '/jobs
 const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 0], ['POST', '/live/open', 2000], ['POST', '/live/input', 20000], ['POST', '/live/done', 100], ['GET', '/live/stream', 0]];
 
 // real: false = no way to a real job is ever opened; the runner behind it talks to the fake company
-export function door({ who, runner, secret, real = false, systems = ['greenhouse'], folder, minutes = 20, most = 4, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', base = '/apply', dial, note = () => {}, now = Date.now }) {
+// only: the one job (jobOf) that a way may be opened to. null: any job of these systems
+export function door({ who, runner, secret, real = false, only = null, systems = ['greenhouse'], folder, minutes = 20, most = 4, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', base = '/apply', dial, note = () => {}, now = Date.now }) {
   const ways = new Map(), pending = new Set(), byAddress = limiter(300, now), byStranger = limiter(20, now), byPerson = limiter(120, now);
   const inside = (method, at, { headers = {}, body } = {}) => new Promise((done, no) => { const to = http.request({ socketPath: runner, path: at, method, headers: { ...headers, 'x-door': secret, ...(body ? { 'content-length': body.length, 'content-type': 'application/json' } : {}) } }, done); to.on('error', no); to.setTimeout(60000, () => to.destroy(new Error('slow'))); to.end(body); });
   const text = async (reply) => { const all = []; for await (const part of reply) all.push(part); return Buffer.concat(all); };
@@ -48,7 +49,7 @@ export function door({ who, runner, secret, real = false, systems = ['greenhouse
   async function open(id, person, link, file = false) {
     if (!real) return null;
     const job = jobOf(link);
-    if (!job || !systems.includes(job.system)) return null;
+    if (!job || !systems.includes(job.system) || only && (job.system !== only.system || job.path !== only.path)) return null;
     const until = now() + minutes * 60000, was = ways.get(id);
     if (was?.gate.open) { if (was.person !== person || was.job.path !== job.path) return null; if (was.file || !file) { was.since = now(); was.gate.extend(until); return was; } was.gate.close(); ways.delete(id); }
     if ([...ways.values()].filter(({ gate }) => gate.open).length >= most) return null;
@@ -140,8 +141,9 @@ export function door({ who, runner, secret, real = false, systems = ['greenhouse
 // on the server: node door.mjs
 if (process.argv[1] === import.meta.filename) {
   const env = process.env, need = (name) => env[name] || (console.error('missing ' + name), process.exit(2)), note = (what) => console.log(JSON.stringify({ t: new Date().toISOString(), ...what }));
-  const secret = fs.readFileSync(path.join(need('CREDENTIALS_DIRECTORY'), 'secret'), 'utf8').trim(), real = env.APPLY_REAL === 'yes';
-  const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note });
-  await one.listen(need('LISTEN')); note({ listening: true, real });
+  const secret = fs.readFileSync(path.join(need('CREDENTIALS_DIRECTORY'), 'secret'), 'utf8').trim(), real = env.APPLY_REAL === 'yes', only = jobOf(env.APPLY_ONLY || '');
+  if (real && !only && env.APPLY_ONLY !== 'any') { console.error('APPLY_ONLY is no job'); process.exit(2); }   // never open wider than somebody wrote down
+  const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, only, folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note });
+  await one.listen(need('LISTEN')); note({ listening: true, real, one: Boolean(only) });
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { one.stop(); setTimeout(() => process.exit(0), 300); });
 }
