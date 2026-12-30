@@ -1,0 +1,305 @@
+{
+ "ukg-01": {
+  "url": "https://recruiting.ultipro.com/HAR1001HBCO/JobBoard/00000000-0000-4000-8000-000000000001/OpportunityApply?opportunityId=10000000-0000-4000-8000-000000000001",
+  "from": "first",
+  "job": "Warehouse Associate",
+  "resumeRequired": true,
+  "address": true,
+  "availability": "days",
+  "referral": true,
+  "eeo": true,
+  "relocate": false,
+  "start": true,
+  "phone": true,
+  "captcha": false,
+  "questions": [
+   {
+    "kind": "radio",
+    "label": "Are you 18 years of age or older?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   },
+   {
+    "kind": "radio",
+    "label": "Are you legally authorized to work in the United States?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   },
+   {
+    "kind": "radio",
+    "label": "Will you now or in the future require sponsorship for employment visa status?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   },
+   {
+    "kind": "radio",
+    "label": "Do you have reliable transportation to work?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "ukg-02": {
+  "url": "https://recruiting.ultipro.com/HAR1002HBCO/JobBoard/00000000-0000-4000-8000-000000000002/OpportunityApply?opportunityId=10000000-0000-4000-8000-000000000002",
+  "from": "first",
+  "job": "Registered Nurse, Medical-Surgical",
+  "resumeRequired": true,
+  "address": true,
+  "availability": "hours",
+  "referral": true,
+  "eeo": true,
+  "relocate": false,
+  "start": true,
+  "phone": true,
+  "captcha": false,
+  "questions": [
+   {
+    "kind": "textarea",
+    "label": "RN License Number",
+    "required": true
+   },
+   {
+    "kind": "textarea",
+    "label": "RN License State",
+    "required": true
+   },
+   {
+    "kind": "radio",
+    "label": "Have you ever been convicted of a felony?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   },
+   {
+    "kind": "number",
+    "label": "Years of experience as a nurse?",
+    "required": false
+   }
+  ]
+ },
+ "ukg-03": {
+  "url": "https://recruiting2.ultipro.com/HAR1003HBCO/JobBoard/00000000-0000-4000-8000-000000000003/OpportunityApply?opportunityId=10000000-0000-4000-8000-000000000003",
+  "from": "first",
+  "job": "Local Delivery Driver",
+  "resumeRequired": true,
+  "address": true,
+  "availability": null,
+  "referral": true,
+  "eeo": false,
+  "relocate": true,
+  "start": true,
+  "phone": true,
+  "captcha": false,
+  "questions": [
+   {
+    "kind": "radio",
+    "label": "Do you have a valid driver's license?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   },
+   {
+    "kind": "number",
+    "label": "How many years of driving experience do you have?",
+    "required": true
+   },
+   {
+    "kind": "textarea",
+    "label": "Why Harbor Co?",
+    "required": true
+   }
+  ]
+ },
+ "ukg-04": {
+  "url": "https://recruiting2.ultipro.com/HAR1004HBCO/JobBoard/00000000-0000-4000-8000-000000000004/OpportunityApply?opportunityId=10000000-0000-4000-8000-000000000004",
+  "from": "first",
+  "job": "Equipment Yard Coordinator",
+  "resumeRequired": true,
+  "address": true,
+  "availability": null,
+  "referral": true,
+  "eeo": true,
+  "relocate": true,
+  "start": true,
+  "phone": true,
+  "captcha": false,
+  "questions": [
+   {
+    "kind": "radio",
+    "label": "Can you work without sponsorship, now and in the future?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   },
+   {
+    "kind": "textarea",
+    "label": "What are your salary expectations?",
+    "required": false
+   }
+  ]
+ },
+ "ukg-05": {
+  "url": "https://harborco.rec.pro.ukg.net/HAR1005HBCO/JobBoard/00000000-0000-4000-8000-000000000005/OpportunityApply?opportunityId=10000000-0000-4000-8000-000000000005",
+  "from": "first",
+  "job": "Hotel Housekeeper",
+  "resumeRequired": false,
+  "address": true,
+  "availability": "days",
+  "referral": true,
+  "eeo": false,
+  "relocate": false,
+  "start": true,
+  "phone": false,
+  "captcha": false,
+  "questions": [
+   {
+    "kind": "radio",
+    "label": "Which shift do you prefer?",
+    "options": [
+     "Morning",
+     "Evening",
+     "Any"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "ukg-06": {
+  "url": "https://recruiting2.ultipro.com/HAR1006HBCO/JobBoard/00000000-0000-4000-8000-000000000006/OpportunityApply?opportunityId=10000000-0000-4000-8000-000000000006",
+  "from": "first",
+  "job": "Licensed Practical Nurse, Long-Term Care",
+  "resumeRequired": true,
+  "address": false,
+  "availability": null,
+  "referral": true,
+  "eeo": true,
+  "relocate": false,
+  "start": true,
+  "phone": true,
+  "captcha": false,
+  "questions": [
+   {
+    "kind": "textarea",
+    "label": "LPN license number and expiration date",
+    "required": true
+   },
+   {
+    "kind": "radio",
+    "label": "Is your LPN license active?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "ukg-07": {
+  "url": "https://recruiting.ultipro.com/HAR1007HBCO/JobBoard/00000000-0000-4000-8000-000000000007/OpportunityApply?opportunityId=10000000-0000-4000-8000-000000000007",
+  "from": "second",
+  "job": "Store Team Member",
+  "resumeRequired": true,
+  "address": true,
+  "availability": "hours",
+  "referral": false,
+  "eeo": false,
+  "relocate": false,
+  "start": true,
+  "phone": true,
+  "captcha": false,
+  "questions": [
+   {
+    "kind": "radio",
+    "label": "Have you worked for Harbor Co before?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   },
+   {
+    "kind": "radio",
+    "label": "Are you legally authorized to work in the United States?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   }
+  ]
+ },
+ "ukg-08": {
+  "url": "https://recruiting.ultipro.com/HAR1008HBCO/JobBoard/00000000-0000-4000-8000-000000000008/OpportunityApply?opportunityId=10000000-0000-4000-8000-000000000008",
+  "from": "second",
+  "job": "Clinic Medical Assistant",
+  "resumeRequired": true,
+  "address": true,
+  "availability": null,
+  "referral": true,
+  "eeo": true,
+  "relocate": false,
+  "start": false,
+  "phone": true,
+  "captcha": false,
+  "questions": [
+   {
+    "kind": "textarea",
+    "label": "Certification number",
+    "required": true
+   },
+   {
+    "kind": "number",
+    "label": "Desired hourly rate",
+    "required": false
+   }
+  ]
+ },
+ "ukg-09": {
+  "url": "https://harborco.rec.pro.ukg.net/HAR1009HBCO/JobBoard/00000000-0000-4000-8000-000000000009/OpportunityApply?opportunityId=10000000-0000-4000-8000-000000000009",
+  "from": "second",
+  "job": "Maintenance Technician",
+  "resumeRequired": true,
+  "address": true,
+  "availability": null,
+  "referral": true,
+  "eeo": false,
+  "relocate": true,
+  "start": true,
+  "phone": true,
+  "captcha": true,
+  "questions": [
+   {
+    "kind": "radio",
+    "label": "Do you agree to a background check?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true
+   },
+   {
+    "kind": "textarea",
+    "label": "I certify that the above is true. Enter your initials.",
+    "required": true
+   }
+  ]
+ }
+}

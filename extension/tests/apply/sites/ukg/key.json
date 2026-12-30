@@ -1,0 +1,26 @@
+{
+"common": {
+  "contact": {"Email": "leave", "Prefix": "saved", "FirstName": "leave", "FamilyName": "leave", "MiddleName": "middle", "PreferredName": "leave", "Phone": "phone", "SecondaryPhone": "leave", "Country": "country", "AddressLine1": "street", "AddressLine2": "street2", "City": "city", "State": "state", "PostalCode": "zip"},
+  "WillingToRelocate": "saved",
+  "documents": "resumeFile",
+  "availability_days": "availability",
+  "availability_hours": "availability",
+  "notes": "leave",
+  "ApplicantSource": "saved",
+  "employeereferral": "saved",
+  "start": "startDate",
+  "eeo": {"Gender": "saved", "HispanicOrigin": "saved"},
+  "work": {"title": "job.title", "company": "job.company", "location": "job.place", "fromMonth": "job.startMonth", "fromYear": "job.startYear", "toMonth": "job.endMonth", "toYear": "job.endYear", "description": "job.duties"},
+  "school": {"school": "school.name", "degree": "school.degree", "major": "school.field", "minor": "leave", "fromMonth": "leave", "fromYear": "leave", "toMonth": "leave", "toYear": "school.endYearUnlessHighSchool"},
+  "license": {"name": "cert.name", "number": "cert.number", "achieved": "cert.issued", "renewal": "cert.expires"}
+},
+"ukg-01": {"0": "saved", "1": "saved", "2": "saved", "3": "saved"},
+"ukg-02": {"0": "RN.number", "1": "RN.state", "2": "saved", "3": "saved"},
+"ukg-03": {"0": "saved", "1": "saved", "2": "saved"},
+"ukg-04": {"0": "saved", "1": "saved"},
+"ukg-05": {"0": "saved"},
+"ukg-06": {"0": "saved", "1": "saved"},
+"ukg-07": {"0": "saved", "1": "saved"},
+"ukg-08": {"0": "leave", "1": "saved"},
+"ukg-09": {"0": "leave", "1": "leave"}
+}

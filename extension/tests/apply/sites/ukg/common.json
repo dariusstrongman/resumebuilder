@@ -1,0 +1,40 @@
+{
+ "contact": [
+  {"id": "Email", "kind": "shown", "label": "Email"},
+  {"id": "Prefix", "kind": "select", "label": "Title", "options": ["Dr.", "Mr.", "Mrs.", "Ms."]},
+  {"id": "FirstName", "kind": "readonly", "label": "First Name", "required": true},
+  {"id": "FamilyName", "kind": "readonly", "label": "Last Name", "required": true},
+  {"id": "MiddleName", "kind": "text", "label": "Middle Name"},
+  {"id": "PreferredName", "kind": "readonly", "label": "Preferred Name"},
+  {"id": "Phone", "kind": "tel", "label": "Primary Phone", "required": true, "maxLength": 25},
+  {"id": "SecondaryPhone", "kind": "tel", "label": "Secondary Phone", "maxLength": 25},
+  {"id": "Country", "kind": "select", "label": "Country", "required": true, "options": ["Canada", "Cayman Islands", "United Kingdom", "United States"]},
+  {"id": "AddressLine1", "kind": "text", "label": "Address 1", "required": true, "maxLength": 50},
+  {"id": "AddressLine2", "kind": "text", "label": "Address 2", "maxLength": 50},
+  {"id": "City", "kind": "text", "label": "City", "required": true},
+  {"id": "State", "kind": "select", "label": "State / Province", "required": true, "after": "Country", "options": ["District of Columbia", "Illinois", "Oregon", "Texas", "Virginia", "Washington", "West Virginia"]},
+  {"id": "PostalCode", "kind": "text", "label": "Zip / Postal Code", "required": true}
+ ],
+ "relocate": {"id": "WillingToRelocate", "kind": "checkbox", "label": "Willing to relocate"},
+ "documents": {"id": "documents", "kind": "file", "label": "Documents: Upload a file"},
+ "days": {"id": "availability_days", "kind": "days", "label": "Which days are you available to work?"},
+ "hours": {"id": "availability_hours", "kind": "hours", "label": "What hours are you available to work?"},
+ "notes": {"id": "notes", "kind": "textarea", "label": "Notes", "section": "Availability"},
+ "questions": [
+  {"id": "ApplicantSource", "kind": "select", "label": "How did you hear about this opportunity?", "required": true, "options": ["Company Website", "Indeed", "LinkedIn"]}
+ ],
+ "referral": {"id": "employeereferral", "kind": "radio", "label": "Were you referred by a current employee?", "options": ["Yes", "No"]},
+ "start": {"id": "start", "kind": "date", "label": "When can you start? (MM/DD/YYYY)", "required": true, "prefilled": "today"},
+ "eeo": [
+  {"id": "Gender", "kind": "select", "label": "Gender", "required": true, "options": ["Male", "Female"], "decline": "I decline to say"},
+  {"id": "HispanicOrigin", "kind": "select", "label": "Ethnic Origin", "required": true, "options": ["Hispanic/Latino", "Not Hispanic/Latino"], "decline": "I decline to say"}
+ ],
+ "work": {"id": "work", "kind": "editor", "label": "Add work experience", "entry": [
+  {"id": "title", "kind": "text", "label": "Job or Role", "required": true}, {"id": "company", "kind": "text", "label": "Company/Organization", "required": true}, {"id": "location", "kind": "text", "label": "Location"},
+  {"id": "fromMonth", "kind": "month", "label": "From month"}, {"id": "fromYear", "kind": "year", "label": "From year"}, {"id": "toMonth", "kind": "month", "label": "To month"}, {"id": "toYear", "kind": "year", "label": "To year"}, {"id": "description", "kind": "textarea", "label": "Description"}]},
+ "school": {"id": "school", "kind": "editor", "label": "Add education", "entry": [
+  {"id": "school", "kind": "text", "label": "School name", "required": true}, {"id": "degree", "kind": "text", "label": "Level of Education / Degree", "required": true}, {"id": "major", "kind": "select", "label": "Major", "options": ["Accounting", "Business Administration", "Economics", "Nursing"]}, {"id": "minor", "kind": "select", "label": "Minor", "options": ["Accounting", "Business Administration", "Economics", "Nursing"]},
+  {"id": "fromMonth", "kind": "month", "label": "From month"}, {"id": "fromYear", "kind": "year", "label": "From year"}, {"id": "toMonth", "kind": "month", "label": "To month"}, {"id": "toYear", "kind": "year", "label": "To year (or expected graduation date. For high school, only provide a date if you have not yet graduated.)"}]},
+ "license": {"id": "license", "kind": "editor", "label": "Add license or certification", "entry": [
+  {"id": "name", "kind": "text", "label": "License / Certification Name", "required": true}, {"id": "number", "kind": "text", "label": "License number", "maxLength": 20}, {"id": "achieved", "kind": "date", "label": "Date achieved"}, {"id": "renewal", "kind": "date", "label": "Renewal date"}]}
+}
