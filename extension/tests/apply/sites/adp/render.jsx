@@ -7,7 +7,7 @@ const el = (html) => { const box = document.createElement('template'); box.inner
 const esc = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const all = shape.pages.flatMap((page) => page.fields), page = () => shape.pages[at], text = (id) => model[id] === true ? 'Yes' : model[id] || '';
 // what the person gave when they signed up is already there
-for (const [id, value] of Object.entries({ personalInfomationFirstName: account.first, personalInfomationLastName: account.last, personalInfomationMobileNumberError: '+1 202 555 0143' })) { model[id] = value; wrote[id] = value; }
+for (const [id, value] of Object.entries({ personalInfomationFirstName: account.first, personalInfomationLastName: account.last, ...(account.email ? { personalInfomationEmail: account.email } : {}), personalInfomationMobileNumberError: '+1 202 555 0143' })) { model[id] = value; wrote[id] = value; }
 const label = (field) => `<label for="${field.id}">${esc(hostile.labels ? field.label + ' \u00a0' : field.label)}${field.required ? '<span>*</span>' : ''}</label>`;
 
 function react(field) {

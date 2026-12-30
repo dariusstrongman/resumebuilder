@@ -46,7 +46,7 @@ const entries = new Map();   // the resume reader of the page may have put anoth
   next: (form) => form.querySelector('[data-automation-id="btnNext"]'),
   submit: (form) => form.querySelector('[data-automation-id="btnSubmit"]'),
   controls: '.rw-dropdownlist',   // lists with no input inside. For the engine change in tests/apply/small-business/REPORT.md
-  options: '[id*="-select-row-"]',
+  options: '[id*="-select-row-"],.rw-dropdownlist,.rw-list-option',
   question: (el) => {
     if (el.type === 'file') {
       // some employers ask for the resume in a window first. The button on the page takes it too, and the page then closes that window itself
@@ -74,7 +74,7 @@ const entries = new Map();   // the resume reader of the page may have put anoth
   value: ({ el }) => /-address-1$/.test(el.id) ? el.value : el.classList.contains('rw-dropdownlist') ? line(el.querySelector('.rw-input')).replace(/^-+$/, '') : el.closest('.pcty-input-select-full-container') ? shown(el) : undefined,
   fill: async (item, want, key, { until, wait, press, put, oneLine }) => {
     const { el } = item;
-    if (el.id === 'public-site-address-address-1') {   // a box with suggestions that can lose letters while it loads: put in, looked at, once more
+    if (el.id === 'public-site-address-address-1' || want.own && /-address-1$/.test(el.id)) {   // a box with suggestions that can lose letters while it loads: put in, looked at, once more
       for (let turn = 0; turn < 3 && el.value !== want.text; turn++) { put(el, want.text); await wait(350); }
       return el.value === want.text;
     }
@@ -89,8 +89,16 @@ const entries = new Map();   // the resume reader of the page may have put anoth
       }
       if (!entries.get(name)) return false;
     }
+    if (el.matches('.rw-dropdownlist')) {
+      const rows = () => [...document.querySelectorAll(`[id^="${CSS.escape(el.id + '__listbox__option__')}"]`)];
+      if (!rows().length) press(el);
+      const hits = (await until(() => rows().length && rows(), 1500) || []).filter((row) => want.test(oneLine(row.textContent)));
+      if (hits.length !== 1) { if (rows().length) press(el); return false; }
+      press(hits[0]);
+      return !!await until(() => want.test(line(el.querySelector('.rw-input'))), 1000);
+    }
     if (!el.closest('.pcty-input-select-full-container')) return undefined;
-    if (key !== 'state') return false;
+    if (key !== 'state' && !want.own) return false;
     el.focus();
     put(el, want.text);
     const row = await until(() => [...document.querySelectorAll(`[id^="${CSS.escape(el.id)}-select-row-"]`)].find((each) => want.test(oneLine(each.textContent))), 2500);

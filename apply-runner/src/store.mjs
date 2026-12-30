@@ -217,11 +217,11 @@ export class Store {
     const left = [...given, ...signed].filter(({ answer }) => !answer).map(({ ask }) => ask);
     if (left.length) return { ok: false, reason: 'questions', left };
     const go = { at: this.now(), shown: [...card.plan.filter(([ask]) => !given.some((each) => each.ask === ask)), ...given.map(({ ask, answer }) => [ask, answer]), ...signed.filter(({ kind }) => kind !== 'tick').map(({ ask, answer }) => [ask, answer])], agreed: [...(packet.agreed || []), ...signed].filter(({ kind }) => kind === 'tick').map(({ ask }) => ask) };
-    // the page is still open and only waits for this
-    if (held.row.step === 'filling') return { ok: this.run("update jobs set go = ? where id = ? and step = 'filling' and wait = 'review' and go is null", this.box.seal(held.key, 'go|' + id, go), id).changes === 1 };
     packet.given = [...packet.given.filter((each) => !given.some(({ ask }) => ask === each.ask)), ...given.map(({ ask, answer }) => ({ ask, answer: [].concat(answer).join(', ') }))];
     // kind "own": their answer to exactly this question, given while they looked at it. It also counts where a saved answer would not
     packet.agreed = [...(packet.agreed || []).filter((each) => each.kind === 'own' ? !given.some(({ ask }) => ask === each.ask) : !signed.some(({ ask, text }) => ask === each.ask && text === each.text)), ...signed, ...given.map(({ ask, answer, many }) => ({ ask, kind: 'own', said: answer, ...(many ? { many } : {}) }))];
+    // the page is still open and only waits for this
+    if (held.row.step === 'filling') return { ok: this.run("update jobs set go = ?, packet = ? where id = ? and step = 'filling' and wait = 'review' and go is null", this.box.seal(held.key, 'go|' + id, go), this.box.seal(held.key, 'packet|' + id, packet), id).changes === 1 };
     return this.again(held, packet, go);
   }
   // the page is opened again, for something the person does on it

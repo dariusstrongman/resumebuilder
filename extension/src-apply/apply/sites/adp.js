@@ -46,6 +46,8 @@
       return FIXED[id] || (/^PersonalAddress|^desiredSalary|^add_info/.test(id) || id === 'electronicSignature' ? 'none' : undefined);
     },
     options: `${LIST},sdf-radio-button,input[role="combobox"],[id^="react-select-"][id*="-option-"]`,
+    optionText: (row) => bare(words(row)),
+    choices: ({ el }) => el.matches(RADIO) ? [...el.querySelectorAll('sdf-radio-button')].map((each) => each.getAttribute('label') || words(each)) : [],
     value: (item) => { const { el } = item; return el.matches(LIST) || el.matches(SELECT) ? listed(el) : el.matches(RADIO) ? el.querySelector('sdf-radio-button[aria-checked="true"]')?.getAttribute('label') || '' : item.kind === 'pick' ? picked(el) : item.kind === 'choice' ? el.checked ? 'Yes' : '' : el.type === 'tel' || /MobileNumber/.test(el.id) ? el.value.replace(/^\+1$/, '') : undefined; },
     fill: async (item, want, key, tools) => {
       const { el } = item, { press, put, until, wait } = tools;

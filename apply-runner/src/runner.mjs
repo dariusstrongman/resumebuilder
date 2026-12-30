@@ -183,7 +183,7 @@ class Session {
     let n, message;
     try { ({ n, message } = JSON.parse(payload)); } catch (_) { return; }
     const work = Object.hasOwn(PAGE, message?.type) && PAGE[message.type];
-    const slow = message?.type === 'auto.wait' || message?.type === 'auto.ready';   // these two keep their own order
+    const slow = message?.type === 'auto.wait' || message?.type === 'auto.ready' || message?.type === 'auto.answers';   // these keep their own order
     const value = work ? await (slow ? work.call(this, message) : this.inTurn(() => work.call(this, message))).catch((error) => { if (error.message === 'lost') this.drop('lost'); else this.runner.hooks.error?.(error); return null; }) : null;
     if (this.world === world) this.cdp?.send('Runtime.evaluate', { contextId: world, expression: `applyBridge.answer(${+n}, ${JSON.stringify(value ?? null)})` }).catch(() => {});
   }
@@ -280,9 +280,14 @@ class Session {
   // Review: everything is filled in and read back, and now the person decides. Where they already helped on the page (a check, a sign-in), or where it can't be
   // opened a second time, the page stays open for a while and Send goes out at once. Otherwise it is closed, and filled in again when they come: that costs no memory
   async askSend(plan) {
-    const { job, runner } = this, others = [...runner.sessions.values()].filter((each) => each !== this && each.holding).length;
     this.card = { plan, asks: [], agreements: [], stops: [] };
-    if (!this.touched && this.store.mayRestart(job) || others >= runner.mostWaiting) { this.end('needs', 'review'); return false; }
+    if (!this.staysOpen()) { this.end('needs', 'review'); return false; }
+    return this.askCard();
+  }
+  staysOpen() { const { runner } = this; return (this.touched || !this.store.mayRestart(this.job)) && [...runner.sessions.values()].filter((each) => each !== this && each.holding).length < runner.mostWaiting; }
+  // the card as it is now, with the page open behind it. True when the person pressed Send on it
+  async askCard() {
+    const { job } = this;
     Object.assign(job, { card: this.card, code: 'review' });
     this.holding = Date.now();
     const said = new Promise((done) => { this.asked = done; });
@@ -353,14 +358,30 @@ const PAGE = {
     return second?.press ? second : { press: false };
   },
   async 'auto.detail'(message) {
+    this.runner.hooks.detail?.(this, message);
     // Some questions stop every time, whatever was answered before. The person does those on the page itself. "I filled this in myself" is one of them: we did, and a tick from here would not be true
     const { agreed = [] } = this.packet, told = new Set(agreed.filter((each) => each.kind === 'own').map((each) => each.ask)), asks = message.asks || [], again = asks.filter((each) => told.has(each.ask)).map((each) => each.ask);
     const ticked = (each) => asksAboutUs(each.ask) || asksAboutUs(each.text) || agreed.some((one) => one.ask === each.ask && one.text === each.text), agreements = message.agreements || [];
     const short = (text, most = 300) => String(text).slice(0, most);
     this.card = { plan: [...(this.job.earlier || []), ...(message.plan || message.rows || [])].map(([ask, value]) => [String(ask), String(value)]).slice(0, 400),
-      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, kind, options, max, now }) => ({ ...(now ? { now: short(now, 2000) } : {}), ask: short(ask, 2000), kind, options: (options || []).slice(0, 80).map((each) => short(each)), max: max > 0 ? max : 0 })),
+      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, note, kind, options, max, now }) => ({ ...(now ? { now: short(now, 2000) } : {}), ...(note ? { note: short(note, 2000) } : {}), ask: short(ask, 6000), kind, options: (options || []).slice(0, 300).map((each) => short(each)), max: max > 0 ? max : 0 })),
       agreements: agreements.filter((each) => !ticked(each)).slice(0, 20),
+      ...(message.more === true ? { more: true } : {}),
       stops: [...again, ...agreements.filter(ticked).map((each) => each.ask), ...(message.stops || [])].slice(0, 40).map((each) => short(each)) };
+  },
+  // Questions on a later page. That page can't be opened a second time, so it stays open while they answer, and is filled in again where it stands
+  async 'auto.answers'(message) {
+    const { job, card } = this;
+    if (!(await this.inTurn(async () => this.mine(message) && job.step === 'filling' && card && card.asks.length + card.agreements.length > 0 && this.staysOpen()))) return null;
+    if (!(await this.askCard())) return null;
+    return this.inTurn(async () => {
+      this.packet = this.store.one(job.id)?.packet();   // what they pressed Send on, written down in the same step as their Send
+      if (!this.packet) return null;
+      job.approved = await this.engine.approvalOf(this.packet, Date.now());
+      this.save();
+      const { given, facts, agreed = [] } = this.packet;
+      return { packet: { given, facts, agreed: agreed.filter((each) => each.kind === 'own') }, agreed: agreed.filter((each) => each.kind !== 'own') };
+    });
   },
   async 'auto.end'(message) {
     const { job } = this;

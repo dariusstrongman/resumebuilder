@@ -52,6 +52,15 @@
       if (item.kind === 'file') { const area = item.el.closest('[data-fabric-component="FileUpload"]')?.parentElement; const list = area?.querySelector('[data-fabric-component="FileUploadList"]'); return list && area.querySelector('input[type="hidden"]')?.value ? line(list) : list ? '' : undefined; }
       if (item.name === 'dateAvailable') { const day = item.el.placeholder.toLowerCase().match(/^(mm|dd|yyyy)([/-])(mm|dd|yyyy)\2(mm|dd|yyyy)$/), parts = item.el.value.split(day?.[2]); if (!day || parts.length !== 3) return item.el.value; const at = Object.fromEntries([day[1], day[3], day[4]].map((name, i) => [name, parts[i]])); return `${at.yyyy}-${at.mm}-${at.dd}`; }
     },
+    choices: async (item, { press, until, wait }) => {
+      const own = item.type === 'list' && item.el.querySelector('button[data-menu-id]'), rows = () => [...(menuOf(item.el)?.querySelectorAll('[role="menuitem"]') || [])];
+      if (!own || rows().length || !press(own)) return [];
+      await until(() => rows().length, 2000); await wait(120);
+      const out = rows().map(line);
+      if (menuOf(item.el)) press(own);
+      await until(() => !menuOf(item.el), 800);
+      return out;
+    },
     options: '[role="menuitem"],[role="option"],label',
     buttons: '[data-fabric-component="Select"] button[data-menu-id]',
     fill: async (item, want, key, tools) => {

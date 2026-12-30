@@ -77,13 +77,14 @@
       if (item.kind === 'pick') return item.el.getAttribute('aria-expanded') === 'true' ? '' : item.el.value.trim();   // typed is not chosen
       if (item.el.matches?.(A + 'input-date')) { const day = item.el.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/); return day ? `${day[3]}-${day[1]}-${day[2]}` : item.el.value.trim(); }
     },
+    isDay: (item) => !!item.el.matches?.(A + 'input-date'),
     options: `[role="option"],${RADIO}-option label,${CHECKS}-option label,input[id$="-isCurrent"]`,
     buttons: `${YESNO}-option`,
     // Ashby's "+ Add Education" says no type, so the browser calls it a submit button. There is no <form> on the page, and it only adds an entry
     taps: `${A}input-education-add,${A}input-education-add button`, inner: ENTRY,
     fill: async (item, want, key, tools) => {
       const { press, until, put, send, wait } = tools;
-      if (item.type === 'history' || (key === 'answer' && item.note && !want.all)) return false;   // a text below can turn a question round
+      if (item.type === 'history' || (key === 'answer' && item.note && !want.all && !want.own)) return false;   // a text below can turn a question round
       if (item.type) {
         const all = item.type === 'yesno' ? [...item.el.querySelectorAll(YESNO + '-option')] : [...item.el.querySelectorAll('label')].filter((label) => label.closest(`${RADIO}-option,${CHECKS}-option`));
         const picks = want.values ? want.values.map((value) => all.filter((option) => tools.same(line(option), value))) : [all.filter((option) => want.test(line(option)))];

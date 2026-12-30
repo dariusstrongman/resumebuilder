@@ -96,10 +96,11 @@
   for (const type of ['submit', 'click']) window.addEventListener(type, byHand, true);
   const limit = (work, ms) => Promise.race([work, wait(ms).then(() => 'slow')]);
   const head = `Autopilot, job ${job.number} of ${job.of}`;
-  const me = applyPerson.read(packet.text, packet.profile), answers = applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country, state: me.state, city: me.city, here: { ...(packet.facts?.referral ? { referral: packet.facts.referral } : {}), ...(packet.here || {}) } });
-  let resumeIn = !!job.resumeIn;
+  const me = applyPerson.read(packet.text, packet.profile), known = () => applyAnswers.maker({ given: packet.given, facts: packet.facts, company: packet.company, country: packet.country, state: me.state, city: me.city, here: { ...(packet.facts?.referral ? { referral: packet.facts.referral } : {}), ...(packet.here || {}) } });
+  if (job.check) applyFill.told = true;   // questions with the same words get a name of their own
+  let answers = known(), resumeIn = !!job.resumeIn;
 
-  for (let turn = 0; turn < 15 && !over && !stopped; turn++) {
+  for (let turn = 0; turn < 30 && !over && !stopped; turn++) {
     // ---- find the form, or what is in its place ----
     show(head, name, 0);
     let form = null;
@@ -150,14 +151,18 @@
     };
     const open = report.left.filter((each) => each.required || each.byPage || each.item.pledge && !applyFill.valueNow(each.item));
     const asks = [...new Set([...open.map((each) => each.label || each.why), ...openNow()])];
+    // some systems' own files leave the button to the person. Here the person has pressed Send already, on the check screen
+    const sendButton = () => site.submit?.(form) || (job.check && site.isSend ? [...document.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')].find((el) => site.isSend(el) && el.checkVisibility()) : null) || null;
     // detail: the kind and the choices of every open question, for a page where the person answers them away from the form
-    if (asks.length && job.detail) await tell('auto.detail', { rows: plan, ...await applyFill.survey({ form: applyFill.formOf() || form, me, answers, letter: packet.letter, promises: !!job.check, agreed: packet.agreed, left: new Set(open.map((each) => each.el)), kept: new Set(open.filter((each) => each.byPage).map((each) => each.el)) }).catch(() => ({ asks: [], stops: asks })) });
+    if (asks.length && job.detail) await tell('auto.detail', { rows: plan, more: !sendButton() && !!site.next?.(form), ...await applyFill.survey({ form: applyFill.formOf() || form, me, answers, letter: packet.letter, promises: !!job.check, agreed: packet.agreed, left: new Set(open.map((each) => each.el)), kept: new Set(open.filter((each) => each.byPage).map((each) => each.el)) }).catch(() => ({ asks: [], stops: asks })) });
+    // the person answers away from the form while this very page stays open. Then the same page is filled in once more, with their answers
+    const told = asks.length && job.check && await tell('auto.answers');
+    if (over || stopped) return;
+    if (told?.packet) { Object.assign(packet, told.packet); globalThis.applyAgreed = told.agreed; answers = known(); continue; }
     if (asks.length) return needs('question', asks.length === 1 ? 'One question is yours to answer.' : `${asks.length} questions are yours to answer.`, asks);
     const strange = items().filter((item) => applyFill.valueNow(item) && !ours(item, applyFill.valueNow(item))).map((item) => item.label);
     if (strange.length) return needs('page-answer', 'The page holds an answer that is not ours.', strange);
     // check: the person looks at every answer before it is sent. The first time round it ends here, and only a page they have seen in full goes on
-    // some systems' own files leave the button to the person. Here the person has pressed Send already, on the check screen
-    const sendButton = () => site.submit?.(form) || (job.check && site.isSend ? [...document.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')].find((el) => site.isSend(el) && el.checkVisibility()) : null) || null;
     if (job.check && sendButton() && !(await tell('auto.seen', { plan }))?.ok) return stopHere('Ready to check', name);
     const block = blocked();
     if (block && !(await personDoes(block))) return needs(block, BLOCK[block]);
@@ -171,7 +176,8 @@
     if (forward) {
       const step = site.step?.() || '';
       if (!(await tell('auto.page', { plan, resumeIn }))?.go) return needs('stuck', 'Autopilot could not go on.');
-      if (JSON.stringify(read()) !== JSON.stringify(plan) || openNow().length || !applySend.next(forward)) return needs('no-button', 'We could not press "Next".');
+      const last = openNow(), moved = read().filter(([ask, value]) => !plan.some((each) => each[0] === ask && each[1] === value)).map(([ask]) => ask);
+      if (JSON.stringify(read()) !== JSON.stringify(plan) || last.length || !applySend.next(forward)) return needs('no-button', 'We could not press "Next".', [...last, ...moved]);
       for (const end = Date.now() + 20000; Date.now() < end && (moves = (site.step?.() || '') === step); await wait(250)) {
         const refused = site.refused?.();
         if (refused) return needs('refused', 'The page did not take it: ' + refused);

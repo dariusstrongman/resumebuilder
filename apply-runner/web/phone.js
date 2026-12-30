@@ -19,15 +19,16 @@ const bigChoice = (legend, options, done, className = '', first = '') => {
   box.append(make('div', { className: buttons.length <= 2 ? 'two' : 'many' }, ...buttons));
   return box;
 };
+const noteOf = (each) => each.note && make('p', { className: 'hint', textContent: each.note });   // the company's own words under the question: they can turn it round
 const hintOf = (each) => each.aboutUs && make('p', { className: 'hint', textContent: 'A program fills in this form for you. Please answer truthfully.' });
 function question(each, id, done, first = '') {
   const note = first && make('p', { className: 'hint', textContent: each.now ? 'The company\'s page filled this in. Is it right?' : 'Your answer from before. Change it if it is different here.' });
-  if (each.kind === 'many') { const on = new Set(); return make('fieldset', {}, make('legend', { textContent: each.ask }), make('p', { className: 'hint', textContent: 'Tick all that apply.' }), ...each.options.map((option) => { const tick = make('input', { type: 'checkbox' }); tick.addEventListener('change', () => { if (tick.checked) on.add(option); else on.delete(option); done(on.size ? [...on] : ''); }); return make('label', { className: 'pick' }, tick, make('span', { textContent: option })); }), hintOf(each)); }
-  if (each.options.length && each.options.length <= 8) { const box = bigChoice(make('legend', { textContent: each.ask }), each.options, done, '', first); if (note) box.append(note); if (each.aboutUs) box.append(hintOf(each)); return box; }
+  if (each.kind === 'many') { const on = new Set(); return make('fieldset', {}, make('legend', { textContent: each.ask }), noteOf(each), make('p', { className: 'hint', textContent: 'Tick all that apply.' }), ...each.options.map((option) => { const tick = make('input', { type: 'checkbox' }); tick.addEventListener('change', () => { if (tick.checked) on.add(option); else on.delete(option); done(on.size ? [...on] : ''); }); return make('label', { className: 'pick' }, tick, make('span', { textContent: option })); }), hintOf(each)); }
+  if (each.options.length && each.options.length <= 8) { const box = bigChoice(make('legend', { textContent: each.ask }), each.options, done, '', first); if (each.note) box.firstElementChild.after(noteOf(each)); if (note) box.append(note); if (each.aboutUs) box.append(hintOf(each)); return box; }
   const box = each.options.length ? make('select', { id }, make('option', { value: '', textContent: 'Choose' }), ...each.options.map((option) => make('option', { value: option, textContent: option, selected: option === first })))
-    : make(each.kind === 'long' ? 'textarea' : 'input', { id, value: first, ...(each.max ? { maxLength: each.max } : {}), ...(each.kind === 'long' ? { rows: 5 } : { type: 'text' }) });
+    : make(each.kind === 'long' ? 'textarea' : 'input', { id, value: first, ...(each.max ? { maxLength: each.max } : {}), ...(each.kind === 'long' ? { rows: 5 } : { type: each.kind === 'date' ? 'date' : 'text' }) });
   box.addEventListener('input', () => done(box.value.trim()));
-  return make('div', {}, make('label', { htmlFor: id, textContent: each.ask }), box, note, hintOf(each));
+  return make('div', {}, make('label', { htmlFor: id, textContent: each.ask }), noteOf(each), box, note, hintOf(each));
 }
 // the company's own words, all of them, and a tick that nobody sets but the person
 function agreement(each, id, done) {
@@ -47,7 +48,7 @@ async function openResume(job, box) {
 }
 function review(job, at, of) {
   const { card } = job, answers = Object.fromEntries(card.asks.map((each) => [each.ask, before(each)])), agreed = card.agreements.map(() => ''), send = make('button', { className: 'send', type: 'button' }), open = () => card.asks.filter((each) => !answers[each.ask]).length + agreed.filter((each) => !each).length;
-  const look = () => { const left = open(); send.disabled = left > 0; send.textContent = left ? `${left} left for you` : 'Send'; };
+  const look = () => { const left = open(); send.disabled = left > 0; send.textContent = left ? `${left} left for you` : card.more ? 'Go on to the next page' : 'Send'; };
   const file = make('button', { type: 'button', className: 'file', textContent: card.resume, onclick: () => openResume(job, file) });
   const one = make('article', { className: 'yours big' }, make('p', { className: 'state', textContent: of > 1 ? `${at} of ${of} ready for you` : 'Ready for you' }), make('h2', { textContent: job.title }),
     make('p', { className: 'under', textContent: [job.company, job.place, `on ${job.site}`].filter(Boolean).join(', ') }), make('p', { className: 'pay', textContent: job.pay || 'Pay is not in the ad' }), make('p', { className: 'goes', textContent: card.letter ? `This resume goes, with the letter ${card.letter}:` : 'This resume goes:' }), file,

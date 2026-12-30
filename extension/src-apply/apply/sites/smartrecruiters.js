@@ -154,6 +154,16 @@
       if (el.type === 'tel' && up(el, 'spl-phone-field')) return el.value ? numberOf(el) || el.value : '';
       if (item.kind === 'pick') return el.getAttribute('aria-expanded') === 'true' ? '' : el.value.trim();
     },
+    choices: async (item, { press, until, wait, send }) => {
+      if (item.type === 'one') return all(item.el, 'spl-radio').map(label);
+      if (item.type !== 'list') return [];
+      const input = one(item.el, 'input'), rows = () => optionsIn(item.el).filter(shown);
+      if (!input || rows().length || !press(input)) return [];
+      await until(() => rows().length, 1500); await wait(250);
+      const out = rows().map(label);
+      send(input, 'blur', 'focusout'); if (rows().length) press(input); await wait(80);
+      return out;
+    },
     options: 'spl-select-option,[role="option"],spl-radio,input[role="combobox"],input[type="checkbox"]',
     buttons: '[data-test="add-experience"] button,[data-test="add-education"] button,[data-test$="-save"] button,[data-test$="-cancel"] button',
     fill: async (item, want, key, tools) => {

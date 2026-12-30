@@ -30,6 +30,7 @@
   const FILES = { 'RESUME-UPLOAD-BUTTON': 'Resume', 'COVER-LETTER-UPLOAD-BUTTON': 'Cover letter' };
   const hostOf = (el) => el.closest('resume-upload-button, cover-letter-upload-button');
 
+  const isZip = (el) => isBox(el) && nameOf(el) === 'postalCode' && blockOf(el).startsWith('personal-information-address');
   function question(el) {
     if (el.type === 'file') {
       const host = hostOf(el);
@@ -53,7 +54,7 @@
     if (inTile(el) || isPrefix(el)) return '';
     const kind = blockOf(el), name = nameOf(el);
     if (kind === 'personal-information-basic') return el.type === 'tel' ? 'phone' : { lastName: 'last', firstName: 'first', email: 'email' }[name] || '';
-    if (kind.startsWith('personal-information-address')) return { country: 'country', city: isBox(el) ? 'cityLine' : 'city', region2: 'state', stateProvince: 'state' }[name] || '';
+    if (kind.startsWith('personal-information-address')) return { country: 'country', city: isBox(el) ? 'cityLine' : 'city', region2: 'state', stateProvince: 'state', postalCode: 'zip', addressLine1: isBox(el) ? '' : 'street' }[name] || '';
     return '';
   }
   // Oracle's other fixed names. Their label may read "Last Name" or "Name": they are not ours
@@ -140,6 +141,10 @@
       if (!guess) return false;
     }
     if (key === 'phone' && el.type === 'tel' && el.closest('.phone-row')) return phone(el, want.text.replace(/\D/g, ''), tools);
+    if (isPills(el) && want.many) {   // each one they ticked, and no other
+      for (const pill of all('.cx-select-pill-section', el)) if (!pill.disabled && want.many(line((pill.querySelector('.cx-select-pill-name') || pill).textContent)) !== pill.classList.contains('cx-select-pill-section--selected')) { tools.tap?.(pill); await tools.wait(120); }
+      return !!await tools.until(() => want.all(value(item) || ''), 1000);
+    }
     if (isPills(el)) {
       const pills = all('.cx-select-pill-section', el).filter((each) => !each.disabled && (want.test(line(each.textContent)) || want.also?.(line(each.textContent))));
       if (el.getAttribute('role') !== 'radiogroup' || pills.length !== 1 || !tools.tap?.(pills[0])) return false;   // a pill is a button: pressing it is the engine's to allow
@@ -147,7 +152,7 @@
     }
     if (isOld(el)) return false;   // it offers "Tacoma" without the state, and keeps what is typed without looking it up
     if (!isBox(el)) return undefined;
-    if (isPrefix(el) || el.closest('.datepicker-row')) return false;
+    if (isPrefix(el) || el.closest('.datepicker-row') && !want.own) return false;
     if (isCity(el)) {
       const [city, state] = want.text.split(', ');
       const names = [state, applyPerson.STATES[state]].map((each) => String(each).toLowerCase());
@@ -156,6 +161,10 @@
       if (!text) return false;
       chosen.set(el, text);
       return !!await tools.until(() => want.test(value(item)), 1500);
+    }
+    if (isZip(el) && key === 'zip') {   // "98402, Tacoma, Pierce, WA": the same number can be two towns
+      const zip = want.text.slice(0, 5), city = String(tools.me?.city || '').toLowerCase();
+      return !!await pick(el, (option) => { const parts = placeParts(option).map((each) => each.toLowerCase()); return parts[0] === zip && (parts.length < 2 || parts.includes(city)); }, tools, zip, true);
     }
     const before = key === 'country' && document.querySelector('.address-form');
     const text = await pick(el, want.test, tools, want.text || '') || (want.also ? await pick(el, want.also, tools) : '');
@@ -321,6 +330,7 @@
 
   return {
     id: 'oracle', name: 'Oracle',
+    skip: (el) => isPrefix(el) && !!el.closest('.phone-row')?.querySelector('.phone-row__input'),   // the country belongs to the number, and is read with it
     asks: { signin: 'Enter your email on this page first' },
   origins: ['https://*.oraclecloud.com/*'],
     host: /^[\w-]+\.fa(\.[\w-]+)?\.oraclecloud\.com$/,
@@ -330,6 +340,16 @@
     form, stop, ended, received, question, fields, value, fill, tiles,
     step: () => { const parts = sections(); return !parts.length || !form() ? '' : parts.length > 1 ? 'one page' : 'page ' + parts[0].dataset.sectionNumber; },
     slot: (name) => OTHER.test(String(name).replace(/-\d+$/, '')) || OTHER.test(name) ? name : '',
+    choices: async (item, tools) => {
+      const { el } = item;
+      if (isPills(el)) { item.many = el.getAttribute('role') !== 'radiogroup'; return all('.cx-select-pill-section', el).filter((each) => !each.disabled).map((each) => line((each.querySelector('.cx-select-pill-name') || each).textContent)); }
+      if (!isBox(el) || isPrefix(el) || isCity(el) || el.value || el.readOnly || el.disabled) return [];
+      el.focus();
+      if (!optionsOf(el).length) tools.press(el);
+      const whole = await settled(el, tools, 5000) === 'ready', out = optionsOf(el).map((each) => line(each.textContent));
+      el.blur(); tools.send(el, 'blur', 'focusout'); await tools.wait(150);
+      return whole ? out : [];
+    },
     options: '[role="option"], [role="gridcell"], input.cx-select-input, input[role="combobox"], .profile-item-content label.apply-flow-input-checkbox',
     inner: '.profile-item-footer',   // "Save" in here keeps one job or school, it does not send
     leave: (item) => item.kind === 'own' && item.el.getAttribute('role') !== 'radiogroup',

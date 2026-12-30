@@ -157,7 +157,8 @@
       }
       return undefined;
     },
-    value: (item) => item.kind === 'pick' ? item.el.value.trim() : undefined,
+    isDay: (item) => isDate(item.el),
+    value: (item) => item.kind === 'pick' ? item.el.value.trim() : item.kind === 'file' ? document.querySelector('.resume-name,[class*="resume-name"],[class*="resumeName"]')?.textContent.trim() || undefined : undefined,
     afterAttach: async (area, { wait, until, seen }) => {   // its resume reader writes into this step and the next ones, some time later
       let last = Date.now();
       const watch = new MutationObserver(() => { last = Date.now(); });
