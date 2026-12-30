@@ -1,7 +1,9 @@
 // Autopilot's answers to the questions only the person can answer. They answered each one themselves, once, in our settings, or for this very
 // job. This only repeats that answer to a question that means exactly the same. Anything turned around, mixed or new comes back empty: ask.
 globalThis.applyAnswers = (() => {
-  const plain = (text) => String(text ?? '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\bu\.? ?s\.?( ?a\.?)?(?=\W|$)/g, 'usa').replace(/\(.*?\)|[*\u2731:?!.()",/]/g, ' ').replace(/\s+/g, ' ').trim();
+  // words in brackets change a question or a choice ("Python" and "Java", "No" and "No (but later)"), so they count. Only these notes don't
+  const NOTE = /\((?:optional|required|e\.? ?g\b|i\.? ?e\b|for example|such as)(?:[^()]|\([^()]*\))*\)/g;
+  const plain = (text) => String(text ?? '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(NOTE, ' ').replace(/\bu\.? ?s\.?( ?a\.?)?(?=\W|$)/g, 'usa').replace(/[*\u2731:?!.()",/]/g, ' ').replace(/\s+/g, ' ').trim();
   // these stop every time, also with an answer saved
   const ALWAYS_STOP = /signature|\bsign\b|\binitials\b|\bcertif(y|ication that)|under penalty|perjury|truthful|true and (complete|correct|accurate)|personally completed|\battest|consent|\bagree\b|acknowledg|arbitration|text messag|\bsms\b|social security|\bssn\b|date of birth|birth ?date|password|\b(ai|chatgpt|automated|a bot|artificial intelligence)\b/i;
   // ---- work permit and sponsorship: word for word from the checked list (work-wordings.js), and nothing else ----
@@ -42,13 +44,13 @@ globalThis.applyAnswers = (() => {
   // given: [{ ask, answer }] the person's own words for this job, for exactly this question
   return {
     meaning, stops: (item) => ALWAYS_STOP.test(item.ask) || ALWAYS_STOP.test(item.section),
-    maker: ({ given = [], facts = {}, company = '', country = '' }) => (item) => {
+    maker: ({ given = [], facts = {}, company = '', country = '' }) => (item, twice) => {   // twice: the same words are asked in two places, so one answer can't say which it is for
       if (item.kind === 'choice' && item.all.length === 1 && item.all[0].type === 'checkbox' && TEXTS.has(wording(item.ask || item.label, company)) && /^(yes|no)$/.test(facts.texts)) return { text: '', tick: facts.texts === 'yes', test: () => true };
       if (ALWAYS_STOP.test(item.ask) || /signature/i.test(item.section)) return null;
       const own = given.filter((each) => plain(each.ask) === plain(item.ask));
-      if (own.length) return own.length === 1 && own[0].answer ? { text: own[0].answer, test: (option) => plain(option) === plain(own[0].answer), own: true } : null;
-      if (item.kind !== 'text' && item.kind !== 'long' && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');
-      return item.kind === 'text' || item.kind === 'long' ? null : fromFacts(item, facts, { company, country });
+      if (own.length) return own.length === 1 && own[0].answer && !twice ? { text: own[0].answer, test: (option) => plain(option) === plain(own[0].answer), own: true } : null;
+      if (item.kind !== 'text' && item.kind !== 'long' && !twice && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');
+      return item.kind === 'text' || item.kind === 'long' || item.others || twice ? null : fromFacts(item, facts, { company, country });
     }
   };
 })();

@@ -20,7 +20,7 @@ const change = async (more) => { await chrome.runtime.sendMessage({ type: 'auto.
 function paint() {
   $('on').setAttribute('aria-checked', String(!!auto.on));
   $('on-why').textContent = auto.on ? 'On. We send only the jobs you approve and start.' : 'Off. You send every application yourself.';
-  $('stop').hidden = auto.run?.state !== 'running';
+  $('stop').hidden = !/^(running|paused)$/.test(auto.run?.state);
 }
 paint();
 $('on').addEventListener('click', async () => { const on = !auto.on; if (!on) await chrome.runtime.sendMessage({ type: 'auto.halt' }); await change({ on }); say(on ? 'Autopilot is on' : 'Autopilot is off'); });
@@ -35,10 +35,9 @@ for (const [name, ask, options] of FACTS) {
   $('facts').append(label);
 }
 $('limit').value = gate.limit || 10;
-const saveGate = async (more) => { const { gate: old = {} } = await chrome.storage.local.get('gate'); await chrome.storage.local.set({ gate: { ...old, ...more } }); };
-$('limit').addEventListener('change', () => { $('limit').value = Math.min(25, Math.max(1, Math.round(+$('limit').value) || 10)); saveGate({ limit: +$('limit').value }); });
+$('limit').addEventListener('change', () => { $('limit').value = Math.min(25, Math.max(1, Math.round(+$('limit').value) || 10)); change({ limit: +$('limit').value }); });
 $('skip').value = (gate.switches?.companies || []).join('\n');
-$('skip').addEventListener('change', async () => { const { gate: old = {} } = await chrome.storage.local.get('gate'); saveGate({ switches: { ...old.switches, companies: $('skip').value.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 200) } }); });
+$('skip').addEventListener('change', () => change({ skip: $('skip').value.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 200) }));
 // ---- every day, on its own ----
 const lines = (id) => $(id).value.split('\n').map((line) => line.trim()).filter(Boolean);
 for (let hour = 6; hour < 22; hour++) $('when').append(new Option(`${hour % 12 || 12}:00 ${hour < 12 ? 'AM' : 'PM'}`, String(hour).padStart(2, '0') + ':00'));
