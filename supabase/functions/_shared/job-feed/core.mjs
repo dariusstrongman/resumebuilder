@@ -158,11 +158,11 @@ export async function answer(ctx, user, body) {
       // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
       const from = page * PAGE, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE), of = s.of;
       if (jobs.length < PAGE && pool.total > pool.jobs.length) { const older = (await rpc('job_feed_pool', { p_user: user, p_max: PAGE - jobs.length, p_skip: Math.max(from, pool.jobs.length), ...which(where) })).jobs, theirs = await scores(older); of = new Map([...of, ...theirs.of]); jobs = jobs.concat(older); }
-      return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { ...away(j), level: levelSays(levels(j), j.title) || undefined })), more: Math.max(0, pool.total - from - jobs.length) });
+      return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { url: j.apply_url || j.url, ...away(j), level: levelSays(levels(j), j.title) || undefined })), more: Math.max(0, pool.total - from - jobs.length) });
     }
     // free: the first of the same order, picked once a day
     const ids = await rpc('job_feed_take', { p_user: user, p_best: order.map((j) => j.id), p_cap: who.free_per_day, p_not: out }), today = (await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: ids, p_not: out })).filter((j) => where === 'all' || j.remote === (where === 'remote')), theirs = await scores(today);
-    return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { ...away(j), level: levelSays(levels(j), j.title) || undefined, other: j.fits ? undefined : true })), more: Math.max(0, pool.counts[where] - today.filter((j) => j.fits).length), free: who.free_per_day });
+    return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { url: j.apply_url || j.url, ...away(j), level: levelSays(levels(j), j.title) || undefined, other: j.fits ? undefined : true })), more: Math.max(0, pool.counts[where] - today.filter((j) => j.fits).length), free: who.free_per_day });
   }
 
   if (act === 'job' || act === 'check' || act === 'needs') {
