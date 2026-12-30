@@ -17,7 +17,7 @@ const ask = (message) => new Promise((done) => {
 
 | Message | Send | Answer |
 |---|---|---|
-| `apply.hello` | `{ type, v: 1 }` | `{ ok: true, v: 1, sites: ['greenhouse', 'lever', ...] }`. Only systems that are switched on are in `sites`. `null` means: no extension |
+| `apply.hello` | `{ type, v: 1 }` | `{ ok: true, v: 1, sites: ['greenhouse', 'lever', ...] }`. Only systems that are switched on are in `sites`. `phenomHosts`: the employer addresses with Phenom that we know. Any other Phenom address is refused with `site`. `null` means: no extension |
 | `apply.start` | `{ type, v: 1, application }` | `{ ok: true, id, site, step: 'opened' }`, or `step: 'ask'` when the extension first shows its own small window to ask for that site. Or `{ ok: false, reason }` |
 | `apply.results` | `{ type, v: 1 }` | `{ ok: true, results: [{ id, answer: 'sent', at }] }` |
 | `apply.saved` | `{ type, v: 1, ids: [...] }` | `{ ok: true }`. The extension forgets those results |

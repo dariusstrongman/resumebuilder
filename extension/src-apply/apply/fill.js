@@ -230,9 +230,10 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   }
 
   // What the page asks for and this file can't fill in: home-made boxes and lists, a place to draw a signature, fields outside the form's own box
+  const holds = (box, el) => { for (let at = el; at; at = at.parentNode || at.host) if (at === box) return true; return false; };   // also through web components
   function unread(form, items = collect(form)) {
     const known = new Set(items.flatMap((item) => [...(item.all || [item.el]), ...(item.covers || [])])), out = [];
-    const inside = (el) => items.some((item) => item.kind === 'own' && item.el !== el && item.el.contains(el) || (item.covers || []).some((each) => each.contains(el)));   // part of a control the system's own file reads
+    const inside = (el) => items.some((item) => item.kind === 'own' && item.el !== el && holds(item.el, el) || (item.covers || []).some((each) => holds(each, el)));   // part of a control the system's own file reads
     const all = [];
     const walk = (root) => { for (const el of root.querySelectorAll('*')) { all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } };
     walk(form);

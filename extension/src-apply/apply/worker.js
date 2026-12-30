@@ -124,7 +124,9 @@ const change = async (tabId, more) => { const entry = await entryOf(tabId); if (
 
 // ---- from our own site only. Chrome lets no other address in (externally_connectable), and this checks again ----
 const outside = {
-  'apply.hello': () => ({ ok: true, v: 1, sites: SITES.map((site) => site.id) }),
+  'apply.hello': () => ({ ok: true, v: 1, sites: SITES.map((site) => site.id),
+    // Phenom runs on the employers' own addresses, and we only know these
+    phenomHosts: (SITES.find((site) => site.id === 'phenom')?.origins || []).map((origin) => new URL(origin.replace('*', '')).hostname) }),
   'apply.start': (message) => inTurn(() => start(message.application)),
   'apply.results': async () => ({ ok: true, results: (await chrome.storage.local.get('applySent')).applySent || [] }),
   'apply.saved': (message) => inTurn(async () => {

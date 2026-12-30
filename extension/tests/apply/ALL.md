@@ -21,8 +21,8 @@ Every answer key was scored again on the finished code, 85 of 85 test files pass
 | Lever, 42 forms of the first unseen set, now open, 40 saved answers | 2,024 | 1,585 | 1,233 | **0** (L33 and L57 were the 7: 0 now) | | | | |
 | Lever, 108 forms of the second unseen set, now open, 40 saved answers | 818 | 683 | 728 | **0** (3 on its first run, `UNSEEN2.md`) | | | | |
 | Ashby | 316 | 11 | 661 | **0** | Not stated | Hidden score at Submit, may refuse | Yes | Whether Ashby takes it. Thank-you page never seen |
-| SmartRecruiters | 556 | 14 | 807 | **0** | Not stated | **Yes, on the first page** | Yes | The bot check is the person's |
-| Workable | 408 | 3 | 617 | **0** | Not stated | At Submit | Yes | The bot check is the person's |
+| SmartRecruiters, invented questions | 565 | 5 | 807 | **0** | Not stated | **Yes, on the first page** | Yes | The bot check is the person's |
+| Workable, invented questions | 410 | 1 | 617 | **0** | Not stated | At Submit | Yes | The bot check is the person's |
 | BambooHR | 369 | 20 | 571 | **0** | Not stated | **Yes, above Submit** | Yes | The bot check is the person's |
 | CareerPlug | 433 | 3 | 659 | **0** | No | **Yes, every form** | Yes | The bot check is the person's |
 | Paylocity | 858 | 40 | 3,014 | **0** | No | None seen | Yes | A last box only the person may tick |
@@ -63,7 +63,7 @@ Every answer key was scored again on the finished code, 85 of 85 test files pass
 7. **The dashboard must send the new fields** (`country`, `answers`, `about`, `saved`, see `HANDOVER-DASHBOARD.md`). Without `country`, many work permit questions stay with the person.
 8. **Links that don't work yet:** SuccessFactors and Phenom on a company's own address, CareerPlug jobs that move to another address, and Apploi's email link, which opens a new tab.
 9. **What the terms say about automatic sending** was not read for Workday, Oracle, SuccessFactors, Paycor, Taleo, iCIMS and Paylocity. Needed before any Autopilot.
-10. **A license question for you.** The questions in some SmartRecruiters and Workable test forms were read from saved pages in `autoapplycv`, which is for noncommercial use only. No code was taken, and nothing of it is in the extension.
+10. **License, done.** The questions read from `autoapplycv` (noncommercial) are out of the SmartRecruiters and Workable test forms, replaced by invented ones. They are still in this branch's older commits, see the note to the owner.
 
 ## What was merged
 

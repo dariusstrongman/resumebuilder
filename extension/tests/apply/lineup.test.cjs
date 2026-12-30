@@ -40,6 +40,7 @@ const press = async (page, label) => { const { buttons } = await nodes(page), na
     // Playwright tells every page that it is in front, so Chrome itself is asked which tab is
     const hidden = async (page) => !(await kit.worker().evaluate((url) => chrome.tabs.query({ active: true }).then((tabs) => tabs.some((tab) => tab.url === url)), page.url()));
 
+    const hello = await ask({ type: 'apply.hello' }); t.ok(hello.sites.includes('greenhouse') && hello.phenomHosts.includes('jobs.bswhealth.com') && hello.phenomHosts.every((host) => /^[\w.-]+$/.test(host)), 'hello names the Phenom addresses we know', hello.phenomHosts);
     // ---- what is refused ----
     for (const [name, list, reason] of [['nothing', [], 'fields'], ['eleven jobs', Array.from({ length: 11 }, (_, i) => job(900 + i)), 'fields'], ['the same job id twice', [job(1), job(1)], 'fields'], ['a system we do not know', [job(1), job(2, 'https://www.linkedin.com/jobs/view/1')], 'site'], ['answers that are no answers', [{ ...job(1), answers: 'x' }], 'fields']]) { const answer = await ask({ type: 'lineup.start', applications: list }); t.ok(!answer.ok && answer.reason === reason, `${name}: refused`, answer); }
 

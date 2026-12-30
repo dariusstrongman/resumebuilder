@@ -111,7 +111,8 @@
     rows.widget = widget;
     return [...rows, ...strange, ...(widget ? [{ label: 'The "I am not a robot" check', el: widget, done: checked(), check: true }] : [])];
   }
-  const drawn = () => all.map((each) => each.label + each.done).join('\n') + !!forward();
+  const complaint = () => String(site.refused?.() || site.leave?.().errors?.[0] || '').slice(0, 200);   // what the page itself says is wrong
+  const drawn = () => all.map((each) => each.label + each.done).join('\n') + !!forward() + complaint();
   let all = [], last = '', told = -1;
   function list() {
     all = openNow();
@@ -121,12 +122,14 @@
     const left = all.filter((each) => !each.done), can = report.left.filter((each) => each.label && !each.required && !each.byPage && !each.item?.pledge && !applyFill.valueNow(each.item)), next = forward();
     const line = (each) => { const go = button('', () => step(each), 'go' + (each.done ? ' done' : '')); go.append(make('i'), make('span', {}, make('b', { textContent: nice(each.label) }), ...(each.done ? [] : [make('span', { textContent: each.check ? 'Only you can do this.' : each.unread ? 'We can not read this one. Have a look.' : why(each) })]))); return make('li', {}, go); };
     const more = (head, inside) => make('details', {}, make('summary', { textContent: head }), inside);
+    const last_ = !next && !!send(), wrong = !left.length && complaint();
     const act = left.length ? 'Go to the next one' : next ? 'Next page' : 'Go to the Submit button';
-    show(left.length ? `${left.length} left for you, then ${next ? 'the next page' : 'Submit'}` : next ? 'This page is done' : 'Ready. Press Submit.', [
+    show(left.length ? `${left.length} left for you, then ${next || !last_ ? 'the next page' : 'Submit'}` : wrong ? 'The page wants a change' : next ? 'This page is done' : last_ ? 'Ready. Press Submit.' : 'This page is done. Go on with its own button.', [
+      ...(wrong ? [text('It says: ' + wrong)] : []),
       ...(all.length ? [make('ul', {}, ...all.map(line))] : [text(next ? 'Nothing here is left for you.' : 'Everything is filled in. Have a look, then press Submit on the page.')]),
       ...(can.length ? [more(`${can.length} optional, left empty`, make('ul', {}, ...can.map(line)))] : []),
       ...(report.filled.length ? [more(`See the ${report.filled.length} answers we filled in`, make('dl', {}, ...report.filled.flatMap((each) => [make('dt', { textContent: each.label }), make('dd', { textContent: each.value })])))] : [])
-    ], [button(act, () => step(), 'main'), make('div', { className: 'row' }, later(), problem()), make('p', { className: 'at', textContent: 'Alt + N does the same as the yellow button.' })]);
+    ], [...(left.length || next || last_ ? [button(act, () => step(), 'main')] : []), make('div', { className: 'row' }, later(), problem()), make('p', { className: 'at', textContent: 'Alt + N does the same as the yellow button.' })]);
   }
   // "ethnicityOptions" and "<p>I agree</p>" as a person writes them
   const nice = (label) => /^[a-z]+([A-Z][a-z]+)+$/.test(label) ? label.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (one) => one.toUpperCase()) : label.replace(/<[^<>]{1,200}>/g, ' ').replace(/\s+/g, ' ').trim() || label;
