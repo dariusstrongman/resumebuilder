@@ -9,11 +9,13 @@ const person = "@PERSON@", gone = "@DELETE@";
   }
   // the queue in use and the one beside it (queue.db for real jobs, practice.db for practice). "Delete me" empties both since the server that brought the table
   // "applied"; an older one leaves the second, and that is reported. Any other database, the mailbox for one, stops this
+  // Autopilot keeps its rules, consents and record in a file of its own, one for real jobs and one for practice; its server empties both
+  const auto = { 'autopilot.db': 'autopilot ', 'autopilot-practice.db': 'autopilot practice ' }, AUTO = { riders: 'person', kits: 'person', consents: 'person', picks: 'person', outs: 'person', rests: '' };
   const path = require('node:path'), dir = path.dirname(env.RUNNER_DB), live = path.basename(env.RUNNER_DB), files = fs.readdirSync(dir).filter((f) => /\.(db|sqlite)$/.test(f)), out = {}, now = { sending: 0, page: 0, others: 0, both: false };
-  if (!files.includes(live) || files.some((f) => f !== live && f !== 'practice.db' && f !== 'queue.db')) process.exit(5);
-  const known = { people: 'id', jobs: 'person', claims: 'person', presses: 'person', kept: 'person', applied: 'person', efforts: 'person', shots: '', switches: '', events: '', tallies: '' };
+  if (!files.includes(live) || files.some((f) => f !== live && f !== 'practice.db' && f !== 'queue.db' && !(f in auto))) process.exit(5);
+  const QUEUE = { people: 'id', jobs: 'person', claims: 'person', presses: 'person', kept: 'person', applied: 'person', efforts: 'person', shots: '', switches: '', events: '', tallies: '' };
   for (const file of files) {
-    const db = new DatabaseSync(path.join(dir, file), { readOnly: true }), count = (sql, ...ids) => db.prepare(sql).get(...ids).n, as = (name) => (file === live ? '' : 'beside ') + name;
+    const known = file in auto ? AUTO : QUEUE, db = new DatabaseSync(path.join(dir, file), { readOnly: true }), count = (sql, ...ids) => db.prepare(sql).get(...ids).n, as = (name) => (file === live ? '' : auto[file] || 'beside ') + name;
     const there = db.prepare("select name from sqlite_master where type = 'table' and name not like 'sqlite_%'").all().map((t) => t.name);
     if (there.some((name) => !(name in known))) process.exit(5);   // a new table: decide first whether there is a person in it
     for (const name of there) if (known[name]) out[as(name)] = count(`select count(*) n from ${name} where ${known[name]} = ?`, name === 'efforts' ? box.mark(person, 'effort') : person);
