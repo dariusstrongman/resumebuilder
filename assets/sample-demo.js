@@ -93,7 +93,7 @@
     var terms = extract(input.value), source = resume.textContent;
     var found = terms.filter(function (term) { return pattern(term).test(source); });
     var absent = terms.filter(function (term) { return !found.includes(term); });
-    highlight(found); resume.scrollTop = scroll;
+    highlight(found); if (window.sepFix) window.sepFix(resume); resume.scrollTop = scroll;
     // Keep a live match in view even on a phone, where the header fills the pane.
     // Only the resume pane scrolls; typing never moves the page or the textarea.
     var marks = Array.from(resume.querySelectorAll('mark'));

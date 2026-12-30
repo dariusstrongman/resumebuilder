@@ -11,7 +11,7 @@ async function order(body, answerAt, { dropAt = 0, pro = false } = {}) {
   let now = 0; const queue = []; const stored = {}; let events = 0, runs = 0;
   const after = (ms, fn) => queue.push({ at: now + ms, fn });
   const reply = (status, json) => ({ ok: status < 400, status, json: async () => { if (json === undefined) throw new SyntaxError('not JSON'); return json; } });
-  const win = { WEBHOOK_URL: 'x', dispatchEvent: () => events++, addEventListener() {}, isProUnderCap: () => pro };
+  const win = { WEBHOOK_URL: 'x', dispatchEvent: (e) => { if (!e.name.endsWith('-end')) events++; }, addEventListener() {}, isProUnderCap: () => pro };
   const fetch = (_, { body: raw }) => new Promise((done, drop) => {
     const b = JSON.parse(raw);
     if (b.mode === 'tailor_result') {
@@ -26,7 +26,7 @@ async function order(body, answerAt, { dropAt = 0, pro = false } = {}) {
   });
   const code = source.replace(/^export /gm, '');
   const requestTailoring = new Function('window', 'fetch', 'Date', 'setTimeout', 'crypto', 'CustomEvent', code + '\nreturn requestTailoring;')(
-    win, fetch, { now: () => now }, (fn, ms) => after(ms, fn), globalThis.crypto, class { });
+    win, fetch, { now: () => now }, (fn, ms) => after(ms, fn), globalThis.crypto, class { constructor(name) { this.name = name; } });
   let out; requestTailoring(body).then((r) => { out = r; }, (e) => { out = { error: String(e.message) }; });
   for (let i = 0; out === undefined && i < 5000; i++) {
     await new Promise((r) => setImmediate(r));
@@ -37,7 +37,7 @@ async function order(body, answerAt, { dropAt = 0, pro = false } = {}) {
 }
 const who = { 'code, no email': { promo_code: 'PACK-AAAA-BBBB' }, Pro: { user_id: 'u1', access_token: 't' } };
 for (const [name, extra] of Object.entries(who)) for (const letter of [false, true]) for (const [label, at] of [['30 s', 30000], ['62 s', 62000], ['110 s', 110000]]) {
-  const r = await order({ mode: 'tailor', resume: 'r', job_posting: '', include_cover_letter: letter, user_email: '', ...extra }, at);
+  const r = await order({ mode: 'tailor', resume: 'r', job_posting: '', include_cover_letter: letter, user_email: '', ...extra }, at, { pro: name === 'Pro' });
   ok(r.resume_text === 'FINISHED' && r.runs === 1 && !!r.cover_letter_text === letter, `${name}, ${letter ? 'with' : 'no'} letter, answer after ${label}: the page gets the resume, sent once`, r);
 }
 const never = await order({ mode: 'tailor', resume: 'r', job_posting: '', include_cover_letter: false, promo_code: 'P' }, 1e9);

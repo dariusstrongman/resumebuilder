@@ -26,9 +26,9 @@
   var DEMO = { name: 'Jordan Alvarez', headline: 'CUSTOMER SUCCESS MANAGER | ONBOARDING | RETENTION', contact: ['Denver, CO', '303-555-0142', 'jordan.alvarez@example.com', 'linkedin.com/in/jordan-alvarez-demo'], summary: 'Customer success manager who runs onboarding for mid-size software accounts and keeps renewals on track.', certifications: [{ name: 'Certified Customer Success Manager', issuer: 'Success Academy', date: '2022' }], competencies: ['Account onboarding', 'Renewal forecasting', 'Zendesk', 'Salesforce', 'Churn analysis', 'Customer training'], experience: [{ title: 'Customer Success Manager', company: 'Brightline Software', location: 'Denver, CO', dates: 'Mar 2021 - Present', bullets: ['Onboard about 30 new accounts a quarter, from kickoff call to first report', 'Raised renewals on a 60 account book from 84% to 91% by adding a 90 day check-in call', 'Wrote the help-center guides used by the whole support team', 'Run weekly calls with account owners to review usage and open tickets'] }, { title: 'Support Specialist', company: 'Northpeak Telecom', location: 'Aurora, CO', dates: 'Jun 2018 - Feb 2021', bullets: ['Resolved about 40 chat and phone tickets a day with a 96% satisfaction score', 'Trained 6 new hires on the ticket system and escalation steps', 'Tracked repeat issues in a shared sheet that led to 3 fixes in the billing flow'] }], education: [{ degree: 'B.A. Communication', school: 'Colorado State University', dates: '2018', details: '' }], additional: [] };
 
   /* ---------- load ---------- */
-  function setGate(html) { document.body.classList.add('ed-gated'); var g = $('edGate'); g.innerHTML = html; g.hidden = false; $('edPaper').style.display = 'none'; $('edBar').style.display = 'none'; ['btnSave', 'btnWord', 'btnPdf', 'pg1', 'pg2'].forEach(function (i) { $(i).disabled = true; }); }
+  function setGate(html) { document.body.classList.add('ed-gated'); var g = $('edGate'); g.innerHTML = html; g.hidden = false; $('edPaper').style.display = 'none'; $('edBar').style.display = 'none'; ['btnSave', 'btnWord', 'btnPdf', 'pg1', 'pg2'].forEach(function (i) { $(i).disabled = true; $(i).setAttribute('data-off-at-rest', ''); }); }
   async function boot() {
-    if (!RC) { setGate('<h1>Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
+    if (!RC) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
     await new Promise(function (res) { frame.addEventListener('load', res, { once: true }); frame.srcdoc = baseDoc(); });
     doc = frame.contentDocument; bindDoc();
     if (window.supabase && window.SUPABASE_URL) { S.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY); try { var r = await S.sb.auth.getSession(); S.session = r && r.data && r.data.session; } catch (e) {} }
@@ -53,7 +53,7 @@
   async function openRow(draft) {
     var row = null;
     try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
-    if (!row || !row.tailored_resume_text) { setGate('<h1>We could not open that resume</h1><p>It may have been deleted, or it belongs to another account.</p><a class="btn" href="/account.html">Back to dashboard</a>'); return false; }
+    if (!row || !row.tailored_resume_text) { setGate('<h1 class="is-err">We could not open that resume</h1><p>It may have been deleted, or it belongs to another account.</p><a class="btn" href="/account.html">Back to dashboard</a>'); return false; }
     S.title = (row.title || row.target_role || 'Resume') + (row.target_company ? ' at ' + row.target_company : '');
     S.d = clean(RC.textToResume(row.tailored_resume_text));
     if (draft && draft.text && draft.text !== RC.resumeToText(S.d)) { S.d = clean(RC.textToResume(draft.text)); S.dirty = true; toast('Restored your unsaved edits from this browser.'); }
@@ -188,7 +188,7 @@
   }
   placeUndo(); window.addEventListener('resize', placeUndo);
   $('btnZoom').onclick = function () { S.read = !S.read; $('btnZoom').textContent = S.read ? 'Fit page' : 'Zoom in'; if (S.frameH) sizeFrame(S.frameH); };
-  function render() { renderDoc(); if (S.broken) { setGate('<h1>The editor needs an update</h1><p>The resume template changed. Please reload; if this stays, contact us.</p>'); return; } fit(); if (S.sel) markSel(); syncBar(); updateUndo(); }
+  function render() { renderDoc(); if (S.broken) { setGate('<h1 class="is-err">The editor needs an update</h1><p>The resume template changed. Please reload; if this stays, contact us.</p>'); return; } fit(); if (S.sel) markSel(); syncBar(); updateUndo(); }
   window.addEventListener('resize', function () { if (doc && S.frameH) sizeFrame(S.frameH); });
 
   /* ---------- history, dirty, autosave ---------- */

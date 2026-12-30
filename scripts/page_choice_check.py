@@ -130,7 +130,7 @@ def run(browser, base, width):
         p = new(); p.answer = "stop"; p.open(path); p.paste(LONG); p.length("2"); p.fill(code="PACK-TEST-0001"); b = p.order()
         test(f"{path} 10-pack code: order", (b.get("page_pref"), b.get("promo_code")), ("2", "PACK-TEST-0001"))
         p = new(); p.answer = "stop"; p.open(path); p.paste(LONG); p.length("2"); p.fill()
-        p.page.evaluate("()=>{proStatus.isPro=true;window.RESUMEGO_USER_ID='00000000-0000-4000-8000-000000000000';window.__sb={auth:{getSession:async()=>({data:{session:{access_token:'proof',expires_at:4e9}}}),refreshSession:async()=>({data:{session:{access_token:'proof',expires_at:4e9}}})},from(){const q=new Proxy({},{get:(_,k)=>k==='then'?undefined:()=>q});return q}};}"); b = p.order()
+        p.page.evaluate("()=>{proStatus.isPro=true;planState='known';window.RESUMEGO_USER_ID='00000000-0000-4000-8000-000000000000';window.__sb={auth:{getSession:async()=>({data:{session:{access_token:'proof',expires_at:4e9}}}),refreshSession:async()=>({data:{session:{access_token:'proof',expires_at:4e9}}})},from(){const q=new Proxy({},{get:(_,k)=>k==='then'?undefined:()=>q});return q}};}"); b = p.order()
         test(f"{path} Pro member: order, with the sign-in proof", (b.get("page_pref"), bool(b.get("user_id")), b.get("access_token"), p.errors), ("2", True, "proof", []))
 
     # two tabs: the order asks for what its own tab shows, whatever was picked in the other
