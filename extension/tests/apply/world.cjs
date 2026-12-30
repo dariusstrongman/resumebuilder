@@ -109,6 +109,7 @@ const ANSWERS = {
     { ask: 'Describe the last piece of code, config, or IaC you personally wrote or debugged in the last 30-60 days. What was it, why did you pick it up yourself instead of delegating, and what was your actual approach?',
       answer: 'A route sheet formula in Excel that dropped the last stop. I found the wrong range, fixed it and checked it against two days of routes.' },
     { ask: 'Are you currently located in the US?', answer: 'Yes' },
+    { ask: 'Are you legally authorized to work in the United States for our Company?', answer: 'Yes' },
     { ask: 'Are you currently based in or willing to relocate to the Bay Area for this position?', answer: 'Yes' }
   ],
   lever: [{ ask: 'Where did you first hear about this job?', answer: 'Indeed' }, { ask: 'Where do you currently live?', answer: 'Tacoma, WA' }, { ask: 'What are your salary expectations for this position?', answer: '$60,000 a year' }]
@@ -122,7 +123,7 @@ const application = (site, n, more = {}) => ({
   id: uuid(n), url: link(site, n), title: 'Dispatch Coordinator', company: 'Harbor Co ' + n, resume: people.robin.resume, resumeText: people.robin.text, letter: people.robin.letter, answers: ANSWERS[site] || [], approvedAt: Date.now(), country: 'US', place: 'Tacoma, WA', match: 88, ...more
 });
 const ask = (tab, message) => tab.evaluate(([to, what]) => new Promise((done) => { setTimeout(done, 15000, 'no answer in 15 s'); chrome.runtime.sendMessage(to, { v: 1, ...what }, (answer) => done(answer ?? 'refused: ' + chrome.runtime.lastError?.message)); }), [EXT, message]);
-const FACTS = { authorized: 'yes', sponsor: 'no', texts: 'no', gender: 'decline', race: 'decline', veteran: 'decline', disability: 'decline', hispanic: 'decline' };
+const FACTS = { authorized: 'yes', sponsor: 'no', texts: 'no', referred: 'no', gender: 'decline', race: 'decline', veteran: 'decline', disability: 'decline', hispanic: 'decline' };
 
 class World {
   constructor(company) { this.company = company; this.profile = fs.mkdtempSync(path.join(os.tmpdir(), 'chrome-')); }

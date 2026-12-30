@@ -17,6 +17,7 @@ globalThis.applyAnswers = (() => {
   const meaning = (ask, company) => known.get(wording(ask, company)) || '';
   // the box or question about text messages, for exactly these wordings. The person chose once, yes or no
   const TEXTS = new Set(['i would like to communicate with the hiring team via text message about my application and next steps']);
+  const REFERRED = new Set(['were you referred by anyone', 'were you referred by anyone optional']);   // the person said nobody refers them to jobs Autopilot picks
   const SELF = [['gender', /^(gender|what is your gender|i identify my gender as|gender identity)$/], ['race', /^(race|ethnicity|race and ethnicity|race ethnicity|race or ethnicity|what is your race or ethnicity)$/], ['hispanic', /^are you hispanic (or )?latino$|^are you hispanic latino$/],
     ['veteran', /^(veteran status|protected veteran status|what is your veteran status)$/], ['disability', /^(disability status|what is your disability status)$/]];
   const DECLINE = /prefer not|declin|(don't|do not|not) (wish|want) to (answer|say|disclose|self)|choose not|not to (answer|say|disclose|self)/;
@@ -46,6 +47,7 @@ globalThis.applyAnswers = (() => {
       if (ALWAYS_STOP.test(item.ask) || /signature/i.test(item.section)) return null;
       const own = given.filter((each) => plain(each.ask) === plain(item.ask));
       if (own.length) return own.length === 1 && own[0].answer ? { text: own[0].answer, test: (option) => plain(option) === plain(own[0].answer), own: true } : null;
+      if (item.kind !== 'text' && item.kind !== 'long' && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');
       return item.kind === 'text' || item.kind === 'long' ? null : fromFacts(item, facts, { company, country });
     }
   };

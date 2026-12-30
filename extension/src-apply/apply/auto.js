@@ -4,6 +4,7 @@ const FACTS = [
   ['authorized', 'Are you allowed to work in the United States?', YES_NO],
   ['sponsor', 'Do you need a company to sponsor a visa, now or later?', YES_NO],
   ['texts', 'May employers text you about your application?', YES_NO],
+  ['referred', 'Does someone refer you to the jobs Autopilot picks?', [['no', 'No']]],
   ['gender', 'Gender', [NO, ['Male', 'Male'], ['Female', 'Female']]],
   ['hispanic', 'Are you Hispanic or Latino?', [NO, ...YES_NO]],
   ['race', 'Race', [NO]],
