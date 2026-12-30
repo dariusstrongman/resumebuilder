@@ -27,11 +27,11 @@ export function read(b) {
 
 /** call: one line to the database that is inside a transaction. The person is a made-up number that lives as long as that transaction. */
 export async function search(q, { call, check, clock, turn, breathe }) {
-  const user = randomUUID(), systems = new Map(), end = clock() + TOP * 1000, resumes = [{ id: user, text: q.resume, stamp: createHash('md5').update(q.resume).digest('hex') }];
+  const user = randomUUID(), known = new Map(), end = clock() + TOP * 1000, resumes = [{ id: user, text: q.resume, stamp: createHash('md5').update(q.resume).digest('hex') }];
   const rpc = async (name, args) => {
     if (name === 'job_feed_person') return { ...(await call('job_feed_who', { p_user: user })), pro: true, start: null, resumes: args.p_resumes ? resumes : [] };
     if (name === 'job_feed_applications') return q.applied;
-    if (name === 'job_feed_pool') { const p = await call('job_feed_pool_ruled', { ...args, p: q.rules }); for (const j of p.jobs) systems.set(j.id, j.system); return p; }
+    if (name === 'job_feed_pool') { const p = await call('job_feed_pool_ruled', { ...args, p: q.rules }); for (const j of p.jobs) known.set(j.id, j); return p; }
     if (!['job_feed_place', 'job_feed_places_like', 'job_feed_save_prefs', 'job_feed_find_again', 'job_feed_applied', 'job_feed_lately', 'job_feed_scores_get', 'job_feed_scores_put'].includes(name)) throw Object.assign(new Error(name), { code: 'not-allowed' });
     return call(name, args);
   }, ctx = { rpc, check, clock, turn, breathe, page: PAGE, stillOpen: async () => 'unknown' };
@@ -40,7 +40,8 @@ export async function search(q, { call, check, clock, turn, breathe }) {
     const { status, body } = await answer(ctx, user, { action: 'list', page: q.page }); if (!body.ok) return { status, body: { ok: false, why: body.why } };
     if (body.checking) { if (clock() > end) return { status: 503, body: { ok: false, why: 'busy' } }; continue; }
     return { status: 200, body: { ok: true, page: body.page, total: body.total, more: body.more, counts: body.counts, place: body.prefs.place, note: body.note, loaded_at: body.loaded_at,
-      jobs: body.jobs.map((j) => ({ id: j.id, url: j.url, title: j.title, company: j.company, place: j.place, remote: j.remote, miles: j.miles ?? null, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, kind: j.kind, shift: j.shift, posted: j.posted, system: systems.get(j.id) || '', pct: j.pct, have: j.have, total: j.total, level: j.level })) } };
+      jobs: body.jobs.map((j) => ({ id: j.id, url: j.url, title: j.title, company: j.company, place: j.place, remote: j.remote, miles: j.miles ?? null, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, kind: j.kind, shift: j.shift, posted: j.posted, system: known.get(j.id)?.system || '', step: known.get(j.id)?.step ?? null,      // 1: the typed job, inside the chosen miles
+        pct: j.pct, have: j.have, total: j.total, level: j.level })) } };
   }
 }
 
