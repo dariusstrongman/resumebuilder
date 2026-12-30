@@ -90,10 +90,14 @@ async function begin(jobs, limit) {
   if (auto.run && auto.run.state !== 'done' && auto.run.state !== 'stopped') return { ok: false, reason: 'busy' };
   if (active(auto)) return { ok: false, reason: 'busy' };
   const list = [];
-  for (const packet of jobs) {
+  for (const packet of jobs) {   // all may go, or nothing is kept
     const site = siteOf(packet.url);
     if (!site || !(await chrome.permissions.contains({ origins: [site.origin] }))) return { ok: false, reason: site ? 'permission' : 'site', id: packet.id };
-    await chrome.storage.session.set({ [packetKey(packet.id)]: packet });   // resume and answers stay in memory only
+  }
+  for (const packet of jobs) {
+    const site = siteOf(packet.url);
+    try { await chrome.storage.session.set({ [packetKey(packet.id)]: packet }); }   // resume and answers stay in memory only
+    catch (_) { await forget(jobs); return { ok: false, reason: 'resume', id: packet.id }; }   // the browser's memory for this is full
     list.push({ id: packet.id, title: packet.title, company: packet.company, site, step: 'queued', tries: 0, approved: { at: packet.approvedAt, answers: await hash(answersKey(packet)), resume: await hash(packet.resume.base64) } });
   }
   const { gate = {} } = await chrome.storage.local.get('gate');
