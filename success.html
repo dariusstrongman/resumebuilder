@@ -195,11 +195,13 @@
 (function() {
     // THE_WAIT (12-29): their own resume on paper with a light moving down it, from the first second (paper.js). Nothing here pretends to be a step.
     var stepTimer = null, waitView = null, waitedFrom = Date.now();
+    // The paper, the file names and the gap report are extras: a paid order is asked for and its files are shown without them.
+    function extra(run, otherwise) { try { return run(); } catch (e) { console.error(e); return otherwise; } }
     function showWait(text, title) {
         if (title) document.getElementById('waitTitle').textContent = title;
-        waitView = ATSPaper.wait(document.getElementById('waitPaper'), { text: text, say: document.getElementById('waitLine') });
+        waitView = extra(function() { return ATSPaper.wait(document.getElementById('waitPaper'), { text: text, say: document.getElementById('waitLine') }); });
         setTimeout(function() {
-            if (document.getElementById('loading').style.display !== 'none') waitView.say('This one is taking a bit longer. It will also arrive in your email, so you can close this page.');
+            if (document.getElementById('loading').style.display !== 'none') document.getElementById('waitLine').textContent = 'This one is taking a bit longer. It will also arrive in your email, so you can close this page.';
         }, 45000);
     }
     var params = new URLSearchParams(window.location.search);
@@ -444,7 +446,7 @@
         // The resume is ready but the checked cover letter is not: say so plainly.
         document.getElementById('letterDelayed').hidden = !data.cover_letter_delayed || !!data.cover_pdf_base64;
 
-        var names = ATSFileNames.forOrder(data);
+        var names = extra(function() { return ATSFileNames.forOrder(data); }, { resume: { pdf: 'Resume.pdf', docx: 'Resume.docx' }, cover_letter: { pdf: 'Cover-Letter.pdf', docx: 'Cover-Letter.docx' } });
         var btns = document.getElementById('downloadBtns');
         var html = '';
         if (data.resume_pdf_base64) {
@@ -489,15 +491,15 @@
         var gapBox = !isPack && resumeTool !== 'cleanup' ? '<section class="gap" id="gapReport"></section>' : '';
         // the finished page takes the place of the sheet they were looking at; the report and the letter follow below it
         preview.innerHTML = '<div id="resultPaper" class="success-paper"></div>' + gapBox;
-        ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' });
+        extra(function() { ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' }); });
         if (data.cover_letter_text) {
             preview.insertAdjacentHTML('beforeend', '<details class="success-cover"><summary>View cover letter</summary><div id="letterPaper" class="success-paper"></div></details>');
             preview.querySelector('.success-cover').addEventListener('toggle', function() {
                 var box = document.getElementById('letterPaper');
-                if (!box.dataset.paper) ATSPaper.pages(box, { pdf: data.cover_pdf_base64, text: data.cover_letter_text, label: 'Your cover letter' });
+                if (!box.dataset.paper) extra(function() { ATSPaper.pages(box, { pdf: data.cover_pdf_base64, text: data.cover_letter_text, label: 'Your cover letter' }); });
             });
         }
-        if (gapBox) ATSGapReport.mount(document.getElementById('gapReport'), { result: data, session: isPromo ? '' : sessionId });
+        if (gapBox) extra(function() { ATSGapReport.mount(document.getElementById('gapReport'), { result: data, session: isPromo ? '' : sessionId }); });
     }
 
 
