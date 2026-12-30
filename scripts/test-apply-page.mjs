@@ -76,6 +76,9 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
   await part('refused answers', { kinds: ['one'] }, async (h) => {
     const { t, S } = h; await green(h); await h.press('Apply for me', '.jf-bar'); await h.h1('Are you authorized to work in the United States?'); await h.press('Yes'); await t.until("document.querySelector('#applyHost .ap-agree')"); await h.press('I agree'); await h.h1('Ready to send'); await wait(300); S.refuseSend = 'questions'; await h.press('Send'); await h.h1('Are you authorized to work in the United States?'); await h.press('Yes'); await h.h1('Ready to send'); await wait(300); await h.press('Send'); await t.until("/^Sent to /.test(document.querySelector('#applyHost h1').textContent)", 9000);
   });
+  await part('nobody knows the name', { kinds: ['plain'], seed: (s) => { s.t.profiles[0].display_name = null; s.t.resumes.forEach((r) => { r.tailored_resume_text = r.tailored_resume_text.replace(/^.*\n/, 'RESUME 2026\n'); }); } }, async (h) => {
+    const { t, S } = h; await green(h); await h.press('Apply for me', '.jf-bar'); await h.h1('What is your first name?'); await t.type('#applyHost .ap-type input', 'Marisol'); await h.press('Next'); await h.h1('What is your last name?'); await t.type('#applyHost .ap-type input', 'Vega'); await h.press('Next'); await h.h1('Ready to send'); const p = h.posts('jobs')[0][2].applications[0].profile; ok(N + 'the typed name goes along', p.firstName === 'Marisol' && p.lastName === 'Vega', p);
+  });
   await part('delete refused', {}, async (h) => {
     const { t, S } = h; await t.js("location.hash = '#answers'"); await h.h1('My answers'); await h.press('Delete everything here'); S.fail = (m) => (m === 'DELETE' ? 400 : 0); await h.press('Yes, delete'); await t.until("/Not deleted/.test(document.body.innerText)"); ok(N + 'the answers are still there', !!S.me);
   });

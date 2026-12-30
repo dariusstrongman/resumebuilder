@@ -46,6 +46,7 @@
   // the top of a resume, as far as it is certain. The person checks it before anything uses it
   function fromResume(text) {
     var top = String(text || '').replace(/\*\*/g, '').split('\n').slice(0, 12).join('\n'), p = {}, m;
+    m = top.split('\n').map(function (l) { return l.trim(); }).filter(Boolean)[0] || ''; if (/^\p{Lu}[\p{L}'\u2019.-]*( [\p{L}'\u2019.-]+){1,3}$/u.test(m) && !/resume|curriculum|engineer|manager|summary/i.test(m)) { if (m === m.toUpperCase()) m = m.toLowerCase().replace(/(^|[\s'\u2019-])\p{L}/gu, function (c) { return c.toUpperCase(); }); m = m.split(' '); p.firstName = m[0]; p.lastName = m.slice(1).join(' '); }
     if ((m = /[\w.+-]+@[\w-]+(\.[\w-]+)+/.exec(top))) p.email = m[0]; if ((m = /(\+?1[ .-]?)?\(?\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.exec(top))) p.phone = m[0].trim();
     if ((m = /([A-Z][A-Za-z.' -]{1,40}), ?([A-Z]{2})\b( \d{5})?/.exec(top)) && STATES.indexOf(m[2]) >= 0) { p.city = m[1].trim(); p.state = m[2]; if (m[3]) p.zip = m[3].trim(); }
     if ((m = /(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w%-]+/i.exec(top))) p.linkedin = m[0]; return p;
@@ -84,7 +85,7 @@
     function reopen(x, all) { var d = draft(x); (x.asks || []).forEach(function (q) { var v = d.answers[q.ask], list = q.options || [], fits = v && v.length && (!list.length || [].concat(v).every(function (z) { return list.indexOf(z) >= 0; })); if (all || !fits) delete d.done[q.ask]; if (!fits) delete d.answers[q.ask]; }); if (all) (x.agrees || []).forEach(function (a) { delete d.done[a.id + a.text]; }); }
     function soon(ms) { clearTimeout(timer); timer = setTimeout(look, ms || 900); }
     function paint() {
-      var s = JSON.stringify([jobs, busy, mine && [mine.id, mine.why], trouble]); if (s === shown) return; shown = s;
+      var s = JSON.stringify([jobs, busy, mine && [mine.id, mine.why, mine.need.length], trouble]); if (s === shown) return; shown = s;
       line(); slots = slots.filter(function (z) { return z.node.isConnected; }); slots.forEach(function (z) { fillSlot(z); }); o.paint(); if (view === 'apply') { page(false); hint(); }
     }
     function hint() { var t = o.view.querySelector('.ap-trouble'); if (t && t.textContent !== trouble) { t.textContent = trouble; t.hidden = !trouble; } }
@@ -132,7 +133,7 @@
       } catch (e) { fell(p, e); } paint(); soon();
     }
     function facts() { var f = Object.assign({}, me && me.facts); PRIVATE.forEach(function (k) { f[k] = f[k] || 'decline'; }); return f; }
-    function about(text) { var w = o.who(), g = fromResume(text), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (parts.length > 1) { g.firstName = parts[0]; g.lastName = parts.slice(1).join(' '); } g.email = g.email || w.email || ''; return g; }
+    function about(text) { var w = o.who(), g = fromResume(text), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (parts.length > 1 && !g.lastName) { g.firstName = parts[0]; g.lastName = parts.slice(1).join(' '); } g.email = g.email || w.email || ''; return g; }
     async function stop(b) {
       b.disabled = true; b.textContent = 'Stopping'; var id = now, was = card(id), late = !!was && state(was) === 'sending', y_; if (mine && mine.id === id) { mine = null; }
       try { var a = await o.calls.stop(); if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say('Stop came after Send. This page shows how it ended.'); else if (!y_ || stopped(y_)) { busy = {}; o.say('Stopped. Nothing was sent.'); if (!y_) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
