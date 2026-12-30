@@ -72,12 +72,12 @@ export const wanted = (looks, j) => Math.max(closeness(looks, j.title), .8 * nea
 /** Somebody who typed "junior" does not want staff, senior or level III jobs near the top. */
 const tier = (looks, title, sr) => (looks.level === 1 && ((rung(title) || 0) >= 3 || sr || /\b(?:director|vp|vice president|chief|head of)\b/i.test(title)) ? 30 : [0, 2, 8][levelTier(looks, title)]);
 export const rank = (m, j, fit, looks, now = Date.now()) => (m && m.pct ? m.pct : 40) - (m && m.low ? 15 : m && (m.miss || (m.gaps && m.gaps.length)) ? 5 : 0) - 6 * (1 - .5 ** ((j.posted ? Math.max(0, now - Date.parse(j.posted)) / 86400000 : 30) / 15)) - tier(typeOf(looks, j.title), j.title, !!(j.hard && j.hard.sr)) - 15 * (1 - fit) + (looks.remote && j.remote ? 10 : 0) + (lift(j, m, fit) > 1 ? 2 : 0);
-/** Near and remote jobs take turns where they match about as well (3 points, their age left out); a clearly better match still goes first, and one that misses something hard never goes before one that does not.
+/** Near and remote jobs take turns where they match about as well (3 points, their age left out); a clearly better match still goes first. Where they match about as well and only one misses something hard, the one that misses nothing goes first.
  *  list: [job, points, step, misses, points without age], best first; the steps stay in order. */
 export function turns(list, close = 3) {
   const out = []; let last = null; const sides = new Map(); for (const x of list) { const k = x[0].step; if (!sides.has(k)) sides.set(k, [[], []]); sides.get(k)[x[0].remote ? 1 : 0].push(x); }
   for (const k of [...sides.keys()].sort((a, b) => a - b)) { const [near, far] = sides.get(k); let a = 0, b = 0;
-    while (a < near.length || b < far.length) { const take = a >= near.length ? 1 : b >= far.length ? 0 : Math.abs((near[a][4] ?? near[a][1]) - (far[b][4] ?? far[b][1])) > close || !near[a][3] !== !far[b][3] || last === null ? (far[b][1] > near[a][1] ? 1 : 0) : 1 - last; out.push(take ? far[b++] : near[a++]); last = take; } }
+    while (a < near.length || b < far.length) { const take = a >= near.length ? 1 : b >= far.length ? 0 : Math.abs((near[a][4] ?? near[a][1]) - (far[b][4] ?? far[b][1])) <= close && !near[a][3] !== !far[b][3] ? (near[a][3] ? 1 : 0) : Math.abs((near[a][4] ?? near[a][1]) - (far[b][4] ?? far[b][1])) > close || last === null ? (far[b][1] > near[a][1] ? 1 : 0) : 1 - last; out.push(take ? far[b++] : near[a++]); last = take; } }
   return out;
 }
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
