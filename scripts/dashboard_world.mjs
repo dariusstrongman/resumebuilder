@@ -77,6 +77,9 @@ export async function world(seed = {}) {
       if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
       if (body.auth === 'user') return send('application/json', JSON.stringify({ user: w.user }));
       if (body.auth === 'update') { w.user.user_metadata = { ...w.user.user_metadata, ...body.v.data }; return send('application/json', JSON.stringify({ data: { user: w.user }, error: null })); }
+      if (w.refuse && w.refuse(body)) return send('application/json', JSON.stringify({ data: null, count: null, error: { message: w.refuse(body) } }));      // e.g. 'Error: signed-out', what assets/member-fetch.js makes of a sign-in that ran out
+      if (w.expired && w.expired(body)) return send('application/json', JSON.stringify(body.act === 'insert' ? { data: null, error: { code: '42501', message: 'row-level security' } } : { data: body.one ? null : [], count: null, error: null }));   // the sign-in ran out: the row rule matches nothing, and that is no error
+      if (w.lost && w.lost(body)) { db(body); return send('application/json', JSON.stringify({ drop: 1 })); }      // it was done, only the answer got lost
       return send('application/json', JSON.stringify(db(body)));
     }
     if (path === '/__feed') {   // "Jobs for you": w.feed answers like the server function; without it the function is simply not there
