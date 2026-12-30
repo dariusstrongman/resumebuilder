@@ -8,9 +8,9 @@ go() { name=$1; shift; { sh test/no-way-out.sh timeout -s KILL 170 node --no-war
 python3 ../extension/build.py --apply --tests >/dev/null || exit 1
 case $part in *1*) go steps test/steps.test.mjs; go data test/data.test.mjs; go phone test/phone.test.mjs "question,check before,check after"; go crash test/crash.test.mjs killed; wait ;; esac
 case $part in *2*) go phone2 test/phone.test.mjs "sign-in,consent,code,nobody comes"; go crash2 test/crash.test.mjs "two runners,frozen,crashes"; go mailbox test/mailbox.test.mjs; go mailbox-hard test/mailbox-hard.test.mjs; wait ;; esac
-case $part in *3*) go modes test/modes.test.mjs "locks,review,everything on one card,changed words,folded text"; go modes2 test/modes.test.mjs "hybrid,auto,after a check"; go modes3 test/modes.test.mjs "stop file,many cards"; go check test/check.test.mjs; wait ;; esac
+case $part in *3*) go modes test/modes.test.mjs "locks,review,everything on one card,changed words,folded text"; go modes2 test/modes.test.mjs "hybrid,auto,after a check"; go modes3 test/modes.test.mjs "stop file,many cards"; go check test/check.test.mjs; go apply test/apply-sends.test.mjs "words,sends,off,no press,the form,two devices"; wait ;; esac
 case $part in *4*)
-  go every-step test/bad-days.test.mjs steps; go launchers test/bad-days.test.mjs launchers
+  go every-step test/bad-days.test.mjs steps; go launchers test/bad-days.test.mjs launchers; go apply2 test/apply-sends.test.mjs "check and sign-in,after they answered,closed or changed,stop"; go apply3 test/apply-sends.test.mjs "a Next that sends"
   if [ "$(id -u)" = 0 ] && mkdir "$out/small" && mount -t tmpfs -o size=60m tmpfs "$out/small"; then export FULL_DISK="$out/small"; go full-disk test/bad-days.test.mjs disk; else echo "full disk: left out, it needs root for a small disk of its own"; fi
   wait; [ -z "$FULL_DISK" ] || umount "$out/small" ;; esac
 for file in "$out"/*.code; do name=$(basename "$file" .code); grep "FAIL\|good," "$out/$name" | cut -c1-1500; [ "$(cat "$file")" = 0 ] || { bad=1; echo "$name did not pass: $out/$name"; }; done

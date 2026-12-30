@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
+import { doubt } from './apply-sends.mjs';
 import { Live } from './live.mjs';
 import { ours } from './store.mjs';
 import { AGENT, asksAboutUs, refusedStatus, refusedWords, robotsAllow, untrue, WHY } from './rules-server.mjs';
@@ -88,6 +89,7 @@ class Session {
       if (this.store.twin(this.held)) return this.end('needs', 'twin');
       for (;;) {
         this.engine.begin(job);
+        this.looks = []; this.files = new Set();
         this.save();
         this.again = false;
         await this.attempt();
@@ -190,6 +192,23 @@ class Session {
   get link() { return this.page.url(); }
   mine(message) { return message.nonce === this.job.nonce && !this.engine.DONE.has(this.job.step); }
 
+  // ---- is the press on Apply enough? ----
+  async ask(expression) { const said = await this.cdp.send('Runtime.evaluate', { contextId: this.world, expression, awaitPromise: true, returnByValue: true }); return said.exceptionDetails ? null : said.result?.value ?? null; }
+  look() { return this.ask('applyFill.look2()').catch(() => null); }
+  async applies() {
+    const { job, engine } = this;
+    if (!job.press || !this.store.applySends) return false;
+    await this.runner.hooks.looking?.(this);
+    const still = await Promise.race([this.ask(`applyFill.still(${JSON.stringify(job.site.form)})`).catch(() => null), sleep(8000)]);
+    if (still) still.same = engine.sameJob(still.url, job.site);
+    this.no = doubt({ job, looks: [...this.looks, await this.look()], still });   // the form itself last: nothing slow comes between this look and the gate
+    return !this.no;
+  }
+  copy(plan) {
+    const { job, packet } = this, files = [packet?.resume, packet?.letter].filter((each) => each && this.files?.has(each.name));
+    return { id: job.id, title: job.title, company: job.company, link: job.site.form, at: Date.now(), answers: plan, files, ...(job.press ? { press: job.press } : {}), ...(job.by === 'person' ? { byPerson: true } : {}) };
+  }
+
   // ---- how it ends ----
   end(step, code, more) {
     const { job, store } = this;
@@ -203,6 +222,7 @@ class Session {
     if (code === 'question' && card && !card.asks.length && !card.agreements.length && !card.stops.length) card.stops = (more?.asks || []).slice(0, 40);   // the page did not take an answer, and nobody can say more from here
     this.engine.finish(job, step, code, more);
     if (WHY[code] && !more?.why) job.why = WHY[code];
+    if (/^(sent|held|unconfirmed)$/.test(step) && !this.held.copy) this.held.copy = this.copy(job.plan || job.earlier || card?.plan || []);   // a "Next" that sent, or their own hand
     delete job.earlier; delete job.card;
     const park = step === 'needs' && this.parked;
     let wait = '';
@@ -213,7 +233,7 @@ class Session {
     // the page stays open for the person to enter the employer's code
     if (step === 'held') { this.hold(job.code); return; }
     if (wait && !store.mayRestart(job)) { wait = ''; this.engine.finish(job, 'needs', 'once', { why: WHY.once }); }
-    this.put({ wait }, () => { if (step === 'needs') this.runner.notify(this.held.row.person, job.id, code); this.leave?.('end'); });
+    this.put({ wait }, () => { if (step === 'needs' || step === 'sent') this.runner.notify(this.held.row.person, job.id, code); this.leave?.('end'); });
   }
   // How it ended has to reach the disk, also when the disk is full right now: the receipt of a sent application is worth waiting for
   put(more, then) {
@@ -281,7 +301,7 @@ class Session {
   // opened a second time, the page stays open for a while and Send goes out at once. Otherwise it is closed, and filled in again when they come: that costs no memory
   async askSend(plan) {
     this.card = { plan, asks: [], agreements: [], stops: [] };
-    if (!this.staysOpen()) { this.end('needs', 'review'); return false; }
+    if (!this.staysOpen()) { this.end('needs', 'review', this.no ? { why: `${this.no} Look at it and press Send.` } : undefined); return false; }
     return this.askCard();
   }
   staysOpen() { const { runner } = this; return (this.touched || !this.store.mayRestart(this.job)) && [...runner.sessions.values()].filter((each) => each !== this && each.holding).length < runner.mostWaiting; }
@@ -335,7 +355,8 @@ const PAGE = {
     return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts, agreed: agreed.filter((each) => each.kind === 'own') } };
   },
   async 'auto.alive'(message) { if (this.mine(message)) this.job.at = Date.now(); },
-  async 'auto.page'(message) { if (!this.mine(message) || !this.engine.turnPage(this.job, message)) return { go: false }; Object.assign(this.job, { turning: true, nexted: true }); this.save(); await this.runner.hooks.turning?.(this); return { go: true }; },
+  async 'auto.files'({ files }) { for (const each of files || []) this.files?.add(String(each)); },
+  async 'auto.page'(message) { if (this.mine(message) && this.job.press) this.looks[this.job.pages || 0] = await this.look(); if (!this.mine(message) || !this.engine.turnPage(this.job, message)) return { go: false }; Object.assign(this.job, { turning: true, nexted: true }); this.save(); await this.runner.hooks.turning?.(this); return { go: true }; },
   async 'auto.form'() { if (this.job.turning && this.job.step === 'filling') { this.job.turning = false; this.save(); } },   // page-more.js: the form goes on
   async 'auto.here'(message) { if (this.mine(message)) { Object.assign(this.job, { moving: false, at: Date.now() }); this.save(); } },
   async 'auto.seen'() { return { ok: true }; },   // the filler asks before the send button if they have seen it all. That is decided in one place only: the gate, right below
@@ -344,11 +365,16 @@ const PAGE = {
       if (!this.mine(message) || job.step !== 'filling') return { press: false };
       const plan = [...(job.earlier || []), ...message.plan];
       if (untrue(plan)) { this.end('needs', 'honest'); return { press: false, why: job.why }; }
-      const yes = await this.store.claim(this.held, message, { runner: '0.1' });
+      const applies = await this.applies();
+      this.held.copy = this.copy(plan); this.held.copied = false;
+      const yes = await this.store.claim(this.held, message, { runner: '0.1' }, applies);
+      if (!yes.ok) this.held.copy = null;
       if (yes.reason === 'lost') { this.drop('lost'); return { press: false }; }
-      if (yes.reason === 'review') return { ask: plan };
+      if (yes.reason === 'review') { await this.ask("applyFill.sure = ''").catch(() => {}); return { ask: plan }; }
       if (!yes.ok) { this.end('needs', yes.reason, { gate: yes.reason }); return { press: false, why: job.why }; }
       await runner.hooks.submitting?.(this);
+      const back = this.store.cancel(this.held);
+      if (back) { this.end('needs', back); return { press: false, why: job.why }; }
       if (this.store.one(job.id)?.job.nonce !== job.nonce) return { press: false };   // read back from disk: no record, no click
       return { press: true, token: yes.token, expiresAt: Math.min(yes.expiresAt, Date.now() + 10000), until: job.clickedAt + this.engine.CONFIRM_MS };
     });

@@ -85,6 +85,7 @@ function card(job) {
   const yours = job.wait === 'live' || job.state === 'confirm with employer' && job.live, one = make('article', { className: yours ? 'yours' : '' }, make('p', { className: 'state', textContent: job.sending && !/^(sent|not confirmed|confirm with employer)$/.test(job.state) ? 'Sending' : STATE[job.state] || job.state }), make('h2', { textContent: job.title }), make('p', { className: 'under', textContent: `${job.company}, on ${job.site}` }));
   if (job.why) one.append(make('p', { className: 'why', textContent: job.why }));
   if (yours) one.append(make('button', { textContent: DO[job.code] || 'Open the page', onclick: () => watch(job) }));
+  if (job.copy) one.append(copyButton(job));   // copy.js
   return one;
 }
 function modes(said) {

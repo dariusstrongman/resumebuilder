@@ -1,0 +1,53 @@
+import fs from 'node:fs';
+
+// "Apply" as the go-ahead for one application. This file decides when that is enough; store.claim asks it inside the step that records a send.
+// Off (apply-sends.json) or any doubt: the person gets the card and presses Send, as before.
+export const APPLY_WORDS = 'Pressing Apply sends this application';
+const DAY = 86400000;
+// read fresh every time, so switching off counts at once. Anything but a clear "on" is off
+export const isOn = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')).on === true; } catch (_) { return false; } };
+
+// The press, as the dashboard hands it over: { at, shown, job, url }. It counts for this one job and for nothing else
+export function pressOf(raw, now) {
+  const { press } = raw;
+  if (!press || typeof press !== 'object') return { reason: 'no-press' };
+  if (press.shown !== APPLY_WORDS) return { reason: 'other-words' };
+  if (press.job !== raw.id || press.url !== raw.url) return { reason: 'other-job' };
+  if (!Number.isFinite(press.at) || press.at > now + 60000 || press.at <= now - DAY) return { reason: 'old-press' };
+  return { press: { at: press.at, words: APPLY_WORDS } };
+}
+export const fresh = (press, now) => !!press && press.words === APPLY_WORDS && now - press.at < DAY;
+
+// Questions only the person answers, also when we have an answer saved and also when the form does not insist
+const HEALTH = /disab|accommodat|health|medic(al|ation|in)|pregnan|vaccin|immuni[sz]|covid|illness|injur|surger|\bdrugs?\b|substance|alcohol|tobacco|smok|nicotine/i;
+const BACKGROUND = /convict|criminal|crime|felon|misdemeanou?r|arrest|probation|parole|background[ -](check|screen|investigation)|sex offender|terminated|discharged|\bfired\b|asked to resign|bankrupt|credit (check|history|report)|lawsuit|security clearance/i;
+const IDENTITY = /gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|armed forces|religio|\bage\b|birth|\b(18|21|eighteen|twenty[- ]one)\b[^.?]{0,20}(older|over|years)|marital|national origin|nationality|citizen|immigration|\bvisa\b|social security|\bssn\b|passport|licen[cs]e (number|no\b|#)|government[- ]issued|proof of identity|maiden name|\bphoto(graph)?\b|selfie/i;
+const PERMIT = /authori[sz](ed|ation) to work|(legally|lawfully) (able|eligible|permitted|allowed|authori[sz]ed|work)|eligible to work|sponsor/i, WHICH = /citizen|\b(which|what|type)\b[^?]{0,40}\b(visa|status|permit)|immigration status/i;
+export function aboutThem(words) {
+  // "May you work here?" and "Do you need a sponsor?" with a saved yes or no are plain facts of the application. Which status somebody has is not
+  const text = PERMIT.test(words) && !WHICH.test(words) ? words.replace(/\bvisa\b|\bimmigration\b/gi, ' ') : words;
+  return HEALTH.test(text) ? 'health' : BACKGROUND.test(text) ? 'background' : IDENTITY.test(text) ? 'identity' : '';
+}
+
+const flat = (text) => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const CLOSED = /no longer (accepting|available|open|active)|(position|job|role|posting|requisition)( is| has been| was)? (now )?(filled|closed|expired|removed)|not accepting applications|applications (are|have) closed/i;
+// looks: one per page of the form, as page-more.js read it. still: the job's page, asked for once more. '' means: Apply is enough
+export function doubt({ job, looks, still }) {
+  if (!looks.length || looks.some((each) => !each)) return 'We could not read the whole form.';
+  for (const { fields, unread, promises, sign, byClick } of looks) {
+    if (sign) return 'The form wants your signature.';
+    if (promises.length) return 'The form asks you to agree to something.';
+    if (byClick) return 'Sending this form means agreeing to something.';
+    if (unread.length) return 'There is something on the form we could not read.';
+    for (const { ask, words, value, required, source } of fields) {
+      const about = aboutThem(words);
+      if (about) return `The form asks about your ${about}.`;
+      if (required && !value) return `One answer is missing: ${ask}`;
+      if (value && !source) return `One answer is not from you or your resume: ${ask}`;
+    }
+  }
+  if (!looks.some(({ page }) => ` ${flat(page)} `.includes(` ${flat(job.title)} `))) return 'The page does not show the job you picked.';
+  if (!still || still.status !== 200 || !still.same) return 'We could not see that the job is still open.';
+  if (CLOSED.test(still.text)) return 'The job looks closed.';
+  return '';
+}
