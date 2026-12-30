@@ -13,8 +13,8 @@
  * Every text from the server, a form or a job goes in as text, never as HTML. */
 (function (root) {
   'use strict';
-  var EVERY = 3000, html = document.documentElement, MOVING = ['queued', 'working', 'sending'];
-  var WORDS = { queued: ['Filling in', 'run'], working: ['Filling in', 'run'], check: ['Ready for you', 'you'], sending: ['Sending', 'run'], sent: ['Sent', 'sent'], 'confirm with employer': ['Needs you', 'you'], 'not confirmed': ['Not confirmed', 'ask'], 'needs you': ['Needs you', 'you'], failed: ['Not sent', 'bad'] };
+  var EVERY = 3000, html = document.documentElement, MOVING = ['queued', 'working', 'sending', 'checking'];
+  var WORDS = { queued: ['Filling in', 'run'], working: ['Filling in', 'run'], check: ['Ready for you', 'you'], sending: ['Sending', 'run'], checking: ['Checking the code', 'run'], code: ['Code needed', 'you'], sent: ['Sent', 'sent'], 'confirm with employer': ['Needs you', 'you'], 'not confirmed': ['Not confirmed', 'ask'], 'needs you': ['Needs you', 'you'], failed: ['Not sent', 'bad'] };
   var NO = { link: 'You were signed out. Sign in again, then try once more.', limit: 'That is all for today. You can apply again tomorrow.', daily: 'That is all for today. You can apply again tomorrow.', 'company-limit': 'You already have two applications at this company in 30 days. That is the most.', duplicate: 'You already applied to this job.', twin: 'You already applied to this job.', closed: 'This job has closed.', busy: 'We already have this one.',
     'server-off': 'We are busy right now. Try again in a few minutes.', site: 'We can\u2019t fill in this company\u2019s form.', fields: 'Something is missing in My answers. Look them over and try again.', resume: 'This resume has no file or text we can use. Choose another one.', approval: 'That took too long. Press Apply again.', changed: 'The company\u2019s form changed. Look at it once more.', questions: 'Something is still open.' };
   // Kept answers. HERE: may be different at another company. OWN: about who the person is, their health or their past: asked every time, never kept
@@ -53,7 +53,7 @@
   }
 
   function mount(o) {
-    var jobs = [], sites = null, loaded = false, trouble = '', signedOut = false, timer = 0, asking = null, missed = 0, mine = null, busy = {}, drafts = {}, gone = {}, notes = {}, tries = {};
+    var jobs = [], sites = null, loaded = false, trouble = '', signedOut = false, timer = 0, asking = null, missed = 0, mine = null, busy = {}, drafts = {}, codes = {}, toldCode = {}, gone = {}, notes = {}, tries = {};
     var me = null, yesWords = '', kept = [], meState = '', meAsk = null, view = '', now = '', came = false, y = 0, focusBack = null, shown = '', slots = [], quiet = 0, chain = Promise.resolve(), waits = 0, skipped = false, spent = { seconds: 0, taps: 0 }, seenAt = 0, iframe = null, copies = {}, form = null;
     document.addEventListener('pointerdown', function () { touch(1); }, true); document.addEventListener('keydown', function () { touch(1); }, true); document.addEventListener('scroll', function () { touch(0); }, { passive: true, capture: true });
 
@@ -62,8 +62,11 @@
     function stopped(x) { return x.state === 'needs you' && x.code === 'stopped'; }
     // "Nothing was sent" is only true while the resume never left for the company's page
     function stopWords(x) { return !x || !x.fileOut ? 'Nothing was sent.' : x.why || 'Your application was not submitted. The company may already have your resume file.'; }
-    function state(x) { return busy[x.id] === 'send' && x.state === 'check' ? 'sending' : x.live && x.state === 'sending' ? 'needs you' : x.state; }
-    function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : k ? [n(k, 'question') + ' left', 'you'] : WORDS[state(x)]; }
+    // the company emailed a code and waits for it: 'code' is the screen where it is typed
+    function wants(x) { return x.code === 'emailed' && (x.state === 'confirm with employer' || x.state === 'sending'); }
+    function late(x) { return x.state === 'needs you' && x.code === 'nobody'; }
+    function state(x) { return busy[x.id] === 'code' ? 'checking' : wants(x) ? 'code' : busy[x.id] === 'send' && x.state === 'check' ? 'sending' : x.live && x.state === 'sending' ? 'needs you' : x.state; }
+    function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : WORDS[state(x)]; }
     // what only the person can answer, one after the other: { q } a question or { a } a text to agree to
     function todo(x) { if (['queued', 'working', 'check'].indexOf(state(x)) < 0) return []; var d = draft(x); return (x.asks || []).filter(function (q) { return !d.done[q.ask]; }).map(function (q) { return { q: q }; }).concat((x.agrees || []).filter(function (a) { return !d.done[a.id + a.text]; }).map(function (a) { return { a: a }; })); }
     function moving() { return mine && !mine.why ? mine : jobs.filter(function (x) { return MOVING.indexOf(state(x)) >= 0; })[0] || null; }
@@ -75,11 +78,11 @@
       try {
         var a = await o.calls.jobs(); if (!a || !Array.isArray(a.jobs)) throw new Error('server');
         jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state]; }); if (Array.isArray(a.sites)) sites = a.sites; trouble = ''; signedOut = false; missed = 0; loaded = true;
-        jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); if (mine && mine.id === x.id) mine = null; if (x.state === 'sent') book(x); });
+        jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); if (mine && mine.id === x.id) mine = null; if (x.state === 'sent') book(x); if (wants(x)) callFor(x); });
       } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
       if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
-      paint(); var going = moving() || Object.keys(busy).length;
-      if (!document.hidden && !signedOut && (missed ? missed < 20 : going)) timer = setTimeout(look, missed ? Math.min(60000, EVERY * missed) : EVERY);
+      paint(); var going = moving() || Object.keys(busy).length || jobs.some(function (x) { return wants(x) || x.live; });
+      if (!document.hidden && !signedOut && (missed ? missed < 20 : going)) timer = setTimeout(look, missed ? Math.min(60000, EVERY * missed) : jobs.some(function (x) { return x.state === 'checking'; }) ? EVERY / 2 : EVERY);
     }
     // after Send: the server went on with it, or the form came back changed, or the press never arrived (the server refuses a second one by itself)
     function back(x) { var g = gone[x.id]; if (x.state !== 'check') { delete busy[x.id]; delete gone[x.id]; } else if (g && (g.seen !== x.seen || Date.now() - g.at > 20000)) { notes[x.id] = g.seen !== x.seen ? NO.changed : 'It was not sent. Press Send again.'; delete busy[x.id]; delete gone[x.id]; draft(x).seen = ''; reopen(x, g.seen !== x.seen); } }
@@ -138,7 +141,7 @@
     function about(text) { var w = o.who(), g = fromResume(text), same = flat([w.name, w.email, g.email].join(' ')).replace(/[^\p{L}]+/gu, ' '), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (g.lastName && ![g.firstName].concat(g.lastName.split(' ')).some(function (z) { z = z.toLowerCase().replace(/[^\p{L}]/gu, ''); return z.length > 2 && same.indexOf(z) >= 0; })) { delete g.firstName; delete g.lastName; } if (parts.length > 1 && !g.lastName) { g.firstName = parts[0]; g.lastName = parts.slice(1).join(' '); } g.email = g.email || w.email || ''; return g; }
     async function stop(b) {
       b.disabled = true; b.textContent = 'Stopping'; var id = now, was = card(id), late = !!was && state(was) === 'sending', y_; if (mine && mine.id === id) { mine = null; }
-      try { var a = await o.calls.stop(); if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say('Stop came after Send. This page shows how it ended.'); else if (!y_ || stopped(y_)) { busy = {}; o.say('Stopped. ' + stopWords(y_)); if (!y_) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
+      try { var a = await o.calls.stop(); if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'checking', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say('Stop came after Send. This page shows how it ended.'); else if (!y_ || stopped(y_)) { busy = {}; o.say('Stopped. ' + stopWords(y_)); if (!y_) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
       catch (e) { b.disabled = false; b.textContent = 'Stop'; o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
     async function settle(x, yes) {       // the person says how it ended
@@ -230,9 +233,9 @@
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
     function page(top, note) {
-      var x = card(now), p = !x && mine && mine.id === now ? mine : null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(s === 'ask' ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : x ? ['', x.step, x.live, x.copy, x.picture, x.why] : p ? ['', p.why] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
+      var x = card(now), p = !x && mine && mine.id === now ? mine : null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(s === 'ask' ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why] : p ? ['', p.why] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
       var y_ = root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check|') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
-      var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
+      var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who|code)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
       var facts = el('p', 'ck__facts', [j.title, /^(ask|who)$/.test(s) && j.company].filter(Boolean).join(', ')); function words(t) { h.textContent = t; }
       if (!s) {
         words(loaded ? 'This application is not here any more' : trouble ? 'This did not load' : 'One moment'); add(c, h, el('p', '', loaded ? 'You can look it up in My jobs.' : trouble || 'Looking up your application.')); if (trouble && !signedOut) acts.append(button('submit-btn', 'Try again', look)); if (signedOut) { var a = el('a', 'submit-btn submit-btn--inline', 'Sign in'); a.href = '/login.html'; acts.append(a); } add(c, acts);
@@ -253,8 +256,14 @@
         add(c, h, facts, el('p', 'ap-proof', x.proof ? 'The company\u2019s page said: \u201c' + x.proof + '\u201d' : 'The company\u2019s page confirmed it.'), add(acts, button('submit-btn', 'Done', leave), x.copy && see, x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); })), el('p', 'ck__empty', 'This job is now under Applied in My jobs, with what you sent in its notes.'), said);
       } else if (s === 'not confirmed') {
         words('We are not sure it went through'); add(c, h, facts, el('p', '', x.why || 'We pressed Submit, but the company\u2019s page showed no confirmation.'), el('p', '', 'Look in your email for a message from ' + co + '. We will not send it a second time.'), add(acts, button('submit-btn', 'It went through', function () { settle(x, true); }), x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); }), url && out('jf-second', 'Open the job', url)));
+      } else if (s === 'code') typeCode(x, c, h, facts, co);
+      else if (s === 'checking') {
+        words('Checking the code'); var one = el('ol', 'ap-steps'), li = el('li', 'is-now', 'Waiting for ' + co + '\u2019s answer'); li.setAttribute('aria-current', 'step'); one.append(li);
+        add(c, h, facts, one, el('p', '', 'This usually takes a few seconds. A slow page can take a little over a minute.'), el('p', '', 'You can leave this page. The answer will be here.'));
+      } else if (late(x)) {
+        words('The code was not typed in time'); add(c, h, facts, el('p', '', x.why || co + ' did not get your application.'), el('p', '', 'You can still apply on their page. The form there starts empty.'), add(acts, url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Take it out', function () { settle(x, false); })));
       } else if (x.live) {
-        words(s === 'confirm with employer' ? co + ' sent you a code' : 'One step only you can do'); add(c, h, facts, el('p', '', x.why || 'The company\u2019s page asks for something we may not do for you.'), el('p', '', 'The page is open and filled in. Finish it right here.'), add(acts, button('submit-btn', 'Finish it here', function (b) { live(b, x); }, 'live'), button('jf-second', 'Leave it', function () { settle(x, false); })));
+        words(co + ' needs one more step'); add(c, h, facts, el('p', '', x.why || 'They may have emailed you a code. Type it on their page.'), el('p', '', 'Their page is open and filled in. Finish it right here.'), add(acts, button('submit-btn', 'Finish it here', function (b) { live(b, x); }, 'live'), button('jf-second', 'Leave it', function () { settle(x, false); })));
       } else if (stopped(x) || s === 'failed') {
         words(stopped(x) ? 'You stopped this one' : 'It was not sent'); add(c, h, facts, el('p', '', stopped(x) ? stopWords(x) : x.why || 'Something went wrong on the company\u2019s page.'), add(acts, button('submit-btn', 'Start again', function () { again(x); }), url && out('jf-second', 'Open the company\u2019s page', url), button('jf-plain', 'Take it out', function () { settle(x, false); })));
       } else {
@@ -284,6 +293,38 @@
     async function shows(b, title, f) { b.disabled = true; var words = b.textContent; b.textContent = 'Opening'; var d = dialog(title); try { await f(d.box, function () { d.addEventListener('close', function () { d.remove(); if (b.isConnected) b.focus({ preventScroll: true }); }); document.body.append(d); d.showModal(); }); } catch (e) { d.remove(); o.say('It did not open. Try again.', null, true); } b.disabled = false; b.textContent = words; }
     function showResume(b, x) { shows(b, 'The resume we send', async function (box, up) { var a = await o.calls.resume(x.id), get; if (a.pdf) { up(); return o.paper(box, { pdf: a.pdf, label: 'Your resume' }); } get = el('a', 'jf-second', 'Open the Word file'); get.href = URL.createObjectURL(a.file); get.download = x.resume; add(box, el('p', '', 'It goes out as a Word file.'), get); up(); }); }
     function picture(b, x) { shows(b, 'The company\u2019s page', async function (box, up) { var i = el('img', 'ap-pic'); i.alt = 'The company\u2019s page after Send'; i.src = URL.createObjectURL(await o.calls.picture(x.id)); box.append(i); up(); }); }
+
+    // ================================================================ the code the company emails after Submit
+    function callFor(x) {      // once, wherever in the dashboard they are
+      if (toldCode[x.id]) return; toldCode[x.id] = true; if (view === 'apply' && now === x.id) return;
+      o.say((x.company || 'The company') + ' emailed you a code. Your application waits for it.', [['Type the code', function () { open(x.id); }]], true);
+    }
+    function minutes(x) { var ms = x.codeTill - Date.now(); return !(x.codeTill > 0) ? '' : ms <= 0 ? 'Time is up. We are checking where it stands.' : ms < 60000 ? 'Less than a minute left' : 'About ' + n(Math.min(20, Math.round(ms / 60000)), 'minute') + ' left'; }
+    function typeCode(x, c, h, facts, co) {
+      var k = codes[x.id] = codes[x.id] || { text: '', note: '' }, kind = x.codeKind || {}, box = el('div', 'ap-type ap-code'), l = el('label', '', kind.length ? 'The ' + kind.length + (kind.letters === false ? '-digit' : '-character') + ' code from the email' : 'The code from the email'), i = el('input'), bad = el('p', 'jf-bad'), left = el('p', 'ap-count', minutes(x)), go_, clock;
+      if (k.tries !== undefined && (x.codeTries || 0) > k.tries) { k.text = ''; k.note = ''; } k.tries = x.codeTries || 0;
+      h.textContent = co + ' emailed you a code'; i.id = 'apCode'; l.htmlFor = i.id; i.type = 'text'; i.inputMode = kind.letters === false ? 'numeric' : 'text'; i.autocomplete = 'one-time-code'; i.setAttribute('autocapitalize', kind.letters === false ? 'off' : 'characters'); i.spellcheck = false; i.maxLength = 40; i.value = k.text;
+      bad.id = 'apCodeBad'; bad.setAttribute('role', 'alert'); bad.textContent = k.note || (k.tries ? 'That code did not work. Use the newest email, and type it exactly as it stands there.' : ''); bad.hidden = !bad.textContent; if (!bad.hidden) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', bad.id); }
+      i.addEventListener('input', function () { k.text = i.value; }); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendCode(x, i, bad); } });
+      go_ = button('submit-btn', 'Finish my application', function () { sendCode(x, i, bad); }, 'code'); add(box, l, i, bad, go_);
+      clock = setInterval(function () { if (!left.isConnected) return clearInterval(clock); var t = minutes(x); if (left.textContent !== t) { left.textContent = t; if (/^Time/.test(t)) look(); } }, 1000);
+      var help = el('div', 'ap-help'); add(help, el('h2', '', 'No email yet?'), el('p', '', 'It can take a few minutes. Look in spam and promotions too. The sender may be Greenhouse, the service many companies use for applications.'), x.codeSentTo && el('p', '', 'It went to ' + x.codeSentTo + '.'),
+        add(el('div', 'jf-acts'), x.codeAgain && button('jf-second', 'Email me a new code', function (b) { newCode(b, x); }), x.live && button('jf-second', 'Use the company\u2019s page', function (b) { live(b, x); }, 'live'), button('jf-plain', 'Leave it', function () { settle(x, false); })));
+      add(c, h, facts, el('p', '', 'One step left. Type the code here and we finish your application.'), left, box, help);
+    }
+    var REFUSED = { fields: 'That does not look like the code. Type it as it stands in the email.', late: 'The time for this code is over.', closed: 'The company\u2019s page is closed.' };
+    async function sendCode(x, i, bad) {
+      var k = codes[x.id], v = i.value.trim(), why = ''; if (busy[x.id]) return;
+      if (v.replace(/[\s-]/g, '').length < 3) { bad.textContent = 'Type the code from the email first.'; bad.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
+      k.text = v; k.note = ''; busy[x.id] = 'code'; paint();
+      try { var a = await o.calls.code(x.id, { code: v }); if (!a.ok && a.reason !== 'busy') why = REFUSED[a.reason] || 'That did not work. Try again.'; }
+      catch (e) { why = /signed-out/.test(e.message) ? NO.link : 'We could not tell if the code arrived. If this page still asks for it, press the button again.'; }
+      if (asking) await asking; k.note = why; await look(); delete busy[x.id]; paint(); soon(1000);
+    }
+    async function newCode(b, x) {
+      b.disabled = true; b.textContent = 'Asking'; var ok = false; try { ok = (await o.calls.code(x.id, { again: true })).ok === true; } catch (e) {}
+      b.disabled = false; b.textContent = 'Email me a new code'; o.say(ok ? 'A new code is on its way. Only the newest one works.' : 'That did not work. Try again in a minute.');
+    }
 
     // ================================================================ the company's page, live, for a step only the person can do
     async function live(b, x) {
