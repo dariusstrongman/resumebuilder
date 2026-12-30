@@ -370,6 +370,8 @@ def role_page(page, doc, roles):
         if n != 1:
             sys.exit(f"{page}: {n} example pictures, expected 1")
         doc = re.sub(r"<!--sample-text-->.*?<!--/sample-text-->", "", doc, flags=re.S)
+        if r.words_on_page:  # the guide already prints the whole example as text
+            continue
         at = doc.index("<details", doc.index("<article"))
         heads = [m.start() for m in re.finditer(r'(?:<p class="kicker">[^<]*</p>\s*)?<h2', doc) if doc.index("<article") < m.start() < at]
         doc = doc[:heads[-1]] + sample_text(r) + doc[heads[-1]:]
@@ -439,6 +441,7 @@ def main():
     roles = {}
     for entry in json.loads((src / "role.json").read_text(encoding="utf-8")):
         r = roles[entry["page"]] = Resume(src, {**entry, "job": entry["role"], "terms": []})
+        r.words_on_page = entry.get("words_on_page", False)
         r.guide = re.sub(r" \(.*\)$", "", entry["role"])
         draw(r.id, r.pdf, [(".webp", W)] + ([("-thumb.webp", 240)] if shown(r.id + "-thumb.webp") else []))
     hero = by_id[HERO_ID]

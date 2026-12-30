@@ -13447,8 +13447,6 @@ Source: <https://www.atshack.com/resume-examples/cybersecurity-analyst.html>
 
 A cybersecurity analyst resume should show what you investigated, what you decided, and how fast the problem was contained or fixed. First check which job the posting means: SOC work, vulnerability management or compliance, because each needs different proof. Name your SIEM, your scripting and your certifications, and keep client details out.
 
-Sample resume. This person is invented.
-
 The full sample
 
 ### A cybersecurity analyst resume, from sysadmin to SOC
@@ -13710,8 +13708,6 @@ Paste the posting and your resume. $1 gets a PDF and a Word file aimed at that k
 Source: <https://www.atshack.com/resume-examples/data-center-technician.html>
 
 A good data center technician resume shows how much hardware you handle, how you find a fault, and that you can work on-call and nights. Put tickets, cabinets, cable types and tools like iDRAC in the first job, and list Network+ or Server+ only if you passed it. Trades, military and IT support work all count when you describe them in data hall terms.
-
-Sample resume. This person is invented.
 
 The full sample
 
@@ -14221,8 +14217,6 @@ Source: <https://www.atshack.com/resume-examples/financial-analyst.html>
 
 A strong financial analyst resume shows the size of the budget you work on, how accurate your forecasts are, and a decision that came from your analysis. Put Excel and your planning system inside those lines, because most postings ask for them. Add SQL and Power BI if you use them. Then check that every number on the page adds up.
 
-Sample resume. This person is invented.
-
 The full sample
 
 ### A financial analyst resume, all on one page
@@ -14484,8 +14478,6 @@ Add the posting and your resume. The PDF and Word file cost $1, and your figures
 Source: <https://www.atshack.com/resume-examples/it-support-specialist.html>
 
 A strong IT support specialist resume says how many people you support, what problems you solve, and how often you solve them on the first try. Name the systems you really work in, such as Microsoft 365, Entra ID, Intune or Okta, inside those lines. Put CompTIA A+ near the top if you are early in your career.
-
-Sample resume. This person is invented.
 
 The full sample
 
