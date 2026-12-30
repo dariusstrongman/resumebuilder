@@ -6,7 +6,11 @@
 The folder holds what the engine returned, untouched: <id>.pdf, <id>.docx, and in.json (the resume and job text that
 were sent, plus the posting terms). Nothing here edits a resume. From those files it writes:
   - samples/<id>.pdf, .docx (byte copies), .png (150 dpi), .webp (lossless), -thumb.webp; ALIAS ids get the same files
-  - every <template id="doc-<id>"> on every page, from the Word file, and proves its text equals the PDF's text
+  - samples/reader/<id>.txt, both pages of the pop-up (Original from sample_originals.json, Tailored from the Word file),
+    and proves the tailored text equals the PDF's text; every page opens them with assets/sample-reader.js
+  - samples/hero/: the home hero is the HERO_ID sample, the same person and files, its pictures and its marks
+  - the 17 example resumes of the role and field guides (role.json, made-up people, ids role/<name>): the same files, pop-up
+    and links as the samples, without an Original page, because nothing was tailored
   - names, headlines, alt texts, marks and "N of M posting terms" on every card (rule: scripts/sample_terms.py)
   - the after lines: the bullet on the new page that carries the same facts as the before line (sample_facts.json)
   - the reading-size crop and the inbox preview on the home page
@@ -24,6 +28,7 @@ from io import BytesIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from render_originals import DATA as ORIGINALS, html_for  # noqa: E402
 from sample_terms import on_page, term_re  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +36,7 @@ SAMPLES = ROOT / "samples"
 FACTS_FILE = ROOT / "scripts" / "sample_facts.json"
 ALIAS = {"registered-nurse-med-surg-ec": ["registered-nurse-med-surg"]}  # one nurse, one resume, two file names
 CROP_ID, CROP_BULLETS = "instructional-coordinator", 4
-INBOX_ID = "junior-data-analyst"
+INBOX_ID = HERO_ID = "junior-data-analyst"
 SEP = '<i class="sep">|\u00a0</i>'
 esc = lambda t: html.escape(t, quote=False)
 attr = lambda t: html.escape(t, quote=True).replace("&#x27;", "'")
@@ -167,7 +172,8 @@ class Resume:
             if r[0] == "h":
                 o += f"<h5>{esc(r[1])}</h5>"
             elif r[0] == "p":
-                o += f"<p>{self.ink(r[1], glue)}</p>"
+                old = re.match(r"((?:Earlier|Additional) experience:)( )([^,]+)", r[1])  # the engine prints the label and the first title bold
+                o += (f"<p><b>{old[1]}</b> <b>{esc(old[3])}</b>{self.ink(r[1][old.end():], glue)}</p>" if old else f"<p>{self.ink(r[1], glue)}</p>")
             elif r[0] == "skill":
                 o += ('<p class="doc__k" style="display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);column-gap:14px">'
                       f'<span style="color:var(--dm)">{self.ink(r[1], glue)}</span> <span>{self.ink(r[2], glue)}</span></p>')
@@ -189,6 +195,10 @@ class Resume:
                 if stop_after_bullets and n == stop_after_bullets:
                     break
         return o + ("</ul>" if in_list else "")
+
+    def plain(self):
+        """The pop-up: the page as the PDF prints it, without the yellow term marks."""
+        return re.sub("</?mark>", "", self.body(True))
 
     @staticmethod
     def top(t, glue):
@@ -220,6 +230,32 @@ def pictures(pdf):
     return out
 
 
+def hero_pictures(pdf):
+    import pypdfium2 as pdfium
+    from PIL import Image
+    d = pdfium.PdfDocument(str(pdf))
+    img = d[0].render(scale=150 / 72).to_pil().convert("RGB")
+    d.close()
+    out = {}
+    for ext, im, opts in ((".webp", img, dict(lossless=True, quality=100, method=6)),
+                          ("-sm.webp", img.resize((760, round(img.height * 760 / img.width)), Image.LANCZOS), dict(quality=84, method=6))):
+        b = BytesIO()
+        im.save(b, format="WEBP", **opts)
+        out[ext] = b.getvalue()
+    return out
+
+
+def hero_marks(r, below=26.5):
+    """One mark per counted term, its first place in the jobs (under the summary), so the hero is not a wall of yellow."""
+    out = []
+    for t in r.matched:
+        for left, top, width, height in re.findall(r"left:([\d.]+)%;top:([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%", marks_for(r.pdf, [t])):
+            if float(top) > below:
+                out.append((float(top), float(left), f'<i class="hy-m" style="left:{left}%;top:{top}%;width:{width}%;height:{height}%"></i>'))
+                break
+    return "".join(x[2] for x in sorted(out))
+
+
 def closest(before, bullets):
     """The new page's bullet that shares the most with the before line; a shared number weighs three words."""
     def bag(t):
@@ -235,14 +271,18 @@ def site_files():
     return [f for f in ls if not f.startswith(("builder/assets/", "scripts/", "samples/", "shots/"))]
 
 
-def rewrite(page, doc, by_id, old_after, facts, ver):
+def rewrite(page, doc, by_id, old_after, facts, ver, roles):
+    doc = role_page(doc, roles)
     ids = "|".join(sorted(by_id, key=len, reverse=True))
-
-    def template(m):
-        r = by_id[m.group(1)]
-        return (f'<template id="doc-{m.group(1)}" data-title="{attr(r.name)}, {attr(r.role)}"><div class="doc " data-proof="doc" data-real="sample" '
-                f'data-real-src="/samples/{m.group(1)}.pdf" aria-label="Resume: {attr(r.label())}">{r.body(page == "index.html")}</div></template>')
-    doc = re.sub(r'<template id="doc-(%s)"[^>]*>.*?</template>' % ids, template, doc, flags=re.S)
+    # one pop-up for the whole site: a page carries no copy of a resume and no pop-up of its own
+    if "data-enlarge=" in doc and page.endswith(".html"):
+        doc = re.sub(r'<dialog class="dlg" id="doc-dlg".*?</dialog>', "", doc, flags=re.S)
+        doc = re.sub(r'<template id="(?:doc|orig)-[^"]*"[^>]*>.*?</template>', "", doc, flags=re.S).replace("<!--orig-templates--><!--/orig-templates-->", "")
+        doc = re.sub(r"\(\(\)=>\{const d=document\.getElementById\('doc-dlg'\).*?if\(back\)back\.focus\(\)\}\)\}\)\(\);?\n?", "", doc, flags=re.S)
+        doc = re.sub(r"<script>\s*</script>", "", doc)
+        tag = f'<script src="/assets/sample-reader.js?v={ver}" defer></script>'
+        doc = re.sub(r'<script src="/assets/sample-reader\.js[^>]*></script>\n?', "", doc)
+        doc = doc.replace("</head>", tag + "\n</head>", 1)
 
     def card(m):
         f = m.group(0)
@@ -271,6 +311,9 @@ def rewrite(page, doc, by_id, old_after, facts, ver):
         k = term_re(term).search(after)
         now = f"{esc(after[:k.start()])}<mark>{esc(k.group(0))}</mark>{esc(after[k.end():])}"
         t = re.sub(r"<mark>.*?</mark>", lambda _: f"<mark>{esc(term)}</mark>", m.group(0), count=1)
+        first = r.name.split()[0]
+        t = re.sub(r'(<span class="k"[^>]*>)[^<]*(\u2019s posting| wrote)(</span>)', lambda k: k.group(1) + first + k.group(2) + k.group(3), t)
+        t = re.sub(r'<span class="was">.*?</span>', lambda _: f'<span class="was">{esc(facts[r.id]["before"])}</span>', t, flags=re.S)
         return re.sub(r'<span class="now">.*?</span>', lambda _: f'<span class="now">{now}</span>', t, flags=re.S)
     doc = re.sub(r'<div class="lrow" [^>]*data-sample=.*?(?=<div class="lrow)', row, doc, flags=re.S)
     for i, old in old_after.items():
@@ -285,11 +328,33 @@ def rewrite(page, doc, by_id, old_after, facts, ver):
         doc, k = re.subn(r'(<span class="step-preview__match">)[^<]*(</span>\s*<ul class="step-preview__terms">).*?(\s*</ul>)',
                          lambda m: f"{m.group(1)}{b.count()}{m.group(2)}{items}{m.group(3)}", doc, flags=re.S)
         doc, j = re.subn(r"with \d+ of \d+ posting terms matched in the sample", f"with {b.count()} posting terms matched in the sample", doc)
-        doc, v = re.subn(r"const V='\?v=\w+'", f"const V='?v={ver}'", doc)
-        if (n, k, j, v) != (1, 1, 1, 1):
-            sys.exit(f"index.html: crop {n}, inbox {k}, inbox label {j}, pop-up version {v}; each must be found once")
-    doc = re.sub(r"(href='/samples/'\+id\+'\.(?:pdf|docx))(?:\?v=\w+)?'", rf"\1?v={ver}'", doc)
+        first = re.sub(r"[^A-Za-z]+", "-", b.name.split(",")[0]).strip("-")
+        doc, v = re.subn(r"(<span class=\"step-preview__attachment\">)[^<]*(\.(?:pdf|docx)</span>)", rf"\g<1>{first}-Resume\2", doc)
+        doc = re.sub(r"(Your tailored resume is ready\. )[^\u2019]*(\u2019s PDF)", rf"\g<1>{b.name}\2", doc)
+        doc, h = re.subn(r'(?:<i class="hy-m"[^>]*></i>)+', lambda _: by_id[HERO_ID].hero_marks, doc)
+        if (n, k, j, v, h) != (1, 1, 1, 2, 1):
+            sys.exit(f"index.html: crop {n}, inbox {k}, inbox label {j}, attachments {v}, hero marks {h}; expected 1 1 1 2 1")
+    doc = re.sub(r"(samples/hero/[\w-]+\.(?:webp|pdf|docx))(?:\?v=\w+)?", rf"\1?v={ver}", doc)
     return re.sub(r"(samples/(?:%s)(?:-thumb)?\.(?:webp|png|pdf|docx))(?:\?v=\w+)?(?![\w-])" % ids, rf"\1?v={ver}", doc)
+
+
+def role_page(doc, roles):
+    """The example on a role or field guide, and its small picture on the examples page, from the same files."""
+    def fig(r):
+        return (f'<figure class="pimg"><img src="/samples/{r.id}.webp" srcset="/samples/{r.id}-thumb.webp 639w, /samples/{r.id}.webp 1275w" '
+                f'sizes="(max-width:640px) 90vw, 420px" width="1275" height="1650" fetchpriority="high" decoding="async" alt="One-page resume: {attr(r.name)}, '
+                f'{attr(r.headline)}"><figcaption><button type="button" class="pimg__more" data-enlarge="{r.id}" aria-haspopup="dialog">Read the whole page '
+                f'<span aria-hidden="true">\u2192</span></button></figcaption></figure>')
+    for page, r in roles.items():
+        doc = doc.replace(f"/samples/role/{Path(page).stem if '/' not in page else 'resume-examples-' + Path(page).stem}-thumb.webp", f"/samples/{r.id}-thumb.webp")
+        doc = re.sub(r'<figure class="pimg vrz-img">(?:(?!</figure>).)*?/samples/role/%s\.png.*?</figure>\s*<dialog class="dlg" id="rz-dlg".*?</dialog>'
+                     % re.escape(Path(page).stem if "/" not in page else "resume-examples-" + Path(page).stem), lambda _: fig(r), doc, flags=re.S)
+        doc = re.sub(r'<figure class="pimg"><img src="/samples/%s\.webp.*?</figure>' % re.escape(r.id), lambda _: fig(r), doc, flags=re.S)
+    doc = re.sub(r"\(\(\)=>\{const d=document\.getElementById\('rz-dlg'\).*?if\(back\)back\.focus\(\)\}\)\}\)\(\);?", "", doc, flags=re.S)
+    return re.sub(r"(/samples/role/[\w-]+\.(?:webp|png|pdf|docx))(?:\?v=\w+)?", r"\1?v=" + VER[0], doc)
+
+
+VER = [""]
 
 
 def main():
@@ -297,15 +362,17 @@ def main():
     check = "--check" in sys.argv
     facts_doc = json.loads(FACTS_FILE.read_text(encoding="utf-8"))
     src = (ROOT / (args[0] if args else facts_doc["engine"])).resolve()
-    ver = src.name.rsplit("-", 1)[-1]
+    ver = VER[0] = src.name.rsplit("-", 1)[-1]
     stale = []
 
     def put(path, data):
         if path.exists() and path.read_bytes() == data:
-            return
+            return False
         stale.append(path.relative_to(ROOT).as_posix())
         if not check:
+            path.parent.mkdir(exist_ok=True, parents=True)
             path.write_bytes(data)
+        return True
 
     facts = {i: s for s in facts_doc["samples"] for i in [s["id"]] + s["pdfs"]}
     by_id, old_after = {}, {}
@@ -327,16 +394,45 @@ def main():
     put(FACTS_FILE, (json.dumps(facts_doc, indent=2, ensure_ascii=False) + "\n").encode())
 
     for i, r in by_id.items():
-        for ext in (".pdf", ".docx"):
-            put(SAMPLES / f"{i}{ext}", (src / f"{r.id}{ext}").read_bytes())
-        if not check:  # the check compares pictures by their pixels, not their bytes
+        fresh = put(SAMPLES / f"{i}.pdf", r.pdf.read_bytes())
+        put(SAMPLES / f"{i}.docx", (src / f"{r.id}.docx").read_bytes())
+        if not check and (fresh or not (SAMPLES / f"{i}-thumb.webp").exists()):  # pictures are slow; redrawn only for a new PDF. the check compares pictures by their pixels, not their bytes
             for ext, data in pictures(r.pdf).items():
                 put(SAMPLES / f"{i}{ext}", data)
+    roles = {}
+    for entry in json.loads((src / "role.json").read_text(encoding="utf-8")):
+        r = roles[entry["page"]] = Resume(src, {**entry, "job": entry["role"], "terms": []})
+        fresh = put(SAMPLES / f"{r.id}.pdf", r.pdf.read_bytes())
+        put(SAMPLES / f"{r.id}.docx", (src / f"{r.id}.docx").read_bytes())
+        if not check and (fresh or not (SAMPLES / f"{r.id}-thumb.webp").exists()):
+            for ext, data in pictures(r.pdf).items():
+                if ext != ".png":
+                    put(SAMPLES / f"{r.id}{ext}", data)
+        put(SAMPLES / "reader" / f"{r.id}.txt", (
+            f'<div data-of="after" data-name="{attr(r.name)}" data-role=""><div class="doc" data-real-src="/samples/{r.id}.pdf" '
+            f'aria-label="Resume: {attr(r.name)}, {attr(r.headline)}">{r.plain()}</div></div>\n').encode())
+    originals = {o["id"]: o for o in ORIGINALS["samples"]}
+    for i, r in by_id.items():
+        o = originals[r.id]
+        put(SAMPLES / "reader" / f"{i}.txt", (
+            f'<div data-of="before" data-name="{attr(r.name)}" data-role="{attr(r.role)}">{html_for(o)}</div>'
+            f'<div data-of="after" data-name="{attr(r.name)}" data-role="{attr(r.role)}"><div class="doc" data-real-src="/samples/{i}.pdf" '
+            f'aria-label="Resume: {attr(r.label())}">{r.plain()}</div></div>\n').encode())
+        for ext in (".pdf", ".docx", ".png", "-thumb.webp"):
+            if i != r.id:
+                put(SAMPLES / "original" / f"{i}{ext}", (SAMPLES / "original" / f"{r.id}{ext}").read_bytes())
+    hero = by_id[HERO_ID]
+    hero.hero_marks = hero_marks(hero)
+    for side, pdf in (("before", SAMPLES / "original" / f"{HERO_ID}.pdf"), ("after", hero.pdf)):
+        if put(SAMPLES / "hero" / f"{side}.pdf", pdf.read_bytes()) and not check:
+            for ext, data in hero_pictures(pdf).items():
+                put(SAMPLES / "hero" / f"{side}{ext}", data)
+    put(SAMPLES / "hero" / "after.docx", (src / f"{HERO_ID}.docx").read_bytes())
     for f in site_files():
         raw = (ROOT / f).read_bytes()
         if b"samples/" not in raw and not any(esc(o).encode() in raw for o in old_after.values()):
             continue
-        put(ROOT / f, rewrite(f, raw.decode("utf-8"), by_id, old_after, facts, ver).encode("utf-8"))
+        put(ROOT / f, rewrite(f, raw.decode("utf-8"), by_id, old_after, facts, ver, roles).encode("utf-8"))
     if check:
         print("\n".join("STALE " + s for s in stale) or "samples: every page and file is current")
         sys.exit(1 if stale else 0)

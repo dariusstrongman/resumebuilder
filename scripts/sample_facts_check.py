@@ -7,8 +7,8 @@ For every sample in scripts/sample_facts.json it fails when:
   3. a posting term is not in the posting, or "matched" is not exactly the terms on the PDF by the one rule
      (scripts/sample_terms.py), or any "N of M posting terms" on any page is not that sample's true count;
   4. a sample PNG or thumbnail is not a raster of its current PDF (stale picture);
-  5. any tracked page still shows a retired phrase, the pop-up's Original pages differ from sample_originals.json, a
-     tailored page's text on any site page differs from its PDF, a sample file is not the engine's own file, or
+  5. any tracked page still shows a retired phrase or person, a pop-up (samples/reader/) says other words than its PDF or
+     Word file, original or tailored, a page has its own pop-up copy, a picture is not the resume its button opens, a sample file is not the engine's own file, or
      anything else is not what scripts/refresh_samples.py would write (old name, headline, mark or ?v= number).
   6. a tailored page has a number or a name-like word (tool, cert, acronym, place) its original lacks.
 
@@ -122,6 +122,8 @@ jan feb mar apr may jun jul aug sep sept oct nov dec""".split())
 
 
 def orig_text(o):
+    if o.get("raw"):
+        return (ROOT / o["raw"]).read_text(encoding="utf-8")
     parts = [o["name"], o["contact"], o["objective"]]
     for sec in o["sections"]:
         parts.append(sec["h"])
@@ -185,7 +187,7 @@ for p in pages:
             fails.append(f"{p}: still shows the retired invented phrase '{r}'")
 
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
-for script, what in (("build_sample_originals_html.py", "Original pages"), ("refresh_samples.py", "tailored samples")):
+for script, what in (("refresh_samples.py", "samples, their pop-ups or the hero"),):
     run = subprocess.run([sys.executable, str(ROOT / "scripts" / script), "--check"], cwd=ROOT, capture_output=True, text=True)
     if run.returncode:
         fails.append(f"{what} are stale, run scripts/{script}: {(run.stdout + run.stderr).strip()[-600:]}")
@@ -198,10 +200,19 @@ for p in pages:
     if p.startswith(("builder/", "builder-app/", "extension/")) or not p.endswith(".html"):
         continue
     raw = (ROOT / p).read_text(encoding="utf-8", errors="replace")
-    for m in re.finditer(r'<template id="doc-([^"]+)"[^>]*>(.*?)</template>', raw, re.S):
-        seen_tpl += 1
-        if squash(re.sub(r"<[^>]*>", " ", m.group(2))) != squash(pdf_text(ROOT / "samples" / f"{m.group(1)}.pdf")):
-            fails.append(f"{p}: the text of doc-{m.group(1)} is not the text of its PDF")
+    # one pop-up and one person per sample: no page carries its own copy, every opener has its reader file, and the
+    # picture beside a "Read the whole page" button is the resume that button opens
+    if re.search(r'id="(?:doc|orig)-(?!dlg)[^"]+"[^>]*>\s*<div class="o?doc|id="(?:doc|rz)-dlg"', raw):
+        fails.append(f"{p}: has its own copy of a sample pop-up; run scripts/refresh_samples.py")
+    openers = set(re.findall(r'data-enlarge="([^"]+)"', raw))
+    if openers and "/assets/sample-reader.js" not in raw:
+        fails.append(f"{p}: opens a sample but does not load assets/sample-reader.js")
+    for i in openers - set(by_pdf) - set(e['id'] for e in json.loads((ROOT / FACTS['engine'] / 'role.json').read_text(encoding='utf-8'))):
+        fails.append(f"{p}: opens '{i}', which is not a sample")
+    for m in re.finditer(r"<figure.*?</figure>", raw, re.S):
+        shown, opens = set(re.findall(r"samples/((?:role/)?[a-z-]+?)(?:-thumb)?\.(?:webp|png|pdf)", m.group(0))), set(re.findall(r'data-enlarge="([^"]+)"', m.group(0)))
+        if opens and shown and shown != opens:
+            fails.append(f"{p}: the picture is {sorted(shown)} but the button opens {sorted(opens)}")
     live = re.sub(r"<template.*?</template>", "", raw, flags=re.S)
     for m in re.finditer(r"<figure.*?</figure>", live, re.S):
         for c in re.finditer(r"(\d+) of (\d+) posting terms", m.group(0)):
@@ -209,19 +220,62 @@ for p in pages:
             seen_count += 1
             if (int(c.group(1)), int(c.group(2))) != (len(by_pdf[f]["matched"]), len(by_pdf[f]["terms"])):
                 fails.append(f"{p}: '{c.group(0)}' for {f}, true count {len(by_pdf[f]['matched'])} of {len(by_pdf[f]['terms'])}")
+ROLES = [e["id"] for e in json.loads((ROOT / FACTS["engine"] / "role.json").read_text(encoding="utf-8"))]
+for f in [*by_pdf, *ROLES]:
+    parts = dict(re.findall(r'<div data-of="(before|after)"[^>]*>(.*?)</div>(?=<div data-of|\s*$)', (ROOT / "samples/reader" / f"{f}.txt").read_text(encoding="utf-8"), re.S))
+    seen_tpl += 1
+    for v, pdf in (("after", ROOT / "samples" / f"{f}.pdf"), ("before", ROOT / "samples/original" / f"{f}.pdf")):
+        if v == "before" and f in ROLES:
+            continue
+        want, got = squash(pdf_text(pdf)), squash(re.sub(r"<[^>]*>", " ", parts.get(v, "")))
+        if want.replace("-", "") != got.replace("-", ""):
+            fails.append(f"samples/reader/{f}.txt: the {v} page is not the text of {pdf.relative_to(ROOT).as_posix()}")
+        import docx
+        word = squash(" ".join(x.text for x in docx.Document(str(pdf.with_suffix(".docx"))).paragraphs).replace("\u2060", "").replace("\u00ad", ""))
+        if want.replace("-", "") != word.replace("-", ""):
+            fails.append(f"{pdf.relative_to(ROOT).as_posix()}: the Word file does not say the same words")
+    if f in ROLES:
+        for bad in png_matches_pdf(ROOT / "samples" / f"{f}.pdf", ROOT / "samples" / f"{f}.webp", ROOT / "samples" / f"{f}-thumb.webp"):
+            fails.append(f"samples/role/{bad} is not a picture of its PDF")
+        continue
+    for ext in (".png", "-thumb.webp"):
+        if not (ROOT / "samples/original" / f"{f}{ext}").exists():
+            fails.append(f"samples/original/{f}{ext} is missing")
+for f in sorted((ROOT / "samples/original").glob("*.pdf")):
+    for bad in png_matches_pdf(f, f.with_suffix(".png"), f.with_name(f.stem + "-thumb.webp")):
+        fails.append(f"samples/original/{bad} is not a picture of {f.name}")
 if not seen_tpl or not seen_count:
     fails.append(f"found {seen_tpl} tailored pages and {seen_count} term counts on the site, the check is not reading the pages")
 
-# 7. separators: every "|" inside a sample page (templates + hero) must be <i class="sep">|&nbsp;</i>, glued to the
-#    item after it, so no separator can end a wrapped line (scripts/sep_wrap_check.py proves it in a browser).
-for m in re.finditer(r'<template id="(?:doc|orig)-([^"]+)"[^>]*>(.*?)</template>', idx, re.S):
-    body = m.group(2) or ""
-    bare = re.sub(r'<i class="sep">\|\u00a0</i>', "", body)
-    bare = re.sub(r"<[^>]*>", "", bare)
-    if "|" in bare:
-        fails.append(f"index.html {m.group(1)}: a '|' separator is not glued (use <i class=\"sep\">|&nbsp;</i>)")
+# 7. separators: every "|" inside a pop-up must be <i class="sep">|&nbsp;</i>, glued to the item after it, so no separator
+#    can end a wrapped line (scripts/sample_reader_check.py proves it in a browser).
+for f in sorted((ROOT / "samples/reader").glob("*.txt")):
+    bare = re.sub(r'<i class="sep">\|\u00a0</i>', "", f.read_text(encoding="utf-8"))
+    if "|" in re.sub(r"<[^>]*>", "", bare):
+        fails.append(f"samples/reader/{f.name}: a '|' separator is not glued (use <i class=\"sep\">|&nbsp;</i>)")
+
+# 8. one name is one person, and no resume shows a placeholder number (PMP #000000, Local 000)
+people = {}
+for e in json.loads((ROOT / FACTS["engine"] / "in.json").read_text(encoding="utf-8")) + json.loads((ROOT / FACTS["engine"] / "role.json").read_text(encoding="utf-8")):
+    people.setdefault(e["name"], []).append(e["id"])
+for n, ids in people.items():
+    if len(ids) > 1:
+        fails.append(f"{n} is the name of {len(ids)} different sample people: {ids}")
+for p in pages:
+    if p.endswith((".html", ".txt")) and not p.startswith(("builder", "extension/", "email-templates/")):
+        t = re.sub(r"<style.*?</style>|<[^>]+>", " ", (ROOT / p).read_text(encoding="utf-8", errors="replace"), flags=re.S)
+        for m in re.finditer(r"#0{4,}(?![0-9A-Fa-f])|Local 000", t):
+            fails.append(f"{p}: placeholder number '{t[max(0, m.start() - 20):m.end()].strip()}'")
+
+# 9. nothing on a public page moves by itself: the hero sample and its button must be still enough to click (12-29)
+for p in subprocess.run(["git", "ls-files", "*.html", "*.css"], cwd=ROOT, capture_output=True, text=True).stdout.split():
+    if p.startswith(("builder/", "builder-app/", "extension/", "shots/", "email-templates/")):
+        continue
+    css = (ROOT / p).read_text(encoding="utf-8", errors="replace")
+    if "tFloat" in css:
+        fails.append(f"{p}: brings back the tFloat animation, which floats the hero sample up and down forever")
 
 for f in fails:
     print("FAIL", f)
-print(f"sample_facts_check: {len(FACTS['samples'])} samples, {seen_tpl} tailored pages, {seen_count} term counts, {len(fails)} failures")
+print(f"sample_facts_check: {len(FACTS['samples'])} samples, {seen_tpl} pop-ups, {seen_count} term counts, {len(fails)} failures")
 sys.exit(1 if fails else 0)

@@ -351,6 +351,9 @@ a:hover .go-line .go,.go-line:hover .go{transform:translateX(4px)}
 .prose blockquote{margin:28px 0;padding:22px 26px;background:var(--tint);border-left:4px solid var(--act);border-radius:0 14px 14px 0;font:500 20px/1.45 var(--f-disp)}
 .prose blockquote p:last-child{margin:0}
 .prose table{width:100%;border-collapse:separate;border-spacing:0;margin:26px 0;font-size:15.5px;line-height:1.45;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block;overflow-x:auto}
+/* phones: a table that is wider than the screen says so. scripts/table_hint.py marks those tables (t-wide) and checks the list. */
+@media (max-width:640px){.prose table{font-size:14.5px}.prose table th,.prose table td{padding:10px 11px}
+.prose table.t-wide::before{content:"Swipe sideways to see the whole table \2192";display:block;position:sticky;left:0;width:calc(100vw - 50px);max-width:100%;box-sizing:border-box;padding:9px 11px;font:600 13px/1.3 var(--f-text);color:var(--field);background:var(--tint);border-bottom:1px solid var(--line)}}
 .prose th,.prose td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 /* 12-02 sweep [reflow]: on desktop a table fills the column (the block form is only for phone scrolling), names never break */
 @media (min-width:981px){.prose table{display:table}}.prose th[scope=row]{min-width:8.5em}
@@ -690,15 +693,9 @@ a.card2{display:flex;flex-direction:column}a.card2 .go-line{margin-top:auto;padd
 @media (prefers-reduced-motion:no-preference){
   .rv{opacity:0;translate:0 16px}
   .rv.in{opacity:1;translate:0 0;transition:opacity .45s ease var(--rvd,0ms),translate .5s cubic-bezier(.2,.7,.2,1) var(--rvd,0ms)}
-  .phead__vis{animation:tFloat 10s ease-in-out 1.2s infinite}
-  /* the showpiece: the landing hero assembles itself once, then breathes */
-  .hero .chip--post{animation:tFloat 9s ease-in-out 1.6s infinite}
-  .hero .chip--count{animation:tFloat 11s ease-in-out 2s infinite reverse}
-  .hero .chip--files{animation:tFloat 10s ease-in-out 2.3s infinite}
   @keyframes tUp{from{opacity:0;translate:0 14px}}
   @keyframes tVis{from{opacity:0;translate:0 26px;scale:.985}}
   @keyframes tPop{from{opacity:0;translate:0 10px;scale:.92}}
-  @keyframes tFloat{50%{translate:0 -5px}}
   @keyframes tHl{from{background-size:0% 100%}}
 }
 
@@ -1049,6 +1046,10 @@ html.pm-open{overflow:hidden}
 .prose>p.gb-lab{margin:22px 0 8px}
 .prose .gb-chips>span span{display:inline;background:none;border:0;padding:0;font:inherit;color:inherit}
 .prose .gb-chips>span b{margin-right:6px}
+/* chips that choose what the sample shows (the plain .gb-chips span is a label, never a control) */
+.prose .gb-pick button{background:#fff;border:1px solid var(--line);border-radius:99px;padding:0 16px;min-height:44px;font:600 14px/1.2 var(--f-text);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.prose .gb-pick button:hover{border-color:var(--field)}.prose .gb-pick button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+.prose .gb-pick button:focus-visible{outline:3px solid var(--act);outline-offset:2px}.gb-vars [hidden],.gb-notes [hidden]{display:none!important}
 @media(max-width:640px){
 .prose .gb-tl-stops,.prose .gb-tl-line{gap:5px}
 .prose .gb-tl-stops span{font-size:11px;letter-spacing:.02em}
