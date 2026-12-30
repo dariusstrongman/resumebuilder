@@ -24,11 +24,32 @@ globalThis.applyAnswers = (() => {
     ['veteran', /^(veteran status|protected veteran status|what is your veteran status)$/], ['disability', /^(disability status|what is your disability status)$/]];
   const DECLINE = /prefer not|declin|(don't|do not|not) (wish|want) to (answer|say|disclose|self)|choose not|not to (answer|say|disclose|self)/;
 
+  // ---- everything else the person answered once in the settings: questions.js reads the question, and says nothing unless every word fits ----
+  // Not from here: permit, sponsorship and status (the checked list above), a criminal record, and agreeing to a check or a test
+  const NOT_HERE = new Set(['permit', 'sponsor', 'status', 'crime', 'background', 'drugtest', 'signature', 'consent']);
+  const STOP_BUT_TEXTS = new RegExp(ALWAYS_STOP.source.replace('text messag|\\bsms\\b|', ''), 'i');
+  function fromSettings(item, facts, at) {
+    if (!globalThis.applyQuestions) return null;
+    // a wording that asks for consent to texts: a saved No is repeated, a Yes is given by the person
+    const texts = /\btext|\bsms\b/i.test(item.ask) && facts.sms === 'no' && !/certif|signature|\bterms\b|privacy|polic|background|drug|e-?mail|call/i.test(item.ask);
+    if (!texts && (STOP_BUT_TEXTS.test(item.ask) || STOP_BUT_TEXTS.test(item.section))) return null;
+    const list = /^(pick|select|choice|own)$/.test(item.kind);
+    if (list && !item.options?.length || item.options?.length === 1) return null;
+    const said = applyQuestions.answer({ ask: item.ask, options: list ? item.options : [], many: !!(item.multi || item.many), kind: item.kind === 'long' ? 'textarea' : item.kind }, facts, at);
+    if (said.do !== 'fill' || NOT_HERE.has(said.topic)) return null;
+    if (/driv|licen|transport/.test(said.topic) && /\b(and|or)\b/i.test(item.ask)) return null;   // a car and a license are two questions
+    if (!list) return said.text ? { text: said.text, topic: said.topic, test: (now) => plain(now) === plain(said.text) } : null;
+    const [one, more] = said.pick.map((i) => item.options[i]);
+    if (/^hear/.test(said.topic) && /^other/i.test(one || '')) return null;   // "Other" would hide where they really found it
+    return !one || more ? null : { text: one, topic: said.topic, test: (option) => plain(option) === plain(one) };   // several at once: the person
+  }
   const yesNo = (answer) => ({ text: '', test: (option) => plain(option) === answer });
   function fromFacts(item, facts, { company, country }) {
-    const { authorized, sponsor } = facts;   // two answers the person gave. One is never worked out from the other
+    const authorized = facts.authorized || facts.workUS, sponsor = { never: 'no', later: 'yes', now: 'yes' }[facts.sponsor] || facts.sponsor;   // two answers the person gave. One is never worked out from the other
     const what = meaning(item.ask, company);
     // their answers are about the United States. A question that doesn't name the country is only about it when the job is there
+    // the choices have to be a plain Yes and No. An option that says more ("Yes, but I will need sponsorship") makes it the person's decision
+    if (what && (item.options || []).map(plain).sort().join() !== 'no,yes') return null;
     if (what && what !== 'authorized' && country !== 'US' && !/\busa\b/.test(wording(item.ask, company))) return null;
     switch (what) {
       case 'authorized': case 'authorizedThere': return /^(yes|no)$/.test(authorized) ? yesNo(authorized) : null;
@@ -44,13 +65,16 @@ globalThis.applyAnswers = (() => {
   // given: [{ ask, answer }] the person's own words for this job, for exactly this question
   return {
     meaning, stops: (item) => ALWAYS_STOP.test(item.ask) || ALWAYS_STOP.test(item.section),
-    maker: ({ given = [], facts = {}, company = '', country = '' }) => (item, twice) => {   // twice: the same words are asked in two places, so one answer can't say which it is for
-      if (item.kind === 'choice' && item.all.length === 1 && item.all[0].type === 'checkbox' && TEXTS.has(wording(item.ask || item.label, company)) && /^(yes|no)$/.test(facts.texts)) return { text: '', tick: facts.texts === 'yes', test: () => true };
+    maker: ({ given = [], facts = {}, company = '', country = '', state = '', city = '', here = {} }) => (item, twice) => {   // twice: the same words are asked in two places, so one answer can't say which it is for
+      if (item.kind === 'choice' && item.all.length === 1 && item.all[0].type === 'checkbox' && TEXTS.has(wording(item.ask || item.label, company)) && /^(yes|no)$/.test(facts.texts || facts.sms)) return { text: '', tick: (facts.texts || facts.sms) === 'yes', test: () => true };
+      const at = { company, country, state, city, here };
+      if (/\btext|\bsms\b/i.test(item.ask) && !given.some((each) => plain(each.ask) === plain(item.ask))) return twice || item.others ? null : fromSettings(item, facts, at);
       if (ALWAYS_STOP.test(item.ask) || /signature/i.test(item.section)) return null;
       const own = given.filter((each) => plain(each.ask) === plain(item.ask));
       if (own.length) return own.length === 1 && own[0].answer && !twice ? { text: own[0].answer, test: (option) => plain(option) === plain(own[0].answer), own: true } : null;
       if (item.kind !== 'text' && item.kind !== 'long' && !twice && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');
-      return item.kind === 'text' || item.kind === 'long' || item.others || twice ? null : fromFacts(item, facts, { company, country });
+      if (item.others || twice) return null;
+      return (item.kind === 'text' || item.kind === 'long' ? null : fromFacts(item, facts, { company, country })) || (meaning(item.ask, company) ? null : fromSettings(item, facts, at));
     }
   };
 })();

@@ -70,7 +70,7 @@ const lists = [
   ['two states that both fit', '', 'State', ['WA', 'Washington']]
 ];
 // "No" may never become "Not sure" or "No, but later"
-const no = [['No and Not sure', ['Yes', 'Not sure', 'No'], 'No'], ['only Not sure', ['Yes', 'Not sure'], ''], ['No with more words', ['Yes', 'No, but I will later'], ''], ['None', ['Yes', 'None'], '']];
+const no = [['No and Not sure', ['Yes', 'Not sure', 'No'], ''], ['Yes and No', ['Yes', 'No'], 'No'], ['only Not sure', ['Yes', 'Not sure'], ''], ['No with more words', ['Yes', 'No, but I will later'], ''], ['None', ['Yes', 'None'], '']];
 
 (async () => {
   const t = report('lookalikes');

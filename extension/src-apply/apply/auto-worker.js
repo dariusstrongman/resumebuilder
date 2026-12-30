@@ -1,5 +1,5 @@
 import { sameJob, SITES, siteOf } from './sites.js';
-import { claimSubmit, dropNote, HARD_DAILY, noteSent } from './gate.js';
+import { claimSubmit, dropNote, HARD_DAILY, knownSent, noteSent } from './gate.js';
 import { cleanRules, dayOf, due, inside } from './daily.js';
 
 // Autopilot: one visible window, one job at a time. Every step is on disk before it happens, because this worker can stop at any moment.
@@ -17,27 +17,27 @@ const HOME = 'https://www.atshack.com';
 
 // One at a time. A piece of work that never answers loses its turn, so a stuck one can't freeze everything behind it.
 let line = Promise.resolve();
-function inTurn(work) {
+export function inTurn(work) {
   const run = line.then(work, work);
   line = Promise.race([run.catch(() => {}), new Promise((done) => setTimeout(done, TURN_MS))]);
   return run;
 }
-const load = async () => (await chrome.storage.local.get('auto')).auto || { on: false };
+export const load = async () => (await chrome.storage.local.get('auto')).auto || { on: false };
 // whoever lost their turn may wake up later with an old copy. An old copy is never written
-async function save(auto) {
+export async function save(auto) {
   if (((await load()).rev || 0) !== (auto.rev || 0)) throw new Error('old copy');
   auto.rev = (auto.rev || 0) + 1;
   await chrome.storage.local.set({ auto });
 }
 // the company's own address on systems that give each company one
 const placeOf = (site) => SITES.find((each) => each.id === site.id)?.origins.some((origin) => origin.includes('*.')) ? site.host : '';
-const packetKey = (id) => 'auto-packet:' + id;
+export const packetKey = (id) => 'auto-packet:' + id;
 export const hash = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 // Chrome's storage puts the names in an object in its own order, so the order is fixed here
 const answersKey = (packet) => JSON.stringify([(packet.given || []).map(({ ask, answer }) => [ask, answer]), packet.text, Object.entries(packet.profile || {}).sort(([a], [b]) => a < b ? -1 : 1)]);
 
 const DONE = new Set(['sent', 'held', 'unconfirmed', 'needs', 'failed']);
-const active = (auto) => auto.run?.jobs.find((job) => !DONE.has(job.step) && job.step !== 'queued');
+export const active = (auto) => auto.run?.jobs.find((job) => !DONE.has(job.step) && job.step !== 'queued');
 
 // ---- every way a job can end, in the person's words ----
 const WHY = {
@@ -278,7 +278,7 @@ async function open(auto, job) {
 }
 // never awaited: Chrome answers only when that script is finished, and the script itself waits for its turn here
 function inject(tabId, job) {
-  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', `apply/sites/${job.site.id}.js`, 'apply/fill.js', 'apply/work-wordings.js', 'apply/answers.js', 'apply/proof.js', 'apply/auto-submit.js', 'apply/auto-page.js'] }).catch(() => {});
+  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', `apply/sites/${job.site.id}.js`, 'apply/fill.js', 'apply/work-wordings.js', 'apply/questions-data.js', 'apply/questions.js', 'apply/answers.js', 'apply/proof.js', 'apply/auto-submit.js', 'apply/auto-page.js'] }).catch(() => {});
 }
 chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status !== 'complete') return;
@@ -294,6 +294,7 @@ async function current(message, sender) {
   if (!job || sender.tab?.id !== auto.run.tab || sender.frameId !== 0 || message.nonce !== job.nonce) return {};
   return { auto, job };
 }
+export const wasSent = (site) => knownSent({ system: site.id, jobKey: site.key, place: placeOf(site) });
 const note = ({ site, company }, by) => noteSent({ system: site.id, jobKey: site.key, place: placeOf(site), company }, by);
 export const sentByHand = (job) => inTurn(() => note(job, 'person'));
 export const notSentByHand = ({ site }) => inTurn(() => dropNote({ system: site.id, jobKey: site.key, place: placeOf(site) }));
@@ -321,7 +322,9 @@ export const pageMessages = {
     }
     Object.assign(job, { step: 'filling', at: now(), moving: false });
     await save(auto);
-    return { ...place, mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts: auto.facts || {} } };
+    return { ...place, mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts: auto.facts || {},
+      // answers the person ticked "use this again", for the very same words. An answer for this job comes first
+      given: [...(packet.given || []), ...(auto.kept || []).filter((each) => !(packet.given || []).some((one) => one.ask.trim().toLowerCase() === each.ask.trim().toLowerCase()))] } };
   }),
   'auto.alive': (message, sender) => inTurn(async () => { const { auto, job } = await current(message, sender); if (job) { job.at = now(); await save(auto); } }),
   // one page of several is filled in and read back. Its answers are kept, and only then may the page press "Next"
@@ -480,7 +483,7 @@ chrome.runtime.onInstalled.addListener(() => watch(false));
 chrome.tabs.onRemoved.addListener((tabId) => inTurn(async () => { if ((await load()).run?.tab === tabId) await check(false); }).catch(() => {}));
 
 // "See what we sent", for the dashboard. Private answers never leave this computer: only the question goes, and that there is an answer
-const PRIVATE = /gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|disab|accommodat|health|medical|religio|\bage\b|birth|convict|criminal|felon|arrest|sponsor|visa|citizen|authori[sz]ed to work|eligible to work/i;
+export const PRIVATE = /gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|disab|accommodat|health|medical|religio|\bage\b|birth|convict|criminal|felon|arrest|sponsor|visa|citizen|authori[sz]ed to work|eligible to work/i;
 export async function sentOf(id) {
   const { autoLog = [] } = await chrome.storage.local.get('autoLog');
   const one = autoLog.findLast((each) => each.id === id && each.clickedAt);

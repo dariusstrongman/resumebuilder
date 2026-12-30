@@ -12,6 +12,8 @@ const keyOf = ({ system, jobKey, place = '' }) => [system, place, jobKey].join('
 const parts = (each) => { const all = each.key.split('|'); return { system: all[0], jobKey: all.at(-1), place: each.v === 2 ? all[1] : '' }; };   // older claims hold the name there
 const sameJob = (each, ask) => { const old = parts(each); return old.system === ask.system && old.jobKey === ask.jobKey && (each.v !== 2 || old.place === (ask.place || '')); };
 
+export async function knownSent(ask) { const { gate = {} } = await chrome.storage.local.get('gate'); return (gate.claims || []).some((each) => sameJob(each, ask)); }
+
 // sent another way: by the person's own hand, or by a page that sent on "Next". From then on Autopilot leaves it alone
 export async function noteSent(ask, by) {
   const { gate = {} } = await chrome.storage.local.get('gate');

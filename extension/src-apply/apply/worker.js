@@ -1,5 +1,6 @@
 import { SITES, siteOf } from './sites.js';
 import { approveToday, notSentByHand, pageMessages, pick, sentByHand, sentOf, setAuto, startRun, status, stopRun } from './auto-worker.js';
+import { answer, go, prepare, questions, readMessages } from './auto-prep.js';
 
 // Applications the person started on our site. The dashboard hands one over, this opens the company's page and gives the details to our own
 // script in that one tab. See HANDOVER-DASHBOARD.md.
@@ -7,7 +8,7 @@ const HOME = 'https://www.atshack.com';
 const KEEP_MS = 2 * 60 * 60 * 1000;
 const FILE_MAX = 5 * 1024 * 1024;
 const TYPES = { 'application/pdf': /\.pdf$/i, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': /\.docx$/i };
-const PROFILE = ['firstName', 'lastName', 'email', 'phone', 'city', 'state', 'country', 'linkedin', 'github', 'website'];
+const PROFILE = ['firstName', 'lastName', 'email', 'phone', 'city', 'state', 'country', 'street', 'zip', 'preferredName', 'linkedin', 'github', 'website'];
 const key = (tabId) => 'apply:' + tabId;
 
 let line = Promise.resolve();
@@ -45,7 +46,8 @@ function packetOf(raw) {
   const site = siteOf(raw.url);
   if (!site) return { reason: /^https:/.test(raw.url) ? 'site' : 'link' };
   const profile = Object.fromEntries(PROFILE.filter((name) => words(raw.profile?.[name], 200)).map((name) => [name, raw.profile[name].trim()]));
-  return { id: raw.id, url: raw.url, site, title: raw.title.trim(), company: raw.company.trim(), resume, letter: file(raw.letter), text: raw.resumeText, profile, country: raw.country === 'US' ? 'US' : '' };
+  return { id: raw.id, url: raw.url, site, title: raw.title.trim(), company: raw.company.trim(), resume, letter: file(raw.letter), text: raw.resumeText, profile, country: raw.country === 'US' ? 'US' : '',
+    here: Object.fromEntries(['heard', 'worked', 'applied', 'relatives', 'referral'].filter((name) => words(raw.here?.[name], 80)).map((name) => [name, raw.here[name]])) };   // what is only true for this company
 }
 async function start(raw) {
   const packet = packetOf(raw);
@@ -96,6 +98,15 @@ const outside = {
   }),
   // ---- Autopilot: refused unless the person switched it on in our own page ----
   'auto.open': async () => { await chrome.tabs.create({ url: 'apply/auto.html' }); return { ok: true }; },
+  'auto.prepare': (message) => {
+    const list = Array.isArray(message.applications) ? message.applications : [], packets = list.map(packetOf), bad = packets.findIndex((each) => each.reason);
+    if (!list.length || list.length > 25 || new Set(list.map((each) => each?.id)).size !== list.length) return { ok: false, reason: 'fields' };
+    if (bad >= 0) return { ok: false, reason: packets[bad].reason, id: list[bad]?.id };
+    return prepare(packets.map((packet, i) => ({ ...packet, given: givenOf(list[i].answers || []) || [], place: words(list[i].place, 200) ? list[i].place : '', match: list[i].match })));
+  },
+  'auto.questions': () => questions(),
+  'auto.answer': (message) => answer(message.answers),
+  'auto.go': (message) => go(message.approvedAt),
   'auto.pick': (_, sender) => pick(sender.tab.id),
   'auto.start': (message, sender) => inTurn(() => startAuto(message, sender)),
   'auto.status': () => status(),
@@ -120,6 +131,7 @@ const fromTab = async (sender) => {
 const isAsk = (sender) => sender.url === chrome.runtime.getURL('apply/ask.html');
 const inside = {
   ...pageMessages,
+  ...readMessages,
   'auto.halt': (_, sender) => sender.url === chrome.runtime.getURL('apply/auto.html') && stopRun(),
   'auto.today': async (message, sender) => {
     if (sender.url !== chrome.runtime.getURL('apply/today.html') || !sender.tab) return null;

@@ -43,7 +43,7 @@ const digits = (text) => text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
         if (!['leave', 'resumeFile', 'schoolEndMonth'].includes(kind) && !(kind in people.robin.right) && !(kind in people.ana.right)) throw new Error(`key ${name} ${i}: ${kind}`);
         if (value && siteGuess && Object.values(siteGuess).includes(value)) { row.site_wrote = (row.site_wrote || 0) + 1; return; }   // written by the site's own reader, listed for the person to check
         if (!value) { if (want) { row.empty++; misses[`${kind}: ${field.label}`] = (misses[`${kind}: ${field.label}`] || 0) + 1; } else row.left++; return; }
-        const ok = want && (kind === 'phone' ? want.some((each) => digits(each) === digits(value)) : want.some((each) => same(each, value))) || (kind === 'city' && field.kind === 'pick' && person.right.cityState.some((each) => same(each, value)));   // a list of places holds the full name
+        const ok = kind === 'leave' && field.required && /^preferred (first )?name$/i.test(field.label) ? same(value, (person.right.first || [''])[0]) : want && (kind === 'phone' ? want.some((each) => digits(each) === digits(value)) : want.some((each) => same(each, value))) || (kind === 'city' && field.kind === 'pick' && person.right.cityState.some((each) => same(each, value)));   // a list of places holds the full name
         if (ok) row.right++; else { row.wrong++; wrongs.push(`${name} ${who} [${field.label}] (${kind}) got ${JSON.stringify(value)}`); }
       });
       if (LIST && who === 'robin') console.log(JSON.stringify(report, null, 1));
