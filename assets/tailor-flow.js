@@ -153,8 +153,9 @@ export async function requestTailoring(order) {
     try {
       sent = await postTailor(ticket ? { ...body, result_ticket: ticket } : body);
     } catch (error) {
-      // CHECKED_FIRST: a dropped line says nothing about the order. With a ticket the page asks for the answer before it says anything.
-      if (ticket) return settle(keepGapTicket(await pickUpLate(ticket, started, !late()), body, ticket));
+      // CHECKED_FIRST: a dropped line says nothing about an order the server runs at once (code, Pro): ask for the answer before saying anything.
+      // A card order has only asked for its checkout link, so nothing ran and nothing was charged: say so now.
+      if (late() || (ticket && (body.promo_code || window.isProUnderCap?.()))) return settle(keepGapTicket(await pickUpLate(ticket, started, !late()), body, ticket));
       throw error;
     }
     const { response, result } = sent;

@@ -7,12 +7,12 @@ const source = readFileSync(file, 'utf8');
 let bad = 0;
 const ok = (c, m, seen) => { if (!c) bad++; console.log(c ? 'pass' : 'FAIL', m, c ? '' : JSON.stringify(seen)); };
 
-async function order(body, answerAt) {
+async function order(body, answerAt, { dropAt = 0, pro = false } = {}) {
   let now = 0; const queue = []; const stored = {}; let events = 0, runs = 0;
   const after = (ms, fn) => queue.push({ at: now + ms, fn });
   const reply = (status, json) => ({ ok: status < 400, status, json: async () => { if (json === undefined) throw new SyntaxError('not JSON'); return json; } });
-  const win = { WEBHOOK_URL: 'x', dispatchEvent: () => events++, addEventListener() {} };
-  const fetch = (_, { body: raw }) => new Promise((done) => {
+  const win = { WEBHOOK_URL: 'x', dispatchEvent: () => events++, addEventListener() {}, isProUnderCap: () => pro };
+  const fetch = (_, { body: raw }) => new Promise((done, drop) => {
     const b = JSON.parse(raw);
     if (b.mode === 'tailor_result') {
       if (b.discard) { delete stored[b.result_ticket]; return after(1, () => done(reply(200, { ok: true }))); }
@@ -21,6 +21,7 @@ async function order(body, answerAt) {
     runs++;
     const result = { resume_text: 'FINISHED', cover_letter_text: b.include_cover_letter ? 'LETTER' : undefined };
     after(answerAt, () => { if (b.result_ticket) stored[b.result_ticket] = result; if (answerAt < 60000) done(reply(200, result)); });
+    if (dropAt) after(dropAt, () => drop(new TypeError('Failed to fetch')));
     if (answerAt >= 60000) after(60000, () => done(reply(504)));   // nginx: an HTML page, not JSON
   });
   const code = source.replace(/^export /gm, '');
@@ -41,6 +42,18 @@ for (const [name, extra] of Object.entries(who)) for (const letter of [false, tr
 }
 const never = await order({ mode: 'tailor', resume: 'r', job_posting: '', include_cover_letter: false, promo_code: 'P' }, 1e9);
 ok(/^We could not confirm whether your resume finished/.test(never.error || ''), 'no answer at all: the page says what to check, never "not charged"', never);
+// CARD_DROP (12-29): the line drops as the order is sent. A card order has only asked for a checkout link, so nothing ran and nothing was charged:
+// the page hears it at once and the button comes back. Only an order the server runs at once (code, Pro) is worth waiting for.
+const drops = {
+  '$1 guest': [{}, false], '$1 signed in': [{ user_id: 'u1', access_token: 't' }, false], '$1.50 guest, with letter': [{ include_cover_letter: true }, false],
+  '$1.50 signed in, with letter': [{ user_id: 'u1', access_token: 't', include_cover_letter: true }, false],
+  code: [{ promo_code: 'PACK-AAAA-BBBB' }, false, true], 'Pro under the cap': [{ user_id: 'u1', access_token: 't' }, true, true],
+};
+for (const [name, [extra, pro, atOnce]] of Object.entries(drops)) {
+  const r = await order({ mode: 'tailor', resume: 'r', job_posting: 'j', user_email: 'a@example.com', ...extra }, atOnce ? 40000 : 1e9, { dropAt: 5000, pro });
+  if (atOnce) ok(r.resume_text === 'FINISHED' && r.runs === 1 && r.events === 1, `${name}, line drops after 5 s: the page waits and gets the finished resume, sent once`, r);
+  else ok(r.error === 'Failed to fetch' && r.seconds === 5 && r.runs === 1 && r.events === 0, `${name}, line drops after 5 s: told at once, no waiting for an order that never ran`, r);
+}
 // class check: a Tailor order leaves the site only through requestTailoring, so none can miss the ticket
 const root = new URL('../', import.meta.url);
 const pages = [...readdirSync(root).filter((f) => /\.(js|html)$/.test(f)), ...readdirSync(new URL('assets/', root)).filter((f) => f.endsWith('.js')).map((f) => 'assets/' + f)];
