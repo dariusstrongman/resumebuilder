@@ -326,7 +326,7 @@ globalThis.applyFill = (() => {
   }
 
   const pickShell = (el) => el.closest('.select-shell') || el.closest('.select__container') || el.parentElement;
-  const picked = (el) => oneLine(pickShell(el)?.querySelector('.select__single-value')?.textContent);
+  const picked = (el) => oneLine([...(pickShell(el)?.querySelectorAll('.select__single-value,.select__multi-value') || [])].map((each) => each.textContent).join(', '));
   async function choose(el, want, remote, item = {}) {
     if (picked(el)) return want.test(picked(el));
     const shell = pickShell(el);
