@@ -18,4 +18,6 @@ const more = {
     school0Name: ['University of Texas at Austin'], school0Year: ['2016'], school0Done: ['Yes']
   }
 };
+// added after the first run: JazzHR's own wording for the MBA on Devon's resume. The run had counted this right answer as wrong
+more.devon.highestEducation = [...people.devon.right.highestEducation, 'College - Master of Business Administration'];
 module.exports = Object.fromEntries(Object.entries(people).map(([who, person]) => [who, { ...person, right: { ...person.right, ...more[who] } }]));
