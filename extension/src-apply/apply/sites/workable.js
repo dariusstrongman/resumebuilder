@@ -52,7 +52,7 @@
       if (item.kind === 'file') { const area = zone(el); return area?.querySelector('[data-action="delete"]') ? area.querySelector('[data-role="preview"] img')?.alt || line(area.querySelector('[data-id="filename"]')) : area?.querySelector('section') ? '' : undefined; }
       if (el.type === 'tel') return el.value.trim() ? (/^\s*\+/.test(el.value) ? el.value.trim() : `${dial(el)} ${el.value.trim()}`.trim()) : '';
     },
-    options: '[role="option"],[role="radio"],[role="checkbox"],[data-input-type="select"] input[role="combobox"]',
+    options: '[role="option"],[role="radio"],[role="checkbox"],[data-input-type="select"] input[role="combobox"],[data-ui="experience"] input[type="checkbox"]',
     buttons: '[data-ui="add-section"],[data-ui="save-section"],[data-ui="cancel-section"]',
     fill: async (item, want, key, tools) => {
       const { el } = item, { press, until, wait, same } = tools;
@@ -116,7 +116,7 @@
           if (!head || !shown(add) || !tools.press(add) || !await tools.until(() => save() && input(jobs ? 'Title' : 'School'), 2000)) { skip(`${item.ask}: ${head || 'one entry'}`); continue; }
           const wrote = [];
           const still = jobs && each.current && input('I currently work here');
-          if (still && !still.checked) { tools.press(still.closest('label') || still); await tools.wait(120); }
+          if (still && !still.checked) { tools.press(still); await tools.wait(120); }
           const date = (label, when) => { const field = input(label); return field && /^MM\/YYYY$/i.test(field.placeholder) ? pad(when) : ''; };   // no month known, no date
           const plan = jobs ? { Title: each.title, Company: each.company, 'Start date': date('Start date', each.start), 'End date': each.current ? '' : date('End date', each.end) }
             : { School: each.school, 'Field of study': each.field, Degree: DEGREE[each.kind], 'End date': each.open ? '' : date('End date', each.end) };
