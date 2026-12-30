@@ -67,4 +67,4 @@
 /* a brand-new person: the first step is the page, adding a job by hand waits under it, and nothing is sold yet */
 .jobs-home.is-new .steps{order:-1}.jobs-home.is-new #proLine{display:none}.jobs-home.is-new .add{border-color:transparent;background:none;box-shadow:none}.dash .jobs-home.is-new .add h2{font:600 16px/48px var(--f-text);letter-spacing:0;color:var(--ink-2)}
 .jobs-home.is-new .step--next{padding:30px 28px!important}.jobs-home.is-new .step--next .step__text strong{font-size:28px}
-@media (max-width:640px){.jobs-home.is-new .step--next{padding:22px 18px!important}.jobs-home.is-new .step--next .step__text strong{font-size:24px}}
+@media (max-width:640px){.jobs-home.is-new .step--next{padding:22px 18px!important}.jobs-home.is-new .step--next .btn{margin-top:14px}.jobs-home.is-new .step--next .step__text strong{font-size:24px}}
