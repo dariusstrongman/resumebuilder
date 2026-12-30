@@ -14,6 +14,6 @@ await start();
 for (let kill = 1; kill <= KILLS; kill++) { await until(() => left() <= JOBS - Math.floor(JOBS * kill / (KILLS + 1)), 300000); await sleep(Math.random() * 2000); runner.kill('SIGKILL'); await sleep(1500); await start(); }
 await until(() => !left(), 300000); runner.kill(); await sleep(1500);
 const ends = {}, wrong = [];
-for (let n = 0; n < JOBS; n++) { const { step, code, job } = w.state(1000 + n), got = company.count(1000 + n), key = `${step}${code ? ' ' + code : ''}, company got ${got}`; ends[key] = (ends[key] || 0) + 1; if (got > 1 || step === 'sent' && got !== 1 || step === 'queued') wrong.push([n, step, code, got, job.tries]); }
+for (let n = 0; n < JOBS; n++) { const { step, code, job } = w.state(1000 + n), got = company.count(systems[n % 4] === 'lever' ? uuid(1000 + n) : 1000 + n), key = `${step}${code ? ' ' + code : ''}, company got ${got}`; ends[key] = (ends[key] || 0) + 1; if (got > 1 || step === 'sent' && got !== 1 || step === 'queued' || code === 'stuck' && job.tries < 2) wrong.push([n, step, code, got, job.tries]); }
 console.log(JSON.stringify({ jobs: JOBS, killed: KILLS, seconds: Math.round((Date.now() - began) / 1000), ends, wrong }));
 process.exit(wrong.length ? 1 : 0);

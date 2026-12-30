@@ -8,7 +8,7 @@ import path from 'node:path';
 // One connection to the launcher is one container: when it closes, for whatever reason, the container is gone.
 const join = (a, b) => { a.pipe(b).pipe(a); for (const end of [a, b]) { end.on('error', () => {}); end.on('close', () => { a.destroy(); b.destroy(); }); } };
 
-export function boxes({ launcher, companies }) {
+export function boxes({ launcher, companies, log = (why) => console.error(JSON.stringify({ waiting: why })) }) {
   const playwright = createRequire(import.meta.url)('/opt/box/node_modules/playwright');   // the same version as in the browser container
   const doors = new Map();   // port of a fake company server -> socket file the containers can see
   const door = (port) => {
@@ -20,23 +20,29 @@ export function boxes({ launcher, companies }) {
     }));
     return doors.get(port);
   };
+  const once = async (job, timeout) => {
+    const token = randomBytes(24).toString('hex'), far = net.connect(launcher);
+    far.write(JSON.stringify({ ...job, token }) + '\n');
+    const near = net.createServer((from) => { near.close(); join(from, far); });
+    await new Promise((done) => near.listen(0, '127.0.0.1', done));
+    const gone = new Promise((_, fail) => { far.on('error', () => {}); far.on('close', () => { near.close(); fail(new Error('No browser container')); }); });
+    gone.catch(() => {});
+    try {
+      const browser = await Promise.race([playwright.chromium.connect(`ws://127.0.0.1:${near.address().port}/${token}`, { timeout }), gone]);
+      const close = browser.close.bind(browser);
+      browser.close = async () => { try { await Promise.race([close(), new Promise((done) => setTimeout(done, 3000))]); } finally { far.destroy(); } };
+      return browser;
+    } catch (error) { far.destroy(); near.close(); throw error; }
+  };
   return {
     async launch({ args = [], timeout = 60000 } = {}) {
       const port = +args.join(' ').match(/MAP \* 127\.0\.0\.1:(\d+)/)?.[1];
       if (!port) throw new Error('A browser container only opens the fake company server');
-      const token = randomBytes(24).toString('hex'), company = await door(port);
-      const far = net.connect(launcher);
-      far.write(JSON.stringify({ port, company, token, args }) + '\n');
-      const near = net.createServer((from) => { near.close(); join(from, far); });
-      await new Promise((done) => near.listen(0, '127.0.0.1', done));
-      far.on('error', () => {}); far.on('close', () => near.close());
-      try {
-        const browser = await playwright.chromium.connect(`ws://127.0.0.1:${near.address().port}/${token}`, { timeout });
-        const close = browser.close.bind(browser);
-        browser.close = async () => { try { await Promise.race([close(), new Promise((done) => setTimeout(done, 3000))]); } finally { far.destroy(); } };
-        browser.kill = () => far.destroy();
-        return browser;
-      } catch (error) { far.destroy(); near.close(); throw error; }
+      const job = { port, company: await door(port), args };
+      // No launcher is our problem, not the job's: no page was opened. The job waits, and with it the line. Otherwise one restart hands the whole line to the people
+      for (let turn = 0; ; turn++) {
+        try { return await once(job, timeout); } catch (error) { if (turn % 20 === 0) log(String(error.message).split('\n')[0]); await new Promise((done) => setTimeout(done, Math.min(5000, 500 * (turn + 1)))); }
+      }
     }
   };
 }

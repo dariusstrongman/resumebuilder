@@ -2,6 +2,7 @@
 Description=Apply runner: starts one browser container per job
 Requires=docker.service
 After=docker.service
+StartLimitIntervalSec=0
 
 [Service]
 User=ubuntu

@@ -24,4 +24,4 @@ const runner = new Runner({ store, engine, chromium, local: num('RUNNER_LOCAL', 
 const web = await phone({ store, runner, port: num('RUNNER_PORT', 0) });
 runner.start();
 console.log(JSON.stringify({ ready: runner.name, address: web.address }));
-for (const name of ['SIGTERM', 'SIGINT']) process.on(name, async () => { await runner.stop(); web.stop(); process.exit(0); });
+for (const name of ['SIGTERM', 'SIGINT']) process.on(name, async () => { setTimeout(() => process.exit(1), 8000).unref(); await runner.stop(); web.stop(); process.exit(0); });
