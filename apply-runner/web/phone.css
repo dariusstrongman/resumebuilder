@@ -1,6 +1,7 @@
 *{box-sizing:border-box}
 :root{--ink:#0b1f3a;--soft:#51607a;--line:#d9e0eb;--paper:#fff;--ground:#f3f6fa;--gold:#ffb547}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/25px Figtree,system-ui,sans-serif}
+html{scroll-padding-bottom:180px}
 [hidden]{display:none!important}
 header{display:flex;justify-content:space-between;align-items:center;padding:18px 16px 8px;max-width:640px;margin:0 auto}
 h1{margin:0;font:600 25px/30px Newsreader,Georgia,serif}

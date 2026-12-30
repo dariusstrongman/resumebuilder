@@ -130,6 +130,7 @@ class Session {
       page.on('response', (response) => { if (response.request().isNavigationRequest() && response.frame() === page.mainFrame() && refusedStatus(response.status()) || response.request().method() === 'POST' && new URL(response.url()).host === job.site.host && [403, 429].includes(response.status())) this.refused(); });
       // The lock of the prototype: a name that can't exist has to be answered by the fake company server. If anything else answers, or nothing, no page is opened
       const lock = await page.goto(LOCK, { timeout: 20000 }).then((reply) => reply.text(), () => '');
+      if (lock !== 'fake company server') await sleep(1500);   // a browser that has just died looks the same for a moment. That is ours, and the job goes back into the line
       if (lock !== 'fake company server') throw Object.assign(new Error('The browser does not reach the fake company server. Nothing was opened'), { theirs: this.browser?.isConnected() });
       if (!(await this.allowed(page))) return this.chromeOnly('robots.txt asks programs to stay away');
       await cdp.send('Runtime.enable'); await cdp.send('Page.enable');

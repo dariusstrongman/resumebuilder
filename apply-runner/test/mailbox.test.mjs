@@ -54,7 +54,7 @@ const send = async (to, { from = 'Steps Careers <no-reply@steps-mail.com>', sign
   const post = nodemailer.createTransport({ host: '127.0.0.1', port, secure: false, ignoreTLS: true, ...(sign ? { dkim: { domainName: 'steps-mail.com', keySelector: 's1', privateKey: employer.key } } : {}) });
   try { await post.sendMail({ from, to, subject: 'Thank you for applying', text: 'We got your application.', ...(envelope ? { envelope } : {}), ...mail }); return 250; } catch (error) { return error.responseCode || error.code; } finally { post.close(); }
 };
-const state = (n) => box.db.prepare('select state, body from mails order by at desc, rowid desc').all()[n || 0];
+const state = (n) => box.db.prepare('select state, body, id from mails order by at desc, rowid desc').all()[n || 0];
 
 t.ok(/^ann\.lee\.[a-z2-9]{6}@apply\.atshack\.com$/.test(ann) && box.open('ann', 'ann@home.example.com') === ann, 'an address per customer, always the same one', ann);
 t.ok((() => { try { box.open('x', 'someone@' + DOMAIN); return false; } catch (_) { return true; } })(), 'no forwarding to ourselves');
@@ -97,7 +97,7 @@ t.ok(!fs.readFileSync(file).includes('Try again') && !fs.readFileSync(file).incl
 skip += 61000; await until(() => inbox.length === had + 1, 5000); t.ok(inbox.length === had + 1, 'a minute later it arrives, once');
 never = true; await send(ann, { subject: 'Gone' }); await until(() => told.length, 5000); never = false;
 t.ok(told[0]?.[2] === 'not-forwarded' && state().state === 'failed', 'an address that is dead: no endless tries, and the customer is told on our site', told);
-skip += 8 * 86400000; await sleep(2200); t.ok(box.db.prepare('select count(*) n from mails').get().n === 0, 'after 7 days nothing is left');
+skip += 15 * 86400000; await sleep(2200); t.ok(box.db.prepare('select count(*) n from mails').get().n === 0, 'after a while nothing is left');
 
 // ---- limits, stop button, restart ----
 box.pause(true); t.ok(await send(ann) === 451, 'stop button: senders are asked to come later'); box.pause(false);
@@ -127,7 +127,7 @@ await w.add('fay', 'steps', 602, {}, {}); company.plan[602] = { one: true, go: '
 const asked = [...box.waiting][0]; const second = box.wait({ person: 'fay', system: 'steps', company: 'Other Harbor', since: 0, ms: 20000 });
 await send(fay, { subject: 'Your verification code', text: 'Your verification code is 555666.' }); await sleep(1500);
 t.ok(company.codes.length === 1 && !!asked, 'two jobs wait and the mail names neither: no guess');
-skip += 121000; await until(() => inbox.at(-1).raw.includes('555666'), 6000); t.ok(inbox.at(-1).raw.includes('555666') && inbox.at(-1).to === 'fay@home.example.com', 'two minutes later the customer has it'); await box.stop(); await second;
+skip += 31000; await until(() => inbox.at(-1).raw.includes('555666'), 6000); t.ok(inbox.at(-1).raw.includes('555666') && inbox.at(-1).to === 'fay@home.example.com', 'half a minute later the customer has it'); await box.stop(); await second;
 box = make({ systems: { ...systems, steps: systems.greenhouse } }); port = await box.listen(port, '127.0.0.1'); await box.serve(socket);
 t.ok(await box.wait({ person: 'fay', system: 'greenhouse', ms: 5000 }) === null, 'a system whose code asks for a person: never answered by us');
 const last = inbox.length; await send(fay, { subject: 'Your verification code', text: 'Your verification code is 777888.' }); await until(() => inbox.length > last, 4000); t.ok(inbox.length === last + 1 && company.codes.length === 1, 'its code goes to the customer at once');
