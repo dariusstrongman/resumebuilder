@@ -54,19 +54,19 @@
       var off = root.navigator.onLine === false;
       body.replaceChildren(box('The jobs did not load', off ? 'You are offline. Connect to the internet, then try again.' : e.why === 'often' ? 'That was a lot of searches in a short time. Wait half a minute, then try again.' : e.why === 'slow' || e.why === 'busy' ? 'The job list is very busy right now. Try again in a minute.' : 'The job list is not answering right now. The rest of your dashboard works. Try again in a few minutes.', [button('submit-btn submit-btn--inline', 'Try again', function () { load(); })]));
     }
-    async function load() {
-      var mine = ++turn; seen = true; host.classList.remove('is-job'); body.setAttribute('aria-busy', 'true');
-      head.replaceChildren(el('h1', '', 'Jobs for you'), el('p', '', 'Looking for jobs that fit')); body.replaceChildren(bones());
-      var late = setTimeout(function () { if (mine === turn && head.lastChild.tagName === 'P') head.lastChild.textContent = live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; }, 2500);
+    async function load(calm) {      // calm: only the order changes, so everything stays on the page until the new list is here
+      var mine = ++turn; seen = true; body.setAttribute('aria-busy', 'true'); calm = calm === true && !!list && !!host.querySelector('.jf-side');
+      if (!calm) host.classList.remove('is-job'); if (!calm) head.replaceChildren(el('h1', '', 'Jobs for you'), el('p', '', 'Looking for jobs that fit')); if (!calm) body.replaceChildren(bones());
+      var late = setTimeout(function () { if (!calm && mine === turn && head.lastChild.tagName === 'P') head.lastChild.textContent = live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; }, 2500);
       try {
         for (var go = 0; ; go++) {
           var r = await ask({ action: 'list', sort: sort }); if (mine !== turn) return;
           if (!r.checking) break;
           if (go > 30) throw Object.assign(new Error('slow'), { why: 'slow' });
-          head.lastChild.textContent = 'Checking ' + many(r.checking, 'job') + ' against your resume';
+          if (!calm) head.lastChild.textContent = 'Checking ' + many(r.checking, 'job') + ' against your resume';
         }
         if (r.need === 'search') { list = null; o.on(true, 0); form(r.start || {}); return; }
-        list = r; editing = false; jobs = {}; o.on(true, r.total); draw();
+        list = r; editing = false; if (!calm) jobs = {}; o.on(true, r.total); draw(calm);
       } catch (e) { if (mine === turn) broken(e); }
       finally { clearTimeout(late); if (mine === turn) body.removeAttribute('aria-busy'); }
     }
@@ -146,7 +146,7 @@
       add(b, el('b', '', j.title), el('span', 'jf-who', [j.company, where(j)].filter(Boolean).join(', ')), add(el('span', 'jf-line'), el('span', '', pay(j) || 'Pay not listed'), matched(j)), el('span', 'jf-when', posted(j.posted) + (j.level ? (j.level === 'lower' ? '. Below' : '. Above') + ' the level you look for' : '') + (j.other ? '. From your earlier search today' : '')));
       return b;
     }
-    function draw() {
+    function draw(calm) {
       if (!list || editing) return; host.classList.remove('is-job');
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title');
       add(wrap, el('h1', '', l.total ? many(l.total, 'job') + ' for you' : 'No jobs fit yet'), l.total && el('p', '', l.resumes.length ? 'Each one checked against your resume' : 'Add a resume to see how you match'));
@@ -155,18 +155,19 @@
       if (!shown.length) {
         body.replaceChildren(box('Nothing fits this search right now', 'A wider area or a shorter job title finds more.', [wider(p, 'submit-btn submit-btn--inline'), p.remote === 'no' && button('jf-second', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('jf-second', 'Change my search', function () { form(p); })])); return;
       }
-      if (!shown.some(function (j) { return j.id === open; })) open = phone() ? 0 : shown[0].id;
+      var was = open, stay = calm === true && !phone() && !!open; if (!stay && !shown.some(function (j) { return j.id === open; })) open = phone() ? 0 : shown[0].id;
       var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), side = el('div', 'jf-side'), card = el('div', 'jf-card jf-list'), one = el('section', 'jf-card jf-one'); one.setAttribute('aria-label', 'The job you picked'); host.classList.toggle('is-job', phone() && !!open);      // a phone shows the job alone, from its top
       if (!l.resumes.length) { var a = el('a', 'jf-second', 'Add my resume'); a.href = '/tailor/'; side.append(add(el('div', 'jf-card jf-few'), el('b', '', 'No saved resume yet'), el('p', '', 'Save one and every job here shows what you already have for it.'), a)); }
       if (l.pro && l.resumes.length) {
         var pickS = el('div', 'jf-sort'); pickS.setAttribute('role', 'group'); pickS.setAttribute('aria-label', 'Sort the jobs');
-        [['best', 'Best match'], ['new', 'Newest']].forEach(function (x) { var b = button('', x[1], function () { if (sort === x[0]) return; sort = x[0]; open = 0; load().then(function () { var q = host.querySelector('.jf-sort [aria-pressed=true]'); if (q) q.focus(); }); }); b.setAttribute('aria-pressed', String(sort === x[0])); pickS.append(b); }); card.append(pickS);
+        [['best', 'Best match'], ['new', 'Newest']].forEach(function (x) { var b = button('', x[1], function () { if (sort === x[0]) return; sort = x[0]; pickS.querySelectorAll('button').forEach(function (e) { e.setAttribute('aria-pressed', String(e === b)); }); load(true).then(function () { var q = host.querySelector('.jf-sort [aria-pressed=true]'); if (q) q.focus({ preventScroll: true }); }); }); b.setAttribute('aria-pressed', String(sort === x[0])); pickS.append(b); }); card.append(pickS);
       }
       shown.forEach(function (j) { card.append(rowOf(j)); });
       if (l.pro && l.more > 0) card.append(button('jf-more', 'Show more (' + n(l.more) + ' left)', function () { more(this); }));
       if (!l.pro && l.more > 0) card.append(add(el('div', 'jf-lock'), el('b', '', n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), el('p', '', 'Free shows ' + l.free + ' a day. Pro shows them all.'), button('submit-btn', PRO, o.plan)));
       else if (l.total <= 3) card.append(add(el('div', 'jf-few'), el('b', '', 'Only ' + many(l.total, 'job') + (l.total === 1 ? ' fits' : ' fit') + ' right now'), el('p', '', 'A shorter job title finds more.'), wider(p, 'jf-second')));
-      side.append(card); add(g, side, one); body.replaceChildren(g); if (open) detail(one, open);
+      side.append(card); var old = calm === true && was === open && host.querySelector('.jf-side'); if (old) { old.replaceWith(side); return; }      // the job being read is not drawn again
+      add(g, side, one); body.replaceChildren(g); if (open) detail(one, open);
     }
 
     // ================================================================ one job
