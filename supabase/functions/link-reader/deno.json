@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "@mozilla/readability": "npm:@mozilla/readability@0.6.0",
+    "@b-fuze/deno-dom": "jsr:@b-fuze/deno-dom@0.1.56"
+  }
+}

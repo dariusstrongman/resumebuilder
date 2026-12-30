@@ -1,0 +1,14 @@
+{
+ "link": "https://homedepot.wd5.myworkdayjobs.com/CareerDepot/job/STORE-SUPPORT-CENTER-ATLANTA---9090/Manager--Creative-Solutions_Req200081",
+ "saved": "2026-12-30",
+ "want": {
+  "kind": "refused"
+ },
+ "replies": {
+  "https://homedepot.wd5.myworkdayjobs.com/robots.txt": {
+   "status": 200,
+   "type": "text/plain;charset=utf-8",
+   "body": "\nUser-agent: *\nDisallow: /CareerDepot/\nDisallow: /CareerDepotCanada/\nDisallow: /refreshFacet/"
+  }
+ }
+}

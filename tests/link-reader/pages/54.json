@@ -1,0 +1,14 @@
+{
+ "link": "https://www.paycomonline.net/v4/ats/web.php/jobs/ViewJobDetails?job=87647&clientkey=CCF131CBD6F286B548CA37A9EF7DE202",
+ "saved": "2026-12-30",
+ "want": {
+  "kind": "refused"
+ },
+ "replies": {
+  "https://www.paycomonline.net/robots.txt": {
+   "status": 200,
+   "type": "text/plain",
+   "body": "User-agent: *\nDisallow: /\nAllow: /v4/ats/sitemap.php\nAllow: /v4/ats/web.php/portal/\nAllow: /v4/ats/web.php/portal-customization/logo\nAllow: /career-portal/sprawl.json\nAllow: /api/ats/job-postings/\nAllow: /api/ats/company-name\nAllow: /api/ats/portal-settings\nAllow: /v4/assets/generated/sprawl/sprawl.min.js\nAllow: /career-portal/main/index-sprawl-*.js\nAllow: /career-portal/main/index-sprawl-*.css\nAllow: /career-portal/translationSets/*.json\n\n"
+  }
+ }
+}

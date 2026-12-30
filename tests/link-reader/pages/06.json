@@ -1,0 +1,31 @@
+{
+ "link": "https://careers.sweetgreen.com/jobs/8334187?gh_jid=8334187",
+ "saved": "2026-12-30",
+ "want": {
+  "kind": "empty"
+ },
+ "replies": {
+  "https://careers.sweetgreen.com/robots.txt": {
+   "status": 302,
+   "type": "text/html; charset=utf-8",
+   "location": "https://careers.sweetgreen.com/cgi-sys/suspendedpage.cgi",
+   "body": ""
+  },
+  "https://careers.sweetgreen.com/cgi-sys/suspendedpage.cgi": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html><html><head>\n <meta content=\"text/html; charset=utf-8\">\n <meta content=\"no-cache\">\n <meta content=\"no-cache\">\n <meta content=\"0\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=1\">\n <title>Account Suspended</title>\n </head>\n <body>\n <div class=\"container\">\n <span class=\"status-reason\">\n <i class=\"fas fa-user-times fa-2x\"></i> Account Suspended\n </span>\n </div>\n <section class=\"additional-info\">\n <div class=\"container\">\n <div class=\"additional-info-items\">\n <div class=\"info-heading\">\n This Account has been suspended.\n </div>\n <div class=\"reason-text\">\n <a href=\"mailto:name@example.com\" id=\"dynamicProviderLink\">Contact your hosting provider</a> for more information.\n </div>\n </div>\n </div>\n </section>\n</body></html>"
+  },
+  "https://careers.sweetgreen.com/jobs/8334187?gh_jid=8334187": {
+   "status": 302,
+   "type": "text/html; charset=utf-8",
+   "location": "https://careers.sweetgreen.com/cgi-sys/suspendedpage.cgi?gh_jid=8334187",
+   "body": "<!doctype html><html><head></head><body></body></html>"
+  },
+  "https://careers.sweetgreen.com/cgi-sys/suspendedpage.cgi?gh_jid=8334187": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html><html><head>\n <meta content=\"text/html; charset=utf-8\">\n <meta content=\"no-cache\">\n <meta content=\"no-cache\">\n <meta content=\"0\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=1\">\n <title>Account Suspended</title>\n </head>\n <body>\n <div class=\"container\">\n <span class=\"status-reason\">\n <i class=\"fas fa-user-times fa-2x\"></i> Account Suspended\n </span>\n </div>\n <section class=\"additional-info\">\n <div class=\"container\">\n <div class=\"additional-info-items\">\n <div class=\"info-heading\">\n This Account has been suspended.\n </div>\n <div class=\"reason-text\">\n <a href=\"mailto:name@example.com\" id=\"dynamicProviderLink\">Contact your hosting provider</a> for more information.\n </div>\n </div>\n </div>\n </section>\n</body></html>"
+  }
+ }
+}

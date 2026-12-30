@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Paste a job link: demo</title>
+<link rel="stylesheet" href="/assets/ats-tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--fs-body)/1.5 var(--f-text)}
+main{max-width:1100px;margin:0 auto;padding:32px 16px 64px}
+h1{margin:0 0 8px;color:var(--field);font:600 var(--fs-h1)/1.1 var(--f-disp)}
+h2{margin:0 0 12px;color:var(--field);font:600 var(--fs-h2)/1.15 var(--f-disp)}
+.two{display:grid;gap:24px;margin-top:28px}
+@media (min-width:900px){.two{grid-template-columns:1fr 1fr;align-items:start}}
+.box{padding:20px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+textarea,input{display:block;width:100%;padding:12px;border:1.5px solid var(--line-2);border-radius:var(--r-sm);background:#fff;color:var(--ink);font:400 16px/1.45 var(--f-text)}
+textarea:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.posting-stage{position:relative;min-height:300px}
+.posting-stage textarea{position:absolute;inset:0;height:100%;resize:none}
+#addText{min-height:76px;resize:vertical}
+.field{margin-top:14px}.field label{display:block;margin-bottom:6px;font-weight:600;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Paste a job link</h1>
+<p>Paste a link to one job in either box. The left box is set up as on the Tailor page, the right one as in the dashboard.</p>
+<div class="two">
+<section class="box">
+<h2><label for="go-job">The job posting</label></h2>
+<div class="posting-stage"><textarea id="go-job" autocomplete="off" spellcheck="false" placeholder="Paste the full job posting, or its link."></textarea></div>
+</section>
+<section class="box">
+<h2><label for="addText">Add a job</label></h2>
+<textarea id="addText" rows="2" placeholder="Paste the job posting, or its link"></textarea>
+<div class="field"><label for="addTitle_">Job title</label><input type="text" id="addTitle_" maxlength="200"></div>
+<div class="field"><label for="addCompany">Company</label><input type="text" id="addCompany" maxlength="200"></div>
+</section>
+</div>
+</main>
+<script>window.SUPABASE_URL = location.origin; /* the demo server (tests/link-reader/local.ts) answers at the same path as the real function */</script>
+<script src="/assets/link-reader.js" data-box="#go-job" data-after=".posting-stage" defer></script>
+<script src="/assets/link-reader.js" data-box="#addText" data-title="#addTitle_" data-company="#addCompany" data-keep-link defer></script>
+</body>
+</html>
