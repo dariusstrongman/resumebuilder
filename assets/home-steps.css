@@ -323,3 +323,6 @@
 
 /* The orange words in the line above the company names: #A85B00 on this grey was 4.46 to 1, just under the 4.5 readable limit; this is 4.61. */
 main .cos .cos__k em { color: #A55900; }
+
+/* The email address alone in its line is 27 px tall to the finger; padding on inline text moves nothing. */
+main .behind__list p > a:only-child { padding-block: 4px; }

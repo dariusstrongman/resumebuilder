@@ -346,7 +346,7 @@ a:hover .go-line .go,.go-line:hover .go{transform:translateX(4px)}
 .prose ul,.prose ol{margin:0 0 22px;padding-left:24px}.prose li{margin:0 0 8px}.prose li::marker{color:var(--kick);font-weight:700}
 .prose a{color:var(--field);font-weight:600;text-decoration:underline;text-decoration-color:rgba(11,31,58,.35);text-underline-offset:4px}
 /* a link alone in its line or list row is 28 px tall to the finger; padding on inline text moves nothing */
-.prose li>a:only-child,.prose p>a:only-child,.prose>a:not([class]),main .behind__list p>a:only-child{padding-block:4px}
+.prose li>a:only-child,.prose p>a:only-child,.prose>a:not([class]){padding-block:4px}
 .prose a:hover{text-decoration-color:var(--field);text-decoration-thickness:2px}
 .prose strong{font-weight:700}
 .prose blockquote{margin:28px 0;padding:22px 26px;background:var(--tint);border-left:4px solid var(--act);border-radius:0 14px 14px 0;font:500 20px/1.45 var(--f-disp)}
