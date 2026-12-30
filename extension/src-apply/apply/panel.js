@@ -108,33 +108,49 @@
   show('Filling in your application', make('p', { textContent: 'This takes a few seconds. Please wait before you type.' }));
   const { site } = applyFill;
   const BLOCK = { signin: 'Sign in on this page first', code: 'Enter the code on this page first', captcha: 'Answer the check on this page first' };
-  let form = null;
+  const OVER = { applied: 'You already applied for this job', closed: 'This job is closed', broken: 'The site is not working right now', choice: 'Choose "Apply Manually"', posting: 'Press Apply on this page' };
+  let form = null, shown = '';
   for (let i = 0; !(form = applyFill.formOf()); i++) {
     const block = site.stop?.();   // the person's own account and checks are theirs. We wait and go on after
-    if (block) show(BLOCK[block], make('p', { textContent: 'We never see or fill in passwords or codes. When the form shows, we go on.' }));
+    const over = !block && OVER[site.ended?.() || site.where?.() || (site.closed?.() ? 'closed' : '')];
+    if (block) { if (shown !== block) show(BLOCK[block], make('p', { textContent: 'We never see or fill in passwords or codes. When the form shows, we go on.' })); }
+    else if (over) { if (shown !== over) show(over, make('p', { textContent: name })); if (site.ended?.()) return; }
     else if (i > 40 && !site.step) break;
     else if (i > 40) i = 0;
+    shown = block || over || '';
     await new Promise((done) => setTimeout(done, 250));
   }
   if (!form) return show('We could not find the form', make('p', { textContent: 'Apply on the page as usual. Then mark the job as Applied in your job list.' }));
   await new Promise((done) => setTimeout(done, 500));   // let the page finish building its own fields
   const me = applyPerson.read(job.text, job.profile);
-  const fill = async () => { report = await applyFill.run({ form, me, resume: job.resume, letter: job.letter }); list(); };
+  const fill = async () => { report = await applyFill.run({ form, me, resume: job.resume, letter: job.letter, answers: job.answers || [], saved: job.saved || {} }); list(); };
   await fill();
   title.focus({ preventScroll: true });
   // a form of several pages: each new page is filled in once, when the person gets there
-  let at = site.step?.() || '';
+  let at = site.step?.() || '', busy = false, asked = false, away = false;
   setInterval(async () => {
+    if (busy || asked) return;
     tick();
+    if (site.isSend && site.received?.(document.body.innerText)) { asked = true; await say('apply.pressed'); return askSent(); }
+    const block = site.stop?.();   // signed out half way: the person signs in again, and the step is gone through again
+    if (block) { if (!away) show(BLOCK[block], make('p', { textContent: 'We never see or fill in passwords or codes. When the form shows, we go on.' })); away = true; return; }
     const now = site.step?.() || '';
-    if (!now || now === at || !(form = applyFill.formOf())) return;
-    at = now;
-    await new Promise((done) => setTimeout(done, 700));
-    await fill();
+    if (!now || (now === at && !away && site.now?.().do !== 'fill') || !(form = applyFill.formOf())) return;
+    at = now; away = false; busy = true;
+    show('Filling in this step', make('p', { textContent: 'This takes a few seconds. Please wait before you type.' }));
+    try { await new Promise((done) => setTimeout(done, 700)); await fill(); } finally { busy = false; }
   }, 1000);
 
   // the person sent it, or tried to: ask, never guess
+  if (site.isSend) { document.addEventListener('click', (event) => { if (event.isTrusted && site.isSend(event.target)) say('apply.pressed'); }, true); return; }   // steps: the same button also saves, so the system says which press sends
   const pressed = (event) => { if (event.isTrusted) { say('apply.pressed'); setTimeout(askSent, 2500); } };
   form.addEventListener('submit', pressed, true);
   form.addEventListener('click', (event) => { if (event.target.closest?.('button[type="submit"],input[type="submit"],#btn-submit')) pressed(event); }, true);
+  // a send button outside the form, and a last look at our answers when the person leaves a page
+  document.addEventListener('click', (event) => {
+    if (!event.isTrusted) return;
+    const send = site.submit?.(form), next = site.next?.(form);
+    if (next?.contains(event.target) || send?.contains(event.target)) applyFill.look().then((lost) => { if (lost.length && !busy) list(); });
+    if (send && !form.contains(send) && send.contains(event.target)) pressed(event);
+  }, true);
 })();

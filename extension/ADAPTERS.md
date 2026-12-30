@@ -54,6 +54,28 @@ Everything below is optional. Leave it out and the engine's own way is used.
 | `options` | a selector for your list's choices, so `tools.press` may choose them |
 | `afterText`, `afterAttach` | wait for the page's own reaction, for example a list of places or its own resume reader |
 
+### Hooks for home-made controls (engine of December 30, 4 AM)
+
+The six systems built at night each asked for their own change to the engine. All of it is in the shared engine now, under the names they used. **Private patches (`engine.patch`, `engine-proposed.patch`, `changes.cjs`) are no longer needed: drop them, don't apply them on top.**
+
+| Part | What |
+|---|---|
+| `run({ form, me, resume, letter, answers, saved }, tools)` | the system does the whole page itself and returns `{ filled, left }` (Workday) |
+| `controls` | selector for answers that are not an input, select or textarea. They come as items of kind `own`; fill and read them with `fill` and `value` |
+| `extra(form)` | whole questions the file reads itself: `[{ el, ask, name, required, type, options, covers: [inputs it stands for] }]`. `{ drop: true, covers }` only hides |
+| `skip(el)`, `group(el)`, `heading(text)`, `required(item)`, `leave(item)` | not a field; the name of a group of boxes; clean up a heading; its own idea of required (`undefined`: ours); never answer this one |
+| `buttons` | selector for buttons that ARE an answer, for `tools.press`. Never a submit button |
+| `openers` | selector for buttons that only open a list or calendar, for `tools.press` |
+| `taps`, `inner` | selector for small-form buttons, for `tools.tap`; `inner` is the box in which a submit button only saves one entry |
+| `tiles(...)`, `history(...)` | jobs and schools that are added one by one, before or after the other questions. Return `{ filled, left }` |
+| `ended()`, `where()` | `'applied'`, `'closed'`, `'broken'`, `'choice'`, `'posting'`: why there is no form here |
+| `isSend(el)`, `now()` | when one button both saves and sends: is it the sending one now; what the page wants (`{ do: 'fill' }` goes over it again) |
+| `afterAttach` returning `false` | the page did not take the file |
+
+New in `tools`: `tap`, `touch(el, 'list' | 'close' | 'search' | 'up' | 'add' | 'remove')`, `write` (text without telling the page), `decide`, `valueOf`, `degree(kind, option)`, `me`. None of them can press the button that `submit()` or `next()` returns.
+
+The engine now also goes over a page up to five times for questions that appear after an answer, finds fields again after the page redraws them, tries once more what did not hold, waits until the page is calm, and `applyFill.look()` checks every answer again right before a page is left. `person.js` also gives `skills`, and `place`, `notes` (the bullet lines) and `start`/`raw` for jobs and schools. A file `apply/more.js` with `applyMore.want(item, what, { me, saved, site })` is asked first if it is there: `undefined` means "no opinion", `null` means "leave it empty".
+
 `tools`: `until(test, ms)`, `wait(ms)`, `press(option)` (list choices only, it refuses buttons and links), `put(el, text)` (works where React or Angular holds the value), `send(el, ...events)`, `seen(el)`, `oneLine`, `norm`, `same`.
 
 `received(text)` is the most important line. Ask for the thank-you address **and** the thank-you words, and return those words exactly as they stand in `text`. The engine (`proof.js`) then checks the rest: the address belongs to this job and company, the words can really be seen, no send button or file box is left, and nothing on the page says "expired", "draft", "already applied", "try again" and the like. A page that only stopped showing the form is not a yes.
