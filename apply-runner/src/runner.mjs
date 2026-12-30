@@ -390,7 +390,7 @@ const PAGE = {
     const ticked = (each) => asksAboutUs(each.ask) || asksAboutUs(each.text) || agreed.some((one) => one.ask === each.ask && one.text === each.text), agreements = message.agreements || [];
     const short = (text, most = 300) => String(text).slice(0, most);
     this.card = { plan: [...(this.job.earlier || []), ...(message.plan || message.rows || [])].map(([ask, value]) => [String(ask), String(value)]).slice(0, 400),
-      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, note, kind, options, max, now }) => ({ ...(now ? { now: short(now, 2000) } : {}), ...(note ? { note: short(note, 2000) } : {}), ask: short(ask, 6000), kind, options: (options || []).slice(0, 300).map((each) => short(each)), max: max > 0 ? max : 0 })),
+      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, note, kind, options, max, now, paper }) => ({ ...(now ? { now: short(now, 2000) } : {}), ...(paper ? { paper: short(paper, 300) } : {}), ...(note ? { note: short(note, 2000) } : {}), ask: short(ask, 6000), kind, options: (options || []).slice(0, 300).map((each) => short(each)), max: max > 0 ? max : 0 })),
       agreements: agreements.filter((each) => !ticked(each)).slice(0, 20),
       ...(message.more === true ? { more: true } : {}),
       stops: [...again, ...agreements.filter(ticked).map((each) => each.ask), ...(message.stops || [])].slice(0, 40).map((each) => short(each)) };

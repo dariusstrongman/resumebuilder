@@ -13,8 +13,20 @@ globalThis.applyQuestions = (() => {
   // ---- the question in one plain form ----
   const plainEnglish = (text) => text.normalize('NFKC').replace(/[\u2018\u2019\u201b`]/g, "'").replace(/[\u201c\u201d"]/g, ' ').replace(/[\u2010-\u2015]/g, '-').replace(/\p{Extended_Pictographic}|\ufe0f|\*/gu, ' ');
   const NOT = /\b(not|no|never|without|unless|except|excluding|other than|cannot|neither|nor|none|false|unable|untrue|decline|nunca|sin|\w+n't)\b/;
+  // A line that only announces something asks nothing: "(Proof of eligibility will be required upon hire)", "Message and data rates may apply". It goes when it
+  // stands in brackets or after the question, holds no question itself, and gives no instruction that changes the answer
+  const ANNOUNCES = /\b(?:will|may|must|shall) (?:also )?be (?:\w+ )?(?:required|verified|requested|asked)\b|\b(?:required|requested|asked) to (?:provide|submit|show|present|complete)\b|^required for (?:the|this)\b|^(?:please )?(?:select|answer|answer with|choose) ["']?yes["']? or ["']?no["']?$|^please select(?: one)?$|^applicants must be\b|\bdata rates\b|^message frequency\b|^required$/i;
+  const INSTRUCTS = /\b(?:enter|type|answer (?:no|yes|n\/a)|select (?:no|yes)|if you (?:are|do|have|did|need|require)|excluding|except|including|does not (?:include|count)|citizens?|only (?:if|when))\b/i;
+  const announces = (text) => { const line = text.trim().replace(/^\(|\)$/g, '').replace(/[.\s]+$/, ''); return !/\?/.test(line) && ANNOUNCES.test(line) && !INSTRUCTS.test(line); };
+  function notices(raw) {
+    const text = String(raw || '').replace(/^\s*\d{1,2}\s?[.)]\s+(?=[A-Z])/, '').replace(/\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, (all, inside) => announces(inside) ? ' ' : all);
+    const end = text.indexOf('?');
+    if (end < 0) return text;
+    const kept = text.slice(end + 1).split(/(?<=[.!?])\s+|\n+/).filter((line) => line.trim() && !announces(line));
+    return text.slice(0, end + 1) + (kept.length ? ' ' + kept.join(' ') : '');
+  }
   function tidy(raw, company) {
-    let text = plainEnglish(String(raw || ''));
+    let text = plainEnglish(notices(raw));
     for (const name of [company].flat().filter((each) => each && each.length > 1)) text = text.replace(new RegExp(`(?<![\\w])${escape(plainEnglish(name))}(?:,? (?:inc|llc|ltd|corp)\\.?)?(?:'s)?(?![\\w])`, 'gi'), ' @co ');
     const shouting = text.replace(/ @co /g, ' ') === text.replace(/ @co /g, ' ').toUpperCase();
     text = text.replace(/\bunited states(?: of america)?\b/gi, ' USA ').replace(/\b(?:U\.\s?S\.\s?A\.?|USA)(?![\w])/gi, ' USA ');
@@ -28,7 +40,7 @@ globalThis.applyQuestions = (() => {
     text = text.replace(/\(?\b(yes ?\/ ?no)\b\)?:?\s*$/i, ' ').replace(/\s+/g, ' ').trim();
     const names = new Set(shouting ? [] : (text.match(/(?<=[\w,;/] )[A-Z][\w'.-]*/g) || []).map((word) => word.toLowerCase().replace(/[.']+$/, '')));   // capital letters inside a sentence: a place, a brand
     let low = text.toLowerCase().replace(/authoris/g, 'authoriz').replace(/organis/g, 'organiz').replace(/licence/g, 'license').replace(/on-?\s?site/g, 'onsite').replace(/in[- ]person\b/g, 'inperson').replace(/full[- ]?time/g, 'fulltime').replace(/part[- ]?time/g, 'parttime')
-      .replace(/non-? ?compet(e|ition)s?/g, 'noncompete').replace(/non-? ?solicit(ation|ations)?s?\b/g, 'nonsolicit').replace(/back ground/g, 'background').replace(/wi-fi/g, 'wifi').replace(/\bpls\b/g, 'please').replace(/\bw\/o\b/g, 'without')
+      .replace(/non-? ?compet(e|ition)s?/g, 'noncompete').replace(/non-? ?solicit(ation|ations)?s?\b/g, 'nonsolicit').replace(/back ground/g, 'background').replace(/wi-fi/g, 'wifi').replace(/\bpls\b/g, 'please').replace(/\bw\/o\b/g, 'without').replace(/\bbi-lingual\b/g, 'bilingual').replace(/\bfull or parttime\b/g, 'fulltime or parttime').replace(/\bnon-competition\b/g, 'noncompete').replace(/\breferrerd\b/g, 'referred').replace(/\beighteen(?: \(18\))?/g, '18').replace(/\btwenty-one(?: \(21\))?/g, '21').replace(/\bfully onsite\b/g, 'onsite').replace(/\bfamily of companies\b/g, 'companies')
       .replace(/(?<=\d),(?=\d{3})/g, '').replace(/\byears'/g, 'years').replace(/drivers? license|driver'?s? license/g, 'driverlicense').replace(/followup/g, 'follow up').replace(/\b(you|we|they)'re\b/g, '$1 are').replace(/\bph\.? ?d\b\.?/g, 'phd').replace(/\b(?:are you now|are you currently|are you|do you currently),? or have you,? (?:previously,? |ever,? )*(been,? |worked )/g, (all, verb) => verb === 'worked ' ? 'have you ever worked ' : 'have you ever been ')
       .replace(/\band have you maintained\b/g, 'and maintained').replace(/\bor will you be subject to if hired by @co\b/g, '').replace(/\bdo you have (open availability) and are you able\b/g, 'do you have $1 and able');
     // the same question asked in two halves is one question
@@ -44,12 +56,33 @@ globalThis.applyQuestions = (() => {
       .replace(/^(?:what is your )?dates? (?:you are )?available (?:for|to (?:begin|start)) ?(?:work|employment|this (?:job|position|role))?\s*:?\s*$/, 'what is your earliest start date')
       .replace(/^what is your (?:ideal|availability to) start (?:date )?(?:in (?:this|the) role|a new role|a new (?:job|position)|date)?\s*\??$/, 'what is your earliest start date')
       .replace(/ if (?:you (?:are|were) )?(?:presented with|given|extended|made) (?:a|an|the|this) (?:job )?offer\b/, ' if offered');
+    // "in accordance with local law" and "to the best of your knowledge" go with every question, and "if the job requires it" with any question about being able to
+    low = low.replace(/,? ?\b(?:in accordance with|as permitted by|consistent with|subject to|in compliance with) (?:any |all |applicable |local |state |federal |and |or )*(?:laws?|regulations?)(?:(?: ?\/ ?| and | or )regulations?)?/g, ' ').replace(/\bto the best of your knowledge\b,?/g, ' ').replace(/\bincluding,? but not limited to\b/g, 'including')
+      .replace(/^(can|will|would|are|could)( you\b[^?]*?),? (?:if|when|as) (?:(?:the |this )?(?:job|position|role) (?:requires|needs)(?: it)?|(?:required|needed|necessary)(?: (?:of|by|for) (?:the|this) (?:job|position|role))?)(?=\s*\??\s*$)/, '$1$2').replace(/\s+/g, ' ');
+    low = SAME.reduce((text, [pattern, plain]) => text.replace(pattern, plain), low.trim());
     let follow = '';
     low = low.replace(/[?.;,]?\s*(?!^)\(?(?<=\S.*)\bif (?:so|yes|you do|applicable|you answered yes|you have|(?:you were |you are )?referred|(?:an )?employee referral|(?:by )?a referral|referral|someone referred you)\b(.*)$/, (all, rest) => { follow = rest || ' '; return ' ?'; });
     if (/\bif not\b|\bif no\b/.test(follow) && !/\btype no\b|\bn\/a\b/.test(follow)) follow += ' BOTH';
     if (/[?.;]\s+.*\b(are|do|did|have|has|will|would|can|could) you\b/.test(follow)) follow += ' BOTH';   // a new question after "if so, ..."
     return { low: low.trim(), names, follow, raw: String(raw || '').toLowerCase() };
   }
+  // Whole questions that ask exactly what another one asks. From the first word to the last, so nothing extra slips through
+  const SAME = [
+    [/^(?:can|will) you travel ?\??$/, 'are you willing to travel?'],
+    [/^(?:what|which) (?:type|kind) of (?:employment|work|position|job) (?:are you (?:seeking|looking for|available for|interested in)|do you (?:desire|want|prefer))\??[ .:]*(?:please )?(?:(?:choose|select|check) all that apply)?[ .:]*$/, 'are you looking for fulltime or parttime work?'],
+    [/^are you interested in fulltime,? or parttime work\??$/, 'are you looking for fulltime or parttime work?'],
+    [/^for this (?:job|position|role),? you (?:will|must) (?:need to )?be (?:at least )?(\d\d) years (?:of age|old)(?: or older)?[.,;]? do you meet this requirement\??$/, 'are you at least $1 years old?'],
+    [/^(?:if (?:you are )?(?:currently |presently )?employed,? )may we contact your (?:current |present )?employer\??$/, 'may we contact your current employer?'],
+    [/^(?:all (?:of )?(?:our|these|the) (?:positions|jobs|roles) are|(?:this|the) (?:position|job|role) is) (?:100% )?onsite[.,;]? (?:does (?:that|this) (?:line up with what you(?:'re| are) looking for|work for you)|is (?:that|this) (?:ok|okay|fine)(?: with you)?)\??$/, 'are you able to work onsite?'],
+    [/^(?:start date availability|(?:earliest )?available start date|date available (?:for work|to (?:begin|start)(?: work)?)|(?:if offered,? )when would you be able to start)\W*$/, 'what is your earliest start date?'],
+    [/^regarding (?:compensation|pay|salary),? how much are you hoping to (?:make|earn)\??$/, 'what is your desired pay?'],
+    [/^(?:if (?:you are )?(?:hired|offered (?:the|a|this) (?:job|position)),? )?(?:on )?what date (?:can you|are you (?:available|able) to|could you|would you be (?:available|able) to) (?:start|begin)(?: work| working| work with us)?(?: if (?:you are )?hired)?\??$/, 'what is your earliest start date?'],
+    [/^did an? @co employee (?:recommend|suggest) (?:that )?you (?:to )?apply\b/, 'were you referred by a @co employee'],
+    [/^were you referred (?:to (?:this|the) (?:role|job|position|opportunity) )?by an? (current )?(?:@co )?associate\b/, 'were you referred by a $1employee'],
+    [/^(?:do you have |do you possess )(?:your |a )?(?:valid )?high school diploma ?(?:\/|or) ?(?:its |an )?equivalent\b/, 'do you have a high school diploma or equivalent'],
+    [/^if not,? (?=do you have (?:a )?reliable (?:means of |form of )?(?:transportation|transport)\b[^,;.]*$)/, ''],
+    [/^i am able to (lift[^?.;]*?) and understand (?:that )?(?:it|this) is a requirement (?:of|for) (?:this|the) (?:role|job|position)\.?$/, 'are you able to $1?']
+  ];
   const wordsOf = (low) => low.replace(/[^\p{L}\p{N}@%$'+/-]+/gu, ' ').split(/[\s/]+/).map((word) => word.replace(/^['-]+|['-]+$|'s$/g, '')).filter(Boolean);
 
   // words that never change what is asked. "not", "without", "except", "if" and every number are missing on purpose
@@ -141,7 +174,8 @@ globalThis.applyQuestions = (() => {
   const LEGAL = 'legally lawfully lawful legal authorized eligible permitted entitled allowed work working employment employed usa fulltime right authorization within';
   const KINDS_OF_SHIFT = [['weekends', /\bweekends?\b|\bsaturdays? (and|&|or) sundays?\b/], ['holidays', /\bholidays?\b/], ['overtime', /\bovertime\b/], ['nights', /\bnights?\b|\bovernights?\b|\b(3rd|third) shift\b|\bgraveyard\b/], ['evenings', /\bevenings?\b|\b(2nd|second) shift\b/], ['days', /\bday ?(shift|time)s?\b|\bdays\b|\bmornings?\b|\b(1st|first) shift\b/]];
   const COUNTRIES = 'canada|united kingdom|uk|ireland|germany|france|spain|portugal|italy|netherlands|belgium|poland|sweden|switzerland|austria|india|china|japan|singapore|philippines|australia|new zealand|brazil|colombia|argentina|chile|israel'.split('|');   // not Mexico or Georgia: they are also a state name or part of one
-  const SISTER = /\b(affiliate\w*|subsidiar\w+|parent|sister|acquired|brands?)\b/;
+  const SISTER = /\b(affiliate\w*|entit(?:y|ies)|subsidiar\w+|parent|sister|acquired|brands?)\b/;
+  const BOARDS = /^(indeed|linkedin|glassdoor|zip ?recruiter|monster|careerbuilder|handshake|dice|simply ?hired|snagajob|jobcase|talent|jooble|adzuna|google jobs)(\.com)?$/;
   const RANK = ['none', 'highschool', 'associate', 'bachelor', 'master', 'doctorate'];
   const degreeIn = (text) => /\b(ph ?\.?d|doctorate|doctoral|juris doctor|j ?\.?d|m ?\.?d)\b/.test(text) ? 'doctorate' : /\bmaster'?s?\b|\bmba\b|\bm\.?s\b/.test(text) ? 'master' : /\bbachelor'?s?\b|\bb\.?[as]\b/.test(text) ? 'bachelor' : /\bassociate'?s?\b/.test(text) ? 'associate' : /\bhigh ?school\b|\bged\b/.test(text) ? 'highschool' : /^no (degree|diploma)|^none$|less than (a )?high school|not? (complete|finish)/.test(text) ? 'none' : '';
   const levelOption = (text) => /\b(some|enrolled|pursuing|progress|currently|certificate|bootcamp|honou?rs|postgraduate|or|equivalent)\b/.test(text.replace(/high ?school( diploma)?,? (or|\/) (a )?(ged|equivalent|higher secondary)|(or|and) equivalent$|ged$/, 'high school')) && !/^no\b/.test(text) ? '' : /business administration|\bmba\b|juris|\bm\.?d\b|medicine/.test(text) ? '' : degreeIn(text);
@@ -166,6 +200,15 @@ globalThis.applyQuestions = (() => {
   }
   const skillKey = (text) => wordsOf(text.toLowerCase()).filter((word) => !/^(ms|microsoft|professional|work|working|relevant|direct|hands-on|experience|experiences|using|with|in|as|a|an|the|of|you|your|do|have|performing|operating|total|paid|field|role|please|and)$/.test(word)).join(' ');
 
+  // "How many years of forklift experience do you have?", "Do you have at least 2 years of ...?": what the years are of
+  function yearsIn(text) {
+    const low = countWords(text).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ').trim();
+    const how = low.match(/^(?:please (?:indicate|select|tell us) )?how many (?:total )?years? (?:of )?(?:(.*?) )?(?:experience )?(?:do|have) you (?:have|had|worked|been)(?: (?:working|experience|professional|of|with|in|using|as|a|an))* ?(.*)$/);
+    const least = low.match(/^do you have (?:at least |a minimum of )?(\d+) ?(?:\+|or more|plus)? ?\+? ?(?:or more )?years? (?:of |in )?(.*)$/);
+    const topic = skillKey(how ? `${how[1] || ''} ${how[2] || ''}` : least ? least[2] : '');
+    return { how, least, topic };
+  }
+
   // ---- the rules ----
   // core: what must be in the question. words: every other word that may be. names: capital-letter words are fine when they can't change the answer
   const RULES = [
@@ -173,7 +216,7 @@ globalThis.applyQuestions = (() => {
       core: /\b(require|need)\b.*\b(sponsor|sponsorship|sponsored|immigration|visa)\b|\bemployer to sponsor you\b|\brequire our assistance with work authorization\b|\bsponsorship\b.*\brequired?\b/,
       not: /\bauthorized to\b|\beligible to work\b|\bwithout\b|\bwhat (type|kind|sponsorship)\b|\bif you\b|\bwhich\b/,
       words: set(`e i.e ie temporary ${LEGAL} future near ever later point anytime require need sponsorship sponsor sponsored sponsoring visa visas employee employees status immigration related immigration-related work-related legally continue extend extension obtain attain retain maintain
-        renew renewal transfer transfers permit support assistance case commence petition application benefit based employment-based order begin start remain hire employ type kind some form either qualify country located location where work-visa long-term one another existing requests includes eligibility sometimes called term longer u continuing`),
+        renew renewal transfer transfers permit support assistance case commence petition application benefit based employment-based order begin start remain hire employ type kind some form either qualify country located location where work-visa long-term one another existing requests includes eligibility sometimes called term longer u continuing employer-based employer-sponsored employer-provided otherwise course during s`),
       read(q, me) {
         if (abroad(q)) return leave('This is about work in another country.');
         const later = FUTURE.test(q.low) || (/\b(will|would) you\b/.test(q.low) && /\b(continue|continuing|extend)\b/.test(q.low)), now = NOWISH.test(q.low.replace(/\bcurrent(ly)? (work|employment|status|visa)\b/g, '')) && !later;
@@ -225,11 +268,12 @@ globalThis.applyQuestions = (() => {
         if (!hits.length && person && me.status === 'other') { const none = q.options.flatMap((option, i) => /^none of (the above|these)/.test(plainOption(option)) ? [i] : []); return { pick: none.length === 1 ? none : null }; }
         return { pick: hits.length === 1 && q.options.every((option) => !/\bnot\b/.test(plainOption(option)) || /usa person/.test(plainOption(option))) ? hits : null };
       } },
-    { topic: 'age', needs: 'age', strict: true, head: /\bare you\b|\bthat you are\b|\bdo you meet\b|\bat least\b/, numbers: /\b\d\d\b\+?/,
+    { topic: 'age', needs: 'age', strict: true, head: /\bare you\b|\bwill you be\b|\bthat you are\b|\bdo you meet\b|\bat least\b/, numbers: /\b\d\d\b\+?/,
       core: /\b(1[4-9]|[2-6]\d)\b/, need: /\b(year|years|age|older|old)\b/,
       not: /\bexperience\b|\bliv(e|ing)\b|\bless\b|\b\d+ ?- ?\d+\b|\bbetween\b/,
-      words: set('application submission under younger least minimum age aged years year old older over above legal must employees require requires required requirement so work verify yes'),
+      words: set('application submission under younger least minimum age aged years year old older over above legal must employees require requires required requirement so work verify yes preferred start date'),
       read(q, me) {
+        if (/\bdate\b/.test(q.low) && me.age === 'under18') return leave('It asks about a later day.');
         const all = [...new Set(numbers(q.low))];
         if (all.length !== 1) return leave('It names more than one age.');
         const [limit] = all, over = /\bover \d/.test(q.low), under = /\b(under|younger)\b/.test(q.low);
@@ -249,7 +293,7 @@ globalThis.applyQuestions = (() => {
     { topic: 'background', needs: 'background', also: ['drugtest'],
       core: /\bbackground (check|checks|screening|investigation)\b/, need: /\b(undergo|willing|consent|agree|submit|complete|able to|comfortable|authorize)\b/,
       not: /\bpass\b|\bcredit\b|\bwhat\b|\bif you\b/,
-      words: set('condition background check checks screening screenings investigation drug test testing undergo submit consent agree acknowledge complete part hiring process pre-employment preemployment requires require required employees employment contingent upon passing criminal prior hire offer'),
+      words: set('condition background check checks screening screenings investigation drug test testing undergo submit consent agree acknowledge complete part hiring process pre-employment preemployment requires require required employees employment contingent upon passing criminal prior hire offer post-offer'),
       read: (q, me) => /\bdrug\b/.test(q.low) ? UNSET(me.drugtest) ? leave(ASKED) : say(me.background === 'yes' && me.drugtest === 'yes' ? 'yes' : 'no') : say(me.background) },
     { topic: 'drugtest', needs: 'drugtest',
       core: /\bdrug (test|tests|testing|screen|screening|screenings)\b/, need: /\b(undergo|willing|consent|agree|submit|complete|take|able to|comfortable)\b/,
@@ -282,7 +326,7 @@ globalThis.applyQuestions = (() => {
     { topic: 'drive', needs: 'driver', strict: true, numbers: /\b[1-5](?= years\b)/,
       core: /\bdriverlicense\b/,
       not: /\bclass\b|\bcdl\b|\bcommercial\b|\bever\b|\bwhat\b|\bwhich\b|\bnumber\b|\bexpir|\bif\b|\bsuspend|\bwilling\b|\bleast\b/,
-      words: set('unrestricted unexpired motor driverlicense valid current active state-issued good standing clean driving record maintained past last years three five reliable vehicle transportation own car usa'),
+      words: set('unrestricted unexpired motor driverlicense valid current active state-issued good standing clean driving record maintained past last years three five reliable vehicle transportation own car usa means form'),
       read(q, me) {
         if (me.driver === 'no') return say('no');
         if (/\brecord\b/.test(q.low) && me.driver !== 'clean') return leave('Your answers do not say if your record is clean.');
@@ -312,8 +356,9 @@ globalThis.applyQuestions = (() => {
       words: set('fulltime parttime employment work looking seeking interested opportunities type hours prefer preference want desired status schedule availability'),
       read(q, me) {
         const full = /\bfulltime\b/.test(q.low), part = /\bparttime\b/.test(q.low);
-        const read = (text) => /\b(either|both|any|no preference|open to)\b/.test(text) ? 'either' : /^full ?time$|^fulltime$/.test(text) ? 'full' : /^parttime$/.test(text) ? 'part' : '';
-        if (q.options.length && q.options.map(plainOption).some((text) => read(text))) return mean(me.hours, read);
+        const read = (all) => { const text = all.replace(/\b\d+ ?(?:\+|-|to)? ?\d* ?(?:\+ ?)?(?:hours?|hrs?)(?: (?:per|a) week)?\b/g, ' ').replace(/^regular /, '').replace(/\s+/g, ' ').trim(); return /\b(either|both|any|no preference|open to)\b/.test(text) ? 'either' : /^full ?time$|^fulltime$/.test(text) ? 'full' : /^parttime$/.test(text) ? 'part' : ''; };
+        const kinds = q.options.map((option) => read(plainOption(option)));
+        if (q.options.length && kinds.some(Boolean)) return mean(q.many && me.hours === 'either' && !kinds.includes('either') ? ['full', 'part'] : me.hours, read);
         if (full && part) return q.options.length ? leave('No option fits.') : { text: { full: 'Full-time', part: 'Part-time', either: 'Either' }[me.hours] };
         return say(me.hours === 'either' || me.hours === (full ? 'full' : 'part') ? 'yes' : 'no');
       } },
@@ -321,7 +366,7 @@ globalThis.applyQuestions = (() => {
       core: /\b(mon|sun|tues|wednes|thurs|fri|satur)day\b ?(-|to|through|thru) ?(mon|tues|wednes|thurs|fri|satur|sun)day\b|\bshift\b.*\d ?(am|pm) ?(-|to) ?\d/,
       need: /\b(are you|can you|does this|do you)\b.*\b(able|willing|available|comfortable|work|schedule)\b/,
       not: /\bvary|\bvaries|\bflexib|\bif\b|\brotat|\bprefer|\bremote\b|\bhybrid\b|\bcommut|\bstore\b|\bon-call\b|\bovertime\b|\bnot\b|\bor\b|\bhow\b|\bwhat\b|\bwhich\b/,
-      words: set('monday tuesday wednesday thursday friday saturday sunday through thru am pm shift shifts schedule hours hour week work working days day times weekday weekend availability required requires require fulltime parttime onsite between evening night first second third 1st 2nd 3rd meet exact start end est et pst ct cst specifically during align does your set'),
+      words: set('monday tuesday wednesday thursday friday saturday sunday through thru am pm shift shifts schedule hours hour week work working days day times weekday weekend availability required requires require fulltime parttime onsite between evening night first second third 1st 2nd 3rd meet exact start end est et pst ct cst specifically during align does your set expected duration scheduled'),
       read(q, me) {
         const have = me.shifts;
         if (!Array.isArray(have)) return leave(ASKED);
@@ -348,7 +393,7 @@ globalThis.applyQuestions = (() => {
       } },
     { topic: 'shift', needs: 'shifts',
       core: /\b(weekends?|saturdays?|sundays?|holidays?|overtime|nights?|overnights?|evenings?|day shifts?|mornings?|(1st|2nd|3rd|first|second|third) shift|shifts?)\b/,
-      not: /\bmonday\b|\btuesday\b|\bwednesday\b|\bthursday\b|\bfriday\b|\bgraduat|\btravel|\bseason\b|\bif\b|\boffice\b|\blist\b|\bhours\b|\bnot\b|\bprefer|\bper\b|\bworked\b|\bthanksgiving\b|\bdo you like\b|\bstay|\bleast\b|\bstore\b|\bwhich\b(?!.*shift)/,
+      not: /\bmonday\b|\btuesday\b|\bwednesday\b|\bthursday\b|\bfriday\b|\b\d+[- ]?hour\b|^(?:satur|sun)days?\W*$|\bgraduat|\btravel|\bseason\b|\bif\b|\boffice\b|\blist\b|\bhours\b|\bnot\b|\bprefer|\bper\b|\bworked\b|\bthanksgiving\b|\bdo you like\b|\bstay|\bleast\b|\bstore\b|\bwhich\b(?!.*shift)/,
       numbers: /\b(1st|2nd|3rd)\b/,
       words: set('weekend weekends holiday holidays overtime night nights overnight overnights evening evenings morning mornings day days shift shifts work working availability schedule needed required requires require 1st 2nd 3rd first second third late early flexible occasional occasionally based business needs may including these scheduling saturday saturdays sunday sundays interested asked'),
       read(q, me) {
@@ -423,20 +468,20 @@ globalThis.applyQuestions = (() => {
     { topic: 'pay', needs: 'pay',
       core: /\b(salary|salaries|pay|compensation|wage|hourly rate|pay rate|rate)\b/, need: /\b(targeted|desired|preferred|expect|expected|expectation|expectations|requirement|requirements|looking for|target|targeting|seeking|want)\b/,
       not: /\bnumerical\b|\bcurrency\b|\bcurrent|\bpresent (salary|pay)|\b(previous|last|history|range for this|listed|accept|align|between|total|monthly|month|bonus|ote|equity|commission|gross|net|eur|gbp|cad|brl|mxn|rmb|inr|sgd|aud|per day|daily|if|within|negotiable)\b|[€£]|\$\d/,
-      words: set('next base targeted make salary salaries annum mention share base-salary preferred expect pay compensation wage wages hourly hour annual annually yearly year per base rate range desired expected expectation expectations looking target targeting seeking usd usa amount minimum dollars'),
+      words: set('use numeric values only numbers next base targeted make salary salaries annum mention share base-salary preferred expect pay compensation wage wages hourly hour annual annually yearly year per base rate range desired expected expectation expectations looking target targeting seeking usd usa amount minimum dollars'),
       read(q, me) {
         const { amount, unit } = me.pay || {};
         if (!amount || !/^(hour|year)$/.test(unit)) return leave(ASKED);
-        const asks = /\bhour/.test(q.low) ? 'hour' : /\b(annual|annually|year|yearly|annum|base)\b/.test(q.low) ? 'year' : '';
-        if (asks && asks !== unit) return leave(`It asks for pay per ${asks}. You gave it per ${unit}.`);
+        const byHour = /\bhour/.test(q.low), byYear = /\b(annual|annually|year|yearly|annum|base)\b/.test(q.low) || byHour && /\bsalary\b/.test(q.low), asks = byHour === byYear ? '' : byHour ? 'hour' : 'year', digits = q.kind === 'number' || /\bnumeric|\bnumbers only\b/.test(q.low);
         if (/\bminimum\b/.test(q.low)) return leave('It asks for the least you would take.');
+        if (asks && asks !== unit) return leave(`It asks for pay per ${asks}. You gave it per ${unit}.`);
         if (q.options.length) {
           const hourly = (option) => /hour|\/ ?hr/i.test(option);
           if (q.options.some(hourly) && !q.options.every(hourly)) return { pick: unit === 'hour' ? null : pickBucket(amount, q.options.map((option) => hourly(option) ? '0' : option)) };
           const big = q.options.every((option) => numbers(plainEnglish(option).replace(/,/g, '').replace(/(\d)k\b/gi, '$1000')).some((n) => unit === 'year' ? n >= 10000 : n < 200));
           return { pick: big ? pickBucket(amount, q.options) : null };
         }
-        if (q.kind === 'number') return asks ? { text: String(amount) } : leave('It does not say per hour or per year.');
+        if (digits) return asks ? { text: String(amount) } : leave('It does not say per hour or per year.');
         return { text: unit === 'hour' ? `$${amount} per hour` : `$${amount.toLocaleString('en-US')} per year` };
       } },
     { topic: 'education', needs: 'education', numbers: /./,
@@ -454,7 +499,7 @@ globalThis.applyQuestions = (() => {
     { topic: 'worked', needs: 'worked', here: true, names: true,
       core: /\b(worked|employed|employee|work|employment|contractor)\b/, need: /@co|\b(this|our|the) (company|organization)\b|\bwith us\b|\bfor us\b|\bhere\b|\bus before\b|\bformer employee\b/,
       not: /\brelati|\bfamily\b|\bfriend|\brefer|\bauthorized\b|\bsponsor|\blegally\b|\beligible\b|\bwilling\b|\bable to\b|\bwhy\b|\bwhen\b|\bwhere\b|\bprovide\b|\bif\b|\bknow\b|\bcurrent employer\b|\bpartner\b|\bcustomer\b|\bclients?\b|\bagreement\b|\bgovernment\b|\bnon|\bhow\b|\blike to\b|\bwant\b|\bcontact\b|\bapplied\b|\binterview|\brelated\b|\bspouse\b|\banyone\b|\bsomeone\b|\boffered\b|\bvendor\b|\bvolunteer|\bcapacity to\b|\bproduct|\bopportunity to\b|\bconsent\b|\backnowledge\b|\bmanage|\bus\b(?! before)(?<!with us|for us)/,
-      words: set('contingent worker any freelance retail corporate shifts performed services direct hire onsite vendor worked work working employed employee employees employment hired former formerly current previously previous ever before past now either directly contractor consultant intern temp temporary agency agencies through staffing subsidiary subsidiaries affiliate affiliates affiliated entity entities business unit companies parent sister part parttime fulltime capacity length history rehire including prior one acquired consulted consultant interned locations location'),
+      words: set('contingent worker any freelance retail corporate shifts performed services direct hire onsite vendor worked work working employed employee employees employment hired former formerly current previously previous ever before past now either directly contractor consultant intern temp temporary agency agencies through staffing subsidiary subsidiaries affiliate affiliates affiliated entity entities business unit companies parent sister part parttime fulltime capacity length history rehire including prior one other their existing acquired consulted consultant interned locations location'),
       read(q, me) {
         const only = /\b(currently|now|current)\b/.test(q.low) && !/\b(ever|previously|former|formerly|past|before|previous)\b/.test(q.low);
         if (q.named && me.worked !== 'never') return leave('It names other companies too.');
@@ -479,7 +524,7 @@ globalThis.applyQuestions = (() => {
     { topic: 'relatives', needs: 'relatives', here: true, names: true,
       core: /\bknow anyone\b|\b(relatives?|family members?|friends?|family|related to)\b/, need: /@co|\b(this|our|the) (company|organization|location)\b|\bwith us\b|\bhere\b|\bfor us\b/,
       not: /\bif\b|\bfull name\b|\blist\b|\bname of\b|\bgovernment\b|\bcustomer|\bhear\b|\bcommit|\bbusiness relationship\b|\brefer/,
-      words: set('persons whom names relative relatives family member members friend friends related someone anyone know work works working employed employee employees domestic partner partners spouse parent child sibling in-law household close personal relationship relationships romantic other one who former immediate affiliates affiliate subsidiaries subsidiary location'),
+      words: set('persons whom names relative relatives family member members friend friends related someone anyone know work works working employed employee employees domestic partner partners spouse parent child sibling in-law household close personal relationship relationships romantic other one who former immediate actively affiliates affiliate subsidiaries subsidiary location'),
       read(q, me) {
         if (me.relatives === 'no') return q.named && !(/@co/.test(q.low) && SISTER.test(q.low)) ? leave('It names another company.') : say('no');
         if (q.named || !/@co|\bcompany\b|\borganization\b|\bus\b/.test(q.low)) return leave('It names other companies or one location.');
@@ -499,7 +544,10 @@ globalThis.applyQuestions = (() => {
         const texts = q.options.map((option) => plainEnglish(option).toLowerCase());
         const whole = texts.flatMap((text, i) => text.replace(/\.com$/, '').trim() === want ? [i] : []);
         const hits = whole.length ? whole : texts.flatMap((text, i) => name.test(text) && !/\bnot\b|\bother than\b|\brecruiter\b|\bmessage\b|\bcompany post\b/.test(text) ? [i] : []);
-        if (hits.length || texts.some((text) => text.includes(want) || /job (board|site|search|aggregator)|third-party|career platform|search engine|online/.test(text))) return { pick: hits.length === 1 ? hits : null, okFollow: true };
+        if (hits.length || !BOARDS.test(want) && texts.some((text) => text.includes(want) || /job (board|site|search|aggregator)|third-party|career platform|search engine|online/.test(text))) return { pick: hits.length === 1 ? hits : null, okFollow: true };
+        // a job board that isn't on the list itself is their one "Job board", unless the list has another name for the same thing
+        const board = texts.flatMap((text, i) => /^(?:an? |other |online |internet |external )*job ?(?:board|site)s?\b/.test(text.trim()) ? [i] : []);
+        if (board.length === 1 && !hits.length && BOARDS.test(want) && !texts.some((text, i) => i !== board[0] && (text.includes(want) || /job (board|site|search|aggregator)|third-party|career platform|search engine|online|internet|\bweb\b|social media/.test(text)))) return { pick: board, okFollow: true };
         return leave('Your answer is not on their list.');   // "Other" is only right when nothing on the list says it in other words, and that we can't tell
       } },
     { topic: 'employed', needs: 'employed', core: /^(are you )?(currently |presently |now )?(employed|working)( now| currently| right now)? ?\??$|^do you (currently |now )?have a job( now)? ?\??$/, words: set('employed working right'),
@@ -509,8 +557,8 @@ globalThis.applyQuestions = (() => {
     { topic: 'noncompete', needs: 'noncompete',
       core: /\bnoncompete\b|\bnonsolicit\b|\brestrictive covenants?\b/, not: /\bwilling\b|\bagree to\b|\bif\b|\bexperience\b|\blitigat|\bwhat\b|\bdescribe\b/,
       words: set(`effect accepting offer prevents prohibits working prohibit non-disclosure includes noncompete nonsolicit nondisclosure confidentiality restrictive covenant covenants agreement agreements restriction restrictions similar other another bound subject signed under party active existing current former previous prior past employer employers third entered into
-        limit limits restrict prevent potentially ability work working would could affect prohibit duties performing perform employment post-employment obligation obligations contractual contract such might impact activities joining`),
-      read: (q, me) => /confidential|nondisclosure|post-employment|\bcontract\b/.test(q.low) && me.noncompete === 'none' && !/\bsimilar\b/.test(q.low) ? leave('It asks about more than a non-compete.') : me.noncompete === 'has' && /\bcurrent employer\b/.test(q.low) && !/\b(former|past|previous)\b/.test(q.low) ? leave('It asks about one employer.') : me.noncompete === 'has' && /\b(would|will|prevents?|prohibits?)\b/.test(q.low) ? leave('Only you know if yours gets in the way of this job.') : say(me.noncompete === 'has' ? 'yes' : 'no') },
+        limit limits restrict prevent potentially ability work working would could affect prohibit duties performing perform employment post-employment obligation obligations contractual contract such might impact activities joining contains covenants still including limited employment-related`),
+      read: (q, me) => /confidential|nondisclosure|post-employment|\bcontract\b/.test(q.low) && me.noncompete === 'none' && !/\bsimilar\b|\bthat (?:could|would|may|might) (?:potentially )?(?:limit|affect|restrict|prevent)\b/.test(q.low) ? leave('It asks about more than a non-compete.') : me.noncompete === 'has' && /\bcurrent employer\b/.test(q.low) && !/\b(former|past|previous)\b/.test(q.low) ? leave('It asks about one employer.') : me.noncompete === 'has' && /\b(would|will|prevents?|prohibits?)\b/.test(q.low) ? leave('Only you know if yours gets in the way of this job.') : say(me.noncompete === 'has' ? 'yes' : 'no') },
     { topic: 'clearance', needs: 'clearance',
       core: /\bclearances?\b/, not: /\bobtain|\beligib|\bwilling\b|\bpast\b|\bexplain\b|\bsale\b|\bcjis\b|\bif\b|\bheight\b|\bever\b|\bcustoms\b|\bpublic trust\b|\bdescribe\b/,
       words: set('security clearance clearances active secret top confidential level above higher usa government minimum ts sci ts/sci dod'),
@@ -605,10 +653,19 @@ globalThis.applyQuestions = (() => {
       words: set(`sms text texts message messages consent receive receiving agree opt opt-in permission give like updates about regarding related interview scheduling status application logistics recruiting recruitment purposes hiring process number phone mobile provided provide above during quick
         yes selecting select press reply stop cancel standard msg/data msg data rates message frequency varies apply help end unsubscribe out up order communications notifications use communicate step next steps via schedule send relation reminders reminder recruiter recruiters anytime opt-out opting replying want requests receipt`),
       read: (q, me) => q.options.length === 1 ? leave('You tick this yourself.') : say(me.sms) },
+    { topic: 'language', needs: 'languages',   // "Do you speak any languages other than English?"
+      core: /^(?:other than|besides|in addition to|aside from) english,? what (?:other )?languages? do you speak(?: fluently)?\??$|^(?:do you speak any|what|which) (?:other |additional )?languages? (?:do you speak )?(?:fluently )?(?:other than|besides|in addition to|aside from) (?:the )?english(?: language)?\??(?: (?:please )?list (?:them|it) below\.?)?(?: if not,? (?:please )?(?:type|enter|write) n\/a\.?)?$/,
+      words: set('english speak fluently languages language other than besides addition aside additional list below type enter write n if not'),
+      read(q, me) {
+        if (!Array.isArray(me.languages) || q.options.length) return leave(ASKED);
+        const fluent = /\bfluent/.test(q.low), other = me.languages.filter((each) => !/^english$/i.test(each.name) && (!fluent || /^(native|fluent)$/.test(each.level))).map((each) => each.name);
+        if (!other.length && me.languages.fluentOnly && !fluent) return leave('It does not say how well.');   // they told us what they speak fluently, not what they speak a little
+        return { text: other.length ? other.join(', ') : /\bn\/a\b/.test(q.low) ? 'N/A' : /^do you\b/.test(q.low) ? 'No' : 'None' };
+      } },
     { topic: 'language', needs: 'languages',
       core: new RegExp(`\\b(${LANGUAGES.join('|')})\\b|\\blanguages?\\b`), need: /\b(speak|fluent|fluently|language|languages|proficien\w*|bilingual|communicate|spoken|native)\b/,
       not: /\bprogramming\b|\bcoding\b|\bfirst language\b|\bother than\b|\blegal\b|\bcertif|\bteach|\btranslat|\bif\b|\blevel where\b|\bexperience\b|\byears\b|\bhow proficient\b|\bdocuments\b|\bin addition\b|\bquery\b|\bsign language\b|\bbesides\b|\blist\b/,
-      words: set(`${LANGUAGES.join(' ')} speak speaking read write written verbal spoken fluent fluently fluency language languages proficient proficiency level bilingual communicate communication professional professionally conversational both apply how mark rate native business oral requires advanced`),
+      words: set(`${LANGUAGES.join(' ')} speak speaking read write written verbal spoken fluent fluently fluency language languages proficient proficiency level bilingual communicate communication professional professionally conversational perform tasks safely effectively both apply how mark rate native business oral requires advanced`),
       read(q, me) {
         if (!Array.isArray(me.languages)) return leave(ASKED);
         const level = (name) => me.languages.find((each) => each.name.toLowerCase() === name)?.level || '', good = (name) => /^(native|fluent)$/.test(level(name));
@@ -654,10 +711,7 @@ globalThis.applyQuestions = (() => {
       words: new Set(),
       read(q, me) {
         if (!Array.isArray(me.skills)) return leave(ASKED);
-        const low = countWords(q.low).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ').trim();
-        const how = low.match(/^(?:please (?:indicate|select|tell us) )?how many (?:total )?years? (?:of )?(?:(.*?) )?(?:experience )?(?:do|have) you (?:have|had|worked|been)(?: (?:working|experience|professional|of|with|in|using|as|a|an))* ?(.*)$/);
-        const least = low.match(/^do you have (?:at least |a minimum of )?(\d+) ?(?:\+|or more|plus)? ?\+? ?(?:or more )?years? (?:of |in )?(.*)$/);
-        const topic = skillKey(how ? `${how[1] || ''} ${how[2] || ''}` : least ? least[2] : '');
+        const { how, least, topic } = yearsIn(q.low);
         const skill = topic && me.skills.find((each) => skillKey(each.name) === topic);
         if (!skill || (!how && !least)) return leave('Your skills do not have this one by this name.');
         if (least) return /\bexactly\b|\d ?- ?\d/.test(q.low) ? leave('It asks for a range.') : say(skill.years >= +least[1] ? 'yes' : 'no');
@@ -768,5 +822,5 @@ globalThis.applyQuestions = (() => {
     const text = plainEnglish(String(draft || '')), names = text.match(/(?<=[\p{L}\p{N},;:] )\p{Lu}[\p{L}\p{N}'&.-]*/gu) || [], counts = text.match(/\d[\d,.]*%?/g) || [];
     return [...new Set([...names, ...counts].flatMap((each) => wordsOf(each.toLowerCase().replace(/[.,]+$/, ''))))].filter((word) => word !== 'i' && !/^i'/.test(word) && !known.has(word));
   }
-  return { answer, classify, tidy, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
+  return { answer, classify, tidy, notices, yearsOf: (ask, company) => yearsIn(tidy(ask, company).low).topic, skillKey, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
 })();

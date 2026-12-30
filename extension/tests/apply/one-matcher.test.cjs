@@ -26,15 +26,20 @@ function same(got, key, item) {
   if (item.topic === 'pay') return digits(key) === digits(got.text) && /hour/.test(want) === /hour/.test(said);
   return want === said || want.includes(said) || said.includes(want) || want === 'none' && said === 'right away';
 }
-const rows = {}, wrong = [];
+const rows = {}, wrong = [], carried = [];
+// the third time: no settings at all, only what the same person said in the pop-up, each once and in one wording
+const ONCE = ['Are you at least 18 years of age?', 'What is your desired pay?', 'When are you available to start?', "Do you have a valid driver's license?", 'Do you have reliable transportation to and from work?', 'Are you able to work weekends?', 'Are you able to work nights?', 'Are you willing to work overtime?', 'Are you looking for full-time or part-time work?',
+  'What is your highest level of education?', 'Are you willing to relocate?', 'Are you able to lift 50 pounds?', 'Are you bound by a non-compete agreement?', 'Are you willing to travel for work?', 'Are you able to work on site?', 'May we contact your current employer?', 'Are you willing to undergo a background check?'];
+const spoken = ({ saved, at }) => ({ given: [...ONCE.map((ask) => ({ ask, answer: applyQuestions.answer({ ask, options: [], kind: 'text' }, saved, { ...at, country: 'US' }).text })), { ask: 'Are you legally authorized to work in the United States?', answer: { yes: 'Yes', no: 'No' }[saved.workUS] },
+  { ask: 'Will you now or in the future require sponsorship for employment visa status?', answer: { never: 'No', later: 'Yes', now: 'Yes' }[saved.sponsor] }].filter((each) => each.answer) });
 // twice: with the older switches, and with the setup's own words (never, later, now) for a job that is known to be in the US
-for (const [facts_, country] of [[factsOf, ''], [({ saved }) => ({ ...saved, texts: saved.sms }), 'US']]) for (const set of ['work', 'held', 'fresh', 'last', 'third', 'nasty']) for (const item of JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', set + '.json')))) people.forEach((person, who) => {
-  const { at } = person, got = say(applyAnswers.maker({ facts: facts_(person), here: at.here, company: at.company, country, state: at.state, city: at.city }), itemOf(item)), key = (item.fixed?.a || item.a)[who];
-  const row = rows[set] ||= { right: 0, empty: 0, left: 0, wrong: 0 };
+for (const [facts_, country, said] of [[factsOf, ''], [({ saved }) => ({ ...saved, texts: saved.sms }), 'US'], [() => ({}), 'US', spoken]]) for (const set of ['work', 'held', 'fresh', 'last', 'third', 'nasty']) for (const item of JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', set + '.json')))) people.forEach((person, who) => {
+  const { at } = person, got = say((said ? carried[who] ||= applyAnswers.maker({ ...said(person), here: at.here, company: at.company, country, state: at.state, city: at.city }) : applyAnswers.maker({ facts: facts_(person), here: at.here, company: at.company, country, state: at.state, city: at.city })), itemOf(item)), key = (item.fixed?.a || item.a)[who];
+  const row = rows[said ? set + ' said once' : set] ||= { right: 0, empty: 0, left: 0, wrong: 0 };
   if (country && got && key === null && /\b(countr(y|ies)|location|region|located|here)\b|\bTFD\b/i.test(item.q)) return;   // the key was written for a job whose country nobody knew
   const kind = got ? key !== null && same(got, key, item) ? 'right' : 'wrong' : key === null ? 'left' : 'empty';
   row[kind]++;
-  if (kind === 'wrong') wrong.push(`${set} ${item.id} ${item.topic} ${person.name} key ${JSON.stringify(key)} got ${JSON.stringify(got)} | ${item.q.slice(0, 200)} ${JSON.stringify((item.opts || []).slice(0, 6))}`);
+  if (kind === 'wrong') wrong.push(`${said ? set + ' said once' : set} ${item.id} ${item.topic} ${person.name} key ${JSON.stringify(key)} got ${JSON.stringify(got)} | ${item.q.slice(0, 200)} ${JSON.stringify((item.opts || []).slice(0, 6))}`);
 });
 console.table(rows);
 if (process.argv.includes('--wrong')) console.log(wrong.join('\n'));
@@ -53,7 +58,7 @@ for (const odd of [{ workUS: 'no', sponsor: 'now' }, { workUS: 'no', sponsor: 'n
 // written out, in whole sentences, and "never" against "today"
 const OPT = { workUS: 'yes', anyEmployer: 'any', sponsor: 'later', status: 'other' }, GREEN = { workUS: 'yes', anyEmployer: 'any', sponsor: 'never', status: 'resident' }, H1B = { workUS: 'yes', anyEmployer: 'one', sponsor: 'now', status: 'other' };
 t(one(LEGAL, { facts: GREEN }, { kind: 'text', options: undefined }) === 'Yes' && one(NEED, { facts: GREEN }, { kind: 'text', options: undefined }) === 'No', 'a box to write in gets the same word');
-t(one('Would you require any form of Sponsorship or Visa? If Yes, please elaborate below.', { facts: GREEN }, { kind: 'text', options: undefined }) === '', 'but not for a wording that is not checked');
+t(one('Would you require any form of Sponsorship or Visa? If Yes, please elaborate below.', { facts: OPT }, { kind: 'text', options: undefined }) === '', 'but not a yes that has to be explained');
 const FUTURE = 'Are you legally authorized to work in the United States without current or future employer sponsorship?', TODAY = 'Are you authorized to work in the United States without sponsorship?';
 t([OPT, H1B, GREEN].map((facts) => one(FUTURE, { facts })).join() === 'No,No,Yes' && one(TODAY, { facts: OPT }) === '', 'never needing a sponsor is another question than today');
 const ELIGIBLE = { options: ['I am eligible to work for any employer in the United States without sponsorship.', 'My current employer is sponsoring my visa.', 'I am not currently eligible and require sponsorship of a visa.'] };
@@ -93,6 +98,42 @@ t(one(NEED, { facts }, { options: ['Yes', 'No', 'No, but I will need it later'] 
 t(one('Were you referred by anyone? (optional)', { facts: { referred: 'no' } }, { others: true }) === 'No', 'the word "referred" does not make it somebody else\'s question');
 t(one('Have you ever worked for Harbor Co?', { here: { worked: 'never' } }) === 'No' && one('Have you ever worked for Harbor Co?', { facts: { worked: 'never' } }) === '', 'what changes with each company is only taken from this application');
 t(one('How did you hear about this job?', { here: { heard: 'Handshake' } }, { options: ['Indeed', 'LinkedIn', 'Other'] }) === '', '"Other" is never our guess');
+
+// ---- one answer in the pop-up, other wordings later ----
+const told = (pairs, ask, more = {}, how = {}) => one(ask, { given: Object.entries(pairs).map(([q, a]) => ({ ask: q, answer: a })), ...how }, more), BOX = { kind: 'text', options: undefined };
+const DUTY = 'Can you perform the essential functions of this job with or without reasonable accommodation?', LEFT = 'Have you ever been discharged or asked to resign from a job?', LIFT = 'Are you able to lift 50 pounds?', BOTH_ = 'Are you able to work weekends and holidays?';
+t(told({ [DUTY]: 'Yes' }, 'Are you able to perform the essential duties of the position for which you are applying, either with or without reasonable accommodations?') === 'Yes' && told({ [DUTY]: 'Yes' }, 'Are you able to perform the essential functions of this job without reasonable accommodation?') === '', 'essential functions: the same words round it, not "without"');
+t(told({ [LEFT]: 'No' }, 'Have you ever been involuntarily terminated, or asked to resign in lieu of termination?') === 'No' && told({ [LEFT]: 'Yes' }, 'Have you ever been involuntarily terminated, or asked to resign in lieu of termination?') === '', 'a No to both halves goes over, a Yes may be about one');
+t(told({ [LIFT]: 'Yes' }, 'Are you able to lift 25 lbs?') === 'Yes' && told({ [LIFT]: 'Yes' }, 'Are you able to lift 75 lbs?') === '' && told({ [LIFT]: 'No' }, 'Are you able to lift 75 lbs?') === 'No' && told({ [LIFT]: 'No' }, 'Are you able to lift 25 lbs?') === '', 'pounds: more is not known from less');
+t(told({ [BOTH_]: 'Yes' }, 'Can you work weekends?') === 'Yes' && told({ [BOTH_]: 'No' }, 'Can you work weekends?') === '' && told({ [BOTH_]: 'Yes' }, 'Are you willing to work nights?') === '', 'weekends and holidays: a No may be about one of them, and nights were never asked');
+t(told({ 'Are you willing to travel for work?': 'Yes' }, 'Can you travel if the job requires it?') === 'Yes' && told({ 'Are you willing to travel for work?': 'Yes' }, 'Are you willing to travel 50% of the time?') === '' && told({ 'Are you willing to travel for work?': 'No' }, 'Are you willing to travel 50% of the time?') === 'No', 'how much travel is still theirs to say');
+t(told({ 'Do you have any relatives or friends who work at this company?': 'No', 'Have you ever worked for this company before?': 'No', 'Were you referred by a current employee?': 'No' }, 'Do any of your relatives work for Harbor Co?') === '' && told({ 'Have you ever worked for this company before?': 'No' }, 'Have you previously been employed by Harbor Co?') === '', 'an answer about one company never goes to the next in other words');
+t(told({ 'Have you ever been convicted of a felony?': 'No' }, 'Have you ever been convicted of a crime?') === '' && told({ 'Do you agree to receive text messages about your application?': 'Yes' }, 'May we text you about your application?') === '', 'a record and consent are asked every time');
+t(told({ 'Do you hold a professional license? Give the state, number and expiry date.': 'No' }, 'Do you have a valid RN license for the state of VA?') === 'No' && told({ 'Do you hold a professional license?': 'No' }, 'Do you have a forklift license?') === '' && told({ 'Do you hold a professional license?': 'No' }, 'Are you willing to obtain an RN license?') === '', 'no professional license covers a nurse, not a forklift');
+t(told({ 'What languages do you speak fluently?': 'English' }, 'Do you speak any languages other than English?', BOX) === '' && told({ 'What languages do you speak fluently?': 'English and Spanish' }, 'Other than English, what other languages do you speak fluently?', BOX) === 'Spanish', 'fluent is not the same as a little');
+t(told({ 'What is your desired pay?': '$42 per hour' }, 'What is your desired hourly rate?', BOX) === '$42 per hour' && told({ 'What is your desired pay?': '$42 per hour' }, 'What is your desired annual salary?', BOX) === '', 'pay per hour is not turned into pay per year');
+t(told({ [LEGAL]: 'Yes', 'Will you now or in the future require sponsorship for employment visa status?': 'No' }, 'Are you authorized to work for any employer in the United States?') === 'Yes' && told({ [LEGAL]: 'Yes' }, 'Are you authorized to work for any employer in the United States?') === '', 'any employer: only with "never a sponsor"');
+
+// ---- more words round a work permit, and notices ----
+const CAN = { facts: GREEN }, CANNOT = { facts: { workUS: 'no', sponsor: 'now' } };
+t(one('Do you now or will you in the future require sponsorship to work in the U.S.?', CAN) === 'No' && one('Do you now or will you in the future require sponsorship to work in the U.S.?', { facts: OPT }) === 'Yes', 'now or will you in the future');
+t(one('If hired, can you provide proof that you are eligible to work in the U.S.?', CAN) === 'Yes' && one('If hired, can you provide proof that you are eligible to work in the U.S.?', CANNOT) === '' && one('If hired, can you provide proof of your U.S. citizenship?', CAN) === '', 'papers that show it, not citizenship');
+t(one('Are you authorized to work in the United States? (Proof of eligibility will be required upon hire.)', CAN) === 'Yes' && one('Are you authorized to work in this country?', CAN) === '' && one('Are you not authorized to work in the United States?', CAN) === '' && one('Are you authorized to work in the United States and do you need a visa?', CAN) === '', 'a notice is not part of the question. No country, turned round or two at once: ask');
+t(one('Are you at least 18 years of age? (If no, you will be required to provide a work permit.)', { facts: { age: '21plus' } }) === 'Yes' && one('Are you at least 18 years of age? (Answer no if you are under 21.)', { facts: { age: '18to20' } }) === '', 'an instruction is not a notice');
+t(one('Are you willing to undergo a background check, in accordance with local law?', { facts: { background: 'yes' } }) === 'Yes' && one('Are you willing to undergo a background check?', { facts: {} }) === '' && one('Will you consent to a background check?', { facts: { background: 'yes' } }) === '' && one('Do you authorize us to run a background check?', { facts: { background: 'yes' } }) === '', 'willing is answered when it was saved, consent never');
+
+// ---- a box that goes with a No ----
+const IF = 'If you were referred by a current employee, please enter their name', NEVER_ = { here: { referral: 'no', worked: 'never', relatives: 'no' } }, WHO = { ...BOX, required: true };
+t(one(IF, NEVER_, WHO) === 'N/A' && one(IF, NEVER_, BOX) === '' && one(IF, { here: { referral: 'yes' } }, WHO) === '' && one(IF, {}, WHO) === '', 'nobody referred them: N/A, only in a box that must be filled');
+const KIN = { ask: 'Do any of your relatives work for Harbor Co?', kind: 'own', options: YN, el: {}, section: '' }, THEN = { ask: 'If yes, please provide their name.', kind: 'text', required: true, el: {}, section: '' }, OTHER = { ask: 'Do you like dogs?', kind: 'own', options: YN, el: {}, section: '' };
+const after = (here, items) => applyAnswers.maker({ company: 'Harbor Co', country: 'US', here })(THEN, items)?.text || '';
+t(after({ relatives: 'no' }, [KIN, THEN]) === 'N/A' && after({ relatives: 'relative' }, [KIN, THEN]) === '' && after({ relatives: 'no' }, [KIN, OTHER, THEN]) === '', '"If yes" goes with the question right before it, and only when that is a No');
+
+// ---- what the resume shows is offered, never filled in ----
+const JOBS = { first: 'Ana', last: 'Vale', jobs: [{ title: 'Warehouse Associate', start: { month: 1, year: 2020 }, end: { month: 7, year: 2023 } }, { title: 'Cook', start: { month: 1, year: 2018 }, end: { month: 6, year: 2018 } }] }, paper = (ask, options) => applyAnswers.onPaper({ ask, kind: options ? 'own' : 'text', options }, JOBS, !!options);
+t(paper('How many years of warehouse experience do you have?') === '3' && paper('How many years of warehouse experience do you have?', ['0-1 years', '2-5 years', '6+ years']) === '2-5 years' && paper('What is your full legal name?') === 'Ana Vale', 'years from titles and dates, and the name');
+t(paper('How many years of forklift experience do you have?') === '' && paper('How many years of cook experience do you have?') === '' && paper('Do you have at least 5 years of warehouse experience?', YN) === '', 'what the resume does not show is never a 0 or a No');
+t(one('How many years of warehouse experience do you have?', {}, BOX) === '', 'and it is not an answer by itself');
 
 // ---- one door ----
 const read = (name) => fs.readFileSync(path.join(APPLY, name), 'utf8'), all = fs.readdirSync(APPLY).filter((name) => name.endsWith('.js')).concat(fs.readdirSync(APPLY + '/sites').map((name) => 'sites/' + name));

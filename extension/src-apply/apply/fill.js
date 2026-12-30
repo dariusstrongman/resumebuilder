@@ -48,9 +48,9 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['first', all('first name|given name|forename')],
     ['last', all('last name|family name|surname')],
     ['full', all('full name|name|first and last name|first & last name')],
-    ['email', all('e-?mail(?: address| id)?|personal e-?mail(?: address)?|contact e-?mail')],
+    ['email', all('(?:preferred )?e-?mail(?: address| id)?|personal e-?mail(?: address)?|contact e-?mail')],
     ['emailAgain', /^(confirm|re-?enter|repeat|verify)( your)? e-?mail( address)?$/i],
-    ['phone', all('(?:mobile |cell |tele|contact |primary |home )?phone(?: number| no)?|mobile(?: number)?|contact number')],
+    ['phone', all('(?:mobile |cell |tele|contact |primary |home )?phone(?: number| no)?|mobile(?: (?:number|telephone))?|contact number')],
     ['cityLine', all('(?:current )?location(?: city,? state| city)?|(?:current )?city,? (?:and |& |\\/ ?)?state(?: of residence)?|current city')],
     ['cityLine', /^what city or region are you currently (located|based|living) in$/i],
     ['cityLine', /^(where|what city( and state)?) (do|are) you (currently |presently )?(live|living|located|based|reside|residing)( in)?$/i],
@@ -891,7 +891,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       const search = list && !day && !twice && promises && isSearch(item);
       if (twice || list && !item.options.length && !search && !day || item.kind === 'choice' && item.all[0].type === 'checkbox' && !pair(item)) { stop(item, twice ? 'same question twice' : !item.options?.length ? 'choices not readable' : 'tick boxes'); continue; }   // one answer would not be enough, or we can't see the choices
       const plain = list ? item.options.map(norm).sort().join() : '';
-      asks.push({ ask: item.label, note: item.note || '', kind: day ? 'date' : search ? 'text' : plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0, ...(byPage ? { now: standing(item) } : {}) });
+      const shown = promises && !byPage && !day && !search ? globalThis.applyAnswers?.onPaper(item, me, list) : '';
+      asks.push({ ask: item.label, note: item.note || '', kind: day ? 'date' : search ? 'text' : plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0, ...(byPage ? { now: standing(item) } : shown ? { paper: shown } : {}) });
     }
     for (const label of unread(form, items)) stop({ label, kind: 'unread' }, 'control we do not read');
     return { asks, agrees, stops: stops.filter(Boolean), why };
