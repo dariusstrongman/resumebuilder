@@ -69,15 +69,33 @@ function saveDraft() {
   }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
 }
 
+// BESIDE_ITS_FIELD (12-29): a message about the resume or the posting stands on top of that box, the rest beside the pay button.
+function paneError(pane, message, paste, focus) {
+  let host = pane.querySelector('.pane-fail');
+  if (!host) {
+    if (!message) return;
+    host = document.createElement('div');
+    host.className = 'pane-fail';
+    pane.querySelector('.pane-heading').after(host);
+  }
+  const act = paste && !pane.querySelector('[data-cv-swap]')?.getClientRects().length ? () => { setError(''); paste(); } : undefined;
+  window.ATSFail.show(host, message ? window.ATSFail.read(message, { paste: !!act }) : null, { paste: act }, { slim: true, focus });
+}
 function setError(message, field, paste) {
   errorField?.removeAttribute('aria-invalid');
-  errorField = field;
-  if (field) {
+  errorField = null;
+  const [resumePane, postingPane] = form.querySelectorAll('.workspace-pane');
+  const pane = message && (paste ? resumePane : field?.closest('.workspace-pane'));
+  // on a phone the button and the box are far apart, so the page goes to the message; on a wide screen the cursor goes into the box
+  const far = innerWidth <= 820;
+  for (const each of [resumePane, postingPane]) paneError(each, each === pane ? message : '', paste, far);
+  window.showTailorError(form, pane ? '' : message, paste, { focus: !field || far });
+  if (!field || !message) return;
+  if (field.matches('textarea, input')) {
+    errorField = field;
     field.setAttribute('aria-invalid', 'true');
-    field.focus();
   }
-  // beside the field on a wide screen; on a phone the field and the message are far apart, so the message is shown and read first
-  window.showTailorError(form, message, paste, { focus: !field || innerWidth <= 820 });
+  if (!far || !pane) field.focus();
 }
 
 // MAIN_ACTION_REACHABLE: keep the same submit button above the on-screen keyboard.
@@ -336,7 +354,9 @@ form.addEventListener('submit', async (event) => {
   if (busy || window.promoChecking) return;
   if (!editor.hidden && !saveText()) return;
   if (!text) {
-    setError('Upload your resume or paste its text.', select('[data-cv-swap]'), () => pasteInstead());
+    setError('Upload your resume or paste its text.', select('[data-file-label]'), () => pasteInstead());
+    // the posting is missing too: say both at once, each on its own box
+    if (window.getResumeMode() === 'tailor' && !job.value.trim()) paneError(job.closest('.workspace-pane'), 'Paste the full job posting (at least 50 characters).', null, false);
     return;
   }
   const mode = window.getResumeMode();

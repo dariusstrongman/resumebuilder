@@ -592,9 +592,9 @@ function graderNote(error, paste) {
     ATSFail.show(host, error ? ATSFail.read(error, { free: true, paste: !!paste }) : null, { paste: paste, retry: function() { graderNote(''); gradeResume(); } });
     if (error) host.style.marginTop = '12px';
 }
-// They pasted a job posting: say so, keep what they typed, show no score.
+// Not a resume: say what it looks like when we know, keep what they typed, show no score.
 function showGraderRefusal(data) {
-    graderNote('That looks like a job posting, not a resume.');
+    graderNote(/job|posting/i.test(String(data.not_resume)) ? 'That looks like a job posting, not a resume.' : 'That does not look like a resume.');
     document.getElementById('graderInput').style.display = 'block';
     resetGraderBtn();
     track('grader_not_resume', { kind: displayText(data.not_resume) });

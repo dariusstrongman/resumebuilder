@@ -597,6 +597,8 @@ select { cursor: pointer; }
 .go__slot { position: relative; min-height: 66px; margin-top: 6px; }
 .go__slot .go__advice { margin: 0; }
 .go__slot:has(> .fail:not([hidden])) .go__advice { visibility: hidden; }
+.workspace-pane > .pane-fail { flex: none; padding-left: 18px; border-radius: 0; background: #fff6e3; }
+.workspace-pane > .pane-fail:focus { outline: 0; }
 .go__slot > .fail { position: absolute; inset: 0 0 auto; }
 .go__addons + .go__row { margin-top: 8px; }
 @container (max-width: 270px) { .go__slot { min-height: 84px; } }
