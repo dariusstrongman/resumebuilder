@@ -100,6 +100,7 @@
             <div id="downloadBtns" class="success-buttons"></div>
             <section id="dealOffer" hidden></section>
             <div id="preview" class="success-preview"></div>
+            <section id="nextJob" aria-labelledby="nextJobTitle" hidden></section>
 
             <!-- Pro upsell: shown to everyone post-purchase. Highest-intent moment in the funnel. -->
             <div class="success-upsell" id="successUpsell">
@@ -191,7 +192,7 @@
 <script src="/auth-config.js"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script><script src="/assets/gap-report.js?v=20261230a"></script><script src="/assets/edit-link.js"></script>
 <script src="/assets/friendly-error.js?v=20261230a"></script>
-<script src="/assets/sell.js?v=20261230a"></script>
+<script src="/assets/sell.js?v=20261230a"></script><script src="/assets/next-job.js?v=20261230a"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script>
 (function() {
@@ -444,6 +445,11 @@
             if (!isPromo) banner.querySelector('.pack-banner__label').textContent = 'Your code for the next ones';
             banner.style.display = 'inline-flex';
         }
+
+        // NEXT_JOB: their own resume from this tab, else the finished one; a clean up has no posting, so the plain button stays there
+        if (resumeTool !== 'cleanup' && window.ATSNextJob && ATSNextJob.mount(document.getElementById('nextJob'), {
+            resume: (typed && typed.resume) || data.resume_text, email: data.email, pages: typed && typed.pages, code: data.pack_code, left: data.pack_uses_remaining
+        })) document.querySelector('#success .success-footer-cta').hidden = true;
 
         if (!isPromo && fetchBody?.mode === 'fulfill') {
             window.ATSAnalytics?.trackPurchase(sessionId, resumeTool,
