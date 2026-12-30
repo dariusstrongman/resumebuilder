@@ -159,7 +159,23 @@ def person(br, w):
     t = Tab(br, w, 1, "pro"); t.fill("/tailor/"); t.press(); t.wait("()=>document.querySelector('.tailor-progress[data-done]')"); t.go("/tailor/"); t.g.evaluate("()=>{const b=[...document.querySelectorAll('button,a')].find(e=>/^Sign out$/i.test(e.textContent.trim()));b.click()}"); t.g.wait_for_timeout(1500); left = t.g.evaluate("Object.keys(sessionStorage).filter(k=>/tailor|workspace|Promo|keep/i.test(k)&&/resume|Pat|OSEI|Danielle|MARIA/i.test(sessionStorage[k]))"); t.go("/tailor/"); ok("Sign out clears the resumes this tab held", left == [] and "Your last resume" not in t.g.inner_text("body"), left); t.ctx.close()
 
 
-CASES = dict(refresh=refresh, extras=extras, offline=offline, files=files, latecard=latecard, plan=plan, again=again, person=person)
+def tabs(br, w):
+    t = Tab(br, w); t.answer = lambda b, n: "hold"; g2 = t.ctx.new_page(); g1 = t.g
+    for g, who in ((g1, "Ann"), (g2, "Ben")):
+        g.goto(B + "/tailor/"); g.wait_for_timeout(900); g.click("[data-cv-swap]"); g.fill("#go-cv", DONE["resume_text"] + "\nOWNER " + who); g.click("[data-save-text]"); g.fill("#go-job", JOB); g.fill("#userEmail", who.lower() + "@example.com")
+    for g in (g1, g2): g.evaluate("document.querySelector('[data-main-action]').click()")
+    for _ in range(40):
+        if t.orders() >= 2: break
+        g1.wait_for_timeout(250)
+    seen = sorted((b["user_email"], "OWNER Ann" in b["resume"], "OWNER Ben" in b["resume"]) for b in t.sent if b.get("mode") == "tailor"); ok("two tabs order at once: each sends its own resume and email", seen == [("ann@example.com", True, False), ("ben@example.com", False, True)], seen); t.ctx.close()
+
+
+def words(br, w):
+    t = Tab(br, w, 1, "slow"); t.fill("/tailor/"); t.press(); t.g.wait_for_timeout(1300); said = t.g.locator("[data-main-action]").inner_text(); ok("slow plan answer: the button says it checks the plan", "Checking your plan" in said, said); t.ctx.close()
+    t = Tab(br, w); t.fill("/tailor/", code=True); t.press(); t.wait("()=>document.querySelector('.tailor-progress[data-done]')"); t.g.wait_for_timeout(900); ok("finished code order: names the spam folder", "spam folder" in t.says(), t.says()); t.ctx.close()
+
+
+CASES = dict(tabs=tabs, words=words, refresh=refresh, extras=extras, offline=offline, files=files, latecard=latecard, plan=plan, again=again, person=person)
 with sync_playwright() as pw:
     for engine in A.engines.split(","):
         br = getattr(pw, engine).launch()

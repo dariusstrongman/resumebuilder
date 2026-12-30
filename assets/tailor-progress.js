@@ -136,7 +136,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
     window.ATSPageAdvice?.choice.done();
     const to = [result.email, email].find((value) => typeof value === 'string' && value.trim())?.trim();
     // FILES_FIRST: the files are here, so the buttons are too. The picture of the pages follows when it is drawn.
-    const where = to ? 'Files sent to ' + to + '.' : 'Download your files below.';
+    const where = to ? 'Files sent to ' + to + '. Not there? Check your spam folder.' : 'Download your files below.';
     title.textContent = 'Your resume is ready';
     say(where);
     dialog.dataset.done = '';
@@ -202,7 +202,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (paste) acts.paste = paste;
       if (ticket) acts.check = async (button) => {
         button.textContent = 'Checking…';
-        const { checkOrder } = await import('./tailor-flow.js?v=20261229s');
+        const { checkOrder } = await import('./tailor-flow.js?v=20261230a');
         const answer = await checkOrder(ticket);
         if (answer?.resume_text) { window.showTailorFailure(form, null); this.done(answer); } else this.fail(form, answer, paste);
       };
