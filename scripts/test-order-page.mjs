@@ -29,7 +29,7 @@ const page = readFileSync(join(ROOT, 'order.html'), 'utf8').replace(/\r\n/g, '\n
   for (const f of ['sitemap.xml', 'sitemap-pages.xml', 'sitemap_index.xml', 'llms.txt', 'llms-full.txt', 'feed.xml', 'scripts/page_dates.json']) ok('not in ' + f, !readFileSync(join(ROOT, f), 'utf8').includes('order.html'));
   const said = page.replace(/<!--[\s\S]*?-->|<(script|style)[\s\S]*?<\/\1>/g, '') + readFileSync(join(ROOT, 'assets/order.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
   ok('no em dash in the words', !said.includes('\u2014'));
-  const tailor = readFileSync(join(ROOT, 'tailor/index.html'), 'utf8'), cut = (t, a, b) => t.slice(t.indexOf(a), t.indexOf(b));
+  const tailor = readFileSync(join(ROOT, 'tailor/index.html'), 'utf8').replace(/\r\n/g, '\n'), cut = (t, a, b) => t.slice(t.indexOf(a), t.indexOf(b));
   ok('the shared header and footer, unchanged', cut(page, '<!-- ats-menubar:start', '<!-- ats-menubar:end') === cut(tailor, '<!-- ats-menubar:start', '<!-- ats-menubar:end') && cut(page, '<footer', '</footer>') === cut(tailor, '<footer', '</footer>'));
 }
 
