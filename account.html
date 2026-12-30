@@ -21,11 +21,11 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/brand/logo-light.svg" as="image" fetchpriority="high">
     <link rel="stylesheet" href="/assets/ats-tokens.css">
-    <link rel="stylesheet" href="/assets/dash.css?v=20261230s">
+    <link rel="stylesheet" href="/assets/dash.css?v=20261230t">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=20261230s">
-    <link rel="stylesheet" href="/assets/job-match.css?v=20261230s">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230s">
+    <link rel="stylesheet" href="/assets/account.css?v=20261230t">
+    <link rel="stylesheet" href="/assets/job-match.css?v=20261230t">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230t">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
@@ -414,9 +414,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230a"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
-<script src="/assets/saved-resumes.js?v=20261230s"></script>
-<script src="/assets/jobs.js?v=20261230s"></script>
-<script src="/assets/jobs-page.js?v=20261230s"></script>
+<script src="/assets/saved-resumes.js?v=20261230t"></script>
+<script src="/assets/jobs.js?v=20261230t"></script>
+<script src="/assets/jobs-page.js?v=20261230t"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script>
 <script src="auth-config.js"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -433,17 +433,19 @@
     // The API section's address is ?view=api: sign-in and email links use the #hash for themselves. On the page it becomes the API part of Settings.
     var viewParams = new URLSearchParams(window.location.search);
     var wantsApi = window.location.hash === '#api' || viewParams.get('view') === 'api';
+    var wantsCancel = viewParams.get('view') === 'cancel';   // the link in the yearly renewal notice: straight to the cancel step
     if (!user && userRes && userRes.error && userRes.error.name === 'AuthRetryableFetchError') {  // no connection is not "signed out"
         clearTimeout(window.ATSDashSlow);
         document.getElementById('dashboard').classList.add('is-stuck');
         return;
     }
     if (!user) {
-        window.location.href = '/login.html' + (wantsApi ? '?next=' + encodeURIComponent('/account.html?view=api') : '');
+        window.location.href = '/login.html' + (wantsApi || wantsCancel ? '?next=' + encodeURIComponent('/account.html?view=' + (wantsApi ? 'api' : 'cancel')) : '');
         return;
     }
     var apiPaid = wantsApi && viewParams.get('paid') === '1';
     if (viewParams.get('view') === 'api') window.history.replaceState({}, '', '/account.html#api');
+    else if (wantsCancel) window.history.replaceState({}, '', '/account.html#plan');
 
     window.__atsAuthUser = user;
     document.dispatchEvent(new CustomEvent('resumego:auth-ready', { detail: { user: user } }));
@@ -469,7 +471,7 @@
             if (part.open && window.ATSDashTabs.name() === 'settings') { window.ATSAccountApi.open(sb, { paid: apiPaid }); apiPaid = false; }
             else window.ATSAccountApi.close();
         }
-        function land() { if (location.hash !== '#api') return; if (!part.open) part.open = true; requestAnimationFrame(function() { part.scrollIntoView({ block: 'start', behavior: 'instant' }); }); }
+        function land() { if (location.hash !== '#api') return; if (!part.open) part.open = true; requestAnimationFrame(function() { part.scrollIntoView({ block: 'start', behavior: 'instant' }); var at = window.scrollY; setTimeout(function() { if (location.hash === '#api' && Math.abs(window.scrollY - at) < 2) part.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 150); }); }
         part.addEventListener('toggle', sync);
         document.addEventListener('atshack:tab', sync);
         window.addEventListener('hashchange', land);
@@ -917,14 +919,14 @@
         startPlanCheckout(c ? c.value : 'pro_monthly', this);
     });
 
-    async function openPortal(btn) {
+    async function openPortal(btn, flow) {
         var lab = btn.querySelector('.submit-btn__label') || btn, orig = lab.textContent;
         btn.disabled = true; lab.textContent = 'Loading…';
         try {
             var r2 = await fetch(WEBHOOK, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'customer_portal', user_id: user.id, site_url: window.location.origin, access_token: await packToken() })
+                body: JSON.stringify({ mode: 'customer_portal', flow: flow, user_id: user.id, site_url: window.location.origin, access_token: await packToken() })
             });
             var d2 = await r2.json();
             if (d2.portal_url) { window.location.href = d2.portal_url; return; }
@@ -960,6 +962,7 @@
     planCta.addEventListener('click', function() {
         if (planCta.dataset.action === 'manage') openPortal(planCta); else openPlan(planCta);
     });
+    if (wantsCancel && isPro && !sub.cancel_at_period_end) openPortal(planCta, 'cancel');
     document.getElementById('settingsClaimForm').addEventListener('submit', async function(ev) {
         ev.preventDefault();
         var btn = document.getElementById('claimPackBtn'), msg = document.getElementById('claimMsg'), code = (document.getElementById('claimCode').value || '').trim();
@@ -1052,7 +1055,7 @@
         document.getElementById('packCreditsView').hidden = !hasPack;
         // plan card
         document.getElementById('planValue').textContent = isPro ? 'Pro' : (hasPack ? packName : 'Free');
-        document.getElementById('planDetail').textContent = isPro ? price + (renew ? ' · Renews ' + renew : '')
+        document.getElementById('planDetail').textContent = isPro ? price + (renew ? (sub.cancel_at_period_end ? ' · Ends ' : ' · Renews ') + renew : '')
             : (hasPack ? 'Pay as you go with a 10-pack code' : 'Pay as you go · $1 per tailoring');
         planCta.textContent = isPro ? 'Manage subscription' : 'Upgrade to Pro';
         planCta.classList.toggle('account-card__cta--quiet', isPro || hasPack);
@@ -1282,7 +1285,7 @@
         function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
         var state = null; try { state = await ask({ action: 'status' }); } catch (e) {}
         if (!state || !state.ok ? !was : !state.on) return on(false);        // a visit without an answer keeps the tab only for someone who had it: the tab then says what failed
-        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230s'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230s'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
+        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230t'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230t'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
             host: document.getElementById('feedView'), ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
             text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, files: getFiles, names: function(d) { return ATSFileNames.forOrder(d); },
