@@ -18,8 +18,8 @@ create table if not exists public.job_feed_places (
 );
 create index if not exists job_feed_places_name on public.job_feed_places (lower(name) text_pattern_ops);
 
--- One open job. "needs" holds only the lines the match reads (what the posting asks for). It is for our own counting: the page never gets it as
--- text to read, it gets our short labels and the link to the employer's posting.
+-- One open job. "needs" is our own short list of what it asks for; the match counts that. "lines" are the posting's requirement lines, handed over only
+-- when a person presses Tailor; the page never shows them, it links to the employer's posting.
 create table if not exists public.job_feed_jobs (
   id bigint primary key,                   -- 52 bits of the hash of the source's own id: the same job keeps its number from day to day
   mark int not null,                       -- hash of the row, so the daily load only sends what changed
@@ -30,7 +30,7 @@ create table if not exists public.job_feed_jobs (
   system text not null default '',         -- the hiring system: greenhouse, workday, ...
   url text not null check (url ~ '^https://'),
   posted date,                             -- null: the employer gives no date
-  needs text not null default '',
+  needs text not null default '', lines text not null default '',
   closed_at timestamptz, checked_at timestamptz      -- what we saw when a person opened it
 );
 create index if not exists job_feed_jobs_words on public.job_feed_jobs using gin (to_tsvector('english', title));
@@ -110,11 +110,11 @@ end $$;
 create or replace function public.job_feed_pool(p_user uuid, p_max int) returns jsonb language sql stable set search_path = public as $$
   with f as materialized (select * from job_feed_fit(p_user))
   select jsonb_build_object('total', (select count(*) from f),
-    'jobs', coalesce((select jsonb_agg(to_jsonb(j) order by f.posted desc nulls last, f.id)
+    'jobs', coalesce((select jsonb_agg(to_jsonb(j) - 'lines' order by f.posted desc nulls last, f.id)
       from (select * from f order by posted desc nulls last, id limit p_max) f join job_feed_jobs j on j.id = f.id), '[]'))
 $$;
 create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
-  select coalesce(jsonb_agg(to_jsonb(j) || jsonb_build_object('fits', exists (select 1 from job_feed_fit(p_user) f where f.id = j.id)) order by j.posted desc nulls last, j.id), '[]')
+  select coalesce(jsonb_agg(to_jsonb(j) - 'lines' || jsonb_build_object('fits', exists (select 1 from job_feed_fit(p_user) f where f.id = j.id)) order by j.posted desc nulls last, j.id), '[]')
   from job_feed_jobs j where j.id = any (p_ids)
 $$;
 create or replace function public.job_feed_job(p_id bigint) returns jsonb language sql stable set search_path = public as $$
@@ -182,11 +182,11 @@ create or replace function public.job_feed_marks(p_after bigint, p_max int) retu
 $$;
 create or replace function public.job_feed_put(p jsonb) returns int language sql set search_path = public as $$
   with x as (
-    insert into job_feed_jobs (id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs)
-    select id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs
-    from jsonb_to_recordset(p) as r(id bigint, mark int, title text, company text, city text, state text, lat real, lon real, remote boolean, pay_min real, pay_max real, pay_unit text, family text, system text, url text, posted date, needs text)
+    insert into job_feed_jobs (id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs, lines)
+    select id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, coalesce(needs, ''), coalesce(lines, '')
+    from jsonb_to_recordset(p) as r(id bigint, mark int, title text, company text, city text, state text, lat real, lon real, remote boolean, pay_min real, pay_max real, pay_unit text, family text, system text, url text, posted date, needs text, lines text)
     on conflict (id) do update set mark = excluded.mark, title = excluded.title, company = excluded.company, city = excluded.city, state = excluded.state, lat = excluded.lat, lon = excluded.lon, remote = excluded.remote,
-      pay_min = excluded.pay_min, pay_max = excluded.pay_max, pay_unit = excluded.pay_unit, family = excluded.family, system = excluded.system, url = excluded.url, posted = excluded.posted, needs = excluded.needs
+      pay_min = excluded.pay_min, pay_max = excluded.pay_max, pay_unit = excluded.pay_unit, family = excluded.family, system = excluded.system, url = excluded.url, posted = excluded.posted, needs = excluded.needs, lines = excluded.lines
     returning 1) select count(*)::int from x
 $$;
 create or replace function public.job_feed_drop(p_ids bigint[]) returns int language sql set search_path = public as $$

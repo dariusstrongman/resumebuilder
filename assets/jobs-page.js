@@ -5,7 +5,7 @@
  *
  * ATSJobsPage.mount(o): o = { store, open: may this person use the tracker, trouble: '' | 'plan' | 'jobs', pro, profile(), resumes(), lastResume(),
  *   text(id) -> the words of a saved resume or '', hasLetter(id), letter(id), nameOf(r), price() -> '' | ', $1' | ', 1 credit', cost() a line,
- *   tailor({ job, posting, resume }), show(id) opens a resume, download(id, format), edit(id), plan(), fmtDate, say(text, actions), steps() }
+ *   files(id) -> Promise of a resume's made files, tailor({ job, posting, resume }), show(id) opens a resume, download(id, format), edit(id), plan(), fmtDate, say(text, actions), steps() }
  * All stored text is set as text, never as HTML. */
 (function (root) {
   'use strict';
@@ -187,8 +187,11 @@
     function hold(b, f) { if (b.getAttribute('aria-disabled')) return; b.setAttribute('aria-disabled', 'true'); Promise.resolve(f()).then(end, end); function end() { b.removeAttribute('aria-disabled'); } }
     function matchJob(j) {      // what the match and the job's page are given
       var t = j.resumeId ? o.text(j.resumeId) : '', r = j.resumeId && o.resumes().filter(function (x) { return x.id === j.resumeId; })[0];
-      return Object.assign({}, j, { resume: r ? { id: r.id, title: o.nameOf(r).main, created_at: r.created_at, text: t } : null, letter: r && o.hasLetter(r.id) ? { text: o.letter(r.id) || '' } : null });
+      return Object.assign({}, j, { resume: r ? { id: r.id, title: o.nameOf(r).main, created_at: r.created_at, text: t, pdf: pdfs[r.id] && pdfs[r.id].resume_pdf_base64 } : null, letter: r && o.hasLetter(r.id) ? { text: o.letter(r.id) || '', pdf: pdfs[r.id] && pdfs[r.id].cover_pdf_base64 } : null });
     }
+    // the real pages of the resume, the same file the download gives. Until they are here, and when they cannot come, the page shows the words.
+    var pdfs = {};
+    function pages(rid) { if (!rid || pdfs[rid] || !o.files) return; o.files(rid).then(function (d) { pdfs[rid] = d; refreshJob(); }, function () {}); }
     function latest() { var r = o.lastResume(); return r ? o.text(r.id) : ''; }
     function drawMatch(r, j) {
       if (j.posting.trim().length < 100) { if (r.box) { r.box.destroy(); r.box = null; } if (r.match.dataset.none !== j.stage) { r.match.dataset.none = j.stage; r.match.replaceChildren(el('span', 'jr__nomatch', j.stage === 'closed' ? '' : 'Add the posting to see your match')); } return; }
@@ -292,6 +295,7 @@
       var m = el('div', 'jp__card'), em = el('div', 'jp__card'); jobHost.querySelector('[data-job-match]').append(m); jobHost.querySelector('[data-job-emails]').append(em);
       blocks = { match: root.ATSJobMatch.mount(m, matchJob(j), { resumeText: latest(), onPosting: function (text, job) { return store.save(job.id, { posting: text }); } }),
         emails: root.ATSJobEmails.mount(em, matchJob(j), { name: o.profile().display_name || '', plan: o.pro ? 'pro' : 'free', upgrade: o.plan }), mail: em };
+      pages(j.resumeId);
       if (email) { em.scrollIntoView({ block: 'start', behavior: 'instant' }); var h = em.querySelector('.je-h'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
     }
     function saveFrom(id, patch) {
@@ -308,7 +312,7 @@
       if (came) history.back(); else { history.replaceState({}, '', location.pathname + location.search); route(); }
     }
     $('jobGoneBack').addEventListener('click', back);
-    function refreshJob() { if (!page) return; var j = store.get(openId); if (!j) { if (!jobHost.querySelector('.jp__sure:not([hidden])')) back(); return; } j = matchJob(j); page.update(j); blocks.match.update(j, { resumeText: latest() }); blocks.emails.update(j); }
+    function refreshJob() { if (!page) return; var j = store.get(openId); if (!j) { if (!jobHost.querySelector('.jp__sure:not([hidden])')) back(); return; } pages(j.resumeId); j = matchJob(j); page.update(j); blocks.match.update(j, { resumeText: latest() }); blocks.emails.update(j); }
     var wantEmail = false;
     document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#job/"]'); if (a) wantEmail = !!a.dataset.email; }, true);
     function route() {

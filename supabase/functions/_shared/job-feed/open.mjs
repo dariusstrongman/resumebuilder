@@ -18,7 +18,7 @@ function feed(u) {
 /** Only a named https site on its usual port: never an address inside a network. */
 export function outside(v) { try { const u = new URL(v); return u.protocol === 'https:' && !u.port && !u.username && /\.[a-z]{2,}$/i.test(u.hostname) && !/\.(local|internal|localhost|lan|home|arpa)$/i.test(u.hostname) ? u : null; } catch { return null; } }
 
-export async function stillOpen(url, get = fetch, ms = 4500) {
+export async function stillOpen(url, title = '', get = fetch, ms = 4500) {
   let u = outside(url); if (!u) return 'unknown';
   const f = feed(u), stop = AbortSignal.timeout(ms);
   try {
@@ -39,7 +39,9 @@ export async function stillOpen(url, get = fetch, ms = 4500) {
       reader.cancel().catch(() => {});
       const seen = page.replace(/<(script|style|noscript|template)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
       if (/"@type"\s*:\s*"JobPosting"/.test(page)) return 'open';
-      return GONE.test(seen) && seen.length < 20000 ? 'closed' : seen.length > 400 ? 'open' : 'unknown';   // a page drawn by script tells us nothing
+      if (GONE.test(seen) && seen.length < 20000) return 'closed';
+      const w = (v) => v.toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim();
+      return seen.length > 400 && title && w(page.replace(/<[^>]+>/g, ' ')).includes(w(title)) ? 'open' : 'unknown';   // open only when the page names the job; a page drawn by script tells us nothing
     }
     return 'unknown';
   } catch { return 'unknown'; }

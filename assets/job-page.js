@@ -221,10 +221,10 @@
     function paperCard(kind, name, pre) {
       var box = el('section', 'jp__card jp__paper jp__paper--' + kind), head = el('div', 'jp__paperhead'), h = el('h2', 'jp__h', name), sub = el('p', 'jp__sub'), acts = el('div', 'jp__acts'), note = el('p', 'jp__note');
       var pdf = button('btn ' + (pre ? 'btn--out' : 'btn--main') + ' jp__small', 'Download PDF', 'down'), word = button('btn btn--out jp__small', 'Word', 'file'), edit = button('btn btn--out jp__small', 'Edit', 'pen');
-      var desk = el('div', 'jp__desk is-cut'), sheet = el('div', 'jp__sheet'), hint = el('p', 'jp__hint', 'These are the words. The PDF has the final layout.'), more = button('jp__more', pre ? 'Show the whole letter' : 'Show the whole resume', 'fold'), last = null, what = pre ? 'cover letter' : 'resume';
+      var desk = el('div', 'jp__desk is-cut'), sheet = el('div', 'jp__sheet'), more = button('jp__more', pre ? 'Show the whole letter' : 'Show the whole resume', 'fold'), last = null, what = pre ? 'cover letter' : 'resume';
       word.setAttribute('aria-label', 'Word, ' + what); edit.setAttribute('aria-label', 'Edit, ' + what); edit.hidden = !!pre && o.editLetter === false; pdf.setAttribute('aria-label', 'Download PDF, ' + what);
       desk.id = id + kind; more.setAttribute('aria-controls', desk.id); more.setAttribute('aria-expanded', 'false'); note.setAttribute('role', 'status');
-      var ht = el('div'); ht.append(h, sub); acts.append(pdf, word, edit); head.append(ht, acts); desk.append(hint, sheet, more); box.append(head, note, desk);
+      var ht = el('div'); ht.append(h, sub); acts.append(pdf, word, edit); head.append(ht, acts); desk.append(sheet, more); box.append(head, note, desk);
       [[pdf, 'pdf'], [word, 'word'], [edit, 'edit']].forEach(function (x) { on(x[0], 'click', function () { act(x[0], note, function () { return o.openResume(job.resume ? job.resume.id : null, pre + x[1]); }); }); });
       on(more, 'click', function () { var cut = desk.classList.toggle('is-cut'); more.setAttribute('aria-expanded', String(!cut)); set(more.lastChild, cut ? 'Show the whole ' + (pre ? 'letter' : 'resume') : 'Show less'); if (cut) box.scrollIntoView({ block: 'nearest' }); fit(); });
       function fit() { desk.classList.toggle('is-short', desk.classList.contains('is-cut') && sheet.offsetTop + sheet.offsetHeight < desk.clientHeight - 10); }
@@ -234,7 +234,7 @@
         var made = moment(d.created_at), text = words(d.text), key = text + '\u0000' + (d.pdf || '');
         set(sub, [words(d.title), made ? 'Made ' + say(made) : ''].filter(Boolean).join(' \u00b7 ')); sub.hidden = !sub.textContent;
         if (key === last) return; last = key;
-        desk.hidden = !text && !d.pdf; hint.hidden = !!d.pdf;
+        desk.hidden = !text && !d.pdf; desk.classList.toggle('is-words', !d.pdf);
         if (d.pdf) root.ATSPaper.pages(sheet, { pdf: d.pdf, text: text, label: name }).then(function (r) { if (!r.ok && text && !gone && last === key) onPaper(sheet, text, !!pre); fit(); });
         else if (text) onPaper(sheet, text, !!pre);
       } };

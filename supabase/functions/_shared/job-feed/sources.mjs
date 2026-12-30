@@ -1,7 +1,9 @@
 // sources.mjs (12-30): every job source ends in ONE shape, so another source is one more adapter here and nothing else changes.
-//   { id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs }  + keys (only for finding copies)
+//   { id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs, lines }  + keys (only for finding copies)
 // Source today: the free daily Stapply dataset (CC0 for their part; the posting text belongs to the employers, so only the lines the match reads
-// are kept, for our own counting, and never shown). Never LinkedIn, Indeed, ZipRecruiter or Glassdoor.
+// are kept, for the person's own Tailor order, and never shown).
+//   needs   our own short list of what the job asks for: named skills, licenses, years, schooling. The match counts this and nothing else.
+//   lines   the posting's requirement lines, handed over only when a person presses Tailor. Never LinkedIn, Indeed, ZipRecruiter or Glassdoor.
 import { createHash } from 'node:crypto';
 import { family } from './family.mjs';
 
@@ -53,7 +55,7 @@ export const tidy = (v) => String(v || '').replace(/\r\n?/g, '\n').replace(/<\s*
   .split('\n').map((l) => l.replace(/^\s*(?:[*+•·▪●○◦-]|\d+[.)])\s+/, '• ').replace(/\*\*|__|`/g, '').replace(/^(?:• )?#+\s*/, '').replace(/(^|\s)[*_](?=\S)|(?<=\S)[*_](?=\s|$)/g, '$1').replace(/[^\S\n]+/g, ' ').trim()).join('\n');
 
 /** The lines that say what the job asks for, under plain headings the match understands. read: ATSPosting.read */
-export function needsOf(body, read) {
+export function linesOf(body, read) {
   if (String(body || '').length < 80) return '';
   const part = { req: [], pref: [], duty: [], open: [] }; let now = 'open';
   for (const raw of tidy(body).split('\n')) {
@@ -76,10 +78,26 @@ export function needsOf(body, read) {
   // drop the lines nothing was read from
   return best.split('\n').filter((l) => /^(Requirements|Preferred|Responsibilities)$/.test(l) || want.some((w) => squeeze(l).includes(w))).join('\n').slice(0, 5000);
 }
+// Words the list of skills knows and a posting mostly uses for something else.
+const VAGUE = new Set('transfer scale alignment server r go attendance vendor vendors negotiation ai brake lean recruiting temperature react reacts closing opening register reading writing'.split(' '));
+/** Our own short list, in plain words. A word is only taken when the check knows it by name, or when it is a license, a certificate, years or schooling. */
+export function needsOf(lines, read, known) {
+  if (!lines) return '';
+  const r = read(lines), out = { required: [], preferred: [], mentioned: [] }, seen = new Set();
+  const put = (level, text) => { const k = squeeze(text); if (k.length > 1 && !seen.has(k)) { seen.add(k); out[level].push(text); } };
+  for (const a of r.asks) {      // "3 years" alone says little: with the few words behind it
+    const { text, level } = r.askLines[a.toLowerCase()], at = text.toLowerCase().indexOf(a.toLowerCase()), rest = at < 0 ? '' : text.slice(at + a.length).split(/[.;:,(]| and | or | with | who | that /)[0];
+    put(level, (a + (/years?|yrs?|months?/i.test(a) && rest.length < 60 ? rest : '')).trim());
+  }
+  for (const s of r.skills) if ((known(s.label) && !VAGUE.has(s.label.toLowerCase())) || (/\b(licen[sc]es?|licensure|certifi\w+|certificates?)\b/i.test(s.label) && s.label.split(' ').length <= 6)) put(s.level, s.label);
+  let room = 16; const part = (head, list) => { const l = list.slice(0, room); room -= l.length; return l.length ? head + '\n' + l.map((x) => '\u2022 ' + x).join('\n') : ''; };
+  const main = out.required.length + out.preferred.length >= 3 ? [out.required, out.preferred] : [out.required.concat(out.mentioned), out.preferred];
+  return [part('Requirements', main[0]), part('Preferred', main[1])].filter(Boolean).join('\n');
+}
 const squeeze = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 /** One row of the Stapply dataset. null: not good enough to show. */
-export function fromStapply(x, { towns, read, needs: before = () => null, now = Date.now() }) {
+export function fromStapply(x, { towns, read, known, before = () => null, now = Date.now() }) {
   const title = str(x.title).slice(0, 160), company = str(x.company).slice(0, 120), url = link(x.apply_url) || link(x.url);
   if (title.length < 3 || !/[a-z]/i.test(title) || !company || !url || !x.global_id) return null;
   const at = placeOf(x.location, towns), remote = x.is_remote === true || /\bremote\b/i.test(x.location || '');
@@ -89,8 +107,8 @@ export function fromStapply(x, { towns, read, needs: before = () => null, now = 
   let unit = UNIT[str(x.salary_period).toUpperCase()] || null, min = +x.salary_min || null, max = +x.salary_max || null; const ok = (v) => v === null || (v >= FAIR[unit][0] && v <= FAIR[unit][1]);
   if (!unit || (x.salary_currency && x.salary_currency !== 'USD') || (!min && !max) || !ok(min) || !ok(max)) unit = min = max = null;
   if (min && max && min > max) [min, max] = [max, min];
-  const id = hash(x.global_id, 13), needs = before(id) ?? needsOf(x.body, read), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: family(title, x.body || ''), system: str(x.ats_type), url, posted, needs };
+  const id = hash(x.global_id, 13), old = before(id), lines = old ? old.lines : linesOf(x.body, read), needs = old ? old.needs : needsOf(lines, read, known), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: family(title, x.body || ''), system: str(x.ats_type), url, posted, needs, lines };
   const spot = at.city + '|' + at.state, same = squeeze(String(x.body || '').slice(0, 1500));
   // a copy: the same firm, title and town; or the same title, town and words under another company spelling
-  return { id, mark: hash(JSON.stringify(j), 7), ...j, keys: [firm(company) + '|' + fold(title) + '|' + spot].concat(same.length > 300 ? 'text|' + hash(fold(title) + '|' + spot + '|' + same, 13) : []) };
+  return { id, mark: hash(JSON.stringify(j), 7), ...j, keys: ['id|' + id, firm(company) + '|' + fold(title) + '|' + spot].concat(same.length > 300 ? 'text|' + hash(fold(title) + '|' + spot + '|' + same, 13) : []) };
 }

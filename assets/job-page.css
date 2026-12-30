@@ -80,18 +80,17 @@
 .jp__small.btn--out:hover { border-color: var(--field); }
 .jp__paper .jp__note { padding: 0 26px; }
 .jp__desk { position: relative; padding: 26px 26px 66px; background: #e9edf4; }
-.jp__hint { margin: -10px 0 12px !important; color: var(--ink-2); font-size: 13.5px; line-height: 20px; text-align: center; }
 .jp__sheet { max-width: 680px; margin: 0 auto; }
 .jp__desk.is-cut { height: 470px; overflow: hidden; }
 .jp__paper--letter .jp__desk.is-cut { height: 300px; }
 .jp__desk.is-cut::after { content: ""; position: absolute; inset: auto 0 0; height: 110px; background: linear-gradient(180deg, rgba(233, 237, 244, 0), #e9edf4 72%); pointer-events: none; }
-.jp__desk.is-short { padding-bottom: 26px; }
+.jp__paper .jp__desk.is-short { height: auto; padding-bottom: 26px; }
 .jp__desk.is-short::after, .jp__desk.is-short .jp__more { display: none; }
 .jp__more { position: absolute; z-index: 1; bottom: 11px; left: 50%; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: #fff; color: var(--field); font-size: 14.5px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); cursor: pointer; }
 .jp__more:hover { border-color: var(--field); }
 .jp__more[aria-expanded=true] .jp__icon { transform: rotate(180deg); }
 /* the saved words on the sheet: all of them, in a size that can be read, on a page at least as long as a real one */
-.jp__sheet .paper__own { aspect-ratio: auto; min-height: 129.4cqw; font-size: clamp(12px, 2cqw, 13.5px); }
+.jp__sheet .paper__own { aspect-ratio: auto; min-height: 0; font-size: clamp(12px, 2cqw, 13.5px); }
 .jp__paper--letter .paper__own { font-size: clamp(13.5px, 2.2cqw, 15px); line-height: 1.6; }
 .jp__paper--letter .paper__own p { margin-bottom: .85em; }
 .jp__add { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
@@ -168,13 +167,12 @@
   .jp__acts .btn:first-child { flex: 1; }
   .jp__paper .jp__note { padding: 0 18px; min-height: 18px; }
   .jp__desk { padding: 16px 14px 62px; }
-  .jp__hint { margin-top: -4px !important; }
   .jp__desk.is-cut { height: 290px; }
   .jp__paper--letter .jp__desk.is-cut { height: 230px; }
-  .jp__desk.is-short { padding-bottom: 16px; }
+  .jp__paper .jp__desk.is-short { padding-bottom: 16px; }
   .jp__add .btn { width: 100%; }
   .jp__bar { gap: 0; }
-  .jp__leave { gap: 0 9px; font-size: 14px; letter-spacing: -.01em; }
+  .jp__leave { flex-wrap: nowrap; gap: 0 8px; font-size: 13.5px; letter-spacing: -.015em; white-space: nowrap; }
   .jp__leave .jp__again { letter-spacing: -.01em; }
   .jp__suretext { flex: 1 0 100%; }
 }

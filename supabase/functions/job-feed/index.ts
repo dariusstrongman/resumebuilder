@@ -24,7 +24,7 @@ Deno.serve(async (req: Request) => {
     const raw = await req.text(); if (raw.length > 4000) return say(413, { ok: false, why: 'size' });
     let body; try { body = JSON.parse(raw); } catch { return say(400, { ok: false, why: 'body' }); }
     // deno-lint-ignore no-explicit-any
-    const r = await answer({ rpc, check: (globalThis as any).ATSPosting.check, stillOpen, clock: () => performance.now() }, data.user.id, body);
+    const r = await answer({ rpc, check: (globalThis as any).ATSPosting.check, stillOpen: (url: string, title: string) => stillOpen(url, title), clock: () => performance.now() }, data.user.id, body);
     return say(r.status, r.body);
   } catch (e) { console.error('job-feed', (e as Error).message); return say(500, { ok: false, why: 'server' }); }
 });

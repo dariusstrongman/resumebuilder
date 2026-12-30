@@ -84,7 +84,7 @@ export async function world(seed = {}) {
     let f = join(ROOT, normalize(path)); if (f.endsWith('/')) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
     if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
-    send(TYPES['.html'], readFileSync(f, 'utf8').replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user.id)};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
+    send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user.id)};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
   });
   await new Promise((r) => server.listen(w.port || 0, '127.0.0.1', r));
   w.url = 'http://127.0.0.1:' + server.address().port; w.close = () => { server.closeAllConnections(); server.close(); };
@@ -92,10 +92,9 @@ export async function world(seed = {}) {
 }
 
 // ---- one driver, two engines. tab: go, js, click, type, key, shot, until, close
-const { chromium, webkit } = createRequire(import.meta.url)('playwright');
 const KEY = { Enter: '\uE007', Escape: '\uE00C', Tab: '\uE004', Space: ' ', ArrowDown: '\uE015', ArrowUp: '\uE013', Backspace: '\uE003' };
 export async function engine(name, lane = 0) {   // lane: WebKitGTK runs one window per driver, so each lane has its own screen and port
-  const own = name === 'webkit' ? webkit : chromium;
+  const { chromium, webkit } = createRequire(import.meta.url)('playwright'), own = name === 'webkit' ? webkit : chromium;
   if (existsSync(own.executablePath())) return viaPlaywright(own);
   if (name === 'webkit' && existsSync('/usr/bin/WebKitWebDriver')) return viaDriver(lane);   // WebKitGTK: apt install webkit2gtk-driver xvfb
   throw new Error(name + ' is not installed here');

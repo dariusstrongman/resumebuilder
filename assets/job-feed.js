@@ -144,7 +144,7 @@
     function draw() {
       if (!list || editing) return;
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title');
-      add(wrap, el('h1', '', l.total ? many(l.total, 'job') + ' for you' : 'No jobs fit yet'), el('p', '', l.resumes.length ? 'Newest first, each checked against your resume' : 'Newest first. Add a resume to see how you match'));
+      add(wrap, el('h1', '', l.total ? many(l.total, 'job') + ' for you' : 'No jobs fit yet'), l.total && el('p', '', l.resumes.length ? 'Newest first, each checked against your resume' : 'Newest first. Add a resume to see how you match'));
       head.replaceChildren(wrap, chips(p));
       if (!shown.length) {
         body.replaceChildren(box('Nothing fits this search today', 'The list is new every morning. A wider area or a shorter job title finds more.', [wider(p, 'submit-btn submit-btn--inline'), p.remote === 'no' && button('jf-second', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('jf-second', 'Change my search', function () { form(p); })])); return;
@@ -218,13 +218,13 @@
 
     // ================================================================ Tailor and Apply
     function canFill(r) { return !!(fills && fills.sites && fills.sites.indexOf(r.job.system) >= 0); }
-    function saved(url) { return o.store && o.store.jobs().filter(function (x) { return x.link && link(x.link) === url; })[0]; }
-    function needs(j) { var d = jobs[j.id]; return d.needs ? Promise.resolve(d.needs) : ask({ action: 'needs', id: j.id }).then(function (a) { return d.needs = a.needs; }); }
+    function saved(url) { return o.store && o.store.jobs().filter(function (x) { return x.url && link(x.url) === url; })[0]; }
+    function needs(j) { var d = jobs[j.id]; return d.words ? Promise.resolve(d.words) : ask({ action: 'needs', id: j.id }).then(function (a) { return d.words = a; }); }
     async function keep(j, url, resume) {        // one row in My jobs, made once
       var have = saved(url); if (have) return have.id;
       if (jobs[j.id].row) return jobs[j.id].row;
       var words = await needs(j), id = o.store.newId(); if (saved(url)) return saved(url).id;
-      await o.store.add(id, { role: j.title, company: j.company, link: url, posting: words, stage: 'saved', resumeId: resume || '' }); jobs[j.id].row = id; return id;
+      await o.store.add(id, { title: j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: resume || '' }); jobs[j.id].row = id; return id;
     }
     async function applied(j, url, resume) {
       try { var id = await keep(j, url, resume), row = o.store.get(id); if (row && row.stage === 'saved') await o.store.save(id, { stage: 'applied' }); sent[j.id] = true; delete note[j.id]; draw(); o.say('Good luck. It is in My jobs now.'); }
@@ -235,7 +235,7 @@
       if (sent[j.id] || (have && have.stage !== 'saved')) { var a = el('a', 'jf-second', 'See it in My jobs'); a.href = have ? '#job/' + encodeURIComponent(have.id) : '#jobs'; return add(bar, add(main, el('b', 'jf-done', have && have.stage !== 'applied' && have.stage !== 'saved' ? 'You have this job in My jobs.' : 'You applied for this job.'), a)); }
       function tailorB(cls, words) { return button(cls, words, async function () {
         var b = this; b.disabled = true; b.textContent = 'Opening';
-        try { if (pro && o.store) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), resume: resume || undefined }); } else await o.tailor({ posting: await needs(j), resume: resume || undefined }); } catch (e) { o.say('That did not work. Try again.'); }
+        try { if (pro && o.store) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), posting: (await needs(j)).lines, resume: resume || undefined }); } else await o.tailor({ posting: (await needs(j)).lines, resume: resume || undefined }); } catch (e) { o.say('That did not work. Try again.'); }
         b.disabled = false; b.textContent = words;
       }); }
       if (!url) add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()));

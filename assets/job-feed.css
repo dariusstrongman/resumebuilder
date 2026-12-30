@@ -3,10 +3,10 @@
 .dash .jf-head h1{margin:0;font:600 34px/1.12 var(--f-disp);letter-spacing:-.015em}
 .jf-head p{margin:6px 0 0;color:var(--ink-2);font-size:16px}
 .jf-head>h1+p{flex-basis:100%;margin-top:-8px}
-.jf-chips{display:flex;gap:8px;flex-wrap:wrap}
-.jf-chips span,.jf-change{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:#fff;color:var(--ink);font:600 14px/1.2 var(--f-text)}
-.jf-chips span{padding:0 4px;border:0;background:none;color:var(--ink-2)}.jf-chips span+span::before{content:"";width:4px;height:4px;margin-right:12px;border-radius:50%;background:var(--ink-3)}
-.jf-change{margin-left:6px;cursor:pointer;color:var(--kick)}.jf-change:hover{border-color:var(--field)}
+.jf-chips{color:var(--ink-2);font:600 15px/1.5 var(--f-text)}
+.jf-chips span+span::before{content:"\00B7";margin:0 8px}
+.jf-change{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:#fff;color:var(--ink);font:600 14px/1.2 var(--f-text)}
+.jf-change{margin-left:14px;cursor:pointer;color:var(--kick)}.jf-change:hover{border-color:var(--field)}
 .jf-live{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .jf-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
 .jf-grid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:20px;align-items:start}
@@ -27,11 +27,11 @@
 .jf-lock b{font-size:17px}.jf-lock p{margin:4px 0 14px;color:rgba(255,255,255,.84);font-size:15px}
 .jf-few{padding:18px}.jf-few p{margin:2px 0 12px;color:var(--ink-2);font-size:15px}
 .jf-side{display:grid;gap:14px;min-width:0}
-.jf-one{padding:26px;min-width:0;scroll-margin-top:16px}
+.jf-one{padding:26px;min-width:0;scroll-margin-top:84px}
 .dash .jf-one h2{margin:0;font:600 30px/1.14 var(--f-disp);letter-spacing:-.012em;overflow-wrap:anywhere;outline:none}
 .jf-facts{display:flex;flex-wrap:wrap;gap:2px 0;margin:8px 0 0;padding:0;list-style:none;color:var(--ink-2);font-size:16px}
 .jf-facts li:not(:last-child)::after{content:"\00B7";margin:0 8px}
-.jf-split{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:26px;margin-top:22px}.jf-split--one{grid-template-columns:minmax(0,1fr)}
+.jf-split{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:26px;margin-top:22px}.jf-split--one{grid-template-columns:minmax(0,1fr)}
 .dash .jf-one h3{margin:0 0 9px;font:700 15px/1.3 var(--f-text)}
 .jf-tags{margin-bottom:18px}.jf-tags ul{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}
 .jf-tags li{padding:5px 10px;border-radius:7px;background:var(--tint);font:600 14px/1.35 var(--f-text);overflow-wrap:anywhere}
@@ -42,7 +42,7 @@
 .jf-resume label{display:block;margin-bottom:9px;font:700 15px/1.3 var(--f-text)}
 .dash .jf-resume select{padding-right:8px;font-weight:600;font-size:15px;text-overflow:ellipsis}
 .jf-count{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--ink-2)}
-.jf-paper{margin-top:12px;height:300px;padding:16px 14px;overflow:hidden;border:1px solid var(--line-2);border-radius:var(--r-sm);background:#fff;font:400 6px/1.5 var(--f-text);color:#39435a;overflow-wrap:anywhere;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.jf-paper{margin-top:12px;height:240px;padding:16px 14px;overflow:hidden;border:1px solid var(--line-2);border-radius:var(--r-sm);background:#fff;font:400 6px/1.5 var(--f-text);color:#39435a;overflow-wrap:anywhere;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 .jf-paper .jf-p1{font:700 10px/1.4 var(--f-text);text-align:center;color:var(--ink)}.jf-paper .jf-p2{margin-top:5px;border-bottom:1px solid var(--line-2);font-weight:700;color:var(--ink)}
 .jf-bar{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
 .jf-acts{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
@@ -76,5 +76,5 @@ html[data-tab=feed] #feedView{display:flex;flex-direction:column;gap:20px}
 @media (max-width:640px){
   .dash .jf-head h1{font-size:28px}.jf-one,.jf-form{padding:20px 18px}.dash .jf-one h2{font-size:26px}
   .jf-bar .submit-btn,.jf-bar .jf-second,.jf-form .submit-btn{width:100%}
-  html[data-feed] .acc-tabs{grid-template-columns:repeat(5,auto)}html[data-feed] .dash .acc-tabs a.acc-tab{min-width:0;font-size:15px}.feed-n{display:none}
+  html[data-feed] .dash .acc-tabs a.acc-tab{min-width:0;padding:0 3px;font-size:15px}.feed-n{display:none}
 }

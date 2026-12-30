@@ -86,7 +86,7 @@ async function walk(E, width) {
   const test = (name, seed, f, o = {}) => { if (!ONLY || name.includes(ONLY)) tests.push([name, seed, f, o]); };
 
   test('new account', { t: NAME, user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, created_at: new Date().toISOString() } }, async (t, w, n) => {
-    ok(n + 'Jobs is the first tab, the three steps stand where the list will be, no empty box', (await t.text('[role=tab][aria-selected=true]')) === 'Jobs' && (await t.js("document.querySelectorAll('.step').length")) === 3 && !(await t.seen('#listPart')) && !(await t.seen('#lastPart')) && !(await t.seen('#findPart')) && !(await t.seen('#todayPart')));
+    ok(n + 'Jobs is the first tab, the three steps stand where the list will be, no empty box', (await t.text('[role=tab][aria-selected=true]')) === 'My jobs' && (await t.js("document.querySelectorAll('.step').length")) === 3 && !(await t.seen('#listPart')) && !(await t.seen('#lastPart')) && !(await t.seen('#findPart')) && !(await t.seen('#todayPart')));
     ok(n + 'greeted as new, nothing shown as done, nothing opened by itself', /^Welcome,\s+Riley/.test(await t.text('#welcomeTitle')) && !(await t.seen('.step--done')) && !(await t.js("!!document.querySelector('dialog[open], .modal:not([hidden])')")));
     ok(n + 'the tracker is part of Pro, said once and quietly; no jobs were read', (await t.js("(document.querySelector('main').innerText.match(/part of Pro/g) || []).length")) === 1 && !w.log.some((q) => q.table === 'applications'));
     await t.click('#stepsHide'); ok(n + 'hidden', !(await t.seen('#stepsPart'))); await t.click('.toast button'); ok(n + 'undo brings the steps back', await t.seen('#stepsPart'));
@@ -208,7 +208,7 @@ async function walk(E, width) {
     await t.click('#tabResumes'); await t.until("document.querySelectorAll('.svr-row:not(.svr-row--wait)').length === 2"); same(n + 'a typed name wins', await t.js("[...document.querySelectorAll('.svr-name')].map((e) => e.innerText)"), ['Operations Manager', 'For the night shift']);
   });
   test('tabs and old addresses', pro({ applications: many() }), async (t, w, n) => {
-    same(n + 'four tabs', await t.js("[...document.querySelectorAll('[role=tab]')].map((e) => e.innerText)"), ['Jobs', 'Resumes', 'Plan', 'Settings']);
+    same(n + 'four tabs', await t.js("[...document.querySelectorAll('[role=tab]')].filter((e) => e.getClientRects().length).map((e) => e.innerText)"), ['My jobs', 'Resumes', 'Plan', 'Settings']);
     await t.go(w.url + '/account.html?view=api'); await t.ready(); await t.until("document.getElementById('apiPart').open"); await pause(200); ok(n + '?view=api lands on the API in Settings', await t.js("document.documentElement.dataset.tab === 'settings' && location.hash === '#api' && document.getElementById('apiPart').getBoundingClientRect().top < innerHeight - 60"));
     await t.click('#tabPlan'); await pause(120); ok(n + 'Plan: the plan, the code form, no second place in Settings', await t.seen('#planView') && await t.seen('#claimCode') && (await t.js("document.querySelectorAll('#settingsView #claimCode, #settingsView [id*=Billing]').length")) === 0); await t.js('history.back()'); await pause(200); same(n + 'Back returns to Settings', await t.js('document.documentElement.dataset.tab'), 'settings');
     await t.go(w.url + '/account.html#dashboard'); await t.ready(); same(n + 'the old #dashboard is Jobs', await t.js('document.documentElement.dataset.tab'), 'jobs');

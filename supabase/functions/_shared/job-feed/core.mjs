@@ -1,9 +1,9 @@
 // core.mjs (12-30): what the "Jobs for you" tab may ask, and what it gets. The same file runs in the Supabase function and in the local preview.
-//   answer(ctx, user_id, body) -> { status, body }      ctx: { rpc(name, args), check(posting, resume), stillOpen(url), clock() }
+//   answer(ctx, user_id, body) -> { status, body }      ctx: { rpc(name, args), check(posting, resume), stillOpen(url, title), clock() }
 // LIMITS LIVE HERE AND IN THE DATABASE, never on the page: a free person gets their few jobs of the day in full and, for the rest, one true number.
-// The employer's text is never sent to be shown: the page gets our short facts, the matched labels and the link to the posting.
+// The employer's text is never sent to be shown: the page gets our short facts, our own list of what it asks for and the link to the posting.
 import { families } from './family.mjs';
-export const POOL = 60, RESUMES = 5, WORK_MS = 900, ENGINE = '1230b', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
+export const POOL = 60, RESUMES = 5, WORK_MS = 900, ENGINE = '1230c', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
 const MILES = [10, 25, 50, 100], bad = (why, status = 400) => ({ status, body: { ok: false, why } });
 const good = (body) => ({ status: 200, body: { ok: true, ...body } });
@@ -75,8 +75,8 @@ export async function answer(ctx, user, body) {
     const id = Number(body.id); if (!Number.isSafeInteger(id)) return bad('job');
     if (!who.pro && !(await rpc('job_feed_today', { p_user: user })).includes(id)) return bad('limit', 403);
     const j = await rpc('job_feed_job', { p_id: id }); if (!j) return bad('gone', 404);
-    // for Tailor and for the match in My jobs: the requirement lines, headed by what the job is. Asked for only when the person presses the button.
-    if (act === 'needs') return good({ needs: [j.title + ' at ' + j.company, j.needs].filter(Boolean).join('\n\n') });
+    // needs: for the match in My jobs, so its count is the same. lines: for the Tailor order. Asked for only when the person presses a button.
+    if (act === 'needs') return good({ needs: j.needs, lines: [j.title + ' at ' + j.company, j.lines || j.needs].filter(Boolean).join('\n\n') });
     if (act === 'check') {                                                // one other resume, picked by hand
       if (!uuid(body.resume)) return bad('resume');
       const r = await rpc('job_feed_resume', { p_user: user, p_id: body.resume }); if (!r) return bad('resume', 404);
@@ -84,7 +84,7 @@ export async function answer(ctx, user, body) {
     }
     // is it still open? The employer's page is asked once, then the answer is good for 6 hours, for everybody
     let state = j.closed_at ? 'closed' : 'open';
-    if (!j.closed_at && !(j.checked_at && Date.now() - Date.parse(j.checked_at) < CHECKED_FOR)) { state = await ctx.stillOpen(j.url); if (state !== 'unknown') await rpc('job_feed_seen', { p_id: id, p_open: state === 'open' }); }
+    if (!j.closed_at && !(j.checked_at && Date.now() - Date.parse(j.checked_at) < CHECKED_FOR)) { state = await ctx.stillOpen(j.url, j.title); if (state !== 'unknown') await rpc('job_feed_seen', { p_id: id, p_open: state === 'open' }); }
     const matches = resumes.map((r) => ({ resume: r.id, ...result(ctx.check, j.needs, r.text) })), top = best(matches.map((m) => ({ resume: m.resume, have: m.have.length, total: m.total })));
     return good({ job: { ...row(j, null), url: j.url, system: j.system, state }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
   }

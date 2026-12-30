@@ -33,16 +33,16 @@ while True:
 `], { stdio: ['ignore', 'pipe', 'inherit'] });
 
 const n = { read: 0, dropped: 0, copies: 0, kept: 0, noDate: 0, pay: 0, needsBytes: 0, noNeeds: 0 }, best = new Map(), out = createWriteStream(DIR + '/jobs.part'), groups = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, 0])), groupOf = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((f) => [f, g])));
-let read = globalThis.ATSPosting.read, saved = null;
-if (existsSync(DIR + '/jobs.ndjson') && !process.argv.includes('--fresh')) for await (const l of createInterface({ input: createReadStream(DIR + '/jobs.ndjson') })) { const j = JSON.parse(l); known.set(j.id, [j.size, j.needs]); }
+const read = globalThis.ATSPosting.read;
+if (existsSync(DIR + '/jobs.ndjson') && !process.argv.includes('--fresh')) for await (const l of createInterface({ input: createReadStream(DIR + '/jobs.ndjson') })) { const j = JSON.parse(l); known.set(j.id, { size: j.size, needs: j.needs, lines: j.lines }); }
 for await (const line of createInterface({ input: rows.stdout })) {
   const x = JSON.parse(line); n.read++;
   if (n.read % 100000 === 0) console.log(n.read.toLocaleString('en-US'), 'read,', n.kept.toLocaleString('en-US'), 'kept,', Math.round((Date.now() - started) / 1000), 's');
-  const j = fromStapply(x, { towns, read: (t) => read(t), needs: (id) => { const k = known.get(id); return k && k[0] === (x.body || '').length ? k[1] : null; } });
+  const j = fromStapply(x, { towns, read, known: globalThis.ATSPosting.known, before: (id) => { const k = known.get(id); return k && k.size === (x.body || '').length ? k : null; } });
   if (!j) { n.dropped++; continue; }
   if (j.keys.some((k) => best.has(k))) { n.copies++; for (const k of j.keys) best.set(k, 1); continue; }
   for (const k of j.keys) best.set(k, 1);
-  delete j.keys; j.size = (x.body || '').length; n.kept++; if (!j.posted) n.noDate++; if (j.pay_unit) n.pay++; n.needsBytes += j.needs.length; if (!j.needs) n.noNeeds++; if (groupOf[j.family]) groups[groupOf[j.family]]++;
+  delete j.keys; j.size = (x.body || '').length; n.kept++; if (!j.posted) n.noDate++; if (j.pay_unit) n.pay++; n.needsBytes += j.needs.length + j.lines.length; if (!j.needs) n.noNeeds++; if (groupOf[j.family]) groups[groupOf[j.family]]++;
   if (!out.write(JSON.stringify(j) + '\n')) await new Promise((r) => out.once('drain', r));
 }
 await new Promise((r) => out.end(r)); renameSync(DIR + '/jobs.part', DIR + '/jobs.ndjson');
