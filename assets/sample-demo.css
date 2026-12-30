@@ -78,7 +78,7 @@
  .gal__bar .filters{flex:0 0 calc(100% + 32px);min-width:0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 64px),transparent)}
 }
 .crop__doc{position:relative}
-.crop__doc::after{content:"";position:absolute;inset:auto 0 0;height:40px;background:linear-gradient(to bottom,transparent,var(--deep));pointer-events:none;border-radius:0 0 10px 10px}
+
 
 /* r7: document emphasis never moves the shared caption baselines. */
 .gal figure.card{transform:none;translate:none;opacity:1}
