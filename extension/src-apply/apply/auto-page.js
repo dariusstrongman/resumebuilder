@@ -99,9 +99,16 @@
     const items = () => applyFill.collect(applyFill.formOf() || form);
     const read = () => items().map((item) => [item.label, applyFill.valueNow(item)]).filter(([, value]) => value);
     const plan = read(), ours = new Set(report.filled.map((each) => each.value));
-    const open = report.left.filter((each) => each.required || each.byPage);
-    const later = items().filter((item) => item.required && item.kind !== 'file' && !applyFill.valueNow(item) && !open.some((each) => each.el === item.el));   // questions that came up after an answer
-    const asks = [...open.map((each) => each.label || each.why), ...later.map((item) => item.label)];
+    // Everything that is still the person's: left by us, come up after an answer, a promise or a signature, or a control we can't read
+    const file = report.filled.find((each) => each.key === 'resumeFile');
+    const shown = (item) => applyFill.valueNow(item) || item.kind === 'file' && report.filled.some((each) => /File$/.test(each.key) && each.el.contains(item.el) && each.el.textContent.includes(each.value));
+    const openNow = () => {
+      const now = items(), left = now.filter((item) => (item.required || item.pledge) && !shown(item)).map((item) => item.label);
+      if (file && !(file.el.isConnected && file.el.textContent.includes(file.value)) && !now.some((item) => item.kind === 'file' && applyFill.valueNow(item) === file.value) && !(!file.el.isConnected && (applyFill.formOf() || form).textContent.includes(file.value))) left.push(file.label || 'Resume');
+      return [...left, ...applyFill.unread(applyFill.formOf() || form, now)];
+    };
+    const open = report.left.filter((each) => each.required || each.byPage || each.item.pledge && !applyFill.valueNow(each.item));
+    const asks = [...new Set([...open.map((each) => each.label || each.why), ...openNow()])];
     if (asks.length) return needs('question', asks.length === 1 ? 'One question is yours to answer.' : `${asks.length} questions are yours to answer.`, asks);
     const strange = plan.filter(([, value]) => !ours.has(value)).map(([label]) => label);
     if (strange.length) return needs('page-answer', 'The page holds an answer that is not ours.', strange);
@@ -114,7 +121,7 @@
     if (forward) {
       const step = site.step?.() || '';
       if (!(await tell('auto.page', { plan, resumeIn }))?.go) return needs('stuck', 'Autopilot could not go on.');
-      if (JSON.stringify(read()) !== JSON.stringify(plan) || !applySend.next(forward)) return needs('no-button', 'We could not press "Next".');
+      if (JSON.stringify(read()) !== JSON.stringify(plan) || openNow().length || !applySend.next(forward)) return needs('no-button', 'We could not press "Next".');
       for (const end = Date.now() + 20000; Date.now() < end && (moves = (site.step?.() || '') === step); await wait(250)) {
         const refused = site.refused?.();
         if (refused) return needs('refused', 'The page did not take it: ' + refused);
@@ -134,7 +141,7 @@
     if (!yes?.press) return stopHere('This one was not sent', yes?.why || 'Autopilot stopped.');
     sending = true;
     clearInterval(alive);
-    if (stopped || JSON.stringify(read()) !== JSON.stringify(plan) || !applySend.send(final, yes.token, yes.expiresAt)) {
+    if (stopped || JSON.stringify(read()) !== JSON.stringify(plan) || openNow().length || !applySend.send(final, yes.token, yes.expiresAt)) {
       stopHere('This one was not sent', name);
       return tell('auto.end', { end: 'notpressed', code: 'changed', why: 'Something changed on the page at the last moment, so we did not send it.' });
     }

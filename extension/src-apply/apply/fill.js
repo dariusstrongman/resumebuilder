@@ -119,6 +119,28 @@ globalThis.applyFill = (() => {
     if (around) { const copy = around.cloneNode(true); copy.querySelectorAll('input,select,textarea,button').forEach((each) => each.remove()); return oneLine(copy.textContent); }
     return oneLine(el.getAttribute('aria-label') || '');
   }
+  // ---- does it have to be answered? Forms say so in many ways: a star before, behind or beside the question, drawn by the style sheet, or in words ----
+  const CONTROLS = 'input:not([type="hidden"]),select,textarea';
+  const NOTE = /(fields?|questions?|items?)\b.*\b(required|mandatory)|(indicates|marked|denotes)\b|[*\u2731] ?(=|-|:)? ?(required|mandatory)/i;
+  const starred = (text) => String(text || '').split('\n').some((line) => !NOTE.test(line) && /^\s*[*\u2731](\s|$|\p{L})|[*\u2731]\s*$|[([]\s*(required|mandatory)\s*[)\]]|[-\u2013:]\s*(required|mandatory)\s*$/iu.test(line));
+  function space(el, own) {   // the largest box around it that holds no other field, and the line above when the question stands alone there
+    let box = el;
+    while (box.parentElement && !box.parentElement.matches('form,main,body') && [...box.parentElement.querySelectorAll(CONTROLS)].every((each) => own.has(each))) box = box.parentElement;
+    const before = box.previousElementSibling;
+    const line = before && !before.matches(CONTROLS + ',h1,h2,h3,h4,h5,h6,button') && !before.querySelector(CONTROLS + ',button') && !(before.control && !own.has(before.control)) ? before : null;
+    return [box, line].filter(Boolean);
+  }
+  function must(el, own = new Set([el])) {
+    const parts = space(el, own);
+    if (el.id) parts.push(...el.getRootNode().querySelectorAll(`label[for="${CSS.escape(el.id)}"]`));
+    return parts.some((part) => [part, ...[...part.querySelectorAll('label,legend,span,p,div')].slice(0, 40)].some((each) => starred(each.innerText) && !NOTE.test(each.parentElement.innerText) || ['::before', '::after'].some((side) => /[*\u2731]/.test(getComputedStyle(each, side).content) && seen(each))));
+  }
+  // a signature or a promise is the person's, also when the page does not say it is required.
+  // An offer the person may leave alone is no promise: news, job alerts, keeping the data for longer
+  const PLEDGE = /signature|\bsign (here|below)|\be-?sign|certif(y|ication that)|\battest|\bagree|acknowledg|\bconsent|\bi (have read|understand|confirm|declare|authori[sz]e|accept)\b|\bterms (of|and)\b|privacy (policy|notice)/i;
+  const NEWS = /\bsms\b|text (me|messag)|marketing|newsletter|future|talent|job alert|retention|\bretain|\b(keep|store) my\b|\(optional\)/i;
+  const pledge = (text) => PLEDGE.test(text) && !NEWS.test(text);
+
   const isPick = (el) => el.getAttribute('role') === 'combobox' && el.tagName === 'INPUT';
 
   function collect(form) {
@@ -148,11 +170,38 @@ globalThis.applyFill = (() => {
       item.group = item.kind === 'choice' || !frame ? '' : oneLine(frame.querySelector('legend')?.textContent || document.getElementById(frame.getAttribute('aria-labelledby') || '-')?.textContent || frame.getAttribute('aria-label') || '').slice(0, 160);
       const box = item.el.closest('.application-question,fieldset,[role="group"],.field-wrapper');
       item.required = item.el.required || item.el.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$/.test(item.ask) || (item.all || []).some((each) => each.required || each.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$|\(required\)/i.test(choiceText(each))) || box?.getAttribute('aria-required') === 'true' ||
-        !!item.el.parentElement?.closest('.required-field');
-      item.label = oneLine(item.ask.replace(/\s*[*\u2731]\s*$/, ''));
+        !!item.el.parentElement?.closest('.required-field') || must(item.el, new Set(item.all || [item.el]));
+      item.pledge = pledge([item.ask, ...(item.all || []).map(choiceText)].join(' '));
+      item.label = oneLine(item.ask.replace(/^\s*[*\u2731]\s*|\s*[*\u2731]\s*$/g, '')) || oneLine(space(item.el, new Set(item.all || [item.el])).at(-1).innerText).slice(0, 160);
     }
     around(form, items);
     return items;
+  }
+
+  // What the page asks for and this file can't fill in: home-made boxes and lists, a place to draw a signature, fields outside the form's own box
+  function unread(form, items = collect(form)) {
+    const known = new Set(items.flatMap((item) => item.all || [item.el])), out = [];
+    const all = [];
+    const walk = (root) => { for (const el of root.querySelectorAll('*')) { all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } };
+    walk(form);
+    for (const el of form.elements || []) if (!form.contains(el)) all.push(el);
+    const say = (el) => out.push(oneLine(questionOf(el) || el.getAttribute('aria-label') || space(el, new Set([el])).map((each) => each.innerText).join(' ')).slice(0, 160) || 'A question we could not read');
+    for (const el of all) {
+      if (known.has(el) || el.getAttribute('aria-hidden') === 'true' || el.disabled) continue;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
+        if (/^(hidden|submit|button|image|reset)$/.test(el.type) || el.getAttribute('role') === 'combobox' && el.closest('.select-shell')) continue;
+        const empty = /^(checkbox|radio)$/.test(el.type) ? !el.checked && !(el.name && [...el.getRootNode().querySelectorAll(`[name="${CSS.escape(el.name)}"]`)].some((each) => each.checked)) : !el.value;
+        if (empty && (el.required || el.getAttribute('aria-required') === 'true' || seen(el) && must(el))) say(el);
+        continue;
+      }
+      if (!el.matches('[role="checkbox"],[role="switch"],[role="radiogroup"],[role="combobox"],[role="textbox"],[role="spinbutton"],[contenteditable="true"],[contenteditable=""],[aria-haspopup="listbox"],canvas') || !seen(el) || el.querySelector(CONTROLS) || el.closest('.select-shell')) continue;
+      const box = el.getBoundingClientRect(), text = space(el, new Set()).map((each) => each.innerText).join('\n'), words = oneLine(el.innerText);
+      if (el.tagName === 'CANVAS') { if (box.width > 100 && box.height > 30 && (/\bsign|initials|draw/i.test(text) || starred(text))) say(el); continue; }
+      const answered = el.matches('[role="checkbox"],[role="switch"]') ? el.getAttribute('aria-checked') === 'true' : el.matches('[role="radiogroup"]') ? !!el.querySelector('[aria-checked="true"]') : !!words && !/^(please )?(select|choose|pick)\b|^-+$/i.test(words);
+      const promise = pledge([words, el.getAttribute('aria-label')].join(' '));
+      if (promise || !answered && (el.getAttribute('aria-required') === 'true' || must(el, new Set()))) say(el);
+    }
+    return out;
   }
 
   function decide(item) {
@@ -405,5 +454,5 @@ globalThis.applyFill = (() => {
 
   const formOf = () => site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
     .sort((a, b) => b.querySelectorAll('input,select,textarea').length - a.querySelectorAll('input,select,textarea').length)[0] || null;
-  return { run, collect, decide, formOf, valueNow, norm, write: put, site };
+  return { run, collect, unread, decide, formOf, valueNow, norm, write: put, site };
 })();
