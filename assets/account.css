@@ -357,3 +357,12 @@ html[data-tab=feed] #feedView{display:flex;flex-direction:column;gap:20px}
 @media (max-width:640px){
   html[data-feed] .dash .acc-tabs a.acc-tab{min-width:0;padding:0 3px;font-size:15px}.feed-n{display:none}
 }
+
+/* the editor inside the dashboard (assets/dash-view.js) */
+html[data-view] .account-main,html[data-view] footer{display:none!important}
+.view{display:flex;flex-direction:column;height:calc(100vh - 68px);height:calc(100dvh - 68px)}.view[hidden]{display:none}
+.view__bar{display:flex;align-items:center;min-height:52px;width:min(1240px,100% - 48px);margin:0 auto}
+.view__back{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:600 15.5px/1.2 var(--f-text);cursor:pointer}.view__back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.view__back svg{flex:none}.view__back[hidden]{display:none}.view__back:hover span{text-decoration:underline;text-underline-offset:3px}
+.view__ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:6px 0}.view__ask[hidden]{display:none}.view__ask strong{margin-right:6px}
+.view__stage{position:relative;flex:1;min-height:0;border-top:1px solid var(--line)}.view__frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper)}.view__wait{position:absolute;top:80px;left:0;right:0;text-align:center;color:var(--ink-2)}
+@media (max-width:760px){.view{height:calc(100vh - 104px);height:calc(100dvh - 104px)}.view__bar{width:calc(100% - 32px)}}

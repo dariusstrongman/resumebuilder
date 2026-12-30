@@ -591,7 +591,7 @@
       var line = el('div', 'svr-acts'), who = x.d.full + ', ' + x.d.when;
       function add(name, text, spoken, format) { var b = button('svr-link', text, name); if (format) b.dataset.format = format; b.setAttribute('aria-label', spoken + ': ' + who); line.append(b); return b; }
       if (can('download')) { add('download', 'Download PDF', 'Download PDF', 'pdf'); add('download', 'Word', 'Word, download', 'docx'); }
-      if (can('edit')) { var a = el('a', 'svr-link', 'Edit'); a.href = '/dashboard/edit/?id=' + encodeURIComponent(x.r.id); a.dataset.act = 'edit'; a.setAttribute('aria-label', 'Edit: ' + who); line.append(a); }
+      if (can('edit')) { var a = el('a', 'svr-link', 'Edit'); a.href = '#edit/' + encodeURIComponent(x.r.id); a.dataset.act = 'edit'; a.setAttribute('aria-label', 'Edit: ' + who); line.append(a); }
       if (can('rename')) add('rename', 'Rename', 'Rename');
       return line;
     }

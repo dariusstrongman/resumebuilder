@@ -337,12 +337,13 @@
     var wantEmail = false;
     document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#job/"]'); if (a) wantEmail = !!a.dataset.email; }, true);
     function route() {
+      if (/^#edit\//.test(location.hash)) return;            // the editor lies over it (assets/dash-view.js): the job stays as it is
       var m = /^#job\/(.+)$/.exec(location.hash), id = ''; try { id = m ? decodeURIComponent(m[1]) : ''; } catch (e) {}
       var from = openId ? 0 : root.scrollY; document.documentElement.toggleAttribute('data-job', !!id);
       if (!id) { came = false; if (openId) shut(); return; }
       var email = wantEmail; wantEmail = false; openJob(id, email, from);
     }
-    root.addEventListener('hashchange', function (e) { if (/#job\//.test(e.newURL) && !/#job\//.test(e.oldURL)) came = true; route(); });
+    root.addEventListener('hashchange', function (e) { if (/#job\//.test(e.newURL) && !/#(job|edit)\//.test(e.oldURL)) came = true; route(); });
 
     // ---- Edit details: what was found when the job was added, and the two things a job seldom needs changed
     function details(id) {
@@ -389,7 +390,7 @@
 
     store.onChange(function () { draw(); refreshJob(); if (!matchOn && store.jobs().some(function (j) { return j.posting.trim().length >= 100; })) need(MATCH).then(function () { matchOn = true; drawList(); }, function () {}); });
     draw();
-    return { draw: draw, route: route, warm: warm, ask: function (q) { asks = q; drawToday(); }, plain: function () { return !all && !allDue && !query && filter === 'all' && !openId && more.hidden; }, refresh: function () { draw(); refreshJob(); } };
+    return { draw: draw, route: route, changed: function (rid) { delete pdfs[rid]; delete askedFor[rid]; draw(); refreshJob(); }, warm: warm, ask: function (q) { asks = q; drawToday(); }, plain: function () { return !all && !allDue && !query && filter === 'all' && !openId && more.hidden; }, refresh: function () { draw(); refreshJob(); } };
   }
   root.ATSJobsPage = { mount: mount };
 })(window);

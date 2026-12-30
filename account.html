@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=20261230w">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=20261230r">
+    <link rel="stylesheet" href="/assets/account.css?v=20261230s">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230z">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
@@ -36,6 +36,7 @@
       if (feed) d.setAttribute('data-feed', '');
       d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
+      if (/^edit\/./.test(h)) { d.setAttribute('data-view', 'edit'); d.setAttribute('data-tab', 'resumes'); }
       try {
         var s = JSON.parse(localStorage.getItem('atsDashShape') || 'null');
         if (s && s.v === 2 && s.w === innerWidth && s.h) {
@@ -52,7 +53,7 @@
 <body class="dash dash--account">
 <!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
 <header class="bar"><div class="bar__in">
-<a class="logo logo--owner" href="/" aria-label="ATSHack home"><img src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"></a>
+<a class="logo logo--owner" href="#jobs" aria-label="ATSHack, your dashboard"><img src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"></a>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
                     <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs for you<span class="feed-n" id="feedCount"></span></a>
                     <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">My jobs</a>
@@ -64,7 +65,7 @@
                 // Tabs work from the first paint, before any account data. The address (#jobs, #resumes, #plan, #settings) says which tab is open; #job/... is the page of one job, and #api the API part of Settings.
                 (function () {
                   var root = document.documentElement, list = document.getElementById('accountTabs'), all = [].slice.call(list.querySelectorAll('[role="tab"]')), tabs = all;
-                  function fromHash() { var h = location.hash.slice(1); return h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs'; }
+                  function fromHash() { var h = location.hash.slice(1); return /^edit\//.test(h) ? root.getAttribute('data-tab') || 'resumes' : h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs'; }
                   function mark(name) {
                     root.setAttribute('data-tab', name);
                     tabs.forEach(function (t) { var on = t.dataset.tabName === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
@@ -81,7 +82,7 @@
                     var t = e.target.closest('[role="tab"]');
                     if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
-                    if (t.getAttribute('aria-selected') === 'true' && !/^#(job|feed)\//.test(location.hash)) return;   // from one job, Jobs goes back to the list
+                    if (t.getAttribute('aria-selected') === 'true' && !/^#(job|feed|edit)\//.test(location.hash)) return;   // from one job, Jobs goes back to the list
                     location.hash = t.getAttribute('href');
                   });
                   list.addEventListener('keydown', function (e) {
@@ -93,7 +94,7 @@
                   });
                   // Back, Forward, the Account menu and links in the page.
                   window.addEventListener('hashchange', function () {
-                    var job = /^#(job|feed)\//.test(location.hash);
+                    var job = /^#(job|feed|edit)\//.test(location.hash);
                     show(fromHash());
                     if (job) return;
                     if (window.scrollY > 0 && !root.hasAttribute('data-job')) window.scrollTo(0, 0);
@@ -105,6 +106,7 @@
                 </script>
 <div class="nav__act bar__act"><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");}}catch(e){}})();</script></div>
 </div></header>
+<section class="view" id="viewHost" aria-label="Resume editor" hidden></section>
 <main class="account-main">
         <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
         <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
@@ -414,10 +416,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230r"></script>
 <script src="/assets/file-names.js?v=20261230a"></script><script src="/assets/paper.js?v=20261230a"></script><script src="/assets/fail.js?v=20261230a"></script>
-<script src="/assets/saved-resumes.js?v=20261230z"></script>
+<script src="/assets/saved-resumes.js?v=20261230s"></script>
 <script src="/assets/jobs.js?v=20261230r"></script>
-<script src="/assets/jobs-page.js?v=20261230r"></script>
-<script src="/assets/handoff-store.js?v=20261230a"></script>
+<script src="/assets/jobs-page.js?v=20261230s"></script>
+<script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230a"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230a"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
 <script>
@@ -1134,7 +1136,24 @@
         a.href = url; a.download = names[letter ? 'cover_letter' : 'resume'][pdf ? 'pdf' : 'docx']; document.body.append(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
         window.ATSAnalytics?.track('download', { tool: 'tailor', source: 'account', file_extension: pdf ? 'pdf' : 'docx' });
     }
-    function editResume(id) { window.location.href = '/dashboard/edit/?id=' + encodeURIComponent(id); }
+    var backTo = '';
+    function editResume(id) { backTo = placeName(); window.location.hash = '#edit/' + encodeURIComponent(id); }      // inside the dashboard: assets/dash-view.js
+    // where the person is, in words: for "Back to ..." in the editor and on the pages outside
+    function placeName() {
+        var m = /^#job\/(.+)$/.exec(window.location.hash || ''), j = null; try { j = m && jobStore.get(decodeURIComponent(m[1])); } catch (e) {}
+        return j ? (j.title || j.company || 'the job') : { feed: 'Jobs for you', resumes: 'your resumes', plan: 'your plan', settings: 'settings' }[window.ATSDashTabs.name()] || 'your jobs';
+    }
+    // Leaving for one of the few pages outside: they show the dashboard's bar and a way back to this very place (assets/from-dash.js).
+    window.addEventListener('pagehide', function() {
+        try { var h = window.location.hash; if (/^#edit\//.test(h)) h = '#resumes'; sessionStorage.setItem('atshack:from-dash', JSON.stringify({ back: h, name: placeName(), y: Math.round(window.scrollY), feed: document.documentElement.hasAttribute('data-feed'), at: Date.now() })); } catch (e) {}
+    });
+
+    // saved in the editor: its words and files are read anew, everywhere it is shown
+    async function resumeEdited(id) {
+        delete filesOf[id]; delete words[id]; delete letterWords[id];
+        try { await readTexts([id]); } catch (e) {}
+        if (jobsPage) jobsPage.changed(id); paintResumes();
+    }
 
     // The list and its window (assets/saved-resumes.js), made when the Resumes tab is first opened.
     var resumeList = null, making = null;
@@ -1332,6 +1351,9 @@
     document.addEventListener('atshack:tab', keepHeights);
     revealDashboard();
     jobsPage.route();
+    // back from one of the pages outside: the list stands where it was left
+    try { var was = JSON.parse(sessionStorage.getItem('atshack:from-dash') || 'null'); if (was && was.y > 0 && was.back === window.location.hash && !/^#job/.test(was.back) && Date.now() - was.at < 6 * 3600000 && !window.scrollY) window.scrollTo({ top: was.y, left: 0, behavior: 'instant' }); } catch (e) {}
+    ATSDashView.mount({ host: document.getElementById('viewHost'), back: function() { var h = window.location.hash; return backTo || (/^#edit\//.test(h) ? 'your resumes' : placeName()); }, changed: resumeEdited });
     performance.mark('jobs-shown');
     if (window.ATSDashTabs.name() === 'resumes') makeResumes();
     window.ATSDashLandApi();
