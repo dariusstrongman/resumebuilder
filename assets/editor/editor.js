@@ -36,7 +36,7 @@
     try { var spec = await fetch('/assets/editor/look-spec.json'); if (!spec.ok) throw new Error('look'); RC.setLook(await spec.json()); } catch (e) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
     await Promise.all([frame, probe].map(function (f) { return new Promise(function (res) { f.addEventListener('load', res, { once: true }); f.srcdoc = baseDoc(); }); }));
     doc = frame.contentDocument; bindDoc();
-    if (window.supabase && window.SUPABASE_URL) { S.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY); try { var r = await S.sb.auth.getSession(); S.session = r && r.data && r.data.session; } catch (e) {} }
+    if (window.supabase && window.SUPABASE_URL) { S.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY, window.ATSMemberFetch ? { global: { fetch: ATSMemberFetch(window.SUPABASE_PUBLISHABLE_KEY) } } : undefined); try { var r = await S.sb.auth.getSession(); S.session = r && r.data && r.data.session; } catch (e) {} if (window.ATSMemberFetch) ATSMemberFetch.who(S.session && S.session.user && S.session.user.id); }
     var draft = null; try { draft = JSON.parse(localStorage.getItem('atshack_edit_draft_' + (S.id || 'new')) || 'null'); } catch (e) {}
     if (S.demo) { S.d = clean(clone(DEMO)); S.title = 'Sample resume'; $('edDemo').hidden = false; document.body.classList.add('ed-sample'); }
     else if (!S.session) { var next = encodeURIComponent(location.pathname + location.search); return setGate('<h1>Sign in to edit</h1><p>Your saved resumes live in your account. Sign in and we bring you straight back here.</p><a class="btn" href="/login.html?next=' + next + '">Sign in</a>'); }
@@ -351,10 +351,13 @@
       var q = await S.sb.from('resumes').update({ tailored_resume_text: text, page_pref: S.pref }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
       if (q.error || !q.data || !q.data.length) throw q.error || new Error('not saved');
       S.dirty = false; try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} setState('saved', 'Saved'); toast('Saved.');
+      if (window.parent !== window) window.parent.postMessage({ ats: 'resume-saved', id: S.id }, location.origin);
     } catch (e) { setState('err', 'Not saved'); toast('Could not save. Your edits are kept in this browser.', 'err'); }
     S.saving = false; $('btnSave').disabled = false;
   }
   $('btnSave').onclick = save;
+  // inside the dashboard (assets/dash-view.js): it asks before it leaves unsaved words behind
+  window.ATSEditor = { dirty: function () { return !!(S.dirty && !S.demo); }, save: async function () { await save(); return !S.dirty; }, forget: function () { S.dirty = false; try { localStorage.removeItem('atshack_edit_draft_' + S.id); } catch (e) {} } };
 
   /* ---------- downloads (the export webhook builds the real PDF and Word file from the same template) ---------- */
   function b64blob(b64, type) { var bin = atob(b64), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type }); }

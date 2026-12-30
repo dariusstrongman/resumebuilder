@@ -34,7 +34,7 @@ function client() {
     updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({})
   } }) };
   const real = window.fetch;
-  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).includes('/functions/v1/job-feed') ? real('/__feed', o) : real(u, o);
+  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).includes('api.atshack.com/job-feed') ? real('/__feed', o) : real(u, o);
   try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
@@ -77,10 +77,16 @@ export async function world(seed = {}) {
       if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
       if (body.auth === 'user') return send('application/json', JSON.stringify({ user: w.user }));
       if (body.auth === 'update') { w.user.user_metadata = { ...w.user.user_metadata, ...body.v.data }; return send('application/json', JSON.stringify({ data: { user: w.user }, error: null })); }
+      if (w.refuse && w.refuse(body)) return send('application/json', JSON.stringify({ data: null, count: null, error: { message: w.refuse(body) } }));      // e.g. 'Error: signed-out', what assets/member-fetch.js makes of a sign-in that ran out
+      if (w.expired && w.expired(body)) return send('application/json', JSON.stringify(body.act === 'insert' ? { data: null, error: { code: '42501', message: 'row-level security' } } : { data: body.one ? null : [], count: null, error: null }));   // the sign-in ran out: the row rule matches nothing, and that is no error
+      if (w.lost && w.lost(body)) { db(body); return send('application/json', JSON.stringify({ drop: 1 })); }      // it was done, only the answer got lost
       return send('application/json', JSON.stringify(db(body)));
     }
     if (path === '/__feed') {   // "Jobs for you": w.feed answers like the server function; without it the function is simply not there
       let raw = ''; for await (const c of q) raw += c; const a = w.feed ? await w.feed(JSON.parse(raw || '{}'), w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
+    }
+    if (path.startsWith('/__apply/')) {   // our apply server: w.apply(method, path, body) -> { status, body } or { pdf }
+      let raw = ''; for await (const c of q) raw += c; const d = w.delay && w.delay({ path }); if (d) await wait(d); const a = w.apply ? await w.apply(q.method, path.slice(9), raw ? JSON.parse(raw) : undefined) : { status: 404, body: {} }; if (a.pdf) return send('application/pdf', a.pdf); return send('application/json', JSON.stringify(a.body), a.status);
     }
     if (path === '/__health') return send('application/json', JSON.stringify(w.resting ? { ok: true, resting: true, message: w.resting } : { ok: true }));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');

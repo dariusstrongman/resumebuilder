@@ -7,11 +7,10 @@
  *   tailor({ job, posting, resume }), plan(), say(text, actions) }
  * feed.show(id)   the tab was opened; id: one job (phone)      feed.stale()   the resumes changed: ask again when it is next shown
  *
- * The extension fills in the application (extension/HANDOVER-DASHBOARD.md, version 1). A job is Applied only when the person says so.
+ * Our own server fills in the application (assets/apply.js, off until it is open). A job is Applied when the company confirmed it or the person says so.
  * The employer's own text is not shown here, only our short facts and a link to it. All job text is untrusted: it goes in as text, never as HTML. */
 (function (root) {
   'use strict';
-  var EXTENSION = root.ATS_EXTENSION || { id: 'haeklaodfpkehjncgkjifleknfaladpc', page: '' };   // page: its Chrome Web Store address. Until it has one, the tab does not promise filled-in applications.
   var PRO = 'Go Pro, $15 a month', PHONE = '(max-width:900px)', WRONG = {
     title: 'Type the job title you want, like "store manager".', place: 'We could not find that place. Type a U.S. city and state, like "Dallas, TX", or a ZIP code.', pay: 'Type the pay as a number, or leave it empty.' };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
@@ -34,19 +33,10 @@
   function link(v) { try { var u = new URL(v); return u.protocol === 'https:' ? u.href : ''; } catch (e) { return ''; } }
   function out(cls, words, url) { var a = el('a', cls, words); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
 
-  // ---- the extension, over Chrome's own channel. null: not there
-  function tell(message, ms) {
-    return new Promise(function (done) {
-      var c = root.chrome && root.chrome.runtime; if (!c || !c.sendMessage) return done(null);
-      var t = setTimeout(done, ms || 1500, null);
-      try { c.sendMessage(EXTENSION.id, Object.assign({ v: 1 }, message), function (a) { void c.lastError; clearTimeout(t); done(a || null); }); } catch (e) { clearTimeout(t); done(null); }
-    });
-  }
-
   function mount(o) {
-    var host = o.host, list = null, open = 0, jobs = {}, sort = 'best', adding = false, editing = false, turn = 0, seen = false, fills = null, picked = {}, sent = {}, note = {}, top = 0, wide = root.matchMedia(PHONE);
-    var head = el('div', 'jf-head'), how = el('div', 'jf-how'), line = el('div', 'jf-how'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, how, line, body, live);
-    var phone = function () { return wide.matches; }, promise = function () { return !!(fills || EXTENSION.page); };   // may we say that applications are filled in?
+    var host = o.host, list = null, open = 0, jobs = {}, sort = 'best', adding = false, editing = false, turn = 0, seen = false, picked = {}, sent = {}, note = {}, top = 0, wide = root.matchMedia(PHONE);
+    var head = el('div', 'jf-head'), line = el('div', 'jf-how'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, line, body, live);
+    var phone = function () { return wide.matches; }, promise = function () { return !!(o.promise && o.promise()); };   // may we say that applications are filled in?
 
     async function ask(body) {
       var r = await o.ask(body); if (r && r.ok) return r;
@@ -234,11 +224,7 @@
     }
 
     // ================================================================ Tailor and Apply
-    // SuccessFactors on a company's own address can't be filled in by the extension
-    function canFill(r) { if (r.job.system === 'successfactors' && !/^https:\/\/[^/]*\.(successfactors\.(com|eu)|sapsf\.(com|eu))\//.test(r.job.url || '')) return false;
-      // Phenom sites have the company's own address: only the ones the extension names
-      if (r.job.system === 'phenom' && fills && Array.isArray(fills.phenomHosts)) { try { if (fills.phenomHosts.indexOf(new URL(r.job.url).hostname) < 0) return false; } catch (e) { return false; } }
-      return !!(fills && fills.sites && fills.sites.indexOf(r.job.system) >= 0); }
+    function canFill(r) { return !!(o.apply && o.apply() && o.apply().takes(r.job)); }
     function saved(url) { return o.store && o.store.jobs().filter(function (x) { return x.url && link(x.url) === url; })[0]; }
     function needs(j) { var d = jobs[j.id]; return d.words ? Promise.resolve(d.words) : ask({ action: 'needs', id: j.id }).then(function (a) { return d.words = a; }); }
     async function keep(j, url, resume) {        // one row in My jobs, made once
@@ -261,11 +247,11 @@
       }); }
       if (!url) add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()));
       else if (!pro) { add(main, tailorB('submit-btn', 'Tailor it to this job' + o.price()), out('jf-second', 'Open the application', url)); if (promise()) under.append(el('p', 'jf-small', 'Pro fills it in for you.')); }
-      else { var b = button('submit-btn', o.auto && o.auto() && resume && o.store ? 'Approve for today' : 'Apply', function () { apply(b, under, j, r, url, resume); }); if (note[j.id] === 'auto') { b.disabled = true; b.textContent = 'Approved'; } add(main, b, tailorB('jf-second', 'Tailor it to this job first' + o.price()), el('span', 'jf-small', o.cost())); }
+      else { var b = button('submit-btn', canFill(r) && resume && o.store ? 'Apply' : 'Open the application', function () { apply(b, under, j, r, url, resume); }); if (note[j.id] === 'taken') { b.disabled = true; b.textContent = 'Getting ready'; } add(main, b, tailorB('jf-second', 'Tailor it to this job first' + o.price()), el('span', 'jf-small', o.cost())); }
       if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'Check it\u2019s still open: we could not tell from here.'));
       add(bar, main, under); if (note[j.id]) after(under, j, url, resume); return bar;
     }
-    // One application for the extension. resumeText goes exactly as it is stored: the extension reads work history and schools from its marks.
+    // One application for our server. resumeText goes exactly as it is stored: work history and schools are read from its marks.
     async function packet(job, resume, more) {
       var f = await o.files(resume), names = o.names(f), a = Object.assign({ id: job.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: { name: names.resume.pdf, type: 'application/pdf', base64: f.resume_pdf_base64 }, resumeText: await o.text(resume), profile: o.profile() }, more);
       if (f.cover_pdf_base64) a.letter = { name: names.cover_letter.pdf, type: 'application/pdf', base64: f.cover_pdf_base64, text: f.cover_letter_text || '' };
@@ -276,42 +262,25 @@
       return packet({ id: await keep(j, url, resume), url: url, title: r.job.original || j.title, company: j.company }, resume, { place: where(j), match: m && m.total ? Math.round(100 * m.have.length / m.total) : 0 });
     }
     async function apply(b, under, j, r, url, resume) {
-      if (o.auto && o.auto() && resume && o.store) {       // Autopilot, switched on by the person: this press is their yes for this one job
-        b.disabled = true; b.textContent = 'Approving'; var sentOff = false; try { sentOff = await o.auto().send(await forJob(j, r, url, resume)); } catch (e) { o.say('That did not work. Nothing was sent.'); }
-        b.disabled = sentOff; b.textContent = sentOff ? 'Approved' : 'Approve for today'; if (sentOff) { note[j.id] = 'auto'; after(under, j, url, resume); } return;
-      }
-      if (canFill(r) && resume && o.store) {
-        b.disabled = true; b.textContent = 'Filling it in'; var answer = null;
-        try { answer = await tell({ type: 'apply.start', application: await forJob(j, r, url, resume) }, 4000); } catch (e) {}
-        b.disabled = false; b.textContent = 'Apply'; note[j.id] = answer && answer.ok ? (answer.step === 'ask' ? 'ask' : 'filled') : 'link';
-        if (note[j.id] === 'link') root.open(url, '_blank', 'noopener'); after(under, j, url, resume); return;
+      if (canFill(r) && resume && o.store) {       // our server fills it in; the person checks it before it goes
+        b.disabled = true; b.textContent = 'Handing it over'; var no = ''; try { var c = choice(j, r, url); no = await o.apply().add(await forJob(j, r, url, resume), c); } catch (e) { no = 'That did not work. Nothing was sent.'; }
+        if (no) { b.disabled = false; b.textContent = 'Apply'; return o.say(no, null, true); } note[j.id] = 'taken'; b.textContent = 'Getting ready'; after(under, j, url, resume); return;
       }
       root.open(url, '_blank', 'noopener'); note[j.id] = 'plain'; after(under, j, url, resume);
       if (o.store) keep(j, url, resume).catch(function () { o.say('The application is open. The job was not saved to My jobs yet.'); });
     }
     function after(under, j, url, resume) {
       var how = note[j.id], d = el('div', 'jf-after');
-      if (how === 'auto') add(d, el('b', '', 'Approved'), add(el('p', '', 'We read the form first. '), (function () { var a = el('a', '', 'Answer today\u2019s questions in My jobs'); a.href = '#jobs'; return a; })(), ', then it goes. It counts as sent only when the company\u2019s page confirms it.'));
-      else if (how === 'filled' || how === 'ask') add(d, el('b', '', how === 'ask' ? 'Answer the small ATSHack window to go on' : 'The application is open and filled in'), el('p', '', 'Check every answer, then send it on the company\u2019s page. Nothing is sent until you press their button.'));
+      if (how === 'taken') add(d, el('b', '', 'We are filling it in'), el('p', '', 'It shows up at the top of this page when it is ready to check. Nothing goes out before you press Send.'));
       else {
-        add(d, el('b', '', how === 'link' ? 'We could not fill this one in' : 'The application is in a new tab'), add(el('p', '', o.store ? 'Send it there, then tell us here. ' : 'Send it there. '), out('', 'Open it again', url)));
+        add(d, el('b', '', 'The application is in a new tab'), add(el('p', '', o.store ? 'Send it there, then tell us here. ' : 'Send it there. '), out('', 'Open it again', url)));
         if (o.store) d.append(add(el('div', 'jf-acts'), button('jf-second', 'Yes, I applied', async function () { var b = this; b.disabled = true; if (await applied(j, url, resume) === false) b.disabled = false; }), button('jf-plain', 'Not yet', function () { delete note[j.id]; d.remove(); })));
-        if (how === 'plain' && !fills && EXTENSION.page && root.chrome && !phone()) d.append(add(el('p', 'jf-small', 'Want it filled in for you next time? '), out('', 'Get the Chrome extension', EXTENSION.page)));
       }
       under.replaceChildren(d);
     }
-    // What the person answered in another tab: "Yes, I sent it" moves the job to Applied, and only then the extension forgets it.
-    async function news() {
-      if (!list || !list.pro || !o.store) return; if (!fills) { var a = await tell({ type: 'apply.hello' }); if (!(a && a.ok)) return; fills = a; }
-      var r = await tell({ type: 'apply.results' }), done = []; if (!r || !r.ok || !Array.isArray(r.results)) return;
-      for (var i = 0; i < r.results.length; i++) { var x = r.results[i], j = x && x.answer === 'sent' && o.store.get(x.id); if (!j) continue; try { if (j.stage === 'saved') await o.store.save(j.id, { stage: 'applied' }); done.push(j.id); } catch (e) {} }
-      if (!done.length) return; await tell({ type: 'apply.saved', ids: done }); list.jobs.forEach(function (j) { if (jobs[j.id] && done.indexOf(jobs[j.id].row) >= 0) { sent[j.id] = true; delete note[j.id]; } });
-      draw(); o.say(done.length === 1 ? 'Marked as applied. It is in My jobs.' : done.length + ' jobs marked as applied.');
-    }
-    // At most 2 jobs of one company, and one job in several towns once, unless the person wants the towns too (still 2 at most: the extension sends no more to one company in 30 days).
+    // At most 2 jobs of one company, and one job in several towns once, unless the person wants the towns too (still 2 at most: we send no more to one company in 30 days).
     async function choices(rules, limit, fillable, towns) {
       var firms = {}, same = {};
-      if (fillable && !fills) { var hello = await tell({ type: 'apply.hello' }); if (hello && hello.ok) fills = hello; }
       for (var go = 0, r; go < 30; go++) { r = await ask({ action: 'list', sort: 'best' }); if (!r.checking) break; }
       var plain = function (t) { return ' ' + String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; }, out = [];
       for (var i = 0; r.pro && i < (r.jobs || []).length && out.length < limit; i++) {
@@ -328,15 +297,14 @@
     }
     function choice(j, d, url) {
       var mine = o.resumes().filter(function (r) { return r.id === d.best; })[0];
-      return { key: String(j.id), also: [], title: j.title, company: j.company, place: where(j), fit: j.total ? j.have + ' of ' + j.total + ' matched' : '', resume: mine ? o.nameOf(mine) : '', make: function () { return forJob(j, d, url, d.best); } };
+      return { key: String(j.id), also: [], title: j.title, company: j.company, place: where(j), pay: pay(j) || '', strong: j.total >= 4 && j.have / j.total >= .8 && !j.level, fit: j.total ? j.have + ' of ' + j.total + ' matched' : '', resume: mine ? o.nameOf(mine) : '', make: function () { return forJob(j, d, url, d.best); } };
     }
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) news(); });
     wide.addEventListener('change', function () { if (!editing) draw(); });
 
     return {
       show: function (id) {
         id = +id || 0; var was = open;
-        if (!seen) { open = id; load().then(async function () { if (!list || !list.pro) return; var a = await tell({ type: 'apply.hello' }); if (a && a.ok) { fills = a; await news(); if (!editing) draw(); } }); return; }
+        if (!seen) { open = id; load(); return; }
         if (!list || editing) return;
         if (!phone()) { if (id && id !== open) { open = id; draw(); } return; }
         if (id === was) return; open = id; draw();
@@ -344,12 +312,9 @@
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
       stale: function () { seen = false; },
-      // for assets/autopilot.js: where the choice stands, one application, and the day's jobs inside the person's own rules
-      choice: how, packet: packet, redraw: function () { if (list && !editing) draw(); },
-      day: async function (rules, limit) { var list = await choices(rules, limit, false), out = []; for (var i = 0; i < list.length; i++) { try { out.push(await list[i].make()); } catch (e) {} } return out; },
-      // for assets/lineup.js: the best jobs the extension can fill in. Nothing is saved until one is made.
-      line: line, news: news, choices: function (limit, towns) { return choices({}, limit, true, towns); }, make: function (x) { return x.make(); }
+      // for assets/apply.js: the best jobs we can fill in. Nothing is saved or handed over until one is made.
+      line: line, redraw: function () { if (list && !editing) draw(); }, choices: function (limit, towns) { return choices({}, limit, true, towns); }, make: function (x) { return x.make(); }
     };
   }
-  root.ATSJobFeed = { mount: mount, tell: tell, extension: EXTENSION };
+  root.ATSJobFeed = { mount: mount };
 })(window);
