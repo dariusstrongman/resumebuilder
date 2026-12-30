@@ -106,14 +106,32 @@
   if (job.state === 'pressed') return askSent();
   if (!job.here) return host.remove();
   show('Filling in your application', make('p', { textContent: 'This takes a few seconds. Please wait before you type.' }));
+  const { site } = applyFill;
+  const BLOCK = { signin: 'Sign in on this page first', code: 'Enter the code on this page first', captcha: 'Answer the check on this page first' };
   let form = null;
-  for (let i = 0; i < 40 && !(form = applyFill.formOf()); i++) await new Promise((done) => setTimeout(done, 250));
+  for (let i = 0; !(form = applyFill.formOf()); i++) {
+    const block = site.stop?.();   // the person's own account and checks are theirs. We wait and go on after
+    if (block) show(BLOCK[block], make('p', { textContent: 'We never see or fill in passwords or codes. When the form shows, we go on.' }));
+    else if (i > 40 && !site.step) break;
+    else if (i > 40) i = 0;
+    await new Promise((done) => setTimeout(done, 250));
+  }
   if (!form) return show('We could not find the form', make('p', { textContent: 'Apply on the page as usual. Then mark the job as Applied in your job list.' }));
   await new Promise((done) => setTimeout(done, 500));   // let the page finish building its own fields
-  report = await applyFill.run({ form, me: applyPerson.read(job.text, job.profile), resume: job.resume, letter: job.letter });
-  list();
+  const me = applyPerson.read(job.text, job.profile);
+  const fill = async () => { report = await applyFill.run({ form, me, resume: job.resume, letter: job.letter }); list(); };
+  await fill();
   title.focus({ preventScroll: true });
-  setInterval(tick, 1000);
+  // a form of several pages: each new page is filled in once, when the person gets there
+  let at = site.step?.() || '';
+  setInterval(async () => {
+    tick();
+    const now = site.step?.() || '';
+    if (!now || now === at || !(form = applyFill.formOf())) return;
+    at = now;
+    await new Promise((done) => setTimeout(done, 700));
+    await fill();
+  }, 1000);
 
   // the person sent it, or tried to: ask, never guess
   const pressed = (event) => { if (event.isTrusted) { say('apply.pressed'); setTimeout(askSent, 2500); } };

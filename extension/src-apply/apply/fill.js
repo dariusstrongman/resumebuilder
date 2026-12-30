@@ -2,7 +2,8 @@
 // It works from a short list of questions it may answer. Everything else stays empty, whatever it says.
 // It has no way to send the form: it never clicks a button or a link, never presses a key, and while it works a send is stopped.
 globalThis.applyFill = (() => {
-  const { STATES, MONTHS } = applyPerson;
+  const { MONTHS } = applyPerson;
+  const site = Object.values(globalThis.applySites || {}).find((each) => each.host.test(location.hostname)) || {};   // what is special on this system
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const oneLine = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
   const norm = (value) => oneLine(value).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\((required|optional)\)|[*\u2731:?!.()"]|\brequired$/g, ' ').replace(/\s+/g, ' ').trim();
@@ -64,9 +65,8 @@ globalThis.applyFill = (() => {
   // ---- reading the form ----
   const HEADING = 'h1,h2,h3,h4,h5,legend.section,.education--header,.employment--header,[data-automation-id$="Section"] h3';
   function questionOf(el) {
-    const box = el.closest('.application-question');   // Lever: the question is in its own box
-    const own = box?.querySelector('.application-label');
-    if (own) return oneLine((own.querySelector('.text') || own).textContent);
+    const own = site.question?.(el);
+    if (own) return oneLine(own);
     if (el.type === 'file') {
       const group = el.closest('[role="group"][aria-labelledby]');
       const name = group && document.getElementById(group.getAttribute('aria-labelledby'));
@@ -133,7 +133,9 @@ globalThis.applyFill = (() => {
     const inSchool = /^education/i.test(item.section), inWork = /^(employment|work (experience|history)|experience)/i.test(item.section);
     const number = +(item.name.match(/-(\d+)$/)?.[1] || 0);
     // the code can name another site than the question does ("Other website", saved as Stack Overflow)
-    const slot = item.name.match(/^urls\[(.+)\]$/)?.[1];
+    const sure = site.fields?.(item);   // this system's own fixed field names
+    if (sure) return { key: sure, number: +(item.name.match(/-(\d+)$/)?.[1] || 0) };
+    const slot = site.slot?.(item.name);
     if (slot && !WORDS.some(([key, pattern]) => /^(linkedin|github|website)$/.test(key) && pattern.test(norm(slot))) && !/^other$/i.test(slot.trim())) return {};
     const hit = (inSchool ? SCHOOL : inWork ? WORK : WORDS).find(([, pattern]) => pattern.test(ask));
     if (hit) return { key: hit[0], number };
@@ -209,7 +211,7 @@ globalThis.applyFill = (() => {
     send(el, 'input', 'change');
   }
   function press(el) {   // a list or one of its options, never a button or a link
-    const area = el.closest('.select__control,[role="option"],.dropdown-results > *');
+    const area = el.closest(['.select__control', '[role="option"]', site.options].filter(Boolean).join());
     if (!area || el.closest('button,a,input[type="submit"]')) return false;
     for (const type of ['mousedown', 'mouseup', 'click']) area.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, view: window }));
     return true;
@@ -257,12 +259,13 @@ globalThis.applyFill = (() => {
   const theirs = new WeakSet();
   for (const type of ['input', 'change']) document.addEventListener(type, (event) => { if (event.isTrusted && event.target?.nodeType === 1) theirs.add(event.target); }, true);
 
-  const valueNow = (item) => item.kind === 'pick' ? picked(item.el) : item.kind === 'select' ? oneLine(item.el.selectedOptions[0]?.value ? item.el.selectedOptions[0].textContent : '') :
-    item.kind === 'choice' ? item.all.filter((el) => el.checked).map((el) => oneLine(el.closest('label')?.textContent || el.value)).join(', ') : item.kind === 'file' ? [...item.el.files].map((file) => file.name).join(', ') : item.el.value.trim();
+  const valueNow = (item) => site.value?.(item) ?? (item.kind === 'pick' ? picked(item.el) : item.kind === 'select' ? oneLine(item.el.selectedOptions[0]?.value ? item.el.selectedOptions[0].textContent : '') :
+    item.kind === 'choice' ? item.all.filter((el) => el.checked).map((el) => oneLine(el.closest('label')?.textContent || el.value)).join(', ') : item.kind === 'file' ? [...item.el.files].map((file) => file.name).join(', ') : item.el.value.trim());
   const digits = (value) => value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 
   async function fillOne(item, want, key, me) {
     const { el } = item;
+    if (site.fill) { const done = await site.fill(item, want, key, tools); if (done !== undefined) return done; }   // a control only this system has
     if (item.kind === 'pick') return choose(el, want, key === 'cityLine' ? me.city : key === 'school' ? want.text : '');
     if (item.kind === 'select') {
       const options = [...el.options].filter((option) => option.value && !option.disabled);
@@ -275,11 +278,7 @@ globalThis.applyFill = (() => {
     if (!want.text || (el.maxLength > 0 && want.text.length > el.maxLength)) return false;
     if (el.type === 'number' && !/^\d+$/.test(want.text)) return false;
     put(el, want.text);
-    const menu = key === 'cityLine' && el.closest('.application-field')?.querySelector('.dropdown-results');
-    if (menu) {   // Lever offers places under the box; choosing one is what makes it count
-      const hits = await until(() => { const now = [...menu.children].filter((option) => want.test(oneLine(option.textContent))); return now.length ? now : null; }, 3000) || [];
-      if (hits.length === 1) { press(hits[0]); await wait(60); }
-    }
+    await site.afterText?.(el, key, want, tools);
     send(el, 'blur', 'focusout');
     return check(item, want, key);
   }
@@ -288,6 +287,8 @@ globalThis.applyFill = (() => {
     if (!now) return false;
     return key === 'phone' ? digits(now) === digits(want.text) : want.test(now) || !!want.also?.(now);
   }
+
+  const tools = { until, wait, press, put, send, seen, oneLine, norm, same };
 
   async function run({ form, me, resume, letter }) {
     const stop = (event) => { event.preventDefault(); event.stopImmediatePropagation(); };
@@ -306,8 +307,7 @@ globalThis.applyFill = (() => {
         attach(slot.el, file);
         await until(() => slot.el.files?.[0]?.name === file.name || area.textContent.includes(file.name), 3000);
         if ((slot.el.isConnected && slot.el.files?.[0]?.name === file.name) || area.textContent.includes(file.name)) { slot.sent = true; report.filled.push({ key, label: slot.label, value: file.name, el: area }); }
-        const busy = area.querySelector('.resume-upload-working');
-        if (busy) { await wait(300); await until(() => !seen(busy), 12000); await wait(300); }
+        await site.afterAttach?.(area, tools);
       }
       const done = new Set(report.filled.map((each) => each.key));
       items = collect(form);
@@ -339,7 +339,7 @@ globalThis.applyFill = (() => {
     return report;
   }
 
-  const formOf = () => [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
+  const formOf = () => site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
     .sort((a, b) => b.querySelectorAll('input,select,textarea').length - a.querySelectorAll('input,select,textarea').length)[0] || null;
-  return { run, collect, decide, formOf, valueNow, norm, write: put };
+  return { run, collect, decide, formOf, valueNow, norm, write: put, site };
 })();

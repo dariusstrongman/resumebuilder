@@ -1,10 +1,3 @@
 {
-  "optional_host_permissions": [
-    "https://job-boards.greenhouse.io/*",
-    "https://boards.greenhouse.io/*",
-    "https://job-boards.eu.greenhouse.io/*",
-    "https://jobs.lever.co/*",
-    "https://jobs.eu.lever.co/*"
-  ],
   "externally_connectable": { "matches": ["https://www.atshack.com/account*"] }
 }

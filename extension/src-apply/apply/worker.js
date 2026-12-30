@@ -126,7 +126,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info) => {
   if (info.status !== 'complete') return;
   const entry = await entryOf(tabId);
   if (!entry) return;
-  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', 'apply/fill.js', 'apply/panel.js'] }).catch(() => {});
+  chrome.scripting.executeScript({ target: { tabId }, files: ['apply/person.js', `apply/sites/${entry.site.id}.js`, 'apply/fill.js', 'apply/panel.js'] }).catch(() => {});
 });
 chrome.tabs.onRemoved.addListener((tabId) => { chrome.storage.session.remove(key(tabId)); chrome.alarms.clear(key(tabId)); });
 chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name.startsWith('apply:')) dropOld(); });

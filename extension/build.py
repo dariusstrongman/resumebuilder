@@ -49,6 +49,7 @@ shared/posting.js shared/sites.js shared/trim.js""".split())
 src = os.path.join(HERE, 'src')
 APPLY = '--apply' in sys.argv
 APPLY_FILES = 'apply/ask.css apply/ask.html apply/ask.js apply/fill.js apply/panel.js apply/person.js apply/sites.js apply/worker.js'.split()
+if APPLY: APPLY_FILES += ['apply/sites/' + f for f in sorted(os.listdir(src + '-apply/apply/sites')) if f.endswith('.js')]   # one file per application system
 have = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/') for d, _, fs in os.walk(src) for f in fs)
 if have != WANT:
     sys.exit(f'Not built. Extra files: {sorted(set(have) - set(WANT))}. Missing files: {sorted(set(WANT) - set(have))}')
@@ -74,7 +75,15 @@ for name in want:
 if APPLY:
     add = json.load(open(os.path.join(src + '-apply', 'manifest-add.json'), encoding='utf-8'))
     whole = json.loads(files['manifest.json'])
-    whole['optional_host_permissions'] += add['optional_host_permissions']
+    systems = [n for n in APPLY_FILES if n.startswith('apply/sites/')]
+    for name in systems:
+        text = files[name].decode('utf-8')
+        origins = re.search(r"^  origins: \[(.+?)\],$", text, re.M)
+        if not origins or f"id: '{name[12:-3]}'" not in text: sys.exit(f'Not built. {name} needs its own id and one line "  origins: [...],"')
+        for origin in re.findall(r"'([^']+)'", origins[1]):
+            if not re.fullmatch(r'https://(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+/\*', origin): sys.exit(f'Not built. {name} asks for {origin}')
+            if origin not in whole['optional_host_permissions']: whole['optional_host_permissions'].append(origin)
+    files['apply/sites/index.js'] = ''.join(f"import './{n[12:]}';\n" for n in systems).encode('utf-8')
     whole['externally_connectable'] = add['externally_connectable']
     whole['key'] = json.load(open(os.path.join(HERE, 'apply-key.json'), encoding='utf-8'))['key']   # a fixed ID for the test build
     whole['version'] = '2.1.0'

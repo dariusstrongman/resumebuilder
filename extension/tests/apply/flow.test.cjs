@@ -7,12 +7,13 @@ const { start, report, sleep } = require('../kit.cjs');
 const { execFileSync } = require('child_process');
 const keys = (...names) => execFileSync('python3', [path.join(__dirname, '../xkey.py'), ...names]);
 const people = require('./people.cjs');
-const shapes = JSON.parse(fs.readFileSync(path.join(__dirname, 'shapes.json'))), lists = JSON.parse(fs.readFileSync(path.join(__dirname, 'lists.json')));
-const bundle = fs.readFileSync(path.join(__dirname, 'client.bundle.js'), 'utf8');
+const shape = (id, name) => JSON.parse(fs.readFileSync(path.join(__dirname, 'sites', id, 'shapes.json')))[name], lists = JSON.parse(fs.readFileSync(path.join(__dirname, 'lists.json')));
+const bundle = (id) => require('esbuild').buildSync({ entryPoints: [path.join(__dirname, 'sites', id, 'render.jsx')], bundle: true, write: false, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } }).outputFiles[0].text;
+const code = { greenhouse: bundle('greenhouse'), lever: bundle('lever') };
 const { id: EXT } = JSON.parse(fs.readFileSync(path.join(__dirname, '../../apply-key.json')));
 const GH = 'https://job-boards.greenhouse.io/acme/jobs/7001', LV = 'https://jobs.lever.co/acme/0b0b0b0b-1111-4222-8333-444444444444';
 const ACCOUNT = 'https://www.atshack.com/account.html';
-const formPage = (shape) => `<!doctype html><html><head><title>Apply</title></head><body style="font:16px Arial;max-width:720px;margin:20px auto"><h1>Job</h1><div id="root"></div><script>window.__form=${JSON.stringify({ shape, lists }).replace(/</g, '\\u003c')}</script><script>${bundle.replace(/<\/script/g, '<\\/script')}</script></body></html>`;
+const formPage = (id, name) => `<!doctype html><html><head><title>Apply</title></head><body style="font:16px Arial;max-width:720px;margin:20px auto"><h1>Job</h1><div id="root"></div><script>window.__form=${JSON.stringify({ shape: shape(id, name), lists }).replace(/</g, '\\u003c')}</script><script>${code[id].replace(/<\/script/g, '<\\/script')}</script></body></html>`;
 const application = (url, id = '11111111-2222-4333-8444-555555555555', person = people.robin) => ({ id, url, title: 'Dispatch Coordinator', company: 'Harbor Co', resume: person.resume, resumeText: person.text, letter: person.letter || undefined, profile: person.profile });
 
 async function panel(page) {
@@ -54,7 +55,7 @@ const allow = (kit, origins) => kit.worker().evaluate((list) => chrome.permissio
     await kit.context.route((url) => url.href.startsWith('https://job-boards.greenhouse.io/') || url.href.startsWith('https://jobs.lever.co/'), (route) => {
       if (route.request().method() !== 'GET') { kit.orders.push(route.request().url()); return route.abort(); }
       const url = route.request().url();
-      return route.fulfill({ contentType: 'text/html; charset=utf-8', body: /thanks/.test(url) ? '<h1>Thank you for applying</h1>' : formPage(shapes[/lever/.test(url) ? 'lever-05' : 'greenhouse-03']) });
+      return route.fulfill({ contentType: 'text/html; charset=utf-8', body: /thanks/.test(url) ? '<h1>Thank you for applying</h1>' : /lever/.test(url) ? formPage('lever', 'lever-05') : formPage('greenhouse', 'greenhouse-03') });
     });
     t.ok(kit.id === EXT, 'the ID in the handover file is the ID of this build', kit.id);
     const dash = await kit.open(ACCOUNT);
