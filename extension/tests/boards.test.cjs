@@ -13,6 +13,12 @@ const expect = {
   'https://kakuu.example/recruit/haisha': { job: Japanese, tail: 'ご応募お待ちしております。' },
   'https://careers.brightyard.example/open/2': { job: { ...OTHER, company: '' }, tail: 'after 60 days.' },
   'https://careers.brightyard.example/graph': { job: JOB },
+  'https://hiring.saltmarsh.example/en-us/jobs/job/20570850': { job: JOB, tail: 'A valid driver license is a plus, not a must.', has: ['Basic qualifications\n- 2 years of experience in dispatch', 'Preferred qualifications\n'], not: ['Similar jobs', 'Night loader', 'be kind'] },
+  'https://jobs.quietpear.example/en-us/details/114438158/coordinator': { job: { ...JOB, company: '' }, tail: 'A valid driver license is a plus, not a must.', has: ['Minimum Qualifications'], not: ['Submit Resume', 'About us'] },
+  'https://jobs.quietpear.example/en-us/search': { view: 'none' },
+  'https://www.usajobs.gov/job/800000002': { job: gov, tail: 'A valid driver license is a plus, not a must.', has: ['Duties', 'Conditions of employment'], not: ['How to apply', 'read each application', 'Help\n'] },
+  'https://jobs.lever.co/harborpine': { view: 'none' },
+  'https://www.linkedin.com/jobs/view/dispatch-coordinator-4400000009': { job: JOB, tail: '- Full-time, Monday to Friday.', numbered: true, has: ['1. Plan the weekly', '8. A valid driver license'], place: 'Tacoma, WA' },
   'https://news.example/how-to-write-a-resume': { view: 'none' }, 'https://shop.example/teapot': { view: 'none' }, 'https://www.brightyard.example/careers': { view: 'none' },
   'https://tiny.example/jobs/helper': { view: 'edit', job: { title: 'Shop helper', company: "Ann's Corner" }, tail: 'stop by.' },
   'https://long.example/jobs/lead': { job: { ...JOB, title: 'Program Lead' }, long: true },
@@ -33,11 +39,14 @@ const expect = {
     if (want.view === 'found' && state?.view === 'found') {
       const company = state.company.split(' \u00b7 ')[0];
       t.ok(state.title === want.job.title && (company === want.job.company || (!want.job.company)), `${url} title and company`, state);
+      if (want.place) t.ok(state.company.endsWith(want.place), `${url} place`, state);
       await popup.click('edit');
       state = await popup.state();
       const lines = state.text.split('\n');
       if (!want.long) t.ok(state.text.trim().endsWith(want.tail), `${url} reads to the end`, state.text.slice(-200));
-      if (want.job !== Japanese) t.ok(lines.filter((line) => /^- \S/.test(line)).length >= 5, `${url} keeps its bullets`, state.text.slice(0, 400));
+      for (const part of want.has || []) t.ok(state.text.includes(part), `${url} has ${JSON.stringify(part)}`, state.text.slice(0, 900));
+      for (const part of want.not || []) t.ok(!state.text.includes(part), `${url} leaves out ${JSON.stringify(part)}`, state.text.slice(-500));
+      if (want.job !== Japanese && !want.numbered) t.ok(lines.filter((line) => /^- \S/.test(line)).length >= 5, `${url} keeps its bullets`, state.text.slice(0, 400));
       t.ok(!/Show more|\u2026 more|Voluntary self|self identification|Easy Apply|Night Shift|<[a-z]|&amp;|\n\n\n|^- ?$/m.test(state.text), `${url} has nothing extra`, state.text);
     }
     if (want.view === 'edit') t.ok(state.title === want.job.title && state.company === want.job.company && state.text.endsWith(want.tail), `${url} fields`, state);

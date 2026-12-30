@@ -16,7 +16,7 @@ globalThis.atshackReader = (() => {
   const seen = (element) => !!element && (element.checkVisibility
     ? element.checkVisibility({ visibilityProperty: true }) : element.getClientRects().length > 0);
 
-  const APPLY = /^(easy |quick )?apply( now| here| today| online| for .{1,60}| on .{1,40}| with .{1,40})?$|^(jetzt |online )?bewerben$|^(postular|inscribirme|solicitar|aplicar)( ahora)?$|^postuler$|^candidat(ar|e)-se$|^candidati( ora)?$|^solliciteer( nu)?$|^aplikuj( teraz)?$|\u5fdc\u52df\u3059\u308b|\u7533\u8bf7\u804c\u4f4d|\u6295\u9012\u7b80\u5386|\uc9c0\uc6d0\ud558\uae30/i;
+  const APPLY = /^submit (a |your |my )?(resume|cv|application)$|^(easy |quick )?apply( now| here| today| online| for .{1,60}| on .{1,40}| with .{1,40})?$|^(jetzt |online )?bewerben$|^(postular|inscribirme|solicitar|aplicar)( ahora)?$|^postuler$|^candidat(ar|e)-se$|^candidati( ora)?$|^solliciteer( nu)?$|^aplikuj( teraz)?$|\u5fdc\u52df\u3059\u308b|\u7533\u8bf7\u804c\u4f4d|\u6295\u9012\u7b80\u5386|\uc9c0\uc6d0\ud558\uae30/i;
 
   // ---- a part of the page as text: paragraphs, line breaks and bullets stay ----
   function textOf(root, live = true) {
@@ -66,6 +66,8 @@ globalThis.atshackReader = (() => {
     return out.replace(/[\u200b\ufeff\u00ad\r]/g, '').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n')
       .replace(/(^|\n)(?:- )*[-\u2022\u00b7\u25cf\u25aa\u2023]? ?\n+(?=\S)/g, (all, start) => all.trim() ? start + '- ' : all)   // a bullet and its text on one line
       .replace(/(^|\n)- [\u2022\u00b7\u25cf\u25aa\u2023-] ?/g, '$1- ').replace(/(^|\n)-(?= ?(\n|$))/g, '$1')
+      .replace(/(^|\n)[\u2022\u25cf\u25aa\u25e6\u2023\u2219-](?=[\p{L}\p{N}])/gu, '$1- ')
+      .replace(/^(?=[\s\S]*(?:^|\n)1[.)]?\n[\s\S]*\n2[.)]?\n[\s\S]*\n3[.)]?\n)[\s\S]*$/, (all) => all.replace(/(^|\n)(\d{1,2})[.)]?\n+(?=\S)/g, '$1$2. '))   // a number and its text on one line
       .replace(/\n{3,}/g, '\n\n').trim();
   }
 
@@ -160,6 +162,7 @@ globalThis.atshackReader = (() => {
         return oneLine(link?.textContent) || (/\/jobs\/view\//.test(location.pathname) ? fromTitle(/^(.+?) \| .+\| LinkedIn$/) : '');
       },
       company: ['.job-details-jobs-unified-top-card__company-name', '.jobs-unified-top-card__company-name', '.topcard__org-name-link', '.topcard__flavor'],
+      place: ['.topcard__flavor--bullet'],
       companyFrom: () => (/\/jobs\/view\//.test(location.pathname) ? fromTitle(/^.+? \| (.+?) \| LinkedIn$/) : ''),
       text: ['#job-details', '.jobs-description__content', '.jobs-box__html-content', '[componentkey^="JobDetails_AboutTheJob"]',
         '.show-more-less-html__markup', '.description__text', '[data-testid="expandable-text-box"]'],
@@ -214,7 +217,7 @@ globalThis.atshackReader = (() => {
       text: ['.job__description', '#content']
     },
     {
-      id: 'lever', host: /(^|\.)lever\.co$/,
+      id: 'lever', host: /(^|\.)lever\.co$/, path: /^\/[^/]+\/[^/]/,
       title: ['.posting-headline h2'], place: ['.posting-categories .location'],
       companyFrom: () => logoName('.main-header-logo img') || fromTitle(/^(.+?) - /),
       text: ['.section-wrapper .section.page-centered:not(.last-section-apply):not(.posting-header)', '[data-qa="job-description"]'], join: true
@@ -231,8 +234,8 @@ globalThis.atshackReader = (() => {
     },
     {
       id: 'usajobs', host: /(^|\.)usajobs\.gov$/,
-      title: ['#job-title', '.usajobs-joa-banner__title', 'h1'], company: ['.usajobs-joa-banner__agency', '.usajobs-joa-banner__dept', '[class*="agency"]'],
-      text: ['#summary', '#duties', '#requirements', '#qualifications', '#education', '#additional-information', '#how-you-will-be-evaluated', '#required-documents'],
+      title: ['#joa-header h1', '#job-title', '.usajobs-joa-banner__title', 'h1'], company: ['.usajobs-joa-banner__agency', '.usajobs-joa-banner__dept', '[class*="agency"]'],
+      text: ['#joa-summary', '#joa-duties', '#joa-requirements', '#summary', '#duties', '#requirements', '#qualifications', '#education', '#additional-information', '#how-you-will-be-evaluated', '#required-documents'],
       join: true
     },
     {
@@ -339,7 +342,7 @@ globalThis.atshackReader = (() => {
     const signs = signsIn(text);
     if (weight(text) < 200) return null;
     const applies = [...document.querySelectorAll('a,button,input[type="submit"],[role="button"]')].slice(0, 3000).some((el) => seen(el) && isApply(el));
-    const address = /job|career|position|opening|vacan|recruit|stellen|karriere|empleo|trabajo|emploi|vagas|lavoro|praca|vacature/i.test(location.pathname + location.search);
+    const address = /job|career|position|opening|vacan|recruit|stellen|karriere|empleo|trabajo|emploi|vagas|lavoro|praca|vacature/i.test(location.pathname + location.search) || /^(jobs?|careers?|karriere|stellen|empleos?)\./i.test(location.hostname);
     const article = /article/i.test(document.querySelector('meta[property="og:type"]')?.content || '') ||
       [...document.querySelectorAll('script[type*="ld+json" i]')].some((el) => /"@type"\s*:\s*"(News|Blog)?(Article|Posting)"/.test(el.textContent));
     if (!applies && (article || !address || signs < 3)) return null;
@@ -347,8 +350,15 @@ globalThis.atshackReader = (() => {
     // a list of jobs is not a job
     const jobLinks = new Set([...box.querySelectorAll('a[href]')].filter((a) => /job|position|opening|vacan|career/i.test(a.pathname) && a.textContent.trim().length > 5).map((a) => a.pathname));
     if (jobLinks.size > 8) return null;
+    // many links built the same way are a list too, whatever they are called: /us/details/114438158/specialist
+    const shapes = {};
+    for (const a of new Set([...box.querySelectorAll('a[href]')].filter((el) => el.origin === location.origin && el.textContent.trim().length > 5 && /\d{4,}|[0-9a-f]{8}-/i.test(el.pathname)).map((el) => el.pathname))) {
+      const shape = a.split('/').slice(0, 3).join('/');
+      if ((shapes[shape] = (shapes[shape] || 0) + 1) > 8) return null;
+    }
     const title = headingNear(box);
-    return { title, company: pageCompany(title), place: '', text, sure: applies && signs >= 3 && !!title && weight(text) >= 600 };
+    return { title, company: pageCompany(title), place: '', text, sure: applies && !!title && weight(text) >= 600 &&
+      (signs >= 3 || (signs === 2 && address && plain(document.title).includes(plain(title)))) };
   }
 
   // ---- does the structured data belong to the job on screen? Single-page sites often leave the last job's data behind ----
@@ -359,6 +369,38 @@ globalThis.atshackReader = (() => {
     const title = plain(job.title);
     const named = title.length > 2 && headings.some((heading) => heading === title || heading.includes(title) || (title.includes(heading) && heading.length > title.length * 0.6));
     return { hits, named, score: hits * 2 + (named ? 1 : 0) };
+  }
+
+  // Some sites leave the requirements out of their data. A section with such a heading that shows on the page, near the text we
+  // have, is added in the page's own words. Without this a posting would look whole and miss what it asks for.
+  function missingParts(text) {
+    const have = plain(text);
+    const spots = [0.1, 0.5, 0.85].map((at) => have.slice(Math.floor(have.length * at), Math.floor(have.length * at) + 40)).filter((spot) => spot.length > 20);
+    const holds = (element) => { const words = plain(element.textContent); return spots.filter((spot) => words.includes(spot)).length >= Math.min(2, spots.length); };
+    if (!spots.length || !holds(document.body)) return '';
+    let home = document.body;
+    for (let next = home; next; next = [...home.children].find((child) => !SKIP.has(child.tagName.toUpperCase()) && holds(child))) home = next;
+    const area = home.closest('main,article,[role="main"]') || home.parentElement?.parentElement || home;
+    if (area === document.body || area === document.documentElement) return '';
+    const isHeading = (element) => /^H[1-6]$/.test(element.tagName) || element.getAttribute('role') === 'heading';
+    const parts = [];
+    for (const heading of area.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]')) {
+      const name = oneLine(heading.textContent);
+      if (name.length > 60 || !(SIGNS[0].test(name) || SIGNS[1].test(name)) || !seen(heading) || heading.closest('nav,footer,dialog,[role="dialog"]')) continue;
+      let start = heading;   // a wrapper that holds nothing but the heading
+      while (start.parentElement && start.parentElement !== area && plain(start.parentElement.textContent).length - plain(name).length < 12) start = start.parentElement;
+      const lines = [];
+      for (let next = start.nextElementSibling; next; next = next.nextElementSibling) {
+        if (isHeading(next) || next.querySelector('h1,h2,h3,h4,h5,h6,[role="heading"]')) break;
+        lines.push(textOf(next));
+      }
+      const body = lines.join('\n').trim();
+      const words = plain(body);
+      if (words.length < 20 || body.length > 9000 || parts.some((part) => plain(part).includes(words))) continue;
+      const seenBefore = [0.05, 0.5, 0.9].filter((at) => have.includes(words.slice(Math.floor(words.length * at), Math.floor(words.length * at) + 24))).length;
+      if (seenBefore < 2) parts.push(name + '\n' + body);
+    }
+    return parts.join('\n\n');
   }
 
   // Workday often writes a payroll code first: "2100 Harbor Co"
@@ -397,6 +439,8 @@ globalThis.atshackReader = (() => {
         const fuller = own && (own.text.length > best.text.length * 1.3 || (breaks(best.text) < 4 && breaks(own.text) > breaks(best.text) && own.text.length > best.text.length * 0.8));
         job = { title: (!best.named && own?.title) || best.title || own?.title || '', company: best.company || own?.company || '',
           place: best.place || own?.place || '', text: fuller ? own.text : best.text };
+        const more = fuller ? '' : missingParts(job.text);
+        if (more) job.text += '\n\n' + more;
       } else if (!own && !page && data.length === 1) {
         job = best; from = 'data'; why = 'other';   // it does not match what is showing: ask
       }

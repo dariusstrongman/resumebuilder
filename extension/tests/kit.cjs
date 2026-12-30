@@ -33,7 +33,7 @@ async function start({ headless = true, live = false, src = SRC, scheme = 'light
   const server = await serveSite(kit);
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium', headless, timeout: 20000, viewport: headless ? { width: size[0], height: size[1] } : null, colorScheme: scheme, deviceScaleFactor: headless ? scale : undefined,
-    reducedMotion: reduced ? 'reduce' : 'no-preference', ...(live ? { proxy: { server: process.env.HTTPS_PROXY } } : {}),
+    reducedMotion: reduced ? 'reduce' : 'no-preference', ...(live && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}),
     args: [`--disable-extensions-except=${src}`, `--load-extension=${src}`, '--enable-unsafe-extension-debugging', `--window-size=${size[0]},${size[1]}`, '--window-position=0,0',
       ...(live ? [] : ['--no-proxy-server', '--ignore-certificate-errors', `--host-resolver-rules=MAP www.atshack.com:443 127.0.0.1:${server.address().port}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`]),
       ...(scheme === 'dark' ? ['--force-dark-mode'] : [])]
@@ -46,8 +46,8 @@ async function start({ headless = true, live = false, src = SRC, scheme = 'light
     if (url.hostname === 'www.atshack.com') return live ? route.abort() : route.continue();   // goes to the local copy below
     const html = kit.pages[url.href] || kit.pages[url.origin + url.pathname];
     if (html) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
+    if (live) return route.continue();   // a job site needs its own requests to show the job
     if (route.request().method() === 'POST') { if (!url.pathname.endsWith('/health')) kit.orders.push(url.href); return route.fulfill({ contentType: 'application/json', body: '{"error":"mock"}' }); }
-    if (live) return route.continue();
     kit.outside.push(url.href);
     return route.abort();
   });
