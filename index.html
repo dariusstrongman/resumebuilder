@@ -1497,13 +1497,11 @@ var els=[].filter.call(document.querySelectorAll(sel),function(e){return !e.clos
 els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style.setProperty('--rvd',(i*60)+'ms');e.classList.add('rv')});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
-els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/paper.js?v=20261230pdf"></script><script src="/assets/fail.js?v=20261230zz5"></script><script src="/assets/need.js?v=20261230zz5"></script><script src="app.js?v=20261230pdf"></script>
+els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/paper.js?v=20261230pdf"></script><script src="/assets/fail.js?v=20261230zz5"></script><script src="/assets/need.js?v=20261230zz5"></script><script src="app.js?v=20261230pdg"></script>
 <script>
 (function() {
     // The homepage links to the full tools. Load the shared app's file libraries only when called.
     const urls = {
-        jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-        html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
         pdfjsLib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
         mammoth: 'https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js',
     };
@@ -1514,8 +1512,6 @@ els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/frien
         if (pending.has(name)) return pending.get(name);
 
         const script = document.createElement('script');
-        // Dynamic scripts do not block parsing. Keep jsPDF and html2canvas in insertion order.
-        script.async = false;
         script.src = urls[name];
         const ready = new Promise(function(resolve) {
             function finish() {
@@ -1539,13 +1535,6 @@ els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/frien
         return loadLibrary(name).then(function() { return extractTextFromFile(file); });
     };
 
-    const printResume = window.printResume;
-    window.printResume = function() {
-        if (!window._resumeText || (window.jspdf && window.html2canvas)) return printResume();
-        return Promise.all([loadLibrary('jspdf'), loadLibrary('html2canvas')]).then(function() {
-            return printResume();
-        });
-    };
 })();
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth-config.js"></script><script src="auth-nav.js"></script><script>
             (function() {
