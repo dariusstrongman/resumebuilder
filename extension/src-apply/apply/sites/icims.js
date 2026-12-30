@@ -50,7 +50,7 @@
     options: '.dropdown-result,input[type="checkbox"][id$="ICurrentlyWorkHere"]',
     openers: 'a.dropdown-select[role="combobox"]',
     value: ({ el, kind }) => el.id.endsWith(FACE) ? (NOTHING.test(words(el)) || !/^(?!-?\d*-999$|-1$).+/.test(doc()?.getElementById(base(el))?.value || '') ? '' : words(el)) : kind === 'select' && NOTHING.test(words(el.selectedOptions[0])) ? '' : kind === 'choice' && /ICurrentlyWorkHere$/.test(el.id) ? (el.checked ? 'Yes' : '') : undefined,
-    fill: async (item, want, key, { press, put, until, wait, open, oneLine }) => {
+    fill: async (item, want, key, { press, put, until, wait, oneLine, open = () => false }) => {
       const { el } = item, page = el.ownerDocument;
       if (item.kind === 'choice') { if (!/ICurrentlyWorkHere$/.test(el.id)) return undefined; if (!el.checked) press(el); await wait(60); return el.checked; }
       if (!el.id.endsWith(FACE)) return undefined;
@@ -65,6 +65,7 @@
       const now = page.getElementById(el.id), held = page.getElementById(base(el));   // what shows and what the form will send have to agree
       return want.test(words(now)) && !!held?.value && (!held.selectedOptions || want.test(oneLine(held.selectedOptions[0]?.textContent)));
     },
+    reloads: true,   // so never after the person began to type: it would take their words away
     // choosing a file sends that small form at once and loads the frame again, with what the page read from the resume
     afterAttach: async (area, { until, wait }) => {
       const before = area.ownerDocument;

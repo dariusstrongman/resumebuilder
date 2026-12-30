@@ -59,6 +59,7 @@
       const when = id.match(/(Begin|End)Date\.(month|year)$/);
       return { list: /education/i.test(id) ? 'school' : 'job', at: +hit[1], part: when && /experience/i.test(id) ? { Begin: 'start', End: 'end' }[when[1]] + { month: 'Month', year: 'Year' }[when[2]] : PARTS.find(([pattern]) => pattern.test(field(item.el)))?.[1] || '' };
     },
+    group: (el) => el.type === 'checkbox' && !el.closest('fieldset') ? el.id : '',   // "Current Job" of one entry is not the one of the next
     find: (item) => document.getElementById(item.el.id),   // a place is drawn again when the one above it changes
     required: (item) => !!(document.querySelector(`label[for="${CSS.escape(item.el.id)}"] .hidden-audible`) || item.el.closest('fieldset')?.querySelector('legend .requiredimg,legend .hidden-audible')),
     options: 'input[type="checkbox"][id$="CurrentEmployer"]',
@@ -71,14 +72,15 @@
       if (el.tagName !== 'SELECT') return undefined;
       const list = () => [...(now()?.options || [])].filter((option) => !NOTHING.test(words(option)));
       if (placed(el)) await until(() => list().length, 4000);   // its choices come after the level above is set
-      const hits = list().filter((option) => want.test(words(option)));
+      let hits = list().filter((option) => want.test(words(option)));
+      if (!hits.length && want.also) hits = list().filter((option) => want.also(words(option)));
       if (hits.length !== 1) return false;
       put(now(), hits[0].value);
-      if (placed(el)) await wait(400);
+      if (placed(el)) { await wait(400); if (now()?.value !== hits[0].value && [...(now()?.options || [])].some((option) => option.value === hits[0].value)) { put(now(), hits[0].value); await wait(400); } }
       return now()?.value === hits[0].value;
     },
     // a chosen file only goes up after "Attach", which adds it to the draft and sends nothing
-    afterAttach: async (area, { until, open }) => {
+    afterAttach: async (area, { until, open = () => false }) => {
       const input = area.querySelector('input[type="file"]'), name = input?.files[0]?.name, button = area.querySelector('input[type="button"],button');
       if (!name || !/^attach$/i.test((button?.value || words(button)).trim())) return;
       open(button);

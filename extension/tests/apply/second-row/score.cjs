@@ -56,7 +56,7 @@ async function walk(browser, name, shape, personName, out) {
         if (now.form) note('showed a form on a page of the person: ' + pageOf().url());
         if (now.stop) row.stopped++; else if (!/\/job\?/.test(pageOf().url())) note('did not see that the page is the person\'s: ' + pageOf().url());
         const before = page.url() + pageOf().url();
-        await hands.click(); await page.waitForTimeout(120); await page.waitForLoadState('load');
+        await hands.click(); for (let i = 0; i < 100 && page.url() + pageOf().url() === before; i++) await page.waitForTimeout(50); await page.waitForLoadState('load');
         if (page.url() + pageOf().url() === before) { note('stuck at the account'); break; }
         continue;
       }
@@ -86,6 +86,7 @@ async function walk(browser, name, shape, personName, out) {
           if (!value) { if (filled && !flag('stock')) note(`said it filled in [${field.label}] and the page is empty`); if (want?.length && !field.loose) { row.empty++; out.misses[`${field.section || ''} > ${field.label} (${field.kind})`] = (out.misses[`${field.section || ''} > ${field.label} (${field.kind})`] || 0) + 1; } else row.left++; if (field.req && !left && !field.kind.startsWith('optin')) note(`required and empty, but not on the person's list: [${field.label}]`); continue; }
           if (want?.length && fits(field, value, want)) row.right++;
           else if (left?.byPage) row.flagged++;   // the page wrote it, and the person is told to check it
+          else if (left && field.kind === 'monthyear' && want?.some((each) => each.endsWith(value))) row.flagged++;   // the page took the month away again: half a date, and on the person's list
           else { row.wrong++; note(`WRONG [${field.section || ''} > ${field.label}] got ${JSON.stringify(value)}, right is ${JSON.stringify(want)}`); }
         }
         if (flag('list') && personName === 'robin') console.log(tag, now.step, JSON.stringify({ truth, report }, null, 1));
@@ -93,7 +94,7 @@ async function walk(browser, name, shape, personName, out) {
       const next = await pageOf().$('[data-next]');
       if (!next) { note('no way on'); break; }
       const step = pageOf().url();
-      await next.click(); await page.waitForTimeout(100); await page.waitForLoadState('load');
+      await next.click(); for (let i = 0; i < 100 && pageOf().url() === step; i++) await page.waitForTimeout(50); await page.waitForLoadState('load');
       if (site.frame) await page.waitForTimeout(150);
       if (pageOf().url() === step) { note('stuck'); break; }
     }

@@ -13,6 +13,7 @@ const CHANGES = {
     [`kind: type === 'file' ? 'file' : isPick(el)`, `kind: own(el) ? 'own' : type === 'file' ? 'file' : isPick(el)`],
     [`item.required = item.el.required ||`, `item.required = !!site.required?.(item) || item.el.required ||`],
     [`const choiceText = (el) => oneLine(`, `const choiceText = (el) => oneLine(site.choice?.(el) || `],
+    [`const key = el.name || ask || el.id;`, `const key = el.name || site.group?.(el) || ask || el.id;`],
     // 2. repeated entries: which job or school belongs in this row
     [`    if (never) return { never: never[0] };\n`, `    if (never) return { never: never[0] };\n    const spot = site.row?.(item);\n    if (spot) return spot.part ? { key: 'row', spot } : {};\n`],
     [`  function valueOf(key, number, me, item) {`, `  const list = (kind, me) => kind === 'job' ? me.jobs : me.schools;
@@ -75,8 +76,11 @@ const CHANGES = {
     // 4. what the person types is theirs, also in a page inside a frame
     [`  for (const type of ['input', 'change']) document.addEventListener(type, (event) => { if (event.isTrusted && event.target?.nodeType === 1) theirs.add(event.target); }, true);`,
      `  const watched = new WeakSet();
-  const watch = (page) => { if (!page || watched.has(page)) return; watched.add(page); for (const type of ['input', 'change']) page.addEventListener(type, (event) => { if (event.isTrusted && event.target?.nodeType === 1) theirs.add(event.target); }, true); };
+  const watch = (page) => { if (!page || watched.has(page)) return; watched.add(page); for (const type of ['input', 'change']) page.addEventListener(type, (event) => { if (event.isTrusted && event.target?.nodeType === 1) { theirs.add(event.target); theirs.add(page); } }, true); };
   watch(document);`],
+    // a file can make the page read it and write over what the person typed: theirs goes back. Where it loads the page again, no file once they began to type
+    [`        const [slot] = slots;\n`, `        const [slot] = slots;\n        if (site.reloads && theirs.has(slot.el.ownerDocument)) continue;\n        const typed = items.filter((item) => theirs.has(item.el) && /^(text|long|select)$/.test(item.kind)).map((item) => [item.el, item.el.value]);\n`],
+    [`        await site.afterAttach?.(area, tools);\n`, `        await site.afterAttach?.(area, tools);\n        for (const [el, value] of typed) if (el.isConnected && el.value !== value) put(el, value);\n`],
     // 5. before: open closed parts. Files in a window of their own. After a file the page may be a new one. Empty entries for jobs that have no row yet
     [`      let items = collect(form);\n`, `      await site.prepare?.(form, tools);\n      const own = await site.files?.({ resume, letter }, tools);\n      if (own) { report.filled.push(...own.filled); report.left.push(...own.left); form = formOf() || form; }\n      let items = collect(form);\n`],
     [`      const done = new Set(report.filled.map((each) => each.key));\n      items = collect(form);\n`, `      const done = new Set(report.filled.map((each) => each.key));
@@ -94,17 +98,18 @@ const CHANGES = {
     [`for (const { item, want, key } of plan) {\n        if (item.el.isConnected`, `for (const { item, want, key } of sure) {\n        if (!item.el.isConnected) item.el = site.find?.(item) || item.el;   // drawn again\n        if (item.el.isConnected`],
     [`item.all.filter((el) => el.checked)`, `(item.el.isConnected ? item.all : [item.el]).filter((el) => el.checked)`],
     [`report.filled.push({ key, label: item.label, value: valueNow(item), el: item.el });`, `report.filled.push({ key, label: item.label, value: valueNow(item), el: item.el, item, holds: () => { if (!item.el.isConnected) item.el = site.find?.(item) || item.el; return theirs.has(item.el) || !item.el.isConnected || check(item, want, key); } });`],
+    [`    } finally {\n      window.removeEventListener('submit', stop, true);`, `      for (const each of report.left) if (each.item && !each.el.isConnected) each.el = each.item.el = site.find?.(each.item) || each.el;   // the list has to lead to what is on the page now\n    } finally {\n      window.removeEventListener('submit', stop, true);`],
     // 6. a system that is only recognised, and the last look before a page is left
     [`  const formOf = () => site.form?.() ||`, `  // what no longer holds the value we put in. For the panel, every second, and for just before "Next"
   const still = (report) => { const gone = report.filled.filter((each) => each.holds && !each.holds()); for (const each of gone) { report.filled.splice(report.filled.indexOf(each), 1); report.left.push({ label: each.label, why: '', open: false, required: each.item.required, el: each.item.el, item: each.item, byPage: !!valueNow(each.item) }); } return gone; };
   const formOf = () => { if (site.off?.()) return null; watch(site.page?.()); return anyForm(); };
   const anyForm = () => site.form?.() ||`],
-    [`return { run, collect,`, `return { run, still, collect,`]
+    [`return { run, collect,`, `return { run, still, oneLine, collect,`]
   ],
   'proof.js': [
     [`  function words() {`, `  function words(page = document) {`],
     [`    if (document.body) walk(document.body);`, `    if (page?.body) walk(page.body);`],
-    [`    if (location.origin !== made.origin || !(location.pathname + '/').startsWith(base + '/')) return '';`, `    const url = new URL(location.href), page = site.page?.() || document, other = site.key?.(url), mine = site.key?.(made);\n    if (location.origin !== made.origin || other && mine && other !== mine || !(location.pathname + '/').startsWith(base + '/') && !site.inside?.(url) && !(other && other === mine)) return '';`],
+    [`    if (location.origin !== made.origin || !(location.pathname + '/').startsWith(base + '/')) return '';`, `    const url = new URL(location.href), page = site.page?.() || document, other = site.key?.(url), mine = site.key?.(made);\n    if (location.origin !== made.origin || other && mine && other !== mine || !(location.pathname + '/').startsWith(base + '/') && !(site.inside && (site.inside(url) || other && other === mine))) return '';`],
     [`    const text = words();\n`, `    const text = words(page);\n`],
     [`    if ([...document.querySelectorAll('button,`, `    if ([...page.querySelectorAll('button,`],
     [`    if (document.querySelector('input[type="file"]`, `    if (page.querySelector('input[type="file"]`]
@@ -115,8 +120,11 @@ const CHANGES = {
   'panel.js': [
     [`  if (!job.here) return host.remove();\n`, `  if (!job.here) return host.remove();\n  if (applyFill.site.off?.()) return show('Apply on this page yourself', make('p', { textContent: 'We cannot fill in this page. On some of these pages the first Apply already sends. Then mark the job as Applied in your job list.' }));\n`],
     [`    tick();\n    const now = site.step?.() || '';\n    if (!now || now === at || !(form = applyFill.formOf())) return;\n    at = now;\n    await new Promise((done) => setTimeout(done, 700));\n    await fill();`,
-     `    if (busy) return;\n    tick();\n    if (report && applyFill.still(report).length) list();   // the page changed what we put in\n    const now = site.step?.() || '';\n    if (!now || now === at || !(form = applyFill.formOf())) return;\n    at = now; busy = true;\n    try { await new Promise((done) => setTimeout(done, 700)); await fill(); } finally { busy = false; }`],
-    [`  let at = site.step?.() || '';`, `  let at = site.step?.() || '', busy = false;`]
+     `    if (busy) return;\n    if (arrived()) { busy = true; await say('apply.pressed'); return askSent(); }\n    tick();\n    if (report && applyFill.still(report).length) list();   // the page changed what we put in\n    const now = site.step?.() || '';\n    if (!now || now === at || !(form = applyFill.formOf())) return;\n    at = now; busy = true;\n    try { await new Promise((done) => setTimeout(done, 700)); await fill(); } finally { busy = false; }`],
+    [`  let at = site.step?.() || '';`, `  let at = site.step?.() || '', busy = false;`],
+    // these systems send with a button that is no submit button. When the company's own receipt shows, ask. It is still the person who says yes
+    [`  let form = null;\n`, `  let form = null;\n  const arrived = () => (site.inside || site.page) && !!site.received?.(applyFill.oneLine((site.page?.() || document).body?.innerText));\n`],
+    [`    const block = site.stop?.();   // the person's own account`, `    if (arrived()) { await say('apply.pressed'); return askSent(); }\n    const block = site.stop?.();   // the person's own account`]
   ]
 };
 const read = (file) => { const code = fs.readFileSync(path.join(SRC, file), 'utf8').replace(/\r\n/g, '\n'); return CHANGES[file] ? swap(file, code, CHANGES[file]) : code; };

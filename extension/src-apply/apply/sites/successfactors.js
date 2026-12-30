@@ -57,7 +57,7 @@
     prepare: async (form, { open, until }) => { const more = document.querySelector('[id$="_expandAllSections"]'); if (more && all(FIELD).some((el) => !shows(el))) { open(more); await until(() => all(FIELD).every(shows), 3000); } },
     add: (kind) => all('.rcmFormSection').filter((each) => LISTS.some(([pattern, name]) => name === kind && pattern.test(words(each.querySelector('h2'))))).map((each) => each.querySelector('.rcmAddEntry'))[0] || null,
     value: ({ el }) => el.classList.contains(PICK) ? (el.value === el.placeholder ? '' : el.value.trim()) : undefined,
-    fill: async (item, want, key, { open, until, put, wait }) => {
+    fill: async (item, want, key, { until, put, wait, open = () => false }) => {
       if (/^(first|last|email)$/.test(key) && item.el.value.trim()) return false;   // from the person's own account there: shown to them, never written over
       if (!item.el.classList.contains(PICK)) return undefined;
       const now = () => twin(item);
@@ -67,6 +67,7 @@
       await until(() => list(el).length, 3000);
       const hits = () => list(el).filter((each) => each.title !== el.placeholder && want.test(each.title));
       let right = hits();
+      if (!right.length && want.also) right = list(el).filter((each) => want.also(each.title));
       if (!right.length && want.text && !el.value) {   // a long list comes in parts: typing narrows it
         put(el, want.name || want.text);
         right = await until(() => hits().length ? hits() : null, 2500) || [];
