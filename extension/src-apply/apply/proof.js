@@ -11,18 +11,35 @@ globalThis.applyProof = (() => {
   ].join('|'), 'i');
   const shows = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().width > 1;
 
+  // letters that stand on the page, and in another color than what is behind them
+  function readable(el) {
+    const box = el.getBoundingClientRect(), { color, display } = getComputedStyle(el);
+    if (display !== 'contents' && (box.width <= 1 || box.height <= 1 || box.right + scrollX <= 0 || box.bottom + scrollY <= 0 || box.left > Math.max(innerWidth, document.documentElement.scrollWidth))) return false;
+    const clear = (value) => value === 'transparent' || /^rgba\(.*, 0(\.0\d*)?\)$/.test(value);
+    if (clear(color)) return false;
+    for (let at = el; at; at = at.parentElement || at.getRootNode().host) {
+      const { backgroundColor, backgroundImage } = getComputedStyle(at);
+      if (backgroundImage !== 'none') return true;
+      if (!clear(backgroundColor)) return backgroundColor !== color;
+    }
+    return color !== 'rgb(255, 255, 255)';
+  }
+
   // what a person can read, without what is hidden by any means
   function words() {
     let out = '';
     const walk = (node) => {
-      if (node.nodeType === 3) { out += ' ' + node.data; return; }
+      if (node.nodeType === 3) { if (node.data.trim() && readable(node.parentElement || node.getRootNode().host)) out += ' ' + node.data; return; }
       if (node.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|TAILOR-AUTO)$/.test(node.tagName)) return;
       const style = getComputedStyle(node);
-      if (style.display === 'none' || +style.opacity === 0 || style.visibility === 'hidden' || style.fontSize === '0px') return;
-      if (/inset\((50|100)%|rect\(0/.test(style.clipPath + style.clip) || (parseFloat(style.textIndent) || 0) < -500) return;
+      if (style.display === 'none' || +style.opacity < 0.1 || style.visibility === 'hidden' || style.fontSize === '0px') return;
+      if (/inset\((50|100)%|circle\(0|rect\(0/.test(style.clipPath + style.clip) || (parseFloat(style.textIndent) || 0) < -500) return;
       const box = node.getBoundingClientRect();
       if (/absolute|fixed/.test(style.position) && (box.right < 0 || box.bottom + scrollY < 0 || box.width <= 1)) return;
-      for (const child of node.childNodes) walk(child);
+      if (style.overflow !== 'visible' && !/^(inline|contents)$/.test(style.display) && (node.clientWidth <= 1 || node.clientHeight <= 1)) return;
+      if (node.tagName === 'DETAILS' && !node.open) return walk(node.querySelector('summary') || document.createComment(''));
+      if (node.tagName === 'SLOT' && node.assignedNodes().length) { for (const child of node.assignedNodes()) walk(child); return; }
+      for (const child of (node.shadowRoot || node).childNodes) walk(child);   // also inside web components
     };
     if (document.body) walk(document.body);
     return out.replace(/\s+/g, ' ').trim();
