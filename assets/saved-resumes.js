@@ -794,6 +794,12 @@
       note.setAttribute('role', 'alert'); note.append(el('span', '', line)); if (again) { var b = button('svr-link', 'Try again'); b.onclick = function (e) { e.stopPropagation(); again(); }; note.append(b); }
     }
     var KIND = { pdf: 'PDF', docx: 'Word file', 'letter-pdf': 'letter PDF', 'letter-docx': 'letter Word file' };
+    // the server answered, but without this PDF: its own words, never "the download failed"
+    function noPdf(e, format) {
+      if (!e || e.message !== 'no file' || !/pdf$/.test(format)) return '';
+      var F = root.ATSFileNames, a = e.answer; if (format === 'pdf' && a && a.pdf_notice && F && F.lateNote) return F.lateNote(a);
+      return 'The ' + KIND[format] + ' can\u2019t be made right now. You can download the Word file instead.';
+    }
     function download(x, format, b, note, row) {
       if (b.getAttribute('aria-disabled') === 'true') return;
       var words = b.textContent; b.style.minWidth = b.offsetWidth + 'px'; b.setAttribute('aria-disabled', 'true'); b.classList.add('is-busy'); noteOn(note, ''); if (row) row.hold++;
@@ -802,7 +808,7 @@
         b.removeAttribute('aria-disabled'); b.classList.remove('is-busy'); b.style.minWidth = ''; b.textContent = words;
         if (dead) return;
         if (a.ok) say('Your ' + KIND[format] + ' is downloaded');
-        else noteOn(note, (offline() ? 'You\u2019re offline. ' : '') + 'The ' + KIND[format] + ' did not download. Your resume is still saved.', function () { download(x, format, b, note, row); });
+        else noteOn(note, (offline() ? 'You\u2019re offline. ' : '') + (noPdf(a.error, format) || 'The ' + KIND[format] + ' did not download. Your resume is still saved.'), function () { download(x, format, b, note, row); });
         if (row) free(row);
       });
     }
