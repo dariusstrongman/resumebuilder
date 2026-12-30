@@ -1343,7 +1343,12 @@
             var calls = ATSApplyCalls.make({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
             var on = await calls.status(); if (!on || !on.on) return;
             var line = document.createElement('div'); line.hidden = true; document.getElementById('feedView').before(line);
-            applying = ATSApply.mount({ line: line, setup: window.ATSApplySetup && window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); },
+            // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.
+            var setUp = async function(x) {
+                try { if (!window.ATSApplySetup) { await Promise.all([part('script', '/extension/src-apply/apply/questions-data.js?v=1230s'), part('script', '/extension/src-apply/apply/person.js?v=1230s'), part('link', '/assets/apply-setup.css?v=1230a')]); await part('script', '/assets/apply-setup.js?v=1230a'); } } catch (e) { return x.next(); }
+                ATSApplySetup.open(Object.assign({}, x, { who: { name: profile.display_name || '', email: user.email || '' }, resumes: async function() { await readTexts(store.rows.map(function(r) { return r.id; })); return store.rows.map(function(r) { return { name: resumeName(r).main, at: r.created_at, text: words[r.id] || '' }; }); } }));
+            };
+            applying = ATSApply.mount({ line: line, setup: setUp, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); },
                 resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                 file: async function(id) {
                     var d = await getFiles(id), names = ATSFileNames.forOrder(d).resume;
