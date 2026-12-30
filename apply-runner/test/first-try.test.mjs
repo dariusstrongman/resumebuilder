@@ -125,6 +125,20 @@ const cases = {
       t.ok(cut?.state === 'not confirmed' && !/not submitted|nothing was sent/i.test(cut.why) && !more.ok && end?.code === 'duplicate' && !w.company.count(5902), 'the browser dies after "submitting" is written down and before the click: unclear, and never a second time', [cut?.state, cut?.why, more, twice.refused, end?.code]);
     } finally { await w.shut(); }
   },
+  async 'two presses, long answer'() {
+    const w = await setup(); try {
+      const long = 'Any shift, nights too.\nMonday to Saturday.\nNo constraints.';
+      for (const n of [900001, 950001]) {
+        w.company.plan[n] = { shape: fake.shifts(fake.SHIFT(String(n))) }; await w.apply(ANN, n); let now = await w.comes(ANN, n, ['check']);
+        const q = now?.asks.find(({ ask }) => /24\/7/.test(ask)), kept = await w.call(ANN, 'POST', `jobs/${uuid(n)}/answer`, { ask: q?.ask, answer: long, remember: true });
+        await w.send(ANN, n, { answers: {} }); await sleep(600); const twice = await w.call(ANN, 'POST', `jobs/${uuid(n)}/send`, { seen: now.seen, answers: {}, agreed: {} });
+        now = await w.comes(ANN, n, ['sent', 'not confirmed', 'needs you', 'check'], 60000); const got = JSON.stringify(w.company.got[n] || []);
+        console.log('GOT', fake.SHIFT(String(n)), got.match(/.{60}Any shift.{70}/)?.[0]);
+        t.ok(kept.ok && !twice.ok && now?.state === 'sent' && w.company.count(n) === 1 && /Any shift/.test(got) && /No constraints/.test(got), 'a second press while the first works, and a long answer with line breaks: sent once, all of it there', [fake.SHIFT(String(n)), kept.ok, twice.reason, now?.state, now?.code, now?.why, now?.asks]);
+        await w.call(ANN, 'DELETE', 'me');
+      }
+    } finally { await w.shut(); }
+  },
   async 'only one'() {
     const w = await setup({ only: jobOf('https://job-boards.greenhouse.io/acme/jobs/5801') }); try {
       const say = [await w.apply(ANN, 5802), await w.apply(ANN, 58011), await w.apply(ANN, 5801, { url: 'https://job-boards.greenhouse.io/other/jobs/5801' })].map(({ refused }) => refused?.[0]?.reason);

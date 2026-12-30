@@ -12,7 +12,8 @@ const taken = await ask('POST', '/jobs', { facts: { authorized: 'yes', sponsor: 
 const ready = await card(['check', 'needs you', 'failed']), first = Date.now() - start, picture = ready?.picture ? await ask('GET', `/jobs/${id}/picture`) : {};
 console.log('taken', taken.ok, '| card', ready?.state, ready?.code, ready?.why, '| seconds', first / 1000, '| rows', ready?.rows.length, 'asks', ready?.asks.length, 'agrees', ready?.agrees.length, '| picture', picture.size);
 const again = Date.now(), sent = await ask('POST', `/jobs/${id}/send`, { seen: ready.seen, answers: Object.fromEntries(ready.asks.map(({ ask, options }) => [ask, options[0] || 'Yes'])), agreed: Object.fromEntries(ready.agrees.map(({ id: at }) => [at, true])) });
+await sleep(600); const second = await ask('POST', `/jobs/${id}/send`, { seen: ready.seen, answers: {}, agreed: {} }); console.log('second press while the first one works:', second.ok ? 'TAKEN' : 'refused');
 const end = await card(['sent', 'not confirmed', 'needs you', 'failed', 'check']);
 console.log('send', sent.ok, sent.reason || '', '| end', end?.state, end?.proof, end?.why, '| seconds', (Date.now() - again) / 1000);
 await ask('DELETE', '/me'); const left = (await ask('GET', '/jobs')).jobs.length; console.log('left after delete', left);
-process.exit(end?.state === 'sent' && !left ? 0 : 1);
+process.exit(end?.state === 'sent' && !second.ok && !left ? 0 : 1);

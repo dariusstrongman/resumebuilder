@@ -142,9 +142,7 @@ class Session {
       page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
       page.on('response', (response) => { if (response.request().isNavigationRequest() && response.frame() === page.mainFrame() && refusedStatus(response.status()) || response.request().method() === 'POST' && new URL(response.url()).host === job.site.host && [403, 429].includes(response.status())) this.refused(); });
       // The lock of the prototype: a name that can't exist has to be answered by the fake company server. If anything else answers, or nothing, no page is opened
-      // In a tab of its own: the error page it ends with can arrive late, and in the job's tab that would look as if the job's page had gone somewhere else
-      const probe = await context.newPage(), lock = await probe.goto(LOCK, { timeout: 20000 }).then((reply) => reply.text(), () => '');
-      await probe.close().catch(() => {});
+      const lock = await page.goto(LOCK, { timeout: 20000 }).then((reply) => reply.text(), () => '');
       if (this.way) { if (lock) throw Object.assign(new Error('The way out is not closed. Nothing was opened'), { theirs: true }); await this.fence(context, page); }
       else {
       if (lock !== 'fake company server') await sleep(1500);   // a browser that has just died looks the same for a moment. That is ours, and the job goes back into the line

@@ -23,8 +23,11 @@ const ways = new Map();
 if (!real) ways.make = async (id, link, file) => {   // the same way as a real one, only that every name ends at the fake company
   const job = jobOf(link), socket = randomBytes(8).toString('hex') + '.sock', until = Date.now() + 20 * 60000;
   if (!job) return;
-  company.onArrive ||= (which, count) => console.log(JSON.stringify({ arrived: which, count }));   // the fake company says what it got: a job number and how often, for the public check
-  ways.get(id)?.gate.close();
+  // the fake company says what it got, for the public check: a job number, how often, and the answer to its own shift question
+  company.onArrive ||= (which, count, body) => console.log(JSON.stringify({ arrived: which, count, ...(fake.SHIFT(which) ? { shift: Object.entries(body.values || body.all || body).filter(([name]) => name.includes(fake.SHIFT_ID)).map(([, said]) => said)[0] ?? null } : {}) }));
+  const number = job.path.match(/\d+$/)[0]; if (fake.SHIFT(number)) company.plan[number] ||= { shape: fake.shifts(fake.SHIFT(number)) };
+  const was = ways.get(id); if (was?.gate.open && was.path === job.path && (was.file || !file)) { was.until = was.gate.extend(until); return; }   // as the door does it: a second press never takes the way from the first
+  was?.gate.close();
   ways.set(id, { socket, until, system: job.system, path: job.path, file, gate: await openGate({ hosts: hostsOf(job.system, file), until, listen: path.join(companies, socket), dial: async () => net.connect(company.port, '127.0.0.1') }) });
 };
 const runner = new Runner({ store, engine, chromium: browsers(), ways: (id) => ways.get(id) || null, trust: real ? false : 'fake', name: 'dash', slots: 1, perHost: 1, mostWaiting: 2, holdMs: 15 * 60000, temp: env.RUNNER_TEMP || '/tmp/apply-runner', robots: true,

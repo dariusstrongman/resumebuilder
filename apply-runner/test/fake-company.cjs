@@ -69,14 +69,17 @@ async function start() {
     // the forms of the extension's own tests answer through Playwright's "route" there. Here the same code answers real requests
     let answered = false; const had = company.onArrive && request.method === 'POST' ? { ...Object.fromEntries(Object.entries(company.got).map(([job, all]) => [job, all.length])) } : null;
     await company.serve({ request: () => ({ url: () => url.href, method: () => request.method, postData: () => body }), fulfill: async ({ status = 200, contentType, body: text }) => { answered = true; if (/greenhouse/.test(url.hostname) && /html/.test(contentType || '')) text += UPLOAD + (plan.tail || ''); say(text, status, { 'Content-Type': contentType }); } });
-    if (had) for (const [job, all] of Object.entries(company.got)) if (all.length > (had[job] || 0)) company.onArrive(job, all.length);
+    if (had) for (const [job, all] of Object.entries(company.got)) if (all.length > (had[job] || 0)) company.onArrive(job, all.length, all.at(-1));
     if (!answered) say('', 404);
   });
   server.keepAliveTimeout = 5000;
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   return Object.assign(company, { port: server.address().port, ENGINE, stop: () => { server.closeAllConnections(); server.close(); } });
 }
-module.exports = { start, world, ENGINE };
+// jobs 900000 to 999999 ask the long shift question of a real data center job, the first half in a field of many lines, the rest in a field of one line
+const SHIFT_ID = 'question_shift', SHIFT = (job) => /^9\d{5}$/.test(job) ? +job < 950000 ? 'textarea' : 'text' : '';
+const shifts = (kind) => { const shape = JSON.parse(fs.readFileSync(path.join(__dirname, '../../extension/tests/apply/sites/greenhouse/shapes.json')))['greenhouse-19']; shape.fields.push({ kind, id: SHIFT_ID, label: 'Please describe your availability for a 24/7 operations environment, including preferred shifts, days available, and any scheduling constraints.', required: true, section: '' }); return shape; };
+module.exports = { start, world, ENGINE, SHIFT, SHIFT_ID, shifts };
 
 // on its own, for the load test: node fake-company.cjs   -> prints { port, control, engine }
 if (require.main === module) start().then((company) => {
