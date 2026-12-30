@@ -66,7 +66,9 @@ async function open(width, answer, { clock = false, motion, signedIn = false } =
     const q = r.request(), u = q.url();
     if (u.startsWith(B) || u.startsWith('blob:') || u.startsWith('data:')) return r.continue();
     if (!u.includes('/webhook/atshack-order')) return r.abort();
-    const body = JSON.parse(q.postData() || '{}'); t.posts.push(body);
+    const body = JSON.parse(q.postData() || '{}');
+    if (body.mode === 'order_count') return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true}' }).catch(() => {});   // a daily total: one word, no token
+    t.posts.push(body);
     const send = (a) => r.fulfill({ status: a.status || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: typeof a.body === 'string' ? a.body : JSON.stringify(a.body || a) }).catch(() => {});
     const a = answer(body, t.posts.length);
     if (a === 'hold') return t.held.push(send);
@@ -82,7 +84,7 @@ async function open(width, answer, { clock = false, motion, signedIn = false } =
   // the token: in the body of our POST only
   t.end = async (name) => {
     for (const token of [A, Z]) {
-      const loose = t.seen.filter((r) => r.url.includes(token) || r.head.includes(token) || (r.body.includes(token) && !(r.method === 'POST' && r.url === 'https://n8n.stromation.com/webhook/atshack-order' && JSON.stringify(Object.keys(JSON.parse(r.body))) === '["mode","token"]')));
+      const loose = t.seen.filter((r) => r.url.includes(token) || r.head.includes(token) || (r.body.includes(token) && !(r.method === 'POST' && r.url === 'https://n8n.stromation.com/webhook/atshack-order' && JSON.stringify(Object.keys(JSON.parse(r.body))) === '["mode","token","again"]')));
       const left = p.isClosed() ? [] : await p.evaluate((x) => [location.href, document.title, JSON.stringify(history.state), document.documentElement.outerHTML, JSON.stringify(localStorage), document.cookie].map((s, i) => s.includes(x) ? i : -1).filter((i) => i >= 0), token);
       if (loose.length || left.length || t.logs.some((l) => l.includes(token))) ok(name + ': the token stays in the POST body', false, [loose, left, t.logs]);
     }
@@ -135,13 +137,13 @@ for (const w of [390, 1440]) {
     const n = `${w} a file is missing`, t = await open(w, (b, i) => i === 1 ? none : fixed ? full() : i === 2 ? none : i === 3 ? 'drop' : error('rate_limited', 20), { clock: true });
     await t.go(); await t.ready(); let words = await t.words();
     ok(n + ': the words are still there to read', words.includes(text('one-page.txt').split('\n')[0].trim()) && words.includes('The PDF file did not load.'), words); await t.shot('missing_pdf'); if (SHOTS) await t.p.screenshot({ path: join(SHOTS, `${w}_missing_pdf_full.png`), fullPage: true });
-    ok(n + ': only that file has Try again', await t.p.locator('#orderResume button').count() === 1 && await t.p.locator('#orderResume a[download]').count() === 1 && await t.p.locator('#orderLetter button').count() === 1);
+    ok(n + ': only that file has Try again', await t.p.locator('#orderResume .order__row button').count() === 1 && await t.p.locator('#orderResume a[download]').count() === 1 && await t.p.locator('#orderLetter button').count() === 1);
     const press = async () => { await t.p.click('#orderResume button'); await t.p.waitForTimeout(400); return t.p.locator('#orderResume').innerText(); };
     ok(n + ': still missing says so', (await press()).includes('still not here')); ok(n + ': no answer says so', (await press()).includes('couldn’t get the PDF')); await t.shot('missing_pdf_again');
-    ok(n + ': too many tries waits', (await press()).includes('in 20 seconds') && await t.p.locator('#orderResume button').isDisabled()); fixed = true; await t.p.clock.runFor(21000); ok(n + ': and can be pressed after the wait', await t.p.locator('#orderResume button').isEnabled());
+    ok(n + ': too many tries waits', (await press()).includes('in 20 seconds') && await t.p.locator('#orderResume .order__row button').isDisabled()); fixed = true; await t.p.clock.runFor(21000); ok(n + ': and can be pressed after the wait', await t.p.locator('#orderResume .order__row button').isEnabled());
     await press(); await t.p.waitForSelector('#orderPaper[data-paper=pages]'); ok(n + ': the file arrives, its page is drawn, focus stays on it', await t.p.locator('#orderResume a[download]').count() === 2 && await t.p.evaluate(() => document.activeElement.dataset.file === 'pdf'));
     await t.end(n);
-    const both = await open(w, () => order({ resume: { text: 'Pat Example\nCook', pdf_base64: 'bm90IGEgcGRm', docx_base64: '%%%' }, file_names: null })); await both.go(); await both.ready(); ok(`${w} files that are not files are never offered`, await both.p.locator('a[download]').count() === 0 && await both.p.locator('#orderResume button').count() === 2); await both.end(`${w} broken files`);
+    const both = await open(w, () => order({ resume: { text: 'Pat Example\nCook', pdf_base64: 'bm90IGEgcGRm', docx_base64: '%%%' }, file_names: null })); await both.go(); await both.ready(); ok(`${w} files that are not files are never offered`, await both.p.locator('a[download]').count() === 0 && await both.p.locator('#orderResume .order__row button').count() === 2); await both.end(`${w} broken files`);
     const torn = await open(w, () => order({ resume: { text: text('one-page.txt'), pdf_base64: 'JVBERi0xLjQK', docx_base64: WORD } })); await torn.go(); await torn.ready(); ok(`${w} a PDF that can't be drawn: the words, and the download stays`, (await torn.words()).includes('The preview did not load') && await torn.p.locator('#orderResume a[download]').count() === 2, await torn.words()); await torn.end(`${w} PDF not drawn`);
   });
 
@@ -192,13 +194,13 @@ for (const w of [390, 1440]) {
 
   run('hostile', async () => {
     const x = '<img src=x onerror="window.__pwn=1"><script>window.__pwn=1</script>', n = `${w} hostile text`, t = await open(w, () => order({ resume: { text: x + '\n' + x, pdf_base64: null, docx_base64: WORD }, letter: { text: x, pdf_base64: b64('letter.pdf'), docx_base64: null }, letter_status: 'ready', file_names: { resume: { docx: '../../x.html' } } }, { number: x, job_title: x + 'W'.repeat(300), company: x, date: x, expires_at: 7, updated_at: x }));
-    await t.go(); await t.ready(); await t.p.waitForTimeout(500); ok(n + ': stays text', await t.p.evaluate(() => !window.__pwn && !document.querySelector('main img') && document.querySelectorAll('main script').length === 5) && (await t.words()).includes('<img src=x'), await t.p.evaluate(() => document.querySelectorAll('main script').length)); ok(n + ': an unsafe file name is not used', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download') === 'Resume.docx', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download')); ok(n + ': a date that is not a date is left out', !(await t.words()).includes('Invalid')); await t.shot('hostile'); await t.end(n);
+    await t.go(); await t.ready(); await t.p.waitForTimeout(500); ok(n + ': stays text', await t.p.evaluate(() => !window.__pwn && !document.querySelector('main img') && document.querySelectorAll('main script').length === 7) && (await t.words()).includes('<img src=x'), await t.p.evaluate(() => document.querySelectorAll('main script').length)); ok(n + ': an unsafe file name is not used', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download') === 'Resume.docx', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download')); ok(n + ': a date that is not a date is left out', !(await t.words()).includes('Invalid')); await t.shot('hostile'); await t.end(n);
   });
 
   run('keyboard', async () => {
     const n = `${w} keyboard`, t = await open(w, () => full(), { motion: 'reduce', signedIn: true }); await t.go(); await t.ready(); await t.p.keyboard.press('Tab'); ok(n + ': first stop is Skip to content', await t.p.evaluate(() => document.activeElement.textContent) === 'Skip to content'); await t.p.keyboard.press('Enter'); await t.p.waitForTimeout(200);
-    const stops = []; for (let i = 0; i < 5; i++) { await t.p.keyboard.press('Tab'); stops.push(await t.p.evaluate(() => { const e = document.activeElement, c = getComputedStyle(e); return e.textContent + (c.outlineStyle === 'solid' && parseFloat(c.outlineWidth) >= 2 ? '' : ' NO RING'); })); }
-    ok(n + ': then the four files and the address, each with a ring', stops.join('|') === 'Download PDF (resume)|Download Word (resume)|Download PDF (cover letter)|Download Word (cover letter)|contact@atshack.com', stops);
+    const stops = []; for (let i = 0; i < 6; i++) { await t.p.keyboard.press('Tab'); stops.push(await t.p.evaluate(() => { const e = document.activeElement, c = getComputedStyle(e); return e.textContent + (c.outlineStyle === 'solid' && parseFloat(c.outlineWidth) >= 2 ? '' : ' NO RING'); })); }
+    ok(n + ': then the files, what changed and the address, each with a ring', stops.join('|') === 'Download PDF (resume)|Download Word (resume)|See what changed|Download PDF (cover letter)|Download Word (cover letter)|contact@atshack.com', stops);
     await t.p.locator('#orderResume [data-file=pdf]').focus(); const [d] = await Promise.all([t.p.waitForEvent('download'), t.p.keyboard.press('Enter')]); ok(n + ': Enter downloads', d.suggestedFilename() === 'Pat-Example-Resume.pdf');
     ok(n + ': the skip link leaves the order and the address alone', t.posts.length === 1 && t.p.url() === B + '/order.html', [t.posts.length, t.p.url()]); await t.p.reload(); await t.ready(); ok(n + ': refresh after it still works', t.posts.at(-1).token === A); await t.end(n);
   });

@@ -27,7 +27,7 @@
     if (same < Math.max(before.length, after.length) * 0.25) { host.textContent = side === 'was' ? before : after; return; }   // written anew: marking every word helps nobody
     parts.forEach(function (p) {
       if (side === 'was' ? p.added : p.removed) return;
-      if (!(p.added || p.removed) || !/\S/.test(p.value)) { host.append(p.value); return; }
+      if (!(p.added || p.removed) || !/[^\s.,;:]/.test(p.value)) { host.append(p.value); return; }
       var m = el(side === 'was' ? 'del' : 'ins'), lead = /^\s*/.exec(p.value)[0], tail = /\s*$/.exec(p.value)[0]; m.textContent = p.value.trim(); host.append(lead, m, tail);
     });
   }
@@ -115,6 +115,8 @@
     if (on && !data) load();
     if (focus) { var r = stage.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.6) scrollTo({ top: r.top + scrollY - 92, behavior: 'auto' }); $(on ? 'orderTabChanges' : 'orderTabResume').focus({ preventScroll: true }); }
   }
+  // both stand there from the first frame, so nothing moves when the files arrive; they work once the files are here
+  function ready(yes) { $('orderSee').disabled = $('orderTabChanges').disabled = !yes; }
   root.ATSOrderView = {
     // hooks: token(), updated(answer)
     start: function (h) {
@@ -123,9 +125,9 @@
       $('orderTabs').onkeydown = function (e) { if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); show(!open, true); } };
       bar.querySelector('.chgbar__go').onclick = update; $('orderLate').querySelector('button').onclick = update;
       bar.querySelector('.chgbar__drop').onclick = function () { undone = saved.slice(); delete bar.dataset.said; tell(); $('orderTabChanges').focus({ preventScroll: true }); };
-      $('orderSee').hidden = false; $('orderTabs').hidden = false;
+      ready(true);
       if (h.wanted) show(true);
     },
-    clear: function () { turn++; data = null; undone = []; saved = []; busy = false; if (!stage) return; delete bar.dataset.said; bar.hidden = true; $('orderLate').hidden = true; $('orderSee').hidden = true; $('orderTabs').hidden = true; view.replaceChildren(); show(false); }
+    clear: function () { turn++; data = null; undone = []; saved = []; busy = false; if (!stage) return; delete bar.dataset.said; bar.hidden = true; $('orderLate').hidden = true; ready(false); view.replaceChildren(); show(false); }
   };
 })(window);

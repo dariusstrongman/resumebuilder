@@ -124,6 +124,10 @@
 .chg__none { color: var(--ink-2); }
 .chg del { border-radius: 3px; background: #fbe3df; text-decoration-color: #b3472f; text-decoration-thickness: 1px; }
 .chg ins { border-radius: 3px; background: #d8f0dc; text-decoration: none; }
+/* undone: their own words are the ones that count, ours are struck */
+.order__see:disabled, .order__tabs button:disabled { opacity: .55; cursor: default; }
+.chg.is-back del { background: #d8f0dc; text-decoration: none; }
+.chg.is-back ins { background: #fbe3df; text-decoration: line-through; text-decoration-color: #b3472f; text-decoration-thickness: 1px; }
 /* the side that is not used steps back, in words (the button and the label) and in strength */
 .chg:not(.is-back) .chg__was, .chg.is-back .chg__now { color: #5b667b; }
 .chg.is-back .chg__was { font-weight: 550; }
