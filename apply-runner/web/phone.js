@@ -4,41 +4,98 @@ const make = (tag, more = {}, ...inside) => { const one = Object.assign(document
 const call = (method, path, body) => fetch('/api/' + path, { method, headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
 const ask = async (method, path, body) => { try { const reply = await call(method, path, body); return { status: reply.status, ...await reply.json() }; } catch (_) { return { status: 0 }; } };
 const STATE = { sent: 'Sent', 'confirm with employer': 'Confirm with employer', 'not confirmed': 'Not confirmed', 'needs you': 'Needs you', failed: 'Failed', waiting: 'In line', working: 'Working on it' };
-const DO = { signin: 'Open the page and sign in', code: 'Open the page and enter the code', captcha: 'Open the page and answer the check', sign: 'Open the page and finish it', employer: 'Open the page and enter the code', look: 'Open the page' };
-let shown = '', watching = null;
+const DO = { signin: 'Open the page and sign in', code: 'Open the page and enter the code', captcha: 'Open the page and answer the check', sign: 'Open the page and finish it', question: 'Open the page and finish it', employer: 'Open the page and enter the code', look: 'Open the page' };
+const MODES = { review: ['Review', 'You press Send on every application.'], hybrid: ['Hybrid', 'Strong matches with nothing open go by themselves. You review the rest.'], auto: ['Auto', 'Everything with nothing open goes by itself.'] };
+let shown = '', watching = null, all = [], drawn = '', later = [];
+const gone = new Set();   // sent or put away on this phone a moment ago. The next card comes at once, not after the server's answer
 
-function question(job, each, i) {
-  const id = `${job.id}-${i}`, hint = each.aboutUs && make('p', { className: 'hint', textContent: 'A program fills in this form for you. Please answer truthfully.' });
-  if (each.options.length && each.options.length <= 6) return make('fieldset', {}, make('legend', { textContent: each.ask }), ...each.options.map((option) => make('label', { className: 'pick' }, make('input', { type: 'radio', name: id, value: option, required: true }), make('span', { textContent: option }))), hint);
-  const box = each.options.length ? make('select', { id, name: id, required: true }, make('option', { value: '', textContent: 'Choose' }), ...each.options.map((option) => make('option', { value: option, textContent: option })))
-    : make(each.kind === 'long' ? 'textarea' : 'input', { id, name: id, required: true, ...(each.max ? { maxLength: each.max } : {}), ...(each.kind === 'long' ? { rows: 5 } : { type: 'text' }) });
-  return make('div', {}, make('label', { htmlFor: id, textContent: each.ask }), box, hint);
+// ---- one job at a time: read, answer, tick, Send ----
+const bigChoice = (legend, options, done, className = '') => {
+  const box = make('fieldset', { className }, legend), buttons = options.map((option) => { const one = make('button', { type: 'button', className: 'choice', textContent: option, onclick: () => { for (const each of buttons) each.setAttribute('aria-pressed', String(each === one)); done(option); } }); one.setAttribute('aria-pressed', 'false'); return one; });
+  box.append(make('div', { className: buttons.length <= 2 ? 'two' : 'many' }, ...buttons));
+  return box;
+};
+const hintOf = (each) => each.aboutUs && make('p', { className: 'hint', textContent: 'A program fills in this form for you. Please answer truthfully.' });
+function question(each, id, done) {
+  if (each.options.length && each.options.length <= 8) { const box = bigChoice(make('legend', { textContent: each.ask }), each.options, done); if (each.aboutUs) box.append(hintOf(each)); return box; }
+  const box = each.options.length ? make('select', { id }, make('option', { value: '', textContent: 'Choose' }), ...each.options.map((option) => make('option', { value: option, textContent: option })))
+    : make(each.kind === 'long' ? 'textarea' : 'input', { id, ...(each.max ? { maxLength: each.max } : {}), ...(each.kind === 'long' ? { rows: 5 } : { type: 'text' }) });
+  box.addEventListener('input', () => done(box.value.trim()));
+  return make('div', {}, make('label', { htmlFor: id, textContent: each.ask }), box, hintOf(each));
 }
-function card(job) {
-  const yours = job.wait || job.state === 'confirm with employer' && job.live, one = make('article', { className: yours ? 'yours' : '' }, make('p', { className: 'state', textContent: STATE[job.state] || job.state }), make('h2', { textContent: job.title }), make('p', { className: 'under', textContent: `${job.company}, on ${job.site}` }));
-  if (job.why) one.append(make('p', { className: 'why', textContent: job.why }));
-  if (job.wait === 'answer') {
-    const form = make('form', {}, make('p', { className: 'from', textContent: `${job.company} asks:` }), ...job.asks.map((each, i) => question(job, each, i)), make('button', { textContent: 'Save and go on' }));
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const data = new FormData(form), button = form.querySelector('button');
-      button.disabled = true;
-      const said = await ask('POST', `jobs/${job.id}/answers`, { answers: Object.fromEntries(job.asks.map((each, i) => [each.ask, data.get(`${job.id}-${i}`)])) });
-      if (!said.ok) { button.disabled = false; button.textContent = 'That did not work. Try again'; } else { shown = ''; load(); }
-    });
-    one.append(form);
-  } else if (yours) one.append(make('button', { textContent: DO[job.code] || 'Open the page', onclick: () => watch(job) }));
+// the company's own words, all of them, and a tick that nobody sets but the person
+function agreement(each, id, done) {
+  const box = make('section', { className: 'agree' }, make('h3', { textContent: each.kind === 'sign' ? 'Your signature' : 'Only you can agree to this' }), make('div', { className: 'words', tabIndex: 0, textContent: each.text }));
+  for (const link of each.links) box.append(make('a', { href: link.href, target: '_blank', rel: 'noopener noreferrer', textContent: `Read: ${link.text} (${new URL(link.href).host})` }));
+  if (each.kind === 'tick') { const tick = make('input', { type: 'checkbox', id }); tick.addEventListener('change', () => done(tick.checked)); box.append(make('label', { className: 'pick' }, tick, make('span', { textContent: 'I have read this and I agree' }))); }
+  else if (each.kind === 'pick') box.append(bigChoice(make('legend', { textContent: 'Your choice' }), each.options, done));
+  else { const line = make('input', { type: 'text', id, autocomplete: 'off' }); line.addEventListener('input', () => done(line.value.trim())); box.append(make('label', { htmlFor: id, textContent: 'Type your full name to sign' }), line); }
+  return box;
+}
+async function openResume(job, box) {
+  box.textContent = 'Opening';
+  const said = await ask('GET', `jobs/${job.id}/resume`);
+  if (!said.base64) { box.textContent = 'That did not work. Try again'; return; }
+  const bytes = Uint8Array.from(atob(said.base64), (letter) => letter.charCodeAt(0)), link = make('a', { href: URL.createObjectURL(new Blob([bytes], { type: said.type })), download: said.name, textContent: `Save the file (${said.name})` });
+  box.replaceWith(make('div', { className: 'words', tabIndex: 0, textContent: said.text }), link);
+}
+function review(job, at, of) {
+  const { card } = job, answers = {}, agreed = card.agreements.map(() => ''), send = make('button', { className: 'send', type: 'button' }), open = () => card.asks.filter((each) => !answers[each.ask]).length + agreed.filter((each) => !each).length;
+  const look = () => { const left = open(); send.disabled = left > 0; send.textContent = left ? `${left} left for you` : 'Send'; };
+  const file = make('button', { type: 'button', className: 'file', textContent: card.resume, onclick: () => openResume(job, file) });
+  const one = make('article', { className: 'yours big' }, make('p', { className: 'state', textContent: of > 1 ? `${at} of ${of} ready for you` : 'Ready for you' }), make('h2', { textContent: job.title }),
+    make('p', { className: 'under', textContent: `${job.company}, on ${job.site}` }), make('p', { className: 'pay', textContent: job.pay || 'Pay is not in the ad' }), make('p', { className: 'goes', textContent: card.letter ? `This resume goes, with the letter ${card.letter}:` : 'This resume goes:' }), file,
+    ...card.asks.map((each, i) => question(each, `${job.id}-q${i}`, (value) => { answers[each.ask] = value; look(); })), ...card.agreements.map((each, i) => agreement(each, `${job.id}-a${i}`, (value) => { agreed[i] = value; look(); })));
+  if (card.plan.length) one.append(make('details', {}, make('summary', { textContent: `What we filled in (${card.plan.length})` }), make('dl', {}, ...card.plan.flatMap(([name, value]) => [make('dt', { textContent: name }), make('dd', { textContent: value })]))));
+  send.addEventListener('click', async () => {
+    if (open()) return;
+    gone.add(job.id); draw();   // the next one is there before this one has left
+    const said = await ask('POST', `jobs/${job.id}/send`, { seal: card.seal, answers, agreed });
+    if (!said.ok) { gone.delete(job.id); news(said.reason === 'changed' ? `The form of ${job.company} has changed. Please look at it once more.` : `${job.company}: this was not sent. Please try again.`); }
+    shown = ''; load();
+  });
+  const wait = make('button', { type: 'button', className: 'plain', textContent: 'Later', onclick: () => { later = [...later.filter((id) => id !== job.id), job.id]; draw(); } });
+  const no = make('button', { type: 'button', className: 'plain', textContent: "Don't send", onclick: async () => { if (!confirm(`Take ${job.title} at ${job.company} off your list?`)) return; gone.add(job.id); draw(); const said = await ask('DELETE', `jobs/${job.id}`); if (!said.ok) gone.delete(job.id); shown = ''; load(); } });
+  look();
+  one.append(make('div', { className: 'foot' }, send, make('div', { className: 'two' }, wait, no)));
   return one;
+}
+function news(text) { el('news').textContent = text; el('news').hidden = !text; }
+function draw() {
+  const mine = all.filter((job) => job.card && !gone.has(job.id)).sort((a, b) => later.indexOf(a.id) - later.indexOf(b.id) || a.at - b.at), [first] = mine, name = first ? [first.id, first.card.seal, mine.length].join() : '';
+  if (name === drawn) return;
+  // never under their fingers: the same job with the same questions stays as it is, only the count above it moves on
+  if (first && drawn.startsWith([first.id, first.card.seal].join())) { drawn = name; el('deck').querySelector('.state').textContent = mine.length > 1 ? `1 of ${mine.length} ready for you` : 'Ready for you'; return; }
+  drawn = name;
+  el('deck').hidden = !first;
+  el('deck').replaceChildren(...(first ? [review(first, 1, mine.length)] : []));
+  if (first) scrollTo(0, 0);
+}
+
+// ---- the others ----
+function card(job) {
+  const yours = job.wait === 'live' || job.state === 'confirm with employer' && job.live, one = make('article', { className: yours ? 'yours' : '' }, make('p', { className: 'state', textContent: job.sending && !/^(sent|not confirmed|confirm with employer)$/.test(job.state) ? 'Sending' : STATE[job.state] || job.state }), make('h2', { textContent: job.title }), make('p', { className: 'under', textContent: `${job.company}, on ${job.site}` }));
+  if (job.why) one.append(make('p', { className: 'why', textContent: job.why }));
+  if (yours) one.append(make('button', { textContent: DO[job.code] || 'Open the page', onclick: () => watch(job) }));
+  return one;
+}
+function modes(said) {
+  el('modes').replaceChildren(make('legend', { textContent: 'Who presses Send' }), ...said.modes.map(({ id, open }) => make('label', { className: 'pick' }, make('input', { type: 'radio', name: 'mode', value: id, checked: id === said.mode, disabled: !open, onchange: async () => { const now = await ask('POST', 'mode', { mode: id }); if (!now.ok) news('That did not work.'); shown = ''; load(); } }), make('span', {}, make('strong', { textContent: MODES[id][0] }), ` ${MODES[id][1]}${open ? '' : ' Not open yet.'}`))));
 }
 async function load() {
   const said = await ask('GET', 'jobs');
-  if (said.status === 401) return el('list').replaceChildren(make('p', { textContent: 'This link has ended. Open a new one from your account.' }));
+  if (said.status === 401) { el('deck').hidden = true; return el('list').replaceChildren(make('p', { textContent: 'This link has ended. Open a new one from your account.' })); }
   if (!said.jobs) return;
-  const now = JSON.stringify(said.jobs);
-  if (now === shown || el('list').contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) return said.jobs;   // never under their fingers
-  shown = now;
-  said.jobs.sort((a, b) => !!b.wait - !!a.wait);
-  el('list').replaceChildren(...said.jobs.map(card), ...(said.jobs.length ? [] : [make('p', { textContent: 'Nothing here yet.' })]));
+  const now = JSON.stringify([said.jobs, said.mode, said.modes, said.mail, said.halted]);
+  if (now === shown) return said.jobs;
+  shown = now; all = said.jobs;
+  for (const id of gone) if (!all.some((each) => each.id === id && each.card)) gone.delete(id);
+  if (said.halted) news('Sending is stopped for everybody right now. Nothing is lost.');
+  else if (said.mail.length) news(`A mail from ${[...new Set(said.mail.map((each) => each.sender))].slice(0, 3).join(', ')} could not reach you: your mail provider did not take it. Look into the application, and check the mail address on your account.`);
+  else if (/^(Sending is|A mail)/.test(el('news').textContent)) news('');
+  draw(); modes(said);
+  const rest = all.filter((each) => !each.card).sort((a, b) => (b.wait === 'live') - (a.wait === 'live'));
+  el('list').replaceChildren(...rest.map(card), ...(all.length ? [] : [make('p', { textContent: 'Nothing here yet.' })]));
   return said.jobs;
 }
 

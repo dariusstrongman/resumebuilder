@@ -12,7 +12,7 @@ await w.add('ann', 'greenhouse', 401); company.plan[402] = { one: true, ask: 'Wh
 const WORDS = ['Robin', 'Vale', 'Tacoma', 'robin.vale', 'Harbor', 'Dispatch', 'greenhouse.io', 'forklift', 'Secret Employer', 'JVBERi', 'Thank you'];
 t.ok(!WORDS.some((word) => disk().includes(word)), 'before the run: no name, link, answer or file can be read on the disk', WORDS.filter((word) => disk().includes(word)));
 await w.runner(); const s = await w.settled(401), q = await w.settled(402);
-t.ok(s.step === 'sent' && q.wait === 'answer', 'both ran', [s, q]);
+t.ok(s.step === 'sent' && q.wait === 'review', 'both ran', [s, q]);
 t.ok(!WORDS.some((word) => disk().includes(word)), 'after the run neither, with the proof and the open question in there', WORDS.filter((word) => disk().includes(word)));
 const row = (n) => store.get('select * from jobs where id = ?', uuid(n));
 t.ok(row(401).packet === null && row(402).packet, 'the resume and the answers are deleted the moment a job ends. A job that waits for the person keeps them');

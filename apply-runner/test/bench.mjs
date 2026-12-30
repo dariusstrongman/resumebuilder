@@ -15,18 +15,18 @@ process.env.BUILT = ENGINE;
 // the invented people and links come from the extension's tests, without starting its server a second time
 const { application, uuid } = createRequire(import.meta.url)('../../extension/tests/apply/world.cjs');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-')), key = randomBytes(32).toString('hex'), file = path.join(dir, 'queue.db'), systems = MIX ? ['greenhouse', 'lever', 'hireology', 'steps'] : ['greenhouse'];
-const switches = Object.fromEntries(systems.map((id) => [id, { server: 'on', why: 'test' }])); fs.writeFileSync(path.join(dir, 's.json'), JSON.stringify(switches));
-const store = new Store(file, new Box(key), await loadEngine(ENGINE), { switches });
+const switches = Object.fromEntries(systems.map((id) => [id, { server: 'on', why: 'test' }])); const modes = { auto: { open: true } }; fs.writeFileSync(path.join(dir, 's.json'), JSON.stringify(switches)); fs.writeFileSync(path.join(dir, 'm.json'), JSON.stringify(modes));
+const store = new Store(file, new Box(key), await loadEngine(ENGINE), { switches, modes });
 if (SLOW) await fetch(`http://127.0.0.1:${control}`, { method: 'POST', body: JSON.stringify({ all: { slow: SLOW, wait: SLOW } }) });
 const FACTS = { authorized: 'yes', sponsor: 'no', texts: 'no', referred: 'no', gender: 'decline', race: 'decline', veteran: 'decline', disability: 'decline', hispanic: 'decline' };
-for (let i = 0; i < JOBS; i++) { store.person('p' + i); const said = await store.add('p' + i, application(systems[i % systems.length], 5000 + i), { facts: FACTS }); if (!said.ok) throw new Error(said.reason); }
+for (let i = 0; i < JOBS; i++) { store.person('p' + i, { mode: 'auto' }); const said = await store.add('p' + i, application(systems[i % systems.length], 5000 + i), { facts: FACTS }); if (!said.ok) throw new Error(said.reason); }
 // ---- the runner and all its browsers, and nothing else: /proc of its whole family ----
 const TICK = 100, stat = (id) => { try { const text = fs.readFileSync(`/proc/${id}/stat`, 'utf8'), part = text.slice(text.lastIndexOf(')') + 2).split(' '); return { parent: +part[1], cpu: +part[11] + +part[12], gone: +part[13] + +part[14] }; } catch (_) { return null; } };
 const family = (root) => { const all = new Map(fs.readdirSync('/proc').filter((id) => /^\d+$/.test(id)).map((id) => [+id, stat(id)]).filter(([, each]) => each)), mine = new Set([root]); for (let more = true; more;) { more = false; for (const [id, { parent }] of all) if (!mine.has(id) && mine.has(parent)) { mine.add(id); more = true; } } return mine; };
 const memory = (ids) => { let sum = 0; for (const id of ids) try { sum += +fs.readFileSync(`/proc/${id}/smaps_rollup`, 'utf8').match(/^Pss:\s+(\d+)/m)[1]; } catch (_) { /* gone */ } return sum / 1024; };
 const machine = () => { const [, ...n] = fs.readFileSync('/proc/stat', 'utf8').split('\n')[0].split(/\s+/).map(Number); return { all: n.slice(0, 8).reduce((a, b) => a + b, 0), idle: n[3] + n[4] }; };
 const began = Date.now(), before = machine();
-const runner = spawn(process.execPath, [path.join(import.meta.dirname, '../src/main.mjs')], { env: { ...process.env, RUNNER_KEY: key, RUNNER_DB: file, RUNNER_ENGINE: ENGINE, RUNNER_LOCAL: String(port), RUNNER_SLOTS: String(SLOTS), RUNNER_PER_HOST: '1000', RUNNER_SANDBOX: process.getuid() ? 'on' : 'off', RUNNER_SWITCHES: path.join(dir, 's.json'), RUNNER_TEMP: path.join(dir, 'temp') }, stdio: ['ignore', 'pipe', 'inherit'] });
+const runner = spawn(process.execPath, [path.join(import.meta.dirname, '../src/main.mjs')], { env: { ...process.env, RUNNER_KEY: key, RUNNER_DB: file, RUNNER_ENGINE: ENGINE, RUNNER_LOCAL: String(port), RUNNER_SLOTS: String(SLOTS), RUNNER_PER_HOST: '1000', RUNNER_SANDBOX: process.getuid() ? 'on' : 'off', RUNNER_SWITCHES: path.join(dir, 's.json'), RUNNER_MODES: path.join(dir, 'm.json'), RUNNER_TEMP: path.join(dir, 'temp') }, stdio: ['ignore', 'pipe', 'inherit'] });
 const sizes = [], cpu = new Map(); let least = Infinity;
 const free = () => +fs.readFileSync('/proc/meminfo', 'utf8').match(/MemAvailable:\s+(\d+)/)[1] / 1024, start = free();
 for (let turn = 0; ; turn++) {

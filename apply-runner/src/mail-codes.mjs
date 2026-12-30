@@ -17,6 +17,9 @@ export const codes = ({ socket, ms = 120000 }) => async (session) => {
   await ask(socket, '/used', { id: got.id, ok: ok === true });
 };
 
+// mails that could not be passed on, for the person's own page: who sent it and when, never what is in it
+export const notes = ({ socket }) => async (person) => (await ask(socket, '/notes', { person })) || [];
+
 async function enter(session, code) {
   const { page, job } = session;
   if (!page || !session.holding || session.live?.on || new URL(page.url()).hostname !== job.site.host) return false;

@@ -16,7 +16,7 @@ function form(job, plan) {
     ${plan.ask ? `<label for="x">${esc(plan.ask)}*</label><input id="x" required>` : ''}
     ${plan.pick ? `<label for="s">${esc(plan.pick[0])}*</label><select id="s" required><option value="">Choose</option>${plan.pick[1].map((each) => `<option>${esc(each)}</option>`).join('')}</select>` : ''}
     ${plan.bot ? yesNo('b', 'Did you use a bot or an automated tool to fill in this application?*') : ''}
-    ${plan.consent ? '<label><input type="checkbox" id="c" required> I agree to the privacy policy*</label>' : ''}
+    ${plan.consent ? `<label><input type="checkbox" id="c" required> ${esc(plan.consent === true ? 'I agree to the privacy policy' : plan.consent)}*</label>` : ''}${plan.extraHtml || ''}
     ${plan.check === 'before' ? `<iframe id="check" title="checkbox" src="${CHECK}${job}" width="300" height="90"></iframe>` : ''}
     <button type="submit" id="final">Submit application</button></form><script>
     const form = document.querySelector('form'), send = async () => {

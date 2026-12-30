@@ -1,0 +1,20 @@
+// Who presses Send. The one place that decides it, asked inside the same database step that records a send (store.claim).
+//   review   the person taps Send on every application. The default, and the only one that is open (modes.json)
+//   hybrid   a strong match with nothing open goes by itself, the rest is reviewed
+//   auto     everything with nothing open goes by itself
+// In all three an open question, an agreement, a signature, a bot check and a sign-in stop the run long before it asks here.
+export const MODES = ['review', 'hybrid', 'auto'], STRONG = 85;
+export const modeOf = (wanted, open) => MODES.includes(wanted) && open?.[wanted]?.open === true ? wanted : 'review';   // a locked or unknown mode is Review, also for people who chose it before it was locked
+export const alone = (mode, match) => mode === 'auto' || mode === 'hybrid' && Number.isFinite(match) && match >= STRONG;
+
+// Did the person see everything that is about to go out? go.shown: every question with the answer that stood on their screen, or that they gave there.
+// One question more, or one other answer, and it goes back to them. Each pair counts once, so two boxes with the same words need two
+export function covered(go, plan) {
+  if (!go) return false;
+  const left = go.shown.map((pair) => JSON.stringify(pair));
+  for (const [ask, value] of plan) {
+    const at = left.indexOf(JSON.stringify([ask, value]));
+    if (at >= 0) left.splice(at, 1); else if (!go.agreed?.includes(ask)) return false;   // a box they ticked: page-more.js only ticks it under the very same text
+  }
+  return true;
+}

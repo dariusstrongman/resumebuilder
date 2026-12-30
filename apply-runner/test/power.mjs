@@ -3,11 +3,11 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { sleep, until, uuid, world, ON } from './kit.mjs';
+import { sleep, until, uuid, world, ON, OPEN } from './kit.mjs';
 const flag = (name, or) => +(process.argv.find((each) => each.startsWith(`--${name}=`))?.split('=')[1] ?? or), JOBS = flag('jobs', 200), KILLS = flag('kills', 6), SLOTS = flag('slots', 6);
 const w = await world({ lease: 6000 }), { company } = w, systems = ['greenhouse', 'lever', 'hireology', 'steps'], began = Date.now(); let runner, starts = 0;
-fs.writeFileSync(path.join(w.dir, 'switches.json'), JSON.stringify(ON));
-const start = () => new Promise((done) => { runner = spawn(process.execPath, [path.join(import.meta.dirname, '../src/main.mjs')], { env: { ...process.env, RUNNER_KEY: w.key, RUNNER_DB: w.file, RUNNER_ENGINE: process.env.BUILT, RUNNER_LOCAL: String(company.port), RUNNER_NAME: 'p' + ++starts, RUNNER_SLOTS: String(SLOTS), RUNNER_LEASE: '6000', RUNNER_PER_HOST: '50', RUNNER_SWITCHES: path.join(w.dir, 'switches.json'), RUNNER_TEMP: path.join(w.dir, 'temp') }, stdio: ['ignore', 'pipe', 'ignore'] }); runner.stdout.once('data', done); });
+fs.writeFileSync(path.join(w.dir, 'switches.json'), JSON.stringify(ON)); fs.writeFileSync(path.join(w.dir, 'modes.json'), JSON.stringify(OPEN));
+const start = () => new Promise((done) => { runner = spawn(process.execPath, [path.join(import.meta.dirname, '../src/main.mjs')], { env: { ...process.env, RUNNER_KEY: w.key, RUNNER_DB: w.file, RUNNER_ENGINE: process.env.BUILT, RUNNER_LOCAL: String(company.port), RUNNER_NAME: 'p' + ++starts, RUNNER_SLOTS: String(SLOTS), RUNNER_LEASE: '6000', RUNNER_PER_HOST: '50', RUNNER_SWITCHES: path.join(w.dir, 'switches.json'), RUNNER_MODES: path.join(w.dir, 'modes.json'), RUNNER_TEMP: path.join(w.dir, 'temp') }, stdio: ['ignore', 'pipe', 'ignore'] }); runner.stdout.once('data', done); });
 for (let n = 0; n < JOBS; n++) { w.person('p' + n); await w.add('p' + n, systems[n % 4], 1000 + n); }
 const left = () => w.store.db.prepare("select count(*) n from jobs where step in ('queued','opening','filling','SUBMITTING')").get().n;
 await start();

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Starts browser containers, and can do nothing else. The runner has no access to Docker; it only knows this socket.
 One connection = one container with fixed limits. The caller picks four checked values, never an option of Docker's."""
-import asyncio, json, os, re, signal, subprocess, sys
+import asyncio, fcntl, json, os, re, signal, subprocess, sys
 
 HOME = os.environ.get('APPLY_RUN', '/run/apply-runner')
 MOST = int(os.environ.get('APPLY_BOXES', '6'))
@@ -51,6 +51,10 @@ def leftovers():
     if ids: subprocess.run(['docker', 'rm', '-f', *ids], capture_output=True)
 
 async def main():
+    # One launcher at a time. A second one would throw away the first one's browsers and take its socket. The lock goes with the process, also after a kill
+    alone = open(f'{HOME}/launcher.lock', 'w')
+    try: fcntl.flock(alone, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError: sys.exit('Another launcher is running. This one does nothing.')
     leftovers()   # of a launcher that was killed
     path = f'{HOME}/launch/launch.sock'
     if os.path.exists(path): os.remove(path)
