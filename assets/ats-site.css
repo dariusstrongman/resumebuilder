@@ -296,7 +296,7 @@ h1,h2,h3,.h2{text-wrap:balance}.btn{text-align:center;text-wrap:balance}
 .crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;color:#AFC0DB;line-height:1.3}.crumbs li{display:flex;align-items:center}
 .crumbs li+li::before{content:"/";margin:0 10px;color:#6F82A3}.phead__in>*{min-width:0}.crumbs,.crumbs ol{min-width:0;max-width:100%}
 @media(max-width:600px){.crumbs ol{flex-wrap:nowrap;min-width:0}.crumbs li{flex:none}.crumbs li[aria-current]{flex:1 1 auto;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D7DEEB}.crumbs li[aria-current]::before{display:inline}}
-.crumbs a{color:#D7DEEB;text-decoration:none;padding:6px 0;display:inline-block}.crumbs a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.crumbs a{color:#D7DEEB;text-decoration:none;padding:6px 0;display:inline-flex;align-items:center}.crumbs a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .phead h1{font-size:clamp(38px,4.6vw,62px);margin:0 0 18px;max-width:15em}
 .phead--center h1{margin-inline:auto}
 .phead .lead{font-size:19px;margin:0 0 28px;max-width:36em;text-wrap:pretty}.phead .lead a{color:#fff;text-decoration:underline;text-underline-offset:3px}.phead .lead a:hover{color:var(--act)}.phead h1{text-wrap:balance}
