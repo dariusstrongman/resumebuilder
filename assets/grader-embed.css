@@ -40,6 +40,7 @@
 .grader-loading{text-align:center;padding:46px 12px}
 .spinner-large{display:inline-block;width:46px;height:46px;border:4px solid var(--tint);border-top-color:var(--field);border-radius:50%;animation:spin .8s linear infinite}
 .grader-loading-title{margin:18px 0 0;font:600 26px var(--f-disp);color:var(--ink)}
+.grader-paper{margin:18px auto 0;max-width:460px}
 .grader-loading-hint{margin:6px 0 0;font-size:14.5px;color:var(--ink-3)}
 .grader-result-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:clamp(20px,3vw,40px);align-items:start}
 .grader-gauge-col{text-align:center;padding:6px 0}

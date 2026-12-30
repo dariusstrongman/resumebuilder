@@ -19,6 +19,22 @@
   const details = select('#carried-preview');
   const cleanup = select('[name="resumeMode"][value="cleanup"]');
   const cleanupInstead = select('[data-cleanup-instead]');
+  const advice = window.ATSPageAdvice || {   // the file did not load: the form works without the advice
+    choice: { get: (own) => own || null, set() {}, done() {} }, attach: () => ({ now() {}, soon() {}, show() {} })
+  };
+  const lengths = [...form.querySelectorAll('[name="page_pref"]')];
+  const pagesNow = () => (lengths.find((radio) => radio.checked) || lengths[0]).value;
+  const setPages = (value) => { lengths.forEach((radio) => { radio.checked = radio.value === (value === '2' ? '2' : '1'); }); };
+  const lengthNote = advice.attach(select('[data-page-advice]'), {
+    text: () => window.resumeMode === 'upload' ? window.uploadedResumeText : resume.value,
+    pages: pagesNow,
+    choose: (value) => {
+      setPages(value);
+      advice.choice.set(value);
+      saveDraft();
+    },
+    focus: () => lengths[1].focus({ preventScroll: true })
+  });
   let carried;
   let fileURL;
 
@@ -126,7 +142,7 @@
   }
 
   function saveDraft() {
-    session.set(draftKey, {
+    session.setDraft(draftKey, {
       resumeText: resume.value,
       uploadText: window.uploadedResumeText,
       fileName: window.uploadedResumeText ? window.uploadedResumeName : '',
@@ -135,17 +151,17 @@
       email: email.value,
       mode: window.getResumeMode(),
       cover: cover.checked,
-      pages: select('[name="page_pref"]:checked').value,
+      pages: pagesNow(),
       promo: promo.value,
       promoOpen: !promoWrap.hidden,
       handoff: form.dataset.handoff === 'true',
       workspace: form.dataset.workspace === 'true',
       carried,
       folded: card.classList.contains('is-carried')
-    });
+    }, ['resumeText', 'uploadText', 'job', 'email', 'mode', 'cover', 'promo']);
   }
 
-  function fillDraft(draft) {
+  function fillDraft(draft, fresh) {
     chooseMode(draft.mode);
     resume.value = draft.resumeText || '';
     if (draft.uploadText && draft.fileName) window.setTailorUpload(null, draft.uploadText, draft.fileName);
@@ -154,7 +170,12 @@
     job.dispatchEvent(new Event('input'));
     if (draft.email !== undefined) email.value = draft.email;
     cover.checked = !!draft.cover;
-    select(draft.pages === '2' ? '[name="page_pref"][value="2"]' : '[name="page_pref"][value="1"]').checked = true;
+    // PAGE_CHOICE: an order that comes from /tailor/ keeps the length shown there, whatever was picked in another tab. Otherwise this
+    // tab's own pick, then its draft, then the last pick in this browser.
+    if (draft.workspace && (draft.pages === '1' || draft.pages === '2')) {
+      setPages(draft.pages);
+      if (fresh) advice.choice.set(draft.pages);
+    } else setPages(advice.choice.get(draft.pages) || '1');
     showPromo(draft.promo || '', draft.promoOpen || !!draft.promo);
     carried = draft.carried;
     setFolded(!!draft.folded);
@@ -174,12 +195,13 @@
         ...incoming, carried, resumeText: uploaded ? '' : incoming.resumeText,
         inputTab: uploaded || !incoming.resumeText ? 'upload' : 'paste',
         folded: carried?.resume && (carried.job || incoming.mode === 'cleanup')
-      });
+      }, true);
       if (uploaded) window.setTailorUpload(incoming.file || null, incoming.resumeText, name);
       if (incoming.file && !incoming.resumeText) window.readTailorUpload().catch(() => {});
     } else if (saved) {
       fillDraft(saved);
     } else {
+      setPages(advice.choice.get() || '1');
       if (query.get('mode') === 'cleanup') chooseMode('cleanup');
       const code = query.get('promo');
       if (code) {
@@ -203,7 +225,13 @@
     const update = () => {
       syncHandoff();
       saveDraft();
+      lengthNote.soon();
     };
+    lengths.forEach((radio) => radio.addEventListener('click', () => {
+      advice.choice.set(radio.value);
+      lengthNote.show();
+    }));
+    lengthNote.now();
     form.addEventListener('input', update);
     form.addEventListener('change', update);
     document.addEventListener('tailor:resume-change', update);
@@ -212,6 +240,8 @@
     addEventListener('pagehide', clearURL);
     addEventListener('pageshow', (event) => {
       if (event.persisted) {
+        setPages(advice.choice.get(pagesNow()));
+        lengthNote.show();
         window.resetBtn(select('#submitBtn'));
         if (!bar.hidden) refreshPreview();
       }
@@ -245,11 +275,11 @@
     }
     if (workspace) {
       window.ATSHandoffMode = incoming?.mode || saved?.mode;
-      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261229q');
+      const { startWorkspaceCheckout } = await import('./tailor-flow.js?v=20261229s');
       startWorkspaceCheckout(form, !!incoming && !!incoming.email);
     }
     if (!incoming) {
-      const { restoreWorkspaceResult } = await import('./tailor-progress.js?v=20261229q');
+      const { restoreWorkspaceResult } = await import('./tailor-progress.js?v=20261229s');
       restoreWorkspaceResult();
       const inline = session.get('atshack:tailor:inline-result');
       if (inline && !document.querySelector('.tailor-progress')) window.showResult(inline);

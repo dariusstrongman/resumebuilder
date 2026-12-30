@@ -20,18 +20,3 @@ function putTailor(value) {
 window.ATSHandoff={put:put,take:take,putTailor:putTailor,putBuilder:function(v){return put(v,'builder')}};
 })();
 
-// The workspace's Stripe return keeps success.html in charge of fulfillment.
-// Only that checkout's tab and session can supply the input text for the preview.
-(function () {
-  var sid = window.__atshackSid;
-  if (location.pathname !== '/success.html' || !sid || new URLSearchParams(location.search).has('pack')) return;
-  try {
-    if (!sessionStorage.getItem('atshack:workspace:' + sid)) return;
-  } catch (_) { return; }
-  import('./tailor-flow.js?v=20261229q').then(function (flow) {
-    var input = flow.getCheckoutPreview(sid);
-    if (input) return import('./tailor-progress.js?v=20261229q').then(function (progress) {
-      progress.enhancePaidSuccess(input);
-    });
-  }).catch(function () {});
-})();

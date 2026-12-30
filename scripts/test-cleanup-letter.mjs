@@ -68,7 +68,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
       await page.waitForTimeout(300);
       ok(runs.length === 0 && (await page.locator('body').innerText()).includes('Enter your email so your cover letter reaches you'), tag + ' a code run with a letter asks for the email first');
     } else {
-      await page.evaluate(() => { window.RESUMEGO_USER_ID = 'test-user'; proStatus.isPro = true; refreshPriceLabel(); });
+      await page.evaluate(() => { window.RESUMEGO_USER_ID = 'test-user'; window.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'proof', expires_at: 4e9 } } }), refreshSession: async () => ({ data: {} }) } }; proStatus.isPro = true; planState = 'known'; refreshPriceLabel(); });
       ok(/included/i.test(await page.locator('#coverLetterPrice').innerText()) && /Pro/.test(await price(page)), tag + ' Pro: the letter is included');
     }
     await page.fill(mail, 'buyer@gmail.com');
