@@ -174,7 +174,7 @@
     function choose(id) {
       if (phone()) { top = root.scrollY; root.location.hash = '#feed/' + id; return; }
       open = id; host.querySelectorAll('.jf-job').forEach(function (b) { b.setAttribute('aria-current', +b.dataset.id === id ? 'true' : 'false'); });
-      var one = host.querySelector('.jf-one'); detail(one, id); if (one.getBoundingClientRect().top < 0) one.scrollIntoView({ block: 'start' });
+      var one = host.querySelector('.jf-one'); detail(one, id); one.scrollTop = 0; if (one.getBoundingClientRect().top < 0) one.scrollIntoView({ block: 'start' });
     }
     function tags(title, items, cls) {
       if (!items.length) return null; var u = el('ul'), more = items.length > 14 ? items.length - 12 : 0;
@@ -210,8 +210,8 @@
         s.value = use; s.addEventListener('change', function () { swap(one, j, r, s.value); });
         add(right, l, s, m.total ? el('p', 'jf-count', m.have.length + ' of ' + m.total + ' matched') : null, paper(use));
       }
-      if (m) add(split, left, right); else { split.className = 'jf-split jf-split--one'; add(split, left); } one.append(split);
-      if (!closed) one.append(actions(j, r, url, use));
+      if (m) add(split, left, right); else { split.className = 'jf-split jf-split--one'; add(split, left); }
+      if (!closed) one.append(actions(j, r, url, use)); one.append(split);      // what to do stands under the title, never below the fold
     }
     function short(r, m) {      // plain facts, never the employer's sentences
       var d = el('dl', 'jf-facts'), all = m ? m.have.concat(m.near, m.miss) : r.asks || [], years = all.filter(function (x) { return /\b(year|yr)s?\b/i.test(x); })[0], paper = all.filter(function (x) { return /licen[sc]e|certifi/i.test(x); })[0], q = r.job;
