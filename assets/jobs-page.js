@@ -9,7 +9,7 @@
  * All stored text is set as text, never as HTML. */
 (function (root) {
   'use strict';
-  var M = root.ATSJobs.model, FEW = root.innerWidth < 640 ? 6 : 10, DUE_FEW = 3, SEARCH_FROM = 8, V = '?v=20261230w';
+  var M = root.ATSJobs.model, FEW = root.innerWidth < 640 ? 6 : 10, DUE_FEW = 3, SEARCH_FROM = 8, V = '?v=20261230y';
   var ICON = {
     go: 'M5 12h13M13 6l6 6-6 6', day: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4M16 3v4M4 10h16', mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
     find: 'M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5', check: 'm5 12 5 5 9-10', page: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5'
@@ -198,8 +198,9 @@
       return Object.assign({}, j, { resume: r ? { id: r.id, title: o.nameOf(r).main, created_at: r.created_at, text: t, pdf: pdfs[r.id] && pdfs[r.id].resume_pdf_base64 } : null, letter: r && o.hasLetter(r.id) ? { text: o.letter(r.id) || '', pdf: pdfs[r.id] && pdfs[r.id].cover_pdf_base64 } : null });
     }
     // the real pages of the resume, the same file the download gives. Until they are here, and when they cannot come, the page shows the words.
-    var pdfs = {};
-    function pages(rid) { if (!rid || pdfs[rid] || !o.files) return; o.files(rid).then(function (d) { pdfs[rid] = d; refreshJob(); }, function () {}); }
+    // Asked once for each resume in a visit, also when it fails: then the words stay, without a message.
+    var pdfs = {}, askedFor = {};
+    function pages(rid) { if (!rid || askedFor[rid] || !o.files) return; askedFor[rid] = true; o.files(rid).then(function (d) { pdfs[rid] = d; refreshJob(); }, function () {}); }
     function latest() { var r = o.lastResume(); return r ? o.text(r.id) : ''; }
     function drawMatch(r, j) {
       if (j.posting.trim().length < 100) { if (r.box) { r.box.destroy(); r.box = null; } if (r.match.dataset.none !== j.stage) { r.match.dataset.none = j.stage; r.match.replaceChildren(el('span', 'jr__nomatch', j.stage === 'closed' ? '' : 'Add the posting to see your match')); } return; }

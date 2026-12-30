@@ -137,7 +137,7 @@
     // no tailored resume yet
     var ask = el('section', 'jp__card jp__ask'), askTitle = el('h2', 'jp__h', 'Your resume for this job'), askText = el('p', 'jp__text'), askWords = el('div', 'jp__askwords');
     var askBtn = button('btn btn--main jp__main', '', 'go'), askSay = el('p', 'jp__note'), askPic = el('div', 'jp__blank'); askSay.setAttribute('role', 'status');
-    askBtn.append(askBtn.firstChild); askWords.append(askTitle, askText, askBtn, askSay); askPic.setAttribute('aria-hidden', 'true'); ask.append(askWords, askPic);
+    askBtn.dataset.pay = 'covered'; askBtn.append(askBtn.firstChild); askWords.append(askTitle, askText, askBtn, askSay); askPic.setAttribute('aria-hidden', 'true'); ask.append(askWords, askPic);
     on(askBtn, 'click', function () { act(askBtn, askSay, function () { return o.tailor(Object.assign({}, job)); }); });
     var resume = paperCard('resume', 'Your tailored resume', ''), letter = paperCard('letter', 'Your cover letter', 'letter-');
     var add = el('section', 'jp__card jp__add'), addWords = el('div'), addBtn = button('btn btn--out jp__small', 'Add a cover letter', 'plus'), addSay = el('p', 'jp__note'); addSay.setAttribute('role', 'status');
