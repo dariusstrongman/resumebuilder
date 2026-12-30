@@ -136,7 +136,8 @@
     const block = blocked();
     if (block) return needs(block, BLOCK[block]);
     if (elsewhere()) return needs('lost', 'The page went to another job.');
-    if (site.done && !site.done(form)) return needs('page-error', site.refused?.() || 'The page is not happy with an answer.');
+    const wrong = site.refused?.();
+    if (wrong || site.done && !site.done(form)) return needs('page-error', wrong ? 'The page shows an error: ' + wrong : 'The page is not happy with an answer.');
 
     // ---- a page of several: keep its answers, then "Next" ----
     const pointed = site.submit?.(form), final = applySend.pick(form, pointed), forward = !pointed && site.next?.(form);
@@ -153,6 +154,8 @@
       await wait(700);
       continue;
     }
+    // Chrome would hold this form back without a word, and we would think it was sent
+    if (final && form.matches('form') && !form.noValidate && !final.formNoValidate && form.matches(':invalid')) return needs('page-error', 'The page does not take an answer.', [...form.querySelectorAll('input:invalid,select:invalid,textarea:invalid')].map((el) => items().find((item) => item.el === el)?.label || el.getAttribute('aria-label') || el.name).filter(Boolean));
     if (!final) return needs('no-button', 'We could not find the send button.');
     if (!resumeIn) return needs('resume', 'The resume did not attach.');
 
