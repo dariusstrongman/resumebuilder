@@ -201,6 +201,7 @@ function levels(posting) {
   return out;
 }
 export function asksOf(title, posting) {
+  posting = String(posting || '').replace(/\bby (?:level|grade):[^\n•]*/gi, ' ');      // "Typical experience by level: Engineer III, 5-10 years; Senior Engineer, 10+ years"
   let opt = [[0, 0]], eq = false, clear = false, fld = null, open = false, loose = false, free = false, named = null, kind = false, pair = null; const lic = new Set(), any = new Set(), spare = new Set(), must = new Set(), soft = new Set(); let refuse = false, noNeed = false;
   if (/\bany (?:\w+ )?combination\b|\btypical way\b/i.test(String(posting || ''))) loose = true;      // public offices: many ways in
   if (/(?:^|[.;)\n])[\s•*-]*OR\s+[A-Z0-9]/.test(String(posting || ''))) { loose = true; LIC.forEach((l) => l[4]?.test(String(title || '')) || spare.add(l[0])); }      // a list of ways in, one sentence each
@@ -209,7 +210,7 @@ export function asksOf(title, posting) {
     if (/\?\s*$/.test(raw) || /^\W*(?:\d+[.)]\s*)?(?:do|did|are|have|will|can) you\b/i.test(raw)) continue;      // a question of the form, with every way in
     if (/\bno (?:prior |previous |\w+ )?experience (?:is )?(?:required|necessary|needed)|\bno experience\b/i.test(raw)) noNeed = true;
     const instead = /\byears?\b[^.;]{0,80}\b(?:may|can|will) (?:be )?substitut\w*\b[^.;]{0,30}\b(?:degree|education)|(?:^\W*|\byears?\b[^.;]{0,60}\b)in lieu of (?:an? |the )?(?:\w+ )?(?:degree|education)/i.test(raw) && !marks(raw).some((x) => x.d > 1 && !/\blieu of\b[^.;]{0,20}$/i.test(raw.slice(0, x.at))); if (instead) { eq = true; continue; }      // years that stand in for a degree are no ask of their own
-    if (steps.has(raw.trim()) || /\bby (?:level|grade):/i.test(raw)) continue;
+    if (steps.has(raw.trim())) continue;
     const s = firmPart(raw); if (s !== raw) for (const l of LIC) if (l[3].test(raw) && !l[3].test(s)) soft.add(l[0]);
     if (!s) continue;
     if ((sec !== 'out' || FIRM.test(s)) && !/\bin some states\b|\bonly if\b|\bsalary\b|\b(?:maximum of|may be (?:fulfilled|met|used|considered as))\b/i.test(s)) {
