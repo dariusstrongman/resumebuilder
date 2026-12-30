@@ -64,7 +64,7 @@
       var job = store.get(id); if (!job || going[id]) return; var name = M.nameOf(job);
       if (o.leave) {
         going[id] = true; var slow = setTimeout(function () { o.say('Removing ' + name + '.'); }, 700);
-        try { await o.leave(id); } catch (e) { var del = openId === id && jobHost.querySelector('.jp__del'); if (del) del.disabled = false; return o.say(name + ' was not removed. ' + root.ATSFriendlyError(e, 'delete'), ways(e, function () { remove(id); }), true); }
+        try { await o.leave(id); } catch (e) { var del = openId === id && jobHost.querySelector('.jp__del'); if (del) del.disabled = false; return o.say(name + ' was not removed. ' + (e.message === 'open' ? 'We are still working on this application. You can remove it when it is finished.' : root.ATSFriendlyError(e, 'delete')), e.message === 'open' ? [] : ways(e, function () { remove(id); }), true); }
         finally { clearTimeout(slow); delete going[id]; }
         if (!store.get(id)) return;
       }

@@ -1375,7 +1375,14 @@
     readTexts([lastResume() && lastResume().id]).catch(function() {});
     var applying = null, applyWaits = [], replies = null, replyWaits = [], repliesReady = null;
     jobsPage = ATSJobsPage.mount({
-        leave: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && async function(id) { var r = await repliesReady; if (r) await r.leave(id); },
+        leave: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && async function(id) {
+            var r; try { r = await repliesReady; } catch (e) {      // Apply did not load with this page: the delete goes straight to the server, so "Try again" works as soon as it is back
+                var s = await sb.auth.getSession(), stop = new AbortController(), t = setTimeout(function() { stop.abort(); }, 15000);
+                try { var a = await fetch(window.ATS_APPLY + '/replies/' + encodeURIComponent(id), { method: 'DELETE', signal: stop.signal, headers: { Authorization: 'Bearer ' + (s.data && s.data.session && s.data.session.access_token || '') } }), b = a.ok ? await a.json() : {}; if (a.status !== 404 && b.ok !== true && b.reason !== 'gone') throw new Error(b.reason === 'open' ? 'open' : 'server'); } finally { clearTimeout(t); }
+                return;
+            }
+            if (r) await r.leave(id);
+        },
         applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); if (replies) replies.slot(node, job); else replyWaits.push([node, job]); },
         store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,

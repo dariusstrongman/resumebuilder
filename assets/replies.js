@@ -19,7 +19,7 @@
       var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 15000);
       try {
         var r = await fetch(o.base + '/replies' + (path ? '/' + encodeURIComponent(path) : ''), { method: method, keepalive: !!last, signal: stop.signal, headers: Object.assign({ Authorization: 'Bearer ' + await o.token() }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
-        if (r.status === 404) return { missing: true }; var a = r.ok ? await r.json() : null; if (a && a.reason === 'gone') return { missing: true }; if (!a || a.ok !== true) throw new Error('server'); return a;
+        if (r.status === 404) return { missing: true }; var a = r.ok ? await r.json() : null; if (a && a.ok === false && a.reason === 'gone') return { missing: true }; if (!a || a.ok !== true) throw new Error(a && a.reason === 'open' ? 'open' : 'server'); return a;
       } finally { clearTimeout(t); }
     }
     function put(r) { if (r && typeof r.id === 'string') news[r.id] = r; }
@@ -34,7 +34,7 @@
     }
 
     // ---- one answer: the server first, then the stage in My jobs. Undo puts both back
-    async function know(j) { if (news[j.id]) return; var a = await call('POST', '', { id: j.id, title: j.title, company: j.company, place: j.place || '', appliedAt: j.applied || root.ATSDate.today() }); put(good(a).job); }
+    async function know(j) { if (news[j.id]) return; var a = await call('POST', '', { id: j.id, title: j.title, company: j.company, place: j.place || '', appliedAt: new Date((j.applied || root.ATSDate.today()).slice(0, 10) + 'T12:00:00').getTime() }); put(good(a).job); }
     async function tap(id, status) {
       if (busy[id]) return; var j = store.get(id), old = j && { stage: j.stage, reason: j.reason }, asked = !!(news[id] && news[id].ask), same = !asked && !!news[id] && news[id].status === status; busy[id] = true; delete said[id]; paint();
       try {
@@ -67,7 +67,8 @@
     function leaving() { try { var a = JSON.parse(localStorage.getItem(LEFT) || 'null'); return a && a.user === o.me ? a.ids : {}; } catch (e) { return {}; } }
     function note(id, yes) { var ids = leaving(); if (yes) ids[id] = 1; else delete ids[id]; try { if (Object.keys(ids).length) localStorage.setItem(LEFT, JSON.stringify({ user: o.me, ids: ids })); else localStorage.removeItem(LEFT); } catch (e) {} }
     async function leave(id) {
-      if (off) return; note(id, true); telling[id] = true;
+      if (off) return; note(id, true); for (var k = 0; k < 160 && (telling[id] || busy[id]); k++) await new Promise(function (y) { setTimeout(y, 100); });      // an answer still on its way may not come after the delete
+      telling[id] = true;
       try { await call('DELETE', id, undefined, true); delete news[id]; delete was[id]; back[id] = true; note(id, false); }
       catch (e) { if (Date.now() - closing > 5000) note(id, false); throw e; }      // the person is told, and the job stays. A closing tab is no answer: the note stays too
       finally { delete telling[id]; }
