@@ -280,7 +280,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     // two clues that disagree: a question about you, stored under a school or a company
     if (!inSchool && !inWork && /\b(school|university|college|employer|company|org)\b/i.test(code) && /^(first|last|full|given|family)? ?name$|phone|e-?mail|^city$|^state$/.test(ask)) return {};
     const hit = (inSchool ? SCHOOL : inWork ? WORK : WORDS).find(([, pattern]) => pattern.test(ask));
-    if (hit) return { key: hit[0] === 'wholeAddress' && item.split ? 'street' : hit[0], number };
+    if (hit?.[0] === 'wholeAddress' && item.split) return {};   // "Address" beside a zip code box: the street alone, or all of it? Nobody can tell
+    if (hit) return { key: hit[0], number };
     if (item.kind === 'long' || /^(why|how|what|describe|tell|please (describe|explain|tell)|explain|share|in \d+)/i.test(ask) && item.kind === 'text') return { open: item.kind === 'long' };
     return {};
   }
