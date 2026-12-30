@@ -15,10 +15,11 @@ export function schema(sql = readFileSync(at('migrations/job_feed.sql'), 'utf8')
   cut('rights for Supabase roles', "do $$ declare f regprocedure; begin\n  for f in select p.oid::regprocedure", 'end $$;');
   cut('who is asking', '-- Who is asking:', '$$;');
   cut('one resume', 'create or replace function public.job_feed_resume(', '$$;');
+  cut('own applications', "-- The person's own applications.", '$$;');
   for (const f of ['job_feed_marks(p_after', 'job_feed_put(p jsonb', 'job_feed_drop(p_ids', 'job_feed_loaded(']) cut(f, 'create or replace function public.' + f, '$$;');   // the row by row load: load.mjs builds a whole table
   // load.mjs gives every new table its own indexes: only the very first, empty table needs these
   const own = ['words', 'firm', 'spot'].map((x) => { const l = new RegExp(`^create index if not exists job_feed_jobs_${x} on .*;$`, 'm').exec(sql); if (!l) throw new Error('schema: the index ' + x + ' is not where it was'); sql = sql.replace(l[0], ''); return l[0]; });
-  const code = sql.replace(/--.*$/gm, ''); if (/auth\.users|service_role|\bsubscriptions\b|\bresumes\b|\bprofiles\b/.test(code)) throw new Error('schema: something still points at Supabase tables');
+  const code = sql.replace(/--.*$/gm, ''); if (/auth\.users|service_role|\bsubscriptions\b|\bresumes\b|\bprofiles\b|\bapplications\b/.test(code)) throw new Error('schema: something still points at Supabase tables');
   return `-- made by server/job-feed/schema.mjs from migrations/job_feed.sql: do not edit\nbegin;\nset local lock_timeout = '5s';      -- never queue in front of the searches\n${sql}
 alter table if exists public.job_feed_jobs_old add column if not exists hard jsonb; alter table if exists public.job_feed_jobs_next add column if not exists hard jsonb;      -- the list from before must still fit when it is put back
 do $do$ begin if (select count(*) from pg_indexes where schemaname = 'public' and tablename = 'job_feed_jobs') < 2 then
@@ -40,7 +41,7 @@ revoke all on schema public from public; grant usage on schema public to feed_ap
 revoke all on all tables in schema public from public, feed_app; revoke all on all functions in schema public from public, feed_app;
 grant execute on all functions in schema public to feed_app;
 grant select on job_feed_settings, job_feed_places, job_feed_jobs to feed_app; grant update (closed_at, checked_at, apply_url) on job_feed_jobs to feed_app;
-do $do$ begin if to_regclass('public.job_feed_jobs_next') is not null then grant select on job_feed_jobs_next to feed_app; grant update (closed_at, checked_at, apply_url) on job_feed_jobs_next to feed_app; end if; end $do$;      -- a list that waits for its swap keeps its rights
+do $do$ declare t text; begin foreach t in array array['job_feed_jobs_next', 'job_feed_jobs_old'] loop if to_regclass('public.' || t) is not null then execute format('grant select on %1$I to feed_app; grant update (closed_at, checked_at, apply_url) on %1$I to feed_app', t); end if; end loop; end $do$;      -- the list that waits for its swap and the one from before keep their rights, or going back would show nobody anything
 grant select, insert, update, delete on job_feed_prefs, job_feed_days, job_feed_scores, job_feed_seen_people to feed_app;
 commit;
 `;

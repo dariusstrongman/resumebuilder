@@ -82,8 +82,17 @@ export function turns(list, close = 8) {
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
   have: score && score.total ? score.have : null, total: score ? score.total : null, pct: score ? score.pct : null, gaps: score && score.gaps.length ? score.gaps : undefined, unsure: score && score.unsure.length ? score.unsure : undefined, over: (score && score.over) || undefined, kind: j.kind, shift: j.shift, few: !j.needs || undefined, near: j.step % 2 === 0 || undefined, easy: easy(j) || undefined, ...extra });
 
+/** Did this row of the applications table really go out? Everything but Saved, read as assets/jobs.js reads it (toJob): Saved is 'saved', or 'applied' with the line "Stage: Saved" under our mark in the notes. */
+export function wentOut(row) {
+  const st = row.status; if (st === 'saved') return false; if (st !== 'applied') return true;
+  const notes = String(row.notes ?? ''), at = notes.indexOf(MARK + '\n'); if (at < 0 || (at > 0 && notes[at - 1] !== '\n')) return true;
+  let stage = ''; for (const l of notes.slice(at + MARK.length + 1).split('\n')) { if (l === 'Posting:') break; if (l.startsWith('Stage: ')) stage = l.slice(7); }
+  return stage !== 'Saved';
+}
+const MARK = '[Job details kept by ATSHack]';
 export async function answer(ctx, user, body) {
   const { rpc } = ctx, act = body && body.action;
+  const appliedTo = async (rows) => { const p = (await rows || []).filter(wentOut).map((a) => ({ url: a.source_url || '', firm: firm(a.company || ''), title: a.role || '' })); return p.length ? rpc('job_feed_applied', { p_user: user, p }) : []; };
   const who = await rpc('job_feed_person', { p_user: user, p_resumes: act === 'list' || act === 'job' ? RESUMES : 0 });
   if (!who.on) return act === 'status' ? good({ on: false }) : bad('off', 403);
   const resumes = who.resumes, people = new Map(), person = (r) => { let p = people.get(r.id); if (!p) people.set(r.id, p = personOf(r.text, new Date())); return p; };
@@ -137,10 +146,11 @@ export async function answer(ctx, user, body) {
 
   if (act === 'list') {
     if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro });
+    const out = await appliedTo(rpc('job_feed_applications', { p_user: user }));      // read every time: a job the person just applied to is gone with the next look
     const mine = resumes.length ? titlesOf(resumes[0].text) : [], looks = find(who.prefs.title, { mine }), again = sought(who.prefs.title, mine); if (flat(who.prefs.find) !== flat(again.find)) await rpc('job_feed_find_again', { p_user: user, p_title: who.prefs.title, p: again });      // a search saved before find.mjs knew more
     const { find: _, ...prefs } = who.prefs;
     // where: all, or only the jobs near the place, or only the remote ones. A side without jobs, or a search that is one-sided anyway, answers as all
-    const sort = body.sort === 'new' ? 'new' : 'best', side = who.prefs.remote === 'also' && ['near', 'remote'].includes(body.where) ? body.where : 'all', which = (w) => ({ p_where: w, p_mix: w === 'all' && !(who.pro && sort === 'new') });
+    const sort = body.sort === 'new' ? 'new' : 'best', side = who.prefs.remote === 'also' && ['near', 'remote'].includes(body.where) ? body.where : 'all', which = (w) => ({ p_where: w, p_mix: w === 'all' && !(who.pro && sort === 'new'), p_not: out });
     let pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL, ...which(who.pro ? side : 'all') }); const where = pool.counts[side] ? side : 'all', from_ = who.pro ? where : 'all';      // free: the day's jobs are picked from the whole list, the side only chooses among them
     if (who.pro && where !== side) pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL, ...which('all') });
     const s = await scores(pool.jobs), levels = levelsOf(looks.titles.join(', ')), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0));
@@ -155,13 +165,13 @@ export async function answer(ctx, user, body) {
       return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { ...away(j), level: levelSays(levels, j.title) || undefined })), more: Math.max(0, pool.total - from - jobs.length) });
     }
     // free: the first of the same order, picked once a day
-    const ids = await rpc('job_feed_take', { p_user: user, p_best: order.map((j) => j.id), p_cap: who.free_per_day }), today = (await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: ids })).filter((j) => where === 'all' || j.remote === (where === 'remote')), theirs = await scores(today);
+    const ids = await rpc('job_feed_take', { p_user: user, p_best: order.map((j) => j.id), p_cap: who.free_per_day, p_not: out }), today = (await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: ids, p_not: out })).filter((j) => where === 'all' || j.remote === (where === 'remote')), theirs = await scores(today);
     return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { ...away(j), level: levelSays(levels, j.title) || undefined, other: j.fits ? undefined : true })), more: Math.max(0, pool.counts[where] - today.filter((j) => j.fits).length), free: who.free_per_day });
   }
 
   if (act === 'job' || act === 'check' || act === 'needs') {
     const id = Number(body.id); if (!Number.isSafeInteger(id)) return bad('job');
-    if (!who.pro && !(await rpc('job_feed_today', { p_user: user })).includes(id)) return bad('limit', 403);
+    if (!who.pro && !(await rpc('job_feed_today', { p_user: user })).includes(id) && !(await appliedTo(rpc('job_feed_applications', { p_user: user }))).includes(id)) return bad('limit', 403);      // a job they applied to still opens from My jobs or an old link
     const j = await rpc('job_feed_job', { p_id: id }); if (!j) return bad('gone', 404);
     // needs: for the match in My jobs, so its count is the same. posting: the employer's text, for the Tailor order. Asked for only when the person presses a button.
     if (act === 'needs') return good({ needs: j.needs, posting: [j.title + ' at ' + j.company + (j.city ? ', ' + j.city + ', ' + j.state : ''), j.posting || j.needs].filter(Boolean).join('\n\n') });

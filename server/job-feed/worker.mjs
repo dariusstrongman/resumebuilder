@@ -14,7 +14,7 @@ const check = globalThis.ATSPosting.check; delete globalThis.document;
 pg.types.setTypeParser(20, Number); pg.types.setTypeParser(1016, (v) => (v === '{}' ? [] : v.slice(1, -1).split(',').map(Number)));   // job numbers have 52 bits on purpose
 const db = new pg.Pool({ ...workerData.db, max: 8, connectionTimeoutMillis: 20000, idleTimeoutMillis: 60000 }); db.on('error', () => {});   // a restarted database: the next question opens a new line
 const people = supabase(workerData.supabase, workerData.key);
-const MAY = new Set(['who', 'was_here', 'forget', 'place', 'places_like', 'pool', 'jobs_by_id', 'job', 'save_prefs', 'find_again', 'take', 'today', 'scores_get', 'scores_put', 'seen', 'firm'].map((n) => 'job_feed_' + n));
+const MAY = new Set(['who', 'was_here', 'forget', 'place', 'places_like', 'pool', 'jobs_by_id', 'job', 'save_prefs', 'find_again', 'take', 'today', 'scores_get', 'scores_put', 'seen', 'firm', 'applied'].map((n) => 'job_feed_' + n));
 
 // Counting is the heavy part: one person at a time in each thread, with a breath every 20 ms so that small questions and answers from outside never wait for it
 let line = Promise.resolve(); const turn = () => { let done; const mine = line; line = new Promise((r) => { done = r; }); return mine.then(() => done); }, breathe = () => new Promise((r) => setImmediate(r));
@@ -26,6 +26,7 @@ async function call(name, args) {
 async function rpcFor(user, token) {
   return async (name, args) => {
     if (name === 'job_feed_resume') return people.resume(user, token, args.p_id);
+    if (name === 'job_feed_applications') return people.applications(user, token);
     if (name !== 'job_feed_person') return call(name, args);
     const who = await call('job_feed_who', { p_user: user }); if (!who.on) return { ...who, pro: false, start: null, resumes: [] };
     const [pro, start, resumes] = await Promise.all([people.pro(user, token), who.prefs ? null : people.start(user, token), args.p_resumes ? people.resumes(user, token, args.p_resumes) : [], call('job_feed_was_here', { p_user: user })]);

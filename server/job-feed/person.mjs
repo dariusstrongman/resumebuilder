@@ -26,6 +26,8 @@ export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
       }
       return good;
     },
+    /** The person's own applications, newest first: read for one request, never stored, never logged. */
+    applications: (user, token) => ask(`/rest/v1/applications?select=company,role,source_url,status,notes&user_id=eq.${user}&order=created_at.desc&limit=1000`, token),
     async resume(user, token, id) { const [r] = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&id=eq.${encodeURIComponent(id)}&limit=1`, token); return r && trimmed(r.tailored_resume_text) ? { id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) } : null; }
   };
 }

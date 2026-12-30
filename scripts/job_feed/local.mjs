@@ -22,7 +22,8 @@ export async function database(o = {}) {
     await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users (id uuid primary key);
       create table public.resumes (id uuid primary key, user_id uuid, tailored_resume_text text, created_at timestamptz default now());
       create table public.subscriptions (id uuid default gen_random_uuid(), user_id uuid, plan text, status text, created_at timestamptz default now());
-      create table public.profiles (id uuid primary key, target_role text, target_location text, target_salary_min int);`);
+      create table public.profiles (id uuid primary key, target_role text, target_location text, target_salary_min int);
+      create table public.applications (id uuid primary key default gen_random_uuid(), user_id uuid, company text, role text, status text, source_url text, notes text, created_at timestamptz default now());`);
     const sqlFile = readFileSync(at('migrations/job_feed.sql'), 'utf8').replace(/\r\n/g, '\n');
     if (SERVER) {      // JOB_FEED_HOME=server: the same rules on the database of our own server (server/job-feed/schema.mjs), with the row by row load kept for the tests' own jobs
       const { schema } = await import('../../server/job-feed/schema.mjs'); await db.exec('create role feed_app; create role feed_load;'); await db.exec(schema(sqlFile));
@@ -39,7 +40,7 @@ export async function database(o = {}) {
       return new Response(JSON.stringify(rows), { status: 200 });
     }, people = supabase('http://local.test', 'k', { get: page });
     rpc = async (name, args) => {
-      if (name === 'job_feed_resume') return people.resume(args.p_user, args.p_user, args.p_id); if (name !== 'job_feed_person') return inside(name, args);
+      if (name === 'job_feed_resume') return people.resume(args.p_user, args.p_user, args.p_id); if (name === 'job_feed_applications') return people.applications(args.p_user, args.p_user); if (name !== 'job_feed_person') return inside(name, args);
       const who = await inside('job_feed_who', { p_user: args.p_user }); if (!who.on) return { ...who, pro: false, start: null, resumes: [] };
       return { ...who, pro: await people.pro(args.p_user, args.p_user), start: who.prefs ? null : await people.start(args.p_user, args.p_user), resumes: args.p_resumes ? await people.resumes(args.p_user, args.p_user, args.p_resumes) : [] };
     };
