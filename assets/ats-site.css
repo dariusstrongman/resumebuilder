@@ -48,7 +48,6 @@ h1 em{font-style:normal;color:var(--act)}
 .card{flex:0 0 380px;scroll-snap-align:center;margin:0;transition:transform .35s ease,opacity .35s ease;transform:scale(.9);opacity:.72}
 .card.is-on{transform:scale(1);opacity:1}
 .card__page{display:block;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -30px rgba(11,31,58,.45),0 0 0 1px #E1E6F0;transition:box-shadow .2s}
-.card__page:hover{box-shadow:0 36px 70px -28px rgba(11,31,58,.55),0 0 0 2px var(--field)}
 .card figcaption{display:grid;gap:3px;margin-top:16px;font-size:15px}
 .card figcaption strong{font-size:17px}.card figcaption .tag{justify-self:start}.cap__for{color:#56607A}.cap__terms{color:#1D5C3A;font-weight:600}
 .arrows{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:6px}
@@ -429,8 +428,7 @@ a:hover .go-line .go,.go-line:hover .go{transform:translateX(4px)}
 /* sample thumbnails row (resume examples) */
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .thumb{margin:0;min-width:0}
-.thumb a{display:block;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 24px 50px -30px rgba(11,31,58,.45),0 0 0 1px #E1E6F0;transition:box-shadow .2s,transform .2s}
-.thumb a:hover{box-shadow:0 30px 60px -28px rgba(11,31,58,.55),0 0 0 2px var(--field);transform:translateY(-3px)}
+.thumb__pic{display:block;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 24px 50px -30px rgba(11,31,58,.45),0 0 0 1px #E1E6F0;transition:box-shadow .2s,transform .2s}
 .thumb figcaption{display:grid;gap:2px;margin-top:12px;font-size:14.5px}
 .thumb figcaption b{font-size:16px}.thumb figcaption span{color:var(--ink-2)}
 .thumb .tag{justify-self:start}
@@ -474,10 +472,10 @@ button.btn{border:0;cursor:pointer}
 /* 12-02 Darius: resume previews are the real page, scaled; the link sits under it, never over it */
 .pimg{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
 .pimg img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 24px 48px -28px rgba(11,31,58,.45)}
-.pimg figcaption{margin:0}
+.pimg figcaption{margin:0}.pimg img{max-width:420px}
+/* samples are pictures: a label, nothing to press (scripts/samples_are_pictures.py) */
+.pimg__tag{font:600 14px/1.3 var(--f-text);color:var(--ink-2)}.phead .pimg__tag,.close .pimg__tag{color:#C2CCDD}
 .pimg__more{font:700 15px var(--f-text);background:none;border:0;padding:6px 2px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--act);text-decoration-thickness:2px;text-underline-offset:4px;min-height:32px}
-.pimg__more:hover{color:var(--kick)}.pimg__more:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
-.phead .pimg__more,.close .pimg__more{color:#fff}
 /* 12-02 Darius: one container for every page, the home page's */
 @media (min-width:981px){.wrap{width:min(1440px,100% - 96px)}}
 
@@ -527,7 +525,6 @@ a[data-hero-cta].inner-link,.prose a[data-hero-cta]{display:inline-flex;align-it
 .vrz-img{max-width:560px;margin-left:auto}
 .phead__vis:has(.vrz-img){animation:none!important}
 .vrz-img img{border:0;border-radius:4px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
-.vrz-img .pimg__more{color:#fff}
 .rz-dlg__body{padding:20px}.rz-dlg__body .rz{box-shadow:none;border:1px solid var(--line);max-width:780px;margin:0 auto}
 @media (max-width:1000px){.vrz-img{margin:0 auto;max-width:400px}}
 .vrz .rz{max-height:560px;overflow:hidden}
@@ -625,8 +622,6 @@ dialog.dlg::backdrop{background:rgba(8,18,36,.72)}
 .dlg__bar a:focus-visible,.dlg__bar button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .dlg .doc{font-size:15px;padding:34px 44px;border-radius:0}.dlg .doc__n{font-size:26px}.dlg .doc h5{font-size:13.5px}.dlg .doc__c{font-size:14px}
 @media (max-width:600px){.dlg .doc{font-size:14px;padding:22px 18px}.dlg .doc__n{font-size:21px}}
-.zoom{font:700 13.5px/1 var(--f-text);display:inline-flex;width:max-content;align-items:center;gap:6px;margin-top:8px;background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:99px;padding:9px 13px;min-height:40px;cursor:pointer;transition:background .15s,border-color .15s}
-.zoom:hover{background:var(--tint);border-color:var(--ink)}.zoom:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .look{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;font:400 13px/1.4 var(--f-text)}
 .look__bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:#F6F8FC;font-size:12px;color:#56607A}
 .look__bar i{width:9px;height:9px;border-radius:50%;background:#D3D9E5}
@@ -683,11 +678,10 @@ a.card2{display:flex;flex-direction:column}a.card2 .go-line{margin-top:auto;padd
 :where(.thumb,figure.card,.gal3 figure) img{transition:transform .32s cubic-bezier(.2,.7,.2,1)}
 /* 12-02 sweep: every hover change eases 120-400 ms, colour included */
 .btn{transition:transform .15s ease,translate .15s ease,box-shadow .2s ease,background-color .2s ease,color .2s ease,border-color .2s ease,outline-color .2s ease,text-decoration-color .2s ease}
-:where(.thumb,figure.card,.gal3 figure):hover img{transform:scale(1.025)}
 :where(.btn):hover{translate:0 -1px}
 /* pictures that belong to the page: sample pages rise out of a tinted ground and fade into it */
 .thumb{background:linear-gradient(180deg,var(--tint) 0,rgba(231,236,246,0) 100%);border-radius:20px;padding:16px 16px 4px}
-.thumb a{-webkit-mask-image:linear-gradient(#000 72%,rgba(0,0,0,.08));mask-image:linear-gradient(#000 72%,rgba(0,0,0,.08));max-height:360px}
+.thumb__pic{-webkit-mask-image:linear-gradient(#000 72%,rgba(0,0,0,.08));mask-image:linear-gradient(#000 72%,rgba(0,0,0,.08));max-height:360px}
 .cta-card img{-webkit-mask-image:linear-gradient(#000 55%,transparent 96%);mask-image:linear-gradient(#000 55%,transparent 96%)}
 .phead__vis .paper,.phead__vis .vrz,.phead__vis .look{filter:drop-shadow(0 40px 50px rgba(3,10,25,.35))}
 @media (prefers-reduced-motion:no-preference){
