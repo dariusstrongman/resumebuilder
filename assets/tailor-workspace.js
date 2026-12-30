@@ -711,7 +711,7 @@ if (query.get('pro') === '1') {
       } catch (_) {}
       if (!done?.ok) await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
     }
-    if (!done?.ok) return void need.say(button, 'Your payment went through. Your plan shows on your account in a moment.', { tone: 'ok' });
+    if (!done?.ok) return void need.say(button, 'Your payment went through. Your plan shows on your account in a moment.', { tone: 'ok', stay: true });
     try { localStorage.removeItem('resumegoPendingUpgrade'); } catch (_) {}
     const yearly = done.plan === 'pro_yearly';
     window.ATSAnalytics?.trackPurchase(paid, 'pro', yearly ? 99 : 15, yearly ? 'resumego_pro_yearly' : 'resumego_pro_monthly', 'ATSHack Pro');
@@ -719,7 +719,7 @@ if (query.get('pro') === '1') {
     if (window.RESUMEGO_USER_ID) await window.updateProStatus(window.RESUMEGO_USER_ID);
     // said only when this browser really is on Pro: a phone can come back from Stripe signed out, or in another account
     if (!window.isProUnderCap()) {
-      const line = need.say(button, 'Your Pro plan is active. Use it with the email you signed up with. ', { tone: 'ok' });
+      const line = need.say(button, 'Your Pro plan is active. Use it with the email you signed up with. ', { tone: 'ok', stay: true });
       const link = document.createElement('a');
       link.href = '/login.html?next=/tailor/';
       link.textContent = 'Sign in';

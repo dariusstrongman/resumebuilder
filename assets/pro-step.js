@@ -50,7 +50,8 @@
       forgot.addEventListener('click', async function () {
         if (!mailOk()) return tell('Add your email, then press "Forgot password?" again.', mail);
         var res = await client().auth.resetPasswordForEmail(mail.value.trim(), { redirectTo: location.origin + '/reset-password.html' }).catch(function (e) { return { error: e }; });
-        ATSNeed.say(go, res.error ? 'The reset link was not sent. Try again in a minute.' : 'Reset link sent. Check your email.', res.error ? {} : { tone: 'ok' });
+        if (res.error) ATSNeed.say(go, 'The reset link was not sent. Try again in a minute.');
+        else ATSNeed.say(go, 'Reset link sent. Check your email.', { tone: 'ok', stay: true });
       });
       form.addEventListener('submit', async function (event) {
         event.preventDefault();

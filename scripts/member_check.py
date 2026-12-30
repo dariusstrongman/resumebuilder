@@ -16,7 +16,8 @@ from playwright.sync_api import sync_playwright
 from press_check import CORS, ROOT, SIGNED, Quiet
 
 ROW = lambda plan, end=False: [{"plan": plan, "status": "active", "current_period_start": "2026-12-15T00:00:00Z", "current_period_end": "2027-01-14T18:00:00Z", "cancel_at_period_end": end}]
-WHO = {"monthly": ROW("pro_monthly"), "yearly": ROW("pro_yearly"), "ending": ROW("pro_monthly", True), "none": []}
+WHO = {"monthly": ROW("pro_monthly"), "yearly": ROW("pro_yearly"), "ending": ROW("pro_monthly", True), "none": [],
+       "over": [{**ROW("pro_monthly")[0], "current_period_start": "2026-08-16T00:00:00Z", "current_period_end": "2026-09-16T00:00:00Z"}]}  # status "active", paid period long over
 HAS = json.dumps({"error": "You already have Pro. Manage it from your account.", "has_pro": True})
 
 
@@ -117,6 +118,30 @@ def main():
                 g.wait_for_timeout(6600)
                 check(f"{path} goes by itself", g, not line(g), str(line(g)))
                 g.context.close()
+            # active row, period over: Pro can be bought everywhere, and the press reaches the server
+            for path, press in (("index.html", "#goProBtn"), ("pricing.html", "#goProBtn"), ("pro.html", "main .pcard [data-buy=pro].btn"), ("tailor/", None), ("account.html#plan", None)):
+                g = page("over", path)
+                if path == "tailor/":
+                    g.locator("label:has(input[value=pro])").click()
+                    g.locator("[data-main-action]").click()
+                elif path.startswith("account"):
+                    g.wait_for_timeout(2500)
+                    keeps = g.locator("#planCta").inner_text()
+                    g.locator("#planAgain").click()
+                    g.locator("#planContinue").click()
+                else:
+                    keeps = ""
+                    g.locator(press).first.click()
+                g.wait_for_timeout(3500)
+                t = g.locator("body").inner_text()
+                check(f"{path.split('#')[0]} period over", g, len(g.sent) == 1 and "You have Pro" in t and "Nothing was charged." in t and (not path.startswith("account") or keeps == "Manage subscription"), f"{len(g.sent)} asked, {line(g)}")
+                g.context.close()
+            g = page("none", "pro.html", late="monthly")   # the first button of the page has no id
+            g.locator(".phead [data-buy=pro]").nth(1).click()
+            g.wait_for_timeout(1500)
+            at = g.evaluate("(()=>{const n=document.querySelector('.need');if(!n)return null;const r=n.getBoundingClientRect();return r.top>60&&r.bottom<innerHeight})()")
+            check("pro.html server answer at the pressed button", g, at is True and "Nothing was charged." in " ".join(line(g)), f"{at} {line(g)}")
+            g.context.close()
             g = page("ending", "pricing.html")
             g.locator(".pricing-toggle__btn:not(.pricing-toggle__btn--active)").first.click()
             g.wait_for_timeout(400)

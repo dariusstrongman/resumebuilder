@@ -7,7 +7,7 @@
    Changing between monthly and yearly is off in the Stripe billing page (portal_config.py, read 12-30), so nothing here promises it. */
 (function () {
   if (window.ATSMember) return;
-  var KEY = 'sb-jjiizicwjldusuteffnb-auth-token', URL_ = 'https://jjiizicwjldusuteffnb.supabase.co', HOME = '/account.html#plan', SEEN = 'atshack:member', info = null, asked = null, undo = [];
+  var KEY = 'sb-jjiizicwjldusuteffnb-auth-token', URL_ = 'https://jjiizicwjldusuteffnb.supabase.co', HOME = '/account.html#plan', SEEN = 'atshack:member', info = null, asked = null, sure = false, undo = [];
   function saved() { try { var t = JSON.parse(localStorage.getItem(KEY)); t = t && (t.currentSession || t); return t && t.access_token && t.user && t.user.id ? t : null; } catch (e) { return null; } }
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }); }
   function other(i) { return i.plan === 'pro_yearly' ? 'pro_monthly' : 'pro_yearly'; }
@@ -30,10 +30,13 @@
     if (!r.ok) throw new Error('plan not read');
     var row = (await r.json())[0];
     if (!row || (row.plan !== 'pro_monthly' && row.plan !== 'pro_yearly')) return null;
+    // the paid period is over: Pro may have ended, or renewed without this row hearing of it. Only the server can ask Stripe, so the buttons stay and it answers the press
+    if (!sure && row.current_period_end && Date.parse(row.current_period_end) < Date.now()) return null;
     return { plan: row.plan, ends: row.cancel_at_period_end && row.current_period_end ? new Date(row.current_period_end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '' };
   }
   function get() {
     if (!asked) asked = read().then(function (i) {
+      if (!i && sure) return info;   // the server's word stands, whatever the row says
       if (!i) back(); info = i;
       try { if (i) localStorage.setItem(SEEN, JSON.stringify({ uid: saved().user.id, plan: i.plan, ends: i.ends })); else localStorage.removeItem(SEEN); } catch (e) {}
       if (i) draw(); return i;
@@ -49,7 +52,7 @@
     if (window.ATSNeed) ATSNeed.clear(b);
     if (note && note.matches('.resting,[data-buy-say]')) note.remove();
     if (after && after.matches('.trust-line')) { after.hidden = true; undo.push(function () { after.hidden = false; }); }
-    b.replaceWith(a); undo.push(function () { a.replaceWith(b); }); return a;
+    b.memberLink = a; b.replaceWith(a); undo.push(function () { a.replaceWith(b); }); return a;
   }
   function say(at, text) { if (window.ATSNeed) return ATSNeed.say(at, text + ' ', { tone: 'info', stay: true }); load('/assets/need.js?v=20261230p').then(function () { ATSNeed.say(at, text + ' ', { tone: 'info', stay: true }); }); }
   function draw() {
@@ -85,7 +88,7 @@
     document.dispatchEvent(new CustomEvent('atshack:member', { detail: info }));
     return made;
   }
-  function tell(more) { info = more || info || { plan: '', ends: '' }; asked = null; draw(); return get().then(function (i) { return i || info; }); }
+  function tell(more) { sure = true; info = more || info || { plan: '', ends: '' }; asked = null; draw(); return get().then(function (i) { return i || info; }); }
   window.ATSMember = { get: get, tell: tell, words: words, change: change, now: function () { return info; } };
   function start() {
     var t = saved(); if (!t) return;

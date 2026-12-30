@@ -900,7 +900,8 @@
                 window.location.href = d.payment_url;
                 return;
             }
-            if (d.has_pro) { window.location.hash = '#plan'; window.location.reload(); return; }   // bought in another tab: the page opens on the plan it now has
+            // bought in another tab, or renewed without the row knowing (the server has just asked Stripe): the page opens on the plan it now has
+            if (d.has_pro) { try { sessionStorage.setItem('atshack:has-pro', '1'); } catch (e2) {} window.location.hash = '#plan'; window.location.reload(); return; }
             ATSFail.box(ATSFriendlyError(d?.error, 'pay'));
         } catch(e) {
             ATSFail.box(ATSFriendlyError(e, 'pay'));
@@ -990,6 +991,14 @@
 
     // Auto-fire checkout when arriving from /success.html or /login.html with ?intent=
     (function() {
+        var over = isPro && Date.parse(sub.current_period_end) < Date.now(), told = false;
+        try { told = !!sessionStorage.getItem('atshack:has-pro'); sessionStorage.removeItem('atshack:has-pro'); } catch(e) {}
+        if (told) { say('You have Pro. Nothing was charged. This is your plan.'); return; }
+        // The paid period is over: ended, or renewed without this row knowing. "Manage subscription" stays, and Pro can be bought; the server asks Stripe.
+        if (over) {
+            var again = document.createElement('button'); again.type = 'button'; again.id = 'planAgain'; again.className = 'account-card__cta'; again.textContent = 'Start Pro again'; again.setAttribute('data-pay', 'covered');
+            again.addEventListener('click', function() { openPlan(again); }); planCta.after(again);
+        }
         var intent = new URLSearchParams(window.location.search).get('intent');
         if (intent !== 'pro_monthly' && intent !== 'pro_yearly') return;
         try {
@@ -997,7 +1006,7 @@
             url.searchParams.delete('intent');
             window.history.replaceState({}, '', url.toString());
         } catch(e) {}
-        if (isPro) { window.location.hash = '#plan'; say('You have Pro, ' + (sub.plan === 'pro_yearly' ? 'yearly' : 'monthly') + '. This is your plan.'); return; }
+        if (isPro && !over) { window.location.hash = '#plan'; say('You have Pro, ' + (sub.plan === 'pro_yearly' ? 'yearly' : 'monthly') + '. This is your plan.'); return; }
         startPlanCheckout(intent, planCta);
     })();
 

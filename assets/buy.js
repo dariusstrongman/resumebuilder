@@ -37,8 +37,8 @@
       free(b);
       if (e && e.closed) { b.focus({ preventScroll: true }); return; }
       if (e && e.hasPro) {   // only the server knew: the button becomes the plan right now, with a calm line that goes by itself
-        var id = b.id, i = await ATSMember.tell(), now = (id && document.getElementById(id)) || document.querySelector('[data-member="plan"]');
-        if (now) { ATSNeed.say(now, ATSMember.words(i) + ' Nothing was charged.', { tone: 'info' }); now.focus({ preventScroll: true }); }
+        var i = await ATSMember.tell(), now = b.memberLink || b;   // said where the press was: the button itself, or the link that took its place
+        ATSNeed.say(now, ATSMember.words(i) + ' Nothing was charged.', { tone: 'info' }); now.focus({ preventScroll: true });
         return;
       }
       var words = String((e && e.message) || '');
