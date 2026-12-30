@@ -99,7 +99,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       if (what === 'replies') {   // "Did they get back to you?" (replies.mjs)
         const { replies } = store, ok = (got) => reply(200, got);
         if (method === 'GET' && !id) return ok({ ok: true, jobs: replies.list(person) });
-        if (method === 'DELETE' && UUID.test(id)) return ok({ ok: store.removeSent(person, id) });
+        if (method === 'DELETE' && UUID.test(id)) return ok(store.removeSent(person, id));
         const said = await body(request, 3000);
         if (method === 'POST' && !id) return UUID.test(said.id || '') ? ok(replies.add(person, { id: said.id.toLowerCase(), title: said.title, company: said.company, place: said.place, sentAt: said.appliedAt }, 'person')) : reply(400, { ok: false, reason: 'fields' });
         if (method === 'POST' && UUID.test(id)) return ok(said.undo === true ? replies.undo(person, id) : replies.set(person, id, said.status));

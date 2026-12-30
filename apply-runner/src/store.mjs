@@ -75,7 +75,7 @@ export class Store {
   who(token) { return this.get('select id from people where link = ? and link_until > ?', sha(String(token)), this.now())?.id || ''; }
   // "Delete everything about me", also the list that keeps us from sending twice
   forget(id) {
-    this.step(() => { for (const table of ['jobs', 'claims', 'presses', 'kept']) this.run(`delete from ${table} where person = ?`, id); this.fold('person = ?', this.box.mark(id, 'effort')); this.replies.fold('person = ?', id); this.run('delete from people where id = ?', id); });
+    this.step(() => { for (const table of ['jobs', 'claims', 'presses', 'kept']) this.run(`delete from ${table} where person = ?`, id); this.fold('person = ?', this.box.mark(id, 'effort')); this.replies.forget(id); this.run('delete from people where id = ?', id); });
     this.db.exec('pragma wal_checkpoint(truncate)');
   }
 
@@ -281,7 +281,7 @@ export class Store {
   purge() {
     const gone = this.run('delete from jobs where purge_at < ?', this.now()).changes;
     this.run('delete from events where at < ?', this.now() - KEEP_MS);
-    this.step(() => { this.fold('at < ?', this.now() - DAYS * DAY); this.replies.fold('sent_at < ?', this.now() - KEEP); });
+    this.step(() => { this.fold('at < ?', this.now() - DAYS * DAY); if (!(this.now() - this.sweptAt < 3600000)) { this.sweptAt = this.now(); this.replies.old(); } });
     this.run('delete from presses where sent_at is null and got_at < ? or got_at < ?', this.now() - KEEP_MS - DAY, this.now() - KEEP);
     if (gone) this.db.exec('pragma wal_checkpoint(truncate)');
     return gone;
@@ -353,10 +353,10 @@ export class Store {
   // Only the bare count stays, and the mark that keeps us from sending the same job twice
   removeSent(person, id) {
     return this.step(() => {
-      if (this.get(`select 1 from jobs where id = ? and person = ? and step in ${LIVE}`, id, person)) return false;
-      const gone = this.replies.remove(person, id); if (!gone) return false;
+      if (this.get(`select 1 from jobs where id = ? and person = ? and step in ${LIVE}`, id, person)) return { ok: false, reason: 'open' };
+      if (!this.replies.remove(person, id)) return { ok: false, reason: 'gone' };
       if (this.run("delete from jobs where id = ? and person = ? and step in ('sent','unconfirmed','held')", id, person).changes) this.fold('job = ?', this.box.mark(person, 'effort|' + id));
-      this.run('delete from presses where job = ? and person = ?', id, person); return true;
+      this.run('delete from presses where job = ? and person = ?', id, person); return { ok: true };
     });
   }
   remove(person, id) {

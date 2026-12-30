@@ -6,31 +6,32 @@ export const FIRST = 7 * DAY, AGAIN = [10 * DAY, 14 * DAY], OPEN = 14 * DAY, KEE
 export const STATUS = ['interview', 'offer', 'no', 'nothing'], WHO = ['person', 'server', 'mail'];
 const text = (value, most) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '';
 
+// Everything but whose it is stands in one locked piece (box.mjs): title, company, place, the dates and what they answered. So counting and clearing out means opening them, which is fine for this many
 export class Replies {
   constructor(store) {
     this.store = store;
-    store.db.exec(`create table if not exists applied (id text not null, person text not null, what blob not null, by text not null, sent_at integer not null, status text not null default '', status_by text not null default '', status_at integer not null default 0,
-      ask_at integer not null, asked integer not null default 0, before text not null default '[]', reason text not null default '', primary key (person, id));`);
+    store.db.exec('create table if not exists applied (id text not null, person text not null, what blob not null, primary key (person, id));');
   }
-  seal(person, id, what) { const { box } = this.store; return box.seal(box.key('person', person), 'applied|' + id, what); }
-  open(row) { const { box } = this.store; return box.open(box.key('person', row.person), 'applied|' + row.id, row.what); }
-  row(person, id) { return this.store.get('select * from applied where person = ? and id = ?', person, id); }
+  open({ id, person, what }) { const { box } = this.store; return { ...box.open(box.key('person', person), 'applied|' + id, what), id, person }; }
+  save({ id, person, ...what }) { const { box } = this.store; this.store.run('insert into applied values (?, ?, ?) on conflict (person, id) do update set what = excluded.what', id, person, box.seal(box.key('person', person), 'applied|' + id, what)); }
+  row(person, id) { const row = this.store.get('select * from applied where person = ? and id = ?', person, id); return row && this.open(row); }
+  rows(person) { return (person ? this.store.all('select * from applied where person = ?', person) : this.store.all('select * from applied')).map((row) => this.open(row)); }
   // by: 'server' = we read the company's confirmation, 'person' = they told us
   add(person, { id, title, company, place = '', sentAt }, by) {
-    const now = this.store.now(), at = Math.min(now, Number.isFinite(sentAt) && sentAt > now - KEEP ? Math.round(sentAt) : now), what = { title: text(title, 200), company: text(company, 200), place: text(place, 100) };
+    const now = this.store.now(), at = Math.min(now, Number.isFinite(sentAt) && sentAt > now - KEEP ? Math.round(sentAt) : now), what = { title: text(title, 200), company: text(company, 200), place: text(place, 100) }, old = this.row(person, id);
+    if (old) return { ok: true, job: this.card(old) };   // two open tabs
     if (!what.company && !what.title) return { ok: false, reason: 'fields' };
-    if (this.store.get('select count(*) n from applied where person = ?', person).n >= MOST && !this.row(person, id)) return { ok: false, reason: 'limit' };
-    this.store.run('insert or ignore into applied (id, person, what, by, sent_at, ask_at) values (?, ?, ?, ?, ?, ?)', id, person, this.seal(person, id, what), by, at, at + FIRST);
-    return { ok: true, job: this.card(this.row(person, id)) };
+    if (this.store.get('select count(*) n from applied where person = ?', person).n >= MOST) return { ok: false, reason: 'limit' };
+    const row = { id, person, ...what, by, sent_at: at, status: '', status_by: '', status_at: 0, ask_at: at + FIRST, asked: 0, before: [], reason: '' };
+    this.save(row); return { ok: true, job: this.card(row) };
   }
   due(row, now = this.store.now()) { return (row.status === '' || row.status === 'nothing') && row.asked <= AGAIN.length && row.ask_at <= now && now < row.ask_at + OPEN; }
   later(row, now = this.store.now()) { return (row.status === '' || row.status === 'nothing') && row.asked <= AGAIN.length && row.ask_at > now; }   // another question is still to come
   card(row) {
-    const { title, company, place } = this.open(row);
-    return { id: row.id, title, company, place, sentAt: row.sent_at, by: row.by, status: row.status, statusBy: row.status_by, statusAt: row.status_at, reason: row.reason, ask: this.due(row), again: this.later(row), undo: JSON.parse(row.before).length > 0 };
+    return { id: row.id, title: row.title, company: row.company, place: row.place, sentAt: row.sent_at, by: row.by, status: row.status, statusBy: row.status_by, statusAt: row.status_at, reason: row.reason, ask: this.due(row), again: this.later(row), undo: row.before.length > 0 };
   }
   // the ones to ask about come first, the longest waiting on top
-  list(person) { const all = this.store.all('select * from applied where person = ? order by sent_at', person).map((row) => this.card(row)); return [...all.filter(({ ask }) => ask), ...all.filter(({ ask }) => !ask).reverse()]; }
+  list(person) { const all = this.rows(person).sort((a, b) => a.sent_at - b.sent_at).map((row) => this.card(row)); return [...all.filter(({ ask }) => ask), ...all.filter(({ ask }) => !ask).reverse()]; }
   // who says it. A mail never changes what the person said themselves
   set(person, id, status, by = 'person', reason = '') {
     const row = this.row(person, id), now = this.store.now();
@@ -38,27 +39,33 @@ export class Replies {
     if (!STATUS.includes(status) || !WHO.includes(by)) return { ok: false, reason: 'fields' };
     if (by !== 'person' && (status === 'nothing' || row.status_by === 'person' && row.status !== 'nothing')) return { ok: false, reason: 'theirs' };
     if (row.status === status && !(status === 'nothing' && this.due(row))) return { ok: true, job: this.card(row) };
-    const before = [...JSON.parse(row.before), [row.status, row.status_by, row.status_at, row.ask_at, row.asked, row.reason]].slice(-10), again = status === 'nothing' && this.due(row), asked = again ? row.asked + 1 : row.asked;
+    const before = [...row.before, [row.status, row.status_by, row.status_at, row.ask_at, row.asked, row.reason]].slice(-10), again = status === 'nothing' && this.due(row), asked = again ? row.asked + 1 : row.asked;
     // "Nothing yet" to a question: the next one comes later. Said before they were asked, it moves nothing
-    this.store.run('update applied set status = ?, status_by = ?, status_at = ?, ask_at = ?, asked = ?, before = ?, reason = ? where person = ? and id = ?', status, by, now, again ? now + (AGAIN[row.asked] ?? 0) : row.ask_at, asked, JSON.stringify(before), text(reason, 60), person, id);
-    return { ok: true, job: this.card(this.row(person, id)) };
+    const next = { ...row, status, status_by: by, status_at: now, ask_at: again ? now + (AGAIN[row.asked] ?? 0) : row.ask_at, asked, before, reason: text(reason, 60) };
+    this.save(next); return { ok: true, job: this.card(next) };
   }
   undo(person, id) {
-    const row = this.row(person, id), before = row ? JSON.parse(row.before) : [], last = before.pop();
+    const row = this.row(person, id), before = row ? [...row.before] : [], last = before.pop();
     if (!last) return { ok: false, reason: row ? 'nothing' : 'gone' };
-    this.store.run('update applied set status = ?, status_by = ?, status_at = ?, ask_at = ?, asked = ?, reason = ?, before = ? where person = ? and id = ?', ...last, JSON.stringify(before), person, id);
-    return { ok: true, job: this.card(this.row(person, id)) };
+    const [status, status_by, status_at, ask_at, asked, reason] = last, next = { ...row, status, status_by, status_at, ask_at, asked, reason, before };
+    this.save(next); return { ok: true, job: this.card(next) };
   }
-  remove(person, id) { return this.fold('person = ? and id = ?', person, id) > 0; }
+  remove(person, id) { const row = this.row(person, id); return !!row && this.fold([row]); }
+  forget(person) { this.fold(this.rows(person)); }
+  old(now = this.store.now()) { this.fold(this.rows().filter((row) => row.sent_at < now - KEEP)); }
   // what goes leaves a bare count, like the records in track.mjs
-  fold(where, ...values) {
-    for (const { status, status_by: by } of this.store.all('select status, status_by from applied where ' + where, ...values)) if (status) this.store.run("insert into tallies values ('', 'replies', ?, ?, 1) on conflict (day, system, ended, why) do update set n = n + 1", status, by);
-    return this.store.run('delete from applied where ' + where, ...values).changes;
+  fold(rows) {
+    for (const { id, person, status, status_by: by } of rows) {
+      if (status) this.store.run("insert into tallies values ('', 'replies', ?, ?, 1) on conflict (day, system, ended, why) do update set n = n + 1", status, by);
+      this.store.run('delete from applied where person = ? and id = ?', person, id);
+    }
+    return rows.length > 0;
   }
   // { interview: { person: 2, mail: 1 }, ... }
   counts() {
-    const out = {};
-    for (const { status, by, n } of [...this.store.all("select status, status_by as by, count(*) n from applied where status != '' group by status, status_by"), ...this.store.all("select ended as status, why as by, n from tallies where system = 'replies'")]) (out[status] ||= {})[by] = (out[status][by] || 0) + n;
+    const out = {}, add = (status, by, n) => { (out[status] ||= {})[by] = (out[status][by] || 0) + n; };
+    for (const { status, status_by: by } of this.rows()) if (status) add(status, by, 1);
+    for (const { status, by, n } of this.store.all("select ended as status, why as by, n from tallies where system = 'replies'")) add(status, by, n);
     return out;
   }
 }
