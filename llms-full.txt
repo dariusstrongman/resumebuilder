@@ -531,7 +531,7 @@ This is the cost in one month if you want each application checked or rewritten 
 
 - Suited Resume Rewritten resume. The first one is free. | $1 | $4 | $12
 
-- resumerewrite.io Rewritten resume, Word or text | $3 | $13 | $38
+- resumerewrite.io Rewritten resume, Word or text | $3 | $7 | $22
 
 - ApplyMate Rewritten resume and cover letter. Tax is extra. | $9.99 | $9.99 | $19.99
 
@@ -539,7 +539,7 @@ This is the cost in one month if you want each application checked or rewritten 
 
 - Jobscan Match report. You make the edits. | $0 | $0 | $49.95
 
-We added up the published prices, using the packs that cost least for each number of jobs. SkillSyncer’s free plan has 2 scans a week, so 5 jobs are free only if you spread them over three weeks, and Jobscan’s has 5 a month. Checked December 29, 2026: Suited Resume, resumerewrite.io, ApplyMate and SkillSyncer. Jobscan was checked December 25, 2026.
+We added up the published prices, using the packs that cost least for each number of jobs. SkillSyncer’s free plan has 2 scans a week, so 5 jobs are free only if you spread them over three weeks, and Jobscan’s has 5 a month. After a first $3 rewrite, resumerewrite.io’s result page offers each further job for $1. Checked December 29, 2026: Suited Resume, resumerewrite.io, ApplyMate and SkillSyncer. Jobscan was checked December 25, 2026.
 
 ### How did we compare them?
 
@@ -575,7 +575,7 @@ Three smaller tools also charge once instead of monthly (as of Dec 29, 2026):
 
 - Suited Resume: $1 for one resume, up to $25 for 50. The first one is free after you verify an email.
 
-- resumerewrite.io: $3 for one, $7 for 3 or $19 for 10. One rewrite needs no account.
+- resumerewrite.io: $3 for one, then $1 for each further job from the result page, or $7 for 3 and $19 for 10. One rewrite needs no account.
 
 - ApplyMate: $9.99 plus tax for 10, with a cover letter for each. Its credits never expire.
 
