@@ -681,8 +681,8 @@ a.card2{display:flex;flex-direction:column}a.card2 .go-line{margin-top:auto;padd
 :where(.btn):hover{translate:0 -1px}
 /* pictures that belong to the page: sample pages rise out of a tinted ground and fade into it */
 .thumb{background:linear-gradient(180deg,var(--tint) 0,rgba(231,236,246,0) 100%);border-radius:20px;padding:16px 16px 4px}
-.thumb__pic{-webkit-mask-image:linear-gradient(#000 72%,rgba(0,0,0,.08));mask-image:linear-gradient(#000 72%,rgba(0,0,0,.08));max-height:360px}
-.cta-card img{-webkit-mask-image:linear-gradient(#000 55%,transparent 96%);mask-image:linear-gradient(#000 55%,transparent 96%)}
+/* the small page that peeks out of the card is gone before the card ends (sample_frame_check.py) */
+.cta-card img{-webkit-mask-image:linear-gradient(#000 26%,transparent 56%);mask-image:linear-gradient(#000 26%,transparent 56%)}
 .phead__vis .paper,.phead__vis .vrz,.phead__vis .look{filter:drop-shadow(0 40px 50px rgba(3,10,25,.35))}
 @media (prefers-reduced-motion:no-preference){
   .rv{opacity:0;translate:0 16px}
