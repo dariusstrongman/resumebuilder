@@ -65,7 +65,7 @@ async function open(width, answer, { clock = false, motion, signedIn = false } =
   await ctx.route('**/*', async (r) => {
     const q = r.request(), u = q.url();
     if (u.startsWith(B) || u.startsWith('blob:') || u.startsWith('data:')) return r.continue();
-    if (!u.includes('/webhook/resume-tailor')) return r.abort();
+    if (!u.includes('/webhook/atshack-order')) return r.abort();
     const body = JSON.parse(q.postData() || '{}'); t.posts.push(body);
     const send = (a) => r.fulfill({ status: a.status || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: typeof a.body === 'string' ? a.body : JSON.stringify(a.body || a) }).catch(() => {});
     const a = answer(body, t.posts.length);
@@ -82,7 +82,7 @@ async function open(width, answer, { clock = false, motion, signedIn = false } =
   // the token: in the body of our POST only
   t.end = async (name) => {
     for (const token of [A, Z]) {
-      const loose = t.seen.filter((r) => r.url.includes(token) || r.head.includes(token) || (r.body.includes(token) && !(r.method === 'POST' && r.url === 'https://n8n.stromation.com/webhook/resume-tailor' && JSON.stringify(Object.keys(JSON.parse(r.body))) === '["mode","token"]')));
+      const loose = t.seen.filter((r) => r.url.includes(token) || r.head.includes(token) || (r.body.includes(token) && !(r.method === 'POST' && r.url === 'https://n8n.stromation.com/webhook/atshack-order' && JSON.stringify(Object.keys(JSON.parse(r.body))) === '["mode","token"]')));
       const left = p.isClosed() ? [] : await p.evaluate((x) => [location.href, document.title, JSON.stringify(history.state), document.documentElement.outerHTML, JSON.stringify(localStorage), document.cookie].map((s, i) => s.includes(x) ? i : -1).filter((i) => i >= 0), token);
       if (loose.length || left.length || t.logs.some((l) => l.includes(token))) ok(name + ': the token stays in the POST body', false, [loose, left, t.logs]);
     }

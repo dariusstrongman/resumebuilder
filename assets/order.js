@@ -3,7 +3,8 @@
    one POST and nowhere else: no link, no address, no log. Everything the server says is text: it is set with textContent, never as HTML.
    One answer has the order, the resume and the letter. A file that is missing gets its own Try again; its words are shown meanwhile. */
 (function (root) {
-  root.WEBHOOK_URL = root.WEBHOOK_URL || 'https://n8n.stromation.com/webhook/resume-tailor';
+  // its own address, not the site's: that workflow keeps no run data at all, so the link's token is never saved anywhere
+  var ASK = 'https://n8n.stromation.com/webhook/atshack-order';
   var MAIL = 'contact@atshack.com', LIMIT = 45000, SLOW = 12000, LETTER_EVERY = 10000, LETTER_FOR = 120000;
   var MIME = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
   var $ = function (id) { return document.getElementById(id); };
@@ -25,7 +26,7 @@
   function ask(ms) {
     var stop = new AbortController(), over = setTimeout(function () { stop.abort(); }, ms || LIMIT);
     calls.push(stop);
-    return fetch(root.WEBHOOK_URL, {
+    return fetch(ASK, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'order_page', token: link.token(now) }),
       credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error', signal: stop.signal
     }).then(function (r) { return r.json(); }).then(function (a) {
