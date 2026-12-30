@@ -82,7 +82,7 @@
   }
 
   // ---- lists ----
-  const optionsOf = (el) => all('[role="option"], [role="gridcell"]', document.getElementById(el.getAttribute('aria-controls') || el.id + '-listbox') || document.createElement('div'));
+  const optionsOf = (el) => all('[role="option"], [role="gridcell"]', document.getElementById(el.getAttribute('aria-controls') || el.id + '-listbox') || document.createElement('div')).filter(shows);
   // the list as it is once it has stopped changing. '' when Oracle has put the cursor somewhere else, which closes the list: then we start again
   async function settled(el, { wait }, ms, enough = () => true) {
     let last = null, since = Date.now();
@@ -99,7 +99,8 @@
   async function pick(el, right, tools, typed = '', search = false) {
     const { press, put, send, until, wait } = tools;
     const texts = () => optionsOf(el).filter((each) => right(line(each.textContent)));
-    const leave = async () => { el.blur(); send(el, 'blur', 'focusout'); await wait(120); };
+    const before = el.value;
+    const leave = async (keep) => { el.blur(); send(el, 'blur', 'focusout'); await wait(120); if (!keep && el.isConnected && el.value !== before) put(el, before); };   // Oracle takes back what was only typed. If not, we do
     for (let turn = 0; turn < 6; turn++) {
       if (!el.isConnected || el.readOnly || el.disabled) return '';
       el.focus();   // Oracle searches only for the box that has the cursor
@@ -114,7 +115,7 @@
       const text = line(hits[0].textContent);
       press(hits[0]);
       const took = await until(() => el.isConnected && line(el.value) && (text === line(el.value) || text.startsWith(line(el.value))) && !optionsOf(el).length, 1500);
-      await leave();
+      await leave(true);
       if (took && line(el.value)) return text;
     }
     return '';
@@ -135,7 +136,7 @@
     const { el } = item, now = value(item) ?? el.value?.trim();
     // What stands there already is from the person, or from their own earlier application. Only Oracle's guess of the country may be corrected
     if (now) {
-      const guess = key === 'country' && isBox(el) && !all('.address-form input', country(el)).some((each) => each.value.trim());
+      const guess = key === 'country' && isBox(el) && !all('.address-form input', country(el)).some((each) => each !== el && each.value.trim());
       if (!guess) return false;
     }
     if (key === 'phone' && el.type === 'tel' && el.closest('.phone-row')) return phone(el, want.text.replace(/\D/g, ''), tools);
@@ -250,7 +251,10 @@
           good = good && !!openForm(block) && mine.length > 1 && mine.every(([row, was]) => row.isConnected && all('input, textarea', row).map((el) => el.type === 'checkbox' ? el.checked : el.value).join('|') === was) && rows().every((row) => !needed(row) || filledIn(row));
           if (good) {
             tools.tap(first('.save-btn', block));
-            good = !!await tools.until(() => !openForm(block) && tilesOf(block).length === count + 1 && has(), 9000);
+            // Oracle checks the entry on its own computer first, and the button is off meanwhile. On again with the form still open: refused
+            const pressed = Date.now(), kept = () => !openForm(block) && tilesOf(block).length === count + 1 && has();
+            await tools.until(() => kept() || Date.now() - pressed > 1200 && openForm(block) && first('.save-btn', block) && !first('.save-btn', block).disabled, 20000);
+            good = kept();
           }
           if (!good && openForm(block)) { tools.tap(first('.cancel-btn', block)); await tools.until(() => !openForm(block), 3000); }
         }
@@ -266,12 +270,15 @@
   }
 
   // ---- the page ----
-  const sections = () => all('.apply-flow-section').filter(shows);
+  // before page 1 stands a part with the same number, empty or with "Import your profile". That one is the person's
+  const sections = () => all('.apply-flow-section').filter((el) => shows(el) && all('.apply-flow-block', el).some((block) => blockOf(block) !== 'profile-import'));
   let seen = { at: '', rows: -1, since: 0, from: 0 };
   const LATE = ['personal-information-basic', 'personal-information-address', 'disqualification-questions', 'static-questionnaire', 'file-upload', 'tile-profile-items'];
   function form() {
     const parts = sections();
     if (!parts.length || stop() || ended()) return null;
+    // with a "Next" or page numbers only one page may show. If not, we don't know which one we are on
+    if (parts.length > 1 && document.querySelector('[data-qa="applyFlowPaginationNextButton"], .apply-flow-navigation-pages__link')) return null;
     const box = parts.length > 1 ? parts[0].closest('form, .apply-flow__content, .apply-flow') || parts[0].parentElement : parts[0];
     // every block loads by itself. Wait until none is empty and nothing has been added for half a second, 15 seconds at most
     const at = location.pathname + parts.length + '/' + parts[0].dataset.sectionNumber, rows = all('.input-row, .apply-flow-profile-item-tile__new-tile, input[type="file"]', box).length;
