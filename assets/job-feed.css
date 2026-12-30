@@ -3,10 +3,11 @@
 .dash .jf-head h1{margin:0;font:600 34px/1.12 var(--f-disp);letter-spacing:-.015em}
 .jf-head p{margin:6px 0 0;color:var(--ink-2);font-size:16px}
 .jf-head>h1+p{flex-basis:100%;margin-top:-8px}
-.jf-chips{color:var(--ink-2);font:600 15px/1.5 var(--f-text)}
-.jf-chips span+span::before{content:"\00B7";margin:0 8px}
+/* the dot stands before its words: at the start of a line it is outside the edge and cut off, so no line begins or ends with one (as in saved-resumes.css) */
+.jf-dots{display:flex;flex-wrap:wrap;column-gap:20px;min-width:0;overflow:hidden;overflow:clip}.jf-dots>*{position:relative;min-width:0;overflow-wrap:anywhere}.jf-dots>*::before{content:"\00B7";position:absolute;left:-12px}
+.jf-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--ink-2);font:600 15px/1.5 var(--f-text)}
 .jf-change{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:#fff;color:var(--ink);font:600 14px/1.2 var(--f-text)}
-.jf-change{margin-left:14px;cursor:pointer;color:var(--kick)}.jf-change:hover{border-color:var(--field)}
+.jf-change{cursor:pointer;color:var(--kick)}.jf-change:hover{border-color:var(--field)}
 .jf-live{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .jf-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
 .jf-grid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:20px;align-items:start}
@@ -31,8 +32,7 @@
 .jf-side{display:grid;gap:14px;min-width:0}
 .jf-one{padding:26px;min-width:0;scroll-margin-top:84px}
 .dash .jf-one h2{margin:0;font:600 30px/1.14 var(--f-disp);letter-spacing:-.012em;overflow-wrap:anywhere;outline:none}
-.jf-top{display:flex;flex-wrap:wrap;gap:2px 0;margin:8px 0 0;padding:0;list-style:none;color:var(--ink-2);font-size:16px}
-.jf-top li:not(:last-child)::after{content:"\00B7";margin:0 8px}
+.jf-top{row-gap:2px;margin:8px 0 0;padding:0;list-style:none;color:var(--ink-2);font-size:16px}
 .jf-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;margin:4px 0 18px;padding:14px 0;border:solid var(--line);border-width:1px 0}
 .jf-facts dt{color:var(--ink-3);font-size:13.5px}.jf-facts dd{margin:1px 0 0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
 .jf-split{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:26px;margin-top:22px}.jf-split--one{grid-template-columns:minmax(0,1fr)}
@@ -70,7 +70,7 @@
 @media (prefers-reduced-motion:reduce){.jf-bone i{animation:none}}
 @media (max-width:900px){
   .jf-grid,.jf-split{grid-template-columns:minmax(0,1fr)}
-  .jf-grid:not(.is-one) .jf-one,.jf-grid.is-one .jf-side{display:none}
+  .jf-grid:not(.is-one) .jf-one,.jf-grid.is-one .jf-side,.is-job>.jf-head{display:none}
   .jf-paper{display:none}
 }
 @media (max-width:640px){

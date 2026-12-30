@@ -55,7 +55,7 @@
       body.replaceChildren(box('The jobs did not load', off ? 'You are offline. Connect to the internet, then try again.' : e.why === 'often' ? 'That was a lot of searches in a short time. Wait half a minute, then try again.' : e.why === 'slow' || e.why === 'busy' ? 'The job list is very busy right now. Try again in a minute.' : 'The job list is not answering right now. The rest of your dashboard works. Try again in a few minutes.', [button('submit-btn submit-btn--inline', 'Try again', function () { load(); })]));
     }
     async function load() {
-      var mine = ++turn; seen = true; body.setAttribute('aria-busy', 'true');
+      var mine = ++turn; seen = true; host.classList.remove('is-job'); body.setAttribute('aria-busy', 'true');
       head.replaceChildren(el('h1', '', 'Jobs for you'), el('p', '', 'Looking for jobs that fit')); body.replaceChildren(bones());
       var late = setTimeout(function () { if (mine === turn && head.lastChild.tagName === 'P') head.lastChild.textContent = live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; }, 2500);
       try {
@@ -82,7 +82,7 @@
 
     // ================================================================ what they look for
     function form(p) {
-      var had = !!list; editing = true;
+      var had = !!list; editing = true; host.classList.remove('is-job');
       head.replaceChildren(el('h1', '', had ? 'What are you looking for?' : 'Find jobs that fit you'), el('p', '', had ? 'Your jobs change as soon as you save.' : 'Tell us once. We find open jobs and check each one against your resume.'));
       var f = el('form', 'jf-card jf-form'), get = {}, no = ++form.n; f.noValidate = true;
       function field(name, label, input, hint) {
@@ -134,8 +134,8 @@
     // ================================================================ the list
     function chips(p) {
       var c = el('div', 'jf-chips'), t = p.title.split(/\s*[,;/]\s*/).filter(Boolean);
-      return add(c, el('span', '', t.length > 1 ? t[0] + ' + ' + (t.length - 1) + ' more' : t[0]), p.remote === 'only' ? el('span', '', 'Remote only') : el('span', '', p.place + ', ' + p.miles + ' miles'),
-        p.pay ? el('span', '', money(+p.pay, p.pay_unit) + (p.pay_unit === 'hour' ? ' an hour' : '') + ' or more') : null, button('jf-change', 'Change or clear', function () { form(list.prefs); }));
+      return add(c, add(el('div', 'jf-dots'), el('span', '', t.length > 1 ? t[0] + ' + ' + (t.length - 1) + ' more' : t[0]), p.remote === 'only' ? el('span', '', 'Remote only') : el('span', '', p.place + ', ' + p.miles + ' miles'),
+        p.pay ? el('span', '', money(+p.pay, p.pay_unit) + (p.pay_unit === 'hour' ? ' an hour' : '') + ' or more') : null), button('jf-change', 'Change or clear', function () { form(list.prefs); }));
     }
     function matched(j) {
       if (j.have === null || j.have === undefined) return j.few ? el('span', 'jf-m jf-m--few', 'Few details in this posting') : null;
@@ -147,7 +147,7 @@
       return b;
     }
     function draw() {
-      if (!list || editing) return;
+      if (!list || editing) return; host.classList.remove('is-job');
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title');
       add(wrap, el('h1', '', l.total ? many(l.total, 'job') + ' for you' : 'No jobs fit yet'), l.total && el('p', '', l.resumes.length ? 'Each one checked against your resume' : 'Add a resume to see how you match'));
       head.replaceChildren(wrap, chips(p));
@@ -156,7 +156,7 @@
         body.replaceChildren(box('Nothing fits this search right now', 'A wider area or a shorter job title finds more.', [wider(p, 'submit-btn submit-btn--inline'), p.remote === 'no' && button('jf-second', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('jf-second', 'Change my search', function () { form(p); })])); return;
       }
       if (!shown.some(function (j) { return j.id === open; })) open = phone() ? 0 : shown[0].id;
-      var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), side = el('div', 'jf-side'), card = el('div', 'jf-card jf-list'), one = el('section', 'jf-card jf-one'); one.setAttribute('aria-label', 'The job you picked');
+      var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), side = el('div', 'jf-side'), card = el('div', 'jf-card jf-list'), one = el('section', 'jf-card jf-one'); one.setAttribute('aria-label', 'The job you picked'); host.classList.toggle('is-job', phone() && !!open);      // a phone shows the job alone, from its top
       if (!l.resumes.length) { var a = el('a', 'jf-second', 'Add my resume'); a.href = '/tailor/'; side.append(add(el('div', 'jf-card jf-few'), el('b', '', 'No saved resume yet'), el('p', '', 'Save one and every job here shows what you already have for it.'), a)); }
       if (l.pro && l.resumes.length) {
         var pickS = el('div', 'jf-sort'); pickS.setAttribute('role', 'group'); pickS.setAttribute('aria-label', 'Sort the jobs');
@@ -183,7 +183,7 @@
     }
     function detail(one, id) {
       var j = list.jobs.filter(function (x) { return x.id === id; })[0]; if (!j) return;
-      var h = el('h2', '', j.title), d = jobs[id], facts = el('ul', 'jf-top'); h.tabIndex = -1;
+      var h = el('h2', '', j.title), d = jobs[id], facts = el('ul', 'jf-top jf-dots'); h.tabIndex = -1;
       [[j.company, where(j)].filter(Boolean).join(', '), pay(j) || 'Pay not listed', posted(j.posted)].forEach(function (x) { facts.append(el('li', '', x)); });
       one.replaceChildren(); if (phone()) one.append(button('jf-back', 'All jobs', function () { root.location.hash = '#feed'; })); add(one, h, facts);
       if (d && d.data) return whole(one, j, d.data);

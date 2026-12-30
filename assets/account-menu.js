@@ -126,16 +126,17 @@
       '<a class="acct__item" href="/account.html#settings">Settings</a>' +
       '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>';
     wrap.appendChild(menu);
-    // A mouse opens it by hovering. The first press after that leaves it open (it was meant to open it), the next one closes it.
+    // Same feel as the other top menus: a mouse opens it by hovering, and pressing "Account" goes to the dashboard.
+    // Inside the dashboard there is nowhere to go: the first press after the hover leaves the menu open, the next one closes it.
     // Touch and keyboard have no hover, so there the press opens the menu.
-    var timer, mouse = false, hovered = false;
+    var timer, mouse = false, hovered = false, inside = /^\/account(\.html)?$/.test(location.pathname);
     function show() { if (menu.hidden) hovered = true; clearTimeout(timer); menu.hidden = false; link.setAttribute('aria-expanded', 'true'); }
     wrap.addEventListener('pointerenter', function (e) { mouse = e.pointerType === 'mouse'; if (mouse && link.getAttribute('data-auth') === 'in') show(); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') timer = setTimeout(function () { close(menu, link); }, 160); });
     link.setAttribute('aria-haspopup', 'true'); link.setAttribute('aria-expanded', 'false'); link.setAttribute('aria-controls', 'acctMenu');
     link.addEventListener('click', function (e) {
       if (link.getAttribute('data-auth') !== 'in') return;   // signed out: plain Sign in link
-      var byMouse = mouse && e.detail > 0, first = hovered; if (byMouse && (e.ctrlKey || e.metaKey || e.shiftKey)) { link.href = '/account.html'; return; }      // a new tab, as with any link
+      var byMouse = mouse && e.detail > 0, first = hovered; if (byMouse && (!inside || e.ctrlKey || e.metaKey || e.shiftKey)) { link.href = '/account.html'; return; }
       e.preventDefault(); hovered = false; if (byMouse && first && !menu.hidden) return;
       var open = menu.hidden; menu.hidden = !open; link.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open && !byMouse) { var f = menu.querySelector('.acct__item'); if (f) f.focus(); }
