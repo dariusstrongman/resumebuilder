@@ -29,3 +29,12 @@ export async function gradeWho() {
   const token = await Promise.race([signInToken(), slow]), id = browserId();
   return { ...(id ? { browser_id: id } : {}), ...(token ? { access_token: token } : {}) };
 }
+
+// A signed-in person got a real score: note it once on their own account, so the dashboard's first step can say so (12-30).
+export async function noteGrade() {
+  try {
+    const auth = window.__sb && window.__sb.auth, { data } = auth ? await auth.getSession() : {};
+    const user = data && data.session && data.session.user;
+    if (user && !(user.user_metadata && user.user_metadata.graded_at)) await auth.updateUser({ data: { graded_at: new Date().toISOString() } });
+  } catch (_) { /* the grade itself is never affected */ }
+}
