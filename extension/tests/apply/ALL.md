@@ -1,6 +1,6 @@
 # The job application extension, put together
 
-> **Newest state, December 30, 2026, 7:10 AM Central.** This branch now holds the newest engine from `apply-engine-check-1230`: the block facts for jobs and schools, work permit asked and answered in three parts, 30 more checked wordings, "Line them up" (`HANDOVER-DASHBOARD.md`), a page to start from job links, and the fixes from walking the line-up on 18 systems. All 103 test files pass. The table below is corrected to this version. Where the text below differs from this note, the note is right.
+> **Newest state, December 30, 2026, 8:20 AM Central.** This branch now holds the newest engine from `apply-engine-check-1230`: the block facts for jobs and schools, work permit asked and answered in three parts, 35 more checked wordings, choices that are whole sentences, "Line them up" (`HANDOVER-DASHBOARD.md`), a page to start from job links, and the fixes from walking the line-up on 18 systems (SuccessFactors, Taleo and iCIMS not yet). All 103 test files pass. The table below is corrected to this version. Where the text below differs from this note, the note is right.
 
 Branch `cloud/apply-all-1230`, December 30, 2026. All invented people and companies. Nothing was sent, no real company's page was opened, nothing was deployed.
 
@@ -15,11 +15,11 @@ Every answer key was scored again on the finished code, 85 of 85 test files pass
 
 | System | Right | Empty | Asked | WRONG | Account needed | Bot check | You submit | Missing for Autopilot, besides your yes |
 |---|---|---|---|---|---|---|---|---|
-| Greenhouse, own forms | 732 | 16 | 1,181 | **0** | No, sometimes a code by email | Hidden | Yes | The second sealed set, a real receipt |
-| Greenhouse, 52 forms of the first unseen set, now open, 40 saved answers | 3,294 | 1,379 | 1,819 | **0** (G21 was the 1: 0 now) | | | | |
-| Lever, own forms | 796 | 33 | 1,425 | **0** | Not stated | Not stated | Yes | The second sealed set, a real receipt |
-| Lever, 42 forms of the first unseen set, now open, 40 saved answers | 2,024 | 1,585 | 1,233 | **0** (L33 and L57 were the 7: 0 now) | | | | |
-| Lever, 108 forms of the second unseen set, now open, 40 saved answers | 818 | 683 | 728 | **0** (3 on its first run, `UNSEEN2.md`) | | | | |
+| Greenhouse, own forms | 732 | 16 | 1,181 | **0** | No, sometimes a code by email | Hidden | Yes | A real receipt |
+| Greenhouse, 53 forms of the first unseen set, now open, 40 saved answers | 3,368 | 1,412 | 1,838 | **0** (G21, the 1 that was wrong, is one of them) | | | | |
+| Lever, own forms | 796 | 33 | 1,425 | **0** | Not stated | Not stated | Yes | A real receipt |
+| Lever, 44 forms of the first unseen set, now open, 40 saved answers | 2,149 | 1,716 | 1,241 | **0** (L33 and L57, the 7 that were wrong, are among them) | | | | |
+| Lever, 108 forms of the second unseen set, now open, 40 saved answers | 871 | 679 | 679, of those 300 with a known answer | **0** (3 on its first run, `UNSEEN2.md`) | | | | |
 | Ashby | 316 | 11 | 661 | **0** | Not stated | Hidden score at Submit, may refuse | Yes | Whether Ashby takes it. Thank-you page never seen |
 | SmartRecruiters, invented questions | 565 | 5 | 807 | **0** | Not stated | **Yes, on the first page** | Yes | The bot check is the person's |
 | Workable, invented questions | 410 | 1 | 617 | **0** | Not stated | At Submit | Yes | The bot check is the person's |
@@ -54,7 +54,7 @@ Every answer key was scored again on the finished code, 85 of 85 test files pass
 
 ## The ten most important open points, in order
 
-1. **Score the sealed half of the second unseen set** (`SEALED_KEY`, `unseen2/`), totals only. It had one wrong answer on the older engine. G21, L33 and L57 are done.
+1. **The sealed halves are scored, 0 wrong** (by the owner's coordinator on `5edd738e`, totals only). Second set, 108 Lever forms with 40 saved answers: 860 right, 762 empty, 826 asked (395 with a known answer), 0 wrong, 9 would go, none with a mistake. With nothing saved: 696 right, 955 asked, 0 wrong. First set, 44 forms: 0 wrong on both systems, no question needed on 8% of Greenhouse and 18% of Lever. The engine has changed since: on the open half we now ask 300 known answers instead of 349, still 0 wrong.
 2. **The first real applications**, your own, with you pressing every button. Hireology or Paycor first: no account. Only that shows if real pages keep what we write.
 3. **A test on unseen forms for the 19 others**, with keys by someone who has not seen the code.
 4. **Where private answers are kept** (record, disability, orientation). Until you decide, the settings page does not ask them. The plain ones stay on the person's computer.

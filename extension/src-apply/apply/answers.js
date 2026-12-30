@@ -42,7 +42,7 @@ globalThis.applyAnswers = (() => {
     if (list && !item.options?.length || item.options?.length === 1) return null;
     const said = applyQuestions.answer({ ask: item.ask, options: list ? item.options : [], many: !!(item.multi || item.many), kind: item.kind === 'long' ? 'textarea' : item.kind }, facts, at);
     if (said.do !== 'fill' || NOT_HERE.has(said.topic)) return null;
-    if (/driv|licen|transport/.test(said.topic) && /\b(and|or)\b/i.test(item.ask)) return null;   // a car and a license are two questions
+    if (/driv|licen|transport/.test(said.topic) && /\b(and|or)\b/i.test(item.ask.replace(/\bto and from\b/gi, ' '))) return null;   // a car and a license are two questions
     if (!list) return said.text ? { text: said.text, topic: said.topic, test: (now) => plain(now) === plain(said.text) } : null;
     const [one, more] = said.pick.map((i) => item.options[i]);
     if (/^hear/.test(said.topic) && /^other/i.test(one || '')) return null;   // "Other" would hide where they really found it
@@ -58,18 +58,57 @@ globalThis.applyAnswers = (() => {
       || now === 'no' && facts.sponsor === 'now' && !any;   // the older question was "for any employer?": this No may only mean "not for any"
     return odd ? { now: '', any: '', sponsor: '' } : { now, any, sponsor };
   }
+  // the same yes or no, where the form wants it written
+  function inWords(what, facts, about, item) {
+    const said = fromFacts({ ...item, kind: 'select', options: ['Yes', 'No'] }, facts, about), hit = said && ['Yes', 'No'].filter((option) => said.test(option));
+    return hit?.length === 1 ? { text: hit[0], test: (now) => plain(now) === plain(hit[0]) } : null;
+  }
+  // Choices that are whole sentences about the person. Each one here is true, false or unknown from the person's own answers. One is picked only when
+  // every choice of the question is known here and exactly one is true.
+  const all = (...parts) => parts.includes(false) ? false : parts.includes(undefined) ? undefined : true;
+  const is = (value, wanted) => value ? wanted.split(' ').includes(value) : undefined;
+  const STATES = {
+    'i am eligible to work for any employer in the usa without sponsorship': (p) => all(is(p.now, 'yes'), is(p.any, 'yes'), is(p.sponsor, 'no')),
+    'my current employer is sponsoring my visa': (p) => is(p.any, 'no'),
+    'i am not currently eligible and require sponsorship of a visa': (p) => all(is(p.now, 'no'), is(p.sponsor, 'yes')),
+    'yes and i am legally authorized to work in the usa': (p) => is(p.now, 'yes'),
+    'no and i am not legally authorized to work in the usa': (p) => is(p.now, 'no'),
+    'no and i will not require employer sponsorship now or in the future': (p) => is(p.sponsor, 'no'),
+    'yes i will require employer sponsorship in the future': (p) => p.sponsor === 'no' ? false : is(p.when, 'later'),
+    'yes i am not authorized to work in the usa and will require sponsorship to begin employment': (p) => all(is(p.now, 'no'), is(p.sponsor, 'yes')),
+    'i am a usa citizen': (p) => is(p.status, 'citizen'), 'usa citizen': (p) => is(p.status, 'citizen'),
+    'usa permanent resident green card holder': (p) => is(p.status, 'resident'),
+    'i am authorized to work for any employer within the usa': (p) => all(is(p.any, 'yes'), is(p.status, 'resident refugee other')),
+    'i am authorized to work for my current employer only': (p) => is(p.any, 'no'),
+    'i require visa sponsorship for future employment': (p) => is(p.sponsor, 'yes'),
+    'authorized to work and will not require sponsorship at anytime now or in the future': (p) => all(is(p.now, 'yes'), is(p.sponsor, 'no'), is(p.status, 'refugee other')),
+    'authorized to work but will require future sponsorship e g opt stem opt h1 b visa transfer green card sponsorship': (p) => p.sponsor === 'no' ? false : p.when === 'later' ? is(p.now, 'yes') : undefined,   // it names a transfer too: with a sponsor now it could be this one
+    'not currently authorized to work without sponsorship': (p) => p.sponsor === 'no' ? false : is(p.when, 'now')
+  };
+  function fromStatements(item, facts, { company, country }) {
+    const options = item.options || [], here = wording([item.ask, ...options].join(' '), company);
+    if (options.length < 2 || country !== 'US' && !/\busa\b/.test(here) || /\b(canada|canadian|mexico|uk|united kingdom|europe|eu)\b/.test(here)) return null;
+    const known = { ...permit(facts), when: /^(never|later|now)$/.test(facts.sponsor) ? facts.sponsor : '', status: /^(citizen|resident|refugee|other)$/.test(facts.status) ? facts.status : '' };
+    const said = options.map((option) => STATES[wording(option, company)]?.(known));
+    if (!known.now || said.includes(undefined) || said.filter(Boolean).length !== 1) return null;
+    const text = options[said.indexOf(true)];
+    return { text, test: (option) => plain(option) === plain(text) };
+  }
   function fromFacts(item, facts, { company, country }) {
     const { now: authorized, any, sponsor } = permit(facts);
     const what = meaning(item.ask, company);
+    if (item.kind === 'text' || item.kind === 'long') return what ? inWords(what, facts, { company, country }, item) : null;
     // their answers are about the United States. A question that doesn't name the country is only about it when the job is there
     // the choices have to be a plain Yes and No. An option that says more ("Yes, but I will need sponsorship") makes it the person's decision
-    if (what && (item.options || []).map(plain).sort().join() !== 'no,yes') return null;
+    if (what && (item.options || []).map(plain).sort().join() !== 'no,yes') return fromStatements(item, facts, { company, country });
+    if (!what && /authori[sz]|eligib|sponsor|\bvisa\b/i.test(item.ask)) return fromStatements(item, facts, { company, country });
     if (what && what !== 'authorized' && country !== 'US' && !/\busa\b/.test(wording(item.ask, company))) return null;
     switch (what) {
       case 'authorized': case 'authorizedThere': return /^(yes|no)$/.test(authorized) ? yesNo(authorized) : null;
       case 'authorizedAny': return authorized === 'no' ? yesNo('no') : authorized && any ? yesNo(any) : null;
       case 'sponsor': return /^(yes|no)$/.test(sponsor) ? yesNo(sponsor) : null;
       case 'sponsorPart': return sponsor === 'no' ? yesNo('no') : null;   // "yes" does not say if it is now or later
+      case 'worksNeverSponsor': return authorized === 'yes' && sponsor === 'no' && any !== 'no' ? yesNo('yes') : authorized === 'no' || sponsor === 'yes' ? yesNo('no') : null;   // "now or in the future": a sponsor at any time means no
       case 'worksWithoutSponsor': return authorized === 'yes' && sponsor === 'no' && any !== 'no' ? yesNo('yes') : authorized === 'no' ? yesNo('no') : null;   // needs a sponsor, now OR later: that doesn't say if they can work without one today
     }
     const self = SELF.find(([, pattern]) => pattern.test(plain(item.ask.replace(/\(optional\)/i, ''))))?.[0];
@@ -103,7 +142,7 @@ globalThis.applyAnswers = (() => {
       const closed = item.kind !== 'text' && item.kind !== 'long';
       if (!twice && closed && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');   // before the next line: the word "referred" alone looks like somebody else's field
       if (item.others || twice || item.never && item.note) return null;
-      return (closed ? fromFacts(item, facts, { company, country }) : null) || (meaning(item.ask, company) ? null : fromSettings(item, facts, at));
+      return fromFacts(item, facts, { company, country }) || (meaning(item.ask, company) ? null : fromSettings(item, facts, at));
     };
     // for a system's own file that reads its fields itself: the saved words, or null
     match.saved = (ask, whole) => { const hit = never(ask, whole) ? null : saved(ask); return hit && hit !== 'unclear' ? hit.answer : null; };

@@ -59,6 +59,16 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['street', all('(?:home |current |street |mailing )?address line 1|street address|home street address|street')],
     ['wholeAddress', all('(?:full |complete )?(?:home |current |mailing |residential |current residential )?address(?: street,? city,? state,? (?:and )?zip(?: code)?)?')],
     ['preferred', all('preferred (?:first )?name')],
+    // the same, said with more words: "Current Address (City)", "Where are you located?", "City, State, Zip Code"
+    ['street', /^(?:(?:home|current|mailing|permanent|residential) )+(?:street address|address line 1|address street(?: address)?)(?: 1| line 1)?$/i],
+    ['city', /^(?:home|current|mailing|permanent|residential) (?:address )?city$/i],
+    ['state', /^(?:home|current|mailing|permanent|residential) (?:address )?state(?: us only)?$/i],
+    ['zip', /^(?:home|current|mailing|permanent|residential) address (?:zip|postal)(?: code)?$/i],
+    ['country', /^(?:home|current|mailing|permanent|residential) (?:address )?country$/i],
+    ['cityLine', /^where (?:are you|do you) (?:currently |physically |presently )*(?:located|based|living|live|reside)(?: (?:please )?(?:list the |list |provide )?city ?(?:,|\/|and|&) ?(?:state|province))?$/i],
+    ['cityLine', /^(?:please )?(?:provide |enter |share |list )?(?:your )?city and state of residence(?: you may also provide your full address)?$/i],
+    ['cityStateZip', /^(?:please )?(?:provide |enter |share |list )?(?:what is )?(?:your )?(?:current |home )?city,? state,? (?:and |& )?zip(?: code)?$/i],
+    ['wholeAddress', /^(?:please )?(?:provide |enter |share |list )?(?:what is )?(?:your )?(?:(?:full|complete|current|home|mailing|primary|residential|physical|residence) )+address(?:,? (?:including )?(?:number, )?street,? city,? (?:state,? (?:and )?zip(?: code)?|zip(?: code)?,? (?:and )?state)| including zip(?: code)?| including city and state)?$/i],
     ['city', all('city|city of residence|address ?- ?city')],
     ['cityLine', /^please (advise|tell us|state) (which|what) city you (currently |presently )?(live|reside|are located) in$/i],
     ['state', /^(in )?(which|what) (us |u s )?state (do|are) you (currently )?(live|living|located|based|reside|residing)( in)?$/i],
@@ -291,6 +301,9 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     return {};
   }
 
+  // asked a second time: only a question that says "you", "your" or "home" is still about the person. "City" alone could be somebody else's
+  const mine = (item, key) => /^(city|cityLine|state|zip|street|wholeAddress|cityStateZip)$/.test(key) && /\b(you|your|home|mailing)\b/i.test(item.ask) && !item.others;
+
   // ---- what goes in ----
   const DEGREES = {
     phd: /^(ph ?d|doctor of philosophy( ph ?d)?|doctorate|doctoral degree|doctorate degree)$/, md: /^(m ?d|doctor of medicine( m ?d)?)$/, jd: /^(j ?d|juris doctor( j ?d)?)$/,
@@ -323,7 +336,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       case 'wholeAddress': return me.street && me.zip && me.city && me.state ? text(`${me.street}, ${me.city}, ${me.state} ${me.zip}`) : null;
       case 'preferred': return text(me.preferred);   // only what they told us. One in six test people goes by another name than the resume says
       case 'cityLine': return me.city && me.state ? { text: `${me.city}, ${me.state}`, test: isMyCity(me) } : null;
-      case 'state': return me.state ? { text: me.state, test: (option) => same(option, me.state) || same(option, me.stateName) } : null;
+      case 'cityStateZip': return me.city && me.state && /^\d{5}(-\d{4})?$/.test(me.zip || '') ? text(`${me.city}, ${me.state} ${me.zip}`) : null;
+      case 'state': return me.state ? { text: me.state, test: (option) => same(option, me.state) || !!me.stateName && [me.stateName, `${me.stateName} ${me.state}`, `${me.state} - ${me.stateName}`, `${me.state} ${me.stateName}`].some((name) => same(option, name)) } : null;
       case 'country': return me.country === 'US' ? { text: 'United States', test: (option) => /^(united states( of america)?|usa?|u s a?)( \+1)?$/.test(norm(option)) } : null;
       case 'linkedin': return text(me.linkedin);
       case 'github': return text(me.github);
@@ -416,8 +430,10 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   }
   // the text in a box without telling the page yet: some date boxes count from it when the arrow key comes
   const write = (el, value) => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, value);
-  function mark(el) {   // one round button, for an answer the person saved. Never a lone tick box: those are consent
-    if (el.type !== 'radio' || el.disabled) return false;
+  // a yes-or-no question drawn as two tick boxes. Anything with more or other boxes is not one
+  const pair = (item) => item.kind === 'choice' && item.all.length === 2 && item.all.every((each) => each.type === 'checkbox') && item.all.map((each) => norm(choiceText(each))).sort().join() === 'no,yes';
+  function mark(el, tickToo) {   // one round button, for an answer the person saved. Never a lone tick box: those are consent
+    if (el.type !== 'radio' && !tickToo || el.disabled) return false;
     if (!el.checked) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
     return el.checked;
   }
@@ -526,8 +542,9 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       return box.checked === want.tick;
     }
     if (item.kind === 'choice') {
-      const hits = item.all.filter((each) => each.type === 'radio' && want.test(choiceText(each)));
-      return hits.length === 1 && mark(hits[0]) && check(item, want, key);
+      const two = pair(item), hits = item.all.filter((each) => (two || each.type === 'radio') && want.test(choiceText(each)));
+      if (two && item.all.some((each) => each.checked && each !== hits[0])) return false;   // somebody ticked the other one
+      return hits.length === 1 && mark(hits[0], two) && check(item, want, key);
     }
     if (item.kind === 'pick') return choose(el, want, key === 'cityLine' ? me.city : key === 'school' ? want.text : '', item);
     if (item.kind === 'select') {
@@ -601,7 +618,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           if (nameOf(item, true)) met.add(nameOf(item, true));
           if (!item.el.isConnected) again(item);
           const what = item.trap ? {} : decide(item);
-          if (/^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|preferred|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key)) delete what.key; else used.add(what.key); }
+          if (/^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|cityStateZip|preferred|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key) && !mine(item, what.key)) delete what.key; else used.add(what.key); }
           item.never = what.never;
           if (item.kind === 'file' && done.has(what.key)) continue;
           if (item.type === 'history' && site.history) continue;   // comes last, below
@@ -717,7 +734,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const items = collect(form), asks = [], stops = [], used = new Set();
     for (const item of items) {
       const what = item.trap ? {} : decide(item);
-      if (used.has(what.key) && /^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|preferred|companyNow|titleNow)$/.test(what.key)) delete what.key; else if (what.key) used.add(what.key);
+      if (used.has(what.key) && !mine(item, what.key) && /^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|cityStateZip|preferred|companyNow|titleNow)$/.test(what.key)) delete what.key; else if (what.key) used.add(what.key);
       if (!item.required && !(item.pledge && !/^(text|long)$/.test(item.kind))) continue;
       if (item.kind === 'file') { if (!(what.key === 'resumeFile' || what.key === 'letterFile' && letter)) stops.push(item.label); continue; }
       if (item.pledge || /signature|consent/i.test(what.never || '') && !/\btext|\bsms\b/i.test(item.ask) || item.kind === 'choice' && item.all.every((el) => el.type === 'checkbox') && item.all.length === 1) {
@@ -730,7 +747,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       if (what.key && fits(valueOf(what.key, what.number || 0, me, item))) continue;
       item.never = what.never;
       if (fits(answers(item, twice))) continue;
-      if (twice || list && !item.options.length || item.kind === 'choice' && item.all[0].type === 'checkbox') { stops.push(item.label); continue; }   // one answer would not be enough, or we can't see the choices
+      if (twice || list && !item.options.length || item.kind === 'choice' && item.all[0].type === 'checkbox' && !pair(item)) { stops.push(item.label); continue; }   // one answer would not be enough, or we can't see the choices
       const plain = list ? item.options.map(norm).sort().join() : '';
       asks.push({ ask: item.label, kind: plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0 });
     }

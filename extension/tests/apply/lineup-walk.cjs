@@ -25,20 +25,20 @@ async function panel(page) {
   return out.replace(/\s+/g, ' ').trim();
 }
 const until = async (page, pattern, ms = 60000) => { const end = Date.now() + ms; let now = ''; do { now = await panel(page).catch(() => ''); if (pattern.test(now)) return now; await sleep(120); } while (Date.now() < end); return now; };
-const STOP = /left for you, then|This page is done|Ready\. Press Submit|Did you send it|could not find|Sign in on|Enter the code|Answer the check|did not take it|You already applied|This job is closed|Choose "Apply|Press Apply|^Sent |These are left|That was the last|Please finish this one|The page wants a change/;
+const STOP = /left for you, then|This page is done|Ready\. Press Submit|Did you send it|could not find|Sign in on|Enter the code|Answer the check|did not take it|You already applied|This job is closed|Choose "Apply|Press Apply|^Sent |These are left|That was the last|Please finish this one|The page wants a change|Nothing to fill in here/;
 const left = (text) => +(text.match(/^(\d+) left for you/)?.[1] || 0);
 const focused = (page) => page.evaluate(() => {
   let el = document.activeElement;
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
   if (!el || el === document.body) return null;
   const words = (el.labels?.[0]?.innerText || el.getAttribute('aria-label') || '').slice(0, 600);
-  return { tag: el.tagName, type: el.type || '', role: el.getAttribute('role') || '', pop: el.getAttribute('aria-haspopup') || el.dataset.uxiWidgetType || '', words, checked: !!el.checked, value: String(el.value || '').slice(0, 40), max: el.maxLength, own: el.tagName === 'TAILOR-LINE', hint: el.placeholder || '', date: /date|mm|yyyy|^(from|to)\b/i.test((el.placeholder || '') + el.type + words) };
+  return { tag: el.tagName, type: el.type || '', role: el.getAttribute('role') || '', pop: el.getAttribute('aria-haspopup') || el.dataset.uxiWidgetType || (el.getAttribute('aria-autocomplete') === 'list' ? 'list' : ''), words, checked: !!el.checked, value: String(el.value || '').slice(0, 40), max: el.maxLength, own: el.tagName === 'TAILOR-LINE', hint: el.placeholder || '', date: /date|mm|yyyy|^(from|to)\b/i.test((el.placeholder || '') + el.type + words) };
 });
 // a control that is no plain field: click it, type a start if it is a search, click a choice. 1.1 s to point and 0.2 s to click, each time
 async function mouse(page, tries, add) {
   const deep = `(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return el; })()`;
   const choice = () => page.evaluate(() => {
-    const all = []; const walk = (root) => { for (const el of root.querySelectorAll('*')) { if (!el.closest('[data-automation-id="selectedItem"],[data-automation-id="selectedItemList"]') && el.matches('[role=option],[role=gridcell],[role=menuitem],[role=listitem],spl-select-option,.select__option') && el.checkVisibility() && el.getBoundingClientRect().height > 4 && !/^(select( one)?|please select|choose.*|no (options|results).*|-+|\u2013.*)?$/i.test((el.innerText || el.getAttribute('title') || '').trim())) all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document);
+    const all = []; const walk = (root) => { for (const el of root.querySelectorAll('*')) { if (!el.closest('[data-automation-id="selectedItem"],[data-automation-id="selectedItemList"]') && el.matches('[role=option],[role=gridcell],[role=menuitem],[role=listitem][title],spl-select-option,.select__option') && el.checkVisibility() && el.getBoundingClientRect().height > 4 && !/^(select( one)?|please select|choose.*|no (options|results).*|-+|\u2013.*)?$/i.test((el.innerText || el.getAttribute('title') || '').trim())) all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document);
     const deepAll = (root) => [...root.querySelectorAll('*')].flatMap((el) => el.shadowRoot ? [el, ...deepAll(el.shadowRoot)] : [el]), frame = deepAll(document).find((one) => /3px solid/.test(one.style?.outline)), el = all.find((one) => frame?.contains(one)) || all[0]; if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const box = el.getBoundingClientRect(); return [box.x + 12, box.y + box.height / 2];
   });
   let to = await choice();
@@ -46,7 +46,7 @@ async function mouse(page, tries, add) {
     const spot = await page.evaluate(`(() => { const deepAll = (root) => [...root.querySelectorAll('*')].flatMap((el) => el.shadowRoot ? [el, ...deepAll(el.shadowRoot)] : [el]), frame = deepAll(document).find((one) => /3px solid/.test(one.style?.outline)); let el = ${deep}; if (frame && !frame.contains(el)) { const inside = deepAll(frame); el = inside.find((one) => one.matches('[role="radio"],spl-radio')) || inside.find((one) => one.matches('input:not([type="hidden"]),select,button,[role="combobox"]') && one.getBoundingClientRect().height) || inside.find((one) => one.id && one.tagName !== 'LABEL') || frame; } el.scrollIntoView({ block: 'center' }); const box = el.getBoundingClientRect(); return [box.x + Math.min(box.width / 2, 60), box.y + box.height / 2]; })()`);
     await page.mouse.click(...spot); add(1.3); await sleep(500); to = await choice();
   }
-  if (!to && await page.evaluate(`${deep}?.tagName === 'INPUT'`)) { await page.keyboard.press('Control+a'); if (!page.tree) await page.keyboard.type(tries % 2 ? 'Da' : 'a'); else { await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); } add(0.8); await sleep(900); to = await choice(); }
+  if (!to && await page.evaluate(`${deep}?.tagName === 'INPUT'`)) { await page.keyboard.press('Control+a'); if (!page.tree) await page.keyboard.type(['a', 'TX', 'Hi', 'Te', 'Da'][tries % 5]); else { await page.keyboard.press('Backspace'); if (tries > 1) await page.keyboard.type('o'); await page.keyboard.press('Enter'); } add(0.8); await sleep(900); to = await choice(); }
   if (to) { await page.mouse.click(...to); add(1.3 + 1.5); }
   await sleep(250); to = page.tree && await choice(); if (to) { await page.mouse.click(...to); add(1.3 + 1.5); }   // Workday's lists have two levels
   await sleep(250);
@@ -109,10 +109,10 @@ async function mouse(page, tries, add) {
       for (let turn = 0; turn < 60 && !row.end; turn++) {
         if (/^Did you send it/.test(now)) { row.end = 'asked'; add(1.35 + 2 * 0.28); }
         else if (/^(Sent |These are left|That was the last)/.test(now)) row.end = 'receipt';
-        else if (!/^\d+ left|^This page is done|^Ready/.test(now)) row.end = now.slice(0, 60);
+        else if (!/^\d+ left|^This page is done|^Ready|^The page wants a change|^Nothing to fill in here/.test(now)) row.end = now.slice(0, 60);
         if (row.end) break;
         if (/^Ready/.test(now)) { await key('Alt+n'); const at = await focused(page); if (!/submit|send|apply/i.test(await page.evaluate(() => { let el = document.activeElement; while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement; return !el || el === document.body ? '' : (el.innerText || el.value || '') + (el.getRootNode().host?.innerText || '') + el.type; }))) { const spot = await page.evaluate(() => { const frame = [...document.querySelectorAll('*')].find((el) => /3px solid/.test(el.style.outline)); const el = frame && ([frame, ...frame.querySelectorAll('*')].reverse().find((each) => /^(submit|send|apply)/i.test((each.innerText || '').trim()))); if (!el) return null; const box = el.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; }); if (!spot) { row.end = 'no Submit button reached ' + JSON.stringify(at)?.slice(0, 80); break; } add(1.35 + 1.3); await page.mouse.click(...spot); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit: ' + now.slice(0, 60); continue; } add(1.35); await key('Enter'); now = await until(page, /^(Did you send|Sent |These are left|That was the last|The page did not|Sign in|Enter the|Answer the)/, 14000); if (/^Ready|^Waiting/.test(now)) row.end = 'nothing happened after Submit: ' + now.slice(0, 60); continue; }
-        if (/^This page is done/.test(now)) { row.next++; add(1.35); await key('Alt+n'); await sleep(900); const was = now; now = await until(page, STOP); if (now === was && ++tries > 1) row.end = /^(oracle|paylocity|smartrecruiters)$/.test(id) ? 'page done' : 'Next does not go on'; continue; }
+        if (/^(This page is done|The page wants a change|Nothing to fill in here)/.test(now)) { row.next++; add(1.35); await key('Alt+n'); await sleep(900); const was = now; now = await until(page, STOP); if (now === was && ++tries > 1) row.end = /^(oracle|paylocity|smartrecruiters)$/.test(id) ? 'page done' : 'Next does not go on'; continue; }
         // one thing that is the person's
         const many = left(now), label = (page.open[0] || '').slice(0, 120);
         if (label === same) tries++; else { tries = 0; same = label; }
@@ -125,6 +125,8 @@ async function mouse(page, tries, add) {
         if (!tries) { row.items++; add(1.35 + Math.min(20, (at?.words || '').split(/\s+/).length * 0.3)); }
         if (/not a robot/.test(label)) { add(8); await page.evaluate(() => { let el = document.querySelector('[name="g-recaptcha-response"]'); if (!el) { el = document.createElement('textarea'); el.name = 'g-recaptcha-response'; el.hidden = true; document.querySelector('form').append(el); } el.value = 'passed'; }); }   // the copy has no real check: 8 s is a guess
         else if (!at) { await sleep(300); }
+        else if (at.role === 'spinbutton') { add(3); for (const part of ['01', '04', '2027']) { const here = await focused(page); const words = /year/i.test(here?.words || '') ? '2027' : /day/i.test(here?.words || '') ? '04' : '01'; if (here?.role !== 'spinbutton') break; await page.keyboard.type(words); await page.keyboard.press('Tab'); add(words.length * 0.28 + 0.28); if (part === '2027') break; } }
+        else if (at.tag === 'BUTTON' && /upload|file|transcript|attach/i.test(label)) { add(10); await page.evaluateHandle(() => { const deepAll = (root) => [...root.querySelectorAll('*')].flatMap((el) => el.shadowRoot ? [el, ...deepAll(el.shadowRoot)] : [el]), frame = deepAll(document).find((one) => /3px solid/.test(one.style?.outline)); return frame ? deepAll(frame).find((one) => one.type === 'file') : null; }).then((el) => el.asElement()?.setInputFiles({ name: 'mine.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') })).catch(() => {}); }
         else if ((tries || page.tree) && !native) await mouse(page, tries, add);
         else if (/^(checkbox)$/.test(at.type) || at.role === 'checkbox') { if (!at.checked || tries) await key('Space'); }
         else if (at.type === 'radio' || at.role === 'radio') { add(tries ? 0 : 1.5); await key(tries % 2 ? 'ArrowDown' : 'Space'); }

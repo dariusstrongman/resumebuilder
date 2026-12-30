@@ -22,7 +22,7 @@ function List({ field, i }) {   // react-widgets: opens on a click, a choice is 
 }
 function Search({ field, i }) {   // their own searching list: rows appear after typing, a row is taken on mouse down, the typed text goes on leaving
   const [typed, type] = useState(''), [rows, offer] = useState([]), timer = useRef(), id = field.id;
-  const all = /state$/.test(id) ? STATES : /country$/.test(id) ? ['United States', 'Canada', 'Mexico', 'United Kingdom'] : (field.options || []).map(([text]) => text);
+  const all = /state$/.test(id) ? STATES : /country$/.test(id) ? ['United States', 'Canada', 'Mexico', 'United Kingdom'] : field.options?.length ? field.options.map(([text]) => text) : /ethnicity/.test(id) ? ['Hispanic or Latino', 'Not Hispanic or Latino'] : [];
   useEffect(() => { clearTimeout(timer.current); if (!typed) { offer([]); return; } timer.current = setTimeout(() => offer(all.filter((each) => each.toLowerCase().startsWith(typed.toLowerCase()) && typed.length > 1)), hostile.lists || 200); }, [typed]);
   return <div data-automation-id={id + '-wrapper'}><label htmlFor={id} data-automation-id={id + '-label'}><span data-automation-id={id + '-label-span'}>{plain(field.label)}{/optional/.test(field.label) && <em>(optional)</em>}</span>
     <div className="pcty-input-select-full-container" id={id + '-select-wrapper'}><div className="input-select-input-single-value">{typed ? '' : model[i] || (/state$/.test(id) ? 'Select a state' : 'Select an Item')}</div>
