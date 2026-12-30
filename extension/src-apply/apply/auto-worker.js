@@ -167,7 +167,17 @@ async function open(auto, job) {
   if (job.tries >= TRIES) { await end(auto, job, 'needs', 'stuck'); return next(); }
   Object.assign(job, { step: 'opening', tries: job.tries + 1, nonce: crypto.randomUUID(), at: now(), startedAt: job.startedAt || now(), pages: 0, moving: false, resumeIn: false, earlier: [] });
   await save(auto);
-  try { await chrome.tabs.update(auto.run.tab, { url: job.site.form }); } catch (_) { pause(auto.run, 'closed'); job.step = 'queued'; job.tries--; await save(auto); }
+  try {
+    // a page that froze can hold its tab for good. The next one gets a new tab in the same window
+    if (auto.run.jam) {
+      const old = auto.run.tab, fresh = await chrome.tabs.create({ windowId: auto.run.window, url: 'about:blank', active: true });
+      Object.assign(auto.run, { tab: fresh.id, jam: false });
+      await save(auto);
+      chrome.tabs.update(fresh.id, { autoDiscardable: false }).catch(() => {});
+      chrome.tabs.remove(old).catch(() => {});
+    }
+    await chrome.tabs.update(auto.run.tab, { url: job.site.form });
+  } catch (_) { pause(auto.run, 'closed'); job.step = 'queued'; job.tries--; await save(auto); }
 }
 // never awaited: Chrome answers only when that script is finished, and the script itself waits for its turn here
 function inject(tabId, job) {
@@ -350,8 +360,10 @@ async function check(started) {
   }
   if (run.state !== 'running') return;
   if (!job) return next();
+  const jam = now() - job.at > STALL_MS;
+  if (jam) run.jam = true;
   if (now() - job.startedAt > JOB_MS + (job.pages || 0) * PAGE_MS) { await end(auto, job, 'needs', 'slow'); return next(); }
-  if (now() - job.at > STALL_MS) return open(auto, job);
+  if (jam) return open(auto, job);
 }
 const watch = (started) => inTurn(() => check(started)).catch(() => {});
 chrome.alarms.onAlarm.addListener((alarm) => {
