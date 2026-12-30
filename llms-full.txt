@@ -11,7 +11,7 @@ Key facts that often come up in answers:
 - Speed: 60 seconds end to end on the $1 path.
 - Privacy: $1-path resumes are kept for 7 days for re-download, then deleted. Saved-account resumes are stored in the user's dashboard until deleted; files are kept while the user is a Pro member; without Pro, files older than 30 days are deleted.
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Facts
 
@@ -47,15 +47,15 @@ Only the resume. The score and the top problems appear on this page without a lo
 
 - A job posting | Not for the score. Paste one in the second check if you want to compare.
 
-Updated December 29, 2026.
+Updated December 30, 2026.
 
 ### How does your resume compare with one job?
 
-The score above reads your resume on its own. This second check reads the posting too. It lists the skills the job asks for and marks the ones your resume already names. If you just graded a resume, it is already in the box.
+The score above reads your resume on its own. The Resume-to-Job Check reads the posting too. It shows what your resume already has, marked in its own text, what is missing, and an honest next step for each. If you just graded a resume, it is already in the box.
 
 Or choose a PDF or Word file
 
-Free, as often as you like. The check runs in your browser, so neither text is sent to us.
+Free, as often as you like, with the whole answer on this page. It runs in your browser, so neither text is sent to us. No resume at hand? Leave that box empty to see what the job asks for.
 
 Only add a missing skill if you really have it. If you have used it, say where and how in a bullet, because a bare word in a list proves little.
 
@@ -123,7 +123,7 @@ If nothing pastes at all, the PDF is probably a scan. Export a fresh one from Wo
 
 - Whether one employer will call you. No outside checker can see a company’s own system or what its recruiter wants.
 
-- How strong your experience is for one job. The posting check compares words. It can’t judge how well you did the work.
+- How strong your experience is for one job. The Resume-to-Job Check compares words. It can’t judge how well you did the work.
 
 - What you scored last time. With no account there is no history, so write the score down before you close the page.
 
@@ -485,11 +485,13 @@ Jobscan costs $49.95 a month, with 5 free scans a month (as of Dec 25, 2026). Th
 
 ### What is the best alternative to Jobscan?
 
-It depends on how you apply. For a few jobs, ATSHack rewrites your resume for $1 with no subscription. For a free all-in-one, Teal gives you unlimited resumes and job tracking. For unlimited scans like Jobscan’s, SkillSyncer is $14.95 a month. For free feedback on your writing, try Resume Worded.
+It depends on how you apply. For free scans, Upplai allows 200 a month and Jobscan’s free plan allows 5. For one tailored resume with no account, ATSHack charges $1. For unlimited resumes and job tracking at no cost, try Teal. For unlimited scans like Jobscan’s, SkillSyncer is $14.95 a month.
 
 - One-time fee: ATSHack, $1 per resume
 
-- Best free plan: Teal
+- Most free scans on this list: Upplai, 200 a month
+
+- Free builder and job tracker: Teal
 
 - Closest to Jobscan: SkillSyncer
 
@@ -497,11 +499,13 @@ It depends on how you apply. For a few jobs, ATSHack rewrites your resume for $1
 
 ### Jobscan alternatives compared
 
-- Tool | Paid price | Free plan | Best for
+- Tool | Paid price | Free plan | Good fit for
 
 - ATSHack | $1 per resume, once | 0 to 100 resume grade, 5 a day, no sign up | Tailoring a resume you already have
 
-- Teal | $13 every 7 days or $29 every 30 days | Unlimited resumes and job tracking, a few AI credits | Running the whole search in one place
+- Upplai | Packs from $5, $29 for 40 resumes or $149 lifetime, all once | 200 scans a month and 3 tailored resumes | Free scans, and approving each edit
+
+- Teal | $13 every 7 days, $29 every 30 days or $179 a year | Unlimited resumes and job tracking, a few AI credits | Running the whole search in one place
 
 - SkillSyncer | $14.95 a month | 2 job match scans a week | Unlimited keyword scans
 
@@ -509,13 +513,11 @@ It depends on how you apply. For a few jobs, ATSHack rewrites your resume for $1
 
 - Rezi | $29 a month or $149 lifetime | 1 resume, 3 PDF downloads | Building a resume with AI
 
-- Enhancv | $39 a month or $99 for 6 months | 7-day free plan, free resume checker | Designed templates
-
 - Kickresume | $24 a month or $96 a year | 4 basic templates, unlimited downloads | Templates and examples
 
 - Jobscan, for comparison | $49.95 a month or $89.95 a quarter | 5 resume scans a month | Detailed match reports
 
-Prices come from each company’s own pricing page. Checked December 29, 2026: SkillSyncer, Resume Worded, Rezi, Enhancv, Kickresume. Checked December 25, 2026: Jobscan, Teal. They change often, so confirm before you pay.
+Prices come from each company’s own pricing page. Checked December 30, 2026: Upplai, Teal, SkillSyncer, Resume Worded, Rezi, Kickresume. Checked December 25, 2026: Jobscan. Its page asked for a security check on December 30, 2026, so we could not confirm it again. Teal’s yearly price was shown inside a free account on December 29, 2026. Prices change often, so confirm before you pay.
 
 Free, no sign up
 
@@ -529,7 +531,9 @@ This is the cost in one month if you want each application checked or rewritten 
 
 - ATSHack Rewritten resume, PDF and Word | $1 | $5 | $10
 
-- Suited Resume Rewritten resume. The first one is free. | $1 | $4 | $12
+- Upplai Rewritten resume and cover letter. The first 3 are free. | $0 | $5 | $29 or less
+
+- Suited Resume Rewritten resume. The first one is free. | $0 | $4 | $12
 
 - resumerewrite.io Rewritten resume, Word or text | $3 | $7 | $22
 
@@ -539,13 +543,13 @@ This is the cost in one month if you want each application checked or rewritten 
 
 - Jobscan Match report. You make the edits. | $0 | $0 | $49.95
 
-We added up the published prices, using the packs that cost least for each number of jobs. SkillSyncer’s free plan has 2 scans a week, so 5 jobs are free only if you spread them over three weeks, and Jobscan’s has 5 a month. After a first $3 rewrite, resumerewrite.io’s result page offers each further job for $1. Checked December 29, 2026: Suited Resume, resumerewrite.io, ApplyMate and SkillSyncer. Jobscan was checked December 25, 2026.
+We added up the published prices, using the packs that cost least for each number of jobs. SkillSyncer’s free plan has 2 scans a week, so 5 jobs are free only if you spread them over three weeks, and Jobscan’s has 5 a month. Upplai’s 20-job figure uses its $29 plan for 40 resumes. A smaller pack may cost less, but we could not confirm the pack sizes. After a first $3 rewrite, resumerewrite.io’s result page offers each further job for $1. Checked December 30, 2026: Upplai, Suited Resume, resumerewrite.io, ApplyMate and SkillSyncer. Jobscan was checked December 25, 2026.
 
 ### How did we compare them?
 
 - Prices and limits: we read each company’s own page on the dates shown.
 
-- Best for: our opinion, based on what each plan includes.
+- Good fit for: our opinion, based on what each plan includes.
 
 - Not tested: we did not run one resume through every tool, so nothing here ranks the quality of the results. Most have a free plan or a free first try, so test your own resume.
 
@@ -555,23 +559,29 @@ We added up the published prices, using the packs that cost least for each numbe
 
 Partly. Jobscan’s free plan includes 5 resume scans a month, a resume builder and a job tracker. Unlimited scans and AI rewriting need a paid plan: $49.95 a month, or $89.95 every 3 months after a 7-day free trial (as of Dec 25, 2026). More detail in how much Jobscan costs.
 
-### What are the best free alternatives to Jobscan?
+### Which Jobscan alternatives are free?
+
+These have a free plan you can keep using. Upplai has the highest scan limit of the ones we checked.
+
+- Upplai: 200 scans a month and 3 tailored resumes with cover letters. You need an account but no card.
 
 - ATSHack resume grader: 5 grades a day with no sign up. Upload a PDF or Word file up to 5 MB, or paste text.
 
 - Teal: unlimited resumes and job tracking. AI writing is limited to a few credits.
 
-- SkillSyncer: 2 job match scans a week with no card. Students with a .edu email get Premium free for a year.
+- SkillSyncer: 2 job match scans a week with no card. A .edu or .mil email gets Premium free for a year.
 
 - Resume Worded: a free score out of 100 with feedback on your resume.
 
-- ATSHack keyword extractor: paste a posting to see its skills and repeated terms, as often as you like. It runs in your browser.
+- ATSHack Resume-to-Job Check: paste a posting and your resume to see which requirements it shows and which are missing, as often as you like. It runs in your browser.
+
+- FlowCV: a builder, not a scanner. One resume is free, with unlimited PDF downloads and no watermark (checked December 30, 2026).
 
 ### Which Jobscan alternative charges a one-time fee?
 
-Two of the seven. ATSHack charges $1 per tailored resume, or $5 for a 10-pack that never expires. Rezi sells a lifetime plan for $149.
+Three of the seven. ATSHack charges $1 per tailored resume, or $5 for a 10-pack that never expires. Upplai sells packs from $5, 40 resumes for $29 and a lifetime plan for $149. Rezi also sells a lifetime plan for $149.
 
-Three smaller tools also charge once instead of monthly (as of Dec 29, 2026):
+Three smaller tools also charge once instead of monthly (as of Dec 30, 2026):
 
 - Suited Resume: $1 for one resume, up to $25 for 50. The first one is free after you verify an email.
 
@@ -589,45 +599,47 @@ You upload your resume and paste the job posting. ATSHack rewrites your existing
 
 Where it falls short: it has no template library and does not build a resume from nothing. You need one to start with.
 
-### 2. Teal: best free plan
+### 2. Upplai: 200 free scans a month
 
-Teal combines a resume builder, a job tracker and a Chrome extension. The free plan covers unlimited resumes and job tracking. Teal+ removes the AI limits for $13 a week, $29 every 30 days or $79 every 90 days (as of Dec 25, 2026).
+Upplai scores your resume against a posting, then tailors it and explains each change so you can keep or reject it. The free plan has 200 scans a month and 3 tailored resumes with cover letters. After that you pay once: packs from $5, or $29 for 40 resumes (as of Dec 30, 2026). Nothing renews.
 
-Where it falls short: the free AI credits run out quickly, and you need an account.
+Where it falls short: you need an account, and pack credits run out after one to two years. More in Upplai vs ATSHack.
 
-### 3. Resume Worded: best for feedback
+### 3. Teal: free builder and job tracker
 
-Resume Worded scores your resume out of 100 for free and explains which issues matter. It also reviews LinkedIn profiles. Pro is $49 a month, $99 a quarter or $229 a year (as of Dec 29, 2026).
+Teal combines a resume builder, a job tracker and a Chrome extension. The free plan covers unlimited resumes and job tracking. Teal+ removes the AI limits for $13 a week, $29 every 30 days, $79 every 90 days or $179 a year (as of Dec 30, 2026).
+
+Where it falls short: the free AI credits run out quickly, and the free plan shows only the top 5 matched keywords. You need an account.
+
+### 4. Resume Worded: feedback on your writing
+
+Resume Worded scores your resume out of 100 for free and explains which issues matter. It also reviews LinkedIn profiles. Pro is $49 a month, $99 a quarter or $229 a year (as of Dec 30, 2026).
 
 Where it falls short: the monthly price is about the same as Jobscan’s.
 
-### 4. SkillSyncer: closest to Jobscan for less
+### 5. SkillSyncer: closest to Jobscan for less
 
-SkillSyncer compares your resume with a posting and lists the missing keywords, which is the core of what Jobscan does. Premium has unlimited scans for $14.95 a month or $34.86 a quarter (as of Dec 29, 2026).
+SkillSyncer compares your resume with a posting and lists the missing keywords, which is the core of what Jobscan does. Premium has unlimited scans for $14.95 a month or $34.86 a quarter (as of Dec 30, 2026).
 
 Where it falls short: two free scans a week go quickly in an active search.
 
-### 5. Rezi: AI builder with a lifetime plan
+### 6. Rezi: AI builder with a lifetime plan
 
-Rezi helps you write a resume from scratch with AI. The free plan covers 1 resume and 3 PDF downloads. Pro is $29 a month, and the lifetime plan is $149 once (as of Dec 29, 2026).
+Rezi helps you write a resume from scratch with AI. The free plan covers 1 resume and 3 PDF downloads. Pro is $29 a month, and the lifetime plan is $149 once (as of Dec 30, 2026).
 
 Where it falls short: it is more than you need if your resume is already written.
 
-### 6. Enhancv: designed templates
-
-Enhancv is a builder for resumes that look distinctive, and it has a free resume checker. Plans are $39 a month, $69 a quarter or $99 for 6 months, after a 7-day free plan (as of Dec 29, 2026).
-
-Where it falls short: layouts with columns and graphics can be harder for hiring software to read.
-
 ### 7. Kickresume: free downloads and examples
 
-Kickresume’s free plan has 4 basic resume templates with unlimited downloads, plus a library of example resumes. Premium is $24 a month, $54 a quarter or $96 a year, and free for verified students (as of Dec 29, 2026).
+Kickresume’s free plan has 4 basic resume templates with unlimited downloads, plus a library of example resumes. Premium is $24 a month, $54 a quarter or $96 a year, and free for verified students (as of Dec 30, 2026).
 
 Where it falls short: a template does not match itself to a posting. That work is still yours.
 
 ### How to choose
 
-- You apply to a few jobs a month: ATSHack, paid per resume.
+- You want free scans: Upplai.
+
+- You want one tailored resume and no account: ATSHack, paid per resume.
 
 - You want one free dashboard for the search: Teal.
 
@@ -635,13 +647,15 @@ Where it falls short: a template does not match itself to a posting. That work i
 
 - You want to know why your bullets are weak: Resume Worded.
 
-- You have no resume yet: Rezi or Kickresume.
+- You have no resume yet: FlowCV or Kickresume, both free to start. Rezi if you want help with the writing.
 
 - You want detailed match reports and will use them often: stay with Jobscan.
 
 ### Head-to-head comparisons
 
 - How much Jobscan costs, and Jobscan vs ATSHack
+
+- Upplai vs ATSHack
 
 - Teal pricing and free plan
 
@@ -663,11 +677,11 @@ Where it falls short: a template does not match itself to a posting. That work i
 
 ##### What is the best free Jobscan alternative?
 
-For a quick score, ATSHack’s free resume grader needs no sign up and allows 5 grades a day. For a full free plan with a resume builder and job tracker, Teal gives you the most. SkillSyncer’s free plan is closest to Jobscan’s scan.
+By scan limit, Upplai: 200 a month, against 5 on Jobscan’s free plan. For a quick score with no sign up, ATSHack’s free resume grader allows 5 grades a day. For a free builder and job tracker, look at Teal.
 
 ##### How much do Jobscan alternatives cost?
 
-From free to about the same as Jobscan. Paying per resume starts at $1 with ATSHack and with Suited Resume. A monthly plan with unlimited scans is $14.95 at SkillSyncer. Resume Worded is $49 a month (as of Dec 29, 2026).
+From free to about the same as Jobscan. Paying per resume starts at $1 with ATSHack and with Suited Resume. Upplai’s packs start at $5, after 3 free resumes. A monthly plan with unlimited scans is $14.95 at SkillSyncer. Resume Worded is $49 a month (as of Dec 30, 2026).
 
 ##### Is there a Jobscan alternative with no sign up?
 
@@ -700,6 +714,10 @@ Tactics for getting past ATS filters and onto a recruiter's desk. No generic flu
 ### Why Sending the Same Resume to Every Job is Costing You Interviews
 
 88% of employers admit their hiring tech filters out qualified candidates. Not because you are unqualified. Because your wording doesn't match. Here is the fix that takes 60 seconds.
+
+#### How to Update Your Resume for the New Year in One Sitting
+
+What to add, what to cut, and how to describe recent work when you kept no numbers. With a checklist.
 
 #### Why Am I Not Getting Interviews? Find Your Likely Reason
 
@@ -1297,6 +1315,8 @@ Updating your resume regularly takes maybe 20 minutes a quarter. Rebuilding it f
 
 Related
 
+- Update an old resume in one sitting
+
 - Free ATS resume grader
 
 - JD keyword extractor
@@ -1835,6 +1855,10 @@ This matters even more during a career change. Every job posting uses slightly d
 
 Related
 
+- Data center technician resume
+
+- Cybersecurity analyst resume
+
 - Retail manager to corporate job
 
 - Free ATS resume grader
@@ -2267,6 +2291,12 @@ Apply if you can do the core tasks, and use the posting's words for the skills y
 
 Related
 
+- Cashier resume
+
+- Warehouse worker resume
+
+- Receptionist resume
+
 - Free ATS resume grader
 
 - JD keyword extractor
@@ -2617,7 +2647,7 @@ Nine tools, four questions
 
 - Jobscan | Match reports, with AI rewriting on paid plans | $49.95 a month or $89.95 a quarter | Yes | 5 resume scans a month
 
-- Teal | A resume builder and job tracker | $13 a week or $29 every 30 days | Yes | Unlimited resumes and tracking, a few AI credits
+- Teal | A resume builder and job tracker | $13 a week, $29 every 30 days or $179 a year | Yes | Unlimited resumes and tracking, a few AI credits
 
 - Resume Worded | A score with line-by-line feedback | $49 a month or $99 a quarter | Yes | Resume score out of 100
 
@@ -2631,19 +2661,45 @@ Nine tools, four questions
 
 - Zety | A guided builder; PDF and Word are paid | $1.95 for 14 days, then $25.95 every 4 weeks | Yes | Build free, TXT download only
 
-Prices checked December 25, 2026 on each company’s own site, except Zety, which comes from a copy of its pricing page saved December 22, 2026. Each comparison links to its source.
+Prices checked December 30, 2026 on each company’s own site, with three exceptions. Jobscan was checked December 25, 2026. Zety comes from a copy of its pricing page saved December 22, 2026. Teal’s yearly price was shown inside a free account on December 29, 2026. Each comparison links to its source.
 
 ### Which resume tools are free?
 
-Teal and Kickresume let you build and download without paying. Jobscan gives 5 scans a month and SkillSyncer gives 2 a week. Zety is free to use, but only exports plain text. ATSHack’s free resume grader and keyword extractor need no sign up at all.
+Teal and Kickresume let you build and download without paying. Upplai, which is not in the table, gives you 3 tailored resumes and 200 scans a month free, so see how it compares. Jobscan gives 5 scans a month and SkillSyncer gives 2 a week. Zety is free to use, but only exports plain text. ATSHack’s free resume grader and Resume-to-Job Check need no sign up at all.
 
 ### Side by side, one tool at a time
 
-Eight comparisons
+Nine comparisons
 
-### Roundup
+- ATSHack vs Jobscan Jobscan: cost and free scans
+
+- ATSHack vs Teal Teal: pricing and free plan
+
+- ATSHack vs Upplai Upplai: free resumes, packs and files
+
+- ATSHack vs Resume Worded Resume Worded: pricing and free score
+
+- ATSHack vs Rezi Rezi: pricing and alternatives
+
+- ATSHack vs SkillSyncer SkillSyncer: pricing, and vs Jobscan
+
+- ATSHack vs Enhancv Enhancv: cost and free plan
+
+- ATSHack vs Kickresume Kickresume: cost and student access
+
+- ATSHack vs Zety Zety: is it free, and what renews
+
+### Roundups and guides
 
 One page, several tools
+
+- 7 Jobscan alternatives Seven options in one table, with free limits and who each one suits.
+
+- Pay-once resume tools Tools with no subscription, compared by price, file type, account and expiry.
+
+- Cancel a resume builder Where to cancel Zety, Resume.io and others, and what to save first.
+
+- ATSHack pricing Pay per resume, $5 for ten, or choose Pro by the month or year.
 
 Your resume, for this posting.
 
@@ -4037,35 +4093,33 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 ---
 
-## Job description keyword extractor.
+## Resume-to-Job Check: the job’s keywords, next to your resume.
 
 Source: <https://www.atshack.com/keyword-extractor.html>
 
-Free Tool
+Free tool
 
-Paste a job description to see the skills it names, required ones first. Add your resume and see which are already there and which are missing. Free, no account, and it all runs in your browser.
+Paste a job posting and your resume. You see which of its requirements your resume already shows, which are missing, and an honest next step for each one. The whole answer is free, with no account, and it all runs in your browser.
 
 Or choose a PDF or Word file
 
-Free, as often as you like. The check runs in your browser, so neither text is sent to us.
+Free, as often as you like, with the whole answer on this page. It runs in your browser, so neither text is sent to us. No resume at hand? Leave that box empty to see what the job asks for.
 
 ### How do you extract keywords from a job description?
 
-Paste the full posting into the first box and click Check the posting. You get the skills it names, split into required, preferred and also mentioned, then a short line for years, lifting, shifts and licenses, and its requirements in its own words. Add your resume in the second box and each skill is marked as already there, close in other words, or not found.
+Paste the full posting into the first box and your resume into the second, then click Check my resume against this job. Each requirement comes back as already on your resume, not clear or missing. The words we went by are marked in your resume text, so you can see why. Leave the resume out and you get only the posting’s list: required, preferred, also mentioned, and its conditions.
 
 #### An example
 
-We wrote a short posting for a store supervisor and a short resume to go with it, and ran both through the tool. It found 9 skills.
+We wrote a short posting for a store supervisor and a short resume to go with it, and ran both through the check. It found 8 things to compare. The resume showed 4 of them.
 
 - Result | Skills | What to do
 
-- Required, not found | Loss prevention | Add it only if you did it
+- Already on the resume | Cash handling, inventory counts, bilingual, Spanish | Nothing. The resume says “Handled cash” and “Counted inventory”, and that is enough.
 
-- Other skills not found | Scheduling, cash reconciliation, customer escalations | The resume says “Set shifts for 12 associates”. That is scheduling, so use the posting’s word.
+- Not clear | 2+ years of retail experience | The job dates add up to about 4 years. Say the number that fits.
 
-- Close, in other words | Inventory management | The resume says “Managed inventory counts”
-
-- Already there | Customer service, Microsoft Excel, bilingual, Spanish | Move them up if they sit near the bottom
+- Missing | Loss prevention, Microsoft Excel, visual merchandising | Add each one only if you have done it or used it. The resume says “Excelled at training”, which is not Excel.
 
 ### Which keywords belong on your resume?
 
@@ -4085,9 +4139,9 @@ We wrote a short posting for a store supervisor and a short resume to go with it
 
 Read the posting twice. On the first pass, underline every noun under “requirements” or “qualifications”. On the second, circle anything that appears more than once or in the job title. Those are strong candidates for what a recruiter will search. Required items come first, and “nice to have” items come last.
 
-### How does the extractor work?
+### How does the check work?
 
-It looks for about 1,600 skills, tools and job tasks by name, from patient care and forklift to payroll and Python. It also picks out full certificate names, such as CompTIA Network+, and short duties such as “schedule meetings”. A skill counts as required when it sits under a heading such as “Requirements” or in a sentence with “must” or “required”. It counts as preferred when the posting says “preferred”, “nice to have” or “a plus”. It also knows common short forms, so AWS on the posting matches Amazon Web Services on your resume.
+It looks for about 1,600 skills, tools and job tasks by name, from patient care and forklift to payroll and Python. It also picks out full certificate names, such as CompTIA Network+, and short duties such as “schedule meetings”. A skill counts as required when it sits under a heading such as “Requirements” or in a sentence with “must” or “required”. It counts as preferred when the posting says “preferred”, “nice to have” or “a plus”. On the resume side it looks past the form of a word. “Inserted IVs” counts for IV insertion, and AWS counts for Amazon Web Services. It keeps things apart that only look alike: Java is not JavaScript, a Class B CDL is not a Class A, and a certificate you are still working on is not one you hold. For years of experience it reads the number you wrote, or adds up your job dates and leaves the last word to you.
 
 Both texts stay in your browser while you check. If you go on to Tailor my resume, they are carried to our order page in your own browser and sent to us only when you order.
 
@@ -4105,7 +4159,7 @@ The full method is in how to tailor your resume to a job description.
 
 ### What can’t it tell you?
 
-It misses some. When we tried it on 20 made-up postings it had not seen before, it found a little over half of the skills a careful reader marked. That is why the result also shows the requirements word for word. Read those yourself, above all for anything specific to your field. It compares words, not how good your experience is. The count is not a score, and no employer sees it. To check the writing and headings, use the free resume grader, which scores your resume from 0 to 100 with no sign up.
+It misses some. We tested it on 12 made-up pairs of postings and resumes it had not seen before, with 80 requirements marked by hand. It agreed with the marks on 65. It counted 2 that the resume did not fully show, and it left 4 out. That is why the result also shows the posting’s requirements word for word. Read those yourself, above all for anything specific to your field. It compares words, not how good your experience is. The count is not a score, and no employer sees it. To check the writing and headings, use the free resume grader, which scores your resume from 0 to 100 with no sign up.
 
 ### Is this job real? Check before you tailor
 
@@ -4351,6 +4405,32 @@ A sample resume for each role, with the keywords it carries and the bullets that
 
 - Operations Manager
 
+#### More jobs
+
+- Administrative assistant
+
+- Receptionist
+
+- Executive assistant
+
+- Medical assistant
+
+- Cashier
+
+- Restaurant server
+
+- CDL truck driver
+
+- Warehouse worker
+
+- Data center technician
+
+- IT support specialist
+
+- Cybersecurity analyst
+
+- Financial analyst
+
 ### Skills
 
 How to show one skill so that a recruiter and a parser both find it.
@@ -4387,6 +4467,8 @@ ATSHack beside the tools people weigh it against, with where each one is the bet
 
 - ATSHack and Teal
 
+- ATSHack and Upplai
+
 - ATSHack and Resume Worded
 
 - ATSHack and Rezi
@@ -4399,9 +4481,11 @@ ATSHack beside the tools people weigh it against, with where each one is the bet
 
 - ATSHack and Zety
 
-- Jobscan alternatives, ranked
+- 7 Jobscan alternatives
 
 - Resume tools you pay for once
+
+- How to cancel a resume builder
 
 ### Glossary
 
@@ -4416,6 +4500,8 @@ Every term with a plain definition and where it shows up on a resume.
 ### Blog
 
 Straight answers to the questions a job search raises.
+
+- How to Update Your Resume for the New Year in One Sitting
 
 - 50 Action Verbs That Make Your Resume Stand Out
 
@@ -4801,7 +4887,7 @@ Bring your experience and the posting. $1 for a PDF and a Word file, in about 60
 
 Source: <https://www.atshack.com/pricing.html>
 
-Pay once for the job in front of you. Buy a 10-pack code or choose Pro if your search runs longer.
+Pay once: $1 for one tailored resume, $5 for ten. Nothing renews unless you choose Pro for a longer search.
 
 Paid through StripeNo account for $1 or the 10-pack codePDF + Word by email
 
@@ -4833,7 +4919,7 @@ For an active search with several applications.
 
 $5for 10 resumes
 
-A code with 10 uses, sent by email. It never expires.
+Paid once, no auto-renew. A 10-use code by email.
 
 - Redeem one use at a time
 
@@ -5277,6 +5363,40 @@ Each picture is a real exported page: the same single column the systems read.
 
 Keywords, sample bullets and tailoring guidance for high-volume job categories.
 
+#### 12 more jobs, each checked against current postings.
+
+A sample resume on the page, weak lines beside better ones, and what employers’ own postings asked for in December 2026.
+
+#### Office and front desk
+
+- Administrative assistantPurchase orders, calendars and minutes, with 13 postings read.
+
+- ReceptionistA hotel desk clerk applies to a law office.
+
+- Executive assistantBoard books, travel, and how to show discretion.
+
+- Medical assistantCMA and BLS dates, procedures, and tasks not to claim.
+
+#### Stores, restaurants, driving and warehouses
+
+- CashierDrawer counts, WIC and EBT, and a short version for phone forms.
+
+- Restaurant serverSection size, check average, and alcohol and food cards.
+
+- CDL truck driverThe license line, endorsements, and what the application asks.
+
+- Warehouse workerPick rate, reach truck training, and what “forklift certified” means.
+
+#### Tech and finance
+
+- Data center technicianMoving in from the trades, the military or IT support.
+
+- IT support specialistHelp desk numbers that help, and ones that backfire.
+
+- Cybersecurity analystSOC, vulnerability and compliance jobs, and writing about incidents safely.
+
+- Financial analystTurning a budget variance into one line, with the math.
+
 ### Fields with rules of their own.
 
 #### Federal / USAJOBS
@@ -5335,7 +5455,7 @@ Role by role
 
 ### Which keywords does each role guide carry, and where do they go?
 
-The table shows three terms each example carries and where the guide places them. Bullet numbers count down the example's sheet from the top.
+The table covers the first 12 guides. It shows three terms each example carries and where the guide places them. Bullet numbers count down the example's sheet from the top.
 
 - Role | Three keywords | Where they go | Guide
 
@@ -7357,7 +7477,7 @@ Source: <https://www.atshack.com/resume-grader.html>
 
 Free tool
 
-Upload your resume or paste the text. In about 10 seconds you get an ATS score out of 100, a letter grade and the top problems pulling it down. Free, with no account and no card, up to 5 grades a day.
+Upload your resume or paste the text. In about 10 seconds you get an ATS score out of 100, a letter grade and the top problems pulling it down. Free, with no account and no card, up to 5 grades a day. Have a job in mind? Use the free Resume-to-Job Check.
 
 Drop your resume or browse
 
@@ -7383,7 +7503,7 @@ We don’t keep your resume after grading. If you ask for the emailed report, we
 
 - Your resume | Not kept after grading. A failed grade is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most.
 
-Updated December 28, 2026. Want to see exactly what a check asks from you and where your file goes? Read about the ATS resume checker with no sign-up.
+Updated December 30, 2026. Want to see exactly what a check asks from you and where your file goes? Read about the ATS resume checker with no sign-up.
 
 ### What is a good resume score?
 
@@ -7435,7 +7555,13 @@ No. Employers never see this score, and there is no single ATS score that every 
 
 ### Can I grade my resume against one job?
 
-The grader reads your resume on its own, without a job posting. To compare it with one job, paste the posting into the free Keyword Extractor and check which words are missing from your resume. If you want the matching done for you, ATSHack tailors your resume to the posting for $1, using only what is already on it, and the order includes an ATS gap report.
+Yes, with a second free check. The grader above reads your resume on its own. The Resume-to-Job Check puts it next to one job posting: what your resume already shows, what is missing and what to do about each. If you just graded a resume, it is already in the box.
+
+Or choose a PDF or Word file
+
+Free, as often as you like, with the whole answer on this page. It runs in your browser, so neither text is sent to us. No resume at hand? Leave that box empty to see what the job asks for.
+
+Add a missing skill only if you really have it. The same check has a page of its own, with an example and its limits.
 
 ### Questions
 
@@ -10161,15 +10287,15 @@ Before Hard worker, team player, cash register, counting money, Word, Excel, bil
 
 - Line up your skills. List the skills the posting names first, spelled the way it spells them. If it says “customer relationship management (CRM)”, use both forms once.
 
-Updated December 29, 2026.
+Updated December 30, 2026.
 
 ### Which words does your posting ask for?
 
-Steps 2 and 3, done for you. Paste the posting to see the skills it lists as required and preferred. Add your resume and you also see which ones it already names.
+The free Resume-to-Job Check does steps 2 and 3 for you. Paste the posting and your resume to see what the resume already shows, what is missing, and an honest next step for each.
 
 Or choose a PDF or Word file
 
-Free, as often as you like. The check runs in your browser, so neither text is sent to us.
+Free, as often as you like, with the whole answer on this page. It runs in your browser, so neither text is sent to us. No resume at hand? Leave that box empty to see what the job asks for.
 
 ### What if you do not match every requirement?
 
@@ -10693,7 +10819,7 @@ No resume yet, or the replies are starting.
 
 ### Which free tool should you start with?
 
-Start with the Resume Grader if you already have a resume, the Resume Builder if you do not, and the Keyword Extractor when you have a posting in front of you. None of the seven asks for an account.
+Start with the Resume Grader if you already have a resume, the Resume Builder if you do not, and the Resume-to-Job Check when you have a posting in front of you. None of the seven asks for an account.
 
 - Tool | What you give it | What you get
 
@@ -10701,7 +10827,7 @@ Start with the Resume Grader if you already have a resume, the Resume Builder if
 
 - Bullet Analyzer | Your bullet points | A strength score for each line. Runs in your browser.
 
-- Keyword Extractor | A job posting | The skills and terms it repeats. Runs in your browser.
+- Resume-to-Job Check | Your resume and a job posting | What the resume already shows, marked in its own text, what is missing, and a next step for each. Runs in your browser.
 
 - Resume Builder | Your work history | A finished resume. Free to build, $1 to download.
 
@@ -10721,7 +10847,7 @@ Six of the seven are free from start to finish. The Resume Builder is free to us
 
 ##### Which tools keep my text on my own device?
 
-The Keyword Extractor and the Bullet Analyzer run in your browser, so what you paste is not uploaded. The Resume Grader sends the text of your resume to be scored. We do not keep it after grading, and a failed grade is deleted after about 3 days. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most.
+The Resume-to-Job Check and the Bullet Analyzer run in your browser, so what you paste is not uploaded. The Resume Grader sends the text of your resume to be scored. We do not keep it after grading, and a failed grade is deleted after about 3 days. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most.
 
 ##### Is there a free ATS checker here?
 
@@ -10729,7 +10855,7 @@ Yes. The Resume Grader gives you an ATS score out of 100. You can also use it on
 
 ##### Can a tool here match my resume to one job?
 
-The Keyword Extractor shows you the words to match, free. If you want the rewriting done for you, tailoring is $1 per resume.
+Yes. The Resume-to-Job Check compares the two and shows what is there and what is missing, free. If you want the rewriting done for you, tailoring is $1 per resume.
 
 ### When the tools show a gap, close it for a dollar.
 
@@ -10989,6 +11115,8 @@ Enhancv is great if your priority is a polished, distinctive-looking resume that
 
 - Teal pricing and free plan
 
+- Upplai vs ATSHack
+
 - Resume Worded pricing
 
 - Rezi pricing and alternatives
@@ -11120,6 +11248,8 @@ ATSHack hands you a rewritten resume; Jobscan is a set of tools for improving yo
 - 7 Jobscan alternatives compared
 
 - Teal pricing and free plan
+
+- Upplai vs ATSHack
 
 - Resume Worded pricing
 
@@ -11271,6 +11401,8 @@ Kickresume is a good builder and inspiration library, especially free for studen
 
 - Teal pricing and free plan
 
+- Upplai vs ATSHack
+
 - Resume Worded pricing
 
 - Rezi pricing and alternatives
@@ -11394,6 +11526,8 @@ ATSHack rewrites and exports; Resume Worded reviews and explains. If your bottle
 - How much Jobscan costs
 
 - Teal pricing and free plan
+
+- Upplai vs ATSHack
 
 - Rezi pricing and alternatives
 
@@ -11534,6 +11668,8 @@ Rezi is a strong builder if you are creating a resume from zero and want a long-
 - How much Jobscan costs
 
 - Teal pricing and free plan
+
+- Upplai vs ATSHack
 
 - Resume Worded pricing
 
@@ -11701,6 +11837,8 @@ SkillSyncer is a solid, cheap scanner. ATSHack is a tailorer: the one-time fee c
 
 - Teal pricing and free plan
 
+- Upplai vs ATSHack
+
 - Resume Worded pricing
 
 - Rezi pricing and alternatives
@@ -11749,7 +11887,7 @@ Teal is a job-search platform with a resume builder and a job tracker. Its free 
 
 ### How much does Teal cost?
 
-Teal is free to start. Teal+ costs $13 every 7 days, $29 every 30 days or $79 every 90 days (as of Dec 25, 2026). The free plan includes unlimited resumes and job tracking, with a small number of AI credits: 5 for resume bullets, 2 for summaries and 2 for cover letters.
+Teal is free to start. Teal+ costs $13 every 7 days, $29 every 30 days, $79 every 90 days or $179 a year (as of Dec 30, 2026). The free plan includes unlimited resumes and job tracking, with a small number of AI credits: 5 for resume bullets, 2 for summaries and 2 for cover letters.
 
 - Plan | Price | AI writing
 
@@ -11761,13 +11899,21 @@ Teal is free to start. Teal+ costs $13 every 7 days, $29 every 30 days or $79 ev
 
 - Teal+ quarterly | $79 every 90 days | Unlimited
 
+- Teal+ yearly | $179 a year (about $14.92 a month) | Unlimited
+
 - ATSHack, one resume | $1 once | One resume rewritten for one posting
 
-Source: Teal’s pricing page, checked December 25, 2026. Prices change, so confirm before you pay.
+Source: Teal’s pricing page, checked December 30, 2026. That page lists the weekly, 30-day and 90-day prices. We saw the $179 yearly price inside a free Teal account on December 29, 2026, so look for it after you sign in. Prices change, so confirm before you pay.
 
 ### Is the Teal resume builder free?
 
 Yes. You can create unlimited resumes and track unlimited jobs on the free plan. You will hit a limit on AI writing after a few uses. If you like to write your own bullets, the free plan may be all you need.
+
+#### What does the free plan keep hidden?
+
+Most of the keyword match. Teal’s pricing page says the free plan shows the top 5 keywords for a job. In a free account on December 29, 2026, we saw 5 of 15 matched skills. The other 10 stayed hidden until you upgrade.
+
+If you only want the full list of skills in a posting, our Resume-to-Job Check shows it free with no sign up. Upplai also shows its full score free, with 200 scans a month and a free account (checked December 30, 2026).
 
 Where each one wins
 
@@ -11779,7 +11925,11 @@ Where Teal wins
 
 - More guided if you are starting from scratch.
 
-- A tracker plus unlimited AI writing for $29 every 30 days (as of Dec 25, 2026).
+- A tracker plus unlimited AI writing for $29 every 30 days (as of Dec 30, 2026).
+
+- Unlimited resumes on the free plan.
+
+- Cover letters you can export as a PDF.
 
 Where ATSHack wins
 
@@ -11811,11 +11961,11 @@ Hover or focus a Teal feature to see ATSHack’s honest counterpart. Taken from 
 
 - Dimension | ATSHack | Teal
 
-- Cheapest paid | $1 per resume | $13 every 7 days (as of Dec 25, 2026)
+- Lowest paid price | $1 per resume | $13 every 7 days (as of Dec 30, 2026)
 
-- Subscription | Optional ($15/mo or $99/yr) | Teal+, by the week, month or quarter
+- Subscription | Optional ($15/mo or $99/yr) | Teal+, by the week, month, quarter or year
 
-- Free tier | Free 0 to 100 grader, no account | Free plan: unlimited resumes and job tracking, a few AI credits
+- Free tier | Free 0 to 100 grader, no account | Free plan: unlimited resumes and job tracking, a few AI credits, top 5 keywords
 
 - Output | Tailored PDF + DOCX | Resume builder with AI rewrite suggestions
 
@@ -11827,7 +11977,9 @@ Hover or focus a Teal feature to see ATSHack’s honest counterpart. Taken from 
 
 ### Pricing: pay per resume or pay for a period
 
-Teal+ is $29 every 30 days (as of Dec 25, 2026) for unlimited AI tools and a tracker. ATSHack is $1 per resume, or $5 for ten. For one or two openings, paying per resume costs less. If you apply daily and want everything in one dashboard, Teal may suit you better.
+Teal+ is $29 every 30 days or $179 a year (as of Dec 30, 2026) for unlimited AI tools and a tracker. ATSHack is $1 per resume, or $5 for ten. For one or two openings, paying per resume costs less. If you apply daily and want everything in one dashboard, Teal may suit you better.
+
+ATSHack Pro is $99 a year or $15 a month, with a tracker, up to 50 tailored resumes a month and a cover letter with each. Teal+ costs more but covers more: a full builder, a Chrome extension and LinkedIn tools.
 
 ### Scope: focused tool vs full job-search platform
 
@@ -11846,6 +11998,10 @@ Teal requires an email-based account before you can do anything. ATSHack's one-o
 ATSHack assumes you already have a resume; Teal is a full builder you start from scratch. If your bottleneck is "I don't know what's wrong with my resume," Teal may help more. If your bottleneck is "I need a tailored file for this specific posting and I need it now," ATSHack is built for that. Paying once per tailoring also lets you use both without committing to a subscription.
 
 ### More comparisons
+
+- Upplai vs ATSHack
+
+- Resume tools you pay for once
 
 - 7 Jobscan alternatives compared
 
@@ -11873,7 +12029,7 @@ Yes for the resume tailor specifically. Teal is a fuller platform with a tracker
 
 ##### Does ATSHack include cover letters like Teal?
 
-Yes. Add a cover letter to a one-off tailoring for an additional $0.50, or get cover letters included with the optional monthly Pro plan.
+Yes. Add a cover letter to a one-off tailoring for an additional $0.50, or get cover letters included with the optional Pro plan. Teal’s free plan includes 2 cover letter credits, and its letters can be exported as a PDF.
 
 ##### Can I track applications on ATSHack like I can on Teal?
 
@@ -11915,7 +12071,7 @@ Partly. Zety’s free Basic plan lets you build a resume and download it as a pl
 
 - ATSHack, one resume | $1 once | PDF and Word | No
 
-Source: a saved copy of Zety’s pricing page from December 22, 2026, checked December 25, 2026. Confirm on zety.com/pricing before you pay. Billing every 4 weeks means 13 charges in a full year, not 12.
+Source: a saved copy of Zety’s pricing page from December 22, 2026, checked December 25, 2026. We tried Zety’s own page again on December 30, 2026 and it did not open for us, so confirm on zety.com/pricing before you pay. Billing every 4 weeks means 13 charges in a full year, not 12.
 
 ### Does Zety have an ATS resume checker, and is it free?
 
@@ -11935,7 +12091,7 @@ Both are resume builders with templates. The main difference is how the free pla
 
 - Resume checker | Listed in the free plan | Free checker, PDF or DOCX up to 2 MB
 
-Zety prices as of Dec 22, 2026. Enhancv prices from its pricing page, checked December 25, 2026. More on what Enhancv costs.
+Zety prices as of Dec 22, 2026. Enhancv prices from its pricing page and checker page, checked December 30, 2026. More on what Enhancv costs.
 
 Where each one wins
 
@@ -11969,7 +12125,7 @@ Zety shows its prices on its pricing page, and paid plans renew until you cancel
 
 - Dimension | ATSHack | Zety
 
-- Cheapest paid | $1 per resume | $1.95 for 14 days, then $25.95 every 4 weeks (as of Dec 22, 2026)
+- Lowest paid price | $1 per resume | $1.95 for 14 days, then $25.95 every 4 weeks (as of Dec 22, 2026)
 
 - Model | Tailor an existing resume for one upfront fee | Build free, pay for PDF or Word
 
@@ -11983,7 +12139,9 @@ Zety shows its prices on its pricing page, and paid plans renew until you cancel
 
 ### When do you pay on Zety?
 
-At the download. You can write and edit for free, then choose a paid plan if you want a formatted file. The trial is cheap, but it turns into $25.95 every 4 weeks unless you cancel. If you only need one file, set a reminder before day 14.
+At the download. You can write and edit for free, then choose a paid plan if you want a formatted file. The trial is cheap, but it turns into $25.95 every 4 weeks unless you cancel. If you only need one file, set a reminder before day 14. We keep a page on how to cancel Zety and other builders.
+
+If you want a formatted PDF from a builder without paying, FlowCV has a free plan with one resume, unlimited PDF downloads and no watermark (checked December 30, 2026).
 
 ### Zety vs ATSHack on price
 
@@ -11999,7 +12157,11 @@ Zety suits someone starting from nothing who will finish within the trial and ca
 
 ### More comparisons
 
+- How to cancel a resume builder
+
 - Resume tools you pay for once
+
+- Upplai vs ATSHack
 
 - 7 Jobscan alternatives compared
 
@@ -12039,7 +12201,7 @@ No. The one-off path needs no account. You give an email at checkout so we can s
 
 ##### How do I cancel Zety?
 
-Zety’s pricing page says you can cancel anytime. Cancel before the 14-day trial ends to avoid the $25.95 charge, and keep the confirmation.
+Log in and look for the subscription screen in your account settings. Cancel before the 14-day trial ends to avoid the $25.95 charge, and keep the confirmation. See how to cancel a resume builder for Zety’s help links and what to do if a charge keeps coming.
 
 Your resume, for this posting.
 
@@ -12097,13 +12259,13 @@ Not one that shows you what Workday or the employer sees. No outside tool can. Y
 
 - How it is written: our free resume grader scores it from 0 to 100 with no sign up. It is our own score, not Workday’s.
 
-- What the job asks for: paste the Workday posting below. Add your resume to see which required skills it already names.
+- What the job asks for: paste the Workday posting and your resume into the Resume-to-Job Check below to see which requirements it already shows.
 
 Or choose a PDF or Word file
 
-Free, as often as you like. The check runs in your browser, so neither text is sent to us.
+Free, as often as you like, with the whole answer on this page. It runs in your browser, so neither text is sent to us. No resume at hand? Leave that box empty to see what the job asks for.
 
-This compares words only. It does not predict a HiredScore grade.
+The Resume-to-Job Check compares words only. It does not predict a HiredScore grade.
 
 ### 8 Workday ATS tips
 
@@ -12139,7 +12301,7 @@ Steps come from the applicant guides of Washington and Lee University and the So
 
 ### What should you put in the Workday skills section?
 
-Add the skills from the posting that you can back up with work on your resume. Start with tools, licenses and methods the posting lists as required. If Workday offers suggestions as you type, pick the closest match to the posting’s wording. Leave out broad traits like “hard worker”. The free keyword extractor pulls the skills out of a posting for you.
+Add the skills from the posting that you can back up with work on your resume. Start with tools, licenses and methods the posting lists as required. If Workday offers suggestions as you type, pick the closest match to the posting’s wording. Leave out broad traits like “hard worker”. The free Resume-to-Job Check pulls the skills out of a posting for you.
 
 ### Do tricks like white text beat Workday?
 
@@ -12600,3 +12762,169 @@ Related
 Test it on one good job.
 
 Paste your resume and the posting. Get a PDF and a Word file reworded for that job, from what you have actually done. $1, no account needed.
+
+---
+
+## How to Update Your Resume for the New Year in One Sitting
+
+Source: <https://www.atshack.com/blog/new-year-resume-update.html>
+
+To update an old resume, add your newest job first, describe that work in plain words, cut what is out of date, then match it to one real job posting. You can finish a solid version in one sitting, even if you have not opened the file in years and saved no numbers.
+
+The order matters. It is tempting to start with the summary at the top, and easy to get stuck there. Leave it for later. Your newest work is what the old resume is missing, so that comes first.
+
+### 1. Save a copy, then collect the facts
+
+Save the old resume under a new name so nothing is lost. Then, before you write a single line, list every job since the last update: employer, title, city, start month and end month. Pay stubs, tax forms and offer letters are better than memory for dates.
+
+If you do not remember what you did, look in these places:
+
+- Your calendar and your own notes, for projects and regular meetings.
+
+- Old performance reviews, for work somebody else noticed.
+
+- A current posting for the job you have now, for everyday duties you stopped noticing.
+
+- A coworker you trust. Ask, "What did people come to me for?"
+
+Write rough notes, not finished lines. Leave out anything your employer would call confidential.
+
+### 2. Fix the contact lines
+
+Check the phone number, the email address and any link by using them. An email account you no longer open can cost you a reply. City and state are enough for a location. The University of Kentucky’s HR office says a physical address is not necessary.
+
+If you list a LinkedIn profile, make its jobs and dates agree with the resume.
+
+### 3. Write your newest job first
+
+Give your current or latest job the most room. Four to six lines is plenty. Start each one with what you did, then add who it was for, how often, or what came of it.
+
+If you were promoted, show both titles with their own dates. If there is a gap, one honest line covers it. Here is how to word a gap.
+
+### 4. No numbers? Write the work this way
+
+A true line without a number is better than a number you made up. When you have no figures, answer one of these questions instead. The examples are made up to show the pattern.
+
+- Ask yourself | What you remember | What goes on the resume
+
+- What was I trusted with? | "I had the keys and closed up." | Closed the store alone, including the cash count and the alarm.
+
+- What did I fix? | "The intake form was a mess, so I redid it." | Rewrote the patient intake form so the front desk no longer had to call back for missing details.
+
+- Who relied on me? | "New people always sat with me." | Trained new hires on the order system and answered their questions during their first weeks.
+
+- What did I take over? | "My manager left and I did the reports." | Took over the monthly budget report when the manager left and kept it on schedule.
+
+- How often did I do it? | "I did payroll." | Ran payroll for the whole office every two weeks.
+
+Some numbers can still be counted today: people on your shift, sites you covered, orders on a normal day. Use "about" when it is an estimate, and only write what you could explain in an interview. Never guess a percentage.
+
+Stuck on a weak line? The free bullet analyzer points out what it is missing.
+
+### 5. Cut what has aged
+
+You added new work, so something old has to go. Cut in this order:
+
+- Very old jobs. New York’s labor department tells experienced workers to include about the last 15 years and to move older work that still relates into a summary. Treat that as a guide, not a law.
+
+- The objective. "Seeking a challenging position" tells the reader nothing about you.
+
+- "References available upon request." Employers ask when they want them.
+
+- Software nobody asks for now. If it is missing from the postings you like, drop it.
+
+- Old school details. High school can go once you have a degree or a solid work history. The same New York page suggests removing older dates from your education section.
+
+- Extra lines on past jobs. Two or three are enough for a job you left years ago.
+
+Keep a license, clearance or certificate if the work needs it, however old it is. Check that it is still current. Federal jobs have their own rules, so use the federal resume guide for those.
+
+### 6. Now write the top and the skills
+
+The summary is easier now, because the facts are already on the page. Write two or three sentences: what you do, the kind of place you do it in, and what you want next. If it sounds like anyone could have written it, leave it out.
+
+For skills, list what you could use on your first day. The summary guide has more help with the opening lines.
+
+### 7. Make the file easy to read
+
+An older design can cause trouble when a hiring system copies your resume into its form. Greenhouse, one of those systems, lists the layouts that can trip its reader: columns, tables, graphics, photos, a resume saved as an image, and contact details placed in a header, footer or text box.
+
+Use one column, plain headings such as Experience and Education, and text you can select with your mouse. Then read it once on your phone. You will catch things there that you missed on a big screen.
+
+### 8. Grade it, then match it to one job
+
+Start with the free check. The resume grader shows a score and the main weak spots, with no account. Use it as a list of things to fix. It is our own score, and employers do not share one universal score.
+
+Next, pick one posting you would really apply to. Find the few things it asks for most. If you have done them, say so in the posting’s words and move those lines up. Our guide shows how to tailor a resume by hand.
+
+If you would rather not do that part yourself, the ATSHack Tailor does it for $1 a resume. You pay once, nothing renews, and it works only from what is on your resume. That is why the update comes first.
+
+### What is different about applying now
+
+Some of this has been true for a while. It may still be new to you if you last applied years ago.
+
+- More people apply for each job. At North American companies using Greenhouse, applications per job went from roughly 115 in 2022 to 244 in 2025 (March 2026 report, page 10). Silence is common, and it is not always about you.
+
+- Your answers on the form can end it. Employers can set a system like Greenhouse to reject an application based on an answer, such as whether you hold a required license. Read those questions slowly.
+
+- One-click applying has limits. LinkedIn now has daily and speed limits on Easy Apply. It can also fill in answers you saved earlier, so check for an old phone number or job title before you send.
+
+- Forms take time. New York’s labor department says to plan on 45 minutes to an hour for an online application. Keep your job dates and references in one file so you can copy them.
+
+- Fake job texts are a known scam. The Federal Trade Commission says to ignore unexpected texts about jobs and never pay to get one.
+
+### What matters less than you think
+
+- The exact font. Any plain one that is easy to read will do.
+
+- Fitting on one page at all costs. Two full pages are fine for a long career. See when a second page helps.
+
+- Fancy verbs. "Ran" and "fixed" work. Clear is better than impressive.
+
+- A perfect score. Once the real problems are fixed, a few more points in any grader will not decide much.
+
+- The date on the calendar. January is a good excuse to start. A good posting in March is worth just as much.
+
+What does matter: true dates, recent work near the top, and a clear match to the job you are applying for.
+
+### The one-sitting checklist
+
+- The old version is saved under another name.
+
+- Every job since the last update is there, with the right months and years.
+
+- Phone, email and links work.
+
+- The newest job has the most lines.
+
+- Every number is one you can explain.
+
+- The objective, the references line and out-of-date software are gone.
+
+- The page has one column, and you can select the text.
+
+- Someone else has read it, or you have read it out loud.
+
+- You graded it for free and fixed what made sense.
+
+- You matched it to one real posting before sending.
+
+Then keep the full version as your master copy. Add a line when something good happens at work, and next year this will be a much shorter job.
+
+Sources opened and checked December 30, 2026.
+
+Related
+
+- Free ATS resume grader
+
+- How often to update your resume
+
+- Action verbs by what you did
+
+- Why am I not getting interviews?
+
+- US resume format
+
+Resume up to date? Match it to a job.
+
+Upload it and paste the posting. Get a tailored PDF and Word file by email. Pay $1 once. No account, nothing renews.
