@@ -1,7 +1,0 @@
-body{width:auto;min-width:320px}
-main{max-width:460px;margin:0 auto}
-h2{margin:18px 0 6px;font:600 15px/20px Figtree,system-ui,sans-serif}
-ul{margin:0;padding:0 0 0 18px;color:var(--ink-2)}
-li{margin:0 0 6px;text-wrap:pretty}
-li b{color:var(--ink);overflow-wrap:anywhere}
-.main{margin-top:20px}
