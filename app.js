@@ -1386,10 +1386,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261230z');
+        var flow = await import('/assets/tailor-flow.js?v=20261230zz');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261230z');
+            var view = await import('/assets/tailor-progress.js?v=20261230zz');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
