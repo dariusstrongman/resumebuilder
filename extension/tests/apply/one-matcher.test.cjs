@@ -134,6 +134,20 @@ const CHECKS = { facts: { background: 'yes', drugtest: 'yes' } };
 t(['Do you authorize the release of your records for a background check?', 'Are you willing to undergo a criminal background check?', 'Are you willing to allow a background check?', 'Are you willing to take a drug test and undergo a background check?', 'Do you agree to a drug test?', 'I consent to a drug test'].every((ask) => one(ask, CHECKS) === ''), 'authorize, release, consent, criminal or both at once: asked every time');
 t(told({ 'Do you authorize us to run a background check?': 'Yes' }, 'Are you willing to undergo a background check?') === '' && told({ 'Are you willing to take a drug test?': 'Yes' }, 'Are you willing to undergo a background check?') === '', 'one check says nothing about the other');
 
+// ---- never worked out: who somebody is, and which state a license is for ----
+const LGBT = 'Do you identify as a member of the LGBTQIA+ community?', SAY = { options: ['Yes', 'No', 'Prefer not to answer'] };
+t([{ orientation: 'straight', trans: 'no', gender: 'man' }, { orientation: 'gay', trans: 'no', gender: 'woman' }, { orientation: 'straight', trans: 'yes', gender: 'man' }].every((facts) => one(LGBT, { facts }, SAY) === '' && one(LGBT, { facts }) === '') && one(LGBT, { facts: { orientation: 'decline' } }, SAY) === 'Prefer not to answer', 'LGBTQ+ is asked, only their own "decline" goes in');
+const NURSE = (...certs) => ({ facts: { certs } }), RN = { id: 'rn', state: 'WA' };   // the job and the person are in Washington
+t(['Do you have a nursing license?', 'Do you have an active RN license?', 'Do you have a valid RN license in the state of this position?', 'Are you a licensed practical nurse?'].every((ask) => one(ask, NURSE(RN, { id: 'lpn', state: 'WA' })) === '' && one(ask, NURSE(RN, { id: 'lpn' })) === ''), 'no state in the question: asked, whatever their home state is');
+t(one('Do you have an active RN license in the state of Washington?', NURSE(RN)) === 'Yes' && one('Do you have an active RN license in the state of Texas?', NURSE(RN)) === '' && one('Do you have an active RN license?', NURSE()) === 'No' && one('Do you have a forklift certification?', NURSE({ id: 'forklift' })) === 'Yes', 'the state named, no license at all, and a certificate no state gives');
+
+// ---- joined plain facts: every part saved, and one No is never a Yes ----
+const PAIRS = [["Do you have a valid driver's license and reliable transportation?", { driver: 'yes', transport: 'other' }, { driver: 'no' }, { transport: 'no' }], ['Can you lift 25 lb and stand for a full shift?', { lift: 50, stand: 'yes' }, { lift: 0 }, { stand: 'no' }],
+  ['Are you able to work onsite 5 days a week?', { site: ['onsite'], hours: 'full' }, { site: ['remote'] }], ['Are you available to work Monday through Friday, 8:30AM-5:00PM?', { shifts: ['days'], hours: 'full' }, { shifts: ['nights'] }]];
+for (const [ask, facts, ...noes] of PAIRS) t(one(ask, { facts }) === 'Yes' && Object.keys(facts).every((key) => one(ask, { facts: { ...facts, [key]: 'ask' } }) !== 'Yes') && noes.every((no) => /^(No|)$/.test(one(ask, { facts: { ...facts, ...no } }))), 'every part saved: ' + ask, [one(ask, { facts }), ...noes.map((no) => one(ask, { facts: { ...facts, ...no } }))]);
+const NIGHTS = 'Are you able to work nights?', ENDS = 'Are you able to work weekends?', BOTH2 = 'Are you available to work nights and weekends?';
+t(told({ [NIGHTS]: 'Yes', [ENDS]: 'Yes' }, BOTH2) === 'Yes' && told({ [NIGHTS]: 'Yes' }, BOTH2) === '' && told({ [ENDS]: 'Yes' }, BOTH2) === '' && told({ [NIGHTS]: 'Yes', [ENDS]: 'No' }, BOTH2) !== 'Yes' && told({ [NIGHTS]: 'No', [ENDS]: 'No' }, BOTH2) === 'No', 'nights and weekends: only when both were answered');
+
 // ---- a box that goes with a No ----
 const IF = 'If you were referred by a current employee, please enter their name', NEVER_ = { here: { referral: 'no', worked: 'never', relatives: 'no' } }, WHO = { ...BOX, required: true };
 t(one(IF, NEVER_, WHO) === 'N/A' && one(IF, NEVER_, BOX) === '' && one(IF, { here: { referral: 'yes' } }, WHO) === '' && one(IF, {}, WHO) === '', 'nobody referred them: N/A, only in a box that must be filled');

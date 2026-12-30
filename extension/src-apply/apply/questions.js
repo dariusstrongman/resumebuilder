@@ -181,6 +181,7 @@ globalThis.applyQuestions = (() => {
   const COUNTRIES = 'canada|united kingdom|uk|ireland|germany|france|spain|portugal|italy|netherlands|belgium|poland|sweden|switzerland|austria|india|china|japan|singapore|philippines|australia|new zealand|brazil|colombia|argentina|chile|israel'.split('|');   // not Mexico or Georgia: they are also a state name or part of one
   const SISTER = /\b(affiliate\w*|entit(?:y|ies)|subsidiar\w+|parent|sister|acquired|brands?)\b/;
   const BOARDS = /^(indeed|linkedin|glassdoor|zip ?recruiter|monster|careerbuilder|handshake|dice|simply ?hired|snagajob|jobcase|talent|jooble|adzuna|google jobs)(\.com)?$/;
+  const BY_STATE = /^(rn|lpn|np|cna|pa|ma|hha|emt|pharmtech|pharmacist|phleb|md|lcsw|lmft|lsw|bcba|rbt|guard|cpa)$/, NO_STATE = 'It does not say for which state.';   // a state gives these licenses, and one from another state may not count
   const RANK = ['none', 'highschool', 'associate', 'bachelor', 'master', 'doctorate'];
   const degreeIn = (text) => /\b(ph ?\.?d|doctorate|doctoral|juris doctor|j ?\.?d|m ?\.?d)\b/.test(text) ? 'doctorate' : /\bmaster'?s?\b|\bmba\b|\bm\.?s\b/.test(text) ? 'master' : /\bbachelor'?s?\b|\bb\.?[as]\b/.test(text) ? 'bachelor' : /\bassociate'?s?\b/.test(text) ? 'associate' : /\bhigh ?school\b|\bged\b/.test(text) ? 'highschool' : /^no (degree|diploma)|^none$|less than (a )?high school|not? (complete|finish)/.test(text) ? 'none' : '';
   const levelOption = (text) => /\b(some|enrolled|pursuing|progress|currently|certificate|bootcamp|honou?rs|postgraduate|or|equivalent)\b/.test(text.replace(/high ?school( diploma)?,? (or|\/) (a )?(ged|equivalent|higher secondary)|(or|and) equivalent$|ged$/, 'high school')) && !/^no\b/.test(text) ? '' : /business administration|\bmba\b|juris|\bm\.?d\b|medicine/.test(text) ? '' : degreeIn(text);
@@ -314,13 +315,14 @@ globalThis.applyQuestions = (() => {
         if (!Array.isArray(me.certs)) return leave(ASKED);
         let low = q.low.replace(/driverlicense/g, "driver's license");
         const nurse = me.certs.filter((cert) => /^(rn|lpn|np)$/.test(cert.id));
-        if (/\bnursing license\b/.test(low) && !Object.entries(CERTS).some(([, pattern]) => low.match(pattern))) return !nurse.length ? say('no') : statesIn(low).length || q.named ? leave('It asks about another state than your license.') : say(nurse.some((cert) => !cert.state || cert.state === me.state) ? 'yes' : 'no');
+        if (/\bnursing license\b/.test(low) && !Object.entries(CERTS).some(([, pattern]) => low.match(pattern))) return !nurse.length ? say('no') : statesIn(low).length || q.named ? leave('It asks about another state than your license.') : leave(NO_STATE);
         const asked = [];
         for (const [id, pattern] of Object.entries(CERTS)) if (low.match(pattern)) { asked.push(id); low = low.replace(pattern, ' '); }
         if (q.named && (asked.length > 1 || /\bor\b/.test(low)) && asked.join() !== 'board') return leave('We do not know all of these by name.');
         if (!asked.length || /\bnurs(e|ing)\b/.test(low)) return leave('We do not know this license by name.');
         const states = statesIn(q.low), mine = (id) => me.certs.find((cert) => cert.id === id || (id === 'cdl' && /^cdl/.test(cert.id)));
         // a state, "unrestricted" or "compact" asks for more than the name, so only the person who has it is unsure
+        if (!states.length && /\blicen[sc]/.test(q.low) && asked.some((id) => mine(id) && BY_STATE.test(id))) return leave(NO_STATE);
         const know = asked.map((id) => { const cert = mine(id); return !cert ? 'no' : states.length ? states.length === 1 && cert.state && STATES[cert.state].toLowerCase() === states[0] ? 'yes' : '' : 'yes'; });
         if (asked.length > 1 && know.some((each) => each === '')) return leave('It depends on the state.');
         if (asked.length === 1) return know[0] ? say(know[0]) : leave('It asks about another state than your license.');
@@ -616,7 +618,7 @@ globalThis.applyQuestions = (() => {
     { topic: 'orientation', needs: 'orientation', self: true, core: /\b(2s)?(lgbt\w*)\b/, need: /\b(member|part|identify)\b/, not: /\bif\b|\bally|\ballies\b|\bhow\b|\bsupport/, words: set('lgbtiq+ lgbti+ 2slgbtqia lgbt lgbtq lgbtq+ lgbtqia+ lgbtqia lgbt2qia+ 2slgbtqia+ member part community identify consider optional'),
       read(q, me) {
         if (me.orientation === 'decline') return mean('decline', () => '');
-        return me.orientation !== 'straight' ? say('yes') : me.trans === 'no' && (me.gender === 'man' || me.gender === 'woman') ? say('no') : leave('Only you know this.');
+        return leave('Only you know this.');   // never worked out from the other answers about themselves
       } },
     { topic: 'pronouns', needs: 'pronouns', self: true, core: /\bpronouns?\b/, not: /\bif\b.*\bnot listed\b|\bother pronoun/,
       words: set('she her hers he him his they them theirs ze zir optional personal pronoun pronouns preferred gender share use to help address respectfully throughout process how should refer third person prefer like would specify if they/them/theirs she/her/hers he/him/his'),
