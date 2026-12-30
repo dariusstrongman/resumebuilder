@@ -52,9 +52,12 @@
 .svr-who{display:block;min-width:0;padding-bottom:26px}   /* the actions stand in this space */
 .svr-name{display:block;color:var(--ink);font-weight:700;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
 .svr-open:hover .svr-name{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
-.svr-sub{display:block;margin-top:2px;color:var(--ink-3);font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
-.svr-sub > span + span::before{content:"\00b7";margin:0 .45em;color:var(--ink-3);font-weight:400}
-.svr-sub > span:not(.svr-firm){white-space:nowrap}
+/* a name whose words are still on the way: its place, without letters that would change */
+.dash .name-wait,.name-wait{color:transparent!important;text-decoration:none!important;background:linear-gradient(var(--tint),var(--tint)) 0 50%/min(260px,80%) 62% no-repeat!important}
+.svr-sub{display:flex;flex-wrap:wrap;column-gap:1.15em;overflow:hidden;overflow:clip;margin-top:2px;color:var(--ink-3);font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+/* The dot stands in the space before its words. A line that begins with them has it outside the edge, where it is cut away: no line starts with a dot. */
+.svr-sub > span{position:relative;max-width:100%}
+.svr-sub > span + span::before{content:"\00b7";position:absolute;left:-.7em;color:var(--ink-3);font-weight:400}
 .svr-firm{color:var(--ink);font-weight:600}
 .svr-first{display:-webkit-box;margin-top:4px;overflow:hidden;color:var(--ink-3);font-size:13.5px;line-height:1.45;-webkit-box-orient:vertical;-webkit-line-clamp:1}
 .svr-side{display:flex;align-items:center;gap:4px}
@@ -212,8 +215,7 @@
   .svr-row .svr-pic .svr-sheet{transform:scale(.0662)}
   .svr-row .svr-pic__blank{gap:5px;padding:10px 8px}
   .svr-who{min-height:70px;padding-bottom:0}
-  .svr-firm{display:block}
-  .svr-sub > .svr-firm + span::before{display:none}
+  .svr-sub > .svr-firm{flex:0 0 100%}
   .svr-first{-webkit-line-clamp:2}
   .svr-side{display:contents}
   .svr-side .svr-btn--go{grid-column:1/-1;grid-row:2;margin:12px 6px 0 0}
