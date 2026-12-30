@@ -13,6 +13,17 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   const note = page.getByTestId("unknown-resume");
   await note.waitFor();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/unknown-${width}.png` });
+  const address = page.url();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  const fresh = page.getByRole("button", { name: "New resume", exact: true }).or(page.getByRole("menuitem", { name: "New resume", exact: true })).first();
+  if (await fresh.isVisible().catch(() => false)) {
+    await fresh.click();
+    await page.waitForFunction((old) => location.href !== old, address);
+    await page.getByLabel("Full name", { exact: true }).first().waitFor({ state: "attached" });
+    say(`a new resume is not reported as not found @${width}`, (await note.count()) === 0);
+    await page.goto(address.replace(/2222-/, "3333-"));
+    await note.waitFor();
+  } else await page.keyboard.press("Escape");
   await note.getByRole("button", { name: "Start over" }).click();
   await page.waitForURL(/#\/start/);
   // the looks: one badge only, the true line on every card, and hover moves nothing
