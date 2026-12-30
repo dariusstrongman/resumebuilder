@@ -38,31 +38,32 @@ const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 
 
 // real: false = no way to a real job is ever opened; the runner behind it talks to the fake company
 export function door({ who, runner, secret, real = false, systems = ['greenhouse'], folder, minutes = 20, most = 4, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', base = '/apply', dial, note = () => {}, now = Date.now }) {
-  const ways = new Map(), byAddress = limiter(300, now), byStranger = limiter(20, now), byPerson = limiter(120, now);
+  const ways = new Map(), pending = new Set(), byAddress = limiter(300, now), byStranger = limiter(20, now), byPerson = limiter(120, now);
   const inside = (method, at, { headers = {}, body } = {}) => new Promise((done, no) => { const to = http.request({ socketPath: runner, path: at, method, headers: { ...headers, 'x-door': secret, ...(body ? { 'content-length': body.length, 'content-type': 'application/json' } : {}) } }, done); to.on('error', no); to.setTimeout(60000, () => to.destroy(new Error('slow'))); to.end(body); });
   const text = async (reply) => { const all = []; for await (const part of reply) all.push(part); return Buffer.concat(all); };
   const read = async (request, limit) => { const all = []; let size = 0; for await (const part of request) { if ((size += part.length) > limit) throw Object.assign(new Error('size'), { status: 413 }); all.push(part); } return Buffer.concat(all); };
 
   // the way to this one job. A second press gives the same way more time, never another address
-  async function open(id, person, link) {
+  // file: they pressed Send. Then the place for files opens too, through a new gate
+  async function open(id, person, link, file = false) {
     if (!real) return null;
     const job = jobOf(link);
     if (!job || !systems.includes(job.system)) return null;
     const until = now() + minutes * 60000, was = ways.get(id);
-    if (was?.gate.open) { if (was.person !== person || was.job.path !== job.path) return null; was.gate.extend(until); return was; }
+    if (was?.gate.open) { if (was.person !== person || was.job.path !== job.path) return null; if (was.file || !file) { was.since = now(); was.gate.extend(until); return was; } was.gate.close(); ways.delete(id); }
     if ([...ways.values()].filter(({ gate }) => gate.open).length >= most) return null;
     const socket = randomBytes(8).toString('hex') + '.sock';
-    const gate = await openGate({ hosts: hostsOf(job.system), until, listen: ports ? 0 : path.join(folder, socket), dial, now, note: (seen) => note({ closed: job.system, names: seen }) });
-    const one = { person, job, socket, gate, since: now() }; ways.set(id, one); note({ opened: job.system, minutes });
+    const gate = await openGate({ hosts: hostsOf(job.system, file), until, listen: ports ? 0 : path.join(folder, socket), dial, now, note: (seen) => note({ closed: job.system, names: seen }) });
+    const one = { person, job, socket, gate, file, since: now() }; ways.set(id, one); note({ opened: job.system, minutes });
     return one;
   }
-  const told = (one) => one ? { 'x-way': JSON.stringify({ ...(one.gate.port ? { port: one.gate.port } : { socket: one.socket }), until: one.gate.until, system: one.job.system, path: one.job.path }) } : {};
+  const told = (one) => one ? { 'x-way': JSON.stringify({ ...(one.gate.port ? { port: one.gate.port } : { socket: one.socket }), until: one.gate.until, system: one.job.system, path: one.job.path, file: one.file }) } : {};
   // nobody works on that job any more: its way closes at once, not after its minutes
   const watch = setInterval(async () => {
     for (const [id, one] of ways) if (!one.gate.open) ways.delete(id);
     if (!ways.size) return;
     let going; try { going = JSON.parse(await text(await inside('GET', '/going'))).ids; } catch (_) { return; }
-    for (const [id, one] of ways) if (now() - one.since > 15000 && !going.includes(id)) { one.gate.close(); ways.delete(id); }
+    for (const [id, one] of ways) if (now() - one.since > 15000 && !going.includes(id)) { one.gate.close(); if (ways.get(id) === one) ways.delete(id); }
   }, 3000); watch.unref();
 
   const server = http.createServer({ requestTimeout: 60000, headersTimeout: 10000, maxHeaderSize: 16384 }, async (request, response) => {
@@ -105,17 +106,22 @@ export function door({ who, runner, secret, real = false, systems = ['greenhouse
         const refuse = (reason) => say(200, { ok: false, jobs: [], refused: [{ id: String(raw?.id || ''), reason }] }), job = jobOf(raw?.url);
         if (!UUID.test(raw?.id || '')) return no(400, 'fields');
         if (!job || !systems.includes(job.system)) return refuse('site');
-        if (ways.has(raw.id)) return refuse('busy');   // the same press from a second device, or somebody else's number
-        const one = await open(raw.id, me.id, raw.url);
-        if (real && !one) return refuse('server-off');
-        const reply = await inside(method, where, { headers: { ...headers, ...told(one) }, body }), value = JSON.parse(await text(reply));
-        if (!value.ok && one) { one.gate.close(); ways.delete(raw.id); }
-        return say(reply.statusCode, value);
+        if (ways.has(raw.id) || pending.has(raw.id)) return refuse('busy');   // the same press from a second device, or somebody else's number
+        pending.add(raw.id);   // two presses in the same moment: the second one waits for nothing and opens nothing
+        let one = null, taken = false;
+        try {
+          one = await open(raw.id, me.id, raw.url);
+          if (real && !one) return refuse('server-off');
+          const reply = await inside(method, where, { headers: { ...headers, ...told(one) }, body }), value = JSON.parse(await text(reply));
+          taken = value.ok === true;
+          return say(reply.statusCode, value);
+        } finally { pending.delete(raw.id); if (one && !taken) { one.gate.close(); if (ways.get(raw.id) === one) ways.delete(raw.id); } }
       }
       if (part === 'send' || part === 'live') {
         const reply = await inside('GET', `/jobs/${id}`, { headers }), value = JSON.parse(await text(reply));
         if (reply.statusCode !== 200) return no(404, 'closed');
-        const one = await open(id, me.id, value.link);
+        if (pending.has(id)) return no(200, 'busy');
+        pending.add(id); let one; try { one = await open(id, me.id, value.link, part === 'send' || value.card?.fileOut > 0); } finally { pending.delete(id); }
         if (real && !one) return no(200, 'server-off');
         return await pass(await inside(method, where, { headers: { ...headers, ...told(one) }, body }), (answer) => answer.key ? { ok: true, url: `${self}${base}/live#${answer.key}` } : answer);
       }

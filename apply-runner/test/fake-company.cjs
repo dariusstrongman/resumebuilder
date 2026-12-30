@@ -48,7 +48,7 @@ async function start() {
     if (url.hostname === 'way-out.invalid') return say('fake company server');
     if (url.hostname.endsWith('amazonaws.com')) { if (request.method === 'POST') company.uploads.push({ at: Date.now(), size: body.length }); return say('', 204, { 'Access-Control-Allow-Origin': '*' }); }   // where Greenhouse's form takes a file the moment it is attached
     if (url.pathname === '/robots.txt') return company.robots ? say(company.robots, 200, { 'Content-Type': 'text/plain' }) : say('', 404);
-    if (url.hostname.endsWith('hcaptcha.com')) return say('<button style="font:16px Arial;padding:18px" onclick="parent.postMessage(\'person\', \'*\')">I am a person</button>');
+    if (/(hcaptcha\.com|recaptcha\.net)$/.test(url.hostname)) return say('<button style="font:16px Arial;padding:18px" onclick="parent.postMessage(\'person\', \'*\')">I am a person</button>');
     if (url.pathname === '/favicon.ico') return say('', 404);
     const copy = company.copy?.(url);   // the rebuilt forms of every system, for sample.mjs
     if (copy) return say(copy);

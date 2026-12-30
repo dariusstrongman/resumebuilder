@@ -24,13 +24,15 @@ export function jobOf(link) {
   for (const [system, { job }] of Object.entries(SYSTEMS)) { const hit = plain.match(job); if (hit) return { system, path: hit[1], link: plain }; }
   return null;
 }
-export const hostsOf = (system) => Object.hasOwn(SYSTEMS, system) ? SYSTEMS[system].hosts : [];
+// file: only from their Send on. Before it the place for files is no name of this form
+const FILES = /\.amazonaws\.com$/;
+export const hostsOf = (system, file = false) => Object.hasOwn(SYSTEMS, system) ? SYSTEMS[system].hosts.filter((host) => file || !FILES.test(host)) : [];
 // one request of the page. main: it is the page itself that goes somewhere. Then only this job's own pages count
-export function mayGo({ system, path }, link, main = false) {
+export function mayGo({ system, path, file = false }, link, main = false) {
   let url; try { url = new URL(link); } catch (_) { return false; }
   if (/^(data|blob|about):$/.test(url.protocol)) return !main || url.href === 'about:blank';
   const at = SYSTEMS[system];
-  if (!at || !/^(https|wss):$/.test(url.protocol) || url.port || !at.hosts.includes(url.hostname) || at.only[url.hostname] && !at.only[url.hostname].test(url.pathname)) return false;
+  if (!at || !/^(https|wss):$/.test(url.protocol) || url.port || !hostsOf(system, file).includes(url.hostname) || at.only[url.hostname] && !at.only[url.hostname].test(url.pathname)) return false;
   if (!main) return true;
   return at.pages.includes(url.hostname) && (url.pathname === '/robots.txt' || url.pathname.startsWith(path) && at.after.test(url.pathname.slice(path.length)));
 }

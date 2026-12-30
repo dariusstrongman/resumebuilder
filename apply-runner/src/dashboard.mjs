@@ -18,6 +18,7 @@ const KIND = { tick: 'tick', pick: 'choice', sign: 'sign' }, STATE = { waiting: 
 export function dashboard({ store, runner, secret, ways = null, systems = ['greenhouse'], limit = 3, site = 'https://www.atshack.com' }) {
   const tickets = new Map(), pass = Buffer.from(secret);
   if (pass.length < 32) throw new Error('The secret between the door and the runner is too short');
+  runner.address ||= 'here';   // a page that waits for its person is marked with where it is open. There is only one place
   const card = ({ row, job }) => {
     const live = !!row.live && row.wait === 'live' || row.step === 'held' && !!row.live, ready = row.wait === 'review' && !row.go;
     const state = ready ? 'check' : row.go !== null && !store.engine.DONE.has(row.step) || row.step === 'SUBMITTING' && !live ? 'sending' : live && row.step !== 'held' ? 'needs you' : store.engine.STATE[row.step] || 'working';
@@ -37,7 +38,7 @@ export function dashboard({ store, runner, secret, ways = null, systems = ['gree
   };
   // on the way or waiting for them. These count for the day too, so that nobody ends with ten cards and a limit of three
   const moving = (person) => store.all("select id from jobs where person = ? and (step in ('queued','opening','filling') or wait != '')", person).length;
-  const way = async (id, raw, link) => { if (ways?.make) return ways.make(id, link); let at; try { at = JSON.parse(raw); } catch (_) { return; } if (ways && at) ways.set(id, at); };
+  const way = async (id, raw, link, file = false) => { if (ways?.make) return ways.make(id, link, file); let at; try { at = JSON.parse(raw); } catch (_) { return; } if (ways && at) ways.set(id, at); };
 
   const server = http.createServer(async (request, response) => {
     const reply = (status, value) => response.writeHead(status, { ...HEAD, 'Content-Type': 'application/json' }).end(JSON.stringify(value));
@@ -98,10 +99,11 @@ export function dashboard({ store, runner, secret, ways = null, systems = ['gree
         if (!raw || said.applications.length !== 1) return reply(400, { ok: false, reason: 'fields' });
         if (today(person) + moving(person) >= limit) return refuse('limit');
         if (store.one(raw.id)) return refuse('busy');
+        const before = ways?.get(raw.id);
         await way(raw.id, request.headers['x-way'], raw.url);
         const { press, ...application } = raw;   // "Apply means send" is not for this door
         const got = await store.add(person, { ...application, answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: withDefaults({ ...kept.facts, ...said.facts }), standing: kept.standing?.on === true });
-        if (!got.ok) { ways?.delete(raw.id); return refuse(got.reason); }
+        if (!got.ok) { if (before) ways.set(raw.id, before); else ways?.delete(raw.id); return refuse(got.reason); }
         return reply(200, { ok: true, jobs: [card(store.one(got.id, person))], refused: [] });
       }
       const held = store.one(id, person);
@@ -132,7 +134,7 @@ export function dashboard({ store, runner, secret, ways = null, systems = ['gree
       if (method === 'POST' && part === 'send') {
         const said = await body(request, 300000), { agreements, said: given = [], vows = [] } = store.cardOf(held), before = new Map(vows);
         if (today(person) >= limit) return reply(200, { ok: false, reason: 'daily', job: card(held) });
-        await way(id, request.headers['x-way'], held.job.site.form);
+        await way(id, request.headers['x-way'], held.job.site.form, true);
         const yes = store.kept(person).standing?.on === true, agreed = agreements.map((each, i) => said.agreed?.[i] ?? before.get(i) ?? (each.standing && yes ? true : undefined));
         const sent = await store.send(person, id, { seal: said.seen, answers: { ...Object.fromEntries(given), ...said.answers }, agreed });
         return reply(200, sent.ok ? { ok: true } : { ok: false, reason: sent.reason, job: card(store.one(id, person)) });
