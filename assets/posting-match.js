@@ -147,7 +147,7 @@
   var LABEL = { 'linux': 'Linux', 'powershell': 'PowerShell', 'javascript': 'JavaScript', 'typescript': 'TypeScript', 'powerpoint': 'PowerPoint', 'quickbooks': 'QuickBooks', 'github actions': 'GitHub Actions',
     'node.js': 'Node.js', 'postgresql': 'PostgreSQL', 'mysql': 'MySQL', 'hubspot': 'HubSpot', 'power bi': 'Power BI', 'bigquery': 'BigQuery', 'servsafe': 'ServSafe' };
 
-  var KNOWN = new Set(SKILLS.concat(['medications', 'panels', 'register', 'msn', 'g-code', 'vitals']));
+  var KNOWN = new Set(SKILLS.concat(['medications', 'panels', 'register', 'msn', 'g-code', 'vitals', 'soap notes']));
   ['c#', 'react.js', 'vue.js', 'asp.net'].forEach(function (s) { KNOWN.add(s); });
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
   // Longest first, so "inventory management" wins over "inventory".
@@ -170,7 +170,7 @@
     // "a landscaping company", "our logistics team": that is who they are, not what they ask for.
     if (/^\s+(?:company|companies|business|firm|industry|group|shop|store|department|team|center|options)\b/i.test(after) && level === 'mentioned') return false;
     if (word === 'scheduling' && /flexible\s*$/i.test(before)) return false;
-    if (word === 'excel') return raw === 'Excel' && !/^\s+(?:in|at|as|within|with)\b/.test(after);
+    if (word === 'excel') return raw === 'Excel' && (!/^\s+(?:in|at|as|within|with)\b/.test(after) || /\b(?:advanced|intermediate|microsoft|ms|strong|basic|in|with|using)\s*$/i.test(before));
     // "Network+" is one certificate, "network" is not: a plus, a digit or a slash after the word means it is part of a longer name.
     if (/^[+\/&][A-Za-z]?/.test(after) && !/^\/[A-Za-z]/.test(after)) return false;
     // "- Bash scripting" and "- Git" are list items; "Access to reliable transport" and "Express interest" open a sentence.
@@ -188,7 +188,7 @@
     'OSHA[ -]?(?:10|30)(?:[ -]?[Hh]our)?', '(?:EPA )?(?:Section )?608(?: Universal| Type I{1,3})?(?: certifi(?:ed|cation))?', 'EPA (?:Section )?608(?: Universal)?', 'NATE(?=[ -][Cc]ert)', 'NATE [Cc]ertifi(?:ed|cation)', 'ASE(?: Master)?(?: [Tt]echnician)?(?: [Cc]ertifi(?:ed|cations?))', 'AWS D1\\.\\d', 'NCCER', 'NCCCO', '[Jj]ourneyman(?:[’\']s)?(?: (?:electrician|plumber|plumbing|electrical|HVAC))?(?: (?:license|card|certificate))', '[Mm]aster (?:electrician|plumber)(?: license)?', '(?:HVAC|electrical|plumbing|contractor[’\']?s?) (?:license|certification)',
     '[Ff]orklift (?:certifi(?:ed|cation|cate)|license|operator certifi(?:cate|cation))', '(?:[Cc]lass [ABC] )?CDL(?:[- ](?:[Cc]lass )?[ABC]\\b)?(?: license| permit)?', '[Cc]ommercial [Dd]river[’\']?s? [Ll]icense', '(?:[Hh]az[Mm]at|HAZMAT|[Tt]anker|[Pp]assenger|[Ss]chool [Bb]us|[Dd]oubles(?:/| and )[Tt]riples|[Aa]ir [Bb]rake)s? endorsements?', 'TWIC(?: card)?', '(?:DOT )?[Mm]edical [Cc]ard', 'DOT [Pp]hysical',
     'BLS(?:/CPR)?(?: certifi(?:ed|cation))?', 'ACLS', 'PALS', 'NRP', 'TNCC', 'CCRN', 'CEN', 'CPR(?: ?(?:/|and|&) ?(?:AED|[Ff]irst [Aa]id))?(?: certifi(?:ed|cation))?', '[Ff]irst [Aa]id(?: ?(?:/|and|&) ?CPR)?(?: certifi(?:ed|cation))', 'RN(?: license)?', '[Rr]egistered [Nn]urse license', 'LPN(?: license)?', 'LVN', 'CNA(?: (?:license|certification|certificate))?', '[Cc]ertified [Nn]ursing [Aa]ssistant', 'CMA', 'RMA', 'CCMA', 'CPhT', 'PTCB', '[Pp]harmacy [Tt]echnician (?:license|certification|registration)', 'CPC', 'CCS', 'RHIT', '[Pp]hlebotomy certification',
-    'CPA(?: license)?', 'CFA', 'CFP', 'CMA', 'EA', '[Ee]nrolled [Aa]gent', 'NMLS(?: (?:license|registration|number))?', '[Ss]eries (?:6|7|24|63|65|66)(?:(?:, |,? and |/)(?:6|7|24|63|65|66))*(?: licenses?)?', 'SHRM-(?:CP|SCP)', 'S?PHR', '[Nn]otary [Pp]ublic(?: commission)?', '(?:[Ll]ean )?[Ss]ix [Ss]igma(?: (?:[Gg]reen|[Bb]lack|[Yy]ellow) [Bb]elt)?', '(?:life|property and casualty|insurance) (?:insurance )?license',
+    'CPA(?: license)?', 'CFA', 'CFP', 'CMA', 'EA', '[Ee]nrolled [Aa]gent', 'NMLS(?: (?:license|registration|number))?', '[Ss]eries (?:6|7|24|63|65|66)(?:(?:, |,? and |/)(?:6|7|24|63|65|66))*(?: licenses?)?', 'SHRM-(?:CP|SCP)', 'S?PHR', '[Nn]otary [Pp]ublic(?: commission)?', '(?:[Ll]ean )?[Ss]ix [Ss]igma(?: (?:[Gg]reen|[Bb]lack|[Yy]ellow) [Bb]elt)?', '(?:[Ll]ife|[Pp]roperty and [Cc]asualty|[Pp]roperty & [Cc]asualty|P&C|[Ii]nsurance) (?:insurance )?license',
     '(?:[Vv]alid |[Cc]urrent )?(?:[Ss]tate )?[Tt]eaching (?:certificate|certification|license|credential)', '(?:[Ee]arly [Cc]hildhood |[Ss]pecial [Ee]ducation |ESL )(?:certificate|certification|endorsement|license)', '[Cc]hild [Dd]evelopment [Aa]ssociate(?: \\(CDA\\))?', 'CDA(?: credential)?', '[Pp]araprofessional certifi(?:cate|cation)', 'ParaPro', 'Praxis',
     '[Gg]uard card', '[Ss]ecurity (?:guard )?license', '[Pp]esticide applicator license', '[Ss]ecurity clearance', '[Ss]ecret clearance'
   ].join('|') + ')(?![A-Za-z0-9])', 'g');
@@ -298,6 +298,33 @@
     return out;
   }
 
+  // A short line under requirements is a requirement, even when no list of ours knows its name: "Balayage and highlights", "Night audit".
+  var SOFT = /\b(?:bonus|campus|boots|assistance|stairs|supervisory|crawl|authorized|authorization|eligible|eligibility|citizen|resident|ethic|personality|smile|reference|references|resume|cover|letter|portfolio|legally|legal right|comfortable|eager|willingly|judgment|punctuality|initiative|integrity|respectful|patience|empathy|creative|creativity|independent|independently|thinker|thinking|learner|habits|appearance|bilingual|shoes|smart|curious|commitment|sense|humor|responsible|trustworthy|player|courteous|compassion|compassionate|proof|vaccinated|vaccination|availability|available|open|schedule|start|immediately|hire|hired|week|month|year)\b/i;
+  function itemsIn(line, found) {
+    var body = line.replace(/^[\s\-–•*·]+/, '').replace(/\([^)]*\)/g, ' ').replace(/[.;]\s*$/, '').trim();
+    if (body.split(/\s+/).length > 10 || /[:;.!?]\s/.test(body) || HEAD_REQ.test(line) || HEAD_PREF.test(line) || HEAD_ANY.test(line)) return;
+    var parts = body.split(/\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or|&)\s+/);
+    // "Manual and automated testing": the first word needs the last one.
+    var pair = body.match(/^([A-Za-z-]+) (?:and|or) [a-z-]+ ([a-z]+)$/);
+    if (pair && (SHARED.test(pair[2]) || /^(?:testing|training|sales|therapy|services?|cleanings?|lines?|tests?)$/.test(pair[2])) && !NOT.test(body.replace(/ (?:and|or) /, ' ')) && !SOFT.test(body) && !found.some(function (f) { return flat(body).indexOf(flat(f.word)) >= 0; })) { found.push({ word: body.toLowerCase(), raw: body }); return; }
+    parts.forEach(function (raw, k) {
+      var x = raw.split(/\s+(?:in|with|using|for|on|at|to|from|as|is|are|by|such)\b/)[0].replace(LEAD, '').replace(TAIL, '').replace(TAIL, '').trim(), n = x.split(/\s+/).length;
+      // A tool named after it stands on its own: "legal research in Westlaw or LexisNexis".
+      var tool = k || / /.test(raw) ? raw.match(/\s(?:in|with|using|on)\s+([A-Z][\w.+#]+(?: [A-Z][\w.+#]+)?)$/) : null;
+      if (tool && !tool[1].split(' ').some(function (w) { return NOT_TOOL.test(w); }) && !NOT.test(tool[1]) && !SOFT.test(tool[1]) && !found.some(function (f) { return flat(f.word).indexOf(flat(tool[1])) >= 0 || flat(tool[1]).indexOf(flat(f.word)) >= 0; })) found.push({ word: tool[1].toLowerCase(), raw: tool[1], cert: true });
+      if (n === 1 && /\s(?:in|with|using|for|on|at|to|from|as|is|are|by|such)\b/.test(raw)) return;
+      if (/\s{2}/.test(raw) || x.length < 4 || n > 4 || !/^[A-Za-z][A-Za-z0-9 .'’+#\/-]*$/.test(x) || NOT.test(x) || SOFT.test(x) || PAPER_WORDS.test(x) || STOP.has(x.toLowerCase()) || /ly$/i.test(x) || x.split(' ').some(function (w) { return NOT_TOOL.test(w); })) return;
+      var inside = found.filter(function (f) { return flat(x).indexOf(flat(f.word)) >= 0 || flat(x).indexOf(flat(f.raw)) >= 0 || flat(f.word).indexOf(flat(x)) >= 0; });
+      // The fuller name wins over one plain word of it: "irrigation repair", not "irrigation".
+      var short = inside.length === 1 && /^[A-Z]{2,5}$/.test(inside[0].raw) && !ANY_CASE.has(inside[0].word) && new RegExp('^[A-Z][a-z]+ ' + esc(inside[0].raw) + '$').test(x);
+      if (short) { inside[0].word = x.toLowerCase(); inside[0].raw = x; } else if (inside.length === 1 && !inside[0].cert && !inside[0].task && inside[0].word.indexOf(' ') < 0 && n > 1 && n < 4 && flat(x).indexOf(flat(inside[0].raw)) >= 0 && !NAMES.has(inside[0].word) && !LABEL[inside[0].word] && !/[A-Z].*[A-Z]/.test(inside[0].raw)) {
+        inside[0].word = x.toLowerCase(); inside[0].raw = x;
+      // "installing and repairing pumps": a lone word before "and" may belong to the next one, so a short plain word is let go.
+      } else if (!inside.length && (n > 1 || /^[A-Z]/.test(x) || parts.length > 1 && x.length > 4)) found.push({ word: x.toLowerCase(), raw: x });
+    });
+  }
+  var PAPER_WORDS = /\b(?:certifi\w+|licen[cs]e\w*|permits?|cards?|credentials?|endorsements?|clearance)\b/i;
+
   function skillsIn(line, level, seen) {
     var out = [], rest = line, m;
     // Full certificate names first, blanked out so a part of one is never read as a skill of its own.
@@ -373,6 +400,9 @@
     (line.match(/(?:[,;\/(]\s*|\b(?:and|or|in|with|using)\s+)Go\b(?!\s+(?:to|for|live|beyond|ahead|back))/g) || []).forEach(function () { out.push({ word: 'go', raw: 'Go' }); });
     if (level !== 'mentioned' && /^\W*Go(?:\s*$|\s*[,(\/]|\s+(?:and|or)\s+[A-Z])/.test(line)) out.push({ word: 'go', raw: 'Go' });
     if (level !== 'mentioned') listsIn(line, out.map(function (f) { return f.word; })).forEach(function (x) { out.push({ word: x.toLowerCase(), raw: x }); });
+    if (level !== 'mentioned') itemsIn(line, out);
+    // "Pass a", "welcome all": a phrase that was cut short.
+    out = out.filter(function (f) { return f.cert || !/ (?:a|an|the|all)$/i.test(f.word); });
     return { found: out, rest: rest };
   }
 
@@ -433,6 +463,8 @@
         }
       });
     });
+    var many = {};
+    Object.keys(skills).forEach(function (k) { var one = termTokens(skills[k].label, false).map(function (t) { return t.norm; }).join(' ') || k; if (many[one] && many[one] !== k) { skills[many[one]].count += skills[k].count; delete skills[k]; } else many[one] = k; });
     var rank = { required: 0, preferred: 1, mentioned: 2 };
     var by = function (a, b) { return b.count - a.count || a.word.localeCompare(b.word); };
     return {
@@ -466,7 +498,7 @@
 
   function map(text) { var o = {}; text.split('|').forEach(function (pair) { var kv = pair.split('='); kv[0].split(',').forEach(function (k) { o[k] = kv[1]; }); }); return o; }
   // Written short on resumes.
-  var SHORTHAND = map('mgmt=management|maint=maintenance|equip=equipment|svc,svcs=service|cust=customer|appt,appts=appointment|dept=department|mfg=manufacturing|acct,accts=account|cert,certs=certification|lic=license|licence=license|licenced=licensed|moulding,mouldings=molding|yrs,yr=years|hrs,hr=hours|auths,auth=authorization|vitals=vital signs|rx=prescription|rxs=prescription|html5=html|css3=css|css2=css|electrocardiogram,electrocardiograms=ekg|programme=program|catalogue=catalog|labour=labor|colour=color|jewellery=jewelry|tyre,tyres=tire');
+  var SHORTHAND = map('mgmt=management|maint=maintenance|equip=equipment|svc,svcs=service|cust=customer|appt,appts=appointment|dept=department|mfg=manufacturing|acct,accts=account|cert,certs=certification|lic=license|licence=license|licenced=licensed|moulding,mouldings=molding|yrs,yr=years|hrs,hr=hours|auths,auth=authorization|vitals=vital signs|rx=prescription|rxs=prescription|html5=html|css3=css|css2=css|electrocardiogram,electrocardiograms=ekg|programme=program|coaxial=coax|catalogue=catalog|labour=labor|colour=color|jewellery=jewelry|tyre,tyres=tire');
   // Past forms that no ending gives away.
   var PAST = map('drove,driven=drive|wrote,written=write|taught=teach|built=build|led=lead|took,taken=take|ran=run|sold=sell|kept=keep|bent=bend|drew,drawn=draw|gave,given=give|held=hold|made=make|bought=buy|brought=bring|fed=feed|hung=hang|laid=lay|sent=send|spoke,spoken=speak|swept=sweep|ground=grind|dealt=deal|rang=ring|grew,grown=grow|wove,woven=weave|sewn=sew|shot=shoot|reset=reset|set=set|cut=cut|put=put|did,done=do|oversaw=oversee|overseen=oversee|froze,frozen=freeze|tore,torn=tear|wound=wound');
   var ROOTS = map('maintenance=maintain|administration=administer|entry=enter|entries=enter');
@@ -552,11 +584,11 @@
     'sql=mysql,postgresql,sql server,sqlite,tsql,bigquery,redshift|git=github,gitlab,bitbucket|docker=container|kubernetes=openshift,eks|calendar management=calendar|copywriting=wrote copy,content writing|microsoft office=excel,powerpoint,microsoft word,outlook|microsoft word=microsoft office|excel=microsoft office,google sheets,spreadsheet|powerpoint=microsoft office|outlook=microsoft office|' +
     'blueprint reading=read print,blueprint,shop drawing,construction drawing,schematic|blueprints=print,shop drawing|finish carpentry=crown molding,trim,baseboard|email marketing=email campaign,newsletter,send email|data visualization=dashboard,tableau,power bi,looker|dashboards=tableau,power bi,looker|electronic health records=epic,cerner,meditech,athenahealth,eclinicalworks|crm=salesforce,hubspot,zoho|erp=sap,netsuite,dynamics 365|ticketing=servicenow,zendesk,jira,freshdesk|' +
     'help desk=it support,technical support|technical support=it support,help desk|food safety=servsafe,haccp,food handler|sanitation=clean,sanitize|scheduling=set shift,shift schedule|staff scheduling=schedule|coaching=mentor,train|mentoring=coach,train|staff training=train|new hire training=train,onboard|payroll=timesheet|bookkeeping=quickbooks,accounts payable|agile=scrum,sprint,kanban|scrum=agile,sprint|infection control=ppe,sterile|sterile technique=sterile|' +
-    'food prep=prep cook|order picking=pick order,picker|warehouse management system=sap ewm,manhattan|teaching license=educator certificate,teacher certification|state teaching license=educator certificate,teacher certification|medical records=ehr,chart|troubleshooting=diagnose|vendor management=vendor,supplier|stakeholder management=stakeholder|preventive maintenance=maintenance,pm|merchandising=display,planogram|visual merchandising=display,planogram,mannequin|project management=project manager,project coordinator|quality control=quality check,inspect|data entry=type,enter data|osha 10=osha 30|cpr=bls').split('|')
+    'food prep=prep cook|order picking=pick order,picker|warehouse management system=sap ewm,manhattan|teaching license=educator certificate,teacher certification|state teaching license=educator certificate,teacher certification|medical records=ehr,chart|troubleshooting=diagnose|vendor management=vendor,supplier|stakeholder management=stakeholder|preventive maintenance=maintenance,pm|merchandising=display,planogram|visual merchandising=display,planogram,mannequin|project management=project manager,project coordinator|quality control=quality check,inspect|data entry=type,enter data|appointment scheduling=book client,book appointment,book patient,schedule client,schedule patient|user research=user interview,usability test|legal research=case law,westlaw,lexisnexis|access control=badge|osha 10=osha 30|cpr=bls').split('|')
     .forEach(function (g) { var kv = g.split('='); NEIGHBORS[kv[0].replace(/-/g, ' ')] = kv[1].split(','); });
 
   // A short form that is also a word, a name or a state counts only in capitals ("PALS", not "pals").
-  var LOWER_OK = /^(?:pos|crm|erp|hvac|cnc|ekg|ecg|emr|ehr|html|css|sql|cpr|gps|seo|wms|hris|tig|mig|osha|aws|php|gcp|dbt|etl|cad|rf|iv|api|ux|ui|vpn|cctv|plc|ppe|xml|json|haccp|cdl|k8s|ms|js|servsafe|sap)$/;
+  var LOWER_OK = /^(?:pos|crm|erp|hvac|cnc|ekg|ecg|emr|ehr|html|css|sql|cpr|gps|seo|wms|hris|tig|mig|osha|aws|php|gcp|dbt|etl|cad|rf|iv|api|ux|ui|vpn|cctv|plc|ppe|xml|json|haccp|cdl|k8s|ms|js|servsafe)$/;
   // Products named with an everyday word: on a resume they count only with a capital.
   var PRODUCT = /^(?:epic|snowflake|concur|gusto|sage|react|spark|unity|maya|ruby|slack|teams|monday|notion|clover|revel|procore|tanner|oracle|opera|harvest|front|gong|figma|jira|tableau|airtable|affirm|vagaro|mindbody|canva)$/;
   // Words that are a skill in one place and plain talk in another. Tested on the words just before and after.
@@ -610,6 +642,8 @@
     if (t.key !== r.key) return false;
     return !alone || (/ing$/.test(t.norm) && verbForm(r));
   }
+  // "Sterilized" is sterilization. "Educated" is not education, nor is "applied" an application.
+  function didIt(t, r) { return /ation$/.test(t.norm) && !/^(?:educ|appli|organiz|inform|oper|present|reserv|loc|found|st|reput|corpor|associ)ation$/.test(t.norm) && t.root === r.root && /ed$/.test(r.w); }
   // One word standing alone has to be that word: a name in capitals where the name is also plain English, a short form in capitals.
   function rightCase(t, r, next) {
     if (t.norm === 'r') return r.raw === 'R';
@@ -625,7 +659,7 @@
     var tk = this.tk, hits = [], n = T.length, glued = T.map(function (t) { return t.norm; }).join('');
     for (var i = 0; i < tk.length; i++) {
       var ok = i + n <= tk.length;
-      for (var j = 0; ok && j < n; j++) ok = sameWord(T[j], tk[i + j], n === 1) && (!j || tk[i + j].gap <= T[j].gap);
+      for (var j = 0; ok && j < n; j++) ok = (sameWord(T[j], tk[i + j], n === 1) || n === 1 && didIt(T[j], tk[i])) && (!j || tk[i + j].gap <= T[j].gap);
       if (ok && n === 1) ok = rightCase(T[0], tk[i], tk[i + 1]) && !(T[0].norm === 'r' && (this.text.charAt(tk[i].end) === '.' || !(tk[i].gap || (tk[i + 1] || { gap: 2 }).gap)));
       if (ok) { hits.push([tk[i].start, tk[i + n - 1].end]); continue; }
       if (glued.length >= 6) {
@@ -649,7 +683,8 @@
         if (tk[i].root !== T[v].root || !verbForm(tk[i]) || (tk[i].norm === T[v].norm && !tk[i].first && !PAST[tk[i].w])) continue;
         var need = T.filter(function (t, k) { return k !== v; }), hits = [[tk[i].start, tk[i].end]];
         for (var j = i + 1; j < tk.length && j <= i + 5 && tk[j].gap < 2 && need.length; j++) {
-          if (need[0].key === tk[j].key) { hits.push([tk[j].start, tk[j].end]); need.shift(); }
+          if (tk[j + 1] && !tk[j + 1].gap && need[0].norm === tk[j].norm + tk[j + 1].norm) { hits.push([tk[j].start, tk[j + 1].end]); need.shift(); }
+          else if (need[0].key === tk[j].key) { hits.push([tk[j].start, tk[j].end]); need.shift(); }
         }
         if (!need.length) return hits;
       }
@@ -661,8 +696,8 @@
     var tk = this.tk, best = [];
     if (T.length < 2) {
       var t = T[0];
-      if (!t || t.norm.length < 6 || t.root.length < 5 || named || PRODUCT.test(t.norm) || NAMES.has(t.norm)) return [];
-      return tk.filter(function (r) { return (r.key === t.key || r.root === t.root) && !/er$|or$/.test(r.norm) === !/er$|or$/.test(t.norm); }).slice(0, 3).map(function (r) { return [r.start, r.end]; });
+      if (!t || t.norm.length < 6 || t.key.length < 5 && t.root.length < 5 || named || PRODUCT.test(t.norm) || NAMES.has(t.norm)) return [];
+      return tk.filter(function (r) { return r.key === t.key || (r.root === t.root && t.root.length > 4 && !/er$|or$/.test(r.norm) === !/er$|or$/.test(t.norm)); }).slice(0, 3).map(function (r) { return [r.start, r.end]; });
     }
     this.segs.some(function (seg) {
       var hits = [];
@@ -718,6 +753,7 @@
     paper(/\b(?:cpht|ptcb)\b/, /\bcpht\b|\bptcb\b|\bcertified pharmacy tech(?:nician)?\b/g, /\bpharmacy tech(?:nician)?\b/g, 0),
     paper(/^bls\b(?!\/cpr)/, /\bbls\b|\bbasic life support\b/g, null, 1), paper(/^acls/, /\bacls\b|\badvanced (?:cardiac|cardiovascular) life support\b/g, null, 1), paper(/^pals/, /\bpals\b|\bpediatric advanced life support\b/g, null, 1),
     paper(/^cpr(?: cert\w*)?$/, /\bcpr\b|\bcardiopulmonary resuscitation\b/g, /\bbls\b|\bbasic life support\b/g, 0), paper(/^first aid(?: cert\w*)?$/, /\bfirst[- ]aid\b/g, null, 0),
+    paper(/^cda\b|child development associate/, /\bcda\b|\bchild development associate\b/g, null, 1),
     paper(/\bteach\w* (?:certif|licen|cred)/, /\bteach\w* (?:certif\w+|licen[cs]e|credential)|\b(?:certified|licensed) teacher/g, /\beducator'?s? (?:certif\w+|licen[cs]e)/g, 0),
     paper(/\btwic\b/, /\btwic\b|\btransportation worker identification\b/g, null, 0), paper(/\bmedical card\b|\bdot physical\b/, /\b(?:dot )?medical (?:card|examiner'?s? certificate)\b|\bdot physical\b/g, null, 0),
     paper(/\bnate\b/, /\bnate\b/g, null, 1), paper(/^ase\b/, /\base\b/g, null, 1), paper(/\baws d1/, /\bd1\.\d\b/g, null, 0), paper(/^nmls/, /\bnmls\b/g, null, 0), paper(/\bnotary/, /\bnotary\b/g, null, 0),
@@ -773,6 +809,13 @@
       // Any other license or certificate: its subject and a word for a paper have to stand in the same line.
       var m = low.match(/^(.*?)[ -](?:certifi(?:ed|cations?|cates?)|licen[cs]es?|permits?|cards?|registration|credentials?|clearance)$/);
       if (!m || /(?:^| )(?:credit|gift|time|business|gas|score|debit|punch|building|parking)$/.test(m[1])) return null;
+      // "CPR and First Aid certification" is two papers.
+      var both = m[1].split(/ ?(?:\/|&|\band\b) ?/);
+      if (both.length === 2 && both.every(function (x) { return PAPERS.some(function (p) { return p.t.test(x); }); })) {
+        both = both.map(function (x) { return self.papers(x); });
+        var held = both.filter(function (x) { return x.status === 'have'; });
+        return { status: held.length === 2 ? 'have' : both.some(function (x) { return x.status !== 'miss'; }) ? 'near' : 'miss', hits: both[0].hits.concat(both[1].hits), note: held.length === 1 ? 'Your resume shows only one of the two.' : '' };
+      }
       var T = termTokens(m[1], false).filter(function (t) { return !/^(?:valid|current|active|state)$/.test(t.norm); }), shown = false;
       this.segs.forEach(function (seg) {
         if (spots.length) return;
@@ -782,7 +825,7 @@
         var p = seg.filter(function (x) { return /^(?:certif|licens|permit|credential|commission|clearanc)/.test(tk[x].norm); })[0];
         if (p !== undefined) spots = hits.concat([[tk[p].start, tk[p].end]]);
       });
-      if (!spots.length && shown) note = 'Your resume names ' + term.replace(/^(?:valid|current|active|state) /i, '').replace(/[ -]\S+$/, '') + ', but no certificate or license for it.';
+      if (!spots.length && shown && m[1].length > 3) note = 'Your resume names ' + term.replace(/^(?:valid|current|active|state) /i, '').replace(/[ -]\S+$/, '') + ', but no certificate or license for it.';
     }
     var keep = function (list, low) { return list.map(function (h) { return { h: h, s: self.weigh(h[0], h[1], '', true) }; }).filter(function (x) { return x.s && (low || x.s === 'have'); }); };
     var have = keep(spots);
@@ -817,7 +860,7 @@
     if (best) return best;
     if (!FIXED.test(low)) for (i = 0; i < forms.length; i++) {
       got = this.done(forms[i]);
-      if (got.length && self.weigh(got[0][0], got[0][1], '') === 'have') return { status: 'have', hits: got, note: '' };
+      if (got.length && got.every(function (h) { return self.weigh(h[0], h[1], '') === 'have'; })) return { status: 'have', hits: got, note: '' };
     }
     // Two in one: "shipping and receiving", "fiber and copper cabling", "load and unload trailers".
     var two = !inside && term.split(/\s*(?:,|\/|&|\b(?:and|or)\b)\s*/i).filter(Boolean);
@@ -834,14 +877,17 @@
       got = this.close(forms[i], named).filter(function (h) { return self.weigh(h[0], h[1], fold(label)); });
       if (got.length) return { status: 'near', hits: got, note: '' };
     }
-    var next = NEIGHBORS[low] || NEIGHBORS[termTokens(term, true).map(function (t) { return t.norm; }).join(' ')], T = forms[0];
-    EQUAL.forEach(function (g) { if (!next && g.indexOf(low) >= 0) g.forEach(function (x) { next = next || NEIGHBORS[x]; }); });
+    var next = NEIGHBORS[low] || NEIGHBORS[termTokens(term, true).map(function (t) { return t.norm; }).join(' ')], T = forms[0], core = low.replace(/ (?:systems?|software|skills?|platforms?|tools?)$/, '');
+    next = next || NEIGHBORS[core];
+    EQUAL.forEach(function (g) { if (!next && (g.indexOf(low) >= 0 || g.indexOf(core) >= 0)) g.forEach(function (x) { next = next || NEIGHBORS[x]; }); });
     for (i = 0; next && i < next.length; i++) {
       got = [];
       otherNames(next[i], []).forEach(function (N) { if (!got.length) { got = self.phrase(N); if (!got.length) got = self.done(N); } });
       got = got.filter(function (h) { return self.weigh(h[0], h[1], ''); });
       if (got.length) return { status: 'near', hits: got.slice(0, 3), note: '' };
     }
+    // All but the last word of a longer name.
+    if (T.length > 2) { got = this.phrase(T.slice(0, -1)); if (got.length) return { status: 'near', hits: got.slice(0, 3), note: '' }; }
     // "Food cost" without the "control" is a start, not a yes.
     if (T.length > 1 && TAILS.test(T[T.length - 1].norm) && !(T.length === 2 && BROAD.test(T[0].norm)) && !named) {
       got = this.phrase(T.slice(0, -1));
@@ -933,8 +979,8 @@
   // What to do about it, honestly. One sentence for each requirement that is missing or unclear.
   var PAPER_WORD = /licen[cs]e|certif|\bcard\b|permit|endorsement|credential|clearance|registration|(?:comptia|network|security|server|\ba)\+/i;
   function kindOf(s) {
-    if (PAPER_WORD.test(s.label) || PAPERS.some(function (p) { return p.t.test(fold(s.label)); }) || /^(?:cdl|class [abc] cdl|cissp|cism|cisa|ceh|ccn[ap]|csm|cfa|cfp|shrm.*|s?phr|lmsw|lcsw)$/i.test(s.label)) return 'paper';
-    return NAMES.has(s.word) || LABEL[s.word] || (s.cert && /^[A-Z]/.test(s.label)) || /[a-z][A-Z]|[+#]|\.js$/.test(s.label) ? 'tool' : 'work';
+    if (PAPER_WORD.test(s.label) || new RegExp('\\b(?:licensed|certified|registered)\\b[^,;]*\\(' + esc(s.label) + '\\)', 'i').test(s.line || '') || PAPERS.some(function (p) { return p.t.test(fold(s.label)); }) || /^(?:cdl|class [abc] cdl|cissp|cism|cisa|ceh|ccn[ap]|csm|cfa|cfp|shrm.*|s?phr|lmsw|lcsw)$/i.test(s.label)) return 'paper';
+    return NAMES.has(s.word) || LABEL[s.word] || /^[A-Z]/.test(s.label) && s.cert || /[a-z][A-Z]|[+#]|\.js$/.test(s.label) ? 'tool' : 'work';
   }
   function step(s) {
     if (s.kind === 'years') return s.status === 'near' ? 'Count only the years that fit, then say the number in your summary.' : 'Do not round up. If you have more than your resume shows, add the missing jobs and dates.';

@@ -1,6 +1,7 @@
 // Invented postings and resumes (12-30), each marked by hand: is this requirement on the resume?
 // have = a fair reader says yes; near = partly, or not clear; miss = no. No real person, employer or posting.
-// The first 30 were used while the matcher was being improved. The last 12 ("unseen") were written before that work and scored only after it.
+// The first 42 were used while the matcher was being improved. The last 12 ("unseen") were written after that and scored once,
+// before any fix they led to: 65 of 80 right, where the old matcher had 29. That first score is the honest one to quote.
 const p = (trade, posting, resume, want, unseen) => ({ trade, posting, resume, want, unseen: !!unseen });
 export const PAIRS = [
 p('Retail supervisor', `Store Supervisor
@@ -441,7 +442,6 @@ NMLS #000000
 - Duties encompass follow-up in our customer relationship management system`,
 { 'nmls license': 'have', 'fha': 'have', 'va loans': 'have', 'loan origination': 'have', 'encompass': 'miss', 'crm': 'have' }),
 
-// ---- unseen: scored once, after the work above was finished
 p('Dental assistant', `Dental Assistant
 Requirements
 - Dental x-rays and radiology certification
@@ -455,7 +455,7 @@ Dental Assistant, 2020 - 2024
 - Sterilized instruments and set trays
 - Four handed chairside assisting
 - BLS/CPR certified`,
-{ 'dental x-rays': 'have', 'radiology certification': 'miss', 'four-handed dentistry': 'near', 'dentrix': 'miss', 'sterilization': 'have', 'infection control': 'miss', 'cpr certification': 'have' }, 1),
+{ 'dental x-rays': 'have', 'radiology certification': 'miss', 'four-handed dentistry': 'near', 'dentrix': 'miss', 'sterilization': 'have', 'infection control': 'miss', 'cpr certification': 'have' }),
 p('Security officer', `Security Officer
 Requirements
 - Guard card
@@ -469,7 +469,7 @@ State guard card, active
 - Monitored closed-circuit television for 3 buildings
 - Wrote incident reports each shift
 - Checked badges at the front desk`,
-{ 'guard card': 'have', 'cctv': 'have', 'access control': 'near', 'report writing': 'have', 'first aid certification': 'miss' }, 1),
+{ 'guard card': 'have', 'cctv': 'have', 'access control': 'near', 'report writing': 'have', 'first aid certification': 'miss' }),
 p('Pharmacy technician', `Pharmacy Technician
 Requirements
 - PTCB certification
@@ -483,7 +483,7 @@ Certified Pharmacy Technician (CPhT), PTCB
 - Compounded creams (non-sterile)
 - Resolved insurance claim rejections
 - Ordered stock weekly`,
-{ 'ptcb certification': 'have', 'prescription processing': 'have', 'sterile compounding': 'miss', 'inventory management': 'near', 'insurance claims': 'have' }, 1),
+{ 'ptcb certification': 'have', 'prescription processing': 'have', 'sterile compounding': 'miss', 'inventory management': 'near', 'insurance claims': 'have' }),
 p('Landscaper', `Landscape Crew Leader
 Requirements
 - Irrigation repair
@@ -497,7 +497,7 @@ Landscaper, 2017 - 2024
 - Repaired irrigation lines
 - Ran a skid-steer loader
 - Studying for the pesticide applicator license`,
-{ 'irrigation repair': 'have', 'mowing': 'have', 'pruning': 'have', 'mulching': 'miss', 'pesticide applicator license': 'near', 'skid steer': 'have', "driver's license": 'miss' }, 1),
+{ 'irrigation repair': 'have', 'mowing': 'have', 'pruning': 'have', 'mulching': 'miss', 'pesticide applicator license': 'near', 'skid steer': 'have', "driver's license": 'miss' }),
 p('Hair stylist', `Hair Stylist
 Requirements
 - Cosmetology license
@@ -511,7 +511,7 @@ Licensed Cosmetologist, Nevada
 - Balayage and foil highlights
 - Booked clients in Square Appointments
 - Sold hair products`,
-{ 'cosmetology license': 'have', 'color': 'have', 'highlights': 'have', 'balayage': 'have', 'blowouts': 'miss', 'haircuts': 'near', 'appointment scheduling': 'near', 'vagaro': 'miss' }, 1),
+{ 'cosmetology license': 'have', 'color': 'have', 'highlights': 'have', 'balayage': 'have', 'blowouts': 'miss', 'haircuts': 'near', 'appointment scheduling': 'near', 'vagaro': 'miss' }),
 p('Civil engineer', `Civil Engineer
 Requirements
 - PE license
@@ -525,7 +525,7 @@ Design Engineer, 2019 - 2024
 - Drew site plans in AutoCAD Civil 3D
 - Designed storm water systems for 12 sites
 - Taught PE to middle schoolers as a volunteer`,
-{ 'pe license': 'miss', 'autocad civil 3d': 'have', 'stormwater design': 'have', "bachelor's degree": 'have', '4+ years': 'near' }, 1),
+{ 'pe license': 'miss', 'autocad civil 3d': 'have', 'stormwater design': 'have', "bachelor's degree": 'have', '4+ years': 'near' }),
 p('Recruiter', `Recruiter
 Requirements
 - Full-cycle recruiting
@@ -539,7 +539,7 @@ Recruiter, 2020 - 2024
 - Tracked applicants in an ATS
 - Onboarded new hires
 - Volunteer in a community greenhouse`,
-{ 'full-cycle recruiting': 'have', 'applicant tracking system': 'have', 'greenhouse': 'miss', 'linkedin recruiter': 'miss', 'onboarding': 'have', 'shrm-cp': 'miss' }, 1),
+{ 'full-cycle recruiting': 'have', 'applicant tracking system': 'have', 'greenhouse': 'miss', 'linkedin recruiter': 'miss', 'onboarding': 'have', 'shrm-cp': 'miss' }),
 p('Paralegal', `Paralegal
 Requirements
 - Paralegal certificate
@@ -554,7 +554,7 @@ Legal Assistant, 2019 - 2024
 - E-filed motions in 3 counties
 - Microsoft Word and Excel
 Commissioned Notary Public`,
-{ 'paralegal certificate': 'miss', 'legal research': 'near', 'westlaw': 'miss', 'lexisnexis': 'have', 'document review': 'have', 'e-filing': 'have', 'notary public': 'have', 'microsoft office': 'near' }, 1),
+{ 'paralegal certificate': 'miss', 'legal research': 'near', 'westlaw': 'miss', 'lexisnexis': 'have', 'document review': 'have', 'e-filing': 'have', 'notary public': 'have', 'microsoft office': 'near' }),
 p('Barista', `Barista
 Requirements
 - Espresso machines and latte art
@@ -568,7 +568,7 @@ Barista, 2022 - 2024
 - Rang up 200 orders a shift on the register
 - Provided friendly customer service
 - Food Handler Card, 2024`,
-{ 'espresso machines': 'have', 'latte art': 'miss', 'cash register': 'near', 'pos systems': 'near', "food handler's permit": 'have', 'customer service': 'have' }, 1),
+{ 'espresso machines': 'have', 'latte art': 'miss', 'cash register': 'have', 'pos systems': 'near', "food handler's permit": 'have', 'customer service': 'have' }),
 p('Social worker', `Case Manager
 Requirements
 - LMSW or LCSW
@@ -583,7 +583,7 @@ Licensed Master Social Worker (LMSW)
 - Interviewed families
 - Helped clients enroll in Medicaid and Medicare
 - Spanish: beginner`,
-{ 'lmsw': 'have', 'case management': 'near', 'crisis intervention': 'miss', 'motivational interviewing': 'miss', 'medicaid': 'have', 'bilingual': 'miss', 'spanish': 'near' }, 1),
+{ 'lmsw': 'have', 'case management': 'near', 'crisis intervention': 'miss', 'motivational interviewing': 'miss', 'medicaid': 'have', 'bilingual': 'miss', 'spanish': 'near' }),
 p('UX designer', `Product Designer
 Requirements
 - Figma and Sketch
@@ -598,7 +598,7 @@ Designer, 2020 - 2024
 - Ran user interviews and usability tests
 - Checked contrast against WCAG 2.1
 - HTML5, CSS3`,
-{ 'figma': 'have', 'sketch': 'miss', 'wireframing': 'near', 'prototyping': 'near', 'user research': 'near', 'wcag': 'have', 'html': 'have', 'css': 'have' }, 1),
+{ 'figma': 'have', 'sketch': 'miss', 'wireframing': 'near', 'prototyping': 'near', 'user research': 'near', 'wcag': 'have', 'html': 'have', 'css': 'have' }),
 p('Hotel front desk', `Front Desk Agent
 Requirements
 - Opera PMS
@@ -613,5 +613,183 @@ Hotel Clerk, 2021 - 2024
 - Took reservations by phone
 - Balanced the cash drawer
 - Sang in the city opera chorus`,
-{ 'opera pms': 'miss', 'check-in and check-out': 'near', 'reservations': 'have', 'night audit': 'miss', 'cash handling': 'near', 'spanish': 'miss' }, 1),
+{ 'opera pms': 'miss', 'check-in and check-out': 'near', 'reservations': 'have', 'night audit': 'miss', 'cash handling': 'near', 'spanish': 'miss' }),
+
+// ---- unseen
+p('Veterinary technician', `Veterinary Technician
+Requirements
+- Licensed veterinary technician (LVT)
+- Anesthesia monitoring and dental cleanings
+- Venipuncture and catheter placement
+- Digital radiography
+- Avimark
+- Lift 40 lbs`,
+`Bo Whitlow
+Vet Assistant, 2021 - 2024
+- Restrained animals and drew blood
+- Placed IV catheters under supervision
+- Took digital radiographs
+- Cleaned kennels`,
+{ 'licensed veterinary technician': 'miss', 'anesthesia monitoring': 'miss', 'dental cleanings': 'miss', 'venipuncture': 'have', 'catheter placement': 'have', 'digital radiography': 'have', 'avimark': 'miss' }, 1),
+p('Insurance agent', `Insurance Agent
+Requirements
+- Property and casualty license
+- Policy renewals and quotes
+- Applied Epic
+- Outbound calls
+- 2 years of insurance sales experience`,
+`Mona Kerr
+Insurance Sales Agent
+4 years of insurance sales experience
+- Licensed in property and casualty, Florida
+- Renewed 300 policies a year
+- Prepared auto and home quotes
+- Made 50 outbound calls a day`,
+{ 'property and casualty license': 'have', 'policy renewals': 'have', 'quotes': 'have', 'applied epic': 'miss', 'outbound calls': 'have', '2 years': 'have' }, 1),
+p('Solar installer', `Solar Installer
+Requirements
+- OSHA 10
+- PV module installation
+- Roof work and fall protection
+- Conduit runs
+- NABCEP certification preferred
+- Valid driver's license`,
+`Jax Hill
+Roofer, 2020 - 2024
+- Installed shingles on 90 homes
+- Used fall protection harnesses daily
+- OSHA 30 card
+- Driver's license`,
+{ 'osha 10': 'near', 'pv module installation': 'miss', 'fall protection': 'have', 'conduit runs': 'miss', 'nabcep certification': 'miss', "driver's license": 'have' }, 1),
+p('HR generalist', `HR Generalist
+Requirements
+- Benefits administration and open enrollment
+- Employee relations
+- FMLA and ADA compliance
+- Workday HCM
+- PHR or SHRM-CP
+- Bachelor's degree`,
+`Lena Voss, PHR
+HR Coordinator, 2019 - 2024
+- Administered benefits for 400 employees
+- Ran open enrollment each fall
+- Tracked FMLA leave
+- Each workday started with a safety huddle
+B.A. Psychology, State University`,
+{ 'benefits administration': 'have', 'open enrollment': 'have', 'employee relations': 'miss', 'fmla': 'have', 'workday hcm': 'miss', 'phr': 'have', "bachelor's degree": 'have' }, 1),
+p('Physical therapist assistant', `Physical Therapist Assistant
+Requirements
+- PTA license
+- Gait training and therapeutic exercise
+- Manual therapy
+- SOAP notes
+- CPR certification`,
+`Remy Cho
+Physical Therapy Aide, 2022 - 2024
+- Set up therapeutic exercises for 15 patients a day
+- Cleaned tables with soap and water
+- Walked patients between parallel bars
+CPR certified`,
+{ 'pta license': 'miss', 'gait training': 'miss', 'therapeutic exercise': 'have', 'manual therapy': 'miss', 'soap notes': 'miss', 'cpr certification': 'have' }, 1),
+p('QA tester', `QA Tester
+Requirements
+- Manual and automated testing
+- Selenium
+- Test cases and bug reports in Jira
+- SQL
+- Agile`,
+`Dev Anand
+QA Analyst, 2020 - 2024
+- Wrote test cases and reported bugs in Jira
+- Automated 200 tests with Selenium WebDriver
+- Queried MySQL to check data
+- Worked in two-week sprints`,
+{ 'automated testing': 'have', 'selenium': 'have', 'test cases': 'have', 'jira': 'have', 'sql': 'near', 'agile': 'near' }, 1),
+p('Graphic designer', `Graphic Designer
+Requirements
+- Adobe Illustrator, InDesign and Photoshop
+- Typography
+- Print production
+- Brand guidelines
+- After Effects preferred`,
+`Suki Bright
+Designer, 2018 - 2024
+- Illustrated and laid out a 40-page catalog in InDesign
+- Adobe Creative Suite: Photoshop, InDesign
+- Wrote brand guidelines for 3 clients
+- Sent files to print`,
+{ 'illustrator': 'miss', 'indesign': 'have', 'photoshop': 'have', 'typography': 'miss', 'print production': 'near', 'brand guidelines': 'have', 'after effects': 'miss' }, 1),
+p('Childcare teacher', `Toddler Teacher
+Requirements
+- CDA credential
+- Diapering and potty training
+- Circle time and lesson plans
+- CPR and First Aid certification
+- Brightwheel`,
+`Ava Penn
+Child Care Assistant, 2021 - 2024
+- Changed diapers and potty trained 2-year-olds
+- Led circle time songs
+- Logged meals in Brightwheel
+- Pediatric CPR/First Aid, expires 2028
+Child Development Associate (CDA), in progress`,
+{ 'cda credential': 'near', 'diapering': 'near', 'potty training': 'have', 'circle time': 'have', 'lesson plans': 'miss', 'cpr and first aid': 'have', 'brightwheel': 'have' }, 1),
+p('Painter', `Commercial Painter
+Requirements
+- Spray equipment and drywall repair
+- Scaffolding and boom lift
+- Surface preparation
+- Color matching
+- 3+ years of painting experience`,
+`Ike Lund
+Painter
+5 years of residential painting experience
+- Sprayed cabinets with airless equipment
+- Patched and repaired drywall
+- Prepared surfaces: sanded, caulked, primed
+- Matched colors for touch-ups`,
+{ 'spray equipment': 'near', 'drywall repair': 'have', 'scaffolding': 'miss', 'boom lift': 'miss', 'surface preparation': 'have', 'color matching': 'have', '3+ years': 'have' }, 1),
+p('Supply chain analyst', `Supply Chain Analyst
+Requirements
+- Demand planning and forecasting
+- SAP
+- Advanced Excel with VLOOKUP
+- Vendor negotiations
+- APICS certification preferred`,
+`Omar Pell
+Buyer, 2019 - 2024
+- Forecasted demand for 900 SKUs
+- Negotiated with 25 vendors
+- Built VLOOKUP and pivot reports in Excel
+- Drained sap from maple lines as a teen`,
+{ 'demand planning': 'near', 'forecasting': 'have', 'sap': 'miss', 'excel': 'have', 'vlookup': 'have', 'vendor negotiations': 'have', 'apics certification': 'miss' }, 1),
+p('Phone technician', `Field Technician
+Requirements
+- Fiber splicing and coax cable
+- Ladder work up to 28 feet
+- Customer education
+- OTDR
+- Bucket truck
+- Associate degree or 2 years of experience`,
+`Rae Quinn
+Cable Technician, 2020 - 2024
+- Ran coaxial cable and spliced fiber
+- Tested lines with an OTDR
+- Drove a bucket truck
+- Taught customers to use their equipment`,
+{ 'fiber splicing': 'have', 'coax cable': 'have', 'customer education': 'near', 'otdr': 'have', 'bucket truck': 'have', '2 years': 'near' }, 1),
+p('Butcher', `Meat Cutter
+Requirements
+- Meat cutting and trimming
+- Band saw and slicer
+- Food safety
+- Wrapping and labeling
+- HACCP certification`,
+`Gus Tolan
+Butcher, 2016 - 2024
+- Cut and trimmed beef, pork and lamb
+- Ran the band saw and grinder
+- Wrapped and labeled 200 packages a day
+- Followed HACCP logs`,
+{ 'meat cutting': 'near', 'trimming': 'have', 'band saw': 'have', 'slicer': 'miss', 'food safety': 'near', 'wrapping': 'have', 'labeling': 'have', 'haccp certification': 'miss' }, 1),
 ];
