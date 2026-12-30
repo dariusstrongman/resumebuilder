@@ -1,0 +1,18 @@
+{
+ "id": "it-support-specialist",
+ "name": "Danielle Whitcomb",
+ "resume": "DANIELLE WHITCOMB\nGrand Rapids, MI   (616) 555-0118   danielle.whitcomb@example.com\n\nSummary: Friendly IT person with 2 years help desk experience and 2 years in a college computer lab, looking for an IT support specialist job. People person!\n\nKestrel Managed IT, Grand Rapids MI. Help Desk Technician. August 2024 - Present\n* Answer phones, chat and remote sessions for 31 client companies, around 90 tickets per week in ConnectWise (sign in problems, Outlook, VPN, printers, wifi)\n* 74% of my tickets get solved on first contact. Survey score 4.8/5, 610 surveys in 2026\n* New hires - 140 in 2026. Make the Entra ID account, Microsoft 365 license, groups, MFA, and test the laptop before their first day\n* When people leave I do the offboarding same day, block sign in, end sessions, convert mailbox, log the laptop when it comes back\n* Put 85 Windows 11 laptops into Intune with Autopilot. Setup used to be 2 hours hands on each, now 35 min\n* wrote 18 knowledge base articles, the one about moving MFA to a new phone took those calls from about 25 a month down to 10\n* go on site to set up and test Teams conference rooms (4 client offices)\n\nGrandview Lakes Community College, Grand Rapids MI: Computer Lab Assistant, Sept 2022 - July 2024\n* took care of 64 PCs and 5 printers in 3 rooms, reimaged the PCs between terms\n* helped students with logins, getting files back, Office. about 20 per shift\n\nHarborline Electronics (Wyoming, MI) sales associate at the mobile counter, June 2021 - Aug 2022\n* set up phones and moved data, about 12 customers a shift\n* explained backups and passwords in plain words, lots of people upset about lost photos\n\nEducation: AAS Computer Support, Grandview Lakes Community College, May 2024\n\nCertifications: CompTIA A+ September 2024. Studying for MD-102 (Microsoft Endpoint Administrator Associate), exam booked for Feb 2027\n\nSkills: Windows 11, macOS, iOS, Microsoft 365, Entra ID, Intune, Autopilot, MFA, ConnectWise, remote support, laptop repair, imaging, printers, Wi-Fi, VPN, DNS and DHCP basics, conference rooms, customer service, multitasking, typing 70 wpm\n",
+ "job": "IT Support Specialist\nLakeshore Orthopedic Group, Grand Rapids, MI\n\nSupport 260 staff at 6 clinics. Fix Windows 11, Microsoft 365, printer and Wi-Fi problems in person and by remote session. Create and close accounts in Entra ID, handle MFA resets, enroll laptops in Intune and run onboarding for new hires. Log all work in ServiceNow, keep the knowledge base current and get each conference room ready for meetings.\n1 to 3 years of help desk or desktop support. CompTIA A+ preferred. Travel between clinics.",
+ "terms": [
+  "Windows 11",
+  "Microsoft 365",
+  "Entra ID",
+  "MFA",
+  "Intune",
+  "onboarding",
+  "ServiceNow",
+  "knowledge base",
+  "conference room",
+  "CompTIA A+"
+ ]
+}
