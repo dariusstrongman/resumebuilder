@@ -1,0 +1,32 @@
+# The daily job list for "Jobs for you" (12-30). NOT ACTIVE: it does nothing until the repository variable JOB_FEED is set to "on".
+# A failed run sends GitHub's own failure email, and yesterday's jobs stay on the site.
+name: Job list
+on:
+  schedule: [{ cron: '40 21 * * *' }]     # the source finishes about 20:15 UTC; this is 3:40 PM Central in winter
+  workflow_dispatch: {}
+permissions: { contents: read }
+concurrency: { group: job-feed, cancel-in-progress: false }
+jobs:
+  load:
+    if: vars.JOB_FEED == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install duckdb==1.4.* pytz
+      - uses: actions/cache/restore@v4       # yesterday's result, so an unchanged posting is not read again
+        with: { path: .job-feed/jobs.ndjson, key: 'jobs-${{ github.run_id }}', restore-keys: jobs- }
+      - id: read
+        run: python scripts/job_feed/1_read.py --days 30
+        continue-on-error: true              # exit 3: a source was missing. The rest still loads, and the last step fails the run so somebody is told
+      - run: test -f .job-feed/state.json && node scripts/job_feed/2_trim.mjs --parts 4
+      - run: node scripts/job_feed/3_send.mjs
+        env: { JOB_FEED_LOAD_URL: '${{ secrets.JOB_FEED_LOAD_URL }}', JOB_FEED_LOAD_SECRET: '${{ secrets.JOB_FEED_LOAD_SECRET }}' }
+      - uses: actions/cache/save@v4
+        with: { path: .job-feed/jobs.ndjson, key: 'jobs-${{ github.run_id }}' }
+      - if: steps.read.outcome == 'failure'
+        run: grep -A9 kept_old .job-feed/state.json; exit 1

@@ -1,6 +1,7 @@
 // test-job-feed.mjs (12-30): the rules of "Jobs for you" without a browser: the search, the free limit, row rules, copies, places, the open check.
 // Real Postgres (PGlite), invented jobs, no network.   node scripts/test-job-feed.mjs      exit 1 on any failure
-import { readFileSync } from 'node:fs';
+import { readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { sync } from './job_feed/3_send.mjs';
 import { at, check, database } from './job_feed/local.mjs';
 import { PEOPLE } from './job_feed/people.mjs';
 import { firm, fromStapply, linesOf, needsOf, placeOf } from '../supabase/functions/_shared/job-feed/sources.mjs';
@@ -61,6 +62,13 @@ await save(free, { title: '"; drop table job_feed_jobs; --, store manager' }); o
 for (const b of [null, {}, { action: 'x' }, { action: 'job', id: 'a' }, { action: 'job', id: 1e300 }, { action: 'places', q: 5 }]) ok('odd request ' + JSON.stringify(b), [200, 400].includes((await d.ask(pro.id, b)).status));
 for (const role of ['anon', 'authenticated']) for (const q of ['select * from job_feed_jobs', 'select * from job_feed_prefs', "update job_feed_settings set enabled = true", `select job_feed_take('${free.id}', '{1}', 99)`, `select job_feed_pool('${free.id}', 9)`]) { await d.db.exec('set role ' + role); let e = ''; try { await d.db.query(q); } catch (x) { e = x.message; } await d.db.exec('reset role'); ok(role + ' may not: ' + q.slice(0, 40), /permission denied/.test(e), e); }
 same('the daily load: changed rows and dropped rows', [await d.rpc('job_feed_put', { p: [job(1, { title: 'Store Director', mark: 99 })] }), (await d.rpc('job_feed_marks', { p_after: 0, p_max: 2 }))[0], await d.rpc('job_feed_drop', { p_ids: [1, 2] })], [1, [1, 99], 2]);
+{ // the daily load: only what changed is sent, and a broken day changes nothing
+  const file = at('.job-feed/test-send.ndjson'), day = (rows) => writeFileSync(file, rows.map((j) => JSON.stringify(j)).join('\n') + '\n'), sent = [], send = async (b) => { sent.push(b.do); return b.do === 'marks' ? d.rpc('job_feed_marks', { p_after: b.after, p_max: 700 }) : b.do === 'put' ? d.rpc('job_feed_put', { p: b.jobs }) : b.do === 'drop' ? d.rpc('job_feed_drop', { p_ids: b.ids }) : d.rpc('job_feed_loaded', {}); }, quiet = { log() {} };
+  const many = Array.from({ length: 1500 }, (_, i) => job(i + 1, { size: 9, posted: '2026-12-01' })); day(many); await sync(file, send, quiet);
+  same('first day, then the same day again', [(await d.sql('select count(*)::int n from job_feed_jobs'))[0].n, await sync(file, send, quiet)], [1500, { today: 1500, changed: 0, removed: 0 }]);
+  day([...many.slice(10), job(5001, { posted: null })].map((j) => (j.id === 20 ? { ...j, mark: 777, title: 'New title' } : j))); same('one new, one changed, ten gone', await sync(file, send, quiet), { today: 1491, changed: 2, removed: 10 });
+  day(many.slice(0, 500)); let e = ''; sent.length = 0; try { await sync(file, send, quiet); } catch (x) { e = x.message; } ok('a third of yesterday: stop, nothing is touched', /^STOP/.test(e) && !sent.some((x) => x !== 'marks') && (await d.sql('select count(*)::int n from job_feed_jobs'))[0].n === 1491, [e, sent]); unlinkSync(file);
+}
 await d.close();
 
 // ---- still open? answers from invented pages
