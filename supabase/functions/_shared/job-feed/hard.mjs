@@ -193,10 +193,10 @@ export function seniorIn(title, posting) {
 }
 /** Several levels in one posting ("Engineer I: 2-4 years", "Engineer II: 5+ years", or the same line with other numbers): only the lowest counts. -> the lines to pass over. */
 function levels(posting) {
-  const out = new Set(), same = new Map(), named = []; const first = (l) => { YEARS.lastIndex = 0; const m = YEARS.exec(l); YEARS.lastIndex = 0; return m && /^y/i.test(m[4]) ? num(m[1]) : null; };
+  const out = new Set(), same = new Map(), named = [], by = /\bby (?:level|grade)\b/i.test(String(posting || '')); const first = (l) => { YEARS.lastIndex = 0; const m = YEARS.exec(l); YEARS.lastIndex = 0; return m && /^y/i.test(m[4]) ? num(m[1]) : null; };
   for (const [, s] of said(posting)) { const l = s.trim(), y = first(l); if (y === null) continue;
     const k = l.toLowerCase().replace(/\d+|\+|~|[-–—]/g, '#').replace(/[#\s]+/g, ' ').trim(); if (k.length > 24) same.set(k, [...(same.get(k) || []), [y, l]]);
-    if (/^(?:[\w/&,()'’ -]{0,60}\b)?(?:I|II|III|IV|V|[Ll]evel \w+|L\d|Junior|Senior|Sr\.?|Entry|Mid|Principal|Staff|Lead|Associate)(?:[- ][Ll]evel)?(?: [A-Z][\w/-]*){0,4}\s*(?::|\(|[-–—]\s)/.test(l)) named.push([y, l]); }
+    if (/^(?:[\w/&,()'’ -]{0,60}\b)?(?:I|II|III|IV|V|[Ll]evel \w+|L\d|Junior|Senior|Sr\.?|Entry|Mid|Principal|Staff|Lead|Associate)(?:[- ][Ll]evel)?(?: [A-Z][\w/-]*){0,4}\s*(?::|\(|[-–—]\s)/.test(l) || (by && /^[A-Z][\w\/ -]{2,40}:\s*\d/.test(l))) named.push([y, l]); }
   for (const g of [...same.values(), named]) { const u = [...new Map(g.map((x) => [x[1], x])).values()].sort((a, b) => a[0] - b[0]); if (u.length > 1 && u[0][0] !== u.at(-1)[0]) u.slice(1).forEach((x) => out.add(x[1])); }
   return out;
 }
@@ -209,7 +209,7 @@ export function asksOf(title, posting) {
     if (/\?\s*$/.test(raw) || /^\W*(?:\d+[.)]\s*)?(?:do|did|are|have|will|can) you\b/i.test(raw)) continue;      // a question of the form, with every way in
     if (/\bno (?:prior |previous |\w+ )?experience (?:is )?(?:required|necessary|needed)|\bno experience\b/i.test(raw)) noNeed = true;
     const instead = /\byears?\b[^.;]{0,80}\b(?:may|can|will) (?:be )?substitut\w*\b[^.;]{0,30}\b(?:degree|education)|(?:^\W*|\byears?\b[^.;]{0,60}\b)in lieu of (?:an? |the )?(?:\w+ )?(?:degree|education)/i.test(raw) && !marks(raw).some((x) => x.d > 1 && !/\blieu of\b[^.;]{0,20}$/i.test(raw.slice(0, x.at))); if (instead) { eq = true; continue; }      // years that stand in for a degree are no ask of their own
-    if (steps.has(raw.trim())) continue;
+    if (steps.has(raw.trim()) || /\bby (?:level|grade):/i.test(raw)) continue;
     const s = firmPart(raw); if (s !== raw) for (const l of LIC) if (l[3].test(raw) && !l[3].test(s)) soft.add(l[0]);
     if (!s) continue;
     if ((sec !== 'out' || FIRM.test(s)) && !/\bin some states\b|\bonly if\b|\bsalary\b|\b(?:maximum of|may be (?:fulfilled|met|used|considered as))\b/i.test(s)) {
