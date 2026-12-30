@@ -42,7 +42,7 @@
   function lost(e) { return !/signed-out|server|closed|resume|no file/.test(String(e && e.message)) && (root.navigator.onLine === false || (e && (e.name === 'TypeError' || e.name === 'AbortError'))); }
   function gently() { return root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; }
   function chevron(b) { b.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'); return b; }
-  function greenhouse(url) { return /^https:\/\/(job-boards|boards)\.greenhouse\.io\/[\w-]+\/jobs\/\d+/.test(String(url)); }
+  function greenhouse(url) { return /^https:\/\/(job-boards|boards)\.greenhouse\.io\/[\w-]+\/jobs\/\d+\/?(?:[?#]|$)/.test(String(url)); }
   // the top of a resume, as far as it is certain. The person checks it before anything uses it
   function fromResume(text) {
     var top = String(text || '').replace(/\*\*/g, '').split('\n').slice(0, 12).join('\n'), p = {}, m;
@@ -133,7 +133,7 @@
       } catch (e) { fell(p, e); } paint(); soon();
     }
     function facts() { var f = Object.assign({}, me && me.facts); PRIVATE.forEach(function (k) { f[k] = f[k] || 'decline'; }); return f; }
-    function about(text) { var w = o.who(), g = fromResume(text), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (parts.length > 1 && !g.lastName) { g.firstName = parts[0]; g.lastName = parts.slice(1).join(' '); } g.email = g.email || w.email || ''; return g; }
+    function about(text) { var w = o.who(), g = fromResume(text), same = flat([w.name, w.email, g.email].join(' ')).replace(/[^\p{L}]+/gu, ' '), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (g.lastName && ![g.firstName].concat(g.lastName.split(' ')).some(function (z) { z = z.toLowerCase().replace(/[^\p{L}]/gu, ''); return z.length > 2 && same.indexOf(z) >= 0; })) { delete g.firstName; delete g.lastName; } if (parts.length > 1 && !g.lastName) { g.firstName = parts[0]; g.lastName = parts.slice(1).join(' '); } g.email = g.email || w.email || ''; return g; }
     async function stop(b) {
       b.disabled = true; b.textContent = 'Stopping'; var id = now, was = card(id), late = !!was && state(was) === 'sending', y_; if (mine && mine.id === id) { mine = null; }
       try { var a = await o.calls.stop(); if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say('Stop came after Send. This page shows how it ended.'); else if (!y_ || stopped(y_)) { busy = {}; o.say('Stopped. Nothing was sent.'); if (!y_) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
@@ -183,7 +183,7 @@
       var options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], f;
       if (q.kind === 'many') return choice(id, options, value, set, true); if (options.length && options.length <= 8) return choice(id, options, value, set);
       if (options.length) { f = el('select'); [''].concat(options).forEach(function (v) { var z = el('option', '', v || 'Choose'); z.value = v; f.append(z); }); f.value = value; f.addEventListener('change', function () { set(f.value); }); }
-      else { var wide = q.kind === 'long' || !q.type && String(q.ask).length > 50; f = el(wide ? 'textarea' : 'input'); if (wide) f.rows = q.kind === 'long' ? 6 : 4; else f.type = 'text'; if (q.max) f.maxLength = q.max; f.value = value; f.autocomplete = 'off'; f.addEventListener('input', function () { set(f.value.trim()); }); }
+      else { var wide = q.kind === 'long' || !q.type && String(q.ask).length > 50; f = el(wide ? 'textarea' : 'input'); if (wide) f.rows = q.kind === 'long' ? 6 : 4; else f.type = 'text'; if (q.max) f.maxLength = q.max; f.value = value; f.autocomplete = 'off'; f.addEventListener('input', function () { set((q.kind === 'long' ? f.value : f.value.replace(/\s*\n\s*/g, ' ')).trim()); }); }       // a one-line field of the form gets one line
       f.setAttribute('aria-label', String(q.ask)); return f;
     }
     // one question, with big buttons. A tap on an answer is enough: it is kept with the application right away and the next one comes up
@@ -340,7 +340,7 @@
 
     // ================================================================ for the list and My jobs
     // only: the server takes just this one job for now (GET status), so the button stands on no other
-    function place(url) { var m = /^https:\/\/(?:job-boards|boards)\.greenhouse\.io\/([\w-]+)\/jobs\/(\d+)/.exec(String(url)); return m ? m[1].toLowerCase() + '/' + m[2] : ''; }
+    function place(url) { var m = /^https:\/\/(?:job-boards|boards)\.greenhouse\.io\/([\w-]+)\/jobs\/(\d+)\/?(?:[?#]|$)/.exec(String(url)); return m ? m[1] + '/' + m[2] : ''; }
     function takes(url) { return greenhouse(url) && (!o.only || place(url) === place(o.only)) && (!sites || sites.indexOf('greenhouse') >= 0); }
     function stand(id) { if (!id) return null; if (mine && mine.id === id && !card(id)) { var q = mine.why ? ['Not sent', 'bad'] : WORDS.queued; return { word: q[0], kind: q[1], id: id }; } var x = card(id); if (!x || busy[x.id] === 'out') return null; var w = word(x); return { word: w[0], kind: w[1], id: id }; }
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else report(); });
