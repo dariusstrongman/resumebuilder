@@ -6,7 +6,7 @@
                                { error } counts as not saved. One save at a time; changes made meanwhile go together in the next one.
      tailor(job)               the main button while there is no tailored resume
      openResume(id, format)    format: 'pdf', 'word', 'edit', and for the letter 'letter-pdf', 'letter-word', 'letter-edit', 'letter-add'
-     remove(job)            -> Promise. When it resolves the page calls back(), unless the host has already destroyed it.
+     remove(job)            the host removes it at once, leaves this page and offers Undo.
      edit(job)                 optional: an "Edit details" button beside the posting's link (title, company, link, posting, resume)
      back()                    show the list again and call page.destroy()
    More options: price ('' or ', $1'), said after the main button; reasons [[key, words]], asked when a job is closed; thanks: true asks whether the
@@ -167,18 +167,9 @@
     on(fold, 'toggle', function () { set(sum.children[1], fold.open ? 'Hide' : 'Show'); });
     on(shut, 'click', function () { fold.open = false; sum.focus({ preventScroll: true }); post.scrollIntoView({ block: 'nearest' }); });
 
-    var end = el('div', 'jp__end'), del = button('jp__del', 'Remove this job'), sure = el('div', 'jp__sure'), yes = button('btn btn--navy jp__small', 'Remove'), no = button('btn btn--out jp__small', 'Keep it'), delSay = el('span', 'jp__suretext');
-    sure.hidden = true; sure.setAttribute('role', 'group'); delSay.id = id + 'sure'; delSay.setAttribute('role', 'status'); sure.setAttribute('aria-labelledby', delSay.id); sure.append(delSay, yes, no); end.append(del, sure);
-    on(del, 'click', function () { set(delSay, 'Remove this job from your list?'); set(yes.lastChild, 'Remove'); del.hidden = true; sure.hidden = false; no.focus(); });
-    on(no, 'click', function () { sure.hidden = true; del.hidden = false; del.focus(); });
-    on(sure, 'keydown', function (e) { if (e.key === 'Escape' && !yes.disabled) no.click(); });
-    on(yes, 'click', function () {
-      yes.disabled = no.disabled = true; set(delSay, 'Removing');
-      call(function () { return o.remove(Object.assign({}, job)); }).then(function (r) {
-        if (r === false || r && r.error) throw 0;
-        waiting = {}; clearTimeout(timers.save); if (!gone) o.back();
-      }).catch(function () { yes.disabled = no.disabled = false; if (gone) return; set(delSay, 'This job was not removed.'); set(yes.lastChild, 'Try again'); yes.focus(); });
-    });
+    // One press: the host takes the job out of the list, goes back there and offers Undo. What was typed last goes first, so Undo brings it back too.
+    var end = el('div', 'jp__end'), del = button('jp__del', 'Remove this job'); end.append(del);
+    on(del, 'click', function () { if (gone || del.disabled) return; del.disabled = true; send(true); waiting = {}; clearTimeout(timers.save); o.remove(Object.assign({}, job)); });
 
     var grid = el('div', 'jp__grid'); grid.append(docs, side, match, post, emails); page.append(bar, top, grid, end);
 

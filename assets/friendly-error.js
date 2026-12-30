@@ -3,6 +3,7 @@
     'use strict';
 
     var connection = "We couldn't reach ATSHack. Check your connection and try again.";
+    var signedOut = /signed-out|jwt expired|invalid jwt/i;
     var network = /failed to fetch|fetch failed|network\s*error|network request failed|load failed|aborterror|timeouterror|timed?\s*out|\btimeout\b/i;
     var fallbacks = {
         pay: 'Could not start checkout. Please try again.',
@@ -120,6 +121,7 @@
             .replace('Could not tailor your resume', 'Could not clean up your resume');
     }
     var run = /^tailorRun$/;
+    root.ATSSignedOut = function (e) { return signedOut.test(e && e.message || ''); };
     root.ATSFriendlyError = function ATSFriendlyError(err, context, kind) {
         var fields = err && typeof err === 'object' ? err : {};
         var message = typeof err === 'string' ? err.trim() :
@@ -129,6 +131,7 @@
             if (run.test(context)) return 'Our server had a problem. Check your email before you try again: your resume may already be on its way.';
             return 'Our server had a problem. Please try again in a minute.' + (context === 'pay' || context === 'tailor' ? ' You were not charged.' : '');
         }
+        if (signedOut.test(message)) return 'You were signed out. Sign in again, then try once more.';
         if (network.test(message) || network.test(fields.name || '') ||
             fields.name === 'AuthRetryableFetchError') {
             if (run.test(context)) return connection + ' Check your email before you try again.';

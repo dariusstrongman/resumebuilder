@@ -226,12 +226,12 @@
      through; without it the old value comes back. Both reject, with message 'gone' or 'changed' when another tab was first. */
   function createStore(o) {
     var sb = o.sb, uid = o.user.id, rows = o.rows || [], over = {}, line = {}, view = [], hear = [], tick = 0, columns = rows.length ? hasColumns(rows[0]) : null;
-    var STASH = 'atsJobsUnsaved', stuck = {};
+    var STASH = 'atsJobsUnsaved', stuck = {}, LEAVING = 'atsJobsLeaving', hidden = {}, gone = {}, notGone = {};
     var s = { failed: !!o.error };
     function today() { return root.ATSDate.today(); }
     function rowOf(id) { return rows.filter(function (r) { return r.id === id; })[0]; }
     function put(row) { var i = rows.findIndex(function (r) { return r.id === row.id; }); if (i < 0) rows.push(row); else rows[i] = row; columns = hasColumns(row); }
-    function look() { view = rows.map(function (r) { var j = toJob(r), x = over[r.id]; for (var k in x || {}) j[k] = x[k].v == null ? '' : x[k].v; return j; }).sort(newest); }
+    function look() { view = rows.filter(function (r) { return !hidden[r.id]; }).map(function (r) { var j = toJob(r), x = over[r.id]; for (var k in x || {}) j[k] = x[k].v == null ? '' : x[k].v; return j; }).sort(newest); }
     function emit() { look(); hear.forEach(function (f) { f(view); }); }
     // what is not on the server yet survives a refresh of this tab, and only for this person
     function stash() {
@@ -293,17 +293,44 @@
         emit(); return s.get(id);
       })();
     };
-    s.drop = function (id) {      // answers the row, for Undo
+    /* Removing. The job leaves the list at the press; the delete follows behind it and is tried again when the line is bad. What is on its way is noted in
+       this browser, so a reload in between cannot bring the job back. Only when the server really has not done it does the job return, with the reason on
+       its row (s.notRemoved). undrop() works at any moment of it. Answers when the server is done: the row, or null when it was already gone. */
+    function noteLeaving(id, on) {
+      try { var x = JSON.parse(localStorage.getItem(LEAVING) || 'null'); if (!x || x.user !== uid) x = { user: uid, ids: {} }; if (on) x.ids[id] = Date.now(); else delete x.ids[id]; if (Object.keys(x.ids).length) localStorage.setItem(LEAVING, JSON.stringify(x)); else localStorage.removeItem(LEAVING); } catch (e) {}
+    }
+    async function erase(id) {
+      for (var go = 0; ; go++) {
+        try {
+          var r = await slow(sb.from('applications').delete().eq('id', id).eq('user_id', uid).select('*')); if (r.error) throw r.error;
+          if (r.data && r.data[0]) return r.data[0];
+          var still = await slow(sb.from('applications').select('*').eq('id', id).eq('user_id', uid).maybeSingle()); if (still.error) throw still.error;      // "nothing deleted" is no yes: look
+          if (!still.data) return null;
+          throw new Error('not deleted');
+        } catch (e) { if (go >= 2 || !hidden[id] || !/fetch|network|load failed|time|abort/i.test((e.name || '') + ' ' + (e.message || ''))) throw e; await new Promise(function (ok) { setTimeout(ok, go ? 5000 : 1500); }); }
+      }
+    }
+    s.notRemoved = function (id) { return notGone[id] || null; };
+    s.isLeaving = function (id) { return !!hidden[id]; };
+    s.drop = function (id) {
+      if (!rowOf(id)) return Promise.resolve(null);
+      var mine = hidden[id] = ++tick; delete notGone[id]; delete stuck[id]; noteLeaving(id, true); emit();
       return inTurn(id, async function () {
-        var row = rowOf(id); if (!row) return null;
-        var r = await slow(sb.from('applications').delete().eq('id', id).eq('user_id', uid).select('*'));
-        if (r.error) throw r.error;
-        rows = rows.filter(function (x) { return x.id !== id; }); delete over[id]; stash(); emit();
-        return (r.data && r.data[0]) || row;
+        if (hidden[id] !== mine) return null;                    // Undo was faster
+        var was = rowOf(id), row = null;
+        try { row = await erase(id); } catch (e) { if (hidden[id] === mine) { delete hidden[id]; notGone[id] = e; noteLeaving(id, false); emit(); } throw e; }
+        gone[id] = row || was; delete over[id]; stash(); if (hidden[id] !== mine) return row;      // undone meanwhile: undrop() puts it back, the list keeps showing it
+        rows = rows.filter(function (x) { return x.id !== id; }); delete hidden[id]; noteLeaving(id, false); emit();
+        return row;
       });
     };
-    s.bringBack = function (row) { return insert(row).then(function () { emit(); }); };
-    s.reload = async function () { var got = await readAll(sb, uid); rows = got; if (rows.length) columns = hasColumns(rows[0]); s.failed = false; emit(); };
+    // Undo: back in the list at once, and on the server as soon as the delete is through
+    s.undrop = function (id) {
+      delete hidden[id]; delete notGone[id]; noteLeaving(id, false); var back = gone[id]; if (back && !rowOf(id)) rows.push(back); emit();
+      return inTurn(id, async function () { var row = gone[id]; if (!row) return; try { await insert(row); delete gone[id]; } catch (e) { rows = rows.filter(function (x) { return x.id !== id; }); throw e; } finally { emit(); } });
+    };
+    s.reload = async function () { var got = await readAll(sb, uid); rows = got.filter(function (r) { return !gone[r.id]; });      // a reading that started before a delete still has the job
+      if (rows.length) columns = hasColumns(rows[0]); s.failed = false; emit(); };
 
     look();
     if (!s.failed) {
@@ -313,7 +340,11 @@
         else if (left) Object.keys(left.jobs).forEach(function (id) { if (rowOf(id)) s.save(id, left.jobs[id], true).catch(function () {}); });
       } catch (e) {}
     }
-    root.addEventListener('beforeunload', function (e) { if (Object.keys(stuck).some(function (id) { return over[id]; })) { e.preventDefault(); e.returnValue = ''; } });
+    if (!s.failed) try {      // a delete that a reload cut short is finished now
+      var going = JSON.parse(localStorage.getItem(LEAVING) || 'null');
+      if (going && going.user === uid) Object.keys(going.ids).forEach(function (id) { if (Date.now() - going.ids[id] < 86400000 && rowOf(id)) s.drop(id).catch(function () {}); else noteLeaving(id, false); });
+    } catch (e) {}
+    root.addEventListener('beforeunload', function (e) { if (Object.keys(stuck).some(function (id) { return over[id] && !hidden[id]; })) { e.preventDefault(); e.returnValue = ''; } });
     return s;
   }
 

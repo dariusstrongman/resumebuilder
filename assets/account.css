@@ -141,6 +141,7 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .dash .jobs-find input[type=text]{min-height:44px;margin:0;padding:8px 12px 8px 40px}
 .jobs-list{margin-top:12px}
 .jr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.15fr) 150px 196px;align-items:center;gap:6px 20px;min-height:76px;padding:12px 0;border-top:1px solid var(--line)}
+.jr__no{grid-column:1/-1;margin:0;padding:9px 12px;border-radius:var(--r-md);background:var(--bad-soft);color:var(--ink);font-size:15px}.jr__no .jobs-more{margin:0 0 0 10px}
 .dash .jr a.jr__name{display:block;min-width:0;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
 .jr__title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 16.5px/1.35 var(--f-text)}
 .jr__name:hover .jr__title{text-decoration:underline;text-underline-offset:3px}
