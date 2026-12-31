@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { standard } from './standing.mjs';
+import { plainTruth, standard } from './standing.mjs';
 
 // "Apply" as the go-ahead for one application. This file decides when that is enough; store.claim asks it inside the step that records a send.
 // Off (apply-sends.json) or any doubt: the person gets the card and presses Send, as before.
@@ -55,9 +55,9 @@ const VOLUNTARY = /disab|gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|
 export function doubt({ job, looks, still }) {
   const ours = (words) => !!job.consent?.truth && (standard({ kind: 'tick', text: words, ask: '' }) || (job.trueBoxes || []).some(({ ask, text }) => words === ask || !!words && text.startsWith(words)));
   if (!looks.length || looks.some((each) => !each)) return 'We could not read the whole form.';
-  for (const { fields, unread, promises, sign, byClick } of looks) {
+  for (const { fields, unread, promises, beside = [], sign, byClick } of looks) {
     if (sign) return 'The form wants your signature.';
-    if (promises.some((each) => !ours(each))) return 'The form asks you to agree to something.';
+    if (promises.some((each) => !ours(each)) || beside.some((each) => !plainTruth(each))) return 'The form asks you to agree to something.';
     if (byClick) return 'Sending this form means agreeing to something.';
     if (unread.length) return 'There is something on the form we could not read.';
     for (const { ask, words, value, required, source } of fields) {

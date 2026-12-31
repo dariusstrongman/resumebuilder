@@ -1,11 +1,22 @@
 import { report, sleep, until } from './kit.mjs';
 import { FACTS } from './kit.mjs';
-import { ANN, BEN, CAT, JOBS, N, practice, rows } from './autopilot-world.mjs';
+import { ANN, BEN, CAT, JOBS, MORES, N, TRUTHS, practice, rows } from './autopilot-world.mjs';
 
 // The practice run: 3 invented people, 30 invented jobs, everything real but the companies, the search and the clock of the day.
 //   node autopilot-practice.test.mjs [parts of names, with commas]
 const only = process.argv[2]?.split(','), t = report('autopilot practice ' + (only || '')), num = (log, list) => (log?.[list] || []).map((each) => each.url ? +each.url.split('/').at(-1) - 760000 : 0);
 const reasons = (w, person) => Object.fromEntries(w.pilot.picks(person, 'sent', 'unsure', 'yours', 'skipped', 'ask', 'line', 'new').map(({ step, reason, job }) => [job.feed - 760000, step + (reason ? ' ' + reason : '')])), idle = (log) => log.going.length === 0;
+
+// one box on the form: only the one that says nothing but "my information is true" is ticked. What arrived is read from the company's server
+async function truths(part) {
+  const w = await practice({ slots: 3 }); try {
+    const wake = setInterval(() => w.pilot.wake('greenhouse'), 300), mine = (list) => Object.fromEntries(Object.entries(list).filter((_, n) => n % 3 === part)), plain = mine(TRUTHS), more = mine(MORES), all = { ...plain, ...more }; w.jobs(rows(Object.keys(all))); await w.begin(ANN, { most: 25 });
+    await w.ended(ANN, (now) => idle(now) && now.sent.length + now.yours.length + now.skipped.length >= Object.keys(all).length); const ann = reasons(w, ANN); clearInterval(wake);
+    for (const [i, [, , , what]] of Object.entries(plain)) t.ok(ann[i] === 'sent' && w.got(i) === 1 && w.received(i)[0].added.length === 1 && w.received(i)[0].added[0] === true, `the plain truth box, ${what}: ticked, and it arrived ticked`, [ann[i], w.received(i).map(({ added }) => added)]);
+    for (const [i, [, , , what]] of Object.entries(more)) t.ok(/^yours (sign|about-you)$/.test(ann[i]) && !w.got(i), `with ${what}: waits for them, nothing arrived`, [ann[i], w.got(i)]);
+    t.ok(!w.errors.length, 'no errors', w.errors.slice(0, 3));
+  } finally { await w.shut(); }
+}
 
 const cases = {
   async 'three people'() {
@@ -45,6 +56,25 @@ const cases = {
       t.ok(/^yours (about-you|look)$/.test(ann[40]) && !w.got(40), 'not certain that a private question is optional: it counts as required', ann[40]); t.ok(!w.errors.length, 'no errors', w.errors.slice(0, 3));
     } finally { await w.shut(); }
   },
+  async 'private questions'() {   // read from what the company's server received, not from our own copy
+    const w = await practice({ slots: 2 }); try {
+      const wake = setInterval(() => w.pilot.wake('greenhouse'), 300), ASKED = ['gender', 'hispanic_ethnicity', 'veteran_status', 'race', 'disability_status'], { gender, race, veteran, disability, hispanic, ...own } = FACTS;
+      const facts = (person, said, picked = true) => w.call(person, 'PUT', 'me', { me: { profile: {}, facts: { ...own, ...said }, picked } }), only_ = (all) => all && Object.fromEntries(ASKED.map((id) => [id, all[id]])), empty = (all) => !!all && ASKED.every((id) => all[id] === '') && !all.question_4160366009;
+      const turn = async (person, i, begin) => { const before = w.got(i), had = w.pilot.picks(person, 'sent', 'yours', 'skipped', 'unsure').length; w.jobs(rows([i])); w.pilot.found.clear(); await begin?.(); w.pilot.run('update riders set next_at = 0'); await until(() => w.pilot.picks(person, 'sent', 'yours', 'skipped', 'unsure').length > had, 90000); return { end: reasons(w, person)[i], came: w.got(i) - before, form: w.received(i).at(-1) }; };
+      const rules = { most: 20 }, SAID = { gender: 'woman', race: ['asian'], veteran: 'never', disability: 'no' };
+      const none = await turn(ANN, 50, () => w.begin(ANN, rules, own)); t.ok(none.end === 'sent' && none.came === 1 && none.form.first_name && empty(none.form), 'nothing chosen: the form arrived, and every private question in it is empty', [none.end, none.came, only_(none.form)]);
+      const old = await turn(ANN, 52, () => facts(ANN, { gender: 'decline', race: 'decline', veteran: 'decline', disability: 'decline', hispanic: 'decline' }, false)); t.ok(old.end === 'sent' && old.came === 1 && empty(old.form), 'an old "decline" nobody chose: empty as well', [old.end, only_(old.form)]);
+      const must = await turn(ANN, 51); t.ok(must.end === 'yours about-you' && must.came === 0, 'required and nothing chosen: it stops, and nothing arrived', [must.end, must.came]);
+      await w.call(ANN, 'POST', 'autopilot/pause');
+      const chosen = await turn(BEN, 50, () => w.begin(BEN, rules, { ...own, ...SAID }, true)); t.ok(chosen.end === 'sent' && chosen.came === 1 && chosen.form.gender === 'Female' && /not a protected/.test(chosen.form.veteran_status) && chosen.form.race === 'Asian' && chosen.form.hispanic_ethnicity === 'No' && /^No, I do not have/.test(chosen.form.disability_status), 'choices they saved: each stands in the form as chosen', [chosen.end, only_(chosen.form)]);
+      const needed = await turn(BEN, 51); t.ok(needed.end === 'sent' && needed.came === 1 && needed.form.gender === 'Female' && needed.form.race === 'Asian', 'the same choices when the form insists', [needed.end, only_(needed.form)]);
+      await facts(BEN, { ...SAID, gender: '', race: '', veteran: '', disability: '', hispanic: '' }); const gone = await turn(BEN, 52); t.ok(gone.end === 'sent' && gone.came === 1 && empty(gone.form), 'the same person emptied them: the next form has them empty', [gone.end, only_(gone.form)]);
+      await w.call(BEN, 'POST', 'autopilot/pause'); const part = await turn(CAT, 50, () => w.begin(CAT, rules, { ...own, gender: 'decline', veteran: '' }, true)); t.ok(part.end === 'sent' && part.form?.gender === 'Decline To Self Identify' && ASKED.slice(1).every((id) => part.form[id] === ''), '"I do not want to answer" chosen for one: exactly that one, the others empty', [part.end, only_(part.form)]);
+      const cat = await turn(CAT, 51); t.ok(cat.end === 'yours about-you' && cat.came === 0, 'one choice does not answer the other required ones: it stops', [cat.end, cat.came]);
+      clearInterval(wake); t.ok(!w.errors.length, 'no errors', w.errors.slice(0, 3));
+    } finally { await w.shut(); }
+  },
+  'truth box one': () => truths(0), 'truth box two': () => truths(1), 'truth box three': () => truths(2),   // three parts, so they can run side by side
   async 'real line'() {   // what the stand-in could hide
     const w = await practice({ every: 0, slots: 1 }); try {
       w.jobs(rows([1])); await w.begin(ANN); const later = () => w.pilot.run('update riders set next_at = 0'), line = () => w.store.all('select id, step, code from jobs where person = ?', ANN);
