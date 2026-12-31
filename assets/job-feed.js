@@ -21,7 +21,7 @@
   function many(x, one) { return n(x) + ' ' + (x === 1 ? one : one + 's'); }
   function money(v, unit) { return '$' + (unit === 'hour' && v % 1 ? v.toFixed(2) : n(Math.round(v))); }
   function pay(j) {
-    if (!j.pay_unit) return '';
+    if (!j.pay_unit || !(j.pay_min || j.pay_max)) return '';
     var a = j.pay_min, b = j.pay_max, u = j.pay_unit;
     return (a && b && a !== b ? money(a, u) + ' to ' + money(b, u) : a && !b ? 'From ' + money(a, u) : (b && !a ? 'Up to ' : '') + money(b || a, u)) + (u === 'year' ? ' a year' : u === 'hour' ? ' an hour' : ' a ' + u);
   }

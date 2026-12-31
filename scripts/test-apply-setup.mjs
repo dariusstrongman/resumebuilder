@@ -49,9 +49,9 @@ async function walk(e, width) {
     catch (x) { ok(N + name + ' at ' + step, false, x.message); }
     await t.close(); w.close();
   }
-const GO = "[...document.querySelectorAll('.jf-bar button')].find((b) => b.textContent === 'Apply for me')";
+const GO = "[...document.querySelectorAll('.jf-bar button')].find((b) => b.textContent === 'Apply with my resume as it is')";
   // to a job whose form our server can fill in
-  const find = async (t, not) => { await t.until("document.querySelectorAll('.jf-job').length > 3", 9000); for (const id of await t.js("[...document.querySelectorAll('.jf-job')].map((b) => +b.dataset.id)")) { if (id === not) continue; await t.js(`location.hash = '#feed/${id}'`); await t.until(`document.querySelector('.jf-bar .submit-btn') && location.hash === '#feed/${id}'`); await pause(80); if (await t.js(`!!(${GO})`)) return id; } throw new Error('no job to apply to'); };
+  const find = async (t, not) => { await t.until("document.querySelectorAll('.jf-job').length > 3", 9000); for (const id of await t.js("[...document.querySelectorAll('.jf-job')].map((b) => +b.dataset.id)")) { if (id === not) continue; await t.js(`location.hash = '#feed/${id}'`); await t.until(`document.querySelector('.jf-bar .g-btn--go') && location.hash === '#feed/${id}'`); await pause(80); if (await t.js(`!!(${GO})`)) return id; } throw new Error('no job to apply to'); };
   const press = async (t) => { await find(t); await t.js(`(${GO}).click()`); await t.until(HAS, 9000); };
   const never = async (t, name) => { for (const k of EMPTY) await t.check(k + ' starts empty', `document.querySelectorAll('.su [data-k=${k}] input').length > 1 && !document.querySelector('.su [data-k=${k}] input:checked')`); await t.check('pay starts empty', val('pay') + " === ''"); };
 

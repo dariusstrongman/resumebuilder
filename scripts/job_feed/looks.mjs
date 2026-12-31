@@ -24,7 +24,7 @@ export async function look(o = {}) {
   const t = tables(p); t.user.app_metadata = { job_feed: true, ...(o.apply ? { apply: true } : {}) }; t.t.resumego_sessions = plan === 'pro' ? Array.from({ length: 4 }, (_, i) => ({ id: 'ses-' + i, user_id: p.id, status: 'complete', stripe_session_id: 'PRO:' + i, created_at: new Date().toISOString() })) : [];
   if (plan === 'pack') t.t.resumego_packs = [{ id: 'p-1', user_id: p.id, code: 'PACK-TEST-0000', uses_remaining: 7, uses_total: 10, created_at: new Date().toISOString() }]; if (o.seed) o.seed(t);
   const live = asLive(jobs, { pct: true }), ask = async (b) => live(await d.ask(p.id, b), b), stub = o.apply ? applyStub({ quick: true, me: { profile: {}, facts: { setup: 2 }, yes: null, approved: 4e12 } }) : null; if (stub) stub.pdf = readFileSync(at('tests/papers/one-page.pdf'));
-  const w = await world({ ...t, port: o.port, inject: stub ? '<script>Object.defineProperty(window, "ATS_APPLY", { value: "/__apply" });window.ATSPaperBase = "/assets/vendor/pdfjs-3.11.174/"</script>' : '', apply: stub ? (...a) => stub.answer(...a) : undefined, feed: o.feed ? (b) => o.feed(b, ask) : ask });
+  const w = await world({ ...t, port: o.port, inject: stub ? '<script>Object.defineProperty(window, "ATS_APPLY", { value: "/__apply" });window.ATSPaperBase = "/assets/vendor/pdfjs-3.11.174/"</script>' + (o.inject || '') : o.inject || '', apply: stub ? (...a) => stub.answer(...a) : undefined, feed: o.feed ? (b) => o.feed(b, ask) : ask });
   return Object.assign(w, { page: w.url + '/account.html#feed', me: p, db: d, jobs });
 }
 export const shut = async () => { if (d) await d.close(); d = null; now = ''; };
