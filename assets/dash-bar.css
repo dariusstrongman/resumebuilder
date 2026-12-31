@@ -59,8 +59,8 @@ html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720p
   .page-h>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .acc-tabs{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:0;margin:0 -6px}
   .dash .acc-tabs a.acc-tab{flex:1 1 auto;min-height:40px;padding:0 8px;font-size:15.5px}
-  .dash .bar__act .nav__signin{min-height:42px}.dash .bar__act .nav__signin[data-auth=in]{width:42px}
 }
+@media (max-width:900px){.dash .acc-tabs a.acc-tab::after{content:"";position:absolute;inset:-2px -1px}}      /* as big as a finger, drawn as before */
 @media (max-width:480px){#resumesSay{min-height:3em}}      /* its words change once the resumes are in: two lines or one, the page stands still */
 @media (max-width:640px){.tab-n{min-width:26px;margin-left:5px;padding:0 5px;font-size:12px}.dash .acc-tabs a.acc-tab{padding:0 7px;font-size:15px}.settings-view>.set{padding:20px 20px 10px}.settings-view>.set>.set__t{padding:0}}
 @media (max-width:389px){.tab-n{margin-left:3px;padding:0 4px}.dash .acc-tabs a.acc-tab{padding:0 4px;font-size:14px}}

@@ -107,11 +107,9 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .dash .add .btn--main{min-height:50px;box-shadow:none}
 
 /* the list */
-.jobs-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:14px}
 .jobs-find{position:relative;flex:1 1 220px;max-width:340px;margin-left:auto}
 .jobs-find .ji{position:absolute;left:13px;top:13px;color:var(--ink-3);pointer-events:none}
 .dash .jobs-find input[type=text]{min-height:44px;margin:0;padding:8px 12px 8px 40px}
-.jobs-list{margin-top:12px}
 .jobs-none{margin:0;padding:18px 0 8px;border-top:1px solid var(--line);color:var(--ink-2)}
 .jobs{padding-bottom:16px}
 #jobsMore{border-top:1px solid var(--line);width:100%;min-height:52px}
@@ -186,24 +184,11 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 /* plan tab: two equal cards, then the pay line, then the count */
 .plan-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .plan-card{min-height:262px;padding:26px 28px}
-.plan-card .account-card__label,.plan-total .account-card__label{margin-bottom:12px}
-.plan-card .stat-card__value,.plan-card .credit-line__value,.plan-card .usage-none{margin:0;font:600 30px/1.2 var(--f-disp);color:var(--ink)}
-.plan-card .account-card__detail{margin-top:6px;font-size:16px}
-.plan-card .credit-line__sub{font-size:16px}
-.plan-card .usage-bar{height:8px;margin:14px 0 8px}
-.plan-card--pro #packLine{margin-top:12px}
-.plan-card--pro #packLine .credit-line__value{font-size:20px}
-.plan-card .account-card__ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:20px}
-.plan-card .account-card__cta{margin:0;min-height:46px;border-radius:var(--r-md);font-size:15px}
 #planView .trust-line{width:auto;margin:0 28px;color:var(--ink-2);font-size:14.5px;line-height:1.5}
 .plan-total{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:18px 28px}
-.plan-total .account-card__label{margin:0}
-.plan-total .stat-card__value{margin:0;font:600 26px/1.2 var(--f-disp)}
 
 /* settings, with the API at the end */
 .acc-panel .settings-card{padding:26px 28px}
-.acc-panel .account-row--form{justify-content:flex-start}
-.acc-panel .account-row--form .account-row__field{flex:0 1 420px}
 .acc-panel .account-row{flex-wrap:wrap}
 .acc-panel .account-row>div:first-child{flex:1 1 130px;min-width:0}
 .acc-panel .account-row__value{word-break:normal;overflow-wrap:anywhere}
@@ -223,7 +208,6 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .api-part .api-body{padding:4px 28px 26px}
 .api-part .api-body .account-section{padding:0;border:0;box-shadow:none}
 .api-part .api-body .account-section+.account-section{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
-.claim-card .account-row{border:0}
 
 /* loading: outlines stay, words wait */
 .sk{display:block;height:14px;border-radius:7px;background:var(--tint);width:min(420px,80%)}
@@ -232,9 +216,9 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .sk--mid{width:min(300px,60%)}
 .sk--btn{height:46px;width:180px;border-radius:var(--r-md)}
 .sk--box{height:92px;width:100%;border-radius:var(--r-md)}
-.is-loading .hi__line>*,.is-loading #planTrust,.is-loading .plan-total,.is-loading .claim-card,.is-loading .api-part{visibility:hidden}
+.is-loading .hi__line>*,.is-loading #planTrust,.is-loading .plan-total,.is-loading .api-part{visibility:hidden}
 .is-loading .hi__line{background:linear-gradient(var(--tint),var(--tint)) 0 50%/min(340px,86%) 26px no-repeat;pointer-events:none}
-.is-loading .plan-card>*,.is-loading .settings-view .account-row>*,.is-loading .settings-msg{visibility:hidden}
+.is-loading .plan-card>*,.is-loading .settings-view .account-row>*{visibility:hidden}
 .is-loading .plan-card,.is-loading .settings-view .account-row{background-image:linear-gradient(var(--tint),var(--tint)),linear-gradient(var(--tint),var(--tint));background-repeat:no-repeat}
 .is-loading .plan-card{background-position:28px 30px,28px 60px;background-size:90px 14px,200px 28px}
 .is-loading .settings-view .account-row{background-position:0 50%,100% 50%;background-size:min(280px,46%) 14px,120px 40px}
@@ -280,8 +264,6 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
   .toast{width:calc(100vw - 24px);max-width:none;padding:6px 16px}
   .toast span{flex:1 1 100%;padding:8px 34px 0 0}.toast .toast__x{position:absolute;top:4px;right:14px;margin:0}
   .plan-card{min-height:236px;padding:20px 18px}
-  .plan-card .account-card__cta{width:100%;justify-content:center}
-  .plan-card .account-card__ctas{width:100%}
   #planView .trust-line{margin:0 18px}
   .plan-total{padding:16px 18px}
   .acc-panel .settings-card{padding:20px 18px}
@@ -294,8 +276,6 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
 /* "Jobs for you" (assets/job-feed.js): the tab is only there when the server says the switch is on (html[data-feed]) */
 html:not([data-feed]) #tabFeed{display:none!important}
 html[data-tab=feed] #feedView{display:flex;flex-direction:column;gap:20px}
-@media (max-width:640px){
-}
 
 /* the editor inside the dashboard (assets/dash-view.js) */
 html[data-view] footer{display:none!important}      /* the page under a view is hidden in assets/apps-board.css: over the board a view stands at the side */

@@ -21,9 +21,9 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/brand/logo-dark.svg" as="image" fetchpriority="high">
     <link rel="stylesheet" href="/assets/ats-tokens.css">
-    <link rel="stylesheet" href="/assets/dash.css?v=20261230ap">
+    <link rel="stylesheet" href="/assets/dash.css?v=1230base">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=20261230x">
+    <link rel="stylesheet" href="/assets/account.css?v=1230base">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1230base">
     <link rel="stylesheet" href="/assets/glide.css?v=1230base">
     <link rel="stylesheet" href="/assets/dash-bar.css?v=1230base"><link rel="stylesheet" href="/assets/apps-board.css?v=1230base">
@@ -55,7 +55,7 @@
         var mark = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); mark = (mark.currentSession || mark).user.app_metadata || {};      // only with the marks the loaders ask for
         var tab = d.getAttribute('data-tab'), on = mark.job_feed === true && (tab === 'feed' || tab === 'auto'), ahead = on ? ['job-feed.css'] : [];
         if (on && tab === 'feed') ahead.push('job-feed.js');
-        if (on && mark.apply === true) ahead.push('apply-calls.js', 'apply.js', 'better-wording.js', 'apply.css'); if (on && mark.apply === true && tab === 'auto') ahead.push('autopilot-page.js');
+        if (on && mark.apply === true) ahead.push('apply-calls.js', 'apply.js', 'apply.css'); if (on && mark.apply === true && tab === 'auto') ahead.push('autopilot-page.js');
         ahead.forEach(early);
       } catch (e) {}
       try {
@@ -1490,7 +1490,7 @@
         function part(tag, at) { return new Promise(function(yes, no) { var x = document.createElement(tag); if (tag === 'link') { x.rel = 'stylesheet'; x.href = at; } else x.src = at; x.onload = yes; x.onerror = no; document.head.append(x); }); }
         try {
             await when(['feed', 'jobs', 'job', 'autopilot', 'settings'], true);      // Settings leads into both ("Change my search"): late code would redraw over its form. true: also with data saver on, or nobody hears that a job needs them
-            await Promise.all([part('script', ATSFile('apply-calls.js')), part('script', ATSFile('apply.js')), part('script', ATSFile('better-wording.js')).catch(function() {}), part('link', ATSFile('apply.css')), document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]') ? null : part('link', ATSFile('job-feed.css'))]);
+            await Promise.all([part('script', ATSFile('apply-calls.js')), part('script', ATSFile('apply.js')), part('link', ATSFile('apply.css')), document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]') ? null : part('link', ATSFile('job-feed.css'))]);
             var calls = ATSApplyCalls.make({ base: window.ATS_APPLY, who: user.id, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
             var on = await calls.status(); if (!on || !on.on || on.autopilot !== true) autoTab(false); if (!on || !on.on) return jobsPage.live(null);
             // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.
@@ -1507,6 +1507,7 @@
                 },
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             applying.look().then(function() { jobsPage.live(applying); });
+            part('script', ATSFile('better-wording.js')).catch(function() {});      // only offers other words for a typed answer: it comes after what the page needs first
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
             if (on.autopilot === true) Promise.all([part('script', ATSFile('autopilot-page.js')), document.querySelector('link[rel="stylesheet"][href*="autopilot-page.css"]') ? null : part('link', ATSFile('autopilot-page.css'))]).then(function() {
                 var row = autoRow; if (!row) { row = autoRow = document.createElement('div'); row.hidden = true; } rowInPlace();
@@ -1543,7 +1544,7 @@
         var due = false; function pressed() { if (due) return; due = true; requestAnimationFrame(function() { setTimeout(function() { due = false; open(); }); }); }
         // Only a clear no takes the tab away. Without an answer it stays, and says what failed. Someone who had it does not wait for the answer.
         var no = false, state = ask({ action: 'status' }).then(function(r) { no = r && (r.why === 'off' || r.ok && !r.on); if (no) on(false); }, function() {});
-        if (!was) { await state; if (!no) on(true); } if (no) return;      // the tab is there as soon as our server said yes, its code comes when it is pressed or the line is quiet
+        if (!was) { await state; if (!no) { on(true); if (/^#feed/.test(location.hash)) window.ATSDashTabs.again(); } } if (no) return;      // the tab is there as soon as our server said yes, its code comes when it is pressed or the line is quiet
         await when(['feed', 'settings']);
         try { await new Promise(function(yes, no) { var has = document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]'), c = has || document.createElement('link'), j = document.createElement('script'); j.onerror = no; j.src = ATSFile('job-feed.js'); j.onload = yes; if (has) { if (has.sheet) return document.head.append(j); has.addEventListener('load', function() { document.head.append(j); }); return has.addEventListener('error', no); } c.rel = 'stylesheet'; c.href = ATSFile('job-feed.css'); c.onload = function() { document.head.append(j); }; c.onerror = no; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
