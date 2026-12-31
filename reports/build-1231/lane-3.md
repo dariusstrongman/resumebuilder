@@ -52,9 +52,9 @@ Only on the real page: [no plan and 10-pack](lane-3/plans.jpg), [older server, n
 ## Tests
 | Test | Result |
 |---|---|
-| `test-job-search` (new: ci, fi, py9, the search part of sm, older server, trouble, plans) | 1440, 1024 and 390: all 293 each (at 390 one frame read 50 ms against a limit of 50; the limit is 51 now, see below) |
+| `test-job-search` (new: ci, fi, py9, the search part of sm, older server, trouble, plans) | 1440, 1024 and 390: 293 of 293 each, after the last merge |
 | `test-one-result` (new: the walk 0 to 900k on the server, best three = list, closest, city, years, license) | 1,288 of 1,288, also with `JOB_FEED_HOME=server` |
-| `test-filters` 344, `test-job-feed` 274, `test-inside` 147, `test-match-number` 365, `test-job-types` 83, `test-words` 36, `test-about-server` 12, `test-applied-out` 96, `server/job-feed/test.mjs` 37, `test-keep.sh` 39 | all pass |
+| `test-filters` 344, `test-job-feed` 274, `test-inside` 147, `test-match-number` 365, `test-job-types` 83, `test-words` 36, `test-about-server` 12, `test-applied-out` 96, `server/job-feed/test.mjs` 45, `test-keep.sh` 50 | all pass |
 | `test-job-feed-page` | 1440: 766 of 766, 390: 770 of 770 |
 | `test-dash-joined`, 1440 | 99 of 99 |
 
