@@ -62,7 +62,7 @@ globalThis.applyMore = (() => {
       case 'end': return one.open ? null : date(one.end);
       case 'endYear': return one.open ? null : year(one.end);
       case 'endYearNotHigh': return one.open || !one.kind || one.kind === 'highschool' ? null : year(one.end);   // a GED, or a school we can't name the level of, may be a high school
-      case 'graduated': return one.open ? { text: 'No', test: (option) => norm(option) === 'no' } : one.end ? { text: 'Yes', test: (option) => /^(yes|completed)$/.test(norm(option)) } : null;
+      case 'graduated': return one.open ? { text: 'No', test: (option) => norm(option) === 'no' } : one.end && one.kind ? { text: 'Yes', test: (option) => /^(yes|completed)$/.test(norm(option)) } : null;   // a course with a year is no degree
       default: return null;
     }
     switch (spot.part) {

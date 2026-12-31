@@ -58,7 +58,8 @@ globalThis.applyProof = (() => {
     if (!text || NOT.test(news) || NOT_EITHER.test(news.replace(/[\u2018\u2019]/g, "'"))) return '';
     const send = /^\W*(submit|send|apply|save|finish)\b/i;
     if ([...page.querySelectorAll('button,input[type="submit"],[role="button"]')].some((el) => shows(el) && send.test(el.innerText || el.value || el.getAttribute('aria-label') || ''))) return '';
-    if (page.querySelector('input[type="file"],input[type="password"]')) return '';
+    // a sign-in form beside the news is only fine where the system's file knows the receipt by its own address AND its own words (signInBeside)
+    if (page.querySelector(site.signInBeside ? 'input[type="file"]' : 'input[type="file"],input[type="password"]')) return '';
     // the words the system's file found have to be words a person can read
     const said = String(site.received?.(news) || '').replace(/\s+/g, ' ').trim();
     return said && (all.includes(said) || all.includes(said.slice(0, 40))) ? text.slice(0, 600) : '';

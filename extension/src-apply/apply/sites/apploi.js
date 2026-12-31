@@ -1,6 +1,7 @@
 // Apploi: one page. Some jobs take a short form at once, most ask for the email first and mail a link (or take a password): that part is the person's.
 // Built from the page's own public client code (apply-jobs.apploi.com, read 2026-12-30). Terms: apploi.com/terms-of-use has nothing on automatic
 // sending (read 2026-12-30), but its sign-in has a Cloudflare check, so sending by itself stays off.
+// Apploi has an official way in for partners with a key: POST partners.apploi.com/easy-apply (integrate.apploi.com/docs/full-apply). Not used here.
 (() => {
   const words = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
   const cut = (text) => text.replace(/\s*\(?\b(optional|required)\)?$/i, '').trim();
@@ -33,11 +34,14 @@
     host: /^(apply-jobs|jobs)\.apploi\.com$/,   // jobs.apploi.com/view/123 is the older address of the same job
     open: (url) => { const id = url.pathname.match(/^\/(?:job|view|apply)\/(\d+)(?:\/|$)/)?.[1]; return id ? `https://apply-jobs.apploi.com/job/${id}` : ''; },
     key: (url) => url.pathname.match(/^\/(?:job|view|apply)\/(\d+)(?:\/|$)/)?.[1] || '',
+    // after a send the address no longer names the job. received() asks for the words, and only the tab that just sent this form ever gets here
+    receiptAt: (url) => /^\/submission-confirmation\/?$/.test(url.pathname) || /^\/jobs\//.test(url.pathname) && /[?&]applied=/.test(url.search),
+    inside: (url) => globalThis.applySites.apploi.receiptAt(url),
     form,
     step: () => form() ? 'form/' + ['experience', 'education'].map((name) => document.querySelectorAll(`[data-field^="${name}."]`).length).join('/') : '',   // "+ Add Another Role" is the person's, the new role is then filled in
     submit: (box) => box.querySelector('button[type="submit"]'),
-    done: (box) => !box.querySelector('[aria-invalid="true"],[role="alert"]') && ![...box.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not(.sr-only),textarea,' + LIST)].some((el) => { const site = globalThis.applySites.apploi; return site.required({ el, kind: el.matches(LIST) ? 'own' : 'text' }) && !(el.type === 'checkbox' ? el.checked : el.matches(LIST) ? shown(el) : el.value); }),
-    autopilot: false,
+    done: (box) => !box.querySelector('[aria-invalid="true"],[role="alert"]') && ![...box.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not(.sr-only),textarea,' + LIST)].some((el) => { const site = globalThis.applySites.apploi; return !el.disabled && site.required({ el, kind: el.matches(LIST) ? 'own' : 'text' }) && !(el.type === 'checkbox' ? el.checked : el.matches(LIST) ? shown(el) : el.value); }),
+    autopilot: false, signInBeside: true,
     // the bare page says "Application Submitted" to anyone who opens it. Only with the job's name behind it did something arrive
     received: () => { const text = document.body.innerText; return !form() && (/^\/submission-confirmation\/?$/.test(location.pathname) && /thanks for applying/i.test(text) || /^\/jobs\//.test(location.pathname) && /[?&]applied=/.test(location.search)) && /application submitted for \S/i.test(text) && !/couldn't submit/i.test(text) ? text : ''; },
     stop: () => {
@@ -46,6 +50,8 @@
       return [...document.querySelectorAll('iframe[src*="challenges.cloudflare.com"]')].some((el) => el.offsetHeight > 40) ? 'captcha' : null;
     },
 
+    // "Upload" before, the x beside the file's name after. Without it the attached resume counts as a box nobody can see, and the form is never finished
+    shownBy: (el) => el.type === 'file' ? el.parentElement?.querySelector('button') : null,
     question: (el) => {
       if (el.type === 'file') return 'Resume';
       if (el.readOnly && el.getAttribute('aria-label') === 'Resume') return 'Attached file';
@@ -67,6 +73,7 @@
       const { el } = item;
       if (item.kind === 'own') return el.matches(LIST) ? shown(el) : el.matches(WEEK) ? week(el) : '';
       if (item.kind === 'pick' && part(el)) return [...part(el).querySelectorAll('[data-testid^="selection-chip:"]')].map(words).join(', ');
+      if (item.kind === 'pick') return el.value.trim();   // the state: the page empties it again when what was typed is no choice
       if (item.kind === 'choice') return el.checked ? 'Yes' : '';
       return el.type === 'range' ? (el.value === '0' ? '' : el.value) : undefined;
     },

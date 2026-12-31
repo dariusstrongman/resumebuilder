@@ -92,7 +92,7 @@ This machine: 4 cores at 2.3 GHz, 15 GB. Greenhouse copies, everybody a differen
 ```
 cd extension/tests && npm ci        once
 cd apply-runner && npm ci               once
-sh apply-runner/test/run.sh         all runner tests, about 6 minutes. With 1, 2, 3, 4 or 5: one part
+sh apply-runner/test/run.sh         all runner tests, about 6 minutes. With 1 to 7: one part
 sh apply-runner/test/walls.sh       what the browser container can reach (Docker)
 sh apply-runner/deploy/here.sh up   the containers without the server, for test/power.mjs
 sh apply-runner/test/no-way-out.sh node apply-runner/test/bench.mjs --jobs=200 --slots=50

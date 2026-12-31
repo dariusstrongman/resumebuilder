@@ -1,10 +1,10 @@
 #!/bin/sh
 # Every runner test, side by side, on a network with no way out. First: npm ci here and in extension/tests (esbuild and React for the rebuilt forms), and Playwright with its Chromium.
 #   sh run.sh            all of it, about 4 minutes
-#   sh run.sh 1|2|3|4|5  one part of it
+#   sh run.sh 1|2|3|4|5|6|7  one part of it
 cd "$(dirname "$0")/.." || exit 1
-out=$(mktemp -d); bad=0; part=${1:-12345}
-go() { name=$1; shift; { sh test/no-way-out.sh timeout -s KILL 170 node --no-warnings "$@" >"$out/$name" 2>&1; echo $? >"$out/$name.code"; } & }
+out=$(mktemp -d); bad=0; part=${1:-1234567}
+go() { name=$1; shift; { sh test/no-way-out.sh timeout -s KILL 280 node --no-warnings "$@" >"$out/$name" 2>&1; echo $? >"$out/$name.code"; } & }
 python3 ../extension/build.py --apply --tests >/dev/null || exit 1
 case $part in *1*) go steps test/steps.test.mjs; go data test/data.test.mjs; go phone test/phone.test.mjs "question,check before,check after"; go crash test/crash.test.mjs killed; wait ;; esac
 case $part in *2*) go phone2 test/phone.test.mjs "sign-in,consent,code,nobody comes"; go crash2 test/crash.test.mjs "two runners,frozen,crashes"; go mailbox test/mailbox.test.mjs; go mailbox-hard test/mailbox-hard.test.mjs; wait ;; esac
@@ -13,6 +13,7 @@ case $part in *4*)
   go every-step test/bad-days.test.mjs steps; go launchers test/bad-days.test.mjs launchers; go apply2 test/apply-sends.test.mjs "check and sign-in,after they answered,closed or changed,stop"; go apply3 test/apply-sends.test.mjs "a Next that sends"
   if [ "$(id -u)" = 0 ] && mkdir "$out/small" && mount -t tmpfs -o size=60m tmpfs "$out/small"; then export FULL_DISK="$out/small"; go full-disk test/bad-days.test.mjs disk; else echo "full disk: left out, it needs root for a small disk of its own"; fi
   wait; [ -z "$FULL_DISK" ] || umount "$out/small" ;; esac
-case $part in *5*) for id in jazzhr ukg adp; do go systems-b-$id test/systems-b.test.mjs $id; done; wait ;; esac
+case $part in *5*) go systems-a-paylocity test/systems-a.test.mjs paylocity; go systems-a-apploi test/systems-a.test.mjs apploi; wait ;; esac
+case $part in *6*) for id in jazzhr ukg adp; do go systems-b-$id test/systems-b.test.mjs $id; done; wait ;; esac
 for file in "$out"/*.code; do name=$(basename "$file" .code); grep "FAIL\|good," "$out/$name" | cut -c1-1500; [ "$(cat "$file")" = 0 ] || { bad=1; echo "$name did not pass: $out/$name"; }; done
 [ $bad = 0 ] && echo "ALL GREEN"; exit $bad

@@ -50,7 +50,7 @@ async function start() {
     if (url.pathname === '/robots.txt') return company.robots ? say(company.robots, 200, { 'Content-Type': 'text/plain' }) : say('', 404);
     if (/(hcaptcha\.com|recaptcha\.net)$/.test(url.hostname)) return say('<button style="font:16px Arial;padding:18px" onclick="parent.postMessage(\'person\', \'*\')">I am a person</button>');
     if (url.pathname === '/favicon.ico') return say('', 404);
-    const copy = company.copy?.(url);   // the rebuilt forms of every system, for sample.mjs
+    const copy = await company.copy?.(url, { method: request.method, body });   // the rebuilt forms of every system, for sample.mjs
     if (copy) return say(copy);
     const its = url.pathname.match(/\/jobs\/(\d+)/)?.[1] || ''; if (SHIFT(its)) company.plan[its] ||= { shape: shifts(SHIFT(its)), wait: 1500 };   // slow to answer, so that somebody can press right after Submit
     const job = url.pathname.match(/\/(?:job|jobs|harborco1|acme)\/([0-9a-f-]+)/)?.[1], plan = { ...company.all, ...company.plan[job] };
