@@ -103,7 +103,7 @@
                     if (gone) gone(); var v = root.getAttribute('data-view'), n = document.getElementById(PAGE[name]), r = n && (!v || v === 'autopilot' && name === 'auto') && n.getClientRects()[0]; if (!r || !n.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
                     var copy = name === 'auto' || to === 'auto', c = getComputedStyle(n), how = { display: c.display, 'flex-direction': c.flexDirection, gap: c.gap }, wide = r.width, x = r.left, y = r.top; if (copy) { n = n.cloneNode(true); n.removeAttribute('id'); document.body.append(n); }      // Autopilot empties its page when it is left, and stands beside the other pages, not among them
                     n.classList.add('is-leaving'); n.inert = true; n.setAttribute('aria-hidden', 'true'); n.style.cssText += ';left:' + x + 'px;top:' + y + 'px;width:' + wide + 'px'; Object.keys(how).forEach(function (k) { n.style.setProperty(k, how[k], 'important'); });
-                    var a = n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }), end = gone = function () { if (!end) return; if (gone === end) gone = null; end = null; a.onfinish = null; a.cancel(); if (copy) return n.remove(); n.classList.remove('is-leaving'); n.inert = false; n.removeAttribute('aria-hidden'); ['left', 'top', 'width'].concat(Object.keys(how)).forEach(function (k) { n.style.removeProperty(k); }); }; a.onfinish = function () { if (end) end(); };
+                    var a = n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }), end = gone = function () { if (!end) return; if (gone === end) gone = null; end = null; a.onfinish = null; a.cancel(); if (copy) return n.remove(); n.classList.remove('is-leaving'); n.inert = false; n.removeAttribute('aria-hidden'); ['left', 'top', 'width'].concat(Object.keys(how)).forEach(function (k) { n.style.removeProperty(k); }); }; a.onfinish = function () { if (end) end(); }; setTimeout(function () { if (end) end(); }, 600);
                   }
                   function show(name) {
                     var was = root.getAttribute('data-tab'); if (was === name) return;
@@ -354,7 +354,7 @@
             </div>
             </div>
         </div>
-</main><script src="/assets/trust-line.js"></script><script>window.ATSFirstFrame&&ATSFirstFrame.keep('main.account-main')</script><i id="painted" hidden></i>
+</main><script src="/assets/trust-line.js"></script><script>window.ATSFirstFrame&&ATSFirstFrame.keep('main.account-main');/* the picture of the last visit may have been taken in the middle of a movement: nothing of that stays, or a tab could not be pressed */document.querySelectorAll('.is-leaving').forEach(function(n){n.classList.remove('is-leaving');n.inert=false;n.removeAttribute('aria-hidden');n.removeAttribute('style')});document.querySelectorAll('.bc--gone,.jf-was,.jf-gone').forEach(function(n){n.remove()});document.querySelectorAll('.is-new').forEach(function(n){n.classList.remove('is-new')})</script><i id="painted" hidden></i>
 <!-- Avatar picker modal -->
 <!-- Upgrade to Pro (12-11 frozen review section 6): centered modal, radio cards, separate Continue -->
 <div class="modal plan-modal" id="planPicker" hidden>
