@@ -4,24 +4,13 @@
 // Applying twice, or against a rule, is the worst that can happen here. So anything we cannot read refuses the whole question, and every doubt leaves the job out (on the page a doubt keeps it in).
 import { createHash, randomUUID } from 'node:crypto';
 import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
+import { core, isMiles, named } from '../../supabase/functions/_shared/job-feed/filters.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
 export const PAGE = 100, HOUR = 120, AT_ONCE = 1, BYTES = 1000000, TOP = 20;
 const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o), REMOTE = ['no', 'also', 'only'];
 const SYSTEMS = new Set('adp amazon apple applicantpro applicantstack applitrack apploi ashby avature bamboohr betterteam brassring breezy career_site careerplug catsone clearcompany comeet cornerstone crelate dayforce edjoin eightfold gem google gr8people greenhouse gusto hireology hiretrue hiringthing icims isolved_hire jazzhr jobscore jobvite lever manatal meta neogov oracle paradox paradox_olivia paycom paycor paylocity pageup peopleadmin phenom pinpoint recruiterbox recruiterflow recruitee rippling smartrecruiters successfactors talentbrew taleo taleo_enterprise teamtailor tesla ukg workable workday zoho_recruit'.split(' '));      // the names in the list; a slip is refused, not answered with nothing
 
 const only = (o, keys) => Object.keys(o).find((k) => !keys.includes(k));
-/** A company the person ruled out, as a pattern on the plain name (job_feed_name in schema.mjs): it stands at the start of the name or of a part of it, as whole words, spelled together or apart.
- *  "Amazon": Amazon.com Services LLC, Amazon Fulfillment, Careers at Amazon, Whole Foods (Amazon). Not Amazonia Foods, not Rio Amazon Tours. */
-const LEGAL = /^(?:llc|inc|incorporated|corp|corporation|co|company|companies|ltd|limited|lp|llp|plc|gmbh|usa|us)$/, WIDE = /^(?:group|holdings?|platforms|stores|services|international|global|enterprises)$/, PLAIN = /^(?:general|national|american|united|first|global|international|universal|advanced|premier|professional|medical|health|care|home|community|city|state|public|business|total|best|new|great)$/;
-/** The words that make the name: "Meta Platforms, Inc." is meta, "The Acme Group" acme. "General Services" stays whole: "general" alone names nobody. */
-function core(company) {
-  const words = company.replace(/[™℠®]/g, '').normalize('NFKD').toLowerCase().replace(/\.(com|net|org|io|ai)\b/g, ' $1').replace(/[\u0300-\u036f'’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w && w !== 'and'); if (words[0] === 'the' && words.length > 1) words.shift();
-  for (;;) { const last = words.at(-1); if (words.length > 1 && (LEGAL.test(last) || (last === 'com' && !PLAIN.test(words[0])) || (WIDE.test(last) && !(words.length === 2 && PLAIN.test(words[0]))))) words.pop(); else return words; }
-}
-export function named(company) {
-  const all = [company, ...(/[,;]/.test(company) ? company.split(/[,;]/) : [])].map(core).filter((w) => w.length && !LEGAL.test(w.join('')));      // "Amazon, Walmart" in one line: the whole and each part
-  return [...new Set(all.map((w) => [...w.join('')].join('[ ;]*')))].map((x) => x + '( ?s)?( |$)').join('|');
-}
 /** Reads what was asked. why: the part that is wrong, what: the word or row in it. */
 export function read(b) {
   const no = (why, what) => ({ why, ...(what !== undefined && { what }) }); if (!plain(b)) return no('body'); const { search: s, rules: r = {}, applied: a = [], page = 0 } = b; let x;
@@ -29,7 +18,7 @@ export function read(b) {
   if (typeof b.person !== 'string' || b.person.length < 8 || b.person.length > 200) return no('person');
   if (!plain(s)) return no('search'); if ((x = only(s, ['title', 'place', 'miles', 'remote', 'pay', 'pay_unit']))) return no('search', x);
   if (typeof s.title !== 'string' || s.title.includes('\0') || s.title.trim().length < 2 || s.title.length > 400) return no('title');
-  if (!REMOTE.includes(s.remote)) return no('place', 'remote'); if (s.remote !== 'only' && (typeof s.place !== 'string' || s.place.includes('\0') || !s.place.trim() || s.place.length > 80)) return no('place', 'place'); if (s.remote !== 'only' && ![10, 25, 50, 100].includes(s.miles)) return no('place', 'miles');
+  if (!REMOTE.includes(s.remote)) return no('place', 'remote'); if (s.remote !== 'only' && (typeof s.place !== 'string' || s.place.includes('\0') || !s.place.trim() || s.place.length > 80)) return no('place', 'place'); if (s.remote !== 'only' && !isMiles(s.miles)) return no('place', 'miles');
   if (s.pay != null && (typeof s.pay !== 'number' || !(s.pay > 0 && s.pay < 10000000) || !['hour', 'year'].includes(s.pay_unit))) return no('pay');
   if (typeof b.resume !== 'string' || b.resume.trim().length < 50) return no('resume');
   const names = (v, n) => v === undefined || (Array.isArray(v) && v.length <= n && v.every((y) => typeof y === 'string' && y.trim() && y.length <= 80)), yes = (v) => v === undefined || typeof v === 'boolean';
@@ -60,7 +49,7 @@ export async function search(q, { call, pool, check, clock, turn, breathe }) {
       case 'job_feed_find_again': prefs = { ...prefs, families: args.p.families, find: args.p.find }; return;
       case 'job_feed_pool': { const p = await pool('job_feed_pool_ruled', user, prefs, { ...args, p: q.rules }); for (const j of p.jobs) { known.set(j.id, j); steps.set(j.id, j.step); } return p; }
       case 'job_feed_titles': { const p = await pool('job_feed_titles_ruled', user, prefs, { ...args, p: q.rules }); for (const x of p) steps.set(x[0], x[1]); return p; }      // several kinds of work: the same rules
-      case 'job_feed_rows': { if (args.p_ids.some((id) => !steps.has(id))) throw Object.assign(new Error(name), { code: 'not-ruled' }); const p = await call(name, args); for (const j of p) known.set(j.id, j); return p; }      // only jobs that came through the rules
+      case 'job_feed_brief': case 'job_feed_rows': { if (args.p_ids.some((id) => !steps.has(id))) throw Object.assign(new Error(name), { code: 'not-ruled' }); const p = await call(name, args); if (name === 'job_feed_rows') for (const j of p) known.set(j.id, j); return p; }      // only jobs that came through the rules
       case 'job_feed_scores_get': return args.p_ids.map((id) => scores.get(id)).filter(Boolean);
       case 'job_feed_scores_put': for (const s of args.p) scores.set(s.job, s); return;
       case 'job_feed_place': return call(name, args);

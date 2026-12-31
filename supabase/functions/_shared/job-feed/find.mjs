@@ -4,7 +4,8 @@
 import { family } from './family.mjs';
 import { levelOf } from './level.mjs';
 import { rare, say as read, tailOf } from './say.mjs';
-export const V = 2;                                                       // raise it when this file changes: saved searches are then worked out again
+import { exactly, holds, known as hasForms } from './forms.mjs';
+export const V = 4;                                                       // raise it when this file changes: saved searches are then worked out again
 
 // [what was typed, other names for the same job, near jobs]. One name a line: all its words must be in the title, in any order
 const KIN = [
@@ -105,7 +106,7 @@ export function find(typed, known) {
   if (it && other) words.forEach((w, i) => { words[i] = w.replace(/\bit\b/, 'information technology'); });      // beside other titles "IT" cannot be asked for by itself
   const s = [...new Set(words)], f = [...fams], l = [...new Set(levels.filter(Boolean))];
   const one = (x) => ({ title: x.title, say: x.say, level: x.level, words: x.w.join(' or '), near: x.n.filter((y) => !x.w.includes(y)).join(' or '), families: [...x.fams], near_families: [...x.nearFams].filter((y) => !x.fams.has(y)) });
-  return { v: V, ...(types.length > 1 && { types: types.map(one) }), say, words: s.join(' or '), ...(it && !other && { must: '\\mI\\.?T\\M|[Ii]nformation [Tt]echnology' }), near: [...new Set(near)].filter((x) => !s.includes(x)).join(' or '), near_families: [...nearFams].filter((x) => !fams.has(x)), families: f, titles: heard.titles, ...(heard.more && { more: heard.more }), ...(heard.fixed.length && { fixed: heard.fixed }), ...(heard.unclear && { offer: heard.offer }), ...(heard.remote && { remote: true }), ...(heard.broad && { broad: true }), level: l.length === 1 && levels.every(Boolean) ? l[0] : null };
+  return { v: V, ...(types.length > 1 && { types: types.map(one) }), say, words: s.join(' or '), exact: exactly(s.join(' or ')), own: exactly(s.join(' or '), true), ...(!s.join(' ').toLowerCase().split(/[^a-z0-9]+/).some(hasForms) && { loose: true }), ...(!hires(s.join(' ')) && { doers: true }), near_exact: exactly([...new Set(near)].filter((x) => !s.includes(x)).join(' or ')), ...(it && !other && { must: '\\mI\\.?T\\M|[Ii]nformation [Tt]echnology' }), near: [...new Set(near)].filter((x) => !s.includes(x)).join(' or '), near_families: [...nearFams].filter((x) => !fams.has(x)), families: f, titles: heard.titles, ...(heard.more && { more: heard.more }), ...(heard.fixed.length && { fixed: heard.fixed }), ...(heard.unclear && { offer: heard.offer }), ...(heard.remote && { remote: true }), ...(heard.broad && { broad: true }), level: l.length === 1 && levels.every(Boolean) ? l[0] : null };
 }
 
 /** The order for a typed level: 0 that level, 1 the title says none, 2 another one. Always 1 when no level was typed. */
@@ -115,29 +116,34 @@ export function levelTier(found, title) {
   if (got === null) return 1; return got === level || (level === 2 && got === 3) ? 0 : 2;
 }
 /** How much the title is the job that was typed. 1: just so. Less: another name for it, or the words stand far apart ("HVAC Engineer - AI Data Centers"). */
-export function closeness(found, title) {
-  const flat = (x) => ' ' + String(x || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim() + ' ', t = flat(title), head = flat(String(title || '').split(/\s[-–—|]\s|[,(|:]/)[0]), in_ = (h, w) => h.includes(' ' + w + ' ') || h.includes(' ' + w + 's ');
-  const own = (found.say || []).map((w) => flat(w).trim()), all = String(found.words || '').split(' or ').map((w) => flat(w.replace(/ -\S+/g, '')).trim()).filter(Boolean), off = found.must && !new RegExp(found.must.replace(/\\[mM]/g, '\\b')).test(title) ? .4 : 1;
-  const other = own.some((w) => new RegExp(' ' + w.replace(/[+#]/g, '\\$&') + 's? (?:recruit\\w+|manager|supervisor|director|instructor|trainer|teacher|scheduler|coordinator|sales|company|assistant|aide|helper|consultant|student|intern) ').test(t));      // "truck driver recruiter" drives no truck
-  const c = other ? .35 : own.some((w) => in_(head, w)) ? 1 : all.some((w) => in_(head, w)) ? .85 : own.some((w) => in_(t, w)) ? .8 : all.some((w) => in_(t, w)) ? .6 : (found.families || []).includes(family(title)) ? .4 : .2;
-  const mine = new Set(own.join(' ').split(' ').filter((w) => w.length > 2)), part = c < .5 ? (c > .3 ? .35 : .1) * [...mine].filter((w) => in_(t, w)).length / (mine.size || 1) : 0;      // "Python Developer" before "Java Developer" for a python programmer
+const flat = (x) => ' ' + String(x || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim() + ' ', hires = (typed) => /recruit|talent|human res|\bhr\b|staffing/i.test(typed), TYPED = new WeakMap(), NEAR = new WeakMap(), FAMILY = new Map(), ROOM = 20000;
+/** What is asked of every title again and again is worked out once for each search (typedOf) and for each title (within one search, and its kind of work for all). */
+const typedOf = (found) => { let x = TYPED.get(found); if (!x) { const own = (found.say || []).map((w) => flat(w).trim()); TYPED.set(found, x = { got: new Map(), own, all: String(found.words || '').split(' or ').map((w) => flat(w.replace(/ -\S+/g, '')).trim()).filter(Boolean), must: found.must ? new RegExp(found.must.replace(/\\[mM]/g, '\\b')) : null, other: own.map((w) => new RegExp(' ' + w.replace(/[+#]/g, '\\$&') + 's? (?:recruit\\w+|manager|supervisor|director|instructor|trainer|teacher|scheduler|coordinator|sales|company|assistant|aide|helper|consultant|student|intern) ')), people: hires(own.join(' ') + ' ' + (found.words || '')) ? null : /\srecruiters?\s/, mine: new Set(own.join(' ').split(' ').filter((w) => w.length > 2)) }); } return x; };
+const familyOf = (title) => { let f = FAMILY.get(title); if (f === undefined) { if (FAMILY.size >= ROOM) FAMILY.clear(); FAMILY.set(title, f = family(title)); } return f; };
+export function closeness(found, title) { const { got } = typedOf(found); let c = got.get(title); if (c === undefined) { if (got.size >= ROOM) got.clear(); got.set(title, c = close(found, title)); } return c; }
+function close(found, title) {
+  const { own, all, must, other: helps, people, mine } = typedOf(found), t = flat(title), head = flat(String(title || '').split(/\s[-–—|]\s|[,(|:]/)[0]), in_ = (h, w) => h.includes(' ' + w + ' ') || h.includes(' ' + w + 's ');
+  const off = must && !must.test(title) ? .4 : 1;
+  const other = helps.some((r) => r.test(t)) || (!!people && people.test(t)) || (own.length > 0 && !/ (?:instructor|trainer|teacher|professor|faculty) /.test(' ' + own.join(' ') + ' ') && / (?:instructor|professor|faculty) /.test(t) && !all.some((w) => / (?:instructor|professor|faculty|teacher|tutor) /.test(' ' + w + ' ')));      // "truck driver recruiter" drives no truck
+  const c = other ? .35 : own.some((w) => in_(head, w)) ? 1 : all.some((w) => in_(head, w)) ? .85 : own.some((w) => in_(t, w)) ? .8 : all.some((w) => in_(t, w)) ? .6 : (found.families || []).includes(familyOf(title)) ? .4 : .2;
+  const part = c < .5 ? (c > .3 ? .35 : .1) * [...mine].filter((w) => in_(t, w)).length / (mine.size || 1) : 0;      // "Python Developer" before "Java Developer" for a python programmer
   return (c + part) * off;
 }
 /** Several kinds of work typed: the one this title belongs to. Level and nearness are asked of that one only: "junior" beside "ai engineer" says nothing about data center jobs. */
 export function typeOf(found, title) {
   if (!found.types) return found; let top = found.types[0], much = -1;
   for (const t of found.types) { const c = Math.max(closeness(t, title), .8 * nearness(t, title)); if (c > much) { much = c; top = t; } }
-  if (much < .55) { const w = String(title || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim().split(' '), have = new Set(w.flatMap(stems)), said = new Set(w); for (const [of, worth] of [['words', .55], ['near', .45]]) if (much < worth) { let most = 0; for (const t of found.types) { const n = spread(t, of, have, said); if (n > most) { most = n; much = worth; top = t; } } } }
+  if (much < .55) { const have = new Set(String(title || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim().split(' ')); for (const [of, worth] of [['words', .55], ['near', .45]]) if (much < worth) { let most = 0; for (const t of found.types) { const n = spread(t, of, have); if (n > most) { most = n; much = worth; top = t; } } } }
   return top;
 }
-/** Are all words of one of a kind's titles somewhere in this one, in any order and form? The search finds them like that: "Building Engineer - Data Center" by "data center engineer", "Account Executive" by "accountant". How many words the longest such title has; 0: none. */
-const stems = (w) => (w.length < 6 ? [w, w.replace(/s$/, '')] : [w, w.replace(/(?:ings?|ants?|ers?|ments?|ed|e?s)$/, ''), w.replace(/s$/, '')]), PARTS = new WeakMap();
-function spread(t, of, have, said) {
-  let p = PARTS.get(t); if (!p) PARTS.set(t, p = {}); p[of] ||= String(t[of] || '').toLowerCase().split(' or ').map((w) => [w.replace(/ -\S+/g, '').split(' ').filter(Boolean).map(stems), (w.match(/ -\S+/g) || []).map((x) => x.slice(2))]).filter((x) => x[0].length);
-  return p[of].reduce((most, [all, not]) => (all.length > most && all.every((x) => x.some((y) => have.has(y))) && !not.some((x) => said.has(x)) ? all.length : most), 0);
+/** Are all words of one of a kind's titles somewhere in this one, in any order and in a form that counts (forms.mjs)? The search finds them like that: "Building Engineer - Data Center" by "data center engineer". How many words the longest such title has; 0: none. */
+const PARTS = new WeakMap();
+function spread(t, of, have) {
+  let p = PARTS.get(t); if (!p) PARTS.set(t, p = {}); p[of] ||= String(t[of] || '').toLowerCase().split(' or ').map((w) => [w.replace(/ -\S+/g, '').split(' ').filter(Boolean), (w.match(/ -\S+/g) || []).map((x) => x.slice(2))]).filter((x) => x[0].length);
+  return p[of].reduce((most, [all, not]) => (all.length > most && all.every((x) => holds(x, have, all)) && !not.some((x) => have.has(x)) ? all.length : most), 0);
 }
 /** The same for near titles. */
-export const nearness = (found, title) => closeness({ say: [], words: found.near, families: found.near_families }, title);
+export const nearness = (found, title) => { let n = NEAR.get(found); if (!n) NEAR.set(found, n = { say: [], words: found.near, families: found.near_families }); return closeness(n, title); };
 /** Several titles typed: one of each in turn, so the first page is not all baristas. items are in order already; stepOf and titleOf read one item. */
 export function mix(items, found, stepOf, titleOf) {
   if (found.say.length < 2) return items; const seen = {}, flat = (x) => ' ' + x.toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';

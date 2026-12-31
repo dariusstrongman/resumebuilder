@@ -30,21 +30,18 @@ create table if not exists public.job_feed_seen_people (user_id uuid primary key
 create or replace function public.job_feed_who(p_user uuid) returns jsonb language sql stable set search_path = public as $$
   select jsonb_build_object('on', enabled, 'free_per_day', free_per_day, 'loaded_at', loaded_at, 'prefs', (select to_jsonb(p) - 'user_id' - 'families' from job_feed_prefs p where user_id = p_user)) from job_feed_settings
 $$;
--- inside.mjs: a company's name for the rule "not this company": small letters, no accents, " ; " where a part of the name begins
-create or replace function public.job_feed_name(p text) returns text language sql immutable set search_path = public as $$
-  select trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(lower(normalize(translate(coalesce(p, ''), '™℠®', ''), NFKD)), '\\.(com|net|org|io|ai)\\M', ' \\1', 'g'), '[\\u0300-\\u036f''’.]', '', 'g'), '[][()|/,:;–—]| - ', ' ; ', 'g'), '[^a-z0-9;]+', ' ', 'g'), '\\mand\\M', ' ', 'g'), ' +', ' ', 'g'))
-$$;
 -- "acme home stores" -> acme, acme home, acme home stores: so that names are met by looking up, not by comparing each with each
 create or replace function public.job_feed_starts(p text) returns setof text language sql immutable rows 5 set search_path = public as $$
   select array_to_string(w[1:i], ' ') from (select string_to_array(p, ' ') as w) x, generate_series(1, least(12, array_length(w, 1))) i where p <> ''
 $$;
 -- The search with the rules a person gave Autopilot. Every doubt leaves a job out: a rule that asks for something the posting does not say (its date, its pay); a job applied to before, by
 -- address (what only one of the two has after its "?" says nothing: "?ref=linkedin" is no other job) or by title and company in any place, one name being the start of the other.
-create or replace function public.job_feed_fit_ruled(p_user uuid, p jsonb, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean) language sql stable set search_path = public as $$
+drop function if exists public.job_feed_fit_ruled(uuid, jsonb, bigint[]);
+create or replace function public.job_feed_fit_ruled(p_user uuid, p jsonb, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean, rel boolean) language sql stable set search_path = public as $$
   -- web addresses, ours and the person's, in small letters and without the page one lands on after sending; then in parts: up to the "?", and each thing after it. Written out here: a function
   -- that calls job_feed_link is planned again for every address, 2 ms each
   with w as materialized (select null::bigint as id, lower(x) as u from jsonb_array_elements_text(p->'links') x),
-    f as materialized (select f.id, f.posted, f.step, f.remote, j.company, j.firm, j.title, j.url, j.apply_url from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id where (not (p->>'exact')::boolean or f.step = 1)
+    f as materialized (select f.id, f.posted, f.step, f.remote, f.rel, j.company, j.firm, j.title, j.url, j.apply_url from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id where (not (p->>'exact')::boolean or (f.step = 1 and not f.rel))
       and (jsonb_typeof(p->'systems') <> 'array' or p->'systems' ? j.system) and (p->>'days' is null or j.posted >= current_date - (p->>'days')::int)
       and (not (p->>'pay')::boolean or (coalesce(j.pay_max, j.pay_min) is not null and j.pay_unit is not null)) and (p->>'names' is null or job_feed_name(j.company) !~ (p->>'names'))),
     v as materialized (select id, u from w union all select f.id, lower(v.u) from f, lateral (values (f.url), (f.apply_url)) v(u) where v.u is not null and exists (select 1 from w)),
@@ -59,18 +56,18 @@ create or replace function public.job_feed_fit_ruled(p_user uuid, p jsonb, p_not
     same as materialized (select company, title from n where (title, firm) in (select title, firm from d) or (title, name) in (select title, b from d, job_feed_starts(d.name) b)
       union all select company, title from s where (title, b) in (select title, name from d)),
     gone as materialized (select id from a where id is not null and base in (select base from l) and exists (select 1 from l where l.base = a.base and (a.rest <@ l.rest or l.rest = '{}')) union all select id from c where (title, company) in (select title, company from same))
-  select f.id, f.posted, f.step, f.remote from f where f.id not in (select g.id from gone g)
+  select f.id, f.posted, f.step, f.remote, f.rel from f where f.id not in (select g.id from gone g)
 $$;
 create or replace function public.job_feed_titles_ruled(p_user uuid, p jsonb, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_array(f.id, f.step, f.remote, f.posted, j.title) order by f.step, f.posted desc nulls last, f.id), '[]') from job_feed_fit_ruled(p_user, p, p_not) f join job_feed_jobs j on j.id = f.id
+  select coalesce(jsonb_agg(jsonb_build_array(f.id, f.step, f.remote, f.posted, j.title, f.rel) order by f.step, f.posted desc nulls last, f.id), '[]') from job_feed_fit_ruled(p_user, p, p_not) f join job_feed_jobs j on j.id = f.id
 $$;
 create or replace function public.job_feed_pool_ruled(p_user uuid, p_max int, p jsonb, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
   with a as materialized (select * from job_feed_fit_ruled(p_user, p, p_not)),
-    f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
+    f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.rel, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
   select jsonb_build_object('total', (select count(*) from f), 'near', (select count(*) from f where step = 2), 'far', (select count(*) from f where step > 2),
     'counts', (select jsonb_build_object('all', count(*), 'near', count(*) filter (where not a.remote), 'remote', count(*) filter (where a.remote)) from a),
-    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step) order by f.step, f.turn, f.posted desc nulls last, f.id)
-      from (select * from f order by step, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
+    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step, 'rel', f.rel) order by f.step, f.rel, f.turn, f.posted desc nulls last, f.id)
+      from (select * from f order by step, rel, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
 $$;
 create or replace function public.job_feed_was_here(p_user uuid) returns void language sql set search_path = public as $$
   insert into job_feed_seen_people values (p_user) on conflict (user_id) do update set day = excluded.day where job_feed_seen_people.day < excluded.day
