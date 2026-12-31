@@ -11,4 +11,5 @@
 .rp-off{display:grid;gap:4px;margin-top:12px;padding:14px 16px;border-radius:9px;background:#FFF7E6}.rp-off span{color:#5C4510}.rp-off div{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .rp-short{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:15px}.rp-short[hidden]{display:none}.rp-short :is(b,span){display:block}.rp-short span{color:var(--g-soft)}
 @media (max-width:900px){.rp{padding:18px}.rp>.g-btn{width:100%}.rp .rp-hint{min-height:44px;margin:7px 0;line-height:1.5}.rp .rp-steps{gap:12px;font-size:13px}.rp-steps li:not(.is-at){gap:0;font-size:0}.rp-on{flex-wrap:wrap}.rp-on .g-btn{width:100%}.rp-lines>div{grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;padding:9px 0}.rp-lines span{grid-column:1/-1}}
+@media (max-width:480px){.rp-ways [data-ml=gmail] span span{min-height:84px}}      /* a longer address takes a line more: its room is there from the start */
 @media (prefers-reduced-motion:reduce){.rp-wait i{animation-duration:3s}}

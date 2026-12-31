@@ -81,7 +81,7 @@
       if (key === 'name') same = says('name', flat(mine)); if (key === 'email') same = says('email', flat(mine)); if (key === 'phone') same = says('phone', mine.replace(/\D/g, '').slice(-10)); if (key === 'linkedin') same = says('linkedin', flat(mine).replace(/^https?:\/\/(www\.)?/, ''));
       if (key === 'address') same = !p.street && says('place', flat(p.city + ',' + p.state)); if (key === 'education') same = says('education', f.facts.education); if (key === 'employed') same = !!got.employed && got.employed === f.facts.employed;
       if (key === 'certs') same = f.certs.length > 0 && f.certs.every(function (c) { return !c.state && got.certs.some(function (x) { return x.id === c.id; }); }); if (key === 'languages') same = f.languages.every(function (l) { return got.languages.some(function (x) { return x.name === l.name; }); });
-      return same ? 'From your resume' : 'You told us';
+      if (f.two[key === 'address' ? 'place' : key]) return 'Your resumes say different things. This is the newest'; return same ? 'From your resume' : 'You told us';
     }
 
     function row(key, name, kept) {
@@ -105,7 +105,7 @@
     function field(label, key, type, more) {
       var l = el('label', more && more.wide ? 'is-wide' : '', label), i = el(type === 'state' ? 'select' : 'input'); if (type === 'state') { i.append(new Option('Choose', '')); Object.keys(root.applyPerson.STATES).sort().forEach(function (s) { i.append(new Option(root.applyPerson.STATES[s], s)); }); } else { i.type = type; if (key === 'zip') i.inputMode = 'numeric'; }
       i.autocomplete = { firstName: 'given-name', lastName: 'family-name', email: 'email', phone: 'tel', street: 'street-address', city: 'address-level2', state: 'address-level1', zip: 'postal-code', linkedin: 'url' }[key]; i.value = f.profile[key] || ''; l.append(i);
-      i.addEventListener(type === 'state' ? 'change' : 'input', function () { f.profile[key] = i.value.trim(); if (key === 'state' && i.value) delete f.profile.abroad; ['name', 'email', 'phone', 'place', 'zip', 'linkedin'].forEach(function (k) { delete f.two[k]; }); touched(more.row); }); return l;
+      i.addEventListener(type === 'state' ? 'change' : 'input', function () { f.profile[key] = i.value.trim(); if (key === 'state' && i.value) delete f.profile.abroad; (more.row === 'address' ? ['place', 'zip'] : [more.row]).forEach(function (k) { delete f.two[k]; }); touched(more.row); }); return l;
     }
     function fieldsOf(r) {
       var key = r.dataset.r, box, q, tell_ = function () { touched(key); };
@@ -142,10 +142,19 @@
       clearTimeout(timer); due = ''; var bad = wrong(key); if (bad) return say(key, 'is-err', bad); if (busy) { again = key; return; } busy = true; say(key, 'is-busy', 'Saving'); var r = find(key), a;
       try {
         if (r && r.kept) { var next = Object.assign({}, r.kept, { answer: r.typed === undefined ? r.kept.answer : r.typed }); a = await o.calls.keep([next]); if (a && a.ok === false) throw new Error('server'); r.kept.answer = next.answer; line(r); }
-        else { var me = S.result(now.me, f, now.yesWords, Date.now()); me.approved = now.me && now.me.approved || me.approved; a = await o.calls.saveMe(me); if (!a.ok) throw new Error('server'); now.me = me; now.shown = ''; }
+        else { var me = only(key); a = await o.calls.saveMe(me); if (!a.ok) throw new Error('server'); now.me = me; now.shown = ''; }
         say(key, '', 'Saved'); if (key === 'workUS') more();
       } catch (e) { say(key, 'is-err', /signed-out/.test(e.message) ? h_.signedOut : /server/.test(e.message) ? 'Not saved.' : 'Not saved. Check your connection.', true); }
       busy = false; if (again) { var x = again; again = ''; save(x); }
+    }
+    // Only what this row says goes to the server, on top of what is there now. What a resume fills in elsewhere on this page is shown, not decided for them
+    function only(key) {
+      var full = S.result(now.me, f, now.yesWords, Date.now()), next = Object.assign({}, now.me, { profile: Object.assign({}, now.me.profile), facts: Object.assign({}, now.me.facts) });
+      function take(part, k) { if (full[part][k] === undefined) delete next[part][k]; else next[part][k] = full[part][k]; }
+      if (key === 'yes') { next.yes = full.yes; return next; }
+      if (key === 'own') { h_.PRIVATE.forEach(function (k) { take('facts', k); }); next.picked = true; return next; }
+      var contact = { name: ['firstName', 'lastName'], email: ['email'], phone: ['phone'], linkedin: ['linkedin'], address: ['street', 'city', 'state', 'zip', 'abroad'] }[key];
+      if (contact) contact.forEach(function (k) { take('profile', k); }); else [key].concat({ site: ['siteMiles'], shifts: ['avail'], workUS: ['anyEmployer'] }[key] || []).forEach(function (k) { take('facts', k); }); return next;
     }
     // "allowed to work" brings or takes the question about any employer
     function more() { var r = find('anyEmployer'), on = f.facts.workUS === 'yes'; if (on && !r) find('sponsor').after(row('anyEmployer', LABEL.anyEmployer)); else if (!on && r) r.remove(); top(); }
