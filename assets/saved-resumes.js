@@ -532,9 +532,13 @@
      tailorAgain(id), edit(id)
      failed, retry()      optional: the list did not load
      heading              optional, 'Your resumes'; '' for none
+     page(id)             optional -> Promise of the same answer as open(). The first card then shows the file's own first page as soon as it is drawn;
+                          only that one card asks. Until then, and when it can't be drawn, the words stand there. A row with waiting: true has no words yet.
+     lead                 optional, a node of the page with its own buttons for the newest resume: it stands in the first card, in place of that card's button
+   A row with score: 0 to 100 shows it. The cards are styled by glide-resumes.css.
    });
-   list.update({ resumes, jobs, plan, ... }) takes any of the same; list.destroy().
-   Needs: ats-tokens.css, saved-resumes.css, paper.css, paper.js. All stored text goes in as text, never as HTML. */
+   list.update({ resumes, jobs, plan, ... }) takes any of the same, and edited: id draws that resume's picture anew; list.destroy().
+   Needs: ats-tokens.css, glide.css, saved-resumes.css, glide-resumes.css, paper.css, paper.js. All stored text goes in as text, never as HTML. */
 (function (root) {
   'use strict';
   var PAGE = 10, SEARCH_FROM = 8, UNDO = 10000, SLOW = 12000, LIMIT = 60000, KEEP_DAYS = 30, SOON_DAYS = 7, DAY = 86400000, count = 0;
@@ -601,12 +605,6 @@
     }
     return { main: main, about: about, when: when, used: used, role: role, company: company, own: !auto, derived: !!own, second: own ? own.sub : '', pending: !!(own && own.pending), full: main + (auto && about ? (own ? ', ' : ' at ') + about : '') };
   }
-  function firstLines(text) {
-    var lines = text.split(/\r?\n/).map(function (l) { return str(l.replace(/\*\*/g, '').replace(/^\s*[-*\u2022]\s+/, '')); }).filter(Boolean), at = lines.findIndex(function (l) { return /^(?:professional |career )?(?:summary|profile|objective)$/i.test(l); });
-    var line = at >= 0 ? lines[at + 1] : lines.slice(2).filter(function (l) { return l.length > 60 && !/@/.test(l); })[0];
-    return (line || '').slice(0, 220);
-  }
-
   /* ---- how long the file stays (account.html, privacy.html, pricing.html): a Pro member's files stay; without Pro a file goes 30 days after it
      was saved; the resume itself stays until the person deletes it, and can still be downloaded. Said only when a file is about to go. ---- */
   function fileLine(r, plan) {
@@ -634,12 +632,14 @@
     }
     return page;
   }
-  function picture(text) {
+  // the first page, drawn from the words. No words yet: grey lines. No words at all: it says so.
+  function picture(text, waiting, letter) {
     var box = el('span', 'svr-pic'); box.setAttribute('aria-hidden', 'true');
-    if (text.trim()) { var s = sheet(text, 34); box.append(s); }
-    else { var i = 0, blank = el('span', 'svr-pic__blank'); for (; i < 7; i++) blank.append(el('i')); box.append(blank); }
+    if (text.trim()) box.append(sheet(text, letter ? 16 : 40, letter)); else box.append(waiting ? blank() : nothing());
     return box;
   }
+  function blank() { var i = 0, b = el('span', 'svr-pic__blank'); for (; i < 14; i++) b.append(el('i')); return b; }
+  function nothing() { return el('span', 'svr-pic__none', 'There is no preview for this one.'); }
 
   /* ---- one menu, used by the rows and the window ---- */
   function menu(label, items) {
@@ -678,9 +678,10 @@
       twins(function (x) { x.d.when = day(x.r.created_at, true); });                                       // same name, same day: the time tells them apart
       twins(function (x, i, group) { x.d.when += (x.d.when ? '\u00a0\u00b7 ' : '') + 'copy ' + (group.length - i); });   // same minute: a number does
       list.forEach(function (x) {
-        x.d.first = firstLines(textOf(x.r)); x.d.file = fileLine(x.r, str(o.plan)); x.d.letter = !!(letterOf(x.r) || x.r.has_letter);
+        x.d.file = fileLine(x.r, str(o.plan)); x.d.letter = !!(letterOf(x.r) || x.r.has_letter);
         x.find = fold([x.d.main, x.d.about, x.d.role, x.d.company, x.d.when].join(' '));
-        x.sig = JSON.stringify([x.d, textOf(x.r).length, textOf(x.r).slice(0, 1500), can('restore')]);
+        x.lead = x === list[0];
+        x.sig = JSON.stringify([x.d, x.lead, x.r.score, !!x.r.waiting, textOf(x.r).length, textOf(x.r).slice(0, 2500), letterOf(x.r).slice(0, 800), can('restore')]);
       });
       all = list;
       Object.keys(picked).forEach(function (id) { if (!byIdText(id)) delete picked[id]; });
@@ -697,35 +698,66 @@
       return line;
     }
     function nameLines(x) {
-      var box = el('span', 'svr-who'), sub = el('span', 'svr-sub');
-      box.append(el('span', 'svr-name' + (x.d.pending ? ' name-wait' : ''), x.d.main));
-      if (x.d.about) sub.append(el('span', 'svr-firm', x.d.about));
+      var box = el('div', 'svr-who'), sub = el('p', 'svr-sub'), score = x.r.score;
+      box.dataset.act = 'open';      // for the mouse; the picture before it is the real button
+      if (x.lead) box.append(el('p', 'svr-kick', 'Your last resume'));
+      box.append(el('h3', 'svr-name' + (x.d.pending ? ' name-wait' : ''), x.d.main));
+      if (x.d.about) { var job = el('p', 'svr-job'); if (!x.d.derived) job.append('For '); job.append(el('span', 'svr-firm', x.d.about)); box.append(job); }
       [x.d.when, x.d.used].forEach(function (t) { if (t) sub.append(el('span', '', t)); });
-      box.append(sub); return box;
+      box.append(sub);
+      if (typeof score === 'number' && score >= 0 && score <= 100) {
+        var ring = el('span', 'g-ring svr-score', String(Math.round(score))); ring.style.setProperty('--p', score); if (score < 60) ring.style.setProperty('--c', '#c98216');
+        ring.setAttribute('role', 'img'); ring.setAttribute('aria-label', 'Score ' + Math.round(score) + ' of 100'); box.classList.add('has-score'); box.append(ring);
+      }
+      return box;
+    }
+    // the letter stands in the card of its resume, with its own files
+    function letterLine(x) {
+      var line = el('div', 'svr-letter'), who = x.d.full + ', ' + x.d.when, open = button('svr-letter__open', null, 'letter');
+      open.append(picture(letterOf(x.r), true, true), el('span', '', 'Cover letter')); open.setAttribute('aria-label', 'Open the cover letter: ' + who); line.append(open);
+      if (can('download')) [['PDF', 'letter-pdf'], ['Word', 'letter-docx']].forEach(function (f) { var b = button('svr-link', f[0], 'download'); b.dataset.format = f[1]; b.setAttribute('aria-label', 'Cover letter, ' + f[0] + ': ' + who); line.append(b); });
+      return line;
     }
     function fill(row, x) {
-      var n = row.node, id = uid + '-' + (++count), open = button('svr-open', null, 'open'), tick = el('label', 'svr-tick'), cb = el('input'), side = el('div', 'svr-side'), note = el('div', 'svr-note');
+      var n = row.node, id = uid + '-' + (++count), open = button('svr-open', null, 'open'), tick = el('label', 'svr-tick'), cb = el('input'), side = el('div', 'svr-side'), note = el('div', 'svr-note'), key = (x.r.waiting ? '1' : '0') + textOf(x.r);
       row.sig = x.sig; row.x = x;
       cb.type = 'checkbox'; cb.checked = !!picked[x.r.id]; cb.setAttribute('aria-label', 'Select ' + x.d.full + ', ' + x.d.when); tick.append(cb);
-      var who = nameLines(x); if (x.d.first) who.append(el('span', 'svr-first', x.d.first));
-      open.append(picture(textOf(x.r)), who); open.setAttribute('aria-label', 'Open ' + x.d.full + ', ' + x.d.when); open.id = id;
-      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--go', 'Tailor it to another job', 'tailor'); go.setAttribute('aria-label', 'Tailor it to another job: ' + x.d.full + ', ' + x.d.when); side.append(go); }
-      var items = []; if (x.d.letter && can('download')) items.push(['download', 'Letter PDF', 0, 'letter-pdf'], ['download', 'Letter Word', 0, 'letter-docx']);
-      if (can('remove')) items.push(['delete', 'Delete', 1]);
-      if (items.length) side.append(menu('More for ' + x.d.full + ', ' + x.d.when, items));
+      if (row.key !== key) { row.key = key; row.pic = picture(textOf(x.r), x.r.waiting || x.lead && can('page')); }      // the same words keep their picture
+      open.append(row.pic); open.setAttribute('aria-label', 'Open ' + x.d.full + ', ' + x.d.when); open.id = id;
+      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--go', 'Use for another job', 'tailor'); go.setAttribute('aria-label', 'Use for another job: ' + x.d.full + ', ' + x.d.when); side.append(go); }
       note.hidden = true;
-      var foot = el('div', 'svr-foot'); foot.append(actions(x));
+      var foot = el('div', 'svr-foot'), acts = actions(x); foot.append(acts);
+      if (can('remove')) acts.append(menu('More for ' + x.d.full + ', ' + x.d.when, [['delete', 'Delete', 1]]));
       if (x.d.file) foot.append(el('p', 'svr-file', x.d.file));
       foot.append(note);
-      n.replaceChildren(tick, open, side, foot);
+      n.replaceChildren(tick, open, nameLines(x), side, foot); if (x.d.letter) n.append(letterLine(x));
       n.setAttribute('aria-labelledby', id);
+    }
+    // the first card: the file's own first page over the words, in the same place. No file, or one that can't be drawn: the words stay.
+    function realPage(row) {
+      var pic = row.pic; if (!can('page') || !root.ATSPaper || pic.__asked) return; pic.__asked = true;
+      function no() { var b = pic.querySelector('.svr-pic__blank'); if (b && !row.x.r.waiting) b.replaceWith(nothing()); }
+      settle(function () { return o.page(row.id); }).then(function (a) {
+        var pdf = a.ok && a.value && a.value.resume_pdf_base64; if (dead || row.pic !== pic) return; if (!pdf) return no();
+        var over = el('span', 'svr-pic__file'); pic.append(over);
+        root.ATSPaper.pages(over, { pdf: pdf, label: 'Your resume' }).then(function (b) { if (b.ok) over.classList.add('is-in'); else { over.remove(); no(); } });
+      });
+    }
+    // the page's own node for the newest resume: in the first card while that card is shown, else back in its place
+    var lead = given.lead || null, home = lead && lead.parentNode, next = lead && lead.nextSibling;
+    function placeLead(row) {
+      if (!lead) return; var had = lead.contains(document.activeElement) && document.activeElement;
+      Object.keys(rows).forEach(function (id) { if (rows[id] !== row) rows[id].node.classList.remove('has-lead'); });
+      if (row) { row.node.classList.add('has-lead'); var side = row.node.querySelector('.svr-side'); if (lead.parentNode !== side) side.prepend(lead); }
+      else if (lead.parentNode !== home) home.insertBefore(lead, next && next.parentNode === home ? next : null);
+      if (had && document.activeElement !== had) had.focus({ preventScroll: true });
     }
     function rowFor(x) {
       var row = rows[x.r.id];
       if (!row) { row = rows[x.r.id] = { id: x.r.id, node: el('li', 'svr-row'), hold: 0, sig: '' }; row.node.__row = row; }
       if (row.sig !== x.sig) {
         if (row.hold) row.late = true;       // someone is typing a name here, or a file is on its way: wait until that is over
-        else { var had = row.node.contains(document.activeElement) && document.activeElement, act = had && had.dataset.act, form = had && had.dataset.format; fill(row, x); if (act) { var back = row.node.querySelector('[data-act="' + act + '"]' + (form ? '[data-format="' + form + '"]' : '')); if (back) back.focus({ preventScroll: true }); } }
+        else { var had = row.node.contains(document.activeElement) && document.activeElement, act = had && had.dataset.act, form = had && had.dataset.format; if (lead && row.node.contains(lead)) placeLead(null); fill(row, x); if (act) { var back = row.node.querySelector('[data-act="' + act + '"]' + (form ? '[data-format="' + form + '"]' : '')); if (back) back.focus({ preventScroll: true }); } }
       }
       row.x = x;
       return row;
@@ -736,10 +768,10 @@
     var list = el('ul', 'svr-list'), empty = null, state = '';
     function show(name, make) { if (state === name) return; state = name; body.replaceChildren(make()); }
     function firstStep() {
-      var e = el('div', 'svr-empty'), words = el('div'), go = el('a', 'svr-btn svr-btn--main', 'Start with a job posting'); go.href = '/tailor/';
-      words.append(el('h3', '', 'Tailor your first resume'), el('p', '', 'Add your resume and the job posting. You get a PDF and a Word file made for that job.'), go);
+      var e = el('div', 'svr-empty'), words = el('div'), go = el('a', 'svr-btn svr-btn--main', 'Upload my resume'); go.href = '/tailor/';
+      words.append(el('h3', '', 'Tailor your first resume'), el('p', '', 'Upload your resume and add the job posting. You get a PDF and a Word file made for that job.'), go);
       if (str(o.plan) && !/^pro/i.test(str(o.plan))) words.append(el('p', 'svr-empty__note', '$1 resumes arrive by email. Pro saves them here too.'));
-      e.append(picture(''), words); return e;
+      e.append(words, picture('', true)); return e;
     }
     function draw() {
       if (dead) return;
@@ -752,13 +784,13 @@
       find.hidden = !searchable; if (all.length < 2) picking = false;
       choose.hidden = !can('remove') || all.length < 2; choose.textContent = picking ? 'Done' : 'Select'; choose.setAttribute('aria-pressed', String(picking));
       top.hidden = title.hidden && tally.hidden && find.hidden && choose.hidden;
-      box.classList.toggle('is-picking', picking);
+      box.classList.toggle('is-picking', picking); box.classList.toggle('is-finding', q.length > 0);
       listed = all.filter(function (x) { return q.every(function (w) { return x.find.indexOf(w) >= 0; }); });
       if (broken) show('broken', function () {
         var e = el('div', 'svr-empty svr-empty--words'), words = el('div'); e.setAttribute('role', 'alert'); words.append(el('h3', '', 'We could not load your resumes'), el('p', '', 'They are still saved. Check your connection and try again.'));
         words.append(button('svr-btn svr-btn--main', 'Try again', 'reload')); e.append(words); return e;
       });
-      else if (loading) show('loading', function () { var e = el('div', 'svr-wait'); e.setAttribute('aria-busy', 'true'); for (var i = 0; i < 3; i++) { var w = el('div', 'svr-row svr-row--wait'); w.append(picture(''), el('i'), el('i')); e.append(w); } e.append(el('span', 'svr-sr', 'Loading your resumes')); return e; });
+      else if (loading) show('loading', function () { var e = el('div', 'svr-wait'); e.setAttribute('aria-busy', 'true'); for (var i = 0; i < 3; i++) { var w = el('div', 'svr-row svr-row--wait'); w.append(picture('', true), el('i'), el('i')); e.append(w); } e.append(el('span', 'svr-sr', 'Loading your resumes')); return e; });
       else if (!all.length) show('empty', firstStep);
       else if (!listed.length) { state = ''; show('none', function () { var e = el('div', 'svr-none'); e.append(el('p', '', 'No resume matches \u201c' + str(query) + '\u201d.'), button('svr-link', 'Clear search', 'clear')); return e; }); }
       else {
@@ -768,11 +800,14 @@
           var row = rowFor(x), n = row.node; keep[x.r.id] = 1;
           n.classList.toggle('svr-row--new', x === all[0]); n.classList.toggle('is-picked', picking && !!picked[x.r.id]);
           var cb = n.querySelector('.svr-tick input'); if (cb) cb.checked = !!picked[x.r.id];
+          n.querySelectorAll('.svr-side, .svr-foot, .svr-letter').forEach(function (part) { part.inert = picking; });
           if (list.children[i] !== n) list.insertBefore(n, list.children[i] || null);
         });
         while (list.children.length > shown.length) list.lastElementChild.remove();
         Object.keys(rows).forEach(function (id) { if (!byIdText(id)) delete rows[id]; });
+        if (!q.length) realPage(rows[all[0].r.id]);
       }
+      placeLead(state === 'list' && !q.length ? rows[all[0].r.id] : null);
       tail.replaceChildren();
       if (state === 'list' && !q.length && listed.length > PAGE) tail.append(button('svr-btn', limit < listed.length ? 'Show all ' + listed.length + ' resumes' : 'Show fewer', 'more'));
       drawBar();
@@ -901,10 +936,10 @@
     }
 
     /* ---- the window ---- */
-    function openOne(id) {
+    function openOne(id, first) {
       var x = byId(id); if (!x) return; if (win) win.close();
       var d = el('dialog', 'svr svr-win'), head = el('header', 'svr-win__head'), who = el('div', 'svr-win__who'), h = el('h2', 'svr-win__name'), sub = el('p', 'svr-sub'), close = button('svr-btn svr-btn--icon', ''), tabs = el('div', 'svr-tabs'), papers = el('div', 'svr-win__papers'), side = el('div', 'svr-win__side'), note = el('div', 'svr-note'), file = el('p', 'svr-file');
-      var now = 'resume', turn = 0, details = null, failed = false, parts = {}, timers = [], me, shut = false;
+      var now = first === 'letter' ? 'letter' : 'resume', turn = 0, details = null, failed = false, parts = {}, timers = [], me, shut = false;
       h.id = uid + '-win'; d.setAttribute('aria-labelledby', h.id); close.setAttribute('aria-label', 'Close'); close.append(icon(CLOSE)); note.hidden = true;
       who.append(h, sub); head.append(who); if (can('remove')) head.append(menu('More', [['delete', 'Delete', 1]])); head.append(close);
       tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Resume and letter');
@@ -914,7 +949,7 @@
         t.onclick = function () { pick(p[0]); }; panel.append(line, paper); tabs.append(t); papers.append(panel); parts[p[0]] = { tab: t, panel: panel, paper: paper, line: line, drawn: '' };
       });
       tabs.addEventListener('keydown', function (e) { if (/^Arrow(?:Left|Right)$/.test(e.key) && !parts.letter.tab.hidden) { e.preventDefault(); pick(now === 'resume' ? 'letter' : 'resume'); parts[now].tab.focus(); } });
-      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--main', 'Tailor it to another job', 'tailor'); go.setAttribute('data-pay', 'covered'); side.append(go); }
+      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--main', 'Use for another job', 'tailor'); go.setAttribute('data-pay', 'covered'); side.append(go); }
       var acts = actions(x); acts.querySelectorAll('[data-act]').forEach(function (b) { b.className = 'svr-btn'; b.removeAttribute('aria-label'); }); side.append(acts, note, file);
       d.append(head, tabs, papers, side); document.body.append(d);
 
@@ -954,7 +989,7 @@
       function rename() { d.classList.add('is-naming'); renameIn(who, x, function (changed) { d.classList.remove('is-naming'); if (changed) draw(); var b = acts.querySelector('[data-act="rename"]'); if (b) b.focus(); }); }
       function bye() {
         if (shut) return; shut = true; turn++; timers.forEach(clearTimeout); win = null; if (d.open) d.close(); d.remove();
-        document.body.style.overflow = me.over; document.body.style.paddingRight = me.pad; focusRow(id);
+        document.body.style.overflow = me.over; document.body.style.paddingRight = me.pad; focusRow(id, first === 'letter' ? 'letter' : 'open');
       }
       d.addEventListener('close', bye);
       d.addEventListener('cancel', function (e) { if (shutMenus() || who.querySelector('.svr-rename')) e.preventDefault(); });
@@ -981,13 +1016,11 @@
         if (!m.hidden) { if (m.getBoundingClientRect().bottom > root.innerHeight - 8) m.classList.add('is-up'); m.firstElementChild.focus({ preventScroll: true }); } return;
       }
       shutMenus();
-      if (name === 'open') openOne(x.r.id);
+      if (name === 'open' || name === 'letter') openOne(x.r.id, name);
       else if (name === 'tailor') o.tailorAgain(x.r.id);
       else if (name === 'edit') { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); o.edit(x.r.id); }
       else if (name === 'download') {
-        var from = b; if (b.getAttribute('role') === 'menuitem') { from = b.closest('.svr-menu').querySelector('[data-act="menu"]'); }
-        if (from !== b) { from = Object.assign(el('span'), { textContent: '' }); }     // a letter from the menu: the menu is closed, the note tells how it went
-        download(x, b.dataset.format, from, note, row);
+        download(x, b.dataset.format, b, note, row);
       }
       else if (name === 'rename') rename();
       else if (name === 'delete') wantDelete([x.r.id], x);
@@ -1001,7 +1034,11 @@
       if (!b || !box.contains(b)) return;
       var name = b.dataset.act;
       if (row) return act(name, b, e, row.x, row.node.querySelector('.svr-foot > .svr-note'), row, function () {
-        row.hold++; renameIn(row.node, row.x, function (changed) { free(row); if (changed) draw(); focusRow(row.id, 'rename'); });
+        row.hold++; var n = row.node, high = n.querySelector('.svr-side').getBoundingClientRect().bottom - n.querySelector('.svr-who').getBoundingClientRect().top;
+        function sleep(on) { n.querySelectorAll('.svr-foot, .svr-letter').forEach(function (part) { part.inert = on; }); }
+        sleep(true);
+        renameIn(n, row.x, function (changed) { sleep(false); free(row); if (changed) draw(); focusRow(row.id, 'rename'); });
+        n.querySelector('.svr-rename').style.minHeight = high + 'px';      // the field takes the place of the name and the button, so nothing moves
       });
       if (name === 'pick') { picking = !picking; picked = {}; shutMenus(); draw(); choose.focus({ preventScroll: true }); }
       else if (name === 'every') { var on = !listed.every(function (x) { return picked[x.r.id]; }); picked = {}; if (on) listed.forEach(function (x) { picked[x.r.id] = 1; }); if (on) limit = Math.max(limit, listed.length); draw(); }
@@ -1031,9 +1068,10 @@
           more.resumes.forEach(function (r) { var mine = r && own[r.id]; if (mine && str(r.title) !== mine.name && str(r.title) !== mine.was) delete own[r.id]; });   // renamed again somewhere else
           Object.keys(gone).forEach(function (id) { if (!kept[id]) delete gone[id]; });
         }
+        if (more && more.edited) { var was = rows[more.edited]; if (was) { was.sig = ''; was.key = null; } delete o.edited; }
         if (state === 'empty') state = ''; draw();
       },
-      destroy: function () { if (dead) return; if (win) win.close(); dead = true; if (asking) asking.remove(); hush(); document.removeEventListener('click', away); document.removeEventListener('keydown', keys, true); box.remove(); }
+      destroy: function () { if (dead) return; if (win) win.close(); placeLead(null); dead = true; if (asking) asking.remove(); hush(); document.removeEventListener('click', away); document.removeEventListener('keydown', keys, true); box.remove(); }
     };
   }
 
