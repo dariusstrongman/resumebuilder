@@ -132,11 +132,13 @@
     // ================================================================ what was on the page stays until what comes is here. The one rule for the list and for the job beside it:
     //   seen before: it is there in the next frame, and our server is asked quietly if it still holds.   Not here yet: the old one keeps its place at full strength, from LATE on a little lighter, and goes in one step. Never grey bars over something that was there
     // Lists are kept in this page's memory only, for this person: nothing is written down. They go when the search, a resume, the plan or an application changes (drop), or when our server's answer says so (sign)
-    var LATE = 300, shelf = {}, sign = '', era = 0, onWay = {}, G = null, checkT = 0, aheadT = 0, aheadFor = -1, aheadAt = 0;      // G: the grid this file drew. onWay: sides asked for ahead, not here yet
+    var LATE = 300, shelf = {}, cv = 0, jobsOf = 0, sign = '', era = 0, onWay = {}, G = null, checkT = 0, aheadT = 0, aheadFor = -1, aheadAt = 0;      // cv: how often the resumes changed here, jobsOf: the resumes the kept jobs were compared with. G: the grid this file drew. onWay: sides asked for ahead, not here yet
     function drop() { shelf = {}; onWay = {}; era++; clearTimeout(checkT); }
+    // kept lists are for the person this page was opened for: signed out, or somebody else signed in from another tab, and they are gone
+    function mineStill() { try { var t = JSON.parse(root.localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t = t && (t.currentSession || t); return !!t && (!t.user || !o.me || t.user.id === o.me); } catch (e) { return false; } }
     function keyOf(where_) { return JSON.stringify([sort, where_ || side, type]); }
     function put_by(r, of) {      // of: the era it was asked in. False: it is of another search, plan or day than the lists here
-      if (of !== era) return false; var s = JSON.stringify([r.prefs, r.pro, r.free, r.resumes, r.loaded_at]); if (s !== sign) { if (Object.keys(shelf).length) drop(); sign = s; } r.at = Date.now(); shelf[JSON.stringify([r.sorted, r.asked, r.kind])] = r; return true;
+      if (of !== era || !mineStill()) return false; var s = JSON.stringify([r.prefs, r.pro, r.free, r.resumes, r.loaded_at]); if (s !== sign) { if (Object.keys(shelf).length) drop(); sign = s; } r.at = Date.now(); shelf[JSON.stringify([r.sorted, r.asked, r.kind])] = r; return true;
     }
     function onPage() { return !!G && G.isConnected; }
     function fade(x, still) { return setTimeout(function () { if (still()) x.classList.add('is-late'); }, LATE); }
@@ -144,7 +146,7 @@
     function free() { body.removeAttribute('aria-busy'); wake(body); }
     // a press on All, Near you, Remote, a kind of work or an order
     function turnTo() {
-      var had = onPage() && shelf[keyOf()]; if (!had) return load(true); turn++; clearTimeout(checkT);
+      if (!mineStill()) drop(); var had = onPage() && jobsOf === cv && shelf[keyOf()]; if (!had) return load(true); turn++; clearTimeout(checkT);
       if (had !== list) { var other = list.asked !== had.asked || list.kind !== had.kind; list = had; draw(true, other); } marked(); free(); if (behind) renew(); else checkT = setTimeout(function () { if (list === had && Date.now() - had.at > 10000 && looking()) renew(); }, 400);      // pressed to and fro: only where they stop is looked at again
       return Promise.resolve();
     }
@@ -192,7 +194,7 @@
     var ROOM = 'atsJobHead'; function roomFor() { try { var x = (root.localStorage.getItem(ROOM) || '').split(' '), p = head.querySelector('.jf-look'); if (p && +x[0] === root.innerWidth && +x[1] > 20 && +x[1] < 300) p.style.minHeight = +x[1] + 'px'; } catch (e) {} }
     function roomIs() { var x = head.querySelector('.jf-chips'); if (x && x.offsetHeight) try { root.localStorage.setItem(ROOM, root.innerWidth + ' ' + (x.offsetHeight + (phone() ? -2 : 0))); } catch (e) {} }
     async function load(calm) {      // calm: only the order changes, so everything stays on the page until the new list is here
-      var mine = ++turn; seen = true; behind = false; body.setAttribute('aria-busy', 'true'); calm = calm === true && !!list && onPage(); var of = era, dim = calm && fade(body, function () { return mine === turn && body.hasAttribute('aria-busy'); });
+      var mine = ++turn; seen = true; behind = false; body.setAttribute('aria-busy', 'true'); calm = calm === true && !!list && onPage(); var of = era, now_ = cv, into = calm && jobsOf === cv ? jobs : {}, dim = calm && fade(body, function () { return mine === turn && body.hasAttribute('aria-busy'); });
       if (!calm && !kept_) single(false); if (!calm && !kept_) head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), el('p', 'jf-look', 'Looking for jobs that fit')), el('i', 'jf-b jf-b--btn')); if (!calm && !kept_) fill(bones());
       if (!calm && !kept_) roomFor();
       var late = setTimeout(function () { if (!calm && !kept_ && mine === turn && head.querySelector('.jf-title p')) { head.querySelector('.jf-title p').textContent = 'Still looking. This can take some seconds.'; live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; } }, 2500);      // one line on the page, so nothing under it moves
@@ -205,8 +207,8 @@
         }
         if (r.need === 'search') { list = null; o.on(true, 0); form(r.start || {}); return; }
         r.sorted = sort; r.asked = side; r.kind = type = kindOf(r);
-        if (calm && (list.asked !== side || list.kind !== type) && !phone() && r.jobs.length && !has(r, open)) { await Promise.race([fetchJob(r.jobs[0].id), new Promise(function (y) { setTimeout(y, LATE); })]); if (mine !== turn) return; }      // the first job of this side comes with its list when it is quick
-        var turned = calm && (list.asked !== side || list.kind !== type); list = r; editing = false; if (!calm) jobs = {}; put_by(r, of); if (!calm && open && !has(r, open)) { await bring(open); if (mine !== turn) return; if (!jobOf(open)) lostJob(open); } o.on(true, sumOf(r)); draw(calm, turned); ahead();
+        var next_ = !calm || phone() || !r.jobs.length ? 0 : !has(r, open) ? (list.asked !== side || list.kind !== type) && r.jobs[0].id : into !== jobs && open; if (next_) { await Promise.race([fetchJob(next_, into), new Promise(function (y) { setTimeout(y, LATE); })]); if (mine !== turn) return; }      // the first job of this side comes with its list when it is quick
+        var turned = calm && (list.asked !== side || list.kind !== type); list = r; editing = false; newJobs(into, now_); put_by(r, of); if (!calm && open && !has(r, open)) { await bring(open); if (mine !== turn) return; if (!jobOf(open)) lostJob(open); } o.on(true, sumOf(r)); draw(calm, turned); ahead();
       } catch (e) {
         if (mine !== turn) return; if (!calm || e.why === 'off' || e.why === 'sign-in') return broken(e);
         asIt(); draw(true); o.say(e.why === 'often' ? 'That was a lot of searches in a short time. Wait half a minute, then try again.' : 'The list did not change. Try again in a minute.');
@@ -222,7 +224,7 @@
     function low(t) { return String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
     function rowFor(j, all, sure) { var d = jobs[j.id], url = link(j.url || '') || d && d.data && link(d.data.job.url); return all.filter(function (x) { return d && d.row === x.id || (url && x.url ? link(x.url) === url : !sure && low(x.company) === low(j.company) && low(x.title) === low(j.title)); })[0]; }
     async function renew() {      // the same pages again, from the server: numbers, order and free jobs are its answer, nothing is only hidden here
-      if (!list || editing || adding || body.hasAttribute('aria-busy')) return; behind = false; var failed = false, mine = ++turn, of = era, old = list, next = null, pages = list.page || 0; body.setAttribute('aria-busy', 'true');
+      if (!list || editing || adding || body.hasAttribute('aria-busy')) return; behind = false; var failed = false, mine = ++turn, of = era, now_ = cv, into = jobsOf === cv ? jobs : {}, old = list, next = null, pages = list.page || 0; body.setAttribute('aria-busy', 'true');
       try {
         for (var p = 0, go = 0; p <= pages;) {
           var r = await ask(query(p || undefined)); if (mine !== turn) return; if (r.need) throw new Error('need'); if (r.checking) { if (++go > 30) throw new Error('slow'); continue; }
@@ -231,13 +233,14 @@
         next.sorted = sort; next.asked = side; next.kind = type = kindOf(next); stay(next, old); put_by(next, of); var gone = old.jobs.filter(function (j) { return !has(next, j.id); }), went = Object.keys(out_).map(function (id) { return out_[id]; });
         gone.forEach(function (j, i) { var row = rowFor(j, went); if (row) left.push(row); else return; for (var k = old.jobs.indexOf(j) + 1; k < old.jobs.length && !has(next, old.jobs[k].id); k++); instead[j.id] = k < old.jobs.length ? old.jobs[k].id : next.jobs.length ? next.jobs[next.jobs.length - 1].id : 0; });
         var to = open && !has(next, open) && instead[open] !== undefined ? instead[open] : open; if (wish) { if (wish.at !== open) wish = null; else if (has(next, wish.id)) { to = wish.id; delete instead[to]; wish = null; } else wish.at = to; }      // taken back: the job they were on opens again
-        if (to && to !== open) { await Promise.race([fetchJob(to), new Promise(function (y) { setTimeout(y, 900); })]); if (mine !== turn) return; }
-        var held = document.activeElement, at = held && host.contains(held) ? (held.closest('.jf-job') || { dataset: {} }).dataset.id || 'one' : '', moved_ = to !== open; list = next; o.on(true, sumOf(next));
+        if (to && (to !== open || into !== jobs)) { await Promise.race([fetchJob(to, into), new Promise(function (y) { setTimeout(y, 900); })]); if (mine !== turn) return; }
+        var held = document.activeElement, at = held && host.contains(held) ? (held.closest('.jf-job') || { dataset: {} }).dataset.id || 'one' : '', moved_ = to !== open, same = into === jobs; list = next; newJobs(into, now_); o.on(true, sumOf(next));
         if (moved_) { var none = !open; open = to; if (/^#feed\/\d/.test(root.location.hash) || none && phone() && /^(#feed)?$/.test(root.location.hash)) root.history.replaceState(root.history.state, '', to ? '#feed/' + to : '#feed'); }
-        if (!moved_ && onPage() && alike(next, old)) { drawnFor = next; marks(); } else draw(!phone() || !moved_ && !open); ahead(); if (at) { var f = host.querySelector(at === 'one' || moved_ ? '.jf-one h2' : '.jf-job[data-id="' + at + '"]'); if (f && (moved_ || at !== 'one')) f.focus({ preventScroll: true }); } tell();
+        if (!moved_ && same && onPage() && alike(next, old)) { drawnFor = next; marks(); } else draw(!phone() || !moved_ && !open); ahead(); if (at) { var f = host.querySelector(at === 'one' || moved_ ? '.jf-one h2' : '.jf-job[data-id="' + at + '"]'); if (f && (moved_ || at !== 'one')) f.focus({ preventScroll: true }); } tell();
       } catch (e) { behind = failed = true; if (e.why === 'off' || e.why === 'sign-in') broken(e); }      // not reached: the next look at this tab asks again
       finally { if (mine === turn) { free(); if (behind && !failed) renew(); } }      // another job was marked meanwhile
     }
+    function newJobs(into, of) { if (into !== jobs) { jobs = into; jobsOf = of; } }      // other resumes: every job is compared again, and what is open stays until its new answer is here
     function alike(a, b) { var f = function (l) { return JSON.stringify([l.jobs, l.total, l.more, l.counts, l.types, l.note, l.offer, l.pro, l.free, l.prefs, l.resumes, l.sorts]); }; return f(a) === f(b); }      // the same answer: nothing is drawn
     // a job we apply to from here keeps its place until the next visit, also once it is sent: the circle, the check and the way back to it stay where the person pressed
     function stay(next, old) { old.jobs.forEach(function (j, i) { if (has(next, j.id) || !stepOf(j)) return; for (var k = i - 1; k >= 0 && !has(next, old.jobs[k].id); k--); next.jobs.splice(k < 0 ? 0 : next.jobs.findIndex(function (x) { return x.id === old.jobs[k].id; }) + 1, 0, j); }); }
@@ -364,8 +367,8 @@
       var g = el('div', cls); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
       all.forEach(function (x) {
         var b = button('', x[1], function () {      // stays on the page when the list under it is another one
-          if (b.getAttribute('aria-pressed') === 'true') return; press(x[0]); g.querySelectorAll('button').forEach(function (e) { e.setAttribute('aria-pressed', String(e === b)); });
-          turnTo().then(function () { var q = host.querySelector('.' + cls + ' [aria-pressed=true]'), at = document.activeElement; if (q && (!at || at === document.body)) q.focus({ preventScroll: true }); });
+          if (b.getAttribute('aria-pressed') === 'true') return; var held = document.activeElement === b; press(x[0]); g.querySelectorAll('button').forEach(function (e) { e.setAttribute('aria-pressed', String(e === b)); });
+          turnTo().then(function () { var q = host.querySelector('.' + cls + ' [aria-pressed=true]'), at = document.activeElement; if (held && q && (!at || at === document.body)) q.focus({ preventScroll: true }); });      // only one that had it: Safari does not focus a button that is clicked, and there a ring would come up
         });
         if (x[2] !== undefined) b.append(' ', el('span', '', n(x[2]))); b.dataset.k = String(x[0]); b.setAttribute('aria-pressed', String(x[0] === on)); g.append(b);
       }); return g;
@@ -417,7 +420,7 @@
       add(box__, card, lineOf()); col.append(box__);
       if (in_) {      // only what is another one now changes: the rows, the words and the numbers. The job is not drawn again when it is the same
         card = settle(col, card); card.scrollTop = down; one = G.querySelector('.jf-one');
-        if (!open) { onJob = 0; if (!phone()) { ready(one); one.removeAttribute('data-id'); one.dataset.full = 'none'; one.replaceChildren(nobody()); } } else if (+one.dataset.id === open && (jobs[open] || {}).data) ready(one); else if (detail(one, open, true) !== 'later') one.scrollTop = 0;
+        if (!open) { onJob = 0; if (!phone()) { ready(one); one.removeAttribute('data-id'); one.dataset.full = 'none'; one.replaceChildren(nobody()); } } else if (+one.dataset.id === open && (jobs[open] || {}).data && one.of === jobs[open].data) ready(one); else { var same_ = +one.dataset.id === open; if (detail(one, open, true) !== 'later' && !same_) one.scrollTop = 0; }
         line(); glow(); return;
       }
       add(g, col, one); if (!shown.length) one.append(nobody()); turnPage(g, from && onJob !== open); G = g; if (!open) onJob = 0; if (open) detail(one, open, true); if (down) card.scrollTop = down; if (!down && open && !phone()) inSight(card.querySelector('.jf-job[aria-current=true]')); line(); glow(); if (!calm) root.requestAnimationFrame(roomIs);
@@ -469,7 +472,7 @@
       if (fresh) { onJob = id; lag = null; clearTimeout(lagT); openAt = Date.now(); }
       if (!r && !(d && d.failed) && !phone() && one.dataset.full) return linger(one, id, later);
       var stood = one.inert, came = !fresh && !stood && one.hasAttribute('aria-busy') && !!r, at_top = stood && one.dataset.id !== String(id) ? 0 : one.scrollTop, bone = came && one.querySelector('.jf-b--up'), room_ = bone ? bone.offsetHeight : 0;
-      one.dataset.id = id; one.replaceChildren(); if (r || d && d.failed) one.dataset.full = id; else delete one.dataset.full; if (stood) root.queueMicrotask(function () { ready(one); }); wayBack(one); if (fresh || came || stood) partAt = Date.now(); one.style.setProperty('--jf-age', age(partAt));
+      one.dataset.id = id; one.of = r; one.replaceChildren(); if (r || d && d.failed) one.dataset.full = id; else delete one.dataset.full; if (stood) root.queueMicrotask(function () { ready(one); }); wayBack(one); if (fresh || came || stood) partAt = Date.now(); one.style.setProperty('--jf-age', age(partAt));
       var main = d && d.failed || r && r.job.state === 'closed' && !stepOf(j) ? null : mainNode(); one.append(add(el('div', 'jf-t'), tile(j.company), add(el('div', 'jf-t__w'), h, el('p', 'jf-sub', [j.company, place].filter(Boolean).join(', '))), ring(m || j, true), main));
       function put(x) { if (!x) return; one.append(x); if (came && !/jf-facts/.test(x.className)) softly(x); }      // the facts were there already
       if (d && d.failed) {
@@ -486,9 +489,9 @@
       var have = saved(link(r.job.url)), x = have && have.resumeId && o.resumes().filter(function (q) { return q.id === have.resumeId; })[0]; if (!x || !r.matches.some(function (m) { return m.resume === x.id; })) return '';
       var a = low(x.target_role), b = low(j.title), c = low(r.job.original); return x.target_company && low(x.target_company) === low(j.company) && a && [b, c].some(function (t) { return t && ((' ' + t + ' ').indexOf(' ' + a + ' ') >= 0 || (' ' + a + ' ').indexOf(' ' + t + ' ') >= 0); }) ? x.id : '';
     }
-    function resumeFor(j, r) { return picked[j.id] || madeFor(j, r) || r.best; }
-    function fetchJob(id) {
-      if (jobs[id]) return jobs[id].coming || Promise.resolve(); var all = jobs; all[id] = {};
+    function resumeFor(j, r) { return (o.resumes().some(function (x) { return x.id === picked[j.id]; }) ? picked[j.id] : '') || madeFor(j, r) || r.best; }
+    function fetchJob(id, into) {
+      var all = into || jobs; if (all[id]) return all[id].coming || Promise.resolve(); all[id] = {};
       // the words of the posting are asked for together with the job, because they stand above the rest: so nothing moves when they come. A server that sends `about` is not asked for them
       var early = tells.about ? null : ask({ action: 'needs', id: id }).catch(function () { return null; });
       return (all[id].coming = ask({ action: 'job', id: id }).then(function (r) {
@@ -747,7 +750,7 @@
     return {
       show: function (id) {
         id = +id || 0; var was = open; for (var hop = 0; list && id && !has(list, id) && instead[id] !== undefined && hop < 50; hop++) id = instead[id];
-        if (/^#feed\/\d/.test(root.location.hash) && root.location.hash !== '#feed/' + id && instead[+root.location.hash.slice(6)] !== undefined) root.history.replaceState(root.history.state, '', id ? '#feed/' + id : '#feed'); setTimeout(tell); if (seen && behind) renew(); else if (seen) ahead();
+        if (/^#feed\/\d/.test(root.location.hash) && root.location.hash !== '#feed/' + id && instead[+root.location.hash.slice(6)] !== undefined) root.history.replaceState(root.history.state, '', id ? '#feed/' + id : '#feed'); setTimeout(tell); if (behind && !list && !body.hasAttribute('aria-busy')) seen = false; if (seen && behind) renew(); else if (seen) ahead();
         if (!seen) { open = id; load(); return; }
         if (!list || editing) return;
         if (id && !jobOf(id)) { bring(id).then(function (g) { if (root.location.hash !== '#feed/' + id || !list || editing) return; if (g) open = id; else lostJob(id); draw(); if (phone()) root.scrollTo(0, 0); }); return; }      // not on the pages loaded so far
@@ -762,7 +765,7 @@
         if (!list || editing) return; marks(); var d = open && jobs[open], url = d && d.data && link(d.data.job.url), j = open && jobOf(open); if (url === false || !d || !d.data || !j) return;
         var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), use = resumeFor(j, d.data); if (!one || !mainOf(one)) { if (one && stepOf(j)) detail(one, open); return; } setMain(one, mainFor(j, d.data, url, use)); if (bar && bar.dataset.now !== nowOf(j, url)) rebar(open); room();
       },
-      stale: function () { seen = false; drop(); },
+      stale: function () { cv++; drop(); if (list && onPage() || !list && body.hasAttribute('aria-busy')) behind = true; else seen = false; },      // the old list stays until the new one is here
       none: function () { var p = list && list.prefs; return p && p.title && !sumOf(list) ? { title: (p.titles && p.titles[0] && p.titles[0].title) || p.title, place: p.place || '' } : null; },      // no job fits: what they searched, for the job sites
       jobs: function () { return list ? list.jobs.map(function (j) { return { id: j.id, title: j.title, company: j.company, place: where(j), pct: pctOf(j), url: link(j.url) }; }) : []; }
     };
