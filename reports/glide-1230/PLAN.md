@@ -12,3 +12,13 @@ Top tabs: Jobs, Applications, Autopilot (only once it is switched on), Resumes. 
 | account | cloud/glide-account-1230 | Plan and Settings parts, own css file, assets/glide.css | prices, billing calls |
 
 Rules for all: everything stays switched off for visitors as it is today; invented people and jobs only; no real company form is ever filled in or sent; no keys; no new outside service; no price or promise changes; copy is plain short words, sentence case, no dashes as pauses, no invented numbers or odds. 1440, 1024 and 390 wide, Chromium and WebKit, keyboard, screen reader, reduced motion, no layout jump. In account.html touch only your own part, as few lines as possible. Keep existing tests green. Commit small and often, push after every commit.
+
+## Added 12-30, 7:30 PM (the picked mock look/look.html shows all of it)
+**Apply button.** On press it shrinks into a green circle that fills by the REAL steps the server reports, with the step in words under it (Opening their form, Adding your resume, Filling in your answers, Sending it). Never a percent, never a timer that pretends. It turns amber "Answer 1 question" when the person is needed, and a green check "Sent" only after the company's page confirmed it. Unknown result or a stop: plain words, no check. Leaving the job and coming back shows the true state. Screen readers get each step; reduced motion gets no morph.
+**Job page.** "About this job": a short start of the posting's own words, its main duties, "Read all of it", and a link to the original on the company's site. Text comes only from the posting, cleaned for safe display; nothing invented.
+**Fair tailoring offer.** Three cases from the real match check:
+1. Tailoring helps: "Your resume now 5 of 8", "Tailored 7 of 8", the `tailored` fact from assets/sell-facts.js with its study link, the plan line, main button "Tailor and apply". The second number may count only things the person really has (saved answers, or the same skill in other words). If we cannot work it out truly, leave the bars out.
+2. Resume already shows everything: "Your resume already fits this job", main button "Apply", quiet "Tailor it anyway".
+3. Nothing to gain and things missing: say what is missing, no push to buy.
+Never a promise of better odds for one job. The study number is about all applications, so it stays a separate line with its source.
+**Applications.** Newest 3 per column (2 on a phone), the rest as a stack "N more" that opens inside the column. "Needs you" is never stacked. Past drawer at the bottom, closed: said no, or 30 days without an answer; a new mail or a change by the person moves it up again. Nothing is deleted.
