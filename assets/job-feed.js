@@ -233,7 +233,7 @@
       ask: ask, say: o.say, host: host, head: head, body: body, live: live, titles: titles,
       had: function () { return !!list; }, prefs: function () { return list.prefs; }, last: function () { return list; },
       open: function () { editing = true; if (list && body.hasAttribute('aria-busy')) { turn++; body.removeAttribute('aria-busy'); asIt(); } single(false); Promise.resolve().then(split); },      // a list still on its way may not close this form
-      cancel: function () { editing = false; draw(); if (behind) renew(); var c = head.querySelector('.jf-change'); if (c) c.focus(); },
+      cancel: function () { editing = false; draw(!!host.querySelector('.jf-side')); if (behind) renew(); var c = head.querySelector('.jf-change'); if (c) c.focus(); },
       saved: function () { open = 0; editing = false; type = null; live.textContent = 'Saved.'; load(); },
       cleared: function () { open = 0; editing = false; list = null; type = null; return load(); },
       again: function () { editing = false; load(); } });
