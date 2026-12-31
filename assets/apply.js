@@ -641,7 +641,8 @@
       else if (s === 'not confirmed') { step = 'unknown'; words = 'We could not confirm it. Check your email.'; }
       else if (stopped(x)) { step = 'stopped'; words = 'Stopped. ' + stopWords(x); }
       else if (later(x)) { step = 'later'; words = 'Kept for ' + dayOf(x.from); }
-      else if (inLine(x)) { step = 'line'; words = waitsFor(x) || 'Waiting for its turn'; }
+      else if (s === 'sending' && x.state === 'check') { step = 'line'; words = 'Handing it over'; }      // Send was pressed, our server has not said yes yet
+      else if (inLine(x) || s === 'queued' && (x.line > 0 || x.waits)) { step = 'line'; words = waitsFor(x) || 'Waiting for its turn'; }
       else if (s === 'queued' || s === 'working') { step = { fill: 'answers', attach: 'resume' }[x.step] || 'opening'; words = { opening: 'Opening their form', answers: 'Filling in your answers', resume: 'Adding your resume' }[step]; }
       else if (s === 'sending') { step = x.step === 'attach' || x.step === 'fill' ? 'resume' : x.step === 'open' ? 'opening' : 'sending'; words = { opening: 'Opening their form', resume: 'Adding your resume', sending: 'Sending it' }[step]; }
       else if (s === 'checking') { step = 'sending'; words = 'Checking the code'; }
