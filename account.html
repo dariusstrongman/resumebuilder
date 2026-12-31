@@ -112,12 +112,12 @@
                   }
                   window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); },
                     number: function (name, n, user) { number(name, n); nums[name] = n; keep(user); },
-                    many: function (yes, user) { root.toggleAttribute('data-many', yes); root.removeAttribute('data-many-new'); nums.many = yes; keep(user); } };
+                    many: function (yes, user) { root.removeAttribute('data-many-new'); if (yes === null) return; root.toggleAttribute('data-many', yes); nums.many = yes; keep(user); } };
                   function keep(user) { nums.user = user; try { localStorage.setItem(KEEP, JSON.stringify(nums)); } catch (e) {} }
                   // The numbers in the tabs. What they were at this member's last visit stands there at the first paint, so nothing moves when they come (12-30).
                   var nums = {}, me = '', KEEP = 'atsTabNums'; try { me = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); me = (me.currentSession || me).user.id; var kept = JSON.parse(localStorage.getItem(KEEP)); if (kept && kept.user === me) nums = kept; else localStorage.removeItem(KEEP); } catch (e) {}
                   function number(name, n) {
-                    var t = document.getElementById(name === 'feed' ? 'tabFeed' : 'tabJobs'), c = t.querySelector('.tab-n'), w = n > 0 ? n > 999 ? '999+' : String(n) : ''; if (c.textContent !== w) c.textContent = w; c.classList.remove('is-due');
+                    var t = document.getElementById(name === 'feed' ? 'tabFeed' : 'tabJobs'), c = t.querySelector('.tab-n'), w = n > 0 ? n > 999 ? '999+' : String(n) : ''; if (c.textContent !== w) c.textContent = w; var d_ = document.getElementById('dashboard'); if (w || !d_ || d_.classList.contains('is-loading')) c.classList.remove('is-due');      // a late zero: the room stays until the next visit, so no tab moves
                     t.setAttribute('aria-label', name === 'feed' ? 'Jobs' + (w ? ', ' + n.toLocaleString('en-US') + (n === 1 ? ' fits' : ' fit') : '') : 'Applications' + (w ? ', ' + n + (n === 1 ? ' needs you' : ' need you') : ''));
                   }
                   ['feed', 'jobs'].forEach(function (k) { if (nums[k] >= 0 && Math.floor(nums[k]) === nums[k]) number(k, nums[k]); else if (me && (k === 'jobs' || root.getAttribute('data-tab') === 'feed')) document.getElementById(k === 'feed' ? 'feedCount' : 'appsCount').classList.add('is-due'); });      // the number of Jobs comes when that tab is opened, so only then its room is kept
@@ -1300,11 +1300,11 @@
     function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
     function sayResumes(n) {      // n: how many are on the page. The words before they are known take the same lines
         document.getElementById('resumesSay').textContent = n ? n + ' saved. Open one, change it, or use it for another job.' : store.loaded ? 'The ones you make show up here.' : 'Open one, change it, or use it for another job.';
-        document.getElementById('resumesNew').hidden = !n; if (store.loaded) window.ATSDashTabs.many(store.rows.length > 7, user.id);      // from eight on the search stands in the title: its room is kept before it comes, on the next visit from the first paint
+        document.getElementById('resumesNew').hidden = !n; window.ATSDashTabs.many(store.loaded ? store.rows.length > 7 : null, user.id);      // from eight on the search stands in the title: its room is kept before it comes, on the next visit from the first paint
     }
     function tailorCost() { return planFailed || isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; }
     function tailorNew() { return startTailor({}); }
-    document.getElementById('resumesNew').addEventListener('click', tailorNew); if (store.loaded) sayResumes(store.total);
+    document.getElementById('resumesNew').addEventListener('click', tailorNew); sayResumes(store.loaded ? store.total : 0);
     function makeResumes() {
         return making = making || (async function() {
             if (store.loaded) await Promise.all([readTexts(store.rows.slice(0, 40).map(function(r) { return r.id; })).catch(function() {}), namesRead]);
