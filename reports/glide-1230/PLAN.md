@@ -13,6 +13,9 @@
 - API is its own part of Settings (key, balance, credits, recent calls, example), same functions as assets/account-api.js.
 - Tailoring offer: navy strip "5 to 7 of the 8 things they ask for", one block per thing (white = has, amber = tailoring adds), switch and price at the right, study line below. Replaces the beige box.
 - Plan and billing look: Pro sees a tick bar, what Pro did (real counts only) and four picture tiles; others see a big Pro card with sent jobs, a 10-pack card and a slider with three price bars, cheapest in green.
+- Autopilot tab is rebuilt around the live job: ring filled by the REAL steps, today's sends, "Your call" one card at a time (asks/yes/no), three modes (freer needs the consent again), rules as a sentence with live counts (POST fits), log with proof. States: first time, on, paused, no Pro (marked as an example). All from AUTOPILOT-CALLS.md. The tab still only shows once Autopilot is switched on.
+- Change search is a panel: jobs as tags, place, distance, remote, lowest pay, keep jobs without pay, and under More filters hours, shift, level, posted, never show. Live count per job, which filter hides the most, best matches. SERVER WORK NEEDED: filters for hours (kind), shift, level, posted and hidden words, and a count call; the columns kind, shift, posted, firm exist. Until a filter works on the server, do not show it. Suggested jobs only from the person's own resume.
+- Bill card: calendar leaf with the next payment, month bar, card, Manage billing.
 - Plan and billing keeps everything the real page does today: slider, Pro and 10-pack with "Costs least", code box, bill, Manage billing. Same price logic as account.html.
 
 The picked look: open `reports/glide-1230/look/look.html` (serve the folder), choice "1. Glide". Shared names: `assets/glide.css`.
