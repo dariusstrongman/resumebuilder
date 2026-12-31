@@ -114,16 +114,29 @@ Held in the tests that were there before, run again: server killed at every sing
 
 ## Counts
 
-@@COUNTS@@
+| On the final code | Tries | Result |
+|---|---|---|
+| New: server, `break.test.mjs` | 22 cases, 48 applications through the whole server, 41 checks | all good |
+| New: page, `test-apply-break.mjs`, 1440 and 390 wide | 23 parts at each width, 4 of the 46 with the real server and its browser, 118 checks | all good |
+| New: known and left open | 4 cases | all 4 fail, as described |
+| There before: `first-try.test.mjs` | all 23 cases, 161 checks | all good |
+| There before: runner, mailbox and phone, `run.sh`, with the full disk | 322 checks | all good |
+| There before: the page, `test-apply-page.mjs`, with the real server | 415 checks | 414 good, 1 by the test itself, see below |
+| There before: the setup, `test-apply-setup.mjs`, Chromium only | 220 checks | all good |
+| There before: the extension, everything that reads a resume or a form at Greenhouse and Lever | 14 files | all good. The rest of the extension's tests was not run |
+
+The new tests were also run on the code from before, and every fault above showed there, except: 8 and 17 were seen at one width only, and "closed right after Undo" was only run on the way. For the clock only the first of its three checks shows the fault.
+
 
 - No existing test was changed or weakened. `scripts/dashboard_world.mjs` got one word, so that a test can swap the sign-in.
+- "background, real server, the box" at 390 looks into My jobs 20 to 30 ms before the copy is there. It fails on the code from before too (2 of 2 times), and is good when it waits a moment.
 - "undo and stop one" in `test-apply-page.mjs` sometimes fails by itself: 2 of 8 times on the code from before, 2 of 7 here. It is the test (it looks for the job while the list is redrawn). I left it.
 
 ## Run them again
 
 ```
 (cd extension/tests && npm ci); (cd apply-runner && npm ci)
-cd apply-runner && sh test/no-way-out.sh node --no-warnings test/break.test.mjs          server, about 12 minutes; add names in quotes for a part
+cd apply-runner && sh test/no-way-out.sh node --no-warnings test/break.test.mjs          server, about 14 minutes; add names in quotes for a part
 APPLY_SERVER=$PWD node --no-warnings scripts/test-apply-break.mjs                        page, both widths, about 6 minutes, from the top folder
 ```
 
