@@ -71,3 +71,4 @@ html[data-applying] body{padding-bottom:calc(var(--ap-h,120px) + env(safe-area-i
 .pn.pn--in .ap-count:has(+.ap-ask){display:none}      /* the chip on top says it */
 
 .ap-rest summary{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--pn-link);font-weight:600;font-size:14px;cursor:pointer}.ap-rest summary::-webkit-details-marker{display:none}.pn--in .ap-last{margin-top:14px}
+.dash .pn--in .ap-code,.dash .pn--in .ap-code__in{max-width:none;width:100%}.pn--in .ap-next{display:none}

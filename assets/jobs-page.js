@@ -366,7 +366,7 @@
       var rest = gave ? gave.rest : j.notes.trim(), url = M.webLink(j.url), k = doFor(j); if (small_) { small_.destroy(); small_ = null; }
       if (j.stage === 'saved' && matchOn && root.ATSJobMatch && j.posting.trim().length >= 100) { var m = el('div'); part('Your match', m); small_ = root.ATSJobMatch.mount(m, matchJob(j), { resumeText: latest(), small: true }); }
       if (rest) part('Your notes', el('p', 'pn-notes', rest));
-      part('', acts_([url && !(k[0] === 'site' && askSent !== j.id) ? off_('See the posting', url) : null, to_('Open the full page', hash(j.id), 'page')]));
+      part('', acts_([url && !(k[0] === 'site' && askSent !== j.id) ? off_('See the posting', url) : null, to_('Open the full page', hash(j.id), 'page', 'pn-plain')]));
     }
     // one answer of the person: what changes, and what we say
     function news(j, what, day, words) {
