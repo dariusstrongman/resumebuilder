@@ -905,7 +905,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       asks.push({ ask: item.label, note: item.note || '', kind: day ? 'date' : search ? 'text' : plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0, ...(byPage ? { now: standing(item) } : shown ? { paper: shown } : {}) });
     }
     for (const label of unread(form, items)) stop({ label, kind: 'unread' }, 'control we do not read');
-    return { asks, agrees, stops: stops.filter(Boolean), why };
+    return { asks: promises && globalThis.applyAnswers ? applyAnswers.inOrder(asks, answers.company) : asks, agrees, stops: stops.filter(Boolean), why };
   }
 
   const formOf = () => site.step ? site.form?.() || null : site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
