@@ -34,16 +34,17 @@
   // Which part is open: the address says it. A part this person does not have opens Account.
   var has = { answers: false };
   function part() { var h = location.hash.slice(1); return PARTS[h] && (h !== 'answers' || has.answers !== false) ? h : 'settings'; }
-  function openPart(first) {
-    var on = part(), was = document.querySelector('.st-part:not([hidden])');
+  function openPart() {
+    var on = part();
     document.querySelectorAll('.st-part').forEach(function(p) { p.hidden = p.dataset.part !== on; });
     document.querySelectorAll('.st-nav a').forEach(function(a) { if (a.dataset.to === on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var api = document.getElementById('apiPart'); if (api.open !== (on === 'api')) api.open = on === 'api';      // account.html loads its data when it opens
-    var now = document.querySelector('.st-part:not([hidden])'); if (first !== true && was && was !== now && now.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) now.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' });
   }
-  has.answers = null; openPart(true); has.answers = false;      // at the first paint the address is believed; the account decides a moment later
+  has.answers = null; openPart(); has.answers = false;      // at the first paint the address is believed; the account decides a moment later
   root.addEventListener('hashchange', function() { if (PARTS[location.hash.slice(1)]) openPart(); });
-  document.addEventListener('atshack:answers', function(e) { var a = document.getElementById('toAnswers'), n = e.detail.missing, em = a.querySelector('em'); if (!n) { if (em) em.remove(); a.removeAttribute('aria-label'); return; } if (!em) a.append(em = document.createElement('em')); em.textContent = n; a.setAttribute('aria-label', 'My answers, ' + n + ' missing'); });
+  function missing(n) { var a = document.getElementById('toAnswers'), em = a.querySelector('em'); if (!n) { if (em) em.remove(); a.removeAttribute('aria-label'); return; } if (!em) a.append(em = document.createElement('em')); em.textContent = n; a.setAttribute('aria-label', 'My answers, ' + n + ' missing'); }
+  document.addEventListener('atshack:answers', function(e) { missing(e.detail.missing); });
+  if (root.ATSDashTabs && ATSDashTabs.kept) missing(ATSDashTabs.kept('missing'));      // the number of the last visit stands there from the start, so the menu does not move when it is counted again
   // The saved search, one line for each thing it asks for. Only what our job server knows stands here.
   document.addEventListener('atshack:search', function(e) {
     var p = e.detail || {}, box = document.getElementById('setRows'), say = document.getElementById('setFeedSay'), some = !!p.title, NAMES = { full: 'Full-time', part: 'Part-time', entry: 'Entry', lead: 'Lead', manager: 'Manager', director: 'Director' }, list = function(v) { return [].concat(v || []).map(function(x) { return NAMES[x] || x; }).join(', '); };
@@ -261,7 +262,7 @@
         auto('Role', 'target_role', 80, o.role);
         // Chosen accounts only, by the marks our server alone can write (app_metadata)
         var marks = user.app_metadata || {}, feedOn = !!window.ATS_JOB_FEED && marks.job_feed === true, applyOn = !!window.ATS_APPLY && marks.apply === true;
-        document.getElementById('setJobs').hidden = !feedOn; document.getElementById('setApply').hidden = document.getElementById('toAnswers').hidden = !applyOn; has.answers = applyOn; if (root.ATSDashTabs && ATSDashTabs.name() === 'settings') openPart(true);
+        document.getElementById('setJobs').hidden = !feedOn; document.getElementById('setApply').hidden = document.getElementById('toAnswers').hidden = !applyOn; has.answers = applyOn; if (root.ATSDashTabs && ATSDashTabs.name() === 'settings') openPart();
         if (document.documentElement.hasAttribute('data-auto')) document.getElementById('setFeedWhat').textContent = 'Your Jobs tab uses this. Autopilot has its own rules.';
         if (applyOn) waitForAnswers();
         var extra = [feedOn && 'job search', applyOn && 'answers for applications'].filter(Boolean).join(' and ');

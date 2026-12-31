@@ -45,7 +45,8 @@
     var html = document.documentElement, view = el('section', 'view view--check au'), A = o.calls.auto, st = null, r = null, at = '', came = 0, board = false, held_ = 0, y = 0, turn = 0, timer = 0, asked = 0, fits = null, shown_ = null, count = null, out = [], ticked = false, log = null, busy = false, resume = '', wants = null, job = null, typed = {}, known = {}, all = [], gone = {}, held = false, DRAFT = 'atshack:autopilot:' + (o.me || ''), early = root.ATSAutopilotEarly;
     var seen = 0, lost = false, stuck = '', older = null, had = {}, filled_ = 0;      // seen: when our server last said how it stands. lost: it did not answer since
     var stage = '', box = {}, keys = {}, lent = {}, sub = null, swi = null, said_ = null, run = null, dirty = false, edit = 0, touch = '', payBad = false, r_open = false, titles_ = [], picked = false;      // stage: which page is built. keys: what each card was drawn from. lent: a button that is switched off while we ask loses the focus: which one it was. run: the job that goes out now
-    if (early) early.claim(); var old_ = document.getElementById('autopilotHost'); view.hidden = true; view.id = 'autopilotHost'; if (old_) old_.replaceWith(view); else document.getElementById('applyHost').after(view);
+    if (early) early.claim(); var old_ = document.getElementById('autopilotHost'); view.hidden = true; view.id = 'autopilotHost'; if (old_) { var shape_ = here() === 'home' && old_.querySelector('.au-home'); if (shape_ && shape_.querySelector('.au-live.is-wait') && shape_.querySelector('.au-c-ans')) { view.append(shape_); stage = 'wait'; box = { live: shape_.querySelector('.au-live'), ans: shape_.querySelector('.au-c-ans') }; } old_.replaceWith(view); }      // the shape of the first paint (assets/autopilot-early.js) stays the same shape: it is not drawn a second time
+    else document.getElementById('applyHost').after(view);
     // ================================================================ the tab. The bar of the dashboard has it and does all of it; only on a page without one it is made here, with what is selected and the arrow keys
     var tabs_ = document.getElementById('accountTabs'), tab_ = tabs_ && tabs_.querySelector('[data-tab-name=auto],[data-tab-name=autopilot]'), ours = !tab_ || tab_.hasAttribute('data-early');
     if (tabs_ && !tab_) { tab_ = el('a', 'acc-tab', 'Autopilot'); tab_.id = 'tabAutopilot'; tab_.setAttribute('role', 'tab'); tab_.setAttribute('aria-controls', 'autopilotHost'); tab_.dataset.tabName = 'autopilot'; tab_.href = '#autopilot'; tab_.tabIndex = -1; tab_.setAttribute('aria-selected', 'false'); var next_tab = document.getElementById('tabJobs'); if (next_tab) next_tab.after(tab_); else tabs_.append(tab_); }
@@ -74,7 +75,7 @@
       var to = here(); if (to === at) return; if (at === 'home' && dirty) keep(); clearTimeout(timer); if (!at && to.indexOf('do/') === 0 && e && e.oldURL && html.getAttribute('data-tab') === 'jobs' && !/#feed/.test(e.oldURL)) board = true; if (to && to.indexOf('do/')) board = false; html.toggleAttribute('data-do', to.indexOf('do/') === 0);
       if (!to) { at = ''; came = 0; board = false; html.removeAttribute('data-do'); if (html.getAttribute('data-view') === 'autopilot') html.removeAttribute('data-view'); view.hidden = true; view.replaceChildren(); stage = ''; had = {}; flt = 'all'; wide_ = false; want = null; mark(); row(); root.scrollTo({ top: y, left: 0, behavior: 'instant' }); var b = o.row.querySelector('button'); if (b) b.focus({ preventScroll: true }); return; }
       if (!at) y = root.scrollY; at = to; html.setAttribute('data-view', 'autopilot'); view.hidden = false; mark(); if (to.indexOf('do/') || root.innerWidth < 861) root.scrollTo(0, 0);
-      if ((!st || !st.rules && !wants) && !(await load())) return; if (at !== to) return; if (at.indexOf('do/')) { try { await needs(); } catch (x) { return trouble(x, function () { at = ''; route(); }); } if (at !== to) return; } draw();
+      if ((!st || !st.rules && !wants) && !(await load())) return; if (at !== to) return; if (at.indexOf('do/')) { if (!tooled) waitFor(); try { await needs(); } catch (x) { return trouble(x, function () { at = ''; route(); }); } if (at !== to) return; } draw();
     }
     function draw() {
       if (at.indexOf('do/') === 0) { stage = ''; return task(); } if (at !== 'home') { at = 'home'; root.history.replaceState(null, '', '#autopilot'); }
@@ -82,8 +83,8 @@
     }
     function copy(x) { return JSON.parse(JSON.stringify(x)); }
     function again() { return !st.agreed || st.agreed.version !== st.version || st.agree === true; }      // no permission on file for these words, or a freer way was picked since
-    var tools = null;      // the number control lives with the search form; the page of Jobs may not have asked for it yet
-    function needs() { return tools = tools || Promise.all([root.ATSJobSearch && root.ATSJobSearch.dial ? null : script('job-search.js'), document.querySelector('link[rel=stylesheet][href*="job-search.css"]') ? null : new Promise(function (yes) { var l = el('link'); l.rel = 'stylesheet'; l.href = root.ATSFile('job-search.css'); l.onload = yes; l.onerror = yes; document.head.append(l); })]).catch(function (e) { tools = null; throw e; }); }
+    var tools = null, tooled = false;      // the number control lives with the search form; the page of Jobs may not have asked for it yet
+    function needs() { return tools = tools || Promise.all([root.ATSJobSearch && root.ATSJobSearch.dial ? null : script('job-search.js'), document.querySelector('link[rel=stylesheet][href*="job-search.css"]') ? null : new Promise(function (yes) { var l = el('link'); l.rel = 'stylesheet'; l.href = root.ATSFile('job-search.css'); l.onload = yes; l.onerror = yes; document.head.append(l); })]).then(function () { tooled = true; }).catch(function (e) { tools = null; throw e; }); }
     async function load() {
       waitFor(); var slow = setTimeout(function () { var w = view.querySelector('.is-wait .au-sub'); if (w) w.textContent = live.textContent = 'This takes longer than usual. We are still trying.'; }, 6000);
       try { var a = await sure(A.get()); if (!a.rules && !wants) wants = await Promise.race([o.search(), new Promise(function (y_) { setTimeout(y_, 4000); })]).catch(function () {}) || {}; take(a); if (a.state !== 'new') A.save({ applied: o.applied() }).catch(function () {}); return true; } catch (e) { trouble(e, function () { at = ''; route(); }); return false; } finally { clearTimeout(slow); }
@@ -112,7 +113,7 @@
 
     // ================================================================ one screen of a job the person finishes: Back, a card, and the buttons below it
     function frame(title, parts, buttons, o2) {
-      o2 = o2 || {}; again_ = null; stage = ''; var b = button('view__back', 'Back', back), box = el('div', 'ck'), card = el('div', 'ck__card au-in'), h = el('h1', 'au-h', title); b.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'); h.tabIndex = -1; b.hidden = at === 'home';      // it has its own tab: from its first screen there is nowhere back to
+      o2 = o2 || {}; again_ = null; stage = ''; var b = button('view__back', 'Back', back), box = el('div', 'ck'), card = el('div', 'ck__card' + (view.querySelector('.ck__card') ? '' : ' au-in')), h = el('h1', 'au-h', title); b.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'); h.tabIndex = -1; b.hidden = at === 'home';      // it has its own tab: from its first screen there is nowhere back to
       add(card, o2.count, h, o2.say && el('p', 'au-say', o2.say)); parts.forEach(function (p) { if (p) card.append(p); }); box.append(card);
       if (buttons && buttons.length) { var f = el('div', 'ck__foot au-foot'); add(f, o2.line); buttons.forEach(function (x) { if (x) f.append(x); }); box.append(f); }
       view.setAttribute('aria-label', 'Autopilot: ' + title); view.replaceChildren(add(el('div', 'view__bar'), b), box, live); h.focus({ preventScroll: true }); return card;
@@ -121,8 +122,8 @@
 
     // ================================================================ the page of the tab. It is built once; each card draws itself again only when its own facts changed (put), so nothing flickers and nothing typed is lost
     function build(kind, title, words, cards) {
-      if (stage === kind) return false; stage = kind; again_ = null; keys = {}; box = {};
-      var home_ = el('div', 'au-home' + (html.hasAttribute('data-moved') ? '' : ' au-in')), h = el('h1', '', title); h.tabIndex = -1; sub = el('p', '', words); swi = el('span', 'au-pwbox'); add(home_, add(el('header', 'page-h g-head au-top'), add(el('div'), h, sub), swi));
+      if (stage === kind) return false; var after_ = stage === 'wait' || kind === 'wait'; stage = kind; again_ = null; keys = {}; box = {};
+      var home_ = el('div', 'au-home' + (after_ || html.hasAttribute('data-moved') ? '' : ' au-in')), h = el('h1', '', title); h.tabIndex = -1; sub = el('p', '', words); swi = el('span', 'au-pwbox'); add(home_, add(el('header', 'page-h g-head au-top'), add(el('div'), h, sub), swi));
       cards.forEach(function (c) { if (typeof c !== 'string') return void home_.append(c); var x = el('section', 'au-c-' + c + ' g-card'); x.dataset.part = c; box[c] = x; if (c === 'modes' && box.asks) home_.lastChild.append(x); else home_.append(c === 'asks' ? add(el('div', 'au-two9'), x) : x); });
       view.setAttribute('aria-label', 'Autopilot'); view.replaceChildren(home_, live); h.focus({ preventScroll: true }); return true;
     }
@@ -139,7 +140,7 @@
     }
     function roll(node, a, z) { node.textContent = n(z); if (calmly.matches || a === z || !num(a)) return; var t0 = performance.now(); (function f(t) { var p = Math.max(0, Math.min(1, (t - t0) / 450)); node.textContent = n(Math.round(a + (z - a) * (1 - Math.pow(1 - p, 3)))); if (p < 1 && node.isConnected) root.requestAnimationFrame(f); })(t0); }
     function waitFor() {      // the shape of the page before our server answered: no state and no number
-      if (at === 'home') { build('wait', 'Autopilot', '\u00A0', ['live', 'ans']); box.live.classList.add('au-live', 'is-wait'); box.ans.classList.add('is-wait'); if (tall()) box.live.style.minHeight = tall() + 'px'; box.live.append(el('p', 'au-sub', 'One moment')); } else frame('One moment', []);
+      if (at === 'home') { if (!build('wait', 'Autopilot', '\u00A0', ['live', 'ans'])) return; box.live.classList.add('au-live', 'is-wait'); box.ans.classList.add('is-wait'); if (tall()) box.live.style.minHeight = tall() + 'px'; box.live.append(el('p', 'au-sub', 'One moment')); } else frame('One moment', []);
     }
     function tall(now) { try { var k = 'atsAutopilotTall', me_ = o.me + '|' + root.innerWidth + '|'; if (now) root.localStorage.setItem(k, me_ + now); else { var s = root.localStorage.getItem(k) || ''; return s.indexOf(me_) === 0 ? +s.slice(me_.length) : 0; } } catch (e) {} return 0; }      // how high the first card stood at the last visit: the shape before the answer is as high, so nothing moves
     function tile(name, cls) { var i = el('i', 'au-lg' + (cls ? ' ' + cls : ''), root.ATSTile.letter(name)); i.setAttribute('aria-hidden', 'true'); i.dataset.face = i.textContent; i.style.setProperty('--face', root.ATSTile.colour(name)); return i; }      // the letter every page has for this company (assets/tile.js); its colour stands by, the master draws it quiet
@@ -368,12 +369,26 @@
     async function running(calm) {
       var mine = ++turn;
       // an answer that was on its way when the person pressed something is old by then: it is thrown away (turn)
+      if (!calm) answers_.first = answers_();      // both are asked at the same time
       try {
-        if (!log || calm) { var now = calm ? await sure(A.get()) : null, a = await sure(A.log()), going = list(a.going), c = going.length && o.calls.jobs ? await o.calls.jobs().catch(function () {}) : null; if (mine !== turn || at !== 'home') return; if (now) take(now); log = join(a); run = going.length ? Object.assign({}, going[0], { card: c && list(c.jobs).filter(function (x) { return x.id === going[0].id; })[0] || null }) : null; }
+        if (!calm && !(log && own) && stage !== 'home') waitFor();      // never an empty page while we ask
+        if (!calm && !log && ahead.on) await ahead.on;
+        if (mine !== turn || at !== 'home') return;
+        if (!log || calm) { var got = await record(calm); if (mine !== turn || at !== 'home') return; got(); }
       } catch (e) { if (mine !== turn || at !== 'home') return; if (!calm) return trouble(e, function () { running(); }); lost = true; }
       if (calm && st.state === 'new') return draw();      // taken back in another window
-      if (!calm) { answers_.first = answers_(); await Promise.race([answers_.first, new Promise(function (y_) { setTimeout(y_, 900); })]); if (mine !== turn || at !== 'home') return; }
+      if (!calm) { if (!own) await Promise.race([answers_.first, new Promise(function (y_) { setTimeout(y_, 900); })]); if (mine !== turn || at !== 'home') return; }
       paint(); later(); if (!calm && Date.now() - seen > 3000) running(true); rest();      // what is kept from before is shown at once and asked again at once
+    }
+    // the record and the job that goes out now. Gives back what puts it in place, so an answer that is old by then changes nothing
+    async function record(calm) {
+      var now = calm ? await sure(A.get()) : null, a = await sure(A.log()), going = list(a.going), c = going.length && o.calls.jobs ? await o.calls.jobs().catch(function () {}) : null;
+      return function () { if (now) take(now); log = join(a); run = going.length ? Object.assign({}, going[0], { card: c && list(c.jobs).filter(function (x) { return x.id === going[0].id; })[0] || null }) : null; };
+    }
+    // once the page is quiet: what this tab shows is read before it is pressed, so the first visit has it at once. Shown, it is asked again like any other visit
+    function ahead() {
+      if (ahead.on || at || !st || st.state === 'new' || log) return; 
+      ahead.on = Promise.all([record().then(function (put_) { if (!log) put_(); }), answers_(), needs()]).catch(function () {}).then(function () { ahead.on = null; });
     }
     function later() { clearTimeout(timer); if (at === 'home' && st && st.state !== 'new' && stage === 'home') timer = setTimeout(function () { if (document.hidden) return; running(true); }, run ? 2500 : 20000); }
     function pressed() { turn++; later(); }
@@ -436,7 +451,7 @@
         if (!go_ || s) { o4.order.forEach(function (k, i) { var ok = i < o4.at, li = el('li', ok ? 'is-ok' : i === o4.at ? 'is-at' : ''); li.append(ok ? svg(CK) : el('i'), STEP[k][ok ? 1 : 0]); ol.append(li); }); now.append(ol); }
         var row_ = function (j, when_, is) { return add(el('div', is ? '' : 'is-at'), tile(j.company), add(el('span'), el('b', '', j.title), el('small', '', when_)), is ? svg(CK) : (function () { var d = el('em', 'au-dots'); add(d, el('i'), el('i'), el('i')); d.setAttribute('aria-hidden', 'true'); return d; })()); };
         sent.forEach(function (j) { sl.append(row_(j, moment(j.at), true)); }); if (go_) sl.append(row_(go_, 'Now', false)); if (left_ > 0 && (sent.length || go_)) sl.append(el('div', 'au-mt', n(left_) + ' more can go out today')); else if (!sl.childNodes.length) sl.append(el('div', 'au-mt', 'Each one shows up here when it is sent.')); day.replaceChildren(el('p', '', 'Today'), sl); if (lim) day.append(el('p', 'au-s', 'At most ' + n(lim) + ' a day. You choose the number.'));
-      }); if (was && was !== kind && !calmly.matches && b.animate) [].forEach.call(b.children, function (x) { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); }); tall(b.offsetHeight);
+      }); tall(b.offsetHeight);
     }
 
     // ================================================================ one tap: jobs that fit and wait for a yes, one card at a time
@@ -503,8 +518,10 @@
       o.say(j.title + ' is off the list.', [['Undo', function () { clearTimeout(gone[j.id]); delete gone[j.id]; if (at === 'home') paint(); }]]); if (then) then(); else paint();
     }
     function id_() { return decodeURIComponent(at.slice(3)); }
-    function leave(words) { all = []; log = null; older = null; held = false; came = 0; if (board) root.history.back(); else root.location.replace('#autopilot'); if (words) o.say(words); }
-    function onward(words) { var i = all.indexOf(id_()), next_ = i >= 0 ? all.slice(i + 1).filter(function (x) { return !gone[x]; })[0] : ''; held = false; log = null; if (!next_) return leave(words); root.location.replace('#autopilot/do/' + encodeURIComponent(next_)); if (words) o.say(words); }
+    // this one is dealt with: it goes off the list that is kept, and the list is asked again as soon as it shows (seen)
+    function dealt() { var id = id_(), no = function (x) { return x.id !== id; }; [log, older].forEach(function (l) { if (l) ['sent', 'yours', 'skipped'].forEach(function (k) { l[k] = list(l[k]).filter(no); }); }); seen = 0; }
+    function leave(words) { all = []; dealt(); held = false; came = 0; if (board) root.history.back(); else root.location.replace('#autopilot'); if (words) o.say(words); }
+    function onward(words) { var i = all.indexOf(id_()), next_ = i >= 0 ? all.slice(i + 1).filter(function (x) { return !gone[x]; })[0] : ''; held = false; if (!next_) return leave(words); dealt(); root.location.replace('#autopilot/do/' + encodeURIComponent(next_)); if (words) o.say(words); }
     async function task(words) {
       var mine = ++turn, was = at, id = id_(); job = null; held = false; count = null; frame('One moment', [el('p', 'ck__empty', 'We are getting it ready.')]);
       var had = list(log && log.sent).concat(list(log && log.yours).filter(function (j) { return j.reason === 'unsure'; })).filter(function (j) { return j.id === id; })[0]; if (had) { job = { id: id, title: had.title, company: had.company, state: had.reason === 'unsure' ? 'not confirmed' : had.state, proof: had.proof, line: had }; return over(); }
@@ -601,7 +618,7 @@
     // one line under the title of Applications: on or paused, and the way here
     function said() { if (!o.line || !st) return; var s = st.state, a = el('a', '', s === 'new' ? 'Set it up' : 'Open'), t = s === 'new' ? 'Autopilot can apply for you.' : (s === 'running' ? 'Autopilot is on. ' : 'Autopilot is paused. ') + (st.today && num(st.today.sent) ? n(st.today.sent) + ' sent today.' : ''); a.href = '#autopilot'; a.setAttribute('aria-label', a.textContent + ' Autopilot'); if (o.line.dataset.said === t) return; o.line.dataset.said = t; o.line.replaceChildren(t + ' ', a); }
     root.addEventListener('hashchange', route); root.addEventListener('offline', function () { if (at === 'home' && log && st) { lost = true; pressed(); if (!busy) paint(true); } }); root.addEventListener('online', function () { if (at === 'home' && log) running(true); else if (at && again_) again_(); }); document.addEventListener('visibilitychange', function () { if (!document.hidden && at === 'home' && st && st.state !== 'new') running(true); });
-    row(); route();
+    var first_row = row(); route(); if (o.quiet) o.quiet(function () { first_row.then(ahead); });
     return { row: row };
   }
   root.ATSAutopilotPage = { mount: mount, need: need, time: time };

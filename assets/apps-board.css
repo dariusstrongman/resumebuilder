@@ -51,7 +51,7 @@
 .bd-past__no{position:relative;z-index:1;color:var(--g-bad)}.bd-past__w a+span:not(.bd-past__no){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.dash #jobsTrouble{padding:18px 24px}
 .dash .bd-past__note{margin:0;padding:0 20px 16px;color:var(--g-soft);font-size:14.5px;line-height:1.5}
 /* on its way: the outline of the columns, as high as the board was last time */
-.bd-wait{display:none}.is-loading .board .bd-wait,.board.is-wait .bd-wait{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;height:var(--h-list,380px)}.bd-wait i{border-radius:10px;background:var(--bd-col)}.board.is-wait .part__real{display:none}
+.bd-wait{display:none}.is-loading .board .bd-wait,.board.is-wait .bd-wait{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;height:var(--h-list,380px)}.bd-wait i{border-radius:10px;background:var(--bd-col)}.board.is-wait .part__real,.dash #jobsHome>.board.is-behind{display:none}
 
 /* a view over the page. On a phone it takes the whole screen; over the board on a wide screen it is a panel at the side, and the board stays where it is */
 @media (max-width:860px){

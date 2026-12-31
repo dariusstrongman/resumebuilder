@@ -120,6 +120,8 @@
       grow(); keepDraft();
     }
     // for the people who have the list the form stands in a panel at the side, with a head and a way out like the others
+    // A reload starts from the picture of the last visit (assets/so-attrib.js): what this file had built into it goes first, or it would stand there twice
+    [].forEach.call(document.querySelectorAll('#addPart .add-h, #addForm .add__when, #addForm .add__more'), function (n) { n.remove(); }); [].forEach.call(document.querySelectorAll('#addForm .add__paste'), function (n) { n.replaceWith.apply(n, [].slice.call(n.childNodes)); });
     var addPart = $('addPart'), addHead = el('div', 'add-h'), addX = button('x-close', '', function () { openAdd(false); $('addOpen').focus({ preventScroll: true }); }), whenIn = el('select'), whenBox = el('div', 'field add__when'), paste = null, pasteGo = null;
     if (o.open) { $('addTitle').firstChild.textContent = 'The posting or its link'; var t_ = el('div'); t_.append(el('b', '', 'Add a job you applied to'), el('span', '', 'So everything is in one place')); addX.setAttribute('aria-label', 'Close'); addX.insertAdjacentHTML('afterbegin', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'); addHead.append(t_, addX); addPart.prepend(addHead); addPart.classList.add('add--side'); addPart.setAttribute('role', 'dialog'); $('addOpen').addEventListener('click', function () { addSide(!addPart.hidden); });
       var wl = el('label', 'field-label', 'When did you apply?'); wl.htmlFor = whenIn.id = 'addWhen'; [['Today', 0], ['Yesterday', 1], ['2 days ago', 2], ['A week ago or more', 7], ['Not yet, keep it for later', -1]].forEach(function (x) { whenIn.append(new Option(x[0], x[1])); }); whenBox.append(wl, whenIn); form.querySelector('.add__sent').after(whenBox); form.querySelector('.add__sent').hidden = true; whenIn.addEventListener('change', function () { form.elements.sent.value = +whenIn.value < 0 ? 'no' : 'yes'; }); tIn.placeholder = 'Like store manager';
@@ -176,17 +178,19 @@
 
     // ================================================================ the board
     // Every application is one card, in the column of its state: what needs them (first), what is going out, sent, interview and offer; saved ones are the row under these. In a column the newest stands first, and a job that was changed counts from that change. Past is a closed drawer under the board: they said no, or 30 days went by without an answer. Nothing is deleted; any change (touched) brings a job up again.
+    // The kept picture of the board stays on the screen until our server said what is on its way: never grey bars over cards that were there. It is only a picture, the real board is made behind it
+    var picture = null; (function () { var p = $('listPart'); if (!o.applyOn || !o.open || o.trouble || o.store.failed || !(root.ATSFirstFrame && root.ATSFirstFrame.painted) || p.hidden || !p.querySelector('.bc')) return; picture = p.cloneNode(true); picture.inert = true; picture.setAttribute('aria-hidden', 'true'); p.after(picture); })();
     var listPart = $('listPart'), findIn = $('jobsFind'), noneEl = $('jobsNone'), pastEl = $('jobsPast'), pastGo = $('pastGo'), pastList = $('pastList'), pastFan = $('pastFan'), QUIET = 30, board = root.ATSAppsBoard.mount($('board'), null, { get: function () { return kept.stacks; }, set: function (v) { keep('stacks', v); } }), inPast = {}, applying = null, drawnPast = '', waiting = !!o.applyOn && o.open && !store.failed && !o.trouble;
     findIn.placeholder = 'Search applications'; noneEl.classList.add('g-soft');
     // under the title: how many need an answer, how many are to follow up. Autopilot's own line stands behind it (assets/autopilot-page.js writes it into #appsSay)
-    var sayBox = el('div', 'apps-h__say'), sayNow = el('p'), sayAuto = $('appsSay'), SAID = sayAuto.textContent; sayNow.id = 'appsNow'; sayAuto.before(sayBox); sayBox.append(sayNow, sayAuto);
+    var sayBox = el('div', 'apps-h__say'), sayNow = el('p'), sayAuto = $('appsSay'), SAID = 'What you applied to and what you saved.', sayOld = $('appsNow'); if (sayOld) { sayNow.textContent = sayOld.textContent; sayNow.hidden = !sayOld.textContent; sayOld.closest('.apps-h__say').replaceWith(sayAuto); } sayNow.id = 'appsNow'; sayAuto.before(sayBox); sayBox.append(sayNow, sayAuto);
     function saying(items, on) {
       var need = items.filter(function (z) { return z.col === 'needs'; }), ask = need.filter(function (z) { return z.asks; }).length, look = need.filter(function (z) { return !z.asks && !z.due; }).length, due = items.filter(function (z) { return z.due; }).length, t = !on ? '' : [noPro ? ask ? 'Did you apply to ' + (ask === 1 ? 'this job?' : 'these ' + ask + ' jobs?') : '' : ask ? ask + (ask === 1 ? ' needs' : ' need') + ' an answer from you.' : '', look ? look + ' to look at.' : '', due ? due + ' to follow up.' : ''].filter(Boolean).join(' ') || (noPro ? 'Every job you applied to, in one place.' : 'Nothing needs you right now.');
       if (sayNow.textContent !== t) sayNow.textContent = t; sayNow.hidden = !t; sayAuto.hidden = !!t && sayAuto.textContent === SAID;
     }
     new MutationObserver(function () { sayAuto.hidden = !!sayNow.textContent && sayAuto.textContent === SAID; }).observe(sayAuto, { childList: true });
     if (waiting) setTimeout(function () { live(applying); }, WAIT);
-    function live(a) { applying = a || applying; if (waiting) { waiting = false; } draw(); }
+    function live(a) { applying = a || applying; if (waiting) { waiting = false; } if (picture) { picture.remove(); picture = null; } draw(); }
     // One button for each card, the one that fits its state
     function doFor(j) {
       if (j.stage !== 'saved') return ['open', 'Open'];
@@ -248,7 +252,7 @@
     function drawList() {
       var bad = !!(o.trouble || (o.open && store.failed)), flying = applying && o.open ? applying.cards() : [], have = {}; flying = flying.filter(function (x) { var j = store.get(x.id); return x.kind !== 'sent' || !j || j.stage === 'saved'; }); flying.forEach(function (x) { have[x.id] = 1; });
       var jobs = o.open && !bad ? store.jobs().filter(function (j) { return !have[j.id]; }) : [], past = jobs.filter(function (j) { return j.stage === 'closed' || quiet(j); }), open_ = jobs.filter(function (j) { return past.indexOf(j) < 0; }), on = o.open && !bad && !waiting && jobs.length + flying.length + asks.length + (noPro ? went.length : 0) > 0;
-      listPart.hidden = !on && !bad && !waiting; listPart.classList.toggle('is-wait', waiting && !bad); $('jobsTrouble').hidden = !bad; $('jobsReal').hidden = !on; if (!on) { if (!waiting || bad) count(0); facts([]); saying([], false); }      // still waiting: the number of the last visit stays
+      listPart.hidden = !on && !bad && !waiting; listPart.classList.toggle('is-behind', !!picture); listPart.classList.toggle('is-wait', waiting && !bad && !picture); $('jobsTrouble').hidden = !bad; $('jobsReal').hidden = !on; if (!on) { if (!waiting || bad) count(0); if (!picture) { facts([]); saying([], false); } }      // still waiting: the number of the last visit stays
       if (bad) $('jobsTroubleWords').textContent = o.trouble === 'plan' ? 'We could not check your plan, so your jobs are not shown. Nothing was changed.' : 'We could not load your jobs. They are still saved.'; if (!on) return;
       var all = jobs.length + flying.length; if (all < SEARCH_FROM && query) query = findIn.value = ''; $('jobsFindRow').hidden = all < SEARCH_FROM;
       var due = M.dueList(open_, today()).map(function (x) { return x.job.id; }), rank = {}; due.forEach(function (id, i) { rank[id] = i + 1; });

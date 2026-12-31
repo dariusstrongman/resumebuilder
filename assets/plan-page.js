@@ -342,6 +342,7 @@
         if (kind === 'pro') { var word = document.createElement('i'); word.textContent = 'Pro'; tag.prepend(word, ' '); }
         tag.setAttribute('aria-label', onPack ? 'Pro, your 50 are used, ' + left + ' left in your 10-pack. Your plan' : kind === 'pro' ? 'Pro, ' + left + ' left this month. Your plan' : kind === 'free' ? 'Get 10 resumes for $5. Plans' : tag.textContent + '. Your plan');
         tag.dataset.say = kind === 'pro' ? proLeft + ' of 50 resumes left' + (hasPack ? '\n' + totalCredits + ' more in your ' + (packs.length > 1 ? '10-packs' : '10-pack') : '') : kind === 'pack' ? totalCredits + resumes(totalCredits) + ' left' : kind === 'late' ? 'Pro is paused' : kind ? 'No plan' : '';
+        if (root.ATSDashTabs && ATSDashTabs.keep) ATSDashTabs.keep('plan', kind ? { cls: tag.className, pro: kind === 'pro', words: tag.lastChild.textContent, label: tag.getAttribute('aria-label'), say: tag.dataset.say } : null, o.user.id);
         o.drawn();
     }
     paintPlan(); root.ATSPlanPage.pro = isPro;      // for My answers in Settings

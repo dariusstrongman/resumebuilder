@@ -253,6 +253,12 @@
         })();
     }
 
+    // Opened again: what stood there stays, and is drawn anew only when our server says something else and nobody is in the middle of a step
+    async function again() {
+        var mine = ++run; clearTimeout(pollTimer); say('');
+        try { var got = await call('GET', '/v1/account/key'); if (mine !== run || !idle) return; var same = JSON.stringify(got) === JSON.stringify(account); account = got; if (!same) showAccount(); } catch (e) { if (mine === run && idle) showProblem(e); }
+    }
+
     async function load(keepNote, paid) {
         var mine = ++run;
         clearTimeout(pollTimer);
@@ -271,6 +277,7 @@
         open: function (client, opts) {
             sb = client; root = document.getElementById('apiBody'); note = document.getElementById('apiNote');
             if (newKey && account) { showAccount(); return; }   // still this page view: the new key is still on show
+            if (account && idle && !(opts && opts.paid) && root.firstChild) { again(); return; }
             load(false, !!(opts && opts.paid));
         },
         close: function () { run++; clearTimeout(pollTimer); }

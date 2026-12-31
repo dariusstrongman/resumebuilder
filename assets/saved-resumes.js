@@ -825,8 +825,7 @@
       else {
         show('list', function () { return shelf; });
         var cards = q.length ? [] : listed.slice(0, most()), nodes = cards.map(function (x) { return rowFor(x).node; });
-        if (fresh && nodes.length) { fresh = false; list.classList.add('is-fresh'); nodes.forEach(function (n, i) { n.style.setProperty('--i', i); }); setTimeout(function () { list.classList.remove('is-fresh'); }, 1200); }
-        var t = !q.length && !picking && newTile(); if (t) nodes.push(t); inOrder(list, nodes); list.hidden = !nodes.length; if (t) t.style.setProperty('--i', nodes.length - 1);
+        var t = !q.length && !picking && newTile(); if (t) nodes.push(t); inOrder(list, nodes); list.hidden = !nodes.length;
         drawOlder(q.length ? listed : listed.slice(most()), q.length > 0);
         listed.forEach(function (x) { var row = rows[x.r.id], n = row && row.node; if (!n || !n.isConnected) return;
           n.classList.toggle('svr-row--new', x.lead); n.classList.toggle('is-picked', picking && !!picked[x.r.id]); var cb = n.querySelector('.svr-tick input'); if (cb) cb.checked = !!picked[x.r.id];
