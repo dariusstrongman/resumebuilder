@@ -115,6 +115,7 @@ const entries = new Map();   // the resume reader of the page may have put anoth
       await wait(60);
       return el.checked === !want.off;
     }
+    if (/^educationHistory\.didYouGraduate\./.test(el.id) && !want.own && want.text !== 'Yes') return false;   // "No" for somebody who is still at it is theirs to say
     if (el.matches('.rw-dropdownlist')) {
       const rows = () => [...document.querySelectorAll(`[id^="${CSS.escape(el.id + '__listbox__option__')}"]`)];
       if (!rows().length) press(el);

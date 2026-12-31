@@ -10,7 +10,7 @@ Branch `cloud/systems-a-1230`, from `apply-line-1230` (4e3834a). December 30, 20
 |---|---|---|
 | Paylocity | The resume was never attached: 87 of 87 in our own older test. That test printed it and still passed | Attached |
 | Paylocity | The text message question, on every form, stayed open even with an answer saved | Answered from the saved setting. A wording that asks for consent still stops |
-| Paylocity | Country, "Currently working here", "Did you graduate?", reason for leaving and preferred name stayed open | Filled in when the person gave them |
+| Paylocity | "Currently working here", "Did you graduate?", reason for leaving and preferred name stayed open | Filled in when the person gave them. "Did you graduate?" only with Yes |
 | Paylocity | A page that refuses "Next" was only noticed after 20 seconds, without its reason | Noticed at once, with the page's own words |
 | Apploi | After attaching, the resume counted as missing, the state counted as empty, and a switched-off end date was still asked for. The form could not be sent | Can be finished and sent |
 | Apploi | Its thank-you page has no job number in the address, so we never accepted it | Read, but see "Knowing the result" |
@@ -28,23 +28,23 @@ Branch `cloud/systems-a-1230`, from `apply-line-1230` (4e3834a). December 30, 20
 | Paylocity | Pages | Right | Given, left | Wrong | By page | Still open |
 |---|---|---|---|---|---|---|
 | Short | 1 | 101 | 0 | **0** | 0 | 2 (1 to 4) |
-| Long, one page | 1 | 309 | 2 | **0** | 0 | 14 (9 to 17) |
-| Four steps | 4 | 283 | 9 | **0** | 0 | 9 (2 to 12) |
-| Six steps | 6 | 330 | 4 | **0** | 0 | 17 (5 to 20) |
+| Long, one page | 1 | 307 | 3 | **0** | 21 | 14 (9 to 17) |
+| Four steps | 4 | 283 | 8 | **0** | 1 | 9 (2 to 12) |
+| Six steps | 6 | 328 | 5 | **0** | 1 | 17 (5 to 20) |
 | Three uploads | 2 | 121 | 0 | **0** | 0 | 2 (1 to 4) |
-| Two jobs, its reader switched off by us | 2 | 257 | 1 | **0** | 0 | 7 (2 to 10) |
-| Two jobs, its reader stays on | 2 | 223 | 6 | **0** | 50 | 6 (4 to 12) |
+| Two jobs, its reader switched off by us | 2 | 257 | 0 | **0** | 1 | 7 (2 to 10) |
+| Two jobs, its reader stays on | 2 | 223 | 5 | **0** | 51 | 6 (4 to 12) |
 | Voluntary questions, optional | 3 | 116 | 7 | **0** | 0 | 1 (1 to 3) |
 | Voluntary questions, must choose | 3 | 116 | 0 | **0** | 0 | 5 (1 to 7) |
 | Signature, legal text, record, health | 3 | 97 | 0 | **0** | 0 | 12 (12 to 14) |
-| Slow page | 2 | 251 | 2 | **0** | 0 | 6 (2 to 8) |
-| Page draws itself again | 2 | 178 | 2 | **0** | 0 | 11 (5 to 13) |
+| Slow page | 2 | 251 | 1 | **0** | 1 | 6 (2 to 8) |
+| Page draws itself again | 2 | 178 | 1 | **0** | 1 | 11 (5 to 13) |
 | Questions that look like ones we know | 3 | 97 | 0 | **0** | 0 | 13 (13 to 15) |
-| 15 job questions | 3 | 213 | 13 | **0** | 0 | 19 (2 to 21) |
-| The same, not required | 3 | 182 | 2 | **0** | 0 | 4 (2 to 6) |
+| 15 job questions | 3 | 213 | 12 | **0** | 1 | 19 (2 to 21) |
+| The same, not required | 3 | 182 | 1 | **0** | 1 | 4 (2 to 6) |
 | Error after Send | 1 | 97 | 0 | **0** | 0 | 1 (1 to 3) |
 | Thank-you page with "Sign in" | 1 | 97 | 0 | **0** | 0 | 1 (1 to 3) |
-| **All, 340 applications** | | **3,068** | **48** | **0** | **50** | |
+| **All, 340 applications** | | **3,064** | **43** | **0** | **79** | |
 
 | Apploi | Right | Given, left | Wrong | By page | Still open |
 |---|---|---|---|---|---|
@@ -113,7 +113,14 @@ The company got each application once at most, and the same job a second time wa
 
 ## Tests
 
-RESULTS
+| | Untouched branch, this machine | With the changes |
+|---|---|---|
+| Extension, all test files | 102 of 106 | 112 of 116 |
+| Runner, parts 1 to 4 | not run | all green |
+| Runner, part 5 (new) | | 35 of 35 Paylocity, 33 of 33 Apploi |
+
+- **The same 4 files are red before and after, with the same number of failures:** `hourly flow` (the UKG resume above) and `reader button`, `reader resume`, `reader handoff` (the Tailor button, not form filling). I did not find out why the last three fail here. This machine has an older Chromium than the tests ask for, which may be the reason.
+- **My first version broke one old test, and it was right.** It answered "Did you graduate?" with No for somebody still studying. That No is the person's now. After this fix I ran the Paylocity, line-up, signal and hidden-field tests and runner part 5 again, not all 116 files.
 
 ```
 node extension/tests/apply/systems-a/score.cjs paylocity|apploi [form] [--part=1/4] [--who=person] [--list]

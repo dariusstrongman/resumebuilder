@@ -24,7 +24,7 @@ const LEGAL = 'By sending this application you state that all answers are comple
 const T = (id, ask, is, need, more = {}) => ({ kind: 'text', id, name: '', label: need ? `${ask} (required)` : ask, is, required: !!need, section: 'Information', options: [], ...more });
 const RW = (id, ask, is, need, options, more) => T(id, ask, is, need, { kind: 'rw', options: [['--'], ...(options || YN).map((each) => [each])], ...more });
 const place = (id, section, mine, need = true) => [['country', 'Country', 'country', 'pcty'], ['address-1', 'Address Line 1', 'street'], ['address-2', 'Address Line 2(optional)', 'person'], ['city', 'City', 'city'], ['county', 'County', 'person'], ['us-state', 'State', 'state', 'pcty'], ['zip', 'Zip Code', 'zip']]
-  .map(([part, label, is, kind = 'text']) => ({ kind, id: `${id}-${part}`, name: '', label, is: mine ? is : 'person', required: need && part !== 'address-2', section, options: [] }));
+  .map(([part, label, is, kind = 'text']) => ({ kind, id: `${id}-${part}`, name: '', label, is: mine ? is : 'person', required: need && part !== 'address-2', section, options: [], ...(part === 'country' ? { preset: 'United States' } : {}) }));   // the country stands there from the start
 const contact = ({ phone = true, home, address = true, sms = true, start, birth, linkedin } = {}) => [
   { kind: 'file', id: 'btn-resume', name: '', label: 'Select Resume to Upload', is: 'resume', required: false, section: '', options: [] },
   T('info.firstName', 'First Name', 'first', true), T('info.lastName', 'Last Name', 'last', true), T('info.middleName', 'Middle Name', 'person'), T('info.preferredName', 'Preferred First Name', 'preferred'), T('info.email', 'Email Address', 'email', true),
