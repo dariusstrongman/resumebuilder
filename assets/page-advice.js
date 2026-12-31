@@ -259,8 +259,7 @@
   function adviceText(advice) {
     if (!advice) return '';
     if (advice.level === 'one') return 'Your experience fits well on 1 page.';
-    if (advice.level === 'between') return '1 page is highly recommended. Pick 2 only if you need more detail' + (advice.older ? ' on older jobs.' : '.');
-    return '1 page is highly recommended. ' + (advice.years && advice.jobs ? 'With ' + advice.years + ' years and ' + advice.jobs + ' jobs, 2 pages can work too.' : 'With this much experience, 2 pages can work too.');
+    return '1 or 2 pages both work. Pick 2 to keep more of your ' + (advice.older ? 'older jobs.' : 'experience.');
   }
 
   // PAGE_CHOICE: what the person picked, never what we recommend. The tab's own pick wins; a link opened in a new tab

@@ -89,7 +89,7 @@
   }
   function redraw() { if (window.applyModeUI) window.applyModeUI(); else if (window.refreshPriceLabel) window.refreshPriceLabel(); if (box) draw(); }
   var NOTES = {
-    single: '',
+    single: 'No account needed. Nothing renews.',
     letter: 'With the letter that is $1.50. All 10 with letters are $5.',
     pack: 'This resume is the first of your 10. The code for the rest never expires.',
     alone: 'Your code comes right after you pay, by email and on the page. It never expires.',

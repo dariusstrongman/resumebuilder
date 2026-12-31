@@ -16,7 +16,7 @@
   // What happens after the payment, said first (12-30): only Pro renews. The Tailor page says it above its own button.
   function renews(btn) {
     var form = btn.closest("form");
-    if (form && form.querySelector(".buy__get")) return "";
+    if (form && form.querySelector(".buy__row")) return "";
     var pro = /pro_(monthly|yearly)/.test((btn.getAttribute("data-plan") || "") + (btn.getAttribute("href") || "")) || btn.id === "planContinue";
     return pro ? "Pro renews until you cancel, any time." : "Pay once. Nothing renews.";
   }
