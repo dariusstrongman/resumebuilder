@@ -37,7 +37,7 @@ async function rpcFor(user, token, counts) {
     if (name === 'job_feed_resume') return people.resume(user, token, args.p_id);
     if (name === 'job_feed_applications') return people.applications(user, token);
     if (name !== 'job_feed_person') return call(name, args);
-    const who = await call('job_feed_who', { p_user: user }); if (!who.on) return { ...who, pro: false, start: null, resumes: [] }; if (counts) return { ...who, pro: false, start: null, resumes: [] };      // the open panel only counts: nothing about the person is needed
+    const who = await call('job_feed_who', { p_user: user }); if (!who.on) return { ...who, pro: false, start: null, resumes: [] }; if (counts) return { ...who, pro: false, start: null, resumes: args.p_resumes ? await people.resumes(user, token, args.p_resumes) : [] };      // the open panel only counts: the plan is not asked for, and a resume only where the search itself is made from it ("any job")
     const [pro, start, resumes] = await Promise.all([people.pro(user, token), who.prefs ? null : people.start(user, token), args.p_resumes ? people.resumes(user, token, args.p_resumes) : [], call('job_feed_was_here', { p_user: user })]);
     return { ...who, pro, start, resumes };
   };
@@ -47,7 +47,8 @@ parentPort.on('message', async ({ n, user, token, body, inside }) => {
     if (inside) r = await ruled(inside);
     else if (body?.action === 'forget') { await call('job_feed_forget', { p_user: user }); r = { status: 200, body: { ok: true } }; }
     else r = await answer({ rpc: await rpcFor(user, token, body?.action === 'count'), check, stillOpen: (url, title) => look(url, title), clock: () => performance.now(), turn, breathe }, user, body);
-  } catch (e) { r = e.code === 'sign-in' ? { status: 401, body: { ok: false, why: 'sign-in' } } : { status: 500, body: { ok: false, why: 'server' }, code: String(e.code || e.name).slice(0, 40) }; }   // the code only: a message can hold what a person typed
+  } catch (e) { r = body?.action === 'count' && e.code === '57014' ? { status: 503, body: { ok: false, why: 'busy' } }      // the database ran out of time: no number, never a guessed one
+    : e.code === 'sign-in' ? { status: 401, body: { ok: false, why: 'sign-in' } } : { status: 500, body: { ok: false, why: 'server' }, code: String(e.code || e.name).slice(0, 40) }; }   // the code only: a message can hold what a person typed
   globalThis.ATSForgetResumes(); parentPort.postMessage({ n, ...r });
 });
 db.query('select 1').then(() => parentPort.postMessage({ up: true }), () => parentPort.postMessage({ up: false }));
