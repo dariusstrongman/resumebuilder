@@ -78,7 +78,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['city', /^(?:what|which) (?:town ?\/ ?city|city ?\/ ?town|town or city|city or town) (?:do|are) you (?:currently )?(?:live|living|located|reside|residing)(?: in)?(?: as of the date of (?:the|this|your) application)?$/i],
     ['cityStateZip', /^what (?:is your )?city and zip ?code(?: do you (?:currently |presently )?(?:live|reside) in)?$/i],
     ['wholeAddress', /^what is your (?:street|home|current|mailing) address (?:please )?(?:also )?include your (?:street, )?city,? state,? (?:and )?zip(?: code)?$/i],
-    ['email', /^what is (?:the|your) best (?:personal )?e-?mail(?: address)? (?:for us )?to (?:reach|contact) you(?: (?:at|about|regarding) .*)?$/i],
+    ['email', /^what is (?:the|your) best (?:personal )?e-?mail(?: address)? (?:for us )?to (?:reach|contact) you(?: (?:about|regarding) (?!.*\b(?:employer|work|office|company|school)\b).*)?$/i],
     ['phone', all('(?:home|mobile|cell) telephone(?: number)?')],
     ['cityLine', /^please (advise|tell us|state) (which|what) city you (currently |presently )?(live|reside|are located) in$/i],
     ['state', /^(in )?(which|what) (us |u s )?state (do|are) you (currently )?(live|living|located|based|reside|residing)( in)?$/i],
@@ -104,7 +104,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['jobLeaving', /^(what (is|was) )?(your |the )?reasons? (for|of) (leaving|departure)( (this|the) (job|position|company|employer))?$|^why did you leave( (this|the) (job|position|company|employer))?$/i]];
 
   // ---- somebody else's name, phone or city ----
-  const OTHERS = /\breferences?\b|emergency|referr|recommend|supervisor|\bmanager\b|spouse|partner|\bparent|guardian|relative|next of kin|\bkin\b|witness|dependent|recruiter|\b(husband|wife|mother|father|sibling|brother|sister|landlord|doctor|physician|co-?applicant|colleague|co-?worker|roommate|friend)\b|family member|beneficiar|(person|who|someone)( (to|we|can|should|could|may))+ (call|contact|notify|reach)|\b(alternat\w*|second(ary)?|other|additional) contact|contact person/i;
+  const PLACE = /\b(?:school|university|college|employer|employment|company|org|organi[sz]ation|workplace)\d*\b/i, HEADING = /^(?:(?:your|the|name|address|phone|location|city|and|of|current|present|previous|former|most recent|last|recent|high) )*(?:school|university|college|employers?|employment|company|organi[sz]ation|workplace|work|business)(?: \d+)?(?: (?:address|location|contact|phone|information|info|details|history|name|and|city|state))*$/;
+  const OTHERS = /\breferences?\d*\b|emergency|referr|recommend|supervisor|\bmanager\b|spouse|partner|\bparent|guardian|relative|next of kin|\bkin\b|witness|dependent|recruiter|\b(husband|wife|mother|father|sibling|brother|sister|landlord|doctor|physician|co-?applicant|colleague|co-?worker|roommate|friend)\b|family member|beneficiar|(person|who|someone)( (to|we|can|should|could|may))+ (call|contact|notify|reach)|\b(alternat\w*|second(ary)?|other|additional) contact|contact person/i;
   // Every frame around a field counts, and any short line that works as a title, however it is made
   function around(form, items) {
     for (const item of items) {
@@ -321,6 +322,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     // two clues that disagree: a question about you, stored under a school or a company
     if (!inSchool && !inWork && /\b(school|university|college|employer|company|org)\b/i.test(code) && /^(first|last|full|given|family)? ?name$|phone|e-?mail|^city$|^state$/.test(ask)) return {};
     const hit = (inSchool ? SCHOOL : inWork ? WORK : WORDS).find(([, pattern]) => pattern.test(ask));
+    // the address, phone or name of a company or a school, in whatever words: the field's own name or the heading above it says so
+    if (!inSchool && !inWork && /^(?:first|last|full|preferred|email|emailAgain|phone|street|city|state|zip|country|cityLine|cityStateZip|wholeAddress)$/.test(hit?.[0]) && (PLACE.test(code) || HEADING.test(norm(item.section || '')) || HEADING.test(norm(item.group || '')))) return {};
     if (hit?.[0] === 'wholeAddress' && item.split) return {};   // "Address" beside a zip code box: the street alone, or all of it? Nobody can tell
     if (hit) return { key: hit[0], number };
     if (item.kind === 'long' || /^(why|how|what|describe|tell|please (describe|explain|tell)|explain|share|in \d+)/i.test(ask) && item.kind === 'text') return { open: item.kind === 'long' };
