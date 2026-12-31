@@ -15,7 +15,7 @@
       var timer, late = new Promise(function (yes) { timer = setTimeout(function () { yes(false); }, 15000); });
       return Promise.race([work(sb.auth).catch(function () { return false; }), late]).then(function (ok) { clearTimeout(timer); return ok; });
     },
-    DONE: 'Password changed. Your other devices are signed out.',
+    DONE: 'Password changed. Your other devices will be signed out within an hour.',
     NOT: 'Password changed. Your other devices could not be signed out.'
   };
 })(window);

@@ -72,7 +72,7 @@ for (const width of [390, 1440]) {
       const says = (w) => a.waitForFunction(([s, w]) => (document.querySelector(s)?.textContent || '').includes(w), [W.line, w], { timeout: 12000 }).then(() => true, () => false), text = () => a.locator(W.line).textContent({ timeout: 2000 }).catch(() => '');
       if (how !== 'ok') {
         ok(N + 'says plainly it could not', await says('Password changed. Your other devices could not be signed out.'), await text()); ok(N + 'the password is changed all the same', S.password === NEW);
-        ok(N + 'never says they are out', !/are signed out/.test(await text())); ok(N + 'fits', await fits(a)); if (how === '500') await shot(a, way.replace(' ', '-') + '-failed');
+        ok(N + 'never says they are out', !/(are|will be) signed out/.test(await text())); ok(N + 'fits', await fits(a)); if (how === '500') await shot(a, way.replace(' ', '-') + '-failed');
         if (how === 'refused') continue;      // this device's own sign-in is gone: nothing more to try from here
         ok(N + 'the other device is still in', await signedIn(other));
         if (way === 'email link') { await a.waitForTimeout(3000); ok(N + 'the page stays', /reset-password/.test(a.url()) && (await a.locator('#resetForm [type=submit]').textContent()).trim() === 'Open your account'); }
@@ -81,7 +81,7 @@ for (const width of [390, 1440]) {
         ok(N + 'a second failure offers it again', tries() === was + 1 && await a.locator(W.again).isEnabled());
         S.how = 'ok'; await a.click(W.again);
       }
-      ok(N + 'says it worked', await says('Password changed. Your other devices are signed out.'), await text()); ok(N + 'fits', await fits(a)); if (how === 'ok') await shot(a, way.replace(' ', '-') + '-done');
+      ok(N + 'says it worked', await says('Password changed. Your other devices will be signed out within an hour.'), await text()); ok(N + 'fits', await fits(a)); if (how === 'ok') await shot(a, way.replace(' ', '-') + '-done');
       ok(N + 'the password is set once', S.log.filter((x) => x === 'password').length === 1, S.log);
       ok(N + 'only the others are signed out', S.log.filter((x) => x.startsWith('logout')).every((x) => x === 'logout others'), S.log);
       if (way === 'email link') ok(N + 'the account opens', await a.waitForURL(/account\.html/, { timeout: 8000 }).then(() => true, () => false));
