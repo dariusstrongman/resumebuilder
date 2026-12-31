@@ -1038,12 +1038,10 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 
     // ── APPLYING (assets/apply.js) ─────────────────────────────────────────
     // Chosen accounts first, like Jobs for you: without the mark apply nothing is loaded and nothing is asked. The apply server reads the same mark itself.
-    var jobFeed = null, autoRow = null, applyCalls = null, settingUp = null;
+    var jobFeed = null, applyCalls = null, settingUp = null;
     function loadSetup() { return settingUp = settingUp || Promise.all([filePart('/extension/src-apply/apply/questions-data.js'), filePart('/extension/src-apply/apply/person.js'), filePart('apply-setup.css')]).then(function() { return filePart('apply-setup.js'); }).catch(function(e) { settingUp = null; throw e; }); }
-    function rowInPlace() { var v = document.getElementById('feedView'), b = v.querySelector('.jf-body'); if (autoRow) (b || v).before(autoRow); }      // the line about Autopilot stands under the title of Jobs, so the title stands where it does on every tab
-    function autoTab(on) { var r = document.documentElement; if (!on && window.ATSAutopilotEarly) ATSAutopilotEarly.off(); try { if (!on) localStorage.removeItem('atsAutopilot'); else if ((localStorage.getItem('atsAutopilot') || '').split('|')[0] !== user.id) localStorage.setItem('atsAutopilot', user.id); } catch (e) {} r.toggleAttribute('data-auto', on); if (!on && autoRow) { autoRow.remove(); autoRow = null; } if (!on && window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }
+    function autoTab(on) { var r = document.documentElement; if (!on && window.ATSAutopilotEarly) ATSAutopilotEarly.off(); try { if (!on) localStorage.removeItem('atsAutopilot'); else if ((localStorage.getItem('atsAutopilot') || '').split('|')[0] !== user.id) localStorage.setItem('atsAutopilot', user.id); } catch (e) {} r.toggleAttribute('data-auto', on); if (!on && window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }
     function autoFailed() { if (window.ATSAutopilotEarly) ATSAutopilotEarly.failed(); else if (window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }      // no answer is not a no: a member who had Autopilot at the last visit keeps the tab, and it says so
-    if (applyOn && document.documentElement.hasAttribute('data-auto')) { autoRow = document.querySelector('#feedView .au-row') || document.createElement('div'); if (!autoRow.firstChild) autoRow.className = 'au-row g-card is-wait'; rowInPlace(); }      // they had it at the last visit: its place is kept, so the list under it does not move when the words come
     if (!applyOn) autoTab(false);
     if (applyOn) (async function() {
         function part(tag, at) { return new Promise(function(yes, no) { var x = document.createElement(tag); if (tag === 'link') { x.rel = 'stylesheet'; x.href = at; } else x.src = at; x.onload = yes; x.onerror = no; document.head.append(x); }); }
@@ -1069,8 +1067,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             part('script', ATSFile('better-wording.js')).catch(function() {});      // only offers other words for a typed answer: it comes after what the page needs first
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
             if (on.autopilot === true) Promise.all([part('script', ATSFile('autopilot-page.js')), document.querySelector('link[rel="stylesheet"][href*="autopilot-page.css"]') ? null : part('link', ATSFile('autopilot-page.css'))]).then(function() {
-                var row = autoRow; if (!row) { row = autoRow = document.createElement('div'); row.hidden = true; } rowInPlace();
-                autoTab(true); ATSAutopilotPage.mount({ calls: calls, row: row, line: document.getElementById('appsSay'), me: user.id, say: say, plan: function() { return planFailed ? null : { kind: isPro ? 'pro' : totalCredits > 0 ? 'pack' : 'free', left: totalCredits, price: priceAt('#proSell') || '$15' }; }, reread: applying.reread,
+                autoTab(true); ATSAutopilotPage.mount({ calls: calls, row: document.createElement('div'), me: user.id, say: say, plan: function() { return planFailed ? null : { kind: isPro ? 'pro' : totalCredits > 0 ? 'pack' : 'free', left: totalCredits, price: priceAt('#proSell') || '$15' }; }, reread: applying.reread,
                     texts: async function() { await readTexts(store.rows.map(function(r) { return r.id; })); return store.rows.map(function(r) { return { name: resumeName(r).main, at: r.created_at, text: words[r.id] || '' }; }); },
                     jobs: function() { var all = jobFeed && jobFeed.jobs ? jobFeed.jobs() : []; return { all: 0, send: all.filter(function(j) { return j.url && applying.takes(j.url); }) }; },
                     resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
@@ -1123,7 +1120,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             offer: function() { return planFailed ? null : isPro && proLeft > 0 ? { kind: 'pro', left: proLeft } : totalCredits > 0 ? { kind: 'pack', left: totalCredits } : { kind: 'one', until: isPro ? newOnes() : '', pack: priceAt('#packSell') }; },
             tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }, applySoon: function() { return applySoon; }, launched: function() { return window.ATS_APPLY_LAUNCHED === true; }
         });
-        jobFeed = feed; rowInPlace(); if (no) return; on(true); document.addEventListener('atshack:tab', pressed); window.addEventListener('hashchange', pressed); store.onChange(function() { feed.stale(); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
+        jobFeed = feed; if (no) return; on(true); document.addEventListener('atshack:tab', pressed); window.addEventListener('hashchange', pressed); store.onChange(function() { feed.stale(); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
         open();
     })();

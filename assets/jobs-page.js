@@ -241,7 +241,6 @@
     var proNote = el('div', 'bd-pro'); (function () { var s = el('span'), a = el('a', '', 'See Pro'); s.append(el('b', '', 'Tired of filling in forms?'), ' With Pro we fill them in and send them for you.'); a.href = '#plan'; proNote.append(s, a); })();
 
     function finds(z) { var hay = [z.title, z.company, z.notes].join('\n'); return M.matches({ title: hay, company: '', notes: '', url: '' }, query); }
-    var stopAll = null, runFoot = el('div', 'bd__say');
     function drawList() {
       var bad = !!(o.trouble || (o.open && store.failed)), flying = applying && o.open ? applying.cards() : [], have = {}; flying = flying.filter(function (x) { var j = store.get(x.id); return x.kind !== 'sent' || !j || j.stage === 'saved'; }); flying.forEach(function (x) { have[x.id] = 1; });
       var jobs = o.open && !bad ? store.jobs().filter(function (j) { return !have[j.id]; }) : [], past = jobs.filter(function (j) { return j.stage === 'closed' || quiet(j); }), open_ = jobs.filter(function (j) { return past.indexOf(j) < 0; }), on = o.open && !bad && !waiting && jobs.length + flying.length + asks.length + (noPro ? went.length : 0) > 0;
@@ -250,10 +249,8 @@
       var all = jobs.length + flying.length; if (all < SEARCH_FROM && query) query = findIn.value = ''; $('jobsFindRow').hidden = all < SEARCH_FROM;
       var due = M.dueList(open_, today()).map(function (x) { return x.job.id; }), rank = {}; due.forEach(function (id, i) { rank[id] = i + 1; });
       var cards = open_.map(function (j) { var z = cardOf(j); z.notes = j.notes; if (z.col === 'needs' && !z.no) z.at = 1e9 - rank[z.id]; return z; }), items = flying.map(liveCard).concat(cards, asks.map(askCard), noPro ? went.map(wentCard) : []).sort(function (a, b) { return b.at - a.at; }), needs = items.filter(function (z) { return z.col === 'needs'; }).length;
-      var hits = query ? items.filter(finds) : items, gone_ = query ? past.filter(function (j) { return M.matches(j, query); }) : past, running = flying.filter(function (x) { return x.kind === 'run'; }).length, room = applying && applying.today ? applying.today() : '';
-      if (running > 1 && !stopAll) stopAll = button('jobs-more', '', function () { applying.stopAll(stopAll); }); if (stopAll && !stopAll.disabled) { var w = 'Stop all ' + running; if (stopAll.textContent !== w) stopAll.textContent = w; }
-      var foot = [el('p', '', ['You can close this page, we go on.', room].filter(Boolean).join(' '))].concat(running > 1 ? stopAll : []); if (runFoot.dataset.was !== foot[0].textContent + (running > 1)) { runFoot.dataset.was = foot[0].textContent + (running > 1); runFoot.replaceChildren.apply(runFoot, foot); }
-      $('board').hidden = !hits.length && !!query; if (!$('board').hidden) board.draw(hits, { mine: noPro, note: noPro && root.ATS_APPLY ? proNote : null, all: !!query, talk: open_.some(function (j) { return j.stage === 'offer'; }) ? 'Interview and offer' : 'Interview', foot: { run: flying.some(function (x) { return x.kind === 'run' || x.kind === 'later'; }) ? runFoot : null } }); count(needs); facts(items); saying(items, true); goodNews();
+      var hits = query ? items.filter(finds) : items, gone_ = query ? past.filter(function (j) { return M.matches(j, query); }) : past;
+      $('board').hidden = !hits.length && !!query; if (!$('board').hidden) board.draw(hits, { mine: noPro, note: noPro && root.ATS_APPLY ? proNote : null, all: !!query, talk: 'Interview' }); count(needs); facts(items); saying(items, true); goodNews();
       inPast = {}; past.forEach(function (j) { inPast[j.id] = 1; }); pastEl.hidden = !gone_.length; if (gone_.length) drawPast(gone_);
       noneEl.hidden = !!(hits.length + gone_.length); if (!noneEl.hidden) $('jobsNoneWords').textContent = 'No job matches \u201c' + query + '\u201d. ';
     }

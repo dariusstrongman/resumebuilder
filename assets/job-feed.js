@@ -106,7 +106,7 @@
   function brief(t, max) { if (t.length <= max) return t; var c = t.slice(0, max), m = /^[\s\S]*[.!?](?=\s)/.exec(c); return m && m[0].length > 60 ? m[0] : c.replace(/\s+\S*$/, '').replace(/[,;:]$/, '') + '\u2026'; }
 
   function mount(o) {
-    var host = o.host, list = null, open = 0, jobs = {}, sort = 'best', adding = false, editing = false, turn = 0, seen = false, picked = {}, top = 0, wide = root.matchMedia(PHONE);
+    var host = o.host, list = null, open = 0, jobs = {}, sort = 'new', adding = false, editing = false, turn = 0, seen = false, picked = {}, top = 0, wide = root.matchMedia(PHONE);
     var head = el('div', 'jf-head'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status');
     // a refresh starts with what was on the screen (assets/so-attrib.js put it back): it stays until the new list is here, with nothing to press meanwhile
     var was_ = host.querySelector('.jf-body .jf-job') && [host.querySelector('.jf-head'), host.querySelector('.jf-body')], kept_ = !!(was_ && was_[0]); if (kept_) { head.append.apply(head, was_[0].childNodes); body.append.apply(body, was_[1].childNodes); split(); head.inert = body.inert = true; }
@@ -451,7 +451,7 @@
     function facts(j, r, m) {
       var q = r ? r.job : j, all = m ? m.have.concat(m.near, m.miss) : r && r.asks, years = all && all.filter(function (x) { return /\b(year|yr)s?\b/i.test(x); })[0], paper = all && all.filter(function (x) { return /licen[sc]e|certifi/i.test(x); })[0], NONE = 'Not listed', WAIT = {}, said = yearsIn(jobs[j.id] && jobs[j.id].words), d = el('dl', 'jf-facts');
       var miles = [q.miles, j.miles, j.far > 0 ? j.far : null].filter(function (x) { return typeof x === 'number' && x >= 0; })[0];
-      [['Pay', pay(j) || NONE], ['Hours', r ? 'kind' in q && (q.kind || NONE) : tells.kind && WAIT], ['Shift', r ? 'shift' in q && (q.shift || NONE) : tells.shift && WAIT], ['Experience', r && 'years' in q ? q.years || NONE : r ? all && (years ? cap(years) : said === null ? false : said || NONE) : WAIT],
+      [['Pay', pay(j) ? payShort(j) : NONE], ['Hours', r ? 'kind' in q && (q.kind ? String(q.kind).replace(/^(full|part) time$/i, '$1-time') : NONE) : tells.kind && WAIT], ['Shift', r ? 'shift' in q && (q.shift || NONE) : tells.shift && WAIT], ['Experience', r && 'years' in q ? q.years || NONE : r ? all && (years ? cap(years) : said === null ? false : said || NONE) : WAIT],
         ['Distance', j.remote ? 'Remote' : miles !== undefined ? (miles < 1 ? 'Under a mile' : many(Math.round(miles), 'mile')) : j.place ? '' : NONE], ['Posted', j.posted ? ago(j.posted) : NONE], ['License', q.license || paper]]
         .forEach(function (x) { if (x[1]) d.append(add(el('div'), termOf(x[0]), x[1] === WAIT ? add(el('dd'), el('i', 'jf-b')) : el('dd', x[1] === NONE ? 'jf-nl' : '', String(x[1])))); });
       return d;
@@ -649,7 +649,7 @@
     // a phone: the main button is a bar at the bottom. The page keeps room for it, and it stands on top of the line about the other applications
     function room() {
       var html = document.documentElement, w = mainOf(host.querySelector('.jf-one')), bar = document.querySelector('.ap-bar'), p = open && jobOf(open) && stepOf(jobOf(open)); html.toggleAttribute('data-job-alone', !!p && going.every(function (x) { return x.id === p.id || x.step === 'confirmed'; }));
-      host.style.setProperty('--jf-under', (bar && bar.getClientRects().length ? bar.offsetHeight : 0) + 'px'); html.style.setProperty('--jf-dock', (phone() && w && w.getClientRects().length ? w.offsetHeight : 0) + 'px');
+       html.style.setProperty('--jf-dock', (phone() && w && w.getClientRects().length ? w.offsetHeight : 0) + 'px');
     }
     // ---- about this job: the start of the posting, what they do there, and the way to the whole of it on the company's own page. The employer's whole text is never printed here
     function about(j, r, url) {
