@@ -857,7 +857,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     var resumeList = null, making = null;
     function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
     function sayResumes(n) {      // n: how many are on the page. The words before they are known take the same lines
-        document.getElementById('resumesSay').textContent = n ? n + ' saved. Open one, change it, or use it for another job.' : store.loaded ? 'The ones you make show up here.' : 'Open one, change it, or use it for another job.';
+        document.getElementById('resumesSay').textContent = n ? n + (n === 1 ? ' saved. Open it, change it' : ' saved. Open one, change it'), or use it for another job.' : store.loaded ? 'The ones you make show up here.' : 'Open one, change it, or use it for another job.';
         document.getElementById('resumesNew').hidden = !n; window.ATSDashTabs.many(store.loaded ? store.rows.length > 7 : null, user.id);      // from eight on the search stands in the title: its room is kept before it comes, on the next visit from the first paint
     }
     function tailorCost() { return planFailed || isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; }
