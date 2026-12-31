@@ -116,7 +116,7 @@
     var pdf = file(part, 'pdf') ? part.pdf_base64 : null;
     if (!pdf) { host.__paperTurn = (host.__paperTurn || 0) + 1; return plain(host, textOf(part), 'These are the words of your ' + (resume ? 'resume' : 'cover letter') + '.'); }
     root.ATSPaper.pages(host, { pdf: pdf, text: textOf(part), label: resume ? 'Your resume' : 'Your cover letter' }).then(function (shown) {
-      if (resume && mine === turn && shown.ok) import('/assets/ready-line.js?v=1231check').then(function (m) { if (mine === turn) m.readyLine($('orderReady'), { text: textOf(part), pages: shown.pages }); }).catch(function () {});
+      if (resume && mine === turn && shown.ok) import('/assets/ready-line.js?v=1231pages').then(function (m) { if (mine === turn) m.readyLine($('orderReady'), { text: textOf(part), pages: shown.pages }); }).catch(function () {});
       if (mine === turn && !shown.ok && host.dataset.paper === 'none') plain(host, textOf(part), 'The preview did not load, so here are the words. The PDF itself is complete.');
     });
   }

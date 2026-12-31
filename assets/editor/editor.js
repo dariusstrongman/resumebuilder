@@ -32,7 +32,7 @@
   async function boot() {
     if (!RC || !RK) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
     // sizes and gaps of the finished resume: one file for the PDF, the Word file, the resume builder and this page
-    try { var spec = await fetch('/assets/editor/look-spec.json'); if (!spec.ok) throw new Error('look'); RC.setLook(await spec.json()); } catch (e) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
+    try { var spec = await fetch('/assets/editor/look-spec.json?v=1231pages'); if (!spec.ok) throw new Error('look'); RC.setLook(await spec.json()); } catch (e) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
     await Promise.all([frame, probe].map(function (f) { return new Promise(function (res) { f.addEventListener('load', res, { once: true }); f.srcdoc = baseDoc(); }); }));
     doc = frame.contentDocument; bindDoc();
     if (window.supabase && window.SUPABASE_URL) { S.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY, window.ATSMemberFetch ? { global: { fetch: ATSMemberFetch(window.SUPABASE_PUBLISHABLE_KEY) } } : undefined); try { var r = await S.sb.auth.getSession(); S.session = r && r.data && r.data.session; } catch (e) {} if (window.ATSMemberFetch) ATSMemberFetch.who(S.session && S.session.user && S.session.user.id); }
@@ -156,20 +156,21 @@
     });
     return out;
   }
-  function paginate(d, a) {
-    var body = d.body, win = d.defaultView, off = win.pageYOffset, all = units(body), fills = [];
+  // turn: the unit that opens page 2 although it would still fit on page 1, as the renderer moves a job to a thin page 2
+  function paginate(d, a, turn) {
+    var body = d.body, win = d.defaultView, off = win.pageYOffset, all = units(body), fills = [], opens = 0, room = RC.look().pageRule.one.indexOf(a) < 0 ? 0.5 : 2;   // one full page: the file fits a hair more than the screen measures
     all.forEach(function (u) { u[0].style.paddingTop = ''; });
-    all.forEach(function (u) {
+    all.forEach(function (u, n) {
       var top = u[0].getBoundingClientRect().top + off, end = u[1].getBoundingClientRect().bottom + off, page = Math.max(0, Math.floor((top + 1) / PITCH));
-      if (end > page * PITCH + PAGE - a.bottom * PT + 0.5 && top > page * PITCH + a.top * PT + 1) { page += 1; var push = page * PITCH + a.top * PT - top; u[0].style.paddingTop = push + 'px'; end += push; }
-      page = Math.max(page, Math.floor((end - 1) / PITCH)); fills[page] = (end - page * PITCH) / PAGE;
+      if ((n && n === turn && page === 0 || end > page * PITCH + PAGE - a.bottom * PT + room) && top > page * PITCH + a.top * PT + 1) { page += 1; var push = page * PITCH + a.top * PT - top; u[0].style.paddingTop = push + 'px'; end += push; }
+      page = Math.max(page, Math.floor((end - 1) / PITCH)); fills[page] = (end - page * PITCH) / PAGE; if (page === 1 && !opens) opens = n;
     });
     for (var i = 0; i < fills.length; i++) fills[i] = fills[i] || 0;
-    return { pages: Math.max(1, fills.length), fills: fills, h: Math.max(1, fills.length) * PITCH - GAP };
+    return { pages: Math.max(1, fills.length), fills: fills, opens: opens, h: Math.max(1, fills.length) * PITCH - GAP };
   }
-  function tryPage(index, air) {
+  function tryPage(index, air, turn) {
     var d = probe.contentDocument; d.getElementById('lay').textContent = RC.layoutCss(index, air); d.body.innerHTML = RC.resumeHtml(S.d, index);
-    var m = paginate(d, RC.sizeAt(index)); m.index = index; m.air = air || 0; return m;
+    var m = paginate(d, RC.sizeAt(index), turn); m.index = index; m.air = air || 0; m.turn = turn || 0; return m;
   }
   // the size the renderer picks (the same rule as the resume builder, builder-app/src/house/fit.ts)
   function choose(want) {
@@ -177,12 +178,22 @@
     var sizes = all.map(function (_, i) { return i; }).filter(function (i) { return long[i] <= least; });
     var airiest = function (pages) { var low = 0, high = sizes.length - 1; while (low < high) { var mid = (low + high) >> 1; if (tryPage(sizes[mid]).pages <= pages) high = mid; else low = mid + 1; } return tryPage(sizes[low]); };
     if (want === 1) return onePage(least, long) || airiest(1);
-    var normal = tryPage(spec.start); if (normal.pages > 2) return airiest(2);
-    if (normal.pages === 1 || normal.fills[1] < 0.15) { var one = onePage(least, long) || airiest(1); if (one.pages === 1 && RC.sizeAt(one.index).body >= 10) return one; }
-    var cost = function (m) { return m.pages !== 2 ? Infinity : 0.13 * Math.abs(m.index - spec.start) + 4 * Math.max(0, spec.fullPage - m.fills[0]) + 4 * Math.max(0, spec.realPage - m.fills[1]); };
-    var best = normal, price = cost(normal);
-    [1, -1, 2, -2, 3, -3].some(function (step) { if (price <= 0.13 * Math.abs(step)) return true; var m = tryPage(spec.start + step), c = cost(m); if (c < price) { best = m; price = c; } return false; });
-    if (price < Infinity && best.fills[0] < spec.fullPage) for (var air of [2, 1.2, 0.6]) { var open = tryPage(best.index, air); if (open.pages === 2 && open.fills[0] > best.fills[0] && open.fills[0] <= 0.957 && Math.abs(open.fills[1] - best.fills[1]) < 0.25) return open; }
+    var normal = tryPage(spec.start);
+    if (normal.pages === 1) { var one = onePage(least, long) || airiest(1); if (one.pages === 1 && RC.sizeAt(one.index).body >= 10) return one; }
+    // a second page that would be less than half full: one page when everything fits it well; else two, never over 11 pt
+    var rule = spec.pageRule, first = tryPage(200);
+    if (first.pages === 1) return first;
+    if (first.pages === 2 && first.fills[1] < rule.half) for (var o = 0; o < rule.one.length; o++) { var whole = tryPage(300 + o); if (whole.pages === 1) return whole; }
+    var cost = function (m, look) { return m.pages !== 2 ? Infinity : look + 4 * Math.max(0, spec.fullPage - m.fills[0]) + 4 * Math.max(0, rule.half - m.fills[1]); };
+    var best = first, price = cost(first, 0), looks = rule.two.map(function (l, i) { return { index: 200 + i, cost: l.cost }; }).slice(1).concat(rule.also.filter(function (l) { return long[l.index] <= least; })).sort(function (a, b) { return a.cost - b.cost; });
+    looks.some(function (l) { if (price <= l.cost) return true; var m = tryPage(l.index), c = cost(m, l.cost); if (c < price) { best = m; price = c; } return false; });
+    if (price === Infinity) { sizes = sizes.filter(function (i) { return all[i].body <= 11; }); return airiest(2); }
+    for (var turn = best.opens - 1, look = price - cost(best, 0); turn > 0 && best.fills[1] < rule.half; turn--) {
+      var tight = tryPage(best.index, 0, turn), moved = null; if (tight.pages !== 2 || tight.fills[0] < 0.68) break;
+      [0, 1.2, 2.4].some(function (air) { var m = tryPage(best.index, air, turn); if (m.pages === 2 && m.fills[0] >= spec.fullPage - 0.04) moved = m; return moved; });
+      if (moved && cost(moved, look + 0.06 * moved.air) < price) { best = moved; price = cost(moved, look + 0.06 * moved.air); }
+    }
+    if (price < Infinity && !best.air && best.fills[0] < spec.fullPage) for (var air of [2, 1.2, 0.6]) { var open = tryPage(best.index, air, best.turn); if (open.pages === 2 && open.fills[0] > best.fills[0] && open.fills[0] <= 0.957 && Math.abs(open.fills[1] - best.fills[1]) < 0.25) return open; }
     return best;
   }
   // one page: the size that fills it best, a little open when the text is short
@@ -196,11 +207,11 @@
   }
   function fit() {
     var lim = S.pref === 2 ? 2 : 1, m = choose(lim), notes = [], state = m.pages > lim ? 'bad' : m.pages === 1 && m.fills[0] < 0.7 ? 'thin' : 'ok';
-    var resized = S.idx !== m.index, tried; S.idx = m.index; S.air = m.air; tried = probeAt(m);
+    var resized = S.idx !== m.index, tried; S.idx = m.index; S.air = m.air; S.turn = m.turn; tried = probeAt(m);
     if (shapeOf(tried.body) !== S.shape || (resized && !editing)) { var at = editing && editing.dataset.ref, caret = at ? caretIn(editing) : 0; renderDoc(); if (at && !mobile()) focusAt(at, caret); if (S.sel) markSel(); }
     else { doc.getElementById('lay').textContent = RC.layoutCss(S.idx, S.air); var labs = tried.querySelectorAll('.lab'); doc.querySelectorAll('.lab').forEach(function (e, i) { if (labs[i]) e.style.width = labs[i].style.width; }); }
-    flow(false); m = paginate(doc, size()); m.fill = m.fills[m.pages - 1];
-    if (lim === 2 && m.pages === 1) notes.push('There is not enough content for 2 balanced pages, so this is one full page.');
+    flow(false); m = paginate(doc, size(), S.turn); m.fill = m.fills[m.pages - 1];
+    if (lim === 2 && m.pages === 1) notes.push(KEPT);
     doc.body.style.height = (m.h - (size().top * PT)) + 'px';
     S.pages = m.pages; S.fill = m.fill; S.fitState = state; S.fitNotes = notes; S.snap = (S.pref === 2 && m.pages === 1 && state !== 'bad'); updatePrefUi();
     var line, tone, sub, lim = S.pref === 2 ? 2 : 1, pct = Math.min(100, Math.round(m.fill * 100));
@@ -320,8 +331,9 @@
   $('sheetDone').onclick = function () { closeSheet(); S.sel = null; finish(); S.sel = null; markSel(); syncBar(); };
 
   /* ---------- page choice ---------- */
-  function updatePrefUi() { var snap = !!S.snap; $('pg1').setAttribute('aria-pressed', String(S.pref === 1 || snap)); $('pg2').setAttribute('aria-pressed', String(S.pref === 2 && !snap)); $('pg2').classList.toggle('ed-seg__btn--snap', snap); $('pg2').title = snap ? 'Not enough content to fill 2 balanced pages yet' : ''; }
-  [$('pg1'), $('pg2')].forEach(function (b) { b.onclick = function () { S.pref = +b.dataset.pref; updatePrefUi(); S.exp = null; render(); if (S.pref === 2 && S.snap) { var msg = 'Not enough content for 2 balanced pages yet, so this stays one full page.'; if (mobile()) { S.hintMsg = msg; sizeFrame(S.frameH); clearTimeout(S._hm); S._hm = setTimeout(function () { S.hintMsg = ''; sizeFrame(S.frameH); }, 6000); } else toast(msg + ' Add more detail and it becomes two.'); } }; });
+  var KEPT = 'You picked 2 pages. Everything fit on 1, so we kept it to 1.';
+  function updatePrefUi() { var snap = !!S.snap; $('pg1').setAttribute('aria-pressed', String(S.pref === 1 || snap)); $('pg2').setAttribute('aria-pressed', String(S.pref === 2 && !snap)); $('pg2').classList.toggle('ed-seg__btn--snap', snap); $('pg2').title = snap ? KEPT : ''; }
+  [$('pg1'), $('pg2')].forEach(function (b) { b.onclick = function () { S.pref = +b.dataset.pref; updatePrefUi(); S.exp = null; render(); if (S.pref === 2 && S.snap) { var msg = KEPT; if (mobile()) { S.hintMsg = msg; sizeFrame(S.frameH); clearTimeout(S._hm); S._hm = setTimeout(function () { S.hintMsg = ''; sizeFrame(S.frameH); }, 6000); } /* a wide screen says it in the Page fit card, once */ } }; });
 
   /* ---------- the resume check: six checks, lines with a number, the numbers added (resume-check.js). Drawn again at the end of every fit(). ---------- */
   var held = null;      // words put in to type over ("Your phone"): gone again when nobody typed over them

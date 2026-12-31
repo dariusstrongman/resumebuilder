@@ -22,7 +22,7 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css">
-    <link rel="stylesheet" href="/assets/tailor-progress.css?v=1231check">
+    <link rel="stylesheet" href="/assets/tailor-progress.css?v=1231pages">
     <link rel="stylesheet" href="/assets/menubar.css">
 <link rel="stylesheet" href="/assets/sell.css?v=20261230zz5"><link rel="stylesheet" href="/assets/gap-report.css?v=20261230a"><link rel="stylesheet" href="/assets/paper.css?v=20261230pdf"></head>
 <body class="dash dash--success">
@@ -317,7 +317,7 @@
             if (isPromo) {
                 if (data.email == null) data.email = fetchBody.user_email;
                 try {
-                    sessionStorage.setItem('resumegoPromoResult', JSON.stringify({ result: data, tool: resumeTool }));
+                    sessionStorage.setItem('resumegoPromoResult', JSON.stringify({ result: data, tool: resumeTool, pages: fetchBody.page_pref }));
                     sessionStorage.removeItem('resumegoPromoPayload');
                     sessionStorage.removeItem('resumegoPromoInputMethod');
                 } catch(e) {}
@@ -517,8 +517,10 @@
         // the finished page takes the place of the sheet they were looking at; the report and the letter follow below it
         preview.innerHTML = '<p id="readyLine" role="status" style="margin:16px 0 10px;min-height:24px;line-height:24px;text-align:center"></p><div id="resultPaper" class="success-paper"></div>' + gapBox;
         var toCheck = Array.isArray(data.check_before_send) && data.check_before_send.length;
+        var picked = typed && typed.pages;      // the length they chose, when this browser still knows it
+        try { if (!picked && isPromo) picked = JSON.parse(sessionStorage.getItem('resumegoPromoResult')).pages; } catch (e) {}
         extra(function() { ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' }).then(function(shown) {
-            if (shown && shown.ok && !toCheck) return import('/assets/ready-line.js?v=1231check').then(function(m) { return m.readyLine(document.getElementById('readyLine'), { text: data.resume_text, pages: shown.pages, want: typed && typed.pages }); });
+            if (shown && shown.ok) return import('/assets/ready-line.js?v=1231pages').then(function(m) { return m.readyLine(document.getElementById('readyLine'), { text: data.resume_text, pages: shown.pages, want: picked, hold: !!toCheck }); });
         }).catch(function() {}); });
         if (data.cover_letter_text) {
             preview.insertAdjacentHTML('beforeend', '<details class="success-cover"><summary>View cover letter</summary><div id="letterPaper" class="success-paper"></div></details>');

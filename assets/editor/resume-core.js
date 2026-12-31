@@ -286,7 +286,8 @@ function pageWant(pref, years) { return +pref === 1 || +pref === 2 ? +pref : yea
 // ---- the page on screen, drawn with the renderer's numbers
 function textWidth(text, size, bold) { const table = SPEC.widths[bold ? 'bold' : 'regular']; let units = 0; for (const c of text) units += table[c] || 600; return units * size / 1000; }
 /** One layout of the look file: its sizes from airy to tight, and from 100 on the open ones a short single page gets. */
-const sizeAt = i => i >= 100 ? SPEC.onePage.roomy[i - 100] : SPEC.layouts[i];
+// From 200 on: the sizes of two pages, and from 300 on: one page instead of a thin second one (pageRule in the look file).
+const sizeAt = i => i >= 300 ? SPEC.pageRule.one[i - 300] : i >= 200 ? SPEC.pageRule.two[i - 200] : i >= 100 ? SPEC.onePage.roomy[i - 100] : SPEC.layouts[i];
 const roomOf = a => SPEC.page.w - 2 * a.margin;
 const headFits = (l, a) => textWidth(l.t, a.body, true) + (l.detail ? textWidth(' | ' + l.detail, a.meta) : 0) + (l.dates ? textWidth(l.dates, a.meta, true) + 14 : 0) + 2 <= roomOf(a);
 // No word stands alone on the last line: the renderer ends the line before it one word early, and so does the page on screen (the last
@@ -318,13 +319,16 @@ function resumeHtml(d, index) {
   const column = labels.length ? Math.min(roomOf(a) * SPEC.shareOfSkillColumn, Math.max(...labels) + SPEC.skillColumnGap) : 0;
   const start = (tag, cls) => { out.push('<' + tag + ' class="' + cls + '">'); open.push('</' + tag + '>'); }, close = n => { while (open.length > n) out.push(open.pop()); };
   const cell = (cls, ref, t) => '<span class="' + cls + '" data-ref="' + ref + '">' + esc(t) + '</span>';
+  // the headings of one section share one shape: when one needs a second line for its company or school, all of them get it
+  const tall = new Set(); let group = [];
+  [...L, { k: 'h' }].forEach(l => { if (l.k === 'h') { if (group.some(g => !headFits(g, a))) group.forEach(g => tall.add(g)); group = []; } else if (l.k === 'head' && l.detail) group.push(l); });
   start('header', 'top');
   L.forEach((l, n) => {
     if (l.k === 'name' || l.k === 'headline' || l.k === 'contact') out.push('<div class="ln ' + l.k + '" data-ref="' + l.ref + '">' + esc(l.t) + '</div>');
     else if (l.k === 'h') { close(0); start('section', 'sec'); out.push('<h2 class="ln h"' + (l.ref ? ' data-ref="' + l.ref + '"' : '') + '>' + esc(l.t) + '</h2>'); }
     else if (l.k === 'head') {
       close(1); start('div', 'grp' + (l.more ? '' : ' plain'));
-      const org = l.detail ? cell('org', l.ref + ':org', l.detail) : '', oneLine = headFits(l, a);
+      const org = l.detail ? cell('org', l.ref + ':org', l.detail) : '', oneLine = headFits(l, a) && !tall.has(l);
       out.push('<div class="ln head' + (org && !oneLine ? ' tall' : '') + '"><div class="left">' + cell('role', l.ref + (l.ref.startsWith('edu') ? ':degree' : ':title'), l.t) + (org && oneLine ? '<span class="bar"> | </span>' + org : '') + '</div>' + (l.dates ? cell('dates', l.ref + ':dates', l.dates) : '') + '</div>' + (org && !oneLine ? '<div class="ln head2">' + org + '</div>' : ''));
     } else if (l.k === 'row') {
       if (open.length < 2) start('div', 'rows');
