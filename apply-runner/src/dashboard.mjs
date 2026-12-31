@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { asksAboutUs } from './rules-server.mjs';
-import { SAID, STANDING_WORDS, chosenOnly, standingOf, together } from './standing.mjs';
+import { SAID, STANDING_WORDS, blanked, chosenOnly, emptied, standingOf, stillEmpty, together, usable } from './standing.mjs';
 import { numbers } from './track.mjs';
 
 // What "Jobs for you" talks to: DASHBOARD-CALLS.md, on top of the same queue and the same rules as the phone page. It has no network. door.mjs stands in
@@ -103,21 +103,21 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       store.person(person, { limit, mode: 'review' });
       if (what === 'me' && method === 'DELETE') { for (const each of [...runner.sessions.values()]) if (each.held.row.person === person) await each.drop('forget'); for (const [key, each] of tickets) if (each.person === person) tickets.delete(key); beside?.forget(person); store.forget(person); return reply(200, { ok: true }); }
       if (what === 'answers') {
-        const kept = store.kept(person);
-        if (method === 'GET') return reply(200, { answers: kept.answers || [] });
-        const said = await body(request, 300000);
-        if (method === 'DELETE') { if (said.all !== true && !words(said.ask, 2000)) return reply(400, { ok: false, reason: 'fields' }); store.keep(person, { ...kept, answers: said.all === true ? [] : (kept.answers || []).filter((each) => each.ask !== said.ask) }); return reply(200, { ok: true }); }
+        if (method === 'GET') return reply(200, { answers: store.kept(person).answers || [] });
+        const said = await body(request, 300000), kept = store.kept(person);   // read after the body is here: while it was on its way, another page may have changed something, and an old copy would bring it back
+        if (method === 'DELETE') { if (said.all !== true && !words(said.ask, 2000)) return reply(400, { ok: false, reason: 'fields' }); const now = store.now(), out = (kept.answers || []).filter((each) => said.all === true || each.ask === said.ask).map(({ ask }) => [ask, now]); store.keep(person, { ...kept, gone: Object.fromEntries([...Object.entries(kept.gone || {}), ...out].slice(-200)), answers: said.all === true ? [] : (kept.answers || []).filter((each) => each.ask !== said.ask) }); return reply(200, { ok: true }); }
         if (method !== 'PUT' || !Array.isArray(said.answers) || said.answers.length > 60 || !said.answers.every((each) => words(each?.ask, 2000) && words(each?.answer, 5000) && !asksAboutUs(each.ask))) return reply(400, { ok: false, reason: 'fields' });
         const fresh = said.answers.map(({ ask, answer, options, kind }) => ({ ask, answer, options: Array.isArray(options) ? options.filter((each) => words(each, 1000)).slice(0, 80) : [], kind: String(kind || 'text').slice(0, 20) }));
         store.keep(person, { ...kept, answers: [...(kept.answers || []).filter((each) => !fresh.some(({ ask }) => ask === each.ask)), ...fresh].slice(-60) });
         return reply(200, { ok: true });
       }
       if (what === 'me') {   // once, at the start
-        const kept = store.kept(person), shown = (one) => one?.on ? { words: one.words, at: one.at } : null;
-        if (method === 'GET') return reply(200, { me: kept.me ? { ...kept.me, facts: chosenOnly(kept.facts, kept.picked), picked: kept.picked === true, yes: shown(kept.standing) } : null, yesWords: STANDING_WORDS });
-        const said = await body(request, 60000), { me } = said, plain = (value) => value && typeof value === 'object' && !Array.isArray(value) && JSON.stringify(value).length < 20000;
+        const shown = (one) => one?.on ? { words: one.words, at: one.at } : null;
+        if (method === 'GET') { const kept = store.kept(person); return reply(200, { me: kept.me ? { ...kept.me, facts: chosenOnly(kept.facts, kept.picked), picked: kept.picked === true, yes: shown(kept.standing) } : null, yesWords: STANDING_WORDS }); }
+        const said = await body(request, 60000), kept = store.kept(person), { me } = said, plain = (value) => value && typeof value === 'object' && !Array.isArray(value) && JSON.stringify(value).length < 20000;
         if (method !== 'PUT' || !plain(me) || !plain(me.profile || {}) || !plain(me.facts || {}) || me.yes && me.yes.words !== STANDING_WORDS) return reply(400, { ok: false, reason: 'fields' });
-        store.keep(person, { ...kept, me: { profile: me.profile || {}, approved: Number.isFinite(me.approved) && me.approved > 0 ? Math.min(Math.round(me.approved), store.now()) : kept.me?.approved || 0 }, facts: chosenOnly(me.facts, me.picked), picked: me.picked === true, standing: me.yes && kept.standing?.on ? kept.standing : standingOf(me.yes, store.now()) });   // the first yes keeps its time
+        const facts = chosenOnly(me.facts, me.picked);   // what they empty here is empty from now on: no answer saved by its question fills it again, and no job that stands in the line
+        store.keep(person, { ...kept, answers: usable(kept.answers, facts, me, kept.facts), emptied: emptied(kept, facts, me, store.now()), me: { profile: me.profile || {}, approved: Number.isFinite(me.approved) && me.approved > 0 ? Math.min(Math.round(me.approved), store.now()) : kept.me?.approved || 0 }, facts, picked: me.picked === true, standing: me.yes && kept.standing?.on ? kept.standing : standingOf(me.yes, store.now()) });   // the first yes keeps its time
         return reply(200, { ok: true });
       }
       if (what === 'replies') {   // "Did they get back to you?" (replies.mjs)
@@ -130,12 +130,11 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         return reply(404, {});
       }
       if (what === 'consent') {   // "keep it for all jobs". Off also takes it back for what still stands in the line
-        const kept = store.kept(person);
-        if (method === 'DELETE') { const { consentAll, ...rest } = kept; store.keep(person, rest); return reply(200, store.consentOff(person)); }
+        if (method === 'DELETE') { const { consentAll, ...rest } = store.kept(person); store.keep(person, rest); const got = store.consentOff(person); for (const each of runner.sessions.values()) if (each.held.row.person === person) each.glance(); return reply(200, got); }
         const said = await body(request, 5000);
         if (method !== 'PUT' || said.all !== true || said.version !== CONSENT.version || said.words !== CONSENT.words) return reply(400, { ok: false, reason: 'fields' });
         if (!systems.some((each) => store.lane(each))) return reply(200, { ok: false, reason: 'off' });
-        store.keep(person, { ...kept, consentAll: { at: store.now(), version: said.version, words: said.words } }); return reply(200, { ok: true });
+        store.keep(person, { ...store.kept(person), consentAll: { at: store.now(), version: said.version, words: said.words } }); return reply(200, { ok: true });
       }
       if (what === 'stop' && method === 'POST') return reply(200, store.stopAll(person));
       if (what !== 'jobs') return reply(404, {});
@@ -150,13 +149,15 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         const old = store.one(raw.id); if (old) return refuse(old.row.person === person && old.row.stop ? 'closing' : 'busy');   // closing: they took it out a moment ago and its page is still going away
         const { press, ...application } = raw;   // "Apply means send" is not for this door
         if (application.consent?.kind === 'rules') return refuse('fields');
-        const got = await store.add(person, { ...application, approvedAt: store.now(), ...(!application.consent && kept_(person) && store.lane(raw.system || systems[0]) ? { consent: { kind: 'all', version: CONSENT.version, words: wordsFor(application.company) } } : {}), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: together(kept, said), standing: kept.standing?.on === true, after: next });
+        const mine = Array.isArray(raw.answers) ? raw.answers : [], blank = mine.filter((each) => each && [].concat(each.answer ?? '').join('').trim() === '').map(({ ask }) => ask), now = stillEmpty(kept, blanked(said, blank)), facts = together(kept, now), setting = !application.consent && !!kept_(person) && store.lane(raw.system || systems[0]), read = store.now();   // blank: emptied for this one job
+        const got = await store.add(person, { ...application, approvedAt: store.now(), ...(setting ? { consent: { kind: 'all', version: CONSENT.version, words: wordsFor(application.company) } } : {}), answers: [...mine.filter((each) => !blank.includes(each?.ask)), ...usable(kept.answers, facts, now).filter((each) => !mine.some((one) => one?.ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts, standing: kept.standing?.on === true, after: next, read });
         if (!got.ok) return refuse(got.reason);
+        if (setting && !kept_(person)) store.consentOff(person, got.id);   // switched off while this one was being taken in
         return reply(200, { ok: true, jobs: [card(store.one(got.id, person))], refused: [] });
       }
       const held = store.one(id, person);
       if (!held) return reply(404, {});
-      if (method === 'DELETE' && part === 'consent') return reply(200, store.consentOff(person, id));
+      if (method === 'DELETE' && part === 'consent') { const got = store.consentOff(person, id); runner.sessions.get(id)?.glance(); return reply(200, got); }   // its page closes now, not at the next look
       if (method === 'DELETE' && !part) return reply(200, await takeOut(person, id, false));
       if (method === 'GET' && !part) return reply(200, { ok: true, link: held.job.site.form, card: card(held) });
       if (method === 'POST' && part === 'later') return reply(200, { ok: true });
@@ -186,7 +187,8 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         const said = await body(request, 60000), got = store.answer(person, id, said);
         if (got.ok && said.remember === true && typeof said.answer === 'string' && !asksAboutUs(said.ask)) { const kept = store.kept(person), { kind, options } = held.job.card.asks.find(({ ask }) => ask === said.ask), fact = said.facts && typeof said.facts === 'object' && !Array.isArray(said.facts) && JSON.stringify(said.facts).length < 2000 && Object.keys(said.facts).length ? said.facts : null;
           // one place for one thing: what is a setting is kept as that setting, exactly as the setup keeps it, and never a second time under one form's words
-          if (fact) store.keep(person, { ...kept, me: { profile: {}, approved: 0, ...kept.me }, facts: { ...kept.facts, ...fact }, answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) });
+          if (got.emptied) { const facts = { ...kept.facts, ...fact }; store.keep(person, { ...kept, facts, emptied: emptied(kept, facts, { facts: fact || {} }, store.now()), gone: { ...kept.gone, [said.ask]: store.now() }, answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) }); }
+          else if (fact) store.keep(person, { ...kept, me: { profile: {}, approved: 0, ...kept.me }, facts: { ...kept.facts, ...fact }, emptied: emptied(kept, { ...kept.facts, ...fact }, { facts: fact }, store.now()), answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) });
           else store.keep(person, { ...kept, answers: [...(kept.answers || []).filter(({ ask }) => ask !== said.ask), { ask: said.ask, answer: said.answer, options, kind }].slice(-60) }); }
         return reply(200, { ...got, job: card(store.one(id, person)) });
       }
@@ -195,6 +197,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         clock(person, said.tz);
         const next = today(person) >= limit ? store.nextDay(person) : 0;
         if (next && said.tomorrow !== true) return reply(200, { ok: false, reason: 'daily', next, job: card(held) });
+        if (next && held.row.step === 'filling') { const open = runner.sessions.get(id); open?.park(); await open?.ended; }   // its page is still open for them. It closes, and comes back on their next day
         const yes = store.kept(person).standing?.on === true, agreed = agreements.map((each, i) => said.agreed?.[i] ?? before.get(i) ?? (each.standing && yes ? true : undefined));
         const sent = await store.send(person, id, { seal: said.seen, answers: { ...Object.fromEntries(given), ...said.answers }, agreed });
         if (sent.ok && next) store.later(person, id, next);

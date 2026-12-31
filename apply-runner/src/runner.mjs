@@ -83,6 +83,7 @@ class Session {
     Object.assign(this, { runner, held, job: held.job, store: runner.store, engine: runner.engine, turn: Promise.resolve() });
     this.waits = new Promise((done) => { this.letGo = done; });
     this.over = new Promise((done) => { this.finished = done; });
+    this.ended = new Promise((done) => { this.closed = done; });   // its browser is gone and nobody works on it any more
   }
   save(more) { this.store.write('', this.held, more); }
   inTurn(work) { const run = this.turn.then(() => this.gone ? null : work()); this.turn = run.catch(() => {}); return run; }
@@ -96,7 +97,8 @@ class Session {
       if (!this.packet) return this.end('needs', 'broken');
       if (this.store.known(this.held)) return this.end('needs', 'duplicate');
       if (this.store.twin(this.held)) return this.end('needs', 'twin');
-      const no = this.store.rulesNo(this.held); if (no) return this.end('needs', no);
+      const no = this.store.permit(this.held) || this.store.early(this.held); if (no) return this.end('needs', no);
+      if (this.store.halted) return this.store.back('', this.held);
       if (runner.ways) {
         // the door brings the way when it sees that this job is being worked on. It also says when there is none for it
         const start = Date.now(), bring = () => { const got = runner.ways(job.id); return got && !(got.at < start) && (got.none || got.until > Date.now() + 5000) ? got : null; };   // one from before belongs to a page that is closed
@@ -129,7 +131,7 @@ class Session {
       await this.close();
       if (runner.sessions.get(job.id) === this) runner.sessions.delete(job.id);
       runner.done++;
-      this.letGo();
+      this.letGo(); this.closed();
     }
   }
   // one browser, from the start to its end
@@ -170,10 +172,13 @@ class Session {
       await cdp.send('Runtime.addBinding', { name: 'applySay', executionContextName: WORLD });
       cdp.on('Runtime.bindingCalled', ({ name, payload, executionContextId }) => { if (name === 'applySay' && executionContextId === this.world) this.heard(payload, executionContextId); });
       page.on('load', () => { this.inject().catch(() => {}); });
+      // Asked again right here: the browser may have taken its time, and this may be the second round
+      const no = this.store.permit(this.held); if (no) return this.end('needs', no);
+      if (this.store.halted) { job.tries = Math.max(0, job.tries - 1); return this.store.back('', this.held); }   // stopped for everybody: nothing was opened, it waits in the line
       job.at = job.startedAt = Date.now();   // the time a page may take starts with the page, not while we wait for a browser
       this.opened = true;
       page.goto(job.site.form, { waitUntil: 'commit', timeout: 60000 }).catch(() => {});
-      this.clock = setInterval(() => this.watch(), 1000);
+      this.clock = setInterval(() => this.glance(), 1000);
       const why = await ended;
       if (why === 'crash' || why === 'cut') this.crashed(why);
     } finally { clearInterval(this.clock); if (runner.ways) this.store.effort(this.held.row.person, job.id, { ours: (Date.now() - job.startedAt) / 1000, stop: [job.step, job.code].filter(Boolean).join(':'), outside: this.outside }); const { browser } = this; await this.close(); if (runner.ways) browser?.used?.().then((used) => used && this.store.effort(this.held.row.person, job.id, used)).catch(() => {}); }
@@ -278,6 +283,7 @@ class Session {
     const { job, store } = this;
     if (step === 'needs' && code === 'question' && !this.gone && this.onlyTruth()) return;
     // A "Next" was pressed and nothing after it showed a form. It may have been the send button, so nobody opens this one again, whatever went wrong
+    const stop = step === 'needs' && code === 'stopped' ? store.whyStop(this.held) : null; if (stop?.more) more = { ...more, ...stop.more };
     if (/^(refused|no-button)$/.test(code)) job.turning = false;   // the page said no to the "Next" in plain words, or it was never pressed
     if (job.turning && /^(needs|failed)$/.test(step)) {
       store.note(this.held, 'next');
@@ -301,6 +307,7 @@ class Session {
     // the page stays open for the person to enter the employer's code
     if (step === 'held') { this.hold(job.code); return; }
     if (step === 'needs' && this.way && /^(nocode|late)$/.test(code)) wait = 'again';   // nothing was sent, and one press goes on with the same answers
+    if (stop?.wait) wait = stop.wait;   // "ask me first": their answers stay, one press goes on
     if (wait && !store.mayRestart(job)) { wait = ''; this.engine.finish(job, 'needs', 'once', { why: WHY.once }); }
     this.put({ wait }, () => { if (step === 'needs' || step === 'sent') this.runner.notify(this.held.row.person, job.id, code); this.leave?.('end'); });
   }
@@ -326,6 +333,7 @@ class Session {
     this.again = true;
     if (why === 'cut' && (job.cuts = (job.cuts || 0) + 1) <= 5) { job.tries = Math.max(0, job.tries - 1); this.opened = false; }   // the whole browser went, not the page. Most likely that is us
   }
+  glance() { try { this.watch(); } catch (error) { this.runner.hooks.error?.(error); } }   // a busy disk is no reason to take the whole server down
   turned() { this.store.note(this.held, 'next'); this.unconfirmed('turned'); }
   watch() {
     const { job, engine } = this;
@@ -345,7 +353,9 @@ class Session {
     }
     if (engine.DONE.has(job.step)) return;
     if (this.way && Date.now() > this.way.until) return void this.inTurn(async () => { if (engine.DONE.has(job.step)) return; if (job.step === 'SUBMITTING') this.unconfirmed('cut'); else this.end('needs', 'late'); }).catch(() => {});
-    if (this.store.get('select stop from jobs where id = ?', job.id)?.stop && job.step !== 'SUBMITTING') return void this.inTurn(async () => { if (job.step !== 'SUBMITTING') this.end('needs', 'stopped'); }).catch(() => {});
+    // stopped, the consent taken back, or Autopilot off: the page closes now, whatever is still empty on it
+    const no = job.step !== 'SUBMITTING' && this.store.permit(this.held);
+    if (no) return void this.inTurn(async () => { if (job.step !== 'SUBMITTING' && !engine.DONE.has(job.step)) this.end('needs', no); }).catch(() => {});
     if (job.step === 'SUBMITTING') { if (Date.now() - job.clickedAt > engine.CONFIRM_MS + 15000) this.inTurn(async () => this.unconfirmed('cut')).catch(() => {}); return; }
     if (engine.tooSlow(job)) return void this.inTurn(async () => this.end('needs', 'slow')).catch(() => {});
     if (engine.jammed(job)) { if (!this.store.mayRestart(job)) return void this.inTurn(async () => this.turned()).catch(() => {}); if (this.way) return void this.inTurn(async () => this.end('needs', 'stuck')).catch(() => {}); this.again = true; this.leave('jam'); }
@@ -530,11 +540,13 @@ const PAGE = {
     const may = engine.arrive(job, this.link);
     if (may.end) { this.end('needs', may.end); return null; }
     if (may.mode !== 'fill') return { ...place(), ...may };
+    const no = this.store.permit(this.held) || (this.store.halted ? 'off' : '');
+    if (no) { this.end('needs', no); return null; }   // taken back or stopped while the page was opening: nothing of theirs reaches it
     if (this.holding) { await this.release(); job.code = ''; }   // a sign-in that brought a new page
     this.save();
     if (this.way && !this.withheld && !this.store.fileMay(this.held, this.packet)) this.withheld = true;   // taken back while the page was opening
     if (this.way && !this.withheld && !job.fileOut) { job.fileOut = Date.now(); this.save(); }   // from here on the file is in the page's hands: both systems take it the moment it is attached
-    const { facts, agreed = [], give, standing, ...packet } = this.packet;
+    const { facts, agreed = [], give, standing, ...packet } = this.packet = this.store.unfilled(this.held, this.packet);
     if (this.withheld) { delete packet.resume; delete packet.letter; }   // only their answers go to the filler. Ticks and signatures are page-more.js's, word for word
     return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, fileAsked: !!job.fileAsked, packet: { ...packet, facts, agreed: agreed.filter((each) => each.kind === 'own') } };
   },

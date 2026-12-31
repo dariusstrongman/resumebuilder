@@ -7,10 +7,40 @@ export const STANDING_WORDS = 'Tick this standard box for me on every applicatio
 export const chosenOnly = (facts, picked) => Object.fromEntries(Object.entries(facts || {}).filter(([id, value]) => value !== '' && value !== null && value !== undefined && (picked === true || value !== 'decline' || !PRIVATE_FACTS.includes(id))));
 
 // What came with this press goes over what was saved before. A private question they left empty here stays empty: an older choice never comes back through it
+// Nor does it through a choice that does not count (a "decline" nobody picked)
 export function together(kept, said) {
   const old = chosenOnly(kept?.facts, kept?.picked), now = said?.facts || {};
-  for (const id of PRIVATE_FACTS) if (said?.picked === true || Object.hasOwn(now, id) && !now[id]) delete old[id];
+  for (const id of PRIVATE_FACTS) if (said?.picked === true || Object.hasOwn(now, id)) delete old[id];
   return { ...old, ...chosenOnly(now, said?.picked) };
+}
+
+// ---- an answer they emptied stays empty: also in the answers saved by their question, and in what already stands in the line ----
+const none = (value) => value === undefined || value === null || value === '' || Array.isArray(value) && !value.length;
+const ABOUT = [[/\bgender\b|\bsex\b|\bg[e\u00e9]nero\b/i, ['gender']], [/\brac(e|es|ial)\b(?! condition)|ethnic|\braza\b|\betnia\b/i, ['race']], [/hispanic|latin[oax]\b/i, ['race', 'hispanic']], [/veteran|military|armed forces/i, ['veteran']], [/disab|discapacidad/i, ['disability']],
+  [/sexual orientation|orientaci[o\u00f3]n sexual/i, ['orientation']], [/lgbt/i, ['orientation', 'trans']], [/transg[e\u00e9]n/i, ['trans']], [/pronoun|pronombre/i, ['pronouns']]];
+// which private settings a question is about. A group is one thing: "Are you Hispanic?" may be settled by either of its two
+export const groupsOf = (ask) => ABOUT.filter(([words]) => words.test(String(ask))).map(([, ids]) => ids);
+// the settings this change left without an answer. Only what it speaks about: all of them when the person picked them themselves, otherwise the ones it names or takes away
+const spoken = (id, { facts, picked }, old = {}) => picked === true || Object.hasOwn(facts || {}, id) || !none(old[id]);
+// emptied for this one job by its question, and not by its setting: the same as the setting emptied
+export const blanked = (said, asks) => ({ ...said, facts: { ...said?.facts, ...Object.fromEntries(asks.flatMap(groupsOf).flat().map((id) => [id, ''])) } });
+// a page that was open since before they emptied it still sends the old choice. Emptied counts until they choose again in the setup
+export const stillEmpty = (kept, said) => ({ ...said, facts: { ...said?.facts, ...Object.fromEntries(PRIVATE_FACTS.filter((id) => kept?.emptied?.[id]).map((id) => [id, ''])) } });
+// answers saved by their question that may still be used: not when the setting for the same thing says nothing, "ask me every time" or "I do not want to answer"
+export function usable(answers, facts, said, old = {}) {
+  const quiet = (id) => spoken(id, said, old) && (none(facts[id]) || ['ask', 'decline'].includes(facts[id]));
+  return (answers || []).filter(({ ask }) => !groupsOf(ask).some((ids) => ids.every(quiet)));
+}
+// kept.emptied: when each private setting was emptied last, and each saved answer. A job from before that moment does not use them any more (store.unfilled)
+export function emptied(kept, facts, said, at) {
+  const out = { ...kept.emptied };
+  for (const id of PRIVATE_FACTS) if (!none(facts[id])) delete out[id]; else if (spoken(id, said, kept.facts)) out[id] = at;
+  return out;
+}
+export function without(packet, { emptied: off = {}, gone = {} }, since) {
+  const out = (id) => off[id] > since, drop = ({ ask }) => gone[ask] > since || groupsOf(ask).some((ids) => ids.every(out));
+  if (!PRIVATE_FACTS.some(out) && !Object.values(gone).some((at) => at > since)) return packet;
+  return { ...packet, facts: Object.fromEntries(Object.entries(packet.facts || {}).filter(([id]) => !out(id))), given: (packet.given || []).filter((each) => !drop(each)), ...(packet.agreed ? { agreed: packet.agreed.filter((each) => each.kind !== 'own' || !drop(each)) } : {}) };
 }
 
 // "what I said is true", and nothing else. The WHOLE text has to be such a sentence: a list of bad words would always miss one ("... and I live within 30 miles"),
