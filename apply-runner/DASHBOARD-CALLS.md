@@ -54,12 +54,14 @@ Off unless `GET jobs` says `consent: { on: true, version, words, all }`. `words`
 | Call | What |
 |---|---|
 | `POST jobs` with `consent: { version, words, kind: "job" }` in the application | words with the company filled in. It goes to the end without Check and Send, unless something is the person's: an answer nobody gave, a signature, any box to agree to, convictions and checks, a code, a human check. Then the card stops as always, with `consentStop` |
-| `PUT consent` `{ all: true, version, words }`, `DELETE consent` | for every new job; off also takes it back for what stands in the line |
+| `PUT consent` `{ all: true, version, words }`, `DELETE consent` | for every new job; off also takes it back for what is on its way, as below |
 | `PUT me` with `picked: true` | the person chose the private answers themselves. Without it a saved "decline" counts as not chosen: an optional private question stays empty and stands in `leftEmpty`, a required one stops |
 | `PUT me` with `facts.avail` | when they can work, in their own words. Goes in word for word where the form lets them write, never as a choice from a list |
 | kind `rules` (Autopilot) | a plain "my information is true" box is ticked only when the words hold exactly `You may tick a box that says my information is true.` |
-| `DELETE jobs/:id/consent` | takes it back for one; `closed` once Submit is pressed |
+| `DELETE jobs/:id/consent` | takes it back for one; `closed` once Submit is pressed. The company's page is not opened any more, or closes at once: the card becomes `needs you`, code `stopped`, with `why` and `canAgain: true`. `POST jobs/:id/again` then fills it in for a look, and it waits at `check` as any other job. A card that waits at `check` already stays there |
 | card | `consent: { kind }` while it holds |
+
+A private answer (gender, race, Hispanic, veteran, disability, orientation, transgender, pronouns) that was emptied stays empty until it is chosen again in the setup (`PUT me`): not from an older setting, not from an answer saved by its question, not from a page that was open before, and not in a job that stands in the line. `POST jobs/:id/answer` with an empty `answer` opens a question on the card again (`emptied: true`); with `remember: true` the saved one goes too.
 
 ## The company emailed a code
 
