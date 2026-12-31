@@ -1,3 +1,8 @@
+> **LOOK CHANGED 12-30, 7:35 PM: the owner now picks look 3, "Bold top"** (open look/look.html?l3; CSS rules start with `.l3`). Everything else in this plan stays: same pages, tabs, cards, words and behavior.
+> What changes: a deep navy band behind the header and the page title, light tabs with a white sliding pill, light title text on the band, the few real numbers in the band on a wide screen, and the white cards overlapping its lower edge. Below the band all is as before.
+> Who builds it: the `applications-2` agent (header, tabs, assets/dash-bar.css), as one shared layer in CSS that works on every tab, also on a phone. Other lanes: do NOT build your own band. Keep your page title and the text beside it on the shared classes and colour variables, and never assume a light background behind the title.
+> Check: text on the band at least 4.5:1, no flash of the light version while loading, no jump when switching tabs or when a tab's title is longer, band height the same on all tabs. Numbers in the band only when they are real; leave them out when they are zero or unknown.
+
 # Dashboard, one look (12-30)
 The picked look: open `reports/glide-1230/look/look.html` (serve the folder), choice "1. Glide". Shared names: `assets/glide.css`.
 Top tabs: Jobs, Applications, Autopilot (only once it is switched on), Resumes. Plan and Settings sit under the account picture. Old addresses (#feed, #jobs, #plan ...) keep working.
