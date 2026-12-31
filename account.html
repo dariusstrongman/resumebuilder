@@ -19,7 +19,6 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/assets/brand/logo-dark.svg" as="image" fetchpriority="high">
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=1231dash">
     <link rel="stylesheet" href="/assets/menubar.css">
@@ -39,6 +38,29 @@
       'job-search.js': '1231dash', 'job-search.css': '1231dash', 'job-feed.js': '1231dash', 'job-feed.css': '1231dash', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231dash', 'autopilot-page.css': '1231dash', 'account-api.js': '1228b', 'sell-facts.js': '20261230b',
       'plan-page.js': '1231dash', 'settings-page.js': '1231dash', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
+    /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
+     *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
+     *   ATSGlide.watch(node) -> stop()    for a part that changes by itself (an answer comes in, a list is drawn anew): every later change of its height glides. Not when the window gets another width.
+     * At once, without a glide: less motion, a page nobody looks at, a part that was not there, less than 5 px. It never moves the scroll and never touches what is inside. */
+    window.ATSGlide = (function () {
+      var on = new WeakMap(), last = new WeakMap(), still = matchMedia('(prefers-reduced-motion:reduce)');
+      function tall(n) { return n && n.isConnected ? n.getBoundingClientRect().height : 0; }
+      function stop(n) { var a = on.get(n); if (!a) return; on.delete(n); a.onfinish = null; a.cancel(); n.classList.remove('g-glides'); }
+      function run(n, from, to) {
+        if (still.matches || document.hidden || !n.animate || !from || !to || Math.abs(from - to) < 5) return;
+        var c = getComputedStyle(document.documentElement), a; n.classList.add('g-glides');
+        a = n.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: parseFloat(c.getPropertyValue('--g-glide')) || 260, easing: c.getPropertyValue('--g-glide-ease').trim() || 'ease-out' }); on.set(n, a);
+        a.onfinish = function () { if (on.get(n) !== a) return; stop(n); var now = tall(n); last.set(n, [now, n.offsetWidth]); run(n, to, now); };      // it changed again on the way: the rest glides too
+      }
+      return {
+        height: function (n, change) { var from = tall(n), out; stop(n); try { out = change && change(); } finally { var to = tall(n); if (n) last.set(n, [to, n.offsetWidth]); run(n, from, to); } return out; },
+        watch: function (n) {
+          if (!n || !window.ResizeObserver) return function () {};
+          var o = new ResizeObserver(function () { if (on.has(n)) return; var was = last.get(n), to = tall(n), w = n.offsetWidth; last.set(n, [to, w]); if (was && was[1] === w) run(n, was[0], to); });
+          o.observe(n); return function () { o.disconnect(); stop(n); };
+        }
+      };
+    })();
     window.ATSFile = function (n) { return (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
@@ -77,12 +99,12 @@
 <body class="dash dash--account">
 <!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
 <header class="bar"><div class="bar__in">
-<a class="logo logo--owner" href="#jobs" aria-label="ATSHack, your dashboard"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="183" height="36"></a>
+<a class="logo logo--owner bar__logo" href="#jobs" aria-label="ATSHack, your dashboard"><svg viewBox="0 0 110 100" aria-hidden="true"><mask id="lgm" maskUnits="userSpaceOnUse" x="-10" y="-10" width="130" height="130"><rect x="-10" y="-10" width="130" height="130" fill="#fff"/><path d="M30,64 L46,79 L99,23" fill="none" stroke="#000" stroke-width="22"/></mask><path d="M6,94 L41,8 L59,8 L94,94 L74,94 L50,33 L26,94 Z" fill="#fff" mask="url(#lgm)"/><path d="M30,64 L46,79 L99,23" fill="none" stroke="#FFB547" stroke-width="12"/></svg><span>ATSHack</span></a>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
-                    <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs<span class="tab-n" id="feedCount"></span></a>
-                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Applications<span class="tab-n" id="appsCount"></span></a>
-                    <a role="tab" class="acc-tab" id="tabAuto" data-tab-name="auto" href="#autopilot" aria-controls="autopilotHost">Autopilot</a>
-                    <a role="tab" class="acc-tab" id="tabResumes" data-tab-name="resumes" href="#resumes" aria-controls="resumesView">Resumes</a>
+                    <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs<span class="tab-n" id="feedCount"></span><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg></a>
+                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Applications<span class="tab-n" id="appsCount"></span><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v12h-4z"/></svg></a>
+                    <a role="tab" class="acc-tab" id="tabAuto" data-tab-name="auto" href="#autopilot" aria-controls="autopilotHost">Autopilot<svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2 2M3 12h3M18 12h3M16.4 7.6l2-2"/><circle cx="12" cy="13" r="4"/><path d="M9 20h6"/></svg></a>
+                    <a role="tab" class="acc-tab" id="tabResumes" data-tab-name="resumes" href="#resumes" aria-controls="resumesView">Resumes<svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></a>
                     <i class="glide" id="tabGlide" role="presentation" aria-hidden="true"></i>
                 </div>
                 <script>
@@ -96,8 +118,8 @@
                     tabs.forEach(function (t) { var on = t.dataset.tabName === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on || !some && t === first ? 0 : -1; }); slide();
                   }
                   function shown() { return all.filter(function (t) { return t.dataset.tabName === 'feed' ? root.hasAttribute('data-feed') : t.dataset.tabName === 'auto' ? root.hasAttribute('data-auto') : true; }); }
-                  // the tint under the chosen tab: it slides there, and is simply there at the first paint and when the words get their room
-                  function slide(still) { var t = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true' && t.offsetWidth; })[0]; if (still) glide.style.transition = 'none'; glide.style.opacity = t ? 1 : 0; if (t) { var a = t.getBoundingClientRect(), b = list.getBoundingClientRect(); glide.style.width = a.width + 'px'; glide.style.height = a.height + 'px'; glide.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)'; } if (still) { glide.offsetWidth; glide.style.transition = ''; } }
+                  // the tint under the chosen tab, 4px in from what can be pressed: it slides there, and is simply there at the first paint and when the words get their room
+                  function slide(still) { var t = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true' && t.offsetWidth; })[0]; if (still) glide.style.transition = 'none'; glide.style.opacity = t ? 1 : 0; if (t) { var a = t.getBoundingClientRect(), b = list.getBoundingClientRect(); glide.style.width = a.width + 'px'; glide.style.height = a.height - 8 + 'px'; glide.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top + 4) + 'px)'; } if (still) { glide.offsetWidth; glide.style.transition = ''; } }
                   // the page that goes stays for a moment over the one that comes, and fades: never an empty page in between. It is only a picture by then, nothing in it can be pressed or read
                   var gone = null, PAGE = { feed: 'feedView', jobs: 'jobsView', auto: 'autopilotHost', resumes: 'resumesView', plan: 'planView', settings: 'settingsView' };
                   function fade(name, to) {
@@ -150,7 +172,7 @@
                 })();
                 </script>
 <div class="bar__facts" id="barFacts"></div>
-<!-- PLACE, lane 1: the button of the jump box (assets/jump.js) --><span class="bar__jump" id="jumpPlace" hidden></span>
+<!-- the button of the jump box (assets/jump.js); a phone shows only its icon --><button type="button" class="bar__jump" id="jumpPlace" aria-haspopup="dialog" aria-label="Search or jump to" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>Search or jump to</span><kbd aria-hidden="true">Ctrl K</kbd></button><script>if(/Mac|iP/.test(navigator.platform))document.querySelector('#jumpPlace kbd').textContent='\u2318 K'</script>
 <div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
 </div></header>
 <!-- PLACES outside the pages: the search panel (lane 3, assets/job-search.js), the jump box (lane 1, assets/jump.js), the fireworks (lane 4, assets/good-news.js). Empty and hidden until their file fills them -->
