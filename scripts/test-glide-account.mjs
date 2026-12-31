@@ -52,7 +52,7 @@ async function at(id, tab, f) {
     await t.key('Tab'); if (await t.js('document.hasFocus()')) { const dim = await t.js(FOCUS); ok(N + 'visible focus', !dim.length, dim); } else blind++; const small = await t.js(TOUCH); ok(N + 'large enough to press', !small.length, small);
     ok(N + 'one amber button at most', await t.js(`[...document.querySelectorAll('#${tab}View :is(.g-btn--go,.btn--main,.submit-btn:not(.submit-btn--light))')].filter((x) => x.getClientRects().length && getComputedStyle(x).backgroundColor === 'rgb(255, 181, 71)').length`) <= 1);
     ok(N + 'nothing wider than the screen', await t.js('document.documentElement.scrollWidth <= innerWidth + 1')); ok(N + 'no script errors', !(await t.js('window.__errs.length')), await t.js('window.__errs'));
-    if (tab === 'plan') { const seen = [...new Set((await text()).replace(await t.text('#pickSay'), '').match(/\$\d+(\.\d+)?/g) || [])].filter((p) => !PRICES.includes(p)); ok(N + 'no new price', !seen.length, seen); }
+    if (tab === 'plan') { const say = await t.text('#pickSay'), all_ = await text(), seen = [...new Set(all_.replace(say, '').replace(await t.text('#pickSay'), '').match(/\$\d+(\.\d+)?/g) || [])].filter((p) => !PRICES.includes(p)); ok(N + 'no new price', !seen.length, seen); }
     ok(N + 'no dash as a pause', !/[\u2013\u2014]| - /.test(await text()));
   } catch (x) { ok(N + 'walk', false, x.message); }
   await t.close(); w.close();
