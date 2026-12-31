@@ -118,3 +118,4 @@ html[data-view=autopilot]:not(:has(.au-home)) .toast{top:calc(var(--bar) + 10px)
 .dash :is(.au,.au-dlg,.au-row) :is(.submit-btn,.jf-second){min-height:46px;padding-inline:20px;font-size:16px;line-height:1.2}.dash .au .ck__foot .submit-btn{min-height:52px}
 /* one amber button at a time: while they are asked about new jobs, the second list waits quietly */
 .dash .au [data-part=asks]:has(.submit-btn.au-all)~[data-part=yours] .au-all.submit-btn{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--g-line)}
+.au-row{min-height:92px}@media (max-width:640px){.au-row{min-height:194px}}

@@ -494,7 +494,7 @@
     // ================================================================ the way in: one row over the list in Jobs for you
     async function row() {
       if (!st) try { take(await sure(A.get())); } catch (e) { return; }
-      said(); var s = st.state, b = button(s === 'new' ? 'submit-btn submit-btn--inline' : 'jf-second', s === 'new' ? 'Set it up' : 'Open', function () { go(''); }); b.setAttribute('aria-label', (s === 'new' ? 'Set up' : 'Open') + ' Autopilot');
+      said(); var s = st.state, b = button(s === 'new' ? 'submit-btn submit-btn--inline' : 'jf-second', s === 'new' ? 'Set it up' : 'Open', function () { go(s === 'new' ? way()[0] : ''); }); b.setAttribute('aria-label', (s === 'new' ? 'Set up' : 'Open') + ' Autopilot');
       o.row.className = 'au-row g-card'; o.row.hidden = false; o.row.replaceChildren(add(el('div'), el('b', '', s === 'new' ? 'Autopilot' : s === 'running' ? 'Autopilot is on' : 'Autopilot is paused'), el('p', '', s === 'new' ? 'Tell us once what you want. We apply where automatic sending is allowed. Many jobs still need you.' : say4())), b);
     }
     // one line under the title of Applications: on or paused, and the way here

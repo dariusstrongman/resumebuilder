@@ -109,7 +109,7 @@
     async function load(calm) {      // calm: only the order changes, so everything stays on the page until the new list is here
       var mine = ++turn; seen = true; behind = false; body.setAttribute('aria-busy', 'true'); calm = calm === true && !!list && !!host.querySelector('.jf-side');
       if (!calm) single(false); if (!calm) head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), el('p', '', 'Looking for jobs that fit')), el('i', 'jf-b jf-b--btn')); if (!calm) body.replaceChildren(bones());
-      var late = setTimeout(function () { if (!calm && mine === turn && head.querySelector('.jf-title p')) head.querySelector('.jf-title p').textContent = live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; }, 2500);
+      var late = setTimeout(function () { if (!calm && mine === turn && head.querySelector('.jf-title p')) { head.querySelector('.jf-title p').textContent = 'Still looking. This can take some seconds.'; live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; } }, 2500);      // one line on the page, so nothing under it moves
       try {
         for (var go = 0; ; go++) {
           var r = await ask(query()); if (mine !== turn) return;

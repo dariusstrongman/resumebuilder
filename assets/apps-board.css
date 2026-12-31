@@ -82,3 +82,5 @@ html[data-view][data-tab]:not(#x) .account-main:has(.is-loading.is-stuck){displa
 .jp-side .job-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;background:#fff;color:var(--ink);font:600 16px/1.2 var(--f-text);text-align:center;text-decoration:none;cursor:pointer}.jp-side .job-btn[aria-disabled=true]{opacity:.6}
 .jp-news .jp-row{display:grid;grid-template-columns:1fr 1fr}.jp-notes{white-space:pre-wrap;overflow-wrap:anywhere}.jp-sent{margin-top:12px}.jp-sent summary{display:inline-flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:860px){.jp-side__in{padding:4px 16px 40px}.jp-row .job-btn{flex:1 1 auto}}
+
+#jobsHome>#findPart:not(:has(#findHost *)){visibility:hidden}      /* it stands under everything else: until it is filled nobody sees it being pushed down */
