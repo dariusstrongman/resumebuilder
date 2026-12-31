@@ -3,7 +3,6 @@
 // The mock keeps each table's rows on this side, filters them by the signed-in person like the real row rules do, and enforces the status rule of
 // migrations/applications.sql, so a write the real table would refuse is refused here too. columns: true is the table after proposed.sql;
 // everyone: true serves assets/jobs.js with its switch the other way.
-import { lines } from './lane6_lines.mjs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -103,7 +102,7 @@ export async function world(seed = {}) {
     let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
     if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
-    send(TYPES['.html'], (path === '/account.html' ? lines(readFileSync(f, 'utf8')) : readFileSync(f, 'utf8')).replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};window.__marks = ${JSON.stringify(w.user && w.user.app_metadata || {})};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
+    send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};window.__marks = ${JSON.stringify(w.user && w.user.app_metadata || {})};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
   }
   await new Promise((r) => server.listen(w.port || 0, '127.0.0.1', r));
   w.url = 'http://127.0.0.1:' + server.address().port; w.close = () => { server.closeAllConnections(); server.close(); };
