@@ -1,8 +1,8 @@
 // limits.mjs (12-30): how often one address or one person may ask. In memory: a restart starts the minute again, and nothing about anybody is kept.
-export function limiter(perMinute, { now = Date.now, most = 50000 } = {}) {
+export function limiter(perMinute, { now = Date.now, most = 50000, per = 60000 } = {}) {      // per: another time than a minute, in milliseconds
   const seen = new Map();
   return (key, look = false) => {      // look: is there anything left? Takes nothing
-    const t = now(), b = seen.get(key) || { left: perMinute, t }; b.left = Math.min(perMinute, b.left + (t - b.t) * perMinute / 60000); b.t = t;
+    const t = now(), b = seen.get(key) || { left: perMinute, t }; b.left = Math.min(perMinute, b.left + (t - b.t) * perMinute / per); b.t = t;
     const good = b.left >= 1; if (good && !look) b.left--;
     seen.delete(key); seen.set(key, b); if (seen.size > most) seen.delete(seen.keys().next().value);   // the one not heard from for the longest goes first
     return good;
