@@ -323,9 +323,9 @@
         if (x[2] !== undefined) b.append(' ', el('span', '', n(x[2]))); b.setAttribute('aria-pressed', String(x[0] === on)); g.append(b);
       }); return g;
     }
-    var drawnAs = '';
+    var drawnAs = '', drawnFor = null;      // the order and the list that are on the page
     function draw(calm, turned) {
-      if (!list || editing) return; var from = phone() && !!body.querySelector('.jf-grid'), roll_ = roller(), down = roll_ && calm === true && !turned && list.sorted === drawnAs ? roll_.scrollTop : 0; drawnAs = list.sorted; single(false);
+      if (!list || editing) return; var from = phone() && !!body.querySelector('.jf-grid'), roll_ = roller(), down = roll_ && calm === true && !turned && list.sorted === drawnAs ? roll_.scrollTop : 0, first = calm === true && list.sorted !== drawnAs ? phone() ? Math.ceil((root.scrollY + root.innerHeight) / 72) + 2 : 14 : 0; drawnAs = list.sorted; drawnFor = list; single(false);
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title'), two = sides(l), at = sideOf(l), some = kinds(l), kind = kindOf(l), mine = some && kind !== null ? some.filter(function (x) { return x.key === kind; })[0] : null;
       add(wrap, el('h1', '', l.total ? (at === 'remote' ? many(l.total, 'remote job') + ' for you' : many(l.total, 'job') + (at === 'near' ? ' near you' : ' for you')) : 'No jobs fit yet'), chips(p));
       head.replaceChildren(wrap, change()); if (l.note && at === 'all') head.append(el('p', 'jf-note', l.note)); var offer = offers(l.offer); if (offer && shown.length) head.append(offer);
@@ -345,7 +345,9 @@
       if (ways.firstChild) card.append(ways);
       if (mine && mine.noResume) card.append(add(el('div', 'jf-few jf-none'), el('b', '', 'No saved resume shows this work yet'), el('p', '', 'Your matches here are low because of that. Tailor your resume to one of these jobs first.')));
       if (!shown.length) card.append(el('p', 'jf-end', (l.pro ? 'No job here right now' : 'None of your free jobs today is ' + (at === 'remote' ? 'remote' : 'near you')) + '.'));
-      shown.forEach(function (j) { card.append(rowOf(j)); });
+      // another order: what can be seen first, the rest in the next frame, so nothing stutters
+      shown.slice(0, first || shown.length).forEach(function (j) { card.append(rowOf(j)); }); var mark = card.lastChild;
+      if (first && first < shown.length) root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { if (!card.isConnected || list !== l) return; var rest = document.createDocumentFragment(); shown.slice(first).forEach(function (j) { rest.append(rowOf(j)); }); mark.after(rest); line(); glow(); }); });
       if (l.pro && l.more > 0) card.append(button('jf-more', moreWords(), function () { this.stuck = false; more(this); }));
       if (!l.pro && l.more > 0) card.append(add(el('div', 'jf-lock'), el('b', '', n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), el('p', '', shown.length < l.free && at === 'all' ? 'New free jobs come tomorrow. Pro shows them all.' : 'Free shows ' + l.free + ' a day. Pro shows them all.'), button(GO, PRO, o.plan)));
       else if ((!l.note || at === 'near') && at !== 'remote' && l.total <= 3) card.append(add(el('div', 'jf-few'), el('b', '', 'Only ' + many(l.total, 'job') + (at === 'near' ? ' near you' : l.total === 1 ? ' fits' : ' fit') + ' right now'), wider(p, 'g-btn')));
@@ -360,6 +362,11 @@
       var first = !g; if (first) { g = el('i', 'jf-glow'); g.setAttribute('aria-hidden', 'true'); g.style.transition = 'none'; card.prepend(g); } g.style.transform = 'translateY(' + row.offsetTop + 'px)'; g.style.height = row.offsetHeight + 'px'; card.classList.add('has-glow'); if (first) root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { g.style.transition = ''; }); });
     }
     function softly(x) { if (x && x.animate && !calm_.matches) x.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 140, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+    // a phone, from the list to a job and back: the list stays on the page and is only put aside
+    function swapPage() {
+      var g = body.querySelector('.jf-grid'), one = g && g.querySelector('.jf-one'); if (!one || drawnFor !== list || !g.querySelector('.jf-side')) return draw(); g.classList.toggle('is-one', !!open); single(!!open);
+      if (open) detail(one, open, true); else { onJob = 0; one.replaceChildren(); one.removeAttribute('aria-busy'); one.removeAttribute('data-id'); wayBack(one, true); marks(); } softly(open ? one : g.querySelector('.jf-side'));
+    }
     function turnPage(g, comes) { fill(g); if (comes && phone()) softly(g.querySelector(g.classList.contains('is-one') ? '.jf-one' : '.jf-side')); }      // only what is not fixed: the bar of the main button stays where it is
     if (root.ResizeObserver) new root.ResizeObserver(function () { root.requestAnimationFrame(function () { glow(); line(); }); }).observe(body);
 
@@ -379,7 +386,7 @@
     }
     // fresh: this job was just opened, so it comes in softly. Without it (another resume, a saved job) nothing moves
     // a phone: the way back to the list stands over the card and stays in sight
-    function wayBack(one) { var had = one.previousElementSibling; had = had && had.classList.contains('jf-top') ? had : null; if (!phone()) { if (had) had.remove(); return; } if (!had) one.before(add(el('div', 'jf-top'), button('jf-back', 'All jobs', function () { root.location.hash = '#feed'; }))); }
+    function wayBack(one, gone) { var had = one.previousElementSibling; had = had && had.classList.contains('jf-top') ? had : null; if (!phone() || gone) { if (had) had.remove(); return; } if (!had) one.before(add(el('div', 'jf-top'), button('jf-back', 'All jobs', function () { root.location.hash = '#feed'; }))); }
     function detail(one, id, fresh, later) {      // later: their server answer is not asked for yet
       var j = jobOf(id); if (!j) return id === none_ ? didNot(one, id) : undefined; var d = jobs[id], r = d && d.data, h = el('h2', j.title.length > 60 ? 'jf-long' : '', j.title), use = r && resumeFor(j, r), m = use ? r.matches.filter(function (x) { return x.resume === use; })[0] : null, place = where(j); h.tabIndex = -1; one.dataset.id = id; if (fresh && onJob === id && Date.now() - openAt > 50) fresh = false;      // the same job drawn again (the list changed behind it): nothing moves, and the circle goes on where it was
       if (fresh) { onJob = id; lag = null; clearTimeout(lagT); openAt = Date.now(); }
@@ -667,7 +674,7 @@
         if (!list || editing) return;
         if (id && !jobOf(id)) { bring(id).then(function (g) { if (root.location.hash !== '#feed/' + id || !list || editing) return; if (g) open = id; else lostJob(id); draw(); if (phone()) root.scrollTo(0, 0); }); return; }      // not on the pages loaded so far
         if (!phone()) { if (id && id !== open) { if (host.querySelector('.jf-side') && has(list, id)) { choose(id); inSight(host.querySelector('.jf-job[data-id="' + id + '"]')); } else { open = id; draw(); } } else root.requestAnimationFrame(function () { line(); glow(); }); return; }
-        if (id === was) return; open = id; draw();
+        if (id === was) return; open = id; swapPage();
         if (id) { root.scrollTo(0, 0); var h = host.querySelector('.jf-one h2'); if (h) h.focus({ preventScroll: true }); }
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
