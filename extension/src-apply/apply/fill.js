@@ -363,7 +363,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       case 'preferred': return text(me.preferred);   // only what they told us. One in six test people goes by another name than the resume says
       case 'cityLine': return me.city && me.state ? { text: `${me.city}, ${me.state}`, test: isMyCity(me) } : null;
       case 'cityStateZip': return me.city && me.state && /^\d{5}(-\d{4})?$/.test(me.zip || '') ? text(`${me.city}, ${me.state} ${me.zip}`) : null;
-      case 'state': return me.state ? { text: me.state, test: (option) => same(option, me.state) || !!me.stateName && [me.stateName, `${me.stateName} ${me.state}`, `${me.state} — ${me.stateName}`, `${me.state} – ${me.stateName}`, `${me.state} - ${me.stateName}`, `${me.state} ${me.stateName}`].some((name) => same(option, name)) } : null;
+      case 'state': return me.state ? { text: me.state, test: (option) => same(option, me.state) || !!me.stateName && [me.stateName, `${me.stateName} ${me.state}`, `${me.state} \u2014 ${me.stateName}`, `${me.state} \u2013 ${me.stateName}`, `${me.state} - ${me.stateName}`, `${me.state} ${me.stateName}`].some((name) => same(option, name)) } : null;
       case 'country': return me.country === 'US' ? { text: 'United States', test: (option) => /^(united states( of america)?|usa?|u s a?)( \+1)?$/.test(norm(option)) } : null;
       case 'linkedin': return text(me.linkedin);
       case 'github': return text(me.github);
