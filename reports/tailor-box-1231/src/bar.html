@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tailor box, preview</title>
+<style>@font-face{font-family:Fig;src:url(data:font/woff2;base64,/*FONT*/);font-weight:300 900}*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#DFE3EA;font:15px/1.5 Fig,system-ui,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+.pick{flex:none;display:flex;align-items:center;gap:4px;height:48px;padding:0 14px;background:#060f1e;color:#cfd8ea;white-space:nowrap}.pick span{margin-right:auto;overflow:hidden;text-overflow:ellipsis}.pick button,.pick select{min-height:36px;padding:0 11px;border:0;border-radius:9px;background:none;color:inherit;font:600 14px/1.5 Fig,system-ui,sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:#FFB547;color:#0A1A33}.pick :focus-visible{outline:2px solid #6E9BF5;outline-offset:1px}.pick i{flex:none;width:1px;height:18px;margin:0 6px;background:#ffffff2e}.pick select{display:none;flex:1;min-width:0;min-height:44px;background:#16233b;color:#fff;font-size:16px}
+iframe{flex:1;min-height:0;width:100%;margin:0 auto;border:0;background:#F6F7F9}iframe.is-phone{flex:0 1 844px;width:390px}
+@media(max-width:1180px){.pick{height:56px;padding:0 10px}.pick span,.pick i,.pick [data-s],#w{display:none}.pick select{display:block}.pick button{min-height:44px}}</style></head>
+<body><div class="pick"><span>Preview. Made-up person, no money.</span><select id="s" aria-label="State"></select><i></i><button id="n">Start over</button><button id="w" aria-pressed="false">Phone size</button></div>
+<iframe id="f" title="The dashboard"></iframe>
+<script>
+const FRAME = /*FRAME*/, STATES = { free: 'Saved resume', none: 'No resume', pro: 'Pro', out: 'Pro, none left', bad: 'File not read', left: 'Left at payment', making: 'Being made', ready: 'Ready' };
+const f = document.getElementById('f'), s = document.getElementById('s'), w = document.getElementById('w'), line = document.querySelector('.pick i'); let now = STATES[location.hash.slice(1)] ? location.hash.slice(1) : 'free', begun = now;
+const mark = (k) => { now = k; document.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === k))); s.value = k; };
+const go = (k, closed) => { begun = k; mark(k); f.contentWindow.postMessage({ go: k, closed }, '*'); };
+for (const [k, name] of Object.entries(STATES)) { const b = document.createElement('button'); b.dataset.s = k; b.textContent = name; b.onclick = () => go(k); line.before(b); s.add(new Option(name, k)); }
+addEventListener('message', (e) => { if (e.source !== f.contentWindow || !e.data) return; if (e.data.at === 'here') go(now); else if (STATES[e.data.at]) mark(e.data.at); });
+s.onchange = () => go(s.value); document.getElementById('n').onclick = () => go({ left: 'free', making: 'free', ready: 'free', bad: 'none' }[begun] || begun, true); w.onclick = () => w.setAttribute('aria-pressed', String(f.classList.toggle('is-phone')));
+f.srcdoc = FRAME;
+</script></body></html>

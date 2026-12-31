@@ -1,0 +1,12 @@
+// people.mjs: the sample people behind the preview. Every one is invented, and so is every job.
+import { FIVE, FOUR, person } from '../../../scripts/dash_people.mjs';
+const id=(n)=>'00000000-0000-4000-8000-0000000002'+n, now=()=>new Date().toISOString();
+const PAY={pay:55000,pay_unit:'year',filters:{keep_no_pay:false}};const go=FIVE.go, unclear=go.who.resumes.map(r=>({...r}));
+const made={...unclear[0],id:id('90'),title:'Store Manager, Northgate Home & Garden',target_role:'Store Manager',target_company:'Northgate Home & Garden',created_at:now(),tailored_resume_text:FOUR.pack.who.resumes[0].tailored_resume_text};
+const own=(n,l)=>l.map((r,i)=>({...r,id:id(n+i)}));
+const free=(n,res)=>({name:n,who:{...FOUR.none.who,search:{...FOUR.none.who.search,...PAY},id:id('0'+n),resumes:res},seed:(t)=>{t.applications=[]}});
+const pro=(n,res,used)=>({...go,who:{...go.who,search:{...go.who.search,...PAY},id:id('1'+n),resumes:res},seed:(t)=>{go.seed(t);t.applications=[];t.resumego_sessions=Array.from({length:used},(_,i)=>({id:'ses-'+i,user_id:'x',status:'complete',stripe_session_id:'PRO:'+i,created_at:now()}))}});
+export const TEXT=unclear[0].tailored_resume_text, MADE=made.tailored_resume_text;
+export const P={free:free(1,own('2',unclear)),none:free(2,[]),freeDone:free(3,[made,...own('3',unclear)]),pro:pro(1,own('4',unclear),4),out:pro(2,own('5',unclear),50),proDone:pro(3,[{...made,id:id('91')},...own('6',unclear)],5),outDone:pro(4,[{...made,id:id('92')},...own('7',unclear)],50),packDone:{...free(4,[{...made,id:id('93')},...own('8',unclear)]),seed:(t)=>{t.applications=[];t.resumego_packs=[{id:'p-1',user_id:'x',code:'PACK-TEST-0000',uses_remaining:9,uses_total:10,created_at:now()}]}}};
+Object.assign(FIVE,P);
+let port=4900;export const urls={};export const W={};for(const k in P){const w=W[k]=await person(k,{port:++port});urls[k]=w.url+'/account.html';w.everyone=k==='freeDone'||k==='packDone';if(/Done/.test(k)){const j=(await import('../../../scripts/job_feed/looks.mjs')).invented(24).find(x=>/^Northgate Home/.test(x.company));w.t.applications=[{id:'00000000-0000-4000-8000-0000000003'+'0'+(Object.keys(P).indexOf(k)+1),user_id:w.who.id,role:'Store Manager',company:'Northgate Home & Garden',source_url:j.url,status:'saved',applied_at:null,resume_id:P[k].who.resumes[0].id,created_at:now(),updated_at:now(),posting_text:null,interview_at:null,closed_reason:null,thanked_on:null}];}}
