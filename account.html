@@ -35,7 +35,7 @@
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '1230base', 'apply.js': '1230base', 'better-wording.js': '1230b', 'apply.css': '1230base', 'apply-setup.js': '1230e', 'apply-setup.css': '1230c', '/extension/src-apply/apply/questions-data.js': '1230s', '/extension/src-apply/apply/person.js': '1230s',
+      'apply-calls.js': '1230base', 'apply.js': '1230base', 'better-wording.js': '1230base', 'apply.css': '1230base', 'apply-setup.js': '1230e', 'apply-setup.css': '1230c', '/extension/src-apply/apply/questions-data.js': '1230s', '/extension/src-apply/apply/person.js': '1230s',
       'job-feed.js': '1230base', 'job-feed.css': '1230base', 'autopilot-early.js': '1230base', 'autopilot-page.js': '1230base', 'autopilot-page.css': '1230base', 'account-api.js': '1228b', 'sell-facts.js': '20261230b'
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     window.ATSFile = function (n) { return (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
