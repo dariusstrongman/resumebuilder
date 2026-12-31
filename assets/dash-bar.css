@@ -25,7 +25,7 @@ html[data-job],html[data-view=edit],html[data-view]:not([data-tab=jobs]):not([da
 .bar a:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:11px}
 html:not([data-auto]) #tabAuto{display:none!important}
 /* the numbers hang over their tabs, so the tabs never move: how many applications need the person, in yellow, and how many jobs fit, in a calm colour */
-.feed-n,.apps-n{font-variant-numeric:tabular-nums;position:absolute;top:1px;right:-3px;min-width:20px;padding:3px 5px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font:700 12px/14px var(--f-text);text-align:center;box-shadow:0 0 0 2px #0D2443}.feed-n{background:#D5E0F3;color:#0B1F3A}.feed-n:empty,.apps-n:empty{display:none}
+.feed-n,.apps-n{font-variant-numeric:tabular-nums;position:absolute;top:1px;right:-3px;min-width:20px;padding:3px 5px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font:700 12px/14px var(--f-text);text-align:center;box-shadow:0 0 0 2px #0D2443}.feed-n{left:calc(100% - 24px);right:auto;background:#D5E0F3;color:#0B1F3A}@media (min-width:641px){.dash .acc-tabs a#tabFeed{padding-right:26px}}.feed-n:empty,.apps-n:empty{display:none}
 
 /* the account picture: the first letter of their name, in the brand's yellow */
 .dash .bar__act .nav__signin{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid rgba(255,255,255,.4);border-radius:var(--r-md);color:#fff;font:600 15px/1 var(--f-text);text-decoration:none}
