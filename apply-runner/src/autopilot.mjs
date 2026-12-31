@@ -22,7 +22,7 @@ const PAGES = 3, ASKS = 10;         // so many wait for a tap at once, each for 
 export const SAY = {
   question: 'It asks something only you can answer.', sign: 'It wants your signature or your yes to something.', 'about-you': 'It asks about you: a criminal record, your health or who you are.',
   code: 'The company emails you a code first.', check: 'It checks if a person is there.', account: 'The company wants you to sign in or open an account.', 'by-hand': 'This company takes no applications from our server.', look: 'We could not be sure about everything on the form.',
-  again: 'We ran out of time before it was finished. Nothing was sent. One press goes on with the same answers.', closed: 'The job is closed.', before: 'You applied there before.', twice: 'The same job at the same company again.', rules: 'It no longer fits your rules.', system: 'We do not send to that hiring system right now.', stopped: 'Stopped before it went out.', taken: 'You took it out of the list.', trouble: 'Our own problem. Nothing was sent.' };
+  again: 'We ran out of time before it was finished. Nothing was sent. One press goes on with the same answers.', closed: 'The job is closed.', before: 'You applied there before.', twice: 'The same job at the same company again.', rules: 'It no longer fits your rules.', system: 'We do not send to that hiring system right now.', stopped: 'Stopped before it went out.', taken: 'You took it out of the list.', full: 'Your day was full.', trouble: 'Our own problem. Nothing was sent.' };
 const PAUSED = { plan: 'Your plan has ended. Autopilot goes on after you renew it and press Resume.', locked: 'Your account is locked, so nothing is sent.', mark: 'Applying is not on for your account any more, so nothing is sent.', unchecked: 'We could not check your plan for more than a day, so we stopped. Press Resume to try again.', words: 'The text you agreed to has changed. Read it again and tick it to go on.' };
 const YOURS = ['question', 'sign', 'about-you', 'code', 'check', 'account', 'by-hand', 'look', 'again'];
 const NAMES = { greenhouse: 'Greenhouse', lever: 'Lever' };
@@ -375,6 +375,7 @@ export class Autopilot {
         const [step, reason, can] = endOf(row);
         if (pick.step === 'yours') { if (step === 'sent' || step === 'unsure') this.file(pick, step, '', { proof: text(row.proof, 500) }); else if (step === 'yours' && (reason !== pick.reason || can !== pick.can)) this.file(pick, step, reason, { can }); continue; }   // they went on with it themselves. Their own Send is their own yes: mayGo is not asked for it
         if (reason === 'stopped') { this.halt(pick, reason); continue; }
+        if (reason === 'full') { this.file(pick, 'skipped', reason, { free: true }); this.run('update riders set next_at = ? where person = ?', this.now() + HOUR, person); continue; }   // their own presses used up the day. The job stays for another one
         if (step) { this.file(pick, step, reason, { can, proof: step === 'sent' ? text(row.proof, 500) : '' }); continue; }
         if (pick.step === 'new') this.file(pick, 'line');
         const no = this.mayGo(person, pick.id);
@@ -419,10 +420,11 @@ export function endOf(row) {
     case 'captcha': return yours('check');
     case 'chrome-only': case 'refused': return yours('by-hand');
     case 'honest': case 'review': case 'look': return yours('look');
-    case 'duplicate': case 'twin': return ['skipped', 'before'];
+    case 'duplicate': case 'twin': case 'company-limit': return ['skipped', 'before'];
     case 'closed': case 'gone': case 'no-form': return ['skipped', 'closed'];
+    case 'daily': return ['skipped', 'full'];
     case 'stopped': return ['skipped', 'stopped'];
-    case 'off': case 'server-off': case 'held': case 'daily': case 'consent': return ['skipped', 'system'];
+    case 'off': case 'server-off': case 'held': case 'consent': return ['skipped', 'system'];
     default: return ['skipped', 'trouble'];
   }
 }

@@ -148,6 +148,7 @@ Always show `say`; use the code only for icons and groups.
 | `system` | that hiring system is resting or off |
 | `stopped` | paused or consent withdrawn before it went out |
 | `taken` | they took it out of the list |
+| `full` | the day was used up, it may come again another day |
 | `trouble` | our own problem, nothing was sent |
 
 Jobs that never fitted the rules are not listed.
