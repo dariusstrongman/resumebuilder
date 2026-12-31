@@ -19,6 +19,8 @@
 
 **ANY NUMBER (12:15 AM, Darius: "wish it could like dial in"):** distance and lowest pay are a typed number with minus, plus (hold to run) and a slider, in Autopilot rules and in Change search. Distance 1 to 250 miles. Pay from empty (any) to 400 an hour or 900,000 a year, switch hour or year converts it. SERVER: the job search takes only 5, 10, 25, 50, 100 miles and Autopilot (`miles` in autopilot-rules.mjs) only 10, 25, 50, 100. Both must take any whole number from 1 to 250.
 
+**THREE FIXES (12-31, Darius):** (1) Autopilot finished or paused: one short row, the sent jobs in a line under it; the tall live card only while it is applying. (2) Autopilot rules take any typed job, 1 to 5 (the server's own limit in readRules), with ideas from the resume. (3) Applications WITHOUT Pro (no plan and 10-pack) is the person's own tracker: Did you apply? (filled when they open a company's page from Jobs; Yes = Applied, Not yet = Saved, with Undo), Applied with the 7-day follow-up, Interview, Saved, Past, Add a job by hand, one quiet Pro line. Never Applying, codes, or "we sent". A past application that WE sent while they had Pro keeps its own proof.
+
 **EMAILED CODE (12:25 AM, Darius: "more specific"):** the panel uses what the server sends: company, `codeSentTo`, `codeFrom`, the time left from `codeTill` as a running clock, length and kind from `codeKind`, `codeTries`, `codeSays` for a wrong code. Something the server does not know is left out, never guessed. Finish works only at the full length; a pasted dash or space is taken off, nothing is cut. Find it in Gmail only for a Gmail address. After the time: Start again.
 
 **Newest in the master (12-30, 10 PM), still not approved; wins over older notes below:**
