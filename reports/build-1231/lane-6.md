@@ -39,8 +39,8 @@ Asked for: the 50 of the month, then the pack, then $1. The page counts and says
 | test-password-devices | all 198 |
 | test-dashboard | 422 of 422, 420 of 420 |
 | test-dash-joined | all 99, all 99 |
-| test-apply-page, parts with My answers | all 0, all 0, all 0 |
-| test-apply-final, 3.2 | all 0, all 0 |
+| test-apply-page, all parts, 1440 and 390 | 502 of 502 |
+| test-apply-final, only "3.2 turned off", 1440 and 390 | all 2, all 2 (the rest is lane 4) |
 | test-premium, faults | all 6, all 6 |
 | test-private-words | all 153 |
 | test-jump | all 279 |
