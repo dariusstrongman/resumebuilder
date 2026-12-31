@@ -53,6 +53,8 @@ Job page order as in the master (tailoring strip, facts, About this job, Save, Y
 - SEARCH FILTERS: no shift, no "Today", no "Distance hides N". "More filters" only when the server's answer shows that it knows them.
 - ANY NUMBER, in Change search: distance and pay typed, minus and plus, slider. **Export the control as `ATSJobSearch.dial(o)`**, lane 5 uses it.
 - EMPTY CITY: we never put words into a box the person emptied; then only remote jobs count. The server refuses this today (`place`).
+- COUNT IS BUSY (503 `busy`): the panel keeps showing "counting" and asks again after `Retry-After`, however often it takes. Never an error, never a zero, never an old number shown as the new one. Lane 3 owns it (`job-search.js`, `test-job-search`). State on `cloud/build-3-1231` at b4348adb, PARTLY there: it stays busy and asks again, but always after 1 second, and after 6 tries it says "The count is not answering right now". Its test expects the old number to stay.
+  NEEDS LANE 1: `ask` in `account.html` throws the header away. Hand it over as `after` (seconds) on the answer of a refused question; NEEDS LANE 2: `ask` in `job-feed.js` puts it on the error as `e.after`. The server already lets the page read the header (`Access-Control-Expose-Headers`). Check this at the final join.
 **No install:** server code is written and tested, not put on a server.
 **Tests:** `test-job-feed`, `test-match-number`, `test-job-types`, `test-filters`, `test-words`, `test-inside`, `test-about-server`; new `test-job-search`. From the master: `ci`, `fi`, `py9` (the walk through the pay).
 
