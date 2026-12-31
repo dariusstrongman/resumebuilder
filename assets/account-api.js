@@ -1,7 +1,7 @@
 /* account-api.js (12-28): the API section of the account page (#api): create a key, see the balance, buy credits, replace the key.
    The API checks the visitor's Supabase login on every call and emails an 8-digit code before it shows or makes a key.
    A full key lives only in this page's memory: never in the address, storage, analytics or the console.
-   account.html calls ATSAccountApi.open(sb, {paid}) when the section opens and .close() when it is left. */
+   account.html calls ATSAccountApi.open(sb, {paid}) when the section opens and .close() when it is left. It is the part API of Settings, one card for each thing; the look: assets/glide-account.css (.st-card, .ap-...). */
 (function () {
     'use strict';
     // One constant (api.html shows the same address in its quickstart).
@@ -32,10 +32,10 @@
     function day(iso) { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
     function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
     function problem(e) { return TEXT[e && e.code] || (e && e.code === 'unreached' ? UNREACHED : OOPS); }
-    function button(id, label, kind) {
-        return '<button type="button" class="submit-btn submit-btn--inline' + (kind || '') + '" id="' + id + '"><span class="submit-btn__label">' + label + '</span></button>';
-    }
-    var LIGHT = ' submit-btn--light';
+    // kind: MAIN for the one thing to do, nothing for the others
+    function button(id, label, kind) { return '<button type="button" class="g-btn' + (kind || '') + '" id="' + id + '"><span class="submit-btn__label">' + label + '</span></button>'; }
+    var MAIN = ' g-btn--main', CARD = '<div class="st-card g-card">';
+    function clock(iso) { var d = new Date(iso), today = new Date(), t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === today.toDateString() ? 'Today, ' + t : d.getFullYear() === today.getFullYear() ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : day(iso); }
 
     // ---- talking to the API ------------------------------------------------------------
     async function loginToken(fresh) {
@@ -76,7 +76,7 @@
     function show(html, isIdle) { idle = !!isIdle; root.innerHTML = html; }
 
     // Same skeleton as the one already in account.html, so opening the tab is one swap. The words appear only when the wait is long.
-    var SKELETON = '<div class="account-section sk-api" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i><i class="sk sk--btn"></i></div><div class="account-section sk-api sk-api--more" aria-hidden="true"><i class="sk sk--h"></i><i class="sk sk--box"></i><i class="sk sk--mid"></i><i class="sk sk--box"></i></div>';
+    var SKELETON = '<div class="account-section sk-api" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i><i class="sk sk--btn"></i></div>';
     function showWaiting() {
         if (!$('.api-wait')) show('<div class="api-wait">' + SKELETON + '<p class="api-wait__msg" id="apiWaitMsg" role="status"></p></div>');
         var mine = run;
@@ -88,21 +88,17 @@
     function showProblem(e) {
         var login = e && e.code === 'login';
         var fixed = e && (e.code === 'email_not_allowed' || e.code === 'email_not_confirmed');
-        show('<div class="account-section settings-card"><h2 class="settings-card__h">' +
-            (login ? 'Sign in again' : fixed ? 'This account cannot have a key yet' : 'The API did not answer') + '</h2>' +
-            '<p class="api-p" role="alert">' + (login ? 'Your sign-in has expired.' : problem(e)) + '</p>' +
-            (login ? '<a class="submit-btn submit-btn--inline" href="/login.html?next=' + encodeURIComponent('/account.html?view=api') + '">Sign in</a>'
-                : fixed ? '' : button('apiRetry', 'Try again')) + '</div>');
+        show(CARD + '<h2 class="g-h2">' + (login ? 'Sign in again' : fixed ? 'This account cannot have a key yet' : 'The API did not answer') + '</h2>' +
+            '<p class="ap-soft" role="alert">' + (login ? 'Your sign-in has expired.' : problem(e)) + '</p>' +
+            (login ? '<div class="ap-do"><a class="g-btn g-btn--main" href="/login.html?next=' + encodeURIComponent('/account.html?view=api') + '">Sign in</a></div>'
+                : fixed ? '' : '<div class="ap-do">' + button('apiRetry', 'Try again') + '</div>') + '</div>');
         if ($('#apiRetry')) $('#apiRetry').addEventListener('click', function () { load(); });
     }
 
     function showEmpty() {
-        show('<div class="account-section settings-card"><h2 class="settings-card__h">Use ATSHack from your own app</h2>' +
-            '<p class="api-p">Send a resume and a job posting. Get back a tailored resume, a grade or a cover letter.</p>' +
-            '<p class="api-p"><b>20 free calls, no card.</b> We email you a code first, to check the address is yours.</p>' +
-            '<div class="api-acts">' + button('apiCreate', 'Create my API key') + '<a class="api-a" href="/api#quickstart" target="_blank" rel="noopener">See the quickstart</a></div>' +
-            '<p class="api-msg" id="apiMsg" role="alert"></p>' +
-            '<p class="api-fine">Already have a key from an email link? This opens the same key and balance.</p></div>', true);
+        show(CARD + '<h2 class="g-h2">Your key</h2><p class="ap-soft">Use ATSHack from your own app. Send a resume and a job, get back a tailored resume, a grade or a cover letter.</p>' +
+            '<div class="st-ln"><div><b>20 free calls, no card</b><p>We email you a code first, to check the address is yours.</p></div>' + button('apiCreate', 'Create my API key', MAIN) + '</div>' +
+            '<p class="api-msg" id="apiMsg" role="alert"></p><p class="ap-soft">Already have a key from an email link? This opens the same key and balance.</p></div>' + EXAMPLE, true);
         $('#apiCreate').addEventListener('click', function (e) { sendCode(e.currentTarget, 'open'); });
     }
 
@@ -121,15 +117,14 @@
 
     function showCode(purpose) {
         var swap = purpose === 'replace';
-        show('<form class="account-section settings-card" id="apiCodeForm" novalidate><h2 class="settings-card__h">Enter your code</h2>' +
-            (swap ? '<p class="api-p">We emailed an 8-digit code to the address your key was made with. It works for 15 minutes. Your old key stops working when you enter it.</p>'
+        show('<form class="st-card g-card" id="apiCodeForm" novalidate><h2 class="g-h2">Check your email</h2>' +
+            (swap ? '<p class="ap-soft">We emailed an 8-digit code to the address your key was made with. It works for 15 minutes. Your old key stops working when you enter it.</p>'
                 // True with and without a key: the page never says whether one exists, or shows another address.
-                : '<p class="api-p">We emailed you an 8-digit code. It works for 15 minutes.</p><p class="api-p">If you already made a key, it goes to the email you used for that key. If not, it goes to <b class="api-break">' + esc(account.email) + '</b>.</p>') +
-            '<label class="account-row__label" for="apiCode">Code</label>' +
-            '<div class="api-code"><input type="text" id="apiCode" class="email-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8" spellcheck="false" aria-describedby="apiMsg">' +
-            '<button type="submit" class="submit-btn submit-btn--inline"><span class="submit-btn__label">' + (swap ? 'Replace key' : 'Continue') + '</span></button></div>' +
+                : '<p class="ap-soft">We emailed you an 8-digit code. It works for 15 minutes.</p><p class="ap-soft ap-gap">If you already made a key, it goes to the email you used for that key. If not, it goes to <b class="api-break">' + esc(account.email) + '</b>.</p>') +
+            '<div class="ap-code"><label class="visually-hidden" for="apiCode">Code</label><input type="text" id="apiCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="8 digits" spellcheck="false" aria-describedby="apiMsg">' +
+            '<button type="submit" class="g-btn g-btn--main"><span class="submit-btn__label">' + (swap ? 'Replace key' : 'Continue') + '</span></button></div>' +
             '<p class="api-msg" id="apiMsg" role="alert"></p>' +
-            '<div class="api-links"><button type="button" class="api-text" id="apiResend">Send a new code</button><button type="button" class="api-text" id="apiCancel">Cancel</button></div><p class="api-fine">No email after a few minutes? Check spam, or write to contact@atshack.com.</p></form>');
+            '<div class="ap-links"><button type="button" class="st-link" id="apiResend">Send a new code</button><button type="button" class="st-link" id="apiCancel">Cancel</button></div><p class="ap-soft">No email after a few minutes? Check spam, or write to contact@atshack.com.</p></form>');
         var input = $('#apiCode'), msg = $('#apiMsg'), btn = $('#apiCodeForm button[type=submit]'), label = btn.firstChild, mine = run;
         input.focus();
         input.addEventListener('input', function () { input.value = input.value.replace(/\D/g, ''); });
@@ -160,60 +155,49 @@
     }
 
     function callRow(c) {
-        var cost = !c.succeeded ? 'Not charged' : c.free_call ? 'Free call' : plural(c.credits, 'credit');
-        return '<li><span class="api-call__what">' + esc(NAMES[c.type] || c.type) + (c.succeeded ? '' : ' <em>failed</em>') + '</span>' +
-            '<span class="api-call__when">' + esc(day(c.at)) + '</span><span class="api-call__cost">' + cost + '</span></li>';
+        return '<tr><td><b>' + esc(NAMES[c.type] || c.type) + '</b></td><td>' + esc(clock(c.at)) + '</td><td>' + (!c.succeeded ? 'Not charged, it failed' : c.free_call ? 'Free call' : plural(c.credits, 'credit')) + '</td></tr>';
     }
+    // the first call of the API guide (api.html)
+    var EXAMPLE = CARD + '<h2 class="g-h2">Make a call</h2><pre class="ap-pre" tabindex="0" role="region" aria-label="Example">curl -X POST https://api.atshack.com/v1/grade \\\n  -H "Authorization: Bearer atk_live_..." \\\n  -H "Content-Type: application/json" \\\n  -d \'{"resume_text": "Jordan Lee\\nSenior Accountant..."}\'</pre><div class="ap-do"><a class="g-btn" href="/api#quickstart" target="_blank" rel="noopener">Read the API guide</a></div></div>';
 
     function showAccount() {
         var k = account && account.key;
         if (window.ATSDashShape) window.ATSDashShape({ key: k ? 1 : 0 });
         if (!k) return showEmpty();
-        var html = '<div class="account-section settings-card"><h2 class="settings-card__h">Your key</h2>';
-        if (newKey) {
-            html += '<div class="api-new"><p class="api-new__h"><b>Copy your key now.</b> It is shown once. When you leave or refresh this page, it is gone.</p>' +
-                '<div class="api-new__row"><code id="apiNewKey" tabindex="-1">' + esc(newKey) + '</code>' + button('apiCopy', 'Copy') + '</div></div>';
-        }
-        html += '<div class="account-row api-keyrow"><div><p class="account-row__label">API key</p><p class="account-row__value"><code>' + esc(k.prefix) + '&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;' + esc(k.last4 || '') + '</code></p>' +
-            (k.created_at ? '<p class="api-fine">Created ' + esc(day(k.created_at)) + '</p>' : '') + '</div>' +
-            (k.active ? button('apiReplace', 'Replace key', LIGHT) : '') + '</div>';
-        if (k.active) {
-            html += '<div class="api-confirm" id="apiConfirm" hidden><p class="api-p"><b>Replace this key?</b> Apps that use the old key stop working. Your balance and history stay. We email you a code to confirm.</p>' +
-                '<div class="api-acts">' + button('apiReplaceGo', 'Email me a code') + button('apiReplaceNo', 'Keep my key', LIGHT) + '</div><p class="api-msg" id="apiMsg" role="alert"></p></div>' +
-                '<p class="api-p api-start">New to the API? <a class="api-a" href="/api#quickstart" target="_blank" rel="noopener">Make your first call</a></p>';
-        } else html += '<p class="api-msg">' + TEXT.key_revoked + '</p>';
+        var html = CARD + '<h2 class="g-h2">Your key</h2><p class="ap-soft">Use ATSHack from your own app. Send a resume and a job, get back a tailored resume, a grade or a cover letter.</p>';
+        if (newKey) html += '<div class="ap-new"><p><b>Copy your key now.</b> It is shown once. When you leave or refresh this page, it is gone.</p><div class="ap-new__row"><code id="apiNewKey" tabindex="-1">' + esc(newKey) + '</code>' + button('apiCopy', 'Copy', MAIN) + '</div></div>';
+        html += '<div class="st-ln"><div><p class="ap-key">' + esc(k.prefix) + '&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;' + esc(k.last4 || '') + '</p>' + (k.created_at ? '<p>Made ' + esc(clock(k.created_at)) + '</p>' : '') + '</div>' + (k.active ? button('apiReplace', 'Replace key') : '') + '</div>';
+        if (k.active) html += '<div class="ap-swap" id="apiConfirm" hidden><p><b>Replace this key?</b> Apps that use the old key stop working. Your balance and history stay. We email you a code to confirm.</p><div class="ap-do">' + button('apiReplaceGo', 'Email me a code', MAIN) + button('apiReplaceNo', 'Keep my key') + '</div><p class="api-msg" id="apiMsg" role="alert"></p></div>';
+        else html += '<p class="api-msg">' + TEXT.key_revoked + '</p>';
         html += '</div>';
 
-        var out = k.free_calls_left === 0 && k.credits === 0;
-        html += '<div class="account-section settings-card"><h2 class="settings-card__h">Balance</h2><dl class="api-bal">' +
-            '<div><dt>Free calls left</dt><dd>' + k.free_calls_left + '</dd></div><div><dt>Credits</dt><dd id="apiCredits">' + k.credits + '</dd></div></dl>' +
-            (k.credits_reserved ? '<p class="api-fine">' + plural(k.credits_reserved, 'more credit') + ' held by calls that are still running.</p>' : '') +
+        var out = k.free_calls_left === 0 && k.credits === 0, covers = Math.floor(k.credits / account.credit_cost.tailor);
+        html += CARD + '<h2 class="g-h2">Balance</h2><div class="ap-bal"><div><strong>' + k.free_calls_left + '</strong><span>free ' + (k.free_calls_left === 1 ? 'call' : 'calls') + ' left</span></div><div><strong id="apiCredits">' + k.credits + '</strong><span>' + (k.credits === 1 ? 'credit' : 'credits') + '</span></div>' +
+            '<div><strong>' + covers + '</strong><span>' + (covers === 1 ? 'resume' : 'resumes') + ' that covers</span></div></div>' +
+            (k.credits_reserved ? '<p class="ap-soft ap-gap">' + plural(k.credits_reserved, 'more credit') + ' held by calls that are still running.</p>' : '') +
             (k.paid_blocked ? '<p class="api-msg">' + TEXT.paid_blocked + '</p>'
-                : out && k.active ? '<p class="api-p api-out"><b>You are out of calls.</b> Load credits to keep going.</p>' : '');
+                : out && k.active ? '<p class="ap-gap"><b>You are out of calls.</b> Load credits to keep going.</p>' : '');
         if (k.active && !k.paid_blocked) {
-            html += '<h3 class="api-h3">Load credits</h3>';
             if (k.can_buy) {
-                html += '<ul class="api-packs">' + account.packs.map(function (p) {
+                html += '<div class="ap-loads" role="group" aria-label="Load credits">' + account.packs.map(function (p) {
                     var usd = '$' + p.usd_cents / 100;
-                    return '<li><span class="api-pack__usd">' + usd + '</span><span class="api-pack__cr">' + p.credits + ' credits</span>' +
-                        '<button type="button" class="submit-btn submit-btn--inline" data-pack="' + esc(p.pack) + '" aria-label="Buy ' + p.credits + ' credits for ' + usd + '"><span class="submit-btn__label">Buy</span></button></li>';
-                }).join('') + '</ul><p class="api-msg" id="apiBuyMsg" role="alert"></p>';
-            } else html += '<p class="api-p">' + TEXT.billing_opens_soon + '</p>';
-            html += '<p class="api-fine">1 credit is $0.25. A tailored resume uses ' + account.credit_cost.tailor + ', a grade ' + account.credit_cost.grade + ', a cover letter ' + account.credit_cost.cover +
-                '. Free calls go first. Failed calls are free. You pay once through Stripe. No subscription.</p>';
+                    return '<button type="button" data-pack="' + esc(p.pack) + '" aria-label="Buy ' + p.credits + ' credits for ' + usd + '"><b>' + usd + '</b><span class="submit-btn__label" data-was="' + p.credits + ' credits">' + p.credits + ' credits</span></button>';
+                }).join('') + '</div><p class="api-msg" id="apiBuyMsg" role="alert"></p>';
+            } else html += '<p class="ap-gap">' + TEXT.billing_opens_soon + '</p>';
+            html += '<p class="ap-soft">1 credit is $0.25. A tailored resume uses ' + plural(account.credit_cost.tailor, 'credit') + ', a grade ' + account.credit_cost.grade + ', a cover letter ' + account.credit_cost.cover + '. Free calls go first. Failed calls are free. You pay once through Stripe, nothing renews.</p>';
         }
-        html += '</div><div class="account-section settings-card"><h2 class="settings-card__h">Recent calls</h2>' +
-            (k.recent.length ? '<ul class="api-calls">' + k.recent.map(callRow).join('') + '</ul>' : '<p class="api-p api-none">No calls yet.</p>') + '</div>';
+        html += '</div>' + CARD + '<h2 class="g-h2">Recent calls</h2>' + (k.recent.length ? '<table class="ap-calls"><tbody>' + k.recent.map(callRow).join('') + '</tbody></table>' : '<p class="ap-soft">No calls yet.</p>') + '</div>' + EXAMPLE;
         show(html, true);
         wire();
     }
 
+    function glides(node, change) { var c = node.closest('.g-card'); if (window.ATSGlide && c) ATSGlide.height(c, change); else change(); }
     function wire() {
         if ($('#apiCopy')) $('#apiCopy').addEventListener('click', copyKey);
         if ($('#apiReplace')) {
             var box = $('#apiConfirm');
-            $('#apiReplace').addEventListener('click', function () { box.hidden = false; idle = false; this.disabled = true; $('#apiReplaceGo').focus(); });
-            $('#apiReplaceNo').addEventListener('click', function () { box.hidden = true; idle = true; $('#apiReplace').disabled = false; $('#apiReplace').focus(); });
+            $('#apiReplace').addEventListener('click', function () { glides(box, function () { box.hidden = false; }); idle = false; this.disabled = true; $('#apiReplaceGo').focus(); });
+            $('#apiReplaceNo').addEventListener('click', function () { glides(box, function () { box.hidden = true; }); idle = true; $('#apiReplace').disabled = false; $('#apiReplace').focus(); });
             $('#apiReplaceGo').addEventListener('click', function (e) { sendCode(e.currentTarget, 'replace'); });
         }
         root.querySelectorAll('[data-pack]').forEach(function (b) { b.addEventListener('click', function () { buy(b); }); });
@@ -239,7 +223,7 @@
         } catch (e) {
             if (mine !== run) return;
             if (e.code === 'login') return showProblem(e);
-            idle = true; label.textContent = 'Buy'; msg.textContent = problem(e);
+            idle = true; label.textContent = label.getAttribute('data-was'); msg.textContent = problem(e);
             all.forEach(function (b) { b.disabled = false; });
         }
     }

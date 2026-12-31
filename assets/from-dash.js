@@ -14,7 +14,7 @@
     if (from && !(me && me.id === from.user)) { from = null; sessionStorage.removeItem('atshack:from-dash'); }      // another member's note: a job's name is private
   } catch (e) { from = null; }
   if (!from || !here) return;
-  var page = '/account.html', name = String(from.name || 'your dashboard').slice(0, 60), TABS = [['jobs', 'My jobs'], ['resumes', 'Resumes'], ['plan', 'Plan'], ['settings', 'Settings']];
+  var page = '/account.html', name = String(from.name || 'your dashboard').slice(0, 60), TABS = [['jobs', 'Applications'], ['resumes', 'Resumes'], ['plan', 'Plan'], ['settings', 'Settings']];
   if (from.feed) TABS.unshift(['feed', 'Jobs for you']);
   var css = document.createElement('style');
   css.textContent = 'html[data-from-dash] header.nav.nav2{display:none}'

@@ -1,0 +1,116 @@
+/* assets/dash-bar.css (12-30, the approved master since 12-31): the thin navy bar of the dashboard, the title of every page under it, the tabs with the quiet pill that slides under the chosen one, on a phone the tabs as a bar at the bottom,
+   the button of the jump box, the plan, the account picture and its menu, and the soft change from page to page.
+   The markup and the tab script stand in account.html, the menu under the picture in assets/account-menu.js, the jump box in assets/jump.js. --glide is the one easing of the whole look.
+   --bar is the height of the bar, --tabs-h the height of the tabs at the bottom of a phone (0 on a computer, and while one job or one application has the screen): whatever stands at the bottom of the screen stands on it. */
+:root{--glide:cubic-bezier(.32,.72,0,1);--soft-card:0 0 0 1px #10182812,0 1px 2px #1018280d}
+html{--bar:60px;--tabs-h:0px;--au-top:22px;--g-wrap:1280px;--g-side:48px}
+.bar{position:sticky;top:0;z-index:40;background:#0A1931}
+/* the thin scroll bar of the master, everywhere: 10px of the window, and its room is always kept */
+*{scrollbar-width:thin;scrollbar-color:#cdd2dc transparent}
+/* the page's own type, as in the master: 15px, figures that all take the same room. scrollbar-gutter: a window that stops the page from scrolling never moves it sideways */
+body.dash--account{font-size:15px;line-height:1.5;letter-spacing:-.006em;font-variant-numeric:tabular-nums}.dash--account ::selection{background:#FFDF9E}html{scrollbar-gutter:stable}
+/* No band any more: the navy is only the bar. It is drawn by the page itself too, so it is there at the first paint. A page puts its title in .page-h (or .jf-head). */
+html{background:linear-gradient(#0A1931,#0A1931) 0 0/100% var(--bar) no-repeat,#F6F7F9}
+.dash .bar .bar__in{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;width:min(var(--g-wrap),100% - var(--g-side));height:auto;min-height:var(--bar)}.dash .acc-body,.dash .hi__in{width:min(var(--g-wrap),100% - var(--g-side))}
+.dash .bar a.bar__logo{display:flex;align-items:center;gap:9px;min-height:44px;padding:0;border-radius:7px;color:#fff;font:750 18px/27px var(--f-text);letter-spacing:-.03em;transition:none}.bar__logo svg{flex:none;width:27px;height:27px}
+.dash .acc-body{padding-top:var(--au-top)}.dash .au-home{width:min(var(--g-wrap),100% - var(--g-side))}      /* the title of every tab stands 90px from the top, 80px on a phone */
+.dash .view{height:calc(100vh - var(--bar) - var(--tabs-h));height:calc(100dvh - var(--bar) - var(--tabs-h))}.dash .view.view--check{height:auto;min-height:calc(100dvh - var(--bar) - var(--tabs-h))}
+.jf-head+.au-row{margin:0}
+.dash :is(.page-h,.jf-head) h1{color:var(--ink)}
+/* the title of every tab: the same letters in the same place, whatever stands beside or under it. Only here, no page has its own */
+.dash.dash :is(.page-h,.jf-head){padding:8px 0 0}.dash.dash :is(.page-h,.jf-head) h1{margin:0;font:640 28px/1.25 var(--f-disp);font-variant-numeric:tabular-nums;letter-spacing:-.024em;overflow-wrap:anywhere}.dash.dash :is(.page-h,.jf-head .jf-title)>p{margin:3px 0 0;font-size:15px;line-height:1.5}
+.dash.dash .page-h h1:is(:focus,:focus-visible),html[data-moved] .dash :is(h1,.acc-tab):focus-visible,html[data-moved] .dash .acc-tab:focus-visible::before{outline:0!important}      /* it only takes the focus so that a screen reader starts there */
+.dash.dash #feedView .jf-head{padding-top:4px}      /* the master has the title of Jobs 4px higher than the others, and the one of Resumes a little smaller */
+.dash.dash #resumesView .page-h h1{font-size:26px;font-weight:680;letter-spacing:-.012em;color:#111827}
+@media (max-width:900px){.dash.dash :is(.page-h,.jf-head),.dash.dash #feedView .jf-head,.dash.dash #resumesView .page-h{padding:0}.dash.dash :is(.page-h,.jf-head) h1{font-size:24px}.dash.dash .jf-head :is(.jf-change,.jf-b--btn){margin-block:0}}
+.dash :is(.page-h,.jf-head) p,.dash .jf-head .jf-chips{color:var(--g-soft)}.dash .jf-head .jf-note{padding:12px 16px;border-radius:var(--r-md);background:#fff;color:var(--ink)}.dash .page-h p a{color:var(--g-kick)}
+.settings-view>.set{padding:26px 28px;border:0;border-radius:var(--r-lg);background:#fff;box-shadow:var(--soft-card)}.settings-view>.page-h+.set{margin-top:0}      /* each part is a card: what it is about on the left, the thing itself on the right, no card in the card */
+.settings-view>.set>.set__c{padding:0;border-radius:0;background:none;box-shadow:none}.settings-view>.set>.set__t{padding-top:17px}.dash .settings-view .api-part summary{padding-inline:0}.settings-view .set .api-part .api-body{padding-inline:0}.settings-view .set .api-part .api-note{margin-inline:0}
+.toast{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 18px 40px -14px rgba(11,31,58,.6)}
+.plan-real .have{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 24px 50px -20px rgba(11,31,58,.5)}
+/* the tabs. Each is 44px high to press and drawn 36px high */
+.acc-tabs{position:relative;display:flex;align-items:center;gap:4px}
+.dash .acc-tabs a.acc-tab{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 13px;border-radius:7px;color:#B9C3D6;font:600 15px/1.5 var(--f-text);letter-spacing:0;text-decoration:none;white-space:nowrap;transition:color .12s}
+.dash .acc-tabs a.acc-tab:is(:hover,[aria-selected=true]){color:#fff}.tab-i{display:none}
+.dash .acc-tabs a.acc-tab::before{content:"";position:absolute;inset:4px 0;border-radius:7px;pointer-events:none}      /* what is seen of a tab: only the ring of the keyboard is drawn on it */
+.glide{position:absolute;left:0;top:0;z-index:0;border-radius:7px;background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff12;opacity:0;pointer-events:none;transition:transform .28s var(--glide),width .28s var(--glide),height .28s var(--glide),opacity .2s}
+/* the ring of the keyboard goes round what is seen, never round the room for a finger */
+.dash .bar :is(.acc-tab,.bar__jump,.plan-tag,.nav__signin):focus-visible{outline:0}.dash .bar :is(.acc-tab,.bar__jump,.plan-tag,.nav__signin[data-auth=in]):focus-visible::before,.dash .bar :is(.bar__logo,.nav__signin:not([data-auth=in])):focus-visible{outline:2px solid #2F6FE4;outline-offset:2px}
+html:not([data-auto]) #tabAuto{display:none!important}
+/* the numbers in the tabs: how many jobs fit, how many applications need the person. Both stand inside their tab, right after its word, in one shape on every width. It is as wide as its digits;
+   the numbers of the last visit are there at the first paint (account.html), and one that comes or goes later opens or closes softly */
+.tab-n{flex:none;box-sizing:border-box;min-width:22px;max-width:64px;margin:1.6px 0 0 7px;padding:0 7px;overflow:hidden;border-radius:6px;background:#ffffff24;color:#fff;font:650 12px/16px var(--f-text);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;transition:min-width .3s var(--glide),max-width .3s var(--glide),margin .3s var(--glide),padding .3s var(--glide),opacity .2s}.tab-n:empty:not(.is-due){min-width:0;max-width:0;height:16px;margin-left:0;padding:0;opacity:0}.tab-n.is-due{height:16px;opacity:0}#feedCount.is-due{min-width:29px}      /* never known yet: its room is kept until the first answer */
+
+/* the button of the jump box */
+.bar__jump{display:flex;align-items:center;gap:9px;position:relative;flex:1 1 44px;max-width:230px;container:jump/inline-size;height:44px;margin:0 0 0 auto;padding:0 9px 0 12px;border:0;background:none;color:#B4C0D6;font:400 14px/1.5 var(--f-text);text-align:left;white-space:nowrap;cursor:pointer;isolation:isolate}
+.bar__jump::before,.plan-tag::before{content:"";position:absolute;inset:4px 0;z-index:-1;border-radius:9px;background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff14;transition:background .12s}.bar__jump:hover::before{background:#ffffff1f}
+.bar__jump svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.bar__jump kbd{margin-left:auto;padding:2px 6px;border-radius:5px;background:#ffffff17;color:inherit;font:550 12px/1.2 var(--f-text)}
+@container jump (max-width:14.4em){kbd{display:none}}@container jump (max-width:9.8em){span{display:none}}      /* less room, or text made bigger: the keys go first, then the words, never half of them */
+
+/* the account picture: the first letter of their name */
+.dash .bar__act .nav__signin{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-md);box-shadow:inset 0 0 0 1px #ffffff52;color:#fff;font:600 15px/1 var(--f-text);text-decoration:none}
+.dash .bar__act .nav__signin[data-auth=in]{position:relative;isolation:isolate;justify-content:center;width:44px;margin-right:-4px;padding:0;border-radius:50%;box-shadow:none;background:none;color:#fff;font-size:0}
+.dash .bar__act .nav__signin[data-auth=in]::before{content:attr(data-letter);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff24;font:800 14px/1.5 var(--f-text);transition:background .12s}.dash .bar__act .nav__signin[data-auth=in]:hover::before{background:#ffffff3a}
+
+/* the plan, left of the picture. It stands at the right, so nothing beside it moves when it comes. How many were sent (#barFacts) is not shown any more: the master has the jump box there */
+.dash .bar__act{gap:34px;margin-left:0}.bar__facts{display:none}
+.dash .bar__act a.plan-tag{display:inline-flex;align-items:center;gap:8px;position:relative;isolation:isolate;min-height:44px;padding:0 11px;border-radius:9px;color:#fff;font:600 14px/1.5 var(--f-text);letter-spacing:0;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}.dash .bar__act a.plan-tag[hidden]{display:none}
+.plan-tag::before{background:#ffffff17;box-shadow:none}
+.plan-tag i{color:var(--g-amber);font:800 11.5px/14px var(--f-text);letter-spacing:.02em;text-transform:uppercase}
+.dash .bar__act a.plan-tag--free{color:var(--g-navy)}.plan-tag--free::before{background:var(--g-amber)}
+.plan-tag--late::before,.plan-tag.is-low::before{box-shadow:inset 0 0 0 1px #ffb54799}      /* is-low: five or fewer left (assets/plan-page.js sets it) */
+
+/* the menu under the picture (assets/account-menu.js), as the master draws it */
+.dash .acct::after{content:none}      /* a press opens it, the mouse alone does not: no bridge to it is needed */
+.dash .acct__menu{top:calc(100% + 12px);right:0;width:250px;padding:16px 10px 10px;border:0;border-radius:12px;box-shadow:var(--g-over);transform-origin:top right}
+.dash .acct__who{width:auto;margin:0 0 6px;padding:0 10px 10px;border-bottom:1px solid var(--line);color:var(--g-soft);font:400 15px/1.5 var(--f-text);font-variant-numeric:tabular-nums}.dash .acct__who b{color:var(--ink);font-size:15px;font-weight:700}
+/* 38.5px a line, as approved: they stand on each other, so there is no room beside them that could be pressed */
+.dash .acct__item{min-height:0;margin:0;padding:8px 10px;border:0;border-radius:6px;font:600 15px/1.5 var(--f-text);letter-spacing:0}.dash .acct__item--out{color:var(--ink)!important}
+.dash .acct__item:is(:hover,:focus-visible){background:var(--tint)}.dash .acct__item:focus-visible{outline:2px solid var(--g-blue);outline-offset:-2px}
+.acct__n{position:relative;top:-1.2px;margin-block:-1px;margin-left:auto;padding:1px 8px;border-radius:6px;background:#FFF1D2;color:#8A5200;font:650 13px/1.4 var(--f-text);font-variant-numeric:tabular-nums}
+
+@media (prefers-reduced-motion:no-preference){
+  html[data-moved] .acc-panel:not(.is-leaving),html[data-moved] #autopilotHost{animation:page-in .18s var(--glide) backwards}
+  .acct__menu{animation:g-pop .14s var(--glide)}
+}
+/* the page that goes: a picture over the one that comes, for 0.18 s (the tab script in account.html) */
+.is-leaving{position:fixed!important;z-index:2;margin:0!important;pointer-events:none}.is-leaving,.is-leaving *{animation:none!important}
+.is-leaving .au-row:not([hidden]){display:flex!important}html[data-moved] #autopilotHost .au-home.au-in>*{animation:none}      /* the page comes in as one, not twice */
+@keyframes page-in{from{opacity:0;transform:translateY(4px)}}@keyframes g-pop{from{opacity:0;transform:scale(.97) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.glide{transition:none!important}}
+/* Autopilot's page is on its way */
+html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720px,100%);height:320px;margin:36px auto 0;border-radius:var(--r-lg);background:#fff}
+
+@media (max-width:1180px) and (min-width:901px){.dash .bar .bar__in{column-gap:16px}.dash .bar__act{gap:24px}.bar__jump{max-width:180px}}
+@media (max-width:900px){
+  html{--g-side:32px;--au-top:20px;--tabs-h:calc(64px + env(safe-area-inset-bottom,0px))}
+  html:is([data-job]:not([data-view=edit]),[data-view=apply],[data-view=panel],[data-do]){--tabs-h:0px}
+  .dash .bar .bar__in{column-gap:10px}.dash .bar__act{gap:18px}
+  .page-h>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .bar__jump{justify-content:center;flex:none;width:44px;padding:0;margin-right:-2px}.bar__jump::before{inset:4px 2px}
+  /* the tabs stand at the bottom: icon, word, a blue number on the icon. They leave while one job or one application has the whole screen, and while somebody types on a screen that got small */
+  .acc-tabs{position:fixed;left:0;right:0;bottom:0;z-index:35;align-items:stretch;gap:0;height:var(--tabs-h);box-sizing:border-box;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 0 var(--line)}
+  html:is([data-job]:not([data-view=edit]),[data-view=apply],[data-view=panel],[data-do]) .acc-tabs{display:none}
+  .dash .acc-tabs a.acc-tab{display:grid;justify-items:center;align-content:center;gap:2px;flex:1 1 0;min-width:0;min-height:52px;padding:5px 2px;color:#6A7386;font-size:12px;line-height:1.5}.dash .acc-tabs a.acc-tab:is(:hover,[aria-selected=true]){color:var(--g-navy)}.dash .acc-tabs a.acc-tab:not([aria-selected=true]):hover{color:#6A7386}
+  .dash .acc-tabs a.acc-tab::before{inset:0}.dash .acc-tabs a.acc-tab:focus-visible::before{outline-offset:-2px}
+  .tab-i{display:block;order:-1;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.glide{display:none}
+  .tab-n{position:absolute;top:1px;left:calc(50% + 5px);min-width:17px;margin:0;padding:0 5px;border-radius:9px;background:#2F6FE4;color:#fff;font-size:11px;line-height:16.5px;box-shadow:0 0 0 2px #fff}.tab-n:empty:not(.is-due),.tab-n.is-due{height:16.5px;opacity:0}
+  /* what stands at the bottom of a page or of the screen stands on the tabs */
+  body.dash--account{padding-bottom:var(--tabs-h)}.dash .jf-top{top:var(--bar)}.dash .toast{bottom:calc(var(--tabs-h) + 20px)}html[data-applying]:is(:not([data-view]),[data-view=autopilot]:has(.au-home)) .toast{bottom:calc(var(--tabs-h) + var(--ap-h,120px) + 12px)}.dash .ap-bar{bottom:calc(var(--tabs-h) + 10px)}.dash .ck__foot{bottom:var(--tabs-h)}.dash .svr-bar{bottom:calc(var(--tabs-h) + 12px)}.dash .svr-toast{bottom:calc(var(--tabs-h) + 20px)}
+}
+@media (max-width:900px) and (max-height:480px){html:has(:is(input:not([type=radio],[type=checkbox],[type=range]),textarea):focus){--tabs-h:0px}html:has(:is(input:not([type=radio],[type=checkbox],[type=range]),textarea):focus) .acc-tabs{display:none}}
+/* while a code runs out a small card stands at the bottom right: the page has that much more room, so its last line can be scrolled above it. --ap-h: its real height (assets/apply.js) */
+html[data-applying] body.dash--account{padding-bottom:calc(var(--tabs-h,0px) + var(--ap-h,120px))}
+@media (max-width:480px){#resumesSay{min-height:3em}}      /* its words change once the resumes are in: two lines or one, the page stands still */
+@media (max-width:640px){.settings-view>.set{padding:20px 20px 10px}.settings-view>.set>.set__t{padding:0}}
+
+/* --p is a number, so a ring can draw itself up to its real value. A browser that does not know this shows the ring as it is */
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+.dash :is(a,button,label,summary){-webkit-tap-highlight-color:transparent}      /* a press is answered by the thing itself */
+/* the feel of every button and every card that opens something: a press answers at once (it starts in the same frame and is there after 0.08 s), a mouse over it lifts it by 1 to 2 px. The older names of
+   the dashboard's buttons get the same here, so no page needs its own */
+.dash :is(.btn,.job-btn,.submit-btn,.jf-second,.view__back,.bd-tab,.bd-past__go){transition:transform .18s var(--g-ease),box-shadow .18s,background .18s,border-color .18s,color .18s}
+.dash :is(.btn,.job-btn,.submit-btn,.jf-second,.view__back,.bd-tab):not(:disabled,[aria-disabled=true]):active{transform:scale(.975);transition-duration:.08s}
+.dash :is(.jf-job,.bd-past__go,.acct__menu a,.acct__menu button):active{background:var(--g-tint);transition-duration:.05s}
+@media (hover:hover){.dash :is(.btn,.job-btn,.submit-btn,.jf-second):not(:disabled,[aria-disabled=true],:active):hover{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.dash :is(.btn,.job-btn,.submit-btn,.jf-second,.view__back,.bd-tab){transform:none!important}}

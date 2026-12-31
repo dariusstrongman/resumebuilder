@@ -10,26 +10,15 @@ body.dash--account{background:none}
 .acc-body,.hi__in{width:min(1240px,100% - 48px);margin-inline:auto}
 
 /* the bar: logo, tabs, account. It stays on top. */
-.bar{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
 .bar__in{display:flex;align-items:stretch;gap:28px;width:min(1240px,100% - 48px);height:67px;margin-inline:auto}
 .bar .logo--owner{flex:none}
 .bar__act{display:flex;align-items:center;margin-left:auto}
-.dash .bar__act .nav__signin{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line-2);border-radius:var(--r-md);color:var(--ink);font:600 15px/1 var(--f-text);text-decoration:none}
-.bar__act .nav__signin:hover{border-color:var(--field)}
-#navAuthLink[data-auth="in"]::after{content:"";width:6px;height:6px;margin:-3px 3px 0 10px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);transition:transform .16s;flex:none}
-#navAuthLink[aria-expanded="true"]::after{transform:translateY(3px) rotate(225deg)}
-.acc-tabs{display:flex;gap:4px}
-.dash .acc-tabs a.acc-tab{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;color:var(--ink-2);font:600 16px/1 var(--f-text);text-decoration:none;white-space:nowrap}
-.dash .acc-tabs a.acc-tab:hover,.dash .acc-tabs a.acc-tab[aria-selected=true]{color:var(--ink)}
-.acc-tab::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:4px;border-radius:4px 4px 0 0}
-.acc-tab:hover::after{background:var(--line-2)}
-.acc-tab[aria-selected=true]::after{background:var(--act)}
 .bar a:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:6px}
 
 /* who, and the plan: one line over My jobs. The page of one job and the other tabs start with their own title. */
 .hi{display:none;padding-top:26px}
-html[data-tab=jobs]:not([data-job]) .hi{display:block}
-html[data-tab=jobs]:not([data-job]) .acc-body{padding-top:18px}
+
+
 .hi .profile-avatar{display:none}
 .hi__who{min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:4px 24px}
 .hi__line{display:flex;align-items:center;min-width:0;height:44px}
@@ -67,13 +56,13 @@ html[data-tab=jobs] #jobsView,html[data-tab=resumes] #resumesView,html[data-tab=
 .is-loading .part__real,.is-loading .quiet-line{display:none}
 .is-loading .today{height:var(--h-today,auto)}
 .is-loading .steps{height:var(--h-steps,auto)}
-.is-loading .jobs{height:var(--h-list,auto)}
+.is-loading .board{height:var(--h-list,auto)}
 .is-loading .last{height:var(--h-last,auto)}
 .is-loading .find{height:var(--h-find,auto)}
+.steps__list{list-style:none;margin:0;padding:0}
 html[data-shape] .is-loading .steps[hidden]{display:block!important}
-html[data-gone~=today] .is-loading .today,html[data-gone~=steps] .is-loading .steps[hidden],html[data-gone~=list] .is-loading .jobs,html[data-gone~=last] .is-loading .last,html[data-gone~=find] .is-loading .find{display:none!important}
-html:not([data-shape]) .is-loading .jobs-home{display:none}
-html:not([data-shape]):not([data-job]) .is-loading .first-wait{display:block;min-height:300px}
+html[data-gone~=today] .is-loading .today,html[data-gone~=steps] .is-loading .steps[hidden],html[data-gone~=list] .is-loading .board,html[data-gone~=last] .is-loading .last,html[data-gone~=find] .is-loading .find{display:none!important}
+html:not([data-shape]) .is-loading .jobs-home .part:not(.board){display:none}
 html[data-job] .is-loading .jobs-home{display:none}
 html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .job-wait{display:flex;flex-direction:column;gap:20px;padding-top:14px}
@@ -93,17 +82,7 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .jobs-more--in{min-height:0;display:inline}
 
 /* today */
-.due-list,.jobs-list,.steps__list{list-style:none;margin:0;padding:0}
 .today{padding-bottom:14px}
-.due-list{margin-top:8px}
-.due{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0}
-.due+.due{border-top:1px solid var(--line)}
-.due__icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);background:var(--tint);color:var(--field)}
-.due__text{flex:1;min-width:0;display:grid;justify-items:start}
-.due__text strong{font-size:16.5px;line-height:1.35}
-.due__job,.dash .due a.due__job{max-width:100%;padding:0;border:0;background:none;color:var(--ink-2);font:400 15.5px/1.45 var(--f-text);text-align:left;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;cursor:pointer}
-.dash .due a.due__job:hover,.due__job:hover{color:var(--ink);text-decoration-color:currentColor}
-.due__acts{flex:none;display:flex;gap:8px}
 
 /* add a job */
 /* one line until something is pasted; then it grows and the rest of the form opens under it */
@@ -128,33 +107,9 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .dash .add .btn--main{min-height:50px;box-shadow:none}
 
 /* the list */
-.jobs-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:14px}
-.stage-chips{display:flex;flex-wrap:wrap;gap:8px}
-.stage-chip{min-height:42px;padding:0 14px;border:1.5px solid var(--line-2);border-radius:var(--r-pill);background:#fff;color:var(--ink-2);font:600 14.5px/1 var(--f-text);cursor:pointer}
-.stage-chip b{margin-left:3px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-.stage-chip:hover{border-color:var(--field)}
-.stage-chip:disabled{border-color:var(--line);color:var(--ink-3);cursor:default}
-.stage-chip:disabled b{color:var(--ink-3)}
-.stage-chip[aria-pressed=true],.stage-chip[aria-pressed=true] b{background:var(--field);border-color:var(--field);color:#fff}
 .jobs-find{position:relative;flex:1 1 220px;max-width:340px;margin-left:auto}
 .jobs-find .ji{position:absolute;left:13px;top:13px;color:var(--ink-3);pointer-events:none}
 .dash .jobs-find input[type=text]{min-height:44px;margin:0;padding:8px 12px 8px 40px}
-.jobs-list{margin-top:12px}
-.jr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.15fr) 150px 196px;align-items:center;gap:6px 20px;min-height:76px;padding:12px 0;border-top:1px solid var(--line)}
-.jr__no{grid-column:1/-1;margin:0;padding:9px 12px;border-radius:var(--r-md);background:var(--bad-soft);color:var(--ink);font-size:15px}.jr__no .jobs-more{margin:0 0 0 10px}
-.dash .jr a.jr__name{display:block;min-width:0;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
-.jr__title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 16.5px/1.35 var(--f-text)}
-.jr__name:hover .jr__title{text-decoration:underline;text-underline-offset:3px}
-.jr__co{display:block;color:var(--ink-2);font-size:15px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jr__match{min-width:0;min-height:40px;display:grid;align-content:center}
-.jr__nomatch{color:var(--ink-3);font-size:14px;line-height:20px}
-.jr__stand{min-width:0;display:grid;font-size:14.5px;line-height:1.4}
-.jr__stage{font-weight:600;color:var(--ink)}
-.jr__when{color:var(--ink-2)}
-.jr__when.is-due{color:var(--bad);font-weight:600}
-.jr--interview .jr__when.is-due{color:var(--ink)}
-.dash .jr .jr__btn{width:100%;padding:0 10px}
-.jr--closed .jr__title{font-weight:600;color:var(--ink-2)}
 .jobs-none{margin:0;padding:18px 0 8px;border-top:1px solid var(--line);color:var(--ink-2)}
 .jobs{padding-bottom:16px}
 #jobsMore{border-top:1px solid var(--line);width:100%;min-height:52px}
@@ -229,24 +184,11 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 /* plan tab: two equal cards, then the pay line, then the count */
 .plan-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .plan-card{min-height:262px;padding:26px 28px}
-.plan-card .account-card__label,.plan-total .account-card__label{margin-bottom:12px}
-.plan-card .stat-card__value,.plan-card .credit-line__value,.plan-card .usage-none{margin:0;font:600 30px/1.2 var(--f-disp);color:var(--ink)}
-.plan-card .account-card__detail{margin-top:6px;font-size:16px}
-.plan-card .credit-line__sub{font-size:16px}
-.plan-card .usage-bar{height:8px;margin:14px 0 8px}
-.plan-card--pro #packLine{margin-top:12px}
-.plan-card--pro #packLine .credit-line__value{font-size:20px}
-.plan-card .account-card__ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:20px}
-.plan-card .account-card__cta{margin:0;min-height:46px;border-radius:var(--r-md);font-size:15px}
 #planView .trust-line{width:auto;margin:0 28px;color:var(--ink-2);font-size:14.5px;line-height:1.5}
 .plan-total{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:18px 28px}
-.plan-total .account-card__label{margin:0}
-.plan-total .stat-card__value{margin:0;font:600 26px/1.2 var(--f-disp)}
 
 /* settings, with the API at the end */
 .acc-panel .settings-card{padding:26px 28px}
-.acc-panel .account-row--form{justify-content:flex-start}
-.acc-panel .account-row--form .account-row__field{flex:0 1 420px}
 .acc-panel .account-row{flex-wrap:wrap}
 .acc-panel .account-row>div:first-child{flex:1 1 130px;min-width:0}
 .acc-panel .account-row__value{word-break:normal;overflow-wrap:anywhere}
@@ -266,7 +208,6 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .api-part .api-body{padding:4px 28px 26px}
 .api-part .api-body .account-section{padding:0;border:0;box-shadow:none}
 .api-part .api-body .account-section+.account-section{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
-.claim-card .account-row{border:0}
 
 /* loading: outlines stay, words wait */
 .sk{display:block;height:14px;border-radius:7px;background:var(--tint);width:min(420px,80%)}
@@ -275,26 +216,20 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .sk--mid{width:min(300px,60%)}
 .sk--btn{height:46px;width:180px;border-radius:var(--r-md)}
 .sk--box{height:92px;width:100%;border-radius:var(--r-md)}
-.is-loading .hi__line>*,.is-loading #planTrust,.is-loading .plan-total,.is-loading .claim-card,.is-loading .api-part{visibility:hidden}
+.is-loading .hi__line>*,.is-loading #planTrust,.is-loading .plan-total,.is-loading .api-part{visibility:hidden}
 .is-loading .hi__line{background:linear-gradient(var(--tint),var(--tint)) 0 50%/min(340px,86%) 26px no-repeat;pointer-events:none}
-.is-loading .plan-card>*,.is-loading .settings-view .account-row>*,.is-loading .settings-msg{visibility:hidden}
+.is-loading .plan-card>*,.is-loading .settings-view .account-row>*{visibility:hidden}
 .is-loading .plan-card,.is-loading .settings-view .account-row{background-image:linear-gradient(var(--tint),var(--tint)),linear-gradient(var(--tint),var(--tint));background-repeat:no-repeat}
 .is-loading .plan-card{background-position:28px 30px,28px 60px;background-size:90px 14px,200px 28px}
 .is-loading .settings-view .account-row{background-position:0 50%,100% 50%;background-size:min(280px,46%) 14px,120px 40px}
 body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
 
 @media (max-width:900px){
-  .jr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:14px 0}
-  .jr__match{grid-column:2;grid-row:1}
   .jobs-find{max-width:none;margin-left:0}
 }
 @media (max-width:900px){
   .bar__in{display:grid;grid-template-columns:auto auto;grid-template-rows:56px 47px;justify-content:space-between;gap:0;width:calc(100% - 32px);height:103px}
   .bar .logo--owner img{height:26px}
-  .dash .bar__act .nav__signin{min-height:40px}
-  .acc-tabs{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none}
-  .dash .acc-tabs a.acc-tab{min-width:44px;padding:0 6px;font-size:15.5px}
-  .acc-tab::after{left:6px;right:6px;bottom:0}
 }
 @media (max-width:760px){
   .hi{padding-top:16px}.hi__in{width:calc(100% - 32px)}
@@ -308,22 +243,11 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
   .acc-body{padding-top:16px;gap:14px;width:calc(100% - 28px)}
   html[data-tab] .acc-panel,.jobs-home{gap:14px}
   .quiet-line{padding:0 18px}
-  .due{flex-wrap:wrap;gap:8px 12px;padding:12px 0}
-  .due__text{flex:1 1 calc(100% - 60px)}
-  .due__acts{flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-  .due__job{min-height:28px}
   .add__two{grid-template-columns:minmax(0,1fr);gap:12px}
   .add__sent{display:grid;grid-template-columns:1fr 1fr}
   .add__sent span{width:100%;justify-content:center;padding:0 6px}
   .dash .add .btn--main{flex:1}
-  .stage-chips{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
-  .stage-chip{padding:0 4px;border-radius:10px;min-height:44px;font-size:14px}
   .jobs-find{flex:1 1 100%}
-  .jr{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}
-  .jr__name{grid-column:1/-1}
-  .jr__match{grid-column:1/-1;grid-row:auto}
-  .jr__match:has(.jr__nomatch){min-height:20px}
-  .dash .jr .jr__btn{width:auto;min-width:92px;padding:0 14px}
   .last .part__real{display:block}
   .last__do{margin-top:14px;max-width:none}
   .last__do .job-btn{flex:1 1 auto}
@@ -340,8 +264,6 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
   .toast{width:calc(100vw - 24px);max-width:none;padding:6px 16px}
   .toast span{flex:1 1 100%;padding:8px 34px 0 0}.toast .toast__x{position:absolute;top:4px;right:14px;margin:0}
   .plan-card{min-height:236px;padding:20px 18px}
-  .plan-card .account-card__cta{width:100%;justify-content:center}
-  .plan-card .account-card__ctas{width:100%}
   #planView .trust-line{margin:0 18px}
   .plan-total{padding:16px 18px}
   .acc-panel .settings-card{padding:20px 18px}
@@ -354,13 +276,9 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
 /* "Jobs for you" (assets/job-feed.js): the tab is only there when the server says the switch is on (html[data-feed]) */
 html:not([data-feed]) #tabFeed{display:none!important}
 html[data-tab=feed] #feedView{display:flex;flex-direction:column;gap:20px}
-.feed-n{margin-left:8px;padding:3px 8px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font:700 12px/1.2 var(--f-text);font-variant-numeric:tabular-nums}.feed-n:empty{display:none}
-@media (max-width:640px){
-  html[data-feed] .dash .acc-tabs a.acc-tab{min-width:0;padding:0 3px;font-size:15px}.feed-n{display:none}
-}
 
 /* the editor inside the dashboard (assets/dash-view.js) */
-html[data-view] .account-main,html[data-view] footer{display:none!important}
+html[data-view]:not([data-view=autopilot]:not([data-do])) footer{display:none!important}      /* the page under a view is hidden in assets/apps-board.css: over the board a view stands at the side */
 html[data-view] .account-main:has(.is-loading.is-stuck){display:block!important}      /* the account does not load: the reason and its button, never an empty page */
 .view{display:flex;flex-direction:column;height:calc(100vh - 68px);height:calc(100dvh - 68px)}.view[hidden]{display:none}
 .view__bar{display:flex;align-items:center;min-height:52px;width:min(1240px,100% - 48px);margin:0 auto}
@@ -368,3 +286,8 @@ html[data-view] .account-main:has(.is-loading.is-stuck){display:block!important}
 .view__ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:6px 0}.view__ask[hidden]{display:none}.view__ask strong{margin-right:6px}
 .view__stage{position:relative;flex:1;min-height:0;border-top:1px solid var(--line)}.view__frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper)}.view__wait{position:absolute;top:80px;left:0;right:0;text-align:center;color:var(--ink-2)}
 @media (max-width:760px){.view{height:calc(100vh - 104px);height:calc(100dvh - 104px)}.view__bar{width:calc(100% - 32px)}}
+
+/* Applications (12-30): its own title, the small "Add a job", groups instead of one list. The number on the tab hangs over it, so the tabs never move */
+.apps-none{text-align:center;padding:44px 24px 48px!important}.dash .apps-none h2{margin:0;font:600 26px/1.25 var(--f-disp)}.apps-none p{margin:8px auto 20px;color:var(--ink-2);font-size:17px}.apps-none .btn{min-width:220px;min-height:54px;font-size:18px}
+.acc-body>.find,html[data-feed] .jobs-home .find{display:none}html[data-tab=feed]:not([data-view]):not([data-job]) .acc-body>.find:not([hidden]){display:block}.is-loading #resumesView .last{display:none}
+@media (max-width:640px){.apps-none .btn{width:100%}}

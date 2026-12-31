@@ -111,36 +111,9 @@
     return Object.assign({}, me, { profile: profile, facts: facts, yes: f.yes ? { words: yesWords, at: f.yes.at || now } : null, picked: true, approved: now });
   }
 
-  // ================================================================ the screen
-  function open(o) {
-    if (document.querySelector('dialog.su')) return;
-    var d = el('dialog', 'su'), top = el('div', 'su__top'), body = el('div', 'su__body'), foot = el('div', 'su__foot'), said = el('p', 'su__said'), f = null, saving = false, word = o.edit ? 'Save' : 'Approve and save', back = document.activeElement;
-    var pct = el('p', 'su__pct', 'Reading your resumes'), bar = el('div', 'su__bar'), fill = el('i'), left = el('div', 'su__left'), close = button('su__x', '\u00d7', function () { leave(); });
-    d.setAttribute('aria-labelledby', 'suTitle'); said.setAttribute('role', 'status'); close.setAttribute('aria-label', o.edit ? 'Close' : 'Close, without applying'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Answers ready'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', '0');
-    add(bar, fill); add(top, add(el('div', 'su__row'), pct, close), bar, left); add(d, top, body, foot); document.body.append(d);
-    var h = el('h1', '', o.edit ? 'My answers' : o.again ? 'Finish your setup' : 'Set up Apply once'); h.id = 'suTitle'; h.tabIndex = -1;
-    add(body, h, el('p', 'su__p', 'We are reading your saved resumes, so you don\u2019t have to type what is in them.'));
-    d.addEventListener('cancel', function (e) { e.preventDefault(); leave(); }); root.addEventListener('hashchange', leave);
-    d.showModal(); h.focus({ preventScroll: true });
-    function leave() { if (saving) return; if (f && !o.edit) draft = f; gone(); }
-    function gone() { root.removeEventListener('hashchange', leave); if (d.open) d.close(); d.remove(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
-    function skip() { if (saving) return; if (f) draft = f; gone(); o.next(); }
-
-    function read() {
-      var slow, late = new Promise(function (_, no) { slow = setTimeout(function () { no(new Error('slow')); }, 12000); });
-      Promise.race([Promise.resolve().then(o.resumes), late]).then(function (list) { return { list: list || [] }; }, function () { return { list: [], failed: true }; }).then(function (r) { clearTimeout(slow); if (!d.isConnected) return; f = !o.edit && draft || make(o.me, collect(r.list), o.who || {}, o.yesWords); paint(r); });
-    }
-
-    function count() {
-      var all = items(f), open_ = all.filter(function (i) { return !i.done; }), p = Math.floor((all.length - open_.length) / all.length * 100);
-      pct.textContent = p + '% of the common answers ready'; fill.style.width = p + '%'; bar.setAttribute('aria-valuenow', p); var was = left.querySelector('details'), wide = was && was.open;
-      if (!open_.length) { left.replaceChildren(el('p', '', 'Everything companies commonly ask is here. A question of their own comes up while you apply.')); return; }
-      var det = el('details'), ul = el('ul'); det.open = !!wide; add(det, el('summary', '', open_.length + ' left, each saves you a question: ' + open_.slice(0, 3).map(function (i) { return i.name; }).join(', ') + (open_.length > 3 ? ' and ' + (open_.length - 3) + ' more' : '')), ul);
-      open_.forEach(function (i) { add(ul, add(el('li'), button('jf-plain', i.name, function () { det.open = false; jump(i.key); }))); }); left.replaceChildren(det);
-    }
-    function jump(key) { var z = body.querySelector('[data-k="' + key + '"]'); if (!z) return; z.scrollIntoView({ block: 'center', behavior: root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); var i = z.querySelector('input:not([hidden]),select,button'); if (i) i.focus({ preventScroll: true }); }
-    function touched() { said.textContent = ''; said.className = 'su__said'; count(); }
-
+  // ================================================================ the questions themselves, for this screen and for each row of My answers (assets/answers-page.js)
+  // fields(f, body, touched) -> { question(q of SETUP), contact(), choices, tick, two }      f: what make() gave and what they change; body: where they stand; touched(): something changed
+  function fields(f, body, touched) {
     // two resumes, two answers. One tap settles it
     function two(key, words, chosen) {
       if (!f.two[key]) return null; var box = el('div', 'su__two'), picks = el('div', 'su__picks'); box.dataset.two = key; add(box, el('p', '', 'Your resumes say different things. We use the newest one. Tap the other if it is right.'), picks);
@@ -218,10 +191,42 @@
       z.append(s.pay ? pay() : s.years ? skills() : s.certs ? certs() : s.languages ? languages(s) : s.perJob ? leaving() : s.names ? names(q.id) : choices(q.id, s));
       var b = two(q.id, function (v) { return s.options[v[q.id]]; }, function (v) { f.facts[q.id] = v[q.id]; z.querySelectorAll('input[type=radio]').forEach(function (i) { i.checked = i.value === v[q.id]; }); }); if (b) z.append(b); if (q.id === 'site') z.append(miles()); if (q.id === 'shifts') z.append(avail()); return z;
     }
-    function employer() { var z = body.querySelector('[data-k=anyEmployer]'), on = f.facts.workUS === 'yes'; if (on && !z) body.querySelector('[data-k=sponsor]').after(question(D.SETUP.filter(function (q) { return q.id === 'anyEmployer'; })[0])); else if (!on && z) { z.remove(); delete f.facts.anyEmployer; } }
+    function employer() { var z = body.querySelector('[data-k=anyEmployer]'), on = f.facts.workUS === 'yes'; var by = body.querySelector('[data-k=sponsor]'); if (on && !z && by) by.after(question(D.SETUP.filter(function (q) { return q.id === 'anyEmployer'; })[0])); else if (!on && z) { z.remove(); delete f.facts.anyEmployer; } }
+    return { question: question, contact: contact, choices: choices, tick: tick, two: two };
+  }
+
+  // ================================================================ the screen
+  function open(o) {
+    if (document.querySelector('dialog.su')) return;
+    var d = el('dialog', 'su'), top = el('div', 'su__top'), body = el('div', 'su__body'), foot = el('div', 'su__foot'), said = el('p', 'su__said'), f = null, saving = false, word = o.edit ? 'Save' : 'Approve and save', back = document.activeElement;
+    var pct = el('p', 'su__pct', 'Reading your resumes'), bar = el('div', 'su__bar'), fill = el('i'), left = el('div', 'su__left'), close = button('su__x', '\u00d7', function () { leave(); });
+    d.setAttribute('aria-labelledby', 'suTitle'); said.setAttribute('role', 'status'); close.setAttribute('aria-label', o.edit ? 'Close' : 'Close, without applying'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Answers ready'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', '0');
+    add(bar, fill); add(top, add(el('div', 'su__row'), pct, close), bar, left); add(d, top, body, foot); document.body.append(d);
+    var h = el('h1', '', o.edit ? 'My answers' : o.again ? 'Finish your setup' : 'Set up Apply once'); h.id = 'suTitle'; h.tabIndex = -1;
+    add(body, h, el('p', 'su__p', 'We are reading your saved resumes, so you don\u2019t have to type what is in them.'));
+    d.addEventListener('cancel', function (e) { e.preventDefault(); leave(); }); root.addEventListener('hashchange', leave);
+    d.showModal(); h.focus({ preventScroll: true });
+    function leave() { if (saving) return; if (f && !o.edit) draft = f; gone(); }
+    function gone() { root.removeEventListener('hashchange', leave); if (d.open) d.close(); d.remove(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
+    function skip() { if (saving) return; if (f) draft = f; gone(); o.next(); }
+
+    function read() {
+      var slow, late = new Promise(function (_, no) { slow = setTimeout(function () { no(new Error('slow')); }, 12000); });
+      Promise.race([Promise.resolve().then(o.resumes), late]).then(function (list) { return { list: list || [] }; }, function () { return { list: [], failed: true }; }).then(function (r) { clearTimeout(slow); if (!d.isConnected) return; f = !o.edit && draft || make(o.me, collect(r.list), o.who || {}, o.yesWords); paint(r); });
+    }
+
+    function count() {
+      var all = items(f), open_ = all.filter(function (i) { return !i.done; }), p = Math.floor((all.length - open_.length) / all.length * 100);
+      pct.textContent = p + '% of the common answers ready'; fill.style.width = p + '%'; bar.setAttribute('aria-valuenow', p); var was = left.querySelector('details'), wide = was && was.open;
+      if (!open_.length) { left.replaceChildren(el('p', '', 'Everything companies commonly ask is here. A question of their own comes up while you apply.')); return; }
+      var det = el('details'), ul = el('ul'); det.open = !!wide; add(det, el('summary', '', open_.length + ' left, each saves you a question: ' + open_.slice(0, 3).map(function (i) { return i.name; }).join(', ') + (open_.length > 3 ? ' and ' + (open_.length - 3) + ' more' : '')), ul);
+      open_.forEach(function (i) { add(ul, add(el('li'), button('jf-plain', i.name, function () { det.open = false; jump(i.key); }))); }); left.replaceChildren(det);
+    }
+    function jump(key) { var z = body.querySelector('[data-k="' + key + '"]'); if (!z) return; z.scrollIntoView({ block: 'center', behavior: root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); var i = z.querySelector('input:not([hidden]),select,button'); if (i) i.focus({ preventScroll: true }); }
+    function touched() { said.textContent = ''; said.className = 'su__said'; count(); }
 
     function paint(r) {
-      var some = r.list.some(function (x) { return String(x.text || '').trim(); }), list = asks(f), often = list.filter(counts), rare = list.filter(function (q) { return !counts(q); });
+      var some = r.list.some(function (x) { return String(x.text || '').trim(); }), list = asks(f), w = fields(f, body, touched), question = w.question, contact = w.contact, tick = w.tick, often = list.filter(counts), rare = list.filter(function (q) { return !counts(q); });
       body.replaceChildren(h, el('p', 'su__p', r.failed ? 'Your resumes did not load, so nothing is filled in from them. Try again, or fill it in here.'   : o.again ? 'You approved this before, but some answers were left out: where your resumes disagree, we kept neither. Now they are filled in. Look them over and approve once.' : some ? 'This is what your saved resumes say. Check it, answer the rest, and approve. After that, Apply uses it for every form.' : 'You have no saved resume with text yet, so this starts empty. Apply uses it for every form.'));
       if (r.failed) body.append(button('jf-second', 'Try again', function (b) { b.disabled = true; b.textContent = 'Reading'; draft = null; read(); }));
       add(body, el('h2', '', 'Contact'), contact(), el('h2', '', 'Work history')); often.filter(function (q) { return q.prefill; }).forEach(function (q) { body.append(question(q)); });
@@ -245,5 +250,5 @@
     }
     read();
   }
-  root.ATSApplySetupScreen = { open: open, collect: collect, make: make, items: items, result: result, certName: certName };
+  root.ATSApplySetupScreen = { open: open, collect: collect, make: make, items: items, result: result, certName: certName, fields: fields, asks: asks, counts: counts, answered: answered, setting: setting, SHORT: SHORT };
 })(window);

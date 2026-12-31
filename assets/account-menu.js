@@ -30,6 +30,7 @@
       'font:600 15px/1 var(--f-text,"Figtree",system-ui,sans-serif);text-decoration:none!important;text-align:left;cursor:pointer;width:100%}' +
       '.acct__item:hover,.acct__item:focus-visible{background:var(--tint,#EEF1F8);outline:none}' +
       '.acct__item--out{border-top:1px solid var(--line,#E3E7F0);border-radius:0 0 8px 8px;margin-top:4px;color:var(--ink-2,#4A546B)!important}' +
+      '.acct__who{margin:0 0 6px;padding:8px 14px 12px;border-bottom:1px solid var(--line,#E3E7F0);width:236px;box-sizing:border-box;overflow-wrap:anywhere;font:400 14px/1.4 var(--f-text,"Figtree",system-ui,sans-serif);color:var(--ink-2,#4A546B)}.acct__who b,.acct__who span{display:block}.acct__who b{color:var(--ink,#141A2C);font-size:16px}.acct__who[hidden],.acct__who [hidden]{display:none}' +
       '.acct::after{content:"";position:absolute;top:100%;right:0;width:200px;height:10px}' +
       '.pm__acct{grid-column:1/-1;display:flex;gap:8px}' +
       '.pm__acct a,.pm__acct button{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1.5px solid var(--line-2,#D5DCE7);' +
@@ -104,7 +105,7 @@
     } catch (err) {
       try { localStorage.removeItem(KEY); } catch (e2) {}
     }
-    try { localStorage.removeItem('atsPlan'); } catch (e3) {}
+    try { localStorage.removeItem('atsPlan'); localStorage.removeItem('atsMe'); localStorage.removeItem('atsAutopilot'); localStorage.removeItem('atsTabNums'); localStorage.removeItem('atshack:went'); localStorage.removeItem('atshack:cheered'); } catch (e3) {}
     // a shared computer: resumes, drafts and results this tab still holds go with the sign-out
     try { Object.keys(sessionStorage).forEach(function (k) { if (/^(atshack[:-]|resumegoPromo|ats:keep:|atsJobsUnsaved$|atsAddJob$)/.test(k)) sessionStorage.removeItem(k); }); } catch (e4) {}
     try { Object.keys(localStorage).forEach(function (k) { if (/^atshack_edit_draft_/.test(k)) localStorage.removeItem(k); }); } catch (e5) {}      // whole resumes: the editor's unsaved words
@@ -121,25 +122,44 @@
     link.parentNode.insertBefore(wrap, link); wrap.appendChild(link);
     var menu = document.createElement('div');
     menu.className = 'acct__menu'; menu.id = 'acctMenu'; menu.hidden = true;
-    menu.innerHTML = '<a class="acct__item" href="/account.html">Dashboard</a>' +
+    var inside = /^\/account(\.html)?$/.test(location.pathname);
+    menu.innerHTML = inside ? '<p class="acct__who" hidden><b></b><span></span></p><a class="acct__item" href="#answers" data-can="answers" hidden>My answers<span class="acct__n" hidden></span></a><a class="acct__item" href="#plan">Plan and billing</a><a class="acct__item" href="#search" data-can="search" hidden>Job search</a><a class="acct__item" href="#settings">Settings</a><a class="acct__item" href="#api">API</a><a class="acct__item" href="/help.html">Help</a>' +
+      '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>' : '<a class="acct__item" href="/account.html">Dashboard</a>' +
       '<a class="acct__item" href="/account.html#api">API</a>' +
       '<a class="acct__item" href="/account.html#settings">Settings</a>' +
       '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>';
     wrap.appendChild(menu);
+    // in the dashboard: who is signed in and what is left of the plan, as soon as the account is read (account.html: ATSMe, __atsPlan), and only what this person can open (ATSDash.can)
+    function left() {
+      var said = (document.getElementById('planTag') || { dataset: {} }).dataset.say; if (said) return said.split('\n');      // assets/plan-page.js says it in the same words as the plan's own page
+      var p = window.__atsPlan; if (!p) return []; if (p.late) return ['Pro is paused'].concat(p.packCredits ? pack(p.packCredits) : []);
+      return p.pro ? [p.proLeft + ' of 50 resumes left'].concat(p.packCredits ? p.packCredits + ' more in your 10-pack' : []) : p.packCredits ? [pack(p.packCredits)] : ['No plan'];
+    }
+    function pack(n) { return n + (n === 1 ? ' resume left' : ' resumes left'); }
+    function who() {
+      var p = menu.querySelector('.acct__who'), me = window.ATSMe, lines = left(), s = p.lastChild; if (!me) return;
+      p.firstChild.textContent = me.name || me.email; p.title = me.email; s.replaceChildren(); lines.forEach(function (t, i) { if (i) s.append(document.createElement('br')); s.append(t); }); s.hidden = !lines.length; p.hidden = false;
+    }
+    function can() {
+      var d = window.ATSDash; if (!d) return; menu.querySelectorAll('[data-can]').forEach(function (a) { a.hidden = !d.can(a.getAttribute('data-can')); });
+      var n = d.missing(), c = menu.querySelector('.acct__n'); c.hidden = !(n > 0); c.textContent = n > 0 ? n : ''; c.parentNode.setAttribute('aria-label', 'My answers' + (n > 0 ? ', ' + n + ' missing' : ''));
+    }
+    if (inside) { who(); can(); document.addEventListener('atshack:me', who, options); document.addEventListener('atshack:plan', who, options); document.addEventListener('atshack:can', can, options); }
+    function opened() { if (inside) { can(); document.dispatchEvent(new CustomEvent('atshack:menu')); } }
     // Same feel as the other top menus: a mouse opens it by hovering, and pressing "Account" goes to the dashboard.
-    // Inside the dashboard there is nowhere to go: the first press after the hover leaves the menu open, the next one closes it.
+    // Inside the dashboard there is nowhere to go: there a press opens and closes it, the mouse alone does nothing (the approved page, 12-31).
     // Touch and keyboard have no hover, so there the press opens the menu.
-    var timer, mouse = false, hovered = false, inside = /^\/account(\.html)?$/.test(location.pathname);
-    function show() { if (menu.hidden) hovered = true; clearTimeout(timer); menu.hidden = false; link.setAttribute('aria-expanded', 'true'); }
-    wrap.addEventListener('pointerenter', function (e) { mouse = e.pointerType === 'mouse'; if (mouse && link.getAttribute('data-auth') === 'in') show(); });
-    wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') timer = setTimeout(function () { close(menu, link); }, 160); });
+    var timer, mouse = false, hovered = false;
+    function show() { if (menu.hidden) { hovered = true; opened(); } clearTimeout(timer); menu.hidden = false; link.setAttribute('aria-expanded', 'true'); }
+    wrap.addEventListener('pointerenter', function (e) { mouse = e.pointerType === 'mouse'; if (mouse && !inside && link.getAttribute('data-auth') === 'in') show(); });
+    wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !inside) timer = setTimeout(function () { close(menu, link); }, 160); });
     link.setAttribute('aria-haspopup', 'true'); link.setAttribute('aria-expanded', 'false'); link.setAttribute('aria-controls', 'acctMenu');
     link.addEventListener('click', function (e) {
       if (link.getAttribute('data-auth') !== 'in') return;   // signed out: plain Sign in link
       var byMouse = mouse && e.detail > 0, first = hovered; if (byMouse && (!inside || e.ctrlKey || e.metaKey || e.shiftKey)) { link.href = '/account.html'; return; }
       e.preventDefault(); hovered = false; if (byMouse && first && !menu.hidden) return;
-      var open = menu.hidden; menu.hidden = !open; link.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open && !byMouse) { var f = menu.querySelector('.acct__item'); if (f) f.focus(); }
+      var open = menu.hidden; menu.hidden = !open; link.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) opened();
+      if (open && !byMouse) { var f = menu.querySelector('.acct__item:not([hidden])'); if (f) f.focus(); }
     }, options);
     menu.querySelectorAll('a.acct__item').forEach(function (a) { a.addEventListener('click', function () { close(menu, link); }); });
     menu.querySelector('#logoutBtnNav').addEventListener('click', signOut);

@@ -89,7 +89,7 @@
     }
 
     host.classList.add('fj');
-    host.replaceChildren(el('h3', 'fj-h', 'Find jobs like this'), fields, go, say);
+    host.replaceChildren(el('h2', 'fj-h', 'Find jobs like this'), fields, go, say);
     if (BROWSER_BUTTON) host.append(el('p', 'fj-say', 'Found one you like? The ATSHack browser button can bring it back here.'));
     update(start);
     return { update: update, destroy: function () { if (gone) return; gone = true; host.replaceChildren(); host.classList.remove('fj'); } };

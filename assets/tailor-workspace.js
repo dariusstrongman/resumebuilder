@@ -23,6 +23,8 @@ const promo = select('#promoCode');
 const promoWrap = select('#promoInputWrap');
 const promoToggle = select('#promoToggle');
 const postingTitle = select('#go-job-title label');
+const linkReader = window.ATSReadLink?.mount(job, { asks: 'Paste the full job posting, or its link.' });      // assets/read-link.js; null while it is off
+if (linkReader) select('.posting-empty p:last-child').textContent = 'All of its text, or just its link.';
 const draftKey = 'atshack:tailor:workspace-draft';
 const session = window.ATSTailorSession;
 const advice = window.ATSPageAdvice || {   // the file did not load: the form works without the advice
@@ -398,6 +400,8 @@ form.addEventListener('submit', async (event) => {
   if (importing) return void need.say(button, 'Still reading your resume. One moment.', { tone: 'wait', filled: () => !importing });
   if (window.promoChecking) return void need.say(button, 'Checking your code. One moment.', { tone: 'wait', filled: () => !window.promoChecking });
   const lacks = missing();
+  const linkSays = lacks.length === 1 && lacks[0].focus === job && linkReader?.words();      // only a link stands there: being read, or what to do instead
+  if (linkSays) return pressError(linkSays, [{ box: postingBox, focus: job, ok: () => postingLength() >= 50 }]);
   if (lacks.length) return sayMissing(lacks);
   if (!editor.hidden && !saveText()) return;
   const mode = window.getResumeMode();
