@@ -47,7 +47,7 @@ export async function practice({ slots = 3, maxDay = 25, pace = 300, every = 700
   for (const [i, [, , { must = [], ...plan } = {}]] of Object.entries(RULED)) { const all = JSON.parse(JSON.stringify(standard)); for (const each of all.fields) if (must.includes(each.id)) each.required = true; company.plan[N(i)] = { shape: all, ...plan }; }
   const w = { company, dir, errors, notes, accounts: { plan: true, locked: false, mark: true }, jobs: (list) => fs.writeFileSync(at('jobs.json'), JSON.stringify(list)), switch: (said) => fs.writeFileSync(at('autopilot.json'), JSON.stringify(said)), lane: (systems) => fs.writeFileSync(at('lane.json'), JSON.stringify({ systems })) };
   w.jobs(rows()); w.switch({ on: true, systems: { greenhouse: true }, people: [ANN, BEN, CAT] }); w.lane(['greenhouse']);
-  const open = (name) => new Store(at(name), box, engine, { switches: { greenhouse: { server: 'on', why: 'practice' } }, modes: { review: { open: true } }, stopFile: at('STOP'), laneFile: at('lane.json'), lease: 6000 });
+  const open = (name) => new Store(at(name), box, engine, { switches: { greenhouse: { server: 'on', why: 'practice' } }, modes: { review: { open: true } }, stopFile: at('STOP'), laneFile: at('lane.json'), lease: 6000, rulesDaily: maxDay });
   w.store = open('practice.db'); w.other = open('queue.db');
   const inner = path.join(os.tmpdir(), `in-${randomBytes(4).toString('hex')}.sock`), oops = (error) => errors.push(String(error.stack || error));
   w.boot = async ({ autopilot = true } = {}) => {

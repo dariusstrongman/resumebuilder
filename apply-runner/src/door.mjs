@@ -42,7 +42,7 @@ const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 
 
 // real: false = no way to a real job is ever opened. stand: the socket of the fake company; then every way is opened as for a real job, but ends there, whatever name was asked for
 // only: the one job (jobOf) that a way may be opened to. null: any job of these systems
-export function door({ who, runner, secret, real = false, stand = '', only = null, systems = ['greenhouse'], folder, minutes = 20, most = 6, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', accounts = null, accountsMs = 10 * 60000, base = '/apply', dial, note = () => {}, now = Date.now }) {
+export function door({ who, runner, secret, real = false, stand = '', only = null, systems = ['greenhouse'], folder, minutes = 20, most = 7, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', accounts = null, accountsMs = 10 * 60000, base = '/apply', dial, note = () => {}, now = Date.now }) {
   const answers = real ? dial : stand ? async () => net.connect(stand) : null;   // who picks up at the end of a way. The only thing in here that differs
   const ways = new Map(), pending = new Set(), byAddress = limiter(300, now), byStranger = limiter(20, now), byPerson = limiter(120, now);
   const inside = (method, at, { headers = {}, body } = {}) => new Promise((done, no) => { const to = http.request({ socketPath: runner, path: at, method, headers: { ...headers, 'x-door': secret, ...(body ? { 'content-length': body.length, 'content-type': 'application/json' } : {}) } }, done); to.on('error', no); to.setTimeout(60000, () => to.destroy(new Error('slow'))); to.end(body); });

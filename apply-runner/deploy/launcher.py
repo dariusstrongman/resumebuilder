@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Starts browser containers, and can do nothing else. The runner has no access to Docker; it only knows this socket.
 One connection = one container with fixed limits. The caller picks four checked values, never an option of Docker's."""
-import asyncio, fcntl, json, os, re, signal, subprocess, sys, time
+import asyncio, fcntl, json, os, re, signal, subprocess, sys, time, urllib.request
 
 HOME = os.environ.get('APPLY_RUN', '/run/apply-runner')
 MOST = int(os.environ.get('APPLY_BOXES', '6'))
@@ -57,6 +57,26 @@ async def weigh(name, token):
     with open(f'{folder}/{token[:32]}.tmp', 'w') as file: json.dump({'cpu': round(cpu / 1e6, 2), 'mb': round(peak / 1048576)}, file)
     os.chmod(file.name, 0o644); os.rename(file.name, f'{folder}/{token[:32]}.json')
 
+# Is there room? Every few seconds, for the runner to read: free memory, what all of us take together, and how fast the job list answers. Two slow answers in a row count as slow
+FEED = os.environ.get('APPLY_NEIGHBOUR', 'https://api.atshack.com/job-feed/health')
+def answers():
+    start = time.monotonic()
+    try: urllib.request.urlopen(FEED, timeout=5).read(100)
+    except Exception: return None   # it does not answer at all: that is not because of us, or it is over soon
+    return round((time.monotonic() - start) * 1000)
+async def watch():
+    before = 0
+    while True:
+        try:
+            free = int(re.search(r'MemAvailable:\s+(\d+)', open('/proc/meminfo').read())[1]) // 1024
+            try: ours = int(open('/sys/fs/cgroup/apply.slice/memory.current').read()) // 1048576
+            except OSError: ours = 0
+            feed = await asyncio.to_thread(answers); now = 9999 if feed is None else feed
+            with open(f'{HOME}/launch/room.tmp', 'w') as file: json.dump({'at': int(time.time()), 'free': free, 'ours': ours, 'feed': feed, 'slow': now > 800 and before > 800}, file)
+            os.chmod(file.name, 0o644); os.rename(file.name, f'{HOME}/launch/room.json'); before = now
+        except Exception as error: print('room:', type(error).__name__, flush=True)
+        await asyncio.sleep(10)
+
 async def quiet(*command):
     await (await asyncio.create_subprocess_exec(*command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)).wait()
 
@@ -77,6 +97,7 @@ async def main():
     stop = asyncio.Event()
     for each in (signal.SIGTERM, signal.SIGINT): asyncio.get_running_loop().add_signal_handler(each, stop.set)
     print('ready', flush=True)
+    keep = asyncio.create_task(watch())
     await stop.wait()
     server.close(); leftovers()
     os._exit(0)

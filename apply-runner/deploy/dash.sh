@@ -4,6 +4,7 @@
 #   dash.sh real <link>      the lock is off for this one Greenhouse job, for everybody with the mark. real any: for every Greenhouse job
 #   dash.sh fake             the lock is back on: everything goes to the fake company. Both only after the review and the main session's go
 #   dash.sh status | log | halt | go | stop | effort
+#   dash.sh slots 1..4       how many applications at once, from this moment on. 2 to begin with
 #   dash.sh wipe             everything about every person is gone: queue, files, answers, key
 #   dash.sh remove           all of it is gone, the units too
 # The public address is not here: deploy/apply.caddy, main session only
@@ -45,9 +46,10 @@ case "$1" in
   log) journalctl -u apply-door -n 60 --no-pager -o cat; docker logs --tail 60 apply-dash 2>&1 ;;
   effort) docker exec apply-dash sh -c 'node --no-warnings apply-runner/src/effort.mjs "$RUNNER_DB"' ;;
   halt) touch stop/STOP; echo "Halted: no job is taken, nothing is sent" ;;
+  slots) printf '%s' "$2" | grep -qx '[1-4]' || { echo "slots 1 to 4"; exit 1; }; echo "$2" > stop/slots; echo "$2 at once from now on" ;;
   go) rm -f stop/STOP; echo "Going again" ;;
   stop) sudo systemctl stop apply-door; docker rm -f apply-dash ;;
   wipe) sh "$0" stop; sudo find $DATA -mindepth 1 -delete; sudo rm -f $ETC/run/key; echo "Every person's data is gone. dash.sh install starts empty" ;;
   remove) sh "$0" wipe; sudo rm -rf /etc/systemd/system/apply-door.service $ETC $DATA; sudo systemctl daemon-reload; docker rmi apply-dash; echo "Delete /opt/apply-dash yourself" ;;
-  *) sed -n 2,9p "$0"; exit 1 ;;
+  *) sed -n 2,10p "$0"; exit 1 ;;
 esac

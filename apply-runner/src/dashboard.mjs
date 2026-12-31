@@ -19,7 +19,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const KIND = { tick: 'tick', pick: 'choice', sign: 'sign' }, STATE = { waiting: 'queued' };
 
 // ways: the open ways to real jobs by job id, filled from what the door says. null: against the fake company only
-export function dashboard({ store, beside = null, pilot = null, forgetMore = () => {}, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, line = 10, stopMs = 12000, site = 'https://www.atshack.com' }) {
+export function dashboard({ store, beside = null, pilot = null, forgetMore = () => {}, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 10, line = 10, stopMs = 12000, site = 'https://www.atshack.com' }) {
   // taken out by the person: it stops, we see that it has stopped, and only then it goes. all: also the line in "Did they get back to you?"
   async function takeOut(person, id, all = true) {
     const idle = store.takeOut(person, id), busy = () => runner?.sessions.get(id);
@@ -39,7 +39,7 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
       at: row.ended_at || row.queued_at, seen: '', rows: [], asks: [], agrees: [], picture: (ready || store.engine.DONE.has(row.step)) && !!store.get('select 1 from shots where job = ?', row.id), live, step: row.step === 'SUBMITTING' ? 'submit' : job.fileOut && row.step === 'filling' ? 'attach' : row.step === 'filling' ? 'fill' : ['queued', 'opening'].includes(row.step) ? 'open' : '', copy: row.copy !== null && store.engine.DONE.has(row.step) && row.step !== 'needs', fileOut: job.fileOut || 0 };
     if (step) Object.assign(said, { code: 'emailed', why: `${job.company || 'The company'} emailed you a code. Type it here, then your application goes out.`, codeTill: step.till, codeTries: step.tries, codeSentTo: step.to, codeKind: step.kind, codeFrom: step.from || '', codeSays: step.says || '', codeNew: job.codes || 0, codeAgain: (job.codes || 0) < 3 });
     if (job.consent) { if (row.consent === 1) said.consent = { kind: job.consent.kind }; if (job.consentStop && row.step === 'needs') said.consentStop = job.consentStop; }
-    if (row.step === 'queued' && !row.stop) Object.assign(said, store.place(row.person, row.id, runner.slots));
+    if (row.step === 'queued' && !row.stop) Object.assign(said, row.after > store.now() ? { from: row.after } : store.place(row.person, row.id, runner.places));
     if (ready && !live && row.purge_at) said.until = row.purge_at;   // it waits for them without a browser, until then
     if (row.wait === 'again') Object.assign(said, { canAgain: store.canAgain({ row, job }), ...(job.codeStep ? { codeTill: job.codeStep.till, codeSentTo: job.codeStep.to } : {}) });
     const packet = store.read(row).packet(); said.resume = packet?.resume?.name || '';
@@ -50,12 +50,11 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
     }
     return said;
   };
-  const today = (person) => {
-    const { tz } = store.get('select tz from people where id = ?', person), day = (at) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(at), now = day(store.now());
-    return store.all("select at from claims where person = ? and at > ?", person, store.now() - 2 * 86400000).filter(({ at }) => day(at) === now).length;
-  };
+  const today = (person) => store.usedToday(person);
   // on the way or waiting for them. These count for the day too, so that nobody ends with ten cards and a limit of three
-  const moving = (person) => store.all("select id from jobs where person = ? and (step in ('queued','opening','filling') or wait not in ('', 'again'))", person).length;
+  const moving = (person) => store.all("select id from jobs where person = ? and (step in ('queued','opening','filling') or wait not in ('', 'again')) and after <= ?", person, store.now()).length;
+  // their own clock, as their browser says it. Anything that is no time zone is ignored
+  const clock = (person, tz) => { if (typeof tz === 'string' && tz.length < 60) try { store.person(person, { tz }); } catch (_) { /* no such place */ } };
   const way = (id, raw) => { let at; try { at = JSON.parse(raw); } catch (_) { return; } if (ways && at) ways.set(id, { ...at, at: Date.now() }); };
   const kept_ = (person) => store.kept(person).consentAll;
   const LOOK = "step in ('opening','filling','SUBMITTING') or live != ''";   // somebody works on it, or its page is open for the person
@@ -144,16 +143,18 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
       }
       if (what === 'stop' && method === 'POST') return reply(200, store.stopAll(person));
       if (what !== 'jobs') return reply(404, {});
-      if (method === 'GET' && !id) return reply(200, { jobs: store.all('select * from jobs where person = ? order by queued_at desc, rowid desc limit 100', person).map((row) => card(store.read(row))), sites: store.halted ? [] : systems, quick: [], today: { sent: today(person), limit }, day: { used: today(person), limit }, room: { running: [...runner.sessions.values()].filter((each) => !each.holding).length, most: runner.slots }, tailors: false, modes: ['review'], consent: store.lane(systems[0]) ? { on: true, version: CONSENT.version, words: CONSENT.words, all: kept_(person)?.at || null } : { on: false } });
+      if (method === 'GET' && !id) return reply(200, { jobs: store.all('select * from jobs where person = ? order by queued_at desc, rowid desc limit 100', person).map((row) => card(store.read(row))), sites: store.halted ? [] : systems, quick: [], today: { sent: today(person), limit }, day: { used: today(person) + moving(person), limit, next: store.nextDay(person) }, room: { running: [...runner.sessions.values()].filter((each) => !each.holding).length, most: runner.places }, tailors: false, modes: ['review'], consent: store.lane(systems[0]) ? { on: true, version: CONSENT.version, words: CONSENT.words, all: kept_(person)?.at || null } : { on: false } });
       if (method === 'POST' && !id) {
         const said = await body(request, 8e6), [raw] = Array.isArray(said.applications) ? said.applications : [], kept = store.kept(person), refuse = (reason) => reply(200, { ok: false, jobs: [], refused: [{ id: String(raw?.id || ''), reason }] });
         if (!raw || said.applications.length !== 1) return reply(400, { ok: false, reason: 'fields' });
-        if (today(person) + moving(person) >= limit) return refuse('daily');
+        clock(person, said.tz);
+        const full = today(person) + moving(person) >= limit, next = full ? store.nextDay(person) : 0;
+        if (full && said.tomorrow !== true) return reply(200, { ok: false, jobs: [], next, refused: [{ id: String(raw?.id || ''), reason: 'daily' }] });
         if (store.waiting(person) >= line) return refuse('line-full');
         const old = store.one(raw.id); if (old) return refuse(old.row.person === person && old.row.stop ? 'closing' : 'busy');   // closing: they took it out a moment ago and its page is still going away
         const { press, ...application } = raw;   // "Apply means send" is not for this door
         if (application.consent?.kind === 'rules') return refuse('fields');
-        const got = await store.add(person, { ...application, approvedAt: store.now(), ...(!application.consent && kept.consentAll && store.lane(raw.system || systems[0]) ? { consent: { kind: 'all', version: kept.consentAll.version, words: wordsFor(application.company) } } : {}), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: withDefaults({ ...kept.facts, ...said.facts }), standing: kept.standing?.on === true });
+        const got = await store.add(person, { ...application, approvedAt: store.now(), ...(!application.consent && kept.consentAll && store.lane(raw.system || systems[0]) ? { consent: { kind: 'all', version: kept.consentAll.version, words: wordsFor(application.company) } } : {}), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: withDefaults({ ...kept.facts, ...said.facts }), standing: kept.standing?.on === true, after: next });
         if (!got.ok) return refuse(got.reason);
         return reply(200, { ok: true, jobs: [card(store.one(got.id, person))], refused: [] });
       }
@@ -163,8 +164,8 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
       if (method === 'DELETE' && !part) return reply(200, await takeOut(person, id, false));
       if (method === 'GET' && !part) return reply(200, { ok: true, link: held.job.site.form, card: card(held) });
       if (method === 'POST' && part === 'later') return reply(200, { ok: true });
-      if (method === 'POST' && part === 'effort') { const { seconds, taps } = await body(request, 2000); const { asks, agreements, said = [], vows = [] } = store.cardOf(held), ready = held.row.wait === 'review' && !held.row.go;
-        store.effort(person, id, { seconds: Math.min(120, +seconds || 0), taps: Math.min(500, +taps || 0), spot: held.job.codeStep && held.row.live ? 'code' : !ready ? '' : asks.length > said.length || agreements.length > vows.length ? 'questions' : 'review' }); return reply(200, { ok: true }); }
+      if (method === 'POST' && part === 'effort') { const { seconds, taps, input } = await body(request, 2000); const { asks, agreements, said = [], vows = [] } = store.cardOf(held), ready = held.row.wait === 'review' && !held.row.go;
+        store.effort(person, id, { seconds: Math.min(120, +seconds || 0), taps: Math.min(500, +taps || 0), input, spot: held.job.codeStep && held.row.live ? 'code' : !ready ? '' : asks.length > said.length || agreements.length > vows.length ? 'questions' : 'review' }); return reply(200, { ok: true }); }
       if (method === 'GET' && part === 'picture') { const picture = store.shotOf(id, person); return picture ? response.writeHead(200, { ...HEAD, 'Content-Type': 'image/jpeg' }).end(picture) : reply(404, {}); }
       if (method === 'GET' && part === 'copy') { const copy = store.copyOf(id, person); return copy ? reply(200, copy) : reply(404, {}); }
       if (method === 'GET' && part === 'resume') { const { resume } = held.packet() || {}; return resume ? response.writeHead(200, { ...HEAD, 'Content-Type': resume.type }).end(Buffer.from(resume.base64, 'base64')) : reply(404, {}); }
@@ -195,10 +196,13 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
       }
       if (method === 'POST' && part === 'send') {
         const said = await body(request, 300000), { agreements, said: given = [], vows = [] } = store.cardOf(held), before = new Map(vows);
-        if (today(person) >= limit) return reply(200, { ok: false, reason: 'daily', job: card(held) });
+        clock(person, said.tz);
+        const next = today(person) >= limit ? store.nextDay(person) : 0;
+        if (next && said.tomorrow !== true) return reply(200, { ok: false, reason: 'daily', next, job: card(held) });
         const yes = store.kept(person).standing?.on === true, agreed = agreements.map((each, i) => said.agreed?.[i] ?? before.get(i) ?? (each.standing && yes ? true : undefined));
         const sent = await store.send(person, id, { seal: said.seen, answers: { ...Object.fromEntries(given), ...said.answers }, agreed });
-        return reply(200, sent.ok ? { ok: true } : { ok: false, reason: sent.reason, job: card(store.one(id, person)) });
+        if (sent.ok && next) store.later(person, id, next);
+        return reply(200, sent.ok ? { ok: true, ...(next ? { from: next } : {}) } : { ok: false, reason: sent.reason, job: card(store.one(id, person)) });
       }
       reply(404, {});
     } catch (error) { if (response.headersSent) response.end(); else reply(/size|JSON|body|Unexpected/.test(error.message) ? 400 : 500, { ok: false, reason: 'fields' }); }

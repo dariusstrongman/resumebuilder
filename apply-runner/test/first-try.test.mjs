@@ -26,7 +26,7 @@ const temp = (name) => path.join(os.tmpdir(), `${name}-${randomBytes(4).toString
 
 async function setup({ minutes = 20, only = null, lease, slots = 1, gaps, limit = 3, lane = false } = {}) {
   const company = await fake.start(), engine = await loadEngine(fake.ENGINE), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dash-')), secret = randomBytes(32).toString('hex'), notes = [], asked = [];
-  const store = new Store(path.join(dir, 'queue.db'), new Box(randomBytes(32).toString('hex')), engine, { switches: { greenhouse: { server: 'on', why: 'test' } }, modes: { review: { open: true } }, stopFile: path.join(dir, 'STOP'), ...(lease ? { lease } : {}), ...(gaps ? { gaps } : {}), ...(lane ? { laneFile: path.join(dir, 'lane.json') } : {}) });
+  const store = new Store(path.join(dir, 'queue.db'), new Box(randomBytes(32).toString('hex')), engine, { switches: { greenhouse: { server: 'on', why: 'test' } }, modes: { review: { open: true } }, stopFile: path.join(dir, 'STOP'), ...(lease ? { lease } : {}), ...(gaps ? { gaps } : {}), perPerson: slots, ...(lane ? { laneFile: path.join(dir, 'lane.json') } : {}) });
   if (lane) fs.writeFileSync(path.join(dir, 'lane.json'), '{"systems":["greenhouse"]}');
   let ways, runner, web; const inner = temp('in') + '.sock';
   const other = new Store(path.join(dir, 'other.db'), store.box, engine);
@@ -250,6 +250,23 @@ const cases = {
       let asked = 0; w.store.mayGo = () => { asked++; return ''; }; const r2 = await rules(740009); now = await end(740009); t.ok(r2.ok && asked === 1 && now?.state === 'sent' && w.company.count(740009) === 1, 'it says yes: sent once', [r2, asked, now?.state, now?.code]); clean();
       w.company.plan[740010] = { code: '12AB34CD' }; await rules(740010); now = await end(740010); t.ok(now?.state === 'needs you' && now.code === 'nocode' && now.canAgain && !now.live && !w.company.count(740010), 'a code comes while nobody is there: not sent, no page kept open', [now?.state, now?.code]);
       fs.writeFileSync(path.join(w.dir, 'lane.json'), '{}'); const off = await w.apply(ANN, 740011, { consent: consent(firm(740011)) }); await w.apply(ANN, 740012); now = await end(740012); t.ok(off.refused?.[0]?.reason === 'off' && now?.state === 'check' && (await w.call(ANN, 'GET', 'jobs')).consent.on === false, 'our switch is off: no consent is taken, Check and Send as before', [off.refused, now?.state]);
+    } finally { await w.shut(); }
+  },
+  async 'the day'() {   // so many a day, on the person's own clock. What is over it waits for tomorrow only if they say so
+    const w = await setup({ slots: 2, limit: 2 }); try {
+      const post = async (n, more = {}) => { const { match, place, ...raw } = application('greenhouse', n); return w.call(ANN, 'POST', 'jobs', { facts: FACTS, tz: 'Pacific/Kiritimati', ...more, applications: [{ ...raw, show: {}, mode: 'review' }] }); }, there = (at) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Pacific/Kiritimati', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(at);
+      await post(750001); await post(750002); const over = await post(750003), day = (await w.call(ANN, 'GET', 'jobs')).day;
+      t.ok(over.refused?.[0]?.reason === 'daily' && over.next > Date.now() && there(over.next) === '00:00:00' && day.used === 2 && day.limit === 2 && day.next === over.next, 'the third is refused, and says when their own next day begins', [over.refused, over.next && there(over.next), day]);
+      const kept = await post(750003, { tomorrow: true }), waits = (await w.call(ANN, 'GET', 'jobs')); await sleep(3000); let now = await w.card(ANN, 750003);
+      t.ok(kept.ok && now.state === 'queued' && now.from === over.next && !now.line && waits.day.used === 2 && !w.company.count(750003), 'kept for tomorrow because they said so: nothing is opened today, and it does not count', [kept.ok, now?.state, now?.from, waits.day]);
+      w.store.run('update jobs set after = ? where id = ?', Date.now() - 1, uuid(750003)); now = await w.comes(ANN, 750003, ['check'], 60000); t.ok(now?.state === 'check', 'when the day comes it goes on by itself', now?.state);
+      for (const n of [750001, 750002]) { await w.comes(ANN, n, ['check']); await w.send(ANN, n); await w.comes(ANN, n, ['sent']); }
+      now = await w.card(ANN, 750003); const press = { seen: now.seen, answers: Object.fromEntries(now.asks.map((q) => [q.ask, q.options?.length ? q.options[0] : 'Robin Vale'])), agreed: Object.fromEntries(now.agrees.map((g) => [g.id, g.kind === 'sign' ? 'Robin Vale' : g.kind === 'tick' ? true : g.options[0]])) };
+      const no = await w.call(ANN, 'POST', `jobs/${uuid(750003)}/send`, press), yes = await w.call(ANN, 'POST', `jobs/${uuid(750003)}/send`, { ...press, tomorrow: true }); await sleep(3000); now = await w.card(ANN, 750003);
+      t.ok(no.reason === 'daily' && no.next && yes.ok && yes.from === no.next && now.state === 'sending' && now.from === no.next && !w.company.count(750003), 'Send over the limit: refused, or tomorrow if they say so', [no.reason, yes, now.state, now.from]);
+      const stop = await w.call(ANN, 'POST', `jobs/${uuid(750003)}/stop`, {}); t.ok(stop.ok && !w.company.count(750003), 'and it can be stopped until then', stop);
+      // one switch for the whole machine: nothing new while it is tight
+      await w.call(ANN, 'DELETE', 'me'); w.runner.hooks.room = () => 0; const ben = await w.apply(BEN, 750010); await sleep(4000); const held = await w.card(BEN, 750010); w.runner.hooks.room = () => 1; now = await w.comes(BEN, 750010, ['check'], 60000); t.ok(ben.ok && held.state === 'queued' && held.line === 1 && now?.state === 'check', 'while the machine is tight nothing new is begun, and nobody is refused', [held.state, now?.state]);
     } finally { await w.shut(); }
   },
   async 'the line'() {   // many jobs of several people: in order, fair, a few at once, never two at one company, and nothing twice
