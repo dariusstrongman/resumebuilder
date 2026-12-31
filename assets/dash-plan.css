@@ -12,6 +12,7 @@
 #resumesView .resumes-section:has(.svr-empty) .svr-top{display:none}
 .dash .acc-panel a.btn.btn--main{color:var(--act-ink)}.dash .acc-panel a.btn.btn--bad{color:#fff}
 /* a brand-new person: the first step is the page, adding a job by hand waits under it, and nothing is sold yet */
-.jobs-home.is-new #proLine{display:none}.jobs-home.is-new .add{border-color:transparent;background:none;box-shadow:none}.dash .jobs-home.is-new .add h2{font:600 16px/48px var(--f-text);letter-spacing:0;color:var(--ink-2)}
+.jobs-home.is-new #proLine{display:none}.jobs-home.is-new .add{border-color:transparent}      /* it stands over the edge of the dark band, so it keeps its white ground */
+.dash .jobs-home.is-new .add h2{font:600 16px/48px var(--f-text);letter-spacing:0;color:var(--ink-2)}
 
 

@@ -14,7 +14,10 @@ const sum = {}, fails = []; let broke = 0;
 async function lane(n) {
   for (let q; (q = queue.shift());) {
     const go = () => new Promise((done) => { const c = spawn('node', q[1], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, DASH_LANE: String(n) } }); let s = ''; c.stdout.on('data', (x) => (s += x)); c.stderr.on('data', (x) => (s += x)); const stop = setTimeout(() => c.kill('SIGKILL'), 400000); c.on('close', () => { clearTimeout(stop); done(s); }); }), out = await go();
-    let m = /(?:^|\n|: )all (\d+) (?:ok|good|passed)/i.exec(out); if (m) m = [0, 0, m[1]]; else if ((m = /(?:^|\n)(\d+) of (\d+) failed/i.exec(out))) m = [0, +m[1], m[2]]; else if ((m = /(\d+) of (\d+)(?: checks pass)?[^\n]*\n?\s*(?:$|\n)/.exec(out.slice(out.lastIndexOf(' of ') - 12)))) m = [0, m[2] - m[1], m[2]]; else if ((m = /PASS \((\d+) checks/.exec(out))) m = [0, 0, m[1]];
+    // what a test says at its end, each in its own words: [checks, failed]
+    let m = null, x; if ((x = /(\d+) of (\d+) checks pass/.exec(out))) m = [x[2], x[2] - x[1]]; else if ((x = /\n(\d+) checks, (\d+) failed/.exec(out))) m = [x[1], x[2]]; else if ((x = /(?:^|\n)all (\d+) (?:ok|good|passed)/i.exec(out))) m = [x[1], 0]; else if ((x = /(?:^|\n)(\d+) of (\d+) failed/i.exec(out))) m = [x[2], x[1]];
+    else if ((x = /PASS \((\d+) checks/.exec(out))) m = [x[1], 0]; else if (/ checks\n/.test(out) && (x = /\n(\d+) FAILED\s*$/.exec(out))) m = [[...out.matchAll(/: (\d+) checks\n/g)].reduce((a, y) => a + +y[1], 0), x[1]]; else { x = [...out.matchAll(/: (\d+) of (\d+)\b/g)].pop(); if (x) m = [x[2], x[2] - x[1]]; }
+    if (m) m = [0, +m[1], +m[0]];
     const key = `${q[0]} ${q[2]} ${q[3]}`, z = (sum[key] = sum[key] || [0, 0]); if (m && +m[2]) { z[0] += m[2] - m[1]; z[1] += +m[2]; } else { broke++; fails.push('NO RESULT ' + q[1].join(' ') + '\n' + out.slice(-500)); }
     const bad = out.split('\n').filter((l) => /^\s*FAIL/.test(l)).map((l) => `[${key}] ` + l.slice(0, 420)); fails.push(...bad); if (m && +m[1] && !bad.length) fails.push(`[${key}] failed without a line: ` + q[1].join(' ') + '\n' + out.slice(-400)); if (arg('--out')) appendFileSync(arg('--out'), `${key} ${q[1].slice(5).join(' ')}: ${m ? m[2] - m[1] + ' of ' + m[2] : 'NO RESULT'}\n${bad.join('\n')}${bad.length ? '\n' : ''}`);
   }

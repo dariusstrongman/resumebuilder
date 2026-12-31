@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/assets/dash.css?v=20261230ap">
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=20261230x">
-    <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230g">
+    <link rel="stylesheet" href="/assets/dash-plan.css?v=1230all">
     <link rel="stylesheet" href="/assets/glide.css?v=1230all">
     <link rel="stylesheet" href="/assets/dash-bar.css?v=1230all"><link rel="stylesheet" href="/assets/apps-board.css?v=1230all">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1230all">
@@ -1525,7 +1525,7 @@
         var due = false; function pressed() { if (due) return; due = true; requestAnimationFrame(function() { setTimeout(function() { due = false; open(); }); }); }
         // Only a clear no takes the tab away. Without an answer it stays, and says what failed. Someone who had it does not wait for the answer.
         var no = false, state = ask({ action: 'status' }).then(function(r) { no = r && (r.why === 'off' || r.ok && !r.on); if (no) on(false); }, function() {});
-        if (!was) await state; if (no) return;
+        if (!was) { await state; if (!no) on(true); } if (no) return;      // the tab is there as soon as our server said yes, its code comes when it is pressed or the line is quiet
         await when(['feed', 'settings']);
         try { await new Promise(function(yes, no) { var has = document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]'), c = has || document.createElement('link'), j = document.createElement('script'); j.onerror = no; j.src = ATSFile('job-feed.js'); j.onload = yes; if (has) { if (has.sheet) return document.head.append(j); has.addEventListener('load', function() { document.head.append(j); }); return has.addEventListener('error', no); } c.rel = 'stylesheet'; c.href = ATSFile('job-feed.css'); c.onload = function() { document.head.append(j); }; c.onerror = no; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
