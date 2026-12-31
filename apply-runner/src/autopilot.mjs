@@ -190,10 +190,15 @@ export class Autopilot {
     if (this.counting.has(person)) return { ok: false, reason: 'often' };
     this.counting.add(person);
     try {
-      const all = await this.look(person, got.rules), known = this.known(person), open = this.open(person);
-      const free = all.all.filter((job) => open.includes(job.system) && !known(job)), fit = (rules, list) => list.filter((job) => !misses(rules, job, job.want)), can = fit(got.rules, free), left = Math.max(0, got.rules.most - this.used(person)), waiting = this.asks(person).length;
-      const modes = Object.fromEntries(Object.keys(MODES).map((mode) => { const rules = { ...got.rules, mode }, bar = barOf(rules), jobs = fit(rules, free), alone = jobs.filter((job) => goes(bar, job) && !silent(rules, job, job.want).length).length; return [mode, { alone: Math.min(alone, left), ask: mode === 'auto' ? 0 : Math.min(ASKS, waiting + jobs.length - alone) }]; }));
-      return { ok: true, fits: all.list.length, sendable: can.length, unsaid: all.list.filter((job) => silent(got.rules, job, job.want).length).length, modes, capped: all.more, out: Object.entries(all.out).map(([rule, count]) => ({ rule, count })).sort((a, b) => b.count - a.count) };
+      // counted the same way whatever the mode is: a job that leaves something out fits (unless they said skip), and the mode decides what becomes of it
+      const base = { ...got.rules, mode: 'hybrid' }, all = await this.look(person, base), known = this.known(person), open = this.open(person);
+      const can = all.list.filter((job) => open.includes(job.system) && !known(job)), left = Math.max(0, base.most - this.used(person)), room = Math.max(0, ASKS - this.asks(person).length);
+      // every job we can send is in exactly one of the four: today by itself, today a question, left out, later. So they always add up to "sendable"
+      const modes = Object.fromEntries(Object.keys(MODES).map((mode) => {
+        const rules = { ...got.rules, mode }, fit = can.filter((job) => !misses(rules, job, job.want)), own = fit.filter((job) => goes(barOf(rules), job) && !silent(rules, job, job.want).length).length;
+        const alone = Math.min(own, left), ask = Math.min(fit.length - own, room), out = can.length - fit.length; return [mode, { alone, ask, out, later: can.length - alone - ask - out }];
+      }));
+      return { ok: true, fits: all.list.length, sendable: can.length, unsaid: all.list.filter((job) => silent(base, job, job.want).length).length, modes, capped: all.more, out: Object.entries(all.out).map(([rule, count]) => ({ rule, count })).sort((a, b) => b.count - a.count) };
     } finally { this.counting.delete(person); }
   }
   leaveOut(person, ids) { for (const id of Array.isArray(ids) ? ids.slice(0, 200) : []) if (/^[\w-]{1,40}$/.test(String(id))) this.run('insert or ignore into outs values (?, ?)', person, this.box.mark(person, 'job ' + id)); }

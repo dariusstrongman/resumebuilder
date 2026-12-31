@@ -31,7 +31,7 @@ export function levelOf(title) {
 }
 
 // Who has the last word. auto: every job that fits goes out. hybrid: from "alone" percent on it goes out, the other fitting ones wait for one tap. review: each one waits
-export const MODES = { auto: 'Every job that fits your rules is sent without asking you.', hybrid: 'Strong matches are sent without asking you. The other jobs that fit wait for one tap.', review: 'Nothing is sent before you tap it.' };
+export const MODES = { auto: 'Every job we can send that fits your rules is sent without asking you.', hybrid: 'Strong matches are sent without asking you. The other jobs that fit wait for one tap.', review: 'Nothing is sent before you tap it.' };
 export const barOf = ({ mode, alone }) => mode === 'auto' ? 0 : mode === 'hybrid' ? alone : 101;   // the percent from which nobody is asked
 export const goes = (bar, job) => bar <= 100 && (bar === 0 || Number.isFinite(job.pct) && job.pct >= bar);
 

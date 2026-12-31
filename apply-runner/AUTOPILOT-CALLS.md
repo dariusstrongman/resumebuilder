@@ -42,11 +42,11 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 
 | `mode` | The sentence (`modes` in the state has it) |
 |---|---|
-| `auto` | Every job that fits your rules is sent without asking you. |
+| `auto` | Every job we can send that fits your rules is sent without asking you. |
 | `hybrid`, the default | Strong matches are sent without asking you. The other jobs that fit wait for one tap. |
 | `review` | Nothing is sent before you tap it. |
 
-`alone` is the "send by itself" percent of `hybrid`, from `match` to 100, 85 when missing. "Today: about N would go by themselves, M would ask you" comes from `fits`: `modes: { auto: { alone, ask }, hybrid: {...}, review: {...} }`, all three for the rules you sent, so each card can show its own line.
+`alone` is the "send by itself" percent of `hybrid`, from `match` to 100, 85 when missing. "Today: about N would go by themselves, M would ask you" comes from `fits`: `modes: { auto: { alone, ask, out, later }, hybrid: {...}, review: {...} }`: by themselves today, a question today, left out by this mode (only `auto`: the posting leaves something unsaid), later because of the day's ceiling or the 10 questions. The four always add up to `sendable`, and `fits` and `sendable` are the same for every mode. Questions already waiting are not in it (`today.asking`). It has all three for the rules you sent, so each card can show its own line.
 
 **Switching:** `PUT` with the new mode; nothing pauses. A freer mode (review < hybrid < auto, and also a lower `alone` or `unsaid: apply`) needs the consent again: `PUT` answers ok, and `GET autopilot` says `agree: true`. Until the person ticks the words again (`start`, no new list of five needed) it works as they agreed before. Show that, do not hide it. Stricter needs nothing and counts at once: a job in the line that would now wait goes back to `asks`.
 
