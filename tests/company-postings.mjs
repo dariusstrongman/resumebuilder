@@ -1,6 +1,6 @@
 // Invented postings (12-30), each marked by hand: which company is it from? '' = the posting does not say, so nothing may be shown.
 // No real employer or posting. Used by tests/saved-resumes-company.test.mjs. Written after the reader's rules, and scored once before any fix:
-// that first score is in reports/dash-resumes-1230/README.md.
+// that first score was noted when the list was built.
 const p = (want, text) => ({ want: [].concat(want), text });
 export const POSTINGS = [
 // ---- plainly said
