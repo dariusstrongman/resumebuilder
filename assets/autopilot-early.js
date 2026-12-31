@@ -11,10 +11,11 @@
   }
   var host = el('section', 'view view--check au'); host.id = 'autopilotHost'; host.hidden = true; host.setAttribute('aria-label', 'Autopilot'); document.getElementById('applyHost').after(host);
   function shape() {
-    var home = /^#autopilot(\/about)?$/.test(location.hash), box = el('div', 'au-home'), band = el('section', 'au-band ' + (bad ? 'is-bad' : 'is-wait')), w = el('div', 'au-band__w'), sub = el('p', 'au-sub', '\u00A0'), top = el('header', 'page-h g-head'), b;
-    w.append(el('p', 'au-word', bad ? 'Our server did not answer.' : 'One moment'), sub); top.append(el('h1', '', bad ? 'This did not load' : 'Autopilot'), el('p', '', '\u00A0')); band.append(el('div', 'au-band__n'), w, b = el('div', 'au-band__b'));
-    if (bad) { var again = el('button', 'au-switch au-switch--off', 'Try again'); again.type = 'button'; again.onclick = function () { location.reload(); }; b.append(again); }
-    if (home || bad) { box.append(top, band); if (!bad) box.append(el('div', 'au-part g-card is-wait')); } else box.append(el('div', 'au-part g-card is-wait is-step'));
+    var home = !/^#autopilot\/do\//.test(location.hash), box = el('div', home || bad ? 'au-home' : 'ck'), top = el('header', 'page-h g-head au-top'), w = el('div'), card = el('section', 'au-live g-card is-wait'), sub = el('p', 'au-sub', bad ? 'Our server did not answer.' : 'One moment'), t = 0, b;
+    try { t = (localStorage.getItem('atsAutopilotTall') || '').split('|'); t = t[0] === (localStorage.getItem('atsAutopilot') || '').split('|')[0] && +t[1] === innerWidth ? +t[2] : 0; } catch (e) {}      // how high the first card stood here at the last visit (assets/autopilot-page.js, tall)
+    w.append(el('h1', '', bad ? 'This did not load' : 'Autopilot'), el('p', '', '\u00A0')); top.append(w); card.append(sub); if (t && !bad) card.style.minHeight = t + 'px';
+    if (bad) { b = el('button', 'g-btn g-btn--main', 'Try again'); b.type = 'button'; b.onclick = function () { location.reload(); }; card.append(b); }
+    if (home || bad) { box.append(top, card); if (!bad) box.append(el('section', 'au-c-ans g-card is-wait')); } else box.append(el('div', 'ck__card'));
     host.replaceChildren(box); clearTimeout(slow); if (!bad) slow = setTimeout(function () { sub.textContent = 'This takes longer than usual. We are still trying.'; }, 6000);
   }
   function route() {
