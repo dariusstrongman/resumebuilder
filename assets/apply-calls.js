@@ -16,6 +16,7 @@
         return await r.json();
       } finally { clearTimeout(t); }
     }
+    function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined; } catch (e) { return undefined; } }      // whose day it is: the limit counts by theirs
     async function sure(answer) { var a = await answer; if (!a || a.ok !== true) throw new Error('server'); return a; }       // "Deleted" is only said when it is
     function one(id, part) { return 'jobs/' + encodeURIComponent(id) + (part ? '/' + part : ''); }
     function yours(id, part) { return 'autopilot/yours/' + encodeURIComponent(id) + (part ? '/' + part : ''); }      // one job the person finishes
@@ -23,10 +24,13 @@
       origin: new URL(o.base, root.location.href).origin,
       status: function () { return call('GET', 'status'); },
       jobs: function () { return call('GET', 'jobs'); },
-      hand: function (application, facts) { return call('POST', 'jobs', { facts: facts || {}, applications: [application] }, 60000); },
-      send: function (id, said) { return call('POST', one(id, 'send'), said); },
+      hand: function (application, facts, tomorrow) { return call('POST', 'jobs', { facts: facts || {}, applications: [application], tz: tz(), tomorrow: tomorrow || undefined }, 60000); },
+      send: function (id, said) { return call('POST', one(id, 'send'), Object.assign({ tz: tz() }, said)); },
       answer: function (id, said) { return call('POST', one(id, 'answer'), said); },
       code: function (id, said) { return call('POST', one(id, 'code'), said); },
+      stopOne: function (id) { return call('POST', one(id, 'stop'), {}); },
+      unconsent: function (id) { return call('DELETE', id ? one(id, 'consent') : 'consent'); },
+      consentAll: function (said) { return call('PUT', 'consent', said); },
       again: function (id) { return call('POST', one(id, 'again'), {}); },
       later: function (id) { return call('POST', one(id, 'later')); },
       remove: function (id) { return sure(call('DELETE', one(id))); },

@@ -218,7 +218,7 @@
       delete r.match.dataset.none; r.match.replaceChildren(); r.box = root.ATSJobMatch.mount(r.match, matchJob(j), { resumeText: latest(), small: true });
     }
     function drawList() {
-      var jobs = store.jobs(), on = o.open && !store.failed && !o.trouble && jobs.length > 0;
+      var jobs = store.jobs().filter(function (j) { return !(o.apart && o.apart(j.id)); }), on = o.open && !store.failed && !o.trouble && jobs.length > 0;
       listPart.hidden = !on && !(o.trouble || (o.open && store.failed));
       $('jobsTrouble').hidden = !(o.trouble || (o.open && store.failed)); $('jobsReal').hidden = !on;
       $('jobsCount').textContent = '';
