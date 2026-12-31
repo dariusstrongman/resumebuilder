@@ -261,7 +261,7 @@
         catch (e) { busy = false; if (e.reason === 'agree') return go('agree'); x.disabled = false; x.textContent = on ? 'Pause' : 'Turn on'; o.say((on ? 'It is not paused yet. ' : 'It is not on yet. ') + why(e), null, true); }
       }); b.dataset.key = 'switch';
       var card = el('div', 'au-top' + (on ? ' is-on' : '')); add(card, el('p', 'au-today', say4()), el('p', 'au-sub', st.note || (on ? 'At most ' + r.most + ' a day. You can close this page.' : 'Nothing is sent while it is paused.')), b);
-      var parts = [card], yours = (doing.cards = null, list(log && log.yours)), sent = list(log && log.sent), skipped = list(log && log.skipped);
+      var parts = [card], yours = (doing.cards = null, all = [], list(log && log.yours)), sent = list(log && log.sent), skipped = list(log && log.skipped);
       yours = yours.filter(function (j) { return !gone[j.id]; });
       if (st.agree === true && !on === false) parts.push(add(el('section', 'au-part au-note'), el('p', '', 'You picked: ' + MODE[r.mode] + '. That needs your OK. Until then it works as before.'), button('submit-btn submit-btn--inline', 'Read and agree', function () { go('agree'); })));
       if (list(log && log.asks).length) parts.push(asking(log.asks)); if (yours.length) parts.push(finish(yours));
@@ -290,7 +290,10 @@
     // the rows of My jobs (assets/apply.js, rows), so an application looks the same everywhere. Without them this page draws its own
     var doing = { node: el('div'), cards: null }, gone_ = { node: el('div'), cards: null };
     function card(state) { return function (j) { return { id: j.id, title: j.title, company: j.company, state: state || j.state, consent: { kind: 'rules' }, need: j.need, secs: j.secs, why: state ? j.say : j.state === 'sent' ? '' : 'Their page showed no answer. Look for an email from them.', at: j.at }; }; }
-    function shared() { if (doing.cards) o.rows(doing.node, null, { items: function () { return doing.cards.map(card('needs you')); }, extra: function (x) { return ['Not interested', function () { drop(x); }]; } }); if (gone_.cards) o.rows(gone_.node, null, { items: function () { return gone_.cards.map(card()); } }); }
+    function shared() {
+      if (doing.cards) { if (doing.h) doing.h.draw(); else doing.h = o.rows(doing.node, null, { items: function () { return (doing.cards || []).map(card('needs you')); }, extra: function (x) { return ['Not interested', function () { drop(x); }]; } }); }
+      if (gone_.cards) { if (gone_.h) gone_.h.draw(); else gone_.h = o.rows(gone_.node, null, { items: function () { return (gone_.cards || []).map(card()); } }); }
+    }
     function finish(yours) {
       var u = el('ul', 'au-jobs'), ready = yours.filter(function (j) { return j.need; }).sort(function (a, b) { return (a.can === 'open') - (b.can === 'open') || (a.secs || 1e6) - (b.secs || 1e6); }), old = yours.filter(function (j) { return !j.need; });
       if (o.rows && !old.length) doing.cards = ready; else ready.forEach(function (j) {
