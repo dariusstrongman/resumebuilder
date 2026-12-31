@@ -133,7 +133,7 @@ globalThis.applyQuestions = (() => {
   }
   // Every option gets a meaning from `read`. The person's own must be there exactly once.
   function pickMeaning(want, options, read, many) {
-    const kinds = options.map((option) => { const text = plainOption(option); return DECLINE.test(text) ? 'decline' : read(text); });
+    const kinds = options.map((option) => { const text = plainOption(option); return DECLINE.test(text) ? 'decline' : /\b(?:but|however)\b/.test(text) ? '' : read(text); });   // "No, but I had one"
     const wants = [want].flat();
     const out = wants.map((each) => kinds.flatMap((kind, i) => kind === each ? [i] : []));
     if (!out.length || out.some((hits) => hits.length !== 1)) return null;
@@ -191,10 +191,11 @@ globalThis.applyQuestions = (() => {
   const BY_STATE = /^(rn|lpn|np|cna|pa|ma|hha|emt|pharmtech|pharmacist|phleb|md|lcsw|lmft|lsw|bcba|rbt|guard|cpa)$/, NO_STATE = 'It does not say for which state.';   // a state gives these licenses, and one from another state may not count
   const RANK = ['none', 'highschool', 'associate', 'bachelor', 'master', 'doctorate'];
   const degreeIn = (text) => /\b(ph ?\.?d|doctorate|doctoral|juris doctor|j ?\.?d|m ?\.?d)\b/.test(text) ? 'doctorate' : /\bmaster'?s?\b|\bmba\b|\bm\.?s\b/.test(text) ? 'master' : /\bbachelor'?s?\b|\bb\.?[as]\b/.test(text) ? 'bachelor' : /\bassociate'?s?\b/.test(text) ? 'associate' : /\bhigh ?school\b|\bged\b/.test(text) ? 'highschool' : /^no (degree|diploma)|^none$|less than (a )?high school|not? (complete|finish)/.test(text) ? 'none' : '';
-  const levelOption = (text) => /\b(some|enrolled|pursuing|progress|currently|certificate|bootcamp|honou?rs|postgraduate|or|equivalent)\b/.test(text.replace(/high ?school( diploma)?,? (or|\/) (a )?(ged|equivalent|higher secondary)|(or|and) equivalent$|ged$/, 'high school')) && !/^no\b/.test(text) ? '' : /business administration|\bmba\b|juris|\bm\.?d\b|medicine/.test(text) ? '' : degreeIn(text);
+  const levelOption = (text) => /\bfrom\b|\bdegree in (?!progress)|\b(?:bachelor|master|associate)'?s? in\b/.test(text) ? '' : /\b(some|enrolled|pursuing|progress|currently|certificate|bootcamp|honou?rs|postgraduate|or|equivalent)\b/.test(text.replace(/high ?school( diploma)?,? (or|\/) (a )?(ged|equivalent|higher secondary)|(or|and) equivalent$|ged$/, 'high school')) && !/^no\b/.test(text) ? '' : /business administration|\bmba\b|juris|\bm\.?d\b|medicine/.test(text) ? '' : degreeIn(text);
   const CLEAR = ['none', 'confidential', 'secret', 'topsecret', 'sci'];
-  const clearIn = (text) => /\bsci\b|poly/.test(text) ? 'sci' : /\btop[- ]secret\b|^ts\b/.test(text) ? 'topsecret' : /\bsecret\b/.test(text) ? 'secret' : /\bconfidential\b/.test(text) ? 'confidential' : /^no\b|^none|not applicable|^n a$|never/.test(text) ? 'none' : '';
+  const clearIn = (text) => /\b(?:interim|former|previous|past|inactive|eligible|pending)\b/.test(text) ? '' : /\bsci\b|poly/.test(text) ? 'sci' : /\btop[- ]secret\b|^ts\b/.test(text) ? 'topsecret' : /\bsecret\b/.test(text) ? 'secret' : /\bconfidential\b/.test(text) ? 'confidential' : /^no\b|^none|not applicable|^n a$|never/.test(text) ? 'none' : '';
   function bucket(text, unit) {   // "3-5 years" -> [3, 5]
+    if (/\b(?:tips?|commissions?|bonus(?:es)?)\b/i.test(text)) return null;   // "$25 plus tips"
     const low = countWords(text.replace(/(\d)k\b/g, '$1000').replace(/[$,]/g, '')).replace(/\bto\b|\band\b|\u2013/g, '-');
     if (unit && !unit.test(low) && !/^[<>\d\s+-]+$|less|more|none|over|under/.test(low)) return null;
     const months = unit && /\bmonths?\b/.test(low);
