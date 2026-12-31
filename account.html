@@ -94,7 +94,7 @@
     })();
     </script>
 <link rel="stylesheet" href="/assets/paper.css?v=20261230pdf">
-<style>.dash--account .account-main,.dash--account #feedView{min-height:100vh}.dash--account .dash-foot a{position:relative}.dash--account .dash-foot a::after{content:"";position:absolute;inset:-12px -8px}@media (max-width:640px){.dash--account .dash-foot nav{row-gap:24px}}
+<style>.dash--account .acc-body{padding-bottom:32px}.dash--account .dash-foot{margin-top:0}.dash--account .dash-foot .dash-wrap{width:min(var(--g-wrap),100% - var(--g-side))}.dash--account #feedView{min-height:calc(100vh - var(--bar) - 180px)}.dash--account .dash-foot a{position:relative}.dash--account .dash-foot a::after{content:"";position:absolute;inset:-12px -8px}@media (max-width:640px){.dash--account .dash-foot nav{row-gap:24px}}
 @media (prefers-reduced-motion:reduce){.dash--account *,.dash--account *::before,.dash--account *::after{transition:none !important;scroll-behavior:auto !important}}</style></head>
 <body class="dash dash--account">
 <!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
@@ -857,7 +857,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     var resumeList = null, making = null;
     function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
     function sayResumes(n) {      // n: how many are on the page. The words before they are known take the same lines
-        document.getElementById('resumesSay').textContent = n ? n + ' saved. Open one, change it, or use it for another job.' : store.loaded ? 'The ones you make show up here.' : 'Open one, change it, or use it for another job.';
+        document.getElementById('resumesSay').textContent = n ? n + (n === 1 ? ' saved. Open it, change it' : ' saved. Open one, change it') + ', or use it for another job.' : store.loaded ? 'The ones you make show up here.' : 'Open one, change it, or use it for another job.';
         document.getElementById('resumesNew').hidden = !n; window.ATSDashTabs.many(store.loaded ? store.rows.length > 7 : null, user.id);      // from eight on the search stands in the title: its room is kept before it comes, on the next visit from the first paint
     }
     function tailorCost() { return planFailed || isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; }
@@ -1023,7 +1023,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     readTexts([lastResume() && lastResume().id]).catch(function() {});
     var applying = null, applyWaits = [], applyOn = !!(window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && canUse && !jobStore.failed), applySoon = applyOn;
     jobsPage = ATSJobsPage.mount({
-        applyOn: applyOn,
+        applyOn: applyOn, noFit: function() { return jobFeed && jobFeed.none ? jobFeed.none() : null; },
         applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
         later: function(tabs, f) { when(tabs).then(f); },
         store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
@@ -1070,7 +1070,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             if (on.autopilot === true) Promise.all([part('script', ATSFile('autopilot-page.js')), document.querySelector('link[rel="stylesheet"][href*="autopilot-page.css"]') ? null : part('link', ATSFile('autopilot-page.css'))]).then(function() {
                 autoTab(true); ATSAutopilotPage.mount({ calls: calls, row: document.createElement('div'), me: user.id, say: say, plan: function() { return planFailed ? null : { kind: isPro ? 'pro' : totalCredits > 0 ? 'pack' : 'free', left: totalCredits, price: priceAt('#proSell') || '$15' }; }, reread: applying.reread,
                     texts: async function() { await readTexts(store.rows.map(function(r) { return r.id; })); return store.rows.map(function(r) { return { name: resumeName(r).main, at: r.created_at, text: words[r.id] || '' }; }); },
-                    jobs: function() { var all = jobFeed && jobFeed.jobs ? jobFeed.jobs() : []; return { all: 0, send: all.filter(function(j) { return j.url && applying.takes(j.url); }) }; },
+                    jobs: function() { var all = jobFeed && jobFeed.jobs ? jobFeed.jobs() : []; return { all: 0, known: all, send: all.filter(function(j) { return j.url && applying.takes(j.url); }) }; },
                     resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
                     applied: function() { return jobStore.jobs().filter(function(j) { return j.stage !== 'saved'; }).slice(0, 1000).map(function(j) { return { url: j.url || '', company: j.company, title: j.title }; }); },

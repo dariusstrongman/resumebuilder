@@ -629,7 +629,7 @@
         if (save) { keep_.append(save); acts.append(keep_); } acts.hidden = !acts.firstChild;
         if (can && !on) {      // what goes along, and their yes, before the press
           var agree = ap.agree && ap.agree({ company: j.company }), mine = el('a', '', 'My answers'); mine.href = '#answers'; bar.agree = agree; add(under, agree, add(el('p', 'jf-small jf-kept'), 'We fill in the form with your resume and ', mine, agree ? '.' : '. You press Send.'));
-        } else if (can) under.append(el('p', 'jf-small', 'You see the new resume first. Then you come back here and press Apply.'));
+        } else if (can) {}
         else if (!p && !past_ && url && !list.pro && o.launched && o.launched()) under.append(add(button('jf-pro', null, o.plan), el('i', '', 'Pro'), 'We fill in and send it for you'));
         if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'We could not check if this job is still open. Their own page says so.')); under.hidden = !under.firstChild; deed.hidden = acts.hidden && under.hidden; if (held && save) save.focus({ preventScroll: true });
       }
@@ -693,6 +693,7 @@
         var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), use = resumeFor(j, d.data); if (!one || !mainOf(one)) { if (one && stepOf(j)) detail(one, open); return; } setMain(one, mainFor(j, d.data, url, use)); if (bar && bar.dataset.now !== nowOf(j, url)) rebar(open); room();
       },
       stale: function () { seen = false; },
+      none: function () { var p = list && list.prefs; return p && p.title && !sumOf(list) ? { title: (p.titles && p.titles[0] && p.titles[0].title) || p.title, place: p.place || '' } : null; },      // no job fits: what they searched, for the job sites
       jobs: function () { return list ? list.jobs.map(function (j) { return { id: j.id, title: j.title, company: j.company, place: where(j), pct: pctOf(j), url: link(j.url) }; }) : []; }
     };
   }

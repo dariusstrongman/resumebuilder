@@ -282,7 +282,7 @@
         var sent = list && list.filter(function(j) { return j.stage !== 'saved'; }).length, talk = list && list.filter(function(j) { return j.stage === 'interview' || j.stage === 'offer' || j.interview_at; }).length;
         $('gotMade').textContent = lifetimeCount; $('gotMadeW').textContent = (lifetimeCount === 1 ? 'resume' : 'resumes') + ' tailored';
         $('gotSentBox').hidden = $('gotTalkBox').hidden = !list; if (!list) return;
-        $('gotSent').textContent = sent; $('gotSentW').textContent = (sent === 1 ? 'application' : 'applications') + ' sent'; $('gotTalk').textContent = talk; $('gotTalkW').textContent = talk === 1 ? 'interview' : 'interviews';
+        $('gotSent').textContent = sent; $('gotSentW').textContent = (sent === 1 ? 'application' : 'applications') + ' in all'; $('gotTalk').textContent = talk; $('gotTalkW').textContent = talk === 1 ? 'interview' : 'interviews';
     }
     document.addEventListener('atshack:up', paintGot); document.addEventListener('atshack:tab', function(e) { if (e.detail === 'plan') paintGot(); });
 
