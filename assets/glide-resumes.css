@@ -111,7 +111,7 @@
 .is-picking .svr-row--line{grid-template-columns:44px 46px minmax(0,1fr) auto 36px}.is-picking .svr-row--line>.svr-foot{grid-column:3/-1}.svr-row--line.is-picked{background:#F2F5FB}
 .svr-bar{position:sticky;bottom:12px;z-index:10;display:flex;align-items:center;gap:8px 20px;margin-top:16px;padding:10px 12px 10px 20px;border-radius:var(--r-lg);background:#fff;box-shadow:var(--g-over)}
 html[data-applying] .svr .svr-bar.svr-bar{bottom:calc(var(--tabs-h,0px) + var(--ap-h,82px) + 12px)}      /* above the line that says what an application needs */
-.svr-bar__n{margin-right:auto;font-weight:600}
+.svr-bar__n{margin-right:auto;font-weight:600;white-space:nowrap}
 
 /* nothing yet, nothing found, did not load */
 .svr-empty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:center;overflow:hidden;min-height:400px;border-radius:var(--r-lg);background:#fff;box-shadow:var(--g-card)}
@@ -151,7 +151,7 @@ html[data-applying] .svr .svr-bar.svr-bar{bottom:calc(var(--tabs-h,0px) + var(--
   .svr-lines{padding:4px 14px 12px}
   .svr-row--line,.is-picking .svr-row--line{grid-template-columns:46px minmax(0,1fr) 36px;column-gap:16px}.is-picking .svr-row--line{grid-template-columns:40px 46px minmax(0,1fr)}.svr-row--line>.svr-side,.is-picking .svr-row--line>.svr-more{display:none}
   .svr-row--line>.svr-who{column-gap:16px}.svr-row--line .svr-used{display:none}
-  .svr-bar{padding-left:16px;gap:8px 14px}
+  .svr-bar{flex-wrap:wrap;padding:10px 10px 10px 14px;gap:8px}.svr .svr-bar .svr-btn{padding:0 11px}
   .svr-empty{grid-template-columns:minmax(0,1fr);min-height:0}.svr-empty>div{padding:28px 20px}.svr-empty:not(.svr-empty--words){background:#fff}
   #resumesView .svr-empty h3,.svr-empty h3{font-size:30px}.svr .svr-empty .svr-btn{width:100%}
   .svr-empty .svr-pic{display:none}
