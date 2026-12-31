@@ -27,7 +27,9 @@
 .jf-glow{position:absolute;left:0;right:0;top:0;height:0;background:var(--jf-pick);box-shadow:inset 3px 0 0 var(--g-blue);pointer-events:none}
 .jf-job:hover{background:#F8F9FB}.dash .jf-job:active{background:var(--jf-pick)}.jf-job[aria-current=true]{background:var(--jf-pick);box-shadow:inset 3px 0 0 var(--g-blue)}.jf-roll.has-glow .jf-job[aria-current=true]{background:none;box-shadow:none}.dash .jf-job:focus-visible{outline-offset:-3px}
 /* what is on its way (LATE in job-feed.js): the old rows and the old job stay as they are, and get lighter only when it takes long */
-.jf-roll .jf-job,.jf-one>*{transition:opacity .18s}.jf-body.is-late .jf-roll .jf-job,.jf-one.is-late>*{opacity:.55}
+/* the strength belongs to the list and to the card, not to the rows, so what takes their place goes on from the same strength in every frame */
+@property --jf-late{syntax:'<number>';inherits:true;initial-value:1}
+.jf-body,.jf-one{--jf-late:1;transition:--jf-late .18s}.jf-body.is-late,.jf-one.is-late{--jf-late:.55;transition:--jf-late .4s linear}.jf-roll .jf-job,.jf-one>*{opacity:var(--jf-late)}
 .jf-tile{background:linear-gradient(#fff,#F3F5F8);box-shadow:0 0 0 1px #10182814,0 1px 2px #1018280d;color:#3A4661}.jf-job .jf-tile{width:38px;height:38px;border-radius:8px;font-size:15px;font-weight:700}
 .jf-job__w{flex:1;min-width:0}.jf-job__w>*{display:block;overflow-wrap:anywhere}.jf-job b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
 .jf-new{display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:var(--g-blue);vertical-align:2px}
@@ -43,7 +45,7 @@
 .jf-few{padding:18px 14px}.jf-card.jf-few{flex:none;padding:18px 20px}.jf-few p{margin:2px 0 12px;color:var(--g-soft)}.jf-few>b+.g-btn{display:flex;margin-top:12px}
 /* one job */
 .jf-one{padding:0 34px 30px;min-width:0}
-.jf-t{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:18px;min-height:92px;margin:0 -34px;padding:16px 34px 14px;border-radius:var(--r-lg) var(--r-lg) 0 0;background:#fff;transition:box-shadow .15s,opacity .18s}.jf-one.is-down>.jf-t{box-shadow:0 1px 0 var(--g-line),0 8px 16px -14px #10182840}.jf-t__w{flex:1;min-width:0}.jf-one .jf-tile{width:60px;height:60px;border-radius:8px;font-size:23px;font-weight:700}
+.jf-t{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:18px;min-height:92px;margin:0 -34px;padding:16px 34px 14px;border-radius:var(--r-lg) var(--r-lg) 0 0;background:#fff;transition:box-shadow .15s}.jf-one.is-down>.jf-t{box-shadow:0 1px 0 var(--g-line),0 8px 16px -14px #10182840}.jf-t__w{flex:1;min-width:0}.jf-one .jf-tile{width:60px;height:60px;border-radius:8px;font-size:23px;font-weight:700}
 .dash .jf-one h2{margin:0;font:640 22px/1.35 var(--f-disp);letter-spacing:-.02em;overflow-wrap:anywhere;outline:none}
 .dash .jf-one h2.jf-long{font-size:18px}
 .jf-sub{margin:0;color:var(--g-soft);overflow-wrap:anywhere}
@@ -117,7 +119,7 @@
 @media (min-width:901px) and (max-width:1180px){.jf-grid{grid-template-columns:320px minmax(0,1fr)}.jf-up{min-height:180px}.jf-up.is-fit{min-height:120px}.jf-one>.jf-b--up{height:180px}.jf-one>.jf-b--up.is-fit{height:120px}}
 @media (max-width:900px){
   .jf-grid{grid-template-columns:minmax(0,1fr)}.jf-grid:not(.is-one) .jf-one,.jf-grid.is-one .jf-side,.is-job>.jf-head{display:none}
-  .jf-head{display:grid;grid-template-columns:minmax(0,1fr) auto}.jf-title{display:contents}.jf-head>*{grid-column:1/-1}.jf-title>h1{grid-column:1}.jf-title>:not(h1){grid-column:1/-1;margin:1px 0 0}.jf-head .jf-look{min-height:35px}.jf-head :is(.jf-change,.jf-b--btn){grid-row:1;grid-column:2;margin-block:-7px;padding:0 14px}
+  .jf-head{display:grid;grid-template-columns:minmax(0,1fr) auto}.jf-title{display:contents}.jf-head>*{grid-column:1/-1}.jf-title>h1{grid-column:1}.jf-title>:not(h1){grid-column:1/-1;margin:1px 0 0}.jf-head .jf-look{min-height:66px}.jf-head :is(.jf-change,.jf-b--btn){grid-row:1;grid-column:2;margin-block:-7px;padding:0 14px}
   .jf-one{padding:22px 18px}.jf-t{position:static;display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;min-height:74px;margin:0 0 18px;padding:0}.jf-score .jf-ring,.jf-t>i.jf-ring.jf-b{width:46px;height:46px}.jf-t>.jf-b--main{display:none}.jf-bar{margin-top:0}
   .is-job{padding-bottom:var(--jf-dock,96px)}.jf-grid.is-one{gap:14px}.jf-top{position:sticky;top:var(--bar);z-index:5;margin:-8px -4px 0;padding:0 4px;background:var(--paper)}
   .jf-up{grid-template-columns:minmax(0,1fr);align-content:start;min-height:0;padding:14px}.jf-up.is-fit{min-height:0}.jf-up.is-go{align-content:center;min-height:0}.jf-up__s{padding:12px 0 0;border:0;border-top:1px solid #D5E0F3}.jf-up.is-go .g-btn{width:100%}.jf-one>.jf-b--up{height:256px}.jf-one>.jf-b--up.is-fit{height:180px}

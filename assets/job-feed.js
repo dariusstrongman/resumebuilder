@@ -141,9 +141,9 @@
       if (of !== era || !mineStill()) return false; var s = JSON.stringify([r.prefs, r.pro, r.free, r.resumes, r.loaded_at]); if (s !== sign) { if (Object.keys(shelf).length) drop(); sign = s; } r.at = Date.now(); shelf[JSON.stringify([r.sorted, r.asked, r.kind])] = r; return true;
     }
     function onPage() { return !!G && G.isConnected; }
-    function fade(x, still) { return setTimeout(function () { if (still()) x.classList.add('is-late'); }, LATE); }
-    function wake(x) { if (!x.classList.contains('is-late')) return; void x.offsetWidth; x.classList.remove('is-late'); }      // what just came starts as light as what it replaces, and comes up from there
-    function free() { body.removeAttribute('aria-busy'); wake(body); }
+    function fade(x, still) { return setTimeout(function go() { if (document.documentElement.hasAttribute('data-again')) return setTimeout(go, LATE); if (still()) x.classList.add('is-late'); }, LATE); }      // data-again: right after a refresh nothing glides (assets/so-attrib.js), it would snap
+    function wake(x) { x.classList.remove('is-late'); }      // what just came is as light as what it replaces, and comes up from there (--jf-late in job-feed.css)
+    function free() { body.removeAttribute('aria-busy'); body.inert = false; wake(body); }
     // a press on All, Near you, Remote, a kind of work or an order
     function turnTo() {
       if (!mineStill()) drop(); var had = onPage() && jobsOf === cv && shelf[keyOf()]; if (!had) return load(true); turn++; clearTimeout(checkT);
@@ -193,8 +193,8 @@
     // how much room the buttons of the search took the last time on a screen this wide: the line that stands there while the list loads takes the same
     var ROOM = 'atsJobHead'; function roomFor() { try { var x = (root.localStorage.getItem(ROOM) || '').split(' '), p = head.querySelector('.jf-look'); if (p && +x[0] === root.innerWidth && +x[1] > 20 && +x[1] < 300) p.style.minHeight = +x[1] + 'px'; } catch (e) {} }
     function roomIs() { var x = head.querySelector('.jf-chips'); if (x && x.offsetHeight) try { root.localStorage.setItem(ROOM, root.innerWidth + ' ' + (x.offsetHeight + (phone() ? -2 : 0))); } catch (e) {} }
-    async function load(calm) {      // calm: only the order changes, so everything stays on the page until the new list is here
-      var mine = ++turn; seen = true; behind = false; body.setAttribute('aria-busy', 'true'); calm = calm === true && !!list && onPage(); var of = era, now_ = cv, into = calm && jobsOf === cv ? jobs : {}, dim = calm && fade(body, function () { return mine === turn && body.hasAttribute('aria-busy'); });
+    async function load(calm, other) {      // calm: everything stays on the page until the new list is here. other: it is for another search, so there is nothing to press in the old one meanwhile
+      var mine = ++turn; seen = true; behind = false; body.setAttribute('aria-busy', 'true'); calm = calm === true && !!list && onPage(); var of = era, now_ = cv, into = calm && !other && jobsOf === cv ? jobs : {}, dim = calm && fade(body, function () { var on = mine === turn && body.hasAttribute('aria-busy'), h = on && other && head.querySelector('h1'); if (h) h.textContent = 'Looking for jobs'; return on; }); body.inert = kept_ || !!(calm && other);
       if (!calm && !kept_) single(false); if (!calm && !kept_) head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), el('p', 'jf-look', 'Looking for jobs that fit')), el('i', 'jf-b jf-b--btn')); if (!calm && !kept_) fill(bones());
       if (!calm && !kept_) roomFor();
       var late = setTimeout(function () { if (!calm && !kept_ && mine === turn && head.querySelector('.jf-title p')) { head.querySelector('.jf-title p').textContent = 'Still looking. This can take some seconds.'; live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; } }, 2500);      // one line on the page, so nothing under it moves
@@ -207,10 +207,10 @@
         }
         if (r.need === 'search') { list = null; o.on(true, 0); form(r.start || {}); return; }
         r.sorted = sort; r.asked = side; r.kind = type = kindOf(r);
-        var next_ = !calm || phone() || !r.jobs.length ? 0 : !has(r, open) ? (list.asked !== side || list.kind !== type) && r.jobs[0].id : into !== jobs && open; if (next_) { await Promise.race([fetchJob(next_, into), new Promise(function (y) { setTimeout(y, LATE); })]); if (mine !== turn) return; }      // the first job of this side comes with its list when it is quick
-        var turned = calm && (list.asked !== side || list.kind !== type); list = r; editing = false; newJobs(into, now_); put_by(r, of); if (!calm && open && !has(r, open)) { await bring(open); if (mine !== turn) return; if (!jobOf(open)) lostJob(open); } o.on(true, sumOf(r)); draw(calm, turned); ahead();
+        var next_ = !calm || phone() || !r.jobs.length ? 0 : !has(r, open) ? (other || list.asked !== side || list.kind !== type) && r.jobs[0].id : into !== jobs && open; if (next_) { await Promise.race([fetchJob(next_, into), new Promise(function (y) { setTimeout(y, LATE); })]); if (mine !== turn) return; }      // the first job of this side comes with its list when it is quick
+        var turned = calm && (other || list.asked !== side || list.kind !== type); list = r; editing = false; newJobs(into, now_); put_by(r, of); if (!calm && open && !has(r, open)) { await bring(open); if (mine !== turn) return; if (!jobOf(open)) lostJob(open); } o.on(true, sumOf(r)); draw(calm, turned); ahead();
       } catch (e) {
-        if (mine !== turn) return; if (!calm || e.why === 'off' || e.why === 'sign-in') return broken(e);
+        if (mine !== turn) return; if (!calm || other || e.why === 'off' || e.why === 'sign-in') return broken(e);
         asIt(); draw(true); o.say(e.why === 'often' ? 'That was a lot of searches in a short time. Wait half a minute, then try again.' : 'The list did not change. Try again in a minute.');
       }
       finally { clearTimeout(late); clearTimeout(dim); if (kept_ && mine === turn) kept_ = head.inert = body.inert = false; root.ATSJobFeed.live = true; if (mine === turn) { free(); if (behind) renew(); } }
@@ -283,13 +283,13 @@
       open: function () { editing = true; if (list && body.hasAttribute('aria-busy')) { turn++; free(); asIt(); } single(false); Promise.resolve().then(split); },      // a list still on its way may not close this form
       cancel: function () { editing = false; draw(!!host.querySelector('.jf-side')); if (behind) renew(); var c = head.querySelector('.jf-change'); if (c) c.focus(); },
       close: function () { editing = false; if (behind) renew(); var c = head.querySelector('.jf-change'); if (c) c.focus({ preventScroll: true }); },      // the list is still there: it need not be drawn again
-      saved: function () { drop(); open = 0; editing = false; type = null; live.textContent = 'Saved.'; load(); },
+      saved: function () { drop(); open = 0; editing = false; type = null; live.textContent = 'Saved.'; load(true, true); },
       cleared: function () { drop(); open = 0; editing = false; list = null; type = null; return load(); },
       again: function () { editing = false; load(); } });
     function form(p) { search.form(p); }
     async function widen(change) {      // one press on "50 miles" or "remote too"
       body.setAttribute('aria-busy', 'true');
-      try { await ask({ action: 'save', prefs: Object.assign({}, list.prefs, change) }); drop(); open = 0; type = null; load(); } catch (e) { body.removeAttribute('aria-busy'); o.say('Your search was not changed. Try again in a minute.'); }
+      try { await ask({ action: 'save', prefs: Object.assign({}, list.prefs, change) }); drop(); open = 0; type = null; load(true, true); } catch (e) { body.removeAttribute('aria-busy'); o.say('Your search was not changed. Try again in a minute.'); }
     }
     function wider(p, cls) { var to = p.miles < 25 ? 25 : p.miles < 50 ? 50 : 100; return p.remote === 'only' || !p.place || p.miles >= 100 ? null : button(cls, 'Look within ' + to + ' miles', function () { widen({ miles: to }); }); }
 
@@ -389,10 +389,10 @@
     }
     var drawnAs = '', drawnFor = null;      // the order and the list that are on the page
     function draw(calm, turned) {
-      if (!list || editing) return; var from = phone() && !!body.querySelector('.jf-grid'), roll_ = roller(), in_ = calm === true && onPage() && (!phone() || !open && !G.classList.contains('is-one')), down = !roll_ || calm !== true || list.sorted !== drawnAs ? 0 : turned ? Math.min(roll_.scrollTop, (roll_.querySelector('.jf-ways') || {}).offsetHeight || 0) : roll_.scrollTop, first = calm === true && list.sorted !== drawnAs ? phone() ? Math.ceil((root.scrollY + root.innerHeight) / 72) + 2 : 14 : 0; drawnAs = list.sorted; drawnFor = list; single(false);
+      if (!list || editing) return; var roll_ = roller(), in_ = calm === true && onPage() && (!phone() || !open && !G.classList.contains('is-one')), down = !roll_ || calm !== true || list.sorted !== drawnAs ? 0 : turned ? Math.min(roll_.scrollTop, (roll_.querySelector('.jf-ways') || {}).offsetHeight || 0) : roll_.scrollTop, first = calm === true && list.sorted !== drawnAs ? phone() ? Math.ceil((root.scrollY + root.innerHeight) / 72) + 2 : 14 : 0; drawnAs = list.sorted; drawnFor = list; single(false);
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title'), two = sides(l), at = sideOf(l), some = kinds(l), kind = kindOf(l), mine = some && kind !== null ? some.filter(function (x) { return x.key === kind; })[0] : null;
       add(wrap, add(el('h1', '', l.total ? many(l.total, at === 'remote' ? 'remote job' : 'job') : 'No jobs fit yet'), l.total ? el('span', '', at === 'near' ? ' near you' : ' for you') : null), chips(p));
-      var put_ = function () { head.replaceChildren(wrap, change()); }; if (in_ && headed(wrap)); else if (phone() && head.querySelector('.jf-look') && root.ATSGlide) root.ATSGlide.height(head, put_); else put_(); oneLine();      // the first visit on a phone: we did not know how many rows the search takes
+      var put_ = function () { head.replaceChildren(wrap, change()); }; if (!(in_ && headed(wrap))) put_(); oneLine();
       if (l.note) head.append(el('p', 'jf-note' + (at === 'all' ? '' : ' is-off'), l.note)); var offer = offers(l.offer); if (offer && shown.length) head.append(offer);      // the note is about All; on the other sides its room stays, so the cards keep their place
       if (!shown.length && !l.loaded_at) { head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), chips(p)), change()); fill(box('The job list is being filled', 'Your search is saved. Look again in an hour.', [button(NAVY, 'Look again', function () { load(); })])); return; }
       if (!shown.length && !l.pro && l.total > 0 && (!two || at === 'all') && !mine) {      // free: today's jobs are used up, by applying to them
@@ -403,7 +403,8 @@
       }
       function nobody() { return el('p', 'jf-count', l.pro ? (mine ? 'Press All kinds to see your jobs.' : 'Press All to see your jobs.') : (mine ? 'Press All kinds to see your free jobs of today.' : 'Press All to see your free jobs of today.')); }
       var here_ = !!open && (has(l, open) || !turned && (!!jobOf(open) || open === none_)), stay = calm === true && !turned && !phone() && !!open; if (!stay && !here_) open = phone() || !shown.length ? 0 : shown[0].id;
-      var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), col = el('div', 'jf-side'), box__ = el('div', 'g-card jf-card jf-list'), card = el('div', 'jf-roll'), one = el('section', 'g-card jf-card jf-one'); one.setAttribute('aria-label', 'The job you picked'); one.addEventListener('scroll', function () { one.classList.toggle('is-down', one.scrollTop > 6); }, { passive: true }); single(phone() && !!open);      // a phone shows the job alone, from its top
+      var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), col = el('div', 'jf-side'), box__ = el('div', 'g-card jf-card jf-list'), card = el('div', 'jf-roll'), kept1 = kept_ && !!open && body.querySelector('.jf-one[data-full]'), one = kept1 || el('section', 'g-card jf-card jf-one'); if (kept1) { one.classList.remove('is-late', 'is-down'); one.dataset.kept = ''; }      // after a refresh the job that was on the screen stays until it is here again
+      one.setAttribute('aria-label', 'The job you picked'); one.addEventListener('scroll', function () { one.classList.toggle('is-down', one.scrollTop > 6); }, { passive: true }); single(phone() && !!open);      // a phone shows the job alone, from its top
       if (!l.resumes.length) { var a = el('a', 'g-btn', 'Add my resume'); a.href = '/tailor/'; a.className = NAVY; col.append(add(el('div', 'g-card jf-card jf-few'), el('b', '', 'No saved resume yet'), el('p', '', 'Save one and every job here shows what you already have for it.'), a)); }
       var ways = el('div', 'jf-ways'); if (l.resumes.length) box__.append(sorter(l)); card.addEventListener('scroll', lineSoon, { passive: true });
       if (some) ways.append(choice('jf-types', 'Kind of work', [[null, 'All kinds', sumOf(l)]].concat(some.map(function (x) { return [x.key, x.title, x.counts && x.counts[at]]; })), kind, function (v) { type = v; }));
@@ -423,22 +424,21 @@
         if (!open) { onJob = 0; if (!phone()) { ready(one); one.removeAttribute('data-id'); one.dataset.full = 'none'; one.replaceChildren(nobody()); } } else if (+one.dataset.id === open && (jobs[open] || {}).data && one.of === jobs[open].data) ready(one); else { var same_ = +one.dataset.id === open; if (detail(one, open, true) !== 'later' && !same_) one.scrollTop = 0; }
         line(); glow(); return;
       }
-      add(g, col, one); if (!shown.length) one.append(nobody()); turnPage(g, from && onJob !== open); G = g; if (!open) onJob = 0; if (open) detail(one, open, true); if (down) card.scrollTop = down; if (!down && open && !phone()) inSight(card.querySelector('.jf-job[aria-current=true]')); line(); glow(); if (!calm) root.requestAnimationFrame(roomIs);
+      add(g, col, one); if (!shown.length) one.append(nobody()); fill(g); G = g; if (!open) onJob = 0; if (open) detail(one, open, true); if (down) card.scrollTop = down; if (!down && open && !phone()) inSight(card.querySelector('.jf-job[aria-current=true]')); line(); glow(); if (!calm) root.requestAnimationFrame(roomIs);
     }
 
-    // ================================================================ what moves: a press answers at once, nothing slides in. What came later than the press comes up softly, and so does a page of the phone
+    // ================================================================ what moves: a press answers at once, nothing slides in. What was there or is known is there at full strength, also a page of the phone; only what takes the place of grey bars comes up softly
     var calm_ = root.matchMedia('(prefers-reduced-motion:reduce)'), onJob = 0, openAt = 0, partAt = 0; function age(t) { return Math.min(9, (Date.now() - t) / 1000) + 's'; }      // openAt: this job was opened. partAt: its details came
     function glow() {      // the light behind the chosen row: one element that slides
       var card = roller(), row = card && card.querySelector('.jf-job[aria-current=true]'), g = card && card.querySelector('.jf-glow'); if (!card || !card.getClientRects().length) return; if (!row) { if (g) g.remove(); card.classList.remove('has-glow'); return; }
       var first = !g; if (first) { g = el('i', 'jf-glow'); g.setAttribute('aria-hidden', 'true'); g.style.transition = 'none'; card.prepend(g); } g.style.transform = 'translateY(' + row.offsetTop + 'px)'; g.style.height = row.offsetHeight + 'px'; card.classList.add('has-glow'); if (first) root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { g.style.transition = ''; }); });
     }
-    function softly(x) { if (x && x.animate && !calm_.matches) x.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 140, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+    var SOFT = 200, softAt = 0; function softly(x, at) { if (x && x.animate && !calm_.matches) x.animate([{ opacity: .35 }, { opacity: 1 }], { duration: SOFT, easing: 'ease-out' }).currentTime = at || 0; }      // only what takes the place of grey bars. at: drawn again on the way, it goes on from there
     // a phone, from the list to a job and back: the list stays on the page and is only put aside
     function swapPage() {
       var g = body.querySelector('.jf-grid'), one = g && g.querySelector('.jf-one'); if (!one || drawnFor !== list || !g.querySelector('.jf-side')) return draw(); g.classList.toggle('is-one', !!open); single(!!open);
-      if (open) detail(one, open, true); else { onJob = 0; one.replaceChildren(); one.removeAttribute('aria-busy'); one.removeAttribute('data-id'); delete one.dataset.full; wayBack(one, true); marks(); } softly(open ? one : g.querySelector('.jf-side'));
+      if (open) detail(one, open, true); else { onJob = 0; one.replaceChildren(); one.removeAttribute('aria-busy'); one.removeAttribute('data-id'); delete one.dataset.full; wayBack(one, true); marks(); }
     }
-    function turnPage(g, comes) { fill(g); if (comes && phone()) softly(g.querySelector(g.classList.contains('is-one') ? '.jf-one' : '.jf-side')); }      // only what is not fixed: the bar of the main button stays where it is
     if (root.ResizeObserver) new root.ResizeObserver(function () { root.requestAnimationFrame(function () { glow(); line(); }); }).observe(body);
 
     // ================================================================ one job
@@ -470,11 +470,12 @@
     function detail(one, id, fresh, later) {      // later: their server answer is not asked for yet. Gives 'later' when the job before stays for now
       var j = jobOf(id); if (!j) return id === none_ ? didNot(one, id) : undefined; var d = jobs[id], r = d && d.data, h = el('h2', j.title.length > 60 ? 'jf-long' : '', j.title), use = r && resumeFor(j, r), m = use ? r.matches.filter(function (x) { return x.resume === use; })[0] : null, place = where(j); h.tabIndex = -1; if (fresh && onJob === id && Date.now() - openAt > 50) fresh = false;      // the same job drawn again (the list changed behind it): nothing moves, and the circle goes on where it was
       if (fresh) { onJob = id; lag = null; clearTimeout(lagT); openAt = Date.now(); }
-      if (!r && !(d && d.failed) && !phone() && one.dataset.full) return linger(one, id, later);
+      if (!r && !(d && d.failed) && (!phone() || 'kept' in one.dataset) && one.dataset.full) { if (phone()) wayBack(one); return linger(one, id, later); }
+      if (r && 'kept' in one.dataset && r.job.state !== 'closed' && mainFor(j, r, link(r.job.url), use).wait) return linger(one, id, true);      // after a refresh: its main button is not known yet, so the picture of it stays (paint comes when it is)
       var stood = one.inert, came = !fresh && !stood && one.hasAttribute('aria-busy') && !!r, at_top = stood && one.dataset.id !== String(id) ? 0 : one.scrollTop, bone = came && one.querySelector('.jf-b--up'), room_ = bone ? bone.offsetHeight : 0;
-      one.dataset.id = id; one.of = r; one.replaceChildren(); if (r || d && d.failed) one.dataset.full = id; else delete one.dataset.full; if (stood) root.queueMicrotask(function () { ready(one); }); wayBack(one); if (fresh || came || stood) partAt = Date.now(); one.style.setProperty('--jf-age', age(partAt));
+      one.dataset.id = id; one.of = r; delete one.dataset.kept; one.replaceChildren(); if (r || d && d.failed) one.dataset.full = id; else delete one.dataset.full; if (stood) root.queueMicrotask(function () { ready(one); }); wayBack(one); if (fresh || came || stood) partAt = Date.now(); one.style.setProperty('--jf-age', age(partAt));
       var main = d && d.failed || r && r.job.state === 'closed' && !stepOf(j) ? null : mainNode(); one.append(add(el('div', 'jf-t'), tile(j.company), add(el('div', 'jf-t__w'), h, el('p', 'jf-sub', [j.company, place].filter(Boolean).join(', '))), ring(m || j, true), main));
-      function put(x) { if (!x) return; one.append(x); if (came && !/jf-facts/.test(x.className)) softly(x); }      // the facts were there already
+      function put(x) { if (!x) return; one.append(x); if (came && !/jf-facts/.test(x.className)) { softAt = Date.now(); softly(x); } }      // the facts were there already
       if (d && d.failed) {
         one.removeAttribute('aria-busy'); var out_of = FAILED[d.failed], in_ = d.failed === 'sign-in';
         put(add(el('div', 'jf-part'), el('p', '', out_of || (in_ ? 'You were signed out. Sign in again to see this job.' : offline() ? 'You are offline. Connect to the internet, then try again.' : 'This job did not load.')), out_of ? null : in_ ? signIn('#feed/' + id) : button('g-btn', 'Try again', function () { delete jobs[id]; detail(one, id); }))); return;
@@ -711,7 +712,7 @@
     // the part under the facts again, when something about it changed. The rest of the job stays where it is
     function rebar(id) {
       var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[id], j = open === id && d && d.data && jobOf(id); if (!bar || !j) return; var deed = one.querySelector('.jf-deed'), held = document.activeElement, sw = held && held.type === 'checkbox' && bar.contains(held), in_ = bar.contains(held), low_in = deed && deed.contains(held), agreed = low_in && held.type === 'checkbox', tall = bar.offsetHeight, y = one.scrollTop;
-      var next = actions(j, d.data, link(d.data.job.url), resumeFor(j, d.data)); next.style.setProperty('--jf-age', age(partAt)); bar.replaceWith(next); if (deed) deed.replaceWith(next.deed); hold(next, tall, bar); one.scrollTop = y;
+      var next = actions(j, d.data, link(d.data.job.url), resumeFor(j, d.data)); next.style.setProperty('--jf-age', age(partAt)); bar.replaceWith(next); if (deed) deed.replaceWith(next.deed); var on_ = Date.now() - softAt; if (on_ < SOFT) { softly(next, on_); softly(next.deed, on_); } hold(next, tall, bar); one.scrollTop = y;
       var f = sw && next.querySelector('.jf-switch input') || in_ && next.querySelector('button, a') || agreed && next.deed.querySelector('input') || low_in && next.deed.querySelector('.jf-keep button, .jf-keep a, button, a'); if (in_ || low_in) (f || mainOf(one).b).focus({ preventScroll: true });
     }
     // nothing under it moves while they look: where the strip says something else now (the offer, then the application) it keeps the height it had, and only grows when it has to
@@ -763,7 +764,7 @@
       back: function (id) { id = +id; var at = id; for (var hop = 0; at && at !== open && instead[at] !== undefined && hop < 50; hop++) at = instead[at]; if (id && at === open) { wish = { id: id, at: open }; if (id !== open && list && has(list, id)) { behind = true; renew(); } } },      // Undo: that job is about to come back
       paint: function () {
         if (!list || editing) return; marks(); var d = open && jobs[open], url = d && d.data && link(d.data.job.url), j = open && jobOf(open); if (url === false || !d || !d.data || !j) return;
-        var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), use = resumeFor(j, d.data); if (!one || !mainOf(one)) { if (one && stepOf(j)) detail(one, open); return; } setMain(one, mainFor(j, d.data, url, use)); if (bar && bar.dataset.now !== nowOf(j, url)) rebar(open); room();
+        var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), use = resumeFor(j, d.data); if (one && one.inert && 'kept' in one.dataset) return void detail(one, open); if (!one || !mainOf(one)) { if (one && stepOf(j)) detail(one, open); return; } setMain(one, mainFor(j, d.data, url, use)); if (bar && bar.dataset.now !== nowOf(j, url)) rebar(open); room();
       },
       stale: function () { cv++; drop(); if (list && onPage() || !list && body.hasAttribute('aria-busy')) behind = true; else seen = false; },      // the old list stays until the new one is here
       none: function () { var p = list && list.prefs; return p && p.title && !sumOf(list) ? { title: (p.titles && p.titles[0] && p.titles[0].title) || p.title, place: p.place || '' } : null; },      // no job fits: what they searched, for the job sites
