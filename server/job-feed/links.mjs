@@ -3,7 +3,7 @@
 // and it holds schema.org JobPosting data. One request to each, never a second try, never a way around a "no". Sites that forbid it are not asked at all.
 // What comes back is a stranger's text: it goes into the person's own box as plain text, for them to read, exactly as if they had pasted it.
 import { away, mayRead } from './away.mjs';
-import { GONE, feed, outside } from '../../supabase/functions/_shared/job-feed/open.mjs';
+import { feed, outside } from '../../supabase/functions/_shared/job-feed/open.mjs';
 
 export const NEVER = /(^|\.)((linkedin|indeed|ziprecruiter|glassdoor)\.[a-z.]+|lnkd\.in|indeedhi\.re|indeedjobs\.com)$/i, MOST = 19000;
 const lower = (s) => s.replace(/[A-Z]+/g, (c) => c.toLowerCase());      // letters of other alphabets can grow when they are made small, and every position after them would be wrong
@@ -20,7 +20,7 @@ const ALONE = /^(br|hr|img|input|meta|link|wbr|source|area|col|embed|track)$/, S
 /** Is this opening tag one that a browser does not show? */
 function unshown(tag) {
   if (!/hidden|style/i.test(tag)) return false; const css = /\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i.exec(tag)?.[1] || '';
-  return /\shidden(?=[\s=>\/]|$)/i.test(tag.replace(/"[^"]*"|'[^']*'/g, '""')) || /(^|[;"'\s])(display\s*:\s*none|visibility\s*:\s*(hidden|collapse)|opacity\s*:\s*0*\.?0+(?![.\d])|font-size\s*:\s*0*\.?0+(?![.\d]))/i.test(plain(css).replace(/\/\*.*?\*\//g, ''));
+  return /\shidden(?=[\s=>\/]|$)/i.test(tag.replace(/"[^"]*"|'[^']*'/g, '""')) || /(^|[;"'\s])(display\s*:\s*none|visibility\s*:\s*(hidden|collapse)|opacity\s*:\s*[0.]+(?![.\d])|font-size\s*:\s*[0.]+(?![.\d]))/i.test(plain(css).replace(/\/\*.*?(\*\/|$)/gs, ''));
 }
 /** Where the element that opened before `at` ends: its own closing tag, those of the same name inside it counted. One walk, never back */
 function past(low, name, at) {
@@ -111,9 +111,37 @@ export function postings(page) {
   }
   return found;
 }
-const OVER = /(no longer (accept|accepts|accepting|taking|takes|receiving|considering)\b|(stopped|not|isn['\u2019]t|aren['\u2019]t) (currently |now )?accepting (any |new |any new |more )?(applications|applicants|candidates|resumes)|applications? (for this (job|position|role|posting) )?(are|is|have|has) (now |been |now been )?closed|(job|position|posting|vacancy|role|opening) (is |has |has been |is now )?(closed|expired|filled)( |[.!]|$))/im;
-/** Does the page itself say that it is over? Its posting's own words are left out: "until the position is filled" is no sign. */
-function saysClosed(page, text) { const own = new Set(text.split('\n')), seen = words(page).split('\n').filter((l) => l && !own.has(l)).join('\n').slice(0, 60000); return GONE.test(seen) || OVER.test(seen); }
+// ---- does the page itself say that it is over? Only a whole sentence that says so and nothing else counts: "until the position is filled", "if this job is closed",
+// "not accepting resumes from agencies" use the same words about another time, way or job. Not clear means open: a person sees that for themselves, a wrong "closed" loses them the job
+const JOBS = '(?:job|position|posting|vacancy|role|opening|requisition|opportunity|listing|advert|advertisement|ad|recruitment|competition)s?', JOB = `(?:(?:this|the|that|our) )?(?:(?:job|career|employment|vacant) )?${JOBS}(?: (?:you (?:are|were) (?:looking for|trying to (?:view|access|reach|open)|interested in|viewing)|you (?:requested|selected|followed)))?`;
+const NOW = '(?: (?:now|already|currently|since|recently|unfortunately))?', TAKES = '(?:any )?(?:(?:new|more|further|additional|online|other) )*(?:applications?|applicants?|candidates?|submissions?|resumes?)', FOR = `(?: (?:for|to) (?:this|the) (?:(?:job|career) )?${JOBS})?`, SHUT = '(?:closed|filled|expired|ended|inactive|unavailable|removed|withdrawn|cancell?ed|deactivated|archived|unpublished|taken down|taken offline)';
+const END = `(?: (?:to|for) (?:new |all |further )?(?:applications?|applicants?|candidates?))?(?: (?:at this time|at the moment|right now|now|any ?more|any longer|already))?(?:(?:,| and| but|;| -) .*)?`;
+const OVER = new RegExp('^(?:' + [
+  `${JOB} (?:is|are|has|have|was)${NOW}(?: been)?${NOW} ${SHUT}${END}`,
+  `${JOB} (?:is|are|has|have)${NOW}(?: been)? no longer (?:available|active|open|live|online|posted|advertised|vacant|being advertised|on offer|valid)${END}`,
+  `${JOB} (?:no longer exists?|does not exist|is not active)(?: any ?more)?`,
+  `${JOBS} (?:closed|filled|expired|no longer available)`,
+  `(?:(?:we|the (?:company|employer|hiring team)|this (?:company|employer)|${JOB})(?: is| are| has| have|\\'re)? ?)?${NOW} ?(?:(?:is |are )?no longer(?: currently)? (?:accept(?:ing|s)?|tak(?:ing|es?)|receiv(?:ing|es?)|consider(?:ing|s)?|open to)|(?:is |are |has |have )?stopped (?:accepting|taking)|(?:is|are) not (?:(?:currently|presently|now) )?(?:accepting|taking))${NOW} ${TAKES}${FOR}${END}`,
+  `applications?${FOR}(?: (?:is|are|has|have))?${NOW}(?: been)?${NOW} closed${FOR}${END}`, `applications?${FOR} (?:is|are) (?:no longer|not)(?: currently)?(?: being)? (?:accepted|taken|considered|possible|open)${FOR}${END}`,
+  `(?:the |this )?(?:application|recruitment|hiring|submission)s? (?:window|period|process|deadline|phase)${FOR} (?:is|has|was)${NOW}(?: been)?${NOW} (?:closed|passed|ended|expired|over)${END}`, `(?:the )?(?:closing date|deadline)(?: for applications| to apply)?${FOR} has${NOW} passed${END}`,
+  `(?:hiring|recruiting|recruitment)${FOR} (?:is|has)${NOW}(?: been)? (?:closed|ended|finished|completed?)${END}`, `(?:job |posting |position |application |requisition )?status ?:? ?(?:closed|filled|expired|inactive|no longer accepting applications)`
+].join('|') + ')$', 'i');
+// for a page without a posting: also the sentences of a page that is not there
+const LOST = new RegExp(`^(?:(?:error )?404(?: error)?[ :-]*)?(?:(?:the |this )?(?:requested )?(?:page|${JOB})(?: you (?:requested|are looking for|were looking for))? (?:was |is |could |can )?(?:not|n\\'t|cannot)(?: be)? found|we (?:can(?:\\'t|not| not)|could(?:n\\'t| not)) find (?:that|this|the) (?:job|page|posting|position)(?: you (?:are|were) looking for| you requested)?)$`, 'i');
+const ELSE = /\b(until|till|once|when|whenever|if|unless|after|before|alerts?|not (yet )?closed)\b/i, POLITE = /^(?:(?:oops|sorry|unfortunately|(?:please )?note|notice|important|update|attention|we are sorry|we're sorry|we apologi[sz]e|thank you for your interest)[,:!. -]*(?:but |that )*)+/i, OTHERS = /^(?:.{0,24}\b)?(?:similar|related|recommended|other|more|recently viewed|nearby|suggested)\b.{0,24}\b(?:jobs?|positions?|openings?|roles?|opportunities|vacancies)\b.{0,24}$|\byou (?:may|might) (?:also )?(?:like|be interested)/i;
+/** seen: the page's plain lines; text: the posting's own words, which are no sign, also when they stand there in one long line; lost: is a page that is not there a sign too? */
+export function isOver(seen, text = '', lost = false) {
+  const flat = (v) => v.replace(/[\u2018\u2019\u02bc`]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim(), own = flat(text).toLowerCase(), begin = own.slice(0, 40); let inside = !begin;
+  for (const raw of seen.slice(0, 200000).split('\n')) {
+    const l = flat(raw.slice(0, 2000)); if (!inside && l.length > 20 && (own.startsWith(l.slice(0, 40).toLowerCase()) || l.toLowerCase().includes(begin))) inside = true;
+    if (inside && text && l.length < 90 && OTHERS.test(l)) return false;      // from here on the page is about other jobs
+    for (const part of l.match(/[^.!?]+[.!?]*/g) || []) {
+      if (part.length > 220 || /\?/.test(part)) continue; const s = part.replace(/^[^a-z\d]+|[^a-z\d]+$/gi, '').replace(POLITE, ''); if (s.length < 9 || ELSE.test(s)) continue;
+      if ((OVER.test(s) || (lost && LOST.test(s))) && !(own && own.includes(s.toLowerCase()))) return true;
+    }
+  }
+  return false;
+}
 const name = (v) => (typeof v === 'string' ? v : v && typeof v === 'object' && !Array.isArray(v) ? str(v.name) || str(v.legalName) : Array.isArray(v) ? name(v[0]) : '');
 /** The parts of an address that can name one job: numbers, codes with a number in them, long names like shift-lead-dallas. Not years, not languages */
 const namesOf = (u) => { const out = new Set(), all = path(u).concat([...u.searchParams.values()]); for (const raw of all) { let p; try { p = decodeURIComponent(raw); } catch { p = raw; } p = p.toLowerCase().replace(/\.(html?|aspx?|php|jsp)$/, ''); if (/^(19|20)\d\d$/.test(p)) continue; if (/\d/.test(p) || /^[^-_ ]+([-_ ][^-_ ]+){2,}$/.test(p)) out.add(p.replace(/[_ ]/g, '-')); for (const d of p.match(/[\da-f]{8}-[\da-f-]{27}|\d{4,}/g) || []) if (!/^(19|20)\d\d$/.test(d)) out.add(d); } return out; };
@@ -129,12 +157,12 @@ export function fromPage(page, u, now = Date.now(), first = u) {      // first: 
   if (all.length && which(all[0]) === 'other') return null;      // the page of one job that is another one: never tailored for by mistake
   const j = all[0]; if (!j) return null; const text = words(j.description), pay = kids(j.baseSalary)[0] || {}, v = typeof pay.value === 'object' ? kids(pay.value)[0] || {} : { value: pay.value }, till = Date.parse(j.validThrough || '');
   const more = [['Responsibilities', j.responsibilities], ['Qualifications', j.qualifications], ['Skills', j.skills]].filter(([, b]) => typeof b === 'string' && b.length > 40 && !text.includes(words(b).slice(0, 60)));
-  return { title: j.title || j.name, company: name(j.hiringOrganization), pay: payOf(v.minValue ?? pay.minValue ?? v.value, v.maxValue ?? pay.maxValue ?? v.value, pay.currency || v.currency, v.unitText || pay.unitText), closed: till < now - 864e5 || saysClosed(page, text), text: [text, parts(more)].filter(Boolean).join('\n\n'),
+  return { title: j.title || j.name, company: name(j.hiringOrganization), pay: payOf(v.minValue ?? pay.minValue ?? v.value, v.maxValue ?? pay.maxValue ?? v.value, pay.currency || v.currency, v.unitText || pay.unitText), closed: till < now - 864e5 || isOver(words(page), text), text: [text, parts(more)].filter(Boolean).join('\n\n'),
     place: places(kids(j.jobLocation).map((l) => { const a = kids(l.address)[0] || {}; return typeof l.address === 'string' ? str(l.address) : some(a.addressLocality, a.addressRegion) || str(name(a.addressCountry)); }), /TELECOMMUTE/i.test(str(j.jobLocationType))) };
 }
 
 // What a link can carry about the person who got it. SURE goes always. MAYBE is a job's own number on some sites (Greenhouse: token=4001): it goes only when it does not look like one and the rest still names the job
-const SURE = /^(e-?mail|mail|user-?e?-?mail|(candidate|applicant|recipient|contact|to)-?e?-?mail|(first|last|full|user|given|family)-?name|user|user-?id|candidate-?id|applicant-?id|recipient-?id|contact-?id|person-?id|profile-?id|subscriber-?id|password|passwd|pwd|secret|otp|jwt|bearer|(access|auth|id|refresh|login|session|user|security|csrf|xsrf|magic|invite|candidate|api|sso)-?(token|key|code)|auth|authorization|sig|signature|hmac|x-amz-.*|session|session-?id|jsessionid|phpsessid|asp\.net-sessionid|mc-eid|mkt-tok|-?hsenc|-?hsmi|vero-id)$/i, MAYBE = /^(token|key|t|k|sid|hash|h|code|pass|ticket|nonce|uid)$/i, MAIL = /[^\s@\/=&?]+@[^\s@\/=&?]+\.[a-z]{2,}/i;
+const SURE = /^(e-?mail|mail|user-?e?-?mail|(candidate|applicant|recipient|contact|to)-?e?-?mail|(first|last|full|user|given|family)-?name|user|user-?id|candidate-?id|applicant-?id|recipient-?id|contact-?id|person-?id|profile-?id|subscriber-?id|password|passwd|pwd|secret|otp|jwt|bearer|(access|auth|id|refresh|login|session|user|security|csrf|xsrf|magic|invite|candidate|api|sso)-?(token|key|code)|auth|authorization|sig|signature|hmac|x-amz-.*|session|session-?id|jsessionid|phpsessid|asp\.net-sessionid|mc-eid|mkt-tok|-?hsenc|-?hsmi|vero-id)$/i, MAYBE = /^(token|key|t|k|sid|hash|h|code|pass|ticket|nonce|uid)$/i, MAIL = /[^\s@\/=&?]@[^\s@\/=&?]+\.[a-z]{2,}/i;
 /** Takes them off. u.taken says how many: a page that does not open without them is not called closed. */
 export function clean(u) {
   let taken = 0; const mail = (v) => { let t = v; for (let i = 0; i < 2; i++) try { t = decodeURIComponent(t); } catch { break; } return MAIL.test(t) || MAIL.test(v); }, drop = (k) => { u.searchParams.delete(k); taken++; };
@@ -185,7 +213,7 @@ export async function readLink(link, { get = away, now = Date.now(), ms = 10000 
       if (r.status === 404 || r.status === 410) return gone(); if ([401, 403, 429, 451, 503].includes(r.status)) return no('refused'); if (r.status !== 200) return no('away');
       const board = jid && /greenhouse\.io\/(?:embed\/job_(?:board|app)(?:\/js)?\?for=|v1\/boards\/)([\w-]{1,80})/.exec(r.text)?.[1]; if (board) { const j = await known('greenhouse', gh(board, jid)); if (!j.why) return j; }
       const j = fromPage(r.text, u, now, first); if (j) return done('page', j);
-      const seen = r.text.length < 400000 ? words(r.text) : ''; return no(seen.length < 20000 && GONE.test(seen) ? 'closed' : 'no-job');
+      const seen = r.text.length < 400000 ? words(r.text) : ''; return no(seen.length < 20000 && isOver(seen, '', true) ? 'closed' : 'no-job');
     }
     return no('link');      // sent around more than three times
   } catch (e) { if (OFF[e.code]) return no(OFF[e.code]); throw e; }

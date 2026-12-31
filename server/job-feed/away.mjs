@@ -37,6 +37,7 @@ export function away(url, { ms = 5000, most = 1048576, accept = 'text/html, appl
     let over = false, q, unpack, unask; const end = (f, v) => { if (over) return; over = true; clearTimeout(clock); unask?.(); q?.destroy(); unpack?.destroy(); f(v); }, clock = setTimeout(() => end(no, err('slow')), ms);
     try { q = send({ host: u.hostname, servername: u.hostname, port: 443, path: u.pathname + u.search, method: 'GET', agent: false, lookup: guarded(ask, (f) => { unask = typeof f === 'function' ? f : null; }), maxHeaderSize: 32768, headers: { Host: u.host, 'User-Agent': UA, Accept: accept, 'Accept-Encoding': 'gzip, br', 'Accept-Language': 'en-US,en;q=0.8' } }); } catch { return end(no, err('link')); }
     q.on('error', (e) => end(no, err(['inside', 'name'].includes(e.code) ? e.code : 'line')));
+    let hints = 0; q.on('information', () => { if (++hints > 5) end(no, err('line')); });
     q.on('response', (r) => {
       const status = r.statusCode, type = String(r.headers['content-type'] || '').toLowerCase(); r.on('error', () => end(no, err('line')));
       if (status >= 300 && status < 400) { let to = ''; try { to = outside(new URL(r.headers.location || '', u).href)?.href || ''; } catch { /* nowhere */ } return end(yes, { status, to, type, text: '' }); }
@@ -44,7 +45,7 @@ export function away(url, { ms = 5000, most = 1048576, accept = 'text/html, appl
       if (type && !/^(text\/(html|plain)|application\/([\w.-]+\+)?(json|xhtml\+xml))\s*(;|$)/.test(type)) return end(no, err('type'));
       if (+r.headers['content-length'] > most) return end(no, err('big'));
       const packed = String(r.headers['content-encoding'] || 'identity').trim().toLowerCase(), un = { identity: null, '': null, gzip: createGunzip, 'x-gzip': createGunzip, br: createBrotliDecompress, deflate: createInflate }[packed]; if (un === undefined) return end(no, err('type'));
-      let from = r; if (un) { from = unpack = un(); from.on('error', () => end(no, err('line'))); r.pipe(from); }
+      let from = r; if (un) { from = unpack = un(); from.on('error', () => end(no, err('line'))); let came = 0; r.on('data', (c) => { came += c.length; if (came > most) end(no, err('big')); }); r.pipe(from); }
       const parts = []; let size = 0;
       from.on('data', (c) => { if (over) return; size += c.length; if (size > most) return end(no, err('big')); parts.push(c); });
       from.on('end', () => { let d; try { d = new TextDecoder(/charset=["']?([\w-]+)/.exec(type)?.[1] || 'utf-8'); } catch { d = new TextDecoder(); } end(yes, { status, to: '', type, text: d.decode(Buffer.concat(parts)) }); });

@@ -47,11 +47,11 @@ async function read(url, title, get, ms, found) {
       const reader = r.body.getReader(), text = new TextDecoder(); let page = '', size = 0;
       while (size < 400000) { const { done, value } = await reader.read(); if (done) break; size += value.length; page += text.decode(value, { stream: true }); }
       reader.cancel().catch(() => {}); found.apply = elsewhere(page, u);
-      const seen = page.replace(/<(script|style|noscript|template)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      const seen = page.replace(/<(script|style|noscript|template)[\s\S]*?(?:<\/\1>|$)/gi, ' ').replace(/<[^>]+(?:>|$)/g, ' ').replace(/\s+/g, ' ');
       if (/"@type"\s*:\s*"JobPosting"/.test(page)) return 'open';
       if (GONE.test(seen) && seen.length < 20000) return 'closed';
       const w = (v) => v.toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim();
-      return seen.length > 400 && title && w(page.replace(/<[^>]+>/g, ' ')).includes(w(title)) ? 'open' : 'unknown';   // open only when the page names the job; a page drawn by script tells us nothing
+      return seen.length > 400 && title && w(page.replace(/<[^>]+(?:>|$)/g, ' ')).includes(w(title)) ? 'open' : 'unknown';   // open only when the page names the job; a page drawn by script tells us nothing
     }
     return 'unknown';
   } catch { return 'unknown'; }
