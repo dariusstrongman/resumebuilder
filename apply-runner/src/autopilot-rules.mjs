@@ -1,5 +1,6 @@
 // What a person wants (rules) against one job from the job server's search. Nothing here sends, saves or asks anybody.
-// The one principle: nobody looks at the job before it goes out. So what the posting does not say is a no, unless the person said that unknown is fine.
+// The one principle: nobody looks at the job before it goes out. So what we are not told is a no. Only for pay, hours and shift, which most postings leave out,
+// the person decides once for all three (unsaid): 'skip' = leave it out, 'ask' = wait for their tap, and in Auto, where nobody is asked, leave it out. 'apply' = apply anyway. A stated value that breaks a rule is always a no.
 export const LEVELS = { any: null, intern: [0], entry: [1], lead: [2], manager: [3], director: [4, 5] };
 const SHIFTS = ['day', 'evening', 'night', 'weekend'], HOURS = ['full', 'part'], MILES = [10, 25, 50, 100], REMOTE = ['no', 'also', 'only'];
 const YEAR = { hour: 2080, day: 260, week: 52, month: 12, year: 1 };
@@ -54,8 +55,8 @@ export function readRules(raw, maxDay = 3) {
   if (!Object.hasOwn(MODES, mode)) return no('mode');
   if (!(Number.isInteger(alone) && alone >= Math.max(1, match) && alone <= 100)) return no('alone');
   if (!(Number.isInteger(most) && most >= 1 && most <= maxDay)) return no('most');
-  const flags = {}; for (const name of ['pay_unknown', 'shift_unknown', 'hours_unknown']) { if (![undefined, true, false].includes(raw[name])) return no(name); flags[name] = raw[name] === true; }
-  return { rules: { titles, place, miles, remote, pay, pay_unit, shifts, hours, skip: (raw.skip || []).map((each) => line(each, 120)), match, mode, alone, most, ...flags } };
+  const unsaid = raw.unsaid ?? 'ask'; if (!['skip', 'ask', 'apply'].includes(unsaid)) return no('unsaid');
+  return { rules: { titles, place, miles, remote, pay, pay_unit, shifts, hours, skip: (raw.skip || []).map((each) => line(each, 120)), match, mode, alone, most, unsaid } };
 }
 
 const SAYS = { Days: ['day'], Evenings: ['evening'], Nights: ['night'], Weekends: ['weekend'], Rotating: ['day', 'evening', 'night'] };
@@ -79,6 +80,9 @@ export function check(rules, job, want = null) {
   say('match', rules.match === 0 ? true : Number.isFinite(job.pct) ? job.pct >= rules.match : null);
   return out;
 }
-const MAY = { pay: 'pay_unknown', shift: 'shift_unknown', hours: 'hours_unknown' };
-// '' = it fits. Otherwise the first rule that says no
-export const misses = (rules, job, want) => check(rules, job, want).find(({ rule, ok }) => ok === false || ok === null && !rules[MAY[rule]])?.rule || '';
+const UNSAID = { pay: 'the pay', hours: 'the hours', shift: 'the shift' };
+// what the posting does not say about a rule of theirs. Nothing, when they said "apply anyway"
+export const silent = (rules, job, want) => rules.unsaid === 'apply' ? [] : check(rules, job, want).filter(({ rule, ok }) => ok === null && UNSAID[rule]).map(({ rule }) => rule);
+// '' = it fits. Otherwise the first rule that says no. In Hybrid and Review a job may fit and still have something silent: then it waits for a tap
+export const misses = (rules, job, want) => check(rules, job, want).find(({ rule, ok }) => ok === false || ok === null && (!UNSAID[rule] || rules.unsaid === 'skip' || rules.unsaid !== 'apply' && rules.mode === 'auto'))?.rule || '';
+export const silentWords = (list) => { const all = list.map((rule) => UNSAID[rule]); return all.length ? `They do not say ${all.length > 1 ? all.slice(0, -1).join(', ') + ' or ' + all.at(-1) : all[0]}.` : ''; };

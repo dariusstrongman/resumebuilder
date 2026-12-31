@@ -25,8 +25,7 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 { "ok": true, "state": "new",
   "rules": null,
   "start": { "titles": [], "place": "Plano, TX", "miles": 25, "remote": "also",
-             "pay": null, "pay_unit": "hour", "pay_unknown": false, "shifts": [], "shift_unknown": false,
-             "hours": [], "hours_unknown": false, "skip": [], "match": 60, "mode": "hybrid", "alone": 85, "most": 3 },
+             "pay": null, "pay_unit": "hour", "shifts": [],              "hours": [], "unsaid": "ask", "skip": [], "match": 60, "mode": "hybrid", "alone": 85, "most": 3 },
   "maxDay": 3,
   "kit": { "resume": "Sam Sample Resume.pdf", "at": 1798672000000 },
   "words": "I authorize ATSHack to find and submit ...", "version": "2026-12-30",
@@ -49,9 +48,9 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 
 `alone` is the "send by itself" percent of `hybrid`, from `match` to 100, 85 when missing. "Today: about N would go by themselves, M would ask you" comes from `fits`: `modes: { auto: { alone, ask }, hybrid: {...}, review: {...} }`, all three for the rules you sent, so each card can show its own line.
 
-**Switching:** `PUT` with the new mode; it counts from the next job on, nothing pauses. A freer mode (review < hybrid < auto, and also a lower `alone`) needs the consent again: `PUT` answers ok, and `GET autopilot` says `agree: true`. Until the person ticks the words again (`start`, no new list of five needed) it works as they agreed before. Show that, do not hide it. Stricter needs nothing.
+**Switching:** `PUT` with the new mode; nothing pauses. A freer mode (review < hybrid < auto, and also a lower `alone` or `unsaid: apply`) needs the consent again: `PUT` answers ok, and `GET autopilot` says `agree: true`. Until the person ticks the words again (`start`, no new list of five needed) it works as they agreed before. Show that, do not hide it. Stricter needs nothing and counts at once: a job in the line that would now wait goes back to `asks`.
 
-**What waits for a tap** stands in `asks` of the log's first page: `[{ id, title, company, place, miles, remote, pay_min, pay_max, pay_unit, shift, hours, pct, url, at, till, yes }]`. At most 10 at once, each for a week. `yes: true`: tapped, on its turn.
+**What waits for a tap** stands in `asks` of the log's first page: `[{ id, title, company, place, miles, remote, pay_min, pay_max, pay_unit, shift, hours, pct, url, at, till, yes, unsaid: ['pay'], why }]`. `why` is the sentence to show: "They do not say the pay." or "70% match, below your 85%." At most 10 at once, each for a week. `yes: true`: tapped, on its turn.
 
 | Call | Answer |
 |---|---|
@@ -67,7 +66,7 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 | `pay`, `pay_unit` | lowest pay, `hour` or `year`; null = any pay. A range fits when its top reaches it |
 | `shifts` | any of `day`, `evening`, `night`, `weekend`; empty = any |
 | `hours` | any of `full`, `part`; empty = any |
-| `pay_unknown`, `shift_unknown`, `hours_unknown` | **true = also jobs that do not say it.** False when missing |
+| `unsaid` | what if a posting does not say the pay, the hours or the shift you have a rule for? One answer for all three. `ask` (when missing): it waits for one tap; in `auto`, where nobody is asked, it is left out. `skip`: left out. `apply`: apply anyway, freer, so it needs the consent again. A stated value that breaks a rule is always a no |
 | `skip` | company names, 100 at most |
 | `mode`, `alone` | see above |
 | `match` | lowest match percent, 0 to 95. A job without a percent fits only at 0 |
@@ -77,7 +76,7 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 
 **A change while it runs counts from the next job on.** What is already in the line and not started is looked at again under the new rules, and taken out when it no longer fits. Nothing pauses, no new consent.
 
-**Most postings do not name these.** Counted on the live list 12-30, Greenhouse jobs without it: pay 96%, shift 90%, full or part time 66%. So a pay rule with `pay_unknown: false` leaves almost nothing. `fits` tells how many each rule leaves out: show it right at that switch.
+**Most postings do not name these.** Counted on the live list 12-30, Greenhouse jobs without it: pay 96%, shift 90%, full or part time 66%. `fits` tells how many each rule leaves out (`out`) and how many fitting ones leave something unsaid (`unsaid`).
 
 ### kit
 
@@ -148,6 +147,7 @@ Always show `say`; use the code only for icons and groups.
 | `rules` | no longer fits after the rules changed |
 | `system` | that hiring system is resting or off |
 | `stopped` | paused or consent withdrawn before it went out |
+| `taken` | they took it out of the list |
 | `trouble` | our own problem, nothing was sent |
 
 Jobs that never fitted the rules are not listed.

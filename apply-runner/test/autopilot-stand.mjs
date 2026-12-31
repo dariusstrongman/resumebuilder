@@ -11,15 +11,16 @@ import { Box } from '../src/box.mjs';
 export function line(file, { crash = () => {} } = {}) {
   const db = new DatabaseSync(file), run = (sql, ...v) => db.prepare(sql).run(...v), all = (sql, ...v) => db.prepare(sql).all(...v);
   db.exec(`pragma busy_timeout = 5000; create table if not exists jobs (id text primary key, person text, url text, state text, code text default '', asks text default '[]', agrees text default '[]', proof text default '', step text default '', raw text, go integer default 0);
-    create table if not exists arrived (n integer primary key, person text, url text, id text); create table if not exists kept (person text primary key, what text); create table if not exists hand (person text, title text, company text);`);
+    create table if not exists claims (person text, url text, primary key (person, url)); create table if not exists arrived (n integer primary key, person text, url text, id text); create table if not exists kept (person text primary key, what text); create table if not exists hand (person text, title text, company text);`);
   const q = {
-    halted: false, mayGo: null, does: {}, refuse: null, adds: 0, db,
+    halted: false, mayGo: null, marks: true, does: {}, refuse: null, adds: 0, db,
     async add(person, raw) {
       q.adds++;
       if (q.refuse) return { ok: false, reason: q.refuse };
       if (raw.consent?.kind !== 'rules' || !raw.consent.words || !raw.consent.version || !raw.consent.rules) return { ok: false, reason: 'consent' };
       if (all('select 1 from jobs where id = ?', raw.id).length) return { ok: false, reason: 'busy' };
       if (all("select 1 from jobs where person = ? and url = ? and code != 'stopped'", person, raw.url).length) return { ok: false, reason: 'duplicate' };
+      if (q.marks && all('select 1 from claims where person = ? and url = ?', person, raw.url).length) return { ok: false, reason: 'duplicate' };
       run("insert into jobs (id, person, url, state, raw) values (?, ?, ?, 'queued', ?)", raw.id, person, raw.url, JSON.stringify(raw)); crash('added');
       return { ok: true, id: raw.id };
     },
@@ -38,7 +39,7 @@ export function line(file, { crash = () => {} } = {}) {
         // the claim: one step on disk, with the question in it
         const no = !go && (!q.mayGo || q.mayGo(person, id)) || all('select state from jobs where id = ?', id)[0]?.state !== 'filling';
         if (no) { run("update jobs set state = 'needs you', code = 'stopped' where id = ? and state = 'filling'", id); continue; }
-        run("update jobs set step = 'submit' where id = ?", id); crash('claimed');
+        run("update jobs set step = 'submit' where id = ?", id); run('insert or ignore into claims values (?, ?)', person, url); crash('claimed');
         run('insert into arrived (person, url, id) values (?, ?, ?)', person, url, id); crash('submitted');
         run("update jobs set state = 'sent', step = '', proof = 'Thank you for applying' where id = ?", id);
       }

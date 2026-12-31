@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import { aboutThem } from './apply-sends.mjs';
-import { MODES, barOf, firm, flat, goes, misses, readRules } from './autopilot-rules.mjs';
+import { MODES, barOf, firm, flat, goes, misses, readRules, silent, silentWords } from './autopilot-rules.mjs';
 
 // Autopilot: the person sets rules once and gives one consent. From then on it picks jobs that fit, one after the other, and puts them in the line of the
 // apply server. It has no form, no page and no Submit of its own: what may go out is decided there (store.mjs, apply-sends.mjs), and right before Submit
@@ -22,7 +22,7 @@ const PAGES = 3, ASKS = 10;         // so many wait for a tap at once, each for 
 export const SAY = {
   question: 'It asks something only you can answer.', sign: 'It wants your signature or your yes to something.', 'about-you': 'It asks about you: a criminal record, your health or who you are.',
   code: 'The company emails you a code first.', check: 'It checks if a person is there.', account: 'The company wants you to sign in or open an account.', 'by-hand': 'This company takes no applications from our server.', look: 'We could not be sure about everything on the form.',
-  again: 'We ran out of time before it was finished. Nothing was sent. One press goes on with the same answers.', closed: 'The job is closed.', before: 'You applied there before.', twice: 'The same job at the same company again.', rules: 'It no longer fits your rules.', system: 'We do not send to that hiring system right now.', stopped: 'Stopped before it went out.', trouble: 'Our own problem. Nothing was sent.' };
+  again: 'We ran out of time before it was finished. Nothing was sent. One press goes on with the same answers.', closed: 'The job is closed.', before: 'You applied there before.', twice: 'The same job at the same company again.', rules: 'It no longer fits your rules.', system: 'We do not send to that hiring system right now.', stopped: 'Stopped before it went out.', taken: 'You took it out of the list.', trouble: 'Our own problem. Nothing was sent.' };
 const PAUSED = { plan: 'Your plan has ended. Autopilot goes on after you renew it and press Resume.', locked: 'Your account is locked, so nothing is sent.', mark: 'Applying is not on for your account any more, so nothing is sent.', unchecked: 'We could not check your plan for more than a day, so we stopped. Press Resume to try again.', words: 'The text you agreed to has changed. Read it again and tick it to go on.' };
 const YOURS = ['question', 'sign', 'about-you', 'code', 'check', 'account', 'by-hand', 'look', 'again'];
 const NAMES = { greenhouse: 'Greenhouse', lever: 'Lever' };
@@ -92,15 +92,20 @@ export class Autopilot {
   agreed(person) { const yes = this.consent(person); return yes && yes.words === WORDS && yes.version === VERSION ? yes : null; }
   pick(row) { return { ...row, ...this.read(row.person, 'pick|' + row.id, row.what) }; }
   file(pick, step, reason = '', more = {}) {   // how it ended, or that it moved on
-    const { job, rules, version, proof, stop, can, free = 0 } = { ...pick, ...more }, over = !['new', 'line', 'ask'].includes(step);
-    this.run('update picks set step = ?, reason = ?, free = ?, ended_at = ?, what = ? where id = ? and person = ?', step, reason, +free, over ? pick.ended_at && pick.step !== 'new' && pick.step !== 'line' && step === pick.step ? pick.ended_at : this.now() : null, this.seal(pick.person, 'pick|' + pick.id, { job, rules, version, proof, stop, can }), pick.id, pick.person);
+    const { job, rules, version, proof, stop, can, tap, free = 0 } = { ...pick, ...more }, over = !['new', 'line', 'ask'].includes(step);
+    this.run('update picks set step = ?, reason = ?, free = ?, ended_at = ?, what = ? where id = ? and person = ?', step, reason, +free, over ? pick.ended_at && pick.step !== 'new' && pick.step !== 'line' && step === pick.step ? pick.ended_at : this.now() : null, this.seal(pick.person, 'pick|' + pick.id, { job, rules, version, proof, stop, can, tap }), pick.id, pick.person);
     if (over && REFUSED.includes(reason)) this.tired(pick.system);
   }
-  // It was stopped before anything went out. By us (a pause, a switch, the plan): the job is free again for later. By the person's own hand on this one job: they do not want it
+  // The line itself says that it was stopped before anything went out. By us (a pause, a switch, the plan): the job is free again for later. By the person's own hand on this one job: they do not want it
   halt(pick, reason) {
     const ours = pick.stop || this.mayGo(pick.person, pick.id);
     if (!ours) this.leaveOut(pick.person, [pick.job.feed]);
-    this.file(pick, 'skipped', ours || reason, { free: !!ours && ours !== 'rules' });
+    if (ours !== 'tap') return this.file(pick, 'skipped', ours || reason, { free: !!ours && ours !== 'rules' });
+    this.step(() => {   // back among the questions, under a new number: the line has used up the old one
+      const id = randomUUID(), { person, job, rules, version } = pick;
+      this.run('delete from picks where id = ?', pick.id);
+      this.run('insert into picks (id, person, job, same, system, step, at, what) values (?, ?, ?, ?, ?, ?, ?, ?)', id, person, this.box.mark(person, 'job ' + job.feed), this.same(person, job), job.system, 'ask', this.now(), this.seal(person, 'pick|' + id, { job, rules, version }));
+    });
   }
   picks(person, ...steps) { return this.all(`select * from picks where person = ? and step in (${steps.map(() => '?').join()}) order by n`, person, ...steps).map((row) => this.pick(row)); }
   // what counts for today: what went out, what may have gone out, and what is on its way
@@ -116,6 +121,13 @@ export class Autopilot {
 
   // Who is asked: what the rules say now, but never freer than what they agreed to. A freer mode waits for a new yes, a stricter one counts at once
   bar(person, rules) { const yes = this.agreed(person); return yes ? Math.max(barOf(rules), barOf(yes.rules)) : 101; }
+  // the same for "apply anyway" when a posting leaves something out: it counts once they have agreed to it
+  rulesNow(person, rules) { return rules.unsaid === 'apply' && this.agreed(person)?.rules.unsaid !== 'apply' ? { ...rules, unsaid: 'ask' } : rules; }
+  // does this pick still fit? A tap was their yes to what the posting leaves out, whatever the mode is now. Nobody's tap = nothing may be left out
+  gone(person, rules, { job, tap }) {
+    const now = this.rulesNow(person, rules), want = this.want(rules, job);
+    return misses(tap ? { ...now, unsaid: 'apply' } : now, job, want);
+  }
   asks(person) { return this.picks(person, 'ask'); }
   // one tap for one job, or for several. Their yes for exactly these; the day's ceiling and the pace still hold
   yes(person, { ids } = {}) {
@@ -136,8 +148,9 @@ export class Autopilot {
     if (!rider || !['new', 'line'].includes(row.step)) return 'stopped';
     if (rider.state !== 'running' || !this.agreed(person) || this.barred(person)) return 'stopped';
     if (this.queue.halted || !this.open(person).includes(row.system)) return 'system';
-    const { job } = this.pick(row);
-    if (misses(rider.rules, job, this.want(rider.rules, job)) || this.used(person, id) >= rider.rules.most) return 'rules';
+    const pick = this.pick(row);
+    if (this.gone(person, rider.rules, pick) || this.used(person, id) >= rider.rules.most) return 'rules';
+    if (!pick.tap && (!goes(this.bar(person, rider.rules), pick.job) || silent(this.rulesNow(person, rider.rules), pick.job, this.want(rider.rules, pick.job)).length)) return 'tap';   // stricter than when it was put in: now it waits for them
     return '';
   }
   // the wish it was found with. Gone from the list = no wish asks for it any more
@@ -147,13 +160,13 @@ export class Autopilot {
   state(person) {
     const rider = this.rider(person) || {}, kit = this.kit(person), yes = this.consent(person), today = day(this.now()), ended = this.all("select step, ended_at from picks where person = ? and ended_at > ?", person, this.now() - 2 * DAY).filter(({ ended_at }) => day(ended_at) === today);
     const all = this.switches(), resting = Object.keys(all?.systems || {}).filter((name) => this.get('select 1 from rests where system = ?', name));
-    return { ok: true, state: rider.state || 'new', rules: rider.rules || null, start: this.begin(person), maxDay: this.maxDay, kit: kit ? { resume: kit.resume.name, at: kit.at } : null, words: WORDS, version: VERSION, modes: MODES, agreed: yes ? { version: yes.version, at: yes.at, mode: yes.rules.mode, alone: yes.rules.alone } : null, agree: !!yes && !!rider.rules && (!this.agreed(person) || barOf(rider.rules) < barOf(yes.rules)),
+    return { ok: true, state: rider.state || 'new', rules: rider.rules || null, start: this.begin(person), maxDay: this.maxDay, kit: kit ? { resume: kit.resume.name, at: kit.at } : null, words: WORDS, version: VERSION, modes: MODES, agreed: yes ? { version: yes.version, at: yes.at, mode: yes.rules.mode, alone: yes.rules.alone, unsaid: yes.rules.unsaid } : null, agree: !!yes && !!rider.rules && (!this.agreed(person) || barOf(rider.rules) < barOf(yes.rules) || this.rulesNow(person, rider.rules) !== rider.rules),
       today: { asking: this.asks(person).filter(({ reason }) => !reason).length, sent: ended.filter(({ step }) => step === 'sent').length, waiting: this.get("select count(*) n from picks where person = ? and step in ('new','line')", person).n, skipped: ended.filter(({ step }) => step === 'skipped' || step === 'yours').length },
       note: rider.note || (resting.length ? `We rest ${resting.map((name) => NAMES[name] || name).join(' and ')} for now, because it asked too often who we are.` : '') };
   }
   begin(person) {
     const { profile = {} } = this.queue.kept(person).me || {}, city = text(profile.city, 60), state = text(profile.state, 40);
-    return { titles: [], place: [city, state].filter(Boolean).join(', '), miles: 25, remote: 'also', pay: null, pay_unit: 'hour', pay_unknown: false, shifts: [], shift_unknown: false, hours: [], hours_unknown: false, skip: [], match: 60, mode: 'hybrid', alone: 85, most: Math.min(3, this.maxDay) };
+    return { titles: [], place: [city, state].filter(Boolean).join(', '), miles: 25, remote: 'also', pay: null, pay_unit: 'hour', shifts: [], hours: [], unsaid: 'ask', skip: [], match: 60, mode: 'hybrid', alone: 85, most: Math.min(3, this.maxDay) };
   }
   async put(person, said = {}) {
     if (said.rules === undefined && said.kit === undefined && said.applied === undefined) return { ok: false, reason: 'fields' };
@@ -178,19 +191,21 @@ export class Autopilot {
     this.counting.add(person);
     try {
       const all = await this.look(person, got.rules), known = this.known(person), open = this.open(person);
-      const can = all.list.filter((job) => open.includes(job.system) && !known(job)), left = Math.max(0, got.rules.most - this.used(person)), waiting = this.asks(person).length;
-      const modes = Object.fromEntries(Object.keys(MODES).map((mode) => { const bar = barOf({ ...got.rules, mode }), alone = can.filter((job) => goes(bar, job)).length; return [mode, { alone: Math.min(alone, left), ask: mode === 'auto' ? 0 : Math.min(ASKS, waiting + can.length - alone) }]; }));
-      return { ok: true, fits: all.list.length, sendable: can.length, modes, capped: all.more, out: Object.entries(all.out).map(([rule, count]) => ({ rule, count })).sort((a, b) => b.count - a.count) };
+      const free = all.all.filter((job) => open.includes(job.system) && !known(job)), fit = (rules, list) => list.filter((job) => !misses(rules, job, job.want)), can = fit(got.rules, free), left = Math.max(0, got.rules.most - this.used(person)), waiting = this.asks(person).length;
+      const modes = Object.fromEntries(Object.keys(MODES).map((mode) => { const rules = { ...got.rules, mode }, bar = barOf(rules), jobs = fit(rules, free), alone = jobs.filter((job) => goes(bar, job) && !silent(rules, job, job.want).length).length; return [mode, { alone: Math.min(alone, left), ask: mode === 'auto' ? 0 : Math.min(ASKS, waiting + jobs.length - alone) }]; }));
+      return { ok: true, fits: all.list.length, sendable: can.length, unsaid: all.list.filter((job) => silent(got.rules, job, job.want).length).length, modes, capped: all.more, out: Object.entries(all.out).map(([rule, count]) => ({ rule, count })).sort((a, b) => b.count - a.count) };
     } finally { this.counting.delete(person); }
   }
   leaveOut(person, ids) { for (const id of Array.isArray(ids) ? ids.slice(0, 200) : []) if (/^[\w-]{1,40}$/.test(String(id))) this.run('insert or ignore into outs values (?, ?)', person, this.box.mark(person, 'job ' + id)); }
   async first(person, { out } = {}) {
     const no = this.ready(person); if (no) return { ok: false, reason: no };
-    this.leaveOut(person, out);
-    const { rules } = this.rider(person), all = await this.candidates(person, true), known = this.known(person), jobs = all.filter((job) => !known(job)).slice(0, 5);
-    if (this.rider(person)?.rules && sha(this.rider(person).rules) === sha(rules)) this.change(person, { first: sha(rules) });
-    return { ok: true, jobs: jobs.map(({ feed, title, company, place, miles, remote, pay_min, pay_max, pay_unit, shift, kind, pct, url }) => ({ alone: goes(barOf(rules), { pct }), id: feed, title, company, place, miles, remote, pay_min, pay_max, pay_unit, shift, hours: kind, pct, url })) };
+    this.leaveOut(person, out); const saved = sha(this.rider(person).rules);
+    const rules = this.rulesNow(person, this.rider(person).rules), all = await this.candidates(person, true), known = this.known(person), jobs = all.filter((job) => !known(job)).slice(0, 5);
+    if (saved === sha(this.rider(person)?.rules || null)) this.change(person, { first: saved });
+    return { ok: true, jobs: jobs.map(({ want, step, system, feed, title, company, place, miles, remote, pay_min, pay_max, pay_unit, shift, kind, pct, url }) => { const left = silent(rules, { title, company, miles, remote, pay_min, pay_max, pay_unit, shift, kind, pct, step }, want); return { alone: goes(barOf(rules), { pct }) && !left.length, why: this.whyAsk(rules, { pct }, left), id: feed, title, company, place, miles, remote, pay_min, pay_max, pay_unit, shift, hours: kind, pct, url }; }) };
   }
+  // why it waits for a tap, in plain words
+  whyAsk(rules, job, left) { return silentWords(left) || (rules.mode === 'hybrid' && !goes(rules.alone, job) ? Number.isFinite(job.pct) ? `${job.pct}% match, below your ${rules.alone}%.` : 'We have no match number for it.' : ''); }
   start(person, { words, version, out } = {}) {
     const no = this.ready(person) || this.barred(person); if (no) return { ok: false, reason: no };
     if (words !== WORDS || version !== VERSION) return { ok: false, reason: 'words' };
@@ -228,7 +243,7 @@ export class Autopilot {
     const of = ({ id, job, ended_at, at }) => ({ id, title: job.title, company: job.company, place: job.place, at: ended_at || at }), take = (steps, more) => page.filter(({ step }) => steps.includes(step)).map((each) => ({ ...of(each), ...more(each, cards.get(each.id)) }));
     return { ok: true, sent: take(['sent', 'unsure'], ({ step, proof }, card) => ({ state: step === 'sent' ? 'sent' : 'not confirmed', proof: proof || '', copy: !!card?.copy, picture: !!card?.picture })),
       yours: take(['yours'], ({ reason, job, can }, card) => ({ reason, say: SAY[reason], url: job.url, can: can === 'answer' && card ? 'answer' : 'open' })), skipped: take(['skipped'], ({ reason }) => ({ reason, say: SAY[reason] })),
-      asks: before > 0 ? [] : this.asks(person).map(({ id, job, reason, at }) => ({ id, title: job.title, company: job.company, place: job.place, miles: job.miles, remote: job.remote, pay_min: job.pay_min, pay_max: job.pay_max, pay_unit: job.pay_unit, shift: job.shift, hours: job.kind, pct: job.pct, url: job.url, at, till: at + 7 * DAY, yes: reason === 'yes' })),
+      asks: before > 0 ? [] : this.asks(person).map(({ id, job, reason, at, rules }) => ({ unsaid: silent({ ...rules, unsaid: 'ask' }, job, job.want), why: this.whyAsk(rules, job, silent({ ...rules, unsaid: 'ask' }, job, job.want)), id, title: job.title, company: job.company, place: job.place, miles: job.miles, remote: job.remote, pay_min: job.pay_min, pay_max: job.pay_max, pay_unit: job.pay_unit, shift: job.shift, hours: job.kind, pct: job.pct, url: job.url, at, till: at + 7 * DAY, yes: reason === 'yes' })),
       going: take(['new', 'line'], (_, card) => ({ state: card?.state || 'queued' })), more: rows.length > 50 ? page.at(-1).n : null };
   }
 
@@ -248,10 +263,11 @@ export class Autopilot {
     }
     for (const { no } of seen.values()) if (no) out[no] = (out[no] || 0) + 1;
     // best match first. Without a number they stand behind, in the order of the search
-    return { list: [...seen.values()].filter(({ no }) => !no).sort((a, b) => (b.job.pct ?? -1) - (a.job.pct ?? -1) || a.at - b.at).map(({ job }) => job), out, more };
+    const best = [...seen.values()].sort((a, b) => (b.job.pct ?? -1) - (a.job.pct ?? -1) || a.at - b.at);
+    return { list: best.filter(({ no }) => !no).map(({ job }) => job), all: best.map(({ job }) => job), out, more };
   }
   async candidates(person, fresh = false) {
-    const { rules } = this.rider(person) || {}, key = sha(rules), old = this.found.get(person);
+    const saved = this.rider(person)?.rules, rules = saved && this.rulesNow(person, saved), key = sha(rules), old = this.found.get(person);
     if (!rules) return [];
     if (!fresh && old?.key === key && this.now() - old.at < HOUR / 2 && old.list.length) return old.list;
     const { list } = await this.look(person, rules);
@@ -287,16 +303,16 @@ export class Autopilot {
     };
     // what they tapped goes first
     const tapped = () => due(true) && this.asks(person).find(({ reason, system }) => reason === 'yes' && this.open(person).includes(system));
-    if (tapped()) return this.line(person, () => { const pick = tapped(); if (!pick) return; this.step(() => { this.run("update picks set step = 'new', reason = '', at = ? where id = ?", this.now(), pick.id); this.run('update riders set next_at = ? where person = ?', this.now() + this.pace, person); }); return this.hand(this.pick(this.get('select * from picks where id = ?', pick.id)), true); });
+    if (tapped()) return this.line(person, () => { const pick = tapped(); if (!pick) return; this.step(() => { this.run("update picks set step = 'new', reason = '', at = ? where id = ?", this.now(), pick.id); this.run('update riders set next_at = ? where person = ?', this.now() + this.pace, person); }); const row = this.pick(this.get('select * from picks where id = ?', pick.id)); this.file(row, 'new', '', { tap: this.now() }); return this.hand({ ...row, tap: this.now() }, true); });
     if (!due()) return;
     await this.candidates(person);   // outside of the line: a slow search holds up nobody's pause
     await this.line(person, async () => {
-      const rider = due(), found = this.found.get(person); if (!rider || !found || found.key !== sha(rider.rules)) return;
-      const known = this.known(person), open = this.open(person), bar = this.bar(person, rider.rules);
+      const rider = due(), found = this.found.get(person); if (!rider || !found || found.key !== sha(this.rulesNow(person, rider.rules))) return;
+      const known = this.known(person), open = this.open(person), bar = this.bar(person, rider.rules), rules = this.rulesNow(person, rider.rules);
       while (found.list.length) {
         const job = found.list.shift();
-        if (!open.includes(job.system) || known(job) || misses(rider.rules, job, job.want)) continue;
-        const alone = goes(bar, job); if (!alone && this.asks(person).length >= ASKS) continue;
+        if (!open.includes(job.system) || known(job) || misses(rules, job, job.want)) continue;
+        const alone = goes(bar, job) && !silent(rules, job, job.want).length; if (!alone && this.asks(person).length >= ASKS) continue;
         const id = randomUUID(), { version } = this.agreed(person);
         // on disk with its number before the line knows of it. After a crash the same number is asked for again, so it can never be there twice
         this.step(() => {
@@ -311,9 +327,9 @@ export class Autopilot {
   }
   async hand(pick, tap = false) {
     const { person, id, job, rules } = pick, no = this.mayGo(person, id), kit = this.kit(person), yes = this.agreed(person);
-    if (no || !kit) return this.file(pick, 'skipped', no || 'stopped', { free: no !== 'rules' });
+    if (no || !kit) { if (pick.stop === undefined) pick.stop = no || 'stopped'; return this.halt(pick, 'stopped'); }   // it never reached the line
     const { facts, answers, standing } = this.queue.kept(person);
-    const got = await this.queue.add(person, { id, url: job.url, title: job.title, company: job.company, profile: kit.profile, saved: kit.saved, country: kit.country, resume: kit.resume, resumeText: kit.resumeText, answers, approvedAt: this.now(), ...(Number.isFinite(job.pct) ? { match: job.pct } : {}), show: { feed: job.feed, place: job.place }, consent: { kind: 'rules', words: yes.words, version: yes.version, rules } }, { facts, limit: this.maxDay, standing });
+    const got = await this.queue.add(person, { id, url: job.url, title: job.title, company: job.company, profile: kit.profile, saved: kit.saved, country: kit.country, resume: kit.resume, resumeText: kit.resumeText, answers, approvedAt: this.now(), ...(Number.isFinite(job.pct) ? { match: job.pct } : {}), show: { feed: job.feed, place: job.place }, consent: { kind: 'rules', words: yes.words, version: yes.version, rules, ...(pick.tap ? { tap: pick.tap } : {}) } }, { facts, limit: this.maxDay, standing });
     const { reason } = got, drop = (wait) => { if (tap) this.run("update picks set step = 'ask', reason = 'yes' where id = ?", id); else this.run('delete from picks where id = ?', id); this.run('update riders set next_at = ? where person = ?', this.now() + wait, person); };
     if (got.ok || reason === 'busy') return this.file(pick, 'line');   // busy: the line has this number already, from before a crash
     if (/^(duplicate|twin)$/.test(reason)) return this.file(pick, 'skipped', 'before');
@@ -326,14 +342,15 @@ export class Autopilot {
   // What became of the ones in the line. Everything is read from there, nothing is remembered: after a crash the same round simply runs again. -> the one that is being submitted right now
   async settle(person) {
     let sending = null; const rider = this.rider(person);
-    for (const { id, job, at } of this.asks(person)) if (!rider?.rules || at < this.now() - 7 * DAY || misses(rider.rules, job, this.want(rider.rules, job))) this.run("delete from picks where id = ? and step = 'ask'", id);   // too old, or the rules have moved on
+    for (const { id, job, at, reason } of this.asks(person)) if (!rider?.rules || at < this.now() - 7 * DAY || this.gone(person, rider.rules, { job, tap: reason === 'yes' })) this.run("delete from picks where id = ? and step = 'ask'", id);   // too old, or the rules have moved on
     for (let round = 0; round < 2; round++) {
       const picks = this.picks(person, 'new', 'line', 'yours'); if (!picks.length) return null;
       const rows = new Map((await this.queue.list(person)).map((each) => [each.id, each])); let stopped = false; sending = null;
       for (const pick of picks) {
         if (!this.get('select 1 from picks where id = ?', pick.id)) continue;   // everything was deleted meanwhile
         const row = rows.get(pick.id);
-        if (!row) { if (pick.step === 'new') await this.hand(pick); else if (pick.step === 'line') this.halt(pick, 'stopped'); else if (pick.can === 'answer' && pick.ended_at < this.now() - 7 * DAY) this.file(pick, 'yours', pick.reason, { can: 'open' }); continue; }
+        if (!row) { if (pick.step === 'new') await this.hand(pick); else if (pick.step === 'line') this.file(pick, 'skipped', 'taken');   // not there any more, and nobody can say if it was sent before that. So never again
+          else if (pick.can === 'answer' && pick.ended_at < this.now() - 7 * DAY) this.file(pick, 'yours', pick.reason, { can: 'open' }); continue; }
         const [step, reason, can] = endOf(row);
         if (pick.step === 'yours') { if (step === 'sent' || step === 'unsure') this.file(pick, step, '', { proof: text(row.proof, 500) }); else if (step === 'yours' && (reason !== pick.reason || can !== pick.can)) this.file(pick, step, reason, { can }); continue; }   // they went on with it themselves. Their own Send is their own yes: mayGo is not asked for it
         if (reason === 'stopped') { this.halt(pick, reason); continue; }

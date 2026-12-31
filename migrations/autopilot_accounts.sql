@@ -23,3 +23,5 @@ begin
 end $$;
 revoke all on function public.autopilot_accounts(text, uuid[]) from public, authenticated;
 grant execute on function public.autopilot_accounts(text, uuid[]) to anon;      -- the server asks with the public key; the secret decides
+-- Undo, nothing else uses it:
+--   drop function if exists public.autopilot_accounts(text, uuid[]); drop table if exists public.autopilot_key;
