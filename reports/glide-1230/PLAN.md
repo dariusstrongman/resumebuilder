@@ -19,7 +19,9 @@
 
 **ANY NUMBER (12:15 AM, Darius: "wish it could like dial in"):** distance and lowest pay are a typed number with minus, plus (hold to run) and a slider, in Autopilot rules and in Change search. Distance 1 to 250 miles. Pay from empty (any) to 400 an hour or 900,000 a year, switch hour or year converts it. SERVER: the job search takes only 5, 10, 25, 50, 100 miles and Autopilot (`miles` in autopilot-rules.mjs) only 10, 25, 50, 100. Both must take any whole number from 1 to 250.
 
-**RUNNING LOW AND USED UP (12-31, Darius):** the bar always shows what is left. 5 or fewer: amber edge and a note on Plan and billing. 0 left: "Tailor my resume" is OFF by itself and says "$1 for this job" (or "1 credit" with a pack), the button says "Tailor for $1 and apply"; plain Apply and Autopilot stay included (Autopilot sends the one resume in `kit`, it does not tailor). Prices as in `account.html:1097`. Test: `look/tests/lf.py`.
+**NOTHING MOVES (12-31, Darius):** the tailoring strip is the same size in every plan, at 46, 3 and 0 left, on and off. One short line under "Tailor my resume" ("Included, 46 left", "$1 until Jan 19", "Uses 1 of your 7", "$1, or 10 for $5"), never an extra one. REQUIRED TEST on the real page: `look/tests/st.py`.
+
+**RUNNING LOW AND USED UP (12-31, Darius):** the bar always shows what is left. 5 or fewer: amber edge and a note on Plan and billing. 0 left: "Tailor my resume" is OFF by itself and says "$1 until Jan 19" (or "1 credit" with a pack), the button says "Tailor for $1 and apply"; plain Apply and Autopilot stay included (Autopilot sends the one resume in `kit`, it does not tailor). Prices as in `account.html:1097`. Test: `look/tests/lf.py`.
 
 **WHAT GOES ON EVERY APPLICATION (replaces the "answers are ready" card on Autopilot):** the resume, work permit, start and pay as they really are, each a way to change it, "Check all N answers", and missing ones with Yes and No.
 
