@@ -30,6 +30,7 @@
       'font:600 15px/1 var(--f-text,"Figtree",system-ui,sans-serif);text-decoration:none!important;text-align:left;cursor:pointer;width:100%}' +
       '.acct__item:hover,.acct__item:focus-visible{background:var(--tint,#EEF1F8);outline:none}' +
       '.acct__item--out{border-top:1px solid var(--line,#E3E7F0);border-radius:0 0 8px 8px;margin-top:4px;color:var(--ink-2,#4A546B)!important}' +
+      '.acct__who{margin:0 0 6px;padding:8px 14px 12px;border-bottom:1px solid var(--line,#E3E7F0);width:236px;box-sizing:border-box;overflow-wrap:anywhere;font:400 14px/1.4 var(--f-text,"Figtree",system-ui,sans-serif);color:var(--ink-2,#4A546B)}.acct__who b,.acct__who span{display:block}.acct__who b{color:var(--ink,#141A2C);font-size:16px}.acct__who[hidden],.acct__who [hidden]{display:none}' +
       '.acct::after{content:"";position:absolute;top:100%;right:0;width:200px;height:10px}' +
       '.pm__acct{grid-column:1/-1;display:flex;gap:8px}' +
       '.pm__acct a,.pm__acct button{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1.5px solid var(--line-2,#D5DCE7);' +
@@ -104,7 +105,7 @@
     } catch (err) {
       try { localStorage.removeItem(KEY); } catch (e2) {}
     }
-    try { localStorage.removeItem('atsPlan'); } catch (e3) {}
+    try { localStorage.removeItem('atsPlan'); localStorage.removeItem('atsMe'); localStorage.removeItem('atsAutopilot'); } catch (e3) {}
     // a shared computer: resumes, drafts and results this tab still holds go with the sign-out
     try { Object.keys(sessionStorage).forEach(function (k) { if (/^(atshack[:-]|resumegoPromo|ats:keep:|atsJobsUnsaved$|atsAddJob$)/.test(k)) sessionStorage.removeItem(k); }); } catch (e4) {}
     try { Object.keys(localStorage).forEach(function (k) { if (/^atshack_edit_draft_/.test(k)) localStorage.removeItem(k); }); } catch (e5) {}      // whole resumes: the editor's unsaved words
@@ -121,15 +122,20 @@
     link.parentNode.insertBefore(wrap, link); wrap.appendChild(link);
     var menu = document.createElement('div');
     menu.className = 'acct__menu'; menu.id = 'acctMenu'; menu.hidden = true;
-    menu.innerHTML = '<a class="acct__item" href="/account.html">Dashboard</a>' +
+    var inside = /^\/account(\.html)?$/.test(location.pathname);
+    menu.innerHTML = inside ? '<p class="acct__who" hidden><b></b><span></span></p><a class="acct__item" href="#plan">Plan and billing</a><a class="acct__item" href="#settings">Settings</a><a class="acct__item" href="#api">API</a><a class="acct__item" href="/help.html">Help</a>' +
+      '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>' : '<a class="acct__item" href="/account.html">Dashboard</a>' +
       '<a class="acct__item" href="/account.html#api">API</a>' +
       '<a class="acct__item" href="/account.html#settings">Settings</a>' +
       '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>';
     wrap.appendChild(menu);
+    // in the dashboard: who is signed in, as soon as the account is read (account.html, iAm)
+    function who() { var p = menu.querySelector('.acct__who'), me = window.ATSMe; if (!p || !me) return; p.firstChild.textContent = me.name || me.email; p.lastChild.textContent = me.name ? me.email : ''; p.lastChild.hidden = !me.name; p.hidden = false; }
+    if (inside) { who(); document.addEventListener('atshack:me', who, options); }
     // Same feel as the other top menus: a mouse opens it by hovering, and pressing "Account" goes to the dashboard.
     // Inside the dashboard there is nowhere to go: the first press after the hover leaves the menu open, the next one closes it.
     // Touch and keyboard have no hover, so there the press opens the menu.
-    var timer, mouse = false, hovered = false, inside = /^\/account(\.html)?$/.test(location.pathname);
+    var timer, mouse = false, hovered = false;
     function show() { if (menu.hidden) hovered = true; clearTimeout(timer); menu.hidden = false; link.setAttribute('aria-expanded', 'true'); }
     wrap.addEventListener('pointerenter', function (e) { mouse = e.pointerType === 'mouse'; if (mouse && link.getAttribute('data-auth') === 'in') show(); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') timer = setTimeout(function () { close(menu, link); }, 160); });

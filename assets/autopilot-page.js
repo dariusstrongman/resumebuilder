@@ -38,7 +38,7 @@
   function time(s) { return !s ? '' : s < 55 ? 'about ' + Math.max(5, Math.round(s / 5) * 5) + ' seconds' : 'about ' + many(Math.max(1, Math.round(s / 60)), 'minute'); }
 
   function mount(o) {
-    var html = document.documentElement, view = el('section', 'view view--check au'), A = o.calls.auto, st = null, r = null, at = '', came = 0, y = 0, turn = 0, timer = 0, asked = 0, fits = null, count = null, only = false, out = [], ticked = false, log = null, busy = false, resume = '', wants = null, snap = null, missing = {}, modeLines = {}, job = null, typed = {}, known = {}, all = [], gone = {}, held = false, short = false, DRAFT = 'atshack:autopilot:' + (o.me || '');
+    var html = document.documentElement, view = el('section', 'view view--check au'), A = o.calls.auto, st = null, r = null, at = '', came = 0, board = false, held_ = 0, y = 0, turn = 0, timer = 0, asked = 0, fits = null, count = null, only = false, out = [], ticked = false, log = null, busy = false, resume = '', wants = null, snap = null, missing = {}, modeLines = {}, job = null, typed = {}, known = {}, all = [], gone = {}, held = false, short = false, DRAFT = 'atshack:autopilot:' + (o.me || '');
     view.hidden = true; view.id = 'autopilotHost'; document.getElementById('applyHost').after(view);
     var live = el('p', 'jf-live'); live.setAttribute('role', 'status');
 
@@ -46,11 +46,12 @@
     function go(to) { came++; root.location.hash = '#autopilot' + (to ? '/' + to : ''); }
     function here() { var m = /^#autopilot(?:\/(do\/[^\/]+|\w+))?$/.exec(root.location.hash); return m ? m[1] || 'home' : ''; }
     function home() { root.location.hash = html.hasAttribute('data-feed') ? '#feed' : '#jobs'; }
-    function back() { if (came > 0) { came--; root.history.back(); } else if (at === 'home' || st && st.state === 'new' && at === way()[0]) home(); else { came = 0; root.location.replace('#autopilot'); } }
-    async function route() {
-      var to = here(); if (to === at) return; clearTimeout(timer);
-      if (!to) { at = ''; came = 0; only = false; if (html.getAttribute('data-view') === 'autopilot') html.removeAttribute('data-view'); view.hidden = true; view.replaceChildren(); row(); root.scrollTo({ top: y, left: 0, behavior: 'instant' }); var b = o.row.querySelector('button'); if (b) b.focus({ preventScroll: true }); return; }
-      if (!at) y = root.scrollY; at = to; html.setAttribute('data-view', 'autopilot'); view.hidden = false; root.scrollTo(0, 0);
+    function back() { if (board) { if (!held_) { held_ = 1; setTimeout(function () { held_ = 0; }, 500); root.history.back(); } return; } if (came > 0)      // it was opened from the board of Applications
+ { came--; root.history.back(); } else if (at === 'home' || st && st.state === 'new' && at === way()[0]) home(); else { came = 0; root.location.replace('#autopilot'); } }
+    async function route(e) {
+      var to = here(); if (to === at) return; clearTimeout(timer); if (!at && to.indexOf('do/') === 0 && e && e.oldURL && html.getAttribute('data-tab') === 'jobs') board = true; if (to && to.indexOf('do/')) board = false; html.toggleAttribute('data-do', to.indexOf('do/') === 0);
+      if (!to) { at = ''; came = 0; board = false; html.removeAttribute('data-do'); only = false; if (html.getAttribute('data-view') === 'autopilot') html.removeAttribute('data-view'); view.hidden = true; view.replaceChildren(); row(); root.scrollTo({ top: y, left: 0, behavior: 'instant' }); var b = o.row.querySelector('button'); if (b) b.focus({ preventScroll: true }); return; }
+      if (!at) y = root.scrollY; at = to; html.setAttribute('data-view', 'autopilot'); view.hidden = false; if (to.indexOf('do/') || root.innerWidth < 861) root.scrollTo(0, 0);
       if ((!st || !st.rules && !wants) && !(await load())) return; if (at !== to) return; draw();
     }
     function draw() {
@@ -88,7 +89,7 @@
 
     // ================================================================ one screen: Back, a card, and the buttons below it
     function frame(title, parts, buttons, o2) {
-      o2 = o2 || {}; var b = button('view__back', 'Back', back), box = el('div', 'ck'), card = el('div', 'ck__card'), h = el('h1', 'au-h', title); b.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'); h.tabIndex = -1;
+      o2 = o2 || {}; var b = button('view__back', 'Back', back), box = el('div', 'ck'), card = el('div', 'ck__card'), h = el('h1', 'au-h', title); b.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'); h.tabIndex = -1; b.hidden = at === 'home' || st && st.state === 'new' && at === way()[0];      // it has its own tab: from its first screen there is nowhere back to
       add(card, o2.count, h, o2.say && el('p', 'au-say', o2.say)); parts.forEach(function (p) { if (p) card.append(p); }); box.append(card);
       if (buttons && buttons.length) { var f = el('div', 'ck__foot au-foot'); add(f, o2.line); buttons.forEach(function (x) { if (x) f.append(x); }); box.append(f); }
       view.setAttribute('aria-label', 'Autopilot: ' + title); view.replaceChildren(add(el('div', 'view__bar'), b), box, live); h.focus({ preventScroll: true }); return card;
@@ -316,7 +317,7 @@
       o.say(j.title + ' is off the list.', [['Undo', function () { clearTimeout(gone[j.id]); delete gone[j.id]; if (at === 'home') paint(true); }]]); if (then) then(); else paint(true);
     }
     function id_() { return decodeURIComponent(at.slice(3)); }
-    function leave(words) { all = []; log = null; held = false; came = 0; root.location.replace('#autopilot'); if (words) o.say(words); }
+    function leave(words) { all = []; log = null; held = false; came = 0; if (board) root.history.back(); else root.location.replace('#autopilot'); if (words) o.say(words); }
     function onward(words) { var i = all.indexOf(id_()), next_ = i >= 0 ? all.slice(i + 1).filter(function (x) { return !gone[x]; })[0] : ''; held = false; log = null; if (!next_) return leave(words); root.location.replace('#autopilot/do/' + encodeURIComponent(next_)); if (words) o.say(words); }
     async function task(words) {
       var mine = ++turn, was = at, id = id_(); job = null; held = false; count = null; frame('One moment', [el('p', 'ck__empty', 'We are getting it ready.')]);

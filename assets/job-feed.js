@@ -85,7 +85,7 @@
     }
 
     // ================================================================ a job they applied to leaves this list, and comes back when that is undone
-    var out_ = {}, behind = false, instead = {}, left = [];      // out_: rows of My jobs that are past Saved, as the server has them too. behind: the list here is older than that. instead: the job that opened in the place of one that left. left: said when this tab is looked at
+    var out_ = {}, behind = false, instead = {}, left = [];      // out_: rows of Applications that are past Saved, as the server has them too. behind: the list here is older than that. instead: the job that opened in the place of one that left. left: said when this tab is looked at
     function past() { var now = {}, open_ = {}; if (!o.store) return now; o.store.unsaved().forEach(function (id) { open_[id] = 1; }); o.store.jobs().forEach(function (x) { if (open_[x.id] ? out_[x.id] : x.stage !== 'saved') now[x.id] = x; }); Object.keys(out_).forEach(function (id) { if (o.store.isLeaving(id)) now[id] = out_[id]; }); return now; }
     function moved() { var now = past(), a = Object.keys(now).sort().join(), same = a === Object.keys(out_).sort().join(), way = underWay().join(); out_ = now; if (way !== wayWas) { wayWas = way; same = false; } if (!same && list) { behind = true; renew(); } else if (list && !editing) marks(); }
     function has(l, id) { return l.jobs.some(function (j) { return j.id === id; }); }
@@ -109,7 +109,7 @@
     }
     function tell() {
       if (!left.length || !host.getClientRects().length) return; var x = left[left.length - 1], many_ = left.length > 1, id = x.id; left = [];
-      o.say(many_ ? 'Your applied jobs are in My jobs now.' : x.stage === 'closed' ? 'This job is in My jobs now, under Closed.' : 'Applied. It\u2019s in My jobs now.', [['See it', function () { root.location.hash = many_ ? '#jobs' : '#job/' + encodeURIComponent(id); }]]);
+      o.say(many_ ? 'Your applied jobs are in Applications now.' : x.stage === 'closed' ? 'This job is in Applications now, under Closed.' : 'Applied. It\u2019s in Applications now.', [['See it', function () { root.location.hash = many_ ? '#jobs' : '#job/' + encodeURIComponent(id); }]]);
     }
     // a job they saved or started stays in the list and says so, with its next step
     function markOf(j) { var x = o.store && rowFor(j, o.store.jobs(), true), ap = o.apply && o.apply(), how = x && ap && ap.stand(x.id); return !x ? null : how ? el('span', 'jf-mine jf-mine--' + how.kind, how.word) : x.stage === 'saved' ? el('span', 'jf-mine', 'Saved') : null; }
@@ -311,9 +311,9 @@
     // ================================================================ save, tailor, open the company's page
     function saved(url) { return o.store && o.store.jobs().filter(function (x) { return x.url && link(x.url) === url; })[0]; }
     function needs(j) { var d = jobs[j.id]; return d.words ? Promise.resolve(d.words) : ask({ action: 'needs', id: j.id }).then(function (a) { return d.words = a; }); }
-    async function keep(j, url, resume) {        // one row in My jobs, made once
+    async function keep(j, url, resume) {        // one row in Applications, made once
       var have = saved(url); if (have) return have.id;
-      if (jobs[j.id].row && o.store.get(jobs[j.id].row)) return jobs[j.id].row;      // taken out again (Undo, or in My jobs): a new row
+      if (jobs[j.id].row && o.store.get(jobs[j.id].row)) return jobs[j.id].row;      // taken out again (Undo, or in Applications): a new row
       var words = await needs(j), id = o.store.newId(); if (saved(url)) return saved(url).id;
       await o.store.add(id, { title: jobs[j.id].data.job.original || j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: resume || '' }); jobs[j.id].row = id; return id;
     }
@@ -321,7 +321,7 @@
     function actions(j, r, url, resume) {
       var bar = el('div', 'jf-bar'), main = el('div', 'jf-acts'), under = el('div', 'jf-under'), have = saved(url);
       function busy(b, words, f) { return async function () { var was = b.textContent; b.disabled = true; b.textContent = words; try { await f(); } catch (e) { o.say('That did not work. Try again.'); } b.disabled = false; b.textContent = was; }; }
-      var tailor = button('submit-btn', 'Tailor my resume' + o.price()), save = o.store && url && !have ? button('jf-second', 'Save to My jobs') : null;
+      var tailor = button('submit-btn', 'Tailor my resume' + o.price()), save = o.store && url && !have ? button('jf-second', 'Save to Applications') : null;
       tailor.addEventListener('click', busy(tailor, 'Opening', async function () {
         if (o.store && url) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), posting: (await needs(j)).posting, resume: resume || undefined }); } else await o.tailor({ posting: (await needs(j)).posting, resume: resume || undefined });
       }));
@@ -329,9 +329,9 @@
       var ap = o.apply && o.apply(), at = ap && url && ap.takes(url) && o.store ? url : '', how = at && have && ap.stand(have.id), start = null;
       if (at && !how && (!have || have.stage === 'saved') && resume) { start = button('submit-btn', 'Apply for me'); tailor.className = 'jf-second'; var agree = ap.agree && ap.agree({ company: j.company }); start.addEventListener('click', busy(start, 'Adding', async function () { var after = function () { onto(j.id); }; if (await ap.press({ agree: agree, fresh: !have, after: after, feed: j.id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, row: function () { return keep(j, url, resume); } }) === true) after(); })); var own = el('a', '', 'My answers'); own.href = '#answers'; under.append(add(el('p', 'jf-small jf-kept', 'We fill in the form with your resume and '), own, agree ? '.' : '. You press Send.')); if (agree) under.prepend(agree); }
       if (how) { start = button('submit-btn', how.kind === 'you' ? 'Finish applying' : 'See how it stands', function () { ap.open(have.id); }); tailor = null; under.append(add(el('p', 'jf-small'), 'Your application: ', el('b', '', how.word))); }
-      if (save) save.addEventListener('click', busy(save, 'Saving', async function () { await keep(j, url, resume); draw(); var a = host.querySelector('.jf-kept a'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to My jobs.'; }));
+      if (save) save.addEventListener('click', busy(save, 'Saving', async function () { await keep(j, url, resume); draw(); var a = host.querySelector('.jf-kept a'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to Applications.'; }));
       add(main, start, tailor, save, url ? out('jf-second', 'Open the company\u2019s page', url) : null);
-      if (have) { var a = el('a', '', 'See it there'); a.href = '#job/' + encodeURIComponent(have.id); under.append(add(el('p', 'jf-small jf-kept', 'This job is in My jobs. '), a)); }
+      if (have) { var a = el('a', '', 'See it there'); a.href = '#job/' + encodeURIComponent(have.id); under.append(add(el('p', 'jf-small jf-kept', 'This job is in Applications. '), a)); }
       if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'We could not check if this job is still open. The company\u2019s page says so.'));
       bar.dataset.now = nowOf(ap, how, have); return add(bar, main, under);
     }

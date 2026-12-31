@@ -211,7 +211,7 @@
     }
     async function settle(x, yes) {       // the person says how it ended
       busy[x.id] = 'out'; paint();
-      try { var j = o.store.get(x.id); if (yes && j && j.stage === 'saved') await o.store.save(x.id, { stage: 'applied' }); if (x.state !== 'not confirmed') { await o.calls.remove(x.id); jobs = jobs.filter(function (z) { return z.id !== x.id; }); } delete busy[x.id]; paint(); leave(); o.say(yes ? 'Marked as applied.' : x.live || x.fileOut ? 'Taken out. The job stays in My jobs.' : 'Taken out. Nothing was sent. The job stays in My jobs.'); }
+      try { var j = o.store.get(x.id); if (yes && j && j.stage === 'saved') await o.store.save(x.id, { stage: 'applied' }); if (x.state !== 'not confirmed') { await o.calls.remove(x.id); jobs = jobs.filter(function (z) { return z.id !== x.id; }); } delete busy[x.id]; paint(); leave(); o.say(yes ? 'Marked as applied.' : x.live || x.fileOut ? 'Taken out. The job stays under Applications.' : 'Taken out. Nothing was sent. The job stays under Applications.'); }
       catch (e) { delete busy[x.id]; paint(); o.say('That was not saved. Check your connection and try again.', null, true); }
     }
     function again(x) { var j = o.store.get(x.id); start(Object.assign({}, mines[x.id] ? mines[x.id].job : { title: x.title, company: x.company, place: x.place, pay: x.pay, url: x.link || (j && j.url), feed: x.feed, resume: (j && j.resumeId) || o.best() }, { id: x.id })); }
@@ -221,7 +221,8 @@
     var barGo = button('jf-second', '', function () { var l = openOnes(), k = l.filter(wants)[0], up = nextUp(); if (k) open(k.id); else if (up.length === 1) open(up[0].id); else if (l.length === 1) open(l[0].id); else go('#jobs'); }, 'bar'), barWords = el('p', 'ap-bar__w'), barBox = el('div', 'ap-bar'), titleWas = ''; barBox.hidden = true; barBox.setAttribute('role', 'region'); barBox.setAttribute('aria-label', 'Your applications'); barWords.setAttribute('role', 'status'); barBox.append(add(el('div', 'ap-bar__in'), el('i', 'ap-bar__dot'), barWords, barGo)); document.body.append(barBox);
     function line() {
       var list = openOnes(), code = list.filter(wants)[0], c = { you: 0, ask: 0, bad: 0, wait: 0, run: 0, later: 0 }; list.forEach(function (x) { c[wordOf(x)[1]]++; });
-      title(code); var home = html.getAttribute('data-tab') === 'jobs' && !/^#(job|autopilot)\b/.test(root.location.hash), off = !list.length || html.hasAttribute('data-view') || home && !code; barBox.hidden = off; html.toggleAttribute('data-applying', !off); if (off) { line.was = ''; return; }
+      title(code); var home = html.getAttribute('data-tab') === 'jobs' && !/^#(job|autopilot)\b/.test(root.location.hash), off = !list.length || html.hasAttribute('data-view') || home;      // the board says it itself, first of all
+      barBox.hidden = off; html.toggleAttribute('data-applying', !off); if (off) { line.was = ''; return; }
       var said = code ? [(code.company || 'The company') + ' emailed you a code', minutes(code)] : [[c.run && c.run + ' applying', c.you && c.you + (c.you === 1 ? ' needs you' : ' need you'), c.ask && c.ask + ' not confirmed', c.bad + c.wait && c.bad + c.wait + ' not sent', c.later && c.later + ' kept for later'].filter(Boolean).join(', '), ''], go_ = code ? 'Type the code' : c.you ? 'Finish' : 'See';
       var same = [said.join('|'), go_, !!code].join('|'); if (same === line.was) return; line.was = same;      // the button stays the same one, so it is never swapped under a finger
       barBox.className = 'ap-bar' + (code ? ' ap-bar--code' : c.you ? ' ap-bar--you' : '');
@@ -270,6 +271,16 @@
       set(topHead, up.length ? n(up.length, 'application') + (up.length === 1 ? ' needs you' : ' need you') : run_.length ? 'Applying now' : 'Your applications', true); set(topAll, 'Finish them, one by one', up.length > 1);
       set(topDay, !day ? '' : day.used >= day.limit ? full() : (day.limit - day.used) + ' of ' + n(day.limit, 'application') + ' left today.', !!day); if (!topStop.disabled) set(topStop, 'Stop all ' + run_.length, run_.length > 1); set(topNote, 'You can close this page, we go on. ' + (openOnes().some(function (x) { return x.consent; }) ? 'Only jobs you agreed to are sent without you.' : 'Nothing is sent before you press Send.'), moving()); set(topTrouble, trouble, !!trouble);
     }
+    // For the board of Applications (assets/jobs-page.js): every application in our hands, and the sent ones, each with what stands on its card
+    function cards() {
+      var P = root.ATSAutopilotPage; return openOnes().concat(jobs.filter(function (x) { return x.state === 'sent'; })).map(function (x) {
+        var w = wordOf(x), you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', time = need && P.time && x.secs ? P.time(x.secs) : '', s = state(x), code = wants(x), k = card(x.id) ? todo(x).length : (x.need || []).length;
+        return { id: x.id, title: x.title, company: x.company || '', kind: w[1], at: x.at, href: (auto(x) && !code ? '#autopilot/do/' : '#apply/') + x.id, open: function () { doIt(x); }, step: w[1] === 'run' ? Math.max(0, STEPS.findIndex(function (z) { return z[0] === x.step; })) : -1,
+          word: code ? 'They emailed you a code' : auto(x) && you ? 'By Autopilot' : w[1] === 'run' && s !== 'checking' && !inLine(x) && x.state !== 'queued' ? (STEPS.filter(function (z) { return z[0] === x.step; })[0] || STEPS[1])[1] : w[0],
+          go: need || (code ? 'Type the code' : k ? 'Answer ' + n(k, 'question') : s === 'check' ? 'Check it and send' : you ? 'Finish it' : w[1] === 'ask' ? 'Did it arrive?' : 'Look at it'), more: code ? minutes(x) : time || waitsFor(x) || untilDay(x) };
+      });
+    }
+    function today() { return !day ? '' : day.used >= day.limit ? full() : day.limit - day.used <= 5 ? n(day.limit - day.used, 'application') + ' left today.' : ''; }
     async function stopAll(b) {
       b.disabled = true; b.textContent = 'Stopping'; mines = {}; try { var a = await o.calls.stop(); b.disabled = false; if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); o.say('All stopped. Anything you already sent shows how it ended.'); } catch (e) { b.disabled = false; top_(); o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
@@ -287,11 +298,15 @@
     function route() {
       var h = root.location.hash, m = /^#apply\/([\w-]+)$/.exec(h), to = m ? 'apply' : h === '#answers' ? 'answers' : ''; if (to === view && (!m || m[1] === now)) return;
       report(); if (to && !view) { y = root.scrollY; focusBack = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.key; }
-      if (to) { view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; root.scrollTo(0, 0); line(); if (o.quiet) o.quiet(/^Added: /); return to === 'answers' ? answers(true) : page(true); }
-      view = ''; now = ''; form = null; if (/^(apply|answers)$/.test(html.getAttribute('data-view'))) html.removeAttribute('data-view'); o.view.hidden = true; o.view.replaceChildren(); came = false; line(); if (/^#feed|^$/.test(h)) root.scrollTo({ top: y, left: 0, behavior: 'instant' });
+      if (to) { view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; roll(0); line(); if (o.quiet) o.quiet(/^Added: /); return to === 'answers' ? answers(true) : page(true); }
+      view = ''; now = ''; form = null; if (/^(apply|answers)$/.test(html.getAttribute('data-view'))) html.removeAttribute('data-view'); o.view.hidden = true; o.view.replaceChildren(); came = false; line(); if (/^#(feed|jobs)|^$/.test(h) && !side()) root.scrollTo({ top: y, left: 0, behavior: 'instant' });
       var b = focusBack && document.querySelector('[data-key="' + focusBack + '"]'); if (b) b.focus({ preventScroll: true });
     }
-    function leave() { if (came) root.history.back(); else root.location.hash = html.hasAttribute('data-feed') ? '#feed' : '#jobs'; }
+    // over the board of Applications an application stands in a panel at the side of a wide screen (assets/apps-board.css): then the panel scrolls, not the page
+    function side() { return html.getAttribute('data-tab') === 'jobs' && root.matchMedia('(min-width:861px)').matches; }
+    function roll(to) { if (side()) o.view.scrollTop = to; else root.scrollTo(0, to); }
+    var left_at = 0;      // two quick taps on Back are one
+    function leave() { if (Date.now() - left_at < 500) return; left_at = Date.now(); if (came) root.history.back(); else root.location.hash = html.getAttribute('data-tab') === 'feed' ? '#feed' : '#jobs'; }
     function bar(label, more) { o.view.setAttribute('aria-label', label); return add(el('div', 'view__bar'), chevron(button('view__back', 'Back', leave)), more); }
     function draft(x) { var k = x.id; if (!drafts[k]) drafts[k] = { answers: {}, agreed: {}, done: {}, typing: {} }; return drafts[k]; }
     function choice(id, options, value, set, many) {      // options: ['Yes', 'No'] or { id: words }
@@ -355,11 +370,11 @@
 
     function page(top, note) {
       var x = card(now), p = !x && mines[now] || null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(s === 'ask' ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, x.codeNew || 0, x.codeSays || '', !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why] : p ? ['', p.why] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
-      var y_ = root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check|') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
+      var y_ = side() ? o.view.scrollTop : root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check|') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
       var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who|code)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
       var facts = el('p', 'ck__facts', [j.title, /^(ask|who)$/.test(s) && j.company].filter(Boolean).join(', ')); function words(t) { h.textContent = t; }
       if (!s) {
-        words(loaded ? 'This application is not here any more' : trouble ? 'This did not load' : 'One moment'); add(c, h, el('p', '', loaded ? 'You can look it up in My jobs.' : trouble || 'Looking up your application.')); if (trouble && !signedOut) acts.append(button('submit-btn', 'Try again', look)); if (signedOut) { var a = el('a', 'submit-btn submit-btn--inline', 'Sign in'); a.href = '/login.html'; acts.append(a); } add(c, acts);
+        words(loaded ? 'This application is not here any more' : trouble ? 'This did not load' : 'One moment'); add(c, h, el('p', '', loaded ? 'You can look it up in Applications.' : trouble || 'Looking up your application.')); if (trouble && !signedOut) acts.append(button('submit-btn', 'Try again', look)); if (signedOut) { var a = el('a', 'submit-btn submit-btn--inline', 'Sign in'); a.href = '/login.html'; acts.append(a); } add(c, acts);
       } else if (s === 'who') {
         var k = p.need[0]; c.append(facts); c.append(el('p', 'ap-count', n(p.need.length, 'question') + ' left'), h); question(c, h, { ask: { firstName: 'What is your first name?', lastName: 'What is your last name?', email: 'What is your email?', phone: 'What is your phone number?', city: 'What city do you live in?', state: 'What state do you live in?' }[k[0]], kind: 'text', options: k[0] === 'state' ? STATES : [], local: true, hold: p.typing, type: { email: 'email', phone: 'tel' }[k[0]], auto: k[2] }, function (v) {
           if (k[0] === 'email' && !/^\S+@\S+\.\S{2,}$/.test(v) || k[0] === 'phone' && v.replace(/\D/g, '').length < 10) return o.say(k[0] === 'email' ? 'That email looks incomplete.' : 'That phone number looks incomplete.');
@@ -374,7 +389,7 @@
       } else if (s === 'check') foot = check(x, c, h, note);
       else if (s === 'sent') {
         words('Sent to ' + co); var said = el('div', 'ap-copy'), see = button('jf-second', 'See what was sent', async function (b) { b.disabled = true; b.textContent = 'Opening'; try { var got = copies[x.id] = copies[x.id] || await o.calls.copy(x.id); if (!said.firstChild) add(said, x.resume && el('p', '', 'Resume: ' + x.resume), table(sentRows(got)), emptyOf(got).length && el('h2', 'ap-left', 'Left empty'), emptyOf(got).length && table(emptyOf(got).map(function (q) { return [q, '']; }))); b.remove(); } catch (e) { b.disabled = false; b.textContent = 'See what was sent'; o.say('It did not open. Try again.', null, true); } });
-        add(c, h, facts, el('p', 'ap-proof', x.proof ? 'The company\u2019s page said: \u201c' + heard(x.proof) + '\u201d' : 'The company\u2019s page confirmed it.'), add(acts, button('submit-btn', 'Done', leave), x.copy && see, x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); })), el('p', 'ck__empty', 'This job is now under Applied in My jobs, with what you sent in its notes.'), said);
+        add(c, h, facts, el('p', 'ap-proof', x.proof ? 'The company\u2019s page said: \u201c' + heard(x.proof) + '\u201d' : 'The company\u2019s page confirmed it.'), add(acts, button('submit-btn', 'Done', leave), x.copy && see, x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); })), el('p', 'ck__empty', 'You find it under Sent, with what we sent.'), said);
       } else if (s === 'not confirmed') {
         words('We are not sure it went through'); add(c, h, facts, el('p', '', x.why || 'We pressed Submit, but the company\u2019s page showed no confirmation.'), el('p', '', 'Look in your email for a message from ' + co + '. We will not send it a second time.'), add(acts, button('submit-btn', 'It went through', function () { settle(x, true); }), x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); }), url && out('jf-second', 'Open the job', url)));
       } else if (s === 'code') typeCode(x, c, h, facts, co);
@@ -390,7 +405,7 @@
       } else {
         words('This one needs you'); add(c, h, facts, el('p', '', x.why || 'We could not finish this form.'), el('p', '', 'On the company\u2019s page the form starts empty.'), add(acts, url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Leave it', function () { settle(x, false); })));
       }
-      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); } add(ck, c, foot); o.view.replaceChildren(bar('Your application'), ck); if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { root.scrollTo(0, 0); h.focus({ preventScroll: true }); } else if (note) root.scrollTo(0, 0); else root.scrollTo(0, y_);
+      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); } add(ck, c, foot); o.view.replaceChildren(bar('Your application'), ck); if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { roll(0); h.focus({ preventScroll: true }); } else roll(note ? 0 : y_);
     }
     function check(x, c, h, note) {
       var d = draft(x), foot = el('div', 'ck__foot'), send = button('submit-btn', 'Send', function () { sendNow(x); }, 'send'), co = x.company || 'the company', given = (x.asks || []).map(function (q) { return [q.ask, d.answers[q.ask]]; }), rows = (x.rows || []).filter(function (r) { return !given.some(function (g) { return g[0] === r[0]; }); }).concat(given).map(function (r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : String(r[1] || '')]; });
@@ -420,7 +435,7 @@
     function notice(x) { try { if (root.Notification.permission !== 'granted') return; var m = new root.Notification((x.company || 'The company') + ' emailed you a code', { body: 'Type it in ATSHack to finish your application.', tag: 'code' + x.id }); m.onclick = function () { root.focus(); m.close(); open(x.id); }; } catch (e) {} }
     function callFor(x) {      // once for each code and each wrong try, wherever in the dashboard they are
       var mark = (x.codeNew || 0) + '/' + (x.codeTries || 0), had = toldCode[x.id]; if (had === mark) return; toldCode[x.id] = mark; if (document.hidden) notice(x); if (view === 'apply' && now === x.id) return;
-      line(); if (!barBox.hidden && !x.codeTries) return;      // the bar says it already, with its button
+      line(); if ((!barBox.hidden || html.getAttribute('data-tab') === 'jobs' && !html.hasAttribute('data-view') && !html.hasAttribute('data-job')) && !x.codeTries) return;      // the bar says it already, with its button
       o.say(x.codeTries ? 'That code for ' + (x.company || 'the company') + ' did not work. Type the newest one.' : (x.company || 'The company') + ' emailed you a code. Your application waits for it.', [['Type the code', function () { open(x.id); }]], true);
     }
     function minutes(x) { var ms = x.codeTill - Date.now(); return !(x.codeTill > 0) ? '' : ms <= 0 ? 'Time is up. We are checking where it stands.' : ms < 60000 ? 'Less than a minute left' : 'About ' + n(Math.min(20, Math.round(ms / 60000)), 'minute') + ' left'; }
@@ -482,7 +497,7 @@
     function stepOf(x) { var t = todo(x)[0]; return t ? t.q ? 'ask' : 'agree' : wants(x) ? 'code' : 'check'; }
     function touch(taps) { seenAt = Date.now(); if (taps && counting()) spent.taps += taps; }
     function report() { var s = spent; quiet = 0; if (!s.of || !(s.seconds || s.taps)) return; spent = { seconds: 0, taps: 0 }; o.calls.effort(s.of, { seconds: s.seconds, taps: s.taps, step: s.step || 'check' }).catch(function () {}); }
-    setInterval(function () { if (jobs.some(wants)) { line(); kept_.forEach(drawRows); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
+    setInterval(function () { if (jobs.some(wants)) { line(); kept_.forEach(drawRows); if (o.tick) o.tick(); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
 
     // ================================================================ My answers: what we remember, to see and to change
     function answers(top) {
@@ -511,7 +526,7 @@
       function rest() {
       if (allow && allow.all) { var way = el('div', 'ap-allow'); c.append(el('h2', '', 'Sending without asking you'), add(way, el('p', '', 'On for all your jobs since ' + new Date(allow.all).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '. Jobs with a question we cannot answer still wait for you.'), button('jf-second', 'Turn it off', async function (b) { b.disabled = true; try { var a = await o.calls.unconsent(); if (!a.ok) throw 0; allow.all = null; answers(); look(); o.say('Off. We ask you before each Send, also for jobs still in the line.'); } catch (e) { b.disabled = false; o.say('That was not saved. Check your connection and try again.', null, true); } }))); }
       if (kept.length) { c.append(el('h2', '', 'Answers you kept')); kept.forEach(function (k, at) { var r = el('div', 'ap-kept'), del = button('jf-plain', 'Delete', async function () { del.disabled = true; try { await o.calls.forget(k.ask); kept.splice(at, 1); answers(); o.say('Deleted.'); } catch (e) { del.disabled = false; o.say('Not deleted. Check your connection and try again.', null, true); } }); del.setAttribute('aria-label', 'Delete the answer to: ' + k.ask); c.append(add(r, add(el('div'), el('span', '', k.ask), el('b', '', k.answer)), del)); }); }
-      if (me || kept.length) { var sure = el('div', 'ck__sure'), all = button('jf-plain', 'Delete everything here', function () { sure.replaceChildren(el('b', '', 'Delete all your answers and applications on our server?'), button('jf-second', 'Yes, delete', async function (b) { b.disabled = true; try { await o.calls.dropMe(); me = null; kept = []; form = null; jobs = []; paint(); leave(); o.say('Deleted. My jobs stays as it is.'); } catch (e) { b.disabled = false; o.say('Not deleted. Check your connection and try again.', null, true); } }), button('jf-plain', 'Keep it', function () { sure.replaceChildren(all); all.focus(); })); sure.querySelector('button').focus(); }); c.append(add(sure, all)); }
+      if (me || kept.length) { var sure = el('div', 'ck__sure'), all = button('jf-plain', 'Delete everything here', function () { sure.replaceChildren(el('b', '', 'Delete all your answers and applications on our server?'), button('jf-second', 'Yes, delete', async function (b) { b.disabled = true; try { await o.calls.dropMe(); me = null; kept = []; form = null; jobs = []; paint(); leave(); o.say('Deleted. Your applications here stay as they are.'); } catch (e) { b.disabled = false; o.say('Not deleted. Check your connection and try again.', null, true); } }), button('jf-plain', 'Keep it', function () { sure.replaceChildren(all); all.focus(); })); sure.querySelector('button').focus(); }); c.append(add(sure, all)); }
       }
       var foot = el('div', 'ck__foot'), said_ = el('p', 'ap__left'), save = button('submit-btn', 'Save', done, 'save'); said_.setAttribute('role', 'status');
       function open_() { return [].filter.call(c.querySelectorAll('[data-need=email],[data-need=phone]'), function (z) { var v = f.profile[z.dataset.need] || ''; return v && !(z.dataset.need === 'email' ? /^\S+@\S+\.\S{2,}$/.test(v) : v.replace(/\D/g, '').length >= 10); }); }
@@ -536,7 +551,7 @@
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else { report(); if (!timer) soon(); } });
     new MutationObserver(function () { line(); }).observe(html, { attributes: true, attributeFilter: ['data-view', 'data-tab'] }); root.addEventListener('hashchange', function () { line(); });
     look().then(route); if (/^#(apply\/|answers$)/.test(root.location.hash)) route();
-    return { look: look, press: press, stand: stand, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, kit: kit, setUp: setUp, field: field, rows: rows, agree: agreeBox, allowed: function () { return allow ? allow.all ? 2 : 1 : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
+    return { look: look, press: press, stand: stand, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, kit: kit, setUp: setUp, field: field, rows: rows, cards: cards, stopAll: stopAll, today: today, agree: agreeBox, allowed: function () { return allow ? allow.all ? 2 : 1 : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
       // My jobs keeps these out of its own rows, and Jobs for you out of its list: they are in the part on top until they are over
       isOpen: function (id) { return openOnes().some(function (x) { return x.id === id; }); }, feeds: function () { return openOnes().filter(function (x) { return !/^(bad|wait)$/.test(wordOf(x)[1]); }).map(function (x) { return +(x.feed || x.job && x.job.feed) || 0; }).filter(Boolean).slice(0, 60); } };
   }
