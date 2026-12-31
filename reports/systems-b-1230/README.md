@@ -1,16 +1,26 @@
 # JazzHR, UKG and ADP: filling in, and knowing how it ended
 
-> DRAFT. The final test run is still going. The places marked with @@ get their numbers from it.
-
 December 30, 2026. Branch `cloud/systems-b-1230`, from `apply-line-1230` (4e3834a). Everything runs on our own practice forms with invented people. No real form was opened, filled in or sent, and no account was made.
 
-**In short: @@TOTAL@@ None of this is proven on a real page.** On all three systems the person still has to do something themselves on every application (below), so none is ready for sending alone.
+**In short: 0 wrong answers on 32 practice forms with 20 invented people. None of this is proven on a real page.** On all three systems the person still has to do something themselves on every application (below), so none is ready for sending alone.
 
 ## Result
 
 20 invented people on every form. "Open" is what the person still answers, on average per form.
 
-@@SCORES@@
+| | Forms | Right | Could have | **Wrong** | Required questions open per form | All questions open per form |
+|---|---|---|---|---|---|---|
+| JazzHR | 14 | 2,955 | 39 | **0** | 3.3 of 10.0 | 6.1 |
+| UKG | 9 | 2,131 | 48 | **0** | 5.9 of 15.3 | 12.6 |
+| ADP | 9 | 2,173 | 29 | **0** | 6.4 of 17.2 | 13.3 |
+
+Required questions open, form by form:
+
+| | |
+|---|---|
+| JazzHR | short 0, short-optional-phone 0, work-history 0, voluntary 0.2, error-after-send 0.4, slow-redraw 1.2, own-lists 1.7, ticks 2.6, shop 3.7, signature 4.2, three-steps 4.8, turned-round 5, record-and-health 6.5, long 16 |
+| UKG | short 0.9, editors 2.1, slow-redraw 3.8, yes-and-no 3.9, voluntary 4, availability 4.5, signature-and-legal 6, record-and-health 8.3, long 19.6 |
+| ADP | short 3, work-history 3.1, voluntary 3.9, slow 4, yes-and-no 5, legal 5.1, dates-and-license 5.5, record-and-health 9.4, long 18.4 |
 
 - **Right / could have:** the field holds what the person's record says / it is empty though we could have known it. Everything else was never told to us, or always stays with the person.
 - Required questions that stay open are on the person's list every time (0 missing).
@@ -18,7 +28,13 @@ December 30, 2026. Branch `cloud/systems-b-1230`, from `apply-line-1230` (4e3834
 
 ## What was broken, and is fixed
 
-@@BEFORE@@
+The same forms with the code as it was, and now:
+
+| | Right before | Right now | Wrong before | Wrong now | Empty and not told, before | Now |
+|---|---|---|---|---|---|---|
+| JazzHR | 2,706 | 2,955 | 13 | 0 | 0 | 0 |
+| UKG | 1,951 | 2,131 | 9 | 0 | 180 | 0 |
+| ADP | 2,139 | 2,173 | 8 | 0 | 0 | 0 |
 
 | What | Where | Before |
 |---|---|---|
@@ -36,7 +52,7 @@ December 30, 2026. Branch `cloud/systems-b-1230`, from `apply-line-1230` (4e3834
 | Name and phone from the sign-up had to be confirmed again | ADP | Only when they differ from ours now |
 | Saved choices for the voluntary lists | ADP | Lists could not be read, so they stayed empty |
 
-Four of these were in the shared engine, so **the other 19 systems change too**: they get fewer answers in those cases, never more, except that upload boxes and "High School/GED" are now recognised.
+Some of these fixes are in the shared engine, so **the other 19 systems change too**: fewer answers in those cases, and upload boxes and "High School/GED" are now recognised. The panel also notices more kinds of Send buttons there. Their own tests pass.
 
 ## Knowing the result
 
@@ -94,7 +110,14 @@ ADP MyJobs is a different product. It stays as it was: only recognised, because 
 
 ## Tests
 
-@@TESTS@@
+| | Result |
+|---|---|
+| Full test of the extension (`all.cjs`), 132 test files, 26 of them new | 129 pass, among them **every apply test**. 3 fail: `reader button`, `reader resume`, `reader handoff`. They test the popup of the ordinary extension and fail the same way on `apply-line-1230` without my changes |
+| `hourly flow` (UKG) | Failed on this machine before my changes, passes now |
+| Server runner (`run.sh`, now 5 parts) | All green |
+| `first-try`, `track`, `replies` (not part of `run.sh`) | `track` and `replies` all good. `first-try`: 149 good, 2 bad beside other tests. One was my own time limit; the other waits 40 seconds for an answer. Both passed when run again alone |
+
+The browser here is Chromium 159, one step older than the one the tests are pinned to.
 
 ```
 sh apply-runner/test/no-way-out.sh node extension/tests/apply/practice/score.cjs jazzhr --part=1/4   filling (jazzhr, ukg, adp)
