@@ -85,7 +85,7 @@ const within = env.INSIDE ? createServer({ requestTimeout: 15000, headersTimeout
     if (q.url !== '/search') return say(404, { ok: false, why: 'path' }); if (q.method !== 'POST') return say(405, { ok: false, why: 'method' });
     const parts = []; let size = 0; for await (const c of q) { size += c.length; if (size > BYTES) return say(413, { ok: false, why: 'size' }, { Connection: 'close' }); parts.push(c); }
     let b; try { b = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { return say(400, { ok: false, why: 'body' }); }
-    const ask = read(b); if (ask.why) return say(400, { ok: false, why: ask.why });
+    const ask = read(b); if (ask.why) return say(400, { ok: false, ...ask });
     pass = doors.in(b.person); if (!pass.out) return say(429, { ok: false, why: 'busy' }, { 'Retry-After': String(pass.wait) });
     if (wait.size >= LIMIT.all / 2) return say(503, { ok: false, why: 'busy' }, { 'Retry-After': '5' });      // the people on the page go first
     const r = await work({ inside: ask }); if (r.code) note('inside failed ' + r.code); return say(r.status, r.body);

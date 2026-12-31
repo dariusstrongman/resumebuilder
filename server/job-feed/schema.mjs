@@ -30,11 +30,20 @@ create table if not exists public.job_feed_seen_people (user_id uuid primary key
 create or replace function public.job_feed_who(p_user uuid) returns jsonb language sql stable set search_path = public as $$
   select jsonb_build_object('on', enabled, 'free_per_day', free_per_day, 'loaded_at', loaded_at, 'prefs', (select to_jsonb(p) - 'user_id' - 'families' from job_feed_prefs p where user_id = p_user)) from job_feed_settings
 $$;
--- inside.mjs: the same pool with the rules a person gave Autopilot. A rule that asks for something the posting does not say (its date, its pay) leaves that job out.
+-- inside.mjs: a company's name for the rule "not this company": small letters, no accents, " ; " where a part of the name begins
+create or replace function public.job_feed_name(p text) returns text language sql immutable set search_path = public as $$
+  select trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(lower(normalize(coalesce(p, ''), NFKD)), '\\.(com|net|org|io|ai)\\M', ' \\1', 'g'), '[\\u0300-\\u036f''’.]', '', 'g'), '[][()|/,:;–—]| - ', ' ; ', 'g'), '[^a-z0-9;]+', ' ', 'g'), '\\mand\\M', ' ', 'g'), ' +', ' ', 'g'))
+$$;
+-- The search with the rules a person gave Autopilot. Every doubt leaves a job out: a rule that asks for something the posting does not say (its date, its pay), an address or a company and title that were applied to before, in any place.
+create or replace function public.job_feed_fit_ruled(p_user uuid, p jsonb, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean) language sql stable set search_path = public as $$
+  with u as materialized (select distinct lower(job_feed_link(x)) as link from jsonb_array_elements_text(p->'links') x), d as materialized (select distinct x->>'firm' as firm, job_feed_plain(x->>'title') as title from jsonb_array_elements(p->'pairs') x)
+  select f.id, f.posted, f.step, f.remote from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id where (not (p->>'exact')::boolean or f.step = 1)
+    and (jsonb_typeof(p->'systems') <> 'array' or p->'systems' ? j.system) and (p->>'days' is null or j.posted >= current_date - (p->>'days')::int)
+    and (not (p->>'pay')::boolean or (coalesce(j.pay_max, j.pay_min) is not null and j.pay_unit is not null)) and (p->>'names' is null or job_feed_name(j.company) !~ (p->>'names'))
+    and not exists (select 1 from u where u.link = lower(job_feed_link(j.url))) and not exists (select 1 from u where u.link = lower(job_feed_link(j.apply_url))) and not exists (select 1 from d where d.firm = j.firm and d.title = job_feed_plain(j.title))
+$$;
 create or replace function public.job_feed_pool_ruled(p_user uuid, p_max int, p jsonb, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
-  with a as materialized (select f.* from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id where (not (p->>'exact')::boolean or f.step = 1)
-      and (jsonb_typeof(p->'systems') <> 'array' or p->'systems' ? j.system) and not (p->'firms' ? coalesce(j.firm, '')) and (p->>'days' is null or j.posted >= current_date - (p->>'days')::int)
-      and (not (p->>'pay')::boolean or (coalesce(j.pay_max, j.pay_min) is not null and j.pay_unit is not null))),
+  with a as materialized (select * from job_feed_fit_ruled(p_user, p, p_not)),
     f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
   select jsonb_build_object('total', (select count(*) from f), 'near', (select count(*) from f where step = 2), 'far', (select count(*) from f where step > 2),
     'counts', (select jsonb_build_object('all', count(*), 'near', count(*) filter (where not a.remote), 'remote', count(*) filter (where a.remote)) from a),

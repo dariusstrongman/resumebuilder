@@ -24,12 +24,14 @@ async function call(name, args, line_ = db, may = MAY) {
   const k = Object.keys(args), v = k.map((x) => (x === 'p' ? JSON.stringify(args[x]) : args[x]));
   return (await line_.query({ name: name + k.length, text: `select public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join(', ')}) as v`, values: v })).rows[0].v;
 }
-/** Autopilot's search: everything it writes is taken back, whatever happens. */
-const MAY_INSIDE = new Set([...MAY, 'job_feed_pool_ruled']);
-async function ruled(q) {
-  const one = await db.connect(); let broken; try { await one.query("begin; set local idle_in_transaction_session_timeout = '30s'; set local statement_timeout = '15s'"); return await search(q, { call: (name, args) => call(name, args, one, MAY_INSIDE), check, clock: () => performance.now(), turn, breathe }); }
-  finally { await one.query('rollback').catch((e) => { broken = e; }); one.release(broken); }
+/** Autopilot's search. The question to the list needs the search in the database: written, asked and taken back in one short transaction; the counting comes after it. */
+const INSIDE = new Set(['job_feed_save_prefs', 'job_feed_pool_ruled']);
+async function pool(user, prefs, args) {
+  const one = await db.connect(); let broken; const lost = (e) => { broken = e; }; one.on('error', lost);      // a line that ends while nobody asks tells it here; unheard, it would end the whole thread
+  try { await one.query("begin; set local idle_in_transaction_session_timeout = '5s'; set local statement_timeout = '10s'"); await call('job_feed_save_prefs', { p_user: user, p: prefs }, one, INSIDE); return await call('job_feed_pool_ruled', args, one, INSIDE); }
+  finally { await one.query('rollback').catch(lost); one.off('error', lost); one.release(broken); }
 }
+const ruled = (q) => search(q, { call: (name, args) => call(name, args), pool, check, clock: () => performance.now(), turn, breathe });
 async function rpcFor(user, token) {
   return async (name, args) => {
     if (name === 'job_feed_resume') return people.resume(user, token, args.p_id);
