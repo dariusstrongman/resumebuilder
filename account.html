@@ -109,7 +109,7 @@
 </div></header>
 <section class="view" id="viewHost" aria-label="Resume editor" hidden></section>
 <section class="view view--check" id="applyHost" aria-label="Your application" hidden></section>
-<script>/* Autopilot was open to this member at the last visit: its tab and its shape stand there from the first paint (assets/autopilot-early.js). The server is asked again */(function(){try{var t=JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token'));t=t.currentSession||t;if((localStorage.getItem('atsAutopilot')||'').split('|')[0]===t.user.id)document.write('<link rel="stylesheet" href="/assets/glide.css?v=1230a"><link rel="stylesheet" href="/assets/autopilot-page.css?v=1230g"><script src="/assets/autopilot-early.js?v=1230a"><\/script>');}catch(e){}})();</script>
+<script>/* Autopilot was open to this member at the last visit: its tab and its shape stand there from the first paint (assets/autopilot-early.js). The server is asked again */(function(){try{var t=JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token'));t=t.currentSession||t;if((localStorage.getItem('atsAutopilot')||'').split('|')[0]===t.user.id)document.write('<link rel="stylesheet" href="/assets/glide.css?v=1230a"><link rel="stylesheet" href="/assets/autopilot-page.css?v=1230i"><script src="/assets/autopilot-early.js?v=1230a"><\/script>');}catch(e){}})();</script>
 <main class="account-main">
         <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
         <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
@@ -1413,7 +1413,7 @@
                 },
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
-            if (on.autopilot !== true) { if (window.ATSAutopilotEarly) ATSAutopilotEarly.off(); } else Promise.all([part('script', '/assets/autopilot-page.js?v=1230g'), part('link', '/assets/glide.css?v=1230a'), part('link', '/assets/autopilot-page.css?v=1230g')]).then(function() {
+            if (on.autopilot !== true) { if (window.ATSAutopilotEarly) ATSAutopilotEarly.off(); } else Promise.all([part('script', '/assets/autopilot-page.js?v=1230g'), part('link', '/assets/glide.css?v=1230a'), part('link', '/assets/autopilot-page.css?v=1230i')]).then(function() {
                 var row = document.createElement('div'); row.hidden = true; document.getElementById('feedView').before(row);
                 ATSAutopilotPage.mount({ calls: calls, row: row, line: document.getElementById('appsSay'), me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
