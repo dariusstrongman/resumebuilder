@@ -28,7 +28,9 @@
     step: () => over() ? `${over().id}/${cards().length}` : page() ? 'form' : '',   // an editor that opens is a new step, and so is the next one after "Save"
     submit: () => over() ? null : page()?.querySelector('[data-automation="btn-submit"]') || null,
     done: (box) => ![...box.querySelectorAll('input[required]:not([readonly]),select[required],textarea[required]')].some((el) => el.getClientRects().length && (el.type === 'radio' ? !box.querySelector(`input[name="${CSS.escape(el.name)}"]:checked`) : !el.value && !el.closest('.form-group')?.querySelector('[data-automation$="-decline-checkbox"]:checked'))) && !box.querySelector('.has-error,[data-automation="error-messages"]'),
-    autopilot: false,
+    autopilot: false, stops: true,
+    // the form is still there and names an answer it did not take. An unclear error ("Something went wrong") stays "not sure"
+    refused: () => { const at = page()?.querySelector('[data-automation="btn-submit"]') && document.querySelector('[data-automation="error-messages"]'), said = at?.getClientRects().length ? words(at) : ''; return /\b(is|are) (required|invalid|not valid)\b|please (correct|enter|select|choose|provide|answer)/i.test(said) && !/went wrong|try again later|unexpected|unavailable|timed? ?out/i.test(said) ? said.slice(0, 200) : ''; },
     received: () => { const text = document.body.innerText; return /\/OpportunityApply\/ApplicationSubmitted\/?$/i.test(location.pathname) && /thank you! your application was submitted/i.test(text) && !document.querySelector('[data-automation="btn-submit"]') ? text : ''; },
     stop: () => {
       if (/\/(Account\/Login|AuthCode\/Register)/i.test(location.pathname) || document.querySelector('input[type="password"]')) return 'signin';

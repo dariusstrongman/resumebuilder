@@ -123,7 +123,7 @@
     const over = !block && OVER[site.ended?.() || site.where?.() || (site.closed?.() ? 'closed' : '')];
     if (block) { if (shown !== block) show(BLOCK[block], make('p', { textContent: 'We never see or fill in passwords or codes. When the form shows, we go on.' })); }
     else if (over) { if (shown !== over) show(over, make('p', { textContent: name })); if (site.ended?.()) return; }
-    else if (i > 40 && !site.step) break;
+    else if (i > 40 && (!site.step || site.onePage)) break;
     else if (i > 40) i = 0;
     const next = !block && site.link?.();   // this is the job's page, and its form has an address of its own
     if (next && await say('apply.follow', { url: next })) return;

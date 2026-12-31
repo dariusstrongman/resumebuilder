@@ -26,6 +26,7 @@ function list(field) {   // a plain box until the country is picked, then a list
   return box;
 }
 function control(field) {
+  if (/^(head|words)$/.test(field.kind)) return el(field.kind === 'head' ? `<h3>${esc(field.label)}</h3>` : `<p>${esc(field.label)}</p>`);   // the practice forms
   if (field.kind === 'react') return react(field);
   if (field.kind === 'list') return list(field);
   if (field.kind === 'sdfradio') { const box = el(`<div>${label(field)}<sdf-radio-group id="${field.id}" label="${esc(field.label)}" style="display:block">${field.options.map((one) => `<sdf-radio-button role="radio" aria-checked="false" label="${esc(one)}" value="${esc(one)}" style="display:inline-block">${esc(one)}</sdf-radio-button>`).join('')}</sdf-radio-group></div>`); for (const one of box.querySelectorAll('sdf-radio-button')) one.addEventListener('click', () => { for (const each of box.querySelectorAll('sdf-radio-button')) each.setAttribute('aria-checked', String(each === one)); model[field.id] = one.getAttribute('value'); }); return box; }
@@ -45,7 +46,7 @@ function draw() {
   if (page().step === 'resume') { const part = el(`<div><p>Upload resume</p><input type="file" name="file" accept=".pdf,.doc,.docx"><p id="uploaded">${esc(resume)}</p></div>`); part.querySelector('input').addEventListener('change', (event) => { const file = event.target.files[0].name; setTimeout(() => { resume = file; part.querySelector('#uploaded').textContent = file; if (!document.getElementById('checkbox_2')) part.append(el('<div><input id="checkbox_2" type="checkbox" name="candidateProfileRelevanceOptionDivId"><label for="checkbox_2">I want to opt out from having my resume reviewed by artificial intelligence as part of the application process.</label></div>')); }, hostile.slow ? 3000 : 500); }); main.insertBefore(part, main.lastElementChild); }
   main.querySelector('#submitApplication')?.addEventListener('click', () => { window.sent++; });
 }
-window.truth = () => ({ ...(page().step === 'resume' ? { resumeFile: resume, optOut: document.getElementById('checkbox_2')?.checked ? 'Yes' : '' } : {}), ...Object.fromEntries(page().fields.map((field) => [field.id, text(field.id)])) });
+window.truth = () => ({ ...(page().step === 'resume' ? { resumeFile: resume, optOut: document.getElementById('checkbox_2')?.checked ? 'Yes' : '' } : {}), ...Object.fromEntries(page().fields.filter((field) => !/^(head|words)$/.test(field.kind)).map((field) => [field.id, text(field.id)])) });
 window.needed = () => page().fields.filter((field) => field.required && !text(field.id) && field.kind !== 'readonly').map((field) => ({ id: field.id, label: field.label }));
 window.groups = () => []; window.finish = () => {}; window.pageName = () => page().step;
 window.go = () => { if (at === shape.pages.length - 1) return false; at++; draw(); return true; };

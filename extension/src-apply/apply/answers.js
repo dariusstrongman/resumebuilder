@@ -369,7 +369,8 @@ globalThis.applyAnswers = (() => {
   }
   // given: [{ ask, answer, note }] the person's own words for this job, for exactly this question. facts: what they answered once in our settings.
   // here: what they answered about this one company. Returns match(item, items): what goes in, or null. items: everything on the page, or true when the same words are asked in two places
-  function maker({ given = [], facts = {}, here = {}, company = '', country = '', state = '', city = '' } = {}) {
+  function maker({ given = [], facts: told = {}, here = {}, company = '', country = '', state = '', city = '' } = {}) {
+    const facts = Object.fromEntries(Object.entries(told || {}).filter(([name, value]) => !(/^(shifts|site|race)$/.test(name) && Array.isArray(value) && !value.length)));   // nothing ticked is no answer. It never means "none of them"
     const own = given.map((each) => ({ ask: each.ask ?? each.question ?? '', answer: [].concat(each.answer ?? []).map((value) => String(value).replace(/\s+/g, ' ').trim()).filter(Boolean), note: each.note || '' }));
     const at = { company, country, state, city, here };
     let read = null;
@@ -391,11 +392,12 @@ globalThis.applyAnswers = (() => {
       const closed = item.kind !== 'text' && item.kind !== 'long';
       if (!twice && closed && facts.referred === 'no' && REFERRED.has(wording(item.ask, company))) return yesNo('no');   // before the next line: the word "referred" alone looks like somebody else's field
       if (item.others || twice || item.never && item.note) return null;
-      const mind = own.length ? { ...facts, ...known().more } : facts;
+      const part = item.block?.kind || '';   // inside a past job or a school: "Start Date" is about that one, never about the new job
+      const mind = { ...facts, ...(own.length ? known().more : {}), ...(part ? { start: 'ask' } : {}), ...(part === 'work' ? { pay: 'ask', hours: 'ask', shifts: 'ask' } : {}) };
       const said = fromFacts(item, mind, at) || (meaning(item.ask, company) ? null : fromSettings(item, mind, at));
       if (!said && JOINED.test(meaning(item.ask, company))) return fromJoined(item, own, at);
       if (said || meaning(item.ask, company)) return said;
-      return (own.length ? fromLearned(item, mind, at, known()) || fromDiploma(item, mind, at, known().more.diploma) || fromTwin(item, own) || fromLicence(item, own) : null) || fromAvail(item, facts) || notMine(item, others, at, match);
+      return (own.length && !part ? fromLearned(item, mind, at, known()) || fromDiploma(item, mind, at, known().more.diploma) || fromTwin(item, own) || fromLicence(item, own) : null) || fromAvail(item, facts) || notMine(item, others, at, match);
     };
     // for a system's own file that reads its fields itself: the saved words, or null
     match.saved = (ask, whole) => { const hit = never(ask, whole) ? null : saved(ask); return hit && hit !== 'unclear' ? hit.answer : null; };
