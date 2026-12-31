@@ -45,19 +45,19 @@
     window.ATSGlide = (function () {
       var on = new WeakMap(), last = new WeakMap(), still = matchMedia('(prefers-reduced-motion:reduce)');
       function tall(n) { return n && n.isConnected ? n.getBoundingClientRect().height : 0; }
-      function stop(n) { var a = on.get(n); if (!a) return; on.delete(n); a.onfinish = null; a.cancel(); n.classList.remove('g-glides'); }
-      function run(n, from, to) {
-        if (still.matches || document.hidden || !n.animate || !from || !to || Math.abs(from - to) < 5) return;
+      function stop(n) { var x = on.get(n); if (!x) return; on.delete(n); x.a.onfinish = null; x.a.cancel(); n.classList.remove('g-glides'); return x.after; }
+      function run(n, from, to, after) {
+        if (still.matches || document.hidden || !n.animate || !from || !to || Math.abs(from - to) < 5) return after && after();
         var c = getComputedStyle(document.documentElement), a; n.classList.add('g-glides');
-        a = n.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: parseFloat(c.getPropertyValue('--g-glide')) || 260, easing: c.getPropertyValue('--g-glide-ease').trim() || 'ease-out' }); on.set(n, a);
-        a.onfinish = function () { if (on.get(n) !== a) return; stop(n); var now = tall(n); last.set(n, [now, n.offsetWidth]); run(n, to, now); };      // it changed again on the way: the rest glides too
+        a = n.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: parseFloat(c.getPropertyValue('--g-glide')) || 260, easing: c.getPropertyValue('--g-glide-ease').trim() || 'ease-out' }); on.set(n, { a: a, after: after });
+        a.onfinish = function () { if (!on.has(n) || on.get(n).a !== a) return; stop(n); var now = tall(n); last.set(n, [now, n.offsetWidth]); run(n, to, now, after); };      // it changed again on the way: the rest glides too
       }
       return {
-        height: function (n, change) { var from = tall(n), out; stop(n); try { out = change && change(); } finally { var to = tall(n); if (n) last.set(n, [to, n.offsetWidth]); run(n, from, to); } return out; },
+        height: function (n, change) { var from = tall(n), out, after = stop(n); try { out = change && change(); } finally { var to = tall(n); if (n) last.set(n, [to, n.offsetWidth]); run(n, from, to, after); } return out; },
         watch: function (n) {
           if (!n || !window.ResizeObserver) return function () {};
-          var o = new ResizeObserver(function () { if (on.has(n)) return; var was = last.get(n), to = tall(n), w = n.offsetWidth; last.set(n, [to, w]); if (was && was[1] === w) run(n, was[0], to); });
-          o.observe(n); return function () { o.disconnect(); stop(n); };
+          var o = new ResizeObserver(function () { if (on.has(n)) return; var was = last.get(n), to = tall(n), w = n.offsetWidth; last.set(n, [to, w]); if (!was || was[1] !== w || Math.abs(was[0] - to) < 5) return; o.unobserve(n); run(n, was[0], to, function () { if (o) o.observe(n); }); });      // not looked at while it glides: its size then is ours
+          o.observe(n); return function () { if (o) o.disconnect(); o = null; stop(n); };
         }
       };
     })();
@@ -1129,7 +1129,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         can: function(n) { var r = document.documentElement; return n === 'feed' || n === 'search' ? r.hasAttribute('data-feed') : n === 'auto' ? r.hasAttribute('data-auto') : n === 'answers' ? !!applying : true; },
         missing: function(n) { if (n === undefined) return missing; missing = n; missingAt = Date.now(); told(); }, changeSearch: changeSearch
     };
-    new MutationObserver(told).observe(document.documentElement, { attributes: true, attributeFilter: ['data-feed', 'data-auto'] });
+    told(); new MutationObserver(told).observe(document.documentElement, { attributes: true, attributeFilter: ['data-feed', 'data-auto'] });
     function filePart(n) { return new Promise(function(yes, no) { var css = /\.css$/.test(n), x = document.createElement(css ? 'link' : 'script'); if (css) { x.rel = 'stylesheet'; x.href = ATSFile(n); } else x.src = ATSFile(n); x.onload = yes; x.onerror = function() { x.remove(); no(new Error('no file')); }; document.head.append(x); }); }
     // How many answers are missing: what the person approved, counted by the setup's own rule. Not for who never did the setup, and never a guess: without an answer no number.
     async function countMissing() {

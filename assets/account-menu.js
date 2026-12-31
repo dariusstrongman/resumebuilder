@@ -144,7 +144,7 @@
       var n = d.missing(), c = menu.querySelector('.acct__n'); c.hidden = !(n > 0); c.textContent = n > 0 ? n : ''; c.parentNode.setAttribute('aria-label', 'My answers' + (n > 0 ? ', ' + n + ' missing' : ''));
     }
     if (inside) { who(); can(); document.addEventListener('atshack:me', who, options); document.addEventListener('atshack:plan', who, options); document.addEventListener('atshack:can', can, options); }
-    function opened() { if (inside) document.dispatchEvent(new CustomEvent('atshack:menu')); }
+    function opened() { if (inside) { can(); document.dispatchEvent(new CustomEvent('atshack:menu')); } }
     // Same feel as the other top menus: a mouse opens it by hovering, and pressing "Account" goes to the dashboard.
     // Inside the dashboard there is nowhere to go: the first press after the hover leaves the menu open, the next one closes it.
     // Touch and keyboard have no hover, so there the press opens the menu.
