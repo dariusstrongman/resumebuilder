@@ -4,18 +4,18 @@ Independent review. No product code was changed on this branch. Everything ran o
 
 | Branch | Commit reviewed | Verdict |
 |---|---|---|
-| cloud/apply-ask-2-1230 | b582e9bf | **SHIP** (page tests on local forms still running) |
-| cloud/apply-line-2-1230 | 1a2bf5fc | **FIX**: 2 findings |
-| cloud/apply-join-1230 | a782106a | **FIX**: 5 findings |
-| cloud/apply-join-sheet-1230 | 54fb5110 | **FIX**: 3 of its own, and the 5 of apply-join |
+| cloud/apply-ask-2-1230 | 252a16b5 (same product code as b582e9bf) | **SHIP** (0 findings) |
+| cloud/apply-line-2-1230 | b8128a11 (same product code as 1a2bf5fc) | **FIX**: 2 findings |
+| cloud/apply-join-1230 | 6a4c97f5 (same product code as a782106a) | **FIX**: 5 findings |
+| cloud/apply-join-sheet-1230 | 855183ac (same product code as 54fb5110) | **FIX**: 3 of its own, and the 5 of apply-join |
 
-**Still open at this moment:** none of the builders has pushed its README yet. These are the results on the commits as they stand; they are checked again when a branch moves. Some long test sets are still running.
+All four READMEs came within the 90 minutes (02:41 to 04:11 UTC). apply-ask-2 was the last. The review was done on the earlier commits, and I compared the final ones with them: only tests, reports and pictures were added, no product code.
 
 Every finding below was reproduced here. Every fix was tried in a scratch copy, and the fault was gone. The fixes are in this folder as patches: `fix-line.patch`, `fix-join.patch`, and `fix-sheet.patch` (which holds the join fixes too). They are proposals, applied nowhere. The scripts that show the faults are `line-repro.mjs`, `join-repro.mjs` and `sheet-repro.mjs`; the first line of each says how to run it.
 
 ---
 
-## 1. cloud/apply-ask-2-1230 at b582e9bf: SHIP
+## 1. cloud/apply-ask-2-1230 at 252a16b5: SHIP
 
 Reviewed: the lines changed since 96e0e1f7 in `answers.js` and `questions.js`.
 
@@ -23,13 +23,13 @@ Reviewed: the lines changed since 96e0e1f7 in `answers.js` and `questions.js`.
 
 - I put 25,416 question, person and option combinations through both the old commit and this one, and compared them. 171 that used to fill in are now left to the person. 189 fill in anew or differently. I read all 189: they come from the two repaired reading faults ("with AWS" and "with Access" lost their first letter, and choices given in months), and all are right.
 - About 450 trick cases of my own: other skills with a similar name, employers, "with" against "as", ranges, months, "Yes, but". No wrong answer that this change brings in.
-- Tests run here: matcher 1,748 of 1,748; the modern forms, near misses, question rules, one-build and one-flow all green. The older forms are still running.
+- Tests run here in Chromium: all 105 test files of `all.cjs` pass, among them the hidden-trap forms, the unseen forms and the planted mistakes. The matcher passes 1,748 of 1,748, again on 252a16b5. WebKit was not run here.
 
-Not a fault of this branch, but it has to happen: cloud/apply-line-2-1230 still holds 96e0e1f7 of the matcher. The SHIP here counts only once b582e9bf is merged there and the matcher tests are run again.
+Not a fault of this branch, but it has to happen: cloud/apply-line-2-1230 still holds 96e0e1f7 of the matcher. The SHIP here counts only once 252a16b5 is merged there and the matcher tests are run again.
 
 ---
 
-## 2. cloud/apply-line-2-1230 at 1a2bf5fc: FIX
+## 2. cloud/apply-line-2-1230 at b8128a11: FIX
 
 **The first old finding is closed.** Consent taken back in the line, while the browser starts, while the page loads, while it fills in and between two rounds: nothing more of the person reaches the page. The same with Autopilot off after a restart. **The second one is closed only in part**, see 2.2.
 
@@ -47,11 +47,11 @@ No second send was found, and no data of one person reached another: "Start agai
 - **Line:** `apply-runner/src/standing.mjs:19`, the list `ABOUT`. Also not known to it: person of color, queer, trans, nonbinary, Latine, sexuality, sexual identity, sexual preference, impairment, chronic condition, form CC-305, served in the Army, National Guard.
 - **Fix:** add those words to `ABOUT`, as in `fix-line.patch`. With it, all of them are gone after emptying.
 
-**Tests run here:** permission 39 of 39, break-it 32 of 32, apply-sends without a failure. first-try and the older sets are still running.
+**Tests run here:** permission 39 of 39 checks (again on b8128a11), break-it 32, first-try 76 (consent, boxes, the line, the day, killed, two tabs, the codes, one job, limits), apply-sends 51, check 33, modes 35, steps 26, data 19, crash 17, track 21, replies 35, phone 21. No failure. They miss 2.1 and 2.2 because none posts `kind: "all"` with the setting off, and none empties an answer whose question has other words.
 
 ---
 
-## 3. cloud/apply-join-1230 at a782106a: FIX
+## 3. cloud/apply-join-1230 at 6a4c97f5: FIX
 
 ### 3.1 A wrong answer at the next company: "which days can you NOT work" is kept as when they can
 - **Reproduce:** `join-repro.mjs` R3. The form asks "Which days are you unavailable to work?" in a box to type in. Type "Sundays" and press Next; "Remember these words for the next company" is ticked already. The server now holds `facts.avail = "Sundays"`. The filler of apply-line-2 then writes "Sundays" under "What days are you available?" at the next company, and with the consent box ticked nobody sees it. It also replaces a right availability from the setup. The same for "What days can you not work?", "What shift do you work now?" and "Which days do you need off?". In the other direction, a saved "Monday to Friday" stands ready in the box under "Which days are you unavailable to work?".
@@ -63,7 +63,7 @@ No second send was found, and no data of one person reached another: "Start agai
 - **Reproduce:** `join-repro.mjs` R7 and R8, with the real server of apply-line-2. Tick the box, press Apply, then "Ask me before you send it". The page says "We ask you before we send it." The server has stopped the job, and 15 seconds later it still stands there as "Stopped". Nobody is ever asked. The same with "Turn it off" in My answers, which says "We ask you before each Send, also for jobs still in the line."
 - **Why the builder's test is green:** the stand-in server lets the job run on to Check. The real one stops it and waits for `POST jobs/:id/again` (apply-line-2, `DASHBOARD-CALLS.md`).
 - **Line:** `assets/apply.js:152` (`askFirst`) and `:538` ("Turn it off").
-- **Fix:** after a good answer, look again and call `again(id)` for each card with code `stopped` and `canAgain`. This is `lookFirst` in the patch. With it both jobs end at "Ready to send". Make `apply_stub.mjs` stop the job too.
+- **Fix:** after a good answer, look again and call `again(id)` for each card with code `stopped` and `canAgain`. This is `lookFirst` in the patch. With it both jobs end at "Ready to send". Make `apply_stub.mjs` stop the job too. The README of apply-line-2 names this change for the page builder; the join was tested against the older server (7838f1a8), where it does not show.
 
 ### 3.3 A lost application: "Start again" or "fill it in again" can take the old one away and start nothing
 - **Reproduce:** `join-repro.mjs` R6. Press "Start again" while the server takes 2.5 seconds to close the old one, and the page asks for the list in that time, which it does every 3 seconds while another job runs, or when the person comes back to the tab. The old application is deleted, none is handed over (1 `POST jobs` in all, 0 on the server), and the page goes on showing the old one. From "Ready to send", the answers they gave go with it.
@@ -80,11 +80,11 @@ No second send was found, and no data of one person reached another: "Start agai
 - **Line:** `assets/apply.js:101`, the countdown of `unsure`, and `:193`.
 - **Fix:** with the `clearing` mark of 3.3, say instead: "We could not see how the last try ended, so we did not start again. Check your email, then press Try again."
 
-**Tests run here:** apply page 213 of 213 (1440) and 214 of 214 (390) in Chromium, setup 440 of 440.
+**Tests run here:** apply page 213 of 213 (1440) and 214 of 214 (390) in Chromium, on the commits before a782106a; setup 440 of 440. With `fix-join.patch`: 215 of 216, and the one that failed ("undo, still closing", an empty message) passed 3 of 3 alone.
 
 ---
 
-## 4. cloud/apply-join-sheet-1230 at 54fb5110: FIX
+## 4. cloud/apply-join-sheet-1230 at 855183ac: FIX
 
 It holds all five findings of part 3, at the same lines (3.2 at `:152` and `:611`). **3.1 is worse here:** `sheet-repro.mjs` S3. With "Monday to Friday, any shift" saved, the screen fills it in under "Which days are you unavailable to work?", counts it as answered, and Send sends it although they never touched it.
 
@@ -103,11 +103,13 @@ It holds all five findings of part 3, at the same lines (3.2 at `:152` and `:611
 - **Line:** `assets/apply.js:389` (`sheetFor` keeps the first version of a question) and `:449` (the screen is not drawn again when only the choices differ).
 - **Fix:** take over the question when its kind or choices differ, drop an answer that is not among them, and put the choices into the key of the screen. In the patch.
 
-**Tests run here:** better wording 497 of 497. The page tests are still running.
+**Tests run here:** apply page 495 of 495; better wording 497 of 497. `test-apply-sheet.mjs` against the server of apply-line-2, not the older one the builder used: "in My jobs as applied, with what was sent" failed in both full runs, because the test does not wait for the copy; with a wait it passes on both widths. In the second run, with other tests beside it, "stop" (1440) and "two tabs" (390) failed too; each passed alone. With `fix-sheet.patch`: apply page 247 of 247, after a first run with one "undo" failure that did not come back in 12 tries.
 
 ---
 
 ## Notes
 
-- `scripts/test-job-feed-page.mjs` passes 984 of 1,008 checks here on apply-join. The failures are in "kinds of work", "why it fits" and "tailor". For other parts the test notes that the job server in this branch is an older one. The cause was not looked into: it is outside this review.
-- `one-flow` hung once here in the set of 15 and was stopped by its time limit. Run again by itself it passes 16 of 16, on b582e9bf and on 96e0e1f7.
+- `scripts/test-job-feed-page.mjs` passes 984 of 1,008 checks here on apply-join. The failures are in "kinds of work", "pro" and "tailor", the parts its README names: the job server in this branch is older than the page.
+- `one-flow` hung once here and was stopped by its time limit. Run again by itself it passes 16 of 16, on b582e9bf and on 96e0e1f7.
+
+APPLY REVIEW 2 COMPLETE
