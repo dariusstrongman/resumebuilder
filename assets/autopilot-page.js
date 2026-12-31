@@ -37,6 +37,7 @@
     var k = x && x.kind, c = x && x.count || 1; return { question: 'Answer ' + many(c, 'question'), tick: c === 1 ? 'Read and tick 1 box' : 'Read and tick ' + c + ' boxes', code: 'Type the code they emailed you', sign: 'Sign', person: 'Tick: are you a person?', account: 'Sign in to the company', company: 'Finish on the company\u2019s page' }[k] || 'Look it over and send it';
   }
   function clock(ms) { return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+  function moment(ms) { var d = Date.now() - ms; return d >= 0 && d < 60000 ? 'Just now' : clock(ms); }
   var calmly = root.matchMedia('(prefers-reduced-motion:reduce)');
   function time(s) { return !s ? '' : s < 55 ? 'about ' + Math.max(5, Math.round(s / 5) * 5) + ' seconds' : 'about ' + many(Math.max(1, Math.round(s / 60)), 'minute'); }
 
@@ -119,7 +120,7 @@
     function build(kind, title, words, cards) {
       if (stage === kind) return false; stage = kind; again_ = null; keys = {}; box = {};
       var home_ = el('div', 'au-home' + (html.hasAttribute('data-moved') ? '' : ' au-in')), h = el('h1', '', title); h.tabIndex = -1; sub = el('p', '', words); swi = el('span', 'au-pwbox'); add(home_, add(el('header', 'page-h g-head au-top'), add(el('div'), h, sub), swi));
-      cards.forEach(function (c) { if (typeof c !== 'string') return void home_.append(c); var x = el('section', 'au-c-' + c); x.dataset.part = c; box[c] = x; if (c === 'modes' && box.asks) home_.lastChild.append(x); else home_.append(c === 'asks' ? add(el('div', 'au-two9'), x) : x); });
+      cards.forEach(function (c) { if (typeof c !== 'string') return void home_.append(c); var x = el('section', 'au-c-' + c + ' g-card'); x.dataset.part = c; box[c] = x; if (c === 'modes' && box.asks) home_.lastChild.append(x); else home_.append(c === 'asks' ? add(el('div', 'au-two9'), x) : x); });
       view.setAttribute('aria-label', 'Autopilot'); view.replaceChildren(home_, live); h.focus({ preventScroll: true }); return true;
     }
     function keyOf(x) { return x.dataset.key || x.getAttribute('aria-label') || x.id || x.textContent; }
@@ -165,7 +166,7 @@
       paintModes(); if (say) live.textContent = count.innerText;
     }
     function today_(k) { var m = fits && fits.modes && fits.modes[k], a = m && +m.alone || 0, b = m && +m.ask || 0, c = m && +m.out || 0, d = m && +m.later || 0, w = [a && n(a) + ' without asking', b && n(b) + ' would ask you', c && n(c) + ' left out', d && n(d) + ' on a later day'].filter(Boolean); return !w.length || typeof fits.sendable !== 'number' || a + b + c + d > fits.sendable ? '' : 'Today: about ' + w.join(', ') + '.'; }      // only jobs Autopilot can really try. Numbers that do not add up with "can send" are not shown at all
-    function paintModes() { Object.keys(modeLines).forEach(function (k) { modeLines[k].textContent = today_(k); }); }
+    function paintModes() { Object.keys(modeLines).forEach(function (k) { modeLines[k].textContent = today_(k); modeLines[k].classList.toggle('is-none', !r.titles.length); }); }
 
     // ================================================================ the rules, all on one card. While it is on, a change is saved by itself; before the start it waits in this tab
     var BAD = { place: 'We could not find that place. Type a city and state, like "Dallas, TX", or a ZIP code.', titles: 'We do not know that job title. Try other words.' }, wrongs = {};
@@ -293,8 +294,8 @@
       l.toRead = toRead; l.box = i; return add(l, i, text);
     }
     function sayOf(k) { return { review: 'Nothing goes out before you tap it.', hybrid: r.alone + '% match or better goes out. The rest wait for your tap.', auto: 'Every job that fits your rules goes out by itself.' }[k]; }
-    function old_() { return !!st.agreed && st.agreed.version !== st.version; }
-    function paintModesCard() { var pend = st.state !== 'new' && (old_() ? 'old' : st.agree === true ? 'saved' : want ? 'want' : ''); put('modes', [st.state, r.mode, r.alone, want, pend, st.version], function () { return modes(pend); }); paintModes(); }
+    function oldWords() { return !!st.agreed && st.agreed.version !== st.version; }
+    function paintModesCard() { var pend = st.state !== 'new' && (oldWords() ? 'old' : st.agree === true ? 'saved' : want ? 'want' : ''); put('modes', [st.state, r.mode, r.alone, want, pend, st.version], function () { return modes(pend); }); paintModes(); }
     function modes(pend) {
       var g = el('div', 'au-md'), out_ = [el('h2', '', 'When to ask me'), g], fresh = st.state === 'new'; modeLines = {}; readIt = null; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'When to ask me');
       ['review', 'hybrid', 'auto'].forEach(function (k) { if (!(st.modes && st.modes[k])) return; var l = el('label'), i = el('input'), w = add(el('span'), el('b', '', MODE[k]), el('span', 'au-s', sayOf(k))); i.type = 'radio'; i.name = 'auMode'; i.value = k; i.checked = r.mode === k; i.dataset.key = 'mode' + k; if (fresh) w.append(modeLines[k] = el('span', 'au-s au-now')); i.addEventListener('change', function () { choose(k); }); g.append(add(l, i, el('i'), w)); });
@@ -320,12 +321,12 @@
     async function begin(out_) { await sure(A.start({ words: st.words, version: st.version, out: out_ })); want = null; dirty = false; take(await sure(A.get())); log = null; older = null; ticked = false; jobs_ = null; came = 0; at = 'home'; draw(); live.textContent = 'Autopilot is on.'; }
 
     // ================================================================ the first time: four things on one page, and nothing goes out before Start
-    var stale = false, jobs_ = null, firstWhy = '', preparing = 0;
+    var stale = false, jobs_ = null, preparing = 0;
     function fresh() {
       var step = function (i, words) { return add(el('h2', 'au-stp'), el('i', '', String(i)), words); }, last = el('section', 'au-pair g-card'), no = el('ul', 'au-can'); ['Many companies take no automatic applications. You open those yourself.', 'Some forms need you: a new question, your signature, a code from your email. We fill in the rest and you finish it.', 'It can not promise you an interview or a job.'].forEach(function (t) { no.append(el('li', '', t)); });
       add(last, add(el('div'), el('h2', '', 'What it can not do'), el('p', 'au-s', 'Many jobs still need you.'), no), add(el('div'), el('h2', '', 'What we never do'), never()));
       if (build('new', 'Turn on Autopilot', 'Four quick things. Nothing goes out before you press Start.', [step(1, 'Check your rules'), 'rules', step(2, 'Check your answers'), 'ans', step(3, 'Choose when it asks you'), 'modes', step(4, 'See the first ones, then start'), 'first', last])) { ticked = false; jobs_ = null; stale = false; }
-      paintRules(); paintOwn(); paintModesCard(); put('first', [st.words, st.version], startCard); if (!recount.once) { recount.once = 1; } answers_();
+      paintRules(); paintOwn(); paintModesCard(); put('first', [st.words, st.version], startCard); answers_();
     }
     var firstBox = null, startB = null, startOops = null, agreeL = null;
     function startCard() {
@@ -336,7 +337,7 @@
       }); firstJobs(); return [firstBox, agreeL, startOops, startB];
     }
     async function prepare() {      // with the tick: the rules, the resume and the answers go to our server, and it shows the first jobs. It sends nothing
-      clearTimeout(changed.t); if (at !== 'home' || st.state !== 'new' || !ticked) return; var mine = ++preparing, g = gap(), fail = function (w, f) { if (mine !== preparing) return; firstWhy = w; jobs_ = null; agreeL.box.checked = false; ticked = false; firstJobs(); startOops.textContent = w; startOops.hidden = false; if (f) { f.scrollIntoView({ block: 'center', behavior: 'instant' }); f.focus({ preventScroll: true }); } };
+      clearTimeout(changed.t); if (at !== 'home' || st.state !== 'new' || !ticked) return; var mine = ++preparing, g = gap(), fail = function (w, f) { if (mine !== preparing) return; jobs_ = null; agreeL.box.checked = false; ticked = false; firstJobs(); startOops.textContent = w; startOops.hidden = false; if (f) { f.scrollIntoView({ block: 'center', behavior: 'instant' }); f.focus({ preventScroll: true }); } };
       if (g) { if (g === 'place' && !document.getElementById('auPlace')) { r_open = true; keys.rules = ''; paintRules(); gap(); } return fail('Look over your rules first.', document.getElementById({ titles: 'auJob', place: 'auPlace', pay: 'auPay' }[g])); } if (!resume) return fail('You have no saved resume yet. Make one first, then come back.');
       jobs_ = null; stale = false; firstJobs(); live.textContent = 'We are looking for the first jobs.';
       try { var kit = await o.kit(resume); if (mine !== preparing) return; await save(kit); if (mine !== preparing) return; st.rules = null; hold(); var a = await sure(A.first(out)); if (mine !== preparing) return; jobs_ = list(a.jobs); firstJobs(); live.textContent = jobs_.length ? many(jobs_.length, 'job') + ' to look at. Nothing is sent before you press Start.' : 'No job fits right now.'; }
@@ -395,13 +396,13 @@
     function full_() { return !!limit() && !!st.today && num(st.today.sent) && st.today.sent >= limit(); }      // done for today: the server's number against the limit it keeps
     function day0(ms) { var d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
     function paint() {
-      if (st.state === 'new') return; var was = root.scrollY, made = build('home', 'Autopilot', '', ['live', 'ans', 'asks', 'modes', 'rules', 'log']); if (made) { fits = fits && fits.ok ? fits : null; shown_ = null; }
+      if (st.state === 'new') return; var made = build('home', 'Autopilot', '', ['live', 'ans', 'asks', 'modes', 'rules', 'log']); if (made) { fits = fits && fits.ok ? fits : null; shown_ = null; }
       paintHead(); paintLive(); paintOwn(); paintAsks(); paintModesCard(); paintRules(); paintLog(); if (made) { tall(box.live.offsetHeight); }
     }
     // the title, one line and the switch
     function paintHead() {
-      var on = st.state === 'running', w = '', plan = stuck === 'plan' && !on; sub.classList.toggle('is-lost', lost || plan || !!st.note || old_() && !on);
-      if (lost) w = (root.navigator.onLine === false ? 'You are offline.' : 'Our server does not answer right now.') + ' This is how it stood at ' + clock(seen) + '.'; else if (plan) w = 'Your plan has ended. Autopilot needs a plan. '; else w = st.note || (old_() && !on ? 'The words of your permission have changed, so we need your OK again.' : on ? 'It works for you, even with this page closed.' : 'Nothing new is sent while it is paused.');
+      var on = st.state === 'running', w = '', plan = stuck === 'plan' && !on; sub.classList.toggle('is-lost', lost || plan || !!st.note || oldWords() && !on);
+      if (lost) w = (root.navigator.onLine === false ? 'You are offline.' : 'Our server does not answer right now.') + ' This is how it stood at ' + clock(seen) + '.'; else if (plan) w = 'Your plan has ended. Autopilot needs a plan. '; else w = st.note || (oldWords() && !on ? 'The words of your permission have changed, so we need your OK again.' : on ? 'It works for you, even with this page closed.' : 'Nothing new is sent while it is paused.');
       if (sub.firstChild ? sub.firstChild.data !== w : true) { sub.replaceChildren(w); if (plan) { var a_ = el('a', '', 'See plans'); a_.href = '#plan'; sub.append(a_); } }
       if (!swi.firstChild) { var b = button('au-pw', null, flip); b.id = 'auSwitch'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'Autopilot'); add(b, el('span'), el('i')); swi.append(b); } var s = swi.firstChild; if (!busy) { s.disabled = false; s.setAttribute('aria-checked', on); s.firstChild.textContent = on ? 'On' : 'Paused'; }
     }
@@ -419,7 +420,7 @@
     }
     function paintLive() {
       var on = st.state === 'running', t = st.today || {}, done = on && full_(), go_ = on && run && !done ? run : on && run ? run : null, lim = limit(), t0 = day0(Date.now()), sent = list(log && log.sent).filter(function (j) { return j.state === 'sent' && j.at >= t0; }).sort(function (a, b) { return a.at - b.at; }).slice(-Math.max(3, lim)), s = go_ && stepOf(go_.card), has = num(t.sent);
-      var kind = go_ ? 'run' : !on ? 'off' : done ? 'done' : 'idle', was = box.live.dataset.kind; put('live', [kind, sent.map(function (x) { return [x.id, clock(x.at)]; }), go_ && [go_.id, s, go_.title], t, lim], function () {
+      var kind = go_ ? 'run' : !on ? 'off' : done ? 'done' : 'idle', was = box.live.dataset.kind; put('live', [kind, sent.map(function (x) { return [x.id, moment(x.at)]; }), go_ && [go_.id, s, go_.title], t, lim], function () {
         box.live.className = 'au-c-live au-live g-card' + (go_ ? '' : ' is-idle'); box.live.dataset.kind = kind; box.live.style.minHeight = '';
         var orb = el('div', 'au-orb is-' + kind), in_ = el('div', 'au-in9'), now = el('div', 'au-now9'), day = el('div', 'au-day9'), sl = el('div', 'au-sl'), h = el('h2', ''), p = el('p', 'au-s'); orb.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88"/><circle class="au-pr" cx="100" cy="100" r="88" pathLength="100"/></svg>'; orb.style.setProperty('--p', kind === 'done' ? 100 : kind === 'run' && s ? Math.max(0, s.at) * 25 + 8 : kind === 'idle' && lim && has ? Math.min(100, t.sent / lim * 100) : 0); orb.append(in_);
         if (go_) in_.append(el('span', 'au-lgb', root.ATSTile.letter(go_.company))); else in_.innerHTML = kind === 'off' ? '<svg viewBox="0 0 24 24" class="au-pz" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : kind === 'done' ? CK : '<svg viewBox="0 0 24 24" class="au-pz is-look" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>';
@@ -431,7 +432,7 @@
         add(now, h, p); if (say4()) now.append(el('p', 'au-today', (done ? 'Done for today. ' : '') + say4() + (lim ? '. At most ' + n(lim) + ' a day' : '')));
         if (s) { var ol = el('ol'); s.order.forEach(function (k, i) { var li = el('li', i < s.at ? 'is-ok' : i === s.at ? 'is-at' : ''); if (i < s.at) li.append(svg(CK)); else li.append(el('i')); li.append(STEP[k][i < s.at ? 1 : 0]); ol.append(li); }); now.append(ol); }
         var row_ = function (j, when_, is) { return add(el('div', is ? '' : 'is-at'), tile(j.company), add(el('span'), el('b', '', j.title), el('small', '', when_)), is ? svg(CK) : (function () { var d = el('em', 'au-dots'); add(d, el('i'), el('i'), el('i')); d.setAttribute('aria-hidden', 'true'); return d; })()); };
-        sent.forEach(function (j) { sl.append(row_(j, clock(j.at), true)); }); if (go_) sl.append(row_(go_, 'Now', false)); if (kind === 'off' && lim && has && lim > t.sent && sent.length) sl.append(el('div', 'au-mt', 'Up to ' + n(lim - t.sent) + ' more today when it is on')); if (go_) day.append(el('p', '', 'Today')); day.append(sl); if (go_ && lim) day.append(el('p', 'au-s', 'At most ' + n(lim) + ' a day. You choose the number.'));
+        sent.forEach(function (j) { sl.append(row_(j, moment(j.at), true)); }); if (go_) sl.append(row_(go_, 'Now', false)); if (kind === 'off' && lim && has && lim > t.sent && sent.length) sl.append(el('div', 'au-mt', n(lim - t.sent) + ' more can go out today')); if (go_) day.append(el('p', '', 'Today')); day.append(sl); if (go_ && lim) day.append(el('p', 'au-s', 'At most ' + n(lim) + ' a day. You choose the number.'));
         return [orb, now, sl.childNodes.length ? day : null];
       }); if (was && was !== kind && !calmly.matches && box.live.animate) [].forEach.call(box.live.children, function (x) { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); }); tall(box.live.offsetHeight);
     }
@@ -446,9 +447,10 @@
         had.asks = true; var j = open[0], SAY = { pay: 'the pay', hours: 'the hours', shift: 'the shift' }, left = list(j.unsaid).map(function (k) { return SAY[k]; }).filter(Boolean), w = j.why || (left.length ? 'They do not say ' + and(left) + '.' : ''), name = j.title + ', ' + j.company, fx = el('div', 'au-fx'), top_ = el('div', 'au-top9'), y_ = button('g-btn g-btn--main', 'Send it', function (b) { reply(b, [j.id], true, j); }), no = button('g-btn', 'No', function (b) { reply(b, [j.id], false, j); }); y_.dataset.key = 'yes'; no.dataset.key = 'no'; y_.setAttribute('aria-label', 'Send it: ' + name); no.setAttribute('aria-label', 'No: ' + name);
         [pay(j), j.remote ? '' : away(j), kindOf(j.hours)].filter(Boolean).forEach(function (x) { fx.append(el('span', '', x)); });
         add(top_, add(el('div', 'au-t9'), tile(j.company, 'is-xl'), add(el('div'), el('h3', '', j.title), el('span', 'au-s', [j.company, j.remote ? 'From home' : j.place].filter(Boolean).join(', '))), ring(j.pct)), fx, w ? el('p', 'au-why9', w) : null, add(el('div', 'au-yn'), y_, no)); if (!on) y_.disabled = true;
-        var all_ = open.length > 1 && on ? quiet_('Send all ' + n(open.length), function (b) { reply(b, open.map(function (z) { return z.id; }), true, null); }) : null; return [h, el('p', 'au-s', !on ? 'They fit. Nothing goes out while Autopilot is paused.' : full_() ? 'You reached your ' + limit() + ' for today. What you tap now goes out on the next day.' : 'These fit your rules, but we want your OK first.'), top_, all_];
-      });
+        var all_ = open.length > 1 ? quiet_('Send all ' + n(open.length), function (b) { reply(b, open.map(function (z) { return z.id; }), true, null); }) : null; if (all_ && !on) all_.disabled = true; return [h, el('p', 'au-s', !on ? 'They fit. Nothing goes out while Autopilot is paused.' : full_() ? 'You reached your ' + limit() + ' for today. What you tap now goes out on the next day.' : 'These fit your rules, but we want your OK first.'), top_, all_];
+      }); var w_ = root.innerWidth; if (keepTall.w !== w_) { keepTall.w = w_; keepTall.h = 0; box.asks.style.minHeight = ''; } if (open.length) { keepTall.h = Math.max(keepTall.h, box.asks.querySelector('.au-top9') ? inner(box.asks) : 0); box.asks.style.minHeight = keepTall.h + 'px'; } else if (had.asks && keepTall.h) box.asks.style.minHeight = keepTall.h + 'px';      // the card keeps its height while they answer one by one, so nothing below moves under the finger
     }
+    var keepTall = { w: 0, h: 0 }; function inner(x) { var c = getComputedStyle(x), a = x.firstElementChild.getBoundingClientRect(), z = x.lastElementChild; return Math.ceil(z.getBoundingClientRect().bottom + parseFloat(getComputedStyle(z).marginBottom) - a.top + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom)); }      // what its content needs, not what the card beside it gives it
     async function reply(b, ids, yes, j) {
       var card = box.asks, top_ = card.querySelector('.au-top9'), all_ = card.querySelectorAll('button'); if (reply.on) return; reply.on = true; lent.asks = document.activeElement === b ? keyOf(b) : ''; [].forEach.call(all_, function (x) { x.disabled = true; }); pressed();
       try {
@@ -462,12 +464,12 @@
     var flt = 'all', wide_ = false, drawn_ = 60;
     function dayOf(ms) { var d = Math.round((day0(Date.now()) - day0(ms)) / 86400000); return !ms ? 'Earlier' : d === 0 ? 'Today' : d === 1 ? 'Yesterday' : new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
     function rows_() {
-      var out_ = [], yes = {}; list(log && log.sent).forEach(function (j) { out_.push(j.state === 'sent' ? { k: 'sent', j: j, say: j.proof ? 'Their page said: "' + j.proof + '"' : 'Their page confirmed it.' } : { k: 'you', unsure: 1, j: j }); });
+      var out_ = []; list(log && log.sent).forEach(function (j) { out_.push(j.state === 'sent' ? { k: 'sent', j: j, say: j.proof ? 'Their page said: "' + j.proof + '"' : 'Their page confirmed it.' } : { k: 'you', unsure: 1, j: j }); });
       list(log && log.yours).forEach(function (j) { if (!gone[j.id]) out_.push({ k: 'you', unsure: j.reason === 'unsure', j: j, say: j.say || 'This one needs you.' }); }); list(log && log.skipped).forEach(function (j) { out_.push({ k: 'skip', j: j, say: 'Skipped. ' + (j.say || 'We did not send it.') }); });
       out_.forEach(function (x) { if (x.unsure) x.say = 'Not confirmed. Their page showed no answer. Look for an email from them. We will not send it again.'; }); return out_.sort(function (a, b) { return (b.j.at || 0) - (a.j.at || 0); });
     }
     function ready_() { return list(log && log.yours).filter(function (j) { return j.need && !gone[j.id] && j.reason !== 'unsure'; }).sort(function (a, b) { return (a.can === 'open') - (b.can === 'open') || (a.secs || 1e6) - (b.secs || 1e6); }); }      // the least work first, their own pages last
-    function paintLog(force) {
+    function paintLog() {
       var all_ = rows_(), hit = all_.filter(function (x) { return flt === 'all' || x.k === flt; }), first_ = flt === 'you' ? ready_() : []; if (first_.length) hit = first_.map(function (j) { return hit.filter(function (x) { return x.j === j; })[0]; }).concat(hit.filter(function (x) { return first_.indexOf(x.j) < 0; }));
       var more = !!(log && log.more), old = hit.length - FIRST, open = wide_ && old > 0, show = open ? hit.slice(0, drawn_) : hit.slice(0, FIRST), was = box.log && box.log.querySelector('.au-lb'), top_ = was ? was.scrollTop : 0;
       put('log', [flt, open, more, hit.length, all_.length, show.map(function (x) { return [id9(x.j), x.k, x.say, x.j.need, x.j.copy, x.j.secs, dayOf(x.j.at)]; }), new Date().getDate()], function () {
@@ -489,7 +491,7 @@
         else if (j.can === 'answer') act = button('g-btn', 'Answer it', function () { came = 0; root.location.hash = '#apply/' + encodeURIComponent(j.id); }); else if (url) { act = el('a', 'g-btn', 'Open their page'); act.href = url; act.target = '_blank'; act.rel = 'noopener noreferrer'; }      // a server without the handoff: the card in Apply, or the company's page
         if (act) { act.setAttribute('aria-label', act.textContent + ': ' + name); act.dataset.key = 'you' + j.id; }
       }
-      return add(d, i, el('span', 'au-tm', j.at ? Date.now() - j.at < 60000 ? 'Just now' : clock(j.at) : ''), w, act);
+      return add(d, i, el('span', 'au-tm', j.at ? moment(j.at) : ''), w, act);
     }
     // ================================================================ 5. the handoff: we did the rest, the person does the one thing left
     function drop(j, then) {      // off the list at once; the server hears it when nobody took it back
