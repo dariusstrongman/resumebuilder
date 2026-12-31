@@ -30,14 +30,21 @@ export const JOBS = {
   7: [92, {}, add('<label><input type=checkbox id=rel required> I release the company from any claim and agree to arbitration*</label>')], 8: [91, {}, { code: '12AB34CD' }], 9: [90, {}, { closed: true }], 10: [89, {}, { go: 'thanks', thanks: '<h1>Hello</h1>' }],
   11: [88], 12: [87, { pay_min: null, pay_max: null, pay_unit: null }], 13: [86, { shift: null, kind: null }], 14: [99, { pay_min: 12, pay_max: 15 }], 15: [99, { shift: 'Nights' }], 16: [99, { kind: 'Part time' }], 17: [99, { miles: 80 }], 18: [99, { title: 'Senior Dispatch Coordinator' }],
   19: [99, { company: 'Badger Freight LLC' }], 20: [40], 21: [99, { system: 'workday', url: 'https://acme.wd5.myworkdayjobs.com/x/job/760021' }], 22: [99, { step: 2 }], 23: [99], 24: [78], 25: [76], 26: [75], 27: [85], 28: [84], 29: [83], 30: [99, {}, { status: 403 }] };
-export const rows = (only = Object.keys(JOBS)) => only.map(Number).map((i) => { const [pct, more = {}] = JOBS[i]; return { id: N(i), title: 'Dispatch Coordinator', company: 'Harbor Co ' + i, place: 'Tacoma, WA', remote: false, miles: 5, pay_min: 24, pay_max: 29, pay_unit: 'hour', kind: 'Full time', shift: 'Days', pct, system: 'greenhouse', step: 1, url: `https://job-boards.greenhouse.io/acme${i}/jobs/${N(i)}`, ...more }; });
+const box = (text) => add(`<label><input type=checkbox id=bx required> ${text}*</label>`);
+// ten more for the coordinator's rules about private questions and boxes, all on Greenhouse's standard form
+export const RULED = {
+  31: [98], 32: [97, {}, { must: ['gender'] }], 33: [96, {}, box('I certify that the information in this application is true and complete.')], 34: [95, {}, box('I certify that my information is true and I agree to be contacted by text message.')],
+  35: [94, {}, field('Type your full name as your signature')], 36: [93, {}, box('I consent to a background check.')], 37: [92, {}, box('I understand that employment is at-will.')], 38: [91, {}, box('I agree to binding arbitration.')], 39: [90, {}, box('I agree to the terms and conditions.')],
+  40: [89, {}, add('<label for=dis>Do you have a disability? (required)</label><input id=dis>')] };
+export const rows = (only = Object.keys(JOBS)) => only.map(Number).map((i) => { const [pct, more = {}] = JOBS[i] || RULED[i]; return { id: N(i), title: 'Dispatch Coordinator', company: 'Harbor Co ' + i, place: 'Tacoma, WA', remote: false, miles: 5, pay_min: 24, pay_max: 29, pay_unit: 'hour', kind: 'Full time', shift: 'Days', pct, system: 'greenhouse', step: 1, url: `https://job-boards.greenhouse.io/acme${i}/jobs/${N(i)}`, ...more }; });
 export const RULES = { titles: [{ title: 'dispatch coordinator', level: 'entry' }], place: 'Tacoma, WA', miles: 25, remote: 'also', pay: 20, pay_unit: 'hour', shifts: ['day'], hours: ['full'], skip: ['Badger Freight'], match: 60, mode: 'auto', most: 20 };
 
 export async function practice({ slots = 3, maxDay = 25, pace = 300, every = 700, port = 0, who, whole = false } = {}) {
   const company = await fake.start(), engine = await loadEngine(fake.ENGINE), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-run-')), at = (name) => path.join(dir, name), secret = randomBytes(32).toString('hex'), box = new Box(randomBytes(32).toString('hex')), errors = [], notes = [];
   // Greenhouse's form without its questions about the person (self-identification, accommodations): each of them stops an application, and that has its own job here (5)
-  const shape = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../extension/tests/apply/sites/greenhouse/shapes.json')))['greenhouse-19']; shape.fields = shape.fields.filter(({ label, section }) => !aboutThem(`${label} ${section || ''}`));
+  const standard = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../extension/tests/apply/sites/greenhouse/shapes.json')))['greenhouse-19'], shape = JSON.parse(JSON.stringify(standard)); shape.fields = shape.fields.filter(({ label, section }) => !aboutThem(`${label} ${section || ''}`));
   for (const [i, [, , plan]] of Object.entries(JOBS)) company.plan[N(i)] = { ...(whole ? {} : { shape }), ...plan };
+  for (const [i, [, , { must = [], ...plan } = {}]] of Object.entries(RULED)) { const all = JSON.parse(JSON.stringify(standard)); for (const each of all.fields) if (must.includes(each.id)) each.required = true; company.plan[N(i)] = { shape: all, ...plan }; }
   const w = { company, dir, errors, notes, accounts: { plan: true, locked: false, mark: true }, jobs: (list) => fs.writeFileSync(at('jobs.json'), JSON.stringify(list)), switch: (said) => fs.writeFileSync(at('autopilot.json'), JSON.stringify(said)), lane: (systems) => fs.writeFileSync(at('lane.json'), JSON.stringify({ systems })) };
   w.jobs(rows()); w.switch({ on: true, systems: { greenhouse: true }, people: [ANN, BEN, CAT] }); w.lane(['greenhouse']);
   const open = (name) => new Store(at(name), box, engine, { switches: { greenhouse: { server: 'on', why: 'practice' } }, modes: { review: { open: true } }, stopFile: at('STOP'), laneFile: at('lane.json'), lease: 6000 });
@@ -57,8 +64,8 @@ export async function practice({ slots = 3, maxDay = 25, pace = 300, every = 700
   w.call = (person, method, where, said) => new Promise((done, no) => { const data = said === undefined ? null : Buffer.from(JSON.stringify(said)), to = http.request({ host: '127.0.0.1', port: w.port, path: '/apply/' + where, method, headers: { authorization: 'Bearer ' + person, origin: SITE, 'x-forwarded-for': '9.9.9.' + person[0], ...(data ? { 'content-length': data.length } : {}) } }, (reply) => { const all = []; reply.on('data', (part) => all.push(part)); reply.on('end', () => { try { done({ status: reply.statusCode, ...JSON.parse(Buffer.concat(all)) }); } catch (error) { no(error); } }); }); to.on('error', no); to.end(data); });
   const { resume, resumeText, country } = application('greenhouse', 1); w.kit = { profile: {}, resume, resumeText, country, tz: 'America/Los_Angeles' };
   // the setup and the first run, exactly as the page does it
-  w.begin = async (person, rules = {}) => {
-    await w.call(person, 'PUT', 'me', { me: { profile: {}, facts: FACTS } }); await w.call(person, 'PUT', 'answers', { answers: ANSWERS.greenhouse });
+  w.begin = async (person, rules = {}, facts = FACTS) => {
+    await w.call(person, 'PUT', 'me', { me: { profile: {}, facts } }); await w.call(person, 'PUT', 'answers', { answers: ANSWERS.greenhouse });
     const put = await w.call(person, 'PUT', 'autopilot', { rules: { ...RULES, ...rules }, kit: w.kit }), first = await w.call(person, 'POST', 'autopilot/first', {}), state = await w.call(person, 'GET', 'autopilot'), start = await w.call(person, 'POST', 'autopilot/start', { words: state.words, version: state.version });
     return { put, first, state, start };
   };

@@ -1,4 +1,5 @@
 import { report, sleep, until } from './kit.mjs';
+import { FACTS } from './kit.mjs';
 import { ANN, BEN, CAT, JOBS, N, practice, rows } from './autopilot-world.mjs';
 
 // The practice run: 3 invented people, 30 invented jobs, everything real but the companies, the search and the clock of the day.
@@ -30,14 +31,28 @@ const cases = {
       t.ok(!w.errors.length, 'no errors', w.errors.slice(0, 3));
     } finally { await w.shut(); }
   },
+  async 'standard form'() {   // the rules for private questions and for boxes, on the form as most companies have it
+    const w = await practice({ whole: true }); try {
+      const wake = setInterval(() => w.pilot.wake('greenhouse'), 300); w.jobs(rows([31, 32, 33, 34, 35, 36, 37, 38, 39, 40]));
+      const { gender, race, veteran, disability, hispanic, ...own } = FACTS; await w.begin(ANN, { most: 20 }, { ...FACTS }); await w.begin(BEN, { most: 20 }, { ...own, gender: 'decline', veteran: 'decline', setup: 2 });
+      const log = await w.ended(ANN, (now) => idle(now) && now.sent.length + now.yours.length + now.skipped.length >= 10), ann = reasons(w, ANN); await w.ended(BEN, (now) => idle(now) && now.sent.length + now.yours.length + now.skipped.length >= 10); const ben = reasons(w, BEN); clearInterval(wake); console.log('  Ann ' + JSON.stringify(ann) + '\n  Ben ' + JSON.stringify(ben));
+      const copy = async (person, i) => JSON.stringify((await w.call(person, 'GET', `jobs/${w.pilot.picks(person, 'sent').find(({ job }) => job.feed === N(i))?.id}/copy`)) || {}); const a = await copy(ANN, 31), b = await copy(BEN, 31), tick = await copy(ANN, 33); console.log('  ' + a.slice(0, 1200));
+      t.ok(ann[31] === 'sent' && !/declin|wish to answer/i.test(a) && w.got(31) === 2, 'optional private questions without a choice stay empty, and it is sent', a.slice(0, 900));
+      t.ok(ann[32] === 'yours about-you', 'a required one without a choice waits for them', ann[32]);
+      t.ok(ben[31] === 'sent' && /declin/i.test(b) && ben[32] === 'sent', 'a choice they saved is filled in, also a required one', [ben[31], ben[32], b.slice(0, 900)]);
+      t.ok(ann[33] === 'sent' && /true and complete/.test(tick), 'a box that says no more than "my information is true": ticked, as the permission says, and in the copy', [ann[33], tick.slice(0, 900)]);
+      for (const [i, what] of [[34, 'a mixed box'], [35, 'a typed name as signature'], [36, 'a background check'], [37, 'at-will'], [38, 'arbitration'], [39, 'legal terms']]) t.ok(/^yours (sign|about-you)$/.test(ann[i]) && /^yours (sign|about-you)$/.test(ben[i]) && !w.got(i), `${what}: waits for them`, [ann[i], ben[i]]);
+      t.ok(/^yours (about-you|look)$/.test(ann[40]) && !w.got(40), 'not certain that a private question is optional: it counts as required', ann[40]); t.ok(!w.errors.length, 'no errors', w.errors.slice(0, 3));
+    } finally { await w.shut(); }
+  },
   async 'real line'() {   // what the stand-in could hide
     const w = await practice({ every: 0, slots: 1 }); try {
       w.jobs(rows([1])); await w.begin(ANN); const later = () => w.pilot.run('update riders set next_at = 0'), line = () => w.store.all('select id, step, code from jobs where person = ?', ANN);
       // a. rule-made jobs in the line, and a restart without Autopilot
       w.runner.restUntil = Date.now() + 3000; await w.pilot.tick(); await w.kill({ autopilot: false }); await until(() => line().every(({ step }) => !['queued', 'opening', 'filling'].includes(step)), 60000); t.ok(line().length === 1 && line()[0].code === 'stopped' && !w.got(1), 'a restart without Autopilot: what it had put in the line does not go out', line());
-      await w.kill(); await w.pilot.tick(); w.jobs(rows([1, 26])); w.pilot.found.clear(); later(); await w.pilot.tick(); await w.ended(ANN, (now) => now.sent.length === 1, 60000); t.ok(w.got(26) === 1 && !w.got(1), 'with it again: the next job goes out, once, and the stopped one stays out', [w.got(26), w.got(1)]); w.jobs(rows([26]));
+      await w.kill(); await w.pilot.tick(); later(); await w.pilot.tick(); await w.ended(ANN, (now) => now.sent.length === 1, 60000); t.ok(w.got(1) === 1 && line().length === 2, 'with it again: the record proves that nothing went out, so it goes back in line as a new try, sent once', [w.got(1), line()]);
       // b. the mark of what was sent: card taken out, record of Autopilot gone, also from the other file
-      await w.call(ANN, 'DELETE', `jobs/${w.pilot.picks(ANN, 'sent')[0].id}`); w.pilot.run('delete from picks'); w.store.run('delete from applied'); w.pilot.found.clear(); later(); await w.pilot.tick(); const twice = await w.ended(ANN, (now) => now.skipped.length === 1, 60000); t.ok(twice?.skipped[0].reason === 'before' && w.got(26) === 1, 'sent before, with every other trace of it gone: the mark in the line stops it', [twice?.skipped, w.got(26)]);
+      await w.call(ANN, 'DELETE', `jobs/${w.pilot.picks(ANN, 'sent')[0].id}`); w.pilot.run('delete from picks'); w.store.run('delete from applied'); w.pilot.found.clear(); later(); await w.pilot.tick(); const twice = await w.ended(ANN, (now) => now.skipped.length === 1, 60000); t.ok(twice?.skipped[0].reason === 'before' && w.got(1) === 1, 'sent before, with every other trace of it gone: the mark in the line stops it', [twice?.skipped, w.got(1)]);
       // c. a stop at every moment: while the form is filled in, right before the claim, and at the emailed code
       for (const [i, hook, how] of [[2, 'looking', 'pause'], [11, 'looking', 'withdraw'], [27, 'submitting', 'pause']]) {
         w.jobs(rows([i])); w.pilot.run('delete from picks'); w.pilot.found.clear(); if (!w.pilot.agreed(ANN)) await w.begin(ANN); else await w.call(ANN, 'POST', 'autopilot/resume'); later(); let done;
