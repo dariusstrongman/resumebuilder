@@ -26,7 +26,7 @@ globalThis.applyQuestions = (() => {
     return text.slice(0, end + 1) + (kept.length ? ' ' + kept.join(' ') : '');
   }
   function tidy(raw, company) {
-    let text = plainEnglish(notices(raw));
+    let text = plainEnglish(notices(String(raw ?? '').replace(/^\s*[*\u2731]\s*|\s*[*\u2731]\s*$/g, '')));   // the star of a required question, in both forms
     for (const name of [company].flat().filter((each) => each && each.length > 1)) text = text.replace(new RegExp(`(?<![\\w])${escape(plainEnglish(name))}(?:,? (?:inc|llc|ltd|corp)\\.?)?(?:'s)?(?![\\w])`, 'gi'), ' @co ');
     const shouting = text.replace(/ @co /g, ' ') === text.replace(/ @co /g, ' ').toUpperCase();
     text = text.replace(/\bunited states(?: of america)?\b/gi, ' USA ').replace(/\b(?:U\.\s?S\.\s?A\.?|USA)(?![\w])/gi, ' USA ');
@@ -831,5 +831,5 @@ globalThis.applyQuestions = (() => {
     const text = plainEnglish(String(draft || '')), names = text.match(/(?<=[\p{L}\p{N},;:] )\p{Lu}[\p{L}\p{N}'&.-]*/gu) || [], counts = text.match(/\d[\d,.]*%?/g) || [];
     return [...new Set([...names, ...counts].flatMap((each) => wordsOf(each.toLowerCase().replace(/[.,]+$/, ''))))].filter((word) => word !== 'i' && !/^i'/.test(word) && !known.has(word));
   }
-  return { answer, classify, tidy, notices, yearsOf: (ask, company) => yearsIn(tidy(ask, company).low).topic, skillKey, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
+  return { answer, classify, tidy, notices, yearsIn, yearsOf: (ask, company) => yearsIn(tidy(ask, company).low).topic, skillKey, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
 })();

@@ -48,6 +48,7 @@ try {
   // ---- what the resume shows stands ready for one tap, and is not filled in by itself ----
   s = await start(640, { ask: 'What is your full legal name?' });
   t.ok(s.wait === 'review' && card(640).asks[0]?.paper && !card(640).asks[0].now && !count(640), 'the name on the resume is offered, not filled in', card(640));
+  t.ok(card(640).asks[0].group === 'facts' && card(640).asks[0].input === 'text' && Object.keys(card(640).asks[0]).every((key) => ['ask', 'note', 'kind', 'options', 'max', 'now', 'paper', 'group', 'input', 'number', 'picks', 'remember'].includes(key)), 'the card knows how to show it, and gets nothing else', card(640).asks[0]);
   await shows(640); t.ok(/From your resume. Is it right/.test(await page.textContent('#deck')) && await page.locator('#deck input[type=text]').inputValue() === card(640).asks[0].paper, 'the card says where it is from');
   const paper = card(640).asks[0].paper; await press();
   t.ok(await sent(640) && got(640).includes(paper), 'one tap and it goes', [w.state(640), got(640)]);
