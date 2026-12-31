@@ -1,5 +1,6 @@
 // test-dash-all.mjs (12-30): every page test of the dashboard, cut in pieces, side by side, in Chromium and WebKit at 1440, 1024 and 390. Adds up what they say.
 //   node scripts/test-dash-all.mjs [--browser chromium|webkit] [--width 1440] [--only apply,look] [--part word] [--at 5] [--from 1: first lane, for a second pool at the same time] [--out FILE]      exit 1 on any failure
+// WebKitGTK cannot be told to want less motion, so the parts 'calm' run in Chromium only.
 // WebKit is WebKitGTK (apt install webkit2gtk-driver xvfb). Invented people and jobs, local test servers, nothing leaves this computer.
 import { spawn } from 'node:child_process';
 import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
@@ -9,7 +10,7 @@ const only = (l) => l.map((x) => ['--only', x]), KINDS = ['0 applications', '1 a
 const LIST = { apply: ['apply-page', only(parts('apply-page').concat(undo))], jobs: ['job-feed-page', Array.from({ length: 10 }, (_, i) => ['--shard', i + '/10'])], look: ['autopilot-look', only(parts('autopilot-look'))], autopilot: ['autopilot-page', only(parts('autopilot-page'))], board: ['applications-page', only(KINDS)], stacks: ['applications-stacks', only(['stacks', 'every', 'line', 'small', 'long', 'calm', 'band'])],
   dashboard: ['dashboard', [[]]], plan: ['dash-plan', [[]]], account: ['glide-account', [[]]], resumes: ['glide-resumes', [[]]], panel: ['app-panel', [[]], [1440, 390]], setup: ['apply-setup', [[]]], saved: ['saved-resumes', [[]], [1440, 390]], jobpage: ['job-page', [[]], [1440, 390]], emails: ['job-emails', [[]], [1440, 390]], premium: ['premium', only(['job', 'bars', 'circle', 'ask', 'board', 'faults', 'feel', 'tabs', 'calm'])], joined: ['dash-joined', only(['same place', 'one product', 'did not load', 'steps', 'save data', 'versions', 'who sees what'])] };
 const want = arg('--only') ? arg('--only').split(',') : Object.keys(LIST), queue = [];
-for (const b of arg('--browser') ? [arg('--browser')] : ['chromium', 'webkit']) for (const w of arg('--width') ? arg('--width').split(',').map(Number) : [1440, 1024, 390]) for (const k of want) { const [f, l, at] = LIST[k]; if (at && !at.includes(w)) continue; for (const p of l) if (!(b === 'webkit' && k === 'premium' && p.includes('calm')) && (!arg('--part') || p.join(' ').includes(arg('--part')))) queue.push([k, [S(f), k === 'saved' ? '--engine' : '--browser', b, '--width', String(w), ...p], b, w]); }
+for (const b of arg('--browser') ? [arg('--browser')] : ['chromium', 'webkit']) for (const w of arg('--width') ? arg('--width').split(',').map(Number) : [1440, 1024, 390]) for (const k of want) { const [f, l, at] = LIST[k]; if (at && !at.includes(w)) continue; for (const p of l) if (!(b === 'webkit' && p.includes('calm')) && (!arg('--part') || p.join(' ').includes(arg('--part')))) queue.push([k, [S(f), k === 'saved' ? '--engine' : '--browser', b, '--width', String(w), ...p], b, w]); }
 const sum = {}, fails = []; let broke = 0;
 async function lane(n) {
   for (let q; (q = queue.shift());) {
