@@ -52,6 +52,6 @@ Nothing of this is built. **The sources below were read as search results only, 
 
 `python3 extension/build.py --apply --tests && OUT=/tmp/workday sh apply-runner/test/no-way-out.sh node apply-runner/test/workday.test.mjs asks`
 
-About a minute, with a picture of every step in `/tmp/workday`. All of it: `sh apply-runner/test/run.sh 8`.
+About two minutes, with a picture of every step in `/tmp/workday`. All of it: `sh apply-runner/test/run.sh 8`.
 
-Also run after the changes, all passed: the older Workday scores (1,251 right, 0 wrong), pages and flow, the build check, and from the runner steps, crash (part), Ashby, ADP and the review modes. Not run: the whole suite.
+Also run after the changes, all passed: the older Workday scores (1,251 right, 0 wrong), pages and flow, the build check, and from the runner steps, crash (part), Ashby, ADP and the review modes. The extension's Autopilot test needs about 7 minutes per third here: one third ran to its end, the others were cut by my time limit and the cases still open were run one by one. Not run: the whole suite.
