@@ -33,7 +33,7 @@ html{background:linear-gradient(#0A1A33,#0A1A33) 0 0/100% var(--bar) no-repeat,#
 html:not([data-auto]) #tabAuto{display:none!important}
 /* the numbers in the tabs: how many jobs fit, how many applications need the person. Both stand inside their tab, right after its word, in one shape on every width. One and two digits take the same room;
    the numbers of the last visit are there at the first paint (account.html), and one that comes or goes later opens or closes softly */
-.tab-n{flex:none;box-sizing:border-box;min-width:29px;max-width:64px;margin-left:7px;padding:0 7px;overflow:hidden;border-radius:6px;background:#ffffff24;color:#fff;font:650 12px/20px var(--f-text);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;transition:min-width .3s var(--glide),max-width .3s var(--glide),margin .3s var(--glide),padding .3s var(--glide),opacity .2s}.tab-n:empty:not(.is-due){min-width:0;max-width:0;height:20px;margin-left:0;padding:0;opacity:0}.tab-n.is-due{height:20px;opacity:0}      /* never known yet: its room is kept until the first answer */
+.tab-n{flex:none;box-sizing:border-box;min-width:29px;max-width:64px;margin:1.6px 0 0 7px;padding:0 7px;overflow:hidden;border-radius:6px;background:#ffffff24;color:#fff;font:650 12px/16px var(--f-text);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;transition:min-width .3s var(--glide),max-width .3s var(--glide),margin .3s var(--glide),padding .3s var(--glide),opacity .2s}.tab-n:empty:not(.is-due){min-width:0;max-width:0;height:16px;margin-left:0;padding:0;opacity:0}.tab-n.is-due{height:16px;opacity:0}      /* never known yet: its room is kept until the first answer */
 
 /* the button of the jump box */
 .bar__jump{display:flex;align-items:center;gap:9px;position:relative;flex:1 1 44px;max-width:230px;container:jump/inline-size;height:44px;margin:0 0 0 auto;padding:0 9px 0 12px;border:0;background:none;color:#B4C0D6;font:400 14px/1.5 var(--f-text);text-align:left;white-space:nowrap;cursor:pointer;isolation:isolate}
@@ -49,16 +49,16 @@ html:not([data-auto]) #tabAuto{display:none!important}
 
 /* the plan, left of the picture. It stands at the right, so nothing beside it moves when it comes. How many were sent (#barFacts) is not shown any more: the master has the jump box there */
 .dash .bar__act{gap:34px;margin-left:0}.bar__facts{display:none}
-.dash .bar__act a.plan-tag{display:inline-flex;align-items:center;gap:8px;position:relative;isolation:isolate;min-height:44px;padding:0 11px;border-radius:9px;color:#fff;font:600 14px/1.5 var(--f-text);text-decoration:none;white-space:nowrap}.dash .bar__act a.plan-tag[hidden]{display:none}
+.dash .bar__act a.plan-tag{display:inline-flex;align-items:center;gap:8px;position:relative;isolation:isolate;min-height:44px;padding:0 11px;border-radius:9px;color:#fff;font:600 14px/1.5 var(--f-text);font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}.dash .bar__act a.plan-tag[hidden]{display:none}
 .plan-tag::before{background:#ffffff17;box-shadow:none}.plan-tag:hover::before{background:#ffffff29}
-.plan-tag i{color:var(--g-amber);font:800 11.5px/1.2 var(--f-text);letter-spacing:.02em;text-transform:uppercase}
+.plan-tag i{color:var(--g-amber);font:800 11.5px/14px var(--f-text);letter-spacing:.02em;text-transform:uppercase}
 .dash .bar__act a.plan-tag--free{color:var(--g-navy)}.plan-tag--free::before{background:var(--g-amber)}.plan-tag--free:hover::before{background:#ffbf5e}
 .plan-tag--late::before,.plan-tag.is-low::before{box-shadow:inset 0 0 0 1px #ffb54799}      /* is-low: five or fewer left (assets/plan-page.js sets it) */
 
 /* the menu under the picture (assets/account-menu.js), as the master draws it */
 .dash .acct::after{height:16px;width:250px}
 .dash .acct__menu{top:calc(100% + 12px);right:4px;width:250px;padding:12px 10px 10px;border:0;border-radius:12px;box-shadow:var(--g-over);letter-spacing:0;transform-origin:top right}
-.dash .acct__who{width:auto;margin:0 0 6px;padding:4px 10px 10px;border-bottom:1px solid var(--line);color:var(--g-soft);font:400 15px/1.5 var(--f-text)}.dash .acct__who b{color:var(--ink);font-size:15px;font-weight:700}
+.dash .acct__who{width:auto;margin:0 0 6px;padding:4px 10px 10px;border-bottom:1px solid var(--line);color:var(--g-soft);font:400 15px/1.5 var(--f-text);font-variant-numeric:tabular-nums}.dash .acct__who b{color:var(--ink);font-size:15px;font-weight:700}
 .dash .acct__item{min-height:44px;margin:0;padding:0 10px;border:0;border-radius:6px;font:600 15px/1.5 var(--f-text)}.dash .acct__item--out{color:var(--ink)!important}
 .dash .acct__item:is(:hover,:focus-visible){background:var(--tint)}.dash .acct__item:focus-visible{outline:2px solid var(--g-blue);outline-offset:-2px}
 .acct__n{margin-left:auto;padding:1px 8px;border-radius:6px;background:#FFF1D2;color:#8A5200;font:650 13px/1.4 var(--f-text);font-variant-numeric:tabular-nums}
@@ -90,7 +90,7 @@ html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720p
   .tab-i{display:block;order:-1;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.glide{display:none}
   .tab-n{position:absolute;top:1px;left:calc(50% + 5px);min-width:17px;margin:0;padding:0 5px;border-radius:9px;background:#2F6FE4;color:#fff;font-size:11px;line-height:16.5px;box-shadow:0 0 0 2px #fff}.tab-n:empty:not(.is-due),.tab-n.is-due{height:16.5px;opacity:0}
   /* what stands at the bottom of a page or of the screen stands on the tabs */
-  body.dash--account{padding-bottom:var(--tabs-h)}.dash .jf-top{top:var(--bar)}.dash .toast{bottom:calc(var(--tabs-h) + 20px)}.dash .ap-bar{bottom:var(--tabs-h)}.dash .ck__foot{bottom:var(--tabs-h)}.dash .svr-bar{bottom:calc(var(--tabs-h) + 12px)}.dash .svr-toast{bottom:calc(var(--tabs-h) + 20px)}
+  body.dash--account{padding-bottom:var(--tabs-h)}.dash .jf-top{top:var(--bar)}.dash .toast{bottom:calc(var(--tabs-h) + 20px)}html[data-applying]:is(:not([data-view]),[data-view=autopilot]:has(.au-home)) .toast{bottom:calc(var(--tabs-h) + 84px)}.dash .ap-bar{bottom:var(--tabs-h)}.dash .ck__foot{bottom:var(--tabs-h)}.dash .svr-bar{bottom:calc(var(--tabs-h) + 12px)}.dash .svr-toast{bottom:calc(var(--tabs-h) + 20px)}
 }
 @media (max-width:900px) and (max-height:480px){html:has(:is(input:not([type=radio],[type=checkbox],[type=range]),textarea):focus){--tabs-h:0px}html:has(:is(input:not([type=radio],[type=checkbox],[type=range]),textarea):focus) .acc-tabs{display:none}}
 @media (max-width:480px){#resumesSay{min-height:3em}}      /* its words change once the resumes are in: two lines or one, the page stands still */
