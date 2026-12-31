@@ -35,7 +35,9 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
     }
   }
   const PAGE = '<!doctype html><title>A made-up company page</title><body style="font:18px sans-serif;padding:24px"><h1>Made-up company page</h1><p>Type the code from your email.</p><input aria-label="Code"> <button onclick="fetch(\'/__apply/fake-code\',{method:\'POST\'}).then(()=>parent.postMessage({atshack:\'live\',closed:true},\'*\'))">Submit</button> <button onclick="parent.postMessage({atshack:\'live\',closed:true},\'*\')">Close</button></body>';
-  S.answer = async (method, path, body) => {
+  // S.slow(method, path) -> ms before it is taken      S.lose(method, path): it is taken, the answer gets lost      S.ends: what DELETE says about how it ended
+  S.answer = async (method, path, body) => { const ms = S.slow && S.slow(method, path); if (ms) await new Promise((done) => setTimeout(done, ms)); const a = await take(method, path, body); return S.lose && S.lose(method, path) ? { status: 500, body: {} } : a; };
+  const take = async (method, path, body) => {
     S.log.push([method, path, body]); tick(); const [what, id, part] = path.split('/'), ok = (b, status = 200) => ({ status, body: b }), no = S.fail && S.fail(method, path); if (no) return ok({}, no);
     if (what === 'fake-page') return { html: PAGE }; if (what === 'fake-code') { for (const j of jobs.values()) if (j.live) Object.assign(j, { state: 'sent', live: false, proof: 'Application received.', at: Date.now(), copy: true }); return ok({}); }
     if (what === 'status') return ok({ ok: true, on: !S.off, ...(S.only !== undefined ? { only: S.only } : {}) });
@@ -48,10 +50,10 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
     if (method === 'GET' && !id) return ok({ jobs: [...jobs.values()].reverse().map(card), sites: ['greenhouse'], quick: [], today: { sent: 0, limit: 3 }, day: S.day || { used: 0, limit: 25 }, room: { running: 0, most: 3 }, ...(S.consent ? { consent: S.consent } : {}), tailors: false, modes: ['review'] });
     if (method === 'POST' && !id) {
       if (S.full && !body.tomorrow) return ok({ ok: false, jobs: [], next: S.full, refused: [{ id: body.applications[0].id, reason: 'daily' }] });
-      const a = body.applications[0], why = S.refuse && S.refuse(a) || (jobs.has(a.id) ? 'busy' : !a.profile.firstName || !a.profile.email ? 'fields' : ''); if (why) return ok({ ok: false, jobs: [], refused: [{ id: a.id, reason: why }] });
+      const a = body.applications[0], why = S.refuse && S.refuse(a) || (jobs.has(a.id) ? 'busy' : a.consent && S.consent && a.consent.version !== S.consent.version ? 'fields' : !a.profile.firstName || !a.profile.email ? 'fields' : ''); if (why) return ok({ ok: false, jobs: [], refused: [{ id: a.id, reason: why }] });
       const j = { id: a.id, feed: a.show.feed, title: a.title, company: a.company, link: a.url, place: a.show.place, pay: a.show.pay, resume: a.resume.name, tailored: null, state: 'queued', step: 'open', code: '', why: '', proof: '', at: Date.now(), made: Date.now(), ...(body.tomorrow && S.full ? { from: S.full } : {}), rows: [], asks: [], agrees: [], picture: false, live: false, copy: false, fileOut: 0, kind: kinds[count++ % kinds.length], packet: a, facts: body.facts, consent: a.consent && S.consent && a.consent.version === S.consent.version && a.consent.words === S.consent.words.replace('<company>', a.company) ? { kind: a.consent.kind } : undefined }; jobs.set(j.id, j); return ok({ ok: true, jobs: [card(j)], refused: [] });
     }
-    const j = jobs.get(id); if (!j) return ok({}, 404); if (method === 'DELETE') { jobs.delete(id); return ok({ ok: true }); }
+    const j = jobs.get(id); if (!j) return ok({}, 404); if (method === 'DELETE') { if (!S.ends || S.ends.ok !== false) jobs.delete(id); return ok({ ok: true, sent: '', ...S.ends }); }
     if (part === 'resume') return { pdf: S.pdf }; if (part === 'effort') return ok({ ok: true }); if (part === 'live') return ok(j.live ? { ok: true, url: '/__apply/fake-page' } : { ok: false, reason: 'closed' });
     if (part === 'copy') return ok({ answers: j.rows, leftEmpty: ['Do you need an accommodation for the interview?'], files: [], link: j.link, at: j.at });
     if (part === 'answer') {
