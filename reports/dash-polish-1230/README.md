@@ -77,7 +77,7 @@ The first was checked on every element of the dashboard, sign-in, password and t
 ## Open
 1. **"Tailored 7 of 8" is what the resume has, not a promise.** Nobody can count the new resume before it is written. The earlier lanes left the number out for that reason; the plan asks for it, so it is in, and "not clear" stands under it. Say so if you want it out: it is one line, `lift(...)` in `assets/job-feed.js`.
 2. **"Tailor and apply" still opens the Tailor page.** The circle runs when tailoring is off or done.
-3. The circle on a real run may stay up to about 3 seconds behind our server, so that each step can be read. The Applications tab and the list show the true state at once.
+3. The circle on a real run may stay up to about 3 seconds behind our server, so that each step can be read. Its row in the list waits with it. The Applications tab shows the true state at once.
 4. Slim rows at 1024 are narrow: a long job title is cut after two lines. The whole title is in the panel and for screen readers.
 5. The new Resumes layout (`cloud/dash-resumes-1230`) is not in here. `assets/saved-resumes.js` is untouched.
 6. Not tried on a real iPhone.
