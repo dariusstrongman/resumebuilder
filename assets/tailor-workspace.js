@@ -42,8 +42,7 @@ const lengthNote = advice.attach(select('[data-page-advice]'), {
   },
   focus: () => pages.focus({ preventScroll: true }),
   // the choice is only there for a long career; everybody else gets 1 page
-  long: (yes, known) => {
-    onePage.textContent = known && !yes ? '1 page, a good fit for your experience' : '1 page';
+  long: (yes) => {
     if (yes === !pages.hidden) return;
     pages.hidden = !yes;
     onePage.hidden = yes;
