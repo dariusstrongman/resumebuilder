@@ -1,5 +1,5 @@
 /* paper.js (12-29): the resume on paper, one look everywhere.
-   ATSPaper.pages(host, { pdf, text, label, first, sharp })  draws the PDF's own pages (first: only the first one; sharp: 3 for a small picture), the same file the download button gives. No PDF, or a drawing that fails:
+   ATSPaper.pages(host, { pdf, text, label, first, small })  draws the PDF's own pages (first: only the first one; small: for a picture the size of a card), the same file the download button gives. No PDF, or a drawing that fails:
                                                a plain card with an Open PDF button, never a redrawn copy in another style.
    ATSPaper.wait(host, { text, file, say })    the person's own resume on paper with a light moving down it. Only CSS moves, so it keeps moving
                                                while the page is busy. .say(words) changes the one line of text; .stop() ends the movement.
@@ -26,13 +26,14 @@
   function limit(promise, ms) { return Promise.race([promise, new Promise(function (_, no) { setTimeout(function () { no(new Error('too slow')); }, ms); })]); }
 
   // every page of a PDF as a picture of itself, drawn sharp for this screen
-  async function draw(data, width, most, least) {
+  async function draw(data, width, most, small) {
     var lib = await limit(reader(), 20000), doc = await limit(lib.getDocument({ data: data, isEvalSupported: false }).promise, 20000), out = [];
-    var sharp = Math.min(3, Math.max(least || 2, root.devicePixelRatio || 1));
+    var sharp = Math.min(3, Math.max(small ? 1 : 2, root.devicePixelRatio || 1)), fine = small ? Math.max(1, Math.ceil(4 / sharp)) : 1;      // small: letters of a few pixels stay even when they are drawn four times as large and then made small once, with care;
     for (var n = 1; n <= Math.min(doc.numPages, most || 1e4); n++) {
-      var page = await doc.getPage(n), one = page.getViewport({ scale: 1 }), view = page.getViewport({ scale: width * sharp / one.width }), c = el('canvas', 'paper__page');
+      var page = await doc.getPage(n), one = page.getViewport({ scale: 1 }), view = page.getViewport({ scale: width * sharp * fine / one.width }), c = el('canvas', 'paper__page');
       c.width = Math.round(view.width); c.height = Math.round(view.height); c.style.aspectRatio = one.width + ' / ' + one.height;
       await limit(page.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: view }).promise, 20000);
+      if (fine > 1) { var s = el('canvas', 'paper__page'), pen; s.width = Math.round(width * sharp); s.height = Math.round(width * sharp * one.height / one.width); s.style.aspectRatio = c.style.aspectRatio; pen = s.getContext('2d', { alpha: false }); pen.imageSmoothingQuality = 'high'; pen.drawImage(c, 0, 0, s.width, s.height); c.width = c.height = 0; c = s; }
       out.push(c);
     }
     doc.destroy();
@@ -58,10 +59,10 @@
     var turn = host.__paperTurn = (host.__paperTurn || 0) + 1, label = o.label || 'Your resume';
     if (!host.firstElementChild) { var blank = el('div', 'paper paper--blank'); blank.append(el('div', 'paper__page')); host.append(blank); }
     for (var look = 0; look < 60 && !host.clientWidth; look++) await new Promise(function (r) { requestAnimationFrame(r); });   // drawn at its real size, once it is on screen
-    var width = Math.min(816, Math.max(280, (host.querySelector('.paper__page') || host).clientWidth || host.clientWidth || 620));
+    var width = Math.min(816, Math.max(o.small ? 40 : 280, (host.querySelector('.paper__page') || host).clientWidth || host.clientWidth || 620));
     try {
       if (!o.pdf) throw new Error('no file');
-      var data = bytes(o.pdf), sheets = await draw(data, width, o.first ? 1 : 0, o.sharp);
+      var data = bytes(o.pdf), sheets = await draw(data, width, o.first ? 1 : 0, o.small);
       if (host.__paperTurn !== turn) return { ok: true, pages: sheets.length };
       place(host, sheets, label, o.text);
       return { ok: true, pages: sheets.length };

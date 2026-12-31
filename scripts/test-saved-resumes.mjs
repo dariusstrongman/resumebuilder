@@ -103,9 +103,9 @@ async function run(name, width, lane) {
     await until(has('.svr-toast__btn')); ok(at + 'both gone, one call', (await text('.svr-count')) === '78 saved' && J(await log()) === J([['remove', ['r-1', 'r-3']]]), await log()); await t.click('.svr-toast__btn'); await until(`document.querySelector('.svr-count').textContent === '80 saved'`); ok(at + 'and both back', true);
   });
   await say('words first', async () => {
-    const box = `(() => { const r = document.querySelector('.svr-win .svr-paper:not([hidden]) .paper__page').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()`;
+    const box = `(() => { const r = document.querySelector('.svr-win .svr-paper:not([hidden]) :is(.svr-sheet, .paper__page)').getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round); })()`;
     await t.go(DEMO.replace('slow=60', 'slow=1500') + 'n=4'); await until('window.list'); await t.js(`(window.__errs = [], addEventListener('error', (e) => __errs.push(e.message)), 1)`); await t.click(row(1) + act('open')); await until(has('.svr-win [data-paper="wait"]'), 700); await until(`!document.querySelector('.svr-win').getAnimations().length`, 1300);      // it has come up
-    const own = await t.js(`document.querySelector('.svr-win .paper__own').textContent`), before = await t.js(box); ok(at + 'the words stand on the paper while the file is on its way', own.length > 200, own.length); await well('words-first');
+    const own = await t.js(`document.querySelector('.svr-win .svr-sheet').textContent`), before = await t.js(box); ok(at + 'the words stand on the paper while the file is on its way', own.length > 200, own.length); await well('words-first');
     await until(has('.svr-win [data-paper="pages"]')); const after = await t.js(box); ok(at + 'the real pages take the same place, nothing jumps', before.every((v, i) => Math.abs(v - after[i]) < 3), [before, after]); await t.key('Escape'); await until('!' + has('.svr-win'));
   });
   await say('window', async () => {
@@ -117,7 +117,7 @@ async function run(name, width, lane) {
     await t.click(row(2) + act('open')); await until(has('.svr-win [data-paper="pages"]')); ok(at + 'no letter, no letter tab', await t.js(`document.querySelector('.svr-tab:nth-child(2)').hidden`));
     await fail(['rename']); await t.click('.svr-win ' + act('rename')); await t.type('.svr-win .svr-rename input', 'Harbor'); await t.key('Enter'); await until(has('.svr-win .svr-rename [role=alert]')); await well('window rename failed'); await t.key('Escape'); await wait(60);
     ok(at + 'Escape leaves the name first, the window stays', await t.js(has('.svr-win[open]')) && !(await t.js(has('.svr-rename')))); await fail([]);
-    await t.click('.svr-win ' + act('delete')); await until(has('.svr-toast__btn')); ok(at + 'delete from the window closes it', await rows() === 3 && !(await t.js(has('.svr-win'))));
+    if (width < 600) { await t.key('Escape'); await until('!' + has('.svr-win')); await t.click(row(2) + act('menu')); await t.click(row(2) + act('delete')); } else await t.click('.svr-win ' + act('delete')); await until(has('.svr-toast__btn')); ok(at + 'delete from the window closes it', await rows() === 3 && !(await t.js(has('.svr-win'))));
   });
   await say('no file', async () => {
     const plain = async (q, words, what) => { await open(q); await t.click(row(1) + act('open')); await until(has('.svr-win [data-paper="words"]')); const v = await t.js(`[document.querySelector('.svr-paper__say').textContent, getComputedStyle(document.querySelector('.svr-win .svr-sheet')).fontFamily, getComputedStyle(document.querySelector('.svr-win .svr-sheet__name')).fontFamily, document.querySelectorAll('.svr-win .own-name, .svr-win .paper--none').length]`); ok(at + what, words.test(v[0]) && /^Arial/.test(v[1]) && /^Arial/.test(v[2]) && !v[3], v); await well(what); };

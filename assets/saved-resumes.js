@@ -752,7 +752,7 @@
       settle(function () { return o.page(row.id); }).then(function (a) {
         var pdf = a.ok && a.value && a.value.resume_pdf_base64; if (dead || row.pic !== pic) return; if (!pdf) return no();
         var over = el('span', 'svr-pic__file'); pic.append(over);
-        return root.ATSPaper.pages(over, { pdf: pdf, label: 'Your resume', first: true, sharp: 3 }).then(function (b) { if (b.ok) over.classList.add('is-in'); else { over.remove(); no(); } });
+        return root.ATSPaper.pages(over, { pdf: pdf, label: 'Your resume', first: true, small: true }).then(function (b) { if (b.ok) over.classList.add('is-in'); else { over.remove(); no(); } });
       }).then(done, done);
     }
     function rowFor(x) {

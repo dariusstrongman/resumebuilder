@@ -67,7 +67,7 @@ html:not([data-auto]) #tabAuto{display:none!important}
 /* 38.5px a line, as approved: they stand on each other, so there is no room beside them that could be pressed */
 .dash .acct__item{min-height:0;margin:0;padding:8px 10px;border:0;border-radius:6px;font:600 15px/1.5 var(--f-text);letter-spacing:0}.dash .acct__item--out{color:var(--ink)!important}
 .dash .acct__item:is(:hover,:focus-visible){background:var(--tint)}.dash .acct__item:focus-visible{outline:2px solid var(--g-blue);outline-offset:-2px}
-.acct__n{margin-block:-1px;margin-left:auto;padding:1px 8px;border-radius:6px;background:#FFF1D2;color:#8A5200;font:650 13px/1.4 var(--f-text);font-variant-numeric:tabular-nums}
+.acct__n{position:relative;top:-1.2px;margin-block:-1px;margin-left:auto;padding:1px 8px;border-radius:6px;background:#FFF1D2;color:#8A5200;font:650 13px/1.4 var(--f-text);font-variant-numeric:tabular-nums}
 
 @media (prefers-reduced-motion:no-preference){
   html[data-moved] .acc-panel:not(.is-leaving),html[data-moved] #autopilotHost{animation:page-in .18s var(--glide) backwards}
