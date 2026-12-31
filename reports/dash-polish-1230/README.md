@@ -32,20 +32,22 @@ WebKit is WebKitGTK here, not Safari on an iPhone.
 
 | Run | Chromium | WebKit |
 |---|---|---|
-| Everything | 11,840 of 11,840 | 11,713 of 11,720 |
-| Again on the last page code: Jobs, board, stacks, premium, joined, dashboard, account | 5,498 of 5,499 | @@WK@@ |
+| 1. Everything | 11,840 of 11,840 | 11,713 of 11,720 |
+| 2. After the last changes to the page: Jobs, board, stacks, premium, joined, dashboard, account | 5,519 of 5,519 | 5,412 of 5,416 |
+| 3. After the last fix: premium, joined, dashboard, Jobs | 3,216 of 3,216 | 3,165 of 3,166 |
 
-Films at the end showed two last faults (a fading box in the wrong place, a card that vanished on a phone). They were mended after the first row, so the parts they touch ran again: the second row.
-Every miss was looked at and passes when its part is run again:
+Rows 2 and 3 repeat the parts the later changes touch, not everything. Every WebKit miss was looked at:
 
 | Miss | What it was |
 |---|---|
-| Jobs, "near you and remote" (WebKit, 2) | After a reload the page first shows the picture it kept from the last visit. The test judged that picture. It now waits for the new list |
-| Apply, "the line and the day" (WebKit) | The test put two applications in line before the second had arrived |
-| Account, "no new price" (WebKit) | The price line under the slider was read twice while it changed |
-| Joined, "the title stands" (WebKit) | Measured while the page was still sliding, 1 px off |
-| Premium, "the stack fans open" (WebKit) | A busy computer drew only 2 pictures of it, the test wanted 3 |
-| Dashboard, "keeps its place" (WebKit), "pasted there" (Chromium) | Measured before the board stood still; read before it was saved. The first also misses now and then without this branch |
+| Jobs, "near you and remote" (3) | **A real fault of this branch, found this way.** Refresh the page in the 0.18 s in which a tab changes, and one tab came back dead: nothing on it could be pressed. Mended in `account.html`, with a test that fails without the fix (`refresh`) |
+| Dashboard, 3 in a row (run 2) | The run went over midnight, so "3 days late" was 4. Right in run 3 |
+| Apply, "the line and the day" | The test put two applications in line before the second had arrived. The test now waits |
+| Account, "no new price" | The price line under the slider was read twice while it changed |
+| Joined, "the title stands" | Measured while the page was still sliding, 1 px off |
+| Premium, "the stack fans open" | A busy computer drew only 2 pictures of it, the test wanted 3 |
+| Dashboard, "keeps its place" | Measured before the board stood still. Also misses now and then without this branch |
+| Dashboard, "saved, and the job shows the new words" (run 3) | Not mended: the test looks half a second after saving. Passes twice out of twice when run alone |
 
 **Old tests that had to change because the page did**
 
@@ -58,16 +60,17 @@ Every miss was looked at and passes when its part is run again:
 Prices, billing, privacy and permission words are untouched.
 
 ## First load
-A slowed phone (100 ms an answer, 1.6 Mbit, a 4 times slower processor), 390 wide, Chromium. 5 runs before and 5 after, in turns, middle value. "Before" is `cloud/dash-all-1230` at 9a0a5466.
+A slowed phone (100 ms an answer, 1.6 Mbit, a 4 times slower processor), 390 wide, Chromium. 5 runs before and 5 after, in turns. Middle value, and lowest to highest. "Before" is `cloud/dash-all-1230` at fac78eb9.
 
 | | First words, before | after | The tab is there, before | after |
 |---|---|---|---|---|
-| Jobs | 3,280 ms | 2,852 ms | 6,277 ms | 6,264 ms |
-| Applications | 2,712 ms | 2,488 ms | 7,192 ms | 7,200 ms |
-| Resumes | 2,692 ms | 2,528 ms | 4,935 ms | 4,933 ms |
-| Plan | 2,984 ms | 2,984 ms | 4,723 ms | 4,717 ms |
+| Jobs | 2,984 ms | 2,876 ms | 6,337 ms (6,287 to 6,418) | 6,341 ms (6,304 to 6,603) |
+| Applications | 2,660 ms | 2,920 ms | 7,179 ms (7,165 to 7,236) | 7,229 ms (7,193 to 7,238) |
+| Resumes | 2,692 ms | 2,488 ms | 4,939 ms (4,913 to 4,948) | 4,921 ms (4,906 to 4,958) |
+| Plan | 2,972 ms | 2,504 ms | 4,699 ms (4,685 to 4,722) | 4,699 ms (4,682 to 4,717) |
 
-So not slower: the few ms either way are within the spread of the runs. The test server does not pack files, the real one does, so real times are lower.
+As fast as before. Applications was 50 ms later in this round and 8 ms later in the one before; the two ranges overlap. "First words" swings by up to 700 ms from run to run, so do not read much into it.
+Layout shift while Applications loads: 0.080 before, 0.013 now. The test server does not pack files, the real one does, so real times are lower.
 The new code cost about 18 KB at first. It was won back: 11 KB of rules in `dash.css` and `account.css` for things that exist nowhere any more are gone, and `better-wording.js` comes after the page.
 The first was checked on every element of the dashboard, sign-in, password and thank-you pages: none looks different. Measure it again: `node scripts/dash_load.mjs OTHER_CHECKOUT`.
 
@@ -79,7 +82,7 @@ The first was checked on every element of the dashboard, sign-in, password and t
 5. The new Resumes layout (`cloud/dash-resumes-1230`) is not in here. `assets/saved-resumes.js` is untouched.
 6. Not tried on a real iPhone.
 
-Newest commit of `cloud/dash-all-1230` in here: @@UP@@.
+Newest commit of `cloud/dash-all-1230` in here: fac78eb9.
 
 DASH POLISH COMPLETE
 

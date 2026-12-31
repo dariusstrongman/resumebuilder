@@ -57,10 +57,36 @@ Both sides were kept on every conflict. In `assets/apply.js` the board's cards, 
 - The line about Autopilot pushed the job list down. Its place is kept now.
 - On a phone the line about Autopilot stood above a single open job.
 - "Back to Autopilot" led to Applications when you came from there. The button now says where it goes.
+- A refresh of Jobs showed the jobs, then grey boxes, then the jobs again. It now keeps what was on the screen until the new list is here.
 - At 1024, which the Jobs lane had not tested, the facts of a job moved while loading.
 
 ## Tests
-The final run on the last commit is under way; its numbers go here.
+Last full result of each suite: **23,267 of 23,270**.
+
+| | Chromium 1440 | Chromium 1024 | Chromium 390 | WebKit 1440 | WebKit 1024 | WebKit 390 |
+|---|---|---|---|---|---|---|
+| The joined page (new) | 91 of 91 | 91 of 91 | 91 of 91 | 85 of 85 | 85 of 85 | 85 of 85 |
+| Applying | 225 of 225 | 225 of 225 | 225 of 225 | 222 of 223 | 222 of 223 | 225 of 225 |
+| Jobs page | 500 of 500 | 500 of 500 | 506 of 506 | 499 of 500 | 500 of 500 | 506 of 506 |
+| Autopilot, look | 125 of 125 | 125 of 125 | 125 of 125 | 125 of 125 | 125 of 125 | 125 of 125 |
+| Autopilot, page | 147 of 147 | 147 of 147 | 147 of 147 | 147 of 147 | 147 of 147 | 147 of 147 |
+| Applications board | 369 of 369 | 369 of 369 | 383 of 383 | 369 of 369 | 369 of 369 | 383 of 383 |
+| Stacks, Past, band, plan badge | 90 of 90 | 90 of 90 | 90 of 90 | 82 of 82 | 82 of 82 | 82 of 82 |
+| Dashboard | 420 of 420 | 419 of 419 | 422 of 422 | 414 of 414 | 414 of 414 | 422 of 422 |
+| Plan and first steps | 182 of 182 | 182 of 182 | 183 of 183 | 182 of 182 | 182 of 182 | 183 of 183 |
+| Plan and Settings look | 301 of 301 | 301 of 301 | 301 of 301 | 301 of 301 | 301 of 301 | 284 of 284 |
+| Resumes look | 129 of 129 | 127 of 127 | 125 of 125 | 127 of 127 | 127 of 127 | 125 of 125 |
+| app-panel.js (not loaded) | 193 of 193 |  | 192 of 192 | 193 of 193 |  | 192 of 192 |
+| One-time setup | 110 of 110 | 110 of 110 | 110 of 110 | 110 of 110 | 110 of 110 | 110 of 110 |
+| Saved resumes | 77 of 77 |  | 77 of 77 | 76 of 76 |  | 76 of 76 |
+| Page of one job | 285 of 285 |  | 285 of 285 | 285 of 285 |  | 285 of 285 |
+| Emails for a job | 1241 of 1241 |  | 1241 of 1241 | 1241 of 1241 |  | 1241 of 1241 |
+
+**The three misses, all WebKit.** Twice "the line and the day" (Applying) and once "Resumes work meanwhile" (Jobs) used a fixed wait of 0.4 or 0.2 seconds that was too short on a busy machine. The tests now wait for the event itself; their parts then passed: 3 of 3 at each width, and the Jobs parts it can be in.
+
+**Good to know**
+- The full run of both browsers was followed by one change in the page (a refresh of Jobs, below). After it, the joined page, Applying, Jobs, Autopilot's look and the setup ran again in full in both browsers. The other suites were not repeated.
+- In that full run the first 15 parts of Applying in Chromium at 1440 found no job list, all at the same time. I did not find out why. The same parts passed right after, and in both other full runs.
 
 `node scripts/test-dash-all.mjs` runs all page tests in pieces, side by side (about 25 minutes for each browser; `--browser`, `--width` and `--only` narrow it). WebKit is WebKitGTK here, not Safari on an iPhone.
 `scripts/test-dash-joined.mjs` is new: what only the joined page can get wrong.
@@ -72,7 +98,7 @@ The final run on the last commit is under way; its numbers go here.
 | Autopilot look and page | Its tab is now the bar's; the title stands over the card; a new person first sees what it is (reviewer) |
 | Apply page | A waiting job says "Waiting its turn" and claims no step (plan); "My jobs" is the board; at 1024 the main button stands under the title, because that column is about 550px wide |
 | Applications page | Two questions stand on one screen now, so "Next" is gone |
-| Jobs page | A size of 43.99997px counts as 44; a reload is waited for until the new page is there |
+| Jobs page | A size of 43.99997px counts as 44; after a refresh it waits for the new list, not the kept picture of the old one |
 | Account | The contrast check now knows the dark band behind the title |
 | Resumes | "Your newest resume"; positions are measured after the page has slid in |
 | Dashboard | Late resume names show an empty place, not a name that changes; the public website's account link is checked only above 1100px, where it exists |
@@ -103,4 +129,4 @@ In both five-run columns the measured member had not seen Autopilot before; for 
 7. Not tried on a real iPhone or against a real server.
 
 ## Pictures
-`pictures/<person>-<width>-<tab>.jpg`: four people, 1440 and 390. The tab `job` is one open job on a phone. The newest resume shows another invented person's page, because every download in the test world gives the same sample file.
+`pictures/<person>-<width>-<tab>.jpg`: four people, 1440 and 390, 45 pictures. The tab `job` is one open job on a phone. The newest resume shows another invented person's page, because every download in the test world gives the same sample file.
