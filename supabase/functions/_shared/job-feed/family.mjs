@@ -38,7 +38,7 @@ const RULES = [
   ['project-manager', /\b(project|program) manager\b/, /construction/],
   ['construction-manager', /\bconstruction (project )?manager\b|\bsuperintendent\b/, /school/],
   ['electrician', /\belectrician\b/], ['hvac', /\bhvac\b/], ['maintenance-technician', /\bmaintenance (tech\w*|mechanic|worker|associate)\b/],
-  ['teacher', /\bteacher\b/, /assistant|aide|substitute/], ['cook', /\b(line|prep|grill|short order) cook\b|^cook\b/], ['security-guard', /\bsecurity (guard|officer)\b/]
+  ['teacher', /\bteacher\b/, /assistant|aide|substitute/], ['cook', /\b(line|prep|grill|short order) cook\b|^cook\b/], ['security-guard', /\bsecurity (guard|officer)\b/, /information|cyber|systems/]
 ];
 
 /** @returns {string|null} posting: the job's own text, when there is one; it decides the counter jobs. */
@@ -46,6 +46,7 @@ export function family(title, posting = '') {
   const t = String(title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
   for (const [name, yes, no] of RULES) {
     if (!yes.test(t) || (no && no.test(t))) continue;
+    if (name === 'retail-supervisor' && posting && !/store|retail|sales floor|key ?holder|department/.test(t) && !STORE_WORDS.test(posting)) continue;   // a shift supervisor at a refinery
     if (name === 'customer-service' && posting && STORE_WORDS.test(posting) && !OFFICE_WORDS.test(posting)) return 'retail-associate';
     return name;
   }
@@ -53,9 +54,31 @@ export function family(title, posting = '') {
 }
 /** What a person typed: "store manager, retail lead" can be two. */
 export const families = (typed) => [...new Set(String(typed || '').split(/\s*[,;/]\s*/).map((t) => family(t)).filter(Boolean))];
+// ---- does a word belong to this kind of work? "React" on a store job is not a skill, and neither is "Windows" on a cleaning job.
+const set = (s) => new Set(s.split('|'));
+// words the skill list knows, but that a posting mostly uses for something else, whatever the job
+const VAGUE = set('transfer|transfers|scale|scales|alignment|server|r|go|attendance|vendor|vendors|negotiation|ai|brake|brakes|recruiting|temperature|reacts|closing|opening|register|registers|reading|writing|vital|vitals|assessment|assessments|collection|impression|impressions|display|displays|filling|door|doors|chain|chains|dressing|staging|lighting|deposit|deposits|shaping|backup|abm|layouts|lift|signage|onboarding|dashboard|certification|certifications|licensure|designated certifications|additional certifications|maintain certifications|licenses|current|react|estimate|extraction|injection|pruning|surveillance|layout|accrual|epa|cpt|graphic design|surgical instrument|internal control');
+const TECH = set('python|sql|javascript|typescript|java|kotlin|golang|rust|ruby|php|swift|scala|c++|c#|csharp|r|react|react.js|reactjs|next.js|node.js|vue|angular|svelte|django|flask|spring|spring boot|express|.net|aspnet|asp.net|aws|gcp|azure|ec2|s3|lambda|rds|eks|ecs|kubernetes|docker|terraform|cloudformation|jenkins|gitlab|github|git|ci/cd|postgres|postgresql|mysql|mongodb|redis|elasticsearch|snowflake|bigquery|databricks|airflow|dbt|kafka|spark|hadoop|tensorflow|pytorch|agile|scrum|devops|ml|machine learning|nlp|llm|llms|gpt|openai|claude|gemini|llama|copilot|linux|unix|macos|bash|scripting|powershell|windows|windows server|servers|vmware|cisco|routers|switches|firewalls|vpn|tcp/ip|dns|dhcp|wi-fi|rest apis|restful apis|graphql|grpc|etl|elt|cdc|tooling|unit testing|integration testing|cypress|selenium|code review|code reviews|databases|android|ios|figma|sketch|telemetry|database management|data engineering|platform engineering|infrastructure as code|cybersecurity|active directory|statistics|tdd|bdd|ddd');
+const HR_SYSTEMS = set('workday|greenhouse|lever|icims|taleo|bamboohr|adp|paylocity|paychex|ukg|successfactors');
+const TRADE = set('concrete|masonry|rebar|formwork|drywall|framing|roofing|flooring|painting|plumbing|hvac|carpentry|welding|mig|tig|rigging|excavation|excavator|backhoe|suspension|wiring|conduit|soldering|brazing|pipefitting|refrigeration|boilers|chillers|furnaces|schematics|blueprints|hydraulics|pneumatics|cnc|lathe|mills|calipers|tanker|crane');
+const CARE = set('rn|bsn|msn|cna|cnas|lpn|bls|acls|pals|nrp|epic|cerner|meditech|patient care|patient assessment|vital signs|infection control|wound care|iv therapy|phlebotomy|medication administration|medications|medication|personal care|care plans|care plan|telemetry|ekg|charting|injections|triage|home health|long-term care|skilled nursing|catheter care|bathing|toileting|feeding');
+const SHIP = set('shipping|receiving|ups|fedex|freight|chain|inventory|labeling');
+const GROUP_OF = {}; const of = (f) => GROUP_OF[f] || '';
+const AWAY = { warehouse: [TECH, CARE, set('concrete|roofing|drywall|flooring|hvac')], retail: [TECH, TRADE, CARE], nursing: [TECH, TRADE, SHIP], office: [TECH, TRADE], tech: [TRADE, CARE, SHIP] };
+const KEEP = { warehouse: set('scales|crane|welding|suspension'), retail: set('signage|register|registers|displays'), office: set('accrual|internal control|cpt|windows|databases|sql|collection|windows server|epic|patient care|personal care'), nursing: set('dressing|telemetry|assessment|assessments|epic|vitals'), tech: set('react|r|go|server|ai|dashboard|dashboards|epic') };
+/** label: a skill read from the posting; line: where it stands; title: the job's own title */
+export function belongs(label, fam, line = '', title = '') {
+  const x = label.toLowerCase().trim(), g = of(fam);
+  if (HR_SYSTEMS.has(x)) return /\b(experience|proficien\w+|knowledge|familiar\w*|skilled|use of|using)\b[^.;]{0,60}/i.test(line) && !/\b(apply|application|candidate|account|profile|log ?in|portal)\b/i.test(line) && (g === 'office' || g === '' || g === 'tech');
+  if (KEEP[g] && KEEP[g].has(x)) return true;
+  if (VAGUE.has(x)) return !g && x === 'react' && /engineer|develop/i.test(title);
+  if (g) return !AWAY[g].some((s) => s.has(x));
+  return !(TECH.has(x) && /\b(driver|cook|chef|cleaner|janitor|housekeep|teacher|guard|crew|cashier|caregiver|mechanic|maintenance|installer|laborer|attendant|server|bartender|barista|hvac|electrician|plumber)\b/i.test(title));
+}
 export const GROUPS = {
   warehouse: ['forklift-operator', 'warehouse-worker', 'warehouse-manager'], retail: ['store-manager', 'retail-supervisor', 'retail-associate'],
   nursing: ['registered-nurse', 'licensed-practical-nurse', 'nursing-assistant', 'nurse-practitioner', 'medical-assistant'],
   office: ['administrative-assistant', 'receptionist', 'office-manager', 'data-entry', 'bookkeeper', 'accountant', 'customer-service'],
   tech: ['software-engineer', 'data-scientist', 'data-engineer', 'data-analyst', 'it-support', 'devops', 'cyber-security']
 };
+for (const g in GROUPS) for (const f of GROUPS[g]) GROUP_OF[f] = g;

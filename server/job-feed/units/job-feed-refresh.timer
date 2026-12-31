@@ -1,0 +1,9 @@
+[Unit]
+Description=Jobs for you: today's list, 4:30 AM Central, after the nightly checks and backup of this machine
+[Timer]
+OnCalendar=*-*-* 04:30:00 America/Chicago
+Persistent=true
+# after a restart of the machine: a run that was cut off is done again. When the last good one is under 12 hours old, it ends at once
+OnBootSec=10min
+[Install]
+WantedBy=timers.target
