@@ -40,7 +40,7 @@ async function walk(e, width) {
     await t.close(); w.close();
   }
   const shot = async (t, name) => { if (SHOTS) { await pause(350); await t.shot(`${SHOTS}/${e.name.split(' ')[0]}-${width}-${name}.png`); } };
-  const rows = (t) => t.js("document.querySelectorAll('.jf-job').length"), loaded = (t) => t.until("document.querySelector('.jf-job') && !document.querySelector('.jf-body[aria-busy]')", 12000), whole = (t) => t.until("!document.querySelector('.jf-was, .jf-gone') && document.querySelector('.jf-one .jf-bar, .jf-one .jf-closed')", 9000);
+  const rows = (t) => t.js("document.querySelectorAll('.jf-job').length"), loaded = (t) => t.until("window.ATSJobFeed && ATSJobFeed.live && document.querySelector('.jf-job') && !document.querySelector('.jf-body[aria-busy]')", 12000), whole = (t) => t.until("!document.querySelector('.jf-was, .jf-gone') && document.querySelector('.jf-one .jf-bar, .jf-one .jf-closed')", 9000);
   const said = (t, re) => t.until(`${re}.test(document.getElementById('feedView').innerText)`, 15000), press = (t, words) => t.js(`(() => { const b = [...document.querySelectorAll('#feedView button, #feedView a')].find((x) => x.textContent.trim().startsWith(${JSON.stringify(words)}) && x.getClientRects().length); b.focus(); b.click(); })()`), put = (t, i, v) => t.js(`(() => { const x = document.querySelectorAll('.jf-form input:not([list=x])')[${i}]; x.value = ${JSON.stringify(v)}; x.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   const list = async (t) => { if (phone && await t.seen('.jf-back')) { await press(t, 'All jobs'); await t.until("getComputedStyle(document.querySelector('.jf-side')).display !== 'none'"); } };
 
