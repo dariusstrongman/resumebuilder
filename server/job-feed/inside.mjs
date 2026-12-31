@@ -12,10 +12,15 @@ const SYSTEMS = new Set('adp amazon apple applicantpro applicantstack applitrack
 const only = (o, keys) => Object.keys(o).find((k) => !keys.includes(k));
 /** A company the person ruled out, as a pattern on the plain name (job_feed_name in schema.mjs): it stands at the start of the name or of a part of it, as whole words, spelled together or apart.
  *  "Amazon": Amazon.com Services LLC, Amazon Fulfillment, Careers at Amazon, Whole Foods (Amazon). Not Amazonia Foods, not Rio Amazon Tours. */
+const LEGAL = /^(?:llc|inc|incorporated|corp|corporation|co|company|companies|ltd|limited|lp|llp|plc|gmbh|usa|us)$/, WIDE = /^(?:group|holdings?|platforms|stores|services|international|global|enterprises)$/, PLAIN = /^(?:general|national|american|united|first|global|international|universal|advanced|premier|professional|medical|health|care|home|community|city|state|public|business|total|best|new|great)$/;
+/** The words that make the name: "Meta Platforms, Inc." is meta, "The Acme Group" acme. "General Services" stays whole: "general" alone names nobody. */
+function core(company) {
+  const words = company.replace(/[™℠®]/g, '').normalize('NFKD').toLowerCase().replace(/\.(com|net|org|io|ai)\b/g, ' $1').replace(/[\u0300-\u036f'’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w && w !== 'and'); if (words[0] === 'the' && words.length > 1) words.shift();
+  for (;;) { const last = words.at(-1); if (words.length > 1 && (LEGAL.test(last) || (last === 'com' && !PLAIN.test(words[0])) || (WIDE.test(last) && !(words.length === 2 && PLAIN.test(words[0]))))) words.pop(); else return words; }
+}
 export function named(company) {
-  const words = company.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f'’.]/g, '').replace(/&/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w !== 'and'); if (words[0] === 'the' && words.length > 1) words.shift();
-  while (words.length > 1 && /^(?:llc|inc|incorporated|corp|corporation|co|company|ltd|limited|lp|llp|plc|gmbh|usa|us)$/.test(words.at(-1))) words.pop();
-  const letters = words.join('').replace(/com(?:services)?$/, (x) => (/\.com\b/i.test(company) ? '' : x)); return letters ? [...letters].join('[ ;]*') + '( ?s)?( |$)' : '';
+  const all = [company, ...(/[,;]/.test(company) ? company.split(/[,;]/) : [])].map(core).filter((w) => w.length && !LEGAL.test(w.join('')));      // "Amazon, Walmart" in one line: the whole and each part
+  return [...new Set(all.map((w) => [...w.join('')].join('[ ;]*')))].map((x) => x + '( ?s)?( |$)').join('|');
 }
 /** Reads what was asked. why: the part that is wrong, what: the word or row in it. */
 export function read(b) {
@@ -23,25 +28,25 @@ export function read(b) {
   if ((x = only(b, ['person', 'search', 'resume', 'rules', 'applied', 'page']))) return no('body', x);
   if (typeof b.person !== 'string' || b.person.length < 8 || b.person.length > 200) return no('person');
   if (!plain(s)) return no('search'); if ((x = only(s, ['title', 'place', 'miles', 'remote', 'pay', 'pay_unit']))) return no('search', x);
-  if (typeof s.title !== 'string' || s.title.trim().length < 2 || s.title.length > 120) return no('title');
-  if (!REMOTE.includes(s.remote)) return no('place', 'remote'); if (s.remote !== 'only' && (typeof s.place !== 'string' || !s.place.trim() || s.place.length > 80)) return no('place', 'place'); if (s.remote !== 'only' && ![10, 25, 50, 100].includes(s.miles)) return no('place', 'miles');
+  if (typeof s.title !== 'string' || s.title.includes('\0') || s.title.trim().length < 2 || s.title.length > 120) return no('title');
+  if (!REMOTE.includes(s.remote)) return no('place', 'remote'); if (s.remote !== 'only' && (typeof s.place !== 'string' || s.place.includes('\0') || !s.place.trim() || s.place.length > 80)) return no('place', 'place'); if (s.remote !== 'only' && ![10, 25, 50, 100].includes(s.miles)) return no('place', 'miles');
   if (s.pay != null && (typeof s.pay !== 'number' || !(s.pay > 0 && s.pay < 10000000) || !['hour', 'year'].includes(s.pay_unit))) return no('pay');
   if (typeof b.resume !== 'string' || b.resume.trim().length < 50) return no('resume');
-  const names = (v, n) => v === undefined || (Array.isArray(v) && v.length <= n && v.every((y) => typeof y === 'string' && y.trim() && y.length <= 200)), yes = (v) => v === undefined || typeof v === 'boolean';
+  const names = (v, n) => v === undefined || (Array.isArray(v) && v.length <= n && v.every((y) => typeof y === 'string' && y.trim() && y.length <= 80)), yes = (v) => v === undefined || typeof v === 'boolean';
   if (!plain(r)) return no('rules'); if ((x = only(r, ['systems', 'exact', 'max_age_days', 'not_companies', 'pay_must_be_known', 'min_match']))) return no('rules', x);
   if (r.min_match !== undefined && r.min_match !== 0) return no('rules', 'min_match');      // every job says its pct: the caller compares
   if (!names(r.systems, 30) || (r.systems || []).some((y) => !SYSTEMS.has(y))) return no('rules', 'systems'); if (!yes(r.exact)) return no('rules', 'exact'); if (!yes(r.pay_must_be_known)) return no('rules', 'pay_must_be_known');
   if (r.max_age_days != null && !(Number.isInteger(r.max_age_days) && r.max_age_days >= 0 && r.max_age_days <= 365)) return no('rules', 'max_age_days');
-  const out = names(r.not_companies, 500) ? (r.not_companies || []).map(named) : ['']; if (out.some((y) => !y)) return no('rules', 'not_companies');
+  const out = names(r.not_companies, 200) ? (r.not_companies || []).map(named) : ['']; if (out.some((y) => !y)) return no('rules', 'not_companies');
   if (!Array.isArray(a) || a.length > 5000) return no('applied'); const links = [], pairs = [];
   for (const [i, row] of a.entries()) {      // a row must be able to find its job: by a web address, or by company and title
-    if (!plain(row) || only(row, ['url', 'company', 'title']) || ['url', 'company', 'title'].some((k) => row[k] != null && typeof row[k] !== 'string')) return no('applied', i);
+    if (!plain(row) || only(row, ['url', 'company', 'title']) || ['url', 'company', 'title'].some((k) => row[k] != null && (typeof row[k] !== 'string' || row[k].includes('\0')))) return no('applied', i);
     const url = (row.url || '').trim(), co = firm((row.company || '').slice(0, 300)), t = (row.title || '').trim().slice(0, 300); if (url && (!/^https?:\/\/[^/?#\s]+\.[^/?#\s]/i.test(url) || url.length > 3000)) return no('applied', i);
-    if (url) links.push(url); if (co && /[\p{L}\p{N}]/u.test(t)) pairs.push({ firm: co, title: t }); else if (!url) return no('applied', i);
+    if (url) links.push(url); if (co && /[\p{L}\p{N}]/u.test(t)) pairs.push({ firm: co, name: core(row.company.slice(0, 300)).join(' '), title: t }); else if (!url) return no('applied', i);
   }
   if (!Number.isInteger(page) || page < 0 || page > 1000) return no('page');
-  return { search: { title: s.title, place: s.remote === 'only' ? s.place || '' : s.place, miles: s.miles, remote: s.remote, pay: s.pay ?? null, pay_unit: s.pay_unit }, resume: [...b.resume.replace(/\0/g, '').slice(0, 100000)].slice(0, 50000).join(''), page,
-    rules: { systems: r.systems || null, exact: r.exact !== false, days: r.max_age_days ?? null, names: out.length ? '(^|; | (by|at|via|an|dba|aka|formerly) )((the|a|an|at|by|for|with|careers|jobs|team|part|of) )*(' + out.join('|') + ')' : null, pay: r.pay_must_be_known === true, links, pairs } };
+  return { search: { title: s.title, place: s.remote === 'only' ? '' : s.place, miles: s.miles, remote: s.remote, pay: s.pay ?? null, pay_unit: s.pay_unit }, resume: [...b.resume.replace(/\0/g, '').slice(0, 100000)].slice(0, 50000).join(''), page,
+    rules: { systems: r.systems || null, exact: r.exact !== false, days: r.max_age_days ?? null, names: out.length ? '(^|; | (by|at|for|via|an|dba|aka|formerly) )((the|a|an|at|by|for|with|careers|jobs|team|part|of) )*(' + out.join('|') + ')' : null, pay: r.pay_must_be_known === true, links, pairs } };
 }
 
 /** call: one question to the database. pool(name, user, prefs, args): the ruled question to the list, asked with the search written down and taken back in the same breath. Between two questions nothing is held, so the nightly change of the list never waits for our counting. */
