@@ -23,7 +23,8 @@ export const ours = (error) => [5, 10, 13].includes(error?.errcode & 255);   // 
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 
 // What the company's field will hold: one of one line takes no line breaks, one of many has its own kind. What they approve has to be what goes out, or Send comes back to them for ever
-const asField = (kind, text) => String(text ?? '').trim().replace(kind === 'text' ? /\s*[\r\n\u2028\u2029]+\s*/g : /\r\n?/g, kind === 'text' ? ' ' : '\n');
+const blank = (text) => !/[^\s\p{Cf}\u115f\u1160\u3164\uffa0]/u.test(text);   // spaces, and signs nobody can see: no answer
+const asField = (kind, text) => blank(String(text ?? '')) ? '' : String(text).trim().replace(kind === 'text' ? /\s*[\r\n\u2028\u2029]+\s*/g : /\r\n?/g, kind === 'text' ? ' ' : '\n');
 const ORDER = `(select count(*) from jobs b where b.person = j.person and b.step in ${LIVE} and b.wait = ''), (j.go is null), j.queued_at, j.rowid`, QUICK = 0.5, SLOW = 2;   // minutes for one application, measured on practice pages and the first real one
 
 export class Store {
@@ -357,7 +358,7 @@ export class Store {
     if (seal !== card.seal) return { ok: false, reason: 'changed' };
     const given = card.asks.map(({ ask, kind, options, max }) => {
       if (kind === 'many') { const on = Array.isArray(answers?.[ask]) ? answers[ask] : []; return { ask, many: true, answer: on.length && on.every((each) => options.includes(each)) ? options.filter((each) => on.includes(each)) : '' }; }
-      const said = asField(kind, answers?.[ask]).slice(0, max || 5000); return { ask, answer: options.length && !options.includes(said) ? '' : said };
+      const said = asField(kind, answers?.[ask]); return { ask, answer: options.length && !options.includes(said) || said.length > (max || 5000) ? '' : said };   // too long is asked again, never cut behind their back
     });
     const signed = card.agreements.map((each, i) => { const said = agreed?.[i]; return { ...each, answer: each.kind === 'tick' ? said === true : each.kind === 'pick' ? each.options.find((option) => option === said) || '' : each.kind === 'day' ? /^\d{4}-\d\d-\d\d$/.test(said) ? said : '' : String(said ?? '').trim().slice(0, 200) }; });
     const left = [...given, ...signed].filter(({ answer }) => !answer).map(({ ask }) => ask);
@@ -378,7 +379,7 @@ export class Store {
       if (!card || held.row.wait !== 'review' || held.row.go || held.row.step !== 'needs') return { ok: false, reason: 'closed' };
       const open = ask !== undefined && card.asks.find((each) => each.ask === ask), box = Number.isInteger(agree) && card.agreements[agree], said = (text, most) => typeof text === 'string' ? text.trim().slice(0, most) : '';
       let good;
-      if (open) good = open.kind === 'many' ? Array.isArray(answer) && answer.length && answer.every((each) => open.options.includes(each)) && open.options.filter((each) => answer.includes(each)) : (!open.options.length || open.options.includes(answer)) && said(typeof answer === 'string' ? asField(open.kind, answer) : answer, open.max || 5000);
+      if (open) good = open.kind === 'many' ? Array.isArray(answer) && answer.length && answer.every((each) => open.options.includes(each)) && open.options.filter((each) => answer.includes(each)) : (!open.options.length || open.options.includes(answer)) && typeof answer === 'string' && asField(open.kind, answer).length <= (open.max || 5000) && asField(open.kind, answer);
       else if (box) good = box.kind === 'tick' ? value === true : box.kind === 'pick' ? box.options.includes(value) && value : said(value, 200);
       if (!good) return { ok: false, reason: 'questions' };
       if (open) card.said = [...(card.said || []).filter(([name]) => name !== ask), [ask, good]]; else card.vows = [...(card.vows || []).filter(([at]) => at !== agree), [agree, good]];
@@ -391,6 +392,10 @@ export class Store {
     if (!codeOpen(job)) return false;
     this.run("delete from claims where person = ? and key = ? and at = ? and by in ('runner', 'rules')", row.person, this.keyOf(row.person, job), job.claimedAt); this.run('update presses set sent_at = null where job = ?', job.id); this.run('update jobs set copy = null where id = ?', job.id);
     return true;
+  }
+  // the yes was given and written down, but the button was never pressed and nothing left for the company: as if nobody had pressed
+  unpressed({ job, row }) {
+    this.step(() => { this.run("delete from claims where person = ? and key = ? and at = ? and by in ('runner', 'rules')", row.person, this.keyOf(row.person, job), job.claimedAt); this.run('update presses set sent_at = null where job = ?', job.id); this.run('update jobs set copy = null where id = ?', job.id); });
   }
   // the company said in its own words that the code was wrong: what was sent with it was turned down
   codeRefused({ job }, said) { if (!said || !job.codeStep) return false; Object.assign(job.codeStep, { trying: false, byHand: false }); return true; }

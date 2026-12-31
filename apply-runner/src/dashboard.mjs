@@ -150,6 +150,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         const old = store.one(raw.id); if (old) return refuse(old.row.person === person && old.row.stop ? 'closing' : 'busy');   // closing: they took it out a moment ago and its page is still going away
         const { press, ...application } = raw;   // "Apply means send" is not for this door
         if (application.consent?.kind === 'rules') return refuse('fields');
+        if (application.consent?.kind === 'all' && !kept.consentAll) delete application.consent;   // a page from before they switched it off, on another device: it is asked again
         const got = await store.add(person, { ...application, approvedAt: store.now(), ...(!application.consent && kept.consentAll && store.lane(raw.system || systems[0]) ? { consent: { kind: 'all', version: kept.consentAll.version, words: wordsFor(application.company) } } : {}), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: { ...chosenOnly(kept.facts, kept.picked), ...chosenOnly(said.facts, said.picked) }, standing: kept.standing?.on === true, after: next });
         if (!got.ok) return refuse(got.reason);
         return reply(200, { ok: true, jobs: [card(store.one(got.id, person))], refused: [] });

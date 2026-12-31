@@ -43,17 +43,22 @@
   function gently() { return root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; }
   function chevron(b) { b.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'); return b; }
   function greenhouse(url) { return /^https:\/\/(job-boards|boards)\.greenhouse\.io\/[\w-]+\/jobs\/\d+\/?(?:[?#]|$)/.test(String(url)); }
+  // First and last name, only where the words can be split in one way: two words, or a single letter between them. "Anna Maria Rossi" is asked (as extension/src-apply/apply/person.js does it)
+  function named(name) { var m = String(name || '').trim().split(/\s+/); return m.length === 2 ? m : m.length === 3 && /^\p{L}\.?$/u.test(m[1]) ? [m[0], m[2]] : null; }
+  var PART = /^(?:professional |work |relevant |career |core |key |technical )?(?:summary|profile|objective|experience|history|skills|education|employment(?: history)?|certifications?)$/i;
   // the top of a resume, as far as it is certain. The person checks it before anything uses it
   function fromResume(text) {
-    var top = String(text || '').replace(/\*\*/g, '').split('\n').slice(0, 12).join('\n'), p = {}, m;
-    m = top.split('\n').map(function (l) { return l.trim(); }).filter(Boolean)[0] || ''; if (/^\p{Lu}[\p{L}'\u2019.-]*( [\p{L}'\u2019.-]+){1,3}$/u.test(m) && !/resume|curriculum|engineer|manager|summary/i.test(m)) { if (m === m.toUpperCase()) m = m.toLowerCase().replace(/(^|[\s'\u2019-])\p{L}/gu, function (c) { return c.toUpperCase(); }); m = m.split(' '); p.firstName = m[0]; p.lastName = m.slice(1).join(' '); }
-    if ((m = /[\w.+-]+@[\w-]+(\.[\w-]+)+/.exec(top))) p.email = m[0]; if ((m = /(\+?1[ .-]?)?\(?\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.exec(top))) p.phone = m[0].trim();
-    if ((m = /([A-Z][A-Za-z.' -]{1,40}), ?([A-Z]{2})\b( \d{5})?/.exec(top)) && STATES.indexOf(m[2]) >= 0) { p.city = m[1].trim(); p.state = m[2]; if (m[3]) p.zip = m[3].trim(); }
+    var lines = String(text || '').replace(/\*\*/g, '').split('\n').slice(0, 12), to = lines.findIndex(function (l, i) { return i > 0 && PART.test(l.replace(/^[#\s]+|[:\s]+$/g, '')); }), top = (to > 0 ? lines.slice(0, to) : lines).join('\n'), p = {}, m, far;      // only what stands over the first part: below it a town is an employer's
+    m = top.split('\n').map(function (l) { return l.trim(); }).filter(Boolean)[0] || ''; if (/^\p{Lu}[\p{L}'\u2019.-]*( [\p{L}'\u2019.-]+){1,3}$/u.test(m) && !/resume|curriculum|engineer|manager|summary/i.test(m)) { if (m === m.toUpperCase()) m = m.toLowerCase().replace(/(^|[\s'\u2019-])\p{L}/gu, function (c) { return c.toUpperCase(); }); m = named(m); if (m) { p.firstName = m[0]; p.lastName = m[1]; } }
+    if ((m = /[\p{L}\p{N}_.+'\u2019-]+@[\w-]+(\.[\w-]+)+/u.exec(top))) p.email = m[0].replace(/\u2019/g, "'").replace(/^['.]+/, '');
+    // a number from abroad stays whole: without its "+63" it is somebody else's here. And then "Berlin, DE" is no town in Delaware
+    if ((far = /\+(?!1)\d[\d ().-]{6,18}\d/.exec(top))) p.phone = far[0]; else if ((m = /(\+?1[ .-]?)?\(?\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.exec(top))) p.phone = m[0].trim();
+    if (!far && (m = /(\p{Lu}[\p{L}.' -]{1,40}), ?([A-Z]{2})(?!\p{L})( \d{5})?/u.exec(top)) && STATES.indexOf(m[2]) >= 0) { p.city = m[1].trim(); p.state = m[2]; if (m[3]) p.zip = m[3].trim(); }
     if ((m = /(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w%-]+/i.exec(top))) p.linkedin = m[0]; return p;
   }
 
   function mount(o) {
-    var jobs = [], sites = null, loaded = false, trouble = '', signedOut = false, timer = 0, asking = null, missed = 0, mines = {}, day = null, allow = null, busy = {}, drafts = {}, codes = {}, toldCode = {}, gone = {}, notes = {}, tries = {};
+    var jobs = [], sites = null, loaded = false, trouble = '', signedOut = false, timer = 0, asking = null, missed = 0, mines = {}, day = null, allow = null, busy = {}, drafts = {}, codes = {}, toldCode = {}, gone = {}, notes = {}, tries = {}, dropped = {};
     var me = null, yesWords = '', kept = [], meState = '', meAsk = null, view = '', now = '', came = false, y = 0, focusBack = null, shown = '', slots = [], quiet = 0, chain = Promise.resolve(), waits = 0, skipped = false, spent = { seconds: 0, taps: 0 }, seenAt = 0, iframe = null, copies = {}, form = null;
     document.addEventListener('pointerdown', function () { touch(1); }, true); document.addEventListener('keydown', function () { touch(1); }, true); document.addEventListener('scroll', function () { touch(0); }, { passive: true, capture: true });
 
@@ -83,23 +88,24 @@
       var list = jobs.filter(function (x) { return x.state !== 'sent' && !(x.state === 'not confirmed' && (o.store.get(x.id) || {}).stage === 'applied') && busy[x.id] !== 'out'; }).concat(locals()), of = function (x) { return wants(x) ? 0 : { you: 1, ask: 2, bad: 3, wait: 4, run: 5, later: 6 }[wordOf(x)[1]]; };
       return list.map(function (x, i) { return [x, of(x), wants(x) ? x.codeTill || 0 : x.line || 0, i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2] || a[3] - b[3]; }).map(function (a) { return a[0]; });
     }
-    function wordOf(x) { return card(x.id) || x.state ? word(x) : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : WORDS.queued; }
+    function wordOf(x) { return card(x.id) || x.state ? word(x) : x.unsure ? ['Not sure yet', 'ask'] : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : WORDS.queued; }
     // the next one the person can finish without waiting: a code, open questions, or ready to send
     function nextUp(not) { return openOnes().filter(function (x) { return x.id !== not && wordOf(x)[1] === 'you'; }); }
 
     // ================================================================ asking the server
     function look() { if (asking) return asking; asking = ask().then(function () { asking = null; }); return asking; }
     async function ask() {
-      clearTimeout(timer);
+      clearTimeout(timer); var a_ = Date.now();
       try {
         var a = await o.calls.jobs(); if (!a || !Array.isArray(a.jobs)) throw new Error('server');
-        jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state]; }); if (Array.isArray(a.sites)) sites = a.sites; day = a.day && a.day.limit > 0 ? a.day : null; 
+        jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state] && !dropped[x.id]; }); if (Array.isArray(a.sites)) sites = a.sites; day = a.day && a.day.limit > 0 ? a.day : null; 
         allow = a.consent && a.consent.on === true && a.consent.version && /<company>/.test(a.consent.words || '') ? a.consent : null;      // sending without asking again: only while our server allows it
         trouble = ''; signedOut = false; missed = 0; loaded = true;
         jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); delete mines[x.id]; if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); letGo();
+        locals().forEach(function (p) { if (p.unsure && a_ > p.unsure) { p.unsure = 0; p.why = 'It did not reach our server. Nothing was sent.'; } });      // asked after the call was over, and our server does not have it
       } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
       if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
-      paint(); var going = moving() || Object.keys(busy).length || jobs.some(function (x) { return wants(x) || x.live; });
+      paint(); var going = moving() || locals().some(function (p) { return p.unsure; }) || Object.keys(busy).length || jobs.some(function (x) { return wants(x) || x.live; });
       if (!signedOut && (missed ? missed < 20 && !document.hidden : going)) timer = setTimeout(look, document.hidden ? 20000 : missed ? Math.min(60000, EVERY * missed) : jobs.some(function (x) { return x.state === 'checking'; }) ? EVERY / 2 : EVERY);
     }
     // after Send: the server went on with it, or the form came back changed, or the press never arrived (the server refuses a second one by itself)
@@ -157,14 +163,15 @@
     var undoing = null;      // the same job pressed again right after Undo waits until it is really out
     function undo(p) { var u = undoing = takeOut(p).then(function () { if (undoing === u) undoing = null; }); return u; }
     async function takeOut(p) {
-      var x = card(p.id); delete mines[p.id]; busy[p.id] = 'out'; paint();
-      try { if (x) { var a = await o.calls.stopOne(p.id); if (!a.ok && a.reason !== 'closed') throw new Error('server'); await o.calls.remove(p.id); } jobs = jobs.filter(function (z) { return z.id !== p.id; }); if (p.job.fresh) await Promise.resolve(o.store.drop(p.id)).catch(function () {}); delete busy[p.id]; paint(); o.say('Taken out. Nothing was sent.'); }
+      var x = card(p.id), r = {}; delete mines[p.id]; busy[p.id] = 'out'; paint();
+      try { if (x) { var a = await o.calls.stopOne(p.id); if (!a.ok && a.reason !== 'closed') throw new Error('server'); r = await o.calls.remove(p.id); } jobs = jobs.filter(function (z) { return z.id !== p.id; }); if (p.job.fresh && !r.sent) await Promise.resolve(o.store.drop(p.id)).catch(function () {}); delete busy[p.id]; paint(); o.say(p.handed && p.consent && !x ? 'Taken out.' : outSay(r, x)); }
       catch (e) { delete busy[p.id]; paint(); look(); o.say('Undo did not reach our server. Stop it in the list.', [['Open the list', function () { go('#jobs'); }]], true); }
     }
     // it starts right after the press. The resume and the account say who applies; only what is in neither is asked first
     async function start(job) {
       var id; if (undoing) await undoing; try { id = job.id || await job.row(); } catch (e) { return o.say('That did not work. Nothing was sent. Try again.', null, true); }
       if (openOnes().some(function (x) { return x.id === id && wordOf(x)[1] === 'run'; })) return true;      // pressed twice: it already runs
+      delete dropped[id];
       var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), why: '', job: job, need: [], typing: {} }; job.id = id; delete drafts[id];
       if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: allow.version, words: allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
       paint(); if (!(view === 'apply' && now === id)) added(p); run(p); return true;
@@ -174,7 +181,8 @@
       try {
         if (card(id)) { await o.calls.remove(id); jobs = jobs.filter(function (x) { return x.id !== id; }); }
         var got = await Promise.all([o.file(job.resume), o.text(job.resume), meState === 'ok' ? null : readMe()]); if (!got[0] || String(got[1] || '').trim().length < 50) throw new Error('resume'); if (mines[id] !== p) return;
-        p.file = got[0]; p.text = String(got[1]); p.profile = Object.assign({ country: 'US' }, about(p.text), me && me.profile, onPaper(p.text)); p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]]; }); paint(); if (!p.need.length) await handOver(p);
+        p.file = got[0]; p.text = String(got[1]).slice(0, 50000);      // of a very long resume the first pages are enough to read from. The file goes whole
+        p.profile = Object.assign({}, about(p.text), me && me.profile, onPaper(p.text)); p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]] && !(k[0] === 'state' && p.profile.abroad); }); paint(); if (!p.need.length) await handOver(p);
       } catch (e) { fell(p, e); }
     }
     // the email and the phone that go into the form are the ones on the resume that goes with it
@@ -186,32 +194,40 @@
     // one word where they asked for more: a hint, never a stop, and never written for them
     function thin(r) { var a = String(r[1]).trim(), when = /\b(availab\w*|days|shifts?|schedule)\b/i.test(r[0]); return /^[\p{L}'\u2019-]{2,20}[.!]?$/u.test(a) && !/^(yes|no|none|n\/?a|decline|never)[.!]?$/i.test(a) && (when && /\b(what|which|describe|tell|list|please|your)\b/i.test(r[0]) || /\b(describe|explain|tell us|why|in detail)\b/i.test(r[0])) ? when ? 'They asked for days and shifts. Add more?' : 'They asked for a description. Add more?' : ''; }
     function thinBox(x, r) {
-      var w = el('div', 'ap-thin'), f = el('form'), i = el('textarea'), ok = el('button', 'jf-second', 'Save'), open_ = button('jf-second', 'Add more', function () { f.hidden = false; open_.hidden = true; i.focus(); }); i.rows = 2; i.value = r[1]; i.setAttribute('aria-label', r[0]); ok.type = 'submit'; f.hidden = true;
+      var w = el('div', 'ap-thin'), f = el('form'), i = el('textarea'), ok = el('button', 'jf-second', 'Save'), open_ = button('jf-second', 'Add more', function () { f.hidden = false; open_.hidden = true; i.focus(); }); i.rows = 2; i.maxLength = 5000; i.value = r[1]; i.setAttribute('aria-label', r[0]); ok.type = 'submit'; f.hidden = true;
       f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value.trim(); if (!v || v === r[1]) { f.hidden = true; open_.hidden = false; return; } ok.disabled = true; var d = draft(x); if (d.answers[r[0]] !== undefined) d.answers[r[0]] = v; answered(x, { ask: r[0], answer: v, remember: false, thin: true }, r[0]); });
       return add(w, add(el('p'), el('b', '', r[0] + ' '), document.createTextNode('You wrote \u201c' + r[1] + '\u201d. ' + thin(r))), open_, add(f, i, ok));
     }
-    function fell(p, e) { if (mines[p.id] !== p) return; p.why = /signed-out/.test(e.message) ? NO.link : e.message === 'resume' ? NO.resume : lost(e) ? 'No connection. Nothing was sent.' : 'It could not be started. Nothing was sent.'; paint(); }
+    function fell(p, e) { if (mines[p.id] !== p) return; if (p.handed && allow && !/signed-out/.test(e.message)) { p.unsure = Date.now(); p.why = 'We could not tell if it started. We look again as soon as our server answers.' + (p.consent ? ' If it did, it goes out as you agreed.' : ''); return paint(); }      // our server may have it, and may send it without another press
+      p.why = /signed-out/.test(e.message) ? NO.link : e.message === 'resume' ? NO.resume : lost(e) ? 'No connection. Nothing was sent.' : 'It could not be started. Nothing was sent.'; paint(); }
     async function handOver(p) {
       try {
         var job = p.job, no, r; for (var i = 0; ; i++) {
-        r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, resumeText: p.text, profile: p.profile, approvedAt: Date.now(), mode: 'review', consent: p.consent, show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: job.feed ? { heard: 'ATSHack' } : undefined }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
-        if (mines[p.id] !== p) { if (r.ok) o.calls.remove(p.id).catch(function () {}); return; } no = (r.refused || [])[0] || (r.ok ? null : r);
+        p.handed = true; r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, resumeText: p.text, profile: Object.assign({}, p.profile, { abroad: undefined, country: STATES.indexOf(p.profile.state) >= 0 ? 'US' : undefined }), approvedAt: Date.now(), mode: 'review', consent: p.consent && Object.assign({}, p.consent, { kind: allow && allow.all ? p.consent.kind : 'job' }), show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: job.feed ? { heard: 'ATSHack' } : undefined }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
+        if (mines[p.id] !== p) { if (r.ok) { if (mines[p.id]) o.calls.remove(p.id).catch(function () {}); else sweepOut(p.id); } return; } p.handed = false; no = (r.refused || [])[0] || (r.ok ? null : r);
         if (!no || !/^(busy|closing)$/.test(no.reason)) break; await look(); if (mines[p.id] !== p) return;         // it has this one already, or is still closing the last try
         if (i >= 6) { p.why = 'Our server is still closing the last try. Press Try again in a minute.'; break; } await new Promise(function (ok) { setTimeout(ok, 3000); }); if (mines[p.id] !== p) return; }
         if (!p.why) { if (no && no.reason === 'daily') { p.full = true; p.why = full(r.next); if (!(view === 'apply' && now === p.id)) o.say(p.why + ' ' + name(p) + ' is not sent.', [['Keep it for tomorrow', function () { keepIt(p); }]], true); } else if (no) p.why = NO[no.reason] || 'Our server could not take this one. Nothing was sent.'; else { jobs = jobs.filter(function (z) { return z.id !== p.id; }).concat(r.jobs || []); delete mines[p.id]; } }
-      } catch (e) { fell(p, e); } paint(); soon();
+      } catch (e) { if (!mines[p.id]) sweepOut(p.id); fell(p, e); } paint(); soon();
     }
+    // Taken out while it was on its way to our server, and nobody knows if it got there: it is taken out there too, for as long as it takes. It may hold a consent, and then it would go out by itself
+    async function sweepOut(id) {
+      if (dropped[id]) return; dropped[id] = 1; jobs = jobs.filter(function (x) { return x.id !== id; });
+      for (var i = 0; i < 60 && dropped[id] && !mines[id]; i++) { try { var r = await o.calls.remove(id); delete dropped[id]; if (r.sent) o.say(outSay(r), null, true); return look(); } catch (e) {} await new Promise(function (ok) { setTimeout(ok, Math.min(20000, 1000 * (i + 1))); }); }
+    }
+    // what our server says about one that was taken out. It may have gone out before, from another device or by itself
+    function outSay(r, x) { return r.sent === 'yes' ? 'It was already sent. Taking it out here does not take it back at the company.' : r.sent ? 'Taken out. It may have been sent already. Look in your email.' : r.gone ? 'It was already taken out.' : r.file || x && x.fileOut ? 'Taken out. Your application was not submitted. The company may already have your resume file.' : 'Taken out. Nothing was sent.'; }
     function keepIt(p) { if (mines[p.id] !== p || !p.why) return; p.why = ''; p.full = false; p.tomorrow = true; paint(); run(p).then(function () { var x = card(p.id); if (x && later(x)) o.say('Kept. We start it ' + dayOf(x.from) + '.'); }); }
     function facts() { return Object.assign({}, me && me.facts); }      // nothing is chosen for them: a private question without a choice stays empty
-    function about(text) { var w = o.who(), g = fromResume(text), same = flat([w.name, w.email, g.email].join(' ')).replace(/[^\p{L}]+/gu, ' '), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (g.lastName && ![g.firstName].concat(g.lastName.split(' ')).some(function (z) { z = z.toLowerCase().replace(/[^\p{L}]/gu, ''); return z.length > 2 && same.indexOf(z) >= 0; })) { delete g.firstName; delete g.lastName; } if (parts.length > 1 && !g.lastName) { g.firstName = parts[0]; g.lastName = parts.slice(1).join(' '); } g.email = g.email || w.email || ''; return g; }
+    function about(text) { var w = o.who(), g = fromResume(text), same = flat([w.name, w.email, g.email].join(' ')).replace(/[^\p{L}]+/gu, ' '), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (g.lastName && ![g.firstName].concat(g.lastName.split(' ')).some(function (z) { z = z.toLowerCase().replace(/[^\p{L}]/gu, ''); return z.length > 2 && same.indexOf(z) >= 0; })) { delete g.firstName; delete g.lastName; } parts = named(parts.join(' ')); if (parts && !g.lastName) { g.firstName = parts[0]; g.lastName = parts[1]; } g.email = g.email || w.email || ''; return g; }
     async function stop(b, one) {
       var home = !one; b.disabled = true; b.textContent = 'Stopping'; var id = one || now, was = card(id), late = !!was && state(was) === 'sending' && !inLine(was), y_; delete mines[id];
-      try { var a = was ? await o.calls.stopOne(id) : { ok: true }; if (!a.ok && a.reason !== 'closed') throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'checking', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say(home ? 'Stop came after Send. This page shows how it ended.' : 'Stop came after Send. The list shows how it ends.'); else if (!y_ || stopped(y_)) { delete busy[id]; o.say('Stopped. ' + stopWords(y_)); if (!y_ && home) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
+      try { var a = was ? await o.calls.stopOne(id) : { ok: true }; if (!a.ok && a.reason !== 'closed') throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'checking', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say(home ? 'Stop came after Send. This page shows how it ended.' : 'Stop came after Send. The list shows how it ends.'); else if (!y_ || stopped(y_)) { delete busy[id]; o.say(!was && !y_ && allow ? 'Stopped.' : 'Stopped. ' + stopWords(y_)); if (!y_ && home) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
       catch (e) { b.disabled = false; b.textContent = 'Stop'; o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
     async function settle(x, yes) {       // the person says how it ended
       busy[x.id] = 'out'; paint();
-      try { var j = o.store.get(x.id); if (yes && j && j.stage === 'saved') await o.store.save(x.id, { stage: 'applied' }); if (x.state !== 'not confirmed') { await o.calls.remove(x.id); jobs = jobs.filter(function (z) { return z.id !== x.id; }); } delete busy[x.id]; paint(); leave(); o.say(yes ? 'Marked as applied.' : x.live || x.fileOut ? 'Taken out. The job stays in My jobs.' : 'Taken out. Nothing was sent. The job stays in My jobs.'); }
+      try { var j = o.store.get(x.id), r = {}; if (yes && j && j.stage === 'saved') await o.store.save(x.id, { stage: 'applied' }); if (x.state !== 'not confirmed') { r = await o.calls.remove(x.id); jobs = jobs.filter(function (z) { return z.id !== x.id; }); if (!yes && r.sent === 'yes' && j && j.stage === 'saved') await o.store.save(x.id, { stage: 'applied' }); } delete busy[x.id]; paint(); leave(); o.say(yes ? 'Marked as applied.' : r.sent || r.gone ? outSay(r, x) : x.live || x.fileOut || r.file ? 'Taken out. The job stays in My jobs.' : 'Taken out. Nothing was sent. The job stays in My jobs.'); }
       catch (e) { delete busy[x.id]; paint(); o.say('That was not saved. Check your connection and try again.', null, true); }
     }
     function again(x) { var j = o.store.get(x.id); start(Object.assign({}, mines[x.id] ? mines[x.id].job : { title: x.title, company: x.company, place: x.place, pay: x.pay, url: x.link || (j && j.url), feed: x.feed, resume: (j && j.resumeId) || o.best() }, { id: x.id })); }
@@ -302,7 +318,7 @@
       var options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], f;
       if (q.kind === 'many') return choice(id, options, value, set, true); if (options.length && options.length <= 8) return choice(id, options, value, set);
       if (options.length) { f = el('select'); [''].concat(options).forEach(function (v) { var z = el('option', '', v || 'Choose'); z.value = v; f.append(z); }); f.value = value; f.addEventListener('change', function () { set(f.value); }); }
-      else { var wide = q.kind === 'long' || !q.type && String(q.ask).length > 50; f = el(wide ? 'textarea' : 'input'); if (wide) f.rows = q.kind === 'long' ? 6 : 4; else f.type = 'text'; if (q.max) f.maxLength = q.max; f.value = value; f.autocomplete = 'off'; f.addEventListener('input', function () { set((q.kind === 'long' ? f.value : f.value.replace(/\s*\n\s*/g, ' ')).trim()); }); }       // a one-line field of the form gets one line
+      else { var wide = q.kind === 'long' || !q.type && String(q.ask).length > 50; f = el(wide ? 'textarea' : 'input'); if (wide) f.rows = q.kind === 'long' ? 6 : 4; else f.type = 'text'; f.maxLength = q.max || 5000; f.value = value; f.autocomplete = 'off'; f.addEventListener('input', function () { set((q.kind === 'long' ? f.value : f.value.replace(/\s*\n\s*/g, ' ')).trim()); }); }       // a one-line field of the form gets one line
       f.setAttribute('aria-label', String(q.ask)); return f;
     }
     // one question, with big buttons. A tap on an answer is enough: it is kept with the application right away and the next one comes up
@@ -363,14 +379,16 @@
       } else if (s === 'who') {
         var k = p.need[0]; c.append(facts); c.append(el('p', 'ap-count', n(p.need.length, 'question') + ' left'), h); question(c, h, { ask: { firstName: 'What is your first name?', lastName: 'What is your last name?', email: 'What is your email?', phone: 'What is your phone number?', city: 'What city do you live in?', state: 'What state do you live in?' }[k[0]], kind: 'text', options: k[0] === 'state' ? STATES : [], local: true, hold: p.typing, type: { email: 'email', phone: 'tel' }[k[0]], auto: k[2] }, function (v) {
           if (k[0] === 'email' && !/^\S+@\S+\.\S{2,}$/.test(v) || k[0] === 'phone' && v.replace(/\D/g, '').length < 10) return o.say(k[0] === 'email' ? 'That email looks incomplete.' : 'That phone number looks incomplete.');
-          p.profile[k[0]] = v; p.need = p.need.slice(1); me = Object.assign({ facts: {}, yes: null }, me); me.profile = Object.assign({}, me.profile); me.profile[k[0]] = v; o.calls.saveMe(me).catch(function () {}); paint(); if (!p.need.length) handOver(p); });
+          tell_(k[0], v); });
+        if (k[0] === 'state') c.append(button('jf-plain', 'I live outside the US', function () { tell_('abroad', true); }));      // no state is made up for them, and no "United States"
+        function tell_(key, v) { p.profile[key] = v; p.need = p.need.slice(1); me = Object.assign({ facts: {}, yes: null }, me); me.profile = Object.assign({}, me.profile); me.profile[key] = v; o.calls.saveMe(me).catch(function () {}); paint(); if (!p.need.length) handOver(p); }
       } else if (s === 'ask') {
         add(c, note ? el('p', 'ln__why', note) : null, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); add(c, more(x.id), el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
         var going = s === 'sending', held = going && x && inLine(x), put_ = !!x && later(x); words(put_ ? 'Kept for ' + (dayOf(x.from) === 'tomorrow' ? 'tomorrow' : 'later') : held ? 'In line to send to ' + co : going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
         add(c, h, facts, put_ ? null : steps(going && x.step !== 'submit' ? 'attach' : (x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', put_ ? waitsFor(x) + '. You can close this page. ' + (going ? 'Stop works until it is sent.' : x.consent ? 'We send it when it is ready, as you agreed.' : 'Nothing is sent before you press Send.') : held ? waitsFor(x) + '. It goes out by itself, you can close this page. Stop works until it is sent.' : going ? 'This takes up to a minute.' : (waitsFor(x || {}) ? waitsFor(x) + '. ' : 'This takes about a minute. ') + 'You can go on and add other jobs, or close this page. ' + (x && x.consent ? 'We send it when it is ready, as you agreed. You can stop it until then.' : 'Nothing is sent before you press Send.')), acts); if (!going && x && x.consent) acts.append(button('jf-plain', 'Ask me before you send it', function (b) { askFirst(b, x); }));
       } else if (s === 'refused') {
-        words(p.full ? 'That is all for today' : 'It did not start'); add(c, h, facts, el('p', '', p.why), add(acts, p.full ? button('submit-btn', 'Keep it for tomorrow', function () { keepIt(p); }) : button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Take it out', function () { delete mines[p.id]; paint(); leave(); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
+        words(p.full ? 'That is all for today' : p.unsure ? 'We are not sure it started' : 'It did not start'); add(c, h, facts, el('p', '', p.why), add(acts, p.full ? button('submit-btn', 'Keep it for tomorrow', function () { keepIt(p); }) : button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Take it out', function () { var sure = !p.unsure; delete mines[p.id]; if (!sure) sweepOut(p.id); paint(); leave(); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
       } else if (s === 'check') foot = check(x, c, h, note);
       else if (s === 'sent') {
         words('Sent to ' + co); var said = el('div', 'ap-copy'), see = button('jf-second', 'See what was sent', async function (b) { b.disabled = true; b.textContent = 'Opening'; try { var got = copies[x.id] = copies[x.id] || await o.calls.copy(x.id); if (!said.firstChild) add(said, x.resume && el('p', '', 'Resume: ' + x.resume), table(sentRows(got)), emptyOf(got).length && el('h2', 'ap-left', 'Left empty'), emptyOf(got).length && table(emptyOf(got).map(function (q) { return [q, '']; }))); b.remove(); } catch (e) { b.disabled = false; b.textContent = 'See what was sent'; o.say('It did not open. Try again.', null, true); } });
@@ -408,7 +426,7 @@
       try { a = await o.calls.send(x.id, { seen: seen_, answers: answers, agreed: agreed, tomorrow: tomorrow || undefined }); } catch (e) { a = /signed-out/.test(e.message) ? { why: NO.link } : root.navigator.onLine === false && e.message === 'Failed to fetch' && e.name === 'TypeError' && !left_ ? { why: 'No connection. It was not sent.' } : { ok: true }; }
       if (a.ok) { if (a.from) o.say('Kept. It goes out ' + dayOf(a.from) + '.'); gone[x.id] = { seen: seen_, at: Date.now() }; return soon(); }        // also when the answer got lost: the next look says how it stands
       if (a.reason !== 'daily') d.seen = ''; delete busy[x.id]; why = a.why || (a.reason === 'daily' ? full(a.next) : '') || (a.reason === 'closed' ? 'The company\u2019s form is not open any more. Fill it in again.' : NO[a.reason]) || 'It was not sent. Look at it once more.'; if (a.job && a.job.id === x.id) { jobs = jobs.map(function (z) { return z.id === x.id ? a.job : z; }); reopen(a.job, a.reason === 'questions'); }
-      shown = ''; if (card(x.id) && card(x.id).state !== 'check') return paint(); paint(); if (view === 'apply' && now === x.id) page(true, why); else if (a.reason !== 'daily') o.say(name(x) + ' was not sent. ' + why, null, true);
+      soon(); shown = ''; if (card(x.id) && card(x.id).state !== 'check') return paint(); paint(); if (view === 'apply' && now === x.id) page(true, why); else if (a.reason !== 'daily') o.say(name(x) + ' was not sent. ' + why, null, true);
       if (a.reason === 'daily') o.say(name(x) + ' was not sent. ' + why, [['Send it ' + (dayOf(a.next) === 'tomorrow' ? 'tomorrow' : 'then'), function () { sendNow(card(x.id) || x, true); }]], true);
     }
     function dialog(title) { var d = el('dialog', 'ap__dlg ck__paper'), h = el('h2', '', title), box = el('div'); h.id = 'ckPaper'; d.setAttribute('aria-labelledby', h.id); add(d, add(el('header'), h, button('jf-second', 'Close', function () { d.close(); })), box); d.box = box; return d; }

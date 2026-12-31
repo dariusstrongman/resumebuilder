@@ -85,8 +85,8 @@ globalThis.applyPerson = (() => {
     const bits = top.slice(1).flatMap((line) => line.split(/\s*[|\u2022\u00b7]\s*/)).map(clean).filter(Boolean);
     const one = (pattern) => { const hits = [...new Set(bits.flatMap((bit) => bit.match(pattern) || []))]; return hits.length === 1 ? hits[0] : ''; };
     const me = { ...names(lines[0]) };
-    me.email = one(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g);
-    me.phone = one(/(?:\+?1[ .-]?)?\(?[2-9]\d\d\)?[ .-]?\d{3}[ .-]\d{4}(?!\d)|(?<!\d)[2-9]\d{9}(?!\d)/g);
+    me.email = one(/(?<![\w.+'\u2019-])[\w+][\w.+'-]*@[\w-]+(?:\.[\w-]+)+/g);
+    me.phone = one(/(?<!\+[\d ().-]{0,8})(?:\+?1[ .-]?)?\(?[2-9]\d\d\)?[ .-]?\d{3}[ .-]\d{4}(?!\d)|(?<!\d|\+[\d ().-]{0,8})[2-9]\d{9}(?!\d)/g);   // never the tail of a number from abroad: without its "+63" it is somebody else's
     const places = bits.map((bit) => bit.match(/(?:^|, )([\p{L}][\p{L} .'-]{1,40}), ([A-Z]{2}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)(?: \d{5})?$/u)).filter(Boolean)
       .map(([, city, state]) => ({ city, code: STATES[state] ? state : Object.keys(STATES).find((code) => STATES[code] === state) })).filter((place) => place.code);
     if (places.length === 1) { me.city = places[0].city; me.state = places[0].code; me.country = 'US'; }

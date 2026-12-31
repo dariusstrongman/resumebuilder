@@ -32,7 +32,7 @@ function client() {
   };
   window.supabase = { createClient: () => ({ from, storage: { from: () => ({}) }, auth: {
     getUser: async () => { const a = await post({ auth: 'user' }); return a.error ? { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'x' } } : { data: { user: a.user } }; },
-    getSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: 'invented', user: a.user } : null } }; },
+    getSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: window.__who || 'invented', user: a.user } : null } }; },
     updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => { localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
   } }) };
   const real = window.fetch;

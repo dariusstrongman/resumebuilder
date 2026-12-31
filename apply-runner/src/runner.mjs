@@ -172,7 +172,7 @@ class Session {
       this.clock = setInterval(() => this.watch(), 1000);
       const why = await ended;
       if (why === 'crash' || why === 'cut') this.crashed(why);
-    } finally { clearInterval(this.clock); if (runner.ways) this.store.effort(this.held.row.person, job.id, { ours: (Date.now() - job.startedAt) / 1000, stop: [job.step, job.code].filter(Boolean).join(':'), outside: this.outside }); const { browser } = this; await this.close(); if (runner.ways) browser?.used?.().then((used) => used && this.store.effort(this.held.row.person, job.id, used)).catch(() => {}); }
+    } finally { clearInterval(this.clock); if (runner.ways) this.store.effort(this.held.row.person, job.id, { ours: (Date.now() - job.startedAt) / 1000, stop: [job.step, job.code].filter(Boolean).join(':') + (this.heldBack ? ' held-back:' + this.heldBack : ''), outside: this.outside }); const { browser } = this; await this.close(); if (runner.ways) browser?.used?.().then((used) => used && this.store.effort(this.held.row.person, job.id, used)).catch(() => {}); }
   }
   async close() {
     clearInterval(this.clock);
@@ -190,6 +190,9 @@ class Session {
     await context.routeWebSocket(/.*/, (socket) => mayGo(way, socket.url()) ? void socket.connectToServer() : void socket.close());
     await context.route(() => true, (route) => {
       const request = route.request(), main = request.isNavigationRequest() && request.frame() === page.mainFrame();
+      // The gate, once more, at the wire: some forms send by themselves, when the last field is filled or the file is attached. Before our own click (or the person's hand, or a "Next") nothing is posted to
+      // this job's own address, so nothing can arrive that nobody pressed Send on, and no second try can bring it a second time
+      if (this.sends(request)) { const { job } = this; if (job.step !== 'SUBMITTING' && !(this.holding && this.live) && !job.turning) { this.heldBack = (this.heldBack || 0) + 1; return route.abort('blockedbyclient').catch(() => {}); } }
       if (Date.now() < way.until && mayGo(way, request.url(), main)) return route.continue().catch(() => {});
       let name = 'other'; try { name = new URL(request.url()).hostname; } catch (_) { /* no address */ }
       if (Object.keys(refused).length < 60) refused[name] = (refused[name] || 0) + 1;
@@ -197,6 +200,8 @@ class Session {
     });
     page.on('framenavigated', (frame) => { if (frame === page.mainFrame() && !mayGo(way, frame.url(), true) && !this.engine.DONE.has(this.job.step) && this.job.step !== 'SUBMITTING') this.inTurn(async () => { if (!this.engine.DONE.has(this.job.step)) this.end('needs', 'lost'); }).catch(() => {}); });
   }
+  // a POST to the job's own page: that is how these forms send
+  sends(request) { try { const url = new URL(request.url()), { path: at } = this.way; return request.method() === 'POST' && url.hostname.split('.').slice(-2).join('.') === this.job.site.host.split('.').slice(-2).join('.') && (url.pathname + '/').startsWith(at + '/'); } catch (_) { return false; } }
   async drop(why) { this.gone = why; this.finished(false); this.leave?.('drop'); await this.close(); }   // no goodbye to the database: the next runner's recover() decides
 
   // robots.txt, once per address and day
@@ -594,6 +599,10 @@ const PAGE = {
     const { job } = this;
     if (!this.mine(message)) return null;
     if (this.withheld && message.end === 'needs' && /^(question|resume)$/.test(message.code)) { await this.preview(); return { ok: true }; }
+    // The form is gone and its page says thank you, before we pressed anything: it sent by itself, in a way we did not see. Nobody knows what arrived, so it is never opened again
+    if (message.code === 'no-form' && this.way && job.step !== 'SUBMITTING' && (await this.pageSays()).proof) { this.store.note(this.held, 'next'); this.unconfirmed('early', { why: WHY.early }); return { ok: true }; }
+    // "Not pressed", and this page posted nothing to the company's site at all, not even on its own: the company has nothing, for certain. Then the mark "sent" goes, or this job would say "You already applied" for ever
+    if (message.end === 'notpressed' && job.step === 'SUBMITTING' && this.way && !this.posted && !job.by) this.store.unpressed(this.held);
     if (message.code === 'no-form' && refusedWords(await this.page.evaluate(() => document.body?.innerText || '').catch(() => ''))) { this.chromeOnly('its page says no to programs'); return null; }
     const said = this.engine.ending(job, message, this.link);
     if (said?.note) this.store.note(this.held, 'next');

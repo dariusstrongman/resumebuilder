@@ -19,6 +19,7 @@ export const WHY = {
   question: 'Something on this form is yours to answer.',
   look: 'You pressed Submit. We see no confirmation yet. Look at the page.',
   turned: 'We pressed "Next" and then lost the page. It may have been sent. Check your email. We will not open it again.',
+  early: 'The company\'s page said thank you before we pressed Submit. It may have been sent. Check your email. We will not open it again.',
   once: 'This form can only be opened once by us, and it still needs something from you. Finish it in Chrome with our extension.',
   review: 'Everything is filled in. Look at it and press Send.',
   twin: 'The same job is already open in another application of yours. We only go on with that one.',
