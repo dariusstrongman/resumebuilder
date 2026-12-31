@@ -30,7 +30,7 @@ The server that fills in and sends applications in the background. Start: origin
 - A busy disk during the one-second look could take the whole server down (runner.mjs:336).
 
 ## For the page builder: one thing looks different
-After "ask me first", or after the setting is switched off, a job on its way becomes `needs you`, code `stopped`, with `why` and `canAgain: true`. `POST jobs/:id/again` fills it in for a look, and it waits at `check`. Before, it went to `check` by itself, but for that it filled in the page without a yes. Today's page shows it as "You stopped this one" with "Start again", which works; the sentence "We ask you before we send it" should say that one press is needed. Two existing checks in first-try.test.mjs were changed to match, one was added, and "Autopilot is asked exactly twice" became "at least three times". DASHBOARD-CALLS.md is up to date.
+After "ask me first", or after the setting is switched off, a job on its way becomes `needs you`, code `stopped`, with `why` and `canAgain: true`. `POST jobs/:id/again` fills it in for a look, and it waits at `check`. Before, it went to `check` by itself, but for that it filled in the page without a yes. Today's page shows it as "You stopped this one" with "Start again" (read in its code, not tried in the page); the sentence "We ask you before we send it" should say that one press is needed. Two existing checks in first-try.test.mjs were changed to match, one was added, and "Autopilot is asked exactly twice" became "at least three times". DASHBOARD-CALLS.md is up to date.
 
 ## Tests
 All on this branch's final code, on Linux, against the fake company in the repo only.
