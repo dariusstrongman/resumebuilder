@@ -48,7 +48,7 @@
       function stop(n) { var x = on.get(n); if (!x) return; on.delete(n); x.a.onfinish = null; x.a.cancel(); n.classList.remove('g-glides'); return x.after; }
       function run(n, from, to, after) {
         if (still.matches || document.hidden || !n.animate || !from || !to || Math.abs(from - to) < 5) return after && after();
-        var c = getComputedStyle(document.documentElement), a; n.classList.add('g-glides');
+        var c = getComputedStyle(document.body), a; n.classList.add('g-glides');
         a = n.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: parseFloat(c.getPropertyValue('--g-glide')) || 260, easing: c.getPropertyValue('--g-glide-ease').trim() || 'ease-out' }); on.set(n, { a: a, after: after });
         a.onfinish = function () { if (!on.has(n) || on.get(n).a !== a) return; stop(n); var now = tall(n); last.set(n, [now, n.offsetWidth]); run(n, to, now, after); };      // it changed again on the way: the rest glides too
       }
