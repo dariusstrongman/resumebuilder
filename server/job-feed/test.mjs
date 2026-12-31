@@ -2,6 +2,8 @@
 // person at Supabase, the text that goes into the table.   node server/job-feed/test.mjs      exit 1 on any failure
 // The search and the free limit themselves:  JOB_FEED_HOME=server node scripts/test-job-feed.mjs       The door, on the server: server/job-feed/live_check.mjs
 import { address, limiter, slots } from './limits.mjs';
+import { crew } from './crew.mjs';
+import { Worker } from 'node:worker_threads';
 import { says } from './health.mjs';
 import { line, wrong } from './load.mjs';
 import { supabase } from './person.mjs';
@@ -12,6 +14,11 @@ let bad = 0, n = 0; const ok = (name, good, seen) => { n++; if (!good) { bad++; 
 { let t = 0; const l = limiter(3, { now: () => t }); ok('three, then no', l('a') && l('a') && l('a') && !l('a')); ok('looking takes nothing', !l('a', true) && l('b', true) && l('b') && l('b') && l('b') && !l('b')); t = 20000; ok('one back after 20 seconds', l('a') && !l('a')); const s = limiter(1, { most: 2, now: () => t }); s('x'); s('y'); s('z'); ok('it never grows past its size', s('x')); }
 { const s = slots({ atOnce: 2, line: 2, ms: 60 }), a = await s.enter(), b = await s.enter(), got = [], c = s.enter().then((x) => { got.push('c'); return x; }), e = s.enter().then((x) => { got.push('e'); return x; }); ok('two at once, two in line, the next is told at once', a && b && await s.enter() === null && s.busy === 2 && s.waiting === 2);
   a(); a(); a(); const c_ = await c; ok('the first in line is next, and leaving twice frees one place only', c_ && got.join() === 'c' && s.busy === 2 && s.waiting === 1); ok('who waited too long is told', await e === null && s.waiting === 0 && s.busy === 2); b(); c_(); ok('all left', s.busy === 0); const again = await s.enter(); ok('and it goes on', again && s.busy === 1); again(); }
+// a real thread that crashes: every request is answered and gives its count place back, also one handed over right after the crash
+{ const src = `const { parentPort: p } = require('node:worker_threads'); p.on('message', (m) => { if (m.do === 'crash') setTimeout(() => { throw new Error('x'); }, 5); else if (m.do === 'die') process.exit(1); else if (m.do !== 'hang') p.postMessage({ n: m.n, status: 200, body: { ok: true } }); });`;
+  for (const threads of [1, 2]) { const t = crew(() => new Worker(src, { eval: true }), { threads, ms: 400, again: 60 }), places = slots({ atOnce: 2, line: 50, ms: 5000 }), count = async (what) => { const out = await places.enter(); try { return (await t.work({ do: what })).status; } finally { out?.(); } };
+    ok('a thread answers ' + threads, await count('go') === 200); const seen = []; for (const what of ['crash', 'die', 'hang']) for (let k = 0; k < 3; k++) { seen.push(...await Promise.all([count(what), count('go'), count('go')])); for (let i = 0; i < 6; i++) { seen.push(await count('go')); await new Promise((r) => setTimeout(r, 15)); } }
+    ok('crashed, ended, stuck: all answered ' + threads, seen.every((s) => [200, 500, 503].includes(s)) && seen.includes(500) && seen.includes(503), seen.join()); ok('no place and no request is left ' + threads, places.busy === 0 && places.waiting === 0 && t.size === 0, [places.busy, t.size]); await new Promise((r) => setTimeout(r, 200)); ok('and counts go on ' + threads, (await Promise.all([count('go'), count('go'), count('go')])).join() === '200,200,200'); } }
 ok('one IPv6 home is one address', address('2001:db8:1:2:3::4') === address('2001:0db8:1:2:ffff::') && address('2001:db8:1:3::1') !== address('2001:db8:1:2::1') && address('::ffff:1.2.3.4') === '1.2.3.4' && address('') === 'none', [address('2001:db8:1:2:3::4'), address('2001:0db8:1:2:ffff::')]);
 const day = { n: 1000000, placed: 990000, needs: 900000, family: 600000, dated: 950000, texts: 1000000, states: 52, age: 0 }, first = { n: 0, placed: 0, needs: 0, family: 0, dated: 0, texts: 0, states: 0, age: null };
 ok('a usual day', wrong({ ...day, n: 950000, placed: 940000 }, day) === null && wrong(day, first) === null, wrong({ ...day, n: 950000, placed: 940000 }, day));
