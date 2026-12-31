@@ -771,7 +771,7 @@ globalThis.applyQuestions = (() => {
       if (!rule.core.test(low) || (rule.need && !rule.need.test(low)) || rule.not?.test(low) || rule.skip?.(low) || (rule.head && !rule.head.test(low))) continue;
       if (rule.topic !== 'sponsor' && /\byou (?:\w+ )?(?:require|need)\b/.test(low) && !/\bwithout\b/.test(low)) continue;
       const bare = (rule.cut ? rule.cut(low) : low);
-      const q = { low, raw, names, follow, options: (question.options || []).map(String), many: !!question.many, kind: question.kind || '', at, home: [at.city, STATES[at.state]].filter(Boolean).map((each) => each.toLowerCase()) };
+      const q = { low, raw, names, follow, options: (question.options || []).map(String), many: !!question.many && (question.options || []).map((option) => plainOption(option)).sort().join() !== 'no,yes', kind: question.kind || '', at, home: [at.city, STATES[at.state]].filter(Boolean).map((each) => each.toLowerCase()) };
       const strange = rule.any ? [] : wordsOf(bare).filter((word) => !PLAIN.has(word) && !rule.words.has(word) && !(/\d/.test(word) && rule.numbers));
       const unknown = rule.names ? strange.filter((word) => !names.has(word) && !word.split('-').every((part) => names.has(part))) : strange;
       const digits = numbers(bare).length && !rule.numbers;
