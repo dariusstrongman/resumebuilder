@@ -1,5 +1,7 @@
 // frames_rest.mjs (12-31): the dashboard outside "Jobs for you", every animation frame, whatever is on the screen (no list of parts). Used by scripts/frames_rest_sweep.mjs and scripts/test-rest-frames.mjs.
 // WATCH writes down each frame: the words, grey bars, page size, and every seen part with words of its own (or a card, a picture, a button): place, opacity, words. It is told apart by the node itself, and by its words when it was drawn anew.
+import { engine } from './dashboard_world.mjs';
+import { person } from './dash_people.mjs';
 export const WATCH = `(() => { const F = window.__f = [], t0 = performance.now(), ids = new WeakMap(); let n = 0; window.__w = true;
   const BONE = '.jf-b, .jf-bone, .g-bone, .is-bone, .is-wait, .sk, .sk-in > i, .bd-wait > i, .resumes-wait > i, .jf-shape, [class*=skel], [class*=bone]';
   const one = () => { if (!window.__w) return; const op = new Map(), strong = (e) => { if (!e || e.nodeType !== 1) return 1; if (op.has(e)) return op.get(e); const c = getComputedStyle(e), o = c.visibility === 'hidden' ? 0 : +c.opacity * strong(e.parentElement); op.set(e, o); return o; };
@@ -42,3 +44,20 @@ export function read(F, o = {}) {
 }
 /** when the page stood still: the last frame in which a part came, went or moved */
 export const settled = (F) => { for (let i = F.length - 1; i > 0; i--) { const a = F[i - 1], b = F[i], k = Object.keys(b.p); if (k.length !== Object.keys(a.p).length || k.some((x) => !a.p[x] || a.p[x][5] !== b.p[x][5] || Math.abs(a.p[x][0] - b.p[x][0]) > 1)) return b.t - F[0].t; } return 0; };
+const wait = (n) => new Promise((r) => setTimeout(r, n));
+/** one invented person in one window, with our servers ms away (all of them: the lists, applying, the job search, the API). film(act) and load(act) give { F: the frames, l: what is wrong, miss } and end by themselves when nothing is asked for any more */
+export async function studio({ who = 'approved', width = 1440, ms = 0, engine: e } = {}) {
+  let slow = ms, until = 0; const own = !e; e = e || await engine('chromium');
+  const o = { get slow() { until = Math.max(until, Date.now() + slow); return slow; }, set slow(x) { slow = x; }, head: `<script>if (sessionStorage.getItem('film')) (function f() { if (document.body) ${WATCH}; else requestAnimationFrame(f); })()</script>` }, w = await person(who, o); w.delay = () => o.slow; if (w.api) { const f = w.api; w.api = async (...a) => { await wait(o.slow); return f(...a); }; }
+  const t = await e.tab(width), idle = async (long) => { const end = Date.now() + long; await wait(700); while (Date.now() < end && Date.now() < until + 650) await wait(50); };      // 650 ms of quiet after the last answer
+  const find = (s) => `[...document.querySelectorAll(${JSON.stringify(s)})].find((x) => x.getClientRects().length`;
+  return { t, w, o, idle,
+    async film(act, long = ms * 5 + 1500, more) { await t.js(WATCH); await wait(70); const from = await t.js('window.__f.length'); let miss = ''; try { await act(); } catch (x) { miss = x.message.slice(0, 120); } await idle(long); const F = (await t.js(END)).slice(Math.max(0, from - 1)); return { F, l: read(F, more), miss }; },
+    async load(act, long = ms * 5 + 1500) { await t.js("sessionStorage.setItem('film', '1')"); await act(); await idle(long); const all = await t.js(END), F = all.slice(Math.max(0, all.findIndex((f) => f.words > 0 || f.bars > 0))); await t.js("sessionStorage.removeItem('film')"); return { F, l: read(F) }; },      // the recorder is there before anything is drawn
+    async open(h) { const s = slow; slow = 0; await t.go(w.url + '/account.html' + h); await t.ready(); await wait(1300); slow = s; },
+    async calm(f) { const s = slow; slow = 0; await f(); slow = s; },
+    hash: (h) => t.js(`location.hash = ${JSON.stringify(h)}`), esc: () => t.key('Escape'),
+    click: (s) => t.js(`(() => { const e = ${find(s)}); if (!e) throw new Error('not there: ' + ${JSON.stringify(s)}); e.click(); })()`), words: (s, x) => t.js(`(() => { const e = ${find(s)} && x.innerText.includes(${JSON.stringify(x)})); if (!e) throw new Error('no ' + ${JSON.stringify(x)}); e.click(); })()`),
+    typed: (s, v) => t.js(`(() => { const e = ${find(s)}); if (!e) throw new Error('not seen: ' + ${JSON.stringify(s)}); e.focus(); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input', { bubbles: true })); })()`),
+    async close() { await t.close(); w.close(); if (own) await e.close(); } };
+}
