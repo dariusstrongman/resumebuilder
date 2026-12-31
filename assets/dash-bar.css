@@ -63,3 +63,14 @@ html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720p
 }
 @media (max-width:480px){#resumesSay{min-height:3em}}      /* its words change once the resumes are in: two lines or one, the page stands still */
 @media (max-width:640px){.feed-n{display:none}.settings-view>.set{padding:20px 20px 10px}.settings-view>.set>.set__t{padding:0}}
+
+/* --p is a number, so a ring can draw itself up to its real value. A browser that does not know this shows the ring as it is */
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+.dash :is(a,button,label,summary){-webkit-tap-highlight-color:transparent}      /* a press is answered by the thing itself */
+/* the feel of every button and every card that opens something: a press answers at once (it starts in the same frame and is there after 0.08 s), a mouse over it lifts it by 1 to 2 px. The older names of
+   the dashboard's buttons get the same here, so no page needs its own */
+.dash :is(.btn,.job-btn,.submit-btn,.jf-second,.plan-tag,.nav__signin,.view__back,.bd-tab,.bd-past__go){transition:transform .18s var(--g-ease),box-shadow .18s,background .18s,border-color .18s,color .18s}
+.dash :is(.btn,.job-btn,.submit-btn,.jf-second,.plan-tag,.nav__signin,.view__back,.bd-tab):not(:disabled,[aria-disabled=true]):active{transform:scale(.975);transition-duration:.08s}
+.dash :is(.jf-job,.bd-past__go,.acct__menu a,.acct__menu button):active{background:var(--g-tint);transition-duration:.05s}
+@media (hover:hover){.dash :is(.btn,.job-btn,.submit-btn,.jf-second):not(:disabled,[aria-disabled=true],:active):hover{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.dash :is(.btn,.job-btn,.submit-btn,.jf-second,.plan-tag,.nav__signin,.view__back,.bd-tab){transform:none!important}}
