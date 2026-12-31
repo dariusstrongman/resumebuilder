@@ -35,7 +35,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   // Real uploads, ticks and lists are often made invisible, with a label or a button to press in their place. That one has to be there to see
   function standIn(el) {
     if (el.closest('.select-shell')) return open(el.closest('.select-shell'));   // react-select: the box around it is the list
-    const [box] = space(el, new Set([el])), list = el.tagName === 'SELECT' || isPick(el);
+    let [box] = space(el, new Set([el])); const list = el.tagName === 'SELECT' || isPick(el);
+    if (box === el && el.type === 'file' && el.parentElement?.matches('form') && el.parentElement.querySelectorAll(CONTROLS).length === 1) box = el.parentElement;   // a small form of its own around one upload (UKG): the button to press stands in it
     const parts = [...(el.labels || []), ...(box === el ? [] : [box, ...box.querySelectorAll('*')])].filter((each) => each !== el && !el.contains(each));
     if (list) {   // its label alone opens nothing: a button of its own, or the see-through list itself lying over the drawn one
       if (parts.some((each) => each.matches('button,[role="button"],[role="combobox"],[aria-haspopup]') && open(each))) return true;
@@ -252,11 +253,11 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       const type = el.type;
       if (/^(hidden|submit|button|image|reset|search|password)$/.test(type) || el.getAttribute('aria-hidden') === 'true' || el.disabled || el.readOnly) continue;
       const trap = trapOf(el);
-      if (trap && !el.required && el.getAttribute('aria-required') !== 'true') continue;
+      if (trap && !el.required && el.getAttribute('aria-required') !== 'true' && !(type === 'file' && site.required?.({ el, kind: 'file', ask: '', name: el.name || el.id || '' }))) continue;   // a file this system always wants is at least on the person's list
       if (type !== 'file' && type !== 'checkbox' && type !== 'radio' && !isPick(el) && !seen(el)) continue;   // "unread" names it when it has to be answered
       const ask = questionOf(el);
       if (type === 'checkbox' || type === 'radio') {
-        const key = el.name || site.group?.(el) || ask || el.id;
+        const key = site.set?.(el) || el.name || site.group?.(el) || ask || el.id;   // set(el): ticks of one question that each have a name of their own
         if (trap) { off.set(key, [...(off.get(key) || []), { el, all: [el], kind: 'choice', ask, section, head, trap, name: el.name || el.id }]); continue; }   // one choice nobody can see: the others are still a question
         if (groups.has(key)) { groups.get(key).all.push(el); continue; }
         groups.set(key, { el, all: [el], kind: 'choice', ask, section, head, name: el.name || el.id });
@@ -409,7 +410,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     phd: /^(ph ?d|doctor of philosophy( ph ?d)?|doctorate|doctoral degree|doctorate degree)$/, md: /^(m ?d|doctor of medicine( m ?d)?)$/, jd: /^(j ?d|juris doctor( j ?d)?)$/,
     mba: /^(mba|m ?b ?a|master of business administration( m ?b ?a)?)$/, master: /^(masters?|master's|masters? degree|master's degree)$/,
     bachelor: /^(bachelors?|bachelor's|bachelors? degree|bachelor's degree)$/, associate: /^(associates?|associate's|associates? degree|associate's degree)$/,
-    highschool: /^(high school|high school diploma|high school graduate|high school diploma or (ged|equivalent)|high school or equivalent)$/
+    highschool: /^(high school|high school diploma|high school graduate|high school diploma or (ged|equivalent)|high school or equivalent|high school( diploma)? ?\/ ?ged)$/
   };
   const RANK = ['highschool', 'associate', 'bachelor', 'master', 'mba', 'md', 'jd', 'phd'];
   const text = (value) => value ? { text: String(value), test: (option) => same(option, value) } : null;
@@ -554,12 +555,14 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   }
 
   const listed = (el) => { const shell = pickShell(el); return [...(shell.querySelectorAll('[role="option"]').length ? shell : document).querySelectorAll(`[id^="react-select-${CSS.escape(el.id)}-option"],.select__option`)].filter((option) => shell.contains(option) || option.id.startsWith(`react-select-${el.id}-option`)); };
+  // the choices of a list that are answers. site.none(option): the page's own "No answer" row, that has a value of its own
+  const real = (el) => [...el.options].filter((option) => option.value && !option.disabled && !site.none?.(option));
   // the choices a question offers, for an answer that depends on them. null: we can't see them all
   async function offered(item) {
     const { el, kind } = item;
     if (item.options) return item.options.map(oneLine);
     if (kind === 'text' || kind === 'long') return [];
-    if (kind === 'select') return [...el.options].filter((option) => option.value && !option.disabled).map((option) => oneLine(option.textContent));
+    if (kind === 'select') return real(el).map((option) => oneLine(option.textContent));
     if (kind === 'choice') return item.all.map(choiceText);
     if (kind !== 'pick' || picked(el)) return null;
     const control = pickShell(el)?.querySelector('.select__control');
@@ -586,7 +589,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const optionsIn = (el, shell) => [...(shell.querySelectorAll('[role="option"]').length ? shell : document).querySelectorAll(`[id^="react-select-${CSS.escape(el.id)}-option"],.select__option`)].filter((option) => shell.contains(option) || option.id.startsWith(`react-select-${el.id}-option`));
   async function choicesOf(item) {
     if (item.options) return item.options.map((each) => Array.isArray(each) ? each[0] : each);
-    if (item.kind === 'select') return [...[...item.el.options].filter((option) => option.value && !option.disabled).map((option) => oneLine(option.textContent)), ...(site.besides?.(item) || [])];
+    if (item.kind === 'select') return [...real(item.el).map((option) => oneLine(option.textContent)), ...(site.besides?.(item) || [])];
     if (item.kind === 'choice') return item.all.map(choiceText);
     let list = site.choices ? await site.choices(item, tools) || [] : [];
     if (!list.length && item.kind === 'pick') list = await peek(item.el);
@@ -683,7 +686,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     }
     if (item.kind === 'pick') return choose(el, want, key === 'cityLine' ? me.city : key === 'school' ? want.text : '', item);
     if (item.kind === 'select') {
-      const options = [...el.options].filter((option) => option.value && !option.disabled);
+      const options = real(el);
       let hits = options.filter((option) => want.test(oneLine(option.textContent)));
       if (!hits.length && want.also) hits = options.filter((option) => want.also(oneLine(option.textContent)));
       if (hits.length !== 1) return false;
@@ -718,6 +721,11 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     return key === 'phone' ? digits(now) === digits(want.text) : want.test(now) || !!want.also?.(now);
   }
 
+  // A criminal record and health: on a system that says `stops`, only what they answer on the check screen while they look at this very question. Nothing saved before
+  const THEIRS = /convict|criminal|\bfelon|misdemeanor|\barrest|\bcrimes?\b|pending charges|charges pending|probation|\bparole|vaccin|covid|immuniz|\bmedical (condition|history|problem|issue|exam|restriction)|\bhealth (condition|history|problem|issue|status)|accommodat|essential (job )?functions|physical(ly)? (limit|unable|restrict|condition)/i;
+  const onlyThem = (item) => !!site.stops && (THEIRS.test(item.ask) || THEIRS.test(item.section || ''));
+  // "Right away" is no day: it never goes into a box that wants MM/DD/YYYY
+  const inWordsOnly = (item, want) => !!want?.test && !want.when && item.kind === 'text' && isDay(item) && !dayOf(want.text);
   const MOST_CHOICES = 300;
   const tools = { until, wait, press, tap, touch, put, write, send, seen, oneLine, norm, same, decide, valueOf, degree: (kind, option) => !!DEGREES[kind]?.test(norm(option).replace(/-/g, ' ')) };
   let last = null;   // what was filled in on the page showing now, for the look before it is left
@@ -782,12 +790,13 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           let want = more !== undefined ? more : what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null, key = what.key || 'more';
           // what the person answered themselves. For this very job it beats the resume, unless both say the same
           if (answers.any && !want && /^(select|choice|pick|own)$/.test(item.kind) && !item.trap && !what.never?.match(/signature|consent/i)) item.options = await choicesOf(item);
-          const said = item.trap ? null : agreedOn(item, input.agreed) || (item.aimed ? null : answers(item, items));
+          const said = item.trap ? null : agreedOn(item, input.agreed) || (item.aimed || onlyThem(item) ? null : answers(item, items));
           if (said && !(want?.test && (!said.own || (what.key === 'phone' ? digits(want.text) === digits(said.text) : want.test(said.text))))) {
             want = said;
             if (what.key === 'email') tools.me = me = { ...me, email: said.text };   // "repeat your email" further down
             if (!/^(email|phone)$/.test(what.key || '')) key = 'answer';
           }
+          if (inWordsOnly(item, want)) want = null;
           // want.clear(now): the page's own reader wrote something that is known to be wrong. It goes, also when we have nothing better
           const undo = async () => {
             if (!want?.clear || theirs.has(item.el) || !valueNow(item) || !want.clear(valueNow(item))) return;
@@ -955,7 +964,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const stop = (item, reason) => { stops.push(item.label); why[item.label] = `${reason}, ${item.kind}${item.type ? ' ' + item.type : ''}`; };
     for (const item of items) {
       if (item.trap) { if (item.required && !valueNow(item)) stops.push(item.label || 'A field nobody can see'); continue; }
-      const what = decide(item), mayKnow = (...at) => item.aimed ? null : answers(...at);
+      const what = decide(item), mayKnow = (...at) => { const want = item.aimed || onlyThem(item) ? null : answers(...at); return inWordsOnly(item, want) ? null : want; };
       if (used.has(what.key) && !mine(item, what.key) && /^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|cityStateZip|preferred|companyNow|titleNow)$/.test(what.key)) delete what.key; else if (what.key) used.add(what.key);
       const tried = promises && left.has(item.el);   // we had an answer, and the page did not take it. Then the person gives one, once
       if (promises && agreedOn(item, agreed)) { if (tried) stop(item, 'their answer did not hold'); continue; }

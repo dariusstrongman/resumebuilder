@@ -7,7 +7,7 @@ const el = (html) => { const box = document.createElement('template'); box.inner
 const esc = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const all = shape.pages.flatMap((page) => page.fields), page = () => shape.pages[at], text = (id) => model[id] === true ? 'Yes' : model[id] || '';
 // what the person gave when they signed up is already there
-for (const [id, value] of Object.entries({ personalInfomationFirstName: account.first, personalInfomationLastName: account.last, ...(account.email ? { personalInfomationEmail: account.email } : {}), personalInfomationMobileNumberError: '+1 202 555 0143' })) { model[id] = value; wrote[id] = value; }
+for (const [id, value] of Object.entries({ personalInfomationFirstName: account.first, personalInfomationLastName: account.last, ...(account.email ? { personalInfomationEmail: account.email } : {}), personalInfomationMobileNumberError: account.phone || '+1 202 555 0143' })) { model[id] = value; wrote[id] = value; }
 const label = (field) => `<label for="${field.id}">${esc(hostile.labels ? field.label + ' \u00a0' : field.label)}${field.required ? '<span>*</span>' : ''}</label>`;
 
 function react(field) {
@@ -15,6 +15,7 @@ function react(field) {
   const paint = () => { values.querySelector('.MDFSelectBox__single-value')?.remove(); if (model[field.id]) values.prepend(el(`<div class="MDFSelectBox__single-value">${esc(model[field.id])}</div>`)); };
   const show = () => { menu.replaceChildren(...field.options.filter((one) => one.toLowerCase().includes(input.value.toLowerCase())).map((one, i) => { const option = el(`<div id="react-select-${field.id}-option-${i}">${esc(one)}</div>`); option.addEventListener('click', () => { model[field.id] = one; input.value = ''; menu.replaceChildren(); paint(); if (/_country$/.test(field.id)) setTimeout(state, hostile.slow ? 1500 : 300); }); return option; })); };
   input.addEventListener('mousedown', show); input.addEventListener('input', show); paint();
+  input.addEventListener('blur', () => setTimeout(() => menu.replaceChildren(), 30));   // a real one closes when it is left
   return box;
 }
 const state = () => { const field = all.find((each) => each.kind === 'list'), old = document.getElementById(field.id); if (!old) return; model[field.id] = ''; old.closest('.state').replaceWith(list(field)); };
@@ -26,6 +27,7 @@ function list(field) {   // a plain box until the country is picked, then a list
   return box;
 }
 function control(field) {
+  if (/^(head|words)$/.test(field.kind)) return el(field.kind === 'head' ? `<h3>${esc(field.label)}</h3>` : `<p>${esc(field.label)}</p>`);   // the practice forms
   if (field.kind === 'react') return react(field);
   if (field.kind === 'list') return list(field);
   if (field.kind === 'sdfradio') { const box = el(`<div>${label(field)}<sdf-radio-group id="${field.id}" label="${esc(field.label)}" style="display:block">${field.options.map((one) => `<sdf-radio-button role="radio" aria-checked="false" label="${esc(one)}" value="${esc(one)}" style="display:inline-block">${esc(one)}</sdf-radio-button>`).join('')}</sdf-radio-group></div>`); for (const one of box.querySelectorAll('sdf-radio-button')) one.addEventListener('click', () => { for (const each of box.querySelectorAll('sdf-radio-button')) each.setAttribute('aria-checked', String(each === one)); model[field.id] = one.getAttribute('value'); }); return box; }
@@ -45,7 +47,7 @@ function draw() {
   if (page().step === 'resume') { const part = el(`<div><p>Upload resume</p><input type="file" name="file" accept=".pdf,.doc,.docx"><p id="uploaded">${esc(resume)}</p></div>`); part.querySelector('input').addEventListener('change', (event) => { const file = event.target.files[0].name; setTimeout(() => { resume = file; part.querySelector('#uploaded').textContent = file; if (!document.getElementById('checkbox_2')) part.append(el('<div><input id="checkbox_2" type="checkbox" name="candidateProfileRelevanceOptionDivId"><label for="checkbox_2">I want to opt out from having my resume reviewed by artificial intelligence as part of the application process.</label></div>')); }, hostile.slow ? 3000 : 500); }); main.insertBefore(part, main.lastElementChild); }
   main.querySelector('#submitApplication')?.addEventListener('click', () => { window.sent++; });
 }
-window.truth = () => ({ ...(page().step === 'resume' ? { resumeFile: resume, optOut: document.getElementById('checkbox_2')?.checked ? 'Yes' : '' } : {}), ...Object.fromEntries(page().fields.map((field) => [field.id, text(field.id)])) });
+window.truth = () => ({ ...(page().step === 'resume' ? { resumeFile: resume, optOut: document.getElementById('checkbox_2')?.checked ? 'Yes' : '' } : {}), ...Object.fromEntries(page().fields.filter((field) => !/^(head|words)$/.test(field.kind)).map((field) => [field.id, text(field.id)])) });
 window.needed = () => page().fields.filter((field) => field.required && !text(field.id) && field.kind !== 'readonly').map((field) => ({ id: field.id, label: field.label }));
 window.groups = () => []; window.finish = () => {}; window.pageName = () => page().step;
 window.go = () => { if (at === shape.pages.length - 1) return false; at++; draw(); return true; };

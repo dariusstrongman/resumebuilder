@@ -20,5 +20,9 @@ export function siteOf(link) {
 export function sameJob(link, site) {
   try { const url = new URL(link); return url.hostname === site.host && !!site.key && SITES.find((each) => each.id === site.id)?.key(url) === site.key; } catch (_) { return false; }
 }
+// a page of the very same application that no longer names the job, such as a receipt. Only under the address of its form, and only where the system's file says so
+export function insideJob(link, site) {
+  try { const url = new URL(link), form = new URL(site.form), its = SITES.find((each) => each.id === site.id); return url.origin === form.origin && !its.key(url) && !!its.inside?.(url) && url.pathname.startsWith(form.pathname.replace(/\/$/, '') + '/'); } catch (_) { return false; }
+}
 // the company's own address on systems that give each company one
 export const placeOf = (site) => SITES.find((each) => each.id === site.id)?.origins.some((origin) => origin.includes('*.')) ? site.host : '';

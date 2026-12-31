@@ -1,4 +1,4 @@
-import { sameJob, siteOf } from './sites.js';
+import { insideJob, sameJob, siteOf } from './sites.js';
 
 // What one application may do, step by step, and how it can end. Plain decisions without Chrome in them: auto-worker.js (the extension) and
 // apply-runner/ (our servers) both ask here, so a job ends the same way in both. Whoever asks writes the answer to disk before anything happens.
@@ -91,7 +91,7 @@ export function ending(job, message, link) {
     return /^(needs|failed)$/.test(message.end) ? { step: message.end, code, more, note } : { note };
   }
   if (message.end === 'sent' || message.end === 'held') {
-    if (!message.proof || !sameJob(link, job.site) && !message.sameForm) return null;   // the receipt of another job
+    if (!message.proof || !sameJob(link, job.site) && !insideJob(link, job.site) && !message.sameForm) return null;   // the receipt of another job
     // nobody has seen this system's real receipt yet: what it says is kept, but it does not count as proof
     if (message.end === 'sent' && job.site.receipt === 'guess') return { step: 'unconfirmed', code: 'unseen', more: proved };
     return { step: message.end, code: message.end === 'held' ? 'employer' : '', more: { ...more, ...proved } };

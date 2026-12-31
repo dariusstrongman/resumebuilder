@@ -123,7 +123,7 @@
     const over = !block && OVER[site.ended?.() || site.where?.() || (site.closed?.() ? 'closed' : '')];
     if (block) { if (shown !== block) show(BLOCK[block], make('p', { textContent: 'We never see or fill in passwords or codes. When the form shows, we go on.' })); }
     else if (over) { if (shown !== over) show(over, make('p', { textContent: name })); if (site.ended?.()) return; }
-    else if (i > 40 && !site.step) break;
+    else if (i > 40 && (!site.step || site.onePage)) break;
     else if (i > 40) i = 0;
     const next = !block && site.link?.();   // this is the job's page, and its form has an address of its own
     if (next && await say('apply.follow', { url: next })) return;
@@ -168,6 +168,6 @@
     if (!event.isTrusted) return;
     const send = site.submit?.(form), next = site.next?.(form);
     if (next?.contains(event.target) || send?.contains(event.target)) applyFill.look().then((lost) => { if (lost.length && !busy) list(); });
-    if (send && !form.contains(send) && send.contains(event.target)) pressed(event);
+    if (send?.contains(event.target) && !(form.contains(send) && send.matches('button[type="submit"],input[type="submit"],#btn-submit'))) pressed(event);   // also a link (JazzHR) or an element of the page's own (UKG)
   }, true);
 })();
