@@ -35,7 +35,7 @@
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '1230g', 'apply.js': '1230all', 'better-wording.js': '1230b', 'apply.css': '1230all', 'apply-setup.js': '1230e', 'apply-setup.css': '1230c', '/extension/src-apply/apply/questions-data.js': '1230s', '/extension/src-apply/apply/person.js': '1230s',
+      'apply-calls.js': '1230all', 'apply.js': '1230all', 'better-wording.js': '1230b', 'apply.css': '1230all', 'apply-setup.js': '1230e', 'apply-setup.css': '1230c', '/extension/src-apply/apply/questions-data.js': '1230s', '/extension/src-apply/apply/person.js': '1230s',
       'job-feed.js': '1230all', 'job-feed.css': '1230all', 'autopilot-early.js': '1230all', 'autopilot-page.js': '1230all', 'autopilot-page.css': '1230all', 'account-api.js': '1228b', 'sell-facts.js': '20261230b'
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     window.ATSFile = function (n) { return (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
@@ -1465,15 +1465,16 @@
     // Chosen accounts first, like Jobs for you: without the mark apply nothing is loaded and nothing is asked. The apply server reads the same mark itself.
     var jobFeed = null, autoRow = null;
     function rowInPlace() { var v = document.getElementById('feedView'), b = v.querySelector('.jf-body'); if (autoRow) (b || v).before(autoRow); }      // the line about Autopilot stands under the title of Jobs, so the title is in the band like on every tab
-    function autoTab(on) { var r = document.documentElement; if (!on && window.ATSAutopilotEarly) ATSAutopilotEarly.off(); try { if (!on) localStorage.removeItem('atsAutopilot'); else if ((localStorage.getItem('atsAutopilot') || '').split('|')[0] !== user.id) localStorage.setItem('atsAutopilot', user.id); } catch (e) {} r.toggleAttribute('data-auto', on); if (!on && window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }
+    function autoTab(on) { var r = document.documentElement; if (!on && window.ATSAutopilotEarly) ATSAutopilotEarly.off(); try { if (!on) localStorage.removeItem('atsAutopilot'); else if ((localStorage.getItem('atsAutopilot') || '').split('|')[0] !== user.id) localStorage.setItem('atsAutopilot', user.id); } catch (e) {} r.toggleAttribute('data-auto', on); if (!on && autoRow) { autoRow.remove(); autoRow = null; } if (!on && window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }
     function autoFailed() { if (window.ATSAutopilotEarly) ATSAutopilotEarly.failed(); else if (window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }      // no answer is not a no: a member who had Autopilot at the last visit keeps the tab, and it says so
+    if (applyOn && document.documentElement.hasAttribute('data-auto')) { autoRow = document.createElement('div'); autoRow.className = 'au-row g-card is-wait'; rowInPlace(); }      // they had it at the last visit: its place is kept, so the list under it does not move when the words come
     if (!applyOn) autoTab(false);
     if (applyOn) (async function() {
         function part(tag, at) { return new Promise(function(yes, no) { var x = document.createElement(tag); if (tag === 'link') { x.rel = 'stylesheet'; x.href = at; } else x.src = at; x.onload = yes; x.onerror = no; document.head.append(x); }); }
         try {
             await when(['feed', 'jobs', 'job', 'autopilot', 'settings'], true);      // Settings leads into both ("Change my search"): late code would redraw over its form. true: also with data saver on, or nobody hears that a job needs them
             await Promise.all([part('script', ATSFile('apply-calls.js')), part('script', ATSFile('apply.js')), part('script', ATSFile('better-wording.js')).catch(function() {}), part('link', ATSFile('apply.css')), document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]') ? null : part('link', ATSFile('job-feed.css'))]);
-            var calls = ATSApplyCalls.make({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
+            var calls = ATSApplyCalls.make({ base: window.ATS_APPLY, who: user.id, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
             var on = await calls.status(); if (!on || !on.on || on.autopilot !== true) autoTab(false); if (!on || !on.on) return jobsPage.live(null);
             // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.
             window.ATSApplySetup = { open: async function(x) {
@@ -1491,7 +1492,7 @@
             applying.look().then(function() { jobsPage.live(applying); });
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
             if (on.autopilot === true) Promise.all([part('script', ATSFile('autopilot-page.js')), document.querySelector('link[rel="stylesheet"][href*="autopilot-page.css"]') ? null : part('link', ATSFile('autopilot-page.css'))]).then(function() {
-                var row = autoRow = document.createElement('div'); row.hidden = true; rowInPlace();
+                var row = autoRow; if (!row) { row = autoRow = document.createElement('div'); row.hidden = true; } rowInPlace();
                 autoTab(true); ATSAutopilotPage.mount({ calls: calls, row: row, line: document.getElementById('appsSay'), me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
                     applied: function() { return jobStore.jobs().filter(function(j) { return j.stage !== 'saved'; }).slice(0, 1000).map(function(j) { return { url: j.url || '', company: j.company, title: j.title }; }); },
