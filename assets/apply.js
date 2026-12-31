@@ -163,7 +163,7 @@
     var undoing = null;      // the same job pressed again right after Undo waits until it is really out
     function undo(p) { var u = undoing = takeOut(p).then(function () { if (undoing === u) undoing = null; }); return u; }
     async function takeOut(p) {
-      var x = card(p.id), r = {}; delete mines[p.id]; busy[p.id] = 'out'; paint();
+      var x = card(p.id), r = {}; delete mines[p.id]; if (!x) atOnce(p); busy[p.id] = 'out'; paint();
       try { if (x) { var a = await o.calls.stopOne(p.id); if (!a.ok && a.reason !== 'closed') throw new Error('server'); r = await o.calls.remove(p.id); } jobs = jobs.filter(function (z) { return z.id !== p.id; }); if (p.job.fresh && !r.sent) await Promise.resolve(o.store.drop(p.id)).catch(function () {}); delete busy[p.id]; paint(); o.say(p.handed && p.consent && !x ? 'Taken out.' : outSay(r, x)); }
       catch (e) { delete busy[p.id]; paint(); look(); o.say('Undo did not reach our server. Stop it in the list.', [['Open the list', function () { go('#jobs'); }]], true); }
     }
@@ -211,6 +211,7 @@
       } catch (e) { if (!mines[p.id]) sweepOut(p.id); fell(p, e); } paint(); soon();
     }
     // Taken out while it was on its way to our server, and nobody knows if it got there: it is taken out there too, for as long as it takes. It may hold a consent, and then it would go out by itself
+    function atOnce(p) { if (p && p.handed) o.calls.remove(p.id).catch(function () {}); }      // our server may have it already, and this page may be closed before it says so
     async function sweepOut(id) {
       if (dropped[id]) return; dropped[id] = 1; jobs = jobs.filter(function (x) { return x.id !== id; });
       for (var i = 0; i < 60 && dropped[id] && !mines[id]; i++) { try { var r = await o.calls.remove(id); delete dropped[id]; if (r.sent) o.say(outSay(r), null, true); return look(); } catch (e) {} await new Promise(function (ok) { setTimeout(ok, Math.min(20000, 1000 * (i + 1))); }); }
@@ -221,7 +222,7 @@
     function facts() { return Object.assign({}, me && me.facts); }      // nothing is chosen for them: a private question without a choice stays empty
     function about(text) { var w = o.who(), g = fromResume(text), same = flat([w.name, w.email, g.email].join(' ')).replace(/[^\p{L}]+/gu, ' '), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (g.lastName && ![g.firstName].concat(g.lastName.split(' ')).some(function (z) { z = z.toLowerCase().replace(/[^\p{L}]/gu, ''); return z.length > 2 && same.indexOf(z) >= 0; })) { delete g.firstName; delete g.lastName; } parts = named(parts.join(' ')); if (parts && !g.lastName) { g.firstName = parts[0]; g.lastName = parts[1]; } g.email = g.email || w.email || ''; return g; }
     async function stop(b, one) {
-      var home = !one; b.disabled = true; b.textContent = 'Stopping'; var id = one || now, was = card(id), late = !!was && state(was) === 'sending' && !inLine(was), y_; delete mines[id];
+      var home = !one; b.disabled = true; b.textContent = 'Stopping'; var id = one || now, was = card(id), late = !!was && state(was) === 'sending' && !inLine(was), y_, p_ = mines[id]; delete mines[id]; if (!was) atOnce(p_);
       try { var a = was ? await o.calls.stopOne(id) : { ok: true }; if (!a.ok && a.reason !== 'closed') throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'checking', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say(home ? 'Stop came after Send. This page shows how it ended.' : 'Stop came after Send. The list shows how it ends.'); else if (!y_ || stopped(y_)) { delete busy[id]; o.say(!was && !y_ && allow ? 'Stopped.' : 'Stopped. ' + stopWords(y_)); if (!y_ && home) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
       catch (e) { b.disabled = false; b.textContent = 'Stop'; o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
@@ -287,7 +288,7 @@
       set(topDay, !day ? '' : day.used >= day.limit ? full() : (day.limit - day.used) + ' of ' + n(day.limit, 'application') + ' left today.', !!day); if (!topStop.disabled) set(topStop, 'Stop all ' + run_.length, run_.length > 1); set(topNote, 'You can close this page, we go on. ' + (openOnes().some(function (x) { return x.consent; }) ? 'Only jobs you agreed to are sent without you.' : 'Nothing is sent before you press Send.'), moving()); set(topTrouble, trouble, !!trouble);
     }
     async function stopAll(b) {
-      b.disabled = true; b.textContent = 'Stopping'; mines = {}; try { var a = await o.calls.stop(); b.disabled = false; if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); o.say('All stopped. Anything you already sent shows how it ended.'); } catch (e) { b.disabled = false; top_(); o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
+      b.disabled = true; b.textContent = 'Stopping'; locals().forEach(atOnce); mines = {}; try { var a = await o.calls.stop(); b.disabled = false; if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); o.say('All stopped. Anything you already sent shows how it ended.'); } catch (e) { b.disabled = false; top_(); o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
     function slot(node, j) { if (!takes(j.url)) return; var z = { node: node, j: j, use: '' }; slots.push(z); fillSlot(z); }
     function fillSlot(z) {
@@ -388,7 +389,7 @@
         var going = s === 'sending', held = going && x && inLine(x), put_ = !!x && later(x); words(put_ ? 'Kept for ' + (dayOf(x.from) === 'tomorrow' ? 'tomorrow' : 'later') : held ? 'In line to send to ' + co : going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
         add(c, h, facts, put_ ? null : steps(going && x.step !== 'submit' ? 'attach' : (x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', put_ ? waitsFor(x) + '. You can close this page. ' + (going ? 'Stop works until it is sent.' : x.consent ? 'We send it when it is ready, as you agreed.' : 'Nothing is sent before you press Send.') : held ? waitsFor(x) + '. It goes out by itself, you can close this page. Stop works until it is sent.' : going ? 'This takes up to a minute.' : (waitsFor(x || {}) ? waitsFor(x) + '. ' : 'This takes about a minute. ') + 'You can go on and add other jobs, or close this page. ' + (x && x.consent ? 'We send it when it is ready, as you agreed. You can stop it until then.' : 'Nothing is sent before you press Send.')), acts); if (!going && x && x.consent) acts.append(button('jf-plain', 'Ask me before you send it', function (b) { askFirst(b, x); }));
       } else if (s === 'refused') {
-        words(p.full ? 'That is all for today' : p.unsure ? 'We are not sure it started' : 'It did not start'); add(c, h, facts, el('p', '', p.why), add(acts, p.full ? button('submit-btn', 'Keep it for tomorrow', function () { keepIt(p); }) : button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Take it out', function () { var sure = !p.unsure; delete mines[p.id]; if (!sure) sweepOut(p.id); paint(); leave(); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
+        words(p.full ? 'That is all for today' : p.unsure ? 'We are not sure it started' : 'It did not start'); add(c, h, facts, el('p', '', p.why), add(acts, p.full ? button('submit-btn', 'Keep it for tomorrow', function () { keepIt(p); }) : button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Take it out', function () { var sure = !p.unsure; delete mines[p.id]; if (sure) atOnce(p); if (!sure) sweepOut(p.id); paint(); leave(); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
       } else if (s === 'check') foot = check(x, c, h, note);
       else if (s === 'sent') {
         words('Sent to ' + co); var said = el('div', 'ap-copy'), see = button('jf-second', 'See what was sent', async function (b) { b.disabled = true; b.textContent = 'Opening'; try { var got = copies[x.id] = copies[x.id] || await o.calls.copy(x.id); if (!said.firstChild) add(said, x.resume && el('p', '', 'Resume: ' + x.resume), table(sentRows(got)), emptyOf(got).length && el('h2', 'ap-left', 'Left empty'), emptyOf(got).length && table(emptyOf(got).map(function (q) { return [q, '']; }))); b.remove(); } catch (e) { b.disabled = false; b.textContent = 'See what was sent'; o.say('It did not open. Try again.', null, true); } });
