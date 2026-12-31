@@ -34,17 +34,32 @@ $$;
 create or replace function public.job_feed_name(p text) returns text language sql immutable set search_path = public as $$
   select trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(lower(normalize(translate(coalesce(p, ''), '™℠®', ''), NFKD)), '\\.(com|net|org|io|ai)\\M', ' \\1', 'g'), '[\\u0300-\\u036f''’.]', '', 'g'), '[][()|/,:;–—]| - ', ' ; ', 'g'), '[^a-z0-9;]+', ' ', 'g'), '\\mand\\M', ' ', 'g'), ' +', ' ', 'g'))
 $$;
--- The search with the rules a person gave Autopilot. Every doubt leaves a job out: a rule that asks for something the posting does not say (its date, its pay), an address or a company and title that were applied to before, in any place.
+-- "acme home stores" -> acme, acme home, acme home stores: so that names are met by looking up, not by comparing each with each
+create or replace function public.job_feed_starts(p text) returns setof text language sql immutable rows 5 set search_path = public as $$
+  select array_to_string(w[1:i], ' ') from (select string_to_array(p, ' ') as w) x, generate_series(1, least(12, array_length(w, 1))) i where p <> ''
+$$;
+-- The search with the rules a person gave Autopilot. Every doubt leaves a job out: a rule that asks for something the posting does not say (its date, its pay); a job applied to before, by
+-- address (what only one of the two has after its "?" says nothing: "?ref=linkedin" is no other job) or by title and company in any place, one name being the start of the other.
 create or replace function public.job_feed_fit_ruled(p_user uuid, p jsonb, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean) language sql stable set search_path = public as $$
-  with l as materialized (select distinct job_feed_link(lower(x)) as link from jsonb_array_elements_text(p->'links') x),
-    -- what stands after the "?" counts only when both addresses have it: "?ref=linkedin" is no other job
-    u as materialized (select link from l where link is not null union select split_part(split_part(link, '#', 1), '?', 1) from l where link is not null),
-    d as materialized (select distinct x->>'firm' as firm, nullif(x->>'name', '') as name, job_feed_plain(x->>'title') as title from jsonb_array_elements(p->'pairs') x)
-  select f.id, f.posted, f.step, f.remote from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id where (not (p->>'exact')::boolean or f.step = 1)
-    and (jsonb_typeof(p->'systems') <> 'array' or p->'systems' ? j.system) and (p->>'days' is null or j.posted >= current_date - (p->>'days')::int)
-    and (not (p->>'pay')::boolean or (coalesce(j.pay_max, j.pay_min) is not null and j.pay_unit is not null)) and (p->>'names' is null or job_feed_name(j.company) !~ (p->>'names'))
-    and not exists (select 1 from (values (job_feed_link(lower(j.url))), (job_feed_link(lower(j.apply_url)))) a(link) where a.link in (select link from u) or split_part(split_part(a.link, '#', 1), '?', 1) in (select link from l))
-    and not exists (select 1 from d, lateral (select replace(job_feed_name(j.company), '; ', '') as name) n where d.title = job_feed_plain(j.title) and (d.firm = j.firm or n.name = d.name or n.name like d.name || ' %' or (n.name <> '' and d.name like n.name || ' %')))
+  -- web addresses, ours and the person's, in small letters and without the page one lands on after sending; then in parts: up to the "?", and each thing after it. Written out here: a function
+  -- that calls job_feed_link is planned again for every address, 2 ms each
+  with w as materialized (select null::bigint as id, lower(x) as u from jsonb_array_elements_text(p->'links') x),
+    f as materialized (select f.id, f.posted, f.step, f.remote, j.company, j.firm, j.title, j.url, j.apply_url from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id where (not (p->>'exact')::boolean or f.step = 1)
+      and (jsonb_typeof(p->'systems') <> 'array' or p->'systems' ? j.system) and (p->>'days' is null or j.posted >= current_date - (p->>'days')::int)
+      and (not (p->>'pay')::boolean or (coalesce(j.pay_max, j.pay_min) is not null and j.pay_unit is not null)) and (p->>'names' is null or job_feed_name(j.company) !~ (p->>'names'))),
+    v as materialized (select id, u from w union all select f.id, lower(v.u) from f, lateral (values (f.url), (f.apply_url)) v(u) where v.u is not null and exists (select 1 from w)),
+    k as materialized (select id, job_feed_link(case when u ~ '/(confirm|thank|success|submit)' then regexp_replace(u, '(/(apply|application))?/(confirmation|confirm|thanks|thank[-_]?you|success|submitted)/*(?=[?#]|$)', '') else u end) as k from v),
+    a as materialized (select id, split_part(split_part(k, '#', 1), '?', 1) as base, array_remove(string_to_array(split_part(split_part(k, '#', 1), '?', 2), '&'), '') || case when k like '%#%' then array['#' || split_part(k, '#', 2)] else '{}'::text[] end as rest from k where k is not null),
+    l as materialized (select distinct base, rest from a where id is null),
+    d as materialized (select distinct x->>'firm' as firm, coalesce(x->>'name', '') as name, job_feed_plain(x->>'title') as title from jsonb_array_elements(p->'pairs') x),
+    c as materialized (select id, firm, company, job_feed_plain(f.title) as title from f where exists (select 1 from d)),
+    n as materialized (select company, firm, title, replace(job_feed_name(company), '; ', '') as name from (select distinct company, firm, title from c where title in (select title from d)) x),
+    s as materialized (select company, title, b from n, job_feed_starts(n.name) b),
+    -- whole lists looked up in whole lists, never one row at a time: 5,000 applications against 20,000 jobs would take 20 seconds
+    same as materialized (select company, title from n where (title, firm) in (select title, firm from d) or (title, name) in (select title, b from d, job_feed_starts(d.name) b)
+      union all select company, title from s where (title, b) in (select title, name from d)),
+    gone as materialized (select id from a where id is not null and base in (select base from l) and exists (select 1 from l where l.base = a.base and (a.rest <@ l.rest or l.rest = '{}')) union all select id from c where (title, company) in (select title, company from same))
+  select f.id, f.posted, f.step, f.remote from f where f.id not in (select g.id from gone g)
 $$;
 create or replace function public.job_feed_pool_ruled(p_user uuid, p_max int, p jsonb, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
   with a as materialized (select * from job_feed_fit_ruled(p_user, p, p_not)),
