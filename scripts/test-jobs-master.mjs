@@ -40,15 +40,16 @@ await part('used up', { apply: true, feed: HELP, inject: PLAN }, async (t) => {
 });
 
 await part('list', { many: 102 }, async (t) => {
-  const line = () => t.text('.jf-line'), total = +(await t.text('.jf-head h1')).split(' ')[0], S = "document.querySelector('.jf-roll')";
+  const line = async () => (await t.text('.jf-line')).trim(), total = +(await t.text('.jf-head h1')).split(' ')[0], S = "document.querySelector('.jf-roll')";
   if (phone) { same('a phone: no line, the page itself scrolls', [await t.seen('.jf-line'), await t.js(`getComputedStyle(${S}).overflowY`)], [false, 'visible']); return; }
   const real = () => t.js(`(() => { const l = ${S}, r = l.getBoundingClientRect(), a = [...l.querySelectorAll('.jf-job')], v = a.map((e, i) => [i + 1, e.getBoundingClientRect()]).filter(([, x]) => x.top + x.height * .45 >= r.top && x.top + x.height * .8 <= r.bottom).map((x) => x[0]); return [v[0], v[v.length - 1], a.length]; })()`);
   ok('all of them are counted, not only the 30 that are here', total > 60, total); const one = await line(), [a, z, n30] = await real(); same('the first line', [one, n30], [`${a} to ${z} of ${total} jobs`, 30]); ok('three short lines: every row with a short title is equally tall', await t.js(`(() => { const h = [...document.querySelectorAll('.jf-job')].filter((r) => r.querySelector('b').offsetHeight < 24 && !r.querySelector('.jf-when > :not(.jf-sr)') && !r.querySelector('.jf-mine')).map((r) => Math.round(r.offsetHeight)); return h.length > 5 && Math.max(...h) - Math.min(...h) <= 1 && h[0] < 84; })()`));
   same('the page stands still, the list scrolls', await t.js(`[document.querySelector('.jf-list').getBoundingClientRect().bottom <= innerHeight, document.querySelector('.jf-one').getBoundingClientRect().bottom <= innerHeight, getComputedStyle(${S}).overflowY]`), [true, true, 'auto']);
   await t.click('.jf-line'); await pause(900); const [a2, z2] = await real(), two = await line(); ok('a press goes one screen down', a2 > a + 2 && a2 <= z + 1 && two === `${a2} to ${z2} of ${total} jobs`, [one, two, a2, z2]);
+  await t.js('scrollTo(0, 0)');      // the test browser itself scrolls the page to what it presses, now that the foot stands under the window
   for (let i = 0; i < 40 && !(await t.js("document.querySelector('.jf-line').classList.contains('is-end')")); i++) { await t.js(`${S}.scrollTop = 1e6`); await pause(150); }
   same('the next ones came on the way, nobody pressed for them', [(await real())[2], await t.seen('.jf-more')], [total, false]); ok('at the end it says so', (await line()).endsWith(`to ${total} of ${total} jobs`), await line()); same('no job twice', await t.js("(() => { const i = [...document.querySelectorAll('.jf-job')].map((x) => x.dataset.id); return i.length - new Set(i).size; })()"), 0);
-  await t.click('.jf-line'); await pause(400); ok('and back to the top', (await line()).startsWith('1 to '), await line()); same('scrolling the list never moved the page', await t.js('scrollY'), 0);
+  same('scrolling the list never moved the page', await t.js('scrollY'), 0); await t.click('.jf-line'); await pause(400); ok('and back to the top', (await line()).startsWith('1 to '), await line());
 });
 await part('list all seen', { feed: async (b, ask) => { const a = await ask(b); if (b.action === 'list') { a.body.jobs = a.body.jobs.slice(0, 3); a.body.more = 0; a.body.total = 3; } return a; } }, async (t) => { same('all of them can be seen: no line', [await t.js("document.querySelectorAll('.jf-job').length"), await t.seen('.jf-line')], [3, false]); });
 
