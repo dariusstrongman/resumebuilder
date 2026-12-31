@@ -229,6 +229,8 @@ async function run(name) {
           await wait(2500); const all = Math.round(P.net.log.reduce((n, x) => n + x.bytes, 0) / 1024); add(page, 'bytes of the whole visit, 3 s after (KB)', all, 520, all <= 520);
           const other = atReady.map((x) => x.path).filter((p) => OWN.some(([re, tabs]) => re.test(p) && !tabs.includes(tab)));
           add(page, 'files for other tabs asked before this one is up', other.length, 0, !other.length, other);
+          const files = P.net.log.map((x) => x.path).filter((p) => !p.startsWith('/__')), twice = files.filter((p, i) => files.indexOf(p) !== i);
+          add(page, 'files asked for twice', twice.length, 0, !twice.length, twice);
           if (C.canLong) { const tbt = Math.round(C.long.reduce((n, [, d]) => n + Math.max(0, d - 50), 0)); add(page, 'main thread blocked while loading (ms)', tbt, LIMIT.tbt, tbt <= LIMIT.tbt, C.long.map(([s, d]) => `${Math.round(d)}ms at ${Math.round(s)}`)); }
           else add(page, 'main thread blocked while loading (ms)', 'no measure here', LIMIT.tbt, null);
         }
