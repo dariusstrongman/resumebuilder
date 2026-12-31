@@ -371,7 +371,7 @@
       // an answer that was on its way when the person pressed something is old by then: it is thrown away (turn)
       if (!calm) answers_.first = answers_();      // both are asked at the same time
       try {
-        if (!calm && !(log && own) && stage !== 'home') waitFor();      // never an empty page while we ask
+        if (!calm && !(log && own) && !view.querySelector('.ck,.au-home')) waitFor();      // never an empty page while we ask, and the job that was just finished stays until the list with it is here
         if (!calm && !log && ahead.on) await ahead.on;
         if (mine !== turn || at !== 'home') return;
         if (!log || calm) { var got = await record(calm); if (mine !== turn || at !== 'home') return; got(); }
@@ -387,7 +387,7 @@
     }
     // once the page is quiet: what this tab shows is read before it is pressed, so the first visit has it at once. Shown, it is asked again like any other visit
     function ahead() {
-      if (ahead.on || at || !st || st.state === 'new' || log) return; 
+      if (ahead.on || at || !st || st.state === 'new' || log) return;
       ahead.on = Promise.all([record().then(function (put_) { if (!log) put_(); }), answers_(), needs()]).catch(function () {}).then(function () { ahead.on = null; });
     }
     function later() { clearTimeout(timer); if (at === 'home' && st && st.state !== 'new' && stage === 'home') timer = setTimeout(function () { if (document.hidden) return; running(true); }, run ? 2500 : 20000); }
@@ -518,10 +518,8 @@
       o.say(j.title + ' is off the list.', [['Undo', function () { clearTimeout(gone[j.id]); delete gone[j.id]; if (at === 'home') paint(); }]]); if (then) then(); else paint();
     }
     function id_() { return decodeURIComponent(at.slice(3)); }
-    // this one is dealt with: it goes off the list that is kept, and the list is asked again as soon as it shows (seen)
-    function dealt() { var id = id_(), no = function (x) { return x.id !== id; }; [log, older].forEach(function (l) { if (l) ['sent', 'yours', 'skipped'].forEach(function (k) { l[k] = list(l[k]).filter(no); }); }); seen = 0; }
-    function leave(words) { all = []; dealt(); held = false; came = 0; if (board) root.history.back(); else root.location.replace('#autopilot'); if (words) o.say(words); }
-    function onward(words) { var i = all.indexOf(id_()), next_ = i >= 0 ? all.slice(i + 1).filter(function (x) { return !gone[x]; })[0] : ''; held = false; if (!next_) return leave(words); dealt(); root.location.replace('#autopilot/do/' + encodeURIComponent(next_)); if (words) o.say(words); }
+    function leave(words) { all = []; log = null; older = null; held = false; came = 0; if (board) root.history.back(); else root.location.replace('#autopilot'); if (words) o.say(words); }
+    function onward(words) { var i = all.indexOf(id_()), next_ = i >= 0 ? all.slice(i + 1).filter(function (x) { return !gone[x]; })[0] : ''; held = false; log = null; if (!next_) return leave(words); root.location.replace('#autopilot/do/' + encodeURIComponent(next_)); if (words) o.say(words); }
     async function task(words) {
       var mine = ++turn, was = at, id = id_(); job = null; held = false; count = null; frame('One moment', [el('p', 'ck__empty', 'We are getting it ready.')]);
       var had = list(log && log.sent).concat(list(log && log.yours).filter(function (j) { return j.reason === 'unsure'; })).filter(function (j) { return j.id === id; })[0]; if (had) { job = { id: id, title: had.title, company: had.company, state: had.reason === 'unsure' ? 'not confirmed' : had.state, proof: had.proof, line: had }; return over(); }

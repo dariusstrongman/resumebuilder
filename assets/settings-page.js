@@ -44,6 +44,7 @@
   root.addEventListener('hashchange', function() { if (PARTS[location.hash.slice(1)]) openPart(); });
   function missing(n) { var a = document.getElementById('toAnswers'), em = a.querySelector('em'); if (!n) { if (em) em.remove(); a.removeAttribute('aria-label'); return; } if (!em) a.append(em = document.createElement('em')); em.textContent = n; a.setAttribute('aria-label', 'My answers, ' + n + ' missing'); }
   document.addEventListener('atshack:answers', function(e) { missing(e.detail.missing); });
+  document.addEventListener('atshack:can', function() { if (root.ATSDash) missing(ATSDash.missing()); });      // counted somewhere else (the menu under the picture, Autopilot): the same number here
   if (root.ATSDashTabs && ATSDashTabs.kept) missing(ATSDashTabs.kept('missing'));      // the number of the last visit stands there from the start, so the menu does not move when it is counted again
   // The saved search, one line for each thing it asks for. Only what our job server knows stands here.
   document.addEventListener('atshack:search', function(e) {
