@@ -32,20 +32,20 @@ In `lane-5/`, master on the left, real page on the right: `1440-`, `1024-` and `
 12. Buttons 44 px instead of 40, no gradients, plus and minus grey at the end: shared look (lanes 1 and 3). On a phone two lines of text have a fixed height, so Pause moves nothing.
 
 ## Tests
-Chromium, invented people, local servers. After the last join with `dash-build-1231`, `cloud/build-1-1231` and `cloud/build-3-1231`; only `test-premium` and `test-applications-page` ran one join earlier.
+Chromium, invented people, local servers. After the last join with `dash-build-1231`, `cloud/build-1-1231` and `cloud/build-3-1231`; `test-applications-page`, `test-apply-page` and the 1024 runs are from one join earlier.
 
 | Test | 1440 | 1024 | 390 |
 |---|---|---|---|
 | `test-autopilot-page` | 195 | 195 | 195 |
 | `test-autopilot-look` | 149 | 149 | 149 |
 | `test-dash-joined` | 99 | 99 | 99 |
-| `test-premium` | 60 of 60 | | 50 of 51 |
+| `test-premium` | 60 | | 57 |
 | `test-applications-page` | 376 | | |
 | `test-apply-page` | 251 | | |
 
 - From the master: `au` is in the parts `numbers`, `jobs`, `changing`, `one tap`, `without Pro`; `lo` in `sixty` and `pages`; `sm` in `frames` (no frame over 34 ms) and `calm`; the menu half of `mo` in `live`.
 - Both tests were rewritten for one page. Every check was carried over; where the place is gone (step 1 of 3, a Back button) the same thing is checked where it stands now. On and paused are read from the switch. Counts read "can send" as in the master, before "can try about".
-- **The one failure is not from here:** `test-premium`, part `calm`, 390: it taps a tab while a job is open, and the tabs are hidden then. It fails the same on `cloud/build-1-1231`.
+- `test-premium`, part `calm`, 390 failed in an earlier state of lane 1 (it tapped a tab while a job was open). Lane 1 fixed the test; it passes here now.
 - **Not run: WebKit.** It is not installed on this machine.
 
 ## For other lanes
