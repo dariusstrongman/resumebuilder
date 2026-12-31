@@ -308,16 +308,12 @@
       b.disabled = true; b.textContent = 'Loading'; store.reload().catch(function () { store.failed = true; }).then(function () { b.disabled = false; b.textContent = 'Try again'; draw(); warm(); });
     });
 
-    // ================================================================ the last resume
+    // ================================================================ a saved resume and its job (the Resumes page asks for this, assets/saved-resumes.js)
     function linkedJob(id) { return store.jobs().filter(function (j) { return j.resumeId === id; })[0]; }
-    function drawLast() {
-      var r = o.lastResume(), part = $('lastPart'), second = $('lastSecond'); part.hidden = !r; if (!r) return;
-      var n = o.nameOf(r), j = o.open && !store.failed ? linkedJob(r.id) : null, can = o.open && !store.failed && !o.trouble && !n.derived;      // a resume for no job in particular is not a job
-      $('lastTitle').textContent = n.main; $('lastTitle').classList.toggle('name-wait', !!n.pending); $('lastSub').textContent = [n.sub, 'Saved ' + o.fmtDate(r.created_at), o.hasLetter(r.id) ? 'With cover letter' : ''].filter(Boolean).join('\u00a0\u00b7 '); $('lastCost').textContent = o.cost();
-      second.textContent = j ? 'Open the job' : can ? 'Save it as a job' : 'Open it';
-      second.onclick = function () { if (j) location.hash = hash(j.id); else if (can) hold(second, function () { return fromResume(r); }); else o.show(r.id); };
+    function second(r) {
+      if (!o.open || store.failed) return null; var j = linkedJob(r.id); if (j) return { words: 'Open the job', run: function () { location.hash = hash(j.id); } };
+      return o.trouble || o.nameOf(r).derived ? null : { words: 'Save it as a job', run: function (b) { hold(b, function () { return fromResume(r); }); } };      // a resume for no job in particular is not a job
     }
-    $('lastTailor').addEventListener('click', function () { var b = this; hold(b, function () { return o.tailor({ resume: o.lastResume().id }); }); });
     async function fromResume(r) {
       if (linkedJob(r.id)) return;
       var n = o.nameOf(r), id = store.newId(), title = ATSSavedResumes.storedRole(r.target_role) || n.main || '';
@@ -337,7 +333,7 @@
     }
     $('emptyFind').addEventListener('click', function () { if (document.documentElement.hasAttribute('data-feed')) { location.hash = '#feed'; return; } wantFind = true; load('/assets/find-jobs.js').then(function () { drawFind(); var i = $('findHost').querySelector('input'); $('findPart').scrollIntoView({ block: 'center', behavior: 'instant' }); if (i) i.focus({ preventScroll: true }); }, function () { o.say('That did not load. Check your connection and try again.'); }); });
     function draw() {
-      drawList(); o.steps.draw(); drawPanel(); drawLast(); drawFind();
+      drawList(); o.steps.draw(); drawPanel(); drawFind();
       $('proLine').hidden = o.open || !!o.trouble;
       $('jobsEmpty').hidden = !(o.open && !o.trouble && !store.failed && !waiting && listPart.hidden);
     }
@@ -469,7 +465,7 @@
 
     store.onChange(function () { draw(); refreshJob(); if (!matchOn && store.jobs().some(function (j) { return j.posting.trim().length >= 100; })) need(MATCH).then(function () { matchOn = true; drawPanel(); }, function () {}); });
     draw();
-    return { draw: draw, live: live, route: function () { route(); routePanel(); }, changed: function (rid) { delete pdfs[rid]; delete askedFor[rid]; draw(); refreshJob(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !kept.past && !query && !openId && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); refreshJob(); } };
+    return { draw: draw, second: second, live: live, route: function () { route(); routePanel(); }, changed: function (rid) { delete pdfs[rid]; delete askedFor[rid]; draw(); refreshJob(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !kept.past && !query && !openId && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); refreshJob(); } };
   }
   root.ATSJobsPage = { mount: mount };
 })(window);

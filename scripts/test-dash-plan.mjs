@@ -53,6 +53,6 @@ for (const width of arg('--width', '390,768,1440').split(',').map(Number)) {
   await at('chosen-new', 'jobs', async ({ t, N, says, not }) => { await says('Getting started'); await not('part of Pro'); ok(N + 'one next step', await t.js("document.querySelectorAll('.step--next').length") === 1); });
   await at('pro-busy', 'settings', async ({ t, N }) => ok(N + 'no job search and no answers without the marks', await t.js("document.getElementById('setJobs').hidden")));
   await at('free-new', 'resumes', async ({ t, N, says }) => { await t.until("document.querySelector('.svr-empty')"); await says('Tailor your first resume', 'The ones you make show up here'); });
-  await at('pro-busy', 'resumes', async ({ t, says }) => { await t.until("document.querySelector('.svr-count')"); await says('8 saved', 'Open one to read it'); });
+  await at('pro-busy', 'resumes', async ({ t, says }) => { await t.until("/saved/.test(document.getElementById('resumesSay').textContent)"); await says('8 saved', 'Open one, change it, or use it for another job'); });
 }
 await e.close(); console.log(`test-dash-plan: ${n - bad} of ${n}${bad ? '' : ', ALL PASS'}`); process.exit(bad ? 1 : 0);
