@@ -74,7 +74,7 @@ async function run(name, width, lane) {
   await say('none', async () => {
     await open('n=0'); ok(at + 'one first step when there is nothing', await t.js(`document.querySelectorAll('.svr a, .svr button:not([hidden])').length === 1 && document.querySelector('.svr-empty a').getAttribute('href') === '/tailor/'`)); await well('none');
   });
-  await say('one', async () => { await open('n=1'); ok(at + 'one: no Select, no search', await t.js(`document.querySelector('.svr-pick').hidden && document.querySelector('.svr-find').hidden`) && await rows() === 1); await well('one'); });
+  await say('one', async () => { await open('n=1'); ok(at + 'one: no Select, no search', await t.js(`!document.querySelector('[data-act=pick]') && document.querySelector('.svr-find').hidden`) && await rows() === 1); await well('one'); });
   await say('names', async () => {
     await open('n=4'); const got = await t.js(`[...document.querySelectorAll('.svr-row')].map((r) => [r.querySelector('.svr-name').textContent, (r.querySelector('.svr-firm') || {}).textContent || ''])`);
     ok(at + 'named by job and company; a typed name wins; no made-up company', J(got) === J([['Operations Manager', 'Larkspur Supply Co.'], ['Operations Manager', 'Bright Harbor Foods'], ['The one for Dana\u2019s referral', 'Logistics Coordinator at Oakhollow Homes'], ['Inventory Analyst Resume', 'Tailored']]), got);
@@ -98,7 +98,7 @@ async function run(name, width, lane) {
     await open('n=80'); ok(at + 'a shelf of the newest, newest first', await rows() === most && await t.js(`(() => { const d = [...document.querySelectorAll('.svr-list .svr-open')].map((b) => Date.parse(b.getAttribute('aria-label').split(', ').slice(-2).join(', '))); return d.every((x, i) => !i || x <= d[i - 1]); })()`)); await well('eighty');
     await t.click(act('older')); await lines(80 - most); ok(at + 'all 80', true); await t.click(act('older')); await until(has('.svr-pile')); await t.type('.svr-find input', 'fleet summit'); await lines(8); ok(at + 'search by job and company', true); await well('search');
     await t.type('.svr-find input', '<b>zz'); await until(has('.svr-none')); ok(at + 'nothing found, as plain text', (await text('.svr-none')).includes('<b>zz')); await t.click(act('clear')); ok(at + 'search cleared', await rows() === most);
-    await t.click(act('pick')); await t.click(row(2) + '.svr-open'); await t.click(row(4) + '.svr-tick input'); ok(at + 'Select: the card or its box', (await text('.svr-bar__n')) === '2 selected', await text('.svr-bar__n')); await well('select');
+    await t.click(row(2) + act('menu')); await t.click(row(2) + act('pick')); await t.click(row(4) + '.svr-tick input'); ok(at + 'Select: the card or its box', (await text('.svr-bar__n')) === '2 selected', await text('.svr-bar__n')); await well('select');
     await t.click(act('delete-picked')); await until(has('.svr-ask[open]')); ok(at + 'several always ask first', /Delete 2 resumes\?/.test(await text('.svr-ask')) && !(await log()).length); await well('several'); await t.click('.svr-ask .svr-btn--bad');
     await until(has('.svr-toast__btn')); ok(at + 'both gone, one call', (await text('.svr-count')) === '78 saved' && J(await log()) === J([['remove', ['r-1', 'r-3']]]), await log()); await t.click('.svr-toast__btn'); await until(`document.querySelector('.svr-count').textContent === '80 saved'`); ok(at + 'and both back', true);
   });
@@ -121,7 +121,7 @@ async function run(name, width, lane) {
   });
   await say('no file', async () => {
     const plain = async (q, words, what) => { await open(q); await t.click(row(1) + act('open')); await until(has('.svr-win [data-paper="words"]')); const v = await t.js(`[document.querySelector('.svr-paper__say').textContent, getComputedStyle(document.querySelector('.svr-win .svr-sheet')).fontFamily, getComputedStyle(document.querySelector('.svr-win .svr-sheet__name')).fontFamily, document.querySelectorAll('.svr-win .own-name, .svr-win .paper--none').length]`); ok(at + what, words.test(v[0]) && /^Arial/.test(v[1]) && /^Arial/.test(v[2]) && !v[3], v); await well(what); };
-    await plain('n=4&file=none', /^This is the text of your resume\.$/, 'no file, text in the look of the file'); await plain('n=4&file=bad', /preview did not load/, 'a file that cannot be drawn');
+    await plain('n=4&file=none', /^$/, 'no file, text in the look of the file'); await plain('n=4&file=bad', /preview did not load/, 'a file that cannot be drawn');
     await plain('n=4&fail=open', /did not load, so here is the text/, 'open failed'); await fail([]); await t.click('.svr-paper__say button'); await until(has('.svr-win [data-paper="pages"]')); ok(at + 'Try again brings the pages', true);
     await open('n=4&bare=1&fail=open'); await t.click(row(1) + act('open')); await until(`/It is still saved/.test((document.querySelector('.svr-paper__say') || {}).textContent)`); ok(at + 'no text and no file: said plainly', true); await well('nothing to show');
   });

@@ -1,5 +1,5 @@
 /* paper.js (12-29): the resume on paper, one look everywhere.
-   ATSPaper.pages(host, { pdf, text, label, first })  draws the PDF's own pages (first: only the first one), the same file the download button gives. No PDF, or a drawing that fails:
+   ATSPaper.pages(host, { pdf, text, label, first, sharp })  draws the PDF's own pages (first: only the first one; sharp: 3 for a small picture), the same file the download button gives. No PDF, or a drawing that fails:
                                                a plain card with an Open PDF button, never a redrawn copy in another style.
    ATSPaper.wait(host, { text, file, say })    the person's own resume on paper with a light moving down it. Only CSS moves, so it keeps moving
                                                while the page is busy. .say(words) changes the one line of text; .stop() ends the movement.
@@ -26,9 +26,9 @@
   function limit(promise, ms) { return Promise.race([promise, new Promise(function (_, no) { setTimeout(function () { no(new Error('too slow')); }, ms); })]); }
 
   // every page of a PDF as a picture of itself, drawn sharp for this screen
-  async function draw(data, width, most) {
+  async function draw(data, width, most, least) {
     var lib = await limit(reader(), 20000), doc = await limit(lib.getDocument({ data: data, isEvalSupported: false }).promise, 20000), out = [];
-    var sharp = Math.min(3, Math.max(2, root.devicePixelRatio || 1));
+    var sharp = Math.min(3, Math.max(least || 2, root.devicePixelRatio || 1));
     for (var n = 1; n <= Math.min(doc.numPages, most || 1e4); n++) {
       var page = await doc.getPage(n), one = page.getViewport({ scale: 1 }), view = page.getViewport({ scale: width * sharp / one.width }), c = el('canvas', 'paper__page');
       c.width = Math.round(view.width); c.height = Math.round(view.height); c.style.aspectRatio = one.width + ' / ' + one.height;
@@ -61,7 +61,7 @@
     var width = Math.min(816, Math.max(280, (host.querySelector('.paper__page') || host).clientWidth || host.clientWidth || 620));
     try {
       if (!o.pdf) throw new Error('no file');
-      var data = bytes(o.pdf), sheets = await draw(data, width, o.first ? 1 : 0);
+      var data = bytes(o.pdf), sheets = await draw(data, width, o.first ? 1 : 0, o.sharp);
       if (host.__paperTurn !== turn) return { ok: true, pages: sheets.length };
       place(host, sheets, label, o.text);
       return { ok: true, pages: sheets.length };

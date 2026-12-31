@@ -106,7 +106,7 @@
 .svr-win__who .svr-sub{display:block;margin-top:10px;color:var(--g-soft,var(--ink-2));font-size:16px;font-weight:500;line-height:1.5}.svr-win__who .svr-sub>span{display:block}.svr-win__who .svr-sub>span::before{content:none!important}.svr-for .svr-firm{color:inherit;font-weight:inherit}
 .svr-win__who.is-naming{padding-right:0;padding-top:26px}.svr-win__who.is-naming > :not(.svr-rename){display:none}.svr-win__who .svr-rename input{flex-basis:100%}.svr-win__who .svr-rename .svr-btn{flex:1}
 /* 38 to the eye, 44 to the finger */
-.svr .svr-win__x.svr-win__x{position:absolute;right:11px;top:9px;z-index:3;border:3px solid transparent;border-radius:50%;background:#eef1f8;background-clip:padding-box;color:var(--ink)}.svr-win__x .svr-icon{width:15px;height:15px;stroke-width:3}
+.svr .svr-win__x.svr-win__x{position:absolute;right:11px;top:9px;z-index:3;border:3px solid transparent;border-radius:50%;background:#eef1f8;background-clip:padding-box;color:var(--ink)}.svr .svr-win__x.svr-win__x:focus-visible{outline-offset:-2px}.svr-win__x .svr-icon{width:15px;height:15px;stroke-width:3}
 .svr-tabs{grid-column:1;grid-row:1;display:flex;gap:26px;padding:6px 30px 0;background:#e6ebf6}
 .svr .svr-tab{position:relative;min-height:46px;padding:0;border:0;background:none;color:var(--ink-2);font:700 15px/1 var(--f-text);cursor:pointer}
 .svr .svr-tab:hover,.svr .svr-tab[aria-selected=true]{color:var(--ink)}
