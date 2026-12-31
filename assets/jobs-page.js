@@ -422,8 +422,9 @@
     // ---- after the page is on the screen: the words of the resumes, then the match for the rows, then the rest
     function warm() {
       var jobs = store.jobs(), some = o.open && jobs.some(function (j) { return j.posting.trim().length >= 100; });
-      load('/assets/find-jobs.js').then(drawFind, function () {});
-      o.texts(jobs.map(function (j) { return j.resumeId; })).then(function () { return some ? need(MATCH) : null; }).then(function () { if (root.ATSJobMatch) { matchOn = true; drawList(); } refreshJob(); if (o.open && jobs.length) return need(PAGE); }).catch(function () {});
+      var later = o.later || function (tabs, f) { f(); };      // fetched ahead of need: after the tab that is open
+      later(['jobs', 'job', 'feed'], function () { load('/assets/find-jobs.js').then(drawFind, function () {}); });
+      o.texts(jobs.map(function (j) { return j.resumeId; })).then(function () { return some ? new Promise(function (ok) { later(['jobs', 'job'], ok); }).then(function () { return need(MATCH); }) : null; }).then(function () { if (root.ATSJobMatch) { matchOn = true; drawList(); } refreshJob(); if (o.open && jobs.length) later(['jobs', 'job'], function () { need(PAGE).catch(function () {}); }); }).catch(function () {});
     }
 
     // Signing out asks here first (assets/account-menu.js): is something not on the server, one more try to save it (a few seconds at most), and letting go of it.

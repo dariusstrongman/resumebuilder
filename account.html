@@ -38,6 +38,18 @@
       d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^(feed(\/|$)|apply\/|answers$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
       if (/^edit\/./.test(h)) { d.setAttribute('data-view', 'edit'); d.setAttribute('data-tab', 'resumes'); }
+      // The open tab's own files are asked for now, side by side, not one after another once the account is read. Members only; the versions are the loaders' below.
+      function early(u) { var l = document.createElement('link'); l.rel = 'preload'; l.as = /\.css/.test(u) ? 'style' : 'script'; l.href = u; document.head.appendChild(l); }
+      // one job's page (assets/jobs-page.js loads these, with its V)
+      if (/^job\/./.test(h) && localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')) ['job-page.css', 'job-emails.css', 'job-page.js', 'job-emails-texts.js', 'job-emails.js', 'posting-match.js', 'job-match.js'].forEach(function (n) { early('/assets/' + n + '?v=20261230pdf'); });
+      if (feed) try {
+        var may = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); may = ((may.currentSession || may).user.app_metadata || {}).apply === true;
+        var ahead = [], tab = d.getAttribute('data-tab'), auto = /^autopilot(\/|$)/.test(h);
+        if (tab === 'feed' && !auto) ahead.push('/assets/job-feed.css?v=20261230left', '/assets/job-feed.js?v=20261230bg3');
+        if (may && (tab === 'feed' || auto)) ahead.push('/assets/apply-calls.js?v=1230g', '/assets/apply.js?v=1230r', '/assets/apply.css?v=1230g');
+        if (may && auto) ahead.push('/assets/job-feed.css?v=20261230left', '/assets/autopilot-page.js?v=1230e', '/assets/autopilot-page.css?v=1230d');
+        ahead.forEach(early);
+      } catch (e) {}
       try {
         var s = JSON.parse(localStorage.getItem('atsDashShape') || 'null');
         if (s && s.v === 2 && s.w === innerWidth && s.h) {
@@ -50,7 +62,9 @@
       } catch (e) {}
     })();
     </script>
-<link rel="stylesheet" href="/assets/paper.css?v=20261230pdf"></head>
+<link rel="stylesheet" href="/assets/paper.css?v=20261230pdf">
+<style>.dash--account .account-main,.dash--account #feedView{min-height:100vh}.dash--account .dash-foot a{position:relative}.dash--account .dash-foot a::after{content:"";position:absolute;inset:-12px -8px}
+@media (prefers-reduced-motion:reduce){.dash--account *,.dash--account *::before,.dash--account *::after{transition:none !important;scroll-behavior:auto !important}}</style></head>
 <body class="dash dash--account">
 <!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
 <header class="bar"><div class="bar__in">
@@ -417,10 +431,9 @@
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=20261230pdf"></script><script src="/assets/fail.js?v=20261230zz5"></script>
 <script src="/assets/saved-resumes.js?v=20261230words"></script>
 <script src="/assets/jobs.js?v=20261230v"></script>
-<script src="/assets/jobs-page.js?v=20261230aq"></script>
+<script src="/assets/jobs-page.js?v=1231speed"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
-<script src="/assets/account-api.js?v=1228b"></script>
 <script>
 (async function() {
     var sb = window.__atsSb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY, { global: { fetch: ATSMemberFetch(window.SUPABASE_PUBLISHABLE_KEY) } });   // never as nobody: assets/member-fetch.js
@@ -466,12 +479,35 @@
     }
     window.ATSDashShape = rememberShape;
 
+    // What belongs to a tab nobody has opened waits until the open one is on the screen: it starts when that tab is pressed, or once the line has been quiet.
+    var quiet_ = new Promise(function(done) {
+        if (navigator.connection && navigator.connection.saveData) return;
+        var t = 0, o = null; function end() { if (o) o.disconnect(); done(); }
+        function again() { clearTimeout(t); t = setTimeout(end, 1500); }
+        document.addEventListener('atshack:up', function() { try { o = new PerformanceObserver(again); o.observe({ entryTypes: ['resource'] }); } catch (e) {} again(); }, { once: true });
+    });
+    function openNow() { var m = /^#(autopilot|job)(\/|$)/.exec(location.hash); return m ? m[1] : window.ATSDashTabs.name(); }
+    function when(tabs) {
+        return new Promise(function(done) {
+            function end() { window.removeEventListener('hashchange', look); done(); }
+            function look() { if (tabs.indexOf(openNow()) >= 0) end(); }
+            if (tabs.indexOf(openNow()) >= 0) return done();
+            window.addEventListener('hashchange', look); quiet_.then(end);
+        });
+    }
+    var apiCode = null;
+    function apiLoad() {
+        return apiCode = apiCode || new Promise(function(yes, no) { var x = document.createElement('script'); x.src = '/assets/account-api.js?v=1228b'; x.onload = yes; x.onerror = function() { apiCode = null; x.remove(); no(); }; document.head.append(x); });
+    }
+    when(['settings']).then(apiLoad).catch(function() {});
+
     // The API part of Settings loads its own data when it is opened, and only then.
     (function() {
         var part = document.getElementById('apiPart');
         function sync() {
-            if (part.open && window.ATSDashTabs.name() === 'settings') { window.ATSAccountApi.open(sb, { paid: apiPaid }); apiPaid = false; }
-            else window.ATSAccountApi.close();
+            function wanted() { return part.open && window.ATSDashTabs.name() === 'settings'; }
+            if (!wanted()) { if (window.ATSAccountApi) window.ATSAccountApi.close(); return; }
+            apiLoad().then(function() { if (wanted()) { window.ATSAccountApi.open(sb, { paid: apiPaid }); apiPaid = false; } }, function() { document.getElementById('apiWaitMsg').textContent = 'That did not load. Check your connection and try again.'; });
         }
         function land() { if (location.hash !== '#api') return; if (!part.open) part.open = true; requestAnimationFrame(function() { part.scrollIntoView({ block: 'start', behavior: 'instant' }); var at = window.scrollY; setTimeout(function() { if (location.hash === '#api' && Math.abs(window.scrollY - at) < 2) part.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 150); }); }
         part.addEventListener('toggle', sync);
@@ -1377,6 +1413,7 @@
     jobsPage = ATSJobsPage.mount({
         apart: function(id) { return !!applying && applying.isOpen(id); },
         applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
+        later: function(tabs, f) { when(tabs).then(f); },
         store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
@@ -1395,6 +1432,7 @@
     if (window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && canUse && !jobStore.failed) (async function() {
         function part(tag, at) { return new Promise(function(yes, no) { var x = document.createElement(tag); if (tag === 'link') { x.rel = 'stylesheet'; x.href = at; } else x.src = at; x.onload = yes; x.onerror = no; document.head.append(x); }); }
         try {
+            await when(['feed', 'jobs', 'job', 'autopilot']);
             await Promise.all([part('script', '/assets/apply-calls.js?v=1230g'), part('script', '/assets/apply.js?v=1230r'), part('link', '/assets/apply.css?v=1230g'), document.querySelector('link[href*="job-feed.css"]') ? null : part('link', '/assets/job-feed.css?v=20261230left')]);
             var calls = ATSApplyCalls.make({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
             var on = await calls.status(); if (!on || !on.on) return;
@@ -1444,10 +1482,12 @@
             if (typeof jobsPage !== 'undefined' && jobsPage) jobsPage.draw();      // the job sites stand under Jobs for you when that tab is there
         }
         function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
+        var due = false; function pressed() { if (due) return; due = true; requestAnimationFrame(function() { setTimeout(function() { due = false; open(); }); }); }
         // Only a clear no takes the tab away. Without an answer it stays, and says what failed. Someone who had it does not wait for the answer.
         var no = false, state = ask({ action: 'status' }).then(function(r) { no = r && (r.why === 'off' || r.ok && !r.on); if (no) on(false); }, function() {});
         if (!was) await state; if (no) return;
-        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230left'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230bg3'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
+        await when(['feed']);
+        try { await new Promise(function(yes, no) { var has = document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]'), c = has || document.createElement('link'), j = document.createElement('script'); j.onerror = no; j.src = '/assets/job-feed.js?v=20261230bg3'; j.onload = yes; if (has) return document.head.append(j); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230left'; c.onload = function() { document.head.append(j); }; c.onerror = no; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
             host: document.getElementById('feedView'), me: user.id, ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
             text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); },
@@ -1455,7 +1495,7 @@
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },
             tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }
         });
-        jobFeed = feed; if (no) return; on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
+        jobFeed = feed; if (no) return; on(true); document.addEventListener('atshack:tab', pressed); window.addEventListener('hashchange', pressed); store.onChange(function() { feed.stale(); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
         open();
     })();
@@ -1471,6 +1511,7 @@
     }
     document.addEventListener('atshack:tab', keepHeights);
     revealDashboard();
+    document.dispatchEvent(new Event('atshack:up'));
     jobsPage.route();
     // back from one of the pages outside: the list stands where it was left
     try { var was = JSON.parse(sessionStorage.getItem('atshack:from-dash') || 'null'); if (was && was.user === user.id && was.y > 0 && was.back === window.location.hash && !/^#job/.test(was.back) && Date.now() - was.at < 6 * 3600000 && !window.scrollY) window.scrollTo({ top: was.y, left: 0, behavior: 'instant' }); } catch (e) {}

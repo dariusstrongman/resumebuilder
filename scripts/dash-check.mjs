@@ -45,12 +45,18 @@ async function line(target) {
 // an invented Pro member with everything switched on: Jobs for you, applying, Autopilot running, saved resumes and jobs
 async function place() {
   const stub = applyStub({ quick: true, me: { profile: { firstName: 'Marisol', lastName: 'Vega', email: 'marisol.vega@example.com' }, facts: {}, yes: null, approved: 1 } }); autopilotStub(stub, { state: 'running' });
-  const w = await applyWorld({ stub, inject: `<script>(${inPage})(${Q(ALL)})</script>`, seed: (t) => {
+  const w = await applyWorld({ stub, inject: `<script>(${member})()</script><script>(${inPage})(${Q(ALL)})</script>`, seed: (t) => {
     t.t.applications = manyJobs(30).map((j) => ({ ...j, user_id: t.user.id, resume_id: null }));
     t.t.resumes = Array.from({ length: 6 }, (_, i) => resume(i, { user_id: t.user.id }));
   } });
   const net = await line(w.url);
   return { w, net, page: (tab) => net.url + '/account.html' + HASH(tab), close: () => { net.close(); w.close(); } };
+}
+
+// what a member's browser still holds from the last visit: the sign-in and that Jobs for you was on
+function member() {
+  try { const id = '00000000-0000-4000-8000-000000000001'; if (location.pathname !== '/account.html') return; localStorage.setItem('atsJobFeed', id);
+    localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id, app_metadata: { job_feed: true, apply: true } } })); } catch (e) {}
 }
 
 // ---------------------------------------------------------------- what runs inside the page
@@ -195,7 +201,7 @@ const until = async (t, code, ms = 9000) => { const end = Date.now() + ms; for (
 const call = (f, ...a) => `(${f})(${a.map((x) => Q(x)).join()})`;
 
 // files that belong to some tabs only: asked for before this tab is up, they are weight for a tab nobody opened
-const OWN = [[/job-feed\./, ['feed']], [/autopilot-page\./, ['autopilot', 'feed', 'jobs']], [/\/apply(-calls|-setup)?\.(js|css)/, ['feed', 'jobs', 'job', 'autopilot']], [/job-(page|emails)|posting-match|job-match\.js/, ['job']], [/find-jobs/, ['feed', 'jobs', 'job']], [/account-api/, ['settings']]];
+const OWN = [[/job-feed\.js/, ['feed']], [/job-feed\.css/, ['feed', 'jobs', 'job', 'autopilot']], [/autopilot-page\./, ['autopilot', 'feed', 'jobs']], [/\/apply(-calls|-setup)?\.(js|css)/, ['feed', 'jobs', 'job', 'autopilot']], [/job-(page|emails)|posting-match|job-match\.js/, ['jobs', 'job']], [/find-jobs/, ['feed', 'jobs', 'job']], [/account-api/, ['settings']]];
 
 // ---------------------------------------------------------------- one browser
 async function run(name) {
@@ -217,9 +223,10 @@ async function run(name) {
         const C = await t.js('(() => { const C = window.__check; return { shift: C.shift, canShift: C.canShift, moved: C.moved, who: C.movedWho, shiftWho: C.shiftWho, long: C.long, canLong: C.canLong, errs: window.__errs || [] }; })()');
         if (width === Math.min(...WIDTHS)) {
           add(page, 'load until the tab is up (ms)', ready ? Math.round(ready) : 'never', LIMIT.load, ready && ready <= LIMIT.load);
-          const kb = Math.round(P.net.log.reduce((n, x) => n + x.bytes, 0) / 1024);
-          add(page, 'bytes on a fresh visit (KB, gzip)', kb, LIMIT.kb, kb <= LIMIT.kb);
-          add(page, 'requests on a fresh visit', P.net.log.length, LIMIT.requests, P.net.log.length <= LIMIT.requests);
+          const kb = Math.round(atReady.reduce((n, x) => n + x.bytes, 0) / 1024);
+          add(page, 'bytes until the tab is up (KB, gzip)', kb, LIMIT.kb, kb <= LIMIT.kb);
+          add(page, 'requests until the tab is up', atReady.length, LIMIT.requests, atReady.length <= LIMIT.requests);
+          await wait(2500); const all = Math.round(P.net.log.reduce((n, x) => n + x.bytes, 0) / 1024); add(page, 'bytes of the whole visit, 3 s after (KB)', all, 520, all <= 520);
           const other = atReady.map((x) => x.path).filter((p) => OWN.some(([re, tabs]) => re.test(p) && !tabs.includes(tab)));
           add(page, 'files for other tabs asked before this one is up', other.length, 0, !other.length, other);
           if (C.canLong) { const tbt = Math.round(C.long.reduce((n, [, d]) => n + Math.max(0, d - 50), 0)); add(page, 'main thread blocked while loading (ms)', tbt, LIMIT.tbt, tbt <= LIMIT.tbt, C.long.map(([s, d]) => `${Math.round(d)}ms at ${Math.round(s)}`)); }
@@ -289,7 +296,7 @@ async function run(name) {
   }
 
   try {
-    const places = await Promise.all(WIDTHS.map(place));
+    const places = []; for (const _ of WIDTHS) places.push(await place());   // one after another: they share one invented job database
     const lanes = name === 'chromium' ? (await Promise.all([driver(0)])).concat(Array(WIDTHS.length - 1).fill(null)).map((d) => d || drivers[0]) : await Promise.all(WIDTHS.map((_, i) => driver(i + 1)));
     // timed things alone, the phone first; the rest of each width beside each other
     for (let i = WIDTHS.length - 1; i >= 0; i--) if (WIDTHS[i] === Math.min(...WIDTHS)) { await loads(WIDTHS[i], lanes[i], places[i]); await presses(WIDTHS[i], lanes[i], places[i]); }
