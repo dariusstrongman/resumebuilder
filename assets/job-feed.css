@@ -9,7 +9,7 @@
 .jf-title{flex:1 1 420px;min-width:0}
 .dash .jf-head h1{overflow-wrap:anywhere}
 .jf-head p{margin:3px 0 0;color:var(--g-soft);font-size:15px;line-height:1.5;overflow-wrap:anywhere}.jf-head>h1+p{flex-basis:100%;margin-top:-6px}
-.jf-head .jf-note{color:var(--ink);font-weight:600}.jf-note,.jf-offer{flex:1 1 100%}.jf-head .jf-note{margin:0}.jf-offer{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.jf-say .jf-offer{justify-content:center;margin:16px 0}
+.jf-head .jf-note{color:var(--ink);font-weight:600}.jf-note,.jf-offer{flex:1 1 100%}.jf-head .jf-note{margin:0}.jf-note.is-off{visibility:hidden}.jf-offer{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.jf-say .jf-offer{justify-content:center;margin:16px 0}
 /* what they look for: small buttons, as big as a finger through the space around them */
 .jf-head .jf-look{min-height:31px;padding-top:4px}      /* the room of the buttons that come */
 .jf-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.jf-pickd{position:relative;max-width:100%;padding:5px 11px;border:0;border-radius:7px;background:#fff;box-shadow:inset 0 0 0 1px var(--line-2);color:#374151;font:550 14px/21px var(--f-text);text-align:left;overflow-wrap:anywhere;cursor:pointer;transition:background .1s}.jf-pickd::after{content:"";position:absolute;inset:-7px -3px}.jf-pickd:hover{background:#F7F8FA}
@@ -26,7 +26,8 @@
 /* the light behind the chosen row slides to the next one */
 .jf-glow{position:absolute;left:0;right:0;top:0;height:0;background:var(--jf-pick);box-shadow:inset 3px 0 0 var(--g-blue);pointer-events:none}
 .jf-job:hover{background:#F8F9FB}.dash .jf-job:active{background:var(--jf-pick)}.jf-job[aria-current=true]{background:var(--jf-pick);box-shadow:inset 3px 0 0 var(--g-blue)}.jf-roll.has-glow .jf-job[aria-current=true]{background:none;box-shadow:none}.dash .jf-job:focus-visible{outline-offset:-3px}
-.jf-body[aria-busy=true] .jf-roll .jf-job{opacity:.55}
+/* what is on its way (LATE in job-feed.js): the old rows and the old job stay as they are, and get lighter only when it takes long */
+.jf-roll .jf-job,.jf-one>*{transition:opacity .18s}.jf-body.is-late .jf-roll .jf-job,.jf-one.is-late>*{opacity:.55}
 .jf-tile{background:linear-gradient(#fff,#F3F5F8);box-shadow:0 0 0 1px #10182814,0 1px 2px #1018280d;color:#3A4661}.jf-job .jf-tile{width:38px;height:38px;border-radius:8px;font-size:15px;font-weight:700}
 .jf-job__w{flex:1;min-width:0}.jf-job__w>*{display:block;overflow-wrap:anywhere}.jf-job b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
 .jf-new{display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:var(--g-blue);vertical-align:2px}
@@ -42,7 +43,7 @@
 .jf-few{padding:18px 14px}.jf-card.jf-few{flex:none;padding:18px 20px}.jf-few p{margin:2px 0 12px;color:var(--g-soft)}.jf-few>b+.g-btn{display:flex;margin-top:12px}
 /* one job */
 .jf-one{padding:0 34px 30px;min-width:0}
-.jf-t{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:18px;min-height:92px;margin:0 -34px;padding:16px 34px 14px;border-radius:var(--r-lg) var(--r-lg) 0 0;background:#fff;transition:box-shadow .15s}.jf-one.is-down>.jf-t{box-shadow:0 1px 0 var(--g-line),0 8px 16px -14px #10182840}.jf-t__w{flex:1;min-width:0}.jf-one .jf-tile{width:60px;height:60px;border-radius:8px;font-size:23px;font-weight:700}
+.jf-t{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:18px;min-height:92px;margin:0 -34px;padding:16px 34px 14px;border-radius:var(--r-lg) var(--r-lg) 0 0;background:#fff;transition:box-shadow .15s,opacity .18s}.jf-one.is-down>.jf-t{box-shadow:0 1px 0 var(--g-line),0 8px 16px -14px #10182840}.jf-t__w{flex:1;min-width:0}.jf-one .jf-tile{width:60px;height:60px;border-radius:8px;font-size:23px;font-weight:700}
 .dash .jf-one h2{margin:0;font:640 22px/1.35 var(--f-disp);letter-spacing:-.02em;overflow-wrap:anywhere;outline:none}
 .dash .jf-one h2.jf-long{font-size:18px}
 .jf-sub{margin:0;color:var(--g-soft);overflow-wrap:anywhere}

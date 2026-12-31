@@ -10,7 +10,7 @@ import { PEOPLE, tables } from './job_feed/people.mjs';
 import { some, RUNS, ME } from './applications_preview.mjs';
 import { cv } from './resumes_states.mjs';
 import { apiStub } from './job_feed/api_stub.mjs';
-import { approvedFeed, applications, RUNNING, shelf, SEARCH } from './job_feed/approved_day.mjs';
+import { approvedFeed, sidesFeed, applications, RUNNING, shelf, SEARCH } from './job_feed/approved_day.mjs';
 const id = (n) => '00000000-0000-4000-8000-0000000001' + n, now = () => new Date().toISOString(), own = (n, l) => l.map((r, i) => ({ ...r, id: id(n + i) }));
 const base = PEOPLE.free, letter = (i) => cv(i).cover_letter_text;
 export const FOUR = {
@@ -25,6 +25,7 @@ const unclear = (r) => ({ ...r, tailored_resume_text: r.tailored_resume_text.rep
 const YES = { on: true, version: 1, words: 'Send my application to <company> without asking me again.', all: Date.now() };
 export const FIVE = {
   approved: { name: 'Pro', apply: true, day: true, who: { ...PEOPLE.pro, id: id('06'), search: SEARCH, resumes: shelf(unclear(PEOPLE.pro.resumes[0])) }, seed: (t) => { t.resumego_sessions = Array.from({ length: 4 }, (_, i) => ({ id: 'ses-' + i, user_id: 'x', status: 'complete', stripe_session_id: 'PRO:' + i, created_at: now() })); t.applications = applications(); } },      // the person of the approved picture
+  sides: { name: 'Pro, jobs near and remote', apply: true, day: true, sides: true, who: { ...PEOPLE.pro, id: id('07'), search: SEARCH, resumes: shelf(unclear(PEOPLE.pro.resumes[0])).map((r, i) => ({ ...r, id: r.id.slice(0, -5) + (70000 + i) })) }, seed: (t) => { t.resumego_sessions = Array.from({ length: 4 }, (_, i) => ({ id: 'ses-' + i, user_id: 'x', status: 'complete', stripe_session_id: 'PRO:' + i, created_at: now() })); t.applications = applications(); } },      // All, Near you and Remote are there only for a search with both
   go: { name: 'Pro, tailoring helps, Apply runs through to Sent', apply: true, plain: true, who: { ...PEOPLE.pro, id: id('05'), resumes: own('5', PEOPLE.pro.resumes.slice(0, 1).map(unclear)) }, seed: (t) => { t.resumego_sessions = Array.from({ length: 4 }, (_, i) => ({ id: 'ses-' + i, user_id: 'x', status: 'complete', stripe_session_id: 'PRO:' + i, created_at: now() })); t.applications = some(4); } },
   pro: { ...FOUR.pro, name: 'Pro, many applications, Autopilot on' }, new: FOUR.new, pack: FOUR.pack, none: FOUR.none
 };
@@ -63,7 +64,7 @@ export async function person(name, o = {}) {
   for (const k of ['applications', 'resumego_sessions', 'resumego_packs']) (t.t[k] || []).forEach((r) => { r.user_id = p.who.id; if (k === 'applications') r.resume_id = null; });
   let stub = null; if (p.apply) { stub = applyStub({ me: structuredClone(p.day ? ANSWERED : ME), ...(p.plain ? { kinds: ['plain'] } : {}) }); if (p.plain) stub.consent = { ...YES }; else if (p.day) { autopilotStub(stub, { state: 'running', live: true, fits: 14, sendable: 7, log: masterDay(), today: { sent: 2, skipped: 1, waiting: 1, yours: 1 }, rules: { shifts: [] } }); RUNNING(stub, ANSWERED.profile); } else { autopilotStub(stub, { state: 'running', cards: 2, today: { sent: 1, skipped: 2, waiting: 1, yours: 2 } }); RUNS(stub); } stub.pdf = paper(p.who.resumes[0].tailored_resume_text); }
   const live = asLive(jobs, { pct: true, steady: true }), feed = async (b) => live(await d.ask(p.who.id, b), b), late = (f) => async (...a) => { if (o.slow) await new Promise((ok) => setTimeout(ok, o.slow)); return f(...a); }, tag = o.seen === false ? '' : `<script>try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: '${p.who.id}', app_metadata: ${JSON.stringify(t.user.app_metadata)} } })); localStorage.setItem('atsJobFeed', '${p.who.id}'); ${p.apply && !p.plain ? `if (!localStorage.getItem('atsAutopilot')) localStorage.setItem('atsAutopilot', '${p.who.id}|running');` : ''} } catch (e) {}</script>`;
-  const w = await world({ ...t, port: o.port, pdf: (r) => paper(r.tailored_resume_text), inject: (o.head || '') + tag + `<script>window.ATSPaperBase = "/assets/vendor/pdfjs-3.11.174/";Object.defineProperty(window, "ATS_APPLY", { value: "/__apply" })</script>`, apply: late((...a) => (stub ? stub.answer(...a) : { status: 403, body: { ok: false } })), feed: late(p.day ? approvedFeed(feed, p.who.resumes[0].id) : feed) });
+  const w = await world({ ...t, port: o.port, pdf: (r) => paper(r.tailored_resume_text), inject: (o.head || '') + tag + `<script>window.ATSPaperBase = "/assets/vendor/pdfjs-3.11.174/";Object.defineProperty(window, "ATS_APPLY", { value: "/__apply" })</script>`, apply: late((...a) => (stub ? stub.answer(...a) : { status: 403, body: { ok: false } })), feed: late(p.day ? (p.sides ? sidesFeed : approvedFeed)(feed, p.who.resumes[0].id) : feed) });
   if (p.day) w.api = apiStub().answer;
   return Object.assign(w, { stub, who: p.who, title: p.name, db: d });
 }
