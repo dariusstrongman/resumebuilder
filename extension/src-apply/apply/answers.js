@@ -256,12 +256,14 @@ globalThis.applyAnswers = (() => {
        left[rule.needs]?.before && !/pre-?employment|\b(?:hiring process|prior to|before)\b/i.test(item.ask)) return null;
     const open = [rule.needs, ...WITH[rule.needs] || []].filter((key) => left[key] && unset(facts[key]));
     if (!open.length) return null;
+    const softer = /^(?:shifts|hours|travel)$/.test(rule.needs) && /\b(?:occasional|as needed|if needed|when needed|if necessary|sometimes|at times|once|rare)/i.test(item.ask);   // no nights is not yet no to one now and then
     let one = null;
     for (const some of open.reduce((all, key) => all.flatMap((each) => left[key].map((value) => ({ ...each, [key]: value }))), [{}])) {
       const said = fromSettings(item, { ...facts, ...some }, at);
       if (!said || one && JSON.stringify([said.text, said.values]) !== JSON.stringify([one.text, one.values])) return null;
       one = said;
     }
+    if (softer && one && (one.text ? /^no\b/i.test(one.text) : one.test?.('No'))) return null;
     return one;
   }
   // Questions no setting holds. Two wordings of the same one get the same answer. `no`: only a No goes over, because a Yes may be about one half of it
@@ -340,7 +342,7 @@ globalThis.applyAnswers = (() => {
   // What the resume shows, for a question only the person can answer for sure: years in a kind of work, from the titles and dates of their jobs, and the
   // name for "legal name". It stands ready in the pop-up for one tap, and is never filled in by itself. What the resume does not show stays empty: no 0, no No
   function onPaper(item, me, list) {
-    const legal = plain(item.ask).match(/^(?:what is |please (?:enter|provide) )?(?:your )?(?:full legal|legal(?: (first|last|full))?|legal first (?:&|and) last) name(?: as it appears on .*)?$/);
+    const legal = plain(item.ask).match(/^(?:what(?: i|')?s |please (?:enter|provide|list|give) )?(?:your |you )?(?:full legal|legal(?: (first|last|full))?|legal first (?:and |& )?last) name(?: as it appears on .*)?$/);
     if (legal) return list ? '' : legal[1] === 'first' ? me.first : legal[1] === 'last' ? me.last : [me.first, me.last].filter(Boolean).join(' ');
     const topic = globalThis.applyQuestions?.yearsOf?.(item.ask), words = topic ? topic.split(' ') : [];
     if (!words.length) return '';

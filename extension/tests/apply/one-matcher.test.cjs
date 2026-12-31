@@ -202,6 +202,28 @@ t(paper('How many years of warehouse experience do you have?') === '3' && paper(
 t(paper('How many years of forklift experience do you have?') === '' && paper('How many years of cook experience do you have?') === '' && paper('Do you have at least 5 years of warehouse experience?', YN) === '', 'what the resume does not show is never a 0 or a No');
 t(one('How many years of warehouse experience do you have?', {}, BOX) === '', 'and it is not an answer by itself');
 
+// ---- a no to nights is not yet a no to one now and then ----
+for (const [said, soft] of [['Can you work nights?', 'Can you work an occasional night shift?'], ['Can you work overtime?', 'Can you work overtime as needed?'], ['Are you willing to travel?', 'Are you willing to travel occasionally?']])
+  t(told({ [said]: 'No' }, soft) === '', `"${said}" No: "${soft}" is asked`, told({ [said]: 'No' }, soft));
+// ---- when they can work, in their own words ----
+const AVAIL = { facts: { avail: 'Mon to Fri, 7 am to 6 pm' } };
+for (const ask of ['What days of the week are you available to work?', 'Please note your general availability.', 'Please list the days and times you are available to work', 'What is your schedule availability?']) t(one(ask, AVAIL, BOX) === 'Mon to Fri, 7 am to 6 pm', 'their own words: ' + ask, one(ask, AVAIL, BOX));
+for (const ask of ['What is your availability?', 'What is your availability to start?', 'Are there any days you are not available to work?', 'What is your availability for an interview?', 'What is your availability on weekends?']) t(one(ask, AVAIL, BOX) === '', 'something else is asked: ' + ask, one(ask, AVAIL, BOX));
+// ---- where they found the job: only what is true for this job, and only when their list has it ----
+const HEARD = (options) => { const said = applyQuestions.answer({ ask: 'How did you hear about this job?', options, kind: options.length ? 'pick' : 'text' }, {}, { company: 'Acme', here: { heard: 'ATSHack' } }); return said.do === 'fill' ? said.text || options[said.pick[0]] : ''; };
+t(HEARD([]) === 'ATSHack' && HEARD(['Indeed', 'Job board', 'Other']) === 'Job board', 'found on ATSHack: the name, or the one job board on their list');
+t(HEARD(['Indeed', 'Referral', 'Other']) === '' && HEARD(['Job Board', 'Internet']) === '' && one('How did you hear about this job?', {}, BOX) === '', 'not on their list, two that fit, or not known: asked');
+// ---- the legal name is offered, never filled in silently ----
+const PAPER = (ask) => applyAnswers.onPaper({ ask, kind: 'text' }, { first: 'Ana', last: 'Bell', jobs: [] }, false);
+for (const ask of ["What's you full legal name?", 'Please list full legal name as it appears on your drivers license.', 'Legal First & Last Name']) t(PAPER(ask) === 'Ana Bell' && one(ask, {}, BOX) === '', 'offered: ' + ask, PAPER(ask));
+for (const ask of ['What is your full legal name? Please include middle name(s)', 'Company legal name', 'Full legal name of your supervisor']) t(!PAPER(ask), 'not offered: ' + ask, PAPER(ask));
+// ---- name and address in more words ----
+const fill = fs.readFileSync(path.join(APPLY, 'fill.js'), 'utf8').replace(/\r/g, ''), WORDS = vm.runInThisContext('(()=>{' + fill.slice(fill.indexOf('  const NOW = '), fill.indexOf('  const SCHOOL = [')) + ';return WORDS})()');
+const oneLine = (text) => text.replace(/\s+/g, ' ').trim(), norm = vm.runInThisContext('(oneLine)=>' + fill.match(/const norm = (.*);/)[1])(oneLine), field = (ask) => WORDS.find(([, pattern]) => pattern.test(norm(ask)))?.[0] || '';
+for (const [ask, key] of [['Address - State', 'state'], ['State/Territory', 'state'], ['State or Canadian Province/ Territory of Residence', 'state'], ['Address - Zip Code', 'zip'], ['Zip Code (Postal Code)', 'zip'], ['What is your ZIP code of residence?', 'zip'], ['Mailing Address 1', 'street'],
+  ['What is your current place of residence (city and state)?', 'cityLine'], ['Which town or city do you live in?', 'cityLine'], ['What city and ZIP code do you currently live in?', 'cityStateZip'], ['What is your street address? Please also include your city, state, and zip code.', 'wholeAddress'],
+  ['What is the best personal email address to reach you about your application?', 'email'], ['Home Telephone', 'phone'], ['License State', ''], ['Zip code of your last employer', ''], ['What city and state was your last job in?', ''], ['State of birth', ''], ['State the reason', ''], ['School Address - State', ''], ['Which city do you want to work in?', '']])
+  t(field(ask) === key, `${ask}: ${key || 'not theirs'}`, field(ask));
 // ---- one door ----
 const read = (name) => fs.readFileSync(path.join(APPLY, name), 'utf8'), all = fs.readdirSync(APPLY).filter((name) => name.endsWith('.js')).concat(fs.readdirSync(APPLY + '/sites').map((name) => 'sites/' + name));
 t(all.filter((name) => /applyQuestions\.(answer|classify)|applyWorkWordings/.test(read(name))).sort().join() === 'answers.js,questions.js,work-wordings.js' || all.filter((name) => /applyQuestions\.(answer|classify)|applyWorkWordings/.test(read(name))).sort().join() === 'answers.js,work-wordings.js', 'only answers.js reads the rules and the checked list', all.filter((name) => /applyQuestions\.(answer|classify)|applyWorkWordings/.test(read(name))));

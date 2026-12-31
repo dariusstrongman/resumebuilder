@@ -71,6 +71,15 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['wholeAddress', /^(?:please )?(?:provide |enter |share |list )?(?:what is )?(?:your )?(?:(?:full|complete|current|home|mailing|primary|residential|physical|residence) )+address(?:,? (?:including )?(?:number, )?street,? city,? (?:state,? (?:and )?zip(?: code)?|zip(?: code)?,? (?:and )?state)| including zip(?: code)?| including city and state)?$/i],
     ['wholeAddress', /^(?:please )?(?:provide |enter |share |list )?(?:what is )?(?:your )?(?:(?:full|complete|current|home|mailing|residential) )*address (?:please include|including|include|with)(?:[ ,&]+(?:and|street|address|city|county|state|zip|postal|code|number|apartment|unit))+$/i],
     ['city', all('city|city of residence|address ?- ?city')],
+    ['state', /^(?:address ?- ?state|state ?\/ ?territory|state or (?:canadian )?province ?\/? ?(?:territory )?(?:of residence)?)$/i],
+    ['zip', all('(?:address ?- ?)?(?:zip|postal) ?code(?: of residence| (?:zip|postal) code)?')],
+    ['street', /^(?:home|current|mailing|permanent|residential) address 1$/i],
+    ['cityLine', /^what is your (?:current )?(?:place of residence|residence|location) (?:\(?city and state|city,? state)$/i],
+    ['cityLine', /^(?:what|which) (?:town ?\/ ?city|city ?\/ ?town|town or city|city or town) (?:do|are) you (?:currently )?(?:live|living|located|reside|residing)(?: in)?(?: as of the date of (?:the|this|your) application)?$/i],
+    ['cityStateZip', /^what (?:is your )?city and zip ?code(?: do you (?:currently |presently )?(?:live|reside) in)?$/i],
+    ['wholeAddress', /^what is your (?:street|home|current|mailing) address (?:please )?(?:also )?include your (?:street, )?city,? state,? (?:and )?zip(?: code)?$/i],
+    ['email', /^what is (?:the|your) best (?:personal )?e-?mail(?: address)? (?:for us )?to (?:reach|contact) you(?: (?:at|about|regarding) .*)?$/i],
+    ['phone', all('(?:home|mobile|cell) telephone(?: number)?')],
     ['cityLine', /^please (advise|tell us|state) (which|what) city you (currently |presently )?(live|reside|are located) in$/i],
     ['state', /^(in )?(which|what) (us |u s )?state (do|are) you (currently )?(live|living|located|based|reside|residing)( in)?$/i],
     ['state', all('state|state ?\\/ ?province|state or province|state of residence')],
@@ -354,7 +363,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       case 'preferred': return text(me.preferred);   // only what they told us. One in six test people goes by another name than the resume says
       case 'cityLine': return me.city && me.state ? { text: `${me.city}, ${me.state}`, test: isMyCity(me) } : null;
       case 'cityStateZip': return me.city && me.state && /^\d{5}(-\d{4})?$/.test(me.zip || '') ? text(`${me.city}, ${me.state} ${me.zip}`) : null;
-      case 'state': return me.state ? { text: me.state, test: (option) => same(option, me.state) || !!me.stateName && [me.stateName, `${me.stateName} ${me.state}`, `${me.state} - ${me.stateName}`, `${me.state} ${me.stateName}`].some((name) => same(option, name)) } : null;
+      case 'state': return me.state ? { text: me.state, test: (option) => same(option, me.state) || !!me.stateName && [me.stateName, `${me.stateName} ${me.state}`, `${me.state} — ${me.stateName}`, `${me.state} – ${me.stateName}`, `${me.state} - ${me.stateName}`, `${me.state} ${me.stateName}`].some((name) => same(option, name)) } : null;
       case 'country': return me.country === 'US' ? { text: 'United States', test: (option) => /^(united states( of america)?|usa?|u s a?)( \+1)?$/.test(norm(option)) } : null;
       case 'linkedin': return text(me.linkedin);
       case 'github': return text(me.github);

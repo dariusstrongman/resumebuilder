@@ -180,7 +180,7 @@ globalThis.applyQuestions = (() => {
   const KINDS_OF_SHIFT = [['weekends', /\bweekends?\b|\bsaturdays? (and|&|or) sundays?\b/], ['holidays', /\bholidays?\b/], ['overtime', /\bovertime\b/], ['nights', /\bnights?\b|\bovernights?\b|\b(3rd|third) shift\b|\bgraveyard\b/], ['evenings', /\bevenings?\b|\b(2nd|second) shift\b/], ['days', /\bday ?(shift|time)s?\b|\bdays\b|\bmornings?\b|\b(1st|first) shift\b/]];
   const COUNTRIES = 'canada|united kingdom|uk|ireland|germany|france|spain|portugal|italy|netherlands|belgium|poland|sweden|switzerland|austria|india|china|japan|singapore|philippines|australia|new zealand|brazil|colombia|argentina|chile|israel'.split('|');   // not Mexico or Georgia: they are also a state name or part of one
   const SISTER = /\b(affiliate\w*|entit(?:y|ies)|subsidiar\w+|parent|sister|acquired|brands?)\b/;
-  const BOARDS = /^(indeed|linkedin|glassdoor|zip ?recruiter|monster|careerbuilder|handshake|dice|simply ?hired|snagajob|jobcase|talent|jooble|adzuna|google jobs)(\.com)?$/;
+  const BOARDS = /^(atshack|indeed|linkedin|glassdoor|zip ?recruiter|monster|careerbuilder|handshake|dice|simply ?hired|snagajob|jobcase|talent|jooble|adzuna|google jobs)(\.com)?$/;
   const BY_STATE = /^(rn|lpn|np|cna|pa|ma|hha|emt|pharmtech|pharmacist|phleb|md|lcsw|lmft|lsw|bcba|rbt|guard|cpa)$/, NO_STATE = 'It does not say for which state.';   // a state gives these licenses, and one from another state may not count
   const RANK = ['none', 'highschool', 'associate', 'bachelor', 'master', 'doctorate'];
   const degreeIn = (text) => /\b(ph ?\.?d|doctorate|doctoral|juris doctor|j ?\.?d|m ?\.?d)\b/.test(text) ? 'doctorate' : /\bmaster'?s?\b|\bmba\b|\bm\.?s\b/.test(text) ? 'master' : /\bbachelor'?s?\b|\bb\.?[as]\b/.test(text) ? 'bachelor' : /\bassociate'?s?\b/.test(text) ? 'associate' : /\bhigh ?school\b|\bged\b/.test(text) ? 'highschool' : /^no (degree|diploma)|^none$|less than (a )?high school|not? (complete|finish)/.test(text) ? 'none' : '';
@@ -369,6 +369,11 @@ globalThis.applyQuestions = (() => {
         if (full && part) return q.options.length ? leave('No option fits.') : { text: { full: 'Full-time', part: 'Part-time', either: 'Either' }[me.hours] };
         return say(me.hours === 'either' || me.hours === (full ? 'full' : 'part') ? 'yes' : 'no');
       } },
+    // their own words about when they can work. Only for a box to write in, and only when it asks for days or times in general
+    { topic: 'availability', needs: 'avail',
+      core: /^(?:please )?(?:list|provide|share|indicate|note|tell us|describe|give us)? ?(?:the |your )?(?:(?:general |work |weekly |schedule )+availability|days and times you are (?:generally |usually )?available(?: to work)?)\W*$|^(?:what|which) (?:days (?:and times )?(?:of the week )?are you (?:generally )?available(?: to work)?|is your (?:general |weekly |work |schedule )+availability)\W*$/,
+      any: true, words: set(''),
+      read(q, me) { return q.options.length ? leave('No option fits for sure.') : UNSET(me.avail) ? leave(ASKED) : { text: String(me.avail).trim() }; } },
     { topic: 'shift', needs: 'shifts', numbers: /./,   // a schedule with days or hours: "Monday - Thursday, 3:30pm - 2:30am"
       core: /\b(mon|sun|tues|wednes|thurs|fri|satur)day\b ?(-|to|through|thru) ?(mon|tues|wednes|thurs|fri|satur|sun)day\b|\bshift\b.*\d ?(am|pm) ?(-|to) ?\d/,
       need: /\b(are you|can you|does this|do you)\b.*\b(able|willing|available|comfortable|work|schedule)\b/,
