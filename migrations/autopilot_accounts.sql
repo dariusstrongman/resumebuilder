@@ -1,7 +1,7 @@
 -- Autopilot (apply-runner/src/autopilot-accounts.mjs): may these people's applications still go out while they are away?
 -- One question, three yes-or-no answers per person, at most 50 people at once. Whoever has the secret learns only that; it opens no table and no row.
--- The secret itself is never in here: only its hash is stored, by hand, once:
---   insert into public.autopilot_key (id, hash) values (true, encode(extensions.digest('<the secret>', 'sha256'), 'hex')) on conflict (id) do update set hash = excluded.hash;
+-- The secret itself never comes near the database's logs: it is made on the apply server (32 random bytes as hex), and only its sha256 is stored, once:
+--   insert into public.autopilot_key (id, hash) values (true, '<sha256 of the secret, as hex>') on conflict (id) do update set hash = excluded.hash;
 create table if not exists public.autopilot_key (id boolean primary key default true check (id), hash text not null check (length(hash) = 64));
 alter table public.autopilot_key enable row level security;
 revoke all on public.autopilot_key from anon, authenticated;
