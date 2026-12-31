@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>The application panel, every state</title>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/newsreader.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/figtree.woff2"><style>@font-face{font-family:Newsreader;src:url(/assets/fonts/newsreader.woff2);font-weight:300 800}@font-face{font-family:Figtree;src:url(/assets/fonts/figtree.woff2);font-weight:300 900}</style><link rel="stylesheet" href="/assets/ats-tokens.css"><link rel="stylesheet" href="/assets/dash.css"><link rel="stylesheet" href="/assets/glide.css"><link rel="stylesheet" href="/assets/app-panel.css">
+<style>
+main{max-width:1320px;margin:auto;padding:38px 24px 90px}main h1{margin:0;font:560 44px/1.1 var(--f-disp);letter-spacing:-.018em}main>p{margin:8px 0 26px;color:var(--g-soft)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:start}.col{background:#e9edf6a8;border-radius:20px;padding:12px}.col:first-child{background:#FFF1D2}.col h2{margin:0;padding:6px 8px 13px;font:700 15px var(--f-text)}
+.app{display:block;width:100%;margin:0 0 10px;padding:15px;border:0;text-align:left;font:400 16px/1.4 var(--f-text);color:var(--ink);cursor:pointer;border-radius:15px;overflow-wrap:anywhere}.app b,.app span{display:block;line-height:1.3}.app span{color:var(--g-soft);font-size:14.5px}.app p{margin:9px 0 0;font-size:15px;font-weight:600}
+@media(max-width:900px){.board{grid-template-columns:1fr}main{padding:24px 16px 70px}main h1{font-size:33px}}
+</style></head><body class="dash">
+<main><h1>Applications</h1><p>Invented people and jobs. Tap a card to open the panel.</p><div class="board" id="board"></div></main>
+<script>window.ATSPaperBase = "/assets/vendor/pdfjs-3.11.174/"</script><script src="/assets/dates.js"></script><script src="/assets/paper.js"></script><script src="/assets/apply-calls.js"></script><script src="/assets/app-panel.js"></script>
+<script>
+// a small stand-in for the board: it shows how the real one calls the panel
+window.__saves = []; window.__changes = []; window.__errs = [];
+addEventListener('error', (e) => __errs.push(e.message)); addEventListener('unhandledrejection', (e) => __errs.push(String(e.reason)));
+(async () => {
+  const list = await (await fetch('/__states')).json(), jobs = {}, server = ATSApplyCalls.make({ base: '/__apply', token: async () => 'demo' });
+  for (const z of list) jobs[z.id] = Object.assign({ id: z.id, title: z.title, company: z.company, url: 'https://job-boards.greenhouse.io/madeup/jobs/1001', reason: '', interview_at: '', follow_up: '', notes: '' }, z.job);
+  const calls = Object.assign({}, server, {
+    save: async (id, changes) => { await new Promise((ok) => setTimeout(ok, 60)); if (window.__saveFails) throw new Error('server'); __saves.push([id, changes]); Object.assign(jobs[id], changes); },
+    restart: async (x, more) => { await server.remove(x.id); await server.hand({ id: x.id, title: x.title, company: x.company, url: x.link || '', profile: { firstName: 'Marisol', lastName: 'Vega', email: 'marisol.vega@example.com' }, resume: { name: 'Marisol-Vega-Store-Manager.pdf' }, show: { place: 'Dallas, TX', pay: '' } }, {}, more.tomorrow); },
+    paper: (node, x) => ATSPaper.pages(node, x)
+  });
+  if (/[?&]slot/.test(location.search)) calls.question = (slot, x, tools) => { const i = document.createElement('input'), b = document.createElement('button'); i.id = 'other'; i.setAttribute('aria-label', 'The question screen of the other builder'); b.className = 'g-btn'; b.textContent = 'Answer all'; b.id = 'otherGo'; window.__slot = { asked: x.asks.length, updates: 0, closed: 0 }; b.onclick = () => tools.answered(Object.assign({}, x, { asks: [], agrees: [] })); slot.append(i, b); return { update: () => __slot.updates++, close: () => __slot.closed++ }; };
+  async function open(z) { const got = await server.jobs().catch(() => ({ jobs: [] })), card = got.jobs.find((x) => x.id === z.id) || { id: z.id, title: z.title, company: z.company, place: 'Dallas, TX', refused: z.refused, next: z.next, closed: z.closed }; ATSAppPanel.open(Object.assign({}, card, { job: jobs[z.id] }), calls); }
+  const board = document.getElementById('board'), cols = ['Needs you', 'Applying', 'Sent', 'Interview and offer', 'Over'].map((t) => { const c = document.createElement('div'), h = document.createElement('h2'); c.className = 'col'; h.textContent = t; c.append(h); board.append(c); return c; });
+  function draw() { cols.forEach((c) => c.querySelectorAll('.app').forEach((x) => x.remove())); for (const z of list) { const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('span'), p = document.createElement('p'); b.className = 'g-card app'; b.dataset.app = z.id; t.textContent = z.title; s.textContent = z.company; p.textContent = z.line; b.append(t, s, p); b.onclick = () => open(z); cols[z.col].append(b); } }
+  draw(); window.__draw = draw; document.addEventListener('atspanel:change', (e) => __changes.push([e.detail.id, e.detail.what])); document.documentElement.dataset.ready = '';
+})();
+</script></body></html>
