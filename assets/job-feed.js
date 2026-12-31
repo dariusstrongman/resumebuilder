@@ -431,11 +431,16 @@
       else part.append(add(el('div', 'jf-tags'), el('h3', '', 'Few details in this posting'), el('p', '', 'It names no skills, licenses or years we can check. Read the posting before you decide.')));
       put(add(part, last)); if (m) last.append(which(one, j, r, use)); if (bar) last.append(bar.save); if (!last.firstChild) last.remove(); room();
     }
+    // how many years they ask for, from the posting's own words: the server counts them in its match number and no longer sends them as a line (12-30). '' when the posting names none, null when its words are not here: then nothing is said about it
+    function yearsIn(a) {
+      var t = a && (a.posting || a.needs || a.lines), re = /(\d{1,2})\s*(\+)?(?:\s*(?:-|\u2013|to)\s*(\d{1,2}))?\s*(\+)?\s*(?:\([^)]{1,12}\)\s*)?(?:years?|yrs?)\b(?!\s*(?:old|of age))/i; if (!t) return null; var out_ = '';
+      plain(t).split(/\n|[.;!?](?=\s)/).some(function (l) { var m = re.exec(l); if (!m || +m[1] < 1 || +m[1] > 20 || /\d$/.test(l.slice(0, m.index)) || /\b(?:we|our|us|company|founded|since|serving|warranty|vest\w*|contract)\b/i.test(l) || !(/experience/i.test(l) || !l.slice(0, m.index).replace(/^[\s\-*\u2022]+/, ''))) return false; out_ = m[1] + (m[3] ? ' to ' + m[3] : m[2] || m[4] ? '+' : '') + (m[1] === '1' && !m[3] && !m[2] && !m[4] ? ' year' : ' years'); return true; }); return out_;
+    }
     // plain facts, only from what the server sent. A posting that leaves one out: "Not listed". A fact this server does not send at all is not mentioned
     function facts(j, r, m) {
-      var q = r ? r.job : j, all = m ? m.have.concat(m.near, m.miss) : r && r.asks, years = all && all.filter(function (x) { return /\b(year|yr)s?\b/i.test(x); })[0], paper = all && all.filter(function (x) { return /licen[sc]e|certifi/i.test(x); })[0], NONE = 'Not listed', WAIT = {}, d = el('dl', 'jf-facts');
+      var q = r ? r.job : j, all = m ? m.have.concat(m.near, m.miss) : r && r.asks, years = all && all.filter(function (x) { return /\b(year|yr)s?\b/i.test(x); })[0], paper = all && all.filter(function (x) { return /licen[sc]e|certifi/i.test(x); })[0], NONE = 'Not listed', WAIT = {}, said = yearsIn(jobs[j.id] && jobs[j.id].words), d = el('dl', 'jf-facts');
       var miles = [q.miles, j.miles, j.far > 0 ? j.far : null].filter(function (x) { return typeof x === 'number' && x >= 0; })[0];
-      [['Pay', pay(j) || NONE], ['Hours', r ? 'kind' in q && (q.kind || NONE) : tells.kind && WAIT], ['Shift', r ? 'shift' in q && (q.shift || NONE) : tells.shift && WAIT], ['Experience', r ? all && (years ? cap(years) : NONE) : WAIT],
+      [['Pay', pay(j) || NONE], ['Hours', r ? 'kind' in q && (q.kind || NONE) : tells.kind && WAIT], ['Shift', r ? 'shift' in q && (q.shift || NONE) : tells.shift && WAIT], ['Experience', r ? all && (years ? cap(years) : said === null ? false : said || NONE) : WAIT],
         ['Distance', j.remote ? 'Remote' : miles !== undefined ? (miles < 1 ? 'Under a mile' : 'About ' + many(Math.round(miles), 'mile')) : j.place ? '' : NONE], ['Posted', j.posted ? ago(j.posted) : NONE], ['License', paper]]
         .forEach(function (x) { if (x[1]) d.append(add(el('div'), el('dt', '', x[0]), x[1] === WAIT ? add(el('dd'), el('i', 'jf-b')) : el('dd', x[1] === NONE ? 'jf-nl' : '', String(x[1])))); });
       return d;
