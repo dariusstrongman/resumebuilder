@@ -17,6 +17,7 @@ for (const n of [1, 2, 3, 4]) add(`workday score ${n}`, 'workday/score.cjs', [`-
 for (const n of [1, 2, 3, 4]) add(`workday hostile ${n}`, 'workday/score.cjs', [`--part=${n}/4`, '--hostile'], { slow: 8 });
 add('workday pages', 'workday/pages.test.cjs'); add('workday flow', 'workday/flow.test.cjs', [], { screen: true });
 for (const id of ['careerplug', 'paylocity', 'jazzhr', 'hireology']) { add(`small score ${id}`, 'small-business/score.cjs', [id], { slow: 6 }); add(`small hostile ${id}`, 'small-business/score.cjs', [id, '--hostile'], { slow: 6 }); }
+for (const [id, parts] of [['jazzhr', 4], ['ukg', 5], ['adp', 5]]) { for (let n = 1; n <= parts; n++) add(`practice ${id} ${n}`, 'practice/score.cjs', [id, `--part=${n}/${parts}`, '--at=6'], { slow: 8 }); for (const n of [1, 2]) add(`practice ends ${id} ${n}`, 'practice/ends.cjs', [id, `--part=${n}/2`], { slow: 2 }); add(`planted mistake practice ${id}`, 'practice/score.cjs', [id, 'short', 'yes-and-no', '--break', '--who=mara'], { fails: true }); }
 add('small signals', 'small-business/signals.test.cjs');
 for (const id of ['ashby', 'smartrecruiters', 'workable', 'bamboohr']) { add(`modern score ${id}`, 'modern/run.cjs', [id], { slow: 6 }); add(`modern hostile ${id}`, 'modern/run.cjs', [id, '--mode=slow,redraw,rewrite,odd,lose', '--who=robin'], { slow: 6 }); }
 add('modern guards', 'modern/guards.test.cjs', [], { slow: 4 });

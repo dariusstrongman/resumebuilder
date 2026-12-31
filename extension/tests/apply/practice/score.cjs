@@ -21,7 +21,7 @@ const [part, of] = (flag('part') || '1/1').split('/').map(Number), strip = (form
       await page.evaluate((all) => { window.__practice = all; }, { form: strip(form), person: { first: person.first, last: person.last, email: person.email, phone: person.phone } });
       await page.addScriptTag({ content: bundle });
       for (const each of code) await page.addScriptTag({ content: each });
-      if (args.includes('--break')) await page.evaluate(() => { const old = applyPerson.read; applyPerson.read = (...all) => { const me = old(...all); me.first = me.last; return me; }; });
+      if (args.includes('--break')) await page.evaluate(() => { const old = applyPerson.read; applyPerson.read = (...all) => { const me = old(...all); me.first = me.last; me.city = 'Nowhere'; return me; }; });
       const pass = () => page.evaluate(async ({ text, profile, resume, settings, given, here, saved }) => {
         for (let i = 0; i < 80 && !applyFill.formOf(); i++) await new Promise((done) => setTimeout(done, 200));
         const form = applyFill.formOf(); if (!form) return null;

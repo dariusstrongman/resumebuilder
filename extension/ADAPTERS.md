@@ -86,6 +86,17 @@ The six systems built at night each asked for their own change to the engine. Al
 | `isSend(el)`, `now()` | when one button both saves and sends: is it the sending one now; what the page wants (`{ do: 'fill' }` goes over it again) |
 | `afterAttach` returning `false` | the page did not take the file |
 
+Added for JazzHR, UKG and ADP (`reports/systems-b-1230/README.md`), free for every system:
+
+| Part | What |
+|---|---|
+| `none(option)` | this row of a list is the page's own "No answer", though it has a value. Without it a yes-or-no list looks like three choices and stays empty |
+| `set(el)` | ticks of one question that each have a name of their own: the name they share |
+| `stops: true` | criminal record and health are never answered from anything saved, also not word for word. Only what the person answers on the check screen counts |
+| `onePage: true` | has `step()`, but nearly always one page: the panel may say that it found no form |
+
+A receipt that no longer names the job (UKG) counts only with `inside(url)`, on the same host and under the address of the form.
+
 New in `tools`: `tap`, `touch(el, 'list' | 'close' | 'search' | 'up' | 'add' | 'remove')`, `write` (text without telling the page), `decide`, `valueOf`, `degree(kind, option)`, `me`. None of them can press the button that `submit()` or `next()` returns.
 
 The engine now also goes over a page up to five times for questions that appear after an answer, finds fields again after the page redraws them, tries once more what did not hold, waits until the page is calm, and `applyFill.look()` checks every answer again right before a page is left. `person.js` also gives `skills`, and `place`, `notes` (the bullet lines) and `start`/`raw` for jobs and schools. `more.js` adds the address, licenses, the week and repeated entries.

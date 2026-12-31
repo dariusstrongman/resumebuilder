@@ -15,6 +15,7 @@ function react(field) {
   const paint = () => { values.querySelector('.MDFSelectBox__single-value')?.remove(); if (model[field.id]) values.prepend(el(`<div class="MDFSelectBox__single-value">${esc(model[field.id])}</div>`)); };
   const show = () => { menu.replaceChildren(...field.options.filter((one) => one.toLowerCase().includes(input.value.toLowerCase())).map((one, i) => { const option = el(`<div id="react-select-${field.id}-option-${i}">${esc(one)}</div>`); option.addEventListener('click', () => { model[field.id] = one; input.value = ''; menu.replaceChildren(); paint(); if (/_country$/.test(field.id)) setTimeout(state, hostile.slow ? 1500 : 300); }); return option; })); };
   input.addEventListener('mousedown', show); input.addEventListener('input', show); paint();
+  input.addEventListener('blur', () => setTimeout(() => menu.replaceChildren(), 30));   // a real one closes when it is left
   return box;
 }
 const state = () => { const field = all.find((each) => each.kind === 'list'), old = document.getElementById(field.id); if (!old) return; model[field.id] = ''; old.closest('.state').replaceWith(list(field)); };

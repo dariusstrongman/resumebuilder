@@ -48,7 +48,17 @@
     },
     options: `${LIST},sdf-radio-button,input[role="combobox"],[id^="react-select-"][id*="-option-"]`,
     optionText: (row) => bare(words(row)),
-    choices: ({ el }) => el.matches(RADIO) ? [...el.querySelectorAll('sdf-radio-button')].map((each) => each.getAttribute('label') || words(each)) : [],
+    // its searchable lists draw rows without a role: opened, read and left again. A long list (countries) is no choice to read
+    choices: async ({ el, kind }, { press, until, wait }) => {
+      if (el.matches(RADIO)) return [...el.querySelectorAll('sdf-radio-button')].map((each) => each.getAttribute('label') || words(each));
+      if (kind !== 'pick' || picked(el)) return [];
+      const rows = () => [...document.querySelectorAll('[id^="react-select-"][id*="-option-"]')].filter((row) => row.getClientRects().length);
+      if (rows().length) return [];   // some other list is open
+      press(el);
+      const all = (await until(() => rows().length && rows(), 1200) || []).map(words);
+      el.blur(); await wait(60);
+      return all.length <= 40 ? all : [];
+    },
     value: (item) => { const { el } = item; return el.matches(LIST) || el.matches(SELECT) ? listed(el) : el.matches(RADIO) ? el.querySelector('sdf-radio-button[aria-checked="true"]')?.getAttribute('label') || '' : item.kind === 'pick' ? picked(el) : item.kind === 'choice' ? el.checked ? 'Yes' : '' : el.type === 'tel' || /MobileNumber/.test(el.id) ? el.value.replace(/^\+1$/, '') : undefined; },
     fill: async (item, want, key, tools) => {
       const { el } = item, { press, put, until, wait } = tools;

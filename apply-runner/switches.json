@@ -11,7 +11,7 @@
   "careerplug": { "server": "chrome", "why": "Google's bot check on every form" },
   "dayforce": { "server": "chrome", "why": "robots.txt carries a notice, and a hidden bot check may judge a send" },
   "phenom": { "server": "chrome", "why": "robots.txt keeps automatic readers out of /apply on every employer looked at" },
-  "ukg": { "server": "chrome", "why": "An account per employer, and its terms speak against robots" },
+  "ukg": { "server": "chrome", "why": "An account per employer, unless the employer switched on Quick Apply, whose form nobody here has seen. UKG's terms speak against robots" },
   "apploi": { "server": "chrome", "why": "A Cloudflare check at sign-in" },
   "paycor": { "server": "chrome", "why": "Nobody has seen the page after a send, and the first pages are a self-identification" },
   "adp": { "server": "chrome", "why": "A code by mail or phone at the start, and the page after a send was never seen" },

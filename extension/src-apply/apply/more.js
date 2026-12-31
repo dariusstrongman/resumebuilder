@@ -61,7 +61,7 @@ globalThis.applyMore = (() => {
       case 'degree': return one.kind ? { text: DEGREE[one.kind], test: (option) => norm(option) === norm(DEGREE[one.kind]) || LEVEL[one.kind].test(norm(option).replace(/ \+\d+ years$/, '')) } : null;
       case 'end': return one.open ? null : date(one.end);
       case 'endYear': return one.open ? null : year(one.end);
-      case 'endYearNotHigh': return one.open || one.kind === 'highschool' ? null : year(one.end);
+      case 'endYearNotHigh': return one.open || !one.kind || one.kind === 'highschool' ? null : year(one.end);   // a GED, or a school we can't name the level of, may be a high school
       case 'graduated': return one.open ? { text: 'No', test: (option) => norm(option) === 'no' } : one.end ? { text: 'Yes', test: (option) => /^(yes|completed)$/.test(norm(option)) } : null;
       default: return null;
     }
