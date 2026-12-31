@@ -70,7 +70,7 @@
     function later(x) { return /^(queued|sending)$/.test(x.state) && x.from > Date.now(); }      // kept for their next day
     // "tomorrow", or the day by name
     function dayOf(ms) { var d = new Date(ms), t = new Date(); t.setDate(t.getDate() + 1); return !(ms > 0) || d.toDateString() === t.toDateString() ? 'tomorrow' : 'on ' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
-    function full(ms) { return 'You used all' + (day ? ' ' + day.limit : '') + ' applications for today. You can go on ' + dayOf(ms || day && day.next) + '.'; }
+    function full(ms) { return 'You used all' + (day && day.used >= day.limit ? ' ' + day.limit : ' your') + ' applications for today. You can go on ' + dayOf(ms || day && day.next) + '.'; }
     function inLine(x) { return x.state === 'sending' && !x.live && (later(x) || x.line > 0 || x.waits === 'company'); }      // Send was pressed, and it waits for a free place
     function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : later(x) ? [dayOf(x.from) === 'tomorrow' ? 'For tomorrow' : 'For later', 'later'] : inLine(x) ? ['In line to send', 'run'] : x.state === 'queued' && (x.line > 0 || x.waits === 'company') ? ['In line', 'run'] : WORDS[state(x)]; }
     // what only the person can answer, one after the other: { q } a question or { a } a text to agree to
