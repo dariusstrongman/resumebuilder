@@ -53,7 +53,7 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
     }
     const j = jobs.get(id); if (!j) return ok({}, 404); if (method === 'DELETE') { jobs.delete(id); return ok({ ok: true }); }
     if (part === 'resume') return { pdf: S.pdf }; if (part === 'effort') return ok({ ok: true }); if (part === 'live') return ok(j.live ? { ok: true, url: '/__apply/fake-page' } : { ok: false, reason: 'closed' });
-    if (part === 'copy') return ok({ answers: j.rows, files: [], link: j.link, at: j.at });
+    if (part === 'copy') return ok({ answers: j.rows, leftEmpty: ['Do you need an accommodation for the interview?'], files: [], link: j.link, at: j.at });
     if (part === 'answer') {
       if (body.agree !== undefined) { const a = j.agrees.find((x) => x.id === body.agree); if (a) { j.agrees = j.agrees.filter((x) => x !== a); j.rows.push([a.text, text(body.value)]); } }
       else { const q = j.asks.find((x) => x.ask === body.ask); j.asks = j.asks.filter((x) => x !== q); j.rows = j.rows.filter((r) => r[0] !== body.ask).concat([[body.ask, text(body.answer)]]); if (body.remember) kept.set(body.ask, { ask: body.ask, answer: body.answer, options: q?.options || [], kind: q?.kind }); }

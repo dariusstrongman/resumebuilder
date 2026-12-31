@@ -8,7 +8,7 @@
  *   - Nothing is kept in this browser. Every text from a resume goes in as text, never as HTML. */
 (function (root) {
   'use strict';
-  var D = root.applyQuestionData, P = root.applyPerson, PRIVATE = ['gender', 'race', 'veteran', 'disability', 'orientation', 'pronouns', 'trans'];
+  var D = root.applyQuestionData, P = root.applyPerson, PRIVATE = ['gender', 'race', 'hispanic', 'veteran', 'disability', 'orientation', 'pronouns', 'trans'];
   var OFTEN = 10, ALWAYS = ['clearance'];      // counted: asked in 10 of 100 applications or more, and these
   var SHORT = { workUS: 'Allowed to work in the US', sponsor: 'Sponsor', anyEmployer: 'Any employer', age: 'Age', pay: 'Pay', shifts: 'When you can work', start: 'Start', sms: 'Text messages', site: 'Where you work', certs: 'Licenses', skills: 'Skills', stand: 'Standing a shift', education: 'Education', background: 'Background check', drugtest: 'Drug test', crime: 'Criminal record', clearance: 'Security clearance' };
   var FIELDS = [['firstName', 'First name', 'given-name', 'name'], ['lastName', 'Last name', 'family-name', 'name'], ['email', 'Email', 'email', 'email'], ['phone', 'Phone', 'tel', 'phone'], ['city', 'City', 'address-level2', 'place'], ['state', 'State', 'address-level1', 'place'], ['zip', 'ZIP code', 'postal-code', 'zip'], ['street', 'Street address', 'street-address', '', 'Not every company asks'], ['linkedin', 'LinkedIn', 'url', 'linkedin', 'Not every company asks']];
@@ -69,7 +69,7 @@
   var draft = null;      // what was typed before "Skip for now", for this visit only
   function make(me, got, who, yesWords) {
     var f = { profile: Object.assign({}, me && me.profile), facts: Object.assign({}, me && me.facts), yes: me && me.yes || null, two: {}, note: {}, hint: '', skills: [], certs: [], languages: [], leaving: [], allCerts: false, noSkills: false };
-    Object.keys(f.facts).forEach(function (k) { if (f.facts[k] === 'ask' && PRIVATE.indexOf(k) < 0) delete f.facts[k]; });
+    Object.keys(f.facts).forEach(function (k) { if (f.facts[k] === 'ask' && PRIVATE.indexOf(k) < 0) delete f.facts[k]; }); if (!(f.facts.setup >= 2)) PRIVATE.forEach(function (k) { if (f.facts[k] === 'decline') delete f.facts[k]; });      // an older setup chose this for them
     Object.keys(got.found).forEach(function (key) {
       var list = got.found[key]; if (!list.length) return; var to = key === 'education' ? f.facts : f.profile, ids = Object.keys(list[0].value).filter(function (k) { return k !== 'at'; });
       if (ids.some(function (k) { return to[k]; })) return;      // they said so themselves: that stands
@@ -105,7 +105,7 @@
     if (f.allCerts) facts.certs = f.certs.map(function (c) { return c.state ? { id: c.id, state: c.state } : { id: c.id }; });
     var langs = f.languages.filter(function (l) { return l.level; }); if (langs.length && langs.length === f.languages.length) facts.languages = langs;
     var left = f.leaving.filter(function (l) { return String(l.reason || '').trim(); }); if (left.length) facts.leaving = left;
-    PRIVATE.forEach(function (k) { facts[k] = facts[k] || 'decline'; }); facts.setup = 2;      // approved with these rules: what stood there was kept
+    facts.setup = 2;      // approved with these rules: what stood there was kept
     return Object.assign({}, me, { profile: profile, facts: facts, yes: f.yes ? { words: yesWords, at: f.yes.at || now } : null, approved: now });
   }
 
@@ -222,9 +222,9 @@
       add(body, el('h2', '', 'Contact'), contact(), el('h2', '', 'Work history')); often.filter(function (q) { return q.prefill; }).forEach(function (q) { body.append(question(q)); });
       add(body, el('h2', '', 'Only you know these'), el('p', 'su__p', 'We never guess them. What you leave out is asked when a company wants to know.')); often.filter(function (q) { return !q.prefill; }).forEach(function (q) { body.append(question(q)); });
       var more = el('details', 'su__more'); add(more, el('summary', '', 'Asked less often (' + rare.length + ')')); rare.forEach(function (q) { more.append(question(q)); }); body.append(more);
-      var own = el('fieldset', 'ap__q'), now = PRIVATE.some(function (k) { return f.facts[k] === 'ask'; }) ? 'ask' : 'decline', row = el('div', 'ap__opts');
-      [['decline', 'Decline to answer'], ['ask', 'Ask me each time']].forEach(function (c) { var l = el('label'), i = el('input'); i.type = 'radio'; i.name = 'su-own'; i.value = c[0]; i.checked = now === c[0]; i.addEventListener('change', function () { PRIVATE.forEach(function (k) { f.facts[k] = c[0]; }); touched(); }); row.append(add(l, i, el('span', '', c[1]))); });
-      add(body, el('h2', '', 'Private questions'), add(own, el('legend', '', 'Race, gender, disability and veteran status'), el('small', '', 'Companies may ask, and you never have to say.'), row));
+      var own = el('fieldset', 'ap__q'), now = PRIVATE.some(function (k) { return f.facts[k] === 'ask'; }) ? 'ask' : PRIVATE.some(function (k) { return f.facts[k] === 'decline'; }) ? 'decline' : '', row = el('div', 'ap__opts');
+      [['', 'Leave it empty'], ['decline', 'I do not want to answer'], ['ask', 'Ask me each time']].forEach(function (c) { var l = el('label'), i = el('input'); i.type = 'radio'; i.name = 'su-own'; i.value = c[0]; i.checked = now === c[0]; i.addEventListener('change', function () { PRIVATE.forEach(function (k) { if (c[0]) f.facts[k] = c[0]; else delete f.facts[k]; }); touched(); }); row.append(add(l, i, el('span', '', c[1]))); });
+      add(body, el('h2', '', 'Private questions'), add(own, el('legend', '', 'Race, gender, disability and veteran status'), el('small', '', 'Optional questions about you, and about accommodations for the interview, stay empty unless you choose an answer. You can answer them yourself for any job.'), row));
       if (o.yesWords) { var box = el('div', 'ck__agree'), words = el('p', 'ck__text', o.yesWords); words.id = 'suYes'; var t = tick('Yes, do this for me', !!f.yes, function (v) { f.yes = v ? { words: o.yesWords, at: Date.now() } : null; touched(); }); t.querySelector('input').setAttribute('aria-describedby', 'suYes'); add(body, el('h2', '', 'Standard boxes'), add(box, words, t), el('p', 'su__p', 'Leave it off and you tick them yourself each time.')); }
       body.append(el('p', 'su__p', 'It is kept for your applications only. Change or delete it any time under My answers.'));
       foot.replaceChildren(said, add(el('div', 'jf-acts'), button('submit-btn', word, approve), o.edit ? button('jf-second', 'Cancel', leave) : button('jf-second', 'Skip for now', skip))); count(); body.scrollTop = 0;
