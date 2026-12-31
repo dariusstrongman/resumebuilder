@@ -37,7 +37,7 @@ const entries = new Map();   // the resume reader of the page may have put anoth
   origins: ['https://recruiting.paylocity.com/*'],
   host: /^recruiting\.paylocity\.com$/,
   autopilot: false,   // every form we looked at ends with "I have read and accept the above acknowledgement", which only the person may tick
-  receipt: 'seen', receiptByKey: true,   // /Jobs/Success/<job>: seen after a real send
+  receipt: 'seen', receiptByKey: true, signInBeside: true,   // /Jobs/Success/<job>: seen after a real send
   open: (url) => { const id = url.pathname.match(/^\/recruiting\/jobs\/(?:details|apply)\/(\d+)/i)?.[1]; return id ? `${url.origin}/Recruiting/Jobs/Apply/${id}` : ''; },
   key: (url) => url.pathname.match(/^\/recruiting\/jobs\/(?:details|apply|success)\/(\d+)/i)?.[1] || '',
   form: () => document.querySelector('[data-automation-id="btnNext"], [data-automation-id="btnSubmit"]')?.closest('#app') || null,
@@ -47,14 +47,18 @@ const entries = new Map();   // the resume reader of the page may have put anoth
   submit: (form) => form.querySelector('[data-automation-id="btnSubmit"]'),
   controls: '.rw-dropdownlist',   // lists with no input inside. For the engine change in tests/apply/small-business/REPORT.md
   options: '[id*="-select-row-"],.rw-dropdownlist,.rw-list-option',
+  // The tick beside the upload button would make the engine take the hidden upload for a trap, and the resume would never go in
+  shownBy: (el) => el.type === 'file' && /^btn-(resume|coverLetter|additionalFiles)$/.test(el.id) ? document.querySelector(`button[data-automation-id="${el.id}"]`) : null,
+  skip: (el) => el.id === 'useAttachedResumeToFillOutApplication' || el.id === 'btn-forceResume',   // their switch for their reader, and the second way to the same upload: no questions
+  // "Please complete this required field" under a page that did not go on. After a Submit it is no answer to "was it sent?", so there it says nothing
+  refused: () => { const app = document.getElementById('app'); return app?.querySelector('[data-automation-id="btnNext"]') ? line([...app.querySelectorAll('.form-error')].find((each) => seen(each) && line(each))).slice(0, 200) : ''; },
+  row: ({ el }) => { const at = el.id.match(/^workHistory\.currentlyWorkingHere\.(\d+)$/), done = el.id.match(/^educationHistory\.didYouGraduate\.(\d+)$/); return at ? { list: 'job', at: +at[1], part: 'current' } : done ? { list: 'school', at: +done[1], part: 'graduated' } : null; },   // for the job or school that stands in this very block
+  rows: (list) => list === 'school' ? [...document.querySelectorAll('[id^="educationHistory.name."]')].map((el) => ({ name: el.value })) : [...document.querySelectorAll('[id^="workHistory.companyName."]')].map((el) => ({ company: el.value, title: document.getElementById(el.id.replace('companyName', 'position'))?.value || '' })),
   question: (el) => {
     if (el.type === 'file') {
-      // some employers ask for the resume in a window first. The button on the page takes it too, and the page then closes that window itself
-      if (el.id === 'btn-forceResume') return ' ';
       if (el.id === 'btn-resume') { readerOff(); return 'Resume'; }
       return el.id === 'btn-coverLetter' ? 'Cover letter' : 'Additional files';
     }
-    if (el.id === 'useAttachedResumeToFillOutApplication') return ' ';
     const group = el.closest('.form-group');
     let text = line(document.querySelector(`[data-automation-id="${CSS.escape(el.id)}-label-span"]`)) || (/^(radio|checkbox)$/.test(el.type) ? line(group?.querySelector('p')) || line(el.closest('.radio')?.querySelector('[data-automation-id$="-label-span"]')) || line(document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) : line(group?.querySelector('label')));
     if (/^ethnicityOptions\b/i.test(text)) text = 'Ethnicity';   // some companies leave the page's own name for it standing there
@@ -68,7 +72,7 @@ const entries = new Map();   // the resume reader of the page may have put anoth
     const own = { 'info.firstName': 'first', 'info.lastName': 'last', 'info.email': 'email', 'info.cellPhone': 'phone', 'info.linkedIn': 'linkedin', 'public-site-address-city': 'city', 'public-site-address-us-state': 'state', 'public-site-address-country': 'country' }[id];
     if (own) return own;
     const at = block(id), name = id.match(/^(?:txt-)?(?:workHistory|educationHistory)[.-](\w+)/)?.[1];
-    const key = at?.kind === 'Work history' ? { companyName: 'jobCompany', position: 'jobTitle', startDate: 'jobStart', endDate: 'jobEnd' }[name] : at?.kind === 'Education' ? { name: 'school', areaOfStudy: 'major' }[name] : undefined;
+    const key = at?.kind === 'Work history' ? { companyName: 'jobCompany', position: 'jobTitle', startDate: 'jobStart', endDate: 'jobEnd', reasonForLeaving: 'jobLeaving' }[name] : at?.kind === 'Education' ? { name: 'school', areaOfStudy: 'major' }[name] : undefined;
     if (key) { item.name = `${at.kind}-${at.number}`; item.section = at.kind; }   // the engine reads which one it is from the last number
     return key;
   },
@@ -106,6 +110,11 @@ const entries = new Map();   // the resume reader of the page may have put anoth
       }
       if (!entries.get(name)) return false;
     }
+    if (item.kind === 'choice' && /^workHistory\.currentlyWorkingHere\./.test(el.id)) {
+      if (!!want.off === el.checked) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      await wait(60);
+      return el.checked === !want.off;
+    }
     if (el.matches('.rw-dropdownlist')) {
       const rows = () => [...document.querySelectorAll(`[id^="${CSS.escape(el.id + '__listbox__option__')}"]`)];
       if (!rows().length) press(el);
@@ -115,7 +124,7 @@ const entries = new Map();   // the resume reader of the page may have put anoth
       return !!await until(() => want.test(line(el.querySelector('.rw-input'))), 1000);
     }
     if (!el.closest('.pcty-input-select-full-container')) return undefined;
-    if (key !== 'state' && !want.own) return false;
+    if (!/^(state|country)$/.test(key) && !want.own && !(key === 'answer' && el.id === 'ethnicityOptions')) return false;
     el.focus();
     put(el, want.text);
     const row = await until(() => [...document.querySelectorAll(`[id^="${CSS.escape(el.id)}-select-row-"]`)].find((each) => want.test(oneLine(each.textContent))), 2500);

@@ -51,6 +51,8 @@ Everything below is optional. Leave it out and the engine's own way is used.
 | `done(form)` | true when this page has no open required field and shows no error |
 | `autopilot: false` | "You submit" only: the terms forbid sending by itself, a bot check stands on every form, or every form ends with something only a person can sign |
 | `receipt` | `'seen'` (a person has seen the real page after a send), `'reported'` (read in a project that sends there), or nothing: a guess. **A guess never becomes "Sent"**, the job says "Not confirmed" |
+| `inside(url)` with a receipt | the thank-you page has an address without the job's number (Apploi). It only counts in the tab that just sent this form |
+| `signInBeside: true` | the receipt is known by its own address and its own words, so a sign-in form next to it does not make it doubtful |
 | `receiptByKey: true` | the receipt is not under the job's own address, but the job number in it is unique over all companies |
 | `closed()` | true when the job is no longer open |
 | `refused()` | the page's own error text when it did not take an answer, otherwise `''` |
@@ -84,6 +86,7 @@ The six systems built at night each asked for their own change to the engine. Al
 | `asks` | own words for a stop, for example `{ signin: 'Enter your email on this page first' }` |
 | `ended()`, `where()` | `'applied'`, `'closed'`, `'broken'`, `'choice'`, `'posting'`, `'byhand'` (the person fills in this page): why there is no form here |
 | `isSend(el)`, `now()` | when one button both saves and sends: is it the sending one now; what the page wants (`{ do: 'fill' }` goes over it again) |
+| `shownBy(el)` | the button that stands for an upload the page hides. Without it, an upload with another field in the same box counts as a trap and the file never goes in |
 | `afterAttach` returning `false` | the page did not take the file |
 
 New in `tools`: `tap`, `touch(el, 'list' | 'close' | 'search' | 'up' | 'add' | 'remove')`, `write` (text without telling the page), `decide`, `valueOf`, `degree(kind, option)`, `me`. None of them can press the button that `submit()` or `next()` returns.

@@ -34,6 +34,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   // ---- fields that are not meant for a person ----
   // Real uploads, ticks and lists are often made invisible, with a label or a button to press in their place. That one has to be there to see
   function standIn(el) {
+    const named = site.shownBy?.(el);   // the system's own file knows which button stands for it
+    if (named) return open(named);
     if (el.closest('.select-shell')) return open(el.closest('.select-shell'));   // react-select: the box around it is the list
     const [box] = space(el, new Set([el])), list = el.tagName === 'SELECT' || isPick(el);
     const parts = [...(el.labels || []), ...(box === el ? [] : [box, ...box.querySelectorAll('*')])].filter((each) => each !== el && !el.contains(each));
@@ -382,7 +384,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     if (item.kind === 'choice' || site.leave?.(item)) return {};
     // someone else's name and phone: the heading, the frame around it or the name in the code says whose it is
     const code = item.name.replace(/[[\]_.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
-    if (item.others || OTHERS.test([item.section, item.group, code].join(' | '))) return {};
+    if (item.others || OTHERS.test([item.section, item.group, code.replace(/\bpreferred\b/gi, ' ')].join(' | '))) return {};   // "preferred" has "referred" in it, and is about nobody else
     const inSchool = item.block?.kind === 'school', inWork = item.block?.kind === 'work';
     const number = item.block ? placeOf(item.block, tools.me || { schools: [], jobs: [] }) : +(item.name.match(/-(\d+)$/)?.[1] || 0);
     if (number < 0) return {};   // a job or school we can't name for sure
@@ -770,7 +772,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           const more = item.kind === 'file' || item.trap || item.aimed ? undefined : globalThis.applyMore?.want(item, what, { me, saved, site });
           let want = more !== undefined ? more : what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null, key = what.key || 'more';
           // what the person answered themselves. For this very job it beats the resume, unless both say the same
-          if (answers.any && !want && /^(select|choice|pick|own)$/.test(item.kind) && !item.trap && !what.never?.match(/signature|consent/i)) item.options = await choicesOf(item);
+          if (answers.any && !want && /^(select|choice|pick|own)$/.test(item.kind) && !item.trap && (!what.never?.match(/signature|consent/i) || /\btext|\bsms\b/i.test(item.ask) && !/signature|\bsign\b/i.test(item.ask))) item.options = await choicesOf(item);   // "may we text you" is a setting of theirs. answers.js still says if this wording may be answered from it
           const said = item.trap ? null : agreedOn(item, input.agreed) || (item.aimed ? null : answers(item, items));
           if (said && !(want?.test && (!said.own || (what.key === 'phone' ? digits(want.text) === digits(said.text) : want.test(said.text))))) {
             want = said;
@@ -888,6 +890,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     // a required question may only leave the list when the page really took it away, not while it is drawing
     for (let i = 0; i < 6 && report.left.some((each) => each.required && each.item?.el && !each.item.el.isConnected); i++) { await wait(200); refind(); }
     report.left = report.left.filter((each) => !each.item?.el || each.item.el.isConnected || each.item.type === 'history');   // rows the page has taken away
+    report.left = report.left.filter((each) => !(each.item?.el?.disabled && !each.byPage && /^(text|long|select|pick)$/.test(each.item.kind) && !valueNow(each.item)));   // or switched off: no end date once "I still work here" is ticked
     return lost;
   }
 

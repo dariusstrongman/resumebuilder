@@ -36,7 +36,7 @@
       const proof = applyProof.read(site, job.form);
       if (proof) {
         show('Sent and confirmed', name, 4);
-        return tell('auto.end', { end: 'sent', proof, url: location.origin + location.pathname });
+        return tell('auto.end', { end: 'sent', proof, url: location.origin + location.pathname, inside: !!site.inside?.(new URL(location.href)) });
       }
       // in, but the employer waits for a code the person gets by email or text
       const held = applyProof.held(site, job.form);

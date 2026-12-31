@@ -99,7 +99,9 @@ globalThis.applyPerson = (() => {
     me.schools = entries(school).map((each) => {
       const same = clean(each.org);
       const range = dates(each.when);
-      return { school: same, raw: each.head, start: range.end ? range.start : null, ...degree(each.head), open: /expected|in progress|present|current/i.test(each.when + each.head + each.org), end: dates(each.when).end || dates(each.when).start };
+      const end = range.end || range.start, today = new Date();
+      return { school: same, raw: each.head, start: range.end ? range.start : null, ...degree(each.head), end,
+        open: /expected|in progress|present|current/i.test(each.when + each.head + each.org) || !!end && (end.year > today.getFullYear() || end.year === today.getFullYear() && end.month > today.getMonth() + 1) };   // a year that is still to come is no finished degree, also without the word "expected"
     });
 
     me.skills = [...new Set(skills.flatMap((line) => line.replace(/^[*\u2022-] /, '').replace(/^[^:|]{2,30}: /, '').split(/\s*[|,;\u2022\u00b7]\s*/)).map(clean).filter((skill) => skill.length > 1 && skill.length < 50))];

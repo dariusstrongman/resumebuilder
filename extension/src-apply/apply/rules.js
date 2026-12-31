@@ -91,7 +91,8 @@ export function ending(job, message, link) {
     return /^(needs|failed)$/.test(message.end) ? { step: message.end, code, more, note } : { note };
   }
   if (message.end === 'sent' || message.end === 'held') {
-    if (!message.proof || !sameJob(link, job.site) && !message.sameForm) return null;   // the receipt of another job
+    const inside = message.inside && new URL(link).hostname === job.site.host;   // a receipt whose address names no job at all (Apploi). proof.js has read it in the tab that sent this very form
+    if (!message.proof || !sameJob(link, job.site) && !message.sameForm && !inside) return null;   // the receipt of another job
     // nobody has seen this system's real receipt yet: what it says is kept, but it does not count as proof
     if (message.end === 'sent' && job.site.receipt === 'guess') return { step: 'unconfirmed', code: 'unseen', more: proved };
     return { step: message.end, code: message.end === 'held' ? 'employer' : '', more: { ...more, ...proved } };
