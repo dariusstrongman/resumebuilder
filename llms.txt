@@ -50,7 +50,7 @@ curl -X POST https://api.atshack.com/v1/grade \
 - [Free Resume and Job Search Tools, No Sign-Up | ATSHack](https://www.atshack.com/tools/): Seven job search tools with no sign-up: resume grader, bullet analyzer, Resume-to-Job Check, resume builder, interview questions, emails and salary scripts.
 - [US Resume Format: Turn Your CV Into a US Resume](https://www.atshack.com/us-resume-format.html): What to remove, rename and convert when you apply to US jobs from abroad. See one CV before and after, a simple change table, and a free resume check.
 - [Hottest Jobs of 2027, and the Resume Words They Want](https://www.atshack.com/hottest-jobs.html): The jobs growing fastest through 2035 by official BLS numbers, with pay, openings, and the words employers ask for in real postings. Check your resume free.
-- [Pay-Once Resume Tools: No Subscription, Prices Compared](https://www.atshack.com/pay-once-resume-tools.html): Compare resume tools you can pay for once, with no renewal: price, Word file, account and expiry. Prices checked December 30, 2026.
+- [One-Time Payment Resume Builders and Tools, No Subscription](https://www.atshack.com/pay-once-resume-tools.html): Resume builders and tools with a one-time payment and no subscription: price, Word file, account and expiry. Prices checked December 30, 2026.
 - [Retail Manager to Corporate Job: Resume and Examples](https://www.atshack.com/retail-to-corporate-resume.html): Turn store manager work into an office resume: store words in office words, five target jobs with 2025 pay, before and after lines, and a full sample resume.
 - [Free Resume Builder, ATS-Friendly PDF | ATSHack](https://www.atshack.com/builder/): Build an ATS-friendly resume and download the PDF free in the ATSHack look. No account, no watermark. Word and three more looks cost $1 per resume.
 - [How to Cancel Zety, Resume.io and Other Resume Builders](https://www.atshack.com/cancel-resume-subscription.html): How to cancel Zety, MyPerfectResume, Resume Now, Resume.io and Resume Genius, what to save first, and what to do if you are still charged. Checked Dec 30, 2026.
@@ -76,7 +76,7 @@ curl -X POST https://api.atshack.com/v1/grade \
 
 ## ATS guides
 
-- [Free ATS Resume Checker, No Sign-Up | ATSHack](https://www.atshack.com/ats-resume-checker-no-sign-up.html): Check your resume with no account, no email and no card. Get a score out of 100 and the top problems, then compare it with one job posting, free.
+- [Free ATS Resume Checker, No Sign-Up or Email | ATSHack](https://www.atshack.com/ats-resume-checker-no-sign-up.html): Free ATS resume checker with no sign-up, no email and no card. Get a score out of 100 and the top problems, then compare your resume with one job.
 - [What Is an ATS? How Applicant Tracking Systems Work | ATSHack](https://www.atshack.com/ats.html): ATS stands for applicant tracking system. See what an ATS does with your resume, how to tell which one an employer uses, and what gets you past it.
 - [Behavioral Interview Question Bank | ATSHack](https://www.atshack.com/behavioral-questions.html): 42 behavioral interview questions organized by competency, with the STAR format. Free question bank for job seekers.
 - [Follow-Up Email After an Interview: Examples and Timing](https://www.atshack.com/follow-up-emails.html): Copy-ready follow-up emails for after an interview, after applying and after silence, with a timing table, subject lines and what not to write.
