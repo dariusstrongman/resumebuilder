@@ -338,7 +338,7 @@
     }
     // fresh: this job was just opened, so it comes in softly. Without it (another resume, a saved job) nothing moves
     function detail(one, id, fresh) {
-      var j = jobOf(id); if (!j) return id === none_ ? didNot(one, id) : undefined; var d = jobs[id], r = d && d.data, h = el('h2', j.title.length > 60 ? 'jf-long' : '', j.title), use = r && resumeFor(j, r), m = use ? r.matches.filter(function (x) { return x.resume === use; })[0] : null, place = where(j); h.tabIndex = -1; if (fresh && onJob === id && Date.now() - openAt > 50) fresh = false;      // the same job drawn again (the list changed behind it): nothing moves, and the circle goes on where it was
+      var j = jobOf(id); if (!j) return id === none_ ? didNot(one, id) : undefined; var d = jobs[id], r = d && d.data, h = el('h2', j.title.length > 60 ? 'jf-long' : '', j.title), use = r && resumeFor(j, r), m = use ? r.matches.filter(function (x) { return x.resume === use; })[0] : null, place = where(j); h.tabIndex = -1; one.dataset.id = id; if (fresh && onJob === id && Date.now() - openAt > 50) fresh = false;      // the same job drawn again (the list changed behind it): nothing moves, and the circle goes on where it was
       if (fresh) { onJob = id; lag = null; clearTimeout(lagT); openAt = Date.now(); }
       var was = fresh || one.hasAttribute('aria-busy') ? leave(one) : null; one.replaceChildren(); var late_ = !fresh && !!was; one.style.setProperty('--jf-age', fresh ? '0s' : age(openAt)); if (fresh || late_) { partAt = Date.now(); comes(one); } if (phone()) one.append(add(el('div', 'jf-top'), button('jf-back', 'All jobs', function () { root.location.hash = '#feed'; })));
       var main = d && d.failed || r && r.job.state === 'closed' && !stepOf(j) ? null : mainNode(); one.append(add(el('div', 'jf-t'), tile(j.company), add(el('div', 'jf-t__w'), h, el('p', 'jf-sub', [j.company, place].filter(Boolean).join(', '))), main, ring(m || j, true))); if (was) one.append(was);
@@ -561,10 +561,14 @@
     // the part under the facts again, when something about it changed. The rest of the job stays where it is
     function rebar(id) {
       var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[id], j = open === id && d && d.data && jobOf(id); if (!bar || !j) return;
-      var at = bar.contains(document.activeElement), sw = at && document.activeElement.type === 'checkbox', next = actions(j, d.data, link(d.data.job.url), resumeFor(j, d.data)); next.style.setProperty('--jf-age', age(partAt)); var tall = bar.offsetHeight; bar.replaceWith(next); soften(next, tall); if (at) { var f = sw && next.querySelector('.jf-switch input') || next.querySelector('button, a') || mainOf(one).b; f.focus({ preventScroll: true }); }
+      var at = bar.contains(document.activeElement), sw = at && document.activeElement.type === 'checkbox', next = actions(j, d.data, link(d.data.job.url), resumeFor(j, d.data)); next.style.setProperty('--jf-age', age(partAt)); var tall = bar.offsetHeight; bar.replaceWith(next); soften(next, tall, bar); if (at) { var f = sw && next.querySelector('.jf-switch input') || next.querySelector('button, a') || mainOf(one).b; f.focus({ preventScroll: true }); }
     }
     // what stands under it moves along, it does not jump
-    function soften(n_, from) { var to = n_.offsetHeight; if (calm_.matches || !n_.animate || !from || Math.abs(to - from) < 3) return; n_.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: 420, easing: 'cubic-bezier(.22,.9,.3,1)' }); if (n_.firstElementChild) n_.firstElementChild.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); }
+    // and where the box says something else now (the offer, then the application), a picture of the old one fades over the new one
+    function soften(n_, from, old) {
+      if (calm_.matches || !n_.animate || !from) return; var to = n_.offsetHeight, kind = function (x) { x = x.querySelector('.jf-up'); return x ? x.classList.contains('is-go') : null; }, turn = kind(old) !== kind(n_); if (turn) { mute(old); old.classList.add('jf-was', 'jf-was--box'); n_.append(old); setTimeout(function () { old.remove(); }, 200); } else { var g_ = old.querySelector('.jf-was--box'); if (g_) n_.append(g_); }
+      if (Math.abs(to - from) > 2) n_.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: 420, easing: 'cubic-bezier(.22,.9,.3,1)' });
+    }
     // a phone: the main button is a bar at the bottom. The page keeps room for it, and it stands on top of the line about the other applications
     function room() {
       var html = document.documentElement, w = mainOf(host.querySelector('.jf-one')), bar = document.querySelector('.ap-bar'), p = open && jobOf(open) && stepOf(jobOf(open)); html.toggleAttribute('data-job-alone', !!p && going.every(function (x) { return x.id === p.id || x.step === 'confirmed'; }));
