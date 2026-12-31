@@ -306,7 +306,7 @@
       f.setAttribute('aria-label', String(q.ask)); return f;
     }
     // one question, with big buttons. A tap on an answer is enough: it is kept with the application right away and the next one comes up
-    function big(options, value, take) { var r = el('div', 'ap-big'); r.setAttribute('role', 'group'); options.forEach(function (v) { var b = button('ap-big__b' + (v === value ? ' is-on' : ''), v, function () { [].forEach.call(r.children, function (z) { z.classList.toggle('is-on', z === b); }); take(v); }); r.append(b); }); r.setAttribute('aria-labelledby', 'apAsk'); return r; }
+    function big(options, value, take, label) { var r = el('div', 'ap-big'); r.setAttribute('role', 'group'); options.forEach(function (v) { var b = button('ap-big__b' + (v === value ? ' is-on' : ''), v, function () { [].forEach.call(r.children, function (z) { z.classList.toggle('is-on', z === b); }); take(v); }); r.append(b); }); r.setAttribute('aria-labelledby', label || 'apAsk'); return r; }
     function tickBox(words, on) { var l = el('label', 'ap__keep'), c = el('input'); c.type = 'checkbox'; c.checked = on; add(l, c, el('span', '', words)); l.box = c; return l; }
     // free text about their days and hours: kept as their own words (facts.avail), never as an answer to something else
     function ownWords(q) { return !(q.options || []).length && /^(text|long)?$/.test(q.kind || '') && /\b(availability|(which|what) (days|hours|shifts?)|days and (hours|times)|available to work)\b/i.test(q.ask) && !/\b(interview|call|notice)\b/i.test(q.ask); }
@@ -316,7 +316,7 @@
       if (!many && options.length && options.length <= 8) c.append(big(options, value, go_));
       else {
         if (many) c.append(el('p', 'ck__empty', 'Choose all that fit.')); f = el('form', 'ap-type'); var now_ = value, box = field('ckq', q, value, function (v) { now_ = hold[q.ask] = v; next.disabled = !(v || '').length; }); next = el('button', 'submit-btn', 'Next'); next.type = 'submit'; next.disabled = !(value || '').length; if (q.type) { box.type = q.type; box.autocomplete = q.auto; }
-        f.noValidate = true; f.addEventListener('submit', function (e) { e.preventDefault(); if ((now_ || '').length) go_(now_); }); c.append(add(f, box, next));
+        f.noValidate = true; f.addEventListener('submit', function (e) { e.preventDefault(); if ((now_ || '').length) go_(now_); }); c.append(add(f, box, next)); if (q.of && !many && !options.length) { var under = el('div'); box.after(under); wording(box, q, q.of, under, function (v) { now_ = hold[q.ask] = v; next.disabled = !v; }); }
       }
       if (keep) c.append(keep);
     }
@@ -329,9 +329,9 @@
       ok = button('submit-btn ap-agree', a.kind === 'sign' ? 'Sign' : 'I agree', function () { go_(a.kind === 'sign' ? said : true); }); ok.disabled = a.kind === 'sign' && !said; c.append(ok);
     }
     // the answer stays with the application on our server. Without the server it stays here and goes along with Send
-    function answered(x, what, key) {
+    function answered(x, what, key, stays) {
       var d = draft(x); d.done[key] = 1; shown = ''; paint();
-      if (!todo(x).length && state(x) !== 'check') onward(x.id);
+      if (!stays && !todo(x).length && state(x) !== 'check') onward(x.id);
       if (what.remember) { var f_ = known(what); if (f_) { what.facts = f_; me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts, f_); } } waits++; chain = chain.then(function () { return o.calls.answer(x.id, what); }).then(function (r) { if (!r.ok) throw new Error('server'); if (r.job) { d.seen = r.job.seen; if (now === x.id) o.view.dataset.seen = r.job.seen; } if (r.job && r.job.id === x.id) { jobs = jobs.map(function (z) { return z.id === x.id ? r.job : z; }); } if (what.remember) meState = ''; }).catch(function (e) { if (lost(e)) o.say('No connection. Your answer is kept on this page and goes along when you press Send.'); else if (what.thin) o.say('This answer comes from My answers. Change it there, then fill the form in again.', [['My answers', function () { go('#answers'); }]]); }).then(function () { waits--; paint(); soon(); });
     }
     // two answers every form asks for in its own words: kept as what they mean, so the next form does not ask again. Only when the words leave no doubt
@@ -346,15 +346,81 @@
     function onward(id) { var l = nextUp(id); if (view !== 'apply' || now !== id || !l.length) return; root.history.replaceState(root.history.state, '', '#apply/' + l[0].id); route(); }
     function askNow(x, c, h) {
       var t = todo(x)[0], d = draft(x);
-      if (t.q) question(c, h, Object.assign({}, t.q, { value: d.answers[t.q.ask], hold: d.typing }), function (v, remember) { d.answers[t.q.ask] = v; answered(x, { ask: t.q.ask, answer: v, remember: remember, kind: t.q.kind, options: t.q.options }, t.q.ask); });
-      else promise(c, h, x, t.a, function (v, all) { d.agreed[t.a.id] = v; answered(x, { agree: t.a.id, value: v }, t.a.id + t.a.text); if (all) { me = Object.assign({ profile: {}, facts: {} }, me, { yes: { words: yesWords, at: Date.now() } }); o.calls.saveMe(me).then(function (r) { if (!r.ok) throw 0; }).catch(function () { me.yes = null; o.say('That was not saved for your other applications. You can turn it on in My answers.', null, true); }); } });
+      if (t.q) question(c, h, Object.assign({}, t.q, { value: d.answers[t.q.ask], hold: d.typing, of: x }), function (v, remember) { d.answers[t.q.ask] = v; answered(x, { ask: t.q.ask, answer: v, remember: remember, kind: t.q.kind, options: t.q.options }, t.q.ask); });
+      else promise(c, h, x, t.a, function (v, all) { d.agreed[t.a.id] = v; answered(x, { agree: t.a.id, value: v }, t.a.id + t.a.text); if (all) forAll(); });
     }
+    // a plainer way to say what they typed (assets/better-wording.js, in this browser only). An offer: their words stay until they press "Use this"
+    function wording(f, q, x, node, put) {
+      var B = root.ATSBetterWording, d = draft(x), said = d.worded = d.worded || {}, box = el('div', 'ap-better'), wait, j = o.store.get(x.id); if (!B || said[q.ask]) return; box.hidden = true; box.setAttribute('aria-live', 'polite'); node.append(box);
+      f.addEventListener('input', function () { clearTimeout(wait); box.hidden = true; if (!said[q.ask]) wait = setTimeout(look_, 1000); }); f.addEventListener('blur', function () { if (!box.hidden) said[q.ask] = 1; });
+      function look_() {
+        if (!f.isConnected || said[q.ask]) return; var was = f.value, r = null; try { r = B.offer(was, { ask: String(q.ask), kind: q.kind === 'long' ? 'long' : 'text', form: (x.asks || []).map(function (z) { return z.ask; }).concat((x.agrees || []).map(function (z) { return z.text; })).join('\n'), post: j && j.posting || '' }); } catch (e) {} if (!r || !r.after) return;
+        box.replaceChildren(el('p', 'ck__empty', 'Another way to say it:'), el('p', 'ap-better__w', r.after), button('jf-second', 'Use this', function () { if (f.value !== was) { box.hidden = true; return; } said[q.ask] = 1; f.value = r.after; put(r.after); box.replaceChildren(button('jf-plain', 'Undo', function () { f.value = r.before; put(r.before); box.hidden = true; f.focus(); })); box.firstChild.focus({ preventScroll: true }); })); box.hidden = false;
+      }
+    }
+    // everything that is still open for one job, once, on one screen, in groups. A tap is kept with the application right away; what they agree to only counts when they press the button at the end
+    var sheets = {}, GROUPS = ['company', 'facts', 'words', 'agree'];
+    function keyOf(it) { return it.q ? it.q.ask : it.a.id + it.a.text; }
+    function sheetFor(x, left) {      // null: nothing open, or one thing alone (that has its own screen)
+      var sh = sheets[x.id]; if (['queued', 'working', 'check'].indexOf(state(x)) < 0) { delete sheets[x.id]; return null; }
+      if (sh && sh.over) { if (!left.length) return null; delete sheets[x.id]; sh = null; }
+      if (!sh) { if (left.length < 2) return null; sh = sheets[x.id] = { items: [], over: false, keep: true, all: false }; }
+      var d = draft(x), now_ = (x.asks || []).map(function (q) { return q.ask; }).concat((x.agrees || []).map(function (a) { return a.id + a.text; })), has = {};
+      sh.items = sh.items.filter(function (it) { return now_.indexOf(keyOf(it)) >= 0 || d.done[keyOf(it)]; }); sh.items.forEach(function (it) { has[keyOf(it)] = 1; }); left.forEach(function (it) { if (!has[keyOf(it)]) sh.items.push(it); }); return sh;
+    }
+    function sheet(x, sh, c, h) {
+      var d = draft(x), co = x.company || 'the company', foot = el('div', 'ck__foot'), count = el('p', 'ap-left_'), go_ = button('submit-btn', 'Look it over', done, 'over'), heads = { company: 'About ' + co, facts: 'About you', words: 'In your own words', agree: 'Things to agree to' }, no = 0, nodes = [];
+      h.textContent = 'What ' + co + ' still asks'; count.setAttribute('role', 'status');
+      function kept(q) { return keeps(q) || ownWords(q) || q.remember === true; }
+      function val(it) { var v = it.q ? d.typing[it.q.ask] : it.v; return it.q && v === undefined ? d.answers[it.q.ask] : v; }
+      function wrong(it) { var v = val(it), r = it.q && it.q.input === 'number' && it.q.number, m; if (it.a) return it.a.kind === 'tick' || !it.a.kind ? v !== true : !v; if (!v || !v.length) return true; if (it.q.input !== 'number') return false; m = /^\d+(\.\d+)?$/.test(String(v)); return !m || r && (r.min !== undefined && +v < r.min || r.max !== undefined && +v > r.max); }
+      function save(it) {      // one answer, kept on our server; the same one is not sent twice
+        var q = it.q, v = val(it), said = JSON.stringify(v) + (kept(q) && sh.keep); if (wrong(it) || it.sent === said) return; var first = it.sent === undefined; it.sent = said; d.answers[q.ask] = v; answered(x, { ask: q.ask, answer: v, remember: kept(q) && sh.keep, kind: q.kind, options: q.options }, q.ask, true);
+        if (first) report(q.input || ((q.options || []).length || q.kind === 'yesno' ? 'tap' : q.kind === 'long' ? 'long' : 'text'));
+      }
+      function tell() { var k = sh.items.filter(wrong).length; var t = k ? n(k, 'answer') + ' to go' : 'That is everything'; if (count.textContent !== t) count.textContent = t; go_.classList.toggle('is-off', !!k); nodes.forEach(function (z) { if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } }); }
+      function ask_(it, node, id) {
+        var q = it.q, options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', v = val(it), f;
+        if (v === undefined) { v = q.now || (ownWords(q) && me && me.facts && me.facts.avail) || (many ? [] : ''); if (v.length) d.typing[q.ask] = v; }
+        if (q.now) node.append(el('p', 'ck__empty', 'The company\u2019s page filled this in. Is it right?')); if (many) node.append(el('p', 'ck__empty', 'Choose all that fit.'));
+        function set(w) { d.typing[q.ask] = w; tell(); } function tap(w) { set(w); save(it); }
+        function typed(k) { f = field(id + 'f', k, typeof v === 'string' ? v : '', set); f.dataset.key = id + 'f'; f.addEventListener('change', function () { save(it); }); if (q.input !== 'number') setTimeout(function () { wording(f, q, x, node, tap); }); return f; }
+        if (!many && options.length && options.length <= 8) node.append(big(options, v, tap, id));
+        else if (many || options.length) { f = field(id + 'f', q, v, tap); node.append(f); }
+        else if (q.input === 'number') { typed({ ask: q.ask, type: 'text', max: 6 }); f.inputMode = 'decimal'; node.append(add(el('div', 'ap-num'), f, q.number && q.number.unit && el('span', '', q.number.unit))); }
+        else if ((q.picks || []).length) { var own = add(el('div', 'ap-own'), typed(q)), b = big(q.picks, v, function (w) { f.value = ''; tap(w); }, id), show = button('jf-plain', 'Type an answer instead', function () { own.hidden = false; show.hidden = true; f.focus(); }); own.hidden = !v || q.picks.indexOf(v) >= 0; show.hidden = !own.hidden; f.addEventListener('input', function () { [].forEach.call(b.children, function (z) { z.classList.remove('is-on'); }); }); node.append(b, show, own); }
+        else node.append(typed(q));
+        if (q.remember === true) node.append(el('small', 'ap-mind', 'We remember this for the next company.'));
+      }
+      function agree_(it, node, id) {
+        var a = it.a, words = node.firstChild; words.className = 'ck__text'; (a.links || []).forEach(function (l) { var url = safe(l.url); if (url) node.append(add(el('p', 'ck__link'), out('', l.text || 'Read it', url))); });
+        if (a.kind === 'choice') node.append(big(a.options || [], it.v || '', function (w) { it.v = w; tell(); }, id));
+        else if (a.kind === 'sign') { var l = el('label', 'ck__sign', 'Type your full name to sign'), i = el('input'); i.type = 'text'; i.autocomplete = 'off'; i.value = it.v || ''; i.dataset.key = id + 'f'; i.setAttribute('aria-describedby', id); i.addEventListener('input', function () { it.v = i.value.trim(); tell(); }); node.append(add(l, i)); }
+        else { var t = el('label', 'ck__tick'), b = el('input'); b.type = 'checkbox'; b.checked = it.v === true; b.dataset.key = id + 'f'; b.setAttribute('aria-describedby', id); b.addEventListener('change', function () { it.v = b.checked; tell(); }); node.append(add(t, b, el('span', '', 'I agree'))); }
+        if (a.standing && yesWords) { var all = tickBox('Use this for all my applications', sh.all); all.box.addEventListener('change', function () { sh.all = all.box.checked; }); node.append(all, el('p', 'ap-all', yesWords)); }
+      }
+      function done() {
+        var open_ = nodes.filter(function (z) { return wrong(z.it); }); nodes.forEach(function (z) { var on = open_.indexOf(z) >= 0; z.node.classList.toggle('is-open', on); z.bad.hidden = !on; });
+        if (open_.length) { open_[0].node.scrollIntoView({ block: 'center', behavior: gently() }); var f = open_[0].node.querySelector('input,textarea,select,button'); if (f) f.focus({ preventScroll: true }); return; }
+        sh.over = true; sh.items.forEach(function (it) { if (it.q) return save(it); d.agreed[it.a.id] = it.v; answered(x, { agree: it.a.id, value: it.v }, keyOf(it), true); }); if (sh.all) forAll(); report();
+        shown = ''; paint(); var y = card(x.id); if (view === 'apply' && now === x.id && y && !todo(y).length && state(y) !== 'check') onward(x.id);
+      }
+      add(c, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), h);
+      [''].concat(GROUPS).forEach(function (g) {
+        var list = sh.items.filter(function (it) { return (it.a ? 'agree' : GROUPS.indexOf(it.q.group) >= 0 ? it.q.group : '') === g; }); if (!list.length) return;
+        var part = add(el('section', 'ap-sheet'), heads[g] && el('h2', '', heads[g]));
+        list.forEach(function (it) { var id = 'apq' + no++, node = el('div', 'ap-q'), words = el('p', 'ap-q__w', String(it.q ? it.q.ask : it.a.text)), r = it.q && it.q.number || {}, bad = el('p', 'jf-bad', it.a ? 'This one is still open.' : it.q.input === 'number' ? 'Type a number' + (r.min !== undefined && r.max !== undefined ? ' from ' + r.min + ' to ' + r.max : '') + '.' : 'This one needs an answer.'); words.id = id; bad.hidden = true; node.append(words); if (it.q) ask_(it, node, id); else agree_(it, node, id); node.append(bad); nodes.push({ it: it, node: node, bad: bad }); part.append(node); }); c.append(part);
+      });
+      if (sh.items.some(function (it) { return it.q && kept(it.q); })) { var keep = tickBox('Remember my answers for the next company', sh.keep); keep.box.addEventListener('change', function () { sh.keep = keep.box.checked; sh.items.forEach(function (it) { if (!it.q || !kept(it.q) || it.sent === undefined) return; if (sh.keep) save(it); else { it.sent = JSON.stringify(val(it)) + false; chain = chain.then(function () { return o.calls.forget(it.q.ask); }).catch(function () { o.say('One answer is still remembered. You can take it out in My answers.', null, true); }); } }); }); add(c, keep, el('p', 'ck__empty', 'Answers about ' + co + ' itself are never kept.')); }
+      tell(); return add(foot, more(x.id), count, add(el('div', 'jf-acts'), go_, button('jf-second', 'Later', leave)));
+    }
+    function forAll() { me = Object.assign({ profile: {}, facts: {} }, me, { yes: { words: yesWords, at: Date.now() } }); o.calls.saveMe(me).then(function (r) { if (!r.ok) throw 0; }).catch(function () { me.yes = null; o.say('That was not saved for your other applications. You can turn it on in My answers.', null, true); }); }
     var STEPS = [['open', 'Opening the job'], ['fill', 'Filling in your details'], ['attach', 'Attaching your resume'], ['submit', 'Sending it']];
     function steps(at, from) { var l = el('ol', 'ap-steps'), i = STEPS.findIndex(function (s) { return s[0] === at; }); STEPS.forEach(function (s, k) { var li = el('li', k < i ? 'is-done' : k === i ? 'is-now' : '', s[1]); if (k === i) li.setAttribute('aria-current', 'step'); l.append(li); }); return l; }
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
     function page(top, note) {
-      var x = card(now), p = !x && mines[now] || null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(s === 'ask' ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, x.codeNew || 0, x.codeSays || '', !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why] : p ? ['', p.why] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
+      var x = card(now), p = !x && mines[now] || null, left = x ? todo(x) : [], sh = x ? sheetFor(x, left) : null, s = sh ? 'ask' : left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(sh ? ['sheet', !!yesWords].concat(sh.items.map(keyOf)) : s === 'ask' ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, x.codeNew || 0, x.codeSays || '', !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why] : p ? ['', p.why] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
       var y_ = root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check|') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
       var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who|code)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
       var facts = el('p', 'ck__facts', [j.title, /^(ask|who)$/.test(s) && j.company].filter(Boolean).join(', ')); function words(t) { h.textContent = t; }
@@ -364,6 +430,7 @@
         var k = p.need[0]; c.append(facts); c.append(el('p', 'ap-count', n(p.need.length, 'question') + ' left'), h); question(c, h, { ask: { firstName: 'What is your first name?', lastName: 'What is your last name?', email: 'What is your email?', phone: 'What is your phone number?', city: 'What city do you live in?', state: 'What state do you live in?' }[k[0]], kind: 'text', options: k[0] === 'state' ? STATES : [], local: true, hold: p.typing, type: { email: 'email', phone: 'tel' }[k[0]], auto: k[2] }, function (v) {
           if (k[0] === 'email' && !/^\S+@\S+\.\S{2,}$/.test(v) || k[0] === 'phone' && v.replace(/\D/g, '').length < 10) return o.say(k[0] === 'email' ? 'That email looks incomplete.' : 'That phone number looks incomplete.');
           p.profile[k[0]] = v; p.need = p.need.slice(1); me = Object.assign({ facts: {}, yes: null }, me); me.profile = Object.assign({}, me.profile); me.profile[k[0]] = v; o.calls.saveMe(me).catch(function () {}); paint(); if (!p.need.length) handOver(p); });
+      } else if (sh) { if (note) c.append(el('p', 'ln__why', note)); foot = sheet(x, sh, c, h);
       } else if (s === 'ask') {
         add(c, note ? el('p', 'ln__why', note) : null, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); add(c, more(x.id), el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
@@ -390,7 +457,7 @@
       } else {
         words('This one needs you'); add(c, h, facts, el('p', '', x.why || 'We could not finish this form.'), el('p', '', 'On the company\u2019s page the form starts empty.'), add(acts, url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Leave it', function () { settle(x, false); })));
       }
-      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); } add(ck, c, foot); o.view.replaceChildren(bar('Your application'), ck); if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { root.scrollTo(0, 0); h.focus({ preventScroll: true }); } else if (note) root.scrollTo(0, 0); else root.scrollTo(0, y_);
+      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); } add(ck, c, foot); var held = sh && !top && o.view.contains(document.activeElement) && document.activeElement.dataset.key; o.view.replaceChildren(bar('Your application'), ck); if (held) { var f_ = o.view.querySelector('[data-key="' + held + '"]'); if (f_) f_.focus({ preventScroll: true }); } if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { root.scrollTo(0, 0); h.focus({ preventScroll: true }); } else if (note) root.scrollTo(0, 0); else root.scrollTo(0, y_);
     }
     function check(x, c, h, note) {
       var d = draft(x), foot = el('div', 'ck__foot'), send = button('submit-btn', 'Send', function () { sendNow(x); }, 'send'), co = x.company || 'the company', given = (x.asks || []).map(function (q) { return [q.ask, d.answers[q.ask]]; }), rows = (x.rows || []).filter(function (r) { return !given.some(function (g) { return g[0] === r[0]; }); }).concat(given).map(function (r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : String(r[1] || '')]; });
@@ -481,7 +548,7 @@
     function counting() { var x = view === 'apply' && card(now); return !!x && (state(x) === 'check' || !!todo(x).length) && !document.hidden && Date.now() - seenAt < 60000; }
     function stepOf(x) { var t = todo(x)[0]; return t ? t.q ? 'ask' : 'agree' : wants(x) ? 'code' : 'check'; }
     function touch(taps) { seenAt = Date.now(); if (taps && counting()) spent.taps += taps; }
-    function report() { var s = spent; quiet = 0; if (!s.of || !(s.seconds || s.taps)) return; spent = { seconds: 0, taps: 0 }; o.calls.effort(s.of, { seconds: s.seconds, taps: s.taps, step: s.step || 'check' }).catch(function () {}); }
+    function report(input) { var s = spent; quiet = 0; if (!s.of || !(s.seconds || s.taps)) return; spent = { seconds: 0, taps: 0 }; o.calls.effort(s.of, { seconds: s.seconds, taps: s.taps, step: s.step || 'check', input: input || undefined }).catch(function () {}); }
     setInterval(function () { if (jobs.some(wants)) { line(); kept_.forEach(drawRows); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
 
     // ================================================================ My answers: what we remember, to see and to change
