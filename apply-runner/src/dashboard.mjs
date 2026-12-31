@@ -169,9 +169,9 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       if (method === 'POST' && part === 'code') {   // typed by them on our page, never written down
         const session = runner.sessions.get(id); return reply(200, session?.code?.(await body(request, 300)) || { ok: false, reason: 'closed' });
       }
-      if (method === 'POST' && part === 'again') {   // a new code, or once more after an end where nothing was sent. Same job, same answers
+      if (method === 'POST' && part === 'again') {   // a new code, or once more after an end where nothing was sent. Same job, same answers. One that is over may still be closing its browser: that is waited for
         const session = runner.sessions.get(id);
-        if (session) { const got = await session.newCode(); if (!got.ok) return reply(200, got); for (const end = Date.now() + 10000; Date.now() < end && runner.sessions.get(id); ) await new Promise((done) => setTimeout(done, 100)); }
+        if (session) { if (!store.engine.DONE.has(session.job.step)) { const got = await session.newCode(); if (!got.ok) return reply(200, got); } for (const end = Date.now() + 10000; Date.now() < end && runner.sessions.get(id); ) await new Promise((done) => setTimeout(done, 100)); }
         return reply(200, runner.sessions.get(id) ? { ok: false, reason: 'busy' } : await store.restart(person, id));
       }
       if (method === 'POST' && part === 'stop') return reply(200, store.stop(person, id));

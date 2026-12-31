@@ -80,7 +80,7 @@ const cases = {
   async 'answers after 40 seconds'() { const w = await setup(); try { w.company.plan[1153] = { wait: 20000 }; const { now } = await w.whole(ANN, 1153); t.ok(now?.state === 'sent' && w.company.count(1153) === 1, 'sent, once', [seen(now), w.company.count(1153)]); } finally { await w.shut(); } },
   async 'answers after 120 seconds'() { const w = await setup(); try { w.company.plan[1154] = { go: 'thanks', wait: 60000 }; const { now } = await w.whole(ANN, 1154), more = await again(w, 1154); t.ok(now?.state === 'not confirmed' && !UNTRUE.test(now.why) && w.company.count(1154) === 1 && more?.code === 'duplicate', 'we stop looking after a minute: not confirmed, never again', [seen(now), w.company.count(1154), seen(more)]); } finally { await w.shut(); } },
   async 'the clock'() {   // a check that waits over midnight, and a clock that was wrong and is put right
-    const w = await setup(); try { const day = 26 * 3600000;
+    const w = await setup(); try { const day = 26 * 3600000; w.shift = day; await w.apply(ANN, 1122); await w.comes(ANN, 1122, ['check']); w.shift = 0; await w.apply(ANN, 1123); const next = await w.comes(ANN, 1123, ['check'], 25000); t.ok(next?.state === 'check', 'a clock that ran a day ahead and was put right does not stop the line for a day', [next?.state, next?.line]);
       for (const [n, before, shift, what] of [[1120, 0, day, 'a day later'], [1121, day, 0, 'after a clock that ran a day ahead was put right']]) { w.shift = before; await w.apply(ANN, n); await w.comes(ANN, n, ['check']); w.shift = shift; await w.send(ANN, n); const now = await w.comes(ANN, n, ['sent', 'needs you', 'not confirmed'], 60000), more = await again(w, n); t.ok(now?.state === 'sent' && w.company.count(n) === 1 && more?.code === 'duplicate', `Send ${what}: once`, [seen(now), w.company.count(n), seen(more)]); }
     } finally { await w.shut(); }
   },
@@ -119,6 +119,14 @@ const cases = {
       const type = (n, code) => w.call(ANN, 'POST', `jobs/${uuid(n)}/code`, { code }); await type(1210, 'BBBB2222'); let now; for (let i = 0; i < 40 && !now?.codeTries; i++) { await sleep(500); now = await w.card(ANN, 1210); }
       t.ok(now?.codeTries === 1 && !w.company.count(1210) && !w.company.count(1211), 'the code of the other job: wrong here, and nothing moves there', [now?.state, now?.codeTries, w.company.count(1210), w.company.count(1211)]);
       await type(1210, 'AAAA1111'); await type(1211, 'BBBB2222'); const ends = await Promise.all([1210, 1211].map((n) => w.comes(ANN, n, ['sent', 'needs you', 'not confirmed'], 60000))); t.ok(ends.every(({ state }) => state === 'sent') && w.company.count(1210) === 1 && w.company.count(1211) === 1, 'then each its own: each once', ends.map(seen));
+    } finally { await w.shut(); }
+  },
+  async 'start again at once'() {   // the code was not typed in time, and they press "Start again" while the old browser is still closing
+    const w = await setup(); try {
+      w.company.plan[1230] = { code: '12AB34CD' }; w.runner.hooks.browser = (session) => { const { browser } = session, close = browser.close.bind(browser); browser.close = async () => { await sleep(3000); return close(); }; };
+      await w.apply(ANN, 1230); await w.comes(ANN, 1230, ['check'], 60000); await w.send(ANN, 1230); await w.comes(ANN, 1230, ['confirm with employer']); for (const each of w.runner.sessions.values()) each.way.until = Date.now() + 200;
+      let now; for (let i = 0; i < 200 && now?.code !== 'nocode'; i++) { await sleep(50); now = await w.card(ANN, 1230); } const got = await w.call(ANN, 'POST', `jobs/${uuid(1230)}/again`, {}); t.ok(now?.canAgain && got.ok, 'what the card offers works at once', [seen(now), now?.canAgain, got.ok, got.reason]);
+      now = await w.comes(ANN, 1230, ['confirm with employer'], 60000); await w.call(ANN, 'POST', `jobs/${uuid(1230)}/code`, { code: '12AB34CD' }); now = await w.comes(ANN, 1230, ['sent', 'not confirmed'], 60000); t.ok(now?.state === 'sent' && w.company.count(1230) === 1, 'and it is sent once', [seen(now), w.company.count(1230)]);
     } finally { await w.shut(); }
   },
   async 'the same job at its other address'() {
