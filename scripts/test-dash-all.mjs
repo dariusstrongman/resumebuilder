@@ -1,5 +1,5 @@
 // test-dash-all.mjs (12-30): every page test of the dashboard, cut in pieces, side by side, in Chromium and WebKit at 1440, 1024 and 390. Adds up what they say.
-//   node scripts/test-dash-all.mjs [--browser chromium|webkit] [--width 1440] [--only apply,look] [--part word] [--at 5] [--from 1: first lane, for a second pool at the same time] [--out FILE]      exit 1 on any failure
+//   node scripts/test-dash-all.mjs [--browser chromium|webkit] [--width 1440] [--only apply,look] [--part word] [--at 5] [--shard 0/8: every eighth, for as many computers] [--from 1: first lane, for a second pool at the same time] [--out FILE]      exit 1 on any failure
 // WebKit is WebKitGTK (apt install webkit2gtk-driver xvfb). Invented people and jobs, local test servers, nothing leaves this computer.
 import { spawn } from 'node:child_process';
 import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
@@ -11,6 +11,7 @@ const LIST = { apply: ['apply-page', only(parts('apply-page').concat(undo))], jo
 const want = arg('--only') ? arg('--only').split(',') : Object.keys(LIST), queue = [];
 for (const b of arg('--browser') ? [arg('--browser')] : ['chromium', 'webkit']) for (const w of arg('--width') ? arg('--width').split(',').map(Number) : [1440, 1024, 390]) for (const k of want) { const [f, l, at] = LIST[k]; if (at && !at.includes(w)) continue; for (const p of l) if (b === 'webkit' && /^(calm|save data)$/.test(p[1])) continue;      // WebKitGTK cannot be asked for calm motion or data saver, so these two are Chromium's
     else if (!arg('--part') || p.join(' ').includes(arg('--part'))) queue.push([k, [S(f), k === 'saved' ? '--engine' : '--browser', b, '--width', String(w), ...p], b, w]); }
+if (arg('--shard')) { const [i, m] = arg('--shard').split('/').map(Number); queue.splice(0, queue.length, ...queue.filter((_, k) => k % m === i)); }
 const sum = {}, fails = []; let broke = 0;
 async function lane(n) {
   for (let q; (q = queue.shift());) {
