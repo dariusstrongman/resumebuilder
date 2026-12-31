@@ -103,7 +103,7 @@
                     if (gone) gone(); var v = root.getAttribute('data-view'), n = document.getElementById(PAGE[name]), r = n && (!v || v === 'autopilot' && name === 'auto') && n.getClientRects()[0]; if (!r || !n.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
                     var copy = name === 'auto' || to === 'auto', c = getComputedStyle(n), how = { display: c.display, 'flex-direction': c.flexDirection, gap: c.gap }, wide = r.width, x = r.left, y = r.top; if (copy) { n = n.cloneNode(true); n.removeAttribute('id'); document.body.append(n); }      // Autopilot empties its page when it is left, and stands beside the other pages, not among them
                     n.classList.add('is-leaving'); n.inert = true; n.setAttribute('aria-hidden', 'true'); n.style.cssText += ';left:' + x + 'px;top:' + y + 'px;width:' + wide + 'px'; Object.keys(how).forEach(function (k) { n.style.setProperty(k, how[k], 'important'); });
-                    var a = n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }), end = gone = function () { if (!end) return; if (gone === end) gone = null; end = null; a.onfinish = null; a.cancel(); if (copy) return n.remove(); n.classList.remove('is-leaving'); n.inert = false; n.removeAttribute('aria-hidden'); ['left', 'top', 'width'].concat(Object.keys(how)).forEach(function (k) { n.style.removeProperty(k); }); }; a.onfinish = function () { if (end) end(); };
+                    var a = n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }), end = gone = function () { if (!end) return; if (gone === end) gone = null; end = null; a.onfinish = null; a.cancel(); if (copy) return n.remove(); n.classList.remove('is-leaving'); n.inert = false; n.removeAttribute('aria-hidden'); ['left', 'top', 'width'].concat(Object.keys(how)).forEach(function (k) { n.style.removeProperty(k); }); }; a.onfinish = function () { if (end) end(); }; setTimeout(function () { if (end) end(); }, 600);
                   }
                   function show(name) {
                     var was = root.getAttribute('data-tab'); if (was === name) return;
@@ -358,7 +358,7 @@
             </div>
             </div>
         </div>
-</main><script src="/assets/trust-line.js"></script><script>window.ATSFirstFrame&&ATSFirstFrame.keep('main.account-main')</script><i id="painted" hidden></i>
+</main><script src="/assets/trust-line.js"></script><script>window.ATSFirstFrame&&ATSFirstFrame.keep('main.account-main');/* the picture of the last visit may have been taken in the middle of a movement: nothing of that stays, or a tab could not be pressed */document.querySelectorAll('.is-leaving').forEach(function(n){n.classList.remove('is-leaving');n.inert=false;n.removeAttribute('aria-hidden');n.removeAttribute('style')});document.querySelectorAll('.bc--gone,.jf-was,.jf-gone').forEach(function(n){n.remove()});document.querySelectorAll('.is-new').forEach(function(n){n.classList.remove('is-new')})</script><i id="painted" hidden></i>
 <!-- Avatar picker modal -->
 <!-- Upgrade to Pro (12-11 frozen review section 6): centered modal, radio cards, separate Continue -->
 <div class="modal plan-modal" id="planPicker" hidden>
@@ -1484,7 +1484,7 @@
     function rowInPlace() { var v = document.getElementById('feedView'), b = v.querySelector('.jf-body'); if (autoRow) (b || v).before(autoRow); }      // the line about Autopilot stands under the title of Jobs, so the title is in the band like on every tab
     function autoTab(on) { var r = document.documentElement; if (!on && window.ATSAutopilotEarly) ATSAutopilotEarly.off(); try { if (!on) localStorage.removeItem('atsAutopilot'); else if ((localStorage.getItem('atsAutopilot') || '').split('|')[0] !== user.id) localStorage.setItem('atsAutopilot', user.id); } catch (e) {} r.toggleAttribute('data-auto', on); if (!on && autoRow) { autoRow.remove(); autoRow = null; } if (!on && window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }
     function autoFailed() { if (window.ATSAutopilotEarly) ATSAutopilotEarly.failed(); else if (window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }      // no answer is not a no: a member who had Autopilot at the last visit keeps the tab, and it says so
-    if (applyOn && document.documentElement.hasAttribute('data-auto')) { autoRow = document.createElement('div'); autoRow.className = 'au-row g-card is-wait'; rowInPlace(); }      // they had it at the last visit: its place is kept, so the list under it does not move when the words come
+    if (applyOn && document.documentElement.hasAttribute('data-auto')) { autoRow = document.querySelector('#feedView .au-row') || document.createElement('div'); if (!autoRow.firstChild) autoRow.className = 'au-row g-card is-wait'; rowInPlace(); }      // they had it at the last visit: its place is kept, so the list under it does not move when the words come
     if (!applyOn) autoTab(false);
     if (applyOn) (async function() {
         function part(tag, at) { return new Promise(function(yes, no) { var x = document.createElement(tag); if (tag === 'link') { x.rel = 'stylesheet'; x.href = at; } else x.src = at; x.onload = yes; x.onerror = no; document.head.append(x); }); }

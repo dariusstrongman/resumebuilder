@@ -102,7 +102,10 @@
 
   function mount(o) {
     var host = o.host, list = null, open = 0, jobs = {}, sort = 'best', adding = false, editing = false, turn = 0, seen = false, picked = {}, top = 0, wide = root.matchMedia(PHONE);
-    var head = el('div', 'jf-head'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, body, live); var want = {}, starting = {}, going = [];      // want: the switch, as they left it for this job. starting: Apply was pressed, our own row is being made. going: every application, as assets/apply.js told it last
+    var head = el('div', 'jf-head'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status');
+    // a refresh starts with what was on the screen (assets/so-attrib.js put it back): it stays until the new list is here, with nothing to press meanwhile
+    var was_ = host.querySelector('.jf-body .jf-job') && [host.querySelector('.jf-head'), host.querySelector('.jf-body')], kept_ = !!(was_ && was_[0]); if (kept_) { head.append.apply(head, was_[0].childNodes); body.append.apply(body, was_[1].childNodes); head.inert = body.inert = true; }
+    host.replaceChildren(head, body, live); var want = {}, starting = {}, going = [];      // want: the switch, as they left it for this job. starting: Apply was pressed, our own row is being made. going: every application, as assets/apply.js told it last
     var phone = function () { return wide.matches; }, tells = { kind: true, shift: true };      // tells: which facts this server sends, so a waiting job keeps room for those only
     host.classList.add('jf');
     function single(yes) { host.classList.toggle('is-job', yes); document.documentElement.toggleAttribute('data-job', yes); }      // a phone shows one job alone, its main button in a bar at the bottom
@@ -140,14 +143,14 @@
     }
     async function load(calm) {      // calm: only the order changes, so everything stays on the page until the new list is here
       var mine = ++turn; seen = true; behind = false; body.setAttribute('aria-busy', 'true'); calm = calm === true && !!list && !!host.querySelector('.jf-side');
-      if (!calm) single(false); if (!calm) head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), el('p', '', 'Looking for jobs that fit')), el('i', 'jf-b jf-b--btn')); if (!calm) body.replaceChildren(bones());
-      var late = setTimeout(function () { if (!calm && mine === turn && head.querySelector('.jf-title p')) { head.querySelector('.jf-title p').textContent = 'Still looking. This can take some seconds.'; live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; } }, 2500);      // one line on the page, so nothing under it moves
+      if (!calm && !kept_) single(false); if (!calm && !kept_) head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), el('p', '', 'Looking for jobs that fit')), el('i', 'jf-b jf-b--btn')); if (!calm && !kept_) body.replaceChildren(bones());
+      var late = setTimeout(function () { if (!calm && !kept_ && mine === turn && head.querySelector('.jf-title p')) { head.querySelector('.jf-title p').textContent = 'Still looking. This can take some seconds.'; live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; } }, 2500);      // one line on the page, so nothing under it moves
       try {
         for (var go = 0; ; go++) {
           var r = await ask(query()); if (mine !== turn) return;
           if (!r.checking) break;
           if (go > 30) throw Object.assign(new Error('slow'), { why: 'slow' });
-          if (!calm) head.querySelector('.jf-title p').textContent = 'Checking ' + many(r.checking, 'job') + ' against your resume';
+          if (!calm && !kept_) head.querySelector('.jf-title p').textContent = 'Checking ' + many(r.checking, 'job') + ' against your resume';
         }
         if (r.need === 'search') { list = null; o.on(true, 0); form(r.start || {}); return; }
         r.sorted = sort; r.asked = side; r.kind = type = kindOf(r);
@@ -157,7 +160,7 @@
         if (mine !== turn) return; if (!calm || e.why === 'off' || e.why === 'sign-in') return broken(e);
         asIt(); draw(true); o.say(e.why === 'often' ? 'That was a lot of searches in a short time. Wait half a minute, then try again.' : 'The list did not change. Try again in a minute.');
       }
-      finally { clearTimeout(late); if (mine === turn) { body.removeAttribute('aria-busy'); if (behind) renew(); } }
+      finally { clearTimeout(late); if (kept_ && mine === turn) kept_ = head.inert = body.inert = false; root.ATSJobFeed.live = true; if (mine === turn) { body.removeAttribute('aria-busy'); if (behind) renew(); } }
     }
 
     // ================================================================ a job they applied to leaves this list, and comes back when that is undone
