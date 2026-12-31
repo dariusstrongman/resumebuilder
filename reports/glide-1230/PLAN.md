@@ -19,6 +19,8 @@
 
 **ANY NUMBER (12:15 AM, Darius: "wish it could like dial in"):** distance and lowest pay are a typed number with minus, plus (hold to run) and a slider, in Autopilot rules and in Change search. Distance 1 to 250 miles. Pay from empty (any) to 400 an hour or 900,000 a year, switch hour or year converts it. SERVER: the job search takes only 5, 10, 25, 50, 100 miles and Autopilot (`miles` in autopilot-rules.mjs) only 10, 25, 50, 100. Both must take any whole number from 1 to 250.
 
+**EMAILED CODE (12:25 AM, Darius: "more specific"):** the panel uses what the server sends: company, `codeSentTo`, `codeFrom`, the time left from `codeTill` as a running clock, length and kind from `codeKind`, `codeTries`, `codeSays` for a wrong code. Something the server does not know is left out, never guessed. Finish works only at the full length; a pasted dash or space is taken off, nothing is cut. Find it in Gmail only for a Gmail address. After the time: Start again.
+
 **Newest in the master (12-30, 10 PM), still not approved; wins over older notes below:**
 - Jobs: the tailoring offer is a slim strip straight under the job title, before the facts and About this job.
 - Settings has five parts with a side menu: My answers, Job search, Account, API, Privacy and data. "My answers" shows every saved detail used to apply, where it came from (resume, person, company question) and what is missing; each row is changed in place. Build it on the existing apply setup data; never invent a field the server does not keep.
