@@ -70,6 +70,10 @@
 .jf-field{margin-bottom:16px;min-width:0}.jf-field label{display:block;margin-bottom:6px;font:600 15px/1.3 var(--f-text)}
 .jf-keeps{margin-top:18px!important}.jf-hint{margin:6px 0 0;color:var(--ink-2);font-size:14px}.jf-bad{margin:6px 0 0;color:var(--bad);font-size:14.5px;font-weight:600}
 .dash .jf-form [aria-invalid=true]{border-color:var(--bad)}.dash .jf-form :is(input,select):disabled{opacity:.55}
+.jf-picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}.jf-picks[hidden]{display:none}.jf-picks li{min-width:0;max-width:100%}
+.jf-pick{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:4px 14px;border:1px solid var(--field);border-radius:var(--r-pill);background:#EAF0FC;color:var(--field);font:600 15px/1.25 var(--f-text);text-align:left;overflow-wrap:anywhere;cursor:pointer}.jf-pick::after{content:"\00D7";font-size:19px;line-height:1}.jf-pick:hover{background:#DCE6FA}
+.jf-types{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--line)}.jf-types button{min-height:44px;max-width:100%;padding:4px 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:none;color:var(--ink-2);font:600 15px/1.2 var(--f-text);overflow-wrap:anywhere;cursor:pointer}.jf-types button:hover{background:var(--tint)}.jf-types span{margin-left:2px;font-weight:500}.jf-types [aria-pressed=true]{border-color:var(--field);background:#EAF0FC;color:var(--field)}
+.jf-none{border-bottom:1px solid var(--line)}.jf-none p{margin-bottom:0}
 .jf-two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .jf-bone{padding:18px;border-bottom:1px solid var(--line)}.jf-bone i{display:block;height:13px;margin-bottom:10px;border-radius:6px;background:linear-gradient(90deg,#E8ECF5,#F3F5FA,#E8ECF5) 0/200% 100%;animation:jf 1.4s linear infinite}
 .jf-bone i:first-child{width:62%;height:17px}.jf-bone i:nth-child(2){width:80%}.jf-bone i:nth-child(3){width:44%;margin:0}.jf-bone--big{padding:20px 0;border:0}.jf-bone--big i{margin-bottom:16px}.jf-bone--big i:nth-child(3){width:92%;margin-bottom:16px}
