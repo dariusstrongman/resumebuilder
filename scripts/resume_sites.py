@@ -153,12 +153,12 @@ def table():
         ours = ' <span class="ls-ours">Ours</span>' if s.get("ours") else ""
         cell = lambda v: f'<span class="ls-nc">{v}</span>' if v == NC else E(v, quote=False)
         rows.append(f'<tr data-i="{i}" data-need="{order[s["g"]]}" data-price="{"" if s["n"] is None else s["n"]}">'
-                    f'<th scope="row"><a href="#{s["id"]}">{E(s["name"]).replace("rewrite.io", "rewrite<wbr>.io")}</a>{ours}</th><td class="ls-x">{label[s["g"]]}</td><td class="ls-x">{cell(s["free"])}</td>'
+                    f'<th scope="row"><a href="#{s["id"]}">{E(s["name"]).replace("rewrite.io", "rewrite<wbr>.io").replace("PerfectR", "Perfect<wbr>R")}</a>{ours}</th><td class="ls-x">{label[s["g"]]}</td><td class="ls-x ls-f">{cell(s["free"])}</td>'
                     f'<td>{cell(s["first"])}</td><td>{cell(s["then"])}</td><td class="ls-x">{cell(s["sign"])}</td></tr>')
     head = "".join(f'<th scope="col"{c}{a}>{h}</th>' for h, c, a in [
         ('<button type="button" data-k="name">Site<i aria-hidden="true"></i></button>', "", ""),
         ('<button type="button" data-k="need">Good for<i aria-hidden="true"></i></button>', ' class="ls-x"', ' aria-sort="ascending"'),
-        ("Free part", ' class="ls-x"', ""),
+        ("Free part", ' class="ls-x ls-f"', ""),
         ('<button type="button" data-k="price">First charge<i aria-hidden="true"></i></button>', "", ""),
         ("Then", "", ""), ("Sign-up", ' class="ls-x"', "")])
     return (f'<table class="ls-t" id="sites"><caption>All 30 sites. They start grouped by need, then A to Z. Select a heading with an arrow to sort.</caption>'
@@ -200,6 +200,7 @@ CSS = """.phead--solo{padding-bottom:56px}.ls-sec{padding:clamp(36px,4vw,56px) 0
 .ls-note{margin:14px 0 0;color:var(--ink-2);font-size:16px;max-width:52em}
 .prose .ls-s{border:1px solid var(--line);border-radius:14px;background:#fff;padding:20px 22px;margin:0 0 16px;scroll-margin-top:96px}.prose .ls-s h3{margin:0 0 10px;font-size:21px}
 .ls-s dl{margin:0;font-size:16.5px;line-height:1.5}.ls-s dl>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:7px 0;border-top:1px solid var(--line)}.ls-s dt{font-weight:700;color:var(--kick)}.ls-s dd{margin:0;overflow-wrap:break-word;min-width:0}.prose .ls-more{margin:10px 0 0;font-size:16px}
+@media (max-width:1000px){.ls-x.ls-f{display:none}.ls-t th:nth-child(1){width:25%}.ls-t th:nth-child(2){width:19%}.ls-t th:nth-child(4){width:18%}.ls-t th:nth-child(5){width:21%}}
 @media (max-width:760px){.ls-x{display:none}.ls-t{font-size:14.5px}.ls-t th,.ls-t td{padding:11px 10px}.ls-t th:nth-child(1){width:38%}.ls-t th:nth-child(4){width:29%}.ls-t th:nth-child(5){width:33%}.ls-t thead button{gap:6px}
 .prose .ls-s{padding:16px}.ls-s dl>div{grid-template-columns:82px minmax(0,1fr);gap:10px}}"""
 
