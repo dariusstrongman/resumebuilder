@@ -227,6 +227,14 @@ const cases = {
       await w.apply(ANN, 720003); await w.comes(ANN, 720003, ['check']); w.company.onPost = async () => { w.company.onPost = null; void w.kill(); await sleep(1500); }; await w.send(ANN, 720003); await sleep(4000); now = await over(720003); t.ok(['not confirmed', 'sent'].includes(now?.state) && w.company.count(720003) === 1, 'after Submit: sent or not sure, once', [now?.state, w.company.count(720003)]);
     } finally { await w.shut(); }
   },
+  async 'two tabs'() {   // one job, handed over by two open pages under two names: it arrives once
+    const w = await setup({ slots: 2, lane: true, limit: 50 }); try {
+      const n = 745001, over = ['sent', 'needs you', 'not confirmed']; await Promise.all([w.apply(ANN, n), w.apply(ANN, n, { id: uuid(n + 90000) })]);
+      const first = await Promise.race([n, n + 90000].map(async (each) => { await w.comes(ANN, each, ['check']); return each; })), other = first === n ? n + 90000 : n; await w.send(ANN, first);
+      const sent = await w.comes(ANN, first, over); let late = await w.comes(ANN, other, ['check', ...over]); if (late?.state === 'check') { await w.send(ANN, other); late = await w.comes(ANN, other, over); }
+      t.ok(sent?.state === 'sent' && late?.state === 'needs you' && /^(duplicate|twin)$/.test(late.code) && w.company.count(n) + w.company.count(n + 90000) === 1, 'the second one is refused, and the job arrives once', [sent?.state, late?.state, late?.code, w.company.count(n)]);
+    } finally { await w.shut(); }
+  },
   async 'boxes'() {   // one box in the form: which ones the consent covers, and which stay with the person
     const w = await setup({ slots: 2, lane: true, limit: 50 }); try {
       const consent = (company, more = {}) => ({ version: CONSENT.version, words: wordsFor(company), kind: 'job', ...more }), firm = (n) => application('greenhouse', n).company, end = (n) => w.comes(ANN, n, ['sent', 'check', 'needs you', 'not confirmed', 'confirm with employer'], 60000), clean = () => w.store.run('delete from claims');
