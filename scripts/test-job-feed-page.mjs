@@ -122,7 +122,7 @@ async function walk(e, width) {
   }
   // a job they applied to leaves the list, the numbers and the free day; undone, it is back. The job server's own code answers, once it knows about it
   const knows = await d.sql('select 1 from public.applications limit 1').then(() => true, () => false); if (!knows) console.log('note', N, 'this job server does not leave out applied jobs yet');
-  for (const who of knows ? ['pro'] : []) { let W = null, slow = 0; const MANY = Array.from({ length: 40 }, (_, i) => ({ ...JOBS[i % 10], id: 6000 + i, mark: 100 + i, company: 'Many Firm ' + i, firm: 'many firm ' + i, url: 'https://jobs.example.com/m' + i })); await d.rpc('job_feed_put', { p: MANY });
+  for (const who of knows ? ['pro'] : []) { let W = null, slow = 0; const MANY = Array.from({ length: 40 }, (_, i) => ({ ...JOBS[i % 10], id: 6000 + i, mark: 100 + i, company: 'Many Firm ' + i, firm: firm('Many Firm ' + i), url: 'https://jobs.example.com/m' + i })); await d.rpc('job_feed_put', { p: MANY });
     const feed = async (b) => { const id = PEOPLE[who].id, wait_ = b.action === 'list' ? slow : 0; await d.sql('delete from public.applications'); for (const a of (W ? W.t.applications : [])) await d.sql('insert into public.applications (id, user_id, company, role, status, source_url, notes) values ($1, $2, $3, $4, $5, $6, $7)', [a.id, id, a.company, a.role, a.status, a.source_url, a.notes]); const said = await d.ask(id, b); await pause(wait_); return said; };
     const store = "<script>(() => { let f; Object.defineProperty(window, 'ATSJobFeed', { get: () => f, set: (v) => { const m = v.mount; v.mount = (o) => { window.__store = o.store; return m(o); }; f = v; } }); })()</script>";
     await visit('applied jobs leave, ' + who, who, async (t, w, M, at) => { W = w;
