@@ -206,32 +206,54 @@ globalThis.applyQuestions = (() => {
   }
   // C, C# and C++ are three skills. Microsoft Office is not an office: the maker's name only goes where the rest can mean nothing else
   const marks = (text) => text.replace(/([a-z])#/g, '$1sharp').replace(/([a-z])\+\+/g, '$1plusplus').replace(/\.(?=[a-z])/g, 'dot');
-  const skillKey = (text) => wordsOf(marks(text.toLowerCase()).replace(/\b(?:ms|microsoft) (?=(?:excel|powerpoint|outlook|visio|onenote|sharepoint|azure|windows|dynamics|sql)\b)/g, '').replace(/\bms\b/g, 'microsoft')).filter((word) => !/^(professional|work|working|relevant|direct|hands-on|experience|experiences|using|with|in|as|a|an|the|of|you|your|do|have|performing|operating|total|paid|field|role|please|and)$/.test(word)).join(' ');
+  // A describing word only goes where it says nothing about which skill it is: "total experience", but not "total quality", "field sales", "operating room" or "social work"
+  const skillKey = (text) => {
+    const low = marks(text.toLowerCase()).replace(/\b(?:ms|microsoft) (?=(?:excel|powerpoint|outlook|visio|onenote|sharepoint|azure|windows|dynamics|sql)\b)/g, '').replace(/\bms\b/g, 'microsoft').replace(/\s+/g, ' ').trim()
+      .replace(/\b(?:(?:professional|relevant|hands-on|total|working?) )+(?=experiences?\b)/g, '')
+      .replace(/^(?:(?:professional|relevant|hands-on|total) (?!(?:services?|development|organi[sz]ations?|sports?|quality|rewards|stations?|loss|productive)\b))+/, '')
+      .replace(/\bworking (?=(?:with|in|as|on)\b|$)|\b(?:performing|operating) (?!(?:systems?|rooms?|arts?|budgets?|models?|engineers?|engineering|theat\w+|tables?|expenses?|procedures?|partners?|compan\w+|leases?|agreements?)\b)/g, '');
+    const key = wordsOf(low).filter((word) => !/^(experience|experiences|using|with|in|as|a|an|the|of|you|your|do|have|role|please|and)$/.test(word)).join(' ');
+    return /^(?:paid|field|direct|work|working|professional|relevant|hands-on|total)$/.test(key) ? '' : key;
+  };
 
   // One word can be a job, a program or an ordinary thing: a server serves tables or stands in a rack, Access is a program and access is not. Which one does this question mean?
   //   'role': a job they did. 'name': a program, by its capital letter. 'unsure': nobody can tell, so the person is asked. '': the word has one meaning
-  const NOT_JOB = /^(?:computer|printer|scanner|copier|register|excavator|loader|bulldozer|dozer|tractor|trailer|motor|generator|conveyor|elevator|mixer|fryer|grinder|laser|cooler|freezer|boiler|compressor|router|docker|jupyter|blender|flutter|twitter|power|paper|water|timber|lumber|rubber|copper|silver|leather|labor|floor|door|sewer|customer|order|german|roman|list|checklist|monitor|semiconductor|color|over|other|cancer|career|weather)$/;
-  const JOB_WORD = /(?:er|or|ist|man|woman|cian|arian)$|^(?:host|hostess|cook|chef|nurse|clerk|guard|aide|coach|assistant|attendant|accountant|consultant|agent|superintendent|custodian|guardian|waitress|maid|intern|temp|lead|model|pilot|judge|associate|representative|rep|specialist|technician|cna|lpn|rn)$/, TWO_JOBS = /^(?:server|host|runner|builder|loader|scanner|router|tester|model|reader|driver|lead|intern|temp|judge)s?$/;
+  // One single word has one meaning only when it is known to: in ONE_WAY, or work ending in -ing. Every word nobody thought of is taken for one with two meanings
+  const NOT_JOB = /^(?:computer|register|excavator|bulldozer|dozer|tractor|trailer|motor|generator|conveyor|elevator|fryer|laser|cooler|freezer|boiler|compressor|docker|jupyter|blender|flutter|twitter|power|paper|water|timber|lumber|rubber|copper|silver|leather|labor|floor|door|sewer|customer|order|german|roman|list|checklist|semiconductor|color|over|other|cancer|career|weather|copier|caterpillar|supplier|transformer|webmaster|prometheus|newsletter|photoshop|jupiter|hammer|timer|meter|sensor|reactor|tensor|terraformer)$/;
+  const JOB_WORD = /(?:er|or|ist|man|woman|cian|arian)$|^(?:host|hostess|cook|chef|nurse|clerk|guard|lifeguard|aide|coach|assistant|attendant|accountant|consultant|agent|superintendent|custodian|guardian|waitress|maid|intern|temp|lead|model|pilot|judge|associate|representative|rep|specialist|technician|cna|lpn|rn|analyst|barista|mechanic|valet|concierge|apprentice|nanny|secretary|paramedic|scribe|captain|butler|architect|notary|stylist|seamstress|actress|principal|dean|partner|page|usher|steward|stewardess|scout|clown|sergeant|marshal|deputy|extra|sub|hand|buyer|mate)$/;
+  // "cook experience" can only be time as a cook. "Server experience", "agent experience" and every job word not here may be about the machine, the program or the people served
+  const ROLE_ONLY = /^(?:cook|chef|nurse|cashier|teacher|barista|bartender|caregiver|clerk|electrician|plumber|welder|carpenter|machinist|receptionist|housekeeper|janitor|custodian|waitress|waiter|hostess|lifeguard|nanny|babysitter|paramedic|firefighter|pharmacist|therapist|hygienist|phlebotomist|cosmetologist|esthetician|hairdresser|landscaper|roofer|bricklayer|stocker|bookkeeper|accountant|paralegal|librarian|dietitian|veterinarian|optician|photographer|journalist|mechanic|busser|dishwasher|bellman|foreman|cna|lpn|rn|busboy|manicurist|pediatrician|physician|dentist|surgeon)s?$/;
   const TWO_WAY = new Set(('access word office teams project projects go r c d f swift rust ruby outlook publisher oracle sage square toast clover slack zoom windows dynamics express react node unity blender sketch figma illustrator premiere epic basic scratch puppet salt notion monday shell bash flash angular vision process canvas concur harvest wave apple pages numbers keynote spring maven assembly ada dart julia perl closure less sass confluence tableau looker power hive spark pig storm flask bottle rails ' +
     'django pandas ant make cobra stream streams drive docs sheets forms sites maps ads analytics exchange edge paint planner visual studio compass elastic beam impact revit rhino fusion inventor maya cinema unreal reason logic live cakewalk indeed workday gusto ramp brex bill drift intercom front help asana trello linear box dropbox drupal ghost mint buffer canva').split(' '));
+  // two kinds of work under one name, and a capital letter does not say which: a guard's security or a network's, medical coding or software, a photo model or a data model
+  const TWO_WORKS = new Set(('assembly security network networks networking media design development production operations operation support testing training coding charting coaching modeling modelling framing finishing finish casting forging editing painting drawing printing planning monitoring programming engineering analysis research lab surgery plant bank bar kitchen press lift block mold record records post sound light lighting conditioning cutting dispatch dressing housing hosting serving running guarding ' +
+    'scripting mining cleaning mixing wiring tracking staging trading processing collection collections clothing building buildings meeting meetings evening morning ceiling railing bearing bearings string king ring earring staffing writing reading speaking counseling banking boxing blocking binding rigging tiling pressing stamping routing switching scheduling sourcing setting listing filing hearing fencing plating milling closing opening rendering forecasting branding grooming grading loading packaging masking shooting tuning warehousing patching drafting detailing scaling surveying imaging pitching turning driving riding hunting fishing wedding pudding everything anything nothing something being offspring duckling sibling shilling darling stocking viking ' +
+    'management administration service services quality control controls finance communication communications technology systems system strategy leadership integration automation maintenance inspection installation repair repairs safety compliance care education health healthcare energy power legal insurance investment investments triage floor field room rooms store stores desk front back line lines counter counters cash register registers table tables chat phone phones mail email').split(' '));
+  const ONE_WAY = new Set(('excel powerpoint photoshop quickbooks quicken salesforce hubspot zendesk python java javascript typescript kotlin scala php html css sql mysql postgresql postgres mongodb sqlite redis kafka kubernetes docker terraform ansible jenkins git github gitlab jira linux unix macos android ios aws azure gcp csharp cplusplus fsharp dotnet nodedotjs vuedotjs nextdotjs reactdotjs vba matlab sas spss stata tensorflow pytorch numpy hadoop snowflake databricks sharepoint onenote visio wordpress shopify woocommerce magento indesign lightroom autocad solidworks sketchup sap netsuite servicenow graphql jquery laravel jupyter firebase elasticsearch selenium figjam powershell cobol fortran haskell erlang elixir clojure arduino ' +
+    'hvac cpr plc plcs cnc osha haccp gaap ehr emr crm seo sem erp pos gis qa ux ui forklift forklifts excavator excavators bulldozer bulldozers backhoe backhoes tractor tractors chainsaw chainsaws dozer dozers crane cranes children toddlers infants warehouse warehouses sales retail carpentry plumbing masonry phlebotomy accounting bookkeeping payroll taxes logistics procurement caregiving nursing hospitality landscaping horticulture agriculture childcare daycare eldercare construction manufacturing advertising marketing recruiting recruitment ' +
+    'telemarketing telesales merchandising housekeeping janitorial robotics hydraulics pneumatics electronics statistics photography videography journalism pharmacology pediatrics geriatrics orthopedics obstetrics oncology cardiology neurology psychiatry dentistry dermatology radiology ultrasound mammography dialysis venipuncture cosmetology spanish').split(' '));
+  const listed = (key) => ONE_WAY.has(key) || key.length > 6 && /(?:ing|otomy|ology)$/.test(key) || /\d/.test(key);
   function meant(key, { low, names }) {
     const word = key.split(' ').at(-1), one = word.replace(/(?<=[^s])s$/, ''), text = marks(low).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ');
-    if (JOB_WORD.test(one) && !NOT_JOB.test(one) && !TWO_WAY.has(key)) {
-      if (new RegExp(`\\bas (?:an? )?(?:[a-z-]+ ){0,2}${escape(word)}\\b`).test(text)) return 'role';
+    if (JOB_WORD.test(one) && !NOT_JOB.test(one) && !TWO_WAY.has(key) && !ONE_WAY.has(key)) {
+      if (new RegExp(`\\b(?:as|been) (?:an? )?(?:[a-z-]+ ){0,2}${escape(word)}\\b|\\bin an? ${escape(key)} role\\b`).test(text)) return 'role';
       if (key.includes(' ') && new RegExp(`\\b(?:with|using|in) ${escape(key)}\\b`).test(text) && /^(?:sql|web|windows|linux|exchange|apache|adobe|google|microsoft|oracle|power|aws|app)\b/.test(key)) return '';   // SQL Server, Adobe Illustrator
-      return !TWO_JOBS.test(key) && new RegExp(`(?<!\\b(?:with|using|in|on|for|under|an?|the|our) )\\b${escape(key)} experience\\b`).test(text) ? 'role' : 'unsure';
+      return (key.includes(' ') || ROLE_ONLY.test(key)) && new RegExp(`(?<!\\b(?:with|using|in|on|for|under|an?|the|our) )\\b${escape(key)} experience\\b`).test(text) ? 'role' : 'unsure';
     }
-    if (!TWO_WAY.has(key)) return '';
-    return names.has(key) && !names.has('years') && !names.has('experience') && !new RegExp(`\\b(?:an?|the|our|your|this) ${escape(key)}\\b`).test(text) ? 'name' : 'unsure';
+    if (key.includes(' ')) return '';
+    if (TWO_WORKS.has(key)) return 'unsure';
+    if (!TWO_WAY.has(key) && listed(key)) return '';
+    return names.has(key) && !names.has('years') && !names.has('experience') && !new RegExp(`\\b(?:an?|the|our|your|this|as) ${escape(key)}\\b`).test(text) ? 'name' : 'unsure';
   }
   // the skill they saved can only stand for a program when they wrote it like one: "Office", not "office"
-  const savedAs = (name, how) => how === '' || how === 'role' || how === 'name' && (/^[A-Z]/.test(name.trim()) || name.trim().length < 3);
+  const savedAs = (name, how) => how === '' || how === 'role' || how === 'name' && (/^(?:(?:ms|microsoft) )?[A-Z]/.test(name.trim()) || name.trim().length < 3);
 
   // "How many years of forklift experience do you have?", "Do you have at least 2 years of ...?": what the years are of
   function yearsIn(text) {
     const low = countWords(marks(text)).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ').trim();
     const how = low.match(/^(?:please (?:indicate|select|tell us) )?how many (?:total )?years? (?:of )?(?:(.*?) )?(?:experience )?(?:do|have) you (?:have|had|worked|been)(?: (?:working|experience|professional|of|with|in|using|as|a|an)\b)* ?(.*)$/);
     const least = low.match(/^do you have (?:at least |a minimum of )?(\d+) ?(?:\+|or more|plus)? ?\+? ?(?:or more )?years? (?:of |in )?(.*)$/);
+    if (/ have you been with | have you had (?!.*\bexperience\b)/.test(low)) return { how: null, least: null, topic: '' };   // years with an employer, years of owning one
     const topic = skillKey(how ? `${how[1] || ''} ${how[2] || ''}` : least ? least[2] : '');
     return { how, least, topic };
   }
@@ -742,11 +764,13 @@ globalThis.applyQuestions = (() => {
       read(q, me) {
         if (!Array.isArray(me.skills)) return leave(ASKED);
         const { how, least, topic } = yearsIn(q.low);
-        const skill = topic && me.skills.find((each) => skillKey(each.name) === topic);
-        if (skill && !savedAs(String(skill.name), meant(topic, q))) return leave('This word can mean more than one thing.');
-        if (!skill || (!how && !least)) return leave('Your skills do not have this one by this name.');
-        if (least) return /\bexactly\b|\d ?- ?\d/.test(q.low) ? leave('It asks for a range.') : say(skill.years >= +least[1] ? 'yes' : 'no');
-        return q.options.length ? { pick: pickBucket(skill.years, q.options, /year|month/) } : { text: String(skill.years) };
+        // saved twice with different years, or without a number: nobody knows which one is right
+        const saved = topic ? me.skills.filter((each) => skillKey(String(each.name)) === topic) : [], years = [...new Set(saved.map((each) => /^\d+(?:\.\d+)?$/.test(String(each.years ?? '').trim()) ? +each.years : NaN))];
+        if (saved.length && !saved.every((each) => savedAs(String(each.name), meant(topic, q)))) return leave('This word can mean more than one thing.');
+        if (!saved.length || (!how && !least)) return leave('Your skills do not have this one by this name.');
+        if (years.length > 1 || !(years[0] <= 99)) return leave('Your skills do not say how many years for sure.');
+        if (least) return /\bexactly\b|\d ?- ?\d/.test(q.low) ? leave('It asks for a range.') : say(years[0] >= +least[1] ? 'yes' : 'no');
+        return q.options.length ? { pick: pickBucket(years[0], q.options, /year|month/) } : { text: String(years[0]) };
       } }
   ];
 
