@@ -49,6 +49,7 @@ const cases = {
       const old = (n) => ({ consent: { version: CONSENT.version, words: wordsFor('Harbor Co ' + n), kind: 'all' } });
       await w.call(ANN, 'PUT', 'consent', { all: true, version: CONSENT.version, words: CONSENT.words }); await w.call(ANN, 'DELETE', 'consent'); const got = await w.apply(ANN, 1006, old(1006)), now = await w.comes(ANN, 1006, w.END, 60000);
       t.ok(got.ok && now?.state === 'check' && !now.consent && !w.company.count(1006), 'off is off: an old page can\'t send without asking', [got.refused, seen(now), w.company.count(1006)]);
+      const never = await w.apply(BEN, 1007, old(1007)), his = await w.comes(BEN, 1007, w.END, 60000); t.ok(never.ok && his?.state === 'check' && !his.consent && !w.company.count(1007), 'never switched on: a page that says so all the same is asked like any other', [never.refused, seen(his), w.company.count(1007)]);
     } finally { await w.shut(); }
   },
   async 'long and empty answers'() {

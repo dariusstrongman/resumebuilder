@@ -16,8 +16,14 @@ export function together(kept, said) {
 
 // ---- an answer they emptied stays empty: also in the answers saved by their question, and in what already stands in the line ----
 const none = (value) => value === undefined || value === null || value === '' || Array.isArray(value) && !value.length;
-const ABOUT = [[/\bgender\b|\bsex\b|\bg[e\u00e9]nero\b/i, ['gender']], [/\brac(e|es|ial)\b(?! condition)|ethnic|\braza\b|\betnia\b/i, ['race']], [/hispanic|latin[oax]\b/i, ['race', 'hispanic']], [/veteran|military|armed forces/i, ['veteran']], [/disab|discapacidad/i, ['disability']],
-  [/sexual orientation|orientaci[o\u00f3]n sexual/i, ['orientation']], [/lgbt/i, ['orientation', 'trans']], [/transg[e\u00e9]n/i, ['trans']], [/pronoun|pronombre/i, ['pronouns']]];
+// Wide on purpose: a word too many only means one more question for them, a word too few brings back what they emptied. assets/apply.js knows the same words (OWN), scripts/test-private-words.mjs holds the two together
+const ABOUT = [[/\bgender\b|\bsex\b|\bg[eé]nero\b|\b(?:fe)?males?\b|\b(?:wo)?m[ae]n\b|\bnon-?\s?binary\b|gender-?\s?queer|\bcis(?:gender)?\b|\bidentify\b/i, ['gender']],
+  [/\brac(e|es|ial)\b(?! condition)|ethnic|\braza\b|\betnia\b|\b(?:african|asian|native|indigenous|arab|pacific) ?-?(?:american|islander|people|hawaiian)s?\b|\b(?:asian|caucasian|biracial|indigenous|african|alaska native|middle eastern)\b|\b(?:are you|i am|identify as) (?:an? )?(?:black|white|native|brown)\b|\bblack or\b|\b(?:people|persons?|wom[ae]n|m[ae]n) of colou?r\b|\bbipoc\b|\bskin colou?r\b|\bancestry\b|\b(?:ethnic|national) origin\b/i, ['race']],
+  [/hispanic|\blatin(?:[oax]|e|os|as|es)\b|\bchican[oax]\b|\bspanish (?:origin|descent)\b/i, ['race', 'hispanic']],
+  [/veteran|military|armed (?:forces|services)|\bnational guard\b|\bmarine corps\b|\bmarines\b|\bcoast guard\b|\bair force\b|\bspace force\b|\bnavy\b|\b(?:the|u\.?s\.?|states|active|reserve) army\b|\barmy reserves?\b|\bactive duty\b|\bservice ?-?members?\b|\buniformed services?\b/i, ['veteran']],
+  [/disab|discapacidad|impairment|\bimpaired\b|chronic (?:condition|illness|disease)|\bhandicap|cc-?\s?305|neuro-?\s?diver|\b(?:medical|health) condition/i, ['disability']],
+  [/sexual orientation|orientaci[oó]n sexual|\bsexuality\b|\bsexual (?:identity|preference)|\bqueer\b|\b(?:gay|lesbian|bisexual|heterosexual|homosexual|asexual|pansexual)\b/i, ['orientation']], [/lgbt/i, ['orientation', 'trans']],
+  [/transg[eé]n|\btrans\b|\btranssexual|\bassigned at birth\b|\bcis(?:gender)?\b/i, ['trans']], [/pronoun|pronombre/i, ['pronouns']]];
 // which private settings a question is about. A group is one thing: "Are you Hispanic?" may be settled by either of its two
 export const groupsOf = (ask) => ABOUT.filter(([words]) => words.test(String(ask))).map(([, ids]) => ids);
 // the settings this change left without an answer. Only what it speaks about: all of them when the person picked them themselves, otherwise the ones it names or takes away
