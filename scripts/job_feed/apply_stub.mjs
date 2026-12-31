@@ -11,6 +11,7 @@ const LICENSE = { ask: 'Do you have a valid driver license?', kind: 'yesno', opt
 export const KINDS = {
   full: { asks: [PERMIT, SPONSOR, SHIFTS, WHY], agrees: [TRUE, TEXTS] }, plain: { asks: [], agrees: [] }, one: { asks: [PERMIT], agrees: [TRUE] },
   code: { asks: [], agrees: [], end: { state: 'confirm with employer', live: true, why: 'They sent an 8-letter code to your email. Type it on their page.' } },
+  emailed: { asks: [], agrees: [], end: { state: 'confirm with employer', live: true, code: 'emailed', codeTries: 0, codeSentTo: 'marisol.vega@example.com', codeKind: { length: 8, letters: true }, codeAgain: true, why: '' } },
   unsure: { asks: [], agrees: [], end: { state: 'not confirmed', why: 'We pressed Submit, but the page showed no confirmation.' } },
   signin: { stop: { state: 'needs you', code: 'signin', why: 'The company asks you to sign in to its own site first.' } }, broken: { stop: { state: 'failed', code: 'page', why: 'The company\u2019s page did not load.' } }
 };
@@ -28,7 +29,9 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
     for (const j of jobs.values()) {
       const age = Date.now() - j.made; if (j.state === 'queued' && (quick || age > 2000)) { j.state = 'working'; j.step = 'open'; } if (j.state === 'working' && !quick && age > 4000) j.step = 'fill';
       if (j.state === 'working' && (quick || age > 9000)) { if (KINDS[j.kind].stop) Object.assign(j, KINDS[j.kind].stop); else ready(j); }
-      if (j.state === 'sending') { const s = Date.now() - j.sentAt; j.step = s > 3000 ? 'submit' : 'attach'; if (quick || s > 7000) Object.assign(j, KINDS[j.kind].end || { state: 'sent', proof: 'Thank you for applying.', at: Date.now(), copy: true }); }
+      if (j.state === 'sending') { const s = Date.now() - j.sentAt; j.step = s > 3000 ? 'submit' : 'attach'; if (quick || s > 7000) Object.assign(j, KINDS[j.kind].end || { state: 'sent', proof: 'Thank you for applying.', at: Date.now(), copy: true }); if (j.code === 'emailed') Object.assign(j, { codeTill: Date.now() + (S.codeFor || 1200000), codeNew: j.codeNew || 0, codeAgain: (j.codeNew || 0) < 3 }); }
+      if (j.code === 'emailed' && j.state === 'confirm with employer' && Date.now() > j.codeTill) Object.assign(j, { state: 'needs you', code: 'nocode', live: false, canAgain: (j.codeNew || 0) < 3, why: 'Not sent. The code was not entered in time.' });
+      if (j.state === 'checking' && Date.now() - j.codeAt > (S.codeTakes || 700)) Object.assign(j, j.typed === '12AB34CD' ? { state: 'sent', code: '', live: false, proof: 'Your application has been submitted.', at: Date.now(), copy: true } : j.typed === 'NOTSURE1' ? { state: 'not confirmed', code: '', live: false, why: 'The company\u2019s page did not answer after the code.' } : { state: 'confirm with employer', codeTries: j.codeTries + 1, codeSays: 'Incorrect security code' });
     }
   }
   const PAGE = '<!doctype html><title>A made-up company page</title><body style="font:18px sans-serif;padding:24px"><h1>Made-up company page</h1><p>Type the code from your email.</p><input aria-label="Code"> <button onclick="fetch(\'/__apply/fake-code\',{method:\'POST\'}).then(()=>parent.postMessage({atshack:\'live\',closed:true},\'*\'))">Submit</button> <button onclick="parent.postMessage({atshack:\'live\',closed:true},\'*\')">Close</button></body>';
@@ -52,6 +55,8 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
       else { const q = j.asks.find((x) => x.ask === body.ask); j.asks = j.asks.filter((x) => x !== q); j.rows = j.rows.filter((r) => r[0] !== body.ask).concat([[body.ask, text(body.answer)]]); if (body.remember) kept.set(body.ask, { ask: body.ask, answer: body.answer, options: q?.options || [], kind: q?.kind }); }
       if (body.facts) me = { profile: {}, yes: null, ...me, facts: { ...me?.facts, ...body.facts } }; again(j); return ok({ ok: true, job: card(j) });
     }
+    if (part === 'again') { if (j.code !== 'nocode' && j.code !== 'emailed') return ok({ ok: false, reason: 'closed' }); Object.assign(j, { state: 'sending', step: 'open', code: '', live: false, codeSays: '', codeNew: (j.codeNew || 0) + 1, sentAt: Date.now() }); return ok({ ok: true }); }
+    if (part === 'code') { if (j.state === 'checking') return ok({ ok: false, reason: 'busy' }); if (j.code !== 'emailed') return ok({ ok: false, reason: 'closed' }); const v = String(body.code || '').replace(/[\s-]/g, ''); if (!v || v.length > 20) return ok({ ok: false, reason: 'fields' }); Object.assign(j, { state: 'checking', typed: v, codeAt: Date.now() }); return ok({ ok: true }); }
     if (part === 'send') {
       if (j.state !== 'check') return ok({ ok: false, reason: 'closed' }); if (S.refuseSend) { const r = S.refuseSend; S.refuseSend = ''; if (r === 'questions') { j.asks.push(PERMIT); again(j); } return ok({ ok: false, reason: r, job: card(j) }); } if (S.late) { S.late = false; j.asks.push(LICENSE); again(j); return ok({ ok: true }); } if (S.change) { S.change = false; j.asks.push(LICENSE); again(j); return ok({ ok: false, reason: 'changed', job: card(j) }); } if (body.seen !== j.seen) return ok({ ok: false, reason: 'changed', job: card(j) });
       if (j.asks.some((q) => !(body.answers[q.ask] || '').length) || j.agrees.some((a) => !body.agreed[a.id])) return ok({ ok: false, reason: 'questions' }); Object.assign(j, { state: 'sending', step: 'attach', sentAt: Date.now(), fileOut: Date.now() }); return ok({ ok: true });

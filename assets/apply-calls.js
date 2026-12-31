@@ -8,7 +8,7 @@
       if (root.navigator.onLine === false) throw new TypeError('Failed to fetch');
       var token = await o.token(), stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, ms || 20000);
       try {
-        var r = await fetch(o.base + '/' + path, { method: method, keepalive: /\/answer$/.test(path) && JSON.stringify(body).length < 30000, signal: stop.signal, headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+        var r = await fetch(o.base + '/' + path, { method: method, keepalive: /\/(answer|code)$/.test(path) && JSON.stringify(body).length < 30000, signal: stop.signal, headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
         if (r.status === 401) throw new Error('signed-out');
         if (r.status >= 500) throw new Error('server');
         if (r.ok && !/json/.test(r.headers.get('Content-Type') || '')) return await r.blob();
@@ -25,6 +25,8 @@
       hand: function (application, facts) { return call('POST', 'jobs', { facts: facts || {}, applications: [application] }, 60000); },
       send: function (id, said) { return call('POST', one(id, 'send'), said); },
       answer: function (id, said) { return call('POST', one(id, 'answer'), said); },
+      code: function (id, said) { return call('POST', one(id, 'code'), said); },
+      again: function (id) { return call('POST', one(id, 'again'), {}); },
       later: function (id) { return call('POST', one(id, 'later')); },
       remove: function (id) { return sure(call('DELETE', one(id))); },
       resume: async function (id) { var file = await call('GET', one(id, 'resume')), text = '', b; if (!(file instanceof Blob)) throw new Error('no file'); if (!/pdf/.test(file.type)) return { file: file }; b = new Uint8Array(await file.arrayBuffer()); for (var i = 0; i < b.length; i += 8192) text += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return { pdf: root.btoa(text) }; },
