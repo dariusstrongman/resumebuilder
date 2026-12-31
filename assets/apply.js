@@ -406,8 +406,11 @@
     function takes(url) { return greenhouse(url) && (!o.only || place(url) === place(o.only)) && (!sites || sites.indexOf('greenhouse') >= 0); }
     function stand(id) { if (!id) return null; if (mine && mine.id === id && !card(id)) { var q = mine.why ? ['Not sent', 'bad'] : WORDS.queued; return { word: q[0], kind: q[1], id: id }; } var x = card(id); if (!x || busy[x.id] === 'out') return null; var w = word(x); return { word: w[0], kind: w[1], id: id }; }
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else report(); });
+    // For Autopilot (assets/autopilot-page.js): the same resume and profile an application gets here, and the same one-time setup
+    async function kit(resume) { await readMe(); if (!(me && me.approved)) throw new Error('setup'); var got = await Promise.all([o.file(resume), o.text(resume)]), text = String(got[1] || ''); if (!got[0] || text.trim().length < 50) throw new Error('resume'); var p = Object.assign({ country: 'US' }, about(text), me.profile); if (CONTACT.some(function (k) { return k[3] && !p[k[0]]; })) throw new Error('setup'); return { profile: p, resume: got[0], resumeText: text }; }
+    function setUp(resume, next) { return me && me.approved ? go('#answers') : o.setup(forSetup(resume, { next: next })); }
     look().then(route); if (/^#(apply\/|answers$)/.test(root.location.hash)) route();
-    return { look: look, press: press, stand: stand, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); } };
+    return { look: look, press: press, stand: stand, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, kit: kit, setUp: setUp, field: field };
   }
   root.ATSApply = { mount: mount };
 })(window);

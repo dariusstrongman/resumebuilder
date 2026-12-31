@@ -1410,6 +1410,14 @@
                     return d.resume_docx_base64 ? { name: names.docx, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', base64: d.resume_docx_base64 } : null;
                 },
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
+            // Autopilot (assets/autopilot-page.js): only when the apply server says so
+            if (on.autopilot === true) Promise.all([part('script', '/assets/autopilot-page.js?v=1230b'), part('link', '/assets/autopilot-page.css?v=1230b')]).then(function() {
+                var row = document.createElement('div'); row.hidden = true; document.getElementById('feedView').before(row);
+                ATSAutopilotPage.mount({ calls: calls, row: row, me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
+                    search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
+                    applied: function() { return jobStore.jobs().filter(function(j) { return j.stage !== 'saved'; }).slice(0, 1000).map(function(j) { return { url: j.url || '', company: j.company, title: j.title }; }); },
+                    kit: applying.kit, setup: applying.setUp, field: applying.field, answers: applying.answers, places: function(q) { return askSearch ? askSearch({ action: 'places', q: q }).then(function(r) { return r.places; }) : Promise.resolve([]); } });
+            }).catch(function() {});
             applyWaits.forEach(function(w) { if (w[0].isConnected) applying.slot(w[0], w[1]); }); applyWaits = []; if (jobFeed && jobFeed.paint) jobFeed.paint();
         } catch (e) { applying = null; }
     })();

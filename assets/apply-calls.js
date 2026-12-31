@@ -18,6 +18,7 @@
     }
     async function sure(answer) { var a = await answer; if (!a || a.ok !== true) throw new Error('server'); return a; }       // "Deleted" is only said when it is
     function one(id, part) { return 'jobs/' + encodeURIComponent(id) + (part ? '/' + part : ''); }
+    function yours(id, part) { return 'autopilot/yours/' + encodeURIComponent(id) + (part ? '/' + part : ''); }      // one job the person finishes
     return {
       origin: new URL(o.base, root.location.href).origin,
       status: function () { return call('GET', 'status'); },
@@ -40,6 +41,13 @@
       stop: function () { return call('POST', 'stop'); },
       answers: function () { return call('GET', 'answers'); },
       keep: function (list) { return call('PUT', 'answers', { answers: list }); },
+      auto: {      // Autopilot, apply-runner/AUTOPILOT-CALLS.md
+        get: function () { return call('GET', 'autopilot'); }, save: function (x) { return call('PUT', 'autopilot', x, 60000); }, fits: function (rules) { return call('POST', 'autopilot/fits', { rules: rules }, 30000); },
+        first: function (out) { return call('POST', 'autopilot/first', { out: out }, 60000); }, start: function (x) { return call('POST', 'autopilot/start', x); }, pause: function () { return call('POST', 'autopilot/pause'); },
+        yes: function (ids) { return call('POST', 'autopilot/yes', { ids: ids }); }, no: function (ids) { return call('POST', 'autopilot/no', { ids: ids }); },
+        one: function (id) { return call('GET', yours(id)); }, open: function (id) { return call('POST', yours(id, 'open')); }, done: function (id, said) { return call('POST', yours(id, 'done'), said, 60000); }, mine: function (id) { return call('POST', yours(id, 'sent')); }, drop: function (id) { return call('DELETE', yours(id)); },
+        resume: function () { return call('POST', 'autopilot/resume'); }, withdraw: function () { return call('POST', 'autopilot/withdraw'); }, log: function (before) { return call('GET', 'autopilot/log' + (before ? '?before=' + encodeURIComponent(before) : '')); }
+      },
       forget: function (ask) { return sure(call('DELETE', 'answers', ask ? { ask: ask } : { all: true })); }
     };
   }
