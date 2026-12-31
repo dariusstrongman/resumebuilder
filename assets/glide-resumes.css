@@ -143,7 +143,7 @@
 @media (max-width:760px){
   .dash.dash #resumesView .rs-head{flex-wrap:wrap;gap:12px;margin-bottom:0}.rs-head__t{flex:1 1 100%}.rs-bar{flex:1 1 100%}.dash .rs-head .rs-new{display:none}
   .dash.dash #resumesView .rs-head{position:relative}html[data-many] .rs-bar{min-height:48px}html:not([data-many]) .rs-bar{position:absolute;right:4px;top:0}      /* few resumes: Select stands beside the title */
-  html[data-many-new] .resumes-wait{visibility:hidden}      /* the first visit ever: until it is known if the search needs its row, no outline stands in the wrong place */
+  html[data-many-new] #resumeHost{visibility:hidden}      /* the first visit ever: until it is known if the search needs its row, no outline stands in the wrong place */
   html:not([data-many]) .rs-bar .svr-pick{min-height:44px}.svr-top--page{justify-content:flex-start}.svr-top .svr-find{flex:1 1 auto}.svr-top:not(.svr-top--page){flex-wrap:wrap}.svr-top:not(.svr-top--page) .svr-find{order:3;flex:1 0 100%}
   .svr-list,.svr-wait,.dash #resumesView .resumes-wait{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
   .svr-wait>:nth-child(4),.resumes-wait>:nth-child(4){display:block}

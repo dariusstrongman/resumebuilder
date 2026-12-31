@@ -131,7 +131,7 @@ async function viaPlaywright(type) {
 async function viaDriver(lane) {
   // the test browser's own toolbar would keep the window wider than a phone: its buttons are drawn small, the page is untouched
   const home = mkdtempSync(join(tmpdir(), 'dash-webkit-')); mkdirSync(join(home, 'gtk-3.0')); writeFileSync(join(home, 'gtk-3.0/gtk.css'), 'headerbar *,toolbar *,box>button,entry{min-width:0;padding:0;margin:0;border:0;-gtk-icon-transform:none} image{-gtk-icon-size:4px} headerbar image,toolbar image,entry image{opacity:0;-gtk-icon-source:none}');
-  const screen = ':' + (90 + lane), port = 4990 + lane;
+  const screen = ':' + (90 + lane), port = 5100 + lane;      // from 5100: Node's fetch refuses 5060 and 5061
   const env = { ...process.env, DISPLAY: screen, XDG_CONFIG_HOME: home, TZ: 'America/Chicago', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1', WEBKIT_DISABLE_COMPOSITING_MODE: '1', LIBGL_ALWAYS_SOFTWARE: '1' };
   const x = spawn('Xvfb', [screen, '-screen', '0', '1600x1200x24'], { stdio: 'ignore' }), d = spawn('WebKitWebDriver', ['--port=' + port], { env, stdio: 'ignore' }), at = 'http://127.0.0.1:' + port;
   const call = async (m, p, body) => { const r = await fetch(at + p, { method: m, body: body && JSON.stringify(body) }), v = (await r.json()).value; if (v && v.error) throw new Error(v.error + ': ' + v.message); return v; };
