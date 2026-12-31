@@ -287,11 +287,25 @@
     }
   };
 
+  // A long resume we could not read (odd headings, columns, no dates) still gets the 2-page link. Counts each different line once.
+  function longAnyway(text, advice) {
+    if (!text || typeof root.looksLikeJobPosting === 'function' && root.looksLikeJobPosting(text)) return false;
+    var seen = {}, words = 0;
+    String(text).split(/\r?\n/).forEach(function (l) {
+      l = l.trim().toLowerCase();
+      if (!l || Object.prototype.hasOwnProperty.call(seen, l)) return;
+      seen[l] = 1;
+      var cjk = (l.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length;
+      words += cjk > l.length / 3 ? cjk / 1.7 : l.split(/\s+/).length;
+    });
+    return words >= (advice ? 1600 : 1000);
+  }
+
   // The one message under the length options. Its space is kept from the first paint, so nothing below it moves.
   function pageAdvice(box, options) {
     var line = box.querySelector('[data-advice-text]'), take = box.querySelector('[data-advice-take]'), timer, last = null, advice = null;
     function show() {
-      if (options.long) options.long(!!advice && advice.level !== 'one', !!advice);      // 12-31, Darius: when it fits on 1 page, 2 is not offered
+      if (options.long) options.long(!!advice && advice.level !== 'one' || longAnyway(last, advice), !!advice);      // 12-31, Darius: when it fits on 1 page, 2 is not offered
       var words = options.long ? '' : adviceText(advice);      // then the box itself says it
       if (line.textContent !== words) line.textContent = words;
       take.hidden = true;      // 12-31, Darius: we push 1 page; 2 is only in the list
@@ -309,5 +323,5 @@
   }
 
   root.judgeResumeLength = judgeResumeLength;
-  root.ATSPageAdvice = { judge: judgeResumeLength, text: adviceText, choice: choice, attach: pageAdvice };
+  root.ATSPageAdvice = { judge: judgeResumeLength, longAnyway: longAnyway, text: adviceText, choice: choice, attach: pageAdvice };
 })(typeof window !== 'undefined' ? window : globalThis);
