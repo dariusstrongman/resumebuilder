@@ -72,7 +72,7 @@
 .jf-pro{position:relative;display:inline-flex;align-items:center;gap:9px;padding:0;border:0;background:none;color:var(--g-navy);font:650 15px/1.5 var(--f-text);text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.jf-pro::after{content:"";position:absolute;inset:-11px 0}.jf-pro i{padding:2px 8px;border-radius:99px;background:var(--g-amber);font:800 11.5px/17px var(--f-text);letter-spacing:.04em;text-transform:uppercase}
 .dash .jf a.jf-saved{background:var(--g-okb);box-shadow:none;color:var(--g-ok)}.jf-saved::before{content:"";width:6px;height:11px;margin:-3px 10px 0 2px;border:solid currentColor;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
 .jf-know{margin-top:24px}.jf-know .is-old{opacity:.45;transition:opacity .2s}
-.jf-resume{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:20px}.jf-resume label{color:var(--g-soft)}.dash .jf-resume select{flex:0 1 360px;width:100%;max-width:100%;min-width:0;min-height:44px;padding:0 10px;border-radius:var(--r-md);font-weight:600;font-size:15.5px;text-overflow:ellipsis}
+.jf-resume{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:20px}.jf-resume label{color:var(--g-soft)}.dash .jf-resume select{flex:0 1 360px;width:100%;max-width:100%;min-width:0;min-height:44px;padding:0 10px;border-radius:var(--r-md);font-weight:600;font-size:15.5px;text-overflow:ellipsis;overflow:hidden;contain:paint}
 .jf-count{margin:0;font-size:14.5px;font-weight:600;color:var(--g-soft)}
 .jf-why{margin:0 0 20px;padding:0;list-style:none}.jf-why li+li{margin-top:6px}
 .dash .jf-one h3{margin:0 0 10px;font:700 15px/22.5px var(--f-text);letter-spacing:-.006em}
