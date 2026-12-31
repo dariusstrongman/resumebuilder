@@ -19,11 +19,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/assets/brand/logo-light.svg" as="image" fetchpriority="high">
+    <link rel="preload" href="/assets/brand/logo-dark.svg" as="image" fetchpriority="high">
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=20261230ap">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=20261230x"><link rel="stylesheet" href="/assets/dash-bar.css?v=1230a"><link rel="stylesheet" href="/assets/apps-board.css?v=1230c">
+    <link rel="stylesheet" href="/assets/account.css?v=20261230x"><link rel="stylesheet" href="/assets/dash-bar.css?v=1230d"><link rel="stylesheet" href="/assets/apps-board.css?v=1230d">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230e">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230o">
@@ -55,7 +55,7 @@
 <body class="dash dash--account">
 <!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
 <header class="bar"><div class="bar__in">
-<a class="logo logo--owner" href="#jobs" aria-label="ATSHack, your dashboard"><img src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"></a>
+<a class="logo logo--owner" href="#jobs" aria-label="ATSHack, your dashboard"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="183" height="36"></a>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
                     <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs<span class="feed-n" id="feedCount"></span></a>
                     <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Applications<span class="apps-n" id="appsCount"></span></a>
@@ -109,7 +109,8 @@
                   window.ATSDashSlow = setTimeout(function () { document.getElementById('dashboard').classList.add('is-stuck'); }, 12000);
                 })();
                 </script>
-<div class="nav__act bar__act"><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
+<div class="bar__facts" id="barFacts"></div>
+<div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
 </div></header>
 <section class="view" id="viewHost" aria-label="Resume editor" hidden></section>
 <section class="view view--check" id="applyHost" aria-label="Your application" hidden></section>
@@ -181,7 +182,7 @@
                             <div id="board"></div>
                             <p class="jobs-none" id="jobsNone" hidden><span id="jobsNoneWords"></span><button type="button" class="jobs-more jobs-more--in" id="jobsShowAll">Show all jobs</button></p>
                             <section class="bd-past" id="jobsPast" aria-labelledby="pastGo" hidden><h2><button type="button" class="bd-past__go" id="pastGo" aria-expanded="false" aria-controls="pastFold"><span class="bd__fan" id="pastFan" aria-hidden="true"></span><b>Past</b> <span class="bd-past__say" id="pastSay"></span></button></h2>
-                                <div class="bd-past__f" id="pastFold"><div><ul class="bd-past__l" id="pastList"></ul><p class="bd-past__note">A job moves here when they say no, or after 30 days without an answer. If you change something on it, it moves up again.</p></div></div></section>
+                                <div class="bd-past__f" id="pastFold"><div><ul class="bd-past__l" id="pastList"></ul><p class="bd-past__note">A job moves here when they say no, or after 30 days without an answer. If they write back, open it and tell us. It moves up again.</p></div></div></section>
                         </div>
                     </div>
                 </section>
@@ -417,8 +418,8 @@
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=20261230pdf"></script><script src="/assets/fail.js?v=20261230zz5"></script>
 <script src="/assets/saved-resumes.js?v=20261230words"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
-<script src="/assets/apps-board.js?v=1230b"></script>
-<script src="/assets/jobs-page.js?v=20261230as"></script>
+<script src="/assets/apps-board.js?v=1230d"></script>
+<script src="/assets/jobs-page.js?v=20261230at"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -1129,6 +1130,11 @@
         document.getElementById('planLine').textContent = planFailed ? 'We could not load your plan.'
             : isPro ? proLeft + ' of 50 tailorings left' + (hasPack ? '\u00a0· ' + packLeft : '')
             : hasPack ? packName + '\u00a0· ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Pay as you go\u00a0· $1 per tailoring';
+        // the plan at the top, on every tab. Unknown: nothing stands there, never a wrong plan. The prices are the ones on the Plan tab
+        var tag = $('planTag'), left = isPro ? proLeft : totalCredits, kind = planFailed ? '' : isPro ? 'pro' : hasPack ? 'pack' : payFailed ? 'late' : 'free'; tag.hidden = !kind; tag.className = 'plan-tag plan-tag--' + kind;
+        tag.textContent = kind === 'pro' ? left + ' left' : kind === 'pack' ? left + (left === 1 ? ' resume left' : ' resumes left') : kind === 'late' ? 'Pro is paused' : 'Get 10 for $5';
+        if (kind === 'pro') { var word = document.createElement('i'); word.textContent = 'Pro'; tag.prepend(word, ' '); }
+        tag.setAttribute('aria-label', kind === 'pro' ? 'Pro, ' + left + ' left this month. Your plan' : kind === 'free' ? 'Get 10 resumes for $5. Plans' : tag.textContent + '. Your plan');
         if (jobsPage) jobsPage.draw();
     }
     paintPlan();
@@ -1394,7 +1400,8 @@
 
     // ── APPLYING (assets/apply.js) ─────────────────────────────────────────
     // Chosen accounts first, like Jobs for you: without the mark apply nothing is loaded and nothing is asked. The apply server reads the same mark itself.
-    var jobFeed = null;
+    var jobFeed = null, autoRow = null;
+    function rowInPlace() { var v = document.getElementById('feedView'), b = v.querySelector('.jf-body'); if (autoRow) (b || v).before(autoRow); }      // the line about Autopilot stands under the title of Jobs, so the title is in the band like on every tab
     function autoTab(on) { var r = document.documentElement; try { if (on) localStorage.setItem('atsAutopilot', user.id); else localStorage.removeItem('atsAutopilot'); } catch (e) {} r.toggleAttribute('data-auto', on); if (!on && window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }
     if (!applyOn) autoTab(false);
     if (applyOn) (async function() {
@@ -1419,7 +1426,7 @@
             applying.look().then(function() { jobsPage.live(applying); });
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
             if (on.autopilot === true) Promise.all([part('script', '/assets/autopilot-page.js?v=1230f'), part('link', '/assets/autopilot-page.css?v=1230d')]).then(function() {
-                var row = document.createElement('div'); row.hidden = true; document.getElementById('feedView').before(row);
+                var row = autoRow = document.createElement('div'); row.hidden = true; rowInPlace();
                 autoTab(true); ATSAutopilotPage.mount({ calls: calls, row: row, line: document.getElementById('appsSay'), me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
                     applied: function() { return jobStore.jobs().filter(function(j) { return j.stage !== 'saved'; }).slice(0, 1000).map(function(j) { return { url: j.url || '', company: j.company, title: j.title }; }); },
@@ -1461,7 +1468,7 @@
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },
             tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }
         });
-        jobFeed = feed; if (no) return; on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
+        jobFeed = feed; rowInPlace(); if (no) return; on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
         open();
     })();

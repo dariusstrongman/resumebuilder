@@ -1,5 +1,5 @@
 /* assets/jobs-page.js (12-30): the tab Applications of the dashboard: which card stands in which column of the board (assets/apps-board.js draws it), the panel of one
- * card (#jobs/<id>), Closed under the board, and the page of one job (#job/<id>). What is going out right now comes from assets/apply.js. It draws from the one store in assets/jobs.js and never reads or writes a table itself. The pieces it puts in place:
+ * card (#jobs/<id>), Past under the board, and the page of one job (#job/<id>). What is going out right now comes from assets/apply.js. It draws from the one store in assets/jobs.js and never reads or writes a table itself. The pieces it puts in place:
  *   job-page.js (one job), job-match.js + posting-match.js (the match), job-emails.js + job-emails-texts.js (the emails), find-jobs.js.
  * They load after the page is on the screen, so the list does not wait for them.
  *
@@ -35,14 +35,17 @@
   var MATCH = ['posting-match.js', 'job-match.js'], PAGE = ['job-page.css', 'job-emails.css', 'job-page.js', 'job-emails-texts.js', 'job-emails.js'].concat(MATCH);
 
   function mount(o) {
-    var store = o.store, uid = o.uid, query = '', pastOpen = false, matchOn = false, openId = '', page = null, blocks = null, turn = 0, came = false;
+    var store = o.store, uid = o.uid, query = '', KEPT = 'atshack:apps', kept = {}, fresh = {}, pastShut = false, matchOn = false, openId = '', page = null, blocks = null, turn = 0, came = false;
     var today = function () { return root.ATSDate.today(); }, sayDay = function (v) { return o.fmtDate(M.moment(v)); };
     var trouble = function (e) { return root.ATSFriendlyError(e, 'save'); };
+    // which stacks are open, and the drawer Past: for this tab, so a reload shows the board as it was. Sign-out clears it with the other atshack: notes
+    try { kept = JSON.parse(sessionStorage.getItem(KEPT) || '{}') || {}; if (kept.user !== uid) kept = {}; } catch (e) { kept = {}; }
+    function keep(k, v) { kept.user = uid; kept[k] = v; try { sessionStorage.setItem(KEPT, JSON.stringify(kept)); } catch (e) {} }
 
     // ================================================================ changes, with a way back
     function set(id, changes, done, again) {
-      return store.save(id, changes).then(function () { if (done) done(); }, function (e) {
-        var j = store.get(id);
+      fresh[id] = Date.now(); return store.save(id, changes).then(function () { if (done) done(); }, function (e) {
+        delete fresh[id]; draw(); var j = store.get(id);
         if (e.message === 'gone') return o.say('That job was deleted in another tab.');
         o.say((j ? M.nameOf(j) + ' was not changed. ' : '') + trouble(e), ways(e, again), true);
       });
@@ -63,14 +66,18 @@
       var name = M.nameOf(job);
       store.drop(id).catch(function (e) { if (!store.isLeaving(id)) o.say(name + ' was not removed. ' + root.ATSFriendlyError(e, 'delete'), ways(e, function () { remove(id); }), true); });
       if (openId === id) back();
-      setTimeout(function () { var f = document.activeElement; if (!f || f === document.body || f.getAttribute('role') === 'tab') focusNear(); }, 120);
+      setTimeout(function () { var f = document.activeElement; if (!f || f === document.body || f.getAttribute('role') === 'tab') focusOn(''); }, 120);
       o.say(name + ' is removed.', [['Undo', function () { putBack(id, name); }]]);
     }
     function putBack(id, name) {
-      store.undrop(id).catch(function (e) { o.say(name + ' did not come back yet. ' + trouble(e), ways(e, function () { putBack(id, name); }), true); });
-      board.focus(id); o.say('It is back.');
+      fresh[id] = Date.now(); store.undrop(id).catch(function (e) { o.say(name + ' did not come back yet. ' + trouble(e), ways(e, function () { putBack(id, name); }), true); });
+      focusOn(id); o.say('It is back.');
     }
-    function focusNear() { board.focus(''); }
+    // the focus goes to a job wherever it stands: its card, the stack over it, its line in Past, or the closed drawer
+    function focusOn(id) {
+      var b = !board.on(id) && inPast[id] ? pastOn() && pastList.querySelector('[data-key="open-' + root.CSS.escape(id) + '"]') || pastGo : null;
+      if (b) b.focus({ preventScroll: true }); else board.focus(id);
+    }
 
     // ================================================================ what needs doing today
     var asks = [];
@@ -131,9 +138,9 @@
       var sent = form.elements.sent.value === 'yes', fields = { title: title, company: company, stage: sent ? 'applied' : 'saved', url: read.url, posting: read.posting }, id = form.dataset.id = form.dataset.id || store.newId();
       if (sent) fields.applied = today();
       try {
-        await store.add(id, fields); delete form.dataset.id; delete form.dataset.twin; clearBox(); query = findIn.value = ''; draw(); openAdd(false);
+        fresh[id] = Date.now(); await store.add(id, fields); delete form.dataset.id; delete form.dataset.twin; clearBox(); query = findIn.value = ''; draw(); openAdd(false);
         o.say(sent ? 'Saved as applied.' : 'Job saved.', [sent ? ['Follow up in a week', function () { set(id, { follow_up: inAWeek() }, function () { o.say('Follow-up set for ' + sayDay(store.get(id).follow_up) + '.'); }); }] : ['Open it', function () { location.hash = hash(id); }]]);
-        board.focus(id);
+        focusOn(id);
       } catch (er) { msg.textContent = 'The job was not saved. ' + trouble(er) + ' Nothing you typed is lost.'; }
       adding = false; go.removeAttribute('aria-disabled'); go.textContent = 'Save this job';
     });
@@ -144,8 +151,8 @@
     })();
 
     // ================================================================ the board
-    // Every application is one card, in the column of its state: what needs them (first), what is going out, sent, interview and offer, saved. Past is a closed drawer under the board: they said no, or 30 days went by without an answer. Nothing is deleted; any change (touched) brings a job up again.
-    var listPart = $('listPart'), findIn = $('jobsFind'), noneEl = $('jobsNone'), pastEl = $('jobsPast'), pastGo = $('pastGo'), pastList = $('pastList'), pastFan = $('pastFan'), QUIET = 30, board = root.ATSAppsBoard.mount($('board'), $('boardTabs')), applying = null, waiting = !!o.applyOn && o.open && !store.failed && !o.trouble;
+    // Every application is one card, in the column of its state: what needs them (first), what is going out, sent, interview and offer; saved ones are the row under these. In a column the newest stands first, and a job that was changed counts from that change. Past is a closed drawer under the board: they said no, or 30 days went by without an answer. Nothing is deleted; any change (touched) brings a job up again.
+    var listPart = $('listPart'), findIn = $('jobsFind'), noneEl = $('jobsNone'), pastEl = $('jobsPast'), pastGo = $('pastGo'), pastList = $('pastList'), pastFan = $('pastFan'), QUIET = 30, board = root.ATSAppsBoard.mount($('board'), $('boardTabs'), { get: function () { return kept.stacks; }, set: function (v) { keep('stacks', v); } }), inPast = {}, applying = null, drawnPast = '', waiting = !!o.applyOn && o.open && !store.failed && !o.trouble;
     if (waiting) setTimeout(function () { live(applying); }, WAIT);
     function live(a) { applying = a || applying; if (waiting) { waiting = false; } draw(); }
     // One button for each card, the one that fits its state
@@ -160,57 +167,69 @@
     function clock(j) { return j.interview_at.length > 10 ? M.moment(j.interview_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ') : ''; }
     function ago(v) { var d = v ? M.moment(v) : null; return d && !isNaN(d) ? (Date.now() - d) / 864e5 : 0; }
     // sent, and 30 days without an answer, a change by the person or a day to follow up. A new mail that is kept with the job changes it too, so it comes up again
-    function quiet(j) { return j.stage === 'applied' && ago(j.applied || j.created_at) > QUIET && ago(j.touched) > QUIET && !(j.follow_up && ago(j.follow_up) < QUIET); }
+    function quiet(j) { return j.stage === 'applied' && !fresh[j.id] && ago(j.applied || j.created_at) > QUIET && ago(j.touched) > QUIET && !(j.follow_up && ago(j.follow_up) < QUIET); }
+    function ms(v) { var d = v ? +M.moment(v) : 0; return isNaN(d) ? 0 : d; }
+    // the higher, the nearer to the top of its column: something went wrong with it, changed just now, an interview today or tomorrow, an offer, then the newest
+    function place(j, d) { return Math.max(ms(j.applied || j.created_at), ms(j.touched)) + (store.notRemoved(j.id) || store.notBack(j.id) ? 4e15 : 0) + (fresh[j.id] ? 2e15 + fresh[j.id] : d && d.kind === 'interview' ? 1e15 : j.stage === 'offer' ? 5e14 : 0); }
+    function failed(j) { var no = store.notRemoved(j.id) || store.notBack(j.id), undone = !!store.notBack(j.id); return no ? { words: undone ? 'Not saved again yet. ' + trouble(no) : 'Not removed. ' + root.ATSFriendlyError(no, 'delete'), ways: ways(no, function () { if (undone) putBack(j.id, M.nameOf(j)); else remove(j.id); }) } : null; }
     function titleOf(j) { return j.title || (j.company ? 'Job at ' + j.company : 'Untitled job'); }
     function doIt(j, kind, b) { if (kind === 'site') return setTimeout(function () { askSent = j.id; openPanel(j.id); }, 300); hold(b, function () { return kind === 'apply' ? o.applyFor.press(store.get(j.id) || j) : o.tailor({ job: store.get(j.id) || j }); }); }
-    function actFor(j) { var k = doFor(j); return k[0] === 'site' ? { words: k[1], href: M.webLink(j.url) || panelHash(j.id), out: true, press: function () { doIt(j, 'site'); } } : { words: k[1], press: function (b) { if (/^(news|open)$/.test(k[0])) openPanel(j.id); else doIt(j, k[0], b); } }; }
+    function actFor(j) { var k = doFor(j); return k[0] === 'site' ? { words: k[1], href: M.webLink(j.url) || panelHash(j.id), out: true, press: function () { doIt(j, 'site'); } } : { words: k[1], same: /^(news|open)$/.test(k[0]), press: function (b) { if (/^(news|open)$/.test(k[0])) openPanel(j.id); else doIt(j, k[0], b); } }; }
     function cardOf(j) {
-      var d = M.dueOf(j, today()), late = d && d.kind !== 'interview', z = { id: j.id, title: titleOf(j), company: j.title ? j.company : '', href: panelHash(j.id), open: function () { openPanel(j.id); }, step: -1, act: actFor(j), at: j.applied || j.created_at || '' };
+      var d = M.dueOf(j, today()), late = d && d.kind !== 'interview', z = { id: j.id, title: titleOf(j), company: j.title ? j.company : '', href: panelHash(j.id), open: function () { openPanel(j.id); }, step: -1, act: actFor(j), at: place(j, d) };
       z.col = late ? 'needs' : j.stage === 'applied' ? 'sent' : j.stage === 'saved' ? 'saved' : 'talk';
       if (late) { z.line = dueWords(j, d); z.tag = 'wait'; z.act = { words: 'Write it', main: true, href: hash(j.id), mail: true }; }
       else if (j.stage === 'applied') { z.line = j.applied ? 'Sent ' + low(near(j.applied)) : 'Sent'; z.tag = 'ok'; }
       else if (j.stage === 'saved') z.small = 'Saved ' + low(near(j.created_at));
-      else if (j.stage === 'offer') { z.line = 'Offer'; z.tag = 'ok'; z.at = '9' + z.at; }
+      else if (j.stage === 'offer') { z.line = 'Offer'; z.tag = 'ok'; z.offer = true; }
       else { z.line = [meet(j), clock(j)].filter(Boolean).join(', '); z.tag = z.line ? 'wait' : ''; if (!z.line) z.small = 'No day yet'; }
-      var no = store.notRemoved(j.id) || store.notBack(j.id), undone = !!store.notBack(j.id); if (no) { z.no = { words: undone ? 'Not saved again yet. ' + trouble(no) : 'Not removed. ' + root.ATSFriendlyError(no, 'delete'), ways: ways(no, function () { if (undone) putBack(j.id, M.nameOf(j)); else remove(j.id); }) }; z.at = '99' + z.at; }
-      return z;
+      z.no = failed(j); return z;
     }
     // what our server has in hand (assets/apply.js, cards())
     function liveCard(x) {
       var you = x.kind === 'you', run = x.kind === 'run' || x.kind === 'later', sent = x.kind === 'sent';
-      return { id: x.id, col: run ? 'run' : sent ? 'sent' : 'needs', title: x.title || 'Your application', company: x.company, href: x.href, open: x.open, step: x.kind === 'run' ? x.step : -1, line: sent ? 'Sent ' + low(near(root.ATSDate.format(new Date(x.at || Date.now())))) : x.word === 'In line' && x.more ? x.more : x.word, tag: sent ? 'ok' : run ? '' : 'wait', small: x.word === 'In line' ? '' : x.more, at: '', act: run ? null : { words: x.go, main: you, press: x.open } };
+      return { id: x.id, col: run ? 'run' : sent ? 'sent' : 'needs', title: x.title || 'Your application', company: x.company, href: x.href, open: x.open, step: x.kind === 'run' ? x.step : -1, line: sent ? 'Sent ' + low(near(root.ATSDate.format(new Date(x.at || Date.now())))) : x.word === 'In line' && x.more ? x.more : x.word, tag: sent ? 'ok' : run ? '' : 'wait', small: x.word === 'In line' ? '' : x.more, at: sent ? x.at || Date.now() : 9e15, act: run ? null : { words: x.go, main: you, press: x.open } };
     }
     // a resume that may belong to a job: the person says so
-    function askCard(q) { var n = o.nameOf(q.resume); return { id: 'ask-' + q.resume.id, col: 'needs', title: 'Is this your resume for ' + M.nameOf(q.job) + '?', company: [n.main, n.sub].filter(Boolean).join(', ') + ', ' + o.fmtDate(q.resume.created_at), href: '#resumes', plain: true, open: function () { o.show(q.resume.id); }, step: -1, act: { words: 'Yes, add it', main: true, press: function () { q.yes(); } }, two: { words: 'No', press: function () { q.no(); } } }; }
+    function askCard(q) { var n = o.nameOf(q.resume); return { id: 'ask-' + q.resume.id, col: 'needs', title: 'Is this your resume for ' + M.nameOf(q.job) + '?', company: [n.main, n.sub].filter(Boolean).join(', ') + ', ' + o.fmtDate(q.resume.created_at), href: '#resumes', plain: true, at: -1, open: function () { o.show(q.resume.id); }, step: -1, act: { words: 'Yes, add it', main: true, press: function () { q.yes(); } }, two: { words: 'No', press: function () { q.no(); } } }; }
     function finds(z) { var hay = [z.title, z.company, z.notes].join('\n'); return M.matches({ title: hay, company: '', notes: '', url: '' }, query); }
     var stopAll = null, runFoot = el('div', 'bd__say');
     function drawList() {
       var bad = !!(o.trouble || (o.open && store.failed)), flying = applying && o.open ? applying.cards() : [], have = {}; flying = flying.filter(function (x) { var j = store.get(x.id); return x.kind !== 'sent' || !j || j.stage === 'saved'; }); flying.forEach(function (x) { have[x.id] = 1; });
       var jobs = o.open && !bad ? store.jobs().filter(function (j) { return !have[j.id]; }) : [], past = jobs.filter(function (j) { return j.stage === 'closed' || quiet(j); }), open_ = jobs.filter(function (j) { return past.indexOf(j) < 0; }), on = o.open && !bad && !waiting && jobs.length + flying.length + asks.length > 0;
-      listPart.hidden = !on && !bad && !waiting; listPart.classList.toggle('is-wait', waiting && !bad); $('jobsTrouble').hidden = !bad; $('jobsReal').hidden = !on; if (!on) count(0);
+      listPart.hidden = !on && !bad && !waiting; listPart.classList.toggle('is-wait', waiting && !bad); $('jobsTrouble').hidden = !bad; $('jobsReal').hidden = !on; if (!on) { count(0); facts([]); }
       if (bad) $('jobsTroubleWords').textContent = o.trouble === 'plan' ? 'We could not check your plan, so your jobs are not shown. Nothing was changed.' : 'We could not load your jobs. They are still saved.'; if (!on) return;
       var all = jobs.length + flying.length; if (all < SEARCH_FROM && query) query = findIn.value = ''; $('jobsFindRow').hidden = all < SEARCH_FROM;
       var due = M.dueList(open_, today()).map(function (x) { return x.job.id; }), rank = {}; due.forEach(function (id, i) { rank[id] = i + 1; });
-      var cards = open_.map(function (j) { var z = cardOf(j); z.notes = j.notes; return z; }).sort(function (a, b) { return a.col === 'needs' && b.col === 'needs' ? rank[a.id] - rank[b.id] : a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), items = flying.map(liveCard).concat(cards, asks.map(askCard)), needs = items.filter(function (z) { return z.col === 'needs'; }).length;
+      var cards = open_.map(function (j) { var z = cardOf(j); z.notes = j.notes; if (z.col === 'needs' && !z.no) z.at = 1e9 - rank[z.id]; return z; }), items = flying.map(liveCard).concat(cards, asks.map(askCard)).sort(function (a, b) { return b.at - a.at; }), needs = items.filter(function (z) { return z.col === 'needs'; }).length;
       var hits = query ? items.filter(finds) : items, gone_ = query ? past.filter(function (j) { return M.matches(j, query); }) : past, running = flying.filter(function (x) { return x.kind === 'run'; }).length, room = applying && applying.today ? applying.today() : '';
       if (running > 1 && !stopAll) stopAll = button('jobs-more', '', function () { applying.stopAll(stopAll); }); if (stopAll && !stopAll.disabled) { var w = 'Stop all ' + running; if (stopAll.textContent !== w) stopAll.textContent = w; }
       var foot = [el('p', '', ['You can close this page, we go on.', room].filter(Boolean).join(' '))].concat(running > 1 ? stopAll : []); if (runFoot.dataset.was !== foot[0].textContent + (running > 1)) { runFoot.dataset.was = foot[0].textContent + (running > 1); runFoot.replaceChildren.apply(runFoot, foot); }
-      $('board').hidden = !hits.length && !!(query || gone_.length); if (!$('board').hidden) board.draw(hits, { all: !!query, talk: open_.some(function (j) { return j.stage === 'offer'; }) ? 'Interview and offer' : 'Interview', foot: { run: runFoot } }); count(needs);
-      pastEl.hidden = !gone_.length; if (gone_.length) drawPast(gone_);
+      $('board').hidden = !hits.length && !!query; if (!$('board').hidden) board.draw(hits, { all: !!query, talk: open_.some(function (j) { return j.stage === 'offer'; }) ? 'Interview and offer' : 'Interview', foot: { run: flying.some(function (x) { return x.kind === 'run' || x.kind === 'later'; }) ? runFoot : null } }); count(needs); facts(items);
+      inPast = {}; past.forEach(function (j) { inPast[j.id] = 1; }); pastEl.hidden = !gone_.length; if (gone_.length) drawPast(gone_);
       noneEl.hidden = !!(hits.length + gone_.length); if (!noneEl.hidden) $('jobsNoneWords').textContent = 'No job matches \u201c' + query + '\u201d. ';
     }
+    function pastOn() { return query ? !pastShut : !!kept.past; }
     function drawPast(jobs) {
-      var shown = pastOpen || !!query, no = jobs.filter(function (j) { return j.reason === 'rejected'; }).length, still = jobs.filter(quiet).length, rest = jobs.length - no - still, say = [no && no + ' said no', still && still + ' went quiet', rest && rest + ' closed'].filter(Boolean).join(', ');
+      jobs = jobs.slice().sort(function (a, b) { return place(b) - place(a); });
+      var shown = pastOn(), no = jobs.filter(function (j) { return j.stage === 'closed' && j.reason === 'rejected'; }).length, still = jobs.filter(function (j) { return j.reason === 'ghosted' || quiet(j); }).length, rest = jobs.length - no - still, say = [no && no + ' said no', still && still + ' went quiet', rest && rest + ' closed'].filter(Boolean).join(', ');
       pastEl.classList.toggle('is-open', shown); pastGo.setAttribute('aria-expanded', String(shown)); if ($('pastSay').textContent !== say) $('pastSay').textContent = say;
-      var key = JSON.stringify(jobs.map(function (j) { return [j.id, j.title, j.company, j.stage, j.reason, j.applied]; })); if (pastList.dataset.was === key) return; var f = document.activeElement, held = pastList.contains(f) && f.dataset.key; pastList.dataset.was = key;
+      var key = JSON.stringify(jobs.map(function (j) { return [j.id, j.title, j.company, j.stage, j.reason, j.applied, !!failed(j)]; })); if (drawnPast === key + shown) return; drawnPast = key + shown; var f = document.activeElement, held = pastList.contains(f) && f.dataset.key;
       function tile(j) { var t = el('i', 'bc__logo'); t.setAttribute('aria-hidden', 'true'); root.ATSAppsBoard.tile(t, j.company || j.title); return t; }
       pastFan.replaceChildren.apply(pastFan, jobs.slice(0, 4).map(tile));
-      pastList.replaceChildren.apply(pastList, jobs.map(function (j) { var li = el('li'), w = el('span', 'bd-past__w'), a = el('a', '', titleOf(j)); a.href = panelHash(j.id); a.dataset.key = 'open-' + j.id; w.append(a); if (j.title && j.company) w.append(el('span', '', j.company)); w.append(el('span', '', quiet(j) ? 'No answer, sent ' + low(near(j.applied || j.created_at)) : (j.reason ? M.labelOf(M.REASONS, j.reason) : 'Closed') + (j.applied ? ', sent ' + low(near(j.applied)) : ''))); li.append(tile(j), w); return li; })); if (held) { var b = pastList.querySelector('[data-key="' + root.CSS.escape(held) + '"]'); if (b) b.focus({ preventScroll: true }); }
+      if (!shown && !pastList.firstChild) return;      // closed and never opened: the lines are not needed yet
+      pastList.replaceChildren.apply(pastList, jobs.map(function (j) { var li = el('li'), w = el('span', 'bd-past__w'), a = el('a', '', titleOf(j)); a.href = panelHash(j.id); a.dataset.key = 'open-' + j.id; w.append(a); if (j.title && j.company) w.append(el('span', '', j.company)); w.append(el('span', '', quiet(j) ? 'No answer, sent ' + low(near(j.applied || j.created_at)) : ({ rejected: 'They said no', ghosted: 'No answer' }[j.reason] || (j.reason ? M.labelOf(M.REASONS, j.reason) : 'Closed')) + (j.applied ? ', sent ' + low(near(j.applied)) : ''))); li.append(tile(j), w); var bad = failed(j); if (bad) { var p = el('span', 'bd-past__no', bad.words + ' '); p.setAttribute('role', 'status'); bad.ways.forEach(function (x) { p.append(button('jobs-more', x[0], x[1])); }); w.append(p); } return li; })); if (held) { var b = pastList.querySelector('[data-key="' + root.CSS.escape(held) + '"]'); if (b) b.focus({ preventScroll: true }); }
     }
-    pastGo.addEventListener('click', function () { if (query) return; pastOpen = !pastOpen; drawList(); if (pastOpen) setTimeout(function () { pastEl.scrollIntoView({ block: 'nearest', behavior: root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }, 420); });
+    pastGo.addEventListener('click', function () { if (query) pastShut = !pastShut; else keep('past', !kept.past); drawList(); if (pastOn()) setTimeout(function () { pastEl.scrollIntoView({ block: 'nearest', behavior: root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }, 420); });
+    pastEl.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !pastOn()) return; e.stopPropagation(); pastGo.click(); pastGo.focus({ preventScroll: true }); pastGo.scrollIntoView({ block: 'nearest' }); });
+    // the real numbers in the band, on a wide screen: what stands under Sent and under Interview. Zero is not shown
+    function facts(items) {
+      var sent = items.filter(function (z) { return z.col === 'sent'; }).length, talk = items.filter(function (z) { return z.col === 'talk' && !z.offer; }).length, key = sent + ',' + talk, n = $('barFacts'); if (n.dataset.was === key) return; n.dataset.was = key;
+      n.replaceChildren.apply(n, [[sent, 'sent'], [talk, talk === 1 ? 'interview' : 'interviews']].filter(function (x) { return x[0]; }).map(function (x) { var d = el('span'); d.append(el('b', '', String(x[0])), ' ' + x[1]); return d; }));
+    }
     // the number on the tab is the number over the column "Needs you"
     function count(n) { var c = $('appsCount'), w = n ? String(n) : ''; if (c.textContent !== w) { c.textContent = w; $('tabJobs').setAttribute('aria-label', 'Applications' + (n ? ', ' + n + (n === 1 ? ' needs you' : ' need you') : '')); } }
-    findIn.addEventListener('input', function () { query = findIn.value.trim(); drawList(); });
+    findIn.addEventListener('input', function () { query = findIn.value.trim(); pastShut = false; drawList(); });
     $('jobsShowAll').addEventListener('click', function () { query = findIn.value = ''; drawList(); findIn.focus(); });
 
     // ================================================================ the panel of one card: at the side on a computer, the whole screen on a phone
@@ -230,7 +249,7 @@
     function side() {
       var h = sideHost(), on = !!h; [$('jobsHome'), document.querySelector('.bar'), document.querySelector('.ap-bar'), document.querySelector('.dash-foot')].forEach(function (n) { if (n) n.inert = on; }); dim.hidden = !on;
       [panel, $('applyHost'), $('autopilotHost')].forEach(function (n) { if (!n) return; if (n === h) { n.setAttribute('role', 'dialog'); n.setAttribute('aria-modal', 'true'); } else { n.removeAttribute('role'); n.removeAttribute('aria-modal'); } });
-      if (sideWas && !on || !on && !html.hasAttribute('data-view') && lastKey) { var k = lastKey; setTimeout(function () { var f = document.activeElement; if (html.hasAttribute('data-view') || html.getAttribute('data-tab') !== 'jobs' || f && f !== document.body && f.getAttribute('role') !== 'tab') return; board.focus(k.replace(/^(open|do)-/, '')); }, 30); lastKey = ''; } sideWas = on;
+      if (sideWas && !on || !on && !html.hasAttribute('data-view') && lastKey) { var k = lastKey; setTimeout(function () { var f = document.activeElement; if (html.hasAttribute('data-view') || html.getAttribute('data-tab') !== 'jobs' || f && f !== document.body && f.getAttribute('role') !== 'tab') return; focusOn(k.replace(/^(open|do)-/, '')); }, 30); lastKey = ''; } sideWas = on;
     }
     ['focusin', 'click'].forEach(function (n) { document.addEventListener(n, function (e) { var b = e.target.closest && e.target.closest('#jobsReal [data-key]'); if (b) lastKey = b.dataset.key; }, true); });      // Safari gives a pressed button no focus
     new MutationObserver(side).observe(html, { attributes: true, attributeFilter: ['data-view', 'data-tab', 'data-do'] }); if (wide.addEventListener) wide.addEventListener('change', side);
@@ -365,7 +384,7 @@
       if (email) { em.scrollIntoView({ block: 'start', behavior: 'instant' }); var h = em.querySelector('.je-h'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
     }
     function saveFrom(id, patch) {
-      return store.save(id, patch, true).catch(function (e) {
+      fresh[id] = Date.now(); return store.save(id, patch, true).catch(function (e) {
         if (store.isLeaving(id)) return;                    // it is being removed: its last words went first, nothing to say
         var j = store.get(id), name = j ? M.nameOf(j) : 'This job';
         if (e.message === 'gone') o.say('This job was deleted in another tab, so the change was not saved.');
@@ -449,7 +468,7 @@
 
     store.onChange(function () { draw(); refreshJob(); if (!matchOn && store.jobs().some(function (j) { return j.posting.trim().length >= 100; })) need(MATCH).then(function () { matchOn = true; drawPanel(); }, function () {}); });
     draw();
-    return { draw: draw, live: live, route: function () { route(); routePanel(); }, changed: function (rid) { delete pdfs[rid]; delete askedFor[rid]; draw(); refreshJob(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !pastOpen && !query && !openId && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); refreshJob(); } };
+    return { draw: draw, live: live, route: function () { route(); routePanel(); }, changed: function (rid) { delete pdfs[rid]; delete askedFor[rid]; draw(); refreshJob(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !kept.past && !query && !openId && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); refreshJob(); } };
   }
   root.ATSJobsPage = { mount: mount };
 })(window);
