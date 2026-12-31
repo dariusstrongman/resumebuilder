@@ -2,7 +2,7 @@
  *
  * var search = ATSJobSearch.make(h)    h = { ask(body) -> the server's answer or an error with .why, say(text, actions), host, head, body, live: the parts of the Jobs tab, titles(prefs) -> list of job titles,
  *   had() -> true when a search is saved, prefs() -> the saved search,
- *   open(): the panel is open, the list stays as it is, cancel(): back to the list, saved(): ask for the new list, cleared() -> Promise: start without a search, again(): the old search is back,
+ *   open(): the panel is open, the list stays as it is, cancel(): back to the list, saved(prefs): ask for the new list, cleared() -> Promise: start without a search, again(): the old search is back,
  *   close(): the panel over the list was closed and nothing changed; cancel() when it is left out,
  *   last() -> the server's last answer to "list" (may be left out): its `knows` and `also` }
  * search.form(prefs)     with a saved search: a panel over the list, in #searchHost. Without one: the same form as a page of its own
@@ -216,7 +216,7 @@
         e.preventDefault(); if (go.disabled) return; oops.hidden = true; if (wanted.value.trim() && !jobs.take()) return wanted.focus(); if (hide.value.trim() && !never.take()) return hide.focus();
         if (!d.titles.length || d.titles.length === 1 && d.titles[0].length < 2) return stop('title'); if (d.remote !== 'only' && !d.place && (d.remote === 'no' || !uses('nowhere'))) return stop('place', 'nowhere'); if (!money.ok()) { money.bad(WRONG.pay); return money.input.focus(); } if (!miles.ok()) { miles.bad(WRONG.miles); return miles.input.focus(); } wrong('');
         saving = true; clearTimeout(timer); label(null);
-        try { await h.ask({ action: 'save', prefs: prefs() }); if (dead) return; gone(); h.saved(); }
+        var q = prefs(); try { await h.ask({ action: 'save', prefs: q }); if (dead) return; gone(); h.saved(q); }
         catch (x) { if (dead) return; saving = false; label(shown ? shown.total : null); if (x.why === 'titles') stop('title', 'titles'); else if (bad[x.why]) stop(x.why); else if (x.why === 'miles') { miles.bad(WRONG.miles); miles.input.focus(); } else { oops.textContent = x.why === 'sign-in' ? 'Not saved: you were signed out. Sign in again in another tab, then press the button again.' : 'Not saved. Try again in a minute.'; oops.hidden = false; } }
       });
       function gone() { if (dead) return; dead = true; clearTimeout(timer); clearTimeout(dim); clearTimeout(asked); root.removeEventListener('hashchange', away); if (win.open) win.close(); if (had) { win.remove(); var s = document.getElementById('searchHost'); if (s && !s.firstChild) s.hidden = true; } if (open === me) open = null; }

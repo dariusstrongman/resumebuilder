@@ -132,7 +132,7 @@ html[data-applying] .svr .svr-bar.svr-bar{bottom:calc(var(--tabs-h,0px) + var(--
 .resumes-wait>i{display:block;aspect-ratio:8.5/11;border-radius:10px;box-shadow:0 0 0 1px #0b1f3a0a,0 1px 2px #0b1f3a22,0 14px 34px -12px #0b1f3a45;background:linear-gradient(var(--g-line),var(--g-line)) 50% 9%/42% 2.8%,linear-gradient(var(--g-line),var(--g-line)) 12% 21%/30% 1.5%,linear-gradient(var(--g-tint),var(--g-tint)) 50% 27%/84% 1.5%,linear-gradient(var(--g-tint),var(--g-tint)) 24% 32%/64% 1.5%,linear-gradient(var(--g-tint),var(--g-tint)) 50% 37%/84% 1.5%,linear-gradient(var(--g-line),var(--g-line)) 12% 48%/30% 1.5%,linear-gradient(var(--g-tint),var(--g-tint)) 50% 54%/84% 1.5%,linear-gradient(var(--g-tint),var(--g-tint)) 50% 59%/84% 1.5%,linear-gradient(var(--g-tint),var(--g-tint)) 24% 64%/64% 1.5%,#fff;background-repeat:no-repeat}
 
 @media (prefers-reduced-motion:no-preference){
-  .svr-list.is-fresh>li{animation:svr-in .5s var(--g-ease) both;animation-delay:calc(var(--i,0)*55ms)}@keyframes svr-in{from{opacity:0;transform:translateY(16px)}}
+  @keyframes svr-in{from{opacity:0;transform:translateY(16px)}}
   .svr-older.is-open{animation:svr-in .35s var(--g-ease)}
 }
 @media (max-width:1099px){
