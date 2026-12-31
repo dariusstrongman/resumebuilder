@@ -69,9 +69,11 @@ part('restart', async () => {
 });
 
 // two servers by mistake, on the same files, at the same time
+// noon in the person's zone: started within 32 minutes of their midnight, the 8 rounds reach into the next day, and that day has its own number
+const NOON = Math.floor((Date.now() - 6 * 3600000) / 86400000) * 86400000 + 18 * 3600000;
 part('two', async () => {
   for (const most of [1, 3]) for (const mode of ['auto', 'hybrid']) {
-    const w = place({ jobs: Array.from({ length: 8 }, (_, i) => real(i + 1)) }), one = w.server(), two = w.server(); await w.ready(one, { most, mode, alone: 60 });
+    const w = place({ jobs: Array.from({ length: 8 }, (_, i) => real(i + 1)), start: NOON }), one = w.server(), two = w.server(); await w.ready(one, { most, mode, alone: 60 });
     for (let i = 0; i < 8; i++) { await Promise.all([one.pilot.tick(), two.pilot.tick()]); await Promise.all([w.work(one), w.work(two)]); w.at += 4 * MIN; } const urls = w.arrived.map(({ url }) => url);
     ok(urls.length === most && new Set(urls).size === most, `two servers, ${mode}, ${most} a day: exactly ${most}, none twice`, urls);
     await one.pilot.pause(A); for (let i = 0; i < 3; i++) { await two.pilot.tick(); await w.work(two); w.at += DAY; two.pilot.account(A, w.fine); } ok(w.arrived.length === most, 'Pause on one stops the other', w.arrived.length); w.end(one, two);
