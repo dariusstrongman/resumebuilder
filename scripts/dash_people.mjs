@@ -25,6 +25,13 @@ export const FIVE = {
   go: { name: 'Pro, tailoring helps, Apply runs through to Sent', apply: true, plain: true, who: { ...PEOPLE.pro, id: id('05'), resumes: own('5', PEOPLE.pro.resumes.slice(0, 1).map(unclear)) }, seed: (t) => { t.resumego_sessions = Array.from({ length: 4 }, (_, i) => ({ id: 'ses-' + i, user_id: 'x', status: 'complete', stripe_session_id: 'PRO:' + i, created_at: now() })); t.applications = some(4); } },
   pro: { ...FOUR.pro, name: 'Pro, many applications, Autopilot on' }, new: FOUR.new, pack: FOUR.pack, none: FOUR.none
 };
+/** one plain page with the words of this very resume, so the picture on Resumes is of the same person as the page */
+export function paper(text) {
+  const out = [], esc = (t) => t.replace(/[^\x20-\x7e]/g, '-').replace(/[\\()]/g, '\\$&'), wrap = (t, n) => t.split(' ').reduce((l, w) => { if ((l[l.length - 1] + ' ' + w).length > n) l.push(w); else l[l.length - 1] = (l[l.length - 1] + ' ' + w).trim(); return l; }, ['']); let y = 736;
+  text.split('\n').forEach((raw, i) => { const bold = /\*\*/.test(raw) || /^[A-Z ]{5,}$/.test(raw), size = i === 0 ? 18 : 10; for (const l of wrap(raw.replace(/\*\*/g, ''), i === 0 ? 50 : 98)) { if (y > 48) out.push(`BT /${bold ? 'B' : 'R'} ${size} Tf 54 ${y} Td (${esc(l)}) Tj ET`); y -= size + 5; } });
+  const body = out.join('\n'), parts = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /R 5 0 R /B 6 0 R >> >> >>', `<< /Length ${body.length} >>\nstream\n${body}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
+  let s = '%PDF-1.4\n'; const at_ = parts.map((p, i) => { const n = s.length; s += `${i + 1} 0 obj\n${p}\nendobj\n`; return n; }), x = s.length; return Buffer.from(s + `xref\n0 7\n0000000000 65535 f \n${at_.map((n) => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer << /Size 7 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`, 'latin1');
+}
 let d = null;
 /** one of FIVE by its short name. o: { port, seen: false for the first visit ever on this browser, slow: ms our servers take, seed(tables) } */
 export async function person(name, o = {}) {
@@ -32,9 +39,9 @@ export async function person(name, o = {}) {
   await d.person(p.who); await d.sql('delete from job_feed_prefs where user_id = $1', [p.who.id]); await d.sql('delete from job_feed_days where user_id = $1', [p.who.id]); if (p.who.search) await d.ask(p.who.id, { action: 'save', prefs: p.who.search });
   const t = tables(p.who); t.columns = true; t.user.app_metadata = { job_feed: true, ...(p.apply ? { apply: true } : {}) }; t.t.resumego_sessions = []; if (p.seed) p.seed(t.t); if (o.seed) o.seed(t.t);
   for (const k of ['applications', 'resumego_sessions', 'resumego_packs']) (t.t[k] || []).forEach((r) => { r.user_id = p.who.id; if (k === 'applications') r.resume_id = null; });
-  let stub = null; if (p.apply) { stub = applyStub({ me: structuredClone(ME), ...(p.plain ? { kinds: ['plain'] } : {}) }); if (p.plain) stub.consent = { ...YES }; else { autopilotStub(stub, { state: 'running', cards: 2, today: { sent: 1, skipped: 2, waiting: 1, yours: 2 } }); RUNS(stub); } stub.pdf = readFileSync(at('tests/papers/one-page.pdf')); }
+  let stub = null; if (p.apply) { stub = applyStub({ me: structuredClone(ME), ...(p.plain ? { kinds: ['plain'] } : {}) }); if (p.plain) stub.consent = { ...YES }; else { autopilotStub(stub, { state: 'running', cards: 2, today: { sent: 1, skipped: 2, waiting: 1, yours: 2 } }); RUNS(stub); } stub.pdf = paper(p.who.resumes[0].tailored_resume_text); }
   const live = asLive(jobs, { pct: true }), late = (f) => async (...a) => { if (o.slow) await new Promise((ok) => setTimeout(ok, o.slow)); return f(...a); }, tag = o.seen === false ? '' : `<script>try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: '${p.who.id}', app_metadata: ${JSON.stringify(t.user.app_metadata)} } })); localStorage.setItem('atsJobFeed', '${p.who.id}'); ${p.apply && !p.plain ? `if (!localStorage.getItem('atsAutopilot')) localStorage.setItem('atsAutopilot', '${p.who.id}|running');` : ''} } catch (e) {}</script>`;
-  const w = await world({ ...t, port: o.port, inject: tag + `<script>window.ATSPaperBase = "/assets/vendor/pdfjs-3.11.174/";Object.defineProperty(window, "ATS_APPLY", { value: "/__apply" })</script>`, apply: late((...a) => (stub ? stub.answer(...a) : { status: 403, body: { ok: false } })), feed: late(async (b) => live(await d.ask(p.who.id, b), b)) });
+  const w = await world({ ...t, port: o.port, pdf: (r) => paper(r.tailored_resume_text), inject: tag + `<script>window.ATSPaperBase = "/assets/vendor/pdfjs-3.11.174/";Object.defineProperty(window, "ATS_APPLY", { value: "/__apply" })</script>`, apply: late((...a) => (stub ? stub.answer(...a) : { status: 403, body: { ok: false } })), feed: late(async (b) => live(await d.ask(p.who.id, b), b)) });
   return Object.assign(w, { stub, who: p.who, title: p.name });
 }
 export const shut = async () => { if (d) await d.close(); d = null; };

@@ -1,5 +1,8 @@
 /* glide.css (12-30): the shared look of the signed-in dashboard. Pages use these names and never redefine them; page styles go in the page's own file. */
-.dash{--g-soft:#5A637B;--g-line:#E4E8F1;--g-navy:#0B1F3A;--g-amber:#FFB547;--g-tint:#EEF1F8;--g-ok:#1E7A46;--g-okb:#DFF3E6;--g-warnb:#FFF5E0;--g-warn:#6B4300;--g-ease:cubic-bezier(.22,.9,.3,1)}
+.dash{--g-soft:#5A637B;--g-line:#E4E8F1;--g-navy:#0B1F3A;--g-amber:#FFB547;--g-tint:#EEF1F8;--g-ok:#1E7A46;--g-okb:#DFF3E6;--g-warnb:#FFF5E0;--g-warn:#6B4300;--g-ease:cubic-bezier(.22,.9,.3,1);--g-t:.42s}
+/* --p is a number, so a ring can draw itself up to its real value. A browser that does not know this shows the ring as it is */
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+.dash :is(a,button,label,summary){-webkit-tap-highlight-color:transparent}      /* a press is answered by the thing itself */
 .g-card{background:#fff;border-radius:20px;box-shadow:0 0 0 1px #0b1f3a0d,0 1px 2px #0b1f3a0a,0 14px 34px -18px #0b1f3a26}
 .g-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:0;border-radius:12px;font-weight:700;color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1.5px var(--g-line);transition:transform .18s var(--g-ease),box-shadow .18s,background .18s;cursor:pointer}
 .g-btn:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1.5px #c9d1e2,0 6px 16px #0b1f3a14}.g-btn:active{transform:scale(.975)}.g-btn--go{color:var(--g-navy);background:var(--g-amber);box-shadow:0 6px 18px #ffb54755}.g-btn--go:hover{background:#ffbf5e}

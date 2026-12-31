@@ -25,18 +25,18 @@
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=20261230x">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230g">
-    <link rel="stylesheet" href="/assets/glide.css?v=1230all">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1230all"><link rel="stylesheet" href="/assets/apps-board.css?v=1230all">
-    <link rel="stylesheet" href="/assets/glide-account.css?v=1230all">
+    <link rel="stylesheet" href="/assets/glide.css?v=1230pol">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=1230pol"><link rel="stylesheet" href="/assets/apps-board.css?v=1230pol">
+    <link rel="stylesheet" href="/assets/glide-account.css?v=1230pol">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230p"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1230all">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230p"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1230pol">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '1230g', 'apply.js': '1230all', 'better-wording.js': '1230b', 'apply.css': '1230all', 'apply-setup.js': '1230e', 'apply-setup.css': '1230c', '/extension/src-apply/apply/questions-data.js': '1230s', '/extension/src-apply/apply/person.js': '1230s',
-      'job-feed.js': '1230all', 'job-feed.css': '1230all', 'autopilot-early.js': '1230all', 'autopilot-page.js': '1230all', 'autopilot-page.css': '1230all', 'account-api.js': '1228b', 'sell-facts.js': '20261230b'
+      'apply-calls.js': '1230g', 'apply.js': '1230pol', 'better-wording.js': '1230b', 'apply.css': '1230pol', 'apply-setup.js': '1230e', 'apply-setup.css': '1230c', '/extension/src-apply/apply/questions-data.js': '1230s', '/extension/src-apply/apply/person.js': '1230s',
+      'job-feed.js': '1230pol', 'job-feed.css': '1230pol', 'autopilot-early.js': '1230pol', 'autopilot-page.js': '1230pol', 'autopilot-page.css': '1230pol', 'account-api.js': '1228b', 'sell-facts.js': '20261230b'
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     window.ATSFile = function (n) { return (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
@@ -97,9 +97,17 @@
                   function shown() { return all.filter(function (t) { return t.dataset.tabName === 'feed' ? root.hasAttribute('data-feed') : t.dataset.tabName === 'auto' ? root.hasAttribute('data-auto') : true; }); }
                   // the tint under the chosen tab: it slides there, and is simply there at the first paint and when the words get their room
                   function slide(still) { var t = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true' && t.offsetWidth; })[0]; if (still) glide.style.transition = 'none'; glide.style.opacity = t ? 1 : 0; if (t) { var a = t.getBoundingClientRect(), b = list.getBoundingClientRect(); glide.style.width = a.width + 'px'; glide.style.height = a.height + 'px'; glide.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)'; } if (still) { glide.offsetWidth; glide.style.transition = ''; } }
+                  // the page that goes stays for a moment over the one that comes, and fades: never an empty page in between. It is only a picture by then, nothing in it can be pressed or read
+                  var gone = null, PAGE = { feed: 'feedView', jobs: 'jobsView', auto: 'autopilotHost', resumes: 'resumesView', plan: 'planView', settings: 'settingsView' };
+                  function fade(name, to) {
+                    if (gone) gone(); var v = root.getAttribute('data-view'), n = document.getElementById(PAGE[name]), r = n && (!v || v === 'autopilot' && name === 'auto') && n.getClientRects()[0]; if (!r || !n.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+                    var copy = name === 'auto' || to === 'auto', c = getComputedStyle(n), how = { display: c.display, 'flex-direction': c.flexDirection, gap: c.gap }, wide = r.width, x = r.left, y = r.top; if (copy) { n = n.cloneNode(true); n.removeAttribute('id'); document.body.append(n); }      // Autopilot empties its page when it is left, and stands beside the other pages, not among them
+                    n.classList.add('is-leaving'); n.inert = true; n.setAttribute('aria-hidden', 'true'); n.style.cssText += ';left:' + x + 'px;top:' + y + 'px;width:' + wide + 'px'; Object.keys(how).forEach(function (k) { n.style.setProperty(k, how[k], 'important'); });
+                    var a = n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }), end = gone = function () { if (!end) return; if (gone === end) gone = null; end = null; a.onfinish = null; a.cancel(); if (copy) return n.remove(); n.classList.remove('is-leaving'); n.inert = false; n.removeAttribute('aria-hidden'); ['left', 'top', 'width'].concat(Object.keys(how)).forEach(function (k) { n.style.removeProperty(k); }); }; a.onfinish = function () { if (end) end(); };
+                  }
                   function show(name) {
-                    if (root.getAttribute('data-tab') === name) return;
-                    root.setAttribute('data-moved', ''); mark(name);
+                    var was = root.getAttribute('data-tab'); if (was === name) return;
+                    fade(was, name); root.setAttribute('data-moved', ''); mark(name);
                     document.dispatchEvent(new CustomEvent('atshack:tab', { detail: name }));
                   }
                   window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); } };
@@ -452,11 +460,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=20261230pdf"></script><script src="/assets/fail.js?v=20261230zz5"></script>
-<script src="/assets/saved-resumes.js?v=1230all"></script>
+<script src="/assets/saved-resumes.js?v=1230pol"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
-<script src="/assets/tile.js?v=1230all"></script>
-<script src="/assets/apps-board.js?v=1230all"></script>
-<script src="/assets/jobs-page.js?v=1230all"></script>
+<script src="/assets/tile.js?v=1230pol"></script>
+<script src="/assets/apps-board.js?v=1230pol"></script>
+<script src="/assets/jobs-page.js?v=1230pol"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>

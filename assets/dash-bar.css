@@ -43,9 +43,12 @@ html:not([data-auto]) #tabAuto{display:none!important}
 @media (max-width:1180px){.bar__facts{display:none}.bar__facts:not(:empty)+.bar__act{margin-left:auto}}
 
 @media (prefers-reduced-motion:no-preference){
-  html[data-moved] .acc-panel,html[data-moved] #autopilotHost{animation:page-in .38s var(--glide) backwards}
+  html[data-moved] .acc-panel:not(.is-leaving),html[data-moved] #autopilotHost{animation:page-in .42s var(--glide) backwards}
   .acct__menu{animation:page-in .22s var(--glide)}
 }
+/* the page that goes: a picture over the one that comes, for 0.18 s (the tab script in account.html) */
+.is-leaving{position:fixed!important;z-index:2;margin:0!important;pointer-events:none}.is-leaving,.is-leaving *{animation:none!important}
+.is-leaving .au-row:not([hidden]){display:flex!important}html[data-moved] #autopilotHost .au-home.au-in>*{animation:none}      /* the page comes in as one, not twice */
 @keyframes page-in{from{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){.glide{transition:none!important}}
 /* Autopilot's page is on its way */

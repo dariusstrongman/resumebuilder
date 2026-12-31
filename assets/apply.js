@@ -646,7 +646,7 @@
     function setUp(resume, next) { return me && me.approved ? go('#answers') : o.setup(forSetup(resume, { next: next })); }
     // Where one application really stands, in one place, for anything that shows it (the Apply button, a card, a picture of the steps). It says what our server said last: no clock in here,
     // no guess. progress(id) or progress(0, feed number) -> null when there is no application, or
-    //   { id, feed, step, done, of, order, words, ask, stale }
+    //   { id, feed, step, done, of, order, names, words, ask, stale }      names: the words of the four steps, in that order
     //   step   line (waits for its turn, or is being handed over), later (kept for the next day), opening, answers, resume, sending, needs-you, confirmed, stopped, failed, unknown
     //   done   how many of the four real steps in `order` are behind it. The order is the one our server really takes for this job. -1 when it is not going on
     //   words  one short line for the person; ask: how many answers are open; stale: our server did not answer the last time, this is what we knew before
@@ -670,7 +670,7 @@
       else if (s === 'check') { step = 'needs-you'; words = ask ? 'Answer ' + n(ask, 'question') : 'Look it over and send it'; }
       else if (s === 'failed') { step = 'failed'; words = x.why || 'It did not go through.'; }
       else { step = 'needs-you'; words = x.why || 'It needs you'; }
-      return { id: x.id, feed: +(x.feed || x.job && x.job.feed) || 0, step: step, done: step === 'line' || step === 'later' ? 0 : step === 'confirmed' ? 4 : order.indexOf(step), of: 4, order: order, words: words, ask: ask, stale: !!trouble };
+      return { id: x.id, feed: +(x.feed || x.job && x.job.feed) || 0, step: step, done: step === 'line' || step === 'later' ? 0 : step === 'confirmed' ? 4 : order.indexOf(step), of: 4, order: order, names: order.map(function (k) { return STEP_OF[k]; }), words: words, ask: ask, stale: !!trouble };
     }
     function tellSteps() { var all = jobs.concat(locals()).map(function (x) { return progress(x.id); }).filter(Boolean), s = JSON.stringify(all); if (s === toldSteps) return; toldSteps = s; document.dispatchEvent(new CustomEvent('atshack:apply', { detail: all })); }
     function stand(id) { if (!id) return null; if (mines[id] && !card(id)) { var q = wordOf(mines[id]); return { word: q[0], kind: q[1], id: id }; } var x = card(id); if (!x || busy[x.id] === 'out') return null; var w = word(x); return { word: w[0], kind: w[1], id: id }; }

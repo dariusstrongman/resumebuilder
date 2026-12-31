@@ -1,4 +1,4 @@
-@import url(/assets/glide.css?v=20261230a);
+@import url(/assets/glide.css?v=1230pol);
 /* job-feed.css (12-30): the Jobs page (assets/job-feed.js) in the shared look of assets/glide.css (g-*, --g-*). Colours and fonts from ats-tokens.css. */
 .jf{--jf-top:84px}.jf [hidden]{display:none!important}
 .jf .g-btn,.dash .jf a.g-btn{font:700 16px/1.2 var(--f-text);text-decoration:none;white-space:nowrap}
@@ -12,20 +12,22 @@
 .jf-head .jf-note{color:var(--ink);font-weight:600}.jf-note,.jf-offer{flex:1 1 100%}.jf-head .jf-note{margin:0}.jf-offer{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.jf-say .jf-offer{justify-content:center;margin:16px 0}
 /* the list */
 .jf-grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
-.jf-side{display:grid;gap:14px;min-width:0}.jf-list{padding:8px}
+.jf-side{display:grid;gap:14px;min-width:0}.jf-list{position:relative;padding:8px}
 .jf-ways{display:grid;gap:6px;padding:4px 4px 10px}
 .jf-sort,.jf-where{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--g-tint)}
 .jf-ways button{flex:1 1 auto;min-height:44px;padding:0 8px;border:0;border-radius:11px;background:none;color:var(--g-soft);font:600 15px/1.2 var(--f-text);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
 .jf-ways button:hover{color:var(--ink)}.jf-ways button:active{transform:scale(.98)}.jf-ways [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0b1f3a26;font-weight:700}.jf-ways span{margin-left:2px;font-weight:500}
 .jf-job{display:flex;align-items:flex-start;gap:13px;width:100%;padding:14px;border:0;border-radius:14px;background:none;color:var(--ink);text-align:left;font:400 15px/1.45 var(--f-text);cursor:pointer;transition:background .2s,opacity .2s}
-.jf-job:hover{background:#F7F9FD}.jf-job:active{background:var(--g-tint)}.jf-job[aria-current=true]{background:var(--g-tint)}.dash .jf-job:focus-visible{outline-offset:-3px}
+/* the light behind the chosen row slides to the next one */
+.jf-glow{position:absolute;left:8px;right:8px;top:0;height:0;border-radius:14px;background:var(--g-tint);pointer-events:none;transition:transform var(--g-t) var(--g-ease),height var(--g-t) var(--g-ease)}.jf-job{position:relative}
+.jf-job:hover{background:#F7F9FD}.jf-job:active{background:var(--g-tint)}.jf-job[aria-current=true]{background:var(--g-tint)}.jf-list.has-glow .jf-job[aria-current=true]{background:none}.dash .jf-job:focus-visible{outline-offset:-3px}
 .jf-body[aria-busy=true] .jf-job{opacity:.55}
 .jf-job__w{flex:1;min-width:0}.jf-job__w>*{display:block;overflow-wrap:anywhere}.jf-job b{font-size:16.5px;line-height:1.3}
 .jf-who,.jf-at,.jf-when{color:var(--g-soft)}.jf-pay{color:var(--ink);font-weight:600;font-size:15px}
 .jf-when{display:flex!important;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:14px;line-height:22px}
 .jf-paid{flex:0 0 100%}
 .jf-mine{padding:0 9px;border-radius:999px;background:var(--g-okb);color:var(--g-ok);font:600 13px/20px var(--f-text)}.jf-mine--you,.jf-mine--ask{background:#FFF1D6;color:var(--g-warn)}.jf-mine--bad{background:#FBE9E7;color:#8C2B20}
-.jf-ring{color:var(--ink);--c:#7A849C}.jf-ring--strong{--c:var(--g-ok)}.jf-ring--fair{--c:#C98216}.jf-ring.is-wait{animation:jfp 1s ease-in-out infinite alternate}
+.jf-ring{color:var(--ink);--c:#7A849C}.jf-ring--strong{--c:var(--g-ok)}.jf-ring--fair{--c:#C98216}.jf-ring.is-wait{opacity:.6}
 .jf-more{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:none;color:var(--kick);font:700 15.5px/1 var(--f-text);cursor:pointer}.jf-more:hover{background:#F7F9FD}
 .jf-end{margin:0;padding:15px 14px;color:var(--g-soft)}
 .jf-lock{margin-top:6px;padding:22px 20px;border-radius:14px;background:var(--g-navy);color:#fff;text-align:center}.jf-lock b{font-size:17px}.jf-lock p{margin:4px 0 14px;color:#C1CDE2;font-size:15.5px}
@@ -46,9 +48,12 @@
 .jf-up__s{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 18px;margin-top:12px;padding-top:8px;border-top:1px solid #0b1f3a17}
 .jf-switch{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}.dash .jf-switch input{position:absolute;width:1px;height:1px;min-height:0;margin:0;opacity:0}
 .jf-switch i{position:relative;flex:none;width:46px;height:28px;border-radius:99px;background:#8791A8;transition:background .22s}.jf-switch i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0b1f3a55;transition:transform .28s var(--g-ease)}.jf-switch input:checked+i{background:var(--g-ok)}.jf-switch input:checked+i::after{transform:translateX(18px)}.jf-switch input:focus-visible+i{outline:3px solid #7EA2E0;outline-offset:2px}
+/* two bars where tailoring helps: what the resume shows today, and with what it has but does not say clearly */
+.jf-lift{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;align-items:center;gap:8px 14px;margin:12px 0 10px;padding:0;font-size:15.5px;line-height:1.35}.jf-lift>div{display:contents}.jf-lift dt,.jf-lift dd{margin:0}.jf-lift dd{font-weight:700;font-variant-numeric:tabular-nums;order:0}
+.jf-lift i{height:9px;border-radius:9px;background:#0b1f3a14;overflow:hidden}.jf-lift i::before{content:"";display:block;height:100%;width:var(--v);border-radius:9px;background:#C98216;transform-origin:left}.jf-lift i.is-after::before{background:var(--g-ok)}
 /* the main button. It grows into the circle: four pieces, one for each real step our server reports */
 .jf-main{flex:none;display:flex;flex-direction:column;align-items:center;width:206px}.jf-main__u{display:grid;justify-items:center;width:100%;min-height:22px;margin-top:6px}
-.jf .jf-go{position:relative;width:206px;height:48px;min-height:0;padding:0 10px;overflow:hidden;color:var(--g-navy);background:var(--g-amber);box-shadow:0 6px 18px #ffb54755;transition:width .46s var(--g-ease),border-radius .46s var(--g-ease),background .3s,box-shadow .3s,color .2s}.jf .jf-go:hover{background:#FFBF5E}.jf .jf-go:active{transform:scale(.975)}.dash .jf a.jf-go{color:var(--g-navy)}
+.jf .jf-go{position:relative;width:206px;height:48px;min-height:0;padding:0 10px;overflow:hidden;color:var(--g-navy);background:var(--g-amber);box-shadow:0 6px 18px #ffb54755;transition:width var(--g-t) var(--g-ease),border-radius var(--g-t) var(--g-ease),background .3s,box-shadow .3s,color .2s}.jf .jf-go:hover{background:#FFBF5E}.jf .jf-go:active{transform:scale(.975)}.dash .jf a.jf-go{color:var(--g-navy)}
 .jf-go__w{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:opacity .18s}.jf-circle{position:absolute;left:0;top:0;width:48px;height:48px;opacity:0;transition:opacity .25s}.jf-seg{fill:none;stroke:#D3DBE8;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:22.4 103.3;transition:stroke .5s}.jf-seg.is-done{stroke:var(--g-ok)}
 .jf-seg.is-now{stroke:#7CC79A;animation:jfnow 1.5s ease-in-out infinite}@keyframes jfnow{50%{stroke:#D3EBDC}}.jf-dot{position:absolute;left:17px;top:17px;width:14px;height:14px;border-radius:50%;background:var(--g-ok);opacity:0}
 .jf-check{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -89,22 +94,27 @@
 .jf-pct{flex:none;font-weight:700;white-space:nowrap}.jf-pct--strong{color:var(--ok)}.jf-pct--fair{color:#7A4B00}.jf-pct--low{color:var(--ink-2)}
 /* waiting: the same places as the real thing, so nothing jumps when it comes */
 .jf-bone{display:flex;gap:13px;padding:14px}.jf-bone>i{flex:none;width:44px;height:44px;border-radius:12px}.jf-bone>span{flex:1;padding-top:3px}.jf-bone span i{height:14px;margin-bottom:11px}.jf-bone span i:first-child{width:72%;height:16px}.jf-bone span i:nth-child(2){width:52%}.jf-bone span i:last-child{width:64%}
-.jf-bone i,.jf-b{display:block;border-radius:7px;background:linear-gradient(90deg,#E8ECF5,#F3F5FA,#E8ECF5) 0/200% 100%;animation:jf 1.4s linear infinite}
+.jf-bone i,.jf-b{display:block;border-radius:7px;background:#EBEFF6}
 .jf-b{height:15px;width:46%}.jf-facts .jf-b{width:70%;margin-top:6px}.jf-b--ways{width:auto;height:52px;margin:4px 4px 10px;border-radius:14px}.jf-b--h{width:64%;height:28px;margin-bottom:10px}.jf-b--up{width:100%;height:116px;border-radius:16px}.jf-b--btn{width:138px;height:46px;border-radius:12px}.jf-b--chip{width:104px;height:33px;border-radius:9px}
 .jf-wait{display:grid;gap:18px}.jf-body>.jf-grid>[aria-hidden] .jf-wait{margin-top:28px}
-@keyframes jf{to{background-position:-200% 0}}@keyframes jfp{from{opacity:.45}}
-/* from one job to the next: the words come up softly, the card stays */
-.jf-in{animation:jfin .32s var(--g-ease) both}.jf-t.jf-in+.jf-facts{animation-delay:.03s}@keyframes jfin{from{opacity:0;transform:translateY(8px)}}
+
+/* from one job to the next: the page of the new job comes up softly while a picture of the old one fades over it (.jf-was), the card itself stays. The ring and the bars draw themselves once, up to
+   their real values: --jf-age is how long ago this job was opened, so a part that is drawn again in the meantime goes on where it was */
+.jf-one.is-new>:not(.jf-was){animation:jfin var(--g-t) var(--g-ease) backwards;animation-delay:calc(var(--jf-d,0s) - var(--jf-age,0s))}.jf-one.is-new>.jf-facts{--jf-d:.04s}.jf-one.is-new>.jf-t~:not(.jf-facts){--jf-d:.08s}@keyframes jfin{from{opacity:0;transform:translateY(12px)}}
+.jf-one.is-new .jf-score .g-ring{animation:jfring .8s .06s var(--g-ease) backwards}@keyframes jfring{from{--p:0}}
+.jf-one.is-new .jf-lift i::before{animation:jfgrow .8s var(--g-ease) backwards;animation-delay:calc(.12s - var(--jf-age,0s))}.jf-one.is-new .jf-lift i.is-after::before{animation-delay:calc(.34s - var(--jf-age,0s))}@keyframes jfgrow{from{transform:scaleX(0)}}
+.jf-was{position:absolute;left:0;right:0;z-index:5;padding:inherit;border-radius:inherit;background:#fff;pointer-events:none;animation:jfout .18s ease-out forwards}.jf-was *{animation:none!important}@keyframes jfout{to{opacity:0}}
+.jf-gone{position:fixed!important;z-index:3;margin:0!important;pointer-events:none;animation:jfout .18s ease-out forwards}.jf-gone *{animation:none!important}
 @media (min-width:901px){.jf-grid>.jf-one{position:sticky;top:var(--jf-top);max-height:calc(100vh - 100px);overflow-y:auto;overscroll-behavior:contain}html[data-applying] .jf-grid>.jf-one{max-height:calc(100vh - 166px)}}   /* the job stays in view while the list scrolls */
 @media (min-width:901px) and (max-width:1180px){.jf-grid{grid-template-columns:minmax(0,350px) minmax(0,1fr)}.jf-one{padding:0 24px 26px}.jf-t{flex-wrap:wrap;margin:0 -24px;padding:24px 24px 14px}.jf-t__w{flex-basis:200px}.jf-main{order:1;flex-direction:row;gap:14px;width:100%}.jf-main__u{display:block;width:auto;min-height:0;margin:0}.jf-step{text-align:left}.dash .jf-one h2{font-size:28px}.jf-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){
   .jf-grid{grid-template-columns:minmax(0,1fr)}.jf-grid:not(.is-one) .jf-one,.jf-grid.is-one .jf-side,.is-job>.jf-head{display:none}
   .jf-head{margin-bottom:0}.dash .jf-head h1{font-size:33px}.jf-head p{font-size:16px}
   .jf-one{padding:0 22px 24px}.jf-t{position:static;margin:0;padding:0 0 16px;box-shadow:none}.is-job{padding-bottom:calc(var(--jf-dock,96px) + var(--jf-under,0px))}.jf-top{position:sticky;top:104px;z-index:5;margin:0 -22px 14px;padding:4px 18px;border-radius:20px 20px 0 0;border-bottom:1px solid var(--g-line);background:#fff}
-  .jf-grid.is-one .jf-one{animation:jfover .24s ease-out backwards}
+  .jf-grid.is-new .jf-one{animation:jfover .3s ease-out backwards}.jf-one.is-new>:not(.jf-was){animation:none}
   .jf-grid.is-one .jf-main{position:fixed;left:0;right:0;bottom:var(--jf-under,0px);z-index:44;box-sizing:border-box;width:auto;padding:10px 18px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--g-line);background:#fff;box-shadow:0 -8px 24px #0b1f3a14}.jf .jf-grid.is-one .jf-main:not(.is-run) .jf-go,.jf-main.is-wait .jf-b--main{width:100%;max-width:520px}.jf-main__u{min-height:0;margin-top:0}.jf-main .jf-step{margin-top:5px}.jf .jf-or{min-height:36px;margin-bottom:-4px}
   html[data-tab=feed][data-job]:not([data-view]) .toast{bottom:calc(var(--jf-dock,96px) + 12px)}html[data-tab=feed][data-job][data-applying]:not([data-view]) .toast{bottom:calc(var(--jf-dock,96px) + 82px)}html[data-tab=feed][data-job][data-job-alone]:not([data-view]) .toast{bottom:calc(var(--jf-dock,96px) + 12px)}html[data-tab=feed][data-job][data-job-alone]:not([data-view]) .ap-bar{display:none}
-@keyframes jfover{from{opacity:0}}/* no transform here: it would carry the fixed bar of the main button away */.jf-grid.is-one .jf-in{animation:none}
+@keyframes jfover{from{opacity:0}}/* no transform here: it would carry the fixed bar of the main button away */
 }
 @media (max-width:640px){
   .jf-title{flex-basis:100%}.jf-one{padding:0 18px 22px}.jf-top{margin:0 -18px 14px;padding:4px 14px}.jf-form{padding:22px 18px}
@@ -113,6 +123,6 @@
   .jf-up{padding:16px}.jf-up.is-go{flex-wrap:wrap}.jf-up>.g-btn,.jf-form .g-btn--go{width:100%}
   .jf-bar .jf-acts .g-btn{flex:1 1 auto;padding:0 12px}.jf-resume{display:block}.jf-resume label{display:block;margin-bottom:6px}.jf-resume .jf-count{display:block}.jf-ask__line .g-btn{flex:1}.jf-b--up{height:170px}
 }
-@media (prefers-reduced-motion:reduce){.jf-bone i,.jf-b,.jf-in,.jf-ring.is-wait,.jf-grid.is-one .jf-one,.jf-seg.is-now,.is-run .jf-dot,.is-ok .jf-check path{animation:none}.jf .jf-go,.jf-go__w,.jf-circle,.jf-seg,.jf-switch i,.jf-switch i::after{transition:none}.jf .jf-go:active{transform:none}.jf-job,.jf-ways button,.jf-know .is-old{transition:none}.jf-ways button:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.jf-one.is-new>:not(.jf-was),.jf-one.is-new .jf-score .g-ring,.jf-one.is-new .jf-lift i::before,.jf-grid.is-new .jf-one,.jf-was,.jf-gone,.jf-seg.is-now,.is-run .jf-dot,.is-ok .jf-check path{animation:none}.jf .jf-go,.jf-go__w,.jf-circle,.jf-seg,.jf-switch i,.jf-switch i::after,.jf-glow{transition:none}.jf .jf-go:active{transform:none}.jf-job,.jf-ways button,.jf-know .is-old{transition:none}.jf-ways button:active{transform:none}}
 /* one job alone on a phone: nothing of the list stands above it, also not the line about Autopilot */
 @media (max-width:900px){.is-job>.au-row{display:none}}
