@@ -231,11 +231,13 @@ for (const [ask, key] of [['Address - State', 'state'], ['State/Territory', 'sta
 // ---- Yes and No as two tick boxes is still one yes or no ----
 t(['yes', 'no'].every((want) => { const said = applyQuestions.answer({ ask: 'Are you willing to work overtime?', options: ['Yes', 'No'], many: true, kind: 'checkbox' }, { shifts: want === 'yes' ? ['days', 'overtime'] : ['days'] }, { company: 'Acme' }); return said.do === 'fill' && said.pick.join() === (want === 'yes' ? '0' : '1'); }), 'one box is ticked, the right one');
 // ---- the address of a company or a school is not theirs, whatever the words are ----
-const from = (name) => fill.slice(fill.indexOf(name), fill.indexOf(';\n', fill.indexOf(name)) + 1), [PLACE, HEADING] = vm.runInThisContext('(()=>{' + from('const PLACE = ') + 'return [PLACE, HEADING]})()');
+const from = (name) => fill.slice(fill.indexOf(name), fill.indexOf(';\n', fill.indexOf(name)) + 1), [PLACE, HEAD] = vm.runInThisContext('(()=>{' + from('const ELSES = ') + 'return [ELSES, ELSES_HEAD]})()');
 for (const code of ['employer address state', 'company zip', 'school address', 'employer1 city']) t(PLACE.test(code), 'not theirs by its name: ' + code);
-for (const head of ['Employer address', 'Current employer', 'School address', 'Previous employer 2', 'Company', 'Work address']) t(HEADING.test(norm(head)), 'not theirs by its heading: ' + head);
-for (const head of ['Address', 'Personal information', 'Why our company', 'Your address', 'Home address', 'About our company', 'Work authorization', 'Contact']) t(!HEADING.test(norm(head)), 'may be theirs: ' + head);
+for (const head of ['Employer address', 'Current employer', 'School address', 'Previous employer 2', 'Company', 'Work address']) t(HEAD.test(norm(head)), 'not theirs by its heading: ' + head);
+for (const head of ['Address', 'Personal information', 'Why our company', 'Your address', 'Home address', 'About our company', 'Work authorization', 'Contact']) t(!HEAD.test(norm(head)), 'may be theirs: ' + head);
 for (const code of ['address state', 'job application location', 'candidate zip']) t(!PLACE.test(code), 'may be theirs: ' + code);
+// ---- every file of the engine can be read by a browser at all ----
+for (const name of fs.readdirSync(APPLY, { recursive: true }).filter((each) => each.endsWith('.js'))) { const code = fs.readFileSync(path.join(APPLY, name), 'utf8'); if (/^\s*(?:import|export)\b/m.test(code)) continue; let bad = ''; try { new vm.Script(`(async () => {${code}\n})`); } catch (error) { bad = error.message; } t(!bad, 'reads: ' + name, bad); }
 // ---- one door ----
 const read = (name) => fs.readFileSync(path.join(APPLY, name), 'utf8'), all = fs.readdirSync(APPLY).filter((name) => name.endsWith('.js')).concat(fs.readdirSync(APPLY + '/sites').map((name) => 'sites/' + name));
 t(all.filter((name) => /applyQuestions\.(answer|classify)|applyWorkWordings/.test(read(name))).sort().join() === 'answers.js,questions.js,work-wordings.js' || all.filter((name) => /applyQuestions\.(answer|classify)|applyWorkWordings/.test(read(name))).sort().join() === 'answers.js,work-wordings.js', 'only answers.js reads the rules and the checked list', all.filter((name) => /applyQuestions\.(answer|classify)|applyWorkWordings/.test(read(name))));
