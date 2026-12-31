@@ -1,6 +1,6 @@
 // forms.mjs (12-30): when is a word in a job title really the word somebody typed? The search index cuts words down to their stem: "accountant" and "account" become one, and an accountant got 8,000
 // account executives. So the index only finds what may fit; then the title must hold the word itself, one or many of it, or a form below that names the same work.
-// word: [other forms ("a&b": both words), not when one of these is in the title too]. Such a title is a relative: it stays, under all that hold the word itself. A word that is not here has no other form. "manager" has none on purpose: management is another job. "operator" and "mechanic" only beside a machine.
+// word: [other forms ("a&b": both words), not when one of these is in the title too]. Such a title is a relative: it stays, under all that hold the word itself. A word that is not here has no other form. "manager" has only the people who run projects or stores with it: management alone is another job. "operator" and "mechanic" only beside a machine.
 const BOSS = 'manager managers director directors vp president head chief', OTHER = 'sales recruiter recruiters recruiting instructor professor faculty teacher tutor', DESK = 'assistant assistants coordinator coordinators administrator clerk secretary buyer planner scheduler';
 const SAME = {
   accountant: ['accounting accounts&payable accounts&receivable account&payable account&receivable', OTHER + ' software'], bookkeeper: ['bookkeeping', OTHER], auditor: ['auditing audit', OTHER], underwriter: ['underwriting', OTHER], estimator: ['estimating estimation', OTHER], adjuster: ['adjusting', OTHER + ' chiropractic balancing'],
@@ -12,20 +12,27 @@ const SAME = {
   nurse: ['nursing', 'assistant assistants aide aides attendant home facility clerk secretary scheduler tech technician support instructor professor faculty teacher'], therapist: ['therapy', 'assistant assistants aide aides tech technician ' + OTHER],
   engineer: ['engineering', [BOSS, OTHER, DESK, 'technician technicians tech technologist supervisor superintendent designer drafter analyst operator aide architect'].join(' ')], developer: ['development', [BOSS, OTHER, DESK, 'business economic child workforce product analyst representative'].join(' ')],
   designer: ['design', [BOSS, OTHER, DESK, 'engineer engineers engineering architect architects consultant consultants technician build verification analyst'].join(' ')], administrator: ['administration', [BOSS, OTHER, 'business assistant assistants clerk'].join(' ')], consultant: ['consulting', BOSS + ' ' + OTHER],
-  assistant: ['assisting', OTHER], counselor: ['counseling', OTHER], janitor: ['janitorial', OTHER], marketing: ['marketer', ''], trucking: ['truck', ''], truck: ['trucking', 'recruiter supervisor'], registered: ['register', ''], technician: ['tech techs', ''], representative: ['rep reps', ''], administrative: ['admin', ''], operations: ['operation operational', ''], hr: ['', ''],
+  manager: ['management&coordinator management&coordinators management&administrator management&administrators', 'trainee intern internship ' + OTHER],
+  assistant: ['assisting', OTHER], counselor: ['counseling', OTHER], janitor: ['janitorial', OTHER], baker: ['baking', OTHER + ' engineer'], marketing: ['marketer', ''], trucking: ['truck', ''], truck: ['trucking', 'recruiter supervisor'], registered: ['register', ''], technician: ['tech techs', ''], representative: ['rep reps', ''], administrative: ['admin', ''], operations: ['operation operational', ''], hr: ['', ''],
 };
 const many = (w) => (w.length < 3 || /\d/.test(w) ? [w] : /[^aeiou]y$/.test(w) ? [w, w.slice(0, -1) + 'ies'] : /(?:s|x|ch|sh)$/.test(w) ? [...new Set([w, w + 'es', w.replace(/ies$/, 'y'), w.replace(/([^s])s$/, '$1'), w.replace(/(ss|x|ch|sh)es$/, '$1')])] : [w, w + 's']), split = (t) => t.split(' ').filter(Boolean), one = (w) => (SAME[w] ? w : many(w).find((x) => SAME[x]) || w), done = new Map();
+// Many type the work, not the person: "recruiting", "project management", "nurse aid". Then the person's word is as good as the typed one
+const WORK = new Map([['management', 'manager'], ['aid', 'aide'], ['aide', 'aid']]); for (const [w, [more]] of Object.entries(SAME)) if (/(?:er|or|ist|ant|ian|ic|ive|coach|cook)$/.test(w)) for (const x of split(more)) if (!x.includes('&') && !WORK.has(x) && !SAME[x]) WORK.set(x, w);
+/** Does this file know the word? */
+export const known = (w) => !!(SAME[one(w)] || WORK.has(w));
 /** The forms of one word: { own: [itself, one or many], more: [the same work], not: [but not beside these] } */
-export function forms(w) { let f = done.get(w); if (!f) { const [more, not] = SAME[one(w)] || ['', '']; done.set(w, f = { own: many(w), more: split(more).filter((x) => x !== w), not: split(not) }); } return f; }
+export function forms(w) { let f = done.get(w); if (!f) { const who = !SAME[one(w)] && WORK.get(w), [more, not] = SAME[who || one(w)] || ['', '']; done.set(w, f = { own: [...new Set([...many(w), ...(who ? many(who) : [])])], more: split(more).filter((x) => x !== w), not: split(not) }); } return f; }
 /** own: only the word itself. For the database (to_tsquery, simple): "a or b" as find.mjs writes it, "-x" is "not x". Every word in one of its forms. '' when a word cannot be said that way: then the index alone decides, as before. */
 export function exactly(words, own = false) {
   const line = [], or = (l) => (l.length > 1 ? '(' + l.join(' | ') + ')' : l[0]);
-  for (const p of String(words || '').toLowerCase().split(' or ')) { const all = []; for (const x of split(p.replace(/"/g, ' '))) { if (/^-/.test(x)) { if (/^-[a-z0-9]+$/.test(x)) all.push('!' + or(many(x.slice(1)))); continue; }
-      if (!/^[a-z0-9]+$/.test(x)) { if (/[a-z0-9]/.test(x)) return ''; continue; } if (SMALL.has(x)) continue; const f = forms(x); if (own || !f.more.length) all.push(or(f.own)); else all.push('(' + or(f.own) + ' | ' + (f.not.length ? '(' + or(f.more.map(both)) + ' & !' + or(f.not) + ')' : or(f.more.map(both))) + ')'); }
+  for (const p of String(words || '').toLowerCase().split(' or ')) { const all = [], said = new Set(split(p).flatMap((x) => forms(x).own)); for (const x of split(p.replace(/"/g, ' '))) { if (/^-/.test(x)) { if (/^-[a-z0-9]+$/.test(x)) all.push('!' + or(many(x.slice(1)))); continue; }
+      if (!/^[a-z0-9]+$/.test(x)) { if (/[a-z0-9]/.test(x)) return ''; continue; } if (SMALL.has(x)) continue; const f = beside(forms(x), said); if (own || !f.more.length) all.push(or(f.own)); else all.push('(' + or(f.own) + ' | ' + (f.not.length ? '(' + or(f.more.map(both)) + ' & !' + or(f.not) + ')' : or(f.more.map(both))) + ')'); }
     if (all.some((x) => x[0] !== '!')) line.push(all.join(' & ')); else if (p.trim()) return ''; }
   return [...new Set(line)].map((x) => '(' + x + ')').join(' | ');
 }
+/** What was typed itself is never a reason to leave a title out: "nurse aide" */
+const beside = (f, said) => (f.not.some((x) => said.has(x)) ? { ...f, not: f.not.filter((x) => !said.has(x)) } : f);
 const both = (x) => (x.includes('&') ? '(' + x.split('&').join(' & ') + ')' : x);
 const SMALL = new Set('a an and are as at be by for from in is it no not of on or that the this to was with i me my we our you your he she they them his her its who what which will can do does did has have had if but so than too very own same s t'.split(' '));      // the index drops these
-/** The same question about one title, here: does it hold this word? have: the words of the title, as a set */
-export const holds = (w, have) => { const f = forms(w); return f.own.some((x) => have.has(x)) || (f.more.some((x) => (x.includes('&') ? x.split('&').every((y) => have.has(y)) : have.has(x))) && !f.not.some((x) => have.has(x))); };
+/** The same question about one title, here: does it hold this word? have: the words of the title, as a set; all: the words typed with it */
+export const holds = (w, have, all = []) => { const f = beside(forms(w), new Set(all.flatMap((x) => forms(x).own))); return f.own.some((x) => have.has(x)) || (f.more.some((x) => (x.includes('&') ? x.split('&').every((y) => have.has(y)) : have.has(x))) && !f.not.some((x) => have.has(x))); };

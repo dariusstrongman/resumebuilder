@@ -135,6 +135,17 @@ begin
           or coalesce(j.pay_max, j.pay_min) * case j.pay_unit when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end >= floor_year);
     get diagnostics n = row_count; got := got + n; exit when got >= 20;
   end loop;
+  -- a word this site has no forms for, and hardly any job: then the titles that share its beginning may come too, as similar ones
+  if got < 5 and (p.find->>'loose')::boolean and all_ is not null then
+    dlat := p.miles / 69.0; dlon := p.miles / (69.0 * greatest(0.2, cos(radians(coalesce(p.lat, 0)))));
+    return query select j.id, j.posted, 2, j.remote, true from job_feed_jobs j
+      where j.closed_at is null and not (j.id = any (p_not)) and to_tsvector('english', j.title) @@ want and not (to_tsvector('simple', j.title) @@ all_) and (must is null or j.title ~ must)
+        and not coalesce(j.family = any (p.families), false) and not coalesce(j.family = any (near_fams), false) and not (numnode(near) > 0 and to_tsvector('english', j.title) @@ near)
+        and ((p.remote <> 'no' and j.remote) or (p.remote <> 'only' and (p.remote = 'also' or not j.remote) and j.lat between p.lat - dlat and p.lat + dlat and j.lon between p.lon - dlon and p.lon + dlon
+          and 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) <= p.miles))
+        and (floor_year is null or j.pay_unit is null
+          or coalesce(j.pay_max, j.pay_min) * case j.pay_unit when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end >= floor_year);
+  end if;
 end $$;
 drop function if exists public.job_feed_pool(uuid, int, int); drop function if exists public.job_feed_pool(uuid, int, int, text, boolean);
 -- p_where: all, near (not remote) or remote. counts: how many each of the three has in the whole search. p_mix: near and remote take turns, newest first on both sides, so neither fills the first p_max alone
