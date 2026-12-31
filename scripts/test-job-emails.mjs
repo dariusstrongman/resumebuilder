@@ -147,13 +147,13 @@ async function walk(name, width, lane) {
 
     // copy, then a real paste into a rich box like Gmail's
     await t.click('.je-acts .btn--main'); await until(js, `txt('.je-acts .btn--main') === 'Copied'`);
-    await t.click('#gmail'); await t.paste(); await wait(150);
+    await t.click('#gmail'); await t.paste(); await until(js, `$('#gmail').textContent.trim() !== ''`).catch(() => {}); await wait(150);
     // innerText counts an empty line's <div><br></div> twice, so the lines are read from the boxes the paste made
     const pasted = `(() => { const out = ['']; (function walk(n) { for (const c of n.childNodes) { if (c.nodeType === 3) c.data.split('\\n').forEach((s, i) => { if (i) out.push(''); out[out.length - 1] += s; }); else if (c.nodeName === 'BR') { if (!(c.parentNode.id !== 'gmail' && !c.nextSibling)) out.push(''); } else { if (c.nodeName === 'DIV' && c.previousSibling) out.push(''); walk(c); } } })($('#gmail')); return out.join('\\n'); })()`;
     same(at + 'pasted with every line break', (await js(pasted)).replace(/\u00a0/g, ' ').replace(/\n+$/, ''), await body());
     if (process.argv.includes('--paste')) console.log(at, await js(`$('#gmail').innerHTML`));
     await js(`$('#gmail').textContent = ''`); await t.click('.je-acts .btn:nth-child(2)'); await until(js, `txt('.je-acts .btn:nth-child(2)') === 'Copied'`);
-    await t.click('#gmail'); await t.paste(); await wait(150); same(at + 'Copy subject', (await js(`txt('#gmail')`)).trim(), 'Thank you for the Operations Manager interview');
+    await t.click('#gmail'); await t.paste(); await until(js, `$('#gmail').textContent.trim() !== ''`).catch(() => {}); await wait(150); same(at + 'Copy subject', (await js(`txt('#gmail')`)).trim(), 'Thank you for the Operations Manager interview');
     await until(js, `txt('.je-acts .btn--main') === 'Copy email'`);
     await js(`Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('no')) } }); document.execCommand = ((real) => function (c, ...a) { return c === 'copy' ? false : real.call(document, c, ...a); })(document.execCommand); true`);
     await t.click('.je-acts .btn--main'); await until(js, `txt('.je-bar').startsWith('Your browser did not let us copy')`);

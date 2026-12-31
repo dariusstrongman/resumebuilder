@@ -4,10 +4,10 @@
 (function () {
   var facts = {
     tailored: {
-      text: 'Applications with a tailored resume got interviews at almost twice the rate: 5.7% vs 3.1%, across 2 million applications tracked by Huntr.',
-      short: 'Tailored resumes got interviews at 5.7% vs 3.1%, across 2 million applications.',
-      source: 'Huntr, October 2024 to June 2026, from its users’ own records',
-      link: 'https://huntr.co/research/job-search-trends-q2-2026', checked: '2026-12-30'
+      text: 'In a Huntr study of 2,121 job seekers, the same people got about 35% more interviews when they tailored: 4.9% of applications vs 3.6%.',
+      short: 'The same people got about 35% more interviews when they tailored (4.9% vs 3.6%, Huntr).',
+      source: 'Huntr, 2,121 people with at least three tailored and three other applications each, from its users’ own records',
+      link: 'https://huntr.co/blog/how-to-tailor-resume-to-job-description', checked: '2026-12-30'
     },
     speed: {
       text: '41% of applications arrive in a job’s first two days. Yours can be ready in about a minute.',

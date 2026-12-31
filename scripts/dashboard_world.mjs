@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pdfOf } from './invented_pdf.mjs';
 process.env.TZ = 'America/Chicago';   // the browsers run in the same zone, so “today” is the same day on both sides
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
@@ -36,11 +37,11 @@ function client() {
     updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async (o) => { if (o && o.scope === 'others') return post({ auth: 'others' }); localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
   } }) };
   const real = window.fetch;
-  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : String(u).startsWith('https://api.atshack.com/apply/') ? real('/__apply/' + String(u).slice(30), o) : real(u, o);
-  try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid } })); } catch (e) {}
+  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).startsWith('https://api.atshack.com/v1/') ? real('/__v1/' + String(u).slice(27), o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : String(u).startsWith('https://api.atshack.com/apply/') ? real('/__apply/' + String(u).slice(30), o) : real(u, o);
+  try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid, app_metadata: window.__marks || {} } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
-  try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
+  try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; if (e.value > .01) (window.__clsWhat = window.__clsWhat || []).push(+e.value.toFixed(3) + ' ' + (e.sources || []).map((s) => (s.node && (s.node.id || s.node.className || s.node.nodeName) || 'gone') + ' ' + Math.round(s.previousRect.top) + '>' + Math.round(s.currentRect.top)).join(', ')); })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
 }
 
 export async function world(seed = {}) {
@@ -71,12 +72,12 @@ export async function world(seed = {}) {
   // a page that closes in the middle of a request is no fault of the test: only that answer is dropped
   const server = createServer((q, s) => answer(q, s).catch((e) => { if (e.code !== 'ECONNRESET') throw e; s.destroy(); }));
   async function answer(q, s) {
-    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': HERE }); s.end(body); };
+    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200, more = {}) => { s.writeHead(code, { ...more, 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': HERE }); s.end(body); };
     if (path === '/__db' || path === '/__order') {
       let raw = ''; for await (const c of q) raw += c; const body = JSON.parse(raw || '{}'); w.log.push({ path, ...body });
       if (path === '/__order' && w.delay && w.delay(body)) await wait(w.delay(body));
       if (path === '/__order' && w.fail && w.fail(body)) return send('application/json', JSON.stringify({ error: 'busy' }), 500);
-      if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'B', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === (w.user || { id: 'u-1' }).id); const pdf = readFileSync(join(ROOT, 'tests/papers/one-page.pdf')).toString('base64'); return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, ...(w.noPdf || { resume_pdf_base64: pdf }), resume_docx_base64: 'UEsDBA==', ...(r.cover_letter_text && !w.noLetter ? { cover_pdf_base64: pdf, cover_docx_base64: 'UEsDBA==' } : {}) } : { ok: true })); }
+      if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'B', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === (w.user || { id: 'u-1' }).id); const pdf = (r ? w.pdf ? w.pdf(r) : pdfOf(r.tailored_resume_text) : readFileSync(join(ROOT, 'tests/papers/one-page.pdf'))).toString('base64');  /* the file shows this very person's words */ return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, ...(w.noPdf || { resume_pdf_base64: pdf }), resume_docx_base64: 'UEsDBA==', ...(r.cover_letter_text && !w.noLetter ? { cover_pdf_base64: pdfOf(r.cover_letter_text).toString('base64'), cover_docx_base64: 'UEsDBA==' } : {}) } : { ok: true })); }
       const d = w.delay && w.delay(body); if (d) await wait(d);
       if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
       if (body.auth === 'user') return send('application/json', JSON.stringify({ user: w.user }));
@@ -88,17 +89,24 @@ export async function world(seed = {}) {
       return send('application/json', JSON.stringify(db(body)));
     }
     if (path.startsWith('/__apply/')) {   // our apply server: w.apply(method, path, body) -> { status, body } or { pdf } or { html }
-      let raw = ''; for await (const c of q) raw += c; const a = w.apply ? await w.apply(q.method, decodeURIComponent(path.slice(9)), raw ? JSON.parse(raw) : undefined) : { status: 404, body: {} }; if (a.pdf) return send('application/pdf', a.pdf); if (a.html) return send('text/html', a.html); return send('application/json', JSON.stringify(a.body), a.status);
+      let raw = ''; for await (const c of q) raw += c; const a = w.apply ? await w.apply(q.method, decodeURIComponent(path.slice(9)) + (q.url.includes('?') ? '?' + q.url.split('?')[1] : ''), raw ? JSON.parse(raw) : undefined) : { status: 404, body: {} }; if (a.pdf) return send('application/pdf', a.pdf); if (a.html) return send('text/html', a.html); return send('application/json', JSON.stringify(a.body), a.status);
+    }
+    if (path.startsWith('/__v1/')) {      // the API for developers: w.api(method, path, body) -> { status, body }; without it it is not there
+      let raw = ''; for await (const c of q) raw += c; const a = w.api ? await w.api(q.method, path.slice(6), raw ? JSON.parse(raw) : undefined) : { status: 500, body: { error: { code: 'down' } } }; w.log.push({ path, method: q.method }); return send('application/json', JSON.stringify(a.body), a.status || 200);
     }
     if (path === '/__feed') {   // "Jobs for you": w.feed answers like the server function; without it the function is simply not there
-      let raw = ''; for await (const c of q) raw += c; const said = JSON.parse(raw || '{}'); w.asked = (w.asked || []).concat({ ...said, bearer: q.headers.authorization || '' }); const a = w.feed ? await w.feed(said, w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
+      let raw = ''; for await (const c of q) raw += c; const said = JSON.parse(raw || '{}'); w.asked = (w.asked || []).concat({ ...said, bearer: q.headers.authorization || '' }); const a = w.feed ? await w.feed(said, w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404, a && a.headers);
+    }
+    if (path === '/__links') {   // the job link reader: w.links(link, bearer) -> { status, body }, or a promise of it; the switch in assets/read-link.js is on only then
+      let raw = ''; for await (const c of q) raw += c; const a = await w.links(JSON.parse(raw).link, q.headers.authorization || ''); if (a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a.body), a.status || 200);
     }
     if (path === '/__health') return send('application/json', JSON.stringify(w.resting ? { ok: true, resting: true, message: w.resting } : { ok: true }));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
     let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
     if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
+    if (w.links && path === '/assets/read-link.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace('var ON = false;', 'var ON = true;').replace('https://api.atshack.com/job-feed', '/__links'));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
-    send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
+    send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};window.__marks = ${JSON.stringify(w.user && w.user.app_metadata || {})};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
   }
   await new Promise((r) => server.listen(w.port || 0, '127.0.0.1', r));
   w.url = 'http://127.0.0.1:' + server.address().port; w.close = () => { server.closeAllConnections(); server.close(); };
@@ -106,8 +114,9 @@ export async function world(seed = {}) {
 }
 
 // ---- one driver, two engines. tab: go, js, click, type, key, shot, until, close
-const KEY = { Enter: '\uE007', Escape: '\uE00C', Tab: '\uE004', Space: ' ', ArrowDown: '\uE015', ArrowUp: '\uE013', Backspace: '\uE003', Home: '\uE011', End: '\uE010', ArrowLeft: '\uE012', ArrowRight: '\uE014' };
+const KEY = { Enter: '\uE007', Escape: '\uE00C', Tab: '\uE004', Space: ' ', ArrowDown: '\uE015', ArrowUp: '\uE013', ArrowRight: '\uE014', ArrowLeft: '\uE012', Backspace: '\uE003', Home: '\uE011', End: '\uE010' };
 export async function engine(name, lane = +process.env.WEBKIT_LANE || 0) {   // lane (WEBKIT_LANE: several test runs side by side): WebKitGTK runs one window per driver, so each lane has its own screen and port
+  if (process.env.DASH_LANE) lane = +process.env.DASH_LANE * 10 + lane % 10;      // scripts/test-dash-all.mjs gives each of its processes ten of its own
   const { chromium, webkit } = createRequire(import.meta.url)('playwright'), own = name === 'webkit' ? webkit : chromium;
   if (existsSync(own.executablePath())) return viaPlaywright(own);
   if (name === 'webkit' && existsSync('/usr/bin/WebKitWebDriver')) return viaDriver(lane);   // WebKitGTK: apt install webkit2gtk-driver xvfb
@@ -124,13 +133,13 @@ async function viaPlaywright(type) {
   return { name: type.name() + ' ' + b.version(), close: () => b.close(), async tab(width) {
     const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600, isMobile: width < 600, timezoneId: 'America/Chicago', deviceScaleFactor: 2 }), p = await c.newPage();
     await c.route('**/*', (r) => (/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(r.request().url()) ? r.continue() : r.abort()));
-    return shared({ width, slow: async (x) => (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: x }), go: (u) => p.goto(u), reload: () => p.reload(), hover: (s) => p.locator(s).first().hover({ timeout: 6000 }), press: async (s) => { const r = await p.locator(s).first().boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); }, js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: async (s, v) => { await p.locator(s).first().fill(v); }, pick: (s, v) => p.locator(s).first().selectOption(v), key: (k) => p.keyboard.press(k), shot: (f, full) => p.screenshot({ path: f, fullPage: !!full }), close: () => c.close() });
+    return shared({ width, calm: () => p.emulateMedia({ reducedMotion: 'reduce' }), slow: async (x) => (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: x }), go: (u) => p.goto(u), reload: () => p.reload(), hover: (s) => p.locator(s).first().hover({ timeout: 6000 }), press: async (s) => { const r = await p.locator(s).first().boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); }, js: (code) => p.evaluate(code), click: (s) => (width < 600 ? p.locator(s).first().tap({ timeout: 6000 }) : p.locator(s).first().click({ timeout: 6000 })), type: async (s, v) => { await p.locator(s).first().fill(v); }, pick: (s, v) => p.locator(s).first().selectOption(v), key: (k) => p.keyboard.press(k), shot: (f, full) => p.screenshot({ path: f, fullPage: !!full }), close: () => c.close() });
   } };
 }
 async function viaDriver(lane) {
   // the test browser's own toolbar would keep the window wider than a phone: its buttons are drawn small, the page is untouched
   const home = mkdtempSync(join(tmpdir(), 'dash-webkit-')); mkdirSync(join(home, 'gtk-3.0')); writeFileSync(join(home, 'gtk-3.0/gtk.css'), 'headerbar *,toolbar *,box>button,entry{min-width:0;padding:0;margin:0;border:0;-gtk-icon-transform:none} image{-gtk-icon-size:4px} headerbar image,toolbar image,entry image{opacity:0;-gtk-icon-source:none}');
-  const screen = ':' + (90 + lane), port = 4990 + lane;
+  const screen = ':' + (90 + lane), port = 5100 + lane;      // from 5100: Node's fetch refuses 5060 and 5061
   const env = { ...process.env, DISPLAY: screen, XDG_CONFIG_HOME: home, TZ: 'America/Chicago', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1', WEBKIT_DISABLE_COMPOSITING_MODE: '1', LIBGL_ALWAYS_SOFTWARE: '1' };
   const x = spawn('Xvfb', [screen, '-screen', '0', '1600x1200x24'], { stdio: 'ignore' }), d = spawn('WebKitWebDriver', ['--port=' + port], { env, stdio: 'ignore' }), at = 'http://127.0.0.1:' + port;
   const call = async (m, p, body) => { const r = await fetch(at + p, { method: m, body: body && JSON.stringify(body) }), v = (await r.json()).value; if (v && v.error) throw new Error(v.error + ': ' + v.message); return v; };
@@ -144,7 +153,7 @@ async function viaDriver(lane) {
     let bw = width, bh = tall; for (let i = 0; i < 4; i++) { await call('POST', S + '/window/rect', { width: bw, height: bh }); await wait(120); const [iw, ih] = await js('[innerWidth, innerHeight]'); if (iw === width && ih === tall) break; bw += width - iw; bh += tall - ih; }
     const el = async (s) => { for (let i = 0; ; i++) { try { return Object.values(await call('POST', S + '/element', { using: 'css selector', value: s }))[0]; } catch (e) { if (i > 40) throw e; await wait(100); } } };
     const mid = (s) => js(`(() => { const e = document.querySelector(${JSON.stringify(s)}); e.scrollIntoView({ block: 'center', behavior: 'instant' }); })()`);
-    const t = shared({ width, js, go: (u) => call('POST', S + '/url', { url: u }), reload: () => call('POST', S + '/refresh', {}), async click(s) { const e = await el(s); await mid(s); await call('POST', `${S}/element/${e}/click`, {}); },
+    const t = shared({ width, js, go: (u) => call('POST', S + '/url', { url: u }), reload: () => call('POST', S + '/refresh', {}), async click(s) { for (let i = 0; ; i++) { const e = await el(s); await mid(s); try { return await call('POST', `${S}/element/${e}/click`, {}); } catch (x) { if (i > 3 || !/not interactable|stale/.test(x.message)) throw x; await wait(200); } } },      // drawn anew between looking and pressing: look again
       async type(s, v) { const e = await el(s); await mid(s); await js(`(() => { const e = document.querySelector(${JSON.stringify(s)}); e.focus(); if (e.type === 'date') e.value = ${JSON.stringify(v)}; else e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); })()`); if (v && !(await js(`document.querySelector(${JSON.stringify(s)}).type === 'date'`))) await call('POST', `${S}/element/${await el(s)}/value`, { text: v }); },
       pick: (s, v) => js(`(() => { const e = document.querySelector(${JSON.stringify(s)}); e.focus(); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); })()`),
       key: (k) => call('POST', S + '/actions', { actions: [{ type: 'key', id: 'k', actions: [{ type: 'keyDown', value: KEY[k] || k }, { type: 'keyUp', value: KEY[k] || k }] }] }), shot: async (f) => writeFileSync(f, Buffer.from(await call('GET', S + '/screenshot'), 'base64')), close: () => call('DELETE', S).catch(() => {}) });
@@ -168,3 +177,12 @@ export function manyJobs(n) {
   const st = ['applied', 'applied', 'applied', 'interview', 'applied', 'rejected', 'applied', 'ghosted', 'offer', 'applied', 'withdrawn', 'applied'];
   return Array.from({ length: n }, (_, i) => job(i, { status: st[i % 12], resume_id: i % 3 ? null : 'r-' + (i % 4), source_url: i % 2 ? 'https://jobs.example.com/' + i : null, notes: i % 5 ? null : 'Spoke with the hiring manager. Day shift, starts in February.' }));
 }
+
+// ---- how an application is found on the page since 12-31: on its job in Jobs (its own button and the word in the list), by the number on Applications, and on the board. For the tests of applying
+export const HOW = {
+  own: "(() => { const w = document.querySelector('.jf-t:not(.jf-was *) .jf-main:not(.is-wait)'), b = w && w.querySelector('button.jf-go:not([hidden])'); return !!b && /\\bis-(run|ask|end|ok)\\b/.test(w.className) && b.getAttribute('aria-label') !== 'Starting' && b.getAttribute('aria-disabled') !== 'true' && b.getClientRects().length > 0; })()",      // the button of the open job leads to its application
+  needs: "+(document.getElementById('appsCount').textContent || 0)",      // the number on Applications: how many need them
+  marks: (kinds) => `[...document.querySelectorAll('.jf-job .jf-mine')].filter((x) => /jf-mine--(${kinds})\\b/.test(x.className)).length`,      // the word in the list of Jobs: run, you, later, sent, wait, bad, ask
+  bar: "(() => { const b = document.querySelector('.ap-bar:not([hidden])'); return !!b && b.getClientRects().length > 0; })()",      // the small card for a code that runs out
+  async open(t) { await t.until(HOW.own, 9000).catch(async () => { throw new Error('the job does not lead to its application: ' + await t.js("(document.querySelector('.jf-t:not(.jf-was *) .jf-main') || {}).outerHTML || location.hash")); }); await t.click('.jf-t:not(.jf-was *) .jf-main button.jf-go'); await t.until("location.hash.startsWith('#apply/')"); }
+};

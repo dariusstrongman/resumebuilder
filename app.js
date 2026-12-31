@@ -110,10 +110,11 @@ if (mobileToggle) {
 // Job posting URL detection
 var jobText = document.getElementById('jobText');
 var jobHint = document.getElementById('jobHint');
+var linkReader = jobText && window.ATSReadLink ? ATSReadLink.mount(jobText, { asks: 'Paste the full job posting, or its link.' }) : null;   // assets/read-link.js; null while it is off
 if (jobText) {
     jobText.addEventListener('input', function() {
         var val = this.value.trim();
-        if (val.match(/^https?:\/\//i) && val.length < 200) {
+        if (!linkReader && val.match(/^https?:\/\//i) && val.length < 200) {
             jobHint.textContent = 'Tip: pasting the full job description text gives better results than a URL.';
         } else {
             jobHint.textContent = '';
@@ -1148,14 +1149,16 @@ if (form) {
         var cleanupOnly = (getResumeMode() === 'cleanup');
         var job = document.getElementById('jobText').value.trim();
         if (!cleanupOnly) {
-            if (!job || job.length < 50) {
+            if ((!job || job.length < 50) && !(linkReader && linkReader.words())) {
                 showTailorError(form, 'Paste the full job description (at least 50 characters).');
                 return;
             }
-            // Block bare-URL submissions: we cannot fetch pages, GPT only sees the literal text
+            // A link alone is no posting: the reader fills the box, or says what to do; GPT only ever sees the text in it
             var jobStripped = job.replace(/https?:\/\/\S+/g, '').trim();
             if (jobStripped.length < 50) {
-                showTailorError(form, 'Paste the text of the job description. We cannot open links.');
+                var linkSays = linkReader && linkReader.words();
+                if (linkSays) showTailorFailure(form, { cause: 'need', title: 'The posting is not here yet.', line: linkSays });
+                else showTailorError(form, 'Paste the text of the job description. We cannot open links.');
                 return;
             }
             if (job.length > MAX_JOB_CHARS) {

@@ -2,7 +2,7 @@
 // our server: resumes that agree, that disagree, a nearly empty one, none, and one that does not load. Also: nobody without the mark loads or asks anything.
 //   node scripts/test-apply-setup.mjs [--browser chromium|webkit] [--width 390|1440] [--shots DIR]       exit 1 on any failure
 import { mkdirSync } from 'node:fs';
-import { engine } from './dashboard_world.mjs';
+import { engine, HOW } from './dashboard_world.mjs';
 import { applyWorld, shut } from './job_feed/apply_world.mjs';
 import { PEOPLE } from './job_feed/people.mjs';
 const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1].split(';');
@@ -51,9 +51,9 @@ async function walk(e, width) {
     catch (x) { ok(N + name + ' at ' + step, false, x.message); }
     await t.close(); w.close();
   }
-const GO = "[...document.querySelectorAll('.jf-bar button')].find((b) => b.textContent === 'Apply for me')";
+const GO = "[...document.querySelectorAll('.jf-main button')].find((b) => b.textContent === 'Apply' && b.getClientRects().length)";
   // to a job whose form our server can fill in
-  const find = async (t, not) => { await t.until("document.querySelectorAll('.jf-job').length > 3", 9000); for (const id of await t.js("[...document.querySelectorAll('.jf-job')].map((b) => +b.dataset.id)")) { if (id === not) continue; await t.js(`location.hash = '#feed/${id}'`); await t.until(`document.querySelector('.jf-bar .submit-btn') && location.hash === '#feed/${id}'`); await pause(80); if (await t.js(`!!(${GO})`)) return id; } throw new Error('no job to apply to'); };
+  const find = async (t, not) => { await t.until("document.querySelectorAll('.jf-job').length > 3", 9000); for (const id of await t.js("[...document.querySelectorAll('.jf-job')].map((b) => +b.dataset.id)")) { if (id === not) continue; await t.js(`location.hash = '#feed/${id}'`); await t.until(`document.querySelector('.jf-one[data-id="${id}"]:not([aria-busy]) > .jf-t .jf-main:not(.is-wait) .jf-go')`, 9000); await pause(80); if (await t.js(`!!(${GO})`)) return id; } throw new Error('no job to apply to'); };
   const press = async (t) => { await find(t); await t.js(`(${GO}).click()`); await t.until(HAS, 9000); };
   const never = async (t, name) => { for (const k of EMPTY) await t.check(k + ' starts empty', `document.querySelectorAll('.su [data-k=${k}] input').length > 1 && !document.querySelector('.su [data-k=${k}] input:checked')`); await t.check('pay starts empty', val('pay') + " === ''"); };
 
@@ -73,7 +73,7 @@ const GO = "[...document.querySelectorAll('.jf-bar button')].find((b) => b.textC
     at('approve'); const was = puts().length; await t.click('.su .submit-btn'); await t.until("!document.querySelector('dialog.su')"); ok(N + 'agree: one save', puts().length === was + 1); const m = puts().pop()[2].me;
     ok(N + 'agree: saved profile', m.profile.zip === '75201' && m.profile.phone === '(214) 555-0142' && m.approved > 0, m.profile); ok(N + 'the private choices are marked as their own', m.picked === true); ok(N + 'agree: saved facts', JSON.stringify([m.facts.workUS, m.facts.anyEmployer, m.facts.start, m.facts.pay, m.facts.shifts, m.facts.education, m.facts.crime, m.facts.gender, m.facts.disability]) === JSON.stringify(['yes', 'any', 14, { amount: 22.5, unit: 'hour' }, ['days'], 'associate', 'none', null, null]), m.facts);
     ok(N + 'agree: lists', JSON.stringify(m.facts.skills) === '[{"name":"Scheduling","years":6}]' && m.facts.certs.map((c) => c.id).join() === 'forklift,servsafe' && !('languages' in m.facts), [m.facts.skills, m.facts.certs]); ok(N + 'agree: the yes in the exact words', m.yes && /^Tick this standard box/.test(m.yes.words) && m.yes.at > 0, m.yes);
-    at('applies'); await t.until("document.querySelector('.ap-bar:not([hidden])')"); for (let i = 0; i < 60 && !posts().length; i++) await pause(100); ok(N + 'agree: the application starts by itself', posts().length === 1 && posts()[0][2].applications[0].profile.phone === '(214) 555-0142', posts().length);
+    at('applies'); await t.until(HOW.own); for (let i = 0; i < 60 && !posts().length; i++) await pause(100); ok(N + 'agree: the application starts by itself', posts().length === 1 && posts()[0][2].applications[0].profile.phone === '(214) 555-0142', posts().length);
     at('second time'); await t.go('about:blank'); await t.go(w.page); await t.ready(); await find(t, +first); await t.check('setup is not fetched again before a press', '!window.ATSApplySetupScreen'); await t.js(`(${GO}).click()`); await pause(1200); await t.check('it opens only once', "!document.querySelector('dialog.su')"); await t.check('nothing kept in the browser', "!/555-0142|21plus/.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage))");
   });
 
@@ -94,13 +94,13 @@ const GO = "[...document.querySelectorAll('.jf-bar button')].find((b) => b.textC
     await t.check('the newest stands there', `${val('phone')} === '(214) 555-0142' && ${val('city')} === 'Dallas'`); await t.check('both values, with the resume each came from', "(() => { const x = document.querySelector('[data-two=phone]').innerText; return /214/.test(x) && /469/.test(x) && /Store Supervisor, /.test(x) && /Inventory Lead, /.test(x); })()"); await t.check('the one we use is marked', "[...document.querySelectorAll('[data-two=phone] .su__pick')].map((x) => x.classList.contains('is-on')).join() === 'true,false' && /We use the newest one/.test(document.querySelector('[data-two=phone]').innerText)"); await t.js("document.querySelector('[data-two=phone]').scrollIntoView({ block: 'center' })"); await t.pic('disagree');
     at('one tap'); const p = await t.js(PCT); await t.click('[data-two=phone] .su__pick:last-child'); await t.until("!document.querySelector('[data-two=phone]')"); await t.check('the older one, by one tap', `${val('phone')} === '(469) 555-0188'`); ok(N + 'disagree: it counted before too', await t.js(PCT) === p, [p, await t.js(PCT)]);
     await t.click('[data-two=place] .su__pick:last-child'); await t.check('town, state and ZIP together', `[${val('city')}, ${val('state')}, ${val('zip')}].join() === 'Austin,TX,78701'`);
-    at('leave early'); await t.js("window.__edu = document.querySelector('.su [data-k=education] input:checked').value"); await t.click('.su .submit-btn'); await t.until("!document.querySelector('dialog.su')"); const m = puts().pop()[2].me; ok(N + 'disagree: what stood on the screen is saved, also where nobody tapped', m.facts.education === (await t.js('window.__edu')) && m.profile.phone === '(469) 555-0188' && m.profile.zip === '78701', m); ok(N + 'disagree: no yes, never asked facts missing', m.yes === null && !('workUS' in m.facts) && !('crime' in m.facts) && !('pay' in m.facts), m.facts); await t.until("document.querySelector('.ap-bar:not([hidden])')");
+    at('leave early'); await t.js("window.__edu = document.querySelector('.su [data-k=education] input:checked').value"); await t.click('.su .submit-btn'); await t.until("!document.querySelector('dialog.su')"); const m = puts().pop()[2].me; ok(N + 'disagree: what stood on the screen is saved, also where nobody tapped', m.facts.education === (await t.js('window.__edu')) && m.profile.phone === '(469) 555-0188' && m.profile.zip === '78701', m); ok(N + 'disagree: no yes, never asked facts missing', m.yes === null && !('workUS' in m.facts) && !('crime' in m.facts) && !('pay' in m.facts), m.facts); await t.until(HOW.own);
   });
 
   await part('typed', [row('t1', 'Store Supervisor', 2, A), row('t2', 'Inventory Lead', 30, B)], {}, async (t, w, S, at, { puts, posts }) => {
     at('typing settles it'); await press(t); await t.type('.su [data-k=phone] input', '214 555'); await t.until("!document.querySelector('[data-two=phone]')"); await t.click('.su .submit-btn'); await t.until("/phone number looks incomplete/.test(document.querySelector('.su__said').innerText)"); ok(N + 'typed: nothing saved', !puts().length);
     at('close and open'); await t.click('.su__x'); await t.until("!document.querySelector('dialog.su')"); await pause(400); ok(N + 'typed: closing applies nowhere', !posts().length && !puts().length); await press(t); await t.check('what was typed is still there', `${val('phone')} === '214 555'`);
-    at('skip'); await t.js("[...document.querySelectorAll('.su__foot button')].find((b) => b.textContent === 'Skip for now').click()"); await t.until("document.querySelector('.ap-bar:not([hidden])')"); for (let i = 0; i < 60 && !posts().length; i++) await pause(100); ok(N + 'typed: skipping still applies, nothing saved', posts().length === 1 && !puts().length);
+    at('skip'); await t.js("[...document.querySelectorAll('.su__foot button')].find((b) => b.textContent === 'Skip for now').click()"); await t.until(HOW.own); for (let i = 0; i < 60 && !posts().length; i++) await pause(100); ok(N + 'typed: skipping still applies, nothing saved', posts().length === 1 && !puts().length);
   });
 
   for (const [name, rows] of [['nearly empty', [row('c1', 'Notes', 2, 'Robin Jane Vale\nLooking for work')]], ['no resume', []]]) await part(name, rows, {}, async (t, w, S, at) => {

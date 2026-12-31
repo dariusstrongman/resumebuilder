@@ -122,7 +122,7 @@
     // ---- the page: built once, then only its words change, so nothing flashes and the other blocks stay as they are
     var page = el('article', 'jp'), title = el('h1', 'jp__title'), facts = el('p', 'jp__facts'), top = el('header', 'jp__card jp__top');
     page.setAttribute('aria-labelledby', id + 'title'); title.id = id + 'title'; title.tabIndex = -1;
-    var bar = el('div', 'jp__bar'), backBtn = button('jp__back', 'All jobs', 'back'), leave = el('div', 'jp__leave'); leave.setAttribute('role', 'status'); bar.append(backBtn, leave);
+    var bar = el('div', 'jp__bar'), backBtn = button('jp__back', 'All applications', 'back'), leave = el('div', 'jp__leave'); leave.setAttribute('role', 'status'); bar.append(backBtn, leave);
     var who = el('span', 'jp__who'), out = el('a', 'jp__out'); out.target = '_blank'; out.rel = 'noopener noreferrer'; out.append(icon('out'), el('span', '', 'View posting')); facts.append(who, out);
     var change = button('jp__change', 'Edit details', 'pen'); if (o.edit) { facts.append(change); on(change, 'click', function () { o.edit(Object.assign({}, job)); }); }
     var stages = el('fieldset', 'jp__stages'), legend = el('legend', 'jp__hide', 'Stage'), radios = {}, row = el('div', 'jp__row'); stages.append(legend, row);

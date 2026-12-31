@@ -532,12 +532,20 @@
      tailorAgain(id), edit(id)
      failed, retry()      optional: the list did not load
      heading              optional, 'Your resumes'; '' for none
+     page(id)             optional -> Promise of the same answer as open(). A card shows the file's own first page as soon as it is drawn; asked for only when the card comes
+                          near the screen, two at a time. Until then, and when it can't be drawn, the words stand there. A row with waiting: true has no words yet.
+     tailorNew()          optional: the tile "Tailor a new one" at the end of the shelf.      cost   optional, what that costs this person, in one line, or a function that gives it
+     second(id)           optional -> { words, run } or null: what else can be done with it ("Open the job"), in the menu and in the window
+     bar                  optional, a node of the page (in its title) for the search field and Select
+     told(total)          optional: how many there are, each time it is drawn. Then the count is not shown here
+   A row with score: 0 to 100 shows it. The page is styled by glide-resumes.css.
+   The shelf holds the newest 7 (5 on a tablet and a phone); older ones lie in a stack under it, by month once it is open.
    });
-   list.update({ resumes, jobs, plan, ... }) takes any of the same; list.destroy().
-   Needs: ats-tokens.css, saved-resumes.css, paper.css, paper.js. All stored text goes in as text, never as HTML. */
+   list.update({ resumes, jobs, plan, ... }) takes any of the same, and edited: id draws that resume's picture anew; list.destroy().
+   Needs: ats-tokens.css, glide.css, saved-resumes.css, glide-resumes.css, paper.css, paper.js. All stored text goes in as text, never as HTML. */
 (function (root) {
   'use strict';
-  var PAGE = 10, SEARCH_FROM = 8, UNDO = 10000, SLOW = 12000, LIMIT = 60000, KEEP_DAYS = 30, SOON_DAYS = 7, DAY = 86400000, count = 0;
+  var SEARCH_FROM = 8, ROOM = 240, UNDO = 10000, SLOW = 12000, LIMIT = 60000, KEEP_DAYS = 30, SOON_DAYS = 7, DAY = 86400000, count = 0;
   var lib = root.ATSSavedResumes;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
@@ -557,7 +565,7 @@
     var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
     s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'svr-icon'); p.setAttribute('d', d); s.append(p); return s;
   }
-  var MORE = 'M5 12h.01M12 12h.01M19 12h.01', CLOSE = 'M6 6l12 12M18 6L6 18', FIND = 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4';
+  var CLOSE = 'M6 6l12 12M18 6L6 18';
   function offline() { return root.navigator && navigator.onLine === false; }
   // a promise from the page: false, { error } and a rejection all mean it did not work
   function settle(run) {
@@ -601,12 +609,6 @@
     }
     return { main: main, about: about, when: when, used: used, role: role, company: company, own: !auto, derived: !!own, second: own ? own.sub : '', pending: !!(own && own.pending), full: main + (auto && about ? (own ? ', ' : ' at ') + about : '') };
   }
-  function firstLines(text) {
-    var lines = text.split(/\r?\n/).map(function (l) { return str(l.replace(/\*\*/g, '').replace(/^\s*[-*\u2022]\s+/, '')); }).filter(Boolean), at = lines.findIndex(function (l) { return /^(?:professional |career )?(?:summary|profile|objective)$/i.test(l); });
-    var line = at >= 0 ? lines[at + 1] : lines.slice(2).filter(function (l) { return l.length > 60 && !/@/.test(l); })[0];
-    return (line || '').slice(0, 220);
-  }
-
   /* ---- how long the file stays (account.html, privacy.html, pricing.html): a Pro member's files stay; without Pro a file goes 30 days after it
      was saved; the resume itself stays until the person deletes it, and can still be downloaded. Said only when a file is about to go. ---- */
   function fileLine(r, plan) {
@@ -615,56 +617,62 @@
     return 'The stored file is deleted after ' + day(made + KEEP_DAYS * DAY) + '. The resume stays here, and you can still download it.';
   }
 
-  /* ---- the words in the look of the file: the same centered name, ruled headings and dates at the right (never the old serif page) ---- */
+  /* ---- the words in the look of the file: name and job title centred, ruled headings, black on white, as on the approved page (12-31) ---- */
   function rich(host, text) { text.split(/\*\*/).forEach(function (part, i, all) { if (part) host.append(i % 2 && i < all.length - 1 ? el('b', '', part) : part); }); return host; }
   function sheet(text, max, letter) {
-    var page = el('div', 'svr-sheet' + (letter ? ' svr-sheet--letter' : '')), lines = text.replace(/\r\n?/g, '\n').split('\n'), n = 0, body = false, skills = false;
+    var page = el('div', 'svr-sheet' + (letter ? ' svr-sheet--letter' : '')), lines = text.replace(/\r\n?/g, '\n').split('\n'), n = 0, body = false;
     for (var i = 0; i < lines.length && n < (max || 2000); i++) {
       var raw = lines[i].replace(/^\s*#{1,6}\s+/, ''), line = raw.trim(); if (!line) continue; n++;
-      var bare = line.replace(/\*\*/g, ''), caps = bare === bare.toUpperCase() && /[A-Z\u00c0-\u00de]{3}/.test(bare), bullet = /^[-*\u2022\u25cf\u25aa]\s+(\S.*)$/.exec(line), parts = raw.split(/\t+/).map(function (x) { return x.trim(); }).filter(Boolean), label;
+      var bare = line.replace(/\*\*/g, ''), caps = bare === bare.toUpperCase() && /[A-Z\u00c0-\u00de]{3}/.test(bare), bullet = /^[-*\u2022\u25cf\u25aa]\s+(\S.*)$/.exec(line), parts = raw.split(/\t+/).map(function (x) { return x.trim(); }).filter(Boolean);
       if (letter && !(n === 1 && caps)) { page.append(rich(el('p'), line)); continue; }
       if (n === 1) { page.append(el('p', 'svr-sheet__name', bare)); continue; }
       if (!body && n < 6 && !bullet && (caps && /[|\u00b7]/.test(bare) || /@|\||\d{3}/.test(bare) || caps && n === 2 && !/^(?:PROFESSIONAL |CAREER |WORK )?(?:SUMMARY|PROFILE|OBJECTIVE|EXPERIENCE|EDUCATION|SKILLS)\b/.test(bare))) { page.append(el('p', caps ? 'svr-sheet__role' : 'svr-sheet__contact', bare)); continue; }
-      if (caps && !bullet && bare.length < 60 && !/\t/.test(raw)) { page.append(el('h3', 'svr-sheet__head', bare)); body = true; skills = /SKILL|TECHNOLOG|COMPETENC/.test(bare); continue; }
+      if (n === 2 && !caps && !bullet && bare.length < 60 && !/[.!?:]$/.test(bare) && !/\t/.test(raw)) { page.append(el('p', 'svr-sheet__role', bare)); continue; }      // the job title under the name
+      if (caps && !bullet && bare.length < 60 && !/\t/.test(raw)) { page.append(el('h3', 'svr-sheet__head', bare)); body = true; continue; }
       body = true;
       if (bullet) { page.append(rich(el('p', 'svr-sheet__item'), bullet[1])); continue; }
       if (parts.length === 2) { var row = el('p', 'svr-sheet__job'); row.append(rich(el('span'), parts[0]), el('span', 'svr-sheet__when', parts[1])); page.append(row); continue; }
-      if (skills && (label = /^([^:]{2,40}):\s+(\S.*)$/.exec(bare))) { var pair = el('p', 'svr-sheet__pair'); pair.append(el('span', '', label[1] + ':'), el('span', '', label[2])); page.append(pair); continue; }
-      page.append(rich(el('p'), line));
+      page.append(rich(el('p', /^\*\*[^*]+\*\*$/.test(line) ? 'svr-sheet__post' : ''), line));
     }
     return page;
   }
-  function picture(text) {
+  // The whole first page in the picture: letters of the approved size, smaller step by step while the words do not fit, never smaller than a file's own small print (SIZES, in hundredths of the
+  // page's width). What still does not fit is on the next page of the file too. It runs before the page is painted, once, when the picture has its place.
+  var SIZES = [2.35, 2.24, 2.13, 2.02, 1.91, 1.8, 1.7], sizer = root.ResizeObserver ? new root.ResizeObserver(function (seen) { seen.forEach(function (e) { var s = e.target; if (!s.isConnected || s.clientWidth) sizer.unobserve(s); if (s.clientWidth) fit(s); }); }) : null;
+  function fit(s) { for (var i = 0; i < SIZES.length; i++) { s.style.fontSize = SIZES[i] + 'cqw'; if (s.scrollWidth <= s.clientWidth + 1) return; } }
+  // the first page, drawn from the words. No words yet: grey lines. No words at all: it says so.
+  function picture(text, waiting, letter) {
     var box = el('span', 'svr-pic'); box.setAttribute('aria-hidden', 'true');
-    if (text.trim()) { var s = sheet(text, 34); box.append(s); }
-    else { var i = 0, blank = el('span', 'svr-pic__blank'); for (; i < 7; i++) blank.append(el('i')); box.append(blank); }
+    if (text.trim()) { var page = sheet(text, letter ? 16 : 90, letter); box.append(page); if (sizer) sizer.observe(page); } else box.append(waiting ? blank() : nothing());
     return box;
   }
+  function blank() { var i = 0, b = el('span', 'svr-pic__blank'); for (; i < 14; i++) b.append(el('i')); return b; }
+  function nothing() { return el('span', 'svr-pic__none', 'There is no preview for this one.'); }
 
-  /* ---- one menu, used by the rows and the window ---- */
+  /* ---- the menu of a card. items: { act, words, format, href, bad } ---- */
   function menu(label, items) {
     var wrap = el('span', 'svr-menu'), b = button('svr-btn svr-btn--icon', '', 'menu'), list = el('span', 'svr-menu__list');
-    b.setAttribute('aria-label', label); b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.append(icon(MORE));
+    b.setAttribute('aria-label', label); b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); var dots = el('span', 'svr-dots'); dots.setAttribute('aria-hidden', 'true'); b.append(dots);
     list.setAttribute('role', 'menu'); list.hidden = true;
-    items.forEach(function (x) { var i = button('svr-menu__item' + (x[2] ? ' svr-menu__item--bad' : ''), x[1], x[0]); i.setAttribute('role', 'menuitem'); i.tabIndex = -1; if (x[3]) i.dataset.format = x[3]; list.append(i); });
+    items.forEach(function (x) { var i = x.href ? el('a', 'svr-menu__item', x.words) : button('svr-menu__item' + (x.bad ? ' svr-menu__item--bad' : ''), x.words); if (x.href) i.href = x.href; i.dataset.act = x.act; i.setAttribute('role', 'menuitem'); i.tabIndex = -1; if (x.format) i.dataset.format = x.format; list.append(i); });
     wrap.append(b, list); return wrap;
   }
 
   function mount(host, given) {
-    var o = {}, k, uid = 'svr' + (++count), dead = false, all = [], rows = {}, limit = PAGE, query = '', picking = false, picked = {}, gone = {}, kept = {}, own = {}, win = null, toast = null, listed = [];
+    var o = {}, k, uid = 'svr' + (++count), dead = false, all = [], rows = {}, opened = false, fresh = true, query = '', picking = false, picked = {}, gone = {}, kept = {}, own = {}, win = null, toast = null, listed = [];
     for (k in given) o[k] = given[k];
-    var box = el('div', 'svr'), sr = el('p', 'svr-sr'), top = el('div', 'svr-top'), body = el('div', 'svr-body'), tail = el('div', 'svr-tail'), bar = el('div', 'svr-bar'), float = el('div', 'svr-toast');
+    var box = el('div', 'svr'), sr = el('p', 'svr-sr'), top = el('div', 'svr-top' + (given.bar ? ' svr svr-top--page' : '')), body = el('div', 'svr-body'), tail = el('div', 'svr-tail'), bar = el('div', 'svr-bar'), float = el('div', 'svr-toast');
     sr.setAttribute('role', 'status'); bar.hidden = true; float.hidden = true; float.setAttribute('role', 'status');
-    box.append(top, body, tail, bar, float, sr);
-    host.append(box);
+    box.append(body, tail, bar, float, sr); if (given.bar) given.bar.replaceChildren(top); else box.prepend(top);
+    host.append(box); var roomy = root.matchMedia('(min-width:1100px)'); function most() { return roomy.matches ? 7 : 5; }      // the tile stands at the end of the second row, on a phone of the third
     function say(line) { sr.textContent = ''; setTimeout(function () { sr.textContent = line; }, 30); }
     function can(name) { return typeof o[name] === 'function'; }
 
     /* the bar on top: stays the same node, so the search field keeps its place and its cursor */
-    var title = el('h2', 'svr-title'), tally = el('span', 'svr-count'), find = el('label', 'svr-find'), field = el('input'), choose = button('svr-link', 'Select', 'pick');
-    field.type = 'search'; field.placeholder = 'Search by job or company'; field.setAttribute('aria-label', 'Search your resumes by job or company'); field.autocomplete = 'off'; field.maxLength = 80;
-    find.append(icon(FIND), field); var names = el('div', 'svr-top__name'); names.append(title, tally); top.append(names, find, choose);
-    field.addEventListener('input', function () { query = field.value; limit = PAGE; draw(); say(listed.length ? many(listed.length) + ' found' : 'Nothing found'); });
+    var title = el('h2', 'svr-title'), tally = el('span', 'svr-count'), find = el('label', 'svr-find'), field = el('input');
+    field.type = 'search'; field.placeholder = 'Search your resumes'; field.setAttribute('aria-label', 'Search your resumes by job or company'); field.autocomplete = 'off'; field.maxLength = 80;
+    find.append(field); var names = el('div', 'svr-top__name'); names.append(title, tally); top.append(names, find);
+    field.addEventListener('input', function () { query = field.value; draw(); say(listed.length ? many(listed.length) + ' found' : 'Nothing found'); });
 
     function sorted() {
       var seen = {}, out = (Array.isArray(o.resumes) ? o.resumes : []).filter(function (r) { if (!r || r.id === undefined || r.id === null || gone[r.id] || seen[r.id]) return false; seen[r.id] = 1; return true; });
@@ -677,48 +685,75 @@
       function twins(change) { keys = {}; list.forEach(function (x) { (keys[tell(x)] = keys[tell(x)] || []).push(x); }); Object.keys(keys).forEach(function (key) { if (keys[key].length > 1) keys[key].forEach(change); }); }
       twins(function (x) { x.d.when = day(x.r.created_at, true); });                                       // same name, same day: the time tells them apart
       twins(function (x, i, group) { x.d.when += (x.d.when ? '\u00a0\u00b7 ' : '') + 'copy ' + (group.length - i); });   // same minute: a number does
-      list.forEach(function (x) {
-        x.d.first = firstLines(textOf(x.r)); x.d.file = fileLine(x.r, str(o.plan)); x.d.letter = !!(letterOf(x.r) || x.r.has_letter);
+      list.forEach(function (x, i) {
+        x.d.file = fileLine(x.r, str(o.plan)); x.d.letter = !!(letterOf(x.r) || x.r.has_letter);
         x.find = fold([x.d.main, x.d.about, x.d.role, x.d.company, x.d.when].join(' '));
-        x.sig = JSON.stringify([x.d, textOf(x.r).length, textOf(x.r).slice(0, 1500), can('restore')]);
+        x.lead = i === 0; x.line = i >= most() || !!fold(query);      // line: an older one, and one that was searched for, is a line with a small page
+        x.sig = JSON.stringify([x.d, x.lead, x.line, (secondOf(x) || {}).words, list.length > 1, x.r.score, !!x.r.waiting, textOf(x.r).length, textOf(x.r).slice(0, 2500), letterOf(x.r).slice(0, 800), can('restore')]);
       });
       all = list;
       Object.keys(picked).forEach(function (id) { if (!byIdText(id)) delete picked[id]; });
     }
     function byIdText(id) { for (var i = 0; i < all.length; i++) if (String(all[i].r.id) === id) return all[i]; return null; }
 
-    /* ---- one row ---- */
-    function actions(x) {
-      var line = el('div', 'svr-acts'), who = x.d.full + ', ' + x.d.when;
-      function add(name, text, spoken, format) { var b = button('svr-link', text, name); if (format) b.dataset.format = format; b.setAttribute('aria-label', spoken + ': ' + who); line.append(b); return b; }
-      if (can('download')) { add('download', 'Download PDF', 'Download PDF', 'pdf'); add('download', 'Word', 'Word, download', 'docx'); }
-      if (can('edit')) { var a = el('a', 'svr-link', 'Edit'); a.href = '#edit/' + encodeURIComponent(x.r.id); a.dataset.act = 'edit'; a.setAttribute('aria-label', 'Edit: ' + who); line.append(a); }
-      if (can('rename')) add('rename', 'Rename', 'Rename');
-      return line;
+    /* ---- one resume: the same parts, as a card of the shelf or as a line (svr-row--line) ---- */
+    function costs() { return str(can('cost') ? o.cost() : o.cost); }
+    function secondOf(x) { return can('second') && o.second(x.r.id) || null; }
+    function short(x) { var y = ', ' + new Date().getFullYear(); return x.d.when.split(y).join(''); }      // "Dec 27"; another year stays
+    function forAll(x) {      // everything that can be done with it, but opening it
+      var l = [], more = secondOf(x), D = can('download'), L = x.d.letter;
+      if (can('tailorAgain') && x.line) l.push({ act: 'tailor', words: 'Use for another job' });
+      if (D) l.push({ act: 'download', words: 'Download PDF', format: 'pdf' }, { act: 'download', words: 'Download Word', format: 'docx' });
+      if (can('edit')) l.push({ act: 'edit', words: 'Edit', href: '#edit/' + encodeURIComponent(x.r.id) });
+      if (can('rename')) l.push({ act: 'rename', words: 'Rename' });
+      if (L) l.push({ act: 'letter', words: 'Cover letter' });
+      if (more) l.push({ act: 'second', words: more.words });
+      if (can('remove') && all.length > 1) l.push({ act: 'pick', words: 'Select' });      // several at once: starts with this one, ends with Done
+      if (can('remove')) l.push({ act: 'delete', words: 'Delete', bad: true });
+      return l;
     }
     function nameLines(x) {
-      var box = el('span', 'svr-who'), sub = el('span', 'svr-sub');
-      box.append(el('span', 'svr-name' + (x.d.pending ? ' name-wait' : ''), x.d.main));
-      if (x.d.about) sub.append(el('span', 'svr-firm', x.d.about));
-      [x.d.when, x.d.used].forEach(function (t) { if (t) sub.append(el('span', '', t)); });
+      var box = el('div', 'svr-who'), sub = el('p', 'svr-sub');
+      box.dataset.act = 'open';      // for the mouse; the picture before it is the real button
+      box.append(el('h3', 'svr-name' + (x.d.pending ? ' name-wait' : ''), x.d.main));
+      if (x.d.about) { var job = el('p', 'svr-job'); if (!x.d.derived && !x.line) job.append('For '); job.append(el('span', 'svr-firm', x.d.about)); box.append(job); }
+      sub.append(el('span', 'svr-day', short(x))); if (x.lead) sub.append(el('span', 'svr-new', 'Newest')); if (x.d.used) sub.append(el('span', 'svr-used', x.d.used));
       box.append(sub); return box;
     }
     function fill(row, x) {
-      var n = row.node, id = uid + '-' + (++count), open = button('svr-open', null, 'open'), tick = el('label', 'svr-tick'), cb = el('input'), side = el('div', 'svr-side'), note = el('div', 'svr-note');
-      row.sig = x.sig; row.x = x;
-      cb.type = 'checkbox'; cb.checked = !!picked[x.r.id]; cb.setAttribute('aria-label', 'Select ' + x.d.full + ', ' + x.d.when); tick.append(cb);
-      var who = nameLines(x); if (x.d.first) who.append(el('span', 'svr-first', x.d.first));
-      open.append(picture(textOf(x.r)), who); open.setAttribute('aria-label', 'Open ' + x.d.full + ', ' + x.d.when); open.id = id;
-      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--go', 'Tailor it to another job', 'tailor'); go.setAttribute('aria-label', 'Tailor it to another job: ' + x.d.full + ', ' + x.d.when); side.append(go); }
-      var items = []; if (x.d.letter && can('download')) items.push(['download', 'Letter PDF', 0, 'letter-pdf'], ['download', 'Letter Word', 0, 'letter-docx']);
-      if (can('remove')) items.push(['delete', 'Delete', 1]);
-      if (items.length) side.append(menu('More for ' + x.d.full + ', ' + x.d.when, items));
-      note.hidden = true;
-      var foot = el('div', 'svr-foot'); foot.append(actions(x));
-      if (x.d.file) foot.append(el('p', 'svr-file', x.d.file));
-      foot.append(note);
-      n.replaceChildren(tick, open, side, foot);
-      n.setAttribute('aria-labelledby', id);
+      var n = row.node, id = uid + '-' + (++count), open = button('svr-open', null, 'open'), tick = el('label', 'svr-tick'), cb = el('input'), side = el('div', 'svr-side'), more = el('div', 'svr-more'), note = el('div', 'svr-note'), foot = el('div', 'svr-foot'), who = x.d.full + ', ' + x.d.when, words = textOf(x.r), key = (x.r.waiting ? '1' : '0') + (x.line ? 'line' : 'card') + words, score = x.r.score;
+      row.sig = x.sig; row.x = x; n.classList.toggle('svr-row--line', x.line);
+      cb.type = 'checkbox'; cb.checked = !!picked[x.r.id]; cb.setAttribute('aria-label', 'Select ' + who); tick.append(cb);
+      if (row.key !== key) { row.key = key; row.seen = false; row.pic = picture(x.line ? '' : words, x.line || x.r.waiting || can('page')); }      // the same words keep their picture. A line gets its words once it is on the screen
+      open.append(row.pic); open.setAttribute('aria-label', 'Open ' + who); open.id = id;
+      if (typeof score === 'number' && score >= 0 && score <= 100) {
+        var ring = el('span', 'g-ring svr-score', String(Math.round(score))); ring.style.setProperty('--p', score); if (score < 60) ring.style.setProperty('--c', '#c98216');
+        ring.setAttribute('role', 'img'); ring.setAttribute('aria-label', 'Score ' + Math.round(score) + ' of 100'); more.append(ring);
+      }
+      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--go', 'Use for another job', 'tailor'); go.setAttribute('aria-label', 'Use for another job: ' + who); side.append(go); }
+      var all_ = forAll(x); if (all_.length) more.append(menu('More for ' + who, all_));
+      note.hidden = true; if (x.d.file) foot.append(el('p', 'svr-file', x.d.file)); foot.append(note);
+      n.replaceChildren(tick, open, nameLines(x), more, side, foot); n.setAttribute('aria-labelledby', id); look(row);
+    }
+
+    /* ---- the pictures: a card asks for its file, and a line draws its words, only when it comes near the screen ---- */
+    var waits = [], asking_ = 0, eye = root.IntersectionObserver ? new root.IntersectionObserver(function (seen) { seen.forEach(function (e) { var row = e.target.__row; if (e.isIntersecting && row && !row.seen) { eye.unobserve(e.target); near(row); } }); }, { rootMargin: ROOM + 'px 0px' }) : null;
+    function look(row) { if (row.seen) return; if (eye) { eye.unobserve(row.node); eye.observe(row.node); } else near(row); }
+    function near(row) {
+      row.seen = true; var x = row.x, words = textOf(x.r);
+      if (x.line) { if (words.trim()) row.pic.replaceChildren(sheet(words, 40)); else if (!x.r.waiting) row.pic.replaceChildren(nothing()); return; }
+      if (can('page') && root.ATSPaper) { waits.push(row); nextPage(); }
+    }
+    // the file's own first page over the words, in the same place. No file, or one that can't be drawn: the words stay. It goes only into the picture it was asked for
+    function nextPage() {
+      if (asking_ > 1 || dead) return; var row = waits.shift(); if (!row) return; var pic = row.pic; if (rows[row.id] !== row || pic.__asked) return nextPage();
+      pic.__asked = true; asking_++; function done() { asking_--; nextPage(); }
+      function no() { var b = pic.querySelector('.svr-pic__blank'); if (b && !row.x.r.waiting) b.replaceWith(nothing()); }
+      settle(function () { return o.page(row.id); }).then(function (a) {
+        var pdf = a.ok && a.value && a.value.resume_pdf_base64; if (dead || row.pic !== pic) return; if (!pdf) return no();
+        var over = el('span', 'svr-pic__file'); pic.append(over);
+        return root.ATSPaper.pages(over, { pdf: pdf, label: 'Your resume', first: true, small: true }).then(function (b) { if (b.ok) over.classList.add('is-in'); else { over.remove(); no(); } });
+      }).then(done, done);
     }
     function rowFor(x) {
       var row = rows[x.r.id];
@@ -733,13 +768,40 @@
     function free(row) { row.hold = Math.max(0, row.hold - 1); if (!row.hold && row.late && !dead) { row.late = false; draw(); } }
 
     /* ---- the whole list ---- */
-    var list = el('ul', 'svr-list'), empty = null, state = '';
+    var list = el('ul', 'svr-list'), shelf = el('div', 'svr-shelf'), older = el('section', 'svr-older'), pile = null, scroller = null, tile = null, state = ''; shelf.append(list, older); older.hidden = true; list.setAttribute('role', 'list');
+    // the last tile of the shelf
+    function newTile() {
+      if (!can('tailorNew')) return null; if (!tile) { tile = el('li', 'svr-tile'); var b = button('svr-new-one', null, 'new'), plus = el('i', '', '+'); plus.setAttribute('aria-hidden', 'true'); b.dataset.pay = 'covered'; b.append(plus, el('b', '', 'Tailor a new one'), el('span', '', 'Paste a job. Ready in about a minute.'), el('span', 'svr-cost')); tile.append(b); }
+      var c = tile.querySelector('.svr-cost'); c.textContent = costs(); c.hidden = !c.textContent; return tile;
+    }
+    // puts nodes in this order and nothing else, without touching the ones that stand right
+    function inOrder(host_, nodes) { nodes.forEach(function (n, i) { if (host_.children[i] !== n) host_.insertBefore(n, host_.children[i] || null); }); while (host_.children.length > nodes.length) host_.lastElementChild.remove(); }
+    function month(x) { var d = new Date(x.r.created_at); return isNaN(d) || !x.r.created_at ? 'No date' : d.toLocaleDateString('en-US', d.getFullYear() === new Date().getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' }); }
+    // the older ones. shut: a stack to press. open: lines by month with a scroll of their own. found: the lines a search found
+    function drawOlder(items, found) {
+      older.hidden = !items.length; if (!items.length) { older.replaceChildren(); pile = scroller = null; return; }
+      var many_ = many(items.length).replace(' ', ' older '), show_ = found || opened; older.setAttribute('aria-label', found ? 'Resumes found' : 'Older resumes'); older.classList.toggle('is-open', show_);
+      if (!show_) {
+        scroller = null; if (!pile || !pile.isConnected) { pile = button('svr-pile', null, 'older'); pile.setAttribute('aria-expanded', 'false'); pile.append(el('span', 'svr-minis'), el('b'), el('span', 'svr-pile__open', 'Open')); older.replaceChildren(pile); }
+        pile.children[1].textContent = many_; var key = items.slice(0, 3).map(function (x) { return x.r.id + textOf(x.r).length; }).join(); if (pile.dataset.key !== key) { pile.dataset.key = key; pile.firstChild.replaceChildren.apply(pile.firstChild, items.slice(0, 3).map(function (x) { return picture(textOf(x.r), true); })); }
+        return;
+      }
+      pile = null; if (!scroller) { scroller = el('div', 'svr-lines'); older.replaceChildren(scroller); }
+      var head = older.querySelector('.svr-older__head'); if (found && head) head.remove(); if (!found && !head) { head = el('div', 'svr-older__head'); var shut_ = button('svr-link', 'Stack them again', 'older'); shut_.setAttribute('aria-expanded', 'true'); head.append(el('h3'), shut_); older.prepend(head); }
+      if (head && !found) head.firstChild.textContent = many_;
+      var groups = [], last = null; items.forEach(function (x) { var m = found ? '' : month(x); if (!last || last.m !== m) groups.push(last = { m: m, items: [] }); last.items.push(x); });
+      var had = {}; [].forEach.call(scroller.children, function (g) { had[g.dataset.month] = g; });
+      inOrder(scroller, groups.map(function (g) {
+        var part = had[g.m]; if (!part) { part = el('section', 'svr-month'); part.dataset.month = g.m; var id = uid + '-m' + (++count); if (g.m) { var h = el('h4', '', g.m); h.id = id; part.append(h); part.setAttribute('aria-labelledby', id); } var u = el('ul'); u.setAttribute('role', 'list'); part.append(u); }
+        inOrder(part.querySelector('ul'), g.items.map(function (x) { return rowFor(x).node; })); return part;
+      }));
+    }
     function show(name, make) { if (state === name) return; state = name; body.replaceChildren(make()); }
     function firstStep() {
-      var e = el('div', 'svr-empty'), words = el('div'), go = el('a', 'svr-btn svr-btn--main', 'Start with a job posting'); go.href = '/tailor/';
-      words.append(el('h3', '', 'Tailor your first resume'), el('p', '', 'Add your resume and the job posting. You get a PDF and a Word file made for that job.'), go);
+      var e = el('div', 'svr-empty'), words = el('div'), go = el('a', 'svr-btn svr-btn--main', 'Upload my resume'); go.href = '/tailor/';
+      words.append(el('h3', '', 'Tailor your first resume'), el('p', '', 'Upload your resume and add the job posting. You get a PDF and a Word file made for that job.'), go);
       if (str(o.plan) && !/^pro/i.test(str(o.plan))) words.append(el('p', 'svr-empty__note', '$1 resumes arrive by email. Pro saves them here too.'));
-      e.append(picture(''), words); return e;
+      e.append(words, picture('', true)); return e;
     }
     function draw() {
       if (dead) return;
@@ -748,33 +810,31 @@
       var total = Math.max(all.length, (Number(o.total) || 0) - Object.keys(gone).length), q = fold(query).split(' ').filter(Boolean), searchable = all.length >= SEARCH_FROM;
       if (!searchable && query) { query = ''; field.value = ''; q = []; }
       title.textContent = o.heading === undefined ? 'Your resumes' : o.heading; title.hidden = !title.textContent;
-      tally.textContent = all.length ? total + ' saved' : ''; tally.hidden = !all.length;
+      tally.textContent = all.length ? total + ' saved' : ''; tally.hidden = !all.length || can('told'); if (can('told') && !loading && !broken) o.told(total);
       find.hidden = !searchable; if (all.length < 2) picking = false;
-      choose.hidden = !can('remove') || all.length < 2; choose.textContent = picking ? 'Done' : 'Select'; choose.setAttribute('aria-pressed', String(picking));
-      top.hidden = title.hidden && tally.hidden && find.hidden && choose.hidden;
-      box.classList.toggle('is-picking', picking);
+      roomy.onchange = draw; top.hidden = (!title.textContent || title.hidden) && tally.hidden && find.hidden;
+      box.classList.toggle('is-picking', picking); box.classList.toggle('is-finding', q.length > 0);
       listed = all.filter(function (x) { return q.every(function (w) { return x.find.indexOf(w) >= 0; }); });
       if (broken) show('broken', function () {
         var e = el('div', 'svr-empty svr-empty--words'), words = el('div'); e.setAttribute('role', 'alert'); words.append(el('h3', '', 'We could not load your resumes'), el('p', '', 'They are still saved. Check your connection and try again.'));
         words.append(button('svr-btn svr-btn--main', 'Try again', 'reload')); e.append(words); return e;
       });
-      else if (loading) show('loading', function () { var e = el('div', 'svr-wait'); e.setAttribute('aria-busy', 'true'); for (var i = 0; i < 3; i++) { var w = el('div', 'svr-row svr-row--wait'); w.append(picture(''), el('i'), el('i')); e.append(w); } e.append(el('span', 'svr-sr', 'Loading your resumes')); return e; });
+      else if (loading) show('loading', function () { var e = el('div', 'svr-wait'); e.setAttribute('aria-busy', 'true'); for (var i = 0; i < 4; i++) { var w = el('div', 'svr-row svr-row--wait'); w.append(picture('', true), el('i'), el('i')); e.append(w); } e.append(el('span', 'svr-sr', 'Loading your resumes')); return e; });
       else if (!all.length) show('empty', firstStep);
       else if (!listed.length) { state = ''; show('none', function () { var e = el('div', 'svr-none'); e.append(el('p', '', 'No resume matches \u201c' + str(query) + '\u201d.'), button('svr-link', 'Clear search', 'clear')); return e; }); }
       else {
-        show('list', function () { return list; });
-        var shown = q.length ? listed : listed.slice(0, limit), keep = {};
-        shown.forEach(function (x, i) {
-          var row = rowFor(x), n = row.node; keep[x.r.id] = 1;
-          n.classList.toggle('svr-row--new', x === all[0]); n.classList.toggle('is-picked', picking && !!picked[x.r.id]);
-          var cb = n.querySelector('.svr-tick input'); if (cb) cb.checked = !!picked[x.r.id];
-          if (list.children[i] !== n) list.insertBefore(n, list.children[i] || null);
+        show('list', function () { return shelf; });
+        var cards = q.length ? [] : listed.slice(0, most()), nodes = cards.map(function (x) { return rowFor(x).node; });
+        if (fresh && nodes.length) { fresh = false; list.classList.add('is-fresh'); nodes.forEach(function (n, i) { n.style.setProperty('--i', i); }); setTimeout(function () { list.classList.remove('is-fresh'); }, 1200); }
+        var t = !q.length && !picking && newTile(); if (t) nodes.push(t); inOrder(list, nodes); list.hidden = !nodes.length; if (t) t.style.setProperty('--i', nodes.length - 1);
+        drawOlder(q.length ? listed : listed.slice(most()), q.length > 0);
+        listed.forEach(function (x) { var row = rows[x.r.id], n = row && row.node; if (!n || !n.isConnected) return;
+          n.classList.toggle('svr-row--new', x.lead); n.classList.toggle('is-picked', picking && !!picked[x.r.id]); var cb = n.querySelector('.svr-tick input'); if (cb) cb.checked = !!picked[x.r.id];
+          n.querySelectorAll('.svr-side, .svr-more, .svr-foot').forEach(function (part) { part.inert = picking; });
         });
-        while (list.children.length > shown.length) list.lastElementChild.remove();
-        Object.keys(rows).forEach(function (id) { if (!byIdText(id)) delete rows[id]; });
+        Object.keys(rows).forEach(function (id) { if (!byIdText(id)) { if (eye) eye.unobserve(rows[id].node); delete rows[id]; } });
       }
       tail.replaceChildren();
-      if (state === 'list' && !q.length && listed.length > PAGE) tail.append(button('svr-btn', limit < listed.length ? 'Show all ' + listed.length + ' resumes' : 'Show fewer', 'more'));
       drawBar();
       if (win) win.refresh();
     }
@@ -782,10 +842,10 @@
     function drawBar() {
       var ids = pickedIds(), pool = listed.length, every = pool > 0 && listed.every(function (x) { return picked[x.r.id]; });
       bar.hidden = !picking; if (!picking) { bar.replaceChildren(); return; }
-      if (!bar.firstChild) bar.append(el('span', 'svr-bar__n'), button('svr-link', '', 'every'), button('svr-btn svr-btn--bad', '', 'delete-picked'));
+      if (!bar.firstChild) bar.append(el('span', 'svr-bar__n'), button('svr-link', '', 'every'), button('svr-btn', 'Done', 'unpick'), button('svr-btn svr-btn--bad', '', 'delete-picked'));
       bar.children[0].textContent = ids.length ? ids.length + ' selected' : 'Choose the resumes to delete';
       bar.children[1].textContent = every ? 'Clear' : 'Select all ' + pool;
-      bar.children[2].textContent = 'Delete' + (ids.length ? ' ' + ids.length : ''); bar.children[2].disabled = !ids.length;
+      bar.children[3].textContent = 'Delete' + (ids.length ? ' ' + ids.length : ''); bar.children[3].disabled = !ids.length;
     }
 
     /* ---- things a person does ---- */
@@ -802,10 +862,10 @@
     }
     function download(x, format, b, note, row) {
       if (b.getAttribute('aria-disabled') === 'true') return;
-      var words = b.textContent; b.style.minWidth = b.offsetWidth + 'px'; b.setAttribute('aria-disabled', 'true'); b.classList.add('is-busy'); noteOn(note, ''); if (row) row.hold++;
+      b.style.minWidth = b.offsetWidth + 'px'; b.setAttribute('aria-disabled', 'true'); b.classList.add('is-busy'); noteOn(note, ''); if (row) row.hold++;
       say('Getting your ' + KIND[format]);
       return settle(function () { return o.download(x.r.id, format); }).then(function (a) {
-        b.removeAttribute('aria-disabled'); b.classList.remove('is-busy'); b.style.minWidth = ''; b.textContent = words;
+        b.removeAttribute('aria-disabled'); b.classList.remove('is-busy'); b.style.minWidth = '';
         if (dead) return;
         if (a.ok) say('Your ' + KIND[format] + ' is downloaded');
         else noteOn(note, (offline() ? 'You\u2019re offline. ' : '') + (noPdf(a.error, format) || 'The ' + KIND[format] + ' did not download. Your resume is still saved.'), function () { download(x, format, b, note, row); });
@@ -833,7 +893,7 @@
         });
       });
     }
-    function focusRow(id, act) { var row = rows[id], b = row && row.node.querySelector('[data-act="' + (act || 'open') + '"]'); if (b && b.isConnected) b.focus({ preventScroll: true }); }
+    function focusRow(id, act) { var row = rows[id], b = row && row.node.querySelector('[data-act="' + (act || 'open') + '"]'), m = b && b.closest('.svr-menu__list'); if (m) b = m.previousElementSibling; if (b && b.isConnected) b.focus({ preventScroll: true }); }
 
     /* ---- delete: undo when the page can put it back, else a question first; several at once always ask ---- */
     function ask(x, ids, then) {
@@ -901,12 +961,12 @@
     }
 
     /* ---- the window ---- */
-    function openOne(id) {
+    function openOne(id, first) {
       var x = byId(id); if (!x) return; if (win) win.close();
-      var d = el('dialog', 'svr svr-win'), head = el('header', 'svr-win__head'), who = el('div', 'svr-win__who'), h = el('h2', 'svr-win__name'), sub = el('p', 'svr-sub'), close = button('svr-btn svr-btn--icon', ''), tabs = el('div', 'svr-tabs'), papers = el('div', 'svr-win__papers'), side = el('div', 'svr-win__side'), note = el('div', 'svr-note'), file = el('p', 'svr-file');
-      var now = 'resume', turn = 0, details = null, failed = false, parts = {}, timers = [], me, shut = false;
+      var d = el('dialog', 'svr svr-win'), head = el('header', 'svr-win__head'), who = el('div', 'svr-win__who'), h = el('h2', 'svr-win__name'), sub = el('p', 'svr-sub'), close = button('svr-btn svr-btn--icon svr-win__x', ''), tabs = el('div', 'svr-tabs'), papers = el('div', 'svr-win__papers'), side = el('div', 'svr-win__side'), note = el('div', 'svr-note'), file = el('p', 'svr-file');
+      var now = first === 'letter' ? 'letter' : 'resume', turn = 0, details = null, failed = false, parts = {}, timers = [], me, shut = false;
       h.id = uid + '-win'; d.setAttribute('aria-labelledby', h.id); close.setAttribute('aria-label', 'Close'); close.append(icon(CLOSE)); note.hidden = true;
-      who.append(h, sub); head.append(who); if (can('remove')) head.append(menu('More', [['delete', 'Delete', 1]])); head.append(close);
+      who.append(h, sub); head.append(who); d.append(close);
       tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Resume and letter');
       [['resume', 'Resume'], ['letter', 'Cover letter']].forEach(function (p) {
         var t = button('svr-tab', p[1]), panel = el('div', 'svr-paper'), paper = el('div', 'svr-paper__in'), line = el('div', 'svr-paper__say');
@@ -914,19 +974,23 @@
         t.onclick = function () { pick(p[0]); }; panel.append(line, paper); tabs.append(t); papers.append(panel); parts[p[0]] = { tab: t, panel: panel, paper: paper, line: line, drawn: '' };
       });
       tabs.addEventListener('keydown', function (e) { if (/^Arrow(?:Left|Right)$/.test(e.key) && !parts.letter.tab.hidden) { e.preventDefault(); pick(now === 'resume' ? 'letter' : 'resume'); parts[now].tab.focus(); } });
-      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--main', 'Tailor it to another job', 'tailor'); go.setAttribute('data-pay', 'covered'); side.append(go); }
-      var acts = actions(x); acts.querySelectorAll('[data-act]').forEach(function (b) { b.className = 'svr-btn'; b.removeAttribute('aria-label'); }); side.append(acts, note, file);
-      d.append(head, tabs, papers, side); document.body.append(d);
+      var acts = el('div', 'svr-acts'), cost = el('p', 'svr-cost');
+      if (can('tailorAgain')) { var go = button('svr-btn svr-btn--main', 'Use for another job', 'tailor'); go.setAttribute('data-pay', 'covered'); side.append(go, cost); }
+      if (can('download')) [['PDF', 'pdf'], ['Word', 'docx']].forEach(function (f) { var b = button('svr-btn', f[0], 'download'); b.dataset.format = f[1]; acts.append(b); });
+      if (can('edit')) { var a = el('a', 'svr-btn', 'Edit'); a.href = '#edit/' + encodeURIComponent(id); a.dataset.act = 'edit'; acts.append(a); }
+      if (can('rename')) acts.append(button('svr-btn', 'Rename', 'rename'));
+      side.append(acts, note, file); if (can('remove')) side.append(button('svr-link svr-win__del', 'Delete', 'delete'));
+      d.append(tabs, papers, head, side, close); document.body.append(d);
 
       function words() {
-        x = byId(id) || x; h.textContent = x.d.main; sub.replaceChildren(); if (x.d.about) sub.append(el('span', 'svr-firm', x.d.about)); if (x.d.when) sub.append(el('span', '', x.d.when)); if (x.d.used) sub.append(el('span', '', x.d.used));
-        file.textContent = x.d.file; file.hidden = !x.d.file;
+        x = byId(id) || x; h.textContent = x.d.main; sub.replaceChildren(); if (x.d.about) { var f_ = el('span', 'svr-for', x.d.derived ? '' : 'For '); f_.append(el('span', 'svr-firm', x.d.about)); sub.append(f_); } if (x.d.when) sub.append(el('span', '', short(x))); if (x.d.used) sub.append(el('span', '', x.d.used));
+        file.textContent = x.d.file; file.hidden = !x.d.file; cost.textContent = costs(); cost.hidden = !cost.textContent;
       }
       function has() { return !!(details && (str(details.cover_letter_text) || details.cover_pdf_base64) || x.d.letter); }
       function pick(name) {
         now = name; var both = has(); tabs.classList.toggle('svr-tabs--one', !both); parts.letter.tab.hidden = !both; if (!both) now = 'resume';
         Object.keys(parts).forEach(function (n) { var on = n === now; parts[n].tab.setAttribute('aria-selected', String(on)); parts[n].tab.tabIndex = on ? 0 : -1; parts[n].panel.hidden = !on; });
-        acts.querySelectorAll('[data-act="download"]').forEach(function (b, i) { b.dataset.format = (now === 'letter' ? 'letter-' : '') + (i ? 'docx' : 'pdf'); b.setAttribute('aria-label', (i ? 'Word: ' : 'Download PDF: ') + (now === 'letter' ? 'cover letter' : 'resume')); });
+        acts.querySelectorAll('[data-act="download"]').forEach(function (b, i) { b.dataset.format = (now === 'letter' ? 'letter-' : '') + (i ? 'docx' : 'pdf'); b.setAttribute('aria-label', (i ? 'Word, download: ' : 'PDF, download: ') + (now === 'letter' ? 'cover letter' : 'resume')); });
         paint(now);
       }
       function said(part, line, again) { part.line.hidden = !line; part.line.replaceChildren(); if (line) { part.line.append(el('span', '', line)); if (again) { var b = button('svr-link', 'Try again'); b.onclick = load; part.line.append(b); } } }
@@ -938,8 +1002,8 @@
           if (text) part.paper.replaceChildren(sheet(text, 0, letter)); else { part.paper.replaceChildren(); said(part, 'This ' + (letter ? 'letter' : 'resume') + ' did not load. It is still saved.', true); }
           part.paper.dataset.paper = 'words';
         }
-        if (!details && !failed) { said(part, ''); if (root.ATSPaper) root.ATSPaper.wait(part.paper, { text: text }); return; }      // the words at once, the real pages when the file is there
-        if (key === 'text') return plain(failed ? 'The file did not load, so here is the text.' : 'This is the text of your ' + (letter ? 'letter' : 'resume') + '.', failed);
+        if (!details && !failed) { said(part, ''); part.paper.__paperTurn = (part.paper.__paperTurn || 0) + 1; part.paper.replaceChildren(text ? sheet(text, 0, letter) : picture('', true)); part.paper.dataset.paper = 'wait'; return; }      // the words at once, the real pages when the file is there
+        if (key === 'text') return plain(failed ? 'The file did not load, so here is the text.' : '', failed);
         if (!root.ATSPaper) return plain('This is the text of your ' + (letter ? 'letter' : 'resume') + '. The file itself is complete.');
         var mine = turn; said(part, '');
         root.ATSPaper.pages(part.paper, { pdf: pdf, text: text, label: letter ? 'Your cover letter' : 'Your resume' }).then(function (a) { if (mine === turn && !shut && !a.ok && text) plain('The preview did not load, so here is the text. The PDF itself is complete.'); });
@@ -952,9 +1016,15 @@
         settle(function () { return o.open(id); }).then(end);
       }
       function rename() { d.classList.add('is-naming'); renameIn(who, x, function (changed) { d.classList.remove('is-naming'); if (changed) draw(); var b = acts.querySelector('[data-act="rename"]'); if (b) b.focus(); }); }
-      function bye() {
-        if (shut) return; shut = true; turn++; timers.forEach(clearTimeout); win = null; if (d.open) d.close(); d.remove();
-        document.body.style.overflow = me.over; document.body.style.paddingRight = me.pad; focusRow(id);
+      // Back closes it too: opening leaves one step in the browser's history, closing takes it out again. then: what happens after that (the editor, the Tailor page)
+      var mark = uid + '-' + (++count), stepped = false; try { history.pushState(Object.assign({}, history.state, { svr: mark }), ''); stepped = true; } catch (e) {}
+      function popped() { if (!stepped || (history.state && history.state.svr) === mark) return; stepped = false; bye(); }
+      root.addEventListener('popstate', popped);
+      function bye(then) {
+        if (shut) return; shut = true; turn++; timers.forEach(clearTimeout); win = null; root.removeEventListener('popstate', popped); if (d.open) d.close(); d.remove();
+        document.body.style.overflow = me.over; document.body.style.paddingRight = me.pad; focusRow(id, 'open');
+        var go_ = typeof then === 'function' ? then : null, back_ = stepped && history.state && history.state.svr === mark; stepped = false; if (!back_) { if (go_) go_(); return; }
+        var once = false, on = function () { if (once) return; once = true; root.removeEventListener('popstate', on); if (go_) go_(); }; root.addEventListener('popstate', on); setTimeout(on, 500); history.back();
       }
       d.addEventListener('close', bye);
       d.addEventListener('cancel', function (e) { if (shutMenus() || who.querySelector('.svr-rename')) e.preventDefault(); });
@@ -962,9 +1032,10 @@
       d.addEventListener('click', function (e) {
         if (e.target === d && d.__out) return bye();
         var b = e.target.closest('[data-act]'); if (!b || !d.contains(b)) return;
-        act(b.dataset.act, b, e, x, note, null, rename);
+        var name = b.dataset.act; if (name === 'edit' && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return; if (name === 'edit' || name === 'second') { e.preventDefault(); return bye(function () { act(name, b, { preventDefault: function () {} }, x, note, null, rename); }); }      // these lead away, or say something on the page
+        act(name, b, e, x, note, null, rename);
       });
-      close.onclick = bye;
+      close.onclick = function () { bye(); };
       me = win = { d: d, id: id, close: bye, refresh: function () { if (!byId(id)) return bye(); words(); }, over: document.body.style.overflow, pad: document.body.style.paddingRight };
       var gap = root.innerWidth - document.documentElement.clientWidth; document.body.style.overflow = 'hidden'; if (gap > 0) document.body.style.paddingRight = gap + 'px';
       words(); d.showModal(); close.focus({ preventScroll: true }); load();
@@ -977,43 +1048,52 @@
     }
     function act(name, b, e, x, note, row, rename) {
       if (name === 'menu') {
-        var m = b.nextElementSibling; shutMenus(m); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); m.classList.remove('is-up');
-        if (!m.hidden) { if (m.getBoundingClientRect().bottom > root.innerHeight - 8) m.classList.add('is-up'); m.firstElementChild.focus({ preventScroll: true }); } return;
+        var m = b.nextElementSibling; shutMenus(m); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); m.classList.remove('is-up', 'is-left'); m.style.cssText = '';
+        if (!m.hidden) { var r_ = b.getBoundingClientRect(), high = m.offsetHeight, up = r_.bottom + high + 12 > root.innerHeight && r_.top - high > 8; if (b.closest('.svr-lines')) m.style.cssText = 'position:fixed;left:auto;bottom:auto;right:' + (document.documentElement.clientWidth - r_.right) + 'px;top:' + Math.max(8, Math.min(up ? r_.top - high - 4 : r_.bottom + 4, root.innerHeight - high - 8)) + 'px'; else { if (up) m.classList.add('is-up'); if (r_.left + r_.width - m.offsetWidth < 8) m.classList.add('is-left'); }
+          m.firstElementChild.focus({ preventScroll: true }); } return;
       }
       shutMenus();
-      if (name === 'open') openOne(x.r.id);
+      if (name === 'open' || name === 'letter') openOne(x.r.id, name);
       else if (name === 'tailor') o.tailorAgain(x.r.id);
+      else if (name === 'second') { var s_ = secondOf(x); if (s_) s_.run(b); }
       else if (name === 'edit') { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); o.edit(x.r.id); }
       else if (name === 'download') {
-        var from = b; if (b.getAttribute('role') === 'menuitem') { from = b.closest('.svr-menu').querySelector('[data-act="menu"]'); }
-        if (from !== b) { from = Object.assign(el('span'), { textContent: '' }); }     // a letter from the menu: the menu is closed, the note tells how it went
-        download(x, b.dataset.format, from, note, row);
+        var by = row ? b.closest('.svr-menu') : null; download(x, b.dataset.format, by ? by.firstChild : b, note, row);
       }
       else if (name === 'rename') rename();
       else if (name === 'delete') wantDelete([x.r.id], x);
     }
-    box.addEventListener('click', function (e) {
+    function unpick() { var first = Object.keys(picked)[0], row = rows[first] || listed[0] && rows[listed[0].r.id]; picking = false; picked = {}; draw(); if (row) focusRow(row.id, 'menu'); }
+    function press(e) {
       var b = e.target.closest('[data-act]'), n = e.target.closest('.svr-row'), row = n && n.__row;
       if (picking && row) {      // in Select, the whole row is the tick box
         var cb = row.node.querySelector('.svr-tick input'); if (e.target !== cb) { e.preventDefault(); cb.checked = !cb.checked; if (e.target.closest('.svr-tick')) cb.focus({ preventScroll: true }); }
         if (cb.checked) picked[row.id] = 1; else delete picked[row.id]; row.node.classList.toggle('is-picked', cb.checked); drawBar(); return;
       }
-      if (!b || !box.contains(b)) return;
+      if (!b) return;
       var name = b.dataset.act;
+      if (row && name === 'pick') { shutMenus(); picking = true; picked = {}; picked[row.id] = 1; draw(); var tick_ = row.node.querySelector('.svr-tick input'); if (tick_) tick_.focus({ preventScroll: true }); say('1 selected'); return; }
       if (row) return act(name, b, e, row.x, row.node.querySelector('.svr-foot > .svr-note'), row, function () {
-        row.hold++; renameIn(row.node, row.x, function (changed) { free(row); if (changed) draw(); focusRow(row.id, 'rename'); });
+        row.hold++; var n = row.node, line = n.classList.contains('svr-row--line'), high = line ? 0 : n.querySelector('.svr-side').getBoundingClientRect().bottom - n.querySelector('.svr-who').getBoundingClientRect().top;
+        function sleep(on) { n.querySelectorAll('.svr-open, .svr-more, .svr-foot').forEach(function (part) { part.inert = on; }); }
+        sleep(true);
+        renameIn(n, row.x, function (changed) { sleep(false); free(row); if (changed) draw(); focusRow(row.id, 'rename'); });
+        if (high) n.querySelector('.svr-rename').style.minHeight = high + 'px';      // the field takes the place of the name and the button, so nothing moves
       });
-      if (name === 'pick') { picking = !picking; picked = {}; shutMenus(); draw(); choose.focus({ preventScroll: true }); }
-      else if (name === 'every') { var on = !listed.every(function (x) { return picked[x.r.id]; }); picked = {}; if (on) listed.forEach(function (x) { picked[x.r.id] = 1; }); if (on) limit = Math.max(limit, listed.length); draw(); }
+      if (name === 'unpick') unpick();
+      else if (name === 'every') { var on = !listed.every(function (x) { return picked[x.r.id]; }); picked = {}; if (on) listed.forEach(function (x) { picked[x.r.id] = 1; }); if (on) opened = true; draw(); }
       else if (name === 'delete-picked') { var ids = pickedIds(); wantDelete(ids, byId(ids[0])); }
-      else if (name === 'more') { var all_ = limit < listed.length; limit = all_ ? Infinity : PAGE; draw(); if (!all_) { box.scrollIntoView({ block: 'start', behavior: 'instant' }); } var again = tail.querySelector('button'); if (again) again.focus({ preventScroll: true }); }
+      else if (name === 'older') { opened = !opened; draw(); var again = older.querySelector('[data-act=older]'); if (again) again.focus({ preventScroll: true }); older.scrollIntoView({ block: 'nearest', behavior: root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); }
+      else if (name === 'new') o.tailorNew();
       else if (name === 'clear') { query = field.value = ''; draw(); field.focus(); }
       else if (name === 'reload' && can('retry')) o.retry(); else if (name === 'reload') root.location.reload();
-    });
+    }
+    box.addEventListener('click', press); if (given.bar) top.addEventListener('click', press);
+    box.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('svr-lines') && older.querySelector('.svr-menu__list:not([hidden])')) shutMenus(); }, true);
     function away(e) { if (!e.target.closest || !e.target.closest('.svr-menu')) shutMenus(); }
     function keys(e) {
       var m = e.target.closest && e.target.closest('.svr-menu');
-      if (e.key === 'Escape') { if (shutMenus()) { e.preventDefault(); e.stopPropagation(); } else if (picking && !win && !(asking && asking.open) && box.contains(e.target)) { picking = false; picked = {}; draw(); choose.focus({ preventScroll: true }); } return; }
+      if (e.key === 'Escape') { if (shutMenus()) { e.preventDefault(); e.stopPropagation(); } else if (picking && !win && !(asking && asking.open) && (box.contains(e.target) || top.contains(e.target))) unpick(); return; }
       if (!m || !/^(?:ArrowDown|ArrowUp|Home|End|Tab)$/.test(e.key)) return;
       var items = [].slice.call(m.querySelectorAll('[role="menuitem"]')), at = items.indexOf(document.activeElement); if (at < 0) return;
       if (e.key === 'Tab') { shutMenus(); return; }
@@ -1031,9 +1111,10 @@
           more.resumes.forEach(function (r) { var mine = r && own[r.id]; if (mine && str(r.title) !== mine.name && str(r.title) !== mine.was) delete own[r.id]; });   // renamed again somewhere else
           Object.keys(gone).forEach(function (id) { if (!kept[id]) delete gone[id]; });
         }
+        if (more && more.edited) { var was = rows[more.edited]; if (was) { was.sig = ''; was.key = null; was.seen = false; } delete o.edited; }
         if (state === 'empty') state = ''; draw();
       },
-      destroy: function () { if (dead) return; if (win) win.close(); dead = true; if (asking) asking.remove(); hush(); document.removeEventListener('click', away); document.removeEventListener('keydown', keys, true); box.remove(); }
+      destroy: function () { if (dead) return; if (win) win.close(); dead = true; if (eye) eye.disconnect(); roomy.onchange = null; if (given.bar) top.remove(); if (asking) asking.remove(); hush(); document.removeEventListener('click', away); document.removeEventListener('keydown', keys, true); box.remove(); }
     };
   }
 
