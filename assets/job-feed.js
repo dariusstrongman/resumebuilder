@@ -231,7 +231,7 @@
     // the search form lives in assets/job-search.js. What it may ask of this list:
     var search = root.ATSJobSearch.make({
       ask: ask, say: o.say, host: host, head: head, body: body, live: live, titles: titles,
-      had: function () { return !!list; }, prefs: function () { return list.prefs; },
+      had: function () { return !!list; }, prefs: function () { return list.prefs; }, last: function () { return list; },
       open: function () { editing = true; if (list && body.hasAttribute('aria-busy')) { turn++; body.removeAttribute('aria-busy'); asIt(); } single(false); Promise.resolve().then(split); },      // a list still on its way may not close this form
       cancel: function () { editing = false; draw(); if (behind) renew(); var c = head.querySelector('.jf-change'); if (c) c.focus(); },
       saved: function () { open = 0; editing = false; type = null; live.textContent = 'Saved.'; load(); },
@@ -436,8 +436,8 @@
     function facts(j, r, m) {
       var q = r ? r.job : j, all = m ? m.have.concat(m.near, m.miss) : r && r.asks, years = all && all.filter(function (x) { return /\b(year|yr)s?\b/i.test(x); })[0], paper = all && all.filter(function (x) { return /licen[sc]e|certifi/i.test(x); })[0], NONE = 'Not listed', WAIT = {}, said = yearsIn(jobs[j.id] && jobs[j.id].words), d = el('dl', 'jf-facts');
       var miles = [q.miles, j.miles, j.far > 0 ? j.far : null].filter(function (x) { return typeof x === 'number' && x >= 0; })[0];
-      [['Pay', pay(j) || NONE], ['Hours', r ? 'kind' in q && (q.kind || NONE) : tells.kind && WAIT], ['Shift', r ? 'shift' in q && (q.shift || NONE) : tells.shift && WAIT], ['Experience', r ? all && (years ? cap(years) : said === null ? false : said || NONE) : WAIT],
-        ['Distance', j.remote ? 'Remote' : miles !== undefined ? (miles < 1 ? 'Under a mile' : many(Math.round(miles), 'mile')) : j.place ? '' : NONE], ['Posted', j.posted ? ago(j.posted) : NONE], ['License', paper]]
+      [['Pay', pay(j) || NONE], ['Hours', r ? 'kind' in q && (q.kind || NONE) : tells.kind && WAIT], ['Shift', r ? 'shift' in q && (q.shift || NONE) : tells.shift && WAIT], ['Experience', r && 'years' in q ? q.years || NONE : r ? all && (years ? cap(years) : said === null ? false : said || NONE) : WAIT],
+        ['Distance', j.remote ? 'Remote' : miles !== undefined ? (miles < 1 ? 'Under a mile' : many(Math.round(miles), 'mile')) : j.place ? '' : NONE], ['Posted', j.posted ? ago(j.posted) : NONE], ['License', q.license || paper]]
         .forEach(function (x) { if (x[1]) d.append(add(el('div'), termOf(x[0]), x[1] === WAIT ? add(el('dd'), el('i', 'jf-b')) : el('dd', x[1] === NONE ? 'jf-nl' : '', String(x[1])))); });
       return d;
     }
@@ -498,7 +498,7 @@
     var SVG = 'http://www.w3.org/2000/svg';
     function draw_(tag, at, inside) { var e = document.createElementNS(SVG, tag); Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); (inside || []).forEach(function (x) { e.append(x); }); return e; }
     function mainNode() {
-      var w = el('div', 'jf-main is-wait'), b = button('g-btn jf-go', null, function () { if (w.press && !w.busy) w.press(); }), a = out('g-btn jf-go jf-go--out', '', '#'), say = el('p', 'jf-step'), ring_ = [0, 1, 2, 3].map(function (i) { return draw_('circle', { cx: 24, cy: 24, r: 20, 'class': 'jf-seg', transform: 'rotate(' + (i * 90 - 90 + 13) + ' 24 24)' }); });
+      var w = el('div', 'jf-main is-wait'), b = button('g-btn jf-go', null, function () { if (w.press && !w.busy) w.press(); }), a = out('g-btn jf-go jf-go--out', '', '#'), say = el('p', 'jf-step'), ring_ = [0, 1, 2, 3].map(function (i) { return draw_('circle', { cx: 24, cy: 24, r: 20, 'class': 'jf-seg', transform: 'rotate(' + (i * 90 - 90) + ' 24 24)' }); });
       say.setAttribute('role', 'status'); b.append(draw_('svg', { viewBox: '0 0 48 48', 'class': 'jf-circle', 'aria-hidden': 'true', focusable: 'false' }, ring_), el('i', 'jf-dot'), add(el('span', 'jf-go__w'), draw_('svg', { viewBox: '0 0 24 24', 'class': 'jf-check', 'aria-hidden': 'true', focusable: 'false' }, [draw_('path', { d: 'M5 12.5l4.5 4.5L19 7.5' })]), el('span')));
       w.b = b; w.a = a; w.say = say; b.hidden = a.hidden = true; return add(w, el('i', 'jf-b jf-b--main'), b, a, add(el('div', 'jf-main__u'), say));
     }
