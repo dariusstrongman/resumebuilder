@@ -1,132 +1,139 @@
-chromium: 108 s
-webkit: 115 s
+chromium: 107 s
+webkit: 116 s
 browser | page | what | number | limit | result
-chromium | feed 390 | load until the tab is up (ms) | 3355 | 2500 | FAIL
+chromium | feed 390 | load until the tab is up (ms) | 3779 | 2500 | FAIL
 chromium | feed 390 | bytes until the tab is up (KB, gzip) | 463 | 400 | FAIL
-chromium | feed 390 | requests until the tab is up | 70 | 50 | FAIL
+chromium | feed 390 | requests until the tab is up | 71 | 50 | FAIL
 chromium | feed 390 | bytes of the whole visit, 3 s after (KB) | 464 | 520 | pass
 chromium | feed 390 | files for other tabs asked before this one is up | 8 | 0 | FAIL
-chromium | feed 390 | main thread blocked while loading (ms) | 39 | 200 | pass
+chromium | feed 390 | files asked for twice | 0 | 0 | pass
+chromium | feed 390 | main thread blocked while loading (ms) | 102 | 200 | pass
 chromium | feed 390 | layout shift on load | 1.301 | 0.02 | FAIL
 chromium | feed 390 | script errors | 0 | 0 | pass
-chromium | jobs 390 | load until the tab is up (ms) | 2268 | 2500 | pass
-chromium | jobs 390 | bytes until the tab is up (KB, gzip) | 304 | 400 | pass
-chromium | jobs 390 | requests until the tab is up | 46 | 50 | pass
+chromium | jobs 390 | load until the tab is up (ms) | 2256 | 2500 | pass
+chromium | jobs 390 | bytes until the tab is up (KB, gzip) | 343 | 400 | pass
+chromium | jobs 390 | requests until the tab is up | 51 | 50 | FAIL
 chromium | jobs 390 | bytes of the whole visit, 3 s after (KB) | 463 | 520 | pass
 chromium | jobs 390 | files for other tabs asked before this one is up | 1 | 0 | FAIL
-chromium | jobs 390 | main thread blocked while loading (ms) | 53 | 200 | pass
+chromium | jobs 390 | files asked for twice | 0 | 0 | pass
+chromium | jobs 390 | main thread blocked while loading (ms) | 64 | 200 | pass
 chromium | jobs 390 | layout shift on load | 0 | 0.02 | pass
 chromium | jobs 390 | script errors | 0 | 0 | pass
-chromium | job 390 | load until the tab is up (ms) | 3207 | 2500 | FAIL
-chromium | job 390 | bytes until the tab is up (KB, gzip) | 438 | 400 | FAIL
-chromium | job 390 | requests until the tab is up | 66 | 50 | FAIL
+chromium | job 390 | load until the tab is up (ms) | 3181 | 2500 | FAIL
+chromium | job 390 | bytes until the tab is up (KB, gzip) | 462 | 400 | FAIL
+chromium | job 390 | requests until the tab is up | 68 | 50 | FAIL
 chromium | job 390 | bytes of the whole visit, 3 s after (KB) | 463 | 520 | pass
-chromium | job 390 | files for other tabs asked before this one is up | 2 | 0 | FAIL
-chromium | job 390 | main thread blocked while loading (ms) | 86 | 200 | pass
+chromium | job 390 | files for other tabs asked before this one is up | 4 | 0 | FAIL
+chromium | job 390 | files asked for twice | 0 | 0 | pass
+chromium | job 390 | main thread blocked while loading (ms) | 88 | 200 | pass
 chromium | job 390 | layout shift on load | 0.128 | 0.02 | FAIL
 chromium | job 390 | script errors | 0 | 0 | pass
-chromium | autopilot 390 | load until the tab is up (ms) | 3909 | 2500 | FAIL
+chromium | autopilot 390 | load until the tab is up (ms) | 3802 | 2500 | FAIL
 chromium | autopilot 390 | bytes until the tab is up (KB, gzip) | 465 | 400 | FAIL
 chromium | autopilot 390 | requests until the tab is up | 76 | 50 | FAIL
 chromium | autopilot 390 | bytes of the whole visit, 3 s after (KB) | 465 | 520 | pass
 chromium | autopilot 390 | files for other tabs asked before this one is up | 10 | 0 | FAIL
-chromium | autopilot 390 | main thread blocked while loading (ms) | 63 | 200 | pass
+chromium | autopilot 390 | files asked for twice | 0 | 0 | pass
+chromium | autopilot 390 | main thread blocked while loading (ms) | 54 | 200 | pass
 chromium | autopilot 390 | layout shift on load | 0 | 0.02 | pass
 chromium | autopilot 390 | script errors | 0 | 0 | pass
-chromium | resumes 390 | load until the tab is up (ms) | 2693 | 2500 | FAIL
-chromium | resumes 390 | bytes until the tab is up (KB, gzip) | 358 | 400 | pass
-chromium | resumes 390 | requests until the tab is up | 57 | 50 | FAIL
+chromium | resumes 390 | load until the tab is up (ms) | 2675 | 2500 | FAIL
+chromium | resumes 390 | bytes until the tab is up (KB, gzip) | 376 | 400 | pass
+chromium | resumes 390 | requests until the tab is up | 61 | 50 | FAIL
 chromium | resumes 390 | bytes of the whole visit, 3 s after (KB) | 463 | 520 | pass
-chromium | resumes 390 | files for other tabs asked before this one is up | 7 | 0 | FAIL
-chromium | resumes 390 | main thread blocked while loading (ms) | 49 | 200 | pass
+chromium | resumes 390 | files for other tabs asked before this one is up | 11 | 0 | FAIL
+chromium | resumes 390 | files asked for twice | 0 | 0 | pass
+chromium | resumes 390 | main thread blocked while loading (ms) | 51 | 200 | pass
 chromium | resumes 390 | layout shift on load | 0.228 | 0.02 | FAIL
 chromium | resumes 390 | script errors | 0 | 0 | pass
-chromium | plan 390 | load until the tab is up (ms) | 2245 | 2500 | pass
-chromium | plan 390 | bytes until the tab is up (KB, gzip) | 304 | 400 | pass
-chromium | plan 390 | requests until the tab is up | 46 | 50 | pass
+chromium | plan 390 | load until the tab is up (ms) | 2261 | 2500 | pass
+chromium | plan 390 | bytes until the tab is up (KB, gzip) | 343 | 400 | pass
+chromium | plan 390 | requests until the tab is up | 51 | 50 | FAIL
 chromium | plan 390 | bytes of the whole visit, 3 s after (KB) | 463 | 520 | pass
-chromium | plan 390 | files for other tabs asked before this one is up | 2 | 0 | FAIL
-chromium | plan 390 | main thread blocked while loading (ms) | 61 | 200 | pass
+chromium | plan 390 | files for other tabs asked before this one is up | 6 | 0 | FAIL
+chromium | plan 390 | files asked for twice | 0 | 0 | pass
+chromium | plan 390 | main thread blocked while loading (ms) | 51 | 200 | pass
 chromium | plan 390 | layout shift on load | 0 | 0.02 | pass
 chromium | plan 390 | script errors | 0 | 0 | pass
-chromium | settings 390 | load until the tab is up (ms) | 2295 | 2500 | pass
+chromium | settings 390 | load until the tab is up (ms) | 2270 | 2500 | pass
 chromium | settings 390 | bytes until the tab is up (KB, gzip) | 341 | 400 | pass
 chromium | settings 390 | requests until the tab is up | 51 | 50 | FAIL
 chromium | settings 390 | bytes of the whole visit, 3 s after (KB) | 464 | 520 | pass
 chromium | settings 390 | files for other tabs asked before this one is up | 4 | 0 | FAIL
-chromium | settings 390 | main thread blocked while loading (ms) | 90 | 200 | pass
+chromium | settings 390 | files asked for twice | 0 | 0 | pass
+chromium | settings 390 | main thread blocked while loading (ms) | 72 | 200 | pass
 chromium | settings 390 | layout shift on load | 0 | 0.02 | pass
 chromium | settings 390 | script errors | 0 | 0 | pass
-chromium | feed 390 | press to reaction, first time (ms) | 35 | 200 | pass
-chromium | feed 390 | press to content, first time (ms) | 310 | 1000 | pass
+chromium | feed 390 | press to reaction, first time (ms) | 33 | 200 | pass
+chromium | feed 390 | press to content, first time (ms) | 294 | 1000 | pass
 chromium | feed 390 | layout shift after tab change | 0.88 | 0.02 | FAIL
-chromium | job 390 | press to reaction, first time (ms) | 82 | 200 | pass
-chromium | job 390 | press to content, first time (ms) | 82 | 1000 | pass
+chromium | job 390 | press to reaction, first time (ms) | 73 | 200 | pass
+chromium | job 390 | press to content, first time (ms) | 73 | 1000 | pass
 chromium | job 390 | layout shift after tab change | 0 | 0.02 | pass
-chromium | autopilot 390 | press to reaction, first time (ms) | 22 | 200 | pass
-chromium | autopilot 390 | press to content, first time (ms) | 283 | 1000 | pass
+chromium | autopilot 390 | press to reaction, first time (ms) | 12 | 200 | pass
+chromium | autopilot 390 | press to content, first time (ms) | 271 | 1000 | pass
 chromium | autopilot 390 | layout shift after tab change | 0 | 0.02 | pass
-chromium | resumes 390 | press to reaction, first time (ms) | 22 | 200 | pass
-chromium | resumes 390 | press to content, first time (ms) | 236 | 1000 | pass
+chromium | resumes 390 | press to reaction, first time (ms) | 21 | 200 | pass
+chromium | resumes 390 | press to content, first time (ms) | 183 | 1000 | pass
 chromium | resumes 390 | layout shift after tab change | 0 | 0.02 | pass
-chromium | plan 390 | press to reaction, first time (ms) | 19 | 200 | pass
-chromium | plan 390 | press to content, first time (ms) | 19 | 1000 | pass
+chromium | plan 390 | press to reaction, first time (ms) | 26 | 200 | pass
+chromium | plan 390 | press to content, first time (ms) | 26 | 1000 | pass
 chromium | plan 390 | layout shift after tab change | 0 | 0.02 | pass
-chromium | settings 390 | press to reaction, first time (ms) | 27 | 200 | pass
-chromium | settings 390 | press to content, first time (ms) | 27 | 1000 | pass
+chromium | settings 390 | press to reaction, first time (ms) | 25 | 200 | pass
+chromium | settings 390 | press to content, first time (ms) | 25 | 1000 | pass
 chromium | settings 390 | layout shift after tab change | 0 | 0.02 | pass
-chromium | jobs 390 | press to reaction, first time (ms) | 28 | 200 | pass
-chromium | jobs 390 | press to content, first time (ms) | 28 | 1000 | pass
+chromium | jobs 390 | press to reaction, first time (ms) | 21 | 200 | pass
+chromium | jobs 390 | press to content, first time (ms) | 21 | 1000 | pass
 chromium | jobs 390 | layout shift after tab change | 0 | 0.02 | pass
-chromium | feed 390 | press to content, opened before (ms) | 28 | 200 | pass
-chromium | job 390 | press to content, opened before (ms) | 59 | 200 | pass
-chromium | autopilot 390 | press to content, opened before (ms) | 28 | 200 | pass
-chromium | resumes 390 | press to content, opened before (ms) | 34 | 200 | pass
-chromium | plan 390 | press to content, opened before (ms) | 16 | 200 | pass
-chromium | settings 390 | press to content, opened before (ms) | 22 | 200 | pass
-chromium | jobs 390 | press to content, opened before (ms) | 24 | 200 | pass
-chromium | feed 1024 | layout shift on load | 0.628 | 0.02 | FAIL
-chromium | feed 1024 | script errors | 0 | 0 | pass
+chromium | feed 390 | press to content, opened before (ms) | 21 | 200 | pass
+chromium | job 390 | press to content, opened before (ms) | 43 | 200 | pass
+chromium | autopilot 390 | press to content, opened before (ms) | 27 | 200 | pass
+chromium | resumes 390 | press to content, opened before (ms) | 29 | 200 | pass
+chromium | plan 390 | press to content, opened before (ms) | 15 | 200 | pass
+chromium | settings 390 | press to content, opened before (ms) | 18 | 200 | pass
+chromium | jobs 390 | press to content, opened before (ms) | 19 | 200 | pass
 chromium | feed 1440 | layout shift on load | 0.463 | 0.02 | FAIL
 chromium | feed 1440 | script errors | 0 | 0 | pass
-chromium | jobs 1024 | layout shift on load | 0 | 0.02 | pass
-chromium | jobs 1024 | script errors | 0 | 0 | pass
+chromium | feed 1024 | layout shift on load | 0.628 | 0.02 | FAIL
+chromium | feed 1024 | script errors | 0 | 0 | pass
 chromium | jobs 1440 | layout shift on load | 0 | 0.02 | pass
 chromium | jobs 1440 | script errors | 0 | 0 | pass
-chromium | job 1024 | layout shift on load | 0.083 | 0.02 | FAIL
-chromium | job 1024 | script errors | 0 | 0 | pass
+chromium | jobs 1024 | layout shift on load | 0 | 0.02 | pass
+chromium | jobs 1024 | script errors | 0 | 0 | pass
 chromium | job 1440 | layout shift on load | 0.078 | 0.02 | FAIL
 chromium | job 1440 | script errors | 0 | 0 | pass
-chromium | autopilot 1024 | layout shift on load | 0 | 0.02 | pass
-chromium | autopilot 1024 | script errors | 0 | 0 | pass
+chromium | job 1024 | layout shift on load | 0.083 | 0.02 | FAIL
+chromium | job 1024 | script errors | 0 | 0 | pass
 chromium | autopilot 1440 | layout shift on load | 0 | 0.02 | pass
 chromium | autopilot 1440 | script errors | 0 | 0 | pass
-chromium | resumes 1024 | layout shift on load | 0.099 | 0.02 | FAIL
-chromium | resumes 1024 | script errors | 0 | 0 | pass
+chromium | autopilot 1024 | layout shift on load | 0 | 0.02 | pass
+chromium | autopilot 1024 | script errors | 0 | 0 | pass
 chromium | resumes 1440 | layout shift on load | 0.064 | 0.02 | FAIL
 chromium | resumes 1440 | script errors | 0 | 0 | pass
+chromium | resumes 1024 | layout shift on load | 0.099 | 0.02 | FAIL
+chromium | resumes 1024 | script errors | 0 | 0 | pass
 chromium | plan 1024 | layout shift on load | 0 | 0.02 | pass
 chromium | plan 1024 | script errors | 0 | 0 | pass
 chromium | plan 1440 | layout shift on load | 0 | 0.02 | pass
 chromium | plan 1440 | script errors | 0 | 0 | pass
-chromium | settings 1024 | layout shift on load | 0 | 0.02 | pass
-chromium | settings 1024 | script errors | 0 | 0 | pass
 chromium | settings 1440 | layout shift on load | 0 | 0.02 | pass
 chromium | settings 1440 | script errors | 0 | 0 | pass
-chromium | feed 1024 | layout shift after tab change | 0 | 0.02 | pass
+chromium | settings 1024 | layout shift on load | 0 | 0.02 | pass
+chromium | settings 1024 | script errors | 0 | 0 | pass
 chromium | feed 1440 | layout shift after tab change | 0 | 0.02 | pass
-chromium | job 1024 | layout shift after tab change | 0 | 0.02 | pass
+chromium | feed 1024 | layout shift after tab change | 0 | 0.02 | pass
 chromium | job 1440 | layout shift after tab change | 0 | 0.02 | pass
-chromium | autopilot 1024 | layout shift after tab change | 0 | 0.02 | pass
+chromium | job 1024 | layout shift after tab change | 0 | 0.02 | pass
 chromium | autopilot 1440 | layout shift after tab change | 0 | 0.02 | pass
-chromium | resumes 1024 | layout shift after tab change | 0 | 0.02 | pass
+chromium | autopilot 1024 | layout shift after tab change | 0 | 0.02 | pass
 chromium | resumes 1440 | layout shift after tab change | 0 | 0.02 | pass
-chromium | plan 1024 | layout shift after tab change | 0 | 0.02 | pass
+chromium | resumes 1024 | layout shift after tab change | 0 | 0.02 | pass
 chromium | plan 1440 | layout shift after tab change | 0 | 0.02 | pass
-chromium | settings 1024 | layout shift after tab change | 0 | 0.02 | pass
+chromium | plan 1024 | layout shift after tab change | 0 | 0.02 | pass
 chromium | settings 1440 | layout shift after tab change | 0 | 0.02 | pass
-chromium | jobs 1024 | layout shift after tab change | 0 | 0.02 | pass
+chromium | settings 1024 | layout shift after tab change | 0 | 0.02 | pass
 chromium | jobs 1440 | layout shift after tab change | 0 | 0.02 | pass
+chromium | jobs 1024 | layout shift after tab change | 0 | 0.02 | pass
 chromium | feed 390 | sideways overflow (px) | 0 | 0 | pass
 chromium | feed 390 | tap targets under 44 px | 10 | 0 | FAIL
 chromium | feed 390 | texts under the contrast limit | 0 | 0 | pass
@@ -146,13 +153,13 @@ chromium | feed 390 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | feed 390 | problems with text at 200% | 0 | 0 | pass
 chromium | feed 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | feed 1440 | stops where focus cannot be seen | 0 | 0 | pass
-chromium | feed 1440 | problems with text at 200% | 0 | 0 | pass
 chromium | feed 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | feed 1024 | stops where focus cannot be seen | 0 | 0 | pass
+chromium | feed 1440 | problems with text at 200% | 0 | 0 | pass
 chromium | feed 1024 | problems with text at 200% | 1 | 0 | FAIL
 chromium | feed 390 | things that still move with reduced motion | 13 | 0 | FAIL
-chromium | feed 1440 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | feed 1024 | things that still move with reduced motion | 13 | 0 | FAIL
+chromium | feed 1440 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | jobs 390 | sideways overflow (px) | 0 | 0 | pass
 chromium | jobs 390 | tap targets under 44 px | 8 | 0 | FAIL
 chromium | jobs 390 | texts under the contrast limit | 0 | 0 | pass
@@ -161,24 +168,24 @@ chromium | jobs 390 | heading problems | 0 | 0 | pass
 chromium | jobs 390 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | jobs 390 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | jobs 390 | problems with text at 200% | 0 | 0 | pass
-chromium | jobs 390 | things that still move with reduced motion | 13 | 0 | FAIL
-chromium | jobs 1440 | sideways overflow (px) | 0 | 0 | pass
-chromium | jobs 1440 | texts under the contrast limit | 0 | 0 | pass
-chromium | jobs 1440 | buttons and fields with no name | 0 | 0 | pass
-chromium | jobs 1440 | heading problems | 0 | 0 | pass
 chromium | jobs 1024 | sideways overflow (px) | 0 | 0 | pass
 chromium | jobs 1024 | tap targets under 44 px | 11 | 0 | FAIL
 chromium | jobs 1024 | texts under the contrast limit | 0 | 0 | pass
 chromium | jobs 1024 | buttons and fields with no name | 0 | 0 | pass
 chromium | jobs 1024 | heading problems | 0 | 0 | pass
-chromium | jobs 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
-chromium | jobs 1440 | stops where focus cannot be seen | 0 | 0 | pass
+chromium | jobs 1440 | sideways overflow (px) | 0 | 0 | pass
+chromium | jobs 1440 | texts under the contrast limit | 0 | 0 | pass
+chromium | jobs 1440 | buttons and fields with no name | 0 | 0 | pass
+chromium | jobs 1440 | heading problems | 0 | 0 | pass
+chromium | jobs 390 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | jobs 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | jobs 1024 | stops where focus cannot be seen | 0 | 0 | pass
-chromium | jobs 1440 | problems with text at 200% | 0 | 0 | pass
 chromium | jobs 1024 | problems with text at 200% | 1 | 0 | FAIL
-chromium | jobs 1440 | things that still move with reduced motion | 13 | 0 | FAIL
+chromium | jobs 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
+chromium | jobs 1440 | stops where focus cannot be seen | 0 | 0 | pass
+chromium | jobs 1440 | problems with text at 200% | 0 | 0 | pass
 chromium | jobs 1024 | things that still move with reduced motion | 13 | 0 | FAIL
+chromium | jobs 1440 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | job 390 | sideways overflow (px) | 0 | 0 | pass
 chromium | job 390 | tap targets under 44 px | 7 | 0 | FAIL
 chromium | job 390 | texts under the contrast limit | 0 | 0 | pass
@@ -188,23 +195,23 @@ chromium | job 390 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | job 390 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | job 390 | problems with text at 200% | 10 | 0 | FAIL
 chromium | job 390 | things that still move with reduced motion | 12 | 0 | FAIL
-chromium | job 1440 | sideways overflow (px) | 0 | 0 | pass
-chromium | job 1440 | texts under the contrast limit | 0 | 0 | pass
-chromium | job 1440 | buttons and fields with no name | 0 | 0 | pass
-chromium | job 1440 | heading problems | 0 | 0 | pass
 chromium | job 1024 | sideways overflow (px) | 0 | 0 | pass
 chromium | job 1024 | tap targets under 44 px | 5 | 0 | FAIL
 chromium | job 1024 | texts under the contrast limit | 0 | 0 | pass
 chromium | job 1024 | buttons and fields with no name | 0 | 0 | pass
 chromium | job 1024 | heading problems | 0 | 0 | pass
-chromium | job 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
-chromium | job 1440 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | job 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | job 1024 | stops where focus cannot be seen | 0 | 0 | pass
-chromium | job 1440 | problems with text at 200% | 2 | 0 | FAIL
+chromium | job 1440 | sideways overflow (px) | 0 | 0 | pass
+chromium | job 1440 | texts under the contrast limit | 0 | 0 | pass
+chromium | job 1440 | buttons and fields with no name | 0 | 0 | pass
+chromium | job 1440 | heading problems | 0 | 0 | pass
 chromium | job 1024 | problems with text at 200% | 3 | 0 | FAIL
-chromium | job 1440 | things that still move with reduced motion | 12 | 0 | FAIL
+chromium | job 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
+chromium | job 1440 | stops where focus cannot be seen | 0 | 0 | pass
+chromium | job 1440 | problems with text at 200% | 2 | 0 | FAIL
 chromium | job 1024 | things that still move with reduced motion | 12 | 0 | FAIL
+chromium | job 1440 | things that still move with reduced motion | 12 | 0 | FAIL
 chromium | autopilot 390 | sideways overflow (px) | 0 | 0 | pass
 chromium | autopilot 390 | tap targets under 44 px | 2 | 0 | FAIL
 chromium | autopilot 390 | texts under the contrast limit | 0 | 0 | pass
@@ -219,22 +226,22 @@ chromium | autopilot 1024 | tap targets under 44 px | 0 | 0 | pass
 chromium | autopilot 1024 | texts under the contrast limit | 0 | 0 | pass
 chromium | autopilot 1024 | buttons and fields with no name | 0 | 0 | pass
 chromium | autopilot 1024 | heading problems | 0 | 0 | pass
+chromium | autopilot 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
+chromium | autopilot 1024 | stops where focus cannot be seen | 0 | 0 | pass
+chromium | autopilot 1024 | problems with text at 200% | 1 | 0 | FAIL
 chromium | autopilot 1440 | sideways overflow (px) | 0 | 0 | pass
 chromium | autopilot 1440 | texts under the contrast limit | 0 | 0 | pass
 chromium | autopilot 1440 | buttons and fields with no name | 0 | 0 | pass
 chromium | autopilot 1440 | heading problems | 0 | 0 | pass
+chromium | autopilot 1024 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | autopilot 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | autopilot 1440 | stops where focus cannot be seen | 0 | 0 | pass
-chromium | autopilot 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
-chromium | autopilot 1024 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | autopilot 1440 | problems with text at 200% | 0 | 0 | pass
-chromium | autopilot 1024 | problems with text at 200% | 1 | 0 | FAIL
 chromium | resumes 390 | sideways overflow (px) | 0 | 0 | pass
 chromium | resumes 390 | tap targets under 44 px | 20 | 0 | FAIL
 chromium | resumes 390 | texts under the contrast limit | 0 | 0 | pass
 chromium | resumes 390 | buttons and fields with no name | 0 | 0 | pass
 chromium | resumes 390 | heading problems | 0 | 0 | pass
-chromium | autopilot 1024 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | autopilot 1440 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | resumes 390 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | resumes 390 | stops where focus cannot be seen | 0 | 0 | pass
@@ -245,26 +252,26 @@ chromium | resumes 1024 | tap targets under 44 px | 18 | 0 | FAIL
 chromium | resumes 1024 | texts under the contrast limit | 0 | 0 | pass
 chromium | resumes 1024 | buttons and fields with no name | 0 | 0 | pass
 chromium | resumes 1024 | heading problems | 0 | 0 | pass
+chromium | resumes 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
+chromium | resumes 1024 | stops where focus cannot be seen | 0 | 0 | pass
+chromium | resumes 1024 | problems with text at 200% | 1 | 0 | FAIL
 chromium | resumes 1440 | sideways overflow (px) | 0 | 0 | pass
 chromium | resumes 1440 | texts under the contrast limit | 0 | 0 | pass
 chromium | resumes 1440 | buttons and fields with no name | 0 | 0 | pass
 chromium | resumes 1440 | heading problems | 0 | 0 | pass
-chromium | resumes 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
-chromium | resumes 1024 | stops where focus cannot be seen | 0 | 0 | pass
-chromium | resumes 1024 | problems with text at 200% | 1 | 0 | FAIL
+chromium | resumes 1024 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | resumes 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | resumes 1440 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | resumes 1440 | problems with text at 200% | 0 | 0 | pass
-chromium | resumes 1024 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | plan 390 | sideways overflow (px) | 0 | 0 | pass
 chromium | plan 390 | tap targets under 44 px | 7 | 0 | FAIL
 chromium | plan 390 | texts under the contrast limit | 0 | 0 | pass
 chromium | plan 390 | buttons and fields with no name | 0 | 0 | pass
 chromium | plan 390 | heading problems | 0 | 0 | pass
-chromium | resumes 1440 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | plan 390 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | plan 390 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | plan 390 | problems with text at 200% | 0 | 0 | pass
+chromium | resumes 1440 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | plan 390 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | plan 1024 | sideways overflow (px) | 0 | 0 | pass
 chromium | plan 1024 | tap targets under 44 px | 5 | 0 | FAIL
@@ -274,11 +281,11 @@ chromium | plan 1024 | heading problems | 0 | 0 | pass
 chromium | plan 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | plan 1024 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | plan 1024 | problems with text at 200% | 1 | 0 | FAIL
+chromium | plan 1024 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | plan 1440 | sideways overflow (px) | 0 | 0 | pass
 chromium | plan 1440 | texts under the contrast limit | 0 | 0 | pass
 chromium | plan 1440 | buttons and fields with no name | 0 | 0 | pass
 chromium | plan 1440 | heading problems | 0 | 0 | pass
-chromium | plan 1024 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | plan 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | plan 1440 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | plan 1440 | problems with text at 200% | 0 | 0 | pass
@@ -291,12 +298,12 @@ chromium | plan 1440 | things that still move with reduced motion | 13 | 0 | FAI
 chromium | settings 390 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | settings 390 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | settings 390 | problems with text at 200% | 0 | 0 | pass
-chromium | settings 390 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | settings 1024 | sideways overflow (px) | 0 | 0 | pass
 chromium | settings 1024 | tap targets under 44 px | 5 | 0 | FAIL
 chromium | settings 1024 | texts under the contrast limit | 0 | 0 | pass
 chromium | settings 1024 | buttons and fields with no name | 0 | 0 | pass
 chromium | settings 1024 | heading problems | 0 | 0 | pass
+chromium | settings 390 | things that still move with reduced motion | 13 | 0 | FAIL
 chromium | settings 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | settings 1024 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | settings 1024 | problems with text at 200% | 1 | 0 | FAIL
@@ -309,102 +316,109 @@ chromium | settings 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
 chromium | settings 1440 | stops where focus cannot be seen | 0 | 0 | pass
 chromium | settings 1440 | problems with text at 200% | 0 | 0 | pass
 chromium | settings 1440 | things that still move with reduced motion | 13 | 0 | FAIL
-webkit | feed 390 | load until the tab is up (ms) | 3213 | 2500 | FAIL
-webkit | feed 390 | bytes until the tab is up (KB, gzip) | 463 | 400 | FAIL
-webkit | feed 390 | requests until the tab is up | 70 | 50 | FAIL
+webkit | feed 390 | load until the tab is up (ms) | 3320 | 2500 | FAIL
+webkit | feed 390 | bytes until the tab is up (KB, gzip) | 464 | 400 | FAIL
+webkit | feed 390 | requests until the tab is up | 72 | 50 | FAIL
 webkit | feed 390 | bytes of the whole visit, 3 s after (KB) | 464 | 520 | pass
 webkit | feed 390 | files for other tabs asked before this one is up | 8 | 0 | FAIL
+webkit | feed 390 | files asked for twice | 0 | 0 | pass
 webkit | feed 390 | main thread blocked while loading (ms) | no measure here | 200 | not measured
 webkit | feed 390 | layout shift on load | 0 | 0.02 | pass
 webkit | feed 390 | script errors | 0 | 0 | pass
-webkit | jobs 390 | load until the tab is up (ms) | 2232 | 2500 | pass
+webkit | jobs 390 | load until the tab is up (ms) | 2192 | 2500 | pass
 webkit | jobs 390 | bytes until the tab is up (KB, gzip) | 343 | 400 | pass
 webkit | jobs 390 | requests until the tab is up | 52 | 50 | FAIL
 webkit | jobs 390 | bytes of the whole visit, 3 s after (KB) | 463 | 520 | pass
 webkit | jobs 390 | files for other tabs asked before this one is up | 1 | 0 | FAIL
+webkit | jobs 390 | files asked for twice | 0 | 0 | pass
 webkit | jobs 390 | main thread blocked while loading (ms) | no measure here | 200 | not measured
 webkit | jobs 390 | layout shift on load | 0 | 0.02 | pass
 webkit | jobs 390 | script errors | 0 | 0 | pass
-webkit | job 390 | load until the tab is up (ms) | 3112 | 2500 | FAIL
+webkit | job 390 | load until the tab is up (ms) | 3116 | 2500 | FAIL
 webkit | job 390 | bytes until the tab is up (KB, gzip) | 439 | 400 | FAIL
 webkit | job 390 | requests until the tab is up | 65 | 50 | FAIL
 webkit | job 390 | bytes of the whole visit, 3 s after (KB) | 464 | 520 | pass
 webkit | job 390 | files for other tabs asked before this one is up | 2 | 0 | FAIL
+webkit | job 390 | files asked for twice | 0 | 0 | pass
 webkit | job 390 | main thread blocked while loading (ms) | no measure here | 200 | not measured
 webkit | job 390 | layout shift on load | 0 | 0.02 | pass
 webkit | job 390 | script errors | 0 | 0 | pass
-webkit | autopilot 390 | load until the tab is up (ms) | 3756 | 2500 | FAIL
+webkit | autopilot 390 | load until the tab is up (ms) | 3732 | 2500 | FAIL
 webkit | autopilot 390 | bytes until the tab is up (KB, gzip) | 466 | 400 | FAIL
 webkit | autopilot 390 | requests until the tab is up | 77 | 50 | FAIL
 webkit | autopilot 390 | bytes of the whole visit, 3 s after (KB) | 466 | 520 | pass
 webkit | autopilot 390 | files for other tabs asked before this one is up | 10 | 0 | FAIL
+webkit | autopilot 390 | files asked for twice | 0 | 0 | pass
 webkit | autopilot 390 | main thread blocked while loading (ms) | no measure here | 200 | not measured
 webkit | autopilot 390 | layout shift on load | 0 | 0.02 | pass
 webkit | autopilot 390 | script errors | 0 | 0 | pass
-webkit | resumes 390 | load until the tab is up (ms) | 2561 | 2500 | FAIL
-webkit | resumes 390 | bytes until the tab is up (KB, gzip) | 384 | 400 | pass
-webkit | resumes 390 | requests until the tab is up | 63 | 50 | FAIL
+webkit | resumes 390 | load until the tab is up (ms) | 2573 | 2500 | FAIL
+webkit | resumes 390 | bytes until the tab is up (KB, gzip) | 359 | 400 | pass
+webkit | resumes 390 | requests until the tab is up | 58 | 50 | FAIL
 webkit | resumes 390 | bytes of the whole visit, 3 s after (KB) | 464 | 520 | pass
-webkit | resumes 390 | files for other tabs asked before this one is up | 12 | 0 | FAIL
+webkit | resumes 390 | files for other tabs asked before this one is up | 7 | 0 | FAIL
+webkit | resumes 390 | files asked for twice | 0 | 0 | pass
 webkit | resumes 390 | main thread blocked while loading (ms) | no measure here | 200 | not measured
 webkit | resumes 390 | layout shift on load | 0 | 0.02 | pass
 webkit | resumes 390 | script errors | 0 | 0 | pass
-webkit | plan 390 | load until the tab is up (ms) | 2221 | 2500 | pass
+webkit | plan 390 | load until the tab is up (ms) | 2198 | 2500 | pass
 webkit | plan 390 | bytes until the tab is up (KB, gzip) | 343 | 400 | pass
 webkit | plan 390 | requests until the tab is up | 52 | 50 | FAIL
 webkit | plan 390 | bytes of the whole visit, 3 s after (KB) | 463 | 520 | pass
 webkit | plan 390 | files for other tabs asked before this one is up | 6 | 0 | FAIL
+webkit | plan 390 | files asked for twice | 0 | 0 | pass
 webkit | plan 390 | main thread blocked while loading (ms) | no measure here | 200 | not measured
 webkit | plan 390 | layout shift on load | 0 | 0.02 | pass
 webkit | plan 390 | script errors | 0 | 0 | pass
-webkit | settings 390 | load until the tab is up (ms) | 2167 | 2500 | pass
+webkit | settings 390 | load until the tab is up (ms) | 2157 | 2500 | pass
 webkit | settings 390 | bytes until the tab is up (KB, gzip) | 341 | 400 | pass
 webkit | settings 390 | requests until the tab is up | 52 | 50 | FAIL
 webkit | settings 390 | bytes of the whole visit, 3 s after (KB) | 464 | 520 | pass
 webkit | settings 390 | files for other tabs asked before this one is up | 4 | 0 | FAIL
+webkit | settings 390 | files asked for twice | 0 | 0 | pass
 webkit | settings 390 | main thread blocked while loading (ms) | no measure here | 200 | not measured
 webkit | settings 390 | layout shift on load | 0 | 0.02 | pass
 webkit | settings 390 | script errors | 0 | 0 | pass
-webkit | feed 390 | press to reaction, first time (ms) | 12 | 200 | pass
-webkit | feed 390 | press to content, first time (ms) | 267 | 1000 | pass
+webkit | feed 390 | press to reaction, first time (ms) | 13 | 200 | pass
+webkit | feed 390 | press to content, first time (ms) | 276 | 1000 | pass
 webkit | feed 390 | layout shift after tab change | 0 | 0.02 | pass
 webkit | job 390 | press to reaction, first time (ms) | 70 | 200 | pass
 webkit | job 390 | press to content, first time (ms) | 70 | 1000 | pass
 webkit | job 390 | layout shift after tab change | 0 | 0.02 | pass
-webkit | autopilot 390 | press to reaction, first time (ms) | 7 | 200 | pass
-webkit | autopilot 390 | press to content, first time (ms) | 247 | 1000 | pass
+webkit | autopilot 390 | press to reaction, first time (ms) | 8 | 200 | pass
+webkit | autopilot 390 | press to content, first time (ms) | 251 | 1000 | pass
 webkit | autopilot 390 | layout shift after tab change | 0 | 0.02 | pass
-webkit | resumes 390 | press to reaction, first time (ms) | 8 | 200 | pass
-webkit | resumes 390 | press to content, first time (ms) | 153 | 1000 | pass
+webkit | resumes 390 | press to reaction, first time (ms) | 9 | 200 | pass
+webkit | resumes 390 | press to content, first time (ms) | 136 | 1000 | pass
 webkit | resumes 390 | layout shift after tab change | 0 | 0.02 | pass
-webkit | plan 390 | press to reaction, first time (ms) | 19 | 200 | pass
-webkit | plan 390 | press to content, first time (ms) | 19 | 1000 | pass
+webkit | plan 390 | press to reaction, first time (ms) | 17 | 200 | pass
+webkit | plan 390 | press to content, first time (ms) | 17 | 1000 | pass
 webkit | plan 390 | layout shift after tab change | 0 | 0.02 | pass
-webkit | settings 390 | press to reaction, first time (ms) | 10 | 200 | pass
-webkit | settings 390 | press to content, first time (ms) | 10 | 1000 | pass
+webkit | settings 390 | press to reaction, first time (ms) | 9 | 200 | pass
+webkit | settings 390 | press to content, first time (ms) | 9 | 1000 | pass
 webkit | settings 390 | layout shift after tab change | 0 | 0.02 | pass
 webkit | jobs 390 | press to reaction, first time (ms) | 7 | 200 | pass
 webkit | jobs 390 | press to content, first time (ms) | 7 | 1000 | pass
 webkit | jobs 390 | layout shift after tab change | 0 | 0.02 | pass
-webkit | feed 390 | press to content, opened before (ms) | 15 | 200 | pass
-webkit | job 390 | press to content, opened before (ms) | 22 | 200 | pass
-webkit | autopilot 390 | press to content, opened before (ms) | 14 | 200 | pass
+webkit | feed 390 | press to content, opened before (ms) | 10 | 200 | pass
+webkit | job 390 | press to content, opened before (ms) | 20 | 200 | pass
+webkit | autopilot 390 | press to content, opened before (ms) | 12 | 200 | pass
 webkit | resumes 390 | press to content, opened before (ms) | 16 | 200 | pass
 webkit | plan 390 | press to content, opened before (ms) | 7 | 200 | pass
-webkit | settings 390 | press to content, opened before (ms) | 8 | 200 | pass
-webkit | jobs 390 | press to content, opened before (ms) | 9 | 200 | pass
-webkit | feed 1024 | layout shift on load | 0 | 0.02 | pass
-webkit | feed 1024 | script errors | 0 | 0 | pass
+webkit | settings 390 | press to content, opened before (ms) | 6 | 200 | pass
+webkit | jobs 390 | press to content, opened before (ms) | 7 | 200 | pass
 webkit | feed 1440 | layout shift on load | 0 | 0.02 | pass
 webkit | feed 1440 | script errors | 0 | 0 | pass
-webkit | jobs 1024 | layout shift on load | 0 | 0.02 | pass
-webkit | jobs 1024 | script errors | 0 | 0 | pass
+webkit | feed 1024 | layout shift on load | 0 | 0.02 | pass
+webkit | feed 1024 | script errors | 0 | 0 | pass
 webkit | jobs 1440 | layout shift on load | 0 | 0.02 | pass
 webkit | jobs 1440 | script errors | 0 | 0 | pass
-webkit | job 1024 | layout shift on load | 0 | 0.02 | pass
-webkit | job 1024 | script errors | 0 | 0 | pass
+webkit | jobs 1024 | layout shift on load | 0 | 0.02 | pass
+webkit | jobs 1024 | script errors | 0 | 0 | pass
 webkit | job 1440 | layout shift on load | 0 | 0.02 | pass
 webkit | job 1440 | script errors | 0 | 0 | pass
+webkit | job 1024 | layout shift on load | 0 | 0.02 | pass
+webkit | job 1024 | script errors | 0 | 0 | pass
 webkit | autopilot 1440 | layout shift on load | 0 | 0.02 | pass
 webkit | autopilot 1440 | script errors | 0 | 0 | pass
 webkit | autopilot 1024 | layout shift on load | 0 | 0.02 | pass
@@ -413,28 +427,33 @@ webkit | resumes 1440 | layout shift on load | 0 | 0.02 | pass
 webkit | resumes 1440 | script errors | 0 | 0 | pass
 webkit | resumes 1024 | layout shift on load | 0 | 0.02 | pass
 webkit | resumes 1024 | script errors | 0 | 0 | pass
-webkit | plan 1024 | layout shift on load | 0 | 0.02 | pass
-webkit | plan 1024 | script errors | 0 | 0 | pass
 webkit | plan 1440 | layout shift on load | 0 | 0.02 | pass
 webkit | plan 1440 | script errors | 0 | 0 | pass
-webkit | settings 1024 | layout shift on load | 0 | 0.02 | pass
-webkit | settings 1024 | script errors | 0 | 0 | pass
+webkit | plan 1024 | layout shift on load | 0 | 0.02 | pass
+webkit | plan 1024 | script errors | 0 | 0 | pass
 webkit | settings 1440 | layout shift on load | 0 | 0.02 | pass
 webkit | settings 1440 | script errors | 0 | 0 | pass
-webkit | feed 1024 | layout shift after tab change | 0 | 0.02 | pass
+webkit | settings 1024 | layout shift on load | 0 | 0.02 | pass
+webkit | settings 1024 | script errors | 0 | 0 | pass
 webkit | feed 1440 | layout shift after tab change | 0 | 0.02 | pass
-webkit | job 1024 | layout shift after tab change | 0 | 0.02 | pass
+webkit | feed 1024 | layout shift after tab change | 0 | 0.02 | pass
 webkit | job 1440 | layout shift after tab change | 0 | 0.02 | pass
-webkit | autopilot 1024 | layout shift after tab change | 0 | 0.02 | pass
+webkit | job 1024 | layout shift after tab change | 0 | 0.02 | pass
 webkit | autopilot 1440 | layout shift after tab change | 0 | 0.02 | pass
-webkit | resumes 1024 | layout shift after tab change | 0 | 0.02 | pass
 webkit | resumes 1440 | layout shift after tab change | 0 | 0.02 | pass
-webkit | plan 1024 | layout shift after tab change | 0 | 0.02 | pass
+webkit | autopilot 1024 | layout shift after tab change | 0 | 0.02 | pass
 webkit | plan 1440 | layout shift after tab change | 0 | 0.02 | pass
-webkit | settings 1024 | layout shift after tab change | 0 | 0.02 | pass
+webkit | resumes 1024 | layout shift after tab change | 0 | 0.02 | pass
 webkit | settings 1440 | layout shift after tab change | 0 | 0.02 | pass
-webkit | jobs 1024 | layout shift after tab change | 0 | 0.02 | pass
+webkit | plan 1024 | layout shift after tab change | 0 | 0.02 | pass
 webkit | jobs 1440 | layout shift after tab change | 0 | 0.02 | pass
+webkit | settings 1024 | layout shift after tab change | 0 | 0.02 | pass
+webkit | jobs 1024 | layout shift after tab change | 0 | 0.02 | pass
+webkit | feed 390 | sideways overflow (px) | 0 | 0 | pass
+webkit | feed 390 | tap targets under 44 px | 10 | 0 | FAIL
+webkit | feed 390 | texts under the contrast limit | 0 | 0 | pass
+webkit | feed 390 | buttons and fields with no name | 0 | 0 | pass
+webkit | feed 390 | heading problems | 1 | 0 | FAIL
 webkit | feed 1024 | sideways overflow (px) | 0 | 0 | pass
 webkit | feed 1024 | tap targets under 44 px | 8 | 0 | FAIL
 webkit | feed 1024 | texts under the contrast limit | 0 | 0 | pass
@@ -444,11 +463,10 @@ webkit | feed 1440 | sideways overflow (px) | 0 | 0 | pass
 webkit | feed 1440 | texts under the contrast limit | 0 | 0 | pass
 webkit | feed 1440 | buttons and fields with no name | 0 | 0 | pass
 webkit | feed 1440 | heading problems | 0 | 0 | pass
-webkit | feed 390 | sideways overflow (px) | 0 | 0 | pass
-webkit | feed 390 | tap targets under 44 px | 10 | 0 | FAIL
-webkit | feed 390 | texts under the contrast limit | 0 | 0 | pass
-webkit | feed 390 | buttons and fields with no name | 0 | 0 | pass
-webkit | feed 390 | heading problems | 1 | 0 | FAIL
+webkit | feed 390 | focus order problems (first 30 stops) | 0 | 0 | pass
+webkit | feed 390 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | feed 390 | problems with text at 200% | 0 | 0 | pass
+webkit | feed 390 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | feed 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | feed 1024 | stops where focus cannot be seen | 0 | 0 | pass
 webkit | feed 1024 | problems with text at 200% | 1 | 0 | FAIL
@@ -457,32 +475,28 @@ webkit | feed 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | feed 1440 | stops where focus cannot be seen | 0 | 0 | pass
 webkit | feed 1440 | problems with text at 200% | 0 | 0 | pass
 webkit | feed 1440 | things that still move with reduced motion | no measure here | 0 | not measured
-webkit | feed 390 | focus order problems (first 30 stops) | 0 | 0 | pass
-webkit | feed 390 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | feed 390 | problems with text at 200% | 0 | 0 | pass
-webkit | feed 390 | things that still move with reduced motion | no measure here | 0 | not measured
-webkit | jobs 1024 | sideways overflow (px) | 0 | 0 | pass
-webkit | jobs 1024 | tap targets under 44 px | 21 | 0 | FAIL
-webkit | jobs 1024 | texts under the contrast limit | 0 | 0 | pass
-webkit | jobs 1024 | buttons and fields with no name | 0 | 0 | pass
-webkit | jobs 1024 | heading problems | 0 | 0 | pass
-webkit | jobs 1440 | sideways overflow (px) | 0 | 0 | pass
-webkit | jobs 1440 | texts under the contrast limit | 0 | 0 | pass
-webkit | jobs 1440 | buttons and fields with no name | 0 | 0 | pass
-webkit | jobs 1440 | heading problems | 0 | 0 | pass
 webkit | jobs 390 | sideways overflow (px) | 0 | 0 | pass
 webkit | jobs 390 | tap targets under 44 px | 14 | 0 | FAIL
 webkit | jobs 390 | texts under the contrast limit | 0 | 0 | pass
 webkit | jobs 390 | buttons and fields with no name | 0 | 0 | pass
 webkit | jobs 390 | heading problems | 0 | 0 | pass
-webkit | jobs 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
-webkit | jobs 1024 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | jobs 1024 | sideways overflow (px) | 0 | 0 | pass
+webkit | jobs 1024 | tap targets under 44 px | 21 | 0 | FAIL
+webkit | jobs 1024 | texts under the contrast limit | 0 | 0 | pass
+webkit | jobs 1024 | buttons and fields with no name | 0 | 0 | pass
+webkit | jobs 1024 | heading problems | 0 | 0 | pass
 webkit | jobs 390 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | jobs 390 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | jobs 1024 | problems with text at 200% | 1 | 0 | FAIL
-webkit | jobs 1024 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | jobs 390 | problems with text at 200% | 0 | 0 | pass
 webkit | jobs 390 | things that still move with reduced motion | no measure here | 0 | not measured
+webkit | jobs 1440 | sideways overflow (px) | 0 | 0 | pass
+webkit | jobs 1440 | texts under the contrast limit | 0 | 0 | pass
+webkit | jobs 1440 | buttons and fields with no name | 0 | 0 | pass
+webkit | jobs 1440 | heading problems | 0 | 0 | pass
+webkit | jobs 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
+webkit | jobs 1024 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | jobs 1024 | problems with text at 200% | 1 | 0 | FAIL
+webkit | jobs 1024 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | jobs 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | jobs 1440 | stops where focus cannot be seen | 0 | 0 | pass
 webkit | jobs 1440 | problems with text at 200% | 0 | 0 | pass
@@ -492,88 +506,88 @@ webkit | job 390 | tap targets under 44 px | 7 | 0 | FAIL
 webkit | job 390 | texts under the contrast limit | 0 | 0 | pass
 webkit | job 390 | buttons and fields with no name | 0 | 0 | pass
 webkit | job 390 | heading problems | 0 | 0 | pass
+webkit | job 390 | focus order problems (first 30 stops) | 0 | 0 | pass
+webkit | job 390 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | job 390 | problems with text at 200% | 11 | 0 | FAIL
+webkit | job 390 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | job 1024 | sideways overflow (px) | 0 | 0 | pass
 webkit | job 1024 | tap targets under 44 px | 5 | 0 | FAIL
 webkit | job 1024 | texts under the contrast limit | 0 | 0 | pass
 webkit | job 1024 | buttons and fields with no name | 0 | 0 | pass
 webkit | job 1024 | heading problems | 0 | 0 | pass
-webkit | job 390 | focus order problems (first 30 stops) | 0 | 0 | pass
-webkit | job 390 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | job 390 | problems with text at 200% | 11 | 0 | FAIL
-webkit | job 390 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | job 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | job 1024 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | job 1024 | problems with text at 200% | 3 | 0 | FAIL
+webkit | job 1024 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | job 1440 | sideways overflow (px) | 0 | 0 | pass
 webkit | job 1440 | texts under the contrast limit | 0 | 0 | pass
 webkit | job 1440 | buttons and fields with no name | 0 | 0 | pass
 webkit | job 1440 | heading problems | 0 | 0 | pass
-webkit | job 1024 | problems with text at 200% | 3 | 0 | FAIL
-webkit | job 1024 | things that still move with reduced motion | no measure here | 0 | not measured
-webkit | job 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
-webkit | job 1440 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | job 1440 | problems with text at 200% | 2 | 0 | FAIL
-webkit | job 1440 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | autopilot 390 | sideways overflow (px) | 0 | 0 | pass
 webkit | autopilot 390 | tap targets under 44 px | 2 | 0 | FAIL
 webkit | autopilot 390 | texts under the contrast limit | 0 | 0 | pass
 webkit | autopilot 390 | buttons and fields with no name | 0 | 0 | pass
 webkit | autopilot 390 | heading problems | 0 | 0 | pass
+webkit | job 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
+webkit | job 1440 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | job 1440 | problems with text at 200% | 2 | 0 | FAIL
+webkit | job 1440 | things that still move with reduced motion | no measure here | 0 | not measured
+webkit | autopilot 390 | focus order problems (first 30 stops) | 0 | 0 | pass
+webkit | autopilot 390 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | autopilot 390 | problems with text at 200% | 1 | 0 | FAIL
+webkit | autopilot 390 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | autopilot 1024 | sideways overflow (px) | 0 | 0 | pass
 webkit | autopilot 1024 | tap targets under 44 px | 0 | 0 | pass
 webkit | autopilot 1024 | texts under the contrast limit | 0 | 0 | pass
 webkit | autopilot 1024 | buttons and fields with no name | 0 | 0 | pass
 webkit | autopilot 1024 | heading problems | 0 | 0 | pass
-webkit | autopilot 390 | focus order problems (first 30 stops) | 0 | 0 | pass
-webkit | autopilot 390 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | autopilot 390 | problems with text at 200% | 1 | 0 | FAIL
-webkit | autopilot 390 | things that still move with reduced motion | no measure here | 0 | not measured
-webkit | autopilot 1440 | sideways overflow (px) | 0 | 0 | pass
-webkit | autopilot 1440 | texts under the contrast limit | 0 | 0 | pass
-webkit | autopilot 1440 | buttons and fields with no name | 0 | 0 | pass
-webkit | autopilot 1440 | heading problems | 0 | 0 | pass
 webkit | autopilot 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | autopilot 1024 | stops where focus cannot be seen | 0 | 0 | pass
 webkit | autopilot 1024 | problems with text at 200% | 1 | 0 | FAIL
 webkit | autopilot 1024 | things that still move with reduced motion | no measure here | 0 | not measured
-webkit | autopilot 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
-webkit | autopilot 1440 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | autopilot 1440 | problems with text at 200% | 0 | 0 | pass
-webkit | autopilot 1440 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | resumes 390 | sideways overflow (px) | 0 | 0 | pass
 webkit | resumes 390 | tap targets under 44 px | 20 | 0 | FAIL
 webkit | resumes 390 | texts under the contrast limit | 0 | 0 | pass
 webkit | resumes 390 | buttons and fields with no name | 0 | 0 | pass
 webkit | resumes 390 | heading problems | 0 | 0 | pass
+webkit | autopilot 1440 | sideways overflow (px) | 0 | 0 | pass
+webkit | autopilot 1440 | texts under the contrast limit | 0 | 0 | pass
+webkit | autopilot 1440 | buttons and fields with no name | 0 | 0 | pass
+webkit | autopilot 1440 | heading problems | 0 | 0 | pass
+webkit | autopilot 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
+webkit | autopilot 1440 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | autopilot 1440 | problems with text at 200% | 0 | 0 | pass
+webkit | autopilot 1440 | things that still move with reduced motion | no measure here | 0 | not measured
+webkit | resumes 390 | focus order problems (first 30 stops) | 0 | 0 | pass
+webkit | resumes 390 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | resumes 390 | problems with text at 200% | 1 | 0 | FAIL
+webkit | resumes 390 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | resumes 1024 | sideways overflow (px) | 0 | 0 | pass
 webkit | resumes 1024 | tap targets under 44 px | 18 | 0 | FAIL
 webkit | resumes 1024 | texts under the contrast limit | 0 | 0 | pass
 webkit | resumes 1024 | buttons and fields with no name | 0 | 0 | pass
 webkit | resumes 1024 | heading problems | 0 | 0 | pass
-webkit | resumes 390 | focus order problems (first 30 stops) | 0 | 0 | pass
-webkit | resumes 390 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | resumes 390 | problems with text at 200% | 1 | 0 | FAIL
-webkit | resumes 390 | things that still move with reduced motion | no measure here | 0 | not measured
-webkit | resumes 1440 | sideways overflow (px) | 0 | 0 | pass
-webkit | resumes 1440 | texts under the contrast limit | 0 | 0 | pass
-webkit | resumes 1440 | buttons and fields with no name | 0 | 0 | pass
-webkit | resumes 1440 | heading problems | 0 | 0 | pass
 webkit | resumes 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | resumes 1024 | stops where focus cannot be seen | 0 | 0 | pass
 webkit | resumes 1024 | problems with text at 200% | 1 | 0 | FAIL
 webkit | resumes 1024 | things that still move with reduced motion | no measure here | 0 | not measured
-webkit | resumes 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
-webkit | resumes 1440 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | resumes 1440 | problems with text at 200% | 0 | 0 | pass
-webkit | resumes 1440 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | plan 390 | sideways overflow (px) | 0 | 0 | pass
 webkit | plan 390 | tap targets under 44 px | 7 | 0 | FAIL
 webkit | plan 390 | texts under the contrast limit | 0 | 0 | pass
 webkit | plan 390 | buttons and fields with no name | 0 | 0 | pass
 webkit | plan 390 | heading problems | 0 | 0 | pass
+webkit | resumes 1440 | sideways overflow (px) | 0 | 0 | pass
+webkit | resumes 1440 | texts under the contrast limit | 0 | 0 | pass
+webkit | resumes 1440 | buttons and fields with no name | 0 | 0 | pass
+webkit | resumes 1440 | heading problems | 0 | 0 | pass
 webkit | plan 390 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | plan 390 | stops where focus cannot be seen | 0 | 0 | pass
 webkit | plan 390 | problems with text at 200% | 0 | 0 | pass
 webkit | plan 390 | things that still move with reduced motion | no measure here | 0 | not measured
+webkit | resumes 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
+webkit | resumes 1440 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | resumes 1440 | problems with text at 200% | 0 | 0 | pass
+webkit | resumes 1440 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | plan 1024 | sideways overflow (px) | 0 | 0 | pass
 webkit | plan 1024 | tap targets under 44 px | 5 | 0 | FAIL
 webkit | plan 1024 | texts under the contrast limit | 0 | 0 | pass
@@ -581,25 +595,25 @@ webkit | plan 1024 | buttons and fields with no name | 0 | 0 | pass
 webkit | plan 1024 | heading problems | 0 | 0 | pass
 webkit | plan 1024 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | plan 1024 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | plan 1024 | problems with text at 200% | 1 | 0 | FAIL
-webkit | plan 1024 | things that still move with reduced motion | no measure here | 0 | not measured
-webkit | plan 1440 | sideways overflow (px) | 0 | 0 | pass
-webkit | plan 1440 | texts under the contrast limit | 0 | 0 | pass
-webkit | plan 1440 | buttons and fields with no name | 0 | 0 | pass
-webkit | plan 1440 | heading problems | 0 | 0 | pass
 webkit | settings 390 | sideways overflow (px) | 0 | 0 | pass
 webkit | settings 390 | tap targets under 44 px | 7 | 0 | FAIL
 webkit | settings 390 | texts under the contrast limit | 0 | 0 | pass
 webkit | settings 390 | buttons and fields with no name | 0 | 0 | pass
 webkit | settings 390 | heading problems | 0 | 0 | pass
-webkit | plan 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
-webkit | plan 1440 | stops where focus cannot be seen | 0 | 0 | pass
-webkit | plan 1440 | problems with text at 200% | 0 | 0 | pass
-webkit | plan 1440 | things that still move with reduced motion | no measure here | 0 | not measured
+webkit | plan 1024 | problems with text at 200% | 1 | 0 | FAIL
+webkit | plan 1024 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | settings 390 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | settings 390 | stops where focus cannot be seen | 0 | 0 | pass
 webkit | settings 390 | problems with text at 200% | 0 | 0 | pass
 webkit | settings 390 | things that still move with reduced motion | no measure here | 0 | not measured
+webkit | plan 1440 | sideways overflow (px) | 0 | 0 | pass
+webkit | plan 1440 | texts under the contrast limit | 0 | 0 | pass
+webkit | plan 1440 | buttons and fields with no name | 0 | 0 | pass
+webkit | plan 1440 | heading problems | 0 | 0 | pass
+webkit | plan 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
+webkit | plan 1440 | stops where focus cannot be seen | 0 | 0 | pass
+webkit | plan 1440 | problems with text at 200% | 0 | 0 | pass
+webkit | plan 1440 | things that still move with reduced motion | no measure here | 0 | not measured
 webkit | settings 1024 | sideways overflow (px) | 0 | 0 | pass
 webkit | settings 1024 | tap targets under 44 px | 5 | 0 | FAIL
 webkit | settings 1024 | texts under the contrast limit | 0 | 0 | pass
@@ -617,4 +631,4 @@ webkit | settings 1440 | focus order problems (first 30 stops) | 0 | 0 | pass
 webkit | settings 1440 | stops where focus cannot be seen | 0 | 0 | pass
 webkit | settings 1440 | problems with text at 200% | 0 | 0 | pass
 webkit | settings 1440 | things that still move with reduced motion | no measure here | 0 | not measured
-dash-check: 468 pass, 120 fail, 28 not measured
+dash-check: 480 pass, 122 fail, 28 not measured
