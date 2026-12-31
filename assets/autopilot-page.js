@@ -252,7 +252,7 @@
       if (mine === turn && at === 'home' && !busy && !(calm && document.querySelector('dialog[open]'))) { paint(calm); }
       clearTimeout(timer); if (at === 'home') timer = setTimeout(function () { if (document.hidden) return; running(true); }, log && list(log.going).length ? 5000 : 20000);
     }
-    function say4() { var t = st.today || {}, s = t.sent || 0, k = t.skipped || 0; return 'Today: ' + n(s) + ' sent, ' + n(k) + ' skipped' + (t.waiting ? ', ' + n(t.waiting) + ' on the way' : ''); }
+    function say4() { var t = st.today || {}, y_ = t.yours || 0, k = Math.max(0, (t.skipped || 0) - y_); return 'Today: ' + n(t.sent || 0) + ' sent, ' + n(k) + ' skipped' + (y_ ? ', ' + n(y_) + (y_ === 1 ? ' needs you' : ' need you') : '') + (t.waiting ? ', ' + n(t.waiting) + ' on the way' : ''); }      // today.skipped of the server counts the ones the person can finish too
     function paint(calm) {
       var on = st.state === 'running', was = calm && document.activeElement && view.contains(document.activeElement) ? document.activeElement.dataset.key : '', top = root.scrollY, opened = calm ? [].map.call(view.querySelectorAll('details[open]'), function (d) { return d.id; }) : [];
       var b = button('au-switch' + (on ? '' : ' au-switch--off'), on ? 'Pause' : 'Turn on', async function (x) {
@@ -261,19 +261,19 @@
         catch (e) { busy = false; if (e.reason === 'agree') return go('agree'); x.disabled = false; x.textContent = on ? 'Pause' : 'Turn on'; o.say((on ? 'It is not paused yet. ' : 'It is not on yet. ') + why(e), null, true); }
       }); b.dataset.key = 'switch';
       var card = el('div', 'au-top' + (on ? ' is-on' : '')); add(card, el('p', 'au-today', say4()), el('p', 'au-sub', st.note || (on ? 'At most ' + r.most + ' a day. You can close this page.' : 'Nothing is sent while it is paused.')), b);
-      var parts = [card], yours = list(log && log.yours), sent = list(log && log.sent), skipped = list(log && log.skipped);
+      var parts = [card], yours = (doing.cards = null, list(log && log.yours)), sent = list(log && log.sent), skipped = list(log && log.skipped);
       yours = yours.filter(function (j) { return !gone[j.id]; });
       if (st.agree === true && !on === false) parts.push(add(el('section', 'au-part au-note'), el('p', '', 'You picked: ' + MODE[r.mode] + '. That needs your OK. Until then it works as before.'), button('submit-btn submit-btn--inline', 'Read and agree', function () { go('agree'); })));
       if (list(log && log.asks).length) parts.push(asking(log.asks)); if (yours.length) parts.push(finish(yours));
       if (list(log && log.going).length) { var w_ = el('ul', 'au-jobs'); log.going.forEach(function (j) { w_.append(add(el('li'), add(el('div'), el('h3', '', j.title), el('p', '', j.company)), el('span', 'ap__state', 'On its way'))); }); parts.push(add(el('section', 'au-part'), el('h2', '', 'Going out now'), w_)); }
-      var s = el('section', 'au-part'), su = el('ul', 'au-jobs'); add(s, el('h2', '', 'What we sent')); sent.forEach(function (j) {
+      var s = el('section', 'au-part'), su = el('ul', 'au-jobs'); add(s, el('h2', '', 'What we sent')); gone_.cards = o.rows && sent.length ? sent : null; if (gone_.cards) su = gone_.node; else sent.forEach(function (j) {
         var sure_ = j.state === 'sent', see = j.copy ? button('jf-second', 'See what we sent', function (x) { full(x, j); }) : null; if (see) { see.dataset.key = 'see' + j.id; see.setAttribute('aria-label', 'See what we sent: ' + j.title + ', ' + j.company); }
         su.append(add(el('li'), add(el('div'), el('h3', '', j.title), el('p', '', j.company), add(el('p', 'au-line'), el('span', 'ap__state ' + (sure_ ? 'ap__state--sent' : 'ap__state--ask'), sure_ ? 'Sent' : 'Not sure it arrived'), j.at && el('span', 'au-fact', when(j.at))), el('p', 'au-proof', sure_ ? (j.proof ? 'Their page said: \u201C' + j.proof + '\u201D' : 'Their page confirmed it.') : 'Their page showed no answer. Look for an email from them. We will not send it again.')), see)); });
       if (sent.length) s.append(su); else s.append(el('p', 'ck__empty', on ? 'Nothing yet. Each one shows up here.' : 'Nothing yet.')); parts.push(s);
       if (log && log.more && sent.length) s.append(button('jf-second au-more', 'Show older ones', async function (x) { x.disabled = true; try { var a = await sure(A.log(log.more)); log.sent = sent.concat(list(a.sent)); log.more = a.more; paint(true); } catch (e) { x.disabled = false; o.say(why(e), null, true); } }));
       if (skipped.length) { var d = el('details', 'au-part au-skipped'), k = el('ul'); d.id = 'auSkipped'; skipped.forEach(function (j) { k.append(add(el('li'), el('b', '', j.title + ', ' + j.company), el('span', '', j.say || 'We did not send it.'))); }); d.open = opened.indexOf('auSkipped') >= 0; parts.push(add(d, el('summary', '', 'What we skipped'), k)); }
       parts.push(add(el('section', 'au-part'), el('h2', '', 'What you asked for'), sum(), st.agreed && button('jf-plain au-end', 'Take back my permission', end)));
-      var h = document.activeElement; frame(on ? 'Autopilot is on' : 'Autopilot is paused', parts); if (calm) { root.scrollTo({ top: top, left: 0, behavior: 'instant' }); if (was) { var f = view.querySelector('[data-key="' + was + '"]'); if (f) f.focus({ preventScroll: true }); } else if (h && !view.contains(h) && h !== document.body && h.isConnected) h.focus({ preventScroll: true }); }
+      var h = document.activeElement; frame(on ? 'Autopilot is on' : 'Autopilot is paused', parts); shared(); if (calm) { root.scrollTo({ top: top, left: 0, behavior: 'instant' }); if (was) { var f = view.querySelector('[data-key="' + was + '"]'); if (f) f.focus({ preventScroll: true }); } else if (h && !view.contains(h) && h !== document.body && h.isConnected) h.focus({ preventScroll: true }); }
     }
     // ================================================================ one tap: jobs that fit and wait for a yes
     function asking(asks) {
@@ -287,9 +287,13 @@
     }
 
     // ================================================================ 5. the handoff: we did the rest, the person does the one thing left
+    // the rows of My jobs (assets/apply.js, rows), so an application looks the same everywhere. Without them this page draws its own
+    var doing = { node: el('div'), cards: null }, gone_ = { node: el('div'), cards: null };
+    function card(state) { return function (j) { return { id: j.id, title: j.title, company: j.company, state: state || j.state, consent: { kind: 'rules' }, need: j.need, secs: j.secs, why: state ? j.say : j.state === 'sent' ? '' : 'Their page showed no answer. Look for an email from them.', at: j.at }; }; }
+    function shared() { if (doing.cards) o.rows(doing.node, null, { items: function () { return doing.cards.map(card('needs you')); }, extra: function (x) { return ['Not interested', function () { drop(x); }]; } }); if (gone_.cards) o.rows(gone_.node, null, { items: function () { return gone_.cards.map(card()); } }); }
     function finish(yours) {
       var u = el('ul', 'au-jobs'), ready = yours.filter(function (j) { return j.need; }).sort(function (a, b) { return (a.can === 'open') - (b.can === 'open') || (a.secs || 1e6) - (b.secs || 1e6); }), old = yours.filter(function (j) { return !j.need; });
-      ready.forEach(function (j) {
+      if (o.rows && !old.length) doing.cards = ready; else ready.forEach(function (j) {
         var go_ = button(ready.length > 1 ? 'jf-second' : 'submit-btn submit-btn--inline', j.can === 'open' ? 'Show me' : 'Do it', function () { all = []; go('do/' + encodeURIComponent(j.id)); }), name = j.title + ', ' + j.company, no = button('jf-plain au-not', 'Not interested', function () { drop(j); }); go_.dataset.key = 'you' + j.id; go_.setAttribute('aria-label', go_.textContent + ': ' + name); no.setAttribute('aria-label', 'Not interested: ' + name);
         u.append(add(el('li'), add(el('div'), el('h3', '', j.title), el('p', '', j.company), add(el('p', 'au-line'), el('b', '', need(j.need)), j.secs ? el('span', 'au-fact', time(j.secs)) : null)), add(el('div', 'au-two'), no, go_)));
       });
@@ -297,7 +301,7 @@
         var act, url = link(j.url); if (j.can === 'answer') act = button('submit-btn submit-btn--inline', 'Answer', function () { came = 0; root.location.hash = '#apply/' + encodeURIComponent(j.id); }); else if (url) { act = el('a', 'submit-btn submit-btn--inline', 'Open their page'); act.href = url; act.target = '_blank'; act.rel = 'noopener noreferrer'; }
         if (act) { act.dataset.key = 'you' + j.id; act.setAttribute('aria-label', act.textContent + ': ' + j.title + ', ' + j.company); } u.append(add(el('li'), add(el('div'), el('h3', '', j.title), el('p', '', j.company), el('p', 'au-why', j.say || 'This one needs you.')), act));
       });
-      return add(el('section', 'au-part'), el('h2', '', 'You could finish these'), el('p', 'au-say', ready.length ? 'Each one needs one thing from you. We do the rest.' : 'We did not send them.'), ready.length > 1 ? button('submit-btn au-all', 'Do them all', function () { all = ready.map(function (j) { return j.id; }); go('do/' + encodeURIComponent(all[0])); }) : null, u);
+      return add(el('section', 'au-part'), el('h2', '', 'You could finish these'), el('p', 'au-say', ready.length ? 'Each one needs one thing from you. We do the rest.' : 'We did not send them.'), ready.length > 1 ? button('submit-btn au-all', 'Do them all', function () { all = ready.map(function (j) { return j.id; }); go('do/' + encodeURIComponent(all[0])); }) : null, doing.cards ? doing.node : u);
     }
     function drop(j, then) {      // off the list at once; the server hears it when nobody took it back
       gone[j.id] = setTimeout(async function () { try { await sure(A.drop(j.id)); } catch (e) { delete gone[j.id]; o.say('It is still on the list. ' + why(e), null, true); if (at === 'home') paint(true); } }, 6000);
@@ -308,6 +312,7 @@
     function onward(words) { var i = all.indexOf(id_()), next_ = i >= 0 ? all.slice(i + 1).filter(function (x) { return !gone[x]; })[0] : ''; held = false; log = null; if (!next_) return leave(words); root.location.replace('#autopilot/do/' + encodeURIComponent(next_)); if (words) o.say(words); }
     async function task(words) {
       var mine = ++turn, was = at, id = id_(); job = null; held = false; count = null; frame('One moment', [el('p', 'ck__empty', 'We are getting it ready.')]);
+      var had = list(log && log.sent).filter(function (j) { return j.id === id; })[0]; if (had) { job = { id: id, title: had.title, company: had.company, state: had.state, proof: had.proof, line: had }; return over(); }
       try {
         job = await sure(A.one(id)); if (job.state === 'waiting' && job.can !== 'open') { var a = await A.open(id); if (a && a.ok !== true && !/^(busy|sent)$/.test(a.reason)) throw Object.assign(new Error('server'), { reason: a.reason }); job = await sure(A.one(id)); }
         if (mine !== turn || at !== was) return; show(words); follow();
@@ -362,7 +367,7 @@
     }
     function over() {
       var s = job.state, W = { sending: ['We are sending it', 'That can take a minute. You can close this page.'], checking: ['We are trying your code', 'Their page can take a few minutes to answer. You can close this page.'], sent: ['Sent', job.proof ? 'Their page said: \u201C' + job.proof + '\u201D' : 'Their page confirmed it.'], 'not confirmed': ['We are not sure it arrived', 'Their page showed no answer. Look for an email from them. We will not send it again.'] }[s];
-      frame(W[0], [el('p', 'au-sub', W[1])], [button('submit-btn au-go', 'Back to Autopilot', function () { leave(); })], { count: top(), say: job.title + ', ' + job.company }); live.textContent = W[0];
+      var L = job.line; frame(W[0], [el('p', 'au-sub', W[1] + (L && L.at ? ' ' + when(L.at) + '.' : '')), L && L.copy ? button('jf-second au-file', 'See what we sent', function (b) { full(b, L); }) : null], [button('submit-btn au-go', 'Back to Autopilot', function () { leave(); })], { count: top(), say: job.title + ', ' + job.company }); live.textContent = W[0];
     }
     function theirs() {      // we can't go on there: their page, with the answers and the resume at hand
       var T = typed[job.id] = typed[job.id] || { answers: {}, agreed: {} }, url = link(job.url), k = job.need && job.need.kind, dl = el('ul', 'au-copy'), sent = button(T.went ? 'submit-btn au-go' : 'jf-second', 'I sent it', async function (b) { b.disabled = true; try { await sure(A.mine(job.id)); onward('Good. We will not apply there again.'); } catch (e) { b.disabled = false; o.say('Not saved yet. ' + why(e), null, true); } }), a = el('a', T.went ? 'jf-second' : 'submit-btn au-go', 'Open their page'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.addEventListener('click', function () { T.went = true; setTimeout(function () { if (job && at === 'do/' + encodeURIComponent(job.id)) theirs(); }, 400); });
