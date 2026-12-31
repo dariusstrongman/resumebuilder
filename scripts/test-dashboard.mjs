@@ -239,9 +239,9 @@ async function walk(E, width) {
   test('the Account menu', { t: { ...NAME, ...PRO, applications: [job(1)] } }, async (t, w, n) => {
     const open = () => t.js("!document.getElementById('acctMenu').hidden && document.getElementById('navAuthLink').getAttribute('aria-expanded') === 'true'"), LINK = '#navAuthLink';
     if (width > 600 && t.hover) {      // a mouse
-      await t.js("window.__same = 1"); await t.hover(LINK); await t.until("!document.getElementById('acctMenu').hidden"); ok(n + 'pointing at it opens it', await open()); await t.press(LINK); await pause(400); ok(n + 'the click that follows leaves it open, on the same page', (await open()) && (await t.js('window.__same')) === 1);
+      await t.js("window.__same = 1"); await t.hover(LINK); await pause(400); ok(n + 'pointing at it does not open it', !(await open())); await t.press(LINK); await pause(400); ok(n + 'the click opens it, on the same page', (await open()) && (await t.js('window.__same')) === 1);
       await t.press(LINK); await pause(300); ok(n + 'the next click closes it', !(await open())); await t.press(LINK); await pause(300); ok(n + 'and one more opens it', await open());
-      await t.hover('.apps-h h1'); await t.until("document.getElementById('acctMenu').hidden"); await t.hover(LINK); await pause(1200); await t.press(LINK); await pause(300); ok(n + 'away and back: again open after the first click', (await open()) && (await t.js('window.__same')) === 1);
+      await t.hover('.apps-h h1'); await pause(500); ok(n + 'it stays while the mouse goes away', (await open()) && (await t.js('window.__same')) === 1); await t.press('.apps-h h1'); await pause(300); ok(n + 'a click beside it closes it', !(await open()));
       if (t.width > 1100) {      // below that the website's own bar has no such link
       await t.go(w.url + '/pricing.html'); await t.js("sessionStorage.clear()"); await t.go(w.url + '/help.html'); await t.until("document.getElementById('navAuthLink').getAttribute('data-acct') === '1' && !!document.getElementById('navAuthLink').getClientRects().length"); await t.hover(LINK); await t.until("!document.getElementById('acctMenu').hidden"); await t.press(LINK); await t.until("location.pathname === '/account.html'", 9000); await t.ready(); ok(n + 'on a page outside the dashboard the click goes to the dashboard', true); }
     }
